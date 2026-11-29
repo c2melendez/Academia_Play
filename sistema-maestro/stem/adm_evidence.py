@@ -76,6 +76,81 @@ def identity_index(data,repo,sha):
         need(all(isinstance(r.get(k),str) and HEX.fullmatch(r[k]) for k in ("prompt_sha256","stimulus_sha256")),"invalid identity hash")
     return {i:{k:r[k] for k in ("id","prompt_sha256","stimulus_sha256")} for i,r in records.items()}
 
+
+def play_macro(queue,accepted):
+    """Project current producer coverage; a legacy local observation is only a lower bound."""
+    raw=queue.get("macro")
+    if raw is None:
+        return {"status":"UNKNOWN","denominator":40500,"certified":None,
+                "confirmed_minimum":len(accepted),"percentage":None,
+                "remaining":None,"remaining_upper_bound":40500-len(accepted),
+                "reason":"macro producer not available; MAT-ARIT-01 only"}
+    need(raw.get("schema")==1 and raw.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+         and raw.get("denominator")==40500 and raw.get("subtopic_target")==90,"invalid macro producer contract")
+    scopes=set();blocks=set();minimum=0;observed=0
+    quotas={"principiante":30,"intermedio":50,"avanzado":70}
+    expected={(mode,level) for mode in ("clasificar","quiz","construir") for level in quotas}
+    fronts={};ids=set()
+    for f in queue["fronts"]:
+        block=f["block_id"];need(block not in fronts,"duplicate macro producer front")
+        rows=unique(f["entries"]);need(not ids.intersection(rows),"duplicate macro producer ID");ids.update(rows)
+        valid=[]
+        for item in rows.values():
+            need(item["queue"] in ("EVIDENCIA_VIGENTE","REVALIDACION","REVISION_SEMANTICA"),"unknown macro queue state")
+            if item["queue"]=="EVIDENCIA_VIGENTE":
+                need(isinstance(item["content_sha256"],str) and HEX.fullmatch(item["content_sha256"])
+                     and item["content_sha256"]==item["live_content_sha256"] and item["reasons"]==[] and item["ledger"],
+                     "invalid macro current evidence")
+                valid.append(item["id"])
+        need(f["counts"]["selected"]==len(rows) and f["counts"]["reusable"]==len(valid)
+             and f["counts"]["new_pass"]==0,"macro producer count mismatch")
+        fronts[block]=(len(rows),len(valid))
+    need(isinstance(raw.get("subtopics"),list) and len(raw["subtopics"])==90,"macro inventory not 90 subtopics")
+    for s in raw["subtopics"]:
+        scope=tuple(s.get(k) for k in ("area","topic","subtopic"))
+        need(all(isinstance(k,str) and k.strip() for k in scope) and scope not in scopes
+             and s.get("target")==450,"invalid or duplicate macro scope")
+        scopes.add(scope);block=s.get("block_id")
+        if block is not None:
+            need(isinstance(block,str) and block not in blocks,"duplicate macro scope block");blocks.add(block)
+        cells=set();confirmed=0;selected=0;complete=True
+        need(isinstance(s["cells"],list),"invalid macro cells")
+        for cell in s["cells"]:
+            key=(cell["mode"],cell["level"]);need(key in expected and key not in cells,"invalid or duplicate macro cell")
+            cells.add(key);target=quotas[key[1]];n=cell["confirmed_minimum"];count=cell["selected"]
+            need(cell["target"]==target and type(n) is int and type(count) is int and 0<=n<=count<=target
+                 and type(cell["technical_records"]) is int and cell["technical_records"]>=0,"invalid macro cell count")
+            seen=cell["status"]=="OBSERVED"
+            need(cell["status"] in ("OBSERVED","UNKNOWN") and (not seen or count==target),"invalid macro cell status")
+            complete=complete and seen;confirmed+=n;selected+=count
+        need(cells==expected and s["confirmed_minimum"]==confirmed,"macro stratum count mismatch")
+        need(s["status"]==("OBSERVED" if complete else "UNKNOWN")
+             and s["certified"]==(confirmed if complete else None),"macro subtopic status mismatch")
+        if block in fronts:
+            total,current=fronts[block]
+            need(selected<=total and confirmed==current and s["phase"]=="P2" and s["rdg_status"]=="RDG_READY","macro front evidence mismatch")
+            if complete:need(selected==total,"macro complete cohort mismatch")
+        else:
+            need(selected==confirmed==0 and not complete,"macro acceptance outside indexed front")
+        minimum+=confirmed;observed+=int(complete)
+    need(set(fronts)<=blocks and fronts.get(SCOPE,(0,-1))[1]==len(accepted),"macro local projection mismatch")
+    known=observed==90
+    need(raw["confirmed_minimum"]==minimum and raw["subtopics_observed"]==observed
+         and raw["status"]==("OBSERVED" if known else "UNKNOWN")
+         and raw["certified"]==(minimum if known else None)
+         and raw["remaining"]==(40500-minimum if known else None)
+         and raw["remaining_upper_bound"]==40500-minimum,"macro aggregate mismatch")
+    # Return only the verified producer summary and safe stratification, not any keys.
+    return {"status":"OBSERVED" if known else "UNKNOWN","denominator":40500,
+            "certified":minimum if known else None,"confirmed_minimum":minimum,
+            "percentage":minimum/40500*100 if known else None,
+            "remaining":40500-minimum if known else None,"remaining_upper_bound":40500-minimum,
+            "subtopics_observed":observed,
+            "subtopics":[{k:s[k] for k in ("area","topic","subtopic","block_id","phase","rdg_status","target","status","confirmed_minimum","certified")}
+                         | {"cells":[{k:c[k] for k in ("mode","level","target","technical_records","selected","confirmed_minimum","status")} for c in s["cells"]]}
+                         for s in raw["subtopics"]],
+            "reason":"Observation only; C09, teacher, empirical and publication closure separate."}
+
 def project(repo,sha,files,provenance):
     identity=identity_index(files["phuma-pair-operations-index.json"],repo,sha)
     if repo==PLAY:
@@ -94,6 +169,7 @@ def project(repo,sha,files,provenance):
                 accepted.append(i)
         need(c["reusable"]==len(accepted) and c["registered_pass"]>=len(accepted) and c["review"]+c["revalidation"]+c["reusable"]==len(rows),"Play count mismatch")
         extra={"registered_pass":c["registered_pass"],"revalidation":c["revalidation"],"review":c["review"]}
+        macro=play_macro(queue,accepted)
     else:
         queue=files["phuma-certification-continuity.json"]
         need(queue.get("checkout")==sha and queue.get("schema")==1 and queue.get("semanticPromotionAuthorized") is False,"Sim queue checkout/schema mismatch")
@@ -103,10 +179,11 @@ def project(repo,sha,files,provenance):
         need(set(rows)==set(identity),"Sim identity/queue cohort mismatch")
         accepted=[]
         extra={"registered_pass":0,"review":len(rows),"numeric_checks_reusable":sum(r["technical_check"]=="REUSE_VERIFIED_CHECK" for r in rows.values()),"numeric_checks_not_semantic":True}
+        macro={"status":"UNKNOWN","denominator":None,"inventory_observed":len(all_rows),"certified_in_observed_inventory":0,"review_in_observed_inventory":len(all_rows),"reason":"No approved total bank size; observed legacy inventory is not the goal."}
     return {"repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC","checkout":sha,
             "cohort_sha256":hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":repo,"ids":sorted(rows)}),
             "denominator":len(rows),"accepted_ids":sorted(accepted),"counts":extra,
-            "identity_revision":IDENTITY,"identity":list(identity.values()),"provenance":provenance}
+            "identity_revision":IDENTITY,"identity":list(identity.values()),"provenance":provenance,"macro":macro}
 
 def observe_member(repo,get=get_json,fetch=get_bytes):
     # Resolve current main through provider, not a cached event SHA.

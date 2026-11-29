@@ -7,7 +7,7 @@ import unittest
 import zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows,history_windows
+from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows,history_windows,play_macro
 from pace import summarize
 
 SHA="1"*40
@@ -165,5 +165,51 @@ class AdmEvidenceTest(unittest.TestCase):
         data=history_windows([a,b,c])
         self.assertEqual(sum(w["repository"]==SIM for w in data),1)
         self.assertEqual(sum(w["repository"]==PLAY for w in data),2)
+
+
+    def test_macro_legacy_is_lower_bound_not_global_zero(self):
+        row=project(PLAY,SHA,payload(PLAY),{})
+        self.assertEqual(row["macro"]["confirmed_minimum"],1)
+        self.assertIsNone(row["macro"]["certified"])
+        self.assertEqual(row["macro"]["denominator"],40500)
+        sim=project(SIM,SHA,payload(SIM),{})
+        self.assertIsNone(sim["macro"]["denominator"])
+        self.assertEqual(sim["macro"]["inventory_observed"],2)
+
+    def macro_fixture(self):
+        queue=payload(PLAY)["qa-rdg-work-queue.json"]
+        subs=[]
+        for n in range(90):
+            cells=[]
+            for mode in ("clasificar","quiz","construir"):
+                for level,target in (("principiante",30),("intermedio",50),("avanzado",70)):
+                    cells.append({"mode":mode,"level":level,"target":target,"technical_records":target,
+                                  "selected":target if n==0 else 0,"confirmed_minimum":int(n==0 and not cells),
+                                  "status":"OBSERVED" if n==0 else "UNKNOWN"})
+            subs.append({"area":"fixture","topic":"fixture","subtopic":str(n),"block_id":SCOPE if n==0 else None,
+                         "phase":"P2" if n==0 else "UNKNOWN","rdg_status":"RDG_READY" if n==0 else "UNKNOWN",
+                         "target":450,"status":"OBSERVED" if n==0 else "UNKNOWN","confirmed_minimum":int(n==0),
+                         "certified":1 if n==0 else None,"cells":cells})
+        queue["macro"]={"schema":1,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","denominator":40500,
+                        "subtopic_target":90,"subtopics_observed":1,"status":"UNKNOWN","certified":None,
+                        "confirmed_minimum":1,"remaining":None,"remaining_upper_bound":40499,"subtopics":subs}
+        return queue
+
+    def test_macro_real_shape_reconciles_local_index(self):
+        queue=self.macro_fixture()
+        result=play_macro(queue,["p0"])
+        self.assertEqual(result["confirmed_minimum"],1)
+        self.assertEqual(result["subtopics_observed"],1)
+        self.assertIsNone(result["percentage"])
+
+    def test_macro_rejects_inflation_shortened_denominator_and_unobserved_pass(self):
+        for alter in (lambda q:q["macro"].update(denominator=450),
+                      lambda q:q["macro"]["subtopics"].pop(),
+                      lambda q:q["macro"].update(confirmed_minimum=2),
+                      lambda q:q["macro"]["subtopics"][1]["cells"][0].update(confirmed_minimum=1),
+                      lambda q:q["macro"]["subtopics"][0]["cells"][0].update(confirmed_minimum=2),
+                      lambda q:q["macro"]["subtopics"][1].update(subtopic="0")):
+            queue=self.macro_fixture();alter(queue)
+            with self.subTest(alter=alter),self.assertRaises(ValueError):play_macro(queue,["p0"])
 
 if __name__=="__main__":unittest.main()

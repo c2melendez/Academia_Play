@@ -63,7 +63,7 @@ jobs:
           python - <<'PY'
           import json
           r=json.load(open("stem-adm-observation.json"))
-          print("STEM_ADM_OBSERVATION "+json.dumps({"observed_at":r["observed_at"],"members":{k:{"checkout":v["checkout"],"denominator":v["denominator"],"accepted":len(v["accepted_ids"]),"counts":v["counts"],"provenance":v["provenance"]} for k,v in r["members"].items()},"errors":r["errors"],"exact_matches":None if r["pair_screen"] is None else {k:len(v) for k,v in r["pair_screen"]["matches"].items()}},ensure_ascii=False))
+          print("STEM_ADM_OBSERVATION "+json.dumps({"observed_at":r["observed_at"],"members":{k:{"checkout":v["checkout"],"denominator":v["denominator"],"accepted":len(v["accepted_ids"]),"counts":v["counts"],"macro":{k:x for k,x in v["macro"].items() if k!="subtopics"},"provenance":v["provenance"]} for k,v in r["members"].items()},"errors":r["errors"],"exact_matches":None if r["pair_screen"] is None else {k:len(v) for k,v in r["pair_screen"]["matches"].items()}},ensure_ascii=False))
           PY
       - name: Preserve advisory ADM observation
         if: ${{ always() && hashFiles('stem-adm-observation.json') != '' }}
