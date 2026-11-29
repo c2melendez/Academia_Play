@@ -1,4 +1,4 @@
-# Prompt maestro STEM-01–08 — ejecución coordinada v1.1
+# Prompt maestro STEM-01–08 — ejecución coordinada v1.2
 Norma operativa complementaria de los sistemas vigentes. Activación: CONTINUAR/AVANZA significa recuperar, ejecutar, verificar, reparar, integrar si procede y continuar, no emitir un plan. El propietario establece tres unidades de ejecución, no cinco certificaciones aisladas:
 - SCI: Precision Lab Lite + Plus, un producto con dos implementaciones y contratos nativos.
 - ADM: Academia PHUMA Play (desafio-gramatical) + Academia PAA + PHUMA (academia-paa-phuma), un itinerario de preparación y simulación con bancos independientes.
