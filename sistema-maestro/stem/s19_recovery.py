@@ -32,6 +32,18 @@ def owner(name):
 def digest_ids(ids):
     return hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()
 
+def cancelled_observation(pr, run, head):
+    """Preserve a cancelled S19 attempt as incomplete evidence, never UNKNOWN/PASS."""
+    need(run.get("status")=="completed" and run.get("conclusion")=="cancelled","invalid cancelled S19 run")
+    attempt=run.get("run_attempt")
+    need(type(attempt) is int and attempt>=1,"invalid cancelled S19 attempt")
+    return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+            "status":"REVIEW_REQUIRED","repository":REPO,"pr":PR,
+            "run_id":run["id"],"latest_attempt":attempt,"pr_head":head,
+            "failure_classification":"CANCELLED_NO_FINAL_RECEIPT",
+            "acceptance":"REVIEW_REQUIRED","baseline_comparable":None,
+            "limits":"La ejecución fue cancelada; no hay recibo final por mutante, artefacto backend ni base válida para PASS, REUSE o planificación residual."}
+
 def residual_plan(preflight,reports,chunk_size=400):
     need(type(chunk_size) is int and 1<=chunk_size<=400,"invalid bounded plan size")
     need(preflight.get("acceptance")=="PREFLIGHT_ONLY","invalid preflight authority")
@@ -79,6 +91,8 @@ def get_observation(get=get_json,fetch=get_bytes):
     runs=[r for r in page["workflow_runs"] if r.get("path","").split("@",1)[0]==WORKFLOW and r["head_sha"]==head and any(p["number"]==PR for p in r.get("pull_requests",[]))]
     need(runs,"no S19 run for current PR head")
     r=max(runs,key=lambda x:(x["created_at"],x["id"]));run=r["id"];attempt=r["run_attempt"]
+    if r["status"]=="completed" and r["conclusion"]=="cancelled":
+        return cancelled_observation(pr,r,head)
     need(r["status"]=="completed" and r["conclusion"]=="failure" and attempt>=2,"S19 is not a completed repeated failure")
     # Attempt 1 generated the retained evidence. The latest attempt proves the
     # parsing failure still persists; it is not a new six-shard execution.
