@@ -58,7 +58,7 @@ class BrowserM1(unittest.TestCase):
         expect(self.page.locator("#review-title")).to_contain_text(f)
         expect(self.page.locator("#activity")).to_be_enabled()
         expect(self.page.locator("#worked")).to_be_hidden()
-        expect(self.page.locator("#activity option")).to_have_count(12 if f=="F07" else 10 if f in ("F02","F06") else 7)
+        expect(self.page.locator("#activity option")).to_have_count({"F02":10,"F03":7,"F04":7,"F05":8,"F06":13,"F07":12}[f])
 
     def predict(self,key,count):
         self.page.locator('input[name="prediction-choice"]').nth(key).check()
@@ -163,7 +163,7 @@ class BrowserM1(unittest.TestCase):
           const formative=await (await post('/api/m1/assess',{item_id:'m1-f02-c-3',answer:2,reason_choice:2})).json();
           return {catalog,review,forbidden:forbidden.status,formative};
         }""")
-        self.assertEqual(len(result["catalog"]["items"]),53)
+        self.assertEqual(len(result["catalog"]["items"]),57)
         self.assertTrue(all(i["stage"]!="E" and "expected" not in i and "correct_reason" not in i for i in result["catalog"]["items"]))
         self.assertNotIn("rows",result["review"])
         self.assertNotIn("correct",result["review"])
@@ -184,14 +184,14 @@ class BrowserM1(unittest.TestCase):
     def test_persistent_progress(self):
         self.family("F04")
         self.submit("m1-f04-c-3",["2x^2+7x-15"],2)
-        expect(self.page.locator("#progress")).to_contain_text("1 de 53")
+        expect(self.page.locator("#progress")).to_contain_text("1 de 57")
         self.page.reload()
-        expect(self.page.locator("#progress")).to_contain_text("1 de 53")
+        expect(self.page.locator("#progress")).to_contain_text("1 de 57")
         other=self.browser.new_context()
         self.addCleanup(other.close)
         page=other.new_page()
         page.goto(self.url)
-        expect(page.locator("#progress")).to_contain_text("0 de 53")
+        expect(page.locator("#progress")).to_contain_text("0 de 57")
 
     def test_exam_reload_and_deferred_review(self):
         self.page.locator("#start-exam").click()
