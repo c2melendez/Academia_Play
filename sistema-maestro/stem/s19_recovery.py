@@ -36,7 +36,8 @@ def cancelled_observation(pr, run, head):
     """Preserve a cancelled S19 attempt as incomplete evidence, never UNKNOWN/PASS."""
     need(run.get("status")=="completed" and run.get("conclusion")=="cancelled","invalid cancelled S19 run")
     attempt=run.get("run_attempt")
-    need(type(attempt) is int and attempt>=1,"invalid cancelled S19 attempt")
+    need(SHA.fullmatch(head) and type(run.get("id")) is int and run["id"]>0
+         and type(attempt) is int and attempt>=1,"invalid cancelled S19 identity")
     return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
             "status":"REVIEW_REQUIRED","repository":REPO,"pr":PR,
             "run_id":run["id"],"latest_attempt":attempt,"pr_head":head,
