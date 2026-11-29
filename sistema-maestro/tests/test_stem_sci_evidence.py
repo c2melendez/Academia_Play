@@ -8,7 +8,7 @@ import unittest
 import zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from sci_evidence import manifest_index,verify_report,capture,KEYS,SCI_REPOS,parse_matrix_rows,read_matrix_inventory
+from sci_evidence import manifest_index,verify_report,capture,KEYS,SCI_REPOS,parse_matrix_rows,read_matrix_inventory,compare_diagnostics,latest_current_run,current_head_observation
 
 class SciEvidenceTests(unittest.TestCase):
     def fixture(self):
@@ -110,3 +110,36 @@ class SciEvidenceTests(unittest.TestCase):
         r=parse_matrix_rows((primary+heading+template.replace("Canal","Other")).encode(),"IN625")
         self.assertEqual(r["source_case_candidate_rows"],2)
         self.assertEqual(r["unresolved_duplicate_or_template_ids"],["EN-EX-01"])
+
+    def test_current_native_report_without_ledger_is_diagnostic_only(self):
+        args=self.fixture()
+        args[4]=None
+        row=verify_report(*args)
+        self.assertEqual(row["certification_pass_count"],0)
+        self.assertEqual(len(row["per_id"]),324)
+        args[0]["counts"]["FAIL_OBSERVED"]=0
+        with self.assertRaises(ValueError):verify_report(*args)
+
+    def test_diagnostic_transitions_require_identical_source_cohort(self):
+        old=verify_report(*self.fixture())
+        new=json.loads(json.dumps(old))
+        new["per_id"]["case-0"]["observation"]="REVIEW_TEST_OK"
+        d=compare_diagnostics(old,new,list(old["per_id"]))
+        self.assertEqual(d["recovered_from_failure"],["case-0"])
+        self.assertIsNone(d["certification_pass_delta"])
+        new["per_id"]["case-0"]["fixture_row_sha256"]="c"*64
+        with self.assertRaises(ValueError):compare_diagnostics(old,new,list(old["per_id"]))
+        with self.assertRaises(ValueError):compare_diagnostics(old,old,["case-0"])
+
+    def test_latest_current_run_never_falls_back_to_success_or_pr(self):
+        head="a"*40
+        template={"head_sha":head,"head_branch":"qa/syntax-audit-in625-a1","event":"push","path":".github/workflows/certification-tr324-v2.yml"}
+        runs=[dict(template,id=1,created_at="2026-11-29T01:00:00Z",status="completed",conclusion="success"),
+              dict(template,id=2,created_at="2026-11-29T02:00:00Z",status="in_progress"),
+              dict(template,id=3,created_at="2026-11-29T03:00:00Z",status="completed",event="pull_request")]
+        get=lambda repo,path:{"total_count":len(runs),"workflow_runs":runs}
+        self.assertEqual(latest_current_run(SCI_REPOS[0],head,get)["id"],2)
+        r=current_head_observation(SCI_REPOS[0],head,{"execution_checkout":"b"*40},{},{},{},get,None)
+        self.assertEqual(r["status"],"CURRENT_RUN_PENDING")
+        self.assertFalse(r["certification_transfer"])
+        self.assertEqual(current_head_observation(SCI_REPOS[0],head,{"execution_checkout":"b"*40},{},{},{},lambda repo,path:{"total_count":0,"workflow_runs":[]},None)["status"],"NO_EXACT_HEAD_PUSH_OBSERVED")
