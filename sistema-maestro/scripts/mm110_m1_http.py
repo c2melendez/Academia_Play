@@ -17,6 +17,7 @@ class Server(HTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     timeout=5
+    session_cookie="m1"
     def log_message(self,*args):
         pass
     def send_data(self,status,data,kind="application/json",token=None):
@@ -28,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("Content-Security-Policy","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
         if token:
-            self.send_header("Set-Cookie","m1="+token+"; HttpOnly; SameSite=Strict; Path=/; Max-Age="+str(SESSION_TTL))
+            self.send_header("Set-Cookie",self.session_cookie+"="+token+"; HttpOnly; SameSite=Strict; Path=/; Max-Age="+str(SESSION_TTL))
         self.end_headers()
         self.wfile.write(raw)
     def host_ok(self):
@@ -36,7 +37,7 @@ class Handler(BaseHTTPRequestHandler):
     def learner(self):
         cookie=SimpleCookie()
         cookie.load(self.headers.get("Cookie",""))
-        return self.server.store.learner_for_token(cookie["m1"].value) if "m1" in cookie else None
+        return self.server.store.learner_for_token(cookie[self.session_cookie].value) if self.session_cookie in cookie else None
     def do_GET(self):
         if not self.host_ok():
             return self.send_data(403,{"error":"host"})

@@ -1,0 +1,80 @@
+"""F08 loopback-only pilot; shared M1 transport guards, separate cookie and progress."""
+import json
+from pathlib import Path
+from http.server import HTTPServer
+from mm110_m1_http import Handler as BaseHandler
+from mm110_m2_f08 import Store
+
+PAGE=Path(__file__).resolve().parents[1]/"pilot/mm110_m2_f08.html"
+
+class Handler(BaseHandler):
+    session_cookie="m2f08"
+    def do_GET(self):
+        if not self.host_ok():
+            return self.send_data(403,{"error":"host"})
+        if self.path in ("/","/m2-f08"):
+            return self.send_data(200,PAGE.read_bytes(),"text/html")
+        learner=self.learner()
+        if not learner:
+            return self.send_data(401,{"error":"session required"})
+        if self.path=="/api/f08/active":
+            return self.send_data(200,self.server.store.active(learner))
+        if self.path=="/api/f08/progress":
+            return self.send_data(200,self.server.store.progress(learner))
+        return self.send_data(404,{"error":"not found"})
+    def do_POST(self):
+        if not self.host_ok() or self.headers.get_all("Origin",[])!=["http://127.0.0.1:"+str(self.server.server_port)]:
+            return self.send_data(403,{"error":"origin"})
+        if self.headers.get_content_type()!="application/json":
+            return self.send_data(415,{"error":"JSON required"})
+        try:
+            lengths=self.headers.get_all("Content-Length",[])
+            if len(lengths)!=1 or self.headers.get("Transfer-Encoding") is not None:
+                raise ValueError("framing")
+            n=int(lengths[0])
+            if not 0<n<=4096:
+                raise ValueError("length")
+            raw=self.rfile.read(n)
+            if len(raw)!=n:
+                raise ValueError("body")
+            data=json.loads(raw)
+            if not isinstance(data,dict):
+                raise ValueError("object")
+            store=self.server.store
+            learner=self.learner()
+            if self.path=="/api/f08/session" and not data:
+                if learner:
+                    return self.send_data(200,{"status":"session active"})
+                token=store.create_token()
+                return self.send_data(201,{"status":"session active"},token=token) if token else self.send_data(503,{"error":"session limit"})
+            if not learner:
+                return self.send_data(401,{"error":"session required"})
+            if self.path=="/api/f08/start" and not data:
+                result=store.start(learner)
+            elif self.path=="/api/f08/submit" and set(data)=={"attempt_id","exclusions","reason"}:
+                result=store.submit(learner,data["attempt_id"],data["exclusions"],data["reason"])
+            else:
+                return self.send_data(404,{"error":"not found"})
+            return self.send_data(200,result)
+        except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
+            return self.send_data(400,{"error":"invalid request"})
+        except TimeoutError:
+            return self.send_data(408,{"error":"timeout"})
+        except Exception:
+            return self.send_data(500,{"error":"internal failure"})
+
+class Server(HTTPServer):
+    def __init__(self,address,store):
+        if address[0]!="127.0.0.1":
+            raise ValueError("loopback only")
+        self.store=store
+        super().__init__(address,Handler)
+
+if __name__=="__main__":
+    import argparse
+    p=argparse.ArgumentParser()
+    p.add_argument("--port",type=int,default=8767)
+    p.add_argument("--db",required=True)
+    args=p.parse_args()
+    with Server(("127.0.0.1",args.port),Store(args.db)) as server:
+        server.serve_forever()
