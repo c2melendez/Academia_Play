@@ -5,6 +5,7 @@ student traffic before adding a resource-limited worker protocol.
 """
 from fractions import Fraction
 import re
+from math import gcd
 from mm110_f01_oracle import (
     normalize, add, mul, Verdict, Invalid, Budget, MAX_DEGREE, MAX_BITS,
 )
@@ -115,4 +116,26 @@ def verify_classification(expression, claimed):
             else:
                 return Verdict("INCONCLUSIVE","UNSUPPORTED_CLASSIFICATION")
         return Verdict("VERIFIED","EXACT_CLASSIFICATION") if actual==positive else Verdict("REJECTED","INCORRECT_CLASSIFICATION")
+    return _guard(run)
+
+def verify_constant_factor(expression, factor, quotient):
+    """Greatest positive integer content of a nonzero integer polynomial.
+    This is a specified numeric common factor, not irreducibility over Q.
+    """
+    def run():
+        p=normalize(expression)
+        if not p or any(c.denominator!=1 for c in p.values()):
+            raise Invalid("nonzero integer polynomial required")
+        f=normalize(factor)
+        q=normalize(quotient)
+        if any(k!=0 for k in f):
+            raise Invalid("constant factor required")
+        content=0
+        for coefficient in p.values():
+            content=gcd(content,abs(coefficient.numerator))
+        if f.get(0,Fraction(0))!=content:
+            return Verdict("REJECTED","INCORRECT_NUMERIC_CONTENT")
+        if mul(f,q)!=p:
+            return Verdict("REJECTED","FACTOR_IDENTITY")
+        return Verdict("VERIFIED","EXACT_NUMERIC_CONTENT")
     return _guard(run)

@@ -14,8 +14,9 @@ if __name__ == "__main__":
 from mm110_f01_oracle import Verdict, MAX_LENGTH, MAX_DEGREE
 from mm110_f01_oracle_worker import TIMEOUT_SECONDS, MEMORY_BYTES, CPU_SECONDS
 
-OPERATIONS = {"degree":2, "coefficient":3, "division":4, "factor_product":2, "classification":2}
+OPERATIONS = {"degree":2, "coefficient":3, "division":4, "factor_product":2, "classification":2, "constant_factor":3}
 VALID = {
+    "constant_factor": {("VERIFIED","EXACT_NUMERIC_CONTENT"),("REJECTED","INCORRECT_NUMERIC_CONTENT"),("REJECTED","FACTOR_IDENTITY")},
     "classification": {("VERIFIED","EXACT_CLASSIFICATION"),("REJECTED","INCORRECT_CLASSIFICATION"),("INCONCLUSIVE","UNSUPPORTED_CLASSIFICATION")},
     "degree": {("VERIFIED","EXACT_DEGREE"),("REJECTED","INCORRECT_DEGREE")},
     "coefficient": {("VERIFIED","EXACT_COEFFICIENT"),("REJECTED","INCORRECT_COEFFICIENT")},
@@ -52,7 +53,7 @@ def _validate(operation,args):
         if exponent>MAX_DEGREE:
             return _budget()
         expressions = [expression,claimed]
-    elif operation in ("division","classification"):
+    elif operation in ("division","classification","constant_factor"):
         expressions = args
     else:
         expression,factors = args
@@ -96,9 +97,9 @@ def main():
     resource.setrlimit(resource.RLIMIT_CPU,(CPU_SECONDS,CPU_SECONDS))
     resource.setrlimit(resource.RLIMIT_AS,(MEMORY_BYTES,MEMORY_BYTES))
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
-    from mm110_polynomial_checks import verify_degree,verify_coefficient,verify_division,verify_factor_product,verify_classification
+    from mm110_polynomial_checks import verify_degree,verify_coefficient,verify_division,verify_factor_product,verify_classification,verify_constant_factor
     dispatch = {"degree":verify_degree,"coefficient":verify_coefficient,
-                "division":verify_division,"factor_product":verify_factor_product,"classification":verify_classification}
+                "division":verify_division,"factor_product":verify_factor_product,"classification":verify_classification,"constant_factor":verify_constant_factor}
     raw = sys.stdin.read(MAX_PAYLOAD+1)
     if len(raw)>MAX_PAYLOAD:
         verdict = _budget()

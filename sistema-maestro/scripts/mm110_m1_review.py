@@ -22,13 +22,25 @@ ORGANIZERS = {
  "expression":"(x² + 1) ÷ (x − 1)","question":"¿Por qué termina la división con residuo 2?","choices":["Su grado es menor que el del divisor","El divisor es cero","El residuo debe ser igual al cociente"],"correct":0,"feedback":"El cociente es x + 1 y el residuo 2 tiene grado 0, menor que 1."},
 }
 
+REVIEW_ORGANIZERS = {**ORGANIZERS, "F07-synthetic": {
+    "title":"División sintética",
+    "rule":"Para un divisor x−a, organiza todos los coeficientes desde el grado mayor hasta cero. Baja el primero y multiplica cada resultado por a antes de sumar el siguiente coeficiente. El último valor es el residuo.",
+    "columns":["Coeficiente de P","Producto por a=2","Suma"],
+    "rows":[["2","—","2"],["0","4","4"],["−5","8","3"],["3","6","9"]],
+    "expression":"(2x³ − 5x + 3) ÷ (x − 2)",
+    "question":"¿Qué coeficiente debe ocupar la segunda columna del arreglo de entrada?",
+    "choices":["−5","0","2"],
+    "correct":1,
+    "feedback":"Falta el término x², así que su coeficiente es 0. El cociente es 2x²+4x+3 y el residuo es 9. Esta regla no se aplica directamente a un divisor de grado dos."
+}}
+
 def get_organizer(family):
     """Return a fresh public formative representation, not private answer keys."""
-    item=deepcopy(ORGANIZERS[family])
+    item=deepcopy(REVIEW_ORGANIZERS[family])
     return {k:v for k,v in item.items() if k not in ("correct","feedback")}
 
 def check_prediction(family, choice):
-    item=ORGANIZERS[family]
+    item=REVIEW_ORGANIZERS[family]
     if type(choice) is not int or not 0<=choice<len(item["choices"]):
         raise ValueError("invalid choice")
     return {"correct":choice==item["correct"],"feedback":item["feedback"],

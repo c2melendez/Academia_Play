@@ -5,7 +5,7 @@ from mm110_pilot_page import render_pilot_page
 from http.cookies import SimpleCookie
 from mm110_m1_store import Store, SESSION_TTL
 from http.server import HTTPServer, BaseHTTPRequestHandler
-from mm110_m1_review import ORGANIZERS, get_organizer, check_prediction
+from mm110_m1_review import ORGANIZERS, REVIEW_ORGANIZERS, get_organizer, check_prediction
 from mm110_m1_activities import ITEMS, INDEX, public_item
 
 class Server(HTTPServer):
@@ -72,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
                 "items":[public_item(i["id"]) for i in ITEMS if i["stage"]!="E"]})
         if self.path.startswith("/api/m1/review/"):
             family=self.path.split("/")[-1]
-            if family in ORGANIZERS:
+            if family in REVIEW_ORGANIZERS:
                 data=get_organizer(family)
                 # Prediction before worked table reveal.
                 data.pop("rows",None)

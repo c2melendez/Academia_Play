@@ -213,7 +213,7 @@
     {
       "objective_id": "mm110-f06",
       "course_id": "unah-mm110",
-      "description": "Encontrar dos factores no constantes sobre Q y comprobar el producto, sin inferir irreducibilidad.",
+      "description": "Encontrar dos factores no constantes sobre Q y comprobar el producto, sin inferir irreducibilidad. Extraer el máximo factor común entero positivo de los coeficientes de un polinomio entero, sin inferir irreducibilidad.",
       "prerequisite_ids": [
         "mm110-f04",
         "mm110-f05"
@@ -234,7 +234,7 @@
     {
       "objective_id": "mm110-f07",
       "course_id": "unah-mm110",
-      "description": "Obtener cociente y residuo reducidos y comprobar la identidad de división y grado del residuo. Justificar el teorema del residuo y del factor para divisores x−a.",
+      "description": "Obtener cociente y residuo reducidos y comprobar la identidad de división y grado del residuo. Justificar el teorema del residuo y del factor para divisores x−a. Aplicar división sintética cuando el divisor es x−a.",
       "prerequisite_ids": [
         "mm110-f03",
         "mm110-f04"
@@ -288,7 +288,7 @@
       ],
       "has_negative": true,
       "has_inconclusive": true,
-      "domain_policy": "Polinomios univariados sobre Q, igualdad sobre R; grado del cero indefinido; producto de dos factores no constantes no prueba irreducibilidad; divisor no nulo y residuo de grado menor o cero. Clasificación acotada: gramática polinómica exacta y formas negativas explícitas; sintaxis no soportada INCONCLUSIVE.",
+      "domain_policy": "Polinomios univariados sobre Q, igualdad sobre R; grado del cero indefinido; producto de dos factores no constantes no prueba irreducibilidad; divisor no nulo y residuo de grado menor o cero. Clasificación acotada: gramática polinómica exacta y formas negativas explícitas; sintaxis no soportada INCONCLUSIVE. Factor común numérico: MCD positivo de coeficientes enteros de polinomio no nulo, comprobación exacta de producto.",
       "tolerance_policy": "Racional exacto, sin muestreo",
       "runtime_isolation": "PROCESS_LIMITED"
     }
@@ -1660,6 +1660,27 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m1-f06-reserve-t-2"
+        },
+        {
+          "variant_id": "m1-f06-c-content-positive-variant",
+          "family": "numeric-content",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-c-content-positive"
+        },
+        {
+          "variant_id": "m1-f06-c-content-negative-variant",
+          "family": "numeric-content",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-c-content-negative"
+        },
+        {
+          "variant_id": "m1-f06-c-content-one-variant",
+          "family": "numeric-content",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-c-content-one"
         }
       ],
       "mode_item_ids": {
@@ -1676,7 +1697,10 @@
           "m1-f06-reserve-c2-1",
           "m1-f06-reserve-c2-2",
           "m1-f06-reserve-t-1",
-          "m1-f06-reserve-t-2"
+          "m1-f06-reserve-t-2",
+          "m1-f06-c-content-positive",
+          "m1-f06-c-content-negative",
+          "m1-f06-c-content-one"
         ],
         "practice_tutor": [
           "m1-f06-a-1",
@@ -1685,7 +1709,10 @@
           "m1-f06-c-4",
           "m1-f06-t-5",
           "m1-f06-t-v2",
-          "m1-f06-t-v3"
+          "m1-f06-t-v3",
+          "m1-f06-c-content-positive",
+          "m1-f06-c-content-negative",
+          "m1-f06-c-content-one"
         ],
         "exam_preparation": [
           "m1-f06-e-6",
@@ -1877,6 +1904,20 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m1-f07-c-factor-nonzero"
+        },
+        {
+          "variant_id": "m1-f07-c-synthetic-missing-variant",
+          "family": "synthetic-division",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-c-synthetic-missing"
+        },
+        {
+          "variant_id": "m1-f07-c-synthetic-sign-variant",
+          "family": "synthetic-division",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-c-synthetic-sign"
         }
       ],
       "mode_item_ids": {
@@ -1896,7 +1937,9 @@
           "m1-f07-reserve-t-2",
           "m1-f07-c-remainder-value",
           "m1-f07-c-factor-zero",
-          "m1-f07-c-factor-nonzero"
+          "m1-f07-c-factor-nonzero",
+          "m1-f07-c-synthetic-missing",
+          "m1-f07-c-synthetic-sign"
         ],
         "practice_tutor": [
           "m1-f07-a-1",
@@ -1908,7 +1951,9 @@
           "m1-f07-t-v3",
           "m1-f07-c-remainder-value",
           "m1-f07-c-factor-zero",
-          "m1-f07-c-factor-nonzero"
+          "m1-f07-c-factor-nonzero",
+          "m1-f07-c-synthetic-missing",
+          "m1-f07-c-synthetic-sign"
         ],
         "exam_preparation": [
           "m1-f07-e-6",

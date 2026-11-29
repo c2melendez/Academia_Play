@@ -74,16 +74,21 @@ CASES = (
 ("m1-f07-c-remainder-value",["2x+5","6"],["2x+5","-6"]),
 ("m1-f07-c-factor-zero",["x^2-2x","0"],["x^2+2x","0"]),
 ("m1-f07-c-factor-nonzero",["3x-5","6"],["3x-5","0"]),
+("m1-f06-c-content-positive",["6","2x^2+3x+5"],["3","4x^2+6x+10"]),
+("m1-f06-c-content-negative",["5","-3x^3+5x"],["-5","3x^3-5x"]),
+("m1-f06-c-content-one",["1","7x^2-10x+3"],["1","7x^2+10x+3"]),
+("m1-f07-c-synthetic-missing",["3x^2+6x+8","17"],["3x^2+6x+8","-17"]),
+("m1-f07-c-synthetic-sign",["2x^2+x-1","-6"],["2x^2+x-1","6"]),
 
 )
 
 class M1BankTests(unittest.TestCase):
     def test_inventory(self):
-        self.assertEqual(len(ITEMS),66)
+        self.assertEqual(len(ITEMS),71)
         self.assertEqual(set(INDEX),{x[0] for x in CASES})
         for family in ("F02","F03","F04","F05","F06","F07"):
             self.assertEqual(Counter(i["stage"] for i in ITEMS if i["family"]==family),
-                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":5 if family=="F07" else 2,"T":3,"E":3}))
+                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":7 if family=="F07" else 5 if family=="F06" else 2,"T":3,"E":3}))
     def test_public_fields(self):
         for item in ITEMS:
             with self.subTest(id=item["id"]):
@@ -127,7 +132,7 @@ for item,correct,wrong in CASES:
 class M1ReasoningTests(unittest.TestCase):
     def test_all_items_reasoning(self):
         # Independently specified correct option indices for the current 60 items.
-        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2)
+        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2,0,1,2,0,1)
         self.assertEqual(len(keys),len(CASES))
         for (item,correct,wrong),key in zip(CASES,keys):
             with self.subTest(item=item):
@@ -173,3 +178,16 @@ class ClassificationBoundaryTests(unittest.TestCase):
         ]:
             with self.subTest(expression=expression):
                 self.assertEqual(verify_isolated("classification",expression,claim).status,status)
+
+    def test_numeric_content_boundary(self):
+        from mm110_polynomial_worker import verify_isolated
+        for expression, factor, quotient, status in [
+            ("12x^2+18x+30","6","2x^2+3x+5","VERIFIED"),
+            ("12x^2+18x+30","3","4x^2+6x+10","REJECTED"),
+            ("12x^2+18x+30","x","1","REJECTED"),
+            ("0","1","0","REJECTED"),
+            ("1/2x+1","1","1/2x+1","REJECTED"),
+            ("x^17","1","x^17","INCONCLUSIVE"),
+        ]:
+            with self.subTest(expression=expression,factor=factor):
+                self.assertEqual(verify_isolated("constant_factor",expression,factor,quotient).status,status)

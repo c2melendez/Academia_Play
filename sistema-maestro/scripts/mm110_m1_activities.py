@@ -68,6 +68,13 @@ def _assess_math(i,answer):
         if isinstance(answer,str) and "x" in answer:
             return invalid
         return verify_isolated(op,*args,answer)
+    if op=="constant_factor":
+        if not isinstance(answer,(list,tuple)) or len(answer)!=2:
+            return invalid
+        v=verify_isolated(op,*args,*answer)
+        if v.status=="VERIFIED" and not reduced_form(answer[1]):
+            return Verdict("REJECTED","REQUIRED_REDUCED_FORM")
+        return v
     if op=="factor_product":
         if not isinstance(answer,(list,tuple)) or len(answer)!=2:
             return invalid

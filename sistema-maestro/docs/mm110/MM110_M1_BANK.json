@@ -1347,6 +1347,123 @@
       "correct_reason": 2,
       "explanation": "P(−1)=3+2+1=6. La identidad P=(x+1)(3x−5)+6 verifica el residuo; no es una división exacta.",
       "supplemental": true
+    },
+    {
+      "id": "m1-f06-c-content-positive",
+      "family": "F06",
+      "stage": "C",
+      "operation": "constant_factor",
+      "arguments": [
+        "12x^2+18x+30"
+      ],
+      "expected": [
+        "6",
+        "2x^2+3x+5"
+      ],
+      "prompt": "Extrae el máximo factor común entero positivo de los coeficientes de 12x²+18x+30. Escribe el factor y el polinomio reducido.",
+      "reasoning_prompt": "¿Por qué 6 es el factor numérico máximo?",
+      "choices": [
+        "Es el MCD de 12, 18 y 30.",
+        "Es el menor coeficiente de los términos.",
+        "Se obtiene sumando los coeficientes."
+      ],
+      "correct_reason": 0,
+      "explanation": "El MCD de 12, 18 y 30 es 6. Dividir cada coeficiente da 2x²+3x+5. El producto recupera el polinomio; no se está afirmando irreducibilidad.",
+      "supplemental": true
+    },
+    {
+      "id": "m1-f06-c-content-negative",
+      "family": "F06",
+      "stage": "C",
+      "operation": "constant_factor",
+      "arguments": [
+        "-15x^3+25x"
+      ],
+      "expected": [
+        "5",
+        "-3x^3+5x"
+      ],
+      "prompt": "Extrae el máximo factor común entero positivo de los coeficientes de −15x³+25x. Escribe el factor y el polinomio reducido.",
+      "reasoning_prompt": "¿Qué ocurre con los signos?",
+      "choices": [
+        "Se cambian todos los signos al extraer un factor positivo.",
+        "El MCD es 5 y cada cociente conserva el signo original.",
+        "Se debe elegir −5 porque hay un término negativo."
+      ],
+      "correct_reason": 1,
+      "explanation": "MCD(15,25)=5. Como el factor pedido es positivo, el cociente conserva los signos: −3x³+5x. Todavía puede existir un factor variable.",
+      "supplemental": true
+    },
+    {
+      "id": "m1-f06-c-content-one",
+      "family": "F06",
+      "stage": "C",
+      "operation": "constant_factor",
+      "arguments": [
+        "7x^2-10x+3"
+      ],
+      "expected": [
+        "1",
+        "7x^2-10x+3"
+      ],
+      "prompt": "Determina el máximo factor común entero positivo de los coeficientes de 7x²−10x+3. Escribe el factor y el polinomio reducido.",
+      "reasoning_prompt": "¿Qué significa que el MCD sea 1?",
+      "choices": [
+        "El polinomio no puede factorizarse de ninguna manera.",
+        "El polinomio tiene grado 1.",
+        "No existe factor entero común mayor que 1, pero podrían existir factores polinómicos."
+      ],
+      "correct_reason": 2,
+      "explanation": "MCD(7,10,3)=1. Eso solo describe el factor común numérico. De hecho, el polinomio puede escribirse como (7x−3)(x−1).",
+      "supplemental": true
+    },
+    {
+      "id": "m1-f07-c-synthetic-missing",
+      "family": "F07",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "3x^3-4x+1",
+        "x-2"
+      ],
+      "expected": [
+        "3x^2+6x+8",
+        "17"
+      ],
+      "prompt": "Usa división sintética para dividir 3x³−4x+1 entre x−2. Escribe cociente y residuo reducidos.",
+      "reasoning_prompt": "¿Qué lista inicial de coeficientes conserva el orden?",
+      "choices": [
+        "3, 0, −4, 1",
+        "3, −4, 1",
+        "3, 4, 1, 0"
+      ],
+      "correct_reason": 0,
+      "explanation": "Se incluye cero para x². Con a=2, baja 3, multiplica y suma: 6, 8 y 17. El cociente es 3x²+6x+8; el residuo 17 coincide con P(2).",
+      "supplemental": true
+    },
+    {
+      "id": "m1-f07-c-synthetic-sign",
+      "family": "F07",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "2x^3+3x^2-7",
+        "x+1"
+      ],
+      "expected": [
+        "2x^2+x-1",
+        "-6"
+      ],
+      "prompt": "Usa división sintética para dividir 2x³+3x²−7 entre x+1. Escribe cociente y residuo reducidos.",
+      "reasoning_prompt": "¿Qué número se utiliza en la columna de multiplicación?",
+      "choices": [
+        "1, porque el divisor contiene +1.",
+        "−1, porque x+1=x−(−1).",
+        "−7, porque es el término constante."
+      ],
+      "correct_reason": 1,
+      "explanation": "Usa a=−1 y coeficientes 2,3,0,−7. Baja 2 y multiplica y suma: 1,−1,−6. El residuo es P(−1)=−6.",
+      "supplemental": true
     }
   ]
 }
