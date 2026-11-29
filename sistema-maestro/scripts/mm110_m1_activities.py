@@ -60,6 +60,8 @@ def _assess_math(i,answer):
         if v.status=="VERIFIED" and not reduced_form(answer):
             return Verdict("REJECTED","REQUIRED_REDUCED_FORM")
         return v
+    if op=="classification":
+        return verify_isolated(op,*args,answer)
     if op=="degree":
         return verify_isolated(op,*args,answer)
     if op=="coefficient":

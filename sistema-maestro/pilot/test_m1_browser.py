@@ -58,7 +58,7 @@ class BrowserM1(unittest.TestCase):
         expect(self.page.locator("#review-title")).to_contain_text(f)
         expect(self.page.locator("#activity")).to_be_enabled()
         expect(self.page.locator("#worked")).to_be_hidden()
-        expect(self.page.locator("#activity option")).to_have_count(7)
+        expect(self.page.locator("#activity option")).to_have_count(10 if f in ("F02","F07") else 7)
 
     def predict(self,key,count):
         self.page.locator('input[name="prediction-choice"]').nth(key).check()
@@ -163,7 +163,7 @@ class BrowserM1(unittest.TestCase):
           const formative=await (await post('/api/m1/assess',{item_id:'m1-f02-c-3',answer:2,reason_choice:2})).json();
           return {catalog,review,forbidden:forbidden.status,formative};
         }""")
-        self.assertEqual(len(result["catalog"]["items"]),42)
+        self.assertEqual(len(result["catalog"]["items"]),48)
         self.assertTrue(all(i["stage"]!="E" and "expected" not in i and "correct_reason" not in i for i in result["catalog"]["items"]))
         self.assertNotIn("rows",result["review"])
         self.assertNotIn("correct",result["review"])
@@ -184,14 +184,14 @@ class BrowserM1(unittest.TestCase):
     def test_persistent_progress(self):
         self.family("F04")
         self.submit("m1-f04-c-3",["2x^2+7x-15"],2)
-        expect(self.page.locator("#progress")).to_contain_text("1 de 42")
+        expect(self.page.locator("#progress")).to_contain_text("1 de 48")
         self.page.reload()
-        expect(self.page.locator("#progress")).to_contain_text("1 de 42")
+        expect(self.page.locator("#progress")).to_contain_text("1 de 48")
         other=self.browser.new_context()
         self.addCleanup(other.close)
         page=other.new_page()
         page.goto(self.url)
-        expect(page.locator("#progress")).to_contain_text("0 de 42")
+        expect(page.locator("#progress")).to_contain_text("0 de 48")
 
     def test_exam_reload_and_deferred_review(self):
         self.page.locator("#start-exam").click()
@@ -359,3 +359,19 @@ class BrowserM1(unittest.TestCase):
 
     def test_reserved_f07(self):
         self.run_full_autonomous_family("F07")
+
+    def test_supplemental_polynomial_classification_and_remainder(self):
+        self.family("F02")
+        self.submit("m1-f02-b-class-hole",["sí"],2)
+        expect(self.page.locator("#result")).to_contain_text("Revisa el procedimiento")
+        self.submit("m1-f02-b-class-hole",["no"],2)
+        expect(self.page.locator("#result")).to_contain_text("Correcto.")
+        expect(self.page.locator("#result")).to_contain_text("no está definida en cero")
+        self.family("F07")
+        self.submit("m1-f07-c-remainder-value",["2x+5","6"],0)
+        expect(self.page.locator("#result")).to_contain_text("P(2)=6")
+        self.submit("m1-f07-c-factor-zero",["x^2-2x","0"],1)
+        expect(self.page.locator("#result")).to_contain_text("Correcto.")
+        self.audit("F07-factor-theorem")
+        self.page.locator("#practice-mode").select_option("guided")
+        expect(self.page.locator("#activity option")).to_have_count(1)

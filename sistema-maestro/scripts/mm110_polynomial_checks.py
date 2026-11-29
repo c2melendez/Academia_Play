@@ -4,6 +4,7 @@ Reuse the bounded F01 grammar. Do not expose these functions to untrusted
 student traffic before adding a resource-limited worker protocol.
 """
 from fractions import Fraction
+import re
 from mm110_f01_oracle import (
     normalize, add, mul, Verdict, Invalid, Budget, MAX_DEGREE, MAX_BITS,
 )
@@ -80,4 +81,38 @@ def verify_factor_product(expression, factors):
             product = mul(product, p)
         return (Verdict("VERIFIED", "EXACT_FACTOR_PRODUCT") if product == target
                 else Verdict("REJECTED", "FACTOR_IDENTITY"))
+    return _guard(run)
+
+def verify_classification(expression, claimed):
+    """Limited classification of displayed expressions on all R.
+    A successful exact polynomial parse is positive evidence. A small, explicit
+    set of valid rational/negative-power forms has a real excluded point.
+    Unsupported syntax or resource exhaustion is not evidence of nonpolynomiality.
+    """
+    def run():
+        if not isinstance(claimed,str):
+            raise Invalid("classification required")
+        claim=claimed.strip().casefold()
+        if claim in ("sí","si","polinomio"):
+            positive=True
+        elif claim in ("no","no polinomio"):
+            positive=False
+        else:
+            raise Invalid("classification required")
+        if not isinstance(expression,str):
+            raise Invalid("expression required")
+        try:
+            normalize(expression)
+            actual=True
+        except Invalid:
+            compact=re.sub(r"\s+","",expression)
+            # These are deliberately narrow, mathematically justified negative
+            # fixtures, not a general rational-function or radical parser.
+            if (re.fullmatch(r"x\^-[1-9][0-9]*",compact)
+                    or re.fullmatch(r"1/\(x[+-][0-9]+\)",compact)
+                    or compact=="x/x"):
+                actual=False
+            else:
+                return Verdict("INCONCLUSIVE","UNSUPPORTED_CLASSIFICATION")
+        return Verdict("VERIFIED","EXACT_CLASSIFICATION") if actual==positive else Verdict("REJECTED","INCORRECT_CLASSIFICATION")
     return _guard(run)

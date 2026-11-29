@@ -68,16 +68,22 @@ CASES = (
 ("m1-f07-t-v3",["2x^2+1","4"],["2x^2+1","5"]),
 ("m1-f07-e-v2",["x^2+2x","6"],["x^2-2x","6"]),
 ("m1-f07-e-v3",["0","x^2+3"],["1","x^2+3"]),
+("m1-f02-b-class-rational","sí","no"),
+("m1-f02-b-class-negative","no","sí"),
+("m1-f02-b-class-hole","no","sí"),
+("m1-f07-c-remainder-value",["2x+5","6"],["2x+5","-6"]),
+("m1-f07-c-factor-zero",["x^2-2x","0"],["x^2+2x","0"]),
+("m1-f07-c-factor-nonzero",["3x-5","6"],["3x-5","0"]),
 
 )
 
 class M1BankTests(unittest.TestCase):
     def test_inventory(self):
-        self.assertEqual(len(ITEMS),60)
+        self.assertEqual(len(ITEMS),66)
         self.assertEqual(set(INDEX),{x[0] for x in CASES})
         for family in ("F02","F03","F04","F05","F06","F07"):
             self.assertEqual(Counter(i["stage"] for i in ITEMS if i["family"]==family),
-                             Counter({"A":1,"B":1,"C":2,"T":3,"E":3}))
+                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":5 if family=="F07" else 2,"T":3,"E":3}))
     def test_public_fields(self):
         for item in ITEMS:
             with self.subTest(id=item["id"]):
@@ -121,7 +127,7 @@ for item,correct,wrong in CASES:
 class M1ReasoningTests(unittest.TestCase):
     def test_all_items_reasoning(self):
         # Independently specified correct option indices for the current 60 items.
-        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0)
+        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2)
         self.assertEqual(len(keys),len(CASES))
         for (item,correct,wrong),key in zip(CASES,keys):
             with self.subTest(item=item):
@@ -152,3 +158,18 @@ class M1ReasoningTests(unittest.TestCase):
     def test_retry_and_invalid_do_not_reveal_solution(self):
         self.assertEqual(assess("m1-f04-c-3","x"*257,2),{"status":"RETRY"})
         self.assertEqual(assess("m1-f02-a-1",True,0),{"status":"INVALID_INPUT"})
+
+class ClassificationBoundaryTests(unittest.TestCase):
+    def test_classification_is_not_parser_rejection(self):
+        from mm110_polynomial_worker import verify_isolated
+        for expression,claim,status in [
+            ("1/(x-2)","no","VERIFIED"),
+            ("x/x","sí","REJECTED"),
+            ("x^17","no","INCONCLUSIVE"),
+            ("sqrt(x)","no","INCONCLUSIVE"),
+            ("x+","no","INCONCLUSIVE"),
+            ("x^2","maybe","REJECTED"),
+            ("-3/5","sí","VERIFIED"),
+        ]:
+            with self.subTest(expression=expression):
+                self.assertEqual(verify_isolated("classification",expression,claim).status,status)

@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "2e4910f6f9d729275ed144f62fe56cceb7be517d",
-  "last_observed_at": "2026-11-29T06:49:57Z",
+  "repo_head_sha": "e60da89586bba461c23c9d8b30519b67f4c13e64",
+  "last_observed_at": "2026-11-29T06:57:33Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -35,11 +35,12 @@
     "CI 41e1c04: contract 45921695021 281 PASS; browser 45921694964 14 PASS; PostgreSQL 45921694935 5 PASS; logs inspected, 300 total. Generic polynomial worker verified, not M1 curriculum.",
     "CI 8da08a2: contract 46038114893 283 PASS; Chromium 46038114959 15 PASS; PostgreSQL local 46038114857 5 PASS; logs inspected. 303 total. Individual pending and recorded axe 23/21 checks, zero violations or incomplete.",
     "CI PR23 d076a0a7a19664316d0aa760c67b442d6ccb53ea; checkout e7c2196004cd7913f5b24c1e553968a771572835 same git tree 245fb52a5a58c1b5660ce38cc2be861956c4dcb1: contract 46234663064 436 tests SUCCESS; Chromium 46234663032 25 SUCCESS (F03 autonomous active/recovered 22 axe passes, complete 19, zero violations/incomplete); PostgreSQL QA 46234662999 5 SUCCESS; Render main fb3f437271d3da5606cc8cb8c6092409563a107c LIVE dep-dc5sgt5bedkc73f35q80, not curricular deploy. Evidence no transfer of certifications.",
-    "CI PR23 2e4910f6f9d729275ed144f62fe56cceb7be517d; checkout 384e9d3d82e5249c790355857bac1f29781b7784 same tree verified previously: contract 46234934851 436 OK; browser 46234934849 30 OK, all six reserved completions axe 19/0/0; PostgreSQL 46234934917 5 OK."
+    "CI PR23 2e4910f6f9d729275ed144f62fe56cceb7be517d; checkout 384e9d3d82e5249c790355857bac1f29781b7784 same tree verified previously: contract 46234934851 436 OK; browser 46234934849 30 OK, all six reserved completions axe 19/0/0; PostgreSQL 46234934917 5 OK.",
+    "CI PR23 e60da89586bba461c23c9d8b30519b67f4c13e64: contract 46235694676 438 OK and Chromium 46235694757 30 OK logs inspected; PostgreSQL 46235694702 SUCCESS provider. M1 manifest and local mastery projection, no curricular certification."
   ],
-  "next_action": "Verificar CI de incorporación de seis objetivos M1 al manifiesto y proyección local de dominio; cerrar brechas de cobertura F02 clasificación, F06 forma de factorización y F07 teoremas; conservar F01 y revisión docente/manual y G-DEPLOY pendientes. STEM-08 UNKNOWN/MEASURE hasta aceptación contractual.",
+  "next_action": "Verificar nueva cobertura complementaria F02 clasificación (dominio) y F07 residuo/factor, sin elevar la estimación de los slots originales a cobertura integral. Completar F06 alcance de forma/constantes, F07 división sintética y evaluación autónoma de las brechas antes de cerrar M1. STEM-08 MEASURE, sin ventanas comparables.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "fb3f437271d3da5606cc8cb8c6092409563a107c",
   "last_verified_deploy_at": "2026-11-29T06:38:50.991293Z",
-  "qa_ci_verified_sha": "2e4910f6f9d729275ed144f62fe56cceb7be517d"
+  "qa_ci_verified_sha": "e60da89586bba461c23c9d8b30519b67f4c13e64"
 }

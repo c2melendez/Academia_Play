@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 ORGANIZERS = {
- "F02": {"title":"Estructura y grado","rule":"Agrupa por exponente. El grado corresponde al mayor exponente cuyo coeficiente reducido no es cero.",
+ "F02": {"title":"Estructura y grado","rule":"Un polinomio en x tiene coeficientes constantes y exponentes enteros no negativos. Agrupa por exponente: el grado corresponde al mayor exponente cuyo coeficiente reducido no es cero. Una variable en un denominador puede excluir valores del dominio original.",
  "columns":["Exponente","Coeficientes","Suma"],"rows":[["3","4, -4","0"],["1","2","2"],["0","-1","-1"]],
  "expression":"4x³ − 4x³ + 2x − 1","question":"¿Qué exponente determina el grado después de reducir?","choices":["3","1","0"],"correct":1,"feedback":"Los cúbicos se cancelan. Queda 2x − 1, de grado 1."},
  "F03": {"title":"Suma y resta","rule":"Alinea los exponentes y distribuye el signo negativo a todo el sustraendo.",
@@ -17,7 +17,7 @@ ORGANIZERS = {
  "F06": {"title":"Factorización","rule":"Busca dos factores cuya expansión recupere todos los coeficientes del polinomio.",
  "columns":["Paso","Resultado"],"rows":[["Suma de constantes","−3 − 4 = −7"],["Producto de constantes","(−3)(−4) = 12"],["Producto de binomios","(x − 3)(x − 4)"]],
  "expression":"x² − 7x + 12","question":"¿Qué pareja de constantes permite factorizar en dos binomios mónicos?","choices":["3 y 4","−2 y −6","−3 y −4"],"correct":2,"feedback":"−3 y −4 suman −7 y su producto es 12."},
- "F07": {"title":"División polinómica","rule":"Divide el término principal, multiplica por el divisor y resta. Repite hasta que el residuo sea cero o de grado menor.",
+ "F07": {"title":"División polinómica","rule":"Divide el término principal, multiplica por el divisor y resta. Repite hasta que el residuo sea cero o de grado menor. Si P(x)=(x−a)Q(x)+r, entonces P(a)=r; x−a es factor exactamente cuando r=0.",
  "columns":["Paso","Cociente parcial","Resta"],"rows":[["1","x","x² + 1 − (x² − x) = x + 1"],["2","1","x + 1 − (x − 1) = 2"]],
  "expression":"(x² + 1) ÷ (x − 1)","question":"¿Por qué termina la división con residuo 2?","choices":["Su grado es menor que el del divisor","El divisor es cero","El residuo debe ser igual al cociente"],"correct":0,"feedback":"El cociente es x + 1 y el residuo 2 tiene grado 0, menor que 1."},
 }

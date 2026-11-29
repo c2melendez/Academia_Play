@@ -217,7 +217,7 @@ class Store:
     def _guided_view(s,family):
         if family not in FAMILIES or Store._active(s):
             raise ValueError("guided route unavailable")
-        pool=[i for i in ITEMS if i["family"]==family and i["stage"]!="E"]
+        pool=[i for i in ITEMS if i["family"]==family and i["stage"]!="E" and not i.get("supplemental")]
         done={a["item"] for a in s["attempts"].values()
               if a.get("guided") and a.get("result",{}).get("accepted")}
         for stage,required in (("A",1),("B",1),("C",2),("T",1)):

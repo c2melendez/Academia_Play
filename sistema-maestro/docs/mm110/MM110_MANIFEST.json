@@ -128,7 +128,7 @@
     {
       "objective_id": "mm110-f02",
       "course_id": "unah-mm110",
-      "description": "Determinar grado y coeficientes de un polinomio reducido, incluido el polinomio cero.",
+      "description": "Determinar grado y coeficientes de un polinomio reducido, incluido el polinomio cero. Distinguir polinomios de expresiones cuyo dominio original excluye valores reales.",
       "prerequisite_ids": [
         "mm110-f01"
       ],
@@ -234,7 +234,7 @@
     {
       "objective_id": "mm110-f07",
       "course_id": "unah-mm110",
-      "description": "Obtener cociente y residuo reducidos y comprobar la identidad de división y grado del residuo.",
+      "description": "Obtener cociente y residuo reducidos y comprobar la identidad de división y grado del residuo. Justificar el teorema del residuo y del factor para divisores x−a.",
       "prerequisite_ids": [
         "mm110-f03",
         "mm110-f04"
@@ -288,7 +288,7 @@
       ],
       "has_negative": true,
       "has_inconclusive": true,
-      "domain_policy": "Polinomios univariados sobre Q, igualdad sobre R; grado del cero indefinido; producto de dos factores no constantes no prueba irreducibilidad; divisor no nulo y residuo de grado menor o cero.",
+      "domain_policy": "Polinomios univariados sobre Q, igualdad sobre R; grado del cero indefinido; producto de dos factores no constantes no prueba irreducibilidad; divisor no nulo y residuo de grado menor o cero. Clasificación acotada: gramática polinómica exacta y formas negativas explícitas; sintaxis no soportada INCONCLUSIVE.",
       "tolerance_policy": "Racional exacto, sin muestreo",
       "runtime_isolation": "PROCESS_LIMITED"
     }
@@ -886,6 +886,27 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m1-f02-reserve-t-2"
+        },
+        {
+          "variant_id": "m1-f02-b-class-rational-variant",
+          "family": "classification-domain",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-b-class-rational"
+        },
+        {
+          "variant_id": "m1-f02-b-class-negative-variant",
+          "family": "classification-domain",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-b-class-negative"
+        },
+        {
+          "variant_id": "m1-f02-b-class-hole-variant",
+          "family": "classification-domain",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-b-class-hole"
         }
       ],
       "mode_item_ids": {
@@ -902,7 +923,10 @@
           "m1-f02-reserve-c2-1",
           "m1-f02-reserve-c2-2",
           "m1-f02-reserve-t-1",
-          "m1-f02-reserve-t-2"
+          "m1-f02-reserve-t-2",
+          "m1-f02-b-class-rational",
+          "m1-f02-b-class-negative",
+          "m1-f02-b-class-hole"
         ],
         "practice_tutor": [
           "m1-f02-a-1",
@@ -911,7 +935,10 @@
           "m1-f02-c-4",
           "m1-f02-t-5",
           "m1-f02-t-v2",
-          "m1-f02-t-v3"
+          "m1-f02-t-v3",
+          "m1-f02-b-class-rational",
+          "m1-f02-b-class-negative",
+          "m1-f02-b-class-hole"
         ],
         "exam_preparation": [
           "m1-f02-e-6",
@@ -1829,6 +1856,27 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m1-f07-reserve-t-2"
+        },
+        {
+          "variant_id": "m1-f07-c-remainder-value-variant",
+          "family": "remainder-factor-theorem",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-c-remainder-value"
+        },
+        {
+          "variant_id": "m1-f07-c-factor-zero-variant",
+          "family": "remainder-factor-theorem",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-c-factor-zero"
+        },
+        {
+          "variant_id": "m1-f07-c-factor-nonzero-variant",
+          "family": "remainder-factor-theorem",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-c-factor-nonzero"
         }
       ],
       "mode_item_ids": {
@@ -1845,7 +1893,10 @@
           "m1-f07-reserve-c2-1",
           "m1-f07-reserve-c2-2",
           "m1-f07-reserve-t-1",
-          "m1-f07-reserve-t-2"
+          "m1-f07-reserve-t-2",
+          "m1-f07-c-remainder-value",
+          "m1-f07-c-factor-zero",
+          "m1-f07-c-factor-nonzero"
         ],
         "practice_tutor": [
           "m1-f07-a-1",
@@ -1854,7 +1905,10 @@
           "m1-f07-c-4",
           "m1-f07-t-5",
           "m1-f07-t-v2",
-          "m1-f07-t-v3"
+          "m1-f07-t-v3",
+          "m1-f07-c-remainder-value",
+          "m1-f07-c-factor-zero",
+          "m1-f07-c-factor-nonzero"
         ],
         "exam_preparation": [
           "m1-f07-e-6",
