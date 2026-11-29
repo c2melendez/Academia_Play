@@ -33,6 +33,10 @@ class BrowserF12F13(unittest.TestCase):
                         for n in range(1,6):
                             a=page.evaluate("async()=>await(await fetch('/api/f08/active')).json()")
                             p,q,key=FIXTURES[a["id"]]
+                            if a["stage"] in ("C1","C2","T"):
+                                self.assertNotIn(p,page.locator("#numerator-label").inner_text())
+                                self.assertTrue(page.locator("#radical-worked").is_hidden())
+                                self.assertTrue(page.locator("#conjugate-worked").is_hidden())
                             page.locator("#numerator").fill(p)
                             if f=="F13":page.locator("#denominator").fill(q)
                             page.get_by_label(ALL_INDEX[a["id"]]["choices"][key],exact=True).check()

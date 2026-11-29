@@ -75,6 +75,7 @@ class F12F13Tests(unittest.TestCase):
           ("rationalized",("1","sqrt(5)+2","sqrt(5)+2","1"),"REJECTED"),
           ("rationalized",("1","sqrt(4)-2","1","1"),"REJECTED"),
           ("rationalized",("1","sqrt(3)","sqrt(3)","0"),"REJECTED"),
+          ("rationalized",("1","sqrt(3)","sqrt(3)","x-x+3"),"REJECTED"),
         ]
         for op,args,status in cases:
             with self.subTest(op=op,args=args):
