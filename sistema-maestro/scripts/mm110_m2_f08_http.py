@@ -12,15 +12,17 @@ class Handler(BaseHandler):
     def do_GET(self):
         if not self.host_ok():
             return self.send_data(403,{"error":"host"})
-        if self.path in ("/","/m2-f08"):
+        if self.path in ("/","/m2-f08","/m2-f09"):
             return self.send_data(200,PAGE.read_bytes(),"text/html")
         learner=self.learner()
         if not learner:
             return self.send_data(401,{"error":"session required"})
         if self.path=="/api/f08/active":
             return self.send_data(200,self.server.store.active(learner))
-        if self.path=="/api/f08/progress":
-            return self.send_data(200,self.server.store.progress(learner))
+        if self.path in ("/api/f08/progress","/api/f09/progress"):
+            return self.send_data(200,self.server.store.progress(learner,self.path.split("/")[2].upper()))
+        if self.path in ("/api/f08/exam-available","/api/f09/exam-available"):
+            return self.send_data(200,self.server.store.exam_available(learner,self.path.split("/")[2].upper()))
         return self.send_data(404,{"error":"not found"})
     def do_POST(self):
         if not self.host_ok() or self.headers.get_all("Origin",[])!=["http://127.0.0.1:"+str(self.server.server_port)]:
@@ -49,10 +51,14 @@ class Handler(BaseHandler):
                 return self.send_data(201,{"status":"session active"},token=token) if token else self.send_data(503,{"error":"session limit"})
             if not learner:
                 return self.send_data(401,{"error":"session required"})
-            if self.path=="/api/f08/start" and not data:
-                result=store.start(learner)
+            if self.path in ("/api/f08/start","/api/f09/start","/api/f08/exam-start","/api/f09/exam-start") and not data:
+                result=store.start(learner,self.path.split("/")[2].upper(),self.path.endswith("exam-start"))
             elif self.path=="/api/f08/submit" and set(data)=={"attempt_id","exclusions","reason"}:
                 result=store.submit(learner,data["attempt_id"],data["exclusions"],data["reason"])
+            elif self.path=="/api/f09/submit" and set(data)=={"attempt_id","exclusions","reason","numerator","denominator"}:
+                result=store.submit(learner,data["attempt_id"],data["exclusions"],data["reason"],data["numerator"],data["denominator"])
+            elif self.path in ("/api/f08/exam-finish","/api/f09/exam-finish") and set(data)=={"attempt_id"}:
+                result=store.finish_exam(learner,data["attempt_id"])
             else:
                 return self.send_data(404,{"error":"not found"})
             return self.send_data(200,result)

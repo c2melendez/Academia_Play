@@ -205,3 +205,34 @@ def verify_rational_equivalence(original, answer, exclusions):
             return Verdict("REJECTED","RATIONAL_IDENTITY")
         return Verdict("VERIFIED","EXACT_RATIONAL_EQUIVALENCE")
     return _guard(run)
+
+
+def _remainder(a,b):
+    """Euclidean remainder over Q[x], bounded by the existing polynomial budget."""
+    a=dict(a)
+    while a and max(a)>=max(b):
+        shift=max(a)-max(b)
+        coefficient=a[max(a)]/b[max(b)]
+        a=add(a,mul(b,{shift:coefficient}),-1)
+    return a
+
+def verify_reduced_rational(original,numerator,denominator,exclusions):
+    """Separate polynomial fields, exact identity, full exclusions and coprimality."""
+    def run():
+        a=rational_normalize(original)
+        p,q=map(normalize,(numerator,denominator))
+        if not q:
+            raise Invalid("zero denominator")
+        if a.excluded!=_excluded(exclusions):
+            return Verdict("REJECTED","DOMAIN_MISMATCH")
+        if not rational_roots(q).issubset(a.excluded):
+            return Verdict("REJECTED","DOMAIN_MISMATCH")
+        if mul(a.numerator,q)!=mul(p,a.denominator):
+            return Verdict("REJECTED","RATIONAL_IDENTITY")
+        u,v=p,q
+        while v:
+            u,v=v,_remainder(u,v)
+        if max(u)>0:
+            return Verdict("REJECTED","COMMON_FACTOR")
+        return Verdict("VERIFIED","EXACT_REDUCED_RATIONAL")
+    return _guard(run)

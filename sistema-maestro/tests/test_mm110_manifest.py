@@ -18,7 +18,7 @@ class MM110ManifestTests(unittest.TestCase):
     def test_course_scope_and_provenance(self):
         course, = self.data['courses']
         self.assertEqual('unah-mm110', course['course_id'])
-        self.assertEqual(['mm110-f01'] + ['mm110-f%02d'%i for i in range(2,8)], course['objective_ids'])
+        self.assertEqual(['mm110-f01'] + ['mm110-f%02d'%i for i in range(2,10)], course['objective_ids'])
         source = next(s for s in self.data['sources'] if s['source_id'] == course['syllabus_source_id'])
         self.assertEqual('RECONSTRUCTED', source['kind'])
         self.assertEqual([], source['inspected_pages'])
@@ -71,3 +71,13 @@ class MM110ManifestTests(unittest.TestCase):
             self.assertEqual(len(set.union(*slots.values())),3)
             self.assertTrue(all(variants[i['id']]['role']==('TRANSFER' if i['slot']=='T' else 'PRACTICE') for i in reserved))
         self.assertEqual([], validate_manifest(self.data))
+
+    def test_m2_inventory_and_separation(self):
+        from mm110_m2_f08 import POOLS,RULES
+        for family,pool in POOLS.items():
+            a=next(a for a in self.data["activities"] if a["activity_id"]=="m2-"+family.lower()+"-pilot")
+            self.assertEqual({v["item_id"] for v in a["variants"]},{i["id"] for i in pool})
+            self.assertEqual(set(a["mode_item_ids"]["exam_preparation"]),{i["id"] for i in pool if i["stage"]=="E"})
+            self.assertEqual(set(a["mode_item_ids"]["practice_tutor"]),{i["id"] for i in pool if i["stage"] in ("A","B")})
+            self.assertEqual(RULES[family]["distinct_variant_families"],2)
+        self.assertEqual([],validate_manifest(self.data))

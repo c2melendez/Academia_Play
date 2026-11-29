@@ -55,7 +55,7 @@
     {
       "source_id": "larson-8",
       "kind": "TEXTBOOK",
-      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas)",
+      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41)",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
       "inspected_pages": [
@@ -65,7 +65,10 @@
         157,
         837,
         838,
-        839
+        839,
+        849,
+        850,
+        851
       ],
       "verification": "OPENED"
     }
@@ -84,7 +87,9 @@
         "mm110-f04",
         "mm110-f05",
         "mm110-f06",
-        "mm110-f07"
+        "mm110-f07",
+        "mm110-f08",
+        "mm110-f09"
       ],
       "route_ids": [
         "mm110-f01-route",
@@ -93,7 +98,9 @@
         "mm110-f04-route",
         "mm110-f05-route",
         "mm110-f06-route",
-        "mm110-f07-route"
+        "mm110-f07-route",
+        "mm110-f08-route",
+        "mm110-f09-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -261,6 +268,51 @@
       "misconception_ids": [
         "m1-f07-error"
       ]
+    },
+    {
+      "objective_id": "mm110-f08",
+      "course_id": "unah-mm110",
+      "description": "Determinar las exclusiones originales de expresiones racionales y distinguir identidad de equivalencia de funciones.",
+      "prerequisite_ids": [
+        "mm110-f01",
+        "mm110-f02",
+        "mm110-f06"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            849,
+            850
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m2-f08-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f09",
+      "course_id": "unah-mm110",
+      "description": "Simplificar, multiplicar y dividir expresiones racionales reducidas sobre Q conservando las exclusiones originales.",
+      "prerequisite_ids": [
+        "mm110-f08",
+        "mm110-f04",
+        "mm110-f06"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            849,
+            850,
+            851
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m2-f09-error"
+      ]
     }
   ],
   "oracles": [
@@ -290,6 +342,20 @@
       "has_inconclusive": true,
       "domain_policy": "Polinomios univariados sobre Q, igualdad sobre R; grado del cero indefinido; producto de dos factores no constantes no prueba irreducibilidad; divisor no nulo y residuo de grado menor o cero. Clasificación acotada: gramática polinómica exacta y formas negativas explícitas; sintaxis no soportada INCONCLUSIVE. Factor común numérico: MCD positivo de coeficientes enteros de polinomio no nulo, comprobación exacta de producto.",
       "tolerance_policy": "Racional exacto, sin muestreo",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m2-rational-q",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m2_rational",
+        "test_mm110_m2_f08",
+        "test_mm110_m2_f09"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "Q[x], dominio original sobre R; denominadores con factorización racional completa acotada; exclusiones exactas y coprimalidad en F09; no muestreo; otros casos INCONCLUSIVE.",
+      "tolerance_policy": "Exactitud racional, sin tolerancia",
       "runtime_isolation": "PROCESS_LIMITED"
     }
   ],
@@ -392,6 +458,28 @@
       "diagnostic_question": "¿Se cumple dividendo = divisor por cociente más residuo?",
       "remediation_strategy": "El residuo es cero o tiene grado menor que el divisor.",
       "verification_test_id": "test_mm110_m1_bank",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m2-f08-error",
+      "objective_ids": [
+        "mm110-f08"
+      ],
+      "hypothesis": "Omitir exclusiones originales.",
+      "diagnostic_question": "¿Qué restricciones y factores deben conservarse?",
+      "remediation_strategy": "Conservar todos los ceros de denominadores y del divisor externo.",
+      "verification_test_id": "test_mm110_m2_f08",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m2-f09-error",
+      "objective_ids": [
+        "mm110-f09"
+      ],
+      "hypothesis": "Cancelar sumandos o aceptar factores comunes.",
+      "diagnostic_question": "¿Qué restricciones y factores deben conservarse?",
+      "remediation_strategy": "Cancelar factores no nulos; verificar coprimalidad, identidad y dominio.",
+      "verification_test_id": "test_mm110_m2_f09",
       "status": "HYPOTHESIS"
     }
   ],
@@ -2157,6 +2245,291 @@
           "m1-f07-e-v3"
         ]
       }
+    },
+    {
+      "activity_id": "m2-f08-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f08"
+      ],
+      "prerequisite_ids": [
+        "mm110-f01",
+        "mm110-f02",
+        "mm110-f06"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            849,
+            850
+          ]
+        }
+      ],
+      "cognitive_operation": "Determinar las exclusiones originales de expresiones racionales y distinguir identidad de equivalencia de funciones.",
+      "scenario": "Piloto local A/B/C1/C2/T con comprobación de examen separada, sin dominio por examen.",
+      "expected_reasoning": "Conservar todos los ceros de denominadores y del divisor externo.",
+      "oracle_id": "mm110-m2-rational-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m2-f08-error",
+          "rule": "Conservar todos los ceros de denominadores y del divisor externo.",
+          "diagnostic_question": "¿Qué valores no admite el dominio original?",
+          "remediation": "Conservar todos los ceros de denominadores y del divisor externo.",
+          "explanation": "Conservar todos los ceros de denominadores y del divisor externo."
+        }
+      ],
+      "hint_policy_id": "m2-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones distintas y transferencia inédita.",
+      "transfer_variant_id": "m2-f08-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M2 r1 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a; piloto local, no certificación académica, institucional ni publicación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m2-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m2-f08-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f08-a"
+        },
+        {
+          "variant_id": "m2-f08-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f08-b"
+        },
+        {
+          "variant_id": "m2-f08-c1-1-variant",
+          "family": "factor-zeros",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f08-c1-1"
+        },
+        {
+          "variant_id": "m2-f08-c1-2-variant",
+          "family": "factor-zeros",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f08-c1-2"
+        },
+        {
+          "variant_id": "m2-f08-c2-1-variant",
+          "family": "preserve-holes",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f08-c2-1"
+        },
+        {
+          "variant_id": "m2-f08-c2-2-variant",
+          "family": "preserve-holes",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f08-c2-2"
+        },
+        {
+          "variant_id": "m2-f08-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f08-t-1"
+        },
+        {
+          "variant_id": "m2-f08-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f08-t-2"
+        },
+        {
+          "variant_id": "m2-f08-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f08-e-1"
+        },
+        {
+          "variant_id": "m2-f08-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f08-e-2"
+        },
+        {
+          "variant_id": "m2-f08-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f08-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m2-f08-a",
+          "m2-f08-b",
+          "m2-f08-c1-1",
+          "m2-f08-c1-2",
+          "m2-f08-c2-1",
+          "m2-f08-c2-2",
+          "m2-f08-t-1",
+          "m2-f08-t-2"
+        ],
+        "practice_tutor": [
+          "m2-f08-a",
+          "m2-f08-b"
+        ],
+        "exam_preparation": [
+          "m2-f08-e-1",
+          "m2-f08-e-2",
+          "m2-f08-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m2-f09-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f09"
+      ],
+      "prerequisite_ids": [
+        "mm110-f08",
+        "mm110-f04",
+        "mm110-f06"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            849,
+            850,
+            851
+          ]
+        }
+      ],
+      "cognitive_operation": "Simplificar, multiplicar y dividir expresiones racionales reducidas sobre Q conservando las exclusiones originales.",
+      "scenario": "Piloto local A/B/C1/C2/T con comprobación de examen separada, sin dominio por examen.",
+      "expected_reasoning": "Cancelar factores no nulos; verificar coprimalidad, identidad y dominio.",
+      "oracle_id": "mm110-m2-rational-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m2-f09-error",
+          "rule": "Cancelar factores no nulos; verificar coprimalidad, identidad y dominio.",
+          "diagnostic_question": "¿Qué valores no admite el dominio original?",
+          "remediation": "Cancelar factores no nulos; verificar coprimalidad, identidad y dominio.",
+          "explanation": "Cancelar factores no nulos; verificar coprimalidad, identidad y dominio."
+        }
+      ],
+      "hint_policy_id": "m2-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones distintas y transferencia inédita.",
+      "transfer_variant_id": "m2-f09-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M2 r1 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a; piloto local, no certificación académica, institucional ni publicación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m2-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m2-f09-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f09-a"
+        },
+        {
+          "variant_id": "m2-f09-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f09-b"
+        },
+        {
+          "variant_id": "m2-f09-c1-1-variant",
+          "family": "factor-reduction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f09-c1-1"
+        },
+        {
+          "variant_id": "m2-f09-c1-2-variant",
+          "family": "factor-reduction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f09-c1-2"
+        },
+        {
+          "variant_id": "m2-f09-c2-1-variant",
+          "family": "product-division",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f09-c2-1"
+        },
+        {
+          "variant_id": "m2-f09-c2-2-variant",
+          "family": "product-division",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f09-c2-2"
+        },
+        {
+          "variant_id": "m2-f09-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f09-t-1"
+        },
+        {
+          "variant_id": "m2-f09-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f09-t-2"
+        },
+        {
+          "variant_id": "m2-f09-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f09-e-1"
+        },
+        {
+          "variant_id": "m2-f09-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f09-e-2"
+        },
+        {
+          "variant_id": "m2-f09-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f09-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m2-f09-a",
+          "m2-f09-b",
+          "m2-f09-c1-1",
+          "m2-f09-c1-2",
+          "m2-f09-c2-1",
+          "m2-f09-c2-2",
+          "m2-f09-t-1",
+          "m2-f09-t-2"
+        ],
+        "practice_tutor": [
+          "m2-f09-a",
+          "m2-f09-b"
+        ],
+        "exam_preparation": [
+          "m2-f09-e-1",
+          "m2-f09-e-2",
+          "m2-f09-e-3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -2196,6 +2569,25 @@
         "test_mm110_m1_store",
         "test_m1_browser",
         "test_mm110_manifest"
+      ],
+      "status": "IN_PROGRESS"
+    },
+    {
+      "module_id": "M2",
+      "course_id": "unah-mm110",
+      "objective_ids": [
+        "mm110-f08",
+        "mm110-f09"
+      ],
+      "depends_on": [
+        "M0",
+        "M1"
+      ],
+      "acceptance_test_ids": [
+        "test_mm110_m2_rational",
+        "test_mm110_m2_f08",
+        "test_mm110_m2_f09",
+        "test_m2_f08_browser"
       ],
       "status": "IN_PROGRESS"
     }
@@ -2289,6 +2681,34 @@
       "route_id": "mm110-f07-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f07",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f08-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f08",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f09-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f09",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,
