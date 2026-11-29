@@ -988,6 +988,211 @@
       "correct_reason": 0,
       "explanation": "(4x−5)(16x²+20x+25)=64x³−125.",
       "slot": "C1"
+    },
+    {
+      "id": "m1-f02-reserve-c2-3",
+      "family": "F02",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "coefficient",
+      "arguments": [
+        "(4x-3)(x+2)",
+        1
+      ],
+      "expected": "5",
+      "prompt": "Determina el coeficiente lineal de (4x−3)(x+2).",
+      "reasoning_prompt": "¿Qué productos determinan el coeficiente lineal?",
+      "choices": [
+        "8x y −3x",
+        "4x² y −6",
+        "8x y 3x"
+      ],
+      "correct_reason": 0,
+      "explanation": "Los productos cruzados suman 5x."
+    },
+    {
+      "id": "m1-f03-reserve-c1-3",
+      "family": "F03",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(3/4x^3+2x)+(1/4x^3-7x+5)"
+      ],
+      "expected": "x^3-5x+5",
+      "prompt": "Suma y reduce (3/4 x³+2x)+(1/4 x³−7x+5).",
+      "reasoning_prompt": "¿Qué se suma en los términos de grado tres?",
+      "choices": [
+        "Los exponentes tres y tres",
+        "3/4 y 1/4",
+        "Los coeficientes lineales"
+      ],
+      "correct_reason": 1,
+      "explanation": "Se suman coeficientes de igual grado: 3/4+1/4=1; 2−7=−5."
+    },
+    {
+      "id": "m1-f03-reserve-c2-3",
+      "family": "F03",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(4x^4+3)-(2x^2-5)"
+      ],
+      "expected": "4x^4-2x^2+8",
+      "prompt": "Resta y reduce (4x⁴+3)−(2x²−5).",
+      "reasoning_prompt": "¿Qué coeficiente tiene x² en el minuendo?",
+      "choices": [
+        "Tres",
+        "Cuatro",
+        "Cero"
+      ],
+      "correct_reason": 2,
+      "explanation": "El término cuadrático del minuendo está ausente; se resta 2x² y se suma 5."
+    },
+    {
+      "id": "m1-f03-reserve-t-3",
+      "family": "F03",
+      "slot": "T",
+      "stage": "T",
+      "operation": "equivalent",
+      "arguments": [
+        "(5x^4+3x-2)+(-5x^4+4x+9)"
+      ],
+      "expected": "7x+7",
+      "prompt": "Dos aportes son 5x⁴+3x−2 y −5x⁴+4x+9. Reduce su suma.",
+      "reasoning_prompt": "¿Qué ocurre con los términos de grado cuatro?",
+      "choices": [
+        "Se cancelan por tener coeficientes opuestos",
+        "Se suman sus exponentes",
+        "Se conservan ambos positivos"
+      ],
+      "correct_reason": 0,
+      "explanation": "La suma de los coeficientes de grado cuatro es cero; los restantes dan 7x+7."
+    },
+    {
+      "id": "m1-f04-reserve-c1-3",
+      "family": "F04",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(2/3x^2)(6x^2-9x+3)"
+      ],
+      "expected": "4x^4-6x^3+2x^2",
+      "prompt": "Desarrolla y reduce (2/3 x²)(6x²−9x+3).",
+      "reasoning_prompt": "¿Cómo se obtiene el coeficiente de x³?",
+      "choices": [
+        "2/3−9",
+        "(2/3)(−9)=−6",
+        "−9 sin multiplicar"
+      ],
+      "correct_reason": 1,
+      "explanation": "Multiplica coeficientes y suma exponentes en cada producto."
+    },
+    {
+      "id": "m1-f04-reserve-c2-3",
+      "family": "F04",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(x^2-2x+3)(x+4)"
+      ],
+      "expected": "x^3+2x^2-5x+12",
+      "prompt": "Desarrolla y reduce (x²−2x+3)(x+4).",
+      "reasoning_prompt": "¿Qué términos forman el coeficiente lineal?",
+      "choices": [
+        "−8x y −3x",
+        "4x² y −2x²",
+        "−8x y 3x"
+      ],
+      "correct_reason": 2,
+      "explanation": "Seis productos parciales; los lineales suman −5x."
+    },
+    {
+      "id": "m1-f04-reserve-t-3",
+      "family": "F04",
+      "slot": "T",
+      "stage": "T",
+      "operation": "equivalent",
+      "arguments": [
+        "(4x-3)(x+5)"
+      ],
+      "expected": "4x^2+17x-15",
+      "prompt": "Un rectángulo tiene lados 4x−3 y x+5, x>3/4. Desarrolla su área.",
+      "reasoning_prompt": "¿Por qué la restricción x>3/4 es necesaria en el modelo?",
+      "choices": [
+        "Garantiza que los dos lados sean positivos",
+        "Hace que la constante sea positiva",
+        "Impide coeficientes racionales"
+      ],
+      "correct_reason": 0,
+      "explanation": "La condición asegura longitudes positivas; el producto reducido tiene término lineal 17x."
+    },
+    {
+      "id": "m1-f05-reserve-c2-3",
+      "family": "F05",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(2x-5)^3"
+      ],
+      "expected": "8x^3-60x^2+150x-125",
+      "prompt": "Desarrolla y reduce (2x−5)³.",
+      "reasoning_prompt": "¿Por qué el término lineal es positivo?",
+      "choices": [
+        "Se resta un término positivo",
+        "Contiene el cuadrado de −5",
+        "El cubo de −5 es positivo"
+      ],
+      "correct_reason": 1,
+      "explanation": "Los signos alternan: el término 3(2x)(−5)²=150x."
+    },
+    {
+      "id": "m1-f05-reserve-t-3",
+      "family": "F05",
+      "slot": "T",
+      "stage": "T",
+      "operation": "equivalent",
+      "arguments": [
+        "(x+8)^2-x^2"
+      ],
+      "expected": "16x+64",
+      "prompt": "Un cuadrado de lado x+8 contiene otro de lado x, x>0. Reduce el área restante.",
+      "reasoning_prompt": "¿Por qué queda un término lineal?",
+      "choices": [
+        "El área restante siempre es constante",
+        "Los cuadrados de x se suman",
+        "Hay dos rectángulos de área 8x"
+      ],
+      "correct_reason": 2,
+      "explanation": "Al restar x² queda 16x+64."
+    },
+    {
+      "id": "m1-f07-reserve-c2-3",
+      "family": "F07",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "2x^4+3x^2-5x+7",
+        "x^2+1"
+      ],
+      "expected": [
+        "2x^2+1",
+        "-5x+6"
+      ],
+      "prompt": "Divide 2x⁴+3x²−5x+7 entre x²+1. Escribe cociente y residuo reducidos.",
+      "reasoning_prompt": "¿Por qué puede terminar la división con un residuo lineal?",
+      "choices": [
+        "El grado 1 es menor que el grado 2 del divisor",
+        "El grado debe igualar al del divisor",
+        "El residuo lineal siempre es cero"
+      ],
+      "correct_reason": 0,
+      "explanation": "El producto (x²+1)(2x²+1) es 2x⁴+3x²+1; el residuo es −5x+6."
     }
   ]
 }

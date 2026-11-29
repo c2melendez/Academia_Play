@@ -43,11 +43,12 @@
     "CI 4a70ef871b2b57482e0eba777bf678aa32d64882 checkout e39fc837fda353941a503df132f6ddd3ed5b1a7e árbol f71a561d447f6ddf1ac27a8484d34efbc5a105ae: 452 contratos 46237091155, 33 Chromium 46237091197, 5 PostgreSQL 46237091190, logs revisados en corrida previa; no certificación curricular.",
     "CI 60df79aa1d86d901d38a4cc04420346385d3874c checkout c9ef0337cc8bf8a4971cb7ffa607cedc0bd45d27: contratos 460 OK 46238021958, Chromium 34 OK 46238021954, PostgreSQL 5 OK 46238021950; comparación: tres archivos STEM ADM ajenos al producto curricular difieren. Logs revisados en corrida previa.",
     "CI 215e0396e41c4df886b38fb5820f62c5100f9232 checkout f80a6ea60e9033c0ac0be976110976013dc85e9f: 470 contratos 46238925499, 35 Chromium 46238925507, 5 PostgreSQL 46238925511; logs revisados. Axe coverage-active 22/0/0, coverage-recorded 19/0/0. Compare HEAD vs checkout: 7 archivos STEM/infra ajenos al producto curricular.",
-    "CI c39bad92bd1f77ab9085957e9bbb303188649117 checkout d707a589ec1d4f0a29d476e8a0a22680b46ae045: contratos 470 OK 46239287332; Chromium 35 OK 46239287337; PostgreSQL 5 OK 46239287319; logs inspeccionados. APROBAR_DISEÑO 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a por instrucción directa 2026-11-29; hash canonicalizado verificado, registro MM110_REVISION_M2_PROPUESTA.json."
+    "CI c39bad92bd1f77ab9085957e9bbb303188649117 checkout d707a589ec1d4f0a29d476e8a0a22680b46ae045: contratos 470 OK 46239287332; Chromium 35 OK 46239287337; PostgreSQL 5 OK 46239287319; logs inspeccionados. APROBAR_DISEÑO 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a por instrucción directa 2026-11-29; hash canonicalizado verificado, registro MM110_REVISION_M2_PROPUESTA.json.",
+    "CI 6b156a4d9194d1bec53ad3193e3e6609d3bc465f checkout 915588a: 474 contratos 46242600233; 35 Chromium 46242600242; 5 PostgreSQL 46242600236; todos OK, logs inspeccionados, incluye hash M2 y oráculo racional."
   ],
-  "next_action": "M2 r1 HUMAN_APPROVED. F08 piloto local con 2 actividades guiadas + 6 reservadas, oráculo exacto, persistencia, reanudación y regresión Chromium. Validar CI, corregir si procede. Falta integrar manifiesto y prerrequisito intermodular, tutor/examen independiente, ampliar F08 y desarrollar F09–F13; no declarar cierre. M1 recuperación y cobertura finita pendientes; BD/publicación diferidas.",
+  "next_action": "Verificar CI conjunto: piloto M2 F08 local (8 variantes) y M1 banco reservado ampliado 46→56, mínimo 3 por slot; pruebas recuperación tercer intento y agotamiento complementario. Integrar F08 en manifiesto y examen separado tras QA, asegurar prerrequisitos intermodulares; ampliar cobertura M1 por subhabilidad todavía finita. M2 aprobado; no declaración de cierre ni publicación/BD.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "c39bad92bd1f77ab9085957e9bbb303188649117"
+  "qa_ci_verified_sha": "6b156a4d9194d1bec53ad3193e3e6609d3bc465f"
 }

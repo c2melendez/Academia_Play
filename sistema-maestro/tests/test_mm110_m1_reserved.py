@@ -18,7 +18,23 @@ FIXTURES = {
 "F07": [(["x^2+x-6","7"],["x^2+x-6","-7"],1),(["2x^2-x","-5"],["2x^2-x","5"],2),(["x^2+1","5"],["x^2","x^2+7"],0),(["0","3x^2+2"],["1","3x^2+2"],1),(["2x^2+x+2","2"],["2x^2+x+2","-2"],2),(["x^2","x+5"],["x^2+1","-x^2-x+5"],0)]
 }
 
+RECOVERY_FIXTURES = {
+    "m1-f02-reserve-c2-3": ("5","11",0),
+    "m1-f03-reserve-c1-3": ("x^3-5x+5","x^3+9x+5",1),
+    "m1-f03-reserve-c2-3": ("4x^4-2x^2+8","4x^4+2x^2-2",2),
+    "m1-f03-reserve-t-3": ("7x+7","10x^4+7x+7",0),
+    "m1-f04-reserve-c1-3": ("4x^4-6x^3+2x^2","4x^4-9x^3+2x^2",1),
+    "m1-f04-reserve-c2-3": ("x^3+2x^2-5x+12","x^3+2x^2+5x+12",2),
+    "m1-f04-reserve-t-3": ("4x^2+17x-15","4x^2+23x-15",0),
+    "m1-f05-reserve-c2-3": ("8x^3-60x^2+150x-125","8x^3-60x^2-150x-125",1),
+    "m1-f05-reserve-t-3": ("16x+64","64",2),
+    "m1-f07-reserve-c2-3": (["2x^2+1","-5x+6"],["2x^2+1","5x+6"],0),
+}
+
 def key_for(item):
+    if item["id"] in RECOVERY_FIXTURES:
+        correct,wrong,canonical=RECOVERY_FIXTURES[item["id"]]
+        return correct,wrong,item["choices"].index(RESERVED_INDEX[item["id"]]["choices"][canonical])
     slot=RESERVED_INDEX[item["id"]]["slot"]
     n=int(item["id"].rsplit("-",1)[1])-1
     correct,wrong,canonical=FIXTURES[item["family"]][("C1","C2","T").index(slot)*2+n]
@@ -26,11 +42,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),46)
-        self.assertEqual(len(RESERVED_INDEX),46)
+        self.assertEqual(len(RESERVED),56)
+        self.assertEqual(len(RESERVED_INDEX),56)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"C1":5,"C2":3,"T":3} if family=="F06" else {"C1":3,"C2":2,"T":3} if family in ("F02","F07") else {"C1":3,"C2":2,"T":2} if family=="F05" else {"C1":2,"C2":2,"T":2})
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"C1":5,"C2":3,"T":3} if family=="F06" else {"C1":3,"C2":3,"T":3})
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -71,6 +87,30 @@ class ReservedTests(unittest.TestCase):
                 self.assertNotIn("correct_reason",reserved_public_item(item))
                 self.assertNotIn(item,INDEX)
                 self.assertFalse(any(i["operation"]==RESERVED_INDEX[item]["operation"] and i["arguments"]==RESERVED_INDEX[item]["arguments"] for i in INDEX.values()))
+
+    def test_recovery_variants_independent_fixtures(self):
+        for item,(correct,wrong,key) in RECOVERY_FIXTURES.items():
+            with self.subTest(item=item):
+                self.assertEqual(RESERVED_INDEX[item]["expected"],correct)
+                self.assertTrue(assess_reserved(item,correct,key)["eligible_evidence"])
+                self.assertFalse(assess_reserved(item,wrong,key)["eligible_evidence"])
+                self.assertFalse(assess_reserved(item,correct,(key+1)%3)["eligible_evidence"])
+                self.assertFalse(any(i["operation"]==RESERVED_INDEX[item]["operation"] and i["arguments"]==RESERVED_INDEX[item]["arguments"] for i in INDEX.values()))
+
+    def test_third_variant_recovers_without_reusing_exposed_items(self):
+        self.finish_route("a")
+        used=set()
+        for _ in range(2):
+            a=self.store.reserved_start("a","F03")
+            used.add(a["id"])
+            _,wrong,key=key_for(a)
+            self.assertFalse(self.store.reserved_submit("a",a["attempt_id"],wrong,key)["eligible_evidence"])
+        a=self.store.reserved_start("a","F03")
+        self.assertEqual(a["id"],"m1-f03-reserve-c1-3")
+        self.assertNotIn(a["id"],used)
+        good,_,key=key_for(a)
+        self.assertTrue(self.store.reserved_submit("a",a["attempt_id"],good,key)["eligible_evidence"])
+        self.assertEqual(self.store.reserved_progress("a","F03")["credited_slots"],["C1"])
 
     def test_subskill_coverage_not_equivalent_to_mastery(self):
         from mm110_m1_store import reserved_subskill_coverage, _RESERVED_SUBSKILL
@@ -144,7 +184,7 @@ class ReservedTests(unittest.TestCase):
 
     def test_exhaustion_does_not_award_credit(self):
         self.finish_route("a")
-        for _ in range(2):
+        for _ in range(3):
             a=self.store.reserved_start("a","F03")
             good,wrong,key=key_for(a)
             self.assertFalse(self.store.reserved_submit("a",a["attempt_id"],wrong,key)["eligible_evidence"])
@@ -210,6 +250,12 @@ class ReservedTests(unittest.TestCase):
         self.assertFalse(self.store.reserved_submit("a",b["attempt_id"],wrong,key)["accepted"])
         with self.assertRaises(ValueError):
             self.store.reserved_submit("a",b["attempt_id"],good,key)
+        mid=self.store.reserved_progress("a","F03")
+        self.assertEqual(mid["subskill_coverage"]["status"],"AVAILABLE")
+        c=self.store.coverage_start("a","F03")
+        self.assertEqual(c["id"],"m1-f03-reserve-c2-3")
+        _,wrong,key=key_for(c)
+        self.assertFalse(self.store.reserved_submit("a",c["attempt_id"],wrong,key)["accepted"])
         after=Store(self.path).reserved_progress("a","F03")
         self.assertEqual(after["mastery"],before["mastery"])
         self.assertEqual(after["credited_slots"],before["credited_slots"])

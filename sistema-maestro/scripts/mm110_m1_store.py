@@ -70,7 +70,17 @@ _RESERVED_SUBSKILL = {
     "m1-f07-reserve-t-1": "Identidad de división",
     "m1-f07-reserve-t-2": "Grado del residuo",
     "m1-f07-reserve-c1-3": "Coeficiente ausente en sintética",
-    "m1-f07-reserve-t-3": "Teorema del factor"
+    "m1-f07-reserve-t-3": "Teorema del factor",
+    "m1-f02-reserve-c2-3": "Coeficiente tras expansión",
+    "m1-f03-reserve-c1-3": "Suma con fracciones",
+    "m1-f03-reserve-c2-3": "Término ausente",
+    "m1-f03-reserve-t-3": "Suma y cancelación",
+    "m1-f04-reserve-c1-3": "Coeficientes racionales",
+    "m1-f04-reserve-c2-3": "Producto de polinomios",
+    "m1-f04-reserve-t-3": "Restricciones de dimensiones",
+    "m1-f05-reserve-c2-3": "Cubo de diferencia",
+    "m1-f05-reserve-t-3": "Diferencia de áreas",
+    "m1-f07-reserve-c2-3": "División de grado superior",
 }
 
 def reserved_subskill_coverage(records,family):
