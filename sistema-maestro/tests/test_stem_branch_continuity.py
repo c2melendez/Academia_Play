@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"sistema-maestro/scripts"))
-from branch_continuity import audit,CONTRACTS,REPOSITORY,uni_projection,observe_uni,UNI_PATHS
+from branch_continuity import audit,CONTRACTS,REPOSITORY,uni_projection,observe_uni,UNI_PATHS,read_pinned_json
 A="a"*40
 B="b"*40
 class BranchContinuityTests(unittest.TestCase):
@@ -93,7 +93,7 @@ class UniMacroTests(unittest.TestCase):
             name,query=path.removeprefix("contents/").split("?")
             self.assertEqual(query,"ref="+B)
             raw=json.dumps(files[name]).encode()
-            blob=hashlib.sha1(("blob %d"%len(raw)).encode()+b"\\0"+raw).hexdigest()
+            blob=hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()
             return {"encoding":"base64","content":base64.b64encode(raw).decode(),"sha":blob}
         result=observe_uni(get,B,cp)
         self.assertEqual(result["proposed_modules"],10)
@@ -102,3 +102,10 @@ class UniMacroTests(unittest.TestCase):
         self.assertEqual(bad["status"],"UNKNOWN")
         self.assertNotIn("proposed_modules",bad)
         self.assertIsNone(bad["accepted_competencies"])
+
+    def test_git_blob_against_independent_git_hash_object(self):
+        # printf '{"x":1}\\n' | git hash-object --stdin
+        blob="c0c1bfafb32310f0585d0c510ff440ab0259a5c1"
+        raw=b'{"x":1}'+bytes([10])
+        response={"encoding":"base64","content":base64.b64encode(raw).decode(),"sha":blob}
+        self.assertEqual(read_pinned_json(lambda _:response,B,"fixture.json"),({"x":1},blob))

@@ -66,7 +66,7 @@ def read_pinned_json(get,sha,path):
     if item.get("encoding")!="base64":
         raise ValueError("unsupported curricular file encoding")
     raw=base64.b64decode("".join(item["content"].split()),validate=True)
-    blob=hashlib.sha1(("blob %d"%len(raw)).encode()+b"\\0"+raw).hexdigest()
+    blob=hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()
     if item.get("sha")!=blob:
         raise ValueError("curricular blob identity mismatch")
     return json.loads(raw),blob
