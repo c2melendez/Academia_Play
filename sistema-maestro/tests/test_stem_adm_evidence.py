@@ -7,7 +7,8 @@ import unittest
 import zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows
+from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows,history_windows
+from pace import summarize
 
 SHA="1"*40
 def identity(repo,ids):
@@ -96,17 +97,73 @@ class AdmEvidenceTest(unittest.TestCase):
         r=capture(observe)
         self.assertEqual(set(r["members"]),{PLAY})
         self.assertIsNone(r["pair_screen"]);self.assertEqual(r["errors"][SIM]["status"],"UNKNOWN")
-    def test_window_requires_changed_checkout_and_cohort(self):
-        def cap(sha,when):
-            row=project(PLAY,SHA,payload(PLAY),{"run_id":10})
-            row["checkout"]=sha
-            return {"schema":1,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":when,"members":{PLAY:row}}
-        a=cap(SHA,"2026-11-28T00:00:00Z");b=cap("2"*40,"2026-11-28T01:00:00Z")
-        self.assertEqual(windows(a,a),[])
-        w=windows(a,b)[0]
-        self.assertEqual(w["accepted_before"],w["accepted_after"])
-        self.assertNotIn("mapping_sha256",w)
-        b["members"][PLAY]["cohort_sha256"]="d"*64
-        self.assertEqual(windows(a,b),[])
+    def calendar_capture(self,hour):
+        def observe(repo):
+            get,fetch=provider(repo)
+            return observe_member(repo,get,fetch)
+        row=capture(observe)
+        row["observed_at"]=f"2026-11-28T{hour:02d}:00:00Z"
+        return row
+
+    def test_same_checkout_calendar_stall_and_no_active_time(self):
+        a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
+        data=history_windows([a,b,c])
+        self.assertEqual(len(data),4)
+        self.assertTrue(all(w["before_sha"]==w["after_sha"] and w["accepted_before"]==w["accepted_after"] and "active_hours" not in w and "mapping_sha256" not in w for w in data))
+        result=summarize({"windows":data})
+        self.assertTrue(all(r["decision"]=="DIAGNOSE" and r["signals"]==["STALLED"] and r["rate_wall"]==0 and r["rate_active"] is None for r in result["members"]))
+        self.assertEqual(result["pairs"][0]["decision"],"REVIEW_MAPPING_OR_TIME")
+
+    def test_history_keeps_three_positive_windows_for_baseline(self):
+        rows=[self.calendar_capture(h) for h in range(5)]
+        for n,snapshot in enumerate(rows):
+            row=snapshot["members"][PLAY]
+            row["checkout"]=str(n+1)*40
+            row["provenance"]["run_id"]=10+n
+            row["accepted_ids"]=[f"p{i}" for i in range(1+min(n,3))]
+        report=summarize({"windows":history_windows(rows)})
+        play=next(r for r in report["members"] if r["repository"]==PLAY)
+        self.assertEqual(play["baseline"],1)
+        self.assertIn("BELOW_BASELINE",play["signals"])
+
+    def test_capture_rejects_duplicate_time_and_contradictions(self):
+        a=self.calendar_capture(0);b=self.calendar_capture(1)
+        with self.assertRaises(ValueError):windows(a,a)
+        with self.assertRaises(ValueError):windows(b,a)
+        for alter in (
+            lambda r:r.update(accepted_ids=["p0","p1"]),
+            lambda r:r.update(accepted_ids=["outside"]),
+            lambda r:r.update(accepted_ids=["p0","p0"]),
+            lambda r:r.update(cohort_sha256="d"*64),
+            lambda r:r.update(repository=SIM),
+            lambda r:r.update(checkout="2"*40),
+            lambda r:r["provenance"].update(attempt=2),
+            lambda r:r["provenance"]["artifacts"][0].update(digest="bad"),
+        ):
+            b=self.calendar_capture(1);alter(b["members"][PLAY])
+            with self.subTest(alter=alter),self.assertRaises(ValueError):windows(a,b)
+
+    def test_missing_member_breaks_only_its_history(self):
+        a,b,c,d=[self.calendar_capture(h) for h in range(4)]
+        del b["members"][PLAY]
+        b["errors"][PLAY]={"status":"UNKNOWN","reason":"unavailable"}
+        data=history_windows([a,b,c,d])
+        self.assertEqual(sum(w["repository"]==PLAY for w in data),1)
+        self.assertEqual(sum(w["repository"]==SIM for w in data),3)
+        self.assertEqual(next(r for r in summarize({"windows":data})["members"] if r["repository"]==PLAY)["decision"],"MEASURE")
+
+    def test_cohort_change_resets_history(self):
+        a,b,c=[self.calendar_capture(h) for h in range(3)]
+        for index,snapshot in enumerate((b,c),2):
+            row=snapshot["members"][SIM]
+            row["checkout"]=str(index)*40
+            row["provenance"]["run_id"]=10+index
+            row["identity"].pop()
+            row["denominator"]=1
+            from adm_evidence import hash_json
+            row["cohort_sha256"]=hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":SIM,"ids":["s0"]})
+        data=history_windows([a,b,c])
+        self.assertEqual(sum(w["repository"]==SIM for w in data),1)
+        self.assertEqual(sum(w["repository"]==PLAY for w in data),2)
 
 if __name__=="__main__":unittest.main()
