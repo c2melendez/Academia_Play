@@ -1,11 +1,12 @@
 import base64
+import hashlib
 import json
 import sys
 import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"sistema-maestro/scripts"))
-from branch_continuity import audit,CONTRACTS,REPOSITORY
+from branch_continuity import audit,CONTRACTS,REPOSITORY,uni_projection,observe_uni,UNI_PATHS,read_pinned_json
 A="a"*40
 B="b"*40
 class BranchContinuityTests(unittest.TestCase):
@@ -54,3 +55,57 @@ class BranchContinuityTests(unittest.TestCase):
     def test_foreign_checkpoint_rejected(self):
         self.cp["repository_full_name"]="other/repo"
         with self.assertRaises(ValueError): audit(self.get)
+
+class UniMacroTests(unittest.TestCase):
+    def fixture(self):
+        rev="a"*64
+        dossier={"course_code":"MM-110","provenance":"RECONSTRUCTED_PROPOSED","adoption_status":"PENDING_HUMAN_APPROVAL",
+                 "units":[{"unit_id":"M"+str(i),"title":"Fixture "+str(i)} for i in range(10)]}
+        ids=["mm110-f01","mm110-f02"]
+        manifest={"courses":[{"course_id":"unah-mm110","objective_ids":ids,"route_ids":["r1"]}],
+                  "objectives":[{"objective_id":i,"course_id":"unah-mm110"} for i in ids],"routes":[{"route_id":"r1"}]}
+        approval={"design_revision_id":rev,"approval_status":"HUMAN_APPROVED","approval":{"approved_revision_id":rev},"scope":"F01 only"}
+        cp={"active_course_id":"unah-mm110","active_branch":"curriculum/mm110","course_design_status":"DESIGN_APPROVED",
+            "approved_design_revision":rev,"module_states":{"M0":"IN_PROGRESS","M1":"IN_PROGRESS"},"repo_head_sha":B}
+        return dossier,manifest,approval,cp
+
+    def test_proposed_modules_are_not_approved_competency_denominator(self):
+        row=uni_projection(*self.fixture())
+        self.assertEqual(row["proposed_modules"],10)
+        self.assertEqual(row["registered_objectives"],2)
+        self.assertIsNone(row["approved_competency_denominator"])
+        self.assertIsNone(row["accepted_competencies"])
+        self.assertEqual(row["modules"][2]["checkpoint_status"],"UNKNOWN")
+
+    def test_duplicate_scope_and_invalid_approval_fail_closed(self):
+        for alter in (lambda d,m,a,c:d["units"].append(d["units"][0]),
+                      lambda d,m,a,c:m["courses"][0]["objective_ids"].append("mm110-f01"),
+                      lambda d,m,a,c:a.update(design_revision_id="b"*64),
+                      lambda d,m,a,c:c["module_states"].update(M99="DONE_LOCAL"),
+                      lambda d,m,a,c:m["courses"][0].update(route_ids=["absent"])):
+            x=self.fixture();alter(*x)
+            with self.subTest(alter=alter),self.assertRaises(ValueError):uni_projection(*x)
+
+    def test_pinned_provider_blob_and_missing_evidence(self):
+        d,m,a,cp=self.fixture()
+        files=dict(zip(UNI_PATHS.values(),(d,m,a)))
+        def get(path):
+            name,query=path.removeprefix("contents/").split("?")
+            self.assertEqual(query,"ref="+B)
+            raw=json.dumps(files[name]).encode()
+            blob=hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()
+            return {"encoding":"base64","content":base64.b64encode(raw).decode(),"sha":blob}
+        result=observe_uni(get,B,cp)
+        self.assertEqual(result["proposed_modules"],10)
+        self.assertEqual(len(result["source_blobs"]),3)
+        bad=observe_uni(lambda path:dict(get(path),sha="c"*40),B,cp)
+        self.assertEqual(bad["status"],"UNKNOWN")
+        self.assertNotIn("proposed_modules",bad)
+        self.assertIsNone(bad["accepted_competencies"])
+
+    def test_git_blob_against_independent_git_hash_object(self):
+        # printf '{"x":1}\\n' | git hash-object --stdin
+        blob="c0c1bfafb32310f0585d0c510ff440ab0259a5c1"
+        raw=b'{"x":1}'+bytes([10])
+        response={"encoding":"base64","content":base64.b64encode(raw).decode(),"sha":blob}
+        self.assertEqual(read_pinned_json(lambda _:response,B,"fixture.json"),({"x":1},blob))
