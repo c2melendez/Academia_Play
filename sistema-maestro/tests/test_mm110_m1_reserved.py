@@ -29,6 +29,31 @@ RECOVERY_FIXTURES = {
     "m1-f05-reserve-c2-3": ("8x^3-60x^2+150x-125","8x^3-60x^2-150x-125",1),
     "m1-f05-reserve-t-3": ("16x+64","64",2),
     "m1-f07-reserve-c2-3": (["2x^2+1","-5x+6"],["2x^2+1","5x+6"],0),
+    "m1-f02-reserve-c1-4": (None,0,0),
+    "m1-f02-reserve-c2-4": ("0","2",1),
+    "m1-f02-reserve-c1-5": ("no","sí",2),
+    "m1-f02-reserve-t-4": ("sí","no",0),
+    "m1-f04-reserve-c1-4": ("-6x^5+12x^3-15x^2","-6x^5+4x-5",1),
+    "m1-f04-reserve-c2-4": ("-6x^2+19x-10","-6x^2-11x-10",2),
+    "m1-f04-reserve-t-4": ("6x^2+25x+14","6x^2+14",0),
+    "m1-f05-reserve-c1-4": ("4x^2+28x+49","4x^2+49",1),
+    "m1-f05-reserve-c1-5": ("25x^2-9","25x^2+9",2),
+    "m1-f05-reserve-c2-4": ("8x^3+36x^2+54x+27","8x^3+27",0),
+    "m1-f05-reserve-c1-6": ("49x^2-28x+4","49x^2+4",1),
+    "m1-f06-reserve-c1-6": (["4x-7","4x+7"],["4x-7","4x-7"],2),
+    "m1-f06-reserve-c2-4": (["3x+1","4x-5"],["3x-1","4x+5"],0),
+    "m1-f06-reserve-c2-5": (["x-3","2x^2+5"],["x+3","2x^2+5"],1),
+    "m1-f06-reserve-t-4": (["x-5","x+4"],["x+5","x-4"],2),
+    "m1-f06-reserve-c2-6": (["5x+6","5x+6"],["5x-6","5x-6"],0),
+    "m1-f06-reserve-c1-7": (["2x+7","4x^2-14x+49"],["2x+7","4x^2+14x+49"],1),
+    "m1-f06-reserve-c1-8": (["5x-6","25x^2+30x+36"],["5x-6","25x^2-30x+36"],2),
+    "m1-f07-reserve-c1-4": (["3x^2+4x+13","22"],["3x^2+4x+13","-22"],0),
+    "m1-f07-reserve-c1-5": (["2x^2+x+1","-4"],["2x^2+x+1","4"],1),
+    "m1-f07-reserve-c2-4": (["0","5x-4"],["1","5x-4"],2),
+    "m1-f07-reserve-t-4": (["3x^2+x+5","-4"],["3x^2+x+5","4"],0),
+    "m1-f07-reserve-t-5": (["2x^2+3","2x+1"],["2x^2+3","-2x+1"],1),
+    "m1-f07-reserve-c1-6": (["5x^2-5x+7","-8"],["5x^2-5x+7","8"],2),
+    "m1-f07-reserve-t-6": (["3x^2+9x","0"],["3x^2-9x","0"],0),
 }
 
 def key_for(item):
@@ -42,11 +67,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),56)
-        self.assertEqual(len(RESERVED_INDEX),56)
+        self.assertEqual(len(RESERVED),81)
+        self.assertEqual(len(RESERVED_INDEX),81)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"C1":5,"C2":3,"T":3} if family=="F06" else {"C1":3,"C2":3,"T":3})
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":5,"C2":4,"T":4},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":6,"C2":4,"T":3},"F06":{"C1":8,"C2":6,"T":4},"F07":{"C1":6,"C2":4,"T":6}}[family])
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -87,6 +112,13 @@ class ReservedTests(unittest.TestCase):
                 self.assertNotIn("correct_reason",reserved_public_item(item))
                 self.assertNotIn(item,INDEX)
                 self.assertFalse(any(i["operation"]==RESERVED_INDEX[item]["operation"] and i["arguments"]==RESERVED_INDEX[item]["arguments"] for i in INDEX.values()))
+
+    def test_each_registered_subskill_has_two_unseen_variants(self):
+        from mm110_m1_store import _RESERVED_SUBSKILL
+        counts=Counter((i["family"],_RESERVED_SUBSKILL[i["id"]]) for i in RESERVED)
+        self.assertEqual(len(counts),39)
+        self.assertGreaterEqual(min(counts.values()),2)
+        self.assertEqual(len({(i["operation"],str(i["arguments"])) for i in RESERVED}),len(RESERVED))
 
     def test_recovery_variants_independent_fixtures(self):
         for item,(correct,wrong,key) in RECOVERY_FIXTURES.items():

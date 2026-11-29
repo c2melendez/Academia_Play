@@ -1193,6 +1193,556 @@
       ],
       "correct_reason": 0,
       "explanation": "El producto (x²+1)(2x²+1) es 2x⁴+3x²+1; el residuo es −5x+6."
+    },
+    {
+      "id": "m1-f02-reserve-c1-4",
+      "family": "F02",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "degree",
+      "arguments": [
+        "(x-1)(x+1)-(x^2-1)"
+      ],
+      "expected": null,
+      "prompt": "Determina el grado de (x−1)(x+1)−(x²−1).",
+      "reasoning_prompt": "¿Qué sucede al desarrollar el producto y restar?",
+      "choices": [
+        "Se anulan todos los coeficientes",
+        "Queda un término constante no nulo",
+        "El grado sigue siendo dos"
+      ],
+      "correct_reason": 0,
+      "explanation": "La diferencia es el polinomio cero, cuyo grado no está definido."
+    },
+    {
+      "id": "m1-f02-reserve-c2-4",
+      "family": "F02",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "coefficient",
+      "arguments": [
+        "7x^5-2x^3+6",
+        2
+      ],
+      "expected": "0",
+      "prompt": "Determina el coeficiente de x² en 7x⁵−2x³+6.",
+      "reasoning_prompt": "¿Qué valor tiene el coeficiente de un término que no aparece?",
+      "choices": [
+        "Uno",
+        "Cero",
+        "El exponente del término siguiente"
+      ],
+      "correct_reason": 1,
+      "explanation": "No aparece término cuadrático; su coeficiente es cero."
+    },
+    {
+      "id": "m1-f02-reserve-c1-5",
+      "family": "F02",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "classification",
+      "arguments": [
+        "x^-3"
+      ],
+      "expected": "no",
+      "prompt": "¿x⁻³ representa una función polinómica definida en todos los reales? Escribe sí o no.",
+      "reasoning_prompt": "¿Por qué no se admite x=0?",
+      "choices": [
+        "El exponente es positivo",
+        "Toda potencia impar es negativa",
+        "x⁻³=1/x³ no está definida en cero"
+      ],
+      "correct_reason": 2,
+      "explanation": "El exponente negativo expresa un recíproco; el dominio excluye cero."
+    },
+    {
+      "id": "m1-f02-reserve-t-4",
+      "family": "F02",
+      "slot": "T",
+      "stage": "T",
+      "operation": "classification",
+      "arguments": [
+        "(5/7)x^3+1/2"
+      ],
+      "expected": "sí",
+      "prompt": "Un modelo usa (5/7)x³+1/2. ¿Es una función polinómica sobre todos los reales?",
+      "reasoning_prompt": "¿Qué condición cumplen sus exponentes?",
+      "choices": [
+        "Son enteros no negativos",
+        "Son fraccionarios como los coeficientes",
+        "El exponente cero está prohibido"
+      ],
+      "correct_reason": 0,
+      "explanation": "Las fracciones son coeficientes racionales; los exponentes son 3 y 0."
+    },
+    {
+      "id": "m1-f04-reserve-c1-4",
+      "family": "F04",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "3x^2(-2x^3+4x-5)"
+      ],
+      "expected": "-6x^5+12x^3-15x^2",
+      "prompt": "Desarrolla y reduce 3x²(−2x³+4x−5).",
+      "reasoning_prompt": "¿A cuáles términos se aplica 3x²?",
+      "choices": [
+        "Solo al término cúbico",
+        "A cada término del paréntesis",
+        "Solo al término constante"
+      ],
+      "correct_reason": 1,
+      "explanation": "Distribuye el monomio a los tres términos y suma exponentes en cada producto."
+    },
+    {
+      "id": "m1-f04-reserve-c2-4",
+      "family": "F04",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(-3x+2)(2x-5)"
+      ],
+      "expected": "-6x^2+19x-10",
+      "prompt": "Desarrolla y reduce (−3x+2)(2x−5).",
+      "reasoning_prompt": "¿Cuáles son los productos cruzados?",
+      "choices": [
+        "−6x² y −10",
+        "−15x y 4x",
+        "15x y 4x"
+      ],
+      "correct_reason": 2,
+      "explanation": "Los dos productos cruzados son positivos y suman 19x."
+    },
+    {
+      "id": "m1-f04-reserve-t-4",
+      "family": "F04",
+      "slot": "T",
+      "stage": "T",
+      "operation": "equivalent",
+      "arguments": [
+        "(3x+2)(2x+7)"
+      ],
+      "expected": "6x^2+25x+14",
+      "prompt": "Un rectángulo tiene lados 3x+2 y 2x+7, con x>0. Escribe su área reducida.",
+      "reasoning_prompt": "¿Qué áreas aportan los productos cruzados?",
+      "choices": [
+        "21x y 4x",
+        "6x² y 14",
+        "3x y 2x"
+      ],
+      "correct_reason": 0,
+      "explanation": "Las regiones cruzadas miden 21x y 4x; su suma es 25x."
+    },
+    {
+      "id": "m1-f05-reserve-c1-4",
+      "family": "F05",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(2x+7)^2"
+      ],
+      "expected": "4x^2+28x+49",
+      "prompt": "Desarrolla y reduce (2x+7)².",
+      "reasoning_prompt": "¿Cuál es el doble producto?",
+      "choices": [
+        "14x",
+        "28x",
+        "49x"
+      ],
+      "correct_reason": 1,
+      "explanation": "El término mixto es 2(2x)(7)=28x."
+    },
+    {
+      "id": "m1-f05-reserve-c1-5",
+      "family": "F05",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(5x+3)(5x-3)"
+      ],
+      "expected": "25x^2-9",
+      "prompt": "Desarrolla y reduce (5x+3)(5x−3).",
+      "reasoning_prompt": "¿Qué pasa con los términos lineales?",
+      "choices": [
+        "Se multiplican y producen −225x²",
+        "Se suman y producen 30x",
+        "−15x y 15x se anulan"
+      ],
+      "correct_reason": 2,
+      "explanation": "El producto de conjugados es la diferencia de cuadrados."
+    },
+    {
+      "id": "m1-f05-reserve-c2-4",
+      "family": "F05",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(2x+3)^3"
+      ],
+      "expected": "8x^3+36x^2+54x+27",
+      "prompt": "Desarrolla y reduce (2x+3)³.",
+      "reasoning_prompt": "¿Cuál es el término cuadrático del desarrollo?",
+      "choices": [
+        "3(2x)²(3)=36x²",
+        "(2x)²(3)=12x²",
+        "3(2x)(3)²=54x"
+      ],
+      "correct_reason": 0,
+      "explanation": "Se conservan los dos términos mixtos del cubo."
+    },
+    {
+      "id": "m1-f05-reserve-c1-6",
+      "family": "F05",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(7x-2)^2"
+      ],
+      "expected": "49x^2-28x+4",
+      "prompt": "Corrige la afirmación (7x−2)²=49x²+4. Escribe el desarrollo reducido.",
+      "reasoning_prompt": "¿Qué término se omitió?",
+      "choices": [
+        "28x",
+        "−28x",
+        "−14x"
+      ],
+      "correct_reason": 1,
+      "explanation": "El doble producto es 2(7x)(−2)=−28x."
+    },
+    {
+      "id": "m1-f06-reserve-c1-6",
+      "family": "F06",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "factor_product",
+      "arguments": [
+        "16x^2-49"
+      ],
+      "expected": [
+        "4x-7",
+        "4x+7"
+      ],
+      "prompt": "Escribe dos factores no constantes de 16x²−49.",
+      "reasoning_prompt": "¿Qué números o expresiones se elevan al cuadrado?",
+      "choices": [
+        "8x y 7",
+        "16x y 49",
+        "4x y 7"
+      ],
+      "correct_reason": 2,
+      "explanation": "(4x)²−7²=(4x−7)(4x+7)."
+    },
+    {
+      "id": "m1-f06-reserve-c2-4",
+      "family": "F06",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "factor_product",
+      "arguments": [
+        "12x^2-11x-5"
+      ],
+      "expected": [
+        "3x+1",
+        "4x-5"
+      ],
+      "prompt": "Factoriza 12x²−11x−5 como producto de dos polinomios no constantes.",
+      "reasoning_prompt": "¿Qué productos cruzados reproducen el término lineal?",
+      "choices": [
+        "−15x y 4x",
+        "15x y −4x",
+        "12x² y −5"
+      ],
+      "correct_reason": 0,
+      "explanation": "Los términos cruzados suman −11x."
+    },
+    {
+      "id": "m1-f06-reserve-c2-5",
+      "family": "F06",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "factor_product",
+      "arguments": [
+        "2x^3-6x^2+5x-15"
+      ],
+      "expected": [
+        "x-3",
+        "2x^2+5"
+      ],
+      "prompt": "Escribe dos factores no constantes de 2x³−6x²+5x−15.",
+      "reasoning_prompt": "¿Qué factor aparece al agrupar los dos pares?",
+      "choices": [
+        "x+3",
+        "x−3",
+        "2x−5"
+      ],
+      "correct_reason": 1,
+      "explanation": "Agrupa 2x²(x−3)+5(x−3) y extrae x−3."
+    },
+    {
+      "id": "m1-f06-reserve-t-4",
+      "family": "F06",
+      "slot": "T",
+      "stage": "T",
+      "operation": "factor_product",
+      "arguments": [
+        "x^2-x-20"
+      ],
+      "expected": [
+        "x-5",
+        "x+4"
+      ],
+      "prompt": "Un área se expresa como x²−x−20, con x>5. Escribe dos factores no constantes.",
+      "reasoning_prompt": "¿Qué pareja de constantes suma −1 y multiplica −20?",
+      "choices": [
+        "−2 y 10",
+        "5 y −4",
+        "−5 y 4"
+      ],
+      "correct_reason": 2,
+      "explanation": "Los factores representan lados positivos bajo la condición x>5."
+    },
+    {
+      "id": "m1-f06-reserve-c2-6",
+      "family": "F06",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "factor_product",
+      "arguments": [
+        "25x^2+60x+36"
+      ],
+      "expected": [
+        "5x+6",
+        "5x+6"
+      ],
+      "prompt": "Escribe dos factores no constantes de 25x²+60x+36.",
+      "reasoning_prompt": "¿Por qué los factores coinciden?",
+      "choices": [
+        "60x=2(5x)(6) y los extremos son cuadrados",
+        "60 es un número par",
+        "La constante es mayor que cero"
+      ],
+      "correct_reason": 0,
+      "explanation": "Se obtiene el cuadrado del binomio 5x+6."
+    },
+    {
+      "id": "m1-f06-reserve-c1-7",
+      "family": "F06",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "factor_product",
+      "arguments": [
+        "8x^3+343"
+      ],
+      "expected": [
+        "2x+7",
+        "4x^2-14x+49"
+      ],
+      "prompt": "Factoriza 8x³+343 como producto de dos factores no constantes.",
+      "reasoning_prompt": "¿Qué signo lleva el término mixto del factor cuadrático?",
+      "choices": [
+        "Positivo, como el signo entre los cubos",
+        "Negativo, para cancelar los términos mixtos",
+        "No existe término mixto"
+      ],
+      "correct_reason": 1,
+      "explanation": "La suma de cubos usa (a+b)(a²−ab+b²)."
+    },
+    {
+      "id": "m1-f06-reserve-c1-8",
+      "family": "F06",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "factor_product",
+      "arguments": [
+        "125x^3-216"
+      ],
+      "expected": [
+        "5x-6",
+        "25x^2+30x+36"
+      ],
+      "prompt": "Factoriza 125x³−216 como producto de dos factores no constantes.",
+      "reasoning_prompt": "¿Por qué el factor cuadrático contiene +30x?",
+      "choices": [
+        "Porque se suman los exponentes",
+        "Porque el cubo de −6 es positivo",
+        "Para cancelar los productos mixtos al multiplicar"
+      ],
+      "correct_reason": 2,
+      "explanation": "La diferencia de cubos usa (a−b)(a²+ab+b²)."
+    },
+    {
+      "id": "m1-f07-reserve-c1-4",
+      "family": "F07",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "3x^3-2x^2+5x-4",
+        "x-2"
+      ],
+      "expected": [
+        "3x^2+4x+13",
+        "22"
+      ],
+      "prompt": "Divide 3x³−2x²+5x−4 entre x−2. Escribe cociente y residuo reducidos.",
+      "reasoning_prompt": "¿Qué evaluación da el residuo?",
+      "choices": [
+        "P(2)",
+        "P(−2)",
+        "P(0)"
+      ],
+      "correct_reason": 0,
+      "explanation": "P(2)=24−8+10−4=22."
+    },
+    {
+      "id": "m1-f07-reserve-c1-5",
+      "family": "F07",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "2x^3+7x^2+4x-1",
+        "x+3"
+      ],
+      "expected": [
+        "2x^2+x+1",
+        "-4"
+      ],
+      "prompt": "Divide 2x³+7x²+4x−1 entre x+3. Escribe cociente y residuo.",
+      "reasoning_prompt": "¿Qué número se usa en división sintética?",
+      "choices": [
+        "3",
+        "−3",
+        "1"
+      ],
+      "correct_reason": 1,
+      "explanation": "El divisor es x−(−3); usa −3."
+    },
+    {
+      "id": "m1-f07-reserve-c2-4",
+      "family": "F07",
+      "slot": "C2",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "5x-4",
+        "x^2+3"
+      ],
+      "expected": [
+        "0",
+        "5x-4"
+      ],
+      "prompt": "Divide 5x−4 entre x²+3. Escribe cociente y residuo reducidos.",
+      "reasoning_prompt": "¿Por qué el cociente es cero?",
+      "choices": [
+        "El dividendo vale cero",
+        "El divisor es constante",
+        "El grado del dividendo es menor que el del divisor"
+      ],
+      "correct_reason": 2,
+      "explanation": "No hay término de grado suficiente para iniciar una división no nula."
+    },
+    {
+      "id": "m1-f07-reserve-t-4",
+      "family": "F07",
+      "slot": "T",
+      "stage": "T",
+      "operation": "division",
+      "arguments": [
+        "3x^3-2x^2+4x-9",
+        "x-1"
+      ],
+      "expected": [
+        "3x^2+x+5",
+        "-4"
+      ],
+      "prompt": "Un total algebraico 3x³−2x²+4x−9 se reparte entre x−1. Escribe cociente y residuo.",
+      "reasoning_prompt": "¿Cómo verificas el total?",
+      "choices": [
+        "(x−1)(3x²+x+5)−4",
+        "(x−1)+(3x²+x+5)−4",
+        "(x−1)(3x²+x+5)+4"
+      ],
+      "correct_reason": 0,
+      "explanation": "La reconstrucción exige sumar el residuo con su signo."
+    },
+    {
+      "id": "m1-f07-reserve-t-5",
+      "family": "F07",
+      "slot": "T",
+      "stage": "T",
+      "operation": "division",
+      "arguments": [
+        "2x^4+2x^3+3x^2+5x+1",
+        "x^2+x"
+      ],
+      "expected": [
+        "2x^2+3",
+        "2x+1"
+      ],
+      "prompt": "Divide 2x⁴+2x³+3x²+5x+1 entre x²+x. Escribe cociente y residuo reducidos.",
+      "reasoning_prompt": "¿Por qué 2x+1 puede ser residuo?",
+      "choices": [
+        "Todo residuo lineal es inválido",
+        "Su grado uno es menor que el grado dos del divisor",
+        "Tiene mayor grado que el divisor"
+      ],
+      "correct_reason": 1,
+      "explanation": "El residuo cumple la identidad y su grado es estrictamente menor."
+    },
+    {
+      "id": "m1-f07-reserve-c1-6",
+      "family": "F07",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "5x^3+2x-1",
+        "x+1"
+      ],
+      "expected": [
+        "5x^2-5x+7",
+        "-8"
+      ],
+      "prompt": "Usa división sintética para dividir 5x³+2x−1 entre x+1. Escribe cociente y residuo.",
+      "reasoning_prompt": "¿Qué lista de coeficientes debes utilizar?",
+      "choices": [
+        "5, 2, 0, −1",
+        "5, 2, −1",
+        "5, 0, 2, −1"
+      ],
+      "correct_reason": 2,
+      "explanation": "Inserta cero en el término de grado dos y usa −1 en la división."
+    },
+    {
+      "id": "m1-f07-reserve-t-6",
+      "family": "F07",
+      "slot": "T",
+      "stage": "T",
+      "operation": "division",
+      "arguments": [
+        "3x^3-27x",
+        "x-3"
+      ],
+      "expected": [
+        "3x^2+9x",
+        "0"
+      ],
+      "prompt": "Un modelo P(x)=3x³−27x podría tener un factor x−3. Divide y escribe cociente y residuo.",
+      "reasoning_prompt": "¿Qué confirma el residuo cero?",
+      "choices": [
+        "P(3)=0 y x−3 es factor",
+        "El cociente es cero",
+        "x−3 no puede ser factor"
+      ],
+      "correct_reason": 0,
+      "explanation": "P(3)=81−81=0; la división es exacta."
     }
   ]
 }

@@ -48,7 +48,7 @@
     "CI 3e6eb27faae671abe945c06ccf5d6a7567d4e583 checkout 2df60a6b5b9f6ff55aad7f981bc06c0c9f279913: 485 contratos 46243167878, 36 Chromium 46243167917, 5 PostgreSQL 46243167871; SUCCESS logs verificados corrida previa.",
     "CI 58bc69fb8d9666d818a33e89be9b17fbbca7d997 checkout da0d1c8859123b80357074ebdd6acacb43e3ab02: contratos 488 OK 46283721702; Chromium 37 OK 46283721711 (F09_AXE 20/0/0); PostgreSQL 5 OK 46283721654. Logs inspeccionados; compare checkout 9 archivos transversales STEM/infra adicionales."
   ],
-  "next_action": "Verificar repaso voluntario A/B separado de evidencia y organizador interactivo F09, luego F10 suma/resta y MCD; ampliar M1 25 singleton y bancos M2; integración de identidad M0/M1 pendiente. Manifiesto 9 objetivos, 187 variantes; macro denominador/ritmo UNKNOWN. No cierre, BD/publicación diferidas.",
+  "next_action": "Verificar CI conjunto: 25 variantes inéditas M1, cada una de 39 subhabilidades registradas dispone de al menos dos variantes; repaso voluntario A/B y puente interactivo F09. Después F10 suma/resta y MCD. F08/F09 registrados, identidad M0/M1 y examen acumulativo pendientes; no cierre macro, BD/publicación diferidas.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
