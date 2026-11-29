@@ -14,8 +14,10 @@ if __name__ == "__main__":
 from mm110_f01_oracle import Verdict, MAX_LENGTH, MAX_DEGREE
 from mm110_f01_oracle_worker import TIMEOUT_SECONDS, MEMORY_BYTES, CPU_SECONDS
 
-OPERATIONS = {"degree":2, "coefficient":3, "division":4, "factor_product":2, "classification":2, "constant_factor":3}
+OPERATIONS = {"degree":2, "coefficient":3, "division":4, "factor_product":2, "classification":2, "constant_factor":3,"domain":2,"rational_equivalence":3}
 VALID = {
+    "domain": {("VERIFIED","EXACT_DOMAIN"),("REJECTED","DOMAIN_MISMATCH")},
+    "rational_equivalence": {("VERIFIED","EXACT_RATIONAL_EQUIVALENCE"),("REJECTED","DOMAIN_MISMATCH"),("REJECTED","RATIONAL_IDENTITY")},
     "constant_factor": {("VERIFIED","EXACT_NUMERIC_CONTENT"),("REJECTED","INCORRECT_NUMERIC_CONTENT"),("REJECTED","FACTOR_IDENTITY")},
     "classification": {("VERIFIED","EXACT_CLASSIFICATION"),("REJECTED","INCORRECT_CLASSIFICATION"),("INCONCLUSIVE","UNSUPPORTED_CLASSIFICATION")},
     "degree": {("VERIFIED","EXACT_DEGREE"),("REJECTED","INCORRECT_DEGREE")},
@@ -39,7 +41,12 @@ def _failure():
 def _validate(operation,args):
     if not isinstance(operation,str) or operation not in OPERATIONS or len(args)!=OPERATIONS[operation]:
         return _invalid()
-    if operation=="degree":
+    if operation in ("domain","rational_equivalence"):
+        exclusions=args[-1]
+        if not isinstance(exclusions,(list,tuple)) or len(exclusions)>MAX_DEGREE:
+            return _invalid()
+        expressions=[*args[:-1],*exclusions]
+    elif operation=="degree":
         expression, claimed = args
         if claimed is not None and (type(claimed) is not int or claimed<0):
             return _invalid()
@@ -98,7 +105,8 @@ def main():
     resource.setrlimit(resource.RLIMIT_AS,(MEMORY_BYTES,MEMORY_BYTES))
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     from mm110_polynomial_checks import verify_degree,verify_coefficient,verify_division,verify_factor_product,verify_classification,verify_constant_factor
-    dispatch = {"degree":verify_degree,"coefficient":verify_coefficient,
+    from mm110_rational_checks import verify_domain,verify_rational_equivalence
+    dispatch = {"domain":verify_domain,"rational_equivalence":verify_rational_equivalence,"degree":verify_degree,"coefficient":verify_coefficient,
                 "division":verify_division,"factor_product":verify_factor_product,"classification":verify_classification,"constant_factor":verify_constant_factor}
     raw = sys.stdin.read(MAX_PAYLOAD+1)
     if len(raw)>MAX_PAYLOAD:
