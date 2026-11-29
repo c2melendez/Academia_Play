@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from s19_recovery import PATTERNS,residual_plan,digest_ids
+from s19_recovery import PATTERNS,residual_plan,digest_ids,verify_dynamic_preflight,verify_dynamic_aggregate,observe_dynamic_campaign
 
 class RecoveryTests(unittest.TestCase):
     def fixture(self):
@@ -43,3 +43,42 @@ class RecoveryTests(unittest.TestCase):
                       lambda p,r:r[0]["inventory"].pop(next(iter(r[0]["inventory"])))):
             p,r=self.fixture();alter(p,r)
             with self.subTest(alter=alter),self.assertRaises(ValueError):residual_plan(p,r)
+
+    def dynamic_fixture(self):
+        p,r=self.fixture()
+        universe=set(r[0]["inventory"])
+        parsing=sorted(k for k in universe if k.startswith("app.services.parsing"))
+        p["partitions"]={"parsing-01":parsing,**{s:list(v) for s,v in PATTERNS.items() if s!="parsing"}}
+        raw="\n".join(f"{k}: "+("killed" if k==p["witness"] else "not checked") for k in sorted(universe))
+        return p,raw
+
+    def test_dynamic_preflight_preserves_exact_union(self):
+        p,raw=self.dynamic_fixture()
+        universe,parts=verify_dynamic_preflight(p,raw)
+        self.assertEqual(len(universe),9)
+        self.assertEqual(len(parts["parsing-01"]),3)
+        p["partitions"]["parsing-01"].pop()
+        with self.assertRaises(ValueError):verify_dynamic_preflight(p,raw)
+
+    def test_dynamic_aggregate_never_accepts_and_rejects_missing_ids(self):
+        p,raw=self.dynamic_fixture()
+        universe,parts=verify_dynamic_preflight(p,raw)
+        r={"schema":2,"status":"EXECUTION_COMPLETE_NOT_ACCEPTANCE","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,
+           "identity":p["identity"],"preflight_inventory_sha256":p["inventory_sha256"],"partitions":list(parts),
+           "mutants":{k:"killed" for k in universe},"total":len(universe),"counts":{"killed":len(universe)},"score_killed_percent":100}
+        self.assertEqual(verify_dynamic_aggregate(r,p,universe,parts)["acceptance"],"REVIEW_REQUIRED")
+        r["mutants"].pop(next(iter(universe)))
+        with self.assertRaises(ValueError):verify_dynamic_aggregate(r,p,universe,parts)
+
+    def test_pending_current_campaign_requires_no_artifact_or_dispatch(self):
+        sha="a"*40;base="b"*40
+        pr={"head":{"sha":sha},"base":{"ref":"canonical"}}
+        r={"id":12,"run_attempt":1,"status":"in_progress","conclusion":None,"pull_requests":[{"number":49,"base":{"sha":base}}]}
+        def get(path):
+            if path=="git/ref/heads/canonical":return {"object":{"sha":base}}
+            if path=="pulls/49":return pr
+            raise AssertionError(path)
+        row=observe_dynamic_campaign(r,pr,{},get,lambda path:self.fail("unexpected artifact request"))
+        self.assertEqual(row["decision"],"WAIT")
+        self.assertEqual(row["status"],"CURRENT_CAMPAIGN_PENDING")
+        self.assertFalse(row["historical_reuse_authorized"])
