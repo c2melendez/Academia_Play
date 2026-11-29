@@ -256,3 +256,44 @@ class BrowserM1(unittest.TestCase):
         self.page.locator("#practice-mode").select_option("guided")
         expect(self.page.locator("#guided-status")).to_contain_text("Ruta completada: 5 de 5")
         self.audit("guided-complete")
+
+    def test_reserved_autonomous_browser_resume_and_transfer(self):
+        self.family("F03")
+        self.page.locator("#practice-mode").select_option("guided")
+        for item,answer,key in [
+            ("m1-f03-a-1","5x^2",0),("m1-f03-b-2","3x^2+3x-5",1),
+            ("m1-f03-c-3","3x^2-7x+10",2),("m1-f03-c-4","6x-1",0),
+            ("m1-f03-t-5","4x^2+5x-8",1),
+        ]:
+            self.page.locator("#activity").select_option(item)
+            self.page.locator("#ans0").fill(answer)
+            self.page.locator('input[name="reason"]').nth(key).check()
+            self.page.locator("#assessment button").click()
+            expect(self.page.locator("#assessment button")).to_be_enabled()
+        expect(self.page.locator("#start-reserved")).to_be_visible()
+        self.page.locator("#start-reserved").click()
+        expect(self.page.locator("#reserved")).to_be_visible()
+        self.assertEqual(self.page.evaluate("async () => (await fetch('/api/m1/review/F03')).status"),403)
+        first=self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()")
+        self.assertNotIn("expected",first)
+        self.assertNotIn("correct_reason",first)
+        self.page.reload()
+        expect(self.page.locator("#reserved")).to_be_visible()
+        self.assertEqual(first,self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()"))
+        self.audit("reserved-active-resumed")
+        from mm110_m1_activities import RESERVED_INDEX
+        for n,(answer,key) in enumerate([("2x^3+5x^2+6",2),("-x^3+3x^2+5",1),("5x^2+6x+5",0)],1):
+            current=self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()")
+            self.page.locator("#reserved-ans0").fill(answer)
+            choice=RESERVED_INDEX[current["id"]]["choices"][key]
+            self.page.get_by_label(choice,exact=True).check()
+            self.page.locator("#reserved-form button").click()
+            expect(self.page.locator("#reserved-status")).to_contain_text(str(n)+" de 3")
+            if n<3:
+                self.page.locator("#reserved-next").click()
+                expect(self.page.locator("#reserved-form")).to_be_visible()
+        expect(self.page.locator("#reserved-status")).to_contain_text("no acredita dominio")
+        expect(self.page.locator("#reserved-next")).to_be_hidden()
+        self.audit("reserved-complete")
+        self.page.locator("#reserved-back").click()
+        expect(self.page.locator("#review")).to_be_visible()

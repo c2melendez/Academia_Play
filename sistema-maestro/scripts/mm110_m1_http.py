@@ -45,10 +45,19 @@ class Handler(BaseHTTPRequestHandler):
         learner=self.learner()
         if not learner:
             return self.send_data(401,{"error":"session required"})
+        if self.path=="/api/m1/reserved/active":
+            return self.send_data(200,self.server.store.reserved_active(learner))
         if self.path=="/api/m1/exam/active":
             return self.send_data(200,self.server.store.active_exam(learner))
         if self.server.store.active_exam(learner):
             return self.send_data(403,{"error":"active exam"})
+        if self.server.store.reserved_active(learner):
+            return self.send_data(403,{"error":"active reserved attempt"})
+        if self.path.startswith("/api/m1/reserved/progress/"):
+            family=self.path.split("/")[-1]
+            if family not in ORGANIZERS:
+                return self.send_data(404,{"error":"not found"})
+            return self.send_data(200,self.server.store.reserved_progress(learner,family))
         if self.path.startswith("/api/m1/guided/"):
             family=self.path.split("/")[-1]
             if family not in ORGANIZERS:
@@ -96,7 +105,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_data(201,{"status":"session active"},token=token)
             if not learner:
                 return self.send_data(401,{"error":"session required"})
-            if self.path=="/api/m1/exam/start" and not data:
+            if self.path=="/api/m1/reserved/start" and set(data)=={"family"}:
+                result=store.reserved_start(learner,data["family"])
+            elif self.path=="/api/m1/reserved/submit" and set(data)=={"attempt_id","answer","reason_choice"}:
+                result=store.reserved_submit(learner,data["attempt_id"],data["answer"],data["reason_choice"])
+            elif store.reserved_active(learner):
+                return self.send_data(403,{"error":"active reserved attempt"})
+            elif self.path=="/api/m1/exam/start" and not data:
                 try:
                     result=store.start_exam(learner)
                 except ValueError as exc:
