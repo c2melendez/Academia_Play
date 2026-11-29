@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "df94adeafd942cb7edd0503bc6f64aaab5e0a36a",
-  "last_observed_at": "2026-11-29T06:57:33Z",
+  "repo_head_sha": "f9c4b93ecd0d352f86ccbef2fa5ba0db8f8f0f58",
+  "last_observed_at": "2026-11-29T07:05:07Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -20,7 +20,8 @@
     "G-A11Y-MANUAL: revisión humana WCAG 2.2 AA pendiente; axe de evaluación múltiple activo, registrado y finalizado sin infracciones. Recuperación individual axe 23/21 sin infracciones ni incompletos.",
     "G-SECURITY: autenticación institucional, revisión de producción, retención y reutilización de preguntas de examen pendientes; barreras de revisión durante evaluación múltiple verificadas localmente.",
     "G-ACADEMIC y G-EMPIRICAL: revisión docente y estudio pendientes.",
-    "Banco C y T finito; inventario de reutilización y ADR pendientes."
+    "Banco C y T finito; inventario de reutilización y ADR pendientes.",
+    "M1: los 11 ejercicios complementarios de clasificación/dominio, contenido numérico y residuo/factor/división sintética son formativos; verificar transferencia y evaluación autónoma inéditas de estos objetivos y reconciliar la estimación local antes del cierre. G-ACADEMIC y G-EMPIRICAL independientes."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -36,11 +37,12 @@
     "CI 8da08a2: contract 46038114893 283 PASS; Chromium 46038114959 15 PASS; PostgreSQL local 46038114857 5 PASS; logs inspected. 303 total. Individual pending and recorded axe 23/21 checks, zero violations or incomplete.",
     "CI PR23 d076a0a7a19664316d0aa760c67b442d6ccb53ea; checkout e7c2196004cd7913f5b24c1e553968a771572835 same git tree 245fb52a5a58c1b5660ce38cc2be861956c4dcb1: contract 46234663064 436 tests SUCCESS; Chromium 46234663032 25 SUCCESS (F03 autonomous active/recovered 22 axe passes, complete 19, zero violations/incomplete); PostgreSQL QA 46234662999 5 SUCCESS; Render main fb3f437271d3da5606cc8cb8c6092409563a107c LIVE dep-dc5sgt5bedkc73f35q80, not curricular deploy. Evidence no transfer of certifications.",
     "CI PR23 2e4910f6f9d729275ed144f62fe56cceb7be517d; checkout 384e9d3d82e5249c790355857bac1f29781b7784 same tree verified previously: contract 46234934851 436 OK; browser 46234934849 30 OK, all six reserved completions axe 19/0/0; PostgreSQL 46234934917 5 OK.",
-    "CI PR23 e60da89586bba461c23c9d8b30519b67f4c13e64: contract 46235694676 438 OK and Chromium 46235694757 30 OK logs inspected; PostgreSQL 46235694702 SUCCESS provider. M1 manifest and local mastery projection, no curricular certification."
+    "CI PR23 e60da89586bba461c23c9d8b30519b67f4c13e64: contract 46235694676 438 OK and Chromium 46235694757 30 OK logs inspected; PostgreSQL 46235694702 SUCCESS provider. M1 manifest and local mastery projection, no curricular certification.",
+    "CI curricular f9c4b93ecd0d352f86ccbef2fa5ba0db8f8f0f58: contract 46236234378 451 OK; Chromium 46236234372 32 OK; PostgreSQL 46236234368 5 OK; checkout PR c8b2597f6ae81aa3681ced1523ed57130a735dfd tree 9cac3f881b7ce9a85e03faa499b57bee2b70c160 identical to HEAD. Logs inspected. F07-synthetic axe 25 passed, 0 incomplete, 0 violations. STEM v1.2 main 7d511820d2d4f7f65ae199f9d3401d9a08f76fb4 reconciled. No curriculum acceptance or deployment inferred."
   ],
-  "next_action": "Verificar ampliaciones F02/F06/F07 y CI del último commit; extender evaluación autónoma a clasificación, factor común numérico y teoremas/sintética sin contaminar los bancos existentes. M1 permanece IN_PROGRESS. Antes de M2, revisar fuentes y obtener diseño exacto si requiere aprobación. STEM-08 MEASURE.",
+  "next_action": "Ampliar las variantes reservadas de M1 para comprobar en forma autónoma clasificación/dominio F02, contenido numérico F06 y residuo/factor/división sintética F07 sin reutilizar ítems formativos ni cambiar los criterios aprobados. Ejecutar regresión, verificar fronteras de exposición y transferencia, actualizar inventario y decisión de cierre. Macro STEM-08 v1.2: 7 objetivos registrados en M0/M1, ambos IN_PROGRESS; M2–M9 del sílabo reconstruido sin desglose aprobado completo; denominador integral de competencias y ritmo UNKNOWN/MEASURE. No presentar 7 como total de MM-110. Supabase y Render dinámico siguen diferidos.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "fb3f437271d3da5606cc8cb8c6092409563a107c",
   "last_verified_deploy_at": "2026-11-29T06:38:50.991293Z",
-  "qa_ci_verified_sha": "e60da89586bba461c23c9d8b30519b67f4c13e64"
+  "qa_ci_verified_sha": "f9c4b93ecd0d352f86ccbef2fa5ba0db8f8f0f58"
 }
