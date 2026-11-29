@@ -86,3 +86,10 @@ class SciEvidenceTests(unittest.TestCase):
         index["AS229"]["sha256"]="b"*64
         with self.assertRaises(ValueError):
             read_matrix_inventory(SCI_REPOS[0],"a"*40,index,blobs,get)
+
+    def test_duplicate_context_retains_primary_and_secondary_tables(self):
+        raw=b"## Cases\n| ID | Input |\n| --- | --- |\n| EN-EX-01 | x |\n\n## Report example\n| ID | Result |\n| --- | --- |\n| EN-EX-01 | REVIEW |\n"
+        r=parse_matrix_rows(raw,"IN625")
+        self.assertEqual(r["duplicate_ids"],{"EN-EX-01":[4,9]})
+        self.assertEqual([c["heading"]["text"] for c in r["duplicate_contexts"]["EN-EX-01"]],["## Cases","## Report example"])
+        self.assertEqual([c["header"]["text"] for c in r["duplicate_contexts"]["EN-EX-01"]],["| ID | Input |","| ID | Result |"])

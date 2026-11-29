@@ -58,9 +58,16 @@ def source_blobs(repo,sha,manifest,get):
 HISTORICAL_ROWS={"AS229":229,"AS114":114,"IN309":309,"IN625":625,"TR324":324,"LER":540,"MV153":153,"EDCX":638,"GR519":522}
 ROW_ID=re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[-_.][A-Za-z0-9]+)*[-_.]\d{1,4}[A-Za-z]?")
 def parse_matrix_rows(raw,matrix):
-    rows=[];other=Counter()
+    rows=[];contexts={};other=Counter();heading=None;header=None;previous=None
     for number,line in enumerate(raw.decode("utf-8-sig").splitlines(),1):
-        if not line.lstrip().startswith("|"):continue
+        if re.match(r"^\s*#{1,6}\s+",line):
+            heading={"line":number,"text":line.strip()[:180]};header=None
+        if not line.lstrip().startswith("|"):
+            previous=None;header=None
+            continue
+        if re.fullmatch(r"\s*\|[\s:|-]+\|\s*",line) and previous:
+            header={"line":previous[0],"text":previous[1].strip()[:240]}
+        previous=(number,line)
         cell=line.lstrip()[1:].split("|",1)[0].strip()
         cell=cell.strip("\x60").strip("*").strip()
         if not ROW_ID.fullmatch(cell):
@@ -68,12 +75,15 @@ def parse_matrix_rows(raw,matrix):
             if re.fullmatch(r"[A-Za-z0-9_.-]{1,40}",cell) and any(c.isdigit() for c in cell):
                 other[cell]+=1
             continue
+        contexts[number]={"heading":heading,"header":header}
         rows.append({"matrix":matrix,"id":cell,"line":number,
                      "row_sha256":hashlib.sha256(line.encode()).hexdigest()})
     counts=Counter(r["id"] for r in rows)
     duplicates={i:[r["line"] for r in rows if r["id"]==i] for i,n in counts.items() if n>1}
     return {"matrix":matrix,"historical_rows":HISTORICAL_ROWS[matrix],"candidate_rows":len(rows),
-            "unique_ids":len(counts),"duplicate_ids":duplicates,"unmatched_id_like_cells":dict(other),
+            "unique_ids":len(counts),"duplicate_ids":duplicates,
+            "duplicate_contexts":{i:[{"line":n,**contexts[n]} for n in ns] for i,ns in duplicates.items()},
+            "unmatched_id_like_cells":dict(other),
             "row_count_matches_history":len(rows)==HISTORICAL_ROWS[matrix],
             "rows":rows}
 
