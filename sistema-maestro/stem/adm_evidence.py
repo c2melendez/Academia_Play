@@ -13,7 +13,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from pace import summarize
+from pace import summarize, when
 
 PLAY="c2melendez/desafio-gramatical"
 SIM="c2melendez/academia-paa-phuma"
@@ -164,26 +164,85 @@ def capture(observe=observe_member):
     return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,
             "pair_screen":screen(members[PLAY],members[SIM]) if len(members)==2 else None}
 
+def checked_projection(repo,row):
+    # Historical captures must be authenticated by the caller. These checks
+    # enforce internal scope/cohort/provenance, not an independent signature.
+    need(repo in WORKFLOWS and row["repository"]==repo and row["scope"]==SCOPE
+         and row["criterion"]=="PASS_SEMANTIC" and row["identity_revision"]==IDENTITY,
+         "capture member/scope/revision mismatch")
+    need(isinstance(row["checkout"],str) and SHA.fullmatch(row["checkout"]),"invalid capture checkout")
+    members=unique(row["identity"])
+    for item in members.values():
+        need(all(isinstance(item.get(k),str) and HEX.fullmatch(item[k]) for k in ("prompt_sha256","stimulus_sha256")),"invalid capture identity")
+    need(type(row["denominator"]) is int and row["denominator"]==len(members),"invalid capture denominator")
+    expected=hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":repo,"ids":sorted(members)})
+    need(row["cohort_sha256"]==expected,"capture cohort mismatch")
+    accepted=row["accepted_ids"]
+    need(isinstance(accepted,list) and all(isinstance(i,str) for i in accepted)
+         and len(set(accepted))==len(accepted) and set(accepted)<=set(members),"invalid capture accepted IDs")
+    p=row["provenance"]
+    need(p["event"]=="push" and type(p["attempt"]) is int and p["attempt"]==1
+         and all(type(p[k]) is int and p[k]>0 for k in ("run_id","job_id")),"invalid capture producer")
+    artifacts=p["artifacts"]
+    need(isinstance(artifacts,list) and len(artifacts)==len(FILES[repo])
+         and {a["name"] for a in artifacts}==set(FILES[repo])
+         and len({a["id"] for a in artifacts})==len(artifacts)
+         and all(type(a["id"]) is int and a["id"]>0 and isinstance(a["digest"],str)
+                 and re.fullmatch(r"sha256:[0-9a-f]{64}",a["digest"]) for a in artifacts),
+         "invalid capture artifacts")
+    return row
+
+def checked_capture(capture):
+    need(capture.get("schema")==1 and capture.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE","unsupported capture")
+    need(isinstance(capture.get("members"),dict) and isinstance(capture.get("errors"),dict),"invalid capture shape")
+    need(set(capture["members"]) | set(capture["errors"]) == set(WORKFLOWS)
+         and not set(capture["members"]) & set(capture["errors"]),"invalid capture membership")
+    for repo,row in capture["members"].items(): checked_projection(repo,row)
+    return when(capture["observed_at"])
+
 def windows(before,after):
-    need(all(s.get("schema")==1 and s.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE" for s in (before,after)),"unsupported capture")
+    start,end=checked_capture(before),checked_capture(after)
+    need(start<end,"capture times must strictly increase")
     result=[]
     for repo,current in after["members"].items():
         old=before["members"].get(repo)
-        if not old or old["checkout"]==current["checkout"] or old["cohort_sha256"]!=current["cohort_sha256"] or old["denominator"]!=current["denominator"]:continue
+        if not old:continue
+        if old["checkout"]==current["checkout"]:
+            need(old==current,"contradictory immutable checkout projection")
+        else:
+            need(old["provenance"]["run_id"]!=current["provenance"]["run_id"],"run reused across different checkouts")
+        if old["cohort_sha256"]!=current["cohort_sha256"] or old["denominator"]!=current["denominator"]:continue
         result.append({"line":"ADM","repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC","cohort_sha256":current["cohort_sha256"],"denominator":current["denominator"],
-                       "before_sha":old["checkout"],"after_sha":current["checkout"],"source_kind":"REVIEWED_LOCAL_LEDGER","evidence_ref":f"GitHub run {old['provenance']['run_id']} -> {current['provenance']['run_id']}",
+                       "before_sha":old["checkout"],"after_sha":current["checkout"],"source_kind":"REVIEWED_LOCAL_LEDGER",
+                       "evidence_ref":f"GitHub run {old['provenance']['run_id']} at {before['observed_at']} -> {current['provenance']['run_id']} at {after['observed_at']}",
                        "start":before["observed_at"],"end":after["observed_at"],"accepted_before":old["accepted_ids"],"accepted_after":current["accepted_ids"]})
     # No mapping hash: objective equivalence still needs independent review.
     return result
 
+def history_windows(captures):
+    """Latest consecutive comparable calendar windows per member.
+
+    Do not bridge missing evidence or a changed cohort; do not interpret
+    calendar intervals as active work. Caller selects real execution windows.
+    """
+    need(len(captures)>=2,"need at least two captures")
+    chains={}
+    for before,after in zip(captures,captures[1:]):
+        rows={w["repository"]:w for w in windows(before,after)}
+        chains={repo:chains.get(repo,[])+[row] for repo,row in rows.items()}
+    return [w for repo in WORKFLOWS for w in chains.get(repo,[])]
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--previous",type=Path,help="Previous independently verified capture (optional)")
+    parser.add_argument("--previous",type=Path,action="append",help="Independently verified capture; repeat in chronological order for comparable execution windows")
     args=parser.parse_args()
     result=capture()
     if args.previous:
-        data=windows(json.loads(args.previous.read_text(encoding="utf-8")),result)
+        captures=[json.loads(path.read_text(encoding="utf-8")) for path in args.previous]+[result]
+        data=history_windows(captures)
         result["pace"]=summarize({"windows":data})
+        result["pace"]["measurement_limit"]="Calendar observations only; no active time or causal productivity inference."
+        result["pace"]["window_count_by_member"]={repo:sum(w["repository"]==repo for w in data) for repo in WORKFLOWS}
     print(json.dumps(result,ensure_ascii=False,indent=2))
     # Advisory only. Unknown evidence cannot become a certification or block unrelated work.
     return 0
