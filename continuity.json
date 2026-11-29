@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "8da08a2fe61daef489593890bdfaf6da1780354c",
-  "last_observed_at": "2026-11-27T17:00:21.4994994Z",
+  "repo_head_sha": "d076a0a7a19664316d0aa760c67b442d6ccb53ea",
+  "last_observed_at": "2026-11-29T06:43:00Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -32,11 +32,12 @@
     "CI eda5d0b: contract 45873415949 263 PASS; browser 45873415813 13 PASS; PostgreSQL 45873415810 5 PASS. Render plan exe-dc47deeq1p3s73d56lg0 planned without notices; not deployed.",
     "CI cdbdf42: contract 45917876404 268 PASS; Chromium 45917876339 14 PASS; PostgreSQL local 45917876391 5 PASS; logs inspeccionados. 287 pruebas. Axe aggregate-active/recorded/finished sin infracciones.",
     "CI 41e1c04: contract 45921695021 281 PASS; browser 45921694964 14 PASS; PostgreSQL 45921694935 5 PASS; logs inspected, 300 total. Generic polynomial worker verified, not M1 curriculum.",
-    "CI 8da08a2: contract 46038114893 283 PASS; Chromium 46038114959 15 PASS; PostgreSQL local 46038114857 5 PASS; logs inspected. 303 total. Individual pending and recorded axe 23/21 checks, zero violations or incomplete."
+    "CI 8da08a2: contract 46038114893 283 PASS; Chromium 46038114959 15 PASS; PostgreSQL local 46038114857 5 PASS; logs inspected. 303 total. Individual pending and recorded axe 23/21 checks, zero violations or incomplete.",
+    "CI PR23 d076a0a7a19664316d0aa760c67b442d6ccb53ea; checkout e7c2196004cd7913f5b24c1e553968a771572835 same git tree 245fb52a5a58c1b5660ce38cc2be861956c4dcb1: contract 46234663064 436 tests SUCCESS; Chromium 46234663032 25 SUCCESS (F03 autonomous active/recovered 22 axe passes, complete 19, zero violations/incomplete); PostgreSQL QA 46234662999 5 SUCCESS; Render main fb3f437271d3da5606cc8cb8c6092409563a107c LIVE dep-dc5sgt5bedkc73f35q80, not curricular deploy. Evidence no transfer of certifications."
   ],
-  "next_action": "Verificar prueba contractual de recuperación individual y suspensión durante examen múltiple. Reconciliar expediente de gates F01, inventario de reutilización y fuentes M1; no declarar cierre sin evidencia. Mantener Supabase y Render dinámico diferidos.",
+  "next_action": "Verificar CI de la ampliación autónoma M1 F02/F04/F05/F06/F07 en Chromium y límites de revisión; después reconciliar manifiesto F02–F07 con diseño M1 r3 y gates de alcance. Mantener M0 IN_PROGRESS, G-DEPLOY y Supabase diferidos; no confundir piloto M1 con DONE_TECHNICAL. STEM-08: sin proyección UNI de unidades aceptadas comparable, ritmo UNKNOWN/MEASURE.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
-  "last_verified_deploy_sha": "7f98bf70141b6be076a8317ae00a77f013aacc93",
-  "last_verified_deploy_at": "2026-11-24T23:33:45.158178Z",
-  "qa_ci_verified_sha": "8da08a2fe61daef489593890bdfaf6da1780354c"
+  "last_verified_deploy_sha": "fb3f437271d3da5606cc8cb8c6092409563a107c",
+  "last_verified_deploy_at": "2026-11-29T06:38:50.991293Z",
+  "qa_ci_verified_sha": "d076a0a7a19664316d0aa760c67b442d6ccb53ea"
 }

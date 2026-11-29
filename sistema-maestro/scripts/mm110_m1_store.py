@@ -303,6 +303,9 @@ class Store:
             if self._active(s):
                 raise ValueError("active exam boundary")
             a=s.get("reserved_attempts",{})[attempt]
+            open_attempt=self._reserve_open(s)
+            if open_attempt is not None and open_attempt!=attempt:
+                raise ValueError("active reserved boundary")
             submission=[answer,reason_choice]
             if "result" in a:
                 if a["submission"]!=submission:

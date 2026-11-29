@@ -67,12 +67,13 @@ $("prediction").addEventListener("submit",e=>{e.preventDefault();action(async()=
 $("next-step").addEventListener("click",showStep);$("activity").addEventListener("change",renderItem);
 $("next-activity").addEventListener("click",()=>{const s=$("activity");s.selectedIndex=(s.selectedIndex+1)%s.options.length;renderItem();$("ans0").focus();});
 $("assessment").addEventListener("submit",e=>{e.preventDefault();action(async()=>{let answer=$("ans0").value.trim();if(item.operation==="degree"){if($("undefined-degree").checked)answer=null;else if(/^\d{1,2}$/.test(answer))answer=Number(answer);else throw new Error("Escribe un grado entero no negativo.");}if(item.operation==="division"||item.operation==="factor_product")answer=[answer,$("ans1").value.trim()];const key=choice("reason");let result;if($("practice-mode").value==="guided"){const a=await api("/api/m1/guided/start",{family,item_id:item.id});result=await api("/api/m1/submit",{attempt_id:a.attempt_id,answer,reason_choice:key});}else result=await api("/api/m1/assess",{item_id:item.id,answer,reason_choice:key});if(result.status==="ASSESSED")feedback($("result"),result.accepted,result.feedback);else feedback($("result"),false,result.status==="RETRY"?"La comprobación no concluyó. Intenta nuevamente.":"Revisa el formato de la respuesta.");await refreshProgress();if($("practice-mode").value==="guided"&&result.status==="ASSESSED"&&result.accepted){await refreshActivities();feedback($("result"),true,result.feedback);}});});
-async function loadStudy(){
+async function loadStudy(preferredFamily){
     $("reserved").hidden=true;
     $("exam").hidden=true;$("exam-review").hidden=true;$("families").hidden=false;$("progress").hidden=false;
     catalog=await api("/api/m1/catalog");await refreshProgress();$("families").replaceChildren();
     for(const f of catalog.families){const b=node("button",f.id+" · "+f.title);b.type="button";b.dataset.family=f.id;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>action(()=>selectFamily(f.id)));$("families").append(b);}
-    await selectFamily(catalog.families[0].id);$("start-exam").hidden=false;
+    if(preferredFamily)$("practice-mode").value="guided";
+    await selectFamily(preferredFamily||catalog.families[0].id);$("start-exam").hidden=false;
 }
 function renderExam(data){
     $("reserved").hidden=true;
@@ -121,7 +122,7 @@ function renderReserved(data){
 }
 $("start-reserved").addEventListener("click",()=>action(async()=>renderReserved(await api("/api/m1/reserved/start",{family}))));
 $("reserved-next").addEventListener("click",()=>action(async()=>renderReserved(await api("/api/m1/reserved/start",{family:reservedFamily}))));
-$("reserved-back").addEventListener("click",()=>action(loadStudy));
+$("reserved-back").addEventListener("click",()=>action(()=>loadStudy(reservedFamily)));
 $("reserved-form").addEventListener("submit",e=>{e.preventDefault();action(async()=>{
     let answer=$("reserved-ans0").value.trim();
     if(reservedItem.operation==="degree"){if($("reserved-undefined").checked)answer=null;else if(/^\d{1,2}$/.test(answer))answer=Number(answer);else throw new Error("Escribe un grado entero no negativo.");}

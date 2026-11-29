@@ -297,3 +297,65 @@ class BrowserM1(unittest.TestCase):
         self.audit("reserved-complete")
         self.page.locator("#reserved-back").click()
         expect(self.page.locator("#review")).to_be_visible()
+
+    def run_full_autonomous_family(self, family):
+        # Reuse the independently authored mathematical fixtures; never use the
+        # bank's expected field to choose an answer in this browser test.
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tests"))
+        from test_mm110_m1_bank import CASES as BANK_CASES
+        from test_mm110_m1_reserved import FIXTURES
+        from mm110_m1_activities import RESERVED_INDEX
+        self.family(family)
+        self.page.locator("#practice-mode").select_option("guided")
+        for stage,n,key in [("a",1,0),("b",2,1),("c",3,2),("c",4,0),("t",5,1)]:
+            item_id=f"m1-{family.lower()}-{stage}-{n}"
+            answer=next(a for i,a,_ in BANK_CASES if i==item_id)
+            self.page.locator("#activity").select_option(item_id)
+            values=answer if isinstance(answer,list) else [answer]
+            for i,value in enumerate(values):
+                if value is None:
+                    self.page.locator("#undefined-degree").check()
+                else:
+                    self.page.locator("#ans"+str(i)).fill(str(value))
+            self.page.locator('input[name="reason"]').nth(key).check()
+            self.page.locator("#assessment button").click()
+            expect(self.page.locator("#assessment button")).to_be_enabled()
+        expect(self.page.locator("#start-reserved")).to_be_visible()
+        self.page.locator("#start-reserved").click()
+        expect(self.page.locator("#reserved")).to_be_visible()
+        for count,index in enumerate((0,2,4),1):
+            current=self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()")
+            self.assertEqual(current["family"],family)
+            self.assertNotIn("expected",current)
+            answer,_,key=FIXTURES[family][index]
+            for i,value in enumerate(answer if isinstance(answer,list) else [answer]):
+                if value is None:
+                    self.page.locator("#reserved-undefined").check()
+                else:
+                    self.page.locator("#reserved-ans"+str(i)).fill(str(value))
+            self.page.get_by_label(RESERVED_INDEX[current["id"]]["choices"][key],exact=True).check()
+            self.page.locator("#reserved-form button").click()
+            expect(self.page.locator("#reserved-status")).to_contain_text(str(count)+" de 3")
+            if count<3:
+                self.page.locator("#reserved-next").click()
+                expect(self.page.locator("#reserved-form")).to_be_visible()
+        expect(self.page.locator("#reserved-status")).to_contain_text("no acredita dominio")
+        self.audit(family+"-reserved-complete")
+        self.page.locator("#reserved-back").click()
+        expect(self.page.locator("#review-title")).to_contain_text(family)
+        expect(self.page.locator("#guided-status")).to_contain_text("Evidencia autónoma C1, C2 y T recogida")
+
+    def test_reserved_f02(self):
+        self.run_full_autonomous_family("F02")
+
+    def test_reserved_f04(self):
+        self.run_full_autonomous_family("F04")
+
+    def test_reserved_f05(self):
+        self.run_full_autonomous_family("F05")
+
+    def test_reserved_f06(self):
+        self.run_full_autonomous_family("F06")
+
+    def test_reserved_f07(self):
+        self.run_full_autonomous_family("F07")

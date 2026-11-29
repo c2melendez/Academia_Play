@@ -83,6 +83,9 @@ class ReservedTests(unittest.TestCase):
             self.store.reserved_submit("a",a["attempt_id"],good,key)
         b=self.store.reserved_start("a","F03")
         self.assertNotEqual(a["id"],b["id"])
+        # Do not disclose previous feedback while a new autonomous variant is open.
+        with self.assertRaisesRegex(ValueError,"active reserved boundary"):
+            self.store.reserved_submit("a",a["attempt_id"],wrong,key)
         for slot in ("C1","C2","T"):
             b=self.store.reserved_start("a","F03")
             self.assertEqual(RESERVED_INDEX[b["id"]]["slot"],slot)

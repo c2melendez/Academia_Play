@@ -46,6 +46,8 @@ class Handler(BaseHTTPRequestHandler):
         if not learner:
             return self.send_data(401,{"error":"session required"})
         if self.path=="/api/m1/reserved/active":
+            if self.server.store.active_exam(learner):
+                return self.send_data(403,{"error":"active exam"})
             return self.send_data(200,self.server.store.reserved_active(learner))
         if self.path=="/api/m1/exam/active":
             return self.send_data(200,self.server.store.active_exam(learner))
@@ -105,6 +107,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_data(201,{"status":"session active"},token=token)
             if not learner:
                 return self.send_data(401,{"error":"session required"})
+            if self.path.startswith("/api/m1/reserved/") and store.active_exam(learner):
+                return self.send_data(403,{"error":"active exam"})
             if self.path=="/api/m1/reserved/start" and set(data)=={"family"}:
                 result=store.reserved_start(learner,data["family"])
             elif self.path=="/api/m1/reserved/submit" and set(data)=={"attempt_id","answer","reason_choice"}:
