@@ -1,0 +1,117 @@
+"""STEM-08: read-only pace diagnosis from reviewed local ledger projections.
+No claim of authenticating source logs, authorizing REUSE or granting PASS.
+Input: {"windows":[...]} with nonoverlapping observations per member/scope.
+"""
+import argparse
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+from statistics import median
+
+MEMBERS = {
+    "SCI": ("c2melendez/precision-lab-lite", "c2melendez/precision-lab-plus"),
+    "ADM": ("c2melendez/desafio-gramatical", "c2melendez/academia-paa-phuma"),
+    "UNI": ("c2melendez/Academia_Play",),
+}
+HEX = re.compile(r"[0-9a-f]{64}")
+SHA = re.compile(r"[0-9a-f]{40}")
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def when(value):
+    d = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    require(d.tzinfo is not None, "timezone required")
+    return d
+
+def ids(values):
+    require(isinstance(values, list) and all(isinstance(x, str) and x.strip() for x in values), "invalid IDs")
+    require(len(set(values)) == len(values), "duplicate IDs")
+    return set(values)
+
+def normalize(w):
+    line, repo = w["line"], w["repository"]
+    require(repo in MEMBERS.get(line, ()), "unknown member")
+    for field in ("scope", "criterion", "evidence_ref"):
+        require(isinstance(w[field], str) and bool(w[field].strip()), "missing " + field)
+    for field in ("before_sha", "after_sha"):
+        require(bool(SHA.fullmatch(w[field])), "invalid checkout SHA")
+    require(bool(HEX.fullmatch(w["cohort_sha256"])), "invalid cohort hash")
+    require(w["source_kind"] == "REVIEWED_LOCAL_LEDGER", "not a reviewed ledger projection")
+    require(type(w["denominator"]) is int and w["denominator"] > 0, "invalid denominator")
+    before, after = ids(w["accepted_before"]), ids(w["accepted_after"])
+    require(len(before | after) <= w["denominator"], "IDs exceed fixed cohort")
+    start, end = when(w["start"]), when(w["end"])
+    hours = (end - start).total_seconds() / 3600
+    require(hours > 0, "invalid interval")
+    active = w.get("active_hours")
+    require(active is None or (type(active) in (float, int) and 0 < active <= hours), "invalid active time")
+    added, revoked = len(after - before), len(before - after)
+    return {**w, "_start": start, "_end": end, "_before": before, "_after": after,
+            "wall_hours": hours, "added": added, "revoked": revoked, "net": added - revoked,
+            "rate_wall": (added - revoked) / hours, "rate_active": None if active is None else (added - revoked)/active,
+            "coverage": len(after)/w["denominator"]}
+
+def summarize(data):
+    require(isinstance(data.get("windows"), list), "missing windows")
+    groups = {}
+    for raw in data["windows"]:
+        w = normalize(raw)
+        groups.setdefault((w["line"], w["scope"], w["repository"], w["criterion"]), []).append(w)
+    reports, latest = [], {}
+    for (line, scope, repo, criterion), rows in sorted(groups.items()):
+        rows.sort(key=lambda w: w["_start"])
+        for a, b in zip(rows, rows[1:]):
+            require(a["_end"] <= b["_start"], "overlapping windows")
+            if (a["cohort_sha256"], a["denominator"]) == (b["cohort_sha256"], b["denominator"]):
+                require(a["_after"] == b["_before"], "discontinuous ledger projection")
+        last = rows[-1]
+        # Stop comparison at a cohort change; never mix denominators or revisions.
+        comparable = []
+        for row in reversed(rows):
+            if (row["cohort_sha256"], row["denominator"]) != (last["cohort_sha256"], last["denominator"]):
+                break
+            comparable.append(row)
+        comparable.reverse()
+        prior = comparable[-4:-1]
+        rate_key = "rate_active" if all(r["rate_active"] is not None for r in [*prior, last]) else "rate_wall"
+        basis = median([r[rate_key] for r in prior]) if len(prior)==3 and all(r[rate_key]>0 for r in prior) else None
+        signals = []
+        if len(comparable)>=2 and all(r["net"]<=0 for r in comparable[-2:]) and last["coverage"]<1:
+            signals.append("STALLED")
+        if basis is not None and last[rate_key] < .7*basis and last["coverage"]<1:
+            signals.append("BELOW_BASELINE")
+        if last["revoked"]>0:
+            signals.append("REVOCATION")
+        decision = "DIAGNOSE" if signals else "COMPLETE_COHORT" if last["coverage"]==1 else "MEASURE" if basis is None else "CONTINUE"
+        report = {k:last[k] for k in ("line","scope","repository","criterion","cohort_sha256","denominator","before_sha","after_sha","end","evidence_ref","added","revoked","net","coverage","wall_hours","rate_wall","rate_active")}
+        report.update(baseline=basis, rate_basis=rate_key, signals=signals, decision=decision)
+        reports.append(report)
+        latest[(line,scope,criterion,repo)] = last
+    pairs = []
+    for line,scope,criterion in sorted({k[:3] for k in latest if k[0]!="UNI"}):
+        members = MEMBERS[line]
+        w = [latest.get((line,scope,criterion,r)) for r in members]
+        if any(x is None for x in w):
+            pairs.append({"line":line,"scope":scope,"criterion":criterion,"decision":"MEASURE_MISSING_MEMBER"})
+            continue
+        # Scope/criterion and shared map are explicitly reviewed by the caller.
+        if not (w[0].get("mapping_sha256") and w[0].get("mapping_sha256")==w[1].get("mapping_sha256")
+                and HEX.fullmatch(w[0]["mapping_sha256"])
+                and w[0]["_end"]==w[1]["_end"]):
+            pairs.append({"line":line,"scope":scope,"criterion":criterion,"decision":"REVIEW_MAPPING_OR_TIME"})
+            continue
+        gap=abs(w[0]["coverage"]-w[1]["coverage"])
+        pairs.append({"line":line,"scope":scope,"criterion":criterion,"coverage_floor":min(x["coverage"] for x in w),
+                      "gap":gap,"decision":"PRIORITIZE_LAGGING" if gap>.2+1e-12 else "CONTINUE_PAIR",
+                      "lagging":min(w,key=lambda x:x["coverage"])["repository"] if gap>.2+1e-12 else None})
+    return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE", "members":reports,"pairs":pairs,
+            "decision":"MEASURE" if not reports else "REVIEW_SIGNALS"}
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("observations",type=Path)
+    args=parser.parse_args()
+    print(json.dumps(summarize(json.loads(args.observations.read_text(encoding="utf-8"))),indent=2))

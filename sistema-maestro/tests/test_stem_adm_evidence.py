@@ -1,0 +1,112 @@
+"""Regression tests for the advisory ADM artifact collector."""
+import hashlib
+import io
+import json
+import sys
+import unittest
+import zipfile
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
+from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows
+
+SHA="1"*40
+def identity(repo,ids):
+    return {"schema":1,"repository":repo,"scope":SCOPE,"checkout":SHA,"identity_revision":IDENTITY,
+            "status":"SCREEN_ONLY","records":[{"id":i,"prompt_sha256":"a"*64,"stimulus_sha256":"b"*64,"correct":"must not escape"} for i in ids]}
+
+def payload(repo):
+    if repo==PLAY:
+        ids=[f"p{i}" for i in range(450)]
+        entries=[{"id":i,"queue":"EVIDENCIA_VIGENTE" if n==0 else "REVISION_SEMANTICA","content_sha256":"c"*64,
+                  "live_content_sha256":"c"*64,"reasons":[] if n==0 else ["NO_PASS_RECORD"],"ledger":"ledger.json" if n==0 else None} for n,i in enumerate(ids)]
+        return {"phuma-pair-operations-index.json":identity(repo,ids),
+                "qa-rdg-work-queue.json":{"fronts":[{"block_id":SCOPE,"entries":entries,"counts":{"selected":450,"registered_pass":1,"new_pass":0,"reusable":1,"review":449,"revalidation":0}}]}}
+    ids=["s0","s1"]
+    return {"phuma-pair-operations-index.json":identity(repo,ids),"phuma-certification-continuity.json":{"schema":1,"checkout":SHA,
+        "semanticPromotionAuthorized":False,"counts":{"selected":2,"semantic_pass":0},"entries":[{"id":i,"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones",
+        "semantic_status":"REVIEW","technical_check":"REUSE_VERIFIED_CHECK"} for i in ids]}}
+
+def archive(files):
+    b=io.BytesIO()
+    with zipfile.ZipFile(b,"w",zipfile.ZIP_DEFLATED) as z:
+        for name,data in files.items():z.writestr(name,json.dumps(data))
+    return b.getvalue()
+
+def provider(repo,mutate=None):
+    raw={};meta={}
+    for n,(name,wanted) in enumerate(FILES[repo].items(),1):
+        raw[n]=archive({k:payload(repo)[k] for k in wanted})
+        meta[name]={"id":n,"name":name,"expired":False,"digest":"sha256:"+hashlib.sha256(raw[n]).hexdigest(),
+                    "workflow_run":{"id":10,"head_sha":SHA,"repository_id":99}}
+    run={"id":10,"head_sha":SHA,"head_branch":"main","event":"push","workflow_id":WORKFLOWS[repo],"repository":{"full_name":repo},
+         "created_at":"2026-11-28T00:00:00Z","status":"completed","conclusion":"success","run_attempt":1}
+    job={"id":20,"name":JOBS[repo][0],"conclusion":"success","steps":[{"name":n,"conclusion":"success"} for n in JOBS[repo][1]]}
+    if mutate:mutate(run,job,meta,raw)
+    def get(r,path):
+        if path=="":return {"full_name":r,"default_branch":"main","id":99}
+        if path=="git/ref/heads/main":return {"object":{"sha":SHA}}
+        if path.startswith("actions/workflows/"):return {"total_count":1,"workflow_runs":[run]}
+        if "/jobs?" in path:return {"total_count":1,"jobs":[job]}
+        if "/artifacts?" in path:
+            from urllib.parse import parse_qs,urlsplit
+            name=parse_qs(urlsplit(path).query)["name"][0]
+            return {"total_count":1,"artifacts":[meta[name]]}
+        raise AssertionError(path)
+    def fetch(r,path):return raw[int(path.split("/")[-2])]
+    return get,fetch
+
+class AdmEvidenceTest(unittest.TestCase):
+    def test_projection_and_screen(self):
+        a=project(PLAY,SHA,payload(PLAY),{});b=project(SIM,SHA,payload(SIM),{})
+        self.assertEqual((a["denominator"],a["accepted_ids"]),(450,["p0"]))
+        self.assertEqual((b["denominator"],b["accepted_ids"],b["counts"]["numeric_checks_reusable"]),(2,[],2))
+        self.assertNotIn("correct",a["identity"][0])
+        self.assertFalse(screen(a,b)["semantic_originality_verified"])
+        self.assertEqual(len(screen(a,b)["matches"]["stimulus_sha256"]),1)
+    def test_fail_closed(self):
+        d=payload(PLAY);d["qa-rdg-work-queue.json"]["fronts"][0]["entries"][0]["live_content_sha256"]="d"*64
+        with self.assertRaises(ValueError):project(PLAY,SHA,d,{})
+        d=payload(SIM);d["phuma-certification-continuity.json"]["entries"][0]["semantic_status"]="PASS_SEMANTIC"
+        with self.assertRaises(ValueError):project(SIM,SHA,d,{})
+        d=payload(SIM);d["phuma-pair-operations-index.json"]["checkout"]="2"*40
+        with self.assertRaises(ValueError):project(SIM,SHA,d,{})
+    def test_provider_success(self):
+        for repo in (PLAY,SIM):
+            get,fetch=provider(repo)
+            r=observe_member(repo,get,fetch)
+            self.assertEqual(r["provenance"]["run_id"],10)
+            self.assertEqual(r["checkout"],SHA)
+    def test_provider_rejects_wrong_run_and_missing_step(self):
+        for mutate in (lambda r,j,m,z:r.update(event="pull_request"),lambda r,j,m,z:r.update(run_attempt=2),
+                       lambda r,j,m,z:j["steps"][0].update(conclusion="skipped"),
+                       lambda r,j,m,z:next(iter(m.values()))["workflow_run"].update(head_sha="2"*40),
+                       lambda r,j,m,z:z.update({1:b"tampered"})):
+            get,fetch=provider(PLAY,mutate)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):observe_member(PLAY,get,fetch)
+    def test_archive_digest_and_member(self):
+        raw=archive({"a.json":{"value":1}})
+        digest="sha256:"+hashlib.sha256(raw).hexdigest()
+        self.assertEqual(read_archive(raw,digest,["a.json"]),{"a.json":{"value":1}})
+        with self.assertRaises(ValueError):read_archive(raw,digest,["missing.json"])
+        with self.assertRaises(ValueError):read_archive(raw,"sha256:"+"0"*64,["a.json"])
+    def test_partial_provider_does_not_create_pass(self):
+        def observe(repo):
+            if repo==SIM:raise ValueError("no current push run")
+            return project(repo,SHA,payload(repo),{})
+        r=capture(observe)
+        self.assertEqual(set(r["members"]),{PLAY})
+        self.assertIsNone(r["pair_screen"]);self.assertEqual(r["errors"][SIM]["status"],"UNKNOWN")
+    def test_window_requires_changed_checkout_and_cohort(self):
+        def cap(sha,when):
+            row=project(PLAY,SHA,payload(PLAY),{"run_id":10})
+            row["checkout"]=sha
+            return {"schema":1,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":when,"members":{PLAY:row}}
+        a=cap(SHA,"2026-11-28T00:00:00Z");b=cap("2"*40,"2026-11-28T01:00:00Z")
+        self.assertEqual(windows(a,a),[])
+        w=windows(a,b)[0]
+        self.assertEqual(w["accepted_before"],w["accepted_after"])
+        self.assertNotIn("mapping_sha256",w)
+        b["members"][PLAY]["cohort_sha256"]="d"*64
+        self.assertEqual(windows(a,b),[])
+
+if __name__=="__main__":unittest.main()

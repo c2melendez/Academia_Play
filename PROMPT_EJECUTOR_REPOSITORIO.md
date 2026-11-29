@@ -22,3 +22,6 @@ Por decisión explícita del propietario, completar y certificar primero la asig
 
 ## Cooperación STEM
 Leer [directiva transversal](sistema-maestro/stem/DIRECTIVA.md) y consultar activos hermanos para necesidades reales. Esta política complementa, no sustituye, los gates y aprobaciones vigentes.
+
+## Ejecución UNI independiente y STEM obligatorio v1.1
+Leer `sistema-maestro/stem/PROMPT_MAESTRO_STEM.md` y aplicar la línea UNI, el ciclo adaptativo STEM-08 y los mecanismos 01–08 pertinentes; ejecutar el diagnóstico `pace.py` con proyecciones verificadas de continuidad. No sustituye CONSTITUCION/RUNBOOK/GATES ni requiere cerrar las otras líneas. CONTINUAR/AVANZA explícito significa ejecución, no ESTADO. Priorizar competencias reales elegibles y corregir ritmo insuficiente sin alterar gates.
