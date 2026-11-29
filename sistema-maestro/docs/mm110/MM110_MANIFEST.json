@@ -492,7 +492,7 @@
       ],
       "has_negative": true,
       "has_inconclusive": true,
-      "domain_policy": "R; raíces numéricas cuadradas/cúbicas racionales acotadas, exponentes reducidos con denominador 1,2,3, raíces pares negativas no reales; abs de lineal, dominio de raíz cuadrada lineal, racionalización numérica de radicales cuadrados. Otros casos INCONCLUSIVE; sin muestreo.",
+      "domain_policy": "R; raíces numéricas cuadradas/cúbicas racionales acotadas, exponentes reducidos con denominador 1,2,3, raíces pares negativas no reales; abs de lineal, dominio de raíz cuadrada lineal, racionalización numérica de radicales cuadrados. Otros casos INCONCLUSIVE; sin muestreo. Índices pares reducidos hasta 16 con base racional negativa se clasifican NO REAL aun si el valor numérico de ese índice no está implementado.",
       "tolerance_policy": "Identidad exacta en base de radicales primos y coeficientes racionales; sin tolerancia.",
       "runtime_isolation": "PROCESS_LIMITED"
     }

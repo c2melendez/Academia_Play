@@ -68,8 +68,12 @@ def _factor(n):
     return out
 
 def _power(a,e):
-    if abs(e.numerator)>16 or e.denominator not in (1,2,3):
+    if abs(e.numerator)>16 or e.denominator>16:
         raise Budget("power bound")
+    if e.denominator%2==0 and _constant(a)<0:
+        raise NonReal("even root of negative")
+    if e.denominator not in (1,2,3):
+        raise Budget("unsupported numerical root index")
     if not a:
         if e<=0:raise Invalid("zero power undefined")
         return {}

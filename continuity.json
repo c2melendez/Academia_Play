@@ -50,7 +50,7 @@
     "CI 83130b413512b4bb6e4fd01469a110ddc99151f6 checkout ec89b1ac5d383142fae411ed7d77c43fb6655351: 496 contratos 46284284667, 37 Chromium 46284284716, 5 PostgreSQL 46284284683 SUCCESS; evidencia previa revisada.",
     "CI 5983c3d4d851721c5c2136fd528fce00812d1ab5 checkout 60191ac9ef0013c352d7a5d6885d53ff6efd21ce: 499 contratos 46285164097, 38 Chromium 46285164110, 5 PostgreSQL 46285164054 SUCCESS; logs revisados."
   ],
-  "next_action": "Verificar F12/F13 y correcciones; 24 nuevas actividades, 6/6 familias M2 implementadas localmente si CI pasa. Oráculo radical acotado, sin certificación integral. Pendientes integración de identidad y prerrequisitos M0/M1/M2, evaluación acumulativa, cobertura y validación docente/empírica. No despliegue curricular/BD; denominador macro UNKNOWN.",
+  "next_action": "Verificar CI F12/F13 incluyendo clasificación de base negativa e índice par reducido hasta 16 sin extender cálculo numérico de raíces arbitrarias. 258 variantes, 13 objetivos; F08–F13 implementadas localmente si CI pasa. Continuar evaluación acumulativa, integración de identidad y prerrequisitos entre M0/M1/M2 y cobertura, sin cierre ni despliegue curricular/BD. Macro UNKNOWN.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
