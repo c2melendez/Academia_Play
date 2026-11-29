@@ -116,7 +116,7 @@ function renderReserved(data){
     $("reserved-status").textContent=data.family+" · Resuelve sin ayudas. La variante se consume al registrar una respuesta evaluable.";
     $("reserved-prompt").textContent=data.prompt;$("reserved-reasoning").textContent=data.reasoning_prompt;
     choices($("reserved-choices"),"reserved-reason",data.choices);$("reserved-answer").replaceChildren();
-    const names=data.operation==="division"?["Cociente","Residuo"]:data.operation==="factor_product"?["Primer factor","Segundo factor"]:["Respuesta"];
+    const names=data.operation==="division"?["Cociente","Residuo"]:data.operation==="constant_factor"?["Factor numérico","Polinomio reducido"]:data.operation==="factor_product"?["Primer factor","Segundo factor"]:["Respuesta"];
     names.forEach((name,i)=>{const l=node("label",name);l.htmlFor="reserved-ans"+i;const f=node("input");f.id=l.htmlFor;f.type="text";f.required=true;f.maxLength=256;f.autocomplete="off";$("reserved-answer").append(l,f);});
     if(data.operation==="degree"){const l=node("label");l.className="option";const c=node("input");c.type="checkbox";c.id="reserved-undefined";c.addEventListener("change",()=>{$("reserved-ans0").required=!c.checked;$("reserved-ans0").readOnly=c.checked;if(c.checked)$("reserved-ans0").value="";});l.append(c,node("span","Grado indefinido (polinomio cero)"));$("reserved-answer").append(l);}
     $("reserved-title").focus();
@@ -127,7 +127,7 @@ $("reserved-back").addEventListener("click",()=>action(()=>loadStudy(reservedFam
 $("reserved-form").addEventListener("submit",e=>{e.preventDefault();action(async()=>{
     let answer=$("reserved-ans0").value.trim();
     if(reservedItem.operation==="degree"){if($("reserved-undefined").checked)answer=null;else if(/^\d{1,2}$/.test(answer))answer=Number(answer);else throw new Error("Escribe un grado entero no negativo.");}
-    if(reservedItem.operation==="division"||reservedItem.operation==="factor_product")answer=[answer,$("reserved-ans1").value.trim()];
+    if(reservedItem.operation==="division"||reservedItem.operation==="factor_product"||reservedItem.operation==="constant_factor")answer=[answer,$("reserved-ans1").value.trim()];
     const r=await api("/api/m1/reserved/submit",{attempt_id:reservedItem.attempt_id,answer,reason_choice:choice("reserved-reason")});
     if(r.status!=="ASSESSED"){feedback($("reserved-feedback"),false,r.status==="RETRY"?"Comprobación inconclusa; intenta nuevamente.":"Revisa el formato de la respuesta.");return;}
     $("reserved-form").hidden=true;feedback($("reserved-feedback"),r.accepted,r.feedback);

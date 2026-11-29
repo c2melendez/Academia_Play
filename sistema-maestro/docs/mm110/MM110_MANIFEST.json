@@ -907,6 +907,20 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m1-f02-b-class-hole"
+        },
+        {
+          "variant_id": "m1-f02-reserve-c1-3-variant",
+          "family": "grado",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-reserve-c1-3"
+        },
+        {
+          "variant_id": "m1-f02-reserve-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f02-reserve-t-3"
         }
       ],
       "mode_item_ids": {
@@ -926,7 +940,9 @@
           "m1-f02-reserve-t-2",
           "m1-f02-b-class-rational",
           "m1-f02-b-class-negative",
-          "m1-f02-b-class-hole"
+          "m1-f02-b-class-hole",
+          "m1-f02-reserve-c1-3",
+          "m1-f02-reserve-t-3"
         ],
         "practice_tutor": [
           "m1-f02-a-1",
@@ -1681,6 +1697,20 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m1-f06-c-content-one"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c1-3-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c1-3"
+        },
+        {
+          "variant_id": "m1-f06-reserve-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f06-reserve-t-3"
         }
       ],
       "mode_item_ids": {
@@ -1700,7 +1730,9 @@
           "m1-f06-reserve-t-2",
           "m1-f06-c-content-positive",
           "m1-f06-c-content-negative",
-          "m1-f06-c-content-one"
+          "m1-f06-c-content-one",
+          "m1-f06-reserve-c1-3",
+          "m1-f06-reserve-t-3"
         ],
         "practice_tutor": [
           "m1-f06-a-1",
@@ -1918,6 +1950,20 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m1-f07-c-synthetic-sign"
+        },
+        {
+          "variant_id": "m1-f07-reserve-c1-3-variant",
+          "family": "divisor-lineal",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-reserve-c1-3"
+        },
+        {
+          "variant_id": "m1-f07-reserve-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f07-reserve-t-3"
         }
       ],
       "mode_item_ids": {
@@ -1939,7 +1985,9 @@
           "m1-f07-c-factor-zero",
           "m1-f07-c-factor-nonzero",
           "m1-f07-c-synthetic-missing",
-          "m1-f07-c-synthetic-sign"
+          "m1-f07-c-synthetic-sign",
+          "m1-f07-reserve-c1-3",
+          "m1-f07-reserve-t-3"
         ],
         "practice_tutor": [
           "m1-f07-a-1",

@@ -765,6 +765,140 @@
       ],
       "correct_reason": 0,
       "explanation": "(x^2+2x)x^2+x+5 reproduce el total."
+    },
+    {
+      "id": "m1-f02-reserve-c1-3",
+      "family": "F02",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "classification",
+      "arguments": [
+        "1/(x-4)"
+      ],
+      "expected": "no",
+      "prompt": "¿1/(x−4) representa una función polinómica definida en todos los reales? Escribe sí o no.",
+      "reasoning_prompt": "¿Qué sucede cuando x=4?",
+      "choices": [
+        "El denominador se anula",
+        "El numerador se anula",
+        "El valor es uno"
+      ],
+      "correct_reason": 0,
+      "explanation": "En x=4 la expresión no está definida; un polinomio está definido para todo número real."
+    },
+    {
+      "id": "m1-f02-reserve-t-3",
+      "family": "F02",
+      "slot": "T",
+      "stage": "T",
+      "operation": "classification",
+      "arguments": [
+        "(7/3)x^4-2x"
+      ],
+      "expected": "sí",
+      "prompt": "Un modelo usa (7/3)x⁴−2x. ¿Es una función polinómica definida para todos los reales? Escribe sí o no.",
+      "reasoning_prompt": "¿Por qué el coeficiente fraccionario no lo impide?",
+      "choices": [
+        "Los exponentes también son fraccionarios",
+        "Los exponentes son enteros no negativos y el coeficiente es racional",
+        "Toda expresión con fracciones es racional no polinómica"
+      ],
+      "correct_reason": 1,
+      "explanation": "El coeficiente 7/3 es racional y las potencias de x son enteras no negativas."
+    },
+    {
+      "id": "m1-f06-reserve-c1-3",
+      "family": "F06",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "constant_factor",
+      "arguments": [
+        "-24x^3+36x^2-60"
+      ],
+      "expected": [
+        "12",
+        "-2x^3+3x^2-5"
+      ],
+      "prompt": "Extrae el máximo factor común entero positivo de los coeficientes de −24x³+36x²−60. Escribe el factor y el polinomio reducido.",
+      "reasoning_prompt": "¿Por qué 12 es el factor pedido?",
+      "choices": [
+        "Solo divide los coeficientes positivos",
+        "Es el máximo común divisor de 24, 36 y 60",
+        "Es el menor coeficiente absoluto"
+      ],
+      "correct_reason": 1,
+      "explanation": "El máximo común divisor es 12; el signo de cada término queda en el polinomio reducido."
+    },
+    {
+      "id": "m1-f06-reserve-t-3",
+      "family": "F06",
+      "slot": "T",
+      "stage": "T",
+      "operation": "constant_factor",
+      "arguments": [
+        "18x^2-42x+30"
+      ],
+      "expected": [
+        "6",
+        "3x^2-7x+5"
+      ],
+      "prompt": "Un modelo de cantidades 18x²−42x+30 debe expresarse como un múltiplo entero positivo máximo de un polinomio con coeficientes enteros. Escribe ambos.",
+      "reasoning_prompt": "¿Cómo sabes que no queda un factor entero común mayor que uno?",
+      "choices": [
+        "Los coeficientes 3, −7 y 5 tienen máximo común divisor uno",
+        "Todos los coeficientes reducidos son pares",
+        "El polinomio reducido tiene grado dos"
+      ],
+      "correct_reason": 0,
+      "explanation": "Los coeficientes iniciales tienen máximo común divisor 6; los reducidos son coprimos en conjunto."
+    },
+    {
+      "id": "m1-f07-reserve-c1-3",
+      "family": "F07",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "4x^3-3x+2",
+        "x-2"
+      ],
+      "expected": [
+        "4x^2+8x+13",
+        "28"
+      ],
+      "prompt": "Usa división sintética para dividir 4x³−3x+2 entre x−2. Escribe cociente y residuo reducidos.",
+      "reasoning_prompt": "¿Qué lista de coeficientes corresponde al dividendo?",
+      "choices": [
+        "4, −3, 2",
+        "4, 0, −3, 2",
+        "4, −3, 0, 2"
+      ],
+      "correct_reason": 1,
+      "explanation": "Se incluye cero para x². La división da cociente 4x²+8x+13 y residuo P(2)=28."
+    },
+    {
+      "id": "m1-f07-reserve-t-3",
+      "family": "F07",
+      "slot": "T",
+      "stage": "T",
+      "operation": "division",
+      "arguments": [
+        "2x^3-8x",
+        "x+2"
+      ],
+      "expected": [
+        "2x^2-4x",
+        "0"
+      ],
+      "prompt": "Un modelo P(x)=2x³−8x tiene una posible raíz en −2. Divide entre x+2 y decide si es factor mediante el residuo. Escribe cociente y residuo.",
+      "reasoning_prompt": "¿Qué conclusión permite el residuo?",
+      "choices": [
+        "El divisor no puede ser factor",
+        "El grado del divisor basta para probar que es factor",
+        "Como P(−2)=0, x+2 es factor"
+      ],
+      "correct_reason": 2,
+      "explanation": "P(−2)=−16+16=0. La división exacta confirma que x+2 es factor."
     }
   ]
 }

@@ -298,7 +298,7 @@ class BrowserM1(unittest.TestCase):
         self.page.locator("#reserved-back").click()
         expect(self.page.locator("#review")).to_be_visible()
 
-    def run_full_autonomous_family(self, family):
+    def run_full_autonomous_family(self, family, numeric_fallback=False):
         # Reuse the independently authored mathematical fixtures; never use the
         # bank's expected field to choose an answer in this browser test.
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tests"))
@@ -323,11 +323,28 @@ class BrowserM1(unittest.TestCase):
         expect(self.page.locator("#start-reserved")).to_be_visible()
         self.page.locator("#start-reserved").click()
         expect(self.page.locator("#reserved")).to_be_visible()
+        if numeric_fallback:
+            self.assertEqual(family,"F06")
+            for idx in (0,1):
+                current=self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()")
+                self.assertEqual(current["id"],f"m1-f06-reserve-c1-{idx+1}")
+                _,wrong,key=FIXTURES[family][idx]
+                for i,value in enumerate(wrong):
+                    self.page.locator("#reserved-ans"+str(i)).fill(value)
+                self.page.get_by_label(RESERVED_INDEX[current["id"]]["choices"][key],exact=True).check()
+                self.page.locator("#reserved-form button").click()
+                expect(self.page.locator("#reserved-status")).to_contain_text("0 de 3")
+                self.page.locator("#reserved-next").click()
+                expect(self.page.locator("#reserved-form")).to_be_visible()
         for count,index in enumerate((0,2,4),1):
             current=self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()")
             self.assertEqual(current["family"],family)
             self.assertNotIn("expected",current)
             answer,_,key=FIXTURES[family][index]
+            if numeric_fallback and count==1:
+                self.assertEqual(current['id'],'m1-f06-reserve-c1-3')
+                expect(self.page.get_by_label('Factor numérico',exact=True)).to_be_visible()
+                answer,key=['12','-2x^3+3x^2-5'],1
             for i,value in enumerate(answer if isinstance(answer,list) else [answer]):
                 if value is None:
                     self.page.locator("#reserved-undefined").check()
@@ -356,6 +373,9 @@ class BrowserM1(unittest.TestCase):
 
     def test_reserved_f06(self):
         self.run_full_autonomous_family("F06")
+
+    def test_reserved_f06_numeric_fallback(self):
+        self.run_full_autonomous_family('F06',numeric_fallback=True)
 
     def test_reserved_f07(self):
         self.run_full_autonomous_family("F07")

@@ -26,11 +26,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),36)
-        self.assertEqual(len(RESERVED_INDEX),36)
+        self.assertEqual(len(RESERVED),42)
+        self.assertEqual(len(RESERVED_INDEX),42)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"C1":2,"C2":2,"T":2})
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"C1":3,"C2":2,"T":3} if family in ("F02","F06","F07") else {"C1":2,"C2":2,"T":2})
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -45,6 +45,28 @@ class ReservedTests(unittest.TestCase):
                     self.assertTrue(assess_reserved(item,RESERVED_INDEX[item]["expected"],key)["accepted"])
                     self.assertFalse(assess_reserved(item,wrong,key)["eligible_evidence"])
                     self.assertFalse(assess_reserved(item,answer,(key+1)%3)["eligible_evidence"])
+
+    def test_supplemental_reserved_independent_answers_and_boundaries(self):
+        cases = [
+            ("m1-f02-reserve-c1-3","no","sí",0),
+            ("m1-f02-reserve-t-3","sí","no",1),
+            ("m1-f06-reserve-c1-3",["12","-2x^3+3x^2-5"],["6","-4x^3+6x^2-10"],1),
+            ("m1-f06-reserve-t-3",["6","3x^2-7x+5"],["3","6x^2-14x+10"],0),
+            ("m1-f07-reserve-c1-3",["4x^2+8x+13","28"],["4x^2+8x+13","-28"],1),
+            ("m1-f07-reserve-t-3",["2x^2-4x","0"],["2x^2+4x","0"],2),
+        ]
+        from mm110_m1_activities import reserved_public_item
+        for item, correct, wrong, key in cases:
+            with self.subTest(item=item):
+                self.assertTrue(assess_reserved(item,correct,key)["eligible_evidence"])
+                self.assertFalse(assess_reserved(item,wrong,key)["eligible_evidence"])
+                self.assertFalse(assess_reserved(item,correct,(key+1)%3)["eligible_evidence"])
+                self.assertEqual(RESERVED_INDEX[item]["expected"],correct)
+                self.assertEqual(RESERVED_INDEX[item]["correct_reason"],key)
+                self.assertNotIn("expected",reserved_public_item(item))
+                self.assertNotIn("correct_reason",reserved_public_item(item))
+                self.assertNotIn(item,INDEX)
+                self.assertFalse(any(i["operation"]==RESERVED_INDEX[item]["operation"] and i["arguments"]==RESERVED_INDEX[item]["arguments"] for i in INDEX.values()))
 
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
