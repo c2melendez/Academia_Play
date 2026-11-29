@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from s19_recovery import PATTERNS,residual_plan,digest_ids
+from s19_recovery import PATTERNS,residual_plan,digest_ids,cancelled_observation
 
 class RecoveryTests(unittest.TestCase):
     def fixture(self):
@@ -43,3 +43,12 @@ class RecoveryTests(unittest.TestCase):
                       lambda p,r:r[0]["inventory"].pop(next(iter(r[0]["inventory"])))):
             p,r=self.fixture();alter(p,r)
             with self.subTest(alter=alter),self.assertRaises(ValueError):residual_plan(p,r)
+
+    def test_cancelled_run_is_review_not_unknown_or_pass(self):
+        pr={"head":{"sha":"a"*40}}
+        run={"id":77,"status":"completed","conclusion":"cancelled","run_attempt":1}
+        result=cancelled_observation(pr,run,"a"*40)
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertEqual(result["failure_classification"],"CANCELLED_NO_FINAL_RECEIPT")
+        self.assertIsNone(result["baseline_comparable"])
+        self.assertIn("no hay recibo final",result["limits"])
