@@ -78,7 +78,18 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python sistema-maestro/stem/sci_evidence.py > stem-sci-observation.json
-          cat stem-sci-observation.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-sci-observation.json"))
+          for v in r["members"].values():
+              inv=v.get("matrix_inventory",{})
+              if inv:
+                  inv["matrices"]={k:{a:b for a,b in row.items() if a!="rows"} for k,row in inv["matrices"].items()}
+                  collisions=inv.pop("cross_matrix_id_collisions")
+                  inv["cross_matrix_collision_count"]=len(collisions)
+                  inv["cross_matrix_collision_examples"]=dict(list(collisions.items())[:12])
+          print("STEM_SCI_OBSERVATION "+json.dumps(r,ensure_ascii=False))
+          PY
       - name: Preserve advisory SCI observation
         if: ${{ always() && hashFiles('stem-sci-observation.json') != '' }}
         uses: actions/upload-artifact@v4

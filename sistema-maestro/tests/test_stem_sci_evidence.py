@@ -1,4 +1,6 @@
 import hashlib
+import gzip
+import base64
 import io
 import json
 import sys
@@ -6,7 +8,7 @@ import unittest
 import zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from sci_evidence import manifest_index,verify_report,capture,KEYS,SCI_REPOS
+from sci_evidence import manifest_index,verify_report,capture,KEYS,SCI_REPOS,parse_matrix_rows,read_matrix_inventory
 
 class SciEvidenceTests(unittest.TestCase):
     def fixture(self):
@@ -54,3 +56,33 @@ class SciEvidenceTests(unittest.TestCase):
         self.assertEqual(r["errors"][SCI_REPOS[1]]["status"],"UNKNOWN")
         self.assertIsNone(r["pair"])
         self.assertIsNone(r["members"][SCI_REPOS[0]]["global_accepted"])
+
+    def test_physical_rows_and_qualified_identity_not_pass(self):
+        text="| ID | prompt |\n| --- | --- |\n| AS-A-01 | x |\n| "+chr(96)+"AS-A-01"+chr(96)+" | y |\n| AS-A-02 | z |\n| 12 | summary |\n"
+        r=parse_matrix_rows(text.encode(),"AS229")
+        self.assertEqual(r["candidate_rows"],3)
+        self.assertEqual(r["unique_ids"],2)
+        self.assertEqual(r["duplicate_ids"],{"AS-A-01":[3,4]})
+        self.assertEqual(r["unmatched_id_like_cells"],{"12":1})
+        self.assertFalse(r["row_count_matches_history"])
+        self.assertNotEqual(r["rows"][0]["row_sha256"],r["rows"][1]["row_sha256"])
+
+    def test_pinned_compressed_source_and_cross_matrix_collision(self):
+        raw=b"| EV-D-01 | sample |\n"
+        compressed=gzip.compress(raw,mtime=0)
+        blob=hashlib.sha1(("blob %d"%len(compressed)).encode()+bytes(1)+compressed).hexdigest()
+        index={k:{"file":k+".md.gz","sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw)} for k in KEYS}
+        blobs={r["file"]:blob for r in index.values()}
+        def get(repo,path):
+            return {"encoding":"base64","content":base64.b64encode(compressed).decode(),"sha":blob}
+        report=read_matrix_inventory(SCI_REPOS[0],"a"*40,index,blobs,get)
+        self.assertEqual(report["candidate_rows"],9)
+        self.assertEqual(report["unique_matrix_qualified_ids"],9)
+        self.assertEqual(report["unique_unqualified_ids"],1)
+        self.assertIsNone(report["contractual_denominator"])
+        self.assertEqual(len(report["cross_matrix_id_collisions"]["EV-D-01"]),9)
+        with self.assertRaises(ValueError):
+            read_matrix_inventory(SCI_REPOS[0],"a"*40,index,blobs,lambda repo,path:dict(get(repo,path),sha="b"*40))
+        index["AS229"]["sha256"]="b"*64
+        with self.assertRaises(ValueError):
+            read_matrix_inventory(SCI_REPOS[0],"a"*40,index,blobs,get)
