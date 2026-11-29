@@ -91,6 +91,8 @@ def reserved_mastery(records,family):
     """Local estimate, not an academic certificate or cross-module access grant."""
     evidence=[]
     for attempt_id,a in records.items():
+        if a.get("coverage_only") is True:
+            continue
         i=RESERVED_INDEX.get(a["item"])
         if not i or i["family"]!=family:
             continue
@@ -319,6 +321,13 @@ class Store:
                      if "result" not in a),None)
 
     @staticmethod
+    def _coverage_candidates(records,family):
+        missing=set(reserved_subskill_coverage(records,family)["not_observed"])
+        used={a["item"] for a in records.values()}
+        return [i for i in RESERVED if i["family"]==family and i["id"] not in used
+                and _RESERVED_SUBSKILL[i["id"]] in missing]
+
+    @staticmethod
     def _reserve_view(s,family):
         if family not in FAMILIES:
             raise ValueError("unknown family")
@@ -327,7 +336,8 @@ class Store:
         used={a["item"] for a in records.values()}
         credited={RESERVED_INDEX[a["item"]]["slot"] for a in records.values()
                   if a["item"] in RESERVED_INDEX and RESERVED_INDEX[a["item"]]["family"]==family
-                  and a.get("result",{}).get("eligible_evidence")}
+                  and a.get("coverage_only") is not True
+                  and a.get("result",{}).get("eligible_evidence") is True}
         mastery=reserved_mastery(records,family)
         open_key=Store._reserve_open(s)
         for slot in ("C1","C2","T"):
@@ -338,15 +348,22 @@ class Store:
                         "status":"IN_PROGRESS" if open_key or available else "EXHAUSTED",
                         "mastery":mastery, **({"subskill_coverage":reserved_subskill_coverage(records,family)}
                             if not open_key and not available else {})}
+        coverage=reserved_subskill_coverage(records,family)
+        candidates=Store._coverage_candidates(records,family)
+        available_labels={_RESERVED_SUBSKILL[i["id"]] for i in candidates}
+        coverage.update({"available":len(candidates),
+                         "exhausted":sorted(set(coverage["not_observed"])-available_labels),
+                         "status":"AVAILABLE" if candidates else
+                                  "EXHAUSTED" if coverage["not_observed"] else "COMPLETE"})
         return {"family":family,"slot":None,"credited_slots":sorted(credited),
-                "available":0,"pending":False,"status":"EVIDENCE_COLLECTED","mastery":mastery,
-                "subskill_coverage":reserved_subskill_coverage(records,family)}
+                "available":0,"pending":bool(open_key),"status":"EVIDENCE_COLLECTED","mastery":mastery,
+                "subskill_coverage":coverage}
 
     @staticmethod
     def _reserve_public(key,a):
         data=reserved_public_item(a["item"])
         data["choices"]=[data["choices"][i] for i in a["choice_order"]]
-        return {"attempt_id":key,**data}
+        return {"attempt_id":key,**data,**({"coverage_only":True} if a.get("coverage_only") is True else {})}
 
     def reserved_progress(self,learner,family):
         def run(s):
@@ -364,7 +381,7 @@ class Store:
             records=s.setdefault("reserved_attempts",{})
             key=self._reserve_open(s)
             if key:
-                if RESERVED_INDEX[records[key]["item"]]["family"]!=family:
+                if records[key].get("coverage_only") is True or RESERVED_INDEX[records[key]["item"]]["family"]!=family:
                     raise ValueError("complete pending reserved attempt")
                 return self._reserve_public(key,records[key])
             view=self._reserve_view(s,family)
@@ -376,6 +393,34 @@ class Store:
             order=list(range(3))
             secrets.SystemRandom().shuffle(order)
             records[key]={"item":item["id"],"choice_order":order}
+            return self._reserve_public(key,records[key])
+        return self._run(learner,run)
+
+    def coverage_start(self,learner,family):
+        """Optional post-C1/C2/T diagnostic; never alters mastery or slot credit."""
+        def run(s):
+            if self._active(s):
+                raise ValueError("active exam boundary")
+            if self._guided_view(s,family)["stage"]!="COMPLETE":
+                raise ValueError("guided route prerequisite not satisfied")
+            records=s.setdefault("reserved_attempts",{})
+            key=self._reserve_open(s)
+            if key:
+                a=records[key]
+                if a.get("coverage_only") is not True or RESERVED_INDEX[a["item"]]["family"]!=family:
+                    raise ValueError("complete pending reserved attempt")
+                return self._reserve_public(key,a)
+            view=self._reserve_view(s,family)
+            if view["status"]!="EVIDENCE_COLLECTED":
+                raise ValueError("complete autonomous sequence first")
+            candidates=self._coverage_candidates(records,family)
+            if not candidates:
+                raise ValueError("no unseen subskill variants")
+            item=candidates[0]
+            key=uuid4().hex
+            order=list(range(3))
+            secrets.SystemRandom().shuffle(order)
+            records[key]={"item":item["id"],"choice_order":order,"coverage_only":True}
             return self._reserve_public(key,records[key])
         return self._run(learner,run)
 

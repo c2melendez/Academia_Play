@@ -39,11 +39,12 @@
     "CI PR23 2e4910f6f9d729275ed144f62fe56cceb7be517d; checkout 384e9d3d82e5249c790355857bac1f29781b7784 same tree verified previously: contract 46234934851 436 OK; browser 46234934849 30 OK, all six reserved completions axe 19/0/0; PostgreSQL 46234934917 5 OK.",
     "CI PR23 e60da89586bba461c23c9d8b30519b67f4c13e64: contract 46235694676 438 OK and Chromium 46235694757 30 OK logs inspected; PostgreSQL 46235694702 SUCCESS provider. M1 manifest and local mastery projection, no curricular certification.",
     "CI curricular f9c4b93ecd0d352f86ccbef2fa5ba0db8f8f0f58: contract 46236234378 451 OK; Chromium 46236234372 32 OK; PostgreSQL 46236234368 5 OK; checkout PR c8b2597f6ae81aa3681ced1523ed57130a735dfd tree 9cac3f881b7ce9a85e03faa499b57bee2b70c160 identical to HEAD. Logs inspected. F07-synthetic axe 25 passed, 0 incomplete, 0 violations. STEM v1.2 main 7d511820d2d4f7f65ae199f9d3401d9a08f76fb4 reconciled. No curriculum acceptance or deployment inferred.",
-    "CI 4a70ef871b2b57482e0eba777bf678aa32d64882 checkout e39fc837fda353941a503df132f6ddd3ed5b1a7e árbol f71a561d447f6ddf1ac27a8484d34efbc5a105ae: 452 contratos 46237091155, 33 Chromium 46237091197, 5 PostgreSQL 46237091190, logs revisados en corrida previa; no certificación curricular."
+    "CI 4a70ef871b2b57482e0eba777bf678aa32d64882 checkout e39fc837fda353941a503df132f6ddd3ed5b1a7e árbol f71a561d447f6ddf1ac27a8484d34efbc5a105ae: 452 contratos 46237091155, 33 Chromium 46237091197, 5 PostgreSQL 46237091190, logs revisados en corrida previa; no certificación curricular.",
+    "CI 60df79aa1d86d901d38a4cc04420346385d3874c checkout c9ef0337cc8bf8a4971cb7ffa607cedc0bd45d27: contratos 460 OK 46238021958, Chromium 34 OK 46238021954, PostgreSQL 5 OK 46238021950; comparación: tres archivos STEM ADM ajenos al producto curricular difieren. Logs revisados en corrida previa."
   ],
-  "next_action": "Verificar CI de corrección de expectativas de inventario del navegador (57 formativas, F05=8/F06=13). CI previo: contract 46237801774 SUCCESS 460 tests, postgres 46237801737 SUCCESS 5; Chromium 46237801753 FAIL 10 de 34 por conteos obsoletos. Checkout 64b875be5d6456847124e2a32c728962b726b40f incluye tres archivos STEM ADM distintos; cambios MM110 idénticos. No declarar cierre ni elevar evidencia. Siguiente: tras verificar, habilitar oportunidades de comprobar subhabilidades pendientes y propuesta M2 sujeta a aprobación.",
+  "next_action": "Verificar CI de comprobación complementaria M1 posterior a C1/C2/T: preservación de dominio, primera exposición, reanudación, agotamiento explícito y controles de separación. Si falla, corregir. Preparar propuesta M2 con fuentes verificadas; no implementar contenido M2 sin aprobación. Denominador macro y ritmo curricular UNKNOWN/MEASURE; M0/M1 IN_PROGRESS; publicación y BD diferidas.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "7d511820d2d4f7f65ae199f9d3401d9a08f76fb4",
   "last_verified_deploy_at": "2026-11-29T07:02:13.072363Z",
-  "qa_ci_verified_sha": "4a70ef871b2b57482e0eba777bf678aa32d64882"
+  "qa_ci_verified_sha": "60df79aa1d86d901d38a4cc04420346385d3874c"
 }

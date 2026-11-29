@@ -167,3 +167,61 @@ class ReservedTests(unittest.TestCase):
             self.assertEqual(Store(self.path).reserved_progress("a","F03")["mastery"],expected)
             self.assertEqual(result,self.store.reserved_submit("a",a["attempt_id"],good,key))
             self.assertEqual(self.store.reserved_progress("a","F04")["mastery"],"UNASSESSED")
+
+    def test_complementary_coverage_first_exposure_and_mastery_independence(self):
+        with self.assertRaises(ValueError):
+            self.store.coverage_start("a","F03")
+        self.finish_route("a")
+        with self.assertRaises(ValueError):
+            self.store.coverage_start("a","F03")
+        used=set()
+        for _ in range(3):
+            a=self.store.reserved_start("a","F03")
+            used.add(a["id"])
+            good,_,key=key_for(a)
+            self.assertTrue(self.store.reserved_submit("a",a["attempt_id"],good,key)["accepted"])
+        before=self.store.reserved_progress("a","F03")
+        self.assertEqual(before["mastery"],"MASTERED")
+        self.assertEqual(before["subskill_coverage"]["status"],"AVAILABLE")
+        self.assertEqual(before["subskill_coverage"]["not_observed"],["Suma con fracciones","Término ausente"])
+        a=self.store.coverage_start("a","F03")
+        self.assertTrue(a["coverage_only"])
+        self.assertNotIn(a["id"],used)
+        self.assertEqual(a["id"],"m1-f03-reserve-c1-2")
+        self.assertNotIn("expected",a)
+        self.assertEqual(a,Store(self.path).reserved_active("a"))
+        self.assertEqual(a,self.store.coverage_start("a","F03"))
+        with self.assertRaises(ValueError):
+            self.store.reserved_start("a","F03")
+        with self.assertRaises(ValueError):
+            self.store.start_exam("a")
+        with self.assertRaises(ValueError):
+            self.store.assess_formative("a","m1-f03-a-1","5x^2",0)
+        with self.assertRaises(KeyError):
+            self.store.reserved_submit("b",a["attempt_id"],"0",0)
+        good,_,key=key_for(a)
+        result=self.store.reserved_submit("a",a["attempt_id"],good,key)
+        self.assertTrue(result["accepted"])
+        self.assertEqual(result["mastery"],"MASTERED")
+        self.assertEqual(result,self.store.reserved_submit("a",a["attempt_id"],good,key))
+        b=self.store.coverage_start("a","F03")
+        self.assertEqual(b["id"],"m1-f03-reserve-c2-2")
+        good,wrong,key=key_for(b)
+        self.assertFalse(self.store.reserved_submit("a",b["attempt_id"],wrong,key)["accepted"])
+        with self.assertRaises(ValueError):
+            self.store.reserved_submit("a",b["attempt_id"],good,key)
+        after=Store(self.path).reserved_progress("a","F03")
+        self.assertEqual(after["mastery"],before["mastery"])
+        self.assertEqual(after["credited_slots"],before["credited_slots"])
+        self.assertEqual(after["subskill_coverage"]["status"],"EXHAUSTED")
+        self.assertEqual(after["subskill_coverage"]["exhausted"],["Término ausente"])
+        self.assertEqual(after["subskill_coverage"]["not_observed"],["Término ausente"])
+        with self.assertRaises(ValueError):
+            self.store.coverage_start("a","F03")
+
+    def test_complementary_records_cannot_create_mastery(self):
+        from mm110_m1_store import reserved_mastery
+        result={"eligible_evidence":True,"accepted":True,"oracle_status":"VERIFIED","assisted":False}
+        records={str(n):{"item":item,"coverage_only":True,"result":result}
+                 for n,item in enumerate(("m1-f03-reserve-c1-1","m1-f03-reserve-c2-1","m1-f03-reserve-t-1"))}
+        self.assertEqual(reserved_mastery(records,"F03"),"UNASSESSED")

@@ -11,7 +11,7 @@
 <section id="review" hidden aria-labelledby="review-title"><h2 id="review-title" tabindex="-1"></h2><p id="rule" class="rule"></p><button id="synthetic-toggle" type="button" hidden>Explorar división sintética</button><p id="expression" class="expression"></p>
 <form id="prediction"><fieldset><legend id="question"></legend><div id="prediction-choices"></div></fieldset><button class="primary" type="submit">Comprobar predicción</button></form>
 <div id="worked" hidden><h3>Construcción paso a paso</h3><div id="m1-area" hidden aria-hidden="true"></div><p id="m1-area-caption" class="muted" hidden>Modelo de áreas esquemático para x positivo. Cada región corresponde a un producto de la tabla; la identidad algebraica vale para todos los reales.</p><p id="review-feedback" class="feedback" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabla del procedimiento"><table><caption id="table-caption">Organizador del procedimiento</caption><thead id="columns"></thead><tbody id="rows"></tbody></table></div><button id="next-step" type="button">Mostrar siguiente paso</button><p id="step-status" role="status"></p></div></section>
-<section id="practice" hidden aria-labelledby="practice-title"><h2 id="practice-title">Práctica formativa</h2><label for="practice-mode">Modalidad</label><select id="practice-mode"><option value="free">Práctica libre</option><option value="guided">Ruta guiada A–B–C–T</option></select><p id="guided-status" role="status"></p><button id="start-reserved" type="button" class="primary" hidden>Comprobar competencia sin ayuda</button><label for="activity">Actividad</label><select id="activity"></select><p id="stage"></p><p id="prompt" class="expression"></p><form id="assessment"><div id="answer"></div><fieldset><legend id="reasoning"></legend><div id="reason-choices"></div></fieldset><button class="primary" type="submit">Comprobar respuesta</button></form><p id="result" role="status" hidden></p><button id="next-activity" type="button">Siguiente actividad</button></section>
+<section id="practice" hidden aria-labelledby="practice-title"><h2 id="practice-title">Práctica formativa</h2><label for="practice-mode">Modalidad</label><select id="practice-mode"><option value="free">Práctica libre</option><option value="guided">Ruta guiada A–B–C–T</option></select><p id="guided-status" role="status"></p><button id="start-reserved" type="button" class="primary" hidden>Comprobar competencia sin ayuda</button><button id="start-coverage" type="button" class="primary" hidden>Comprobar subhabilidades pendientes</button><label for="activity">Actividad</label><select id="activity"></select><p id="stage"></p><p id="prompt" class="expression"></p><form id="assessment"><div id="answer"></div><fieldset><legend id="reasoning"></legend><div id="reason-choices"></div></fieldset><button class="primary" type="submit">Comprobar respuesta</button></form><p id="result" role="status" hidden></p><button id="next-activity" type="button">Siguiente actividad</button></section>
 <section id="reserved" hidden aria-labelledby="reserved-title">
 <h2 id="reserved-title" tabindex="-1">Comprobación autónoma</h2>
 <p id="reserved-status" role="status"></p><p id="reserved-prompt" class="expression"></p>
@@ -55,7 +55,8 @@ async function refreshActivities(){
     catalog.items.filter(i=>i.family===family&&(!guidedState||guidedState.pending.includes(i.id))).forEach(i=>{const o=node("option",stages[i.stage]+" · "+i.id.split("-").pop());o.value=i.id;$("activity").append(o);});
     const complete=guidedState?.stage==="COMPLETE";
     $("start-reserved").hidden=true;
-    if(complete){const r=await api("/api/m1/reserved/progress/"+family);$("start-reserved").hidden=r.status!=="IN_PROGRESS";if(r.status==="EVIDENCE_COLLECTED")$("guided-status").textContent+=" · Evidencia autónoma C1, C2 y T recogida; estimación local: "+(r.mastery==="MASTERED"?"dominio alcanzado":"en desarrollo")+". No equivale a certificación académica.";if(r.status==="EXHAUSTED")$("guided-status").textContent+=" · Banco autónomo agotado; requiere nuevas variantes."; $("guided-status").textContent+=coverageSummary(r); }
+    $("start-coverage").hidden=true;
+    if(complete){const r=await api("/api/m1/reserved/progress/"+family);$("start-reserved").hidden=r.status!=="IN_PROGRESS";if(r.status==="EVIDENCE_COLLECTED")$("guided-status").textContent+=" · Evidencia autónoma C1, C2 y T recogida; estimación local: "+(r.mastery==="MASTERED"?"dominio alcanzado":"en desarrollo")+". No equivale a certificación académica.";if(r.status==="EXHAUSTED")$("guided-status").textContent+=" · Banco autónomo agotado; requiere nuevas variantes."; $("guided-status").textContent+=coverageSummary(r); $("start-coverage").hidden=r.status!=="EVIDENCE_COLLECTED"||r.subskill_coverage?.status!=="AVAILABLE"; }
     $("assessment").hidden=!!complete;$("prompt").hidden=!!complete;$("stage").hidden=!!complete;
     $("next-activity").hidden=!!complete;$("activity").disabled=!!complete;
     if(!complete)renderItem();
@@ -67,6 +68,7 @@ function coverageSummary(p){
     if(!c)return "";
     return " · Subhabilidades del banco autónomo observadas: "+c.observed.length+" de "+(c.observed.length+c.not_observed.length)+
         (c.not_observed.length?". Sin evidencia autónoma todavía: "+c.not_observed.join("; ")+".":".")+
+        (c.exhausted?.length?" Sin variantes inéditas disponibles: "+c.exhausted.join("; ")+".":"")+
         " Esto no mide la cobertura curricular completa.";
 }
 async function selectFamily(id){organizerKey=id;organizer=await api("/api/m1/review/"+id);family=id;$("synthetic-toggle").hidden=id!=="F07";$("synthetic-toggle").textContent="Explorar división sintética";document.querySelectorAll("#families button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.family===id)));$("review-title").textContent=id+" · "+organizer.title;$("rule").textContent=organizer.rule;$("expression").textContent=organizer.expression;$("question").textContent=organizer.question;choices($("prediction-choices"),"prediction-choice",organizer.choices);$("worked").hidden=true;$("m1-area").hidden=true;$("m1-area").replaceChildren();$("m1-area-caption").hidden=true;revealRows=[];step=0;$("rows").replaceChildren();$("columns").replaceChildren();$("step-status").textContent="";await refreshActivities();$("review").hidden=false;$("practice").hidden=false;$("review-title").focus();}
@@ -120,7 +122,7 @@ function renderReserved(data){
     reservedItem=data;reservedFamily=data.family;
     for(const id of ["review","practice","families","progress","start-exam","exam"])$(id).hidden=true;
     $("reserved").hidden=false;$("reserved-form").hidden=false;$("reserved-next").hidden=true;$("reserved-back").hidden=true;$("reserved-feedback").hidden=true;
-    $("reserved-status").textContent=data.family+" · Resuelve sin ayudas. La variante se consume al registrar una respuesta evaluable.";
+    $("reserved-status").textContent=data.family+(data.coverage_only?" · Comprobación complementaria; no modifica el dominio.":"")+" · Resuelve sin ayudas. La variante se consume al registrar una respuesta evaluable.";
     $("reserved-prompt").textContent=data.prompt;$("reserved-reasoning").textContent=data.reasoning_prompt;
     choices($("reserved-choices"),"reserved-reason",data.choices);$("reserved-answer").replaceChildren();
     const names=data.operation==="division"?["Cociente","Residuo"]:data.operation==="constant_factor"?["Factor numérico","Polinomio reducido"]:data.operation==="factor_product"?["Primer factor","Segundo factor"]:["Respuesta"];
@@ -129,7 +131,8 @@ function renderReserved(data){
     $("reserved-title").focus();
 }
 $("start-reserved").addEventListener("click",()=>action(async()=>renderReserved(await api("/api/m1/reserved/start",{family}))));
-$("reserved-next").addEventListener("click",()=>action(async()=>renderReserved(await api("/api/m1/reserved/start",{family:reservedFamily}))));
+$("start-coverage").addEventListener("click",()=>action(async()=>renderReserved(await api("/api/m1/reserved/coverage-start",{family}))));
+$("reserved-next").addEventListener("click",()=>action(async()=>renderReserved(await api(reservedItem.coverage_only?"/api/m1/reserved/coverage-start":"/api/m1/reserved/start",{family:reservedFamily}))));
 $("reserved-back").addEventListener("click",()=>action(()=>loadStudy(reservedFamily)));
 $("reserved-form").addEventListener("submit",e=>{e.preventDefault();action(async()=>{
     let answer=$("reserved-ans0").value.trim();
@@ -141,7 +144,9 @@ $("reserved-form").addEventListener("submit",e=>{e.preventDefault();action(async
     const p=await api("/api/m1/reserved/progress/"+reservedFamily);
     $("reserved-status").textContent="Evidencias autónomas: "+p.credited_slots.length+" de 3. "+(p.status==="EVIDENCE_COLLECTED"?"Evidencia recogida; "+(p.mastery==="MASTERED"?"dominio local estimado.":"en desarrollo.")+" No equivale a certificación académica.":p.status==="EXHAUSTED"?"Banco agotado; se necesitan nuevas variantes.":"Continúa con otra actividad inédita.");
     $("reserved-status").textContent+=coverageSummary(p);
-    $("reserved-next").hidden=p.status!=="IN_PROGRESS";$("reserved-back").hidden=false;
+    $("reserved-next").hidden=reservedItem.coverage_only?p.subskill_coverage?.status!=="AVAILABLE":p.status!=="IN_PROGRESS";
+    $("reserved-next").textContent=reservedItem.coverage_only?"Siguiente subhabilidad pendiente":"Siguiente actividad inédita";
+    $("reserved-back").hidden=false;
 });});
 action(async()=>{await api("/api/m1/session",{});const pending=await api("/api/m1/exam/active");if(pending)renderExam(pending);else{const r=await api("/api/m1/reserved/active");if(r)renderReserved(r);else await loadStudy();}});
 </script></body></html>

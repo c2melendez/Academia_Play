@@ -364,6 +364,34 @@ class BrowserM1(unittest.TestCase):
         expect(self.page.locator("#review-title")).to_contain_text(family)
         expect(self.page.locator("#guided-status")).to_contain_text("Evidencia autónoma C1, C2 y T recogida")
 
+    def test_complementary_coverage_browser_resume(self):
+        self.run_full_autonomous_family("F06")
+        expect(self.page.locator("#start-coverage")).to_be_visible()
+        self.page.locator("#start-coverage").click()
+        expect(self.page.locator("#reserved-status")).to_contain_text("no modifica el dominio")
+        active=self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()")
+        self.assertEqual(active["id"],"m1-f06-reserve-c1-2")
+        self.assertTrue(active["coverage_only"])
+        self.assertNotIn("expected",active)
+        self.page.reload()
+        expect(self.page.locator("#reserved-form")).to_be_visible()
+        self.assertEqual(active,self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()"))
+        self.audit("coverage-active")
+        from mm110_m1_activities import RESERVED_INDEX
+        self.page.locator("#reserved-ans0").fill("3x-5")
+        self.page.locator("#reserved-ans1").fill("3x+5")
+        self.page.get_by_label(RESERVED_INDEX[active["id"]]["choices"][2],exact=True).check()
+        self.page.locator("#reserved-form button").click()
+        expect(self.page.locator("#reserved-status")).to_contain_text("4 de 9")
+        expect(self.page.locator("#reserved-status")).to_contain_text("dominio local estimado")
+        expect(self.page.locator("#reserved-next")).to_be_visible()
+        self.audit("coverage-recorded")
+        self.page.locator("#reserved-next").click()
+        expect(self.page.locator("#reserved-form")).to_be_visible()
+        next_item=self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()")
+        self.assertNotEqual(active["id"],next_item["id"])
+        self.assertTrue(next_item["coverage_only"])
+
     def test_reserved_f02(self):
         self.run_full_autonomous_family("F02")
 
