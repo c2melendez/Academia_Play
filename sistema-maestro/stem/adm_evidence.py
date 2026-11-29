@@ -34,7 +34,7 @@ def hash_json(x):
 
 def get_bytes(repo,path):
     need(repo in WORKFLOWS,"unknown repository")
-    request=urllib.request.Request("https://api.github.com/repos/"+repo+"/"+path,headers={"Accept":"application/vnd.github+json","User-Agent":"stem-adm-observer","X-GitHub-Api-Version":"2022-11-28"})
+    request=urllib.request.Request("https://api.github.com/repos/"+repo+("/"+path if path else ""),headers={"Accept":"application/vnd.github+json","User-Agent":"stem-adm-observer","X-GitHub-Api-Version":"2022-11-28"})
     token=os.environ.get("GITHUB_TOKEN")
     if token:
         # Do not forward credentials to signed artifact redirect hosts.
@@ -74,7 +74,7 @@ def identity_index(data,repo,sha):
     records=unique(data["records"])
     for r in records.values():
         need(all(isinstance(r.get(k),str) and HEX.fullmatch(r[k]) for k in ("prompt_sha256","stimulus_sha256")),"invalid identity hash")
-    return records
+    return {i:{k:r[k] for k in ("id","prompt_sha256","stimulus_sha256")} for i,r in records.items()}
 
 def project(repo,sha,files,provenance):
     identity=identity_index(files["phuma-pair-operations-index.json"],repo,sha)
@@ -137,7 +137,7 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         p=get(repo,f"actions/runs/{run_id}/artifacts?"+urlencode({"name":artifact_name,"per_page":100}))
         rows=p["artifacts"]; need(p["total_count"]==len(rows)==1,"missing/ambiguous artifact")
         a=rows[0]; w=a["workflow_run"]
-        need(a["name"]==artifact_name and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha,"artifact provenance mismatch")
+        need(a["name"]==artifact_name and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha and w.get("repository_id")==meta["id"],"artifact provenance mismatch")
         artifact_id=a["id"]; need(type(artifact_id) is int and artifact_id>0,"invalid artifact ID")
         merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted))
         artifacts.append({"id":artifact_id,"name":artifact_name,"digest":a["digest"]})
@@ -158,11 +158,14 @@ def capture(observe=observe_member):
     members={};errors={}
     for repo in (PLAY,SIM):
         try: members[repo]=observe(repo)
-        except Exception as exc: errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN"}
+        except Exception as exc:
+            errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
+    if len(members)==2 and any(members[r]["repository"]!=r for r in members): raise ValueError("member identity mismatch")
     return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,
             "pair_screen":screen(members[PLAY],members[SIM]) if len(members)==2 else None}
 
 def windows(before,after):
+    need(all(s.get("schema")==1 and s.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE" for s in (before,after)),"unsupported capture")
     result=[]
     for repo,current in after["members"].items():
         old=before["members"].get(repo)
