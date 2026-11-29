@@ -97,3 +97,23 @@ jobs:
           name: stem-sci-observation
           path: stem-sci-observation.json
           retention-days: 30
+      - name: Observe S19 residual without dispatch or promotion
+        if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/s19_recovery.py > stem-s19-recovery.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-s19-recovery.json"))
+          for chunk in r.get("residual_chunks",[]):
+              chunk.pop("exact_mutant_ids")
+          print("STEM_S19_RECOVERY "+json.dumps(r,ensure_ascii=False))
+          PY
+      - name: Preserve advisory S19 recovery inventory
+        if: ${{ always() && hashFiles('stem-s19-recovery.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-s19-recovery
+          path: stem-s19-recovery.json
+          retention-days: 30

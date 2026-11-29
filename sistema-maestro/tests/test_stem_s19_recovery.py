@@ -1,0 +1,45 @@
+import sys
+import unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
+from s19_recovery import PATTERNS,residual_plan,digest_ids
+
+class RecoveryTests(unittest.TestCase):
+    def fixture(self):
+        names={
+            "parsing":"app.services.parsing.x_parse__mutmut_",
+            "ast-responses":"app.services.ast_validator.x_validate__mutmut_",
+            "evaluate":"app.routers.evaluate.x_eval__mutmut_",
+            "solve-a-g":"app.services.solve_service.x__absolute__mutmut_",
+            "solve-h":"app.services.solve_service.x__hyperbolic__mutmut_",
+            "solve-other-private":"app.services.solve_service.x__rational__mutmut_",
+            "solve-public":"app.services.solve_service.x_solve__mutmut_",
+        }
+        universe={s:[prefix+str(i) for i in range(1,4 if s=="parsing" else 2)] for s,prefix in names.items()}
+        all_ids=[i for values in universe.values() for i in values]
+        identity={"checkout":"a"*40,"mutmut":"3.8.0","python":"3.12.16",
+                  **{k:"b"*64 for k in ("config_sha256","requirements_sha256","qa_requirements_sha256","environment_sha256")}}
+        preflight={"acceptance":"PREFLIGHT_ONLY","identity":identity,"total":len(all_ids),"inventory_sha256":digest_ids(all_ids),
+                   "witness":universe["ast-responses"][0],"status":"killed"}
+        rows=[{"schema":1,"shard":s,"identity":dict(identity),"exit_code":0,"patterns":list(PATTERNS[s]),
+               "inventory":{i:"survived" if i in universe[s] else "not checked" for i in all_ids}}
+              for s in names if s!="parsing"]
+        return preflight,rows
+
+    def test_exact_residual_union_and_no_acceptance(self):
+        p,r=self.fixture()
+        result=residual_plan(p,r,2)
+        self.assertEqual(result["total"],9)
+        self.assertEqual(result["completed_report_ids"],6)
+        self.assertEqual(result["residual_ids"],3)
+        self.assertEqual([x["selected"] for x in result["residual_chunks"]],[2,1])
+        self.assertEqual(result["acceptance"],"REVIEW_REQUIRED")
+
+    def test_reject_incomplete_mixed_or_contaminated_shards(self):
+        for alter in (lambda p,r:r.pop(),lambda p,r:r[0].update(exit_code=1),
+                      lambda p,r:r[0]["identity"].update(checkout="c"*40),
+                      lambda p,r:r[0]["inventory"].update({"app.services.parsing.x_parse__mutmut_1":"killed"}),
+                      lambda p,r:p.update(inventory_sha256="c"*64),
+                      lambda p,r:r[0]["inventory"].pop(next(iter(r[0]["inventory"])))):
+            p,r=self.fixture();alter(p,r)
+            with self.subTest(alter=alter),self.assertRaises(ValueError):residual_plan(p,r)
