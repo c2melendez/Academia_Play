@@ -26,7 +26,13 @@ class BrowserF09(unittest.TestCase):
                     page.goto(url+"/m2-f09")
                     expect(page.locator("#status")).to_contain_text("Completa F08")
                     page.get_by_role("link",name="F08 Dominio").click()
-                    page.locator("#start").click()
+                    page.locator("#tutor-a").click()
+                    page.locator("#excluded").fill("7")
+                    page.get_by_label(ALL_INDEX["m2-f08-a"]["choices"][0],exact=True).check()
+                    page.locator("#answer button").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto")
+                    expect(page.locator("#status")).to_contain_text("0 de 5")
+                    page.locator("#next").click()
                     def answer(ex,p=None,q=None):
                         a=page.evaluate("async()=>await(await fetch('/api/f08/active')).json()")
                         self.assertNotIn("expected",a)
@@ -53,6 +59,11 @@ class BrowserF09(unittest.TestCase):
                         p,q,ex=FIXTURES["m2-f09-"+i]
                         answer(ex,p,q)
                         expect(page.locator("#status")).to_contain_text(str(n)+" de 5")
+                        if n==2:
+                            expect(page.locator("#factor-worked")).to_be_visible()
+                            page.locator("#factor-cancel").click()
+                            expect(page.locator("#factor-reduced")).to_be_visible()
+                            expect(page.locator("#factor-reduced")).to_contain_text("x distinto de 7")
                         if n<5:page.locator("#next").click()
                     expect(page.locator("#status")).to_contain_text("alcanzado")
                     page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))

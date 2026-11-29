@@ -1,4 +1,4 @@
-"""First approved F08 local slice; no cross-module unlock or academic certificate."""
+"""M2 F08/F09 local pilot; no cross-module unlock or academic certificate."""
 import json
 import secrets
 from pathlib import Path
@@ -81,7 +81,7 @@ class Store(SessionStore):
             raise ValueError("unknown family")
         if family=="F09" and mastery(s,"F08")!="MASTERED":
             return {"status":"LOCKED","stage":None,"completed":0,"mastery":"UNASSESSED","active":False}
-        records={k:a for k,a in s["attempts"].items() if family_of(a["item"])==family and ALL_INDEX[a["item"]]["stage"]!="E"}
+        records={k:a for k,a in s["attempts"].items() if family_of(a["item"])==family and ALL_INDEX[a["item"]]["stage"]!="E" and not a.get("tutor")}
         passed={ALL_INDEX[a["item"]]["stage"] for a in records.values() if a.get("result",{}).get("accepted") is True}
         used={a["item"] for a in records.values() if ALL_INDEX[a["item"]]["stage"] not in ("A","B")}
         active=next((key for key,a in records.items() if "result" not in a),None)
@@ -96,7 +96,7 @@ class Store(SessionStore):
     def _public(key,a):
         i=ALL_INDEX[a["item"]]
         return {"family":family_of(a["item"]),"attempt_id":key,"id":i["id"],"stage":i["stage"],"expression":i["expression"],
-                "prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]]}
+                "prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]],**({"tutor":True} if a.get("tutor") else {})}
     def progress(self,learner,family="F08"):
         return self._run(learner,lambda s:self._view(s,family))
     def active(self,learner):
@@ -108,7 +108,7 @@ class Store(SessionStore):
             records=s["attempts"]
             for key,a in records.items():
                 if "result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed")):
-                    if family_of(a["item"])!=family or (ALL_INDEX[a["item"]]["stage"]=="E")!=exam:
+                    if a.get("tutor") or family_of(a["item"])!=family or (ALL_INDEX[a["item"]]["stage"]=="E")!=exam:
                         raise ValueError("complete active attempt")
                     return {**self._public(key,a),"recorded":"result" in a} if exam else self._public(key,a)
             view=self._view(s,family)
@@ -125,6 +125,29 @@ class Store(SessionStore):
             records[key]={"item":i["id"],"order":order}
             return self._public(key,records[key])
         return self._run(learner,run)
+    def start_tutor(self,learner,family,stage):
+        """Only A/B stimuli; never credit route stages or autonomous evidence."""
+        if family not in POOLS or stage not in ("A","B"):
+            raise ValueError("unknown tutor activity")
+        def run(s):
+            if self._view(s,family)["status"]=="LOCKED":
+                raise ValueError("prerequisite")
+            records=s["attempts"]
+            for key,a in records.items():
+                if "result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed")):
+                    if a.get("tutor") and family_of(a["item"])==family and ALL_INDEX[a["item"]]["stage"]==stage:
+                        return self._public(key,a)
+                    raise ValueError("complete active attempt")
+            if len(records)>=100:
+                raise ValueError("attempt limit")
+            i=next(i for i in POOLS[family] if i["stage"]==stage)
+            key=uuid4().hex
+            order=list(range(3))
+            secrets.SystemRandom().shuffle(order)
+            records[key]={"item":i["id"],"order":order,"tutor":True}
+            return self._public(key,records[key])
+        return self._run(learner,run)
+
     def submit(self,learner,key,exclusions,reason,numerator=None,denominator=None):
         if (type(reason) is not int or not 0<=reason<3 or not isinstance(exclusions,list)
                 or len(exclusions)>16 or not all(isinstance(x,str) and len(x)<=256 for x in exclusions)):
@@ -150,6 +173,8 @@ class Store(SessionStore):
                 if exam:
                     return {"status":"RECORDED"}
                 r["progress"]=self._view(s,family)
+                if a.get("tutor"):
+                    r["tutor"]=True
             return dict(r)
         return self._run(learner,run)
 

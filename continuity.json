@@ -45,11 +45,12 @@
     "CI 215e0396e41c4df886b38fb5820f62c5100f9232 checkout f80a6ea60e9033c0ac0be976110976013dc85e9f: 470 contratos 46238925499, 35 Chromium 46238925507, 5 PostgreSQL 46238925511; logs revisados. Axe coverage-active 22/0/0, coverage-recorded 19/0/0. Compare HEAD vs checkout: 7 archivos STEM/infra ajenos al producto curricular.",
     "CI c39bad92bd1f77ab9085957e9bbb303188649117 checkout d707a589ec1d4f0a29d476e8a0a22680b46ae045: contratos 470 OK 46239287332; Chromium 35 OK 46239287337; PostgreSQL 5 OK 46239287319; logs inspeccionados. APROBAR_DISEÑO 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a por instrucción directa 2026-11-29; hash canonicalizado verificado, registro MM110_REVISION_M2_PROPUESTA.json.",
     "CI 6b156a4d9194d1bec53ad3193e3e6609d3bc465f checkout 915588a: 474 contratos 46242600233; 35 Chromium 46242600242; 5 PostgreSQL 46242600236; todos OK, logs inspeccionados, incluye hash M2 y oráculo racional.",
-    "CI 3e6eb27faae671abe945c06ccf5d6a7567d4e583 checkout 2df60a6b5b9f6ff55aad7f981bc06c0c9f279913: 485 contratos 46243167878, 36 Chromium 46243167917, 5 PostgreSQL 46243167871; SUCCESS logs verificados corrida previa."
+    "CI 3e6eb27faae671abe945c06ccf5d6a7567d4e583 checkout 2df60a6b5b9f6ff55aad7f981bc06c0c9f279913: 485 contratos 46243167878, 36 Chromium 46243167917, 5 PostgreSQL 46243167871; SUCCESS logs verificados corrida previa.",
+    "CI 58bc69fb8d9666d818a33e89be9b17fbbca7d997 checkout da0d1c8859123b80357074ebdd6acacb43e3ab02: contratos 488 OK 46283721702; Chromium 37 OK 46283721711 (F09_AXE 20/0/0); PostgreSQL 5 OK 46283721654. Logs inspeccionados; compare checkout 9 archivos transversales STEM/infra adicionales."
   ],
-  "next_action": "Verificar CI integración F08/F09, oráculo coprimalidad, examen independiente y acceso F09 tras F08. Prerrequisitos M0/M1 registrados pero no identidad intermodular compartida; ampliar bancos F08/F09 y completar F10–F13. 25 subhabilidades M1 singleton pendientes. No cierre ni despliegue curricular/BD. Macro total UNKNOWN.",
+  "next_action": "Verificar repaso voluntario A/B separado de evidencia y organizador interactivo F09, luego F10 suma/resta y MCD; ampliar M1 25 singleton y bancos M2; integración de identidad M0/M1 pendiente. Manifiesto 9 objetivos, 187 variantes; macro denominador/ritmo UNKNOWN. No cierre, BD/publicación diferidas.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "3e6eb27faae671abe945c06ccf5d6a7567d4e583"
+  "qa_ci_verified_sha": "58bc69fb8d9666d818a33e89be9b17fbbca7d997"
 }

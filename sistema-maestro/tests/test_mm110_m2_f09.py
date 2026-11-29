@@ -80,3 +80,20 @@ class F09Tests(unittest.TestCase):
             self.assertTrue(self.store.submit("u",a["attempt_id"],ex,self.key(a),p,q)["accepted"])
         self.assertEqual(Store(self.path).progress("u","F09")["mastery"],"MASTERED")
         self.assertEqual(self.store.progress("u","F08")["mastery"],"MASTERED")
+
+    def test_tutor_does_not_credit_route_or_reveal_reserved_items(self):
+        with self.assertRaises(ValueError):
+            self.store.start_tutor("u","F09","A")
+        a=self.store.start_tutor("u","F08","A")
+        self.assertTrue(a["tutor"])
+        self.assertEqual(a,self.store.start_tutor("u","F08","A"))
+        with self.assertRaises(ValueError):
+            self.store.start("u")
+        with self.assertRaises(ValueError):
+            self.store.start_tutor("u","F08","T")
+        r=self.store.submit("u",a["attempt_id"],["7"],self.key(a))
+        self.assertTrue(r["accepted"])
+        self.assertTrue(r["tutor"])
+        self.assertFalse(r["eligible_evidence"])
+        self.assertEqual(r["progress"]["completed"],0)
+        self.assertEqual(self.store.start("u")["id"],"m2-f08-a")

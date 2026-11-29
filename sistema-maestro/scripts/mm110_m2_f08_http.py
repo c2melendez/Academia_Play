@@ -53,6 +53,8 @@ class Handler(BaseHandler):
                 return self.send_data(401,{"error":"session required"})
             if self.path in ("/api/f08/start","/api/f09/start","/api/f08/exam-start","/api/f09/exam-start") and not data:
                 result=store.start(learner,self.path.split("/")[2].upper(),self.path.endswith("exam-start"))
+            elif self.path in ("/api/f08/tutor-start","/api/f09/tutor-start") and set(data)=={"stage"}:
+                result=store.start_tutor(learner,self.path.split("/")[2].upper(),data["stage"])
             elif self.path=="/api/f08/submit" and set(data)=={"attempt_id","exclusions","reason"}:
                 result=store.submit(learner,data["attempt_id"],data["exclusions"],data["reason"])
             elif self.path=="/api/f09/submit" and set(data)=={"attempt_id","exclusions","reason","numerator","denominator"}:
