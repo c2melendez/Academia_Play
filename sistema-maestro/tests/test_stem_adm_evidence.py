@@ -30,7 +30,7 @@ def payload(repo):
 def archive(files):
     b=io.BytesIO()
     with zipfile.ZipFile(b,"w",zipfile.ZIP_DEFLATED) as z:
-        for name,data in files.items():z.writestr(name,json.dumps(data))
+        for name,data in files.items():z.writestr(zipfile.ZipInfo(name,date_time=(2026,11,28,0,0,0)),json.dumps(data))
     return b.getvalue()
 
 def provider(repo,mutate=None):
