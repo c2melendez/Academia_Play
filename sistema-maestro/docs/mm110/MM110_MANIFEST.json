@@ -26,11 +26,16 @@
     {
       "source_id": "swokowski-13",
       "kind": "TEXTBOOK",
-      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4",
+      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "fd7e66c407e92cf18ea05dbce53c8e51a0bf8b57520ca7353dd0842f8a2d4b1a",
       "inspected_pages": [
-        23
+        23,
+        40,
+        41,
+        42,
+        43,
+        44
       ],
       "verification": "OPENED"
     },
@@ -55,7 +60,7 @@
     {
       "source_id": "larson-8",
       "kind": "TEXTBOOK",
-      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853",
+      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
       "inspected_pages": [
@@ -63,6 +68,12 @@
         154,
         156,
         157,
+        828,
+        829,
+        830,
+        831,
+        832,
+        833,
         837,
         838,
         839,
@@ -93,7 +104,9 @@
         "mm110-f08",
         "mm110-f09",
         "mm110-f10",
-        "mm110-f11"
+        "mm110-f11",
+        "mm110-f12",
+        "mm110-f13"
       ],
       "route_ids": [
         "mm110-f01-route",
@@ -106,7 +119,9 @@
         "mm110-f08-route",
         "mm110-f09-route",
         "mm110-f10-route",
-        "mm110-f11-route"
+        "mm110-f11-route",
+        "mm110-f12-route",
+        "mm110-f13-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -360,6 +375,69 @@
       "misconception_ids": [
         "m2-f11-error"
       ]
+    },
+    {
+      "objective_id": "mm110-f12",
+      "course_id": "unah-mm110",
+      "description": "Evaluar exponentes racionales, simplificar radicales numéricos y conservar raíz principal y dominio.",
+      "prerequisite_ids": [
+        "mm110-f11",
+        "mm110-f01"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            828,
+            829,
+            830,
+            831,
+            832,
+            833
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            40,
+            41,
+            42,
+            43,
+            44
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m2-f12-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f13",
+      "course_id": "unah-mm110",
+      "description": "Racionalizar denominadores numéricos monomiales y binomiales conservando equivalencia exacta.",
+      "prerequisite_ids": [
+        "mm110-f12",
+        "mm110-f05"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            831,
+            832
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            42,
+            43
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m2-f13-error"
+      ]
     }
   ],
   "oracles": [
@@ -404,6 +482,18 @@
       "has_inconclusive": true,
       "domain_policy": "Q[x], dominio original sobre R; denominadores con factorización racional completa acotada; exclusiones exactas y coprimalidad en F09; no muestreo; otros casos INCONCLUSIVE. F10: mínimo común denominador mónico en Q[x], divisibilidad exacta y grado mínimo.",
       "tolerance_policy": "Exactitud racional, sin tolerancia",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m2-radical-exact",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m2_f12_f13"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "R; raíces numéricas cuadradas/cúbicas racionales acotadas, exponentes reducidos con denominador 1,2,3, raíces pares negativas no reales; abs de lineal, dominio de raíz cuadrada lineal, racionalización numérica de radicales cuadrados. Otros casos INCONCLUSIVE; sin muestreo.",
+      "tolerance_policy": "Identidad exacta en base de radicales primos y coeficientes racionales; sin tolerancia.",
       "runtime_isolation": "PROCESS_LIMITED"
     }
   ],
@@ -550,6 +640,28 @@
       "diagnostic_question": "¿Qué factores y restricciones se conservan?",
       "remediation_strategy": "Combinar fracciones internas o multiplicar por denominador común no nulo; invertir solo divisor no nulo.",
       "verification_test_id": "test_mm110_m2_f10_f11",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m2-f12-error",
+      "objective_ids": [
+        "mm110-f12"
+      ],
+      "hypothesis": "Confundir raíz principal con las soluciones, perder signo o dominio.",
+      "diagnostic_question": "¿Qué signo y qué dominio debe conservar la expresión?",
+      "remediation_strategy": "Paridad del índice, recíproco, valor absoluto y extracción de potencias perfectas.",
+      "verification_test_id": "test_mm110_m2_f12_f13",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m2-f13-error",
+      "objective_ids": [
+        "mm110-f13"
+      ],
+      "hypothesis": "Cambiar valor al racionalizar o dejar denominador irracional.",
+      "diagnostic_question": "¿Qué signo y qué dominio debe conservar la expresión?",
+      "remediation_strategy": "Multiplicar por factor no nulo o conjugado; exigir denominador racional.",
+      "verification_test_id": "test_mm110_m2_f12_f13",
       "status": "HYPOTHESIS"
     }
   ],
@@ -3081,6 +3193,325 @@
           "m2-f11-e-3"
         ]
       }
+    },
+    {
+      "activity_id": "m2-f12-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f12"
+      ],
+      "prerequisite_ids": [
+        "mm110-f11",
+        "mm110-f01"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            828,
+            829,
+            830,
+            831,
+            832,
+            833
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            40,
+            41,
+            42,
+            43,
+            44
+          ]
+        }
+      ],
+      "cognitive_operation": "Evaluar exponentes racionales, simplificar radicales numéricos y conservar raíz principal y dominio.",
+      "scenario": "Piloto local A/B/C1/C2/T con comprobación de examen separada, sin dominio por examen.",
+      "expected_reasoning": "Paridad del índice, recíproco, valor absoluto y extracción de potencias perfectas.",
+      "oracle_id": "mm110-m2-radical-exact",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m2-f12-error",
+          "rule": "Paridad del índice, recíproco, valor absoluto y extracción de potencias perfectas.",
+          "diagnostic_question": "¿Qué signo y qué dominio debe conservar la expresión?",
+          "remediation": "Paridad del índice, recíproco, valor absoluto y extracción de potencias perfectas.",
+          "explanation": "Paridad del índice, recíproco, valor absoluto y extracción de potencias perfectas."
+        }
+      ],
+      "hint_policy_id": "m2-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones distintas y transferencia inédita.",
+      "transfer_variant_id": "m2-f12-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M2 r1 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a; piloto local, no certificación académica, institucional ni publicación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m2-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m2-f12-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-a"
+        },
+        {
+          "variant_id": "m2-f12-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-b"
+        },
+        {
+          "variant_id": "m2-f12-c1-1-variant",
+          "family": "numeric-powers",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-c1-1"
+        },
+        {
+          "variant_id": "m2-f12-c1-2-variant",
+          "family": "numeric-powers",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-c1-2"
+        },
+        {
+          "variant_id": "m2-f12-c1-3-variant",
+          "family": "numeric-powers",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-c1-3"
+        },
+        {
+          "variant_id": "m2-f12-c2-1-variant",
+          "family": "root-domain",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-c2-1"
+        },
+        {
+          "variant_id": "m2-f12-c2-2-variant",
+          "family": "root-domain",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-c2-2"
+        },
+        {
+          "variant_id": "m2-f12-c2-3-variant",
+          "family": "root-domain",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-c2-3"
+        },
+        {
+          "variant_id": "m2-f12-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f12-t-1"
+        },
+        {
+          "variant_id": "m2-f12-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f12-t-2"
+        },
+        {
+          "variant_id": "m2-f12-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f12-e-1"
+        },
+        {
+          "variant_id": "m2-f12-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f12-e-2"
+        },
+        {
+          "variant_id": "m2-f12-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f12-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m2-f12-a",
+          "m2-f12-b",
+          "m2-f12-c1-1",
+          "m2-f12-c1-2",
+          "m2-f12-c1-3",
+          "m2-f12-c2-1",
+          "m2-f12-c2-2",
+          "m2-f12-c2-3",
+          "m2-f12-t-1",
+          "m2-f12-t-2"
+        ],
+        "practice_tutor": [
+          "m2-f12-a",
+          "m2-f12-b"
+        ],
+        "exam_preparation": [
+          "m2-f12-e-1",
+          "m2-f12-e-2",
+          "m2-f12-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m2-f13-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f13"
+      ],
+      "prerequisite_ids": [
+        "mm110-f12",
+        "mm110-f05"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            831,
+            832
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            42,
+            43
+          ]
+        }
+      ],
+      "cognitive_operation": "Racionalizar denominadores numéricos monomiales y binomiales conservando equivalencia exacta.",
+      "scenario": "Piloto local A/B/C1/C2/T con comprobación de examen separada, sin dominio por examen.",
+      "expected_reasoning": "Multiplicar por factor no nulo o conjugado; exigir denominador racional.",
+      "oracle_id": "mm110-m2-radical-exact",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m2-f13-error",
+          "rule": "Multiplicar por factor no nulo o conjugado; exigir denominador racional.",
+          "diagnostic_question": "¿Qué signo y qué dominio debe conservar la expresión?",
+          "remediation": "Multiplicar por factor no nulo o conjugado; exigir denominador racional.",
+          "explanation": "Multiplicar por factor no nulo o conjugado; exigir denominador racional."
+        }
+      ],
+      "hint_policy_id": "m2-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones distintas y transferencia inédita.",
+      "transfer_variant_id": "m2-f13-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M2 r1 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a; piloto local, no certificación académica, institucional ni publicación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m2-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m2-f13-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f13-a"
+        },
+        {
+          "variant_id": "m2-f13-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f13-b"
+        },
+        {
+          "variant_id": "m2-f13-c1-1-variant",
+          "family": "monomial-rationalization",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f13-c1-1"
+        },
+        {
+          "variant_id": "m2-f13-c1-2-variant",
+          "family": "monomial-rationalization",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f13-c1-2"
+        },
+        {
+          "variant_id": "m2-f13-c2-1-variant",
+          "family": "conjugate",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f13-c2-1"
+        },
+        {
+          "variant_id": "m2-f13-c2-2-variant",
+          "family": "conjugate",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f13-c2-2"
+        },
+        {
+          "variant_id": "m2-f13-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f13-t-1"
+        },
+        {
+          "variant_id": "m2-f13-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f13-t-2"
+        },
+        {
+          "variant_id": "m2-f13-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f13-e-1"
+        },
+        {
+          "variant_id": "m2-f13-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f13-e-2"
+        },
+        {
+          "variant_id": "m2-f13-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f13-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m2-f13-a",
+          "m2-f13-b",
+          "m2-f13-c1-1",
+          "m2-f13-c1-2",
+          "m2-f13-c2-1",
+          "m2-f13-c2-2",
+          "m2-f13-t-1",
+          "m2-f13-t-2"
+        ],
+        "practice_tutor": [
+          "m2-f13-a",
+          "m2-f13-b"
+        ],
+        "exam_preparation": [
+          "m2-f13-e-1",
+          "m2-f13-e-2",
+          "m2-f13-e-3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -3130,7 +3561,9 @@
         "mm110-f08",
         "mm110-f09",
         "mm110-f10",
-        "mm110-f11"
+        "mm110-f11",
+        "mm110-f12",
+        "mm110-f13"
       ],
       "depends_on": [
         "M0",
@@ -3142,7 +3575,9 @@
         "test_mm110_m2_f09",
         "test_m2_f08_browser",
         "test_mm110_m2_f10_f11",
-        "test_m2_f10_f11_browser"
+        "test_m2_f10_f11_browser",
+        "test_mm110_m2_f12_f13",
+        "test_m2_f12_f13_browser"
       ],
       "status": "IN_PROGRESS"
     }
@@ -3292,6 +3727,34 @@
       "route_id": "mm110-f11-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f11",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f12-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f12",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f13-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f13",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,

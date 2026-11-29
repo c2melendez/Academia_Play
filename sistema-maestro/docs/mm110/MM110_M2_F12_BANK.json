@@ -1,0 +1,305 @@
+{
+  "revision": "7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m2-f12-a",
+      "stage": "A",
+      "family": "foundation",
+      "expression": "sqrt(81)",
+      "operation": "radical_value",
+      "oracle_args": [
+        "sqrt(81)"
+      ],
+      "expected": [
+        "9",
+        "1",
+        []
+      ],
+      "prompt": "Evalúa la raíz principal.",
+      "choices": [
+        "La raíz cuadrada principal es no negativa",
+        "Se elige la raíz negativa",
+        "Se deben escribir dos soluciones"
+      ],
+      "correct_reason": 0,
+      "feedback": "La raíz principal de 81 es 9, no ±9."
+    },
+    {
+      "id": "m2-f12-b",
+      "stage": "B",
+      "family": "bridge",
+      "expression": "sqrt((x-8)^2)",
+      "operation": "radical_abs",
+      "oracle_args": [
+        "x-8"
+      ],
+      "expected": [
+        "abs(x-8)",
+        "1",
+        []
+      ],
+      "prompt": "Escribe una expresión válida para todo x real.",
+      "choices": [
+        "La raíz elimina siempre el signo",
+        "La raíz de un cuadrado devuelve la magnitud no negativa",
+        "La expresión solo existe si x≥8"
+      ],
+      "correct_reason": 1,
+      "feedback": "Si x<8, x−8 es negativo; la raíz es 8−x. Para x≥8 es x−8."
+    },
+    {
+      "id": "m2-f12-c1-1",
+      "stage": "C1",
+      "family": "numeric-powers",
+      "expression": "(-64)^(2/3)",
+      "operation": "radical_value",
+      "oracle_args": [
+        "(-64)^(2/3)"
+      ],
+      "expected": [
+        "16",
+        "1",
+        []
+      ],
+      "prompt": "Evalúa exactamente la potencia racional.",
+      "choices": [
+        "El exponente indica multiplicar por 2/3",
+        "Toda potencia de base negativa es no real",
+        "La raíz cúbica de −64 es −4 y su cuadrado es 16"
+      ],
+      "correct_reason": 2,
+      "feedback": "El denominador impar admite base negativa; luego se eleva al cuadrado."
+    },
+    {
+      "id": "m2-f12-c1-2",
+      "stage": "C1",
+      "family": "numeric-powers",
+      "expression": "sqrt(72)-2*sqrt(8)",
+      "operation": "radical_value",
+      "oracle_args": [
+        "sqrt(72)-2*sqrt(8)"
+      ],
+      "expected": [
+        "2*sqrt(2)",
+        "1",
+        []
+      ],
+      "prompt": "Simplifica a radicales semejantes de radicando libre de cuadrados.",
+      "choices": [
+        "Extraer cuadrados perfectos y combinar coeficientes",
+        "Restar los radicandos antes de extraer",
+        "Mantener 72 y 8 bajo una sola raíz"
+      ],
+      "correct_reason": 0,
+      "feedback": "6√2−4√2=2√2."
+    },
+    {
+      "id": "m2-f12-c1-3",
+      "stage": "C1",
+      "family": "numeric-powers",
+      "expression": "(27/8)^(-2/3)",
+      "operation": "radical_value",
+      "oracle_args": [
+        "(27/8)^(-2/3)"
+      ],
+      "expected": [
+        "4/9",
+        "1",
+        []
+      ],
+      "prompt": "Evalúa exactamente sin decimales.",
+      "choices": [
+        "La raíz cúbica es 27/8",
+        "La raíz cúbica es 3/2 y el exponente negativo indica recíproco",
+        "El signo negativo hace negativo el resultado"
+      ],
+      "correct_reason": 1,
+      "feedback": "(3/2)^−2=4/9; la base no es cero."
+    },
+    {
+      "id": "m2-f12-c2-1",
+      "stage": "C2",
+      "family": "root-domain",
+      "expression": "sqrt(3*x-12)",
+      "operation": "radical_domain",
+      "oracle_args": [
+        "3*x-12"
+      ],
+      "expected": [
+        "x>=4",
+        "1",
+        []
+      ],
+      "prompt": "Escribe la condición del dominio real (x>=a o x<=a).",
+      "choices": [
+        "Todo número real es admisible",
+        "El radicando debe ser estrictamente positivo",
+        "El radicando de una raíz par debe ser no negativo"
+      ],
+      "correct_reason": 2,
+      "feedback": "3x−12≥0 equivale a x≥4; se incluye el extremo."
+    },
+    {
+      "id": "m2-f12-c2-2",
+      "stage": "C2",
+      "family": "root-domain",
+      "expression": "sqrt((2*x+6)^2)",
+      "operation": "radical_abs",
+      "oracle_args": [
+        "2*x+6"
+      ],
+      "expected": [
+        "abs(2*x+6)",
+        "1",
+        []
+      ],
+      "prompt": "Simplifica para todo x real.",
+      "choices": [
+        "El valor absoluto preserva la raíz principal",
+        "La raíz siempre vale 2x+6",
+        "La raíz siempre vale −2x−6"
+      ],
+      "correct_reason": 0,
+      "feedback": "La magnitud |2x+6| es no negativa para cualquier x."
+    },
+    {
+      "id": "m2-f12-c2-3",
+      "stage": "C2",
+      "family": "root-domain",
+      "expression": "sqrt(10-2*x)",
+      "operation": "radical_domain",
+      "oracle_args": [
+        "10-2*x"
+      ],
+      "expected": [
+        "x<=5",
+        "1",
+        []
+      ],
+      "prompt": "Escribe la condición del dominio real.",
+      "choices": [
+        "La desigualdad conserva la dirección",
+        "Al dividir 10−2x≥0 por un número negativo se invierte la desigualdad",
+        "Se excluye también x=5"
+      ],
+      "correct_reason": 1,
+      "feedback": "10−2x≥0 equivale a x≤5."
+    },
+    {
+      "id": "m2-f12-t-1",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "cbrt(-250)+cbrt(16)",
+      "operation": "radical_value",
+      "oracle_args": [
+        "cbrt(-250)+cbrt(16)"
+      ],
+      "expected": [
+        "-3*cbrt(2)",
+        "1",
+        []
+      ],
+      "prompt": "Combina dos cambios con signo expresados mediante raíces cúbicas.",
+      "choices": [
+        "Se suman los radicandos",
+        "Las raíces cúbicas negativas son no reales",
+        "La raíz impar conserva el signo y se extraen cubos perfectos"
+      ],
+      "correct_reason": 2,
+      "feedback": "−5∛2+2∛2=−3∛2."
+    },
+    {
+      "id": "m2-f12-t-2",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "(-16)^(3/4)",
+      "operation": "radical_value",
+      "oracle_args": [
+        "(-16)^(3/4)"
+      ],
+      "expected": [
+        "no real",
+        "1",
+        []
+      ],
+      "prompt": "Decide si esta potencia de base negativa tiene valor real.",
+      "choices": [
+        "El denominador reducido del exponente es par",
+        "La potencia impar del numerador garantiza valor real",
+        "El valor es −8"
+      ],
+      "correct_reason": 0,
+      "feedback": "No hay raíz cuarta real de −16."
+    },
+    {
+      "id": "m2-f12-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "sqrt(98)+sqrt(18)",
+      "operation": "radical_value",
+      "oracle_args": [
+        "sqrt(98)+sqrt(18)"
+      ],
+      "expected": [
+        "10*sqrt(2)",
+        "1",
+        []
+      ],
+      "prompt": "Simplifica exactamente.",
+      "choices": [
+        "Los radicandos se suman",
+        "Los radicales son semejantes después de extraer cuadrados",
+        "Se dejan ambos radicales intactos"
+      ],
+      "correct_reason": 1,
+      "feedback": "7√2+3√2=10√2."
+    },
+    {
+      "id": "m2-f12-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "sqrt((x+11)^2)",
+      "operation": "radical_abs",
+      "oracle_args": [
+        "x+11"
+      ],
+      "expected": [
+        "abs(x+11)",
+        "1",
+        []
+      ],
+      "prompt": "Simplifica para todo x real.",
+      "choices": [
+        "Siempre es −x−11",
+        "Siempre es x+11",
+        "La raíz principal de un cuadrado es su valor absoluto"
+      ],
+      "correct_reason": 2,
+      "feedback": "La expresión requiere |x+11|."
+    },
+    {
+      "id": "m2-f12-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "(-125)^(-1/3)",
+      "operation": "radical_value",
+      "oracle_args": [
+        "(-125)^(-1/3)"
+      ],
+      "expected": [
+        "-1/5",
+        "1",
+        []
+      ],
+      "prompt": "Evalúa la potencia racional.",
+      "choices": [
+        "La raíz cúbica es −5 y se toma su recíproco",
+        "El exponente negativo elimina el signo de la base",
+        "La raíz cúbica no existe en R"
+      ],
+      "correct_reason": 0,
+      "feedback": "El resultado exacto es −1/5."
+    }
+  ]
+}

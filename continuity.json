@@ -47,11 +47,12 @@
     "CI 6b156a4d9194d1bec53ad3193e3e6609d3bc465f checkout 915588a: 474 contratos 46242600233; 35 Chromium 46242600242; 5 PostgreSQL 46242600236; todos OK, logs inspeccionados, incluye hash M2 y oráculo racional.",
     "CI 3e6eb27faae671abe945c06ccf5d6a7567d4e583 checkout 2df60a6b5b9f6ff55aad7f981bc06c0c9f279913: 485 contratos 46243167878, 36 Chromium 46243167917, 5 PostgreSQL 46243167871; SUCCESS logs verificados corrida previa.",
     "CI 58bc69fb8d9666d818a33e89be9b17fbbca7d997 checkout da0d1c8859123b80357074ebdd6acacb43e3ab02: contratos 488 OK 46283721702; Chromium 37 OK 46283721711 (F09_AXE 20/0/0); PostgreSQL 5 OK 46283721654. Logs inspeccionados; compare checkout 9 archivos transversales STEM/infra adicionales.",
-    "CI 83130b413512b4bb6e4fd01469a110ddc99151f6 checkout ec89b1ac5d383142fae411ed7d77c43fb6655351: 496 contratos 46284284667, 37 Chromium 46284284716, 5 PostgreSQL 46284284683 SUCCESS; evidencia previa revisada."
+    "CI 83130b413512b4bb6e4fd01469a110ddc99151f6 checkout ec89b1ac5d383142fae411ed7d77c43fb6655351: 496 contratos 46284284667, 37 Chromium 46284284716, 5 PostgreSQL 46284284683 SUCCESS; evidencia previa revisada.",
+    "CI 5983c3d4d851721c5c2136fd528fce00812d1ab5 checkout 60191ac9ef0013c352d7a5d6885d53ff6efd21ce: 499 contratos 46285164097, 38 Chromium 46285164110, 5 PostgreSQL 46285164054 SUCCESS; logs revisados."
   ],
-  "next_action": "Verificar F10/F11: 22 actividades nuevas, oráculo LCD mónico y reducción exacta, puentes interactivos, prerrequisitos F09→F10→F11, examen separado. Corregir CI si falla; continuar F12/F13 aprobados. Identidad M0/M1, examen acumulativo, gates académicos/empíricos y publicación pendientes. Macro denominador UNKNOWN.",
+  "next_action": "Verificar F12/F13 y correcciones; 24 nuevas actividades, 6/6 familias M2 implementadas localmente si CI pasa. Oráculo radical acotado, sin certificación integral. Pendientes integración de identidad y prerrequisitos M0/M1/M2, evaluación acumulativa, cobertura y validación docente/empírica. No despliegue curricular/BD; denominador macro UNKNOWN.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "83130b413512b4bb6e4fd01469a110ddc99151f6"
+  "qa_ci_verified_sha": "5983c3d4d851721c5c2136fd528fce00812d1ab5"
 }

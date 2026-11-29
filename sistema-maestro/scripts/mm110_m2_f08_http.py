@@ -12,16 +12,16 @@ class Handler(BaseHandler):
     def do_GET(self):
         if not self.host_ok():
             return self.send_data(403,{"error":"host"})
-        if self.path in ("/","/m2-f08","/m2-f09","/m2-f10","/m2-f11"):
+        if self.path in ("/","/m2-f08","/m2-f09","/m2-f10","/m2-f11","/m2-f12","/m2-f13"):
             return self.send_data(200,PAGE.read_bytes(),"text/html")
         learner=self.learner()
         if not learner:
             return self.send_data(401,{"error":"session required"})
         if self.path=="/api/f08/active":
             return self.send_data(200,self.server.store.active(learner))
-        if self.path in ("/api/f08/progress","/api/f09/progress","/api/f10/progress","/api/f11/progress"):
+        if self.path in ("/api/f08/progress","/api/f09/progress","/api/f10/progress","/api/f11/progress","/api/f12/progress","/api/f13/progress"):
             return self.send_data(200,self.server.store.progress(learner,self.path.split("/")[2].upper()))
-        if self.path in ("/api/f08/exam-available","/api/f09/exam-available","/api/f10/exam-available","/api/f11/exam-available"):
+        if self.path in ("/api/f08/exam-available","/api/f09/exam-available","/api/f10/exam-available","/api/f11/exam-available","/api/f12/exam-available","/api/f13/exam-available"):
             return self.send_data(200,self.server.store.exam_available(learner,self.path.split("/")[2].upper()))
         return self.send_data(404,{"error":"not found"})
     def do_POST(self):
@@ -51,17 +51,17 @@ class Handler(BaseHandler):
                 return self.send_data(201,{"status":"session active"},token=token) if token else self.send_data(503,{"error":"session limit"})
             if not learner:
                 return self.send_data(401,{"error":"session required"})
-            if self.path in ("/api/f08/start","/api/f09/start","/api/f08/exam-start","/api/f09/exam-start","/api/f10/start","/api/f10/exam-start","/api/f11/start","/api/f11/exam-start") and not data:
+            if self.path in ("/api/f08/start","/api/f09/start","/api/f08/exam-start","/api/f09/exam-start","/api/f10/start","/api/f10/exam-start","/api/f11/start","/api/f11/exam-start","/api/f12/start","/api/f12/exam-start","/api/f13/start","/api/f13/exam-start") and not data:
                 result=store.start(learner,self.path.split("/")[2].upper(),self.path.endswith("exam-start"))
-            elif self.path in ("/api/f08/tutor-start","/api/f09/tutor-start","/api/f10/tutor-start","/api/f11/tutor-start") and set(data)=={"stage"}:
+            elif self.path in ("/api/f08/tutor-start","/api/f09/tutor-start","/api/f10/tutor-start","/api/f11/tutor-start","/api/f12/tutor-start","/api/f13/tutor-start") and set(data)=={"stage"}:
                 result=store.start_tutor(learner,self.path.split("/")[2].upper(),data["stage"])
             elif self.path=="/api/f08/submit" and set(data)=={"attempt_id","exclusions","reason"}:
                 result=store.submit(learner,data["attempt_id"],data["exclusions"],data["reason"])
-            elif self.path in ("/api/f09/submit","/api/f11/submit") and set(data)=={"attempt_id","exclusions","reason","numerator","denominator"}:
+            elif self.path in ("/api/f09/submit","/api/f11/submit","/api/f12/submit","/api/f13/submit") and set(data)=={"attempt_id","exclusions","reason","numerator","denominator"}:
                 result=store.submit(learner,data["attempt_id"],data["exclusions"],data["reason"],data["numerator"],data["denominator"])
             elif self.path=="/api/f10/submit" and set(data)=={"attempt_id","exclusions","reason","numerator","denominator","lcd"}:
                 result=store.submit(learner,data["attempt_id"],data["exclusions"],data["reason"],data["numerator"],data["denominator"],data["lcd"])
-            elif self.path in ("/api/f08/exam-finish","/api/f09/exam-finish","/api/f10/exam-finish","/api/f11/exam-finish") and set(data)=={"attempt_id"}:
+            elif self.path in ("/api/f08/exam-finish","/api/f09/exam-finish","/api/f10/exam-finish","/api/f11/exam-finish","/api/f12/exam-finish","/api/f13/exam-finish") and set(data)=={"attempt_id"}:
                 result=store.finish_exam(learner,data["attempt_id"])
             else:
                 return self.send_data(404,{"error":"not found"})
