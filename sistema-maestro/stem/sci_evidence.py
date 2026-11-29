@@ -80,7 +80,25 @@ def parse_matrix_rows(raw,matrix):
                      "row_sha256":hashlib.sha256(line.encode()).hexdigest()})
     counts=Counter(r["id"] for r in rows)
     duplicates={i:[r["line"] for r in rows if r["id"]==i] for i,n in counts.items() if n>1}
+    # Exact source-observed heading/header; only mark a template as auxiliary
+    # when it references a unique primary exercise row of the same matrix.
+    template_headers={"GR519":"| ID | Lite | Plus | Código de fallo | Observaciones |",
+                      "IN625":"| ID | Canal | Lite | Plus | Código de fallo | Observaciones |"}
+    def is_template(row):
+        ctx=contexts[row["line"]]
+        return ((ctx["heading"] or {}).get("text")=="## Plantilla de registro de resultados (copiar y completar)"
+                and matrix in template_headers and (ctx["header"] or {}).get("text")==template_headers[matrix])
+    for row in rows:
+        row["role"]="RESULT_TEMPLATE" if is_template(row) else "SOURCE_CASE_CANDIDATE"
+    primary=Counter(r["id"] for r in rows if r["role"]=="SOURCE_CASE_CANDIDATE")
+    unresolved=sorted({r["id"] for r in rows if r["role"]=="RESULT_TEMPLATE" and primary[r["id"]]!=1}
+                      | {i for i,n in primary.items() if n!=1})
+    for row in rows:
+        if row["role"]=="RESULT_TEMPLATE" and row["id"] in unresolved:row["role"]="UNRESOLVED_TEMPLATE_REFERENCE"
+    auxiliary=[r for r in rows if r["role"]=="RESULT_TEMPLATE"]
     return {"matrix":matrix,"historical_rows":HISTORICAL_ROWS[matrix],"candidate_rows":len(rows),
+            "source_case_candidate_rows":sum(primary.values()),"auxiliary_template_rows":len(auxiliary),
+            "unresolved_duplicate_or_template_ids":unresolved,
             "unique_ids":len(counts),"duplicate_ids":duplicates,
             "duplicate_contexts":{i:[{"line":n,**contexts[n]} for n in ns] for i,ns in duplicates.items()},
             "unmatched_id_like_cells":dict(other),
@@ -108,7 +126,11 @@ def read_matrix_inventory(repo,head,index,blobs,get):
     qualified=sum(r["unique_ids"] for r in reports.values())
     return {"authority":"SOURCE_ROW_CANDIDATES_ONLY","historical_rows":sum(HISTORICAL_ROWS.values()),
             "candidate_rows":total,"unique_matrix_qualified_ids":qualified,
-            "unique_unqualified_ids":len(by_id),"cross_matrix_id_collisions":{k:sorted(v) for k,v in by_id.items() if len(v)>1},
+            "unique_unqualified_ids":len(by_id),
+            "source_case_candidate_rows":sum(r["source_case_candidate_rows"] for r in reports.values()),
+            "auxiliary_template_rows":sum(r["auxiliary_template_rows"] for r in reports.values()),
+            "unresolved_duplicate_or_template_ids":{k:r["unresolved_duplicate_or_template_ids"] for k,r in reports.items() if r["unresolved_duplicate_or_template_ids"]},
+            "cross_matrix_id_collisions":{k:sorted(v) for k,v in by_id.items() if len(v)>1},
             "all_row_counts_match_history":all(r["row_count_matches_history"] for r in reports.values()),
             "contractual_denominator":None,"matrices":reports,
             "limits":"Physical Markdown candidate rows, not approved product/channel/layer obligations; resolve ambiguous rows and collisions without merging IDs."}

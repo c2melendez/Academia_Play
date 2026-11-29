@@ -93,3 +93,20 @@ class SciEvidenceTests(unittest.TestCase):
         self.assertEqual(r["duplicate_ids"],{"EN-EX-01":[4,9]})
         self.assertEqual([c["heading"]["text"] for c in r["duplicate_contexts"]["EN-EX-01"]],["## Cases","## Report example"])
         self.assertEqual([c["header"]["text"] for c in r["duplicate_contexts"]["EN-EX-01"]],["| ID | Input |","| ID | Result |"])
+
+    def test_only_source_observed_template_with_unique_primary_is_auxiliary(self):
+        heading="## Plantilla de registro de resultados (copiar y completar)\n"
+        template="| ID | Canal | Lite | Plus | Código de fallo | Observaciones |\n| --- | --- | --- | --- | --- | --- |\n| EN-EX-01 | R | | | | |\n"
+        primary="## B1. Exponentes\n| ID | Nivel | Entrada | Interpretación esperada |\n| --- | --- | --- | --- |\n| EN-EX-01 | N1 | x | y |\n\n"
+        r=parse_matrix_rows((primary+heading+template).encode(),"IN625")
+        self.assertEqual(r["candidate_rows"],2)
+        self.assertEqual(r["source_case_candidate_rows"],1)
+        self.assertEqual(r["auxiliary_template_rows"],1)
+        self.assertEqual(r["unresolved_duplicate_or_template_ids"],[])
+        self.assertEqual(r["rows"][-1]["role"],"RESULT_TEMPLATE")
+        r=parse_matrix_rows((heading+template).encode(),"IN625")
+        self.assertEqual(r["auxiliary_template_rows"],0)
+        self.assertEqual(r["unresolved_duplicate_or_template_ids"],["EN-EX-01"])
+        r=parse_matrix_rows((primary+heading+template.replace("Canal","Other")).encode(),"IN625")
+        self.assertEqual(r["source_case_candidate_rows"],2)
+        self.assertEqual(r["unresolved_duplicate_or_template_ids"],["EN-EX-01"])
