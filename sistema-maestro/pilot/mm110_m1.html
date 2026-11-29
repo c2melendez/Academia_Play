@@ -55,7 +55,7 @@ async function refreshActivities(){
     catalog.items.filter(i=>i.family===family&&(!guidedState||guidedState.pending.includes(i.id))).forEach(i=>{const o=node("option",stages[i.stage]+" · "+i.id.split("-").pop());o.value=i.id;$("activity").append(o);});
     const complete=guidedState?.stage==="COMPLETE";
     $("start-reserved").hidden=true;
-    if(complete){const r=await api("/api/m1/reserved/progress/"+family);$("start-reserved").hidden=r.status!=="IN_PROGRESS";if(r.status==="EVIDENCE_COLLECTED")$("guided-status").textContent+=" · Evidencia autónoma C1, C2 y T recogida; dominio no acreditado.";if(r.status==="EXHAUSTED")$("guided-status").textContent+=" · Banco autónomo agotado; requiere nuevas variantes."; }
+    if(complete){const r=await api("/api/m1/reserved/progress/"+family);$("start-reserved").hidden=r.status!=="IN_PROGRESS";if(r.status==="EVIDENCE_COLLECTED")$("guided-status").textContent+=" · Evidencia autónoma C1, C2 y T recogida; estimación local: "+(r.mastery==="MASTERED"?"dominio alcanzado":"en desarrollo")+". No equivale a certificación académica.";if(r.status==="EXHAUSTED")$("guided-status").textContent+=" · Banco autónomo agotado; requiere nuevas variantes."; }
     $("assessment").hidden=!!complete;$("prompt").hidden=!!complete;$("stage").hidden=!!complete;
     $("next-activity").hidden=!!complete;$("activity").disabled=!!complete;
     if(!complete)renderItem();
@@ -131,7 +131,7 @@ $("reserved-form").addEventListener("submit",e=>{e.preventDefault();action(async
     if(r.status!=="ASSESSED"){feedback($("reserved-feedback"),false,r.status==="RETRY"?"Comprobación inconclusa; intenta nuevamente.":"Revisa el formato de la respuesta.");return;}
     $("reserved-form").hidden=true;feedback($("reserved-feedback"),r.accepted,r.feedback);
     const p=await api("/api/m1/reserved/progress/"+reservedFamily);
-    $("reserved-status").textContent="Evidencias autónomas: "+p.credited_slots.length+" de 3. "+(p.status==="EVIDENCE_COLLECTED"?"Evidencia recogida; no acredita dominio.":p.status==="EXHAUSTED"?"Banco agotado; se necesitan nuevas variantes.":"Continúa con otra actividad inédita.");
+    $("reserved-status").textContent="Evidencias autónomas: "+p.credited_slots.length+" de 3. "+(p.status==="EVIDENCE_COLLECTED"?"Evidencia recogida; "+(p.mastery==="MASTERED"?"dominio local estimado.":"en desarrollo.")+" No equivale a certificación académica.":p.status==="EXHAUSTED"?"Banco agotado; se necesitan nuevas variantes.":"Continúa con otra actividad inédita.");
     $("reserved-next").hidden=p.status!=="IN_PROGRESS";$("reserved-back").hidden=false;
 });});
 action(async()=>{await api("/api/m1/session",{});const pending=await api("/api/m1/exam/active");if(pending)renderExam(pending);else{const r=await api("/api/m1/reserved/active");if(r)renderReserved(r);else await loadStudy();}});

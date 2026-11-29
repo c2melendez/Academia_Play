@@ -96,7 +96,7 @@ class ReservedTests(unittest.TestCase):
         view=self.store.reserved_progress("a","F03")
         self.assertEqual(view["credited_slots"],["C1","C2","T"])
         self.assertEqual(view["status"],"EVIDENCE_COLLECTED")
-        self.assertEqual(view["mastery"],"UNASSESSED")
+        self.assertEqual(view["mastery"],"MASTERED")
 
     def test_exhaustion_does_not_award_credit(self):
         self.finish_route("a")
@@ -107,5 +107,18 @@ class ReservedTests(unittest.TestCase):
         view=self.store.reserved_progress("a","F03")
         self.assertEqual(view["status"],"EXHAUSTED")
         self.assertEqual(view["credited_slots"],[])
+        self.assertEqual(view["mastery"],"UNASSESSED")
         with self.assertRaises(ValueError):
             self.store.reserved_start("a","F03")
+
+    def test_mastery_requires_distinct_reserved_slots_and_transfer(self):
+        self.finish_route("a")
+        for count in range(3):
+            a=self.store.reserved_start("a","F03")
+            good,wrong,key=key_for(a)
+            result=self.store.reserved_submit("a",a["attempt_id"],good,key)
+            expected="MASTERED" if count==2 else "DEVELOPING"
+            self.assertEqual(result["mastery"],expected)
+            self.assertEqual(Store(self.path).reserved_progress("a","F03")["mastery"],expected)
+            self.assertEqual(result,self.store.reserved_submit("a",a["attempt_id"],good,key))
+            self.assertEqual(self.store.reserved_progress("a","F04")["mastery"],"UNASSESSED")

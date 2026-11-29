@@ -18,7 +18,7 @@ class MM110ManifestTests(unittest.TestCase):
     def test_course_scope_and_provenance(self):
         course, = self.data['courses']
         self.assertEqual('unah-mm110', course['course_id'])
-        self.assertEqual(['mm110-f01'], course['objective_ids'])
+        self.assertEqual(['mm110-f01'] + ['mm110-f%02d'%i for i in range(2,8)], course['objective_ids'])
         source = next(s for s in self.data['sources'] if s['source_id'] == course['syllabus_source_id'])
         self.assertEqual('RECONSTRUCTED', source['kind'])
         self.assertEqual([], source['inspected_pages'])
@@ -39,7 +39,7 @@ class MM110ManifestTests(unittest.TestCase):
 
     def test_manifest_matches_runtime_inventory(self):
         from mm110_f01_activities import ITEMS
-        activity, = self.data['activities']
+        activity = next(a for a in self.data['activities'] if a['activity_id']=='f01-distributivity')
         actual = {i.item_id:i for i in ITEMS}
         variants = activity['variants']
         self.assertEqual(len(actual),len(ITEMS))
@@ -53,3 +53,21 @@ class MM110ManifestTests(unittest.TestCase):
         for mode,ids in activity['mode_item_ids'].items():
             self.assertEqual(len(ids),len(set(ids)))
             self.assertEqual({i.item_id for i in ITEMS if i.mode==mode},set(ids))
+
+    def test_m1_inventory_and_reserved_separation(self):
+        from mm110_m1_activities import ITEMS, RESERVED
+        for family in ('F02','F03','F04','F05','F06','F07'):
+            activity = next(a for a in self.data['activities'] if a['activity_id']=='m1-'+family.lower()+'-pilot')
+            regular = [i for i in ITEMS if i['family']==family]
+            reserved = [i for i in RESERVED if i['family']==family]
+            variants = {v['item_id']:v for v in activity['variants']}
+            modes = activity['mode_item_ids']
+            self.assertEqual(set(variants), {i['id'] for i in regular+reserved})
+            self.assertEqual(set(modes['exam_preparation']), {i['id'] for i in regular if i['stage']=='E'})
+            self.assertEqual(set(modes['practice_tutor']), {i['id'] for i in regular if i['stage']!='E'})
+            self.assertEqual(set(modes['learning_path']), set(modes['practice_tutor']) | {i['id'] for i in reserved})
+            slots = {slot:{variants[i['id']]['family'] for i in reserved if i['slot']==slot} for slot in ('C1','C2','T')}
+            self.assertTrue(all(len(v)==1 for v in slots.values()))
+            self.assertEqual(len(set.union(*slots.values())),3)
+            self.assertTrue(all(variants[i['id']]['role']==('TRANSFER' if i['slot']=='T' else 'PRACTICE') for i in reserved))
+        self.assertEqual([], validate_manifest(self.data))

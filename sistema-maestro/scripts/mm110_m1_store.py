@@ -9,6 +9,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
+from progress_policy import derive_mastery
 from mm110_m1_activities import (ITEMS, INDEX, public_item, assess, public_assessment,
     RESERVED, RESERVED_INDEX, reserved_public_item, assess_reserved)
 
@@ -18,6 +19,26 @@ MAX_EXAMS=20
 SESSION_TTL=7*24*3600
 SESSION_LIMIT=1000
 FAMILIES=tuple("F%02d"%i for i in range(2,8))
+_MANIFEST=json.loads((Path(__file__).resolve().parents[1]/"docs"/"mm110"/"MM110_MANIFEST.json").read_text(encoding="utf-8"))
+_RULES={r["objective_id"].upper().split("-")[-1]:r["mastery_rule"] for r in _MANIFEST["routes"] if r["objective_id"]!="mm110-f01"}
+_VARIANTS={v["item_id"]:v for a in _MANIFEST["activities"] for v in a["variants"]}
+
+def reserved_mastery(records,family):
+    """Local estimate, not an academic certificate or cross-module access grant."""
+    evidence=[]
+    for attempt_id,a in records.items():
+        i=RESERVED_INDEX.get(a["item"])
+        if not i or i["family"]!=family:
+            continue
+        r=a.get("result",{})
+        if not (r.get("eligible_evidence") is True and r.get("accepted") is True
+                and r.get("oracle_status")=="VERIFIED" and r.get("assisted") is False):
+            continue
+        v=_VARIANTS[a["item"]]
+        evidence.append({"evidence_id":attempt_id,"variant_family":v["family"],"role":v["role"],
+                         "oracle_result":"VERIFIED","assisted":False,"idempotency_key":attempt_id})
+    return derive_mastery({"mastery_evidence":evidence,"access_grants":[],"review_events":[]},_RULES[family])
+
 
 class Store:
     def __init__(self,path):
@@ -243,6 +264,7 @@ class Store:
         credited={RESERVED_INDEX[a["item"]]["slot"] for a in records.values()
                   if a["item"] in RESERVED_INDEX and RESERVED_INDEX[a["item"]]["family"]==family
                   and a.get("result",{}).get("eligible_evidence")}
+        mastery=reserved_mastery(records,family)
         open_key=Store._reserve_open(s)
         for slot in ("C1","C2","T"):
             if slot not in credited:
@@ -250,9 +272,9 @@ class Store:
                 return {"family":family,"slot":slot,"credited_slots":sorted(credited),
                         "available":available,"pending":bool(open_key),
                         "status":"IN_PROGRESS" if open_key or available else "EXHAUSTED",
-                        "mastery":"UNASSESSED"}
+                        "mastery":mastery}
         return {"family":family,"slot":None,"credited_slots":sorted(credited),
-                "available":0,"pending":False,"status":"EVIDENCE_COLLECTED","mastery":"UNASSESSED"}
+                "available":0,"pending":False,"status":"EVIDENCE_COLLECTED","mastery":mastery}
 
     @staticmethod
     def _reserve_public(key,a):
@@ -317,8 +339,8 @@ class Store:
             if result["status"] in ("RETRY","INVALID_INPUT"):
                 return result
             # A failed attempt consumes its variant. No second opportunity after feedback.
-            result["mastery"]="UNASSESSED"
             a.update(result=result,submission=submission)
+            result["mastery"]=reserved_mastery(s["reserved_attempts"],RESERVED_INDEX[a["item"]]["family"])
             return dict(result)
         return self._run(learner,run)
 

@@ -292,7 +292,7 @@ class BrowserM1(unittest.TestCase):
             if n<3:
                 self.page.locator("#reserved-next").click()
                 expect(self.page.locator("#reserved-form")).to_be_visible()
-        expect(self.page.locator("#reserved-status")).to_contain_text("no acredita dominio")
+        expect(self.page.locator("#reserved-status")).to_contain_text("dominio local estimado")
         expect(self.page.locator("#reserved-next")).to_be_hidden()
         self.audit("reserved-complete")
         self.page.locator("#reserved-back").click()
@@ -339,7 +339,7 @@ class BrowserM1(unittest.TestCase):
             if count<3:
                 self.page.locator("#reserved-next").click()
                 expect(self.page.locator("#reserved-form")).to_be_visible()
-        expect(self.page.locator("#reserved-status")).to_contain_text("no acredita dominio")
+        expect(self.page.locator("#reserved-status")).to_contain_text("dominio local estimado")
         self.audit(family+"-reserved-complete")
         self.page.locator("#reserved-back").click()
         expect(self.page.locator("#review-title")).to_contain_text(family)

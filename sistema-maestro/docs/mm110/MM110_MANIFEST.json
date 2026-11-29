@@ -37,12 +37,35 @@
     {
       "source_id": "sullivan-11",
       "kind": "TEXTBOOK",
-      "edition": "Algebra & Trigonometry 11.ª, PDF páginas físicas; impresas 10 y 16",
+      "edition": "Algebra & Trigonometry 11.ª, PDF páginas físicas; impresas 10 y 16; adicional M1 físicas 81–84,87–88 (impresas 43–46,49–50)",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "065643ca28eafee671574a3f1c1453dfc51b911aa9c63efe42c4395dc79965e9",
       "inspected_pages": [
         48,
-        54
+        54,
+        81,
+        82,
+        83,
+        84,
+        87,
+        88
+      ],
+      "verification": "OPENED"
+    },
+    {
+      "source_id": "larson-8",
+      "kind": "TEXTBOOK",
+      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas)",
+      "license_status": "STRUCTURE_ONLY",
+      "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
+      "inspected_pages": [
+        153,
+        154,
+        156,
+        157,
+        837,
+        838,
+        839
       ],
       "verification": "OPENED"
     }
@@ -55,10 +78,22 @@
       "discipline": "MATH",
       "syllabus_source_id": "mm110-reconstruction",
       "objective_ids": [
-        "mm110-f01"
+        "mm110-f01",
+        "mm110-f02",
+        "mm110-f03",
+        "mm110-f04",
+        "mm110-f05",
+        "mm110-f06",
+        "mm110-f07"
       ],
       "route_ids": [
-        "mm110-f01-route"
+        "mm110-f01-route",
+        "mm110-f02-route",
+        "mm110-f03-route",
+        "mm110-f04-route",
+        "mm110-f05-route",
+        "mm110-f06-route",
+        "mm110-f07-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -89,6 +124,143 @@
         "f01-sign",
         "f01-identity"
       ]
+    },
+    {
+      "objective_id": "mm110-f02",
+      "course_id": "unah-mm110",
+      "description": "Determinar grado y coeficientes de un polinomio reducido, incluido el polinomio cero.",
+      "prerequisite_ids": [
+        "mm110-f01"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            837
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m1-f02-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f03",
+      "course_id": "unah-mm110",
+      "description": "Sumar y restar polinomios racionales, justificando términos semejantes y signos.",
+      "prerequisite_ids": [
+        "mm110-f02"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            838
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m1-f03-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f04",
+      "course_id": "unah-mm110",
+      "description": "Multiplicar monomios y polinomios y reducir productos parciales.",
+      "prerequisite_ids": [
+        "mm110-f01",
+        "mm110-f02",
+        "mm110-f03"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            838
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m1-f04-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f05",
+      "course_id": "unah-mm110",
+      "description": "Desarrollar cuadrados, cubos y conjugados mediante distributividad y reparar identidades falsas.",
+      "prerequisite_ids": [
+        "mm110-f04"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            839
+          ]
+        },
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            81,
+            82
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m1-f05-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f06",
+      "course_id": "unah-mm110",
+      "description": "Encontrar dos factores no constantes sobre Q y comprobar el producto, sin inferir irreducibilidad.",
+      "prerequisite_ids": [
+        "mm110-f04",
+        "mm110-f05"
+      ],
+      "source_refs": [
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            87,
+            88
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m1-f06-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f07",
+      "course_id": "unah-mm110",
+      "description": "Obtener cociente y residuo reducidos y comprobar la identidad de división y grado del residuo.",
+      "prerequisite_ids": [
+        "mm110-f03",
+        "mm110-f04"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            153,
+            154,
+            156,
+            157
+          ]
+        },
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            82,
+            83,
+            84
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m1-f07-error"
+      ]
     }
   ],
   "oracles": [
@@ -104,6 +276,20 @@
       "has_inconclusive": true,
       "domain_policy": "PLAN: polinomios en x sobre Q, igualdad en R; gramática cerrada y límites explícitos",
       "tolerance_policy": "Coeficientes racionales exactos; sin muestreo",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m1-poly-q",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m1_bank",
+        "test_mm110_m1_reserved",
+        "test_mm110_polynomial_worker"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "Polinomios univariados sobre Q, igualdad sobre R; grado del cero indefinido; producto de dos factores no constantes no prueba irreducibilidad; divisor no nulo y residuo de grado menor o cero.",
+      "tolerance_policy": "Racional exacto, sin muestreo",
       "runtime_isolation": "PROCESS_LIMITED"
     }
   ],
@@ -140,6 +326,72 @@
       "diagnostic_question": "¿Basta una sustitución para demostrar igualdad?",
       "remediation_strategy": "Buscar contraejemplo y comparar coeficientes",
       "verification_test_id": "test-f01-identity",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m1-f02-error",
+      "objective_ids": [
+        "mm110-f02"
+      ],
+      "hypothesis": "Confundir grado antes y después de cancelar.",
+      "diagnostic_question": "¿Qué términos sobreviven al reducir?",
+      "remediation_strategy": "Reducir y localizar el mayor exponente con coeficiente no nulo.",
+      "verification_test_id": "test_mm110_m1_bank",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m1-f03-error",
+      "objective_ids": [
+        "mm110-f03"
+      ],
+      "hypothesis": "Distribuir el signo negativo solo al primer término.",
+      "diagnostic_question": "¿Qué signo tiene cada término del sustraendo?",
+      "remediation_strategy": "Restar equivale a sumar el opuesto de cada término.",
+      "verification_test_id": "test_mm110_m1_bank",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m1-f04-error",
+      "objective_ids": [
+        "mm110-f04"
+      ],
+      "hypothesis": "Omitir productos cruzados o perder signos.",
+      "diagnostic_question": "¿Cuántos productos parciales se necesitan?",
+      "remediation_strategy": "Cada término multiplica todos los del otro factor.",
+      "verification_test_id": "test_mm110_m1_bank",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m1-f05-error",
+      "objective_ids": [
+        "mm110-f05"
+      ],
+      "hypothesis": "Omitir términos cruzados en un cuadrado.",
+      "diagnostic_question": "¿De dónde surge el término lineal?",
+      "remediation_strategy": "El cuadrado de un binomio incluye dos productos cruzados.",
+      "verification_test_id": "test_mm110_m1_bank",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m1-f06-error",
+      "objective_ids": [
+        "mm110-f06"
+      ],
+      "hypothesis": "Confundir equivalencia con forma factorizada.",
+      "diagnostic_question": "¿La expansión recupera el polinomio?",
+      "remediation_strategy": "El producto de factores debe recuperar todos los coeficientes.",
+      "verification_test_id": "test_mm110_m1_bank",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m1-f07-error",
+      "objective_ids": [
+        "mm110-f07"
+      ],
+      "hypothesis": "Aceptar un residuo de grado mayor o igual al divisor.",
+      "diagnostic_question": "¿Se cumple dividendo = divisor por cociente más residuo?",
+      "remediation_strategy": "El residuo es cero o tiene grado menor que el divisor.",
+      "verification_test_id": "test_mm110_m1_bank",
       "status": "HYPOTHESIS"
     }
   ],
@@ -483,6 +735,1133 @@
           "f01-exam-combined-b"
         ]
       }
+    },
+    {
+      "activity_id": "m1-f02-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f02"
+      ],
+      "prerequisite_ids": [
+        "mm110-f01"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            837
+          ]
+        }
+      ],
+      "cognitive_operation": "Determinar grado y coeficientes de un polinomio reducido, incluido el polinomio cero.",
+      "scenario": "Ruta A-B-C-T, organizador de predicción, práctica libre, banco reservado C1/C2/T y examen acumulativo separado.",
+      "expected_reasoning": "Reducir y localizar el mayor exponente con coeficiente no nulo.",
+      "oracle_id": "mm110-m1-poly-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m1-f02-error",
+          "rule": "Reducir y localizar el mayor exponente con coeficiente no nulo.",
+          "diagnostic_question": "¿Qué términos sobreviven al reducir?",
+          "remediation": "Reducir y localizar el mayor exponente con coeficiente no nulo.",
+          "explanation": "Reducir y localizar el mayor exponente con coeficiente no nulo."
+        }
+      ],
+      "hint_policy_id": "m1-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones cognitivas, transferencia; variantes inéditas sin ayuda para evidencias.",
+      "transfer_variant_id": "m1-f02-reserve-t-1-variant",
+      "accessibility_fallback": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M1 r3 bb8efaa1adb12a5181e9dbbc897c02f9ed6ba9e0b12608568fc63219a7c14f53; piloto local con pruebas independientes y Chromium. Alcance parcial: no acredita todos los contenidos del diseño ni oficialidad, dominio empírico o aprobación docente.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m1-r3-pilot",
+      "variants": [
+        {
+          "variant_id": "m1-f02-a-1-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-a-1"
+        },
+        {
+          "variant_id": "m1-f02-b-2-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-b-2"
+        },
+        {
+          "variant_id": "m1-f02-c-3-variant",
+          "family": "grado",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-c-3"
+        },
+        {
+          "variant_id": "m1-f02-c-4-variant",
+          "family": "coeficiente",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-c-4"
+        },
+        {
+          "variant_id": "m1-f02-t-5-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f02-t-5"
+        },
+        {
+          "variant_id": "m1-f02-e-6-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f02-e-6"
+        },
+        {
+          "variant_id": "m1-f02-t-v2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f02-t-v2"
+        },
+        {
+          "variant_id": "m1-f02-t-v3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f02-t-v3"
+        },
+        {
+          "variant_id": "m1-f02-e-v2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f02-e-v2"
+        },
+        {
+          "variant_id": "m1-f02-e-v3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f02-e-v3"
+        },
+        {
+          "variant_id": "m1-f02-reserve-c1-1-variant",
+          "family": "grado",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-reserve-c1-1"
+        },
+        {
+          "variant_id": "m1-f02-reserve-c1-2-variant",
+          "family": "grado",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-reserve-c1-2"
+        },
+        {
+          "variant_id": "m1-f02-reserve-c2-1-variant",
+          "family": "coeficiente",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-reserve-c2-1"
+        },
+        {
+          "variant_id": "m1-f02-reserve-c2-2-variant",
+          "family": "coeficiente",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-reserve-c2-2"
+        },
+        {
+          "variant_id": "m1-f02-reserve-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f02-reserve-t-1"
+        },
+        {
+          "variant_id": "m1-f02-reserve-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f02-reserve-t-2"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m1-f02-a-1",
+          "m1-f02-b-2",
+          "m1-f02-c-3",
+          "m1-f02-c-4",
+          "m1-f02-t-5",
+          "m1-f02-t-v2",
+          "m1-f02-t-v3",
+          "m1-f02-reserve-c1-1",
+          "m1-f02-reserve-c1-2",
+          "m1-f02-reserve-c2-1",
+          "m1-f02-reserve-c2-2",
+          "m1-f02-reserve-t-1",
+          "m1-f02-reserve-t-2"
+        ],
+        "practice_tutor": [
+          "m1-f02-a-1",
+          "m1-f02-b-2",
+          "m1-f02-c-3",
+          "m1-f02-c-4",
+          "m1-f02-t-5",
+          "m1-f02-t-v2",
+          "m1-f02-t-v3"
+        ],
+        "exam_preparation": [
+          "m1-f02-e-6",
+          "m1-f02-e-v2",
+          "m1-f02-e-v3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m1-f03-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f03"
+      ],
+      "prerequisite_ids": [
+        "mm110-f02"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            838
+          ]
+        }
+      ],
+      "cognitive_operation": "Sumar y restar polinomios racionales, justificando términos semejantes y signos.",
+      "scenario": "Ruta A-B-C-T, organizador de predicción, práctica libre, banco reservado C1/C2/T y examen acumulativo separado.",
+      "expected_reasoning": "Restar equivale a sumar el opuesto de cada término.",
+      "oracle_id": "mm110-m1-poly-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m1-f03-error",
+          "rule": "Restar equivale a sumar el opuesto de cada término.",
+          "diagnostic_question": "¿Qué signo tiene cada término del sustraendo?",
+          "remediation": "Restar equivale a sumar el opuesto de cada término.",
+          "explanation": "Restar equivale a sumar el opuesto de cada término."
+        }
+      ],
+      "hint_policy_id": "m1-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones cognitivas, transferencia; variantes inéditas sin ayuda para evidencias.",
+      "transfer_variant_id": "m1-f03-reserve-t-1-variant",
+      "accessibility_fallback": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M1 r3 bb8efaa1adb12a5181e9dbbc897c02f9ed6ba9e0b12608568fc63219a7c14f53; piloto local con pruebas independientes y Chromium. Alcance parcial: no acredita todos los contenidos del diseño ni oficialidad, dominio empírico o aprobación docente.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m1-r3-pilot",
+      "variants": [
+        {
+          "variant_id": "m1-f03-a-1-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f03-a-1"
+        },
+        {
+          "variant_id": "m1-f03-b-2-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f03-b-2"
+        },
+        {
+          "variant_id": "m1-f03-c-3-variant",
+          "family": "suma",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f03-c-3"
+        },
+        {
+          "variant_id": "m1-f03-c-4-variant",
+          "family": "resta",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f03-c-4"
+        },
+        {
+          "variant_id": "m1-f03-t-5-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f03-t-5"
+        },
+        {
+          "variant_id": "m1-f03-e-6-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f03-e-6"
+        },
+        {
+          "variant_id": "m1-f03-t-v2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f03-t-v2"
+        },
+        {
+          "variant_id": "m1-f03-t-v3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f03-t-v3"
+        },
+        {
+          "variant_id": "m1-f03-e-v2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f03-e-v2"
+        },
+        {
+          "variant_id": "m1-f03-e-v3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f03-e-v3"
+        },
+        {
+          "variant_id": "m1-f03-reserve-c1-1-variant",
+          "family": "suma",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f03-reserve-c1-1"
+        },
+        {
+          "variant_id": "m1-f03-reserve-c1-2-variant",
+          "family": "suma",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f03-reserve-c1-2"
+        },
+        {
+          "variant_id": "m1-f03-reserve-c2-1-variant",
+          "family": "resta",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f03-reserve-c2-1"
+        },
+        {
+          "variant_id": "m1-f03-reserve-c2-2-variant",
+          "family": "resta",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f03-reserve-c2-2"
+        },
+        {
+          "variant_id": "m1-f03-reserve-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f03-reserve-t-1"
+        },
+        {
+          "variant_id": "m1-f03-reserve-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f03-reserve-t-2"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m1-f03-a-1",
+          "m1-f03-b-2",
+          "m1-f03-c-3",
+          "m1-f03-c-4",
+          "m1-f03-t-5",
+          "m1-f03-t-v2",
+          "m1-f03-t-v3",
+          "m1-f03-reserve-c1-1",
+          "m1-f03-reserve-c1-2",
+          "m1-f03-reserve-c2-1",
+          "m1-f03-reserve-c2-2",
+          "m1-f03-reserve-t-1",
+          "m1-f03-reserve-t-2"
+        ],
+        "practice_tutor": [
+          "m1-f03-a-1",
+          "m1-f03-b-2",
+          "m1-f03-c-3",
+          "m1-f03-c-4",
+          "m1-f03-t-5",
+          "m1-f03-t-v2",
+          "m1-f03-t-v3"
+        ],
+        "exam_preparation": [
+          "m1-f03-e-6",
+          "m1-f03-e-v2",
+          "m1-f03-e-v3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m1-f04-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f04"
+      ],
+      "prerequisite_ids": [
+        "mm110-f01",
+        "mm110-f02",
+        "mm110-f03"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            838
+          ]
+        }
+      ],
+      "cognitive_operation": "Multiplicar monomios y polinomios y reducir productos parciales.",
+      "scenario": "Ruta A-B-C-T, organizador de predicción, práctica libre, banco reservado C1/C2/T y examen acumulativo separado.",
+      "expected_reasoning": "Cada término multiplica todos los del otro factor.",
+      "oracle_id": "mm110-m1-poly-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m1-f04-error",
+          "rule": "Cada término multiplica todos los del otro factor.",
+          "diagnostic_question": "¿Cuántos productos parciales se necesitan?",
+          "remediation": "Cada término multiplica todos los del otro factor.",
+          "explanation": "Cada término multiplica todos los del otro factor."
+        }
+      ],
+      "hint_policy_id": "m1-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones cognitivas, transferencia; variantes inéditas sin ayuda para evidencias.",
+      "transfer_variant_id": "m1-f04-reserve-t-1-variant",
+      "accessibility_fallback": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M1 r3 bb8efaa1adb12a5181e9dbbc897c02f9ed6ba9e0b12608568fc63219a7c14f53; piloto local con pruebas independientes y Chromium. Alcance parcial: no acredita todos los contenidos del diseño ni oficialidad, dominio empírico o aprobación docente.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m1-r3-pilot",
+      "variants": [
+        {
+          "variant_id": "m1-f04-a-1-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f04-a-1"
+        },
+        {
+          "variant_id": "m1-f04-b-2-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f04-b-2"
+        },
+        {
+          "variant_id": "m1-f04-c-3-variant",
+          "family": "monomio",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f04-c-3"
+        },
+        {
+          "variant_id": "m1-f04-c-4-variant",
+          "family": "polinomio",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f04-c-4"
+        },
+        {
+          "variant_id": "m1-f04-t-5-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f04-t-5"
+        },
+        {
+          "variant_id": "m1-f04-e-6-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f04-e-6"
+        },
+        {
+          "variant_id": "m1-f04-t-v2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f04-t-v2"
+        },
+        {
+          "variant_id": "m1-f04-t-v3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f04-t-v3"
+        },
+        {
+          "variant_id": "m1-f04-e-v2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f04-e-v2"
+        },
+        {
+          "variant_id": "m1-f04-e-v3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f04-e-v3"
+        },
+        {
+          "variant_id": "m1-f04-reserve-c1-1-variant",
+          "family": "monomio",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f04-reserve-c1-1"
+        },
+        {
+          "variant_id": "m1-f04-reserve-c1-2-variant",
+          "family": "monomio",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f04-reserve-c1-2"
+        },
+        {
+          "variant_id": "m1-f04-reserve-c2-1-variant",
+          "family": "polinomio",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f04-reserve-c2-1"
+        },
+        {
+          "variant_id": "m1-f04-reserve-c2-2-variant",
+          "family": "polinomio",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f04-reserve-c2-2"
+        },
+        {
+          "variant_id": "m1-f04-reserve-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f04-reserve-t-1"
+        },
+        {
+          "variant_id": "m1-f04-reserve-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f04-reserve-t-2"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m1-f04-a-1",
+          "m1-f04-b-2",
+          "m1-f04-c-3",
+          "m1-f04-c-4",
+          "m1-f04-t-5",
+          "m1-f04-t-v2",
+          "m1-f04-t-v3",
+          "m1-f04-reserve-c1-1",
+          "m1-f04-reserve-c1-2",
+          "m1-f04-reserve-c2-1",
+          "m1-f04-reserve-c2-2",
+          "m1-f04-reserve-t-1",
+          "m1-f04-reserve-t-2"
+        ],
+        "practice_tutor": [
+          "m1-f04-a-1",
+          "m1-f04-b-2",
+          "m1-f04-c-3",
+          "m1-f04-c-4",
+          "m1-f04-t-5",
+          "m1-f04-t-v2",
+          "m1-f04-t-v3"
+        ],
+        "exam_preparation": [
+          "m1-f04-e-6",
+          "m1-f04-e-v2",
+          "m1-f04-e-v3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m1-f05-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f05"
+      ],
+      "prerequisite_ids": [
+        "mm110-f04"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            839
+          ]
+        },
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            81,
+            82
+          ]
+        }
+      ],
+      "cognitive_operation": "Desarrollar cuadrados, cubos y conjugados mediante distributividad y reparar identidades falsas.",
+      "scenario": "Ruta A-B-C-T, organizador de predicción, práctica libre, banco reservado C1/C2/T y examen acumulativo separado.",
+      "expected_reasoning": "El cuadrado de un binomio incluye dos productos cruzados.",
+      "oracle_id": "mm110-m1-poly-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m1-f05-error",
+          "rule": "El cuadrado de un binomio incluye dos productos cruzados.",
+          "diagnostic_question": "¿De dónde surge el término lineal?",
+          "remediation": "El cuadrado de un binomio incluye dos productos cruzados.",
+          "explanation": "El cuadrado de un binomio incluye dos productos cruzados."
+        }
+      ],
+      "hint_policy_id": "m1-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones cognitivas, transferencia; variantes inéditas sin ayuda para evidencias.",
+      "transfer_variant_id": "m1-f05-reserve-t-1-variant",
+      "accessibility_fallback": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M1 r3 bb8efaa1adb12a5181e9dbbc897c02f9ed6ba9e0b12608568fc63219a7c14f53; piloto local con pruebas independientes y Chromium. Alcance parcial: no acredita todos los contenidos del diseño ni oficialidad, dominio empírico o aprobación docente.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m1-r3-pilot",
+      "variants": [
+        {
+          "variant_id": "m1-f05-a-1-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-a-1"
+        },
+        {
+          "variant_id": "m1-f05-b-2-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-b-2"
+        },
+        {
+          "variant_id": "m1-f05-c-3-variant",
+          "family": "cuadrado-conjugados",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-c-3"
+        },
+        {
+          "variant_id": "m1-f05-c-4-variant",
+          "family": "cubo",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-c-4"
+        },
+        {
+          "variant_id": "m1-f05-t-5-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f05-t-5"
+        },
+        {
+          "variant_id": "m1-f05-e-6-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f05-e-6"
+        },
+        {
+          "variant_id": "m1-f05-t-v2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f05-t-v2"
+        },
+        {
+          "variant_id": "m1-f05-t-v3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f05-t-v3"
+        },
+        {
+          "variant_id": "m1-f05-e-v2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f05-e-v2"
+        },
+        {
+          "variant_id": "m1-f05-e-v3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f05-e-v3"
+        },
+        {
+          "variant_id": "m1-f05-reserve-c1-1-variant",
+          "family": "cuadrado-conjugados",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-reserve-c1-1"
+        },
+        {
+          "variant_id": "m1-f05-reserve-c1-2-variant",
+          "family": "cuadrado-conjugados",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-reserve-c1-2"
+        },
+        {
+          "variant_id": "m1-f05-reserve-c2-1-variant",
+          "family": "cubo",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-reserve-c2-1"
+        },
+        {
+          "variant_id": "m1-f05-reserve-c2-2-variant",
+          "family": "cubo",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-reserve-c2-2"
+        },
+        {
+          "variant_id": "m1-f05-reserve-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f05-reserve-t-1"
+        },
+        {
+          "variant_id": "m1-f05-reserve-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f05-reserve-t-2"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m1-f05-a-1",
+          "m1-f05-b-2",
+          "m1-f05-c-3",
+          "m1-f05-c-4",
+          "m1-f05-t-5",
+          "m1-f05-t-v2",
+          "m1-f05-t-v3",
+          "m1-f05-reserve-c1-1",
+          "m1-f05-reserve-c1-2",
+          "m1-f05-reserve-c2-1",
+          "m1-f05-reserve-c2-2",
+          "m1-f05-reserve-t-1",
+          "m1-f05-reserve-t-2"
+        ],
+        "practice_tutor": [
+          "m1-f05-a-1",
+          "m1-f05-b-2",
+          "m1-f05-c-3",
+          "m1-f05-c-4",
+          "m1-f05-t-5",
+          "m1-f05-t-v2",
+          "m1-f05-t-v3"
+        ],
+        "exam_preparation": [
+          "m1-f05-e-6",
+          "m1-f05-e-v2",
+          "m1-f05-e-v3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m1-f06-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f06"
+      ],
+      "prerequisite_ids": [
+        "mm110-f04",
+        "mm110-f05"
+      ],
+      "source_refs": [
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            87,
+            88
+          ]
+        }
+      ],
+      "cognitive_operation": "Encontrar dos factores no constantes sobre Q y comprobar el producto, sin inferir irreducibilidad.",
+      "scenario": "Ruta A-B-C-T, organizador de predicción, práctica libre, banco reservado C1/C2/T y examen acumulativo separado.",
+      "expected_reasoning": "El producto de factores debe recuperar todos los coeficientes.",
+      "oracle_id": "mm110-m1-poly-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m1-f06-error",
+          "rule": "El producto de factores debe recuperar todos los coeficientes.",
+          "diagnostic_question": "¿La expansión recupera el polinomio?",
+          "remediation": "El producto de factores debe recuperar todos los coeficientes.",
+          "explanation": "El producto de factores debe recuperar todos los coeficientes."
+        }
+      ],
+      "hint_policy_id": "m1-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones cognitivas, transferencia; variantes inéditas sin ayuda para evidencias.",
+      "transfer_variant_id": "m1-f06-reserve-t-1-variant",
+      "accessibility_fallback": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M1 r3 bb8efaa1adb12a5181e9dbbc897c02f9ed6ba9e0b12608568fc63219a7c14f53; piloto local con pruebas independientes y Chromium. Alcance parcial: no acredita todos los contenidos del diseño ni oficialidad, dominio empírico o aprobación docente.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m1-r3-pilot",
+      "variants": [
+        {
+          "variant_id": "m1-f06-a-1-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-a-1"
+        },
+        {
+          "variant_id": "m1-f06-b-2-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-b-2"
+        },
+        {
+          "variant_id": "m1-f06-c-3-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-c-3"
+        },
+        {
+          "variant_id": "m1-f06-c-4-variant",
+          "family": "trinomio-agrupacion",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-c-4"
+        },
+        {
+          "variant_id": "m1-f06-t-5-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f06-t-5"
+        },
+        {
+          "variant_id": "m1-f06-e-6-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f06-e-6"
+        },
+        {
+          "variant_id": "m1-f06-t-v2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f06-t-v2"
+        },
+        {
+          "variant_id": "m1-f06-t-v3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f06-t-v3"
+        },
+        {
+          "variant_id": "m1-f06-e-v2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f06-e-v2"
+        },
+        {
+          "variant_id": "m1-f06-e-v3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f06-e-v3"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c1-1-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c1-1"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c1-2-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c1-2"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c2-1-variant",
+          "family": "trinomio-agrupacion",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c2-1"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c2-2-variant",
+          "family": "trinomio-agrupacion",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c2-2"
+        },
+        {
+          "variant_id": "m1-f06-reserve-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f06-reserve-t-1"
+        },
+        {
+          "variant_id": "m1-f06-reserve-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f06-reserve-t-2"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m1-f06-a-1",
+          "m1-f06-b-2",
+          "m1-f06-c-3",
+          "m1-f06-c-4",
+          "m1-f06-t-5",
+          "m1-f06-t-v2",
+          "m1-f06-t-v3",
+          "m1-f06-reserve-c1-1",
+          "m1-f06-reserve-c1-2",
+          "m1-f06-reserve-c2-1",
+          "m1-f06-reserve-c2-2",
+          "m1-f06-reserve-t-1",
+          "m1-f06-reserve-t-2"
+        ],
+        "practice_tutor": [
+          "m1-f06-a-1",
+          "m1-f06-b-2",
+          "m1-f06-c-3",
+          "m1-f06-c-4",
+          "m1-f06-t-5",
+          "m1-f06-t-v2",
+          "m1-f06-t-v3"
+        ],
+        "exam_preparation": [
+          "m1-f06-e-6",
+          "m1-f06-e-v2",
+          "m1-f06-e-v3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m1-f07-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f07"
+      ],
+      "prerequisite_ids": [
+        "mm110-f03",
+        "mm110-f04"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            153,
+            154,
+            156,
+            157
+          ]
+        },
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            82,
+            83,
+            84
+          ]
+        }
+      ],
+      "cognitive_operation": "Obtener cociente y residuo reducidos y comprobar la identidad de división y grado del residuo.",
+      "scenario": "Ruta A-B-C-T, organizador de predicción, práctica libre, banco reservado C1/C2/T y examen acumulativo separado.",
+      "expected_reasoning": "El residuo es cero o tiene grado menor que el divisor.",
+      "oracle_id": "mm110-m1-poly-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m1-f07-error",
+          "rule": "El residuo es cero o tiene grado menor que el divisor.",
+          "diagnostic_question": "¿Se cumple dividendo = divisor por cociente más residuo?",
+          "remediation": "El residuo es cero o tiene grado menor que el divisor.",
+          "explanation": "El residuo es cero o tiene grado menor que el divisor."
+        }
+      ],
+      "hint_policy_id": "m1-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones cognitivas, transferencia; variantes inéditas sin ayuda para evidencias.",
+      "transfer_variant_id": "m1-f07-reserve-t-1-variant",
+      "accessibility_fallback": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M1 r3 bb8efaa1adb12a5181e9dbbc897c02f9ed6ba9e0b12608568fc63219a7c14f53; piloto local con pruebas independientes y Chromium. Alcance parcial: no acredita todos los contenidos del diseño ni oficialidad, dominio empírico o aprobación docente.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m1-r3-pilot",
+      "variants": [
+        {
+          "variant_id": "m1-f07-a-1-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-a-1"
+        },
+        {
+          "variant_id": "m1-f07-b-2-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-b-2"
+        },
+        {
+          "variant_id": "m1-f07-c-3-variant",
+          "family": "divisor-lineal",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-c-3"
+        },
+        {
+          "variant_id": "m1-f07-c-4-variant",
+          "family": "divisor-grado-superior",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-c-4"
+        },
+        {
+          "variant_id": "m1-f07-t-5-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f07-t-5"
+        },
+        {
+          "variant_id": "m1-f07-e-6-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f07-e-6"
+        },
+        {
+          "variant_id": "m1-f07-t-v2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f07-t-v2"
+        },
+        {
+          "variant_id": "m1-f07-t-v3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f07-t-v3"
+        },
+        {
+          "variant_id": "m1-f07-e-v2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f07-e-v2"
+        },
+        {
+          "variant_id": "m1-f07-e-v3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f07-e-v3"
+        },
+        {
+          "variant_id": "m1-f07-reserve-c1-1-variant",
+          "family": "divisor-lineal",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-reserve-c1-1"
+        },
+        {
+          "variant_id": "m1-f07-reserve-c1-2-variant",
+          "family": "divisor-lineal",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-reserve-c1-2"
+        },
+        {
+          "variant_id": "m1-f07-reserve-c2-1-variant",
+          "family": "divisor-grado-superior",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-reserve-c2-1"
+        },
+        {
+          "variant_id": "m1-f07-reserve-c2-2-variant",
+          "family": "divisor-grado-superior",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-reserve-c2-2"
+        },
+        {
+          "variant_id": "m1-f07-reserve-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f07-reserve-t-1"
+        },
+        {
+          "variant_id": "m1-f07-reserve-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f07-reserve-t-2"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m1-f07-a-1",
+          "m1-f07-b-2",
+          "m1-f07-c-3",
+          "m1-f07-c-4",
+          "m1-f07-t-5",
+          "m1-f07-t-v2",
+          "m1-f07-t-v3",
+          "m1-f07-reserve-c1-1",
+          "m1-f07-reserve-c1-2",
+          "m1-f07-reserve-c2-1",
+          "m1-f07-reserve-c2-2",
+          "m1-f07-reserve-t-1",
+          "m1-f07-reserve-t-2"
+        ],
+        "practice_tutor": [
+          "m1-f07-a-1",
+          "m1-f07-b-2",
+          "m1-f07-c-3",
+          "m1-f07-c-4",
+          "m1-f07-t-5",
+          "m1-f07-t-v2",
+          "m1-f07-t-v3"
+        ],
+        "exam_preparation": [
+          "m1-f07-e-6",
+          "m1-f07-e-v2",
+          "m1-f07-e-v3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -501,6 +1880,29 @@
         "test-f01-accessibility"
       ],
       "status": "IN_PROGRESS"
+    },
+    {
+      "module_id": "M1",
+      "course_id": "unah-mm110",
+      "objective_ids": [
+        "mm110-f02",
+        "mm110-f03",
+        "mm110-f04",
+        "mm110-f05",
+        "mm110-f06",
+        "mm110-f07"
+      ],
+      "depends_on": [
+        "M0"
+      ],
+      "acceptance_test_ids": [
+        "test_mm110_m1_bank",
+        "test_mm110_m1_reserved",
+        "test_mm110_m1_store",
+        "test_m1_browser",
+        "test_mm110_manifest"
+      ],
+      "status": "IN_PROGRESS"
     }
   ],
   "routes": [
@@ -508,6 +1910,90 @@
       "route_id": "mm110-f01-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f01",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f02-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f02",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f03-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f03",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f04-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f04",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f05-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f05",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f06-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f06",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f07-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f07",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,

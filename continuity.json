@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "d076a0a7a19664316d0aa760c67b442d6ccb53ea",
-  "last_observed_at": "2026-11-29T06:43:00Z",
+  "repo_head_sha": "2e4910f6f9d729275ed144f62fe56cceb7be517d",
+  "last_observed_at": "2026-11-29T06:49:57Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -11,7 +11,8 @@
   "approved_design_revision": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
   "active_module_id": "M0",
   "module_states": {
-    "M0": "IN_PROGRESS"
+    "M0": "IN_PROGRESS",
+    "M1": "IN_PROGRESS"
   },
   "active_blockers": [
     "G-DEPLOY: diferido por decisión explícita del propietario hasta completar y certificar MM-110 en alcance pedagógico/funcional local. Supabase provisionado, plan Render Free exe-dc47deeq1p3s73d56lg0 validado y autorizado; credenciales, TLS, smoke y reinicio pendientes. No bloquea nuevos contenidos ni DONE_LOCAL; sí bloquea DONE_TECHNICAL y publicación productiva.",
@@ -33,11 +34,12 @@
     "CI cdbdf42: contract 45917876404 268 PASS; Chromium 45917876339 14 PASS; PostgreSQL local 45917876391 5 PASS; logs inspeccionados. 287 pruebas. Axe aggregate-active/recorded/finished sin infracciones.",
     "CI 41e1c04: contract 45921695021 281 PASS; browser 45921694964 14 PASS; PostgreSQL 45921694935 5 PASS; logs inspected, 300 total. Generic polynomial worker verified, not M1 curriculum.",
     "CI 8da08a2: contract 46038114893 283 PASS; Chromium 46038114959 15 PASS; PostgreSQL local 46038114857 5 PASS; logs inspected. 303 total. Individual pending and recorded axe 23/21 checks, zero violations or incomplete.",
-    "CI PR23 d076a0a7a19664316d0aa760c67b442d6ccb53ea; checkout e7c2196004cd7913f5b24c1e553968a771572835 same git tree 245fb52a5a58c1b5660ce38cc2be861956c4dcb1: contract 46234663064 436 tests SUCCESS; Chromium 46234663032 25 SUCCESS (F03 autonomous active/recovered 22 axe passes, complete 19, zero violations/incomplete); PostgreSQL QA 46234662999 5 SUCCESS; Render main fb3f437271d3da5606cc8cb8c6092409563a107c LIVE dep-dc5sgt5bedkc73f35q80, not curricular deploy. Evidence no transfer of certifications."
+    "CI PR23 d076a0a7a19664316d0aa760c67b442d6ccb53ea; checkout e7c2196004cd7913f5b24c1e553968a771572835 same git tree 245fb52a5a58c1b5660ce38cc2be861956c4dcb1: contract 46234663064 436 tests SUCCESS; Chromium 46234663032 25 SUCCESS (F03 autonomous active/recovered 22 axe passes, complete 19, zero violations/incomplete); PostgreSQL QA 46234662999 5 SUCCESS; Render main fb3f437271d3da5606cc8cb8c6092409563a107c LIVE dep-dc5sgt5bedkc73f35q80, not curricular deploy. Evidence no transfer of certifications.",
+    "CI PR23 2e4910f6f9d729275ed144f62fe56cceb7be517d; checkout 384e9d3d82e5249c790355857bac1f29781b7784 same tree verified previously: contract 46234934851 436 OK; browser 46234934849 30 OK, all six reserved completions axe 19/0/0; PostgreSQL 46234934917 5 OK."
   ],
-  "next_action": "Verificar CI de la ampliación autónoma M1 F02/F04/F05/F06/F07 en Chromium y límites de revisión; después reconciliar manifiesto F02–F07 con diseño M1 r3 y gates de alcance. Mantener M0 IN_PROGRESS, G-DEPLOY y Supabase diferidos; no confundir piloto M1 con DONE_TECHNICAL. STEM-08: sin proyección UNI de unidades aceptadas comparable, ritmo UNKNOWN/MEASURE.",
+  "next_action": "Verificar CI de incorporación de seis objetivos M1 al manifiesto y proyección local de dominio; cerrar brechas de cobertura F02 clasificación, F06 forma de factorización y F07 teoremas; conservar F01 y revisión docente/manual y G-DEPLOY pendientes. STEM-08 UNKNOWN/MEASURE hasta aceptación contractual.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "fb3f437271d3da5606cc8cb8c6092409563a107c",
   "last_verified_deploy_at": "2026-11-29T06:38:50.991293Z",
-  "qa_ci_verified_sha": "d076a0a7a19664316d0aa760c67b442d6ccb53ea"
+  "qa_ci_verified_sha": "2e4910f6f9d729275ed144f62fe56cceb7be517d"
 }
