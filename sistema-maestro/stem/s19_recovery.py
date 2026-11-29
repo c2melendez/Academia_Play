@@ -3,12 +3,14 @@ Historical evidence only. No native execution, acceptance, REUSE or gate changes
 """
 import fnmatch
 import hashlib
+import io
+import zipfile
 import json
 import re
 from collections import Counter
 from datetime import datetime, timezone
 from urllib.parse import urlencode
-from adm_evidence import get_json, get_bytes, read_archive, need, SHA, HEX
+from adm_evidence import get_json, get_bytes, read_archive, need, SHA, HEX, MAX_BYTES
 
 REPO="c2melendez/precision-lab-plus"
 WORKFLOW=".github/workflows/s19-mutation.yml"
@@ -68,6 +70,108 @@ def residual_plan(preflight,reports,chunk_size=400):
             "acceptance":"REVIEW_REQUIRED","baseline_comparable":None,
             "limits":"Only exact historical checkout/environment. No new run authorized. Failed parsing counter has no final per-ID receipt; all parsing IDs remain pending. Native acceptance and any reuse require separate contract review."}
 
+
+def verify_dynamic_preflight(report,raw_inventory):
+    identity=report["identity"]
+    need(report.get("acceptance")=="PREFLIGHT_ONLY" and SHA.fullmatch(identity.get("checkout",""))
+         and identity.get("mutmut")=="3.8.0" and isinstance(identity.get("python"),str)
+         and all(HEX.fullmatch(identity.get(k,"")) for k in ("config_sha256","requirements_sha256","qa_requirements_sha256","environment_sha256")),"invalid current preflight identity")
+    inventory={}
+    for line in raw_inventory.splitlines():
+        if not line.strip():continue
+        m=re.fullmatch(r"\s*(\S+): ([a-z ]+)\s*",line)
+        need(m is not None,"invalid current preflight inventory line")
+        name,status=m.groups()
+        need(name not in inventory,"duplicate current mutant")
+        owner(name);inventory[name]=status
+    need(inventory and len(inventory)==report["total"] and digest_ids(inventory)==report["inventory_sha256"],"current inventory mismatch")
+    witness=report["witness"]
+    need(inventory.get(witness)==report["status"] and report["status"] in TERMINAL
+         and all(v=="not checked" for k,v in inventory.items() if k!=witness),"current witness mismatch")
+    parsing=sorted(k for k in inventory if owner(k)=="parsing")
+    need(parsing and all(not any(c in k for c in "*?[]") for k in parsing),"invalid exact parsing IDs")
+    plan={f"parsing-{i//400+1:02d}":parsing[i:i+400] for i in range(0,len(parsing),400)}
+    plan.update({s:list(p) for s,p in PATTERNS.items() if s!="parsing"})
+    need(report["partitions"]==plan and len(plan)<=256,"dynamic plan drift")
+    memberships={s:set(p) if s.startswith("parsing-") else {k for k in inventory if owner(k)==s} for s,p in plan.items()}
+    need(all(memberships.values()) and sum(map(len,memberships.values()))==len(inventory) and set.union(*memberships.values())==set(inventory),"dynamic partition coverage mismatch")
+    return inventory,memberships
+
+def verify_dynamic_aggregate(report,preflight,inventory,memberships):
+    need(report.get("schema")==2 and report.get("status")=="EXECUTION_COMPLETE_NOT_ACCEPTANCE"
+         and report.get("acceptance")=="REVIEW_REQUIRED" and report.get("baseline_comparable") is None
+         and report.get("identity")==preflight["identity"] and report.get("preflight_inventory_sha256")==preflight["inventory_sha256"]
+         and set(report["partitions"])==set(memberships) and len(report["partitions"])==len(memberships),"invalid native aggregate identity")
+    mutants=report["mutants"]
+    need(set(mutants)==set(inventory) and set(mutants.values())<=TERMINAL and report["total"]==len(inventory),"native aggregate incomplete")
+    counts=dict(Counter(mutants.values()))
+    need(all(type(v) is int and v>=0 and (k in TERMINAL or v==0) for k,v in report["counts"].items())
+         and {k:v for k,v in report["counts"].items() if v}==counts,"native aggregate counts mismatch")
+    need(abs(report["score_killed_percent"]-100*counts.get("killed",0)/len(inventory))<1e-9,"native aggregate score mismatch")
+    return {"status":"EXECUTION_COMPLETE_NOT_ACCEPTANCE","mutants_with_terminal_report":len(mutants),"counts":counts,
+            "score_killed_percent":report["score_killed_percent"],"acceptance":"REVIEW_REQUIRED","baseline_comparable":None}
+
+def observe_dynamic_campaign(r,pr,jobs,g,f):
+    run=r["id"];head=pr["head"]["sha"];attempt=r["run_attempt"]
+    result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","repository":REPO,"pr":PR,
+            "pr_head":head,"run_id":run,"attempt":attempt,"provider_status":r["status"],"provider_conclusion":r["conclusion"],
+            "status":"CURRENT_CAMPAIGN_PENDING" if r["status"]!="completed" else "CURRENT_CAMPAIGN_REVIEW_REQUIRED",
+            "decision":"WAIT" if r["status"]!="completed" else "REVIEW","acceptance":"REVIEW_REQUIRED",
+            "observed_at":datetime.now(timezone.utc).isoformat(),"historical_reuse_authorized":False}
+    source_pr=[p for p in r["pull_requests"] if p["number"]==PR][0]
+    base=g("git/ref/heads/"+pr["base"]["ref"])["object"]["sha"]
+    result.update(execution_base=source_pr["base"]["sha"],current_base=base,current_base_matches_execution=base==source_pr["base"]["sha"])
+    pre=jobs.get("plus-backend-mutmut-preflight")
+    result["preflight_job"]=None if pre is None else {"id":pre["id"],"status":pre["status"],"conclusion":pre["conclusion"]}
+    if not pre or pre["conclusion"]!="success":
+        need(g(f"pulls/{PR}")["head"]["sha"]==head,"S19 PR moved during observation")
+        return result
+    # Do not imply an attempt-2 inherited job was newly executed; this
+    # monitoring path currently verifies only a first-attempt dynamic run.
+    need(attempt==1,"dynamic rerun requires attempt-specific reconciliation")
+    page=g(f"actions/runs/{run}/artifacts?per_page=100")
+    arts={a["name"]:a for a in page["artifacts"]}
+    need(page["total_count"]==len(page["artifacts"])==len(arts),"incomplete or ambiguous current artifacts")
+    def retrieve(name,job,file):
+        a=arts[name];ar=a["workflow_run"]
+        need(job["conclusion"]=="success" and not a["expired"] and ar["id"]==run and ar["head_sha"]==head,"current artifact provenance mismatch")
+        log=f(f"actions/jobs/{job['id']}/logs").decode()
+        need(f"Artifact ID {a['id']}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,"current artifact upload mismatch")
+        raw=f(f"actions/artifacts/{a['id']}/zip")
+        data=read_archive(raw,a["digest"],[file])[file]
+        lines=log.splitlines()
+        checkouts=[lines[i+1].split()[-1] for i,x in enumerate(lines[:-1]) if "git log -1 --format=%H" in x]
+        need(checkouts==[data["identity"]["checkout"]],"current artifact checkout mismatch")
+        return data,raw,{"artifact_id":a["id"],"artifact_digest":a["digest"],"job_id":job["id"]}
+    preflight,raw,receipt=retrieve("s19-backend-preflight",pre,"preflight.json")
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        need(sum(x.file_size for x in z.infolist())<=MAX_BYTES,"current preflight archive too large")
+        found=[x for x in z.infolist() if not x.is_dir() and x.filename.split("/")[-1]=="mutmut-results-all.txt"]
+        need(len(found)==1,"missing or ambiguous native inventory")
+        text=z.read(found[0]).decode()
+    inventory,memberships=verify_dynamic_preflight(preflight,text)
+    shard_jobs={}
+    for name,j in jobs.items():
+        m=re.fullmatch(r"plus-backend-mutmut-shard \(([^)]+)\)",name)
+        if m:
+            s=m.group(1);need(s in memberships and s not in shard_jobs,"unexpected dynamic shard job")
+            shard_jobs[s]=j
+    result.update(preflight_receipt=receipt,execution_checkout=preflight["identity"]["checkout"],
+                  inventory_sha256=preflight["inventory_sha256"],total=len(inventory),
+                  planned_partitions={s:{"selected":len(ids),"ids_sha256":digest_ids(ids),
+                                         "provider_job":None if s not in shard_jobs else {k:shard_jobs[s][k] for k in ("id","status","conclusion")}}
+                                      for s,ids in memberships.items()},
+                  provider_successful_shards=sum(j["conclusion"]=="success" for j in shard_jobs.values()),
+                  verified_completed_mutants=None,aggregate_verified=False)
+    aggregate=jobs.get("plus-backend-mutmut")
+    if aggregate and aggregate["conclusion"]=="success":
+        need(set(shard_jobs)==set(memberships) and all(j["conclusion"]=="success" for j in shard_jobs.values()),"aggregate lacks all successful shards")
+        data,_,receipt=retrieve("s19-plus-backend-mutmut",aggregate,"aggregate.json")
+        result.update(verify_dynamic_aggregate(data,preflight,inventory,memberships),aggregate_verified=True,aggregate_receipt=receipt,
+                      verified_completed_mutants=len(inventory),decision="REVIEW")
+    need(g(f"pulls/{PR}")["head"]["sha"]==head,"S19 PR moved during observation")
+    return result
+
 def get_observation(get=get_json,fetch=get_bytes):
     def g(path):return get(REPO,path)
     def f(path):return fetch(REPO,path)
@@ -79,7 +183,6 @@ def get_observation(get=get_json,fetch=get_bytes):
     runs=[r for r in page["workflow_runs"] if r.get("path","").split("@",1)[0]==WORKFLOW and r["head_sha"]==head and any(p["number"]==PR for p in r.get("pull_requests",[]))]
     need(runs,"no S19 run for current PR head")
     r=max(runs,key=lambda x:(x["created_at"],x["id"]));run=r["id"];attempt=r["run_attempt"]
-    need(r["status"]=="completed" and r["conclusion"]=="failure" and attempt>=2,"S19 is not a completed repeated failure")
     # Attempt 1 generated the retained evidence. The latest attempt proves the
     # parsing failure still persists; it is not a new six-shard execution.
     def jobs(a):
@@ -88,7 +191,10 @@ def get_observation(get=get_json,fetch=get_bytes):
         result={j["name"]:j for j in page["jobs"]}
         need(len(result)==len(page["jobs"]),"ambiguous S19 job names")
         return result
-    original=jobs(1);latest=jobs(attempt)
+    latest=jobs(attempt)
+    if not (r["status"]=="completed" and r["conclusion"]=="failure" and attempt>=2 and "plus-backend-mutmut-shard (parsing)" in latest):
+        return observe_dynamic_campaign(r,pr,latest,g,f)
+    original=jobs(1)
     failure=latest["plus-backend-mutmut-shard (parsing)"]
     need(failure["conclusion"]=="failure" and latest["plus-backend-mutmut"]["conclusion"]=="failure","unexpected failure scope")
     failure_log=f(f"actions/jobs/{failure['id']}/logs").decode()
