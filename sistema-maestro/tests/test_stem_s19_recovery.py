@@ -52,3 +52,5 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(result["failure_classification"],"CANCELLED_NO_FINAL_RECEIPT")
         self.assertIsNone(result["baseline_comparable"])
         self.assertIn("no hay recibo final",result["limits"])
+        with self.assertRaises(ValueError):
+            cancelled_observation(pr,{**run,"id":0},"a"*40)
