@@ -54,3 +54,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python sistema-maestro/scripts/branch_continuity.py
+      - name: Observe ADM artifact evidence without repeating certification
+        if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/adm_evidence.py > stem-adm-observation.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-adm-observation.json"))
+          print("STEM_ADM_OBSERVATION "+json.dumps({"observed_at":r["observed_at"],"members":{k:{"checkout":v["checkout"],"denominator":v["denominator"],"accepted":len(v["accepted_ids"]),"counts":v["counts"],"provenance":v["provenance"]} for k,v in r["members"].items()},"errors":r["errors"],"exact_matches":None if r["pair_screen"] is None else {k:len(v) for k,v in r["pair_screen"]["matches"].items()}},ensure_ascii=False))
+          PY
+      - name: Preserve advisory ADM observation
+        if: ${{ always() && hashFiles('stem-adm-observation.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-adm-observation
+          path: stem-adm-observation.json
+          retention-days: 30
