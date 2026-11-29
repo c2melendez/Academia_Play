@@ -23,6 +23,70 @@ _MANIFEST=json.loads((Path(__file__).resolve().parents[1]/"docs"/"mm110"/"MM110_
 _RULES={r["objective_id"].upper().split("-")[-1]:r["mastery_rule"] for r in _MANIFEST["routes"] if r["objective_id"]!="mm110-f01"}
 _VARIANTS={v["item_id"]:v for a in _MANIFEST["activities"] for v in a["variants"]}
 
+# Diagnostic coverage of the reserved bank; never a new mastery rule.
+_RESERVED_SUBSKILL = {
+    "m1-f02-reserve-c1-1": "Grado tras reducción",
+    "m1-f02-reserve-c1-2": "Polinomio cero",
+    "m1-f02-reserve-c2-1": "Coeficiente tras expansión",
+    "m1-f02-reserve-c2-2": "Coeficiente ausente",
+    "m1-f02-reserve-t-1": "Grado tras reducción",
+    "m1-f02-reserve-t-2": "Grado tras reducción",
+    "m1-f02-reserve-c1-3": "Restricción del dominio",
+    "m1-f02-reserve-t-3": "Coeficientes racionales",
+    "m1-f03-reserve-c1-1": "Suma y cancelación",
+    "m1-f03-reserve-c1-2": "Suma con fracciones",
+    "m1-f03-reserve-c2-1": "Resta con signos",
+    "m1-f03-reserve-c2-2": "Término ausente",
+    "m1-f03-reserve-t-1": "Resta con signos",
+    "m1-f03-reserve-t-2": "Suma y cancelación",
+    "m1-f04-reserve-c1-1": "Distribución de monomio",
+    "m1-f04-reserve-c1-2": "Coeficientes racionales",
+    "m1-f04-reserve-c2-1": "Producto de binomios",
+    "m1-f04-reserve-c2-2": "Producto de polinomios",
+    "m1-f04-reserve-t-1": "Área y productos cruzados",
+    "m1-f04-reserve-t-2": "Restricciones de dimensiones",
+    "m1-f05-reserve-c1-1": "Cuadrado de binomio",
+    "m1-f05-reserve-c1-2": "Producto de conjugados",
+    "m1-f05-reserve-c2-1": "Cubo de suma",
+    "m1-f05-reserve-c2-2": "Cubo de diferencia",
+    "m1-f05-reserve-t-1": "Diferencia de áreas",
+    "m1-f05-reserve-t-2": "Diferencia de áreas",
+    "m1-f05-reserve-c1-3": "Corrección de identidad falsa",
+    "m1-f06-reserve-c1-1": "Factor común algebraico",
+    "m1-f06-reserve-c1-2": "Diferencia de cuadrados",
+    "m1-f06-reserve-c2-1": "Trinomio no mónico",
+    "m1-f06-reserve-c2-2": "Agrupación",
+    "m1-f06-reserve-t-1": "Trinomio mónico",
+    "m1-f06-reserve-t-2": "Factor común algebraico",
+    "m1-f06-reserve-c1-3": "Máximo factor numérico",
+    "m1-f06-reserve-t-3": "Máximo factor numérico",
+    "m1-f06-reserve-c2-3": "Trinomio cuadrado perfecto",
+    "m1-f06-reserve-c1-4": "Suma de cubos",
+    "m1-f06-reserve-c1-5": "Diferencia de cubos",
+    "m1-f07-reserve-c1-1": "Teorema del residuo",
+    "m1-f07-reserve-c1-2": "Divisor lineal",
+    "m1-f07-reserve-c2-1": "División de grado superior",
+    "m1-f07-reserve-c2-2": "Dividendo de menor grado",
+    "m1-f07-reserve-t-1": "Identidad de división",
+    "m1-f07-reserve-t-2": "Grado del residuo",
+    "m1-f07-reserve-c1-3": "Coeficiente ausente en sintética",
+    "m1-f07-reserve-t-3": "Teorema del factor"
+}
+
+def reserved_subskill_coverage(records,family):
+    required={_RESERVED_SUBSKILL[i["id"]] for i in RESERVED if i["family"]==family}
+    observed=set()
+    for a in records.values():
+        item=RESERVED_INDEX.get(a["item"])
+        if not item or item["family"]!=family:
+            continue
+        r=a.get("result",{})
+        if (r.get("eligible_evidence") is True and r.get("accepted") is True
+                and r.get("oracle_status")=="VERIFIED" and r.get("assisted") is False):
+            observed.add(_RESERVED_SUBSKILL[item["id"]])
+    return {"observed":sorted(observed),"not_observed":sorted(required-observed),
+            "scope":"RESERVED_BANK_ONLY"}
+
 def reserved_mastery(records,family):
     """Local estimate, not an academic certificate or cross-module access grant."""
     evidence=[]
@@ -272,9 +336,11 @@ class Store:
                 return {"family":family,"slot":slot,"credited_slots":sorted(credited),
                         "available":available,"pending":bool(open_key),
                         "status":"IN_PROGRESS" if open_key or available else "EXHAUSTED",
-                        "mastery":mastery}
+                        "mastery":mastery, **({"subskill_coverage":reserved_subskill_coverage(records,family)}
+                            if not open_key and not available else {})}
         return {"family":family,"slot":None,"credited_slots":sorted(credited),
-                "available":0,"pending":False,"status":"EVIDENCE_COLLECTED","mastery":mastery}
+                "available":0,"pending":False,"status":"EVIDENCE_COLLECTED","mastery":mastery,
+                "subskill_coverage":reserved_subskill_coverage(records,family)}
 
     @staticmethod
     def _reserve_public(key,a):

@@ -357,6 +357,8 @@ class BrowserM1(unittest.TestCase):
                 self.page.locator("#reserved-next").click()
                 expect(self.page.locator("#reserved-form")).to_be_visible()
         expect(self.page.locator("#reserved-status")).to_contain_text("dominio local estimado")
+        expect(self.page.locator("#reserved-status")).to_contain_text("Subhabilidades del banco autónomo observadas:")
+        expect(self.page.locator("#reserved-status")).to_contain_text("Sin evidencia autónoma todavía:")
         self.audit(family+"-reserved-complete")
         self.page.locator("#reserved-back").click()
         expect(self.page.locator("#review-title")).to_contain_text(family)
@@ -395,6 +397,18 @@ class BrowserM1(unittest.TestCase):
         self.audit("F07-factor-theorem")
         self.page.locator("#practice-mode").select_option("guided")
         expect(self.page.locator("#activity option")).to_have_count(1)
+
+    def test_factor_identity_supplemental_practice(self):
+        self.family("F06")
+        self.submit("m1-f06-c-perfect-square",["3x-5","3x+5"],0)
+        expect(self.page.locator("#result")).to_contain_text("Revisa el procedimiento")
+        self.submit("m1-f06-c-perfect-square",["3x+5","3x+5"],0)
+        expect(self.page.locator("#result")).to_contain_text("Correcto.")
+        self.submit("m1-f06-c-sum-cubes",["2x+5","4x^2-10x+25"],1)
+        expect(self.page.locator("#result")).to_contain_text("Correcto.")
+        self.submit("m1-f06-c-difference-cubes",["3x-4","9x^2+12x+16"],2)
+        expect(self.page.locator("#result")).to_contain_text("Correcto.")
+        self.audit("F06-factor-identities")
 
     def test_synthetic_organizer_and_numeric_factor(self):
         self.family("F06")

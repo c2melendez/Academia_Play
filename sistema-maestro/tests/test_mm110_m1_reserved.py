@@ -26,11 +26,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),42)
-        self.assertEqual(len(RESERVED_INDEX),42)
+        self.assertEqual(len(RESERVED),46)
+        self.assertEqual(len(RESERVED_INDEX),46)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"C1":3,"C2":2,"T":3} if family in ("F02","F06","F07") else {"C1":2,"C2":2,"T":2})
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"C1":5,"C2":3,"T":3} if family=="F06" else {"C1":3,"C2":2,"T":3} if family in ("F02","F07") else {"C1":3,"C2":2,"T":2} if family=="F05" else {"C1":2,"C2":2,"T":2})
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -54,6 +54,10 @@ class ReservedTests(unittest.TestCase):
             ("m1-f06-reserve-t-3",["6","3x^2-7x+5"],["3","6x^2-14x+10"],0),
             ("m1-f07-reserve-c1-3",["4x^2+8x+13","28"],["4x^2+8x+13","-28"],1),
             ("m1-f07-reserve-t-3",["2x^2-4x","0"],["2x^2+4x","0"],2),
+            ("m1-f05-reserve-c1-3","25x^2+20x+4","25x^2+4",0),
+            ("m1-f06-reserve-c2-3",["4x-5","4x-5"],["4x+5","4x-5"],1),
+            ("m1-f06-reserve-c1-4",["3x+2","9x^2-6x+4"],["3x+2","9x^2+6x+4"],2),
+            ("m1-f06-reserve-c1-5",["4x-5","16x^2+20x+25"],["4x-5","16x^2-20x+25"],0),
         ]
         from mm110_m1_activities import reserved_public_item
         for item, correct, wrong, key in cases:
@@ -67,6 +71,24 @@ class ReservedTests(unittest.TestCase):
                 self.assertNotIn("correct_reason",reserved_public_item(item))
                 self.assertNotIn(item,INDEX)
                 self.assertFalse(any(i["operation"]==RESERVED_INDEX[item]["operation"] and i["arguments"]==RESERVED_INDEX[item]["arguments"] for i in INDEX.values()))
+
+    def test_subskill_coverage_not_equivalent_to_mastery(self):
+        from mm110_m1_store import reserved_subskill_coverage, _RESERVED_SUBSKILL
+        self.assertEqual(set(_RESERVED_SUBSKILL),set(RESERVED_INDEX))
+        verified={"eligible_evidence":True,"accepted":True,"oracle_status":"VERIFIED","assisted":False}
+        records={"ok":{"item":"m1-f06-reserve-c1-1","result":verified},
+                 "other":{"item":"m1-f05-reserve-c1-1","result":verified},
+                 "assisted":{"item":"m1-f06-reserve-c1-3","result":{**verified,"assisted":True}},
+                 "wrong":{"item":"m1-f06-reserve-c1-4","result":{**verified,"accepted":False}},
+                 "retry":{"item":"m1-f06-reserve-c1-5","result":{**verified,"oracle_status":"INCONCLUSIVE"}},
+                 "pending":{"item":"m1-f06-reserve-c2-3"}}
+        report=reserved_subskill_coverage(records,"F06")
+        self.assertEqual(report["observed"],["Factor común algebraico"])
+        self.assertIn("Máximo factor numérico",report["not_observed"])
+        self.assertIn("Suma de cubos",report["not_observed"])
+        self.assertIn("Diferencia de cubos",report["not_observed"])
+        self.assertIn("Trinomio cuadrado perfecto",report["not_observed"])
+        self.assertEqual(report["scope"],"RESERVED_BANK_ONLY")
 
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
@@ -130,6 +152,7 @@ class ReservedTests(unittest.TestCase):
         self.assertEqual(view["status"],"EXHAUSTED")
         self.assertEqual(view["credited_slots"],[])
         self.assertEqual(view["mastery"],"UNASSESSED")
+        self.assertEqual(view["subskill_coverage"]["observed"],[])
         with self.assertRaises(ValueError):
             self.store.reserved_start("a","F03")
 

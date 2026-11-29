@@ -1464,6 +1464,95 @@
       "correct_reason": 1,
       "explanation": "Usa a=−1 y coeficientes 2,3,0,−7. Baja 2 y multiplica y suma: 1,−1,−6. El residuo es P(−1)=−6.",
       "supplemental": true
+    },
+    {
+      "id": "m1-f05-c-repair-cube",
+      "family": "F05",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(x+6)^3"
+      ],
+      "expected": "x^3+18x^2+108x+216",
+      "prompt": "Corrige el desarrollo incompleto del cubo de una suma. Desarrolla y reduce (x+6)³.",
+      "reasoning_prompt": "¿Qué términos se pierden si se suman solo los cubos?",
+      "choices": [
+        "Los dos términos mixtos",
+        "El término constante",
+        "Solo el término cúbico"
+      ],
+      "correct_reason": 0,
+      "explanation": "Al multiplicar tres binomios aparecen tres copias de x²·6 y tres de x·6².",
+      "supplemental": true
+    },
+    {
+      "id": "m1-f06-c-perfect-square",
+      "family": "F06",
+      "stage": "C",
+      "operation": "factor_product",
+      "arguments": [
+        "9x^2+30x+25"
+      ],
+      "expected": [
+        "3x+5",
+        "3x+5"
+      ],
+      "prompt": "Escribe dos factores no constantes de 9x²+30x+25.",
+      "reasoning_prompt": "¿Qué verifica que sea un trinomio cuadrado perfecto?",
+      "choices": [
+        "Los extremos son cuadrados y el término central es 2(3x)(5)",
+        "Solo el coeficiente de x es par",
+        "Los extremos tienen signos distintos"
+      ],
+      "correct_reason": 0,
+      "explanation": "Los extremos son (3x)² y 5²; el doble producto es 30x. El polinomio es (3x+5)².",
+      "supplemental": true
+    },
+    {
+      "id": "m1-f06-c-sum-cubes",
+      "family": "F06",
+      "stage": "C",
+      "operation": "factor_product",
+      "arguments": [
+        "8x^3+125"
+      ],
+      "expected": [
+        "2x+5",
+        "4x^2-10x+25"
+      ],
+      "prompt": "Factoriza 8x³+125 en dos factores no constantes.",
+      "reasoning_prompt": "¿Qué signo tiene el término mixto del factor cuadrático en la suma de cubos?",
+      "choices": [
+        "Positivo",
+        "Negativo",
+        "No existe"
+      ],
+      "correct_reason": 1,
+      "explanation": "a³+b³=(a+b)(a²−ab+b²). Aquí a=2x y b=5.",
+      "supplemental": true
+    },
+    {
+      "id": "m1-f06-c-difference-cubes",
+      "family": "F06",
+      "stage": "C",
+      "operation": "factor_product",
+      "arguments": [
+        "27x^3-64"
+      ],
+      "expected": [
+        "3x-4",
+        "9x^2+12x+16"
+      ],
+      "prompt": "Factoriza 27x³−64 en dos factores no constantes.",
+      "reasoning_prompt": "¿Por qué aparece un término mixto positivo en el factor cuadrático?",
+      "choices": [
+        "Para que el producto tenga un término lineal",
+        "Porque todos los factores son positivos",
+        "Para cancelar los productos mixtos al expandir"
+      ],
+      "correct_reason": 2,
+      "explanation": "a³−b³=(a−b)(a²+ab+b²). Los productos mixtos se cancelan al expandir.",
+      "supplemental": true
     }
   ]
 }

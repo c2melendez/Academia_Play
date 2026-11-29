@@ -1490,6 +1490,20 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m1-f05-reserve-t-2"
+        },
+        {
+          "variant_id": "m1-f05-c-repair-cube-variant",
+          "family": "cubo",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-c-repair-cube"
+        },
+        {
+          "variant_id": "m1-f05-reserve-c1-3-variant",
+          "family": "cuadrado-conjugados",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f05-reserve-c1-3"
         }
       ],
       "mode_item_ids": {
@@ -1506,7 +1520,9 @@
           "m1-f05-reserve-c2-1",
           "m1-f05-reserve-c2-2",
           "m1-f05-reserve-t-1",
-          "m1-f05-reserve-t-2"
+          "m1-f05-reserve-t-2",
+          "m1-f05-c-repair-cube",
+          "m1-f05-reserve-c1-3"
         ],
         "practice_tutor": [
           "m1-f05-a-1",
@@ -1515,7 +1531,8 @@
           "m1-f05-c-4",
           "m1-f05-t-5",
           "m1-f05-t-v2",
-          "m1-f05-t-v3"
+          "m1-f05-t-v3",
+          "m1-f05-c-repair-cube"
         ],
         "exam_preparation": [
           "m1-f05-e-6",
@@ -1711,6 +1728,48 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m1-f06-reserve-t-3"
+        },
+        {
+          "variant_id": "m1-f06-c-perfect-square-variant",
+          "family": "trinomio-agrupacion",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-c-perfect-square"
+        },
+        {
+          "variant_id": "m1-f06-c-sum-cubes-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-c-sum-cubes"
+        },
+        {
+          "variant_id": "m1-f06-c-difference-cubes-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-c-difference-cubes"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c2-3-variant",
+          "family": "trinomio-agrupacion",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c2-3"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c1-4-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c1-4"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c1-5-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c1-5"
         }
       ],
       "mode_item_ids": {
@@ -1732,7 +1791,13 @@
           "m1-f06-c-content-negative",
           "m1-f06-c-content-one",
           "m1-f06-reserve-c1-3",
-          "m1-f06-reserve-t-3"
+          "m1-f06-reserve-t-3",
+          "m1-f06-c-perfect-square",
+          "m1-f06-c-sum-cubes",
+          "m1-f06-c-difference-cubes",
+          "m1-f06-reserve-c2-3",
+          "m1-f06-reserve-c1-4",
+          "m1-f06-reserve-c1-5"
         ],
         "practice_tutor": [
           "m1-f06-a-1",
@@ -1744,7 +1809,10 @@
           "m1-f06-t-v3",
           "m1-f06-c-content-positive",
           "m1-f06-c-content-negative",
-          "m1-f06-c-content-one"
+          "m1-f06-c-content-one",
+          "m1-f06-c-perfect-square",
+          "m1-f06-c-sum-cubes",
+          "m1-f06-c-difference-cubes"
         ],
         "exam_preparation": [
           "m1-f06-e-6",
