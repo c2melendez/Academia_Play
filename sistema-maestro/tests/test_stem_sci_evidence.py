@@ -1,4 +1,6 @@
 import hashlib
+import gzip
+import base64
 import io
 import json
 import sys
@@ -6,7 +8,7 @@ import unittest
 import zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from sci_evidence import manifest_index,verify_report,capture,KEYS,SCI_REPOS
+from sci_evidence import manifest_index,verify_report,capture,KEYS,SCI_REPOS,parse_matrix_rows,read_matrix_inventory
 
 class SciEvidenceTests(unittest.TestCase):
     def fixture(self):
@@ -54,3 +56,57 @@ class SciEvidenceTests(unittest.TestCase):
         self.assertEqual(r["errors"][SCI_REPOS[1]]["status"],"UNKNOWN")
         self.assertIsNone(r["pair"])
         self.assertIsNone(r["members"][SCI_REPOS[0]]["global_accepted"])
+
+    def test_physical_rows_and_qualified_identity_not_pass(self):
+        text="| ID | prompt |\n| --- | --- |\n| AS-A-01 | x |\n| "+chr(96)+"AS-A-01"+chr(96)+" | y |\n| AS-A-02 | z |\n| 12 | summary |\n"
+        r=parse_matrix_rows(text.encode(),"AS229")
+        self.assertEqual(r["candidate_rows"],3)
+        self.assertEqual(r["unique_ids"],2)
+        self.assertEqual(r["duplicate_ids"],{"AS-A-01":[3,4]})
+        self.assertEqual(r["unmatched_id_like_cells"],{"12":1})
+        self.assertFalse(r["row_count_matches_history"])
+        self.assertNotEqual(r["rows"][0]["row_sha256"],r["rows"][1]["row_sha256"])
+
+    def test_pinned_compressed_source_and_cross_matrix_collision(self):
+        raw=b"| EV-D-01 | sample |\n"
+        compressed=gzip.compress(raw,mtime=0)
+        blob=hashlib.sha1(("blob %d"%len(compressed)).encode()+bytes(1)+compressed).hexdigest()
+        index={k:{"file":k+".md.gz","sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw)} for k in KEYS}
+        blobs={r["file"]:blob for r in index.values()}
+        def get(repo,path):
+            return {"encoding":"base64","content":base64.b64encode(compressed).decode(),"sha":blob}
+        report=read_matrix_inventory(SCI_REPOS[0],"a"*40,index,blobs,get)
+        self.assertEqual(report["candidate_rows"],9)
+        self.assertEqual(report["unique_matrix_qualified_ids"],9)
+        self.assertEqual(report["unique_unqualified_ids"],1)
+        self.assertIsNone(report["contractual_denominator"])
+        self.assertEqual(len(report["cross_matrix_id_collisions"]["EV-D-01"]),9)
+        with self.assertRaises(ValueError):
+            read_matrix_inventory(SCI_REPOS[0],"a"*40,index,blobs,lambda repo,path:dict(get(repo,path),sha="b"*40))
+        index["AS229"]["sha256"]="b"*64
+        with self.assertRaises(ValueError):
+            read_matrix_inventory(SCI_REPOS[0],"a"*40,index,blobs,get)
+
+    def test_duplicate_context_retains_primary_and_secondary_tables(self):
+        raw=b"## Cases\n| ID | Input |\n| --- | --- |\n| EN-EX-01 | x |\n\n## Report example\n| ID | Result |\n| --- | --- |\n| EN-EX-01 | REVIEW |\n"
+        r=parse_matrix_rows(raw,"IN625")
+        self.assertEqual(r["duplicate_ids"],{"EN-EX-01":[4,9]})
+        self.assertEqual([c["heading"]["text"] for c in r["duplicate_contexts"]["EN-EX-01"]],["## Cases","## Report example"])
+        self.assertEqual([c["header"]["text"] for c in r["duplicate_contexts"]["EN-EX-01"]],["| ID | Input |","| ID | Result |"])
+
+    def test_only_source_observed_template_with_unique_primary_is_auxiliary(self):
+        heading="## Plantilla de registro de resultados (copiar y completar)\n"
+        template="| ID | Canal | Lite | Plus | Código de fallo | Observaciones |\n| --- | --- | --- | --- | --- | --- |\n| EN-EX-01 | R | | | | |\n"
+        primary="## B1. Exponentes\n| ID | Nivel | Entrada | Interpretación esperada |\n| --- | --- | --- | --- |\n| EN-EX-01 | N1 | x | y |\n\n"
+        r=parse_matrix_rows((primary+heading+template).encode(),"IN625")
+        self.assertEqual(r["candidate_rows"],2)
+        self.assertEqual(r["source_case_candidate_rows"],1)
+        self.assertEqual(r["auxiliary_template_rows"],1)
+        self.assertEqual(r["unresolved_duplicate_or_template_ids"],[])
+        self.assertEqual(r["rows"][-1]["role"],"RESULT_TEMPLATE")
+        r=parse_matrix_rows((heading+template).encode(),"IN625")
+        self.assertEqual(r["auxiliary_template_rows"],0)
+        self.assertEqual(r["unresolved_duplicate_or_template_ids"],["EN-EX-01"])
+        r=parse_matrix_rows((primary+heading+template.replace("Canal","Other")).encode(),"IN625")
+        self.assertEqual(r["source_case_candidate_rows"],2)
+        self.assertEqual(r["unresolved_duplicate_or_template_ids"],["EN-EX-01"])

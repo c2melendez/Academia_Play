@@ -3,6 +3,7 @@ No new native execution, no global denominator inference, no promotion or REUSE.
 """
 import base64
 import hashlib
+import gzip
 import io
 import json
 import re
@@ -50,6 +51,89 @@ def source_blobs(repo,sha,manifest,get):
         out[r["name"]]=r["sha"]
     need(set(out)==names,"incomplete frozen source blobs")
     return out
+
+
+# Historical counts are comparison references, not acceptance criteria or a
+# replacement for the frozen source. Keep each physical row, even duplicates.
+HISTORICAL_ROWS={"AS229":229,"AS114":114,"IN309":309,"IN625":625,"TR324":324,"LER":540,"MV153":153,"EDCX":638,"GR519":522}
+ROW_ID=re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[-_.][A-Za-z0-9]+)*[-_.]\d{1,4}[A-Za-z]?")
+def parse_matrix_rows(raw,matrix):
+    rows=[];contexts={};other=Counter();heading=None;header=None;previous=None
+    for number,line in enumerate(raw.decode("utf-8-sig").splitlines(),1):
+        if re.match(r"^\s*#{1,6}\s+",line):
+            heading={"line":number,"text":line.strip()[:180]};header=None
+        if not line.lstrip().startswith("|"):
+            previous=None;header=None
+            continue
+        if re.fullmatch(r"\s*\|[\s:|-]+\|\s*",line) and previous:
+            header={"line":previous[0],"text":previous[1].strip()[:240]}
+        previous=(number,line)
+        cell=line.lstrip()[1:].split("|",1)[0].strip()
+        cell=cell.strip("\x60").strip("*").strip()
+        if not ROW_ID.fullmatch(cell):
+            # Only report unmatched ID-like first cells, not prompts or answers.
+            if re.fullmatch(r"[A-Za-z0-9_.-]{1,40}",cell) and any(c.isdigit() for c in cell):
+                other[cell]+=1
+            continue
+        contexts[number]={"heading":heading,"header":header}
+        rows.append({"matrix":matrix,"id":cell,"line":number,
+                     "row_sha256":hashlib.sha256(line.encode()).hexdigest()})
+    counts=Counter(r["id"] for r in rows)
+    duplicates={i:[r["line"] for r in rows if r["id"]==i] for i,n in counts.items() if n>1}
+    # Exact source-observed heading/header; only mark a template as auxiliary
+    # when it references a unique primary exercise row of the same matrix.
+    template_headers={"GR519":"| ID | Lite | Plus | Código de fallo | Observaciones |",
+                      "IN625":"| ID | Canal | Lite | Plus | Código de fallo | Observaciones |"}
+    def is_template(row):
+        ctx=contexts[row["line"]]
+        return ((ctx["heading"] or {}).get("text")=="## Plantilla de registro de resultados (copiar y completar)"
+                and matrix in template_headers and (ctx["header"] or {}).get("text")==template_headers[matrix])
+    for row in rows:
+        row["role"]="RESULT_TEMPLATE" if is_template(row) else "SOURCE_CASE_CANDIDATE"
+    primary=Counter(r["id"] for r in rows if r["role"]=="SOURCE_CASE_CANDIDATE")
+    unresolved=sorted({r["id"] for r in rows if r["role"]=="RESULT_TEMPLATE" and primary[r["id"]]!=1}
+                      | {i for i,n in primary.items() if n!=1})
+    for row in rows:
+        if row["role"]=="RESULT_TEMPLATE" and row["id"] in unresolved:row["role"]="UNRESOLVED_TEMPLATE_REFERENCE"
+    auxiliary=[r for r in rows if r["role"]=="RESULT_TEMPLATE"]
+    return {"matrix":matrix,"historical_rows":HISTORICAL_ROWS[matrix],"candidate_rows":len(rows),
+            "source_case_candidate_rows":sum(primary.values()),"auxiliary_template_rows":len(auxiliary),
+            "unresolved_duplicate_or_template_ids":unresolved,
+            "unique_ids":len(counts),"duplicate_ids":duplicates,
+            "duplicate_contexts":{i:[{"line":n,**contexts[n]} for n in ns] for i,ns in duplicates.items()},
+            "unmatched_id_like_cells":dict(other),
+            "row_count_matches_history":len(rows)==HISTORICAL_ROWS[matrix],
+            "rows":rows}
+
+def read_matrix_inventory(repo,head,index,blobs,get):
+    reports={}
+    for key in sorted(index):
+        meta=index[key];name=meta["file"]
+        item=get(repo,"contents/"+SOURCE_DIR+"/"+name+"?"+urlencode({"ref":head}))
+        need(item.get("encoding")=="base64","unsupported matrix encoding")
+        compressed=base64.b64decode("".join(item["content"].split()),validate=True)
+        blob=hashlib.sha1(("blob %d"%len(compressed)).encode()+bytes(1)+compressed).hexdigest()
+        need(blob==item.get("sha")==blobs[name],"matrix blob identity mismatch")
+        # Bound decompression and verify exact original source before scanning.
+        with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as stream:
+            raw=stream.read(meta["bytes"]+1)
+        need(len(raw)==meta["bytes"] and hashlib.sha256(raw).hexdigest()==meta["sha256"],"matrix source digest mismatch")
+        reports[key]=parse_matrix_rows(raw,key)
+    by_id={}
+    for key,report in reports.items():
+        for row in report["rows"]:by_id.setdefault(row["id"],set()).add(key)
+    total=sum(r["candidate_rows"] for r in reports.values())
+    qualified=sum(r["unique_ids"] for r in reports.values())
+    return {"authority":"SOURCE_ROW_CANDIDATES_ONLY","historical_rows":sum(HISTORICAL_ROWS.values()),
+            "candidate_rows":total,"unique_matrix_qualified_ids":qualified,
+            "unique_unqualified_ids":len(by_id),
+            "source_case_candidate_rows":sum(r["source_case_candidate_rows"] for r in reports.values()),
+            "auxiliary_template_rows":sum(r["auxiliary_template_rows"] for r in reports.values()),
+            "unresolved_duplicate_or_template_ids":{k:r["unresolved_duplicate_or_template_ids"] for k,r in reports.items() if r["unresolved_duplicate_or_template_ids"]},
+            "cross_matrix_id_collisions":{k:sorted(v) for k,v in by_id.items() if len(v)>1},
+            "all_row_counts_match_history":all(r["row_count_matches_history"] for r in reports.values()),
+            "contractual_denominator":None,"matrices":reports,
+            "limits":"Physical Markdown candidate rows, not approved product/channel/layer obligations; resolve ambiguous rows and collisions without merging IDs."}
 
 def verify_report(report,repo,sha,run,receipt,manifest,raw,digest):
     product=repo.rsplit("-",1)[1]
@@ -124,11 +208,12 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     raw=fetch(repo,f"actions/artifacts/{aid}/zip")
     report=read_archive(raw,a["digest"],["tr324.json"])["tr324.json"]
     diagnostic=verify_report(report,repo,sha,run,receipt,index,raw,a["digest"])
+    inventory=read_matrix_inventory(repo,head,index,current,get)
     need(get(repo,ref)["object"]["sha"]==head,"canonical HEAD moved during observation")
     return {"repository":repo,"current_head":head,"execution_checkout":sha,"source_manifest_blob":mb,"checkpoint_blob":cpblob,
             "source_families_verified":len(index),"sources":index,"source_blobs":current,"source_identity_unchanged":True,
             "global_certification":cp["global_certification"],"global_denominator":None,"global_accepted":None,
-            "native_diagnostic":diagnostic,"native_run_conclusion":r["conclusion"],"run_id":run,"job_id":jid,
+            "matrix_inventory":inventory,"native_diagnostic":diagnostic,"native_run_conclusion":r["conclusion"],"run_id":run,"job_id":jid,
             "artifact_id":aid,"artifact_digest":a["digest"],"blockers":[{"id":b["id"],"status":b["status"]} for b in cp["blockers"]],
             "next_action":cp["next_action"]["id"],"decision":"MEASURE",
             "limits":"Source identity and historical TR324 diagnosis only; current motor equivalence, all unique IDs, required layers and integral PASS not established."}
@@ -142,7 +227,8 @@ def capture(observe=observe_member):
     if len(members)==2:
         a,b=(members[x] for x in SCI_REPOS)
         pair={"matching_source_hashes":sorted(k for k in KEYS if a["sources"][k]["sha256"]==b["sources"][k]["sha256"]),
-              "certification_transfer":False,"global_denominator":None}
+              "certification_transfer":False,"global_denominator":None,
+              "matrix_row_identity_matches":all(a["matrix_inventory"]["matrices"][k]["rows"]==b["matrix_inventory"]["matrices"][k]["rows"] for k in KEYS)}
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "members":members,"errors":errors,"pair":pair}
 
