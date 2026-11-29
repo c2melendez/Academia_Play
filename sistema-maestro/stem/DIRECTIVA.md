@@ -3,3 +3,6 @@ Academia PHUMA Play (desafio-gramatical), Academia Play, Precision Lab Lite y Pl
 
 ## Primer piloto
 El fixture original del piloto deriva de tres estímulos del expediente PHUMA congelado en el commit indicado; no copia ejercicios de terceros. El oráculo de referencia usa aritmética racional exacta y raíz principal entera, no SymPy/Algebrite ni claves del generador. Los consumidores prueban sus motores por ID, sin convertir las observaciones en PASS de sus certificaciones. Los casos no cubren raíces irracionales, dominio general, interfaz, aprendizaje ni aprobación docente. Los expedientes existentes, sus hashes y sus estados no se cambian. El piloto es una prueba de reutilización, no un gate nuevo de cierre global.
+
+## Activación operativa v1.1
+Leer PROMPT_MAESTRO_STEM.md: cinco repositorios, tres líneas SCI (Lite/Plus), ADM (Play/Sim) y UNI (Academia Play). El prompt especifica uso de STEM-01–08 y adaptación del ritmo; complementa autoridades existentes, no reemplaza gates ni transfiere PASS.
