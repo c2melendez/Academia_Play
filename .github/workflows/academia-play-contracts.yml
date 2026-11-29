@@ -82,6 +82,8 @@ jobs:
           import json
           r=json.load(open("stem-sci-observation.json"))
           for v in r["members"].values():
+              v.get("native_diagnostic",{}).pop("per_id",None)
+              v.get("current_head_observation",{}).get("native_diagnostic",{}).pop("per_id",None)
               inv=v.get("matrix_inventory",{})
               if inv:
                   inv["matrices"]={k:{a:b for a,b in row.items() if a!="rows"} for k,row in inv["matrices"].items()}
