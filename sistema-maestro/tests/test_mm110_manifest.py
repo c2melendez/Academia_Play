@@ -18,7 +18,7 @@ class MM110ManifestTests(unittest.TestCase):
     def test_course_scope_and_provenance(self):
         course, = self.data['courses']
         self.assertEqual('unah-mm110', course['course_id'])
-        self.assertEqual(['mm110-f01'] + ['mm110-f%02d'%i for i in range(2,10)], course['objective_ids'])
+        self.assertEqual(['mm110-f01'] + ['mm110-f%02d'%i for i in range(2,12)], course['objective_ids'])
         source = next(s for s in self.data['sources'] if s['source_id'] == course['syllabus_source_id'])
         self.assertEqual('RECONSTRUCTED', source['kind'])
         self.assertEqual([], source['inspected_pages'])

@@ -55,7 +55,7 @@
     {
       "source_id": "larson-8",
       "kind": "TEXTBOOK",
-      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41)",
+      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
       "inspected_pages": [
@@ -68,7 +68,9 @@
         839,
         849,
         850,
-        851
+        851,
+        852,
+        853
       ],
       "verification": "OPENED"
     }
@@ -89,7 +91,9 @@
         "mm110-f06",
         "mm110-f07",
         "mm110-f08",
-        "mm110-f09"
+        "mm110-f09",
+        "mm110-f10",
+        "mm110-f11"
       ],
       "route_ids": [
         "mm110-f01-route",
@@ -100,7 +104,9 @@
         "mm110-f06-route",
         "mm110-f07-route",
         "mm110-f08-route",
-        "mm110-f09-route"
+        "mm110-f09-route",
+        "mm110-f10-route",
+        "mm110-f11-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -313,6 +319,47 @@
       "misconception_ids": [
         "m2-f09-error"
       ]
+    },
+    {
+      "objective_id": "mm110-f10",
+      "course_id": "unah-mm110",
+      "description": "Sumar y restar expresiones racionales, construir mínimo común denominador y conservar restricciones.",
+      "prerequisite_ids": [
+        "mm110-f09",
+        "mm110-f03"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            851,
+            852
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m2-f10-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f11",
+      "course_id": "unah-mm110",
+      "description": "Simplificar fracciones complejas y conservar restricciones internas y ceros del divisor externo.",
+      "prerequisite_ids": [
+        "mm110-f10",
+        "mm110-f09"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            853
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m2-f11-error"
+      ]
     }
   ],
   "oracles": [
@@ -350,11 +397,12 @@
       "fixture_ids": [
         "test_mm110_m2_rational",
         "test_mm110_m2_f08",
-        "test_mm110_m2_f09"
+        "test_mm110_m2_f09",
+        "test_mm110_m2_f10_f11"
       ],
       "has_negative": true,
       "has_inconclusive": true,
-      "domain_policy": "Q[x], dominio original sobre R; denominadores con factorización racional completa acotada; exclusiones exactas y coprimalidad en F09; no muestreo; otros casos INCONCLUSIVE.",
+      "domain_policy": "Q[x], dominio original sobre R; denominadores con factorización racional completa acotada; exclusiones exactas y coprimalidad en F09; no muestreo; otros casos INCONCLUSIVE. F10: mínimo común denominador mónico en Q[x], divisibilidad exacta y grado mínimo.",
       "tolerance_policy": "Exactitud racional, sin tolerancia",
       "runtime_isolation": "PROCESS_LIMITED"
     }
@@ -480,6 +528,28 @@
       "diagnostic_question": "¿Qué restricciones y factores deben conservarse?",
       "remediation_strategy": "Cancelar factores no nulos; verificar coprimalidad, identidad y dominio.",
       "verification_test_id": "test_mm110_m2_f09",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m2-f10-error",
+      "objective_ids": [
+        "mm110-f10"
+      ],
+      "hypothesis": "Sumar denominadores o multiplicidades; no distribuir resta.",
+      "diagnostic_question": "¿Qué factores y restricciones se conservan?",
+      "remediation_strategy": "Usar máxima multiplicidad; distribuir la resta y reducir.",
+      "verification_test_id": "test_mm110_m2_f10_f11",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m2-f11-error",
+      "objective_ids": [
+        "mm110-f11"
+      ],
+      "hypothesis": "Perder restricciones internas o el cero del divisor.",
+      "diagnostic_question": "¿Qué factores y restricciones se conservan?",
+      "remediation_strategy": "Combinar fracciones internas o multiplicar por denominador común no nulo; invertir solo divisor no nulo.",
+      "verification_test_id": "test_mm110_m2_f10_f11",
       "status": "HYPOTHESIS"
     }
   ],
@@ -2730,6 +2800,287 @@
           "m2-f09-e-3"
         ]
       }
+    },
+    {
+      "activity_id": "m2-f10-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f10"
+      ],
+      "prerequisite_ids": [
+        "mm110-f09",
+        "mm110-f03"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            851,
+            852
+          ]
+        }
+      ],
+      "cognitive_operation": "Sumar y restar expresiones racionales, construir mínimo común denominador y conservar restricciones.",
+      "scenario": "Piloto local A/B/C1/C2/T con comprobación de examen separada, sin dominio por examen.",
+      "expected_reasoning": "Usar máxima multiplicidad; distribuir la resta y reducir.",
+      "oracle_id": "mm110-m2-rational-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m2-f10-error",
+          "rule": "Usar máxima multiplicidad; distribuir la resta y reducir.",
+          "diagnostic_question": "¿Qué factores y restricciones se conservan?",
+          "remediation": "Usar máxima multiplicidad; distribuir la resta y reducir.",
+          "explanation": "Usar máxima multiplicidad; distribuir la resta y reducir."
+        }
+      ],
+      "hint_policy_id": "m2-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones distintas y transferencia inédita.",
+      "transfer_variant_id": "m2-f10-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M2 r1 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a; piloto local, no certificación académica, institucional ni publicación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m2-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m2-f10-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f10-a"
+        },
+        {
+          "variant_id": "m2-f10-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f10-b"
+        },
+        {
+          "variant_id": "m2-f10-c1-1-variant",
+          "family": "lcd-multiplicity",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f10-c1-1"
+        },
+        {
+          "variant_id": "m2-f10-c1-2-variant",
+          "family": "lcd-multiplicity",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f10-c1-2"
+        },
+        {
+          "variant_id": "m2-f10-c2-1-variant",
+          "family": "subtraction-sign",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f10-c2-1"
+        },
+        {
+          "variant_id": "m2-f10-c2-2-variant",
+          "family": "subtraction-sign",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f10-c2-2"
+        },
+        {
+          "variant_id": "m2-f10-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f10-t-1"
+        },
+        {
+          "variant_id": "m2-f10-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f10-t-2"
+        },
+        {
+          "variant_id": "m2-f10-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f10-e-1"
+        },
+        {
+          "variant_id": "m2-f10-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f10-e-2"
+        },
+        {
+          "variant_id": "m2-f10-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f10-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m2-f10-a",
+          "m2-f10-b",
+          "m2-f10-c1-1",
+          "m2-f10-c1-2",
+          "m2-f10-c2-1",
+          "m2-f10-c2-2",
+          "m2-f10-t-1",
+          "m2-f10-t-2"
+        ],
+        "practice_tutor": [
+          "m2-f10-a",
+          "m2-f10-b"
+        ],
+        "exam_preparation": [
+          "m2-f10-e-1",
+          "m2-f10-e-2",
+          "m2-f10-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m2-f11-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f11"
+      ],
+      "prerequisite_ids": [
+        "mm110-f10",
+        "mm110-f09"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            853
+          ]
+        }
+      ],
+      "cognitive_operation": "Simplificar fracciones complejas y conservar restricciones internas y ceros del divisor externo.",
+      "scenario": "Piloto local A/B/C1/C2/T con comprobación de examen separada, sin dominio por examen.",
+      "expected_reasoning": "Combinar fracciones internas o multiplicar por denominador común no nulo; invertir solo divisor no nulo.",
+      "oracle_id": "mm110-m2-rational-q",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m2-f11-error",
+          "rule": "Combinar fracciones internas o multiplicar por denominador común no nulo; invertir solo divisor no nulo.",
+          "diagnostic_question": "¿Qué factores y restricciones se conservan?",
+          "remediation": "Combinar fracciones internas o multiplicar por denominador común no nulo; invertir solo divisor no nulo.",
+          "explanation": "Combinar fracciones internas o multiplicar por denominador común no nulo; invertir solo divisor no nulo."
+        }
+      ],
+      "hint_policy_id": "m2-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamentos, puente, dos operaciones distintas y transferencia inédita.",
+      "transfer_variant_id": "m2-f11-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M2 r1 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a; piloto local, no certificación académica, institucional ni publicación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m2-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m2-f11-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f11-a"
+        },
+        {
+          "variant_id": "m2-f11-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f11-b"
+        },
+        {
+          "variant_id": "m2-f11-c1-1-variant",
+          "family": "combine-inner",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f11-c1-1"
+        },
+        {
+          "variant_id": "m2-f11-c1-2-variant",
+          "family": "combine-inner",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f11-c1-2"
+        },
+        {
+          "variant_id": "m2-f11-c2-1-variant",
+          "family": "outer-divisor",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f11-c2-1"
+        },
+        {
+          "variant_id": "m2-f11-c2-2-variant",
+          "family": "outer-divisor",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f11-c2-2"
+        },
+        {
+          "variant_id": "m2-f11-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f11-t-1"
+        },
+        {
+          "variant_id": "m2-f11-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f11-t-2"
+        },
+        {
+          "variant_id": "m2-f11-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f11-e-1"
+        },
+        {
+          "variant_id": "m2-f11-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f11-e-2"
+        },
+        {
+          "variant_id": "m2-f11-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m2-f11-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m2-f11-a",
+          "m2-f11-b",
+          "m2-f11-c1-1",
+          "m2-f11-c1-2",
+          "m2-f11-c2-1",
+          "m2-f11-c2-2",
+          "m2-f11-t-1",
+          "m2-f11-t-2"
+        ],
+        "practice_tutor": [
+          "m2-f11-a",
+          "m2-f11-b"
+        ],
+        "exam_preparation": [
+          "m2-f11-e-1",
+          "m2-f11-e-2",
+          "m2-f11-e-3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -2777,7 +3128,9 @@
       "course_id": "unah-mm110",
       "objective_ids": [
         "mm110-f08",
-        "mm110-f09"
+        "mm110-f09",
+        "mm110-f10",
+        "mm110-f11"
       ],
       "depends_on": [
         "M0",
@@ -2787,7 +3140,9 @@
         "test_mm110_m2_rational",
         "test_mm110_m2_f08",
         "test_mm110_m2_f09",
-        "test_m2_f08_browser"
+        "test_m2_f08_browser",
+        "test_mm110_m2_f10_f11",
+        "test_m2_f10_f11_browser"
       ],
       "status": "IN_PROGRESS"
     }
@@ -2909,6 +3264,34 @@
       "route_id": "mm110-f09-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f09",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f10-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f10",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f11-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f11",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,

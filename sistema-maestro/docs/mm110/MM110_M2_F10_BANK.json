@@ -1,0 +1,297 @@
+{
+  "revision": "7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m2-f10-a",
+      "stage": "A",
+      "family": "foundation",
+      "expression": "2/(x-3)+5/(x-3)",
+      "expected": [
+        "7",
+        "x-3",
+        [
+          "3"
+        ]
+      ],
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Sumar numeradores y conservar el denominador",
+        "Sumar ambos denominadores",
+        "Multiplicar los numeradores"
+      ],
+      "correct_reason": 0,
+      "feedback": "El numerador es 2+5; ambos denominadores son iguales.",
+      "lcd_inputs": [
+        "x-3",
+        "x-3"
+      ],
+      "expected_lcd": "x-3"
+    },
+    {
+      "id": "m2-f10-b",
+      "stage": "B",
+      "family": "bridge",
+      "expression": "1/(x-2)^2+3/((x-2)*(x+4))",
+      "expected": [
+        "4x-2",
+        "(x-2)^2*(x+4)",
+        [
+          "2",
+          "-4"
+        ]
+      ],
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Sumar los exponentes",
+        "Tomar el mayor exponente de cada factor",
+        "Tomar una sola copia de cada factor"
+      ],
+      "correct_reason": 1,
+      "feedback": "Los numeradores ajustados son x+4 y 3(x−2).",
+      "lcd_inputs": [
+        "(x-2)^2",
+        "(x-2)*(x+4)"
+      ],
+      "expected_lcd": "(x-2)^2*(x+4)"
+    },
+    {
+      "id": "m2-f10-c1-1",
+      "stage": "C1",
+      "family": "lcd-multiplicity",
+      "expression": "2/(x-5)+1/(x-5)^2",
+      "expected": [
+        "2x-9",
+        "(x-5)^2",
+        [
+          "5"
+        ]
+      ],
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Usar solo x−5",
+        "Usar la tercera potencia",
+        "Usar la segunda potencia de x−5"
+      ],
+      "correct_reason": 2,
+      "feedback": "El numerador común es 2(x−5)+1.",
+      "lcd_inputs": [
+        "x-5",
+        "(x-5)^2"
+      ],
+      "expected_lcd": "(x-5)^2"
+    },
+    {
+      "id": "m2-f10-c1-2",
+      "stage": "C1",
+      "family": "lcd-multiplicity",
+      "expression": "3/((x+2)*(x-1))+2/(x+2)^2",
+      "expected": [
+        "5x+4",
+        "(x+2)^2*(x-1)",
+        [
+          "-2",
+          "1"
+        ]
+      ],
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Usar x+2 dos veces y x−1 una vez",
+        "Elevar todos los factores al cuadrado",
+        "Conservar solamente x−1"
+      ],
+      "correct_reason": 0,
+      "feedback": "Los numeradores ajustados son 3(x+2) y 2(x−1).",
+      "lcd_inputs": [
+        "(x+2)*(x-1)",
+        "(x+2)^2"
+      ],
+      "expected_lcd": "(x+2)^2*(x-1)"
+    },
+    {
+      "id": "m2-f10-c2-1",
+      "stage": "C2",
+      "family": "subtraction-sign",
+      "expression": "(x+6)/(x-4)-(2x-3)/(x-4)",
+      "expected": [
+        "-x+9",
+        "x-4",
+        [
+          "4"
+        ]
+      ],
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Restar solo 2x",
+        "Restar el segundo numerador completo",
+        "Restar también denominadores"
+      ],
+      "correct_reason": 1,
+      "feedback": "x+6−(2x−3)=−x+9.",
+      "lcd_inputs": [
+        "x-4",
+        "x-4"
+      ],
+      "expected_lcd": "x-4"
+    },
+    {
+      "id": "m2-f10-c2-2",
+      "stage": "C2",
+      "family": "subtraction-sign",
+      "expression": "3/(x-6)-2/(x+1)",
+      "expected": [
+        "x+15",
+        "(x-6)*(x+1)",
+        [
+          "6",
+          "-1"
+        ]
+      ],
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Restar solo los numeradores iniciales",
+        "Restar 2x y también 12",
+        "Restar todo 2(x−6)"
+      ],
+      "correct_reason": 2,
+      "feedback": "3(x+1)−2(x−6)=x+15.",
+      "lcd_inputs": [
+        "x-6",
+        "x+1"
+      ],
+      "expected_lcd": "(x-6)*(x+1)"
+    },
+    {
+      "id": "m2-f10-t-1",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "4/(x+3)+2/(x-3)",
+      "expected": [
+        "6x-6",
+        "(x+3)*(x-3)",
+        [
+          "-3",
+          "3"
+        ]
+      ],
+      "prompt": "Dos tasas o cantidades algebraicas se combinan en el modelo. Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Conservar ambos ceros excluidos",
+        "Excluir solo el cero del numerador",
+        "Permitir todo real"
+      ],
+      "correct_reason": 0,
+      "feedback": "4(x−3)+2(x+3)=6x−6.",
+      "lcd_inputs": [
+        "x+3",
+        "x-3"
+      ],
+      "expected_lcd": "(x+3)*(x-3)"
+    },
+    {
+      "id": "m2-f10-t-2",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "1/(x-8)-1/(x-8)",
+      "expected": [
+        "0",
+        "1",
+        [
+          "8"
+        ]
+      ],
+      "prompt": "Identifica las restricciones que no aparecen en el resultado. Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "El cero recupera el dominio R",
+        "El cero conserva la exclusión x=8",
+        "Excluir x=0"
+      ],
+      "correct_reason": 1,
+      "feedback": "Los aportes se cancelan, pero el cociente original no existe en 8.",
+      "lcd_inputs": [
+        "x-8",
+        "x-8"
+      ],
+      "expected_lcd": "x-8"
+    },
+    {
+      "id": "m2-f10-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "2/(x+5)^2+3/(x+5)",
+      "expected": [
+        "3x+17",
+        "(x+5)^2",
+        [
+          "-5"
+        ]
+      ],
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Eliminar el factor",
+        "Usar tres copias del factor",
+        "Usar la mayor multiplicidad, dos"
+      ],
+      "correct_reason": 2,
+      "feedback": "2+3(x+5)=3x+17.",
+      "lcd_inputs": [
+        "(x+5)^2",
+        "x+5"
+      ],
+      "expected_lcd": "(x+5)^2"
+    },
+    {
+      "id": "m2-f10-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "5/(x-9)-2/(x+2)",
+      "expected": [
+        "3x+28",
+        "(x-9)*(x+2)",
+        [
+          "9",
+          "-2"
+        ]
+      ],
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Restar el segundo producto completo",
+        "Restar denominadores",
+        "Cancelar x en cada sumando"
+      ],
+      "correct_reason": 0,
+      "feedback": "5(x+2)−2(x−9)=3x+28.",
+      "lcd_inputs": [
+        "x-9",
+        "x+2"
+      ],
+      "expected_lcd": "(x-9)*(x+2)"
+    },
+    {
+      "id": "m2-f10-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "(x+10)/(x+5)-5/(x+5)",
+      "expected": [
+        "1",
+        "1",
+        [
+          "-5"
+        ]
+      ],
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "choices": [
+        "Recuperar −5 al cancelar",
+        "Cancelar sin recuperar −5",
+        "Excluir solamente 5"
+      ],
+      "correct_reason": 1,
+      "feedback": "El numerador común x+5 se cancela en su dominio.",
+      "lcd_inputs": [
+        "x+5",
+        "x+5"
+      ],
+      "expected_lcd": "x+5"
+    }
+  ]
+}

@@ -13,30 +13,37 @@ BANK=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M2_
 INDEX={i["id"]:i for i in BANK}
 F09_BANK=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M2_F09_BANK.json").read_text(encoding="utf8"))["items"])
 EXAM08=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M2_F08_EXAM.json").read_text(encoding="utf8"))["items"])
-ALL_INDEX={i["id"]:i for i in BANK+EXAM08+F09_BANK}
-POOLS={"F08":BANK+EXAM08,"F09":F09_BANK}
+F10_BANK=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M2_F10_BANK.json").read_text(encoding="utf8"))["items"])
+F11_BANK=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M2_F11_BANK.json").read_text(encoding="utf8"))["items"])
+POOLS={"F08":BANK+EXAM08,"F09":F09_BANK,"F10":F10_BANK,"F11":F11_BANK}
+ALL_INDEX={i["id"]:i for pool in POOLS.values() for i in pool}
+PREVIOUS={"F09":"F08","F10":"F09","F11":"F10"}
 _MANIFEST=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_MANIFEST.json").read_text(encoding="utf8"))
-RULES={r["objective_id"].split("-")[-1].upper():r["mastery_rule"] for r in _MANIFEST["routes"] if r["objective_id"] in ("mm110-f08","mm110-f09")}
+RULES={r["objective_id"].split("-")[-1].upper():r["mastery_rule"] for r in _MANIFEST["routes"] if r["objective_id"].split("-")[-1].upper() in POOLS}
 RULE=RULES["F08"]
 
 def family_of(item):
     return item.split("-")[1].upper()
 STAGES=("A","B","C1","C2","T")
 
-def assess(item_id,exclusions,reason,numerator=None,denominator=None):
+def assess(item_id,exclusions,reason,numerator=None,denominator=None,lcd=None):
     item=ALL_INDEX[item_id]
     if type(reason) is not int or not 0<=reason<3:
         raise ValueError("reason")
-    if family_of(item_id)=="F09":
+    if family_of(item_id)!="F08":
         verdict=verify_isolated("reduced_rational",item["expression"],numerator,denominator,exclusions)
     else:
         verdict=verify_isolated("domain",item["expression"],exclusions)
+    if verdict.status=="VERIFIED" and "lcd_inputs" in item:
+        verdict=verify_isolated("lcd",*item["lcd_inputs"],lcd)
     if verdict.status=="INCONCLUSIVE":
         return {"status":"RETRY"}
     if verdict.reason=="INVALID_FORMAT_OR_DOMAIN":
         return {"status":"INVALID_INPUT"}
     accepted=verdict.status=="VERIFIED" and reason==item["correct_reason"]
     feedback=("La identidad es correcta, pero queda un factor polinómico común. "+item["feedback"] if verdict.reason=="COMMON_FACTOR" else item["feedback"])
+    if verdict.reason in ("NOT_MONIC_COMMON_DENOMINATOR","NONMINIMAL_DENOMINATOR"):
+        feedback="El denominador común debe ser mónico, divisible por ambos denominadores y de grado mínimo. "+item["feedback"]
     return {"status":"ASSESSED","accepted":accepted,"oracle_status":verdict.status,
             "assisted":item["stage"] in ("A","B"),"feedback":feedback,
             "eligible_evidence":accepted and item["stage"] not in ("A","B","E")}
@@ -79,7 +86,7 @@ class Store(SessionStore):
     def _view(s,family="F08"):
         if family not in POOLS:
             raise ValueError("unknown family")
-        if family=="F09" and mastery(s,"F08")!="MASTERED":
+        if family in PREVIOUS and mastery(s,PREVIOUS[family])!="MASTERED":
             return {"status":"LOCKED","stage":None,"completed":0,"mastery":"UNASSESSED","active":False}
         records={k:a for k,a in s["attempts"].items() if family_of(a["item"])==family and ALL_INDEX[a["item"]]["stage"]!="E" and not a.get("tutor")}
         passed={ALL_INDEX[a["item"]]["stage"] for a in records.values() if a.get("result",{}).get("accepted") is True}
@@ -148,7 +155,7 @@ class Store(SessionStore):
             return self._public(key,records[key])
         return self._run(learner,run)
 
-    def submit(self,learner,key,exclusions,reason,numerator=None,denominator=None):
+    def submit(self,learner,key,exclusions,reason,numerator=None,denominator=None,lcd=None):
         if (type(reason) is not int or not 0<=reason<3 or not isinstance(exclusions,list)
                 or len(exclusions)>16 or not all(isinstance(x,str) and len(x)<=256 for x in exclusions)):
             raise ValueError("invalid answer")
@@ -160,14 +167,18 @@ class Store(SessionStore):
                 raise ValueError("active attempt boundary")
             family=family_of(a["item"])
             exam=ALL_INDEX[a["item"]]["stage"]=="E"
-            if family=="F09" and not all(isinstance(x,str) and len(x)<=256 for x in (numerator,denominator)):
+            if family!="F08" and not all(isinstance(x,str) and len(x)<=256 for x in (numerator,denominator)):
                 raise ValueError("polynomial fields required")
             submission=[exclusions,reason] if family=="F08" else [exclusions,reason,numerator,denominator]
+            if family=="F10":
+                if not isinstance(lcd,str) or len(lcd)>256:
+                    raise ValueError("lcd field required")
+                submission.append(lcd)
             if "result" in a:
                 if a["submission"]!=submission:
                     raise ValueError("conflicting replay")
                 return {"status":"RECORDED"} if exam else dict(a["result"])
-            r=assess(a["item"],exclusions,a["order"][reason],numerator,denominator)
+            r=assess(a["item"],exclusions,a["order"][reason],numerator,denominator,lcd)
             if r["status"]=="ASSESSED":
                 a.update(submission=submission,result=r)
                 if exam:

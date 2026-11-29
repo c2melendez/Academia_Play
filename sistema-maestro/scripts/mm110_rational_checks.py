@@ -236,3 +236,19 @@ def verify_reduced_rational(original,numerator,denominator,exclusions):
             return Verdict("REJECTED","COMMON_FACTOR")
         return Verdict("VERIFIED","EXACT_REDUCED_RATIONAL")
     return _guard(run)
+
+def verify_lcd(left,right,claimed):
+    """Monic least common denominator in Q[x]."""
+    def run():
+        a,b,d=map(normalize,(left,right,claimed))
+        if not a or not b or not d:
+            raise Invalid("zero denominator")
+        if d[max(d)]!=1 or _remainder(d,a) or _remainder(d,b):
+            return Verdict("REJECTED","NOT_MONIC_COMMON_DENOMINATOR")
+        u,v=a,b
+        while v:
+            u,v=v,_remainder(u,v)
+        if max(d)!=max(a)+max(b)-max(u):
+            return Verdict("REJECTED","NONMINIMAL_DENOMINATOR")
+        return Verdict("VERIFIED","EXACT_LCD")
+    return _guard(run)
