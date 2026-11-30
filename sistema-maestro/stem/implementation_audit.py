@@ -164,7 +164,7 @@ REVIEWED_CANONICAL={
 }
 REVIEWED_ENTRIES={
     "LITE":"6c1bdfec74877ed9b11c158448901c4d56bddc3f",
-    "PLUS":"dcf20fb73b0230cb082a36521c7c8ee8d27c3dfb",
+    "PLUS":"0ce9415a74b5a24d1216ab90afd06a3f03686916",
     "AP":"c5cb7af746717efcd1494a42ef1374c08667b6af",
     "UNI":"f92b8b0528e0b3b6e17ebbe626e825d59943653d",
     "PLAY":"71c6c666024f44582d823bed7d16efca69030cc7",
@@ -199,6 +199,29 @@ EXTRA_LINKS={
 PLAY_RUBRIC_REF="7651dcde565efb22a8260d6638f71f8c38ae9830"
 PLAY_RUBRIC_BLOB="252e9a36be8e203cc921c3a58971ee68fac5e2db"
 
+
+# The PLAY frozen reference was on a PR branch. Its identical directive
+# blob is reachable through the integrated SCI reference. Accept only this
+# exact reviewed exception, with both content and ancestry verified.
+HISTORICAL_WITNESSES={
+    ("PLAY",DIRECTIVE,"c87be80eba0b89a00a9f702475e40f9c0cd3492f"):
+        "684ad066b1288f117d11742fc958ad4ef7b715cd",
+}
+def verify_supplementary_pin(get,member,dest,ref,expected,main_sha):
+    _,actual=read_text(get,REPOS["AP"],ref,dest)
+    need(actual==expected,"supplementary reference changed; review")
+    witness=ref
+    if ref!=main_sha:
+        c=get(REPOS["AP"],"compare/"+ref+"..."+main_sha)
+        if c["merge_base_commit"]["sha"]!=ref:
+            witness=HISTORICAL_WITNESSES.get((member,dest,ref))
+            need(witness is not None,"supplementary reference not integrated")
+            _,integrated=read_text(get,REPOS["AP"],witness,dest)
+            need(integrated==actual,"supplementary integrated witness mismatch")
+            c=get(REPOS["AP"],"compare/"+witness+"..."+main_sha)
+            need(c["merge_base_commit"]["sha"]==witness,"supplementary witness not integrated")
+    return {"blob":actual,"revision":ref,"integrated_witness":witness,"scope":"HISTORICAL_COMPATIBLE_SUPPLEMENT"}
+
 def license_scope(tree,meta):
     paths=sorted(p for p in tree if re.search(r"(^|/)(licen[cs]e|copying|notice|copyright)([._-]|$)",p,re.I))
     root=[p for p in paths if "/" not in p]
@@ -225,6 +248,8 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         need(blob==policy["entry_blob"]==tree.get(policy["entry"]),"local policy identity drift")
         need(all(p in tree for p in LOCAL_AUTHORITY[member]),"missing local authority or continuity")
         result["local_authority_blobs"]={p:tree[p] for p in LOCAL_AUTHORITY[member]}
+        required_links={MASTER,PACE}|({PAIR} if member in ("PLAY","SIM") else set())
+        need(set(policy["links"])==required_links,"incomplete mandatory pin inventory")
         for dest,row in policy["links"].items():
             need(row.get("same_content_as_main") is True,"incompatible mandatory policy")
             if member not in ("AP","UNI"):need(row.get("revision_ancestor_of_main") is True,"unintegrated mandatory pin")
@@ -239,12 +264,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
                 refs=set(re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([0-9a-f]{40})/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])",text))
                 need(len(refs)==1,"missing or ambiguous supplementary pin")
                 ref=next(iter(refs))
-                _,actual=read_text(get,REPOS["AP"],ref,dest)
-                need(actual==expected,"supplementary reference changed; review")
-                if ref!=main_sha:
-                    c=get(REPOS["AP"],"compare/"+ref+"..."+main_sha)
-                    need(c["merge_base_commit"]["sha"]==ref,"supplementary reference not integrated")
-                extras[dest]={"blob":actual,"revision":ref,"scope":"HISTORICAL_COMPATIBLE_SUPPLEMENT"}
+                extras[dest]=verify_supplementary_pin(get,member,dest,ref,expected,main_sha)
         if member=="SIM":
             target="https://github.com/c2melendez/desafio-gramatical/blob/"+PLAY_RUBRIC_REF+"/"+PROMPT
             need(target in text,"frozen sibling rubric missing")

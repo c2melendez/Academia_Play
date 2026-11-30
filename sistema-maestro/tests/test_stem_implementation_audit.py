@@ -4,7 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT
+from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT,verify_supplementary_pin,DIRECTIVE,HISTORICAL_WITNESSES
 
 A="a"*40
 B="b"*40
@@ -79,3 +79,20 @@ class ImplementationAuditTests(unittest.TestCase):
         result=contract_review(lambda *args:self.fail("must reject before fetching"),"PLAY",A,B,{"LICENSE":A},REVIEWED_CANONICAL,policy,{"license":{"spdx_id":"MIT"}})
         self.assertEqual(result["status"],"REVIEW_REQUIRED")
         self.assertFalse(result["license"]["redistribution_authorized"])
+
+    def test_exact_historical_witness_is_required_for_divergent_pin(self):
+        member,dest,ref=next(iter(HISTORICAL_WITNESSES))
+        witness=HISTORICAL_WITNESSES[(member,dest,ref)]
+        expected=blob("reviewed historical directive")["sha"]
+        def get(repo,path):
+            if path.startswith("contents/"):return blob("reviewed historical directive")
+            if path.startswith("compare/"+ref+"..."):return {"merge_base_commit":{"sha":A}}
+            if path.startswith("compare/"+witness+"..."):return {"merge_base_commit":{"sha":witness}}
+            raise AssertionError(path)
+        row=verify_supplementary_pin(get,member,dest,ref,expected,B)
+        self.assertEqual(row["integrated_witness"],witness)
+        with self.assertRaises(ValueError):verify_supplementary_pin(get,"SIM",dest,ref,expected,B)
+        def changed(repo,path):
+            if path.startswith("contents/") and ("ref="+witness) in path:return blob("changed")
+            return get(repo,path)
+        with self.assertRaises(ValueError):verify_supplementary_pin(changed,member,dest,ref,expected,B)
