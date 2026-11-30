@@ -146,6 +146,137 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
     result["content_compatible"]=local_macro and all(v["status"]=="COMPATIBLE_CONTENT" for v in result["links"].values())
     return result
 
+
+# Reviewed STEM-01 interface revisions. Exact blobs, not keywords, prevent
+# silent acceptance of a changed policy. These are compatibility receipts,
+# not licenses, local gate approvals or a second certification ledger.
+DIRECTIVE=ROOT+"DIRECTIVA.md"
+PAIR_SOURCES=ROOT+"phuma-pair-sources.json"
+OVERLAP=ROOT+"STEM-03.md"
+ADM_ADAPTER=ROOT+"adm_evidence.py"
+REVIEWED_CANONICAL={
+    MASTER:"3e9edd6226eff9122b89161cac4cf2ea430bd587",
+    PACE:"568cc57c69fc9bde6cc2f46fb83de2edcf45af4d",
+    PAIR:"9b769d0b3b4b292f18a1a2bb5a8ab62aadada778",
+    DIRECTIVE:"2febdafec6d3988d66997a341399711656bad6e0",
+    PAIR_SOURCES:"b240a4174df23a991b254b31ef9781cc32fa582b",
+    OVERLAP:"9803d68cece1ef5591d285083d493641bd1f40b2",
+}
+REVIEWED_ENTRIES={
+    "LITE":"6c1bdfec74877ed9b11c158448901c4d56bddc3f",
+    "PLUS":"0ce9415a74b5a24d1216ab90afd06a3f03686916",
+    "AP":"c5cb7af746717efcd1494a42ef1374c08667b6af",
+    "UNI":"f92b8b0528e0b3b6e17ebbe626e825d59943653d",
+    "PLAY":"71c6c666024f44582d823bed7d16efca69030cc7",
+    "SIM":"d24614db0925023cbbaeb4f1473e6e1151cb93b0",
+}
+LOCAL_AUTHORITY={
+    "LITE":("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md","qa/certification/continuity.json"),
+    "PLUS":("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md","qa/certification/continuity.json"),
+    "AP":("sistema-maestro/CONSTITUCION.md","sistema-maestro/RUNBOOK.md","sistema-maestro/GATES.md","continuity.json"),
+    "UNI":("sistema-maestro/CONSTITUCION.md","sistema-maestro/RUNBOOK.md","sistema-maestro/GATES.md","continuity.json"),
+    "PLAY":("docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md","qa/certification/rdg/README.md","qa/certification/rdg/continuity-v80.json"),
+    "SIM":("qa/certification/verified-checks.json","scripts/qa-module.mjs"),
+}
+ROLES={
+    "LITE":{"line":"SCI","authority":"local native scientific certification","exceptions":"native capabilities, domains, cumulative gates; no bilateral PASS transfer"},
+    "PLUS":{"line":"SCI","authority":"local native scientific certification","exceptions":"S19/S25/SG28 and security floors remain mandatory; no bilateral PASS transfer"},
+    "AP":{"line":"UNI/coordinator","authority":"coordinate contracts and evidence; no authority to certify sibling products","exceptions":"local constitution/runbook/gates, human/empirical approval and separate curricular branch"},
+    "UNI":{"line":"UNI","authority":"local approved course design and curriculum gates","exceptions":"MM-110 local first; deployment, remote database, teacher and empirical acceptance remain separate"},
+    "PLAY":{"line":"ADM","authority":"formative P0/P1/P2, RDG, individual A-H/C09","exceptions":"450 per subtopic; 40500 macro; no exam item import, no English, no certification transfer"},
+    "SIM":{"line":"ADM","authority":"independent original nonofficial exam and bank; A-H per ID","exceptions":"120/170 form, separate bank goal, no answer-key sharing, no automatic Play acceptance"},
+}
+EXTRA_LINKS={
+    "LITE":{DIRECTIVE:"5f82722ad505980d753666d415c30b50669dbd1f",OVERLAP:REVIEWED_CANONICAL[OVERLAP]},
+    "PLUS":{DIRECTIVE:"5f82722ad505980d753666d415c30b50669dbd1f",OVERLAP:REVIEWED_CANONICAL[OVERLAP]},
+    "AP":{},"UNI":{},
+    "PLAY":{DIRECTIVE:"5f82722ad505980d753666d415c30b50669dbd1f"},
+    "SIM":{PAIR_SOURCES:REVIEWED_CANONICAL[PAIR_SOURCES],ADM_ADAPTER:"b4472616415ef48912a48de890b3175d1f910bf8"},
+}
+# The earlier DIRECTIVA differs only by the later activation section.
+# SIM's frozen rubric is the unchanged v8.0 text preceding the later STEM
+# amendments. These historical references do not replace current MASTER.
+PLAY_RUBRIC_REF="7651dcde565efb22a8260d6638f71f8c38ae9830"
+PLAY_RUBRIC_BLOB="252e9a36be8e203cc921c3a58971ee68fac5e2db"
+
+
+# The PLAY frozen reference was on a PR branch. Its identical directive
+# blob is reachable through the integrated SCI reference. Accept only this
+# exact reviewed exception, with both content and ancestry verified.
+HISTORICAL_WITNESSES={
+    ("PLAY",DIRECTIVE,"c87be80eba0b89a00a9f702475e40f9c0cd3492f"):
+        "684ad066b1288f117d11742fc958ad4ef7b715cd",
+}
+def verify_supplementary_pin(get,member,dest,ref,expected,main_sha):
+    _,actual=read_text(get,REPOS["AP"],ref,dest)
+    need(actual==expected,"supplementary reference changed; review")
+    witness=ref
+    if ref!=main_sha:
+        c=get(REPOS["AP"],"compare/"+ref+"..."+main_sha)
+        if c["merge_base_commit"]["sha"]!=ref:
+            witness=HISTORICAL_WITNESSES.get((member,dest,ref))
+            need(witness is not None,"supplementary reference not integrated")
+            _,integrated=read_text(get,REPOS["AP"],witness,dest)
+            need(integrated==actual,"supplementary integrated witness mismatch")
+            c=get(REPOS["AP"],"compare/"+witness+"..."+main_sha)
+            need(c["merge_base_commit"]["sha"]==witness,"supplementary witness not integrated")
+    return {"blob":actual,"revision":ref,"integrated_witness":witness,"scope":"HISTORICAL_COMPATIBLE_SUPPLEMENT"}
+
+def license_scope(tree,meta):
+    paths=sorted(p for p in tree if re.search(r"(^|/)(licen[cs]e|copying|notice|copyright)([._-]|$)",p,re.I))
+    root=[p for p in paths if "/" not in p]
+    declared=meta.get("license")
+    # No declaration is not an open-source license. Even if one appears,
+    # review asset-specific rights before changing this conservative rule.
+    return {"provider_license":None if declared is None else declared.get("spdx_id"),
+            "license_paths":paths,"root_license_paths":root,
+            "scope":"NO_NEW_REDISTRIBUTION_WITHOUT_ASSET_RIGHTS_REVIEW",
+            "redistribution_authorized":False,
+            "status":"UNDECLARED_RESTRICTED" if declared is None and not root else "REVIEW_DECLARATION"}
+
+def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
+    result={"status":"REVIEW_REQUIRED","role":ROLES[member],"license":license_scope(tree,meta),
+            "reviewed_entry_blob":REVIEWED_ENTRIES[member],"canonical_revision":main_sha,
+            "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
+    try:
+        need(all(canonical.get(k)==v for k,v in REVIEWED_CANONICAL.items()),"canonical contract changed; review compatibility")
+        need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
+        need(policy.get("entry_blob")==REVIEWED_ENTRIES[member],"local entry changed; review compatibility")
+        need(result["license"]["status"]=="UNDECLARED_RESTRICTED","license declaration requires scope review")
+        repo=REPOS["AP" if member=="UNI" else member]
+        text,blob=read_text(get,repo,sha,policy["entry"])
+        need(blob==policy["entry_blob"]==tree.get(policy["entry"]),"local policy identity drift")
+        need(all(p in tree for p in LOCAL_AUTHORITY[member]),"missing local authority or continuity")
+        result["local_authority_blobs"]={p:tree[p] for p in LOCAL_AUTHORITY[member]}
+        required_links={MASTER,PACE}|({PAIR} if member in ("PLAY","SIM") else set())
+        need(set(policy["links"])==required_links,"incomplete mandatory pin inventory")
+        for dest,row in policy["links"].items():
+            need(row.get("same_content_as_main") is True,"incompatible mandatory policy")
+            if member not in ("AP","UNI"):need(row.get("revision_ancestor_of_main") is True,"unintegrated mandatory pin")
+        extras={}
+        if member in ("AP","UNI"):
+            for dest,expected in REVIEWED_CANONICAL.items():
+                _,actual=read_text(get,repo,sha,dest)
+                need(actual==expected==tree.get(dest),"local coordinator contract diverges")
+                extras[dest]={"blob":actual,"revision":sha}
+        else:
+            for dest,expected in EXTRA_LINKS[member].items():
+                refs=set(re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([0-9a-f]{40})/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])",text))
+                need(len(refs)==1,"missing or ambiguous supplementary pin")
+                ref=next(iter(refs))
+                extras[dest]=verify_supplementary_pin(get,member,dest,ref,expected,main_sha)
+        if member=="SIM":
+            target="https://github.com/c2melendez/desafio-gramatical/blob/"+PLAY_RUBRIC_REF+"/"+PROMPT
+            need(target in text,"frozen sibling rubric missing")
+            _,rb=read_text(get,REPOS["PLAY"],PLAY_RUBRIC_REF,PROMPT)
+            need(rb==PLAY_RUBRIC_BLOB,"frozen sibling rubric drift")
+            extras["PLAY_RUBRIC"]={"blob":rb,"revision":PLAY_RUBRIC_REF,"scope":"FROZEN_V8_RUBRIC_NOT_BANK_OR_PASS"}
+        result["supplementary_links"]=extras
+        result["status"]="INTEROPERABILITY_VERIFIED"
+    except Exception as exc:
+        result["reason"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+    return result
+
 def observed_payload(path):
     try:return json.loads(Path(path).read_text())
     except (OSError,ValueError):return {}
@@ -207,7 +338,7 @@ def summarize_cells(cells):
 
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     adm=adm or {};sci=sci or {};uni=uni or {};s19=s19 or {}
-    heads={};branches={};trees={};policies={};errors={};runs={}
+    heads={};branches={};trees={};policies={};errors={};runs={};metadata={};contracts={}
     # Resolve provider defaults and the bilateral scientific pointer, rather
     # than silently choosing one side if the pointers disagree.
     defaults={}
@@ -215,7 +346,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         try:
             meta=get(repo,"")
             need(meta["full_name"]==repo,"repository identity mismatch")
-            defaults[member]=meta["default_branch"]
+            defaults[member]=meta["default_branch"];metadata[member]=meta
         except Exception as exc:errors[member]=type(exc).__name__
     try:
         l,p=(resolve_science(get,REPOS[m],defaults[m]) for m in ("LITE","PLUS"))
@@ -235,9 +366,11 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         except Exception as exc:errors[member]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
     if "AP" in heads:
         try:
-            canonical={dest:read_text(get,REPOS["AP"],heads["AP"],dest)[1] for dest in (MASTER,PACE,PAIR)}
+            canonical={dest:read_text(get,REPOS["AP"],heads["AP"],dest)[1] for dest in REVIEWED_CANONICAL}
             for member,h in heads.items():
-                try:policies[member]=policy_check(get,"AP" if member=="UNI" else member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
+                try:
+                    policies[member]=policy_check(get,"AP" if member=="UNI" else member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
+                    contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
                 except Exception as exc:errors[member+"_POLICY"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
         except Exception as exc:errors["CANONICAL_POLICY"]=type(exc).__name__
     for member,h in list(heads.items()):
@@ -245,13 +378,25 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         try:need(head(get,repo,branches[member])==h,"HEAD changed during observation")
         except Exception as exc:
             errors[member+"_HEAD"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
-            heads.pop(member);trees.pop(member,None);policies.pop(member,None);runs.pop(member,None)
+            heads.pop(member);trees.pop(member,None);policies.pop(member,None);runs.pop(member,None);contracts.pop(member,None)
     runner=observe_play(heads['PLAY'],get) if 'PLAY' in heads else {'status':'UNKNOWN'}
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
         for index in range(1,9):
             cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
+            if index==1:
+                review=contracts.get(member,{})
+                cell["evidence"]=review
+                # AP includes the separately governed curricular consumer.
+                compatible=review.get("status")=="INTEROPERABILITY_VERIFIED"
+                if member=="AP":compatible=compatible and contracts.get("UNI",{}).get("status")=="INTEROPERABILITY_VERIFIED"
+                if compatible and not cell["missing_paths"]:
+                    cell["state"]="IMPLEMENTADO"
+                    cell["closure_authorized"]=True
+                    cell["next_action"]="Revalidar revisión y licencias al cambiar contratos; sin permiso de redistribución ni PASS"
+                elif review.get("reason"):
+                    cell["next_action"]=review["reason"]+"; "+cell["next_action"]
             if member=="PLAY" and index==4:
                 cell["evidence"]=runner
                 if runner.get("status")=="PRIMARY_EXECUTION_VERIFIED" and runner.get("head")==heads.get("PLAY") and not cell["missing_paths"]:
@@ -261,7 +406,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             cells.append(cell)
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
-            "runner_evidence":runner,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":
