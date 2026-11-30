@@ -6,17 +6,26 @@ from mm110_m1_http import Handler as BaseHandler
 from mm110_m2_f08 import Store
 
 PAGE=Path(__file__).resolve().parents[1]/"pilot/mm110_m2_f08.html"
+CUMULATIVE_PAGE=PAGE.with_name("mm110_m2_exam.html")
 
 class Handler(BaseHandler):
     session_cookie="m2f08"
     def do_GET(self):
         if not self.host_ok():
             return self.send_data(403,{"error":"host"})
+        if self.path=="/m2-exam":
+            return self.send_data(200,CUMULATIVE_PAGE.read_bytes(),"text/html")
         if self.path in ("/","/m2-f08","/m2-f09","/m2-f10","/m2-f11","/m2-f12","/m2-f13"):
-            return self.send_data(200,PAGE.read_bytes(),"text/html")
+            learner=self.learner()
+            page=CUMULATIVE_PAGE if learner and self.server.store.cumulative_active(learner) else PAGE
+            return self.send_data(200,page.read_bytes(),"text/html")
         learner=self.learner()
         if not learner:
             return self.send_data(401,{"error":"session required"})
+        if self.path=="/api/m2-exam/status":
+            return self.send_data(200,self.server.store.cumulative_status(learner))
+        if self.server.store.cumulative_active(learner):
+            return self.send_data(403,{"error":"active cumulative exam"})
         if self.path=="/api/f08/active":
             return self.send_data(200,self.server.store.active(learner))
         if self.path in ("/api/f08/progress","/api/f09/progress","/api/f10/progress","/api/f11/progress","/api/f12/progress","/api/f13/progress"):
@@ -51,7 +60,15 @@ class Handler(BaseHandler):
                 return self.send_data(201,{"status":"session active"},token=token) if token else self.send_data(503,{"error":"session limit"})
             if not learner:
                 return self.send_data(401,{"error":"session required"})
-            if self.path in ("/api/f08/start","/api/f09/start","/api/f08/exam-start","/api/f09/exam-start","/api/f10/start","/api/f10/exam-start","/api/f11/start","/api/f11/exam-start","/api/f12/start","/api/f12/exam-start","/api/f13/start","/api/f13/exam-start") and not data:
+            if self.path=="/api/m2-exam/start" and not data:
+                result=store.cumulative_start(learner)
+            elif self.path=="/api/m2-exam/submit" and set(data)=={"exam_id","attempt_id","answer"}:
+                result=store.cumulative_submit(learner,data["exam_id"],data["attempt_id"],data["answer"])
+            elif self.path=="/api/m2-exam/finish" and set(data)=={"exam_id"}:
+                result=store.cumulative_finish(learner,data["exam_id"])
+            elif store.cumulative_active(learner):
+                return self.send_data(403,{"error":"active cumulative exam"})
+            elif self.path in ("/api/f08/start","/api/f09/start","/api/f08/exam-start","/api/f09/exam-start","/api/f10/start","/api/f10/exam-start","/api/f11/start","/api/f11/exam-start","/api/f12/start","/api/f12/exam-start","/api/f13/start","/api/f13/exam-start") and not data:
                 result=store.start(learner,self.path.split("/")[2].upper(),self.path.endswith("exam-start"))
             elif self.path in ("/api/f08/tutor-start","/api/f09/tutor-start","/api/f10/tutor-start","/api/f11/tutor-start","/api/f12/tutor-start","/api/f13/tutor-start") and set(data)=={"stage"}:
                 result=store.start_tutor(learner,self.path.split("/")[2].upper(),data["stage"])

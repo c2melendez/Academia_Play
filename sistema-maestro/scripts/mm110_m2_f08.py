@@ -1,4 +1,4 @@
-"""M2 F08/F09 local pilot; no cross-module unlock or academic certificate."""
+"""M2 F08–F13 local pilot; no cross-module unlock or academic certificate."""
 import json
 import secrets
 from pathlib import Path
@@ -117,13 +117,18 @@ class Store(SessionStore):
         return {"family":family_of(a["item"]),"attempt_id":key,"id":i["id"],"stage":i["stage"],"expression":i["expression"],
                 "prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]],**({"tutor":True} if a.get("tutor") else {})}
     def progress(self,learner,family="F08"):
-        return self._run(learner,lambda s:self._view(s,family))
+        def run(s):
+            self._guard_cumulative(s)
+            return self._view(s,family)
+        return self._run(learner,run)
     def active(self,learner):
         def run(s):
+            self._guard_cumulative(s)
             return next(({**self._public(k,a),"recorded":"result" in a} if ALL_INDEX[a["item"]]["stage"]=="E" else self._public(k,a) for k,a in s["attempts"].items() if "result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed"))),None)
         return self._run(learner,run)
     def start(self,learner,family="F08",exam=False):
         def run(s):
+            self._guard_cumulative(s)
             records=s["attempts"]
             for key,a in records.items():
                 if "result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed")):
@@ -134,6 +139,8 @@ class Store(SessionStore):
             if len(records)>=100 or (view["status"]!="COMPLETE" if exam else view["status"]!="IN_PROGRESS"):
                 raise ValueError("route locked, complete, exhausted or attempt limit")
             used={a["item"] for a in records.values() if ALL_INDEX[a["item"]]["stage"] not in ("A","B")}
+            if exam:
+                used |= self._cumulative_used(s)
             stage="E" if exam else view["stage"]
             i=next((i for i in POOLS[family] if i["stage"]==stage and i["id"] not in used),None)
             if i is None:
@@ -149,6 +156,7 @@ class Store(SessionStore):
         if family not in POOLS or stage not in ("A","B"):
             raise ValueError("unknown tutor activity")
         def run(s):
+            self._guard_cumulative(s)
             if self._view(s,family)["status"]=="LOCKED":
                 raise ValueError("prerequisite")
             records=s["attempts"]
@@ -172,6 +180,7 @@ class Store(SessionStore):
                 or len(exclusions)>16 or not all(isinstance(x,str) and len(x)<=256 for x in exclusions)):
             raise ValueError("invalid answer")
         def run(s):
+            self._guard_cumulative(s)
             records=s["attempts"]
             a=records[key]
             pending=next((k for k,v in records.items() if "result" not in v or (ALL_INDEX[v["item"]]["stage"]=="E" and not v.get("reviewed"))),None)
@@ -203,6 +212,7 @@ class Store(SessionStore):
 
     def finish_exam(self,learner,key):
         def run(s):
+            self._guard_cumulative(s)
             a=s["attempts"][key]
             if ALL_INDEX[a["item"]]["stage"]!="E" or "result" not in a:
                 raise ValueError("exam not recorded")
@@ -214,6 +224,157 @@ class Store(SessionStore):
 
     def exam_available(self,learner,family):
         def run(s):
-            used={a["item"] for a in s["attempts"].values()}
+            self._guard_cumulative(s)
+            used={a["item"] for a in s["attempts"].values()} | self._cumulative_used(s)
             return {"available":sum(i["stage"]=="E" and i["id"] not in used for i in POOLS[family])}
+        return self._run(learner,run)
+
+
+    @staticmethod
+    def _cumulative_active(s):
+        return next((k for k,e in s.get("cumulative_exams",{}).items() if "review" not in e),None)
+
+    @classmethod
+    def _guard_cumulative(cls,s):
+        if cls._cumulative_active(s):
+            raise ValueError("active cumulative exam boundary")
+
+    @staticmethod
+    def _cumulative_used(s):
+        # Reserve every selected item at start, including not-yet-displayed
+        # items. Never recycle a skipped or unfinished item.
+        return {a["item"] for e in s.get("cumulative_exams",{}).values() for a in e["questions"]}
+
+    @classmethod
+    def _cumulative_availability(cls,s):
+        used={a["item"] for a in s["attempts"].values()} | cls._cumulative_used(s)
+        counts={f:sum(i["stage"]=="E" and i["id"] not in used for i in pool) for f,pool in POOLS.items()}
+        complete=all(cls._view(s,f)["status"]=="COMPLETE" and mastery(s,f)=="MASTERED" for f in POOLS)
+        pending=any("result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed")) for a in s["attempts"].values())
+        return {"remaining_by_family":counts,"balanced_remaining":min(counts.values()),
+                "route_ready":complete,"individual_pending":pending}
+
+    @classmethod
+    def _cumulative_view(cls,s,key):
+        exam=s["cumulative_exams"][key]
+        if "review" in exam:
+            return {"exam_id":key,"status":"FINISHED","review":exam["review"]}
+        questions=exam["questions"]
+        n=sum("submission" in a for a in questions)
+        current=next((a for a in questions if "submission" not in a),None)
+        return {"exam_id":key,"status":"ACTIVE" if current else "READY_TO_FINISH",
+                "recorded":n,"maximum":len(questions),
+                "question":cls._public(current["key"],current) if current else None}
+
+    def cumulative_active(self,learner):
+        def run(s):
+            key=self._cumulative_active(s)
+            return self._cumulative_view(s,key) if key else None
+        return self._run(learner,run)
+
+    def cumulative_status(self,learner):
+        def run(s):
+            key=self._cumulative_active(s)
+            if key:return self._cumulative_view(s,key)
+            exams=s.get("cumulative_exams",{})
+            last=next(reversed(exams),None)
+            return {"status":"AVAILABLE",**self._cumulative_availability(s),
+                    "last_review":self._cumulative_view(s,last)["review"] if last else None}
+        return self._run(learner,run)
+
+    def cumulative_start(self,learner):
+        def run(s):
+            key=self._cumulative_active(s)
+            if key:return self._cumulative_view(s,key)
+            available=self._cumulative_availability(s)
+            if not available["route_ready"] or available["individual_pending"] or not available["balanced_remaining"]:
+                raise ValueError("route incomplete, individual attempt pending or balanced bank exhausted")
+            used={a["item"] for a in s["attempts"].values()} | self._cumulative_used(s)
+            rng=secrets.SystemRandom()
+            questions=[]
+            for f,pool in POOLS.items():
+                i=rng.choice([i for i in pool if i["stage"]=="E" and i["id"] not in used])
+                order=list(range(3));rng.shuffle(order)
+                questions.append({"key":uuid4().hex,"item":i["id"],"order":order})
+            rng.shuffle(questions)
+            key=uuid4().hex
+            s.setdefault("cumulative_exams",{})[key]={"questions":questions}
+            return self._cumulative_view(s,key)
+        return self._run(learner,run)
+
+    @staticmethod
+    def _cumulative_submission(item,answer):
+        # Validate only transport and shape; no mathematical oracle before
+        # finalization (including malformed expressions). No correctness signal.
+        if answer=={"skip":True}:
+            return {"skip":True}
+        if not isinstance(answer,dict):
+            raise ValueError("answer object")
+        family=family_of(item)
+        keys={"exclusions","reason"}
+        if family!="F08":keys|={"numerator","denominator"}
+        if family=="F10":keys.add("lcd")
+        if set(answer)!=keys:raise ValueError("answer fields")
+        reason=answer["reason"];ex=answer["exclusions"]
+        if type(reason) is not int or not 0<=reason<3:
+            raise ValueError("reason")
+        if not isinstance(ex,list) or len(ex)>16 or not all(isinstance(v,str) and len(v)<=256 for v in ex):
+            raise ValueError("exclusions")
+        if family in ("F12","F13") and ex:
+            raise ValueError("radical exclusions")
+        if family=="F12" and answer["denominator"]!="1":
+            raise ValueError("single expression required")
+        for k in keys-{"reason","exclusions"}:
+            if not isinstance(answer[k],str) or len(answer[k])>256:
+                raise ValueError("bounded text")
+        return dict(answer)
+
+    def cumulative_submit(self,learner,exam_id,attempt_id,answer):
+        def run(s):
+            if self._cumulative_active(s)!=exam_id:
+                raise ValueError("active cumulative exam required")
+            questions=s["cumulative_exams"][exam_id]["questions"]
+            a=next((a for a in questions if a["key"]==attempt_id),None)
+            if a is None:raise ValueError("unknown question")
+            submission=self._cumulative_submission(a["item"],answer)
+            if "submission" in a:
+                if a["submission"]!=submission:raise ValueError("conflicting replay")
+                return self._cumulative_view(s,exam_id)
+            if a is not next(q for q in questions if "submission" not in q):
+                raise ValueError("question order")
+            a["submission"]=submission
+            return self._cumulative_view(s,exam_id)
+        return self._run(learner,run)
+
+    def cumulative_finish(self,learner,exam_id):
+        def run(s):
+            exam=s.get("cumulative_exams",{})[exam_id]
+            active=self._cumulative_active(s)
+            if active not in (None,exam_id):
+                raise ValueError("active exam boundary")
+            if "review" in exam:return self._cumulative_view(s,exam_id)
+            if any("submission" not in a for a in exam["questions"]):
+                raise ValueError("incomplete cumulative exam")
+            reviews=[]
+            for a in exam["questions"]:
+                item=ALL_INDEX[a["item"]]
+                sub=a["submission"]
+                if sub.get("skip") is True:
+                    outcome="SKIPPED"
+                else:
+                    result=assess(a["item"],sub["exclusions"],a["order"][sub["reason"]],
+                                  sub.get("numerator"),sub.get("denominator"),sub.get("lcd"))
+                    outcome=("CORRECT" if result["accepted"] else "INCORRECT") if result["status"]=="ASSESSED" else ("INCONCLUSIVE" if result["status"]=="RETRY" else "INVALID_INPUT")
+                reviews.append({"item_id":a["item"],"family":family_of(a["item"]),
+                                "expression":item["expression"],"prompt":item["prompt"],"outcome":outcome,
+                                "submission":sub,"choices":[item["choices"][i] for i in a["order"]],
+                                "correct_reason":a["order"].index(item["correct_reason"]),
+                                "expected":item["expected"],"expected_lcd":item.get("expected_lcd"),
+                                "feedback":item["feedback"],"eligible_evidence":False})
+            score=sum(r["outcome"]=="CORRECT" for r in reviews)
+            uncertain=sum(r["outcome"]=="INCONCLUSIVE" for r in reviews)
+            exam["review"]={"exam_id":exam_id,"maximum":len(reviews),"score":score,
+                            "score_upper_bound":score+uncertain,"inconclusive":uncertain,
+                            "reviews":reviews,"eligible_evidence":False}
+            return self._cumulative_view(s,exam_id)
         return self._run(learner,run)

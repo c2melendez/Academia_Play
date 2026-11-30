@@ -3577,7 +3577,9 @@
         "test_mm110_m2_f10_f11",
         "test_m2_f10_f11_browser",
         "test_mm110_m2_f12_f13",
-        "test_m2_f12_f13_browser"
+        "test_m2_f12_f13_browser",
+        "test_mm110_m2_cumulative",
+        "test_m2_cumulative_browser"
       ],
       "status": "IN_PROGRESS"
     }
