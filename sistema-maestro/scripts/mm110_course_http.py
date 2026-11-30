@@ -1,0 +1,193 @@
+"""Integrated local MM110 course entry. Reuse the three existing pilots.
+
+One opaque local cookie and database; no migration or merge of standalone
+browser identities. HTTPServer serializes requests; run this server alone
+against its local database. No public binding, institutional auth or deployment.
+"""
+import argparse
+import json
+import re
+from contextlib import closing
+from http.cookies import SimpleCookie
+from http.server import HTTPServer
+from pathlib import Path
+from mm110_f01_http import Handler as F01Handler
+from mm110_f01_store import Store as F01Store
+from mm110_m1_http import Handler as M1Handler
+from mm110_m1_store import Store as M1Store
+from mm110_m2_f08_http import Handler as M2Handler, PAGE, CUMULATIVE_PAGE
+from mm110_m2_f08 import Store as M2Store, POOLS
+from mm110_pilot_page import render_pilot_page
+
+HUB=PAGE.with_name("mm110_course.html")
+FAMILIES=("F02","F03","F04","F05","F06","F07")
+MODULE_PAGES={"M0":"/f01","M1":"/m1","M2":"/m2-f08"}
+SESSION_PATHS={"/api/mm110/session","/api/f01/session","/api/m1/session","/api/f08/session"}
+REVISION="mm110-local-course-access-r1"
+
+class Course:
+    def __init__(self,path):
+        self.f01=F01Store(path)
+        self.m1=M1Store(path)
+        self.m2=M2Store(path)
+        with closing(self.m1.connect()) as db:
+            db.execute("CREATE TABLE IF NOT EXISTS mm110_access (learner TEXT NOT NULL, module TEXT NOT NULL, revision TEXT NOT NULL, PRIMARY KEY(learner,module))")
+
+    def active_module(self,learner):
+        # Existing exam/attempt boundaries are the authority. Do not expose
+        # cross-module results while an examination or autonomous item is open.
+        if self.f01.active_exam_set(learner) or self.f01.pending_individual_exams(learner):
+            return "M0"
+        if self.m1.active_exam(learner) or self.m1.reserved_active(learner):
+            return "M1"
+        if self.m2.cumulative_active(learner) or self.m2.active(learner):
+            return "M2"
+        return None
+
+    def status(self,learner):
+        active=self.active_module(learner)
+        if active:return {"active_module":active,"resume":MODULE_PAGES[active]}
+        f01=self.f01.snapshot(learner)
+        m0_ready=bool(f01["access_grants"])
+        m1={f:self.m1.reserved_progress(learner,f) for f in FAMILIES}
+        m1_complete=all(v["status"]=="EVIDENCE_COLLECTED" and v["mastery"]=="MASTERED" for v in m1.values())
+        # Append-only grants; estimates are never promoted by the access record.
+        with closing(self.m1.connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            if m0_ready:
+                db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M1",REVISION))
+            if m0_ready and m1_complete:
+                db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M2",REVISION))
+            grants={row[0] for row in db.execute("SELECT module FROM mm110_access WHERE learner=? AND revision=?",(learner,REVISION))}
+            db.commit()
+        m2={f:self.m2.progress(learner,f) for f in POOLS}
+        return {"active_module":None,"modules":{
+            "M0":{"access":"AVAILABLE","mastery":f01["mastery_estimate"],"completed":int(m0_ready),"maximum":1},
+            "M1":{"access":"AVAILABLE" if "M1" in grants else "LOCKED","completed":sum(v["status"]=="EVIDENCE_COLLECTED" and v["mastery"]=="MASTERED" for v in m1.values()),"maximum":len(FAMILIES)},
+            "M2":{"access":"AVAILABLE" if "M2" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m2.values()),"maximum":len(POOLS)}},
+            "authority":"LOCAL_PROGRESS_ONLY"}
+
+    def permitted(self,learner,module,path):
+        active=self.active_module(learner)
+        if active:return active==module
+        if module=="M0":return True
+        # Formative support remains accessible without granting route credit.
+        if module=="M1" and path in ("/api/m1/predict","/api/m1/assess"):return True
+        if module=="M2" and path.endswith("/tutor-start"):return True
+        return self.status(learner)["modules"][module]["access"]=="AVAILABLE"
+
+class Handler(M2Handler,F01Handler):
+    session_cookie="mm110"
+
+    def learner(self):
+        cookie=SimpleCookie()
+        cookie.load(self.headers.get("Cookie",""))
+        token=cookie.get(self.session_cookie)
+        return self.server.course.m2.learner_for_token(token.value) if token else None
+
+    def _learner(self):
+        return self.learner()
+
+    def _send(self,status,payload,cookie=None):
+        return self.send_data(status,payload,token=cookie)
+
+    def _redirect(self,path):
+        self.send_response(303)
+        self.send_header("Location",path)
+        self.send_header("Cache-Control","no-store")
+        self.send_header("Content-Length","0")
+        self.end_headers()
+
+    def _module(self):
+        if self.path=="/f01" or self.path.startswith("/api/f01/") and self.path not in ("/api/f01/session",):
+            return "M0"
+        if self.path=="/m1" or self.path.startswith("/api/m1/"):return "M1"
+        if re.fullmatch(r"/m2-(?:f0[89]|f1[0-3]|exam)",self.path) or re.match(r"^/api/(?:f0[89]|f1[0-3]|m2-exam)/",self.path):return "M2"
+        return None
+
+    def _page(self,module,learner):
+        course=self.server.course
+        active=course.active_module(learner) if learner else None
+        if active and active!=module:return self._redirect(MODULE_PAGES[active])
+        if module=="M2" and learner and course.m2.cumulative_active(learner) and self.path!="/m2-exam":
+            return self._redirect("/m2-exam")
+        raw=render_pilot_page("mm110_f01.html") if module=="M0" else render_pilot_page("mm110_m1.html") if module=="M1" else (CUMULATIVE_PAGE if self.path=="/m2-exam" else PAGE).read_bytes()
+        # One shared entry link in the trusted local templates. No student data.
+        banner=b'<nav aria-label="Curso MM-110" style="padding:0.75rem;background:white;color:#142438"><a style="color:#174c7c" href="/">Volver al curso MM-110</a></nav>'
+        if learner and not active and module!="M0" and course.status(learner)["modules"][module]["access"]=="LOCKED":
+            banner+=b'<p role="status" style="padding:0.75rem">Ruta y examen bloqueados hasta completar los prerrequisitos. El repaso voluntario sigue disponible.</p>'
+        return self.send_data(200,raw.replace(b"<body>",b"<body>"+banner,1),"text/html")
+
+    def _delegate(self,module,method):
+        # Only one request at a time; native handlers retain their full
+        # validation and store-level first-exposure controls.
+        self.server.store={"M0":self.server.course.f01,"M1":self.server.course.m1,"M2":self.server.course.m2}[module]
+        handler={"M0":F01Handler,"M1":M1Handler,"M2":M2Handler}[module]
+        try:return getattr(handler,method)(self)
+        finally:self.server.store=self.server.course.m2
+
+    def do_GET(self):
+        if not self.host_ok():return self.send_data(403,{"error":"host"})
+        if self.path=="/":return self.send_data(200,HUB.read_bytes(),"text/html")
+        learner=self.learner()
+        if self.path=="/api/mm110/status":
+            return self.send_data(200,self.server.course.status(learner)) if learner else self.send_data(401,{"error":"session required"})
+        module=self._module()
+        if not module:return self.send_data(404,{"error":"not found"})
+        if not self.path.startswith("/api/"):return self._page(module,learner)
+        if not learner:return self.send_data(401,{"error":"session required"})
+        active=self.server.course.active_module(learner)
+        if active and active!=module:return self.send_data(403,{"error":"active module boundary"})
+        return self._delegate(module,"do_GET")
+
+    def _session(self):
+        if self.headers.get_content_type()!="application/json":return self.send_data(415,{"error":"JSON required"})
+        try:
+            lengths=self.headers.get_all("Content-Length",[])
+            if len(lengths)!=1 or self.headers.get("Transfer-Encoding") is not None:raise ValueError("framing")
+            n=int(lengths[0])
+            if not 0<n<=4096:raise ValueError("length")
+            raw=self.rfile.read(n)
+            if len(raw)!=n or json.loads(raw)!={}:raise ValueError("body")
+        except (ValueError,TypeError,OverflowError,RecursionError):
+            return self.send_data(400,{"error":"invalid request"})
+        if self.learner():return self.send_data(200,{"status":"session active"})
+        token=self.server.course.m2.create_token()
+        return self.send_data(201,{"status":"session active"},token=token) if token else self.send_data(503,{"error":"session limit"})
+
+    def do_POST(self):
+        origin="http://127.0.0.1:"+str(self.server.server_port)
+        if not self.host_ok() or self.headers.get_all("Origin",[])!=[origin]:
+            return self.send_data(403,{"error":"origin"})
+        if self.path in SESSION_PATHS:return self._session()
+        module=self._module()
+        if not module or not self.path.startswith("/api/"):return self.send_data(404,{"error":"not found"})
+        learner=self.learner()
+        if not learner:return self.send_data(401,{"error":"session required"})
+        course=self.server.course
+        active=course.active_module(learner)
+        if active and active!=module:return self.send_data(403,{"error":"active module boundary"})
+        # Allow submission of an already started voluntary tutor item in M2.
+        # With no active item, the existing native store also rejects bogus IDs.
+        if not course.permitted(learner,module,self.path):
+            return self.send_data(403,{"error":"module prerequisite"})
+        return self._delegate(module,"do_POST")
+
+class Server(HTTPServer):
+    def __init__(self,address,path):
+        if address[0]!="127.0.0.1":raise ValueError("loopback only")
+        self.course=Course(path)
+        self.store=self.course.m2
+        self.staging_origin=None
+        self.staging_access=None
+        self.commit_sha=None
+        super().__init__(address,Handler)
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--db",required=True)
+    p.add_argument("--port",type=int,default=8768)
+    args=p.parse_args()
+    with Server(("127.0.0.1",args.port),args.db) as server:
+        print("MM110 local course:",server.server_port,flush=True)
+        server.serve_forever()

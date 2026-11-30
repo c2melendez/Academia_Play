@@ -1,0 +1,96 @@
+"""HTTP course integration: authentic prior evidence, opaque shared cookie, barriers."""
+import json,sys,tempfile,threading,unittest
+from pathlib import Path
+from urllib.request import build_opener,HTTPCookieProcessor,Request
+from urllib.error import HTTPError
+from http.cookiejar import CookieJar
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from mm110_course_http import Server,FAMILIES
+from test_mm110_f01_transfer import PRE,TRANSFER
+from test_mm110_m1_bank import CASES
+from test_mm110_m1_reserved import key_for
+from test_mm110_m2_cumulative import complete
+
+class CourseTests(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
+        self.path=Path(tmp.name)/"course.sqlite"
+        self.server=Server(("127.0.0.1",0),self.path)
+        thread=threading.Thread(target=self.server.serve_forever,daemon=True);thread.start()
+        def stop():
+            self.server.shutdown();self.server.server_close();thread.join(timeout=5)
+        self.addCleanup(stop)
+        self.url="http://127.0.0.1:"+str(self.server.server_port)
+        self.jar=CookieJar();self.opener=build_opener(HTTPCookieProcessor(self.jar))
+    def req(self,path,data=None,expected=200,opener=None):
+        q=Request(self.url+path,data=None if data is None else json.dumps(data).encode(),
+                  headers={"Content-Type":"application/json","Origin":self.url})
+        try:
+            with (opener or self.opener).open(q,timeout=20) as r:
+                self.assertEqual(r.status,expected)
+                return json.loads(r.read())
+        except HTTPError as exc:
+            self.assertEqual(exc.code,expected)
+            return json.loads(exc.read())
+    def test_identity_and_real_prerequisites(self):
+        self.req("/api/mm110/session",{},201)
+        token=next(c.value for c in self.jar if c.name=="mm110")
+        learner=self.server.course.m2.learner_for_token(token)
+        self.assertIsNotNone(learner)
+        for path in ("/api/f01/session","/api/m1/session","/api/f08/session"):
+            self.req(path,{})
+            self.assertEqual([token],[c.value for c in self.jar])
+        state=self.req("/api/mm110/status")["modules"]
+        self.assertEqual(state["M1"]["access"],"LOCKED")
+        self.assertEqual(state["M2"]["access"],"LOCKED")
+        self.req("/api/m1/guided/start",{"family":"F03","item_id":"m1-f03-a-1"},403)
+        self.req("/api/f08/start",{},403)
+        self.req("/api/m2-exam/start",{},403)
+        # Voluntary tutor is available but cannot advance M1/M2 routes.
+        r=self.req("/api/m1/assess",{"item_id":"m1-f03-a-1","answer":"5x^2","reason_choice":0})
+        self.assertFalse(r["eligible_evidence"])
+        a=self.req("/api/f08/tutor-start",{"stage":"A"})
+        self.assertTrue(a["tutor"])
+        self.req("/api/f01/guided/start",{"item_id":PRE[0][0]},403)
+        reason=a["choices"].index("El denominador vale cero")
+        r=self.req("/api/f08/submit",{"attempt_id":a["attempt_id"],"exclusions":["7"],"reason":reason})
+        self.assertEqual(r["progress"]["completed"],0)
+        for item,answer,reason in PRE+[TRANSFER[0][:3]]:
+            a=self.req("/api/f01/guided/start",{"item_id":item})
+            self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":answer,"reason_choice":reason})["accepted"])
+        self.assertTrue(self.req("/api/f01/progress")["access_granted"])
+        self.assertEqual(self.req("/api/mm110/status")["modules"]["M1"]["access"],"AVAILABLE")
+        cases={i:(a,k) for i,a,k in CASES}
+        for f in FAMILIES:
+            for stage,n in (("a",1),("b",2),("c",3),("c",4),("t",5)):
+                item=f"m1-{f.lower()}-{stage}-{n}"
+                answer,reason=cases[item]
+                a=self.req("/api/m1/guided/start",{"family":f,"item_id":item})
+                self.assertTrue(self.req("/api/m1/submit",{"attempt_id":a["attempt_id"],"answer":answer,"reason_choice":reason})["accepted"])
+            for _ in range(3):
+                a=self.req("/api/m1/reserved/start",{"family":f})
+                self.req("/api/f08/start",{},403)
+                correct,_,reason=key_for(a)
+                self.assertTrue(self.req("/api/m1/reserved/submit",{"attempt_id":a["attempt_id"],"answer":correct,"reason_choice":reason})["eligible_evidence"])
+        state=self.req("/api/mm110/status")
+        self.assertEqual(state["modules"]["M1"]["completed"],6)
+        self.assertEqual(state["modules"]["M2"]["access"],"AVAILABLE")
+        self.assertEqual(self.req("/api/f08/start",{})["id"],"m2-f08-a")
+        self.assertEqual(self.req("/api/mm110/status")["active_module"],"M2")
+        self.req("/api/m1/catalog",expected=403)
+        # A different authenticated browser cannot see this learner's grant.
+        other=build_opener(HTTPCookieProcessor(CookieJar()))
+        self.req("/api/mm110/session",{},201,other)
+        self.assertEqual(self.req("/api/mm110/status",opener=other)["modules"]["M1"]["access"],"LOCKED")
+        from mm110_course_http import Course
+        self.assertEqual(Course(self.path).status(learner)["active_module"],"M2")
+    def test_exam_barrier(self):
+        self.req("/api/mm110/session",{},201)
+        # Existing F01 exam is started by actual HTTP route.
+        a=self.req("/api/f01/exam/set/start",{})
+        self.assertIsNotNone(a)
+        self.assertEqual(self.req("/api/mm110/status")["active_module"],"M0")
+        self.req("/api/m1/catalog",expected=403)
+        self.req("/api/m2-exam/status",expected=403)
+        self.req("/api/f08/tutor-start",{"stage":"A"},403)

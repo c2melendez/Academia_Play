@@ -3527,7 +3527,9 @@
         "test-f01-oracle",
         "test-f01-transfer",
         "test-f01-progress",
-        "test-f01-accessibility"
+        "test-f01-accessibility",
+        "test_mm110_course",
+        "test_mm110_course_browser"
       ],
       "status": "IN_PROGRESS"
     },
@@ -3550,7 +3552,9 @@
         "test_mm110_m1_reserved",
         "test_mm110_m1_store",
         "test_m1_browser",
-        "test_mm110_manifest"
+        "test_mm110_manifest",
+        "test_mm110_course",
+        "test_mm110_course_browser"
       ],
       "status": "IN_PROGRESS"
     },
@@ -3579,7 +3583,9 @@
         "test_mm110_m2_f12_f13",
         "test_m2_f12_f13_browser",
         "test_mm110_m2_cumulative",
-        "test_m2_cumulative_browser"
+        "test_m2_cumulative_browser",
+        "test_mm110_course",
+        "test_mm110_course_browser"
       ],
       "status": "IN_PROGRESS"
     }

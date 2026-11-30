@@ -51,7 +51,7 @@
     "CI 5983c3d4d851721c5c2136fd528fce00812d1ab5 checkout 60191ac9ef0013c352d7a5d6885d53ff6efd21ce: 499 contratos 46285164097, 38 Chromium 46285164110, 5 PostgreSQL 46285164054 SUCCESS; logs revisados.",
     "CI 418aebfc9a58ca1c184a6e7bca8716275b37f196 checkout 96456707cd3112798a9d5b5c24c92ca5f962e895: 502 contratos 46286125184, 39 Chromium 46286125272, 5 PostgreSQL 46286125193, SUCCESS (evidencia previa revisada)."
   ],
-  "next_action": "Verificar simulacro acumulativo M2: seis familias balanceadas, banco de examen compartido sin reexposición, evaluación diferida, barreras de acceso e idempotencia; corregir fallos. Continuar integración de identidad y prerrequisitos M0/M1/M2 y cobertura complementaria; M3 diseño pendiente. 258 variantes, 13 objetivos, macro UNKNOWN. Sin publicación/BD ni cierre académico.",
+  "next_action": "Verificar CI de simulacro acumulativo y punto de entrada local unificado M0/M1/M2: cookie compartida, grants permanentes, rutas bloqueadas por evidencia real, repaso voluntario y barreras intermodulares; sin importación automática de sesiones piloto anteriores. Después cobertura complementaria M2 y diseño M3. 258 variantes, 13 objetivos; macro UNKNOWN; no cierre, publicación ni BD remota.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
