@@ -17,8 +17,14 @@ class Handler(BaseHandler):
             return self.send_data(200,CUMULATIVE_PAGE.read_bytes(),"text/html")
         if self.path in ("/","/m2-f08","/m2-f09","/m2-f10","/m2-f11","/m2-f12","/m2-f13"):
             learner=self.learner()
-            page=CUMULATIVE_PAGE if learner and self.server.store.cumulative_active(learner) else PAGE
-            return self.send_data(200,page.read_bytes(),"text/html")
+            if learner and self.server.store.cumulative_active(learner):
+                self.send_response(303)
+                self.send_header("Location","/m2-exam")
+                self.send_header("Cache-Control","no-store")
+                self.send_header("Content-Length","0")
+                self.end_headers()
+                return
+            return self.send_data(200,PAGE.read_bytes(),"text/html")
         learner=self.learner()
         if not learner:
             return self.send_data(401,{"error":"session required"})

@@ -99,12 +99,12 @@ class CumulativeM2Tests(unittest.TestCase):
         for _ in range(6):
             a=v["question"];answer=answer_for(a)
             if a["family"]=="F09":answer["numerator"]="x^99"
-            elif a["family"]=="F12":answer["numerator"]="!"
+            elif a["family"]=="F13":answer["denominator"]="0"
             elif a["family"]=="F08":answer["reason"]=(answer["reason"]+1)%3
             v=self.s.cumulative_submit("u",v["exam_id"],a["attempt_id"],answer)
         r=self.s.cumulative_finish("u",v["exam_id"])["review"]
         by={x["family"]:x["outcome"] for x in r["reviews"]}
         self.assertEqual(by["F09"],"INCONCLUSIVE")
-        self.assertEqual(by["F12"],"INVALID_INPUT")
+        self.assertEqual(by["F13"],"INVALID_INPUT")
         self.assertEqual(by["F08"],"INCORRECT")
         self.assertEqual((r["score"],r["score_upper_bound"],r["inconclusive"]),(3,4,1))

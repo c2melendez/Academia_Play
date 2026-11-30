@@ -35,6 +35,7 @@ class CumulativeM2Browser(unittest.TestCase):
                     axe("active")
                     active=page.evaluate("async()=>await(await fetch('/api/m2-exam/status')).json()")
                     page.goto(url+"/m2-f08")
+                    expect(page).to_have_url(url+"/m2-exam")
                     expect(page.locator("#question-title")).to_contain_text("Pregunta 1")
                     self.assertEqual(active,page.evaluate("async()=>await(await fetch('/api/m2-exam/status')).json()"))
                     self.assertEqual(403,page.evaluate("async()=> (await fetch('/api/f08/progress')).status"))
