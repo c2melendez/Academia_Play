@@ -61,11 +61,11 @@ class CourseTests(unittest.TestCase):
             self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":answer,"reason_choice":reason})["accepted"])
         self.assertTrue(self.req("/api/f01/progress")["access_granted"])
         self.assertEqual(self.req("/api/mm110/status")["modules"]["M1"]["access"],"AVAILABLE")
-        cases={i:(a,k) for i,a,k in CASES}
+        cases={i:a for i,a,_ in CASES}
         for f in FAMILIES:
-            for stage,n in (("a",1),("b",2),("c",3),("c",4),("t",5)):
+            for stage,n,reason in (("a",1,0),("b",2,1),("c",3,2),("c",4,0),("t",5,1)):
                 item=f"m1-{f.lower()}-{stage}-{n}"
-                answer,reason=cases[item]
+                answer=cases[item]
                 a=self.req("/api/m1/guided/start",{"family":f,"item_id":item})
                 self.assertTrue(self.req("/api/m1/submit",{"attempt_id":a["attempt_id"],"answer":answer,"reason_choice":reason})["accepted"])
             for _ in range(3):
