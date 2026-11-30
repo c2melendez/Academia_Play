@@ -29,3 +29,19 @@ class RunnerEvidenceTests(unittest.TestCase):
         r={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,"status":"in_progress","created_at":"2026-11-30T00:00:00Z"}
         o=observe_play(SHA,lambda *args:{"total_count":1,"workflow_runs":[r]},lambda *args:self.fail("no fetch"))
         self.assertEqual(o["status"],"CURRENT_RUN_PENDING")
+
+    def test_before_and_after_ordinals_are_not_comparable(self):
+        r,v=self.fixture(False)
+        rows=r["stages"]
+        origin=rows.pop(3)
+        rows.insert(1,origin)
+        before=inspect_primary(r,v,SHA,False)
+        after=inspect_primary(*self.fixture(True),SHA,True)
+        self.assertEqual(compare_primary(before,after)["removed_invocations"],1)
+        r,v=self.fixture(True)
+        rows=r["stages"]
+        origin,alias=rows[3:5]
+        del rows[3:5]
+        rows[1:1]=[origin,alias]
+        wrong=inspect_primary(r,v,SHA,True)
+        with self.assertRaises(ValueError):compare_primary(before,wrong)

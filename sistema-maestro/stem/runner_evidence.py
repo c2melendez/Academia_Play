@@ -35,7 +35,7 @@ def compare_primary(before,after):
     need(before["commands"]==after["commands"],"obligation commands changed")
     need([x for x in before["order"] if x not in (ORIGIN,ALIAS)]==[x for x in after["order"] if x not in (ORIGIN,ALIAS)],"independent obligations reordered")
     need(before["order"].index("build")<before["order"].index(ORIGIN) and after["order"].index("build")<after["order"].index(ORIGIN),"build no longer precedes regression")
-    need(before["order"].index("inventario_por_item_y_calidad")<after["order"].index(ORIGIN),"regression not after intervening checks")
+    need(after["order"].index("inventario_por_item_y_calidad")<after["order"].index(ORIGIN),"regression not after intervening checks")
     return {"obligations":31,"before_executions":31,"after_executions":30,"removed_invocations":1,
             "before_vitest_seconds":before["vitest_seconds"],"after_vitest_seconds":after["vitest_seconds"],
             "causal_saved_seconds":None,"scope":"M0_INTERNAL_VITEST_ONLY","reuse_authorized":False}
