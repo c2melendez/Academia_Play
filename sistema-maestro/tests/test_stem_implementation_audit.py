@@ -1,0 +1,53 @@
+import base64
+import hashlib
+import sys
+import unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
+from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text
+
+A="a"*40
+B="b"*40
+def blob(s):
+    raw=s.encode()
+    return {"sha":hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest(),
+            "encoding":"base64","content":base64.b64encode(raw).decode()}
+
+class ImplementationAuditTests(unittest.TestCase):
+    def test_complete_matrix_and_no_closure_by_filename(self):
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        self.assertEqual(sum(summarize_cells(rows).values()),40)
+        self.assertEqual(summarize_cells(rows)["IMPLEMENTADO"],0)
+        with self.assertRaises(ValueError):summarize_cells(rows[:-1])
+        with self.assertRaises(ValueError):summarize_cells(rows[:-1]+[rows[0]])
+
+    def test_missing_pilot_vs_unverified_consolidation_and_active_campaign(self):
+        p=derive_cell("PLUS",2,(),{"PLUS":{}},None,None,{},A)
+        self.assertEqual(p["state"],"PENDIENTE")
+        q=derive_cell("AP",4,(),{"AP":{}},None,None,{},A)
+        self.assertEqual(q["state"],"NO_VERIFICADO")
+        r=derive_cell("PLUS",2,(),{"PLUS":{}},None,None,{"status":"CURRENT_CAMPAIGN_PENDING","current_base":A},A)
+        self.assertEqual(r["state"],"EN_VALIDACION")
+        self.assertFalse(r["closure_authorized"])
+
+    def test_policy_content_drift_not_silently_accepted(self):
+        url="https://github.com/c2melendez/Academia_Play/blob/"+B+"/"
+        entry="Enmienda STEM-08 v1.2\n"+url+MASTER+"\n"+url+PACE
+        canonical={MASTER:blob("v1.2")["sha"],PACE:blob("pace")["sha"]}
+        def get(repo,path):
+            if path.startswith("contents/qa/certification/CONTINUATION_PROMPT.md"):return blob(entry)
+            if path.startswith("contents/"+MASTER):return blob("v1.1")
+            if path.startswith("contents/"+PACE):return blob("pace")
+            if path.startswith("compare/"):return {"merge_base_commit":{"sha":B}}
+            raise AssertionError(path)
+        result=policy_check(get,"LITE",REPOS["LITE"],A,A,canonical)
+        self.assertFalse(result["content_compatible"])
+        self.assertEqual(result["links"][MASTER]["status"],"STALE_OR_DIFFERENT_CONTENT")
+        self.assertEqual(result["links"][PACE]["status"],"COMPATIBLE_CONTENT")
+
+    def test_tampered_blob_and_truncated_tree_rejected(self):
+        with self.assertRaises(ValueError):read_text(lambda *args:dict(blob("x"),sha=A),REPOS["AP"],A,MASTER)
+        def get(repo,path):
+            if path.startswith("git/commits/"):return {"sha":A,"tree":{"sha":B}}
+            return {"sha":B,"truncated":True,"tree":[]}
+        with self.assertRaises(ValueError):tree_at(get,REPOS["AP"],A)

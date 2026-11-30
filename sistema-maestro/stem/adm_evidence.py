@@ -35,7 +35,7 @@ def hash_json(x):
 SCI_REPOS=("c2melendez/precision-lab-lite","c2melendez/precision-lab-plus")
 
 def get_bytes(repo,path):
-    need(repo in WORKFLOWS or repo in SCI_REPOS,"unknown repository")
+    need(repo in WORKFLOWS or repo in SCI_REPOS or repo=="c2melendez/Academia_Play","unknown repository")
     request=urllib.request.Request("https://api.github.com/repos/"+repo+("/"+path if path else ""),headers={"Accept":"application/vnd.github+json","User-Agent":"stem-adm-observer","X-GitHub-Api-Version":"2022-11-28"})
     token=os.environ.get("GITHUB_TOKEN")
     if token:

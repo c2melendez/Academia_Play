@@ -53,7 +53,7 @@ jobs:
         if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python sistema-maestro/scripts/branch_continuity.py
+        run: python sistema-maestro/scripts/branch_continuity.py | tee stem-branch-observation.json
       - name: Observe ADM artifact evidence without repeating certification
         if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
@@ -118,4 +118,22 @@ jobs:
         with:
           name: stem-s19-recovery
           path: stem-s19-recovery.json
+          retention-days: 30
+      - name: Reconcile transversal STEM implementation without granting PASS
+        if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/implementation_audit.py > stem-implementation-audit.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-implementation-audit.json"))
+          print("STEM_IMPLEMENTATION_AUDIT "+json.dumps({"heads":r["heads"],"counts":r["counts"],"errors":r["errors"],"policy_checks":r["policy_checks"],"cells":[{k:c[k] for k in ("repository","stem","state","missing_paths","next_action")} for c in r["cells"]]},ensure_ascii=False))
+          PY
+      - name: Preserve transversal audit
+        if: ${{ always() && hashFiles('stem-implementation-audit.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-implementation-audit
+          path: stem-implementation-audit.json
           retention-days: 30
