@@ -54,6 +54,7 @@ class CumulativeM2Tests(unittest.TestCase):
                 self.assertNotIn("correct_reason",a)
                 self.assertNotIn("feedback",a)
                 answer=answer_for(a)
+                with self.assertRaises(ValueError):self.s.cumulative_submit("u",key,a["attempt_id"],{"skip":1})
                 with self.assertRaises(ValueError):self.s.cumulative_submit("other",key,a["attempt_id"],answer)
                 with self.assertRaises(ValueError):self.s.start_tutor("u","F08","A")
                 with self.assertRaises(ValueError):self.s.start("u","F08",True)
@@ -80,7 +81,7 @@ class CumulativeM2Tests(unittest.TestCase):
         for f in POOLS:
             a=self.s.start("u",f,True)
             self.assertNotIn(a["id"],used)
-            self.assertEqual(solve(self.s,"u",a),{"status":"RECORDED"})
+            self.assertEqual(self.s.submit("u",a["attempt_id"],**answer_for(a)),{"status":"RECORDED"})
             self.s.finish_exam("u",a["attempt_id"])
         view=self.s.cumulative_start("u")
         for _ in range(6):

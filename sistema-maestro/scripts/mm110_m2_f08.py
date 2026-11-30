@@ -306,7 +306,7 @@ class Store(SessionStore):
     def _cumulative_submission(item,answer):
         # Validate only transport and shape; no mathematical oracle before
         # finalization (including malformed expressions). No correctness signal.
-        if answer=={"skip":True}:
+        if isinstance(answer,dict) and set(answer)=={"skip"} and answer["skip"] is True:
             return {"skip":True}
         if not isinstance(answer,dict):
             raise ValueError("answer object")
@@ -331,7 +331,8 @@ class Store(SessionStore):
 
     def cumulative_submit(self,learner,exam_id,attempt_id,answer):
         def run(s):
-            if self._cumulative_active(s)!=exam_id:
+            active=self._cumulative_active(s)
+            if not active or active!=exam_id:
                 raise ValueError("active cumulative exam required")
             questions=s["cumulative_exams"][exam_id]["questions"]
             a=next((a for a in questions if a["key"]==attempt_id),None)
