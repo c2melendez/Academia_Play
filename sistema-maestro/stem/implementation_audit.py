@@ -11,6 +11,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA
+from runner_evidence import observe_play
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
        "AP":"c2melendez/Academia_Play","PLAY":"c2melendez/desafio-gramatical","SIM":"c2melendez/academia-paa-phuma"}
@@ -245,14 +246,22 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         except Exception as exc:
             errors[member+"_HEAD"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
             heads.pop(member);trees.pop(member,None);policies.pop(member,None);runs.pop(member,None)
+    runner=observe_play(heads['PLAY'],get) if 'PLAY' in heads else {'status':'UNKNOWN'}
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
         for index in range(1,9):
-            cells.append(derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member)))
+            cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
+            if member=="PLAY" and index==4:
+                cell["evidence"]=runner
+                if runner.get("status")=="PRIMARY_EXECUTION_VERIFIED" and runner.get("head")==heads.get("PLAY") and not cell["missing_paths"]:
+                    cell["state"]="IMPLEMENTADO"
+                    cell["closure_authorized"]=True
+                    cell["next_action"]="Conservar verificación M0 y reevaluar ante cambios; otras suites independientes"
+            cells.append(cell)
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
-            "cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
+            "runner_evidence":runner,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":
