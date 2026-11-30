@@ -4,7 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text
+from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT
 
 A="a"*40
 B="b"*40
@@ -51,3 +51,31 @@ class ImplementationAuditTests(unittest.TestCase):
             if path.startswith("git/commits/"):return {"sha":A,"tree":{"sha":B}}
             return {"sha":B,"truncated":True,"tree":[]}
         with self.assertRaises(ValueError):tree_at(get,REPOS["AP"],A)
+
+    def test_license_absence_is_restriction_not_permission(self):
+        r=license_scope({"vendor/lib/LICENSE":A},{})
+        self.assertEqual(r["status"],"UNDECLARED_RESTRICTED")
+        self.assertFalse(r["redistribution_authorized"])
+        self.assertEqual(r["license_paths"],["vendor/lib/LICENSE"])
+        self.assertEqual(license_scope({"LICENSE":A},{"license":{"spdx_id":"MIT"}})["status"],"REVIEW_DECLARATION")
+
+    def test_contract_changed_entry_or_canonical_fails_closed(self):
+        policy={"entry_blob":REVIEWED_ENTRIES["LITE"],"entry":SCI_PROMPT,"content_compatible":True,"links":{}}
+        for canon,entry in ((dict(REVIEWED_CANONICAL,**{MASTER:A}),policy),
+                            (REVIEWED_CANONICAL,dict(policy,entry_blob=A)),
+                            (REVIEWED_CANONICAL,dict(policy,content_compatible=False))):
+            result=contract_review(lambda *args:self.fail("must reject before fetching"),"LITE",A,B,{},canon,entry,{})
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+            self.assertFalse(result["license"]["redistribution_authorized"])
+
+    def test_ap_contract_requires_real_curriculum_authority_and_exact_blob(self):
+        policy={"entry_blob":REVIEWED_ENTRIES["UNI"],"entry":PROMPT,"content_compatible":True,"links":{}}
+        result=contract_review(lambda *args:blob("changed"),"UNI",A,B,{},REVIEWED_CANONICAL,policy,{})
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertEqual(result["reason"],"local policy identity drift")
+
+    def test_unreviewed_license_does_not_grant_contract_closure(self):
+        policy={"entry_blob":REVIEWED_ENTRIES["PLAY"],"entry":PROMPT,"content_compatible":True,"links":{}}
+        result=contract_review(lambda *args:self.fail("must reject before fetching"),"PLAY",A,B,{"LICENSE":A},REVIEWED_CANONICAL,policy,{"license":{"spdx_id":"MIT"}})
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertFalse(result["license"]["redistribution_authorized"])
