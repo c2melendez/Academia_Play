@@ -1,7 +1,7 @@
 name: Academia Play — contract QA
 on:
   push:
-    branches: [main]
+    branches: [main, "stem/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
