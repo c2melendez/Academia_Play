@@ -8,7 +8,6 @@ from contextlib import closing
 from mm110_m1_store import Store as SessionStore
 from mm110_interval_checks import Interval,canonical,intersection,complement,parse as parse_interval
 from mm110_f01_oracle import normalize,add,mul
-from mm110_rational_checks import _remainder
 
 SPEC=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
 GROUPS={g["family"]:g for g in SPEC["groups"]}

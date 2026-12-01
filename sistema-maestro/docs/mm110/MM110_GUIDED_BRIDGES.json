@@ -6129,8 +6129,10 @@
       "prediction": {
         "prompt": "Predice la constante del factor común binomial x+k.",
         "expr": [
-          "poly_coef",
-          "x+2",
+          "division_coef",
+          "7x^3+14x^2",
+          "7x^2",
+          "q",
           0
         ]
       },

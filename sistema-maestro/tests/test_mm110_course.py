@@ -37,7 +37,9 @@ class CourseTests(unittest.TestCase):
         self.req("/api/mm110/bridges",expected=401)
         self.req("/api/mm110/session",{},201)
         before=self.req("/api/mm110/status")["modules"]
-        self.assertEqual(67,len(self.req("/api/mm110/bridges")))
+        bridges=self.req("/api/mm110/bridges")
+        self.assertEqual(75,len(bridges))
+        self.assertIn("F05-cubo",{b["family"] for b in bridges})
         a=self.req("/api/mm110/bridges/start",{"family":"F04"})
         self.assertEqual("PREDICT",a["phase"])
         self.assertNotIn("rows",a)
