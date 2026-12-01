@@ -26,7 +26,7 @@
     {
       "source_id": "swokowski-13",
       "kind": "TEXTBOOK",
-      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44; 2.1 pp.56–61 físicas 75–80; 2.3 pp.75–83 físicas 94–102; 2.5 pp.94–100 físicas 113–119; 2.2 pp.64–66 físicas 83–85; M4 §2.6–2.7 físicas 122–136 (impresas 103–117); M5 §3.1–3.3 físicas 145–148,153–158,167–178; M6 §3.4–3.5 físicas 183–191,199–209 (registro de diseño M6 r1)",
+      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44; 2.1 pp.56–61 físicas 75–80; 2.3 pp.75–83 físicas 94–102; 2.5 pp.94–100 físicas 113–119; 2.2 pp.64–66 físicas 83–85; M4 §2.6–2.7 físicas 122–136 (impresas 103–117); M5 §3.1–3.3 físicas 145–148,153–158,167–178; M6 §3.4–3.5 físicas 183–191,199–209 (registro de diseño M6 r1); M7 páginas físicas 214–216,218–219,247–253,257–259,264–268,276,284–294 (inspección textual del diseño M7 r1)",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "fd7e66c407e92cf18ea05dbce53c8e51a0bf8b57520ca7353dd0842f8a2d4b1a",
       "inspected_pages": [
@@ -117,7 +117,39 @@
         206,
         207,
         208,
-        209
+        209,
+        214,
+        215,
+        216,
+        218,
+        219,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        253,
+        257,
+        258,
+        259,
+        264,
+        265,
+        266,
+        267,
+        268,
+        276,
+        284,
+        285,
+        286,
+        287,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294
       ],
       "verification": "OPENED"
     },
@@ -142,7 +174,7 @@
     {
       "source_id": "larson-8",
       "kind": "TEXTBOOK",
-      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833; A49–A51 físicas 859–861; A52–A55 físicas 862–865; A51 y A56 físicas 861,866; A57–A58 físicas 867–868; M4 A.6 físicas 873–882 (A63–A72); M5 §1.1–1.3 físicas 12,14–16,23–27,34–40; M6 §1.4–1.7 físicas 49–57,65–70,76–80,83 (registro de diseño M6 r1)",
+      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833; A49–A51 físicas 859–861; A52–A55 físicas 862–865; A51 y A56 físicas 861,866; A57–A58 físicas 867–868; M4 A.6 físicas 873–882 (A63–A72); M5 §1.1–1.3 físicas 12,14–16,23–27,34–40; M6 §1.4–1.7 físicas 49–57,65–70,76–80,83 (registro de diseño M6 r1); M7 páginas físicas 130,132,134,140–142,145–146,154–156,169–170,184–191 (inspección textual del diseño M7 r1)",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
       "inspected_pages": [
@@ -183,10 +215,29 @@
         79,
         80,
         83,
+        130,
+        132,
+        134,
+        140,
+        141,
+        142,
+        145,
+        146,
         153,
         154,
+        155,
         156,
         157,
+        169,
+        170,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
         828,
         829,
         830,
@@ -275,7 +326,15 @@
         "mm110-f40",
         "mm110-f41",
         "mm110-f42",
-        "mm110-f43"
+        "mm110-f43",
+        "mm110-f44",
+        "mm110-f45",
+        "mm110-f46",
+        "mm110-f47",
+        "mm110-f48",
+        "mm110-f49",
+        "mm110-f50",
+        "mm110-f51"
       ],
       "route_ids": [
         "mm110-f01-route",
@@ -320,7 +379,15 @@
         "mm110-f40-route",
         "mm110-f41-route",
         "mm110-f42-route",
-        "mm110-f43-route"
+        "mm110-f43-route",
+        "mm110-f44-route",
+        "mm110-f45-route",
+        "mm110-f46-route",
+        "mm110-f47-route",
+        "mm110-f48-route",
+        "mm110-f49-route",
+        "mm110-f50-route",
+        "mm110-f51-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -1515,6 +1582,261 @@
       "misconception_ids": [
         "m6-f43-error"
       ]
+    },
+    {
+      "objective_id": "mm110-f44",
+      "course_id": "unah-mm110",
+      "description": "Determinar vértice, eje, rango, raíces y rango en intervalos.",
+      "prerequisite_ids": [
+        "mm110-f01",
+        "mm110-f43"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            214,
+            215,
+            216,
+            218,
+            219
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            130,
+            132,
+            134
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m7-f44-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f45",
+      "course_id": "unah-mm110",
+      "description": "Identificar grado efectivo, coeficiente principal, signos lejanos y cota de giros.",
+      "prerequisite_ids": [
+        "mm110-f44"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            247,
+            248,
+            249,
+            250
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            140,
+            141,
+            142
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m7-f45-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f46",
+      "course_id": "unah-mm110",
+      "description": "Verificar raíces, multiplicidades y candidatos racionales completos.",
+      "prerequisite_ids": [
+        "mm110-f45"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            257,
+            258,
+            259,
+            264,
+            265,
+            266,
+            267,
+            268
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            145,
+            146,
+            154,
+            155,
+            156,
+            169,
+            170
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m7-f46-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f47",
+      "course_id": "unah-mm110",
+      "description": "Justificar signos por regiones y existencia de raíces mediante valores de signo opuesto.",
+      "prerequisite_ids": [
+        "mm110-f46"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            250,
+            251,
+            252,
+            253
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            145,
+            146
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m7-f47-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f48",
+      "course_id": "unah-mm110",
+      "description": "Clasificar exclusiones originales, huecos, polos y cortes de racionales.",
+      "prerequisite_ids": [
+        "mm110-f47"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            284,
+            285,
+            286,
+            287,
+            288
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            184,
+            185,
+            186,
+            187
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m7-f48-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f49",
+      "course_id": "unah-mm110",
+      "description": "Determinar cociente, resto, asíntotas rectas y comportamiento lateral.",
+      "prerequisite_ids": [
+        "mm110-f48"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            288,
+            289,
+            290,
+            291,
+            292
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            187,
+            188,
+            189,
+            190
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m7-f49-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f50",
+      "course_id": "unah-mm110",
+      "description": "Integrar signos, exclusiones y coincidencias con asíntotas rectas.",
+      "prerequisite_ids": [
+        "mm110-f49"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            290,
+            291,
+            292,
+            293,
+            294
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            188,
+            189,
+            190,
+            191
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m7-f50-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f51",
+      "course_id": "unah-mm110",
+      "description": "Optimizar modelos cuadráticos continuos y costo medio discreto con dominio físico.",
+      "prerequisite_ids": [
+        "mm110-f50"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            218,
+            219,
+            293,
+            294
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            134,
+            190,
+            191
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m7-f51-error"
+      ]
     }
   ],
   "oracles": [
@@ -1766,6 +2088,19 @@
       "has_inconclusive": true,
       "domain_policy": "Conjuntos finitos y uniones racionales exactas; polinomios acotados, reglas afines por tramos y generatrices delimitadas.",
       "tolerance_policy": "Igualdad exacta con Fraction y álgebra de intervalos; sin muestreo para aceptación.",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m7-polygraph",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m7_oracle",
+        "test_mm110_m7_route"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "Polinomios reales de coeficientes racionales, grado ≤8; factorización completa lineal racional o cuadrática de discriminante negativo; raíces cuadráticas exactas; racionales no nulas y modelos acotados.",
+      "tolerance_policy": "Igualdad racional y radical exacta, intervalos canónicos; representación gráfica no autoridad de aceptación.",
       "runtime_isolation": "PROCESS_LIMITED"
     }
   ],
@@ -2264,6 +2599,94 @@
       "diagnostic_question": "¿Qué condición matemática justifica tu respuesta?",
       "remediation_strategy": "Comprobar cobertura, unicidad, inclusiones y unidades antes de evaluar.",
       "verification_test_id": "test_mm110_m6_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m7-f44-error",
+      "objective_ids": [
+        "mm110-f44"
+      ],
+      "hypothesis": "Confundir coordenada del vértice, apertura y extremos alcanzables.",
+      "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+      "remediation_strategy": "Completar cuadrado y comparar vértice y fronteras permitidas.",
+      "verification_test_id": "test_mm110_m7_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m7-f45-error",
+      "objective_ids": [
+        "mm110-f45"
+      ],
+      "hypothesis": "Confundir grado nominal o término constante con comportamiento dominante.",
+      "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+      "remediation_strategy": "Normalizar y distinguir la cota de giros del número efectivo.",
+      "verification_test_id": "test_mm110_m7_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m7-f46-error",
+      "objective_ids": [
+        "mm110-f46"
+      ],
+      "hypothesis": "Confundir candidato racional con cero demostrado.",
+      "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+      "remediation_strategy": "Comprobar residuo y producto completo; distinguir multiplicidad de cantidad de raíces.",
+      "verification_test_id": "test_mm110_m7_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m7-f47-error",
+      "objective_ids": [
+        "mm110-f47"
+      ],
+      "hypothesis": "Confundir signo lateral con forma única o unicidad de raíz.",
+      "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+      "remediation_strategy": "Usar factores completos y signo en cada intervalo, sin inferir giros por muestras.",
+      "verification_test_id": "test_mm110_m7_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m7-f48-error",
+      "objective_ids": [
+        "mm110-f48"
+      ],
+      "hypothesis": "Recuperar indebidamente exclusiones por cancelación.",
+      "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+      "remediation_strategy": "Comparar órdenes de factores y conservar dominio original.",
+      "verification_test_id": "test_mm110_m7_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m7-f49-error",
+      "objective_ids": [
+        "mm110-f49"
+      ],
+      "hypothesis": "Suponer que todos los polos invierten signo o que no se cruza asíntota horizontal.",
+      "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+      "remediation_strategy": "Identidad de división y orden neto del polo, con signo local.",
+      "verification_test_id": "test_mm110_m7_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m7-f50-error",
+      "objective_ids": [
+        "mm110-f50"
+      ],
+      "hypothesis": "Conectar ramas a través de exclusiones o admitir ceros fuera del dominio.",
+      "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+      "remediation_strategy": "Separar intervalos y resolver resto cero sobre el dominio original.",
+      "verification_test_id": "test_mm110_m7_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m7-f51-error",
+      "objective_ids": [
+        "mm110-f51"
+      ],
+      "hypothesis": "Extrapolar o aceptar máximos no alcanzados.",
+      "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+      "remediation_strategy": "Comparar extremos permitidos y comprobar unidades y dominio.",
+      "verification_test_id": "test_mm110_m7_oracle",
       "status": "HYPOTHESIS"
     }
   ],
@@ -11128,6 +11551,1349 @@
           "m6-f43-e-3"
         ]
       }
+    },
+    {
+      "activity_id": "m7-f44-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f44"
+      ],
+      "prerequisite_ids": [
+        "mm110-f01",
+        "mm110-f43"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            214,
+            215,
+            216,
+            218,
+            219
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            130,
+            132,
+            134
+          ]
+        }
+      ],
+      "cognitive_operation": "Determinar vértice, eje, rango, raíces y rango en intervalos.",
+      "scenario": "Predicción, manipulación gráfica y contraste en Cuadráticas; ruta algebraica exacta.",
+      "expected_reasoning": "Completar cuadrado y comparar vértice y fronteras permitidas.",
+      "oracle_id": "mm110-m7-polygraph",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m7-f44-error",
+          "rule": "Completar cuadrado y comparar vértice y fronteras permitidas.",
+          "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+          "remediation": "Completar cuadrado y comparar vértice y fronteras permitidas.",
+          "explanation": "Completar cuadrado y comparar vértice y fronteras permitidas."
+        }
+      ],
+      "hint_policy_id": "m7-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
+      "transfer_variant_id": "m7-f44-t-1-variant",
+      "accessibility_fallback": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "evidence_rationale": "M7 r1 aprobado; implementación inicial no constituye certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m7-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m7-f44-a-1-variant",
+          "family": "guided",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f44-a-1"
+        },
+        {
+          "variant_id": "m7-f44-b-1-variant",
+          "family": "repair",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f44-b-1"
+        },
+        {
+          "variant_id": "m7-f44-c1-1-variant",
+          "family": "vertice",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f44-c1-1"
+        },
+        {
+          "variant_id": "m7-f44-c1-2-variant",
+          "family": "vertice",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f44-c1-2"
+        },
+        {
+          "variant_id": "m7-f44-c2-1-variant",
+          "family": "ceros",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f44-c2-1"
+        },
+        {
+          "variant_id": "m7-f44-c2-2-variant",
+          "family": "ceros",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f44-c2-2"
+        },
+        {
+          "variant_id": "m7-f44-c2-3-variant",
+          "family": "rango-acotado",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f44-c2-3"
+        },
+        {
+          "variant_id": "m7-f44-c2-4-variant",
+          "family": "rango-acotado",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f44-c2-4"
+        },
+        {
+          "variant_id": "m7-f44-t-1-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f44-t-1"
+        },
+        {
+          "variant_id": "m7-f44-t-2-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f44-t-2"
+        },
+        {
+          "variant_id": "m7-f44-e-1-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f44-e-1"
+        },
+        {
+          "variant_id": "m7-f44-e-2-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f44-e-2"
+        },
+        {
+          "variant_id": "m7-f44-e-3-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f44-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m7-f44-a-1",
+          "m7-f44-b-1",
+          "m7-f44-c1-1",
+          "m7-f44-c1-2",
+          "m7-f44-c2-1",
+          "m7-f44-c2-2",
+          "m7-f44-c2-3",
+          "m7-f44-c2-4",
+          "m7-f44-t-1",
+          "m7-f44-t-2"
+        ],
+        "practice_tutor": [
+          "m7-f44-a-1",
+          "m7-f44-b-1"
+        ],
+        "exam_preparation": [
+          "m7-f44-e-1",
+          "m7-f44-e-2",
+          "m7-f44-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m7-f45-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f45"
+      ],
+      "prerequisite_ids": [
+        "mm110-f44"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            247,
+            248,
+            249,
+            250
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            140,
+            141,
+            142
+          ]
+        }
+      ],
+      "cognitive_operation": "Identificar grado efectivo, coeficiente principal, signos lejanos y cota de giros.",
+      "scenario": "Predicción, manipulación gráfica y contraste en Grado y conducta final; ruta algebraica exacta.",
+      "expected_reasoning": "Normalizar y distinguir la cota de giros del número efectivo.",
+      "oracle_id": "mm110-m7-polygraph",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m7-f45-error",
+          "rule": "Normalizar y distinguir la cota de giros del número efectivo.",
+          "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+          "remediation": "Normalizar y distinguir la cota de giros del número efectivo.",
+          "explanation": "Normalizar y distinguir la cota de giros del número efectivo."
+        }
+      ],
+      "hint_policy_id": "m7-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
+      "transfer_variant_id": "m7-f45-t-1-variant",
+      "accessibility_fallback": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "evidence_rationale": "M7 r1 aprobado; implementación inicial no constituye certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m7-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m7-f45-a-1-variant",
+          "family": "guided",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f45-a-1"
+        },
+        {
+          "variant_id": "m7-f45-b-1-variant",
+          "family": "repair",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f45-b-1"
+        },
+        {
+          "variant_id": "m7-f45-c1-1-variant",
+          "family": "normalizacion",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f45-c1-1"
+        },
+        {
+          "variant_id": "m7-f45-c1-2-variant",
+          "family": "normalizacion",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f45-c1-2"
+        },
+        {
+          "variant_id": "m7-f45-c2-1-variant",
+          "family": "extremos",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f45-c2-1"
+        },
+        {
+          "variant_id": "m7-f45-c2-2-variant",
+          "family": "extremos",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f45-c2-2"
+        },
+        {
+          "variant_id": "m7-f45-c2-3-variant",
+          "family": "constante",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f45-c2-3"
+        },
+        {
+          "variant_id": "m7-f45-c2-4-variant",
+          "family": "constante",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f45-c2-4"
+        },
+        {
+          "variant_id": "m7-f45-t-1-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f45-t-1"
+        },
+        {
+          "variant_id": "m7-f45-t-2-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f45-t-2"
+        },
+        {
+          "variant_id": "m7-f45-e-1-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f45-e-1"
+        },
+        {
+          "variant_id": "m7-f45-e-2-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f45-e-2"
+        },
+        {
+          "variant_id": "m7-f45-e-3-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f45-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m7-f45-a-1",
+          "m7-f45-b-1",
+          "m7-f45-c1-1",
+          "m7-f45-c1-2",
+          "m7-f45-c2-1",
+          "m7-f45-c2-2",
+          "m7-f45-c2-3",
+          "m7-f45-c2-4",
+          "m7-f45-t-1",
+          "m7-f45-t-2"
+        ],
+        "practice_tutor": [
+          "m7-f45-a-1",
+          "m7-f45-b-1"
+        ],
+        "exam_preparation": [
+          "m7-f45-e-1",
+          "m7-f45-e-2",
+          "m7-f45-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m7-f46-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f46"
+      ],
+      "prerequisite_ids": [
+        "mm110-f45"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            257,
+            258,
+            259,
+            264,
+            265,
+            266,
+            267,
+            268
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            145,
+            146,
+            154,
+            155,
+            156,
+            169,
+            170
+          ]
+        }
+      ],
+      "cognitive_operation": "Verificar raíces, multiplicidades y candidatos racionales completos.",
+      "scenario": "Predicción, manipulación gráfica y contraste en Ceros y multiplicidad; ruta algebraica exacta.",
+      "expected_reasoning": "Comprobar residuo y producto completo; distinguir multiplicidad de cantidad de raíces.",
+      "oracle_id": "mm110-m7-polygraph",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m7-f46-error",
+          "rule": "Comprobar residuo y producto completo; distinguir multiplicidad de cantidad de raíces.",
+          "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+          "remediation": "Comprobar residuo y producto completo; distinguir multiplicidad de cantidad de raíces.",
+          "explanation": "Comprobar residuo y producto completo; distinguir multiplicidad de cantidad de raíces."
+        }
+      ],
+      "hint_policy_id": "m7-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
+      "transfer_variant_id": "m7-f46-t-1-variant",
+      "accessibility_fallback": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "evidence_rationale": "M7 r1 aprobado; implementación inicial no constituye certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m7-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m7-f46-a-1-variant",
+          "family": "guided",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f46-a-1"
+        },
+        {
+          "variant_id": "m7-f46-b-1-variant",
+          "family": "repair",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f46-b-1"
+        },
+        {
+          "variant_id": "m7-f46-c1-1-variant",
+          "family": "multiplicidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f46-c1-1"
+        },
+        {
+          "variant_id": "m7-f46-c1-2-variant",
+          "family": "multiplicidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f46-c1-2"
+        },
+        {
+          "variant_id": "m7-f46-c2-1-variant",
+          "family": "candidatos",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f46-c2-1"
+        },
+        {
+          "variant_id": "m7-f46-c2-2-variant",
+          "family": "candidatos",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f46-c2-2"
+        },
+        {
+          "variant_id": "m7-f46-c2-3-variant",
+          "family": "residuo",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f46-c2-3"
+        },
+        {
+          "variant_id": "m7-f46-c2-4-variant",
+          "family": "residuo",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f46-c2-4"
+        },
+        {
+          "variant_id": "m7-f46-t-1-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f46-t-1"
+        },
+        {
+          "variant_id": "m7-f46-t-2-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f46-t-2"
+        },
+        {
+          "variant_id": "m7-f46-e-1-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f46-e-1"
+        },
+        {
+          "variant_id": "m7-f46-e-2-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f46-e-2"
+        },
+        {
+          "variant_id": "m7-f46-e-3-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f46-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m7-f46-a-1",
+          "m7-f46-b-1",
+          "m7-f46-c1-1",
+          "m7-f46-c1-2",
+          "m7-f46-c2-1",
+          "m7-f46-c2-2",
+          "m7-f46-c2-3",
+          "m7-f46-c2-4",
+          "m7-f46-t-1",
+          "m7-f46-t-2"
+        ],
+        "practice_tutor": [
+          "m7-f46-a-1",
+          "m7-f46-b-1"
+        ],
+        "exam_preparation": [
+          "m7-f46-e-1",
+          "m7-f46-e-2",
+          "m7-f46-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m7-f47-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f47"
+      ],
+      "prerequisite_ids": [
+        "mm110-f46"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            250,
+            251,
+            252,
+            253
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            145,
+            146
+          ]
+        }
+      ],
+      "cognitive_operation": "Justificar signos por regiones y existencia de raíces mediante valores de signo opuesto.",
+      "scenario": "Predicción, manipulación gráfica y contraste en Bosquejo polinómico; ruta algebraica exacta.",
+      "expected_reasoning": "Usar factores completos y signo en cada intervalo, sin inferir giros por muestras.",
+      "oracle_id": "mm110-m7-polygraph",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m7-f47-error",
+          "rule": "Usar factores completos y signo en cada intervalo, sin inferir giros por muestras.",
+          "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+          "remediation": "Usar factores completos y signo en cada intervalo, sin inferir giros por muestras.",
+          "explanation": "Usar factores completos y signo en cada intervalo, sin inferir giros por muestras."
+        }
+      ],
+      "hint_policy_id": "m7-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
+      "transfer_variant_id": "m7-f47-t-1-variant",
+      "accessibility_fallback": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "evidence_rationale": "M7 r1 aprobado; implementación inicial no constituye certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m7-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m7-f47-a-1-variant",
+          "family": "guided",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-a-1"
+        },
+        {
+          "variant_id": "m7-f47-b-1-variant",
+          "family": "repair",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-b-1"
+        },
+        {
+          "variant_id": "m7-f47-c1-1-variant",
+          "family": "signos",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-c1-1"
+        },
+        {
+          "variant_id": "m7-f47-c1-2-variant",
+          "family": "signos",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-c1-2"
+        },
+        {
+          "variant_id": "m7-f47-c2-1-variant",
+          "family": "sin-ceros",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-c2-1"
+        },
+        {
+          "variant_id": "m7-f47-c2-2-variant",
+          "family": "sin-ceros",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-c2-2"
+        },
+        {
+          "variant_id": "m7-f47-c2-3-variant",
+          "family": "valor-intermedio",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-c2-3"
+        },
+        {
+          "variant_id": "m7-f47-c2-4-variant",
+          "family": "valor-intermedio",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-c2-4"
+        },
+        {
+          "variant_id": "m7-f47-t-1-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f47-t-1"
+        },
+        {
+          "variant_id": "m7-f47-t-2-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m7-f47-t-2"
+        },
+        {
+          "variant_id": "m7-f47-e-1-variant",
+          "family": "exam",
+          "representation": "GRAPHICAL",
+          "role": "EXAM",
+          "item_id": "m7-f47-e-1"
+        },
+        {
+          "variant_id": "m7-f47-e-2-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f47-e-2"
+        },
+        {
+          "variant_id": "m7-f47-e-3-variant",
+          "family": "exam",
+          "representation": "GRAPHICAL",
+          "role": "EXAM",
+          "item_id": "m7-f47-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m7-f47-a-1",
+          "m7-f47-b-1",
+          "m7-f47-c1-1",
+          "m7-f47-c1-2",
+          "m7-f47-c2-1",
+          "m7-f47-c2-2",
+          "m7-f47-c2-3",
+          "m7-f47-c2-4",
+          "m7-f47-t-1",
+          "m7-f47-t-2"
+        ],
+        "practice_tutor": [
+          "m7-f47-a-1",
+          "m7-f47-b-1"
+        ],
+        "exam_preparation": [
+          "m7-f47-e-1",
+          "m7-f47-e-2",
+          "m7-f47-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m7-f48-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f48"
+      ],
+      "prerequisite_ids": [
+        "mm110-f47"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            284,
+            285,
+            286,
+            287,
+            288
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            184,
+            185,
+            186,
+            187
+          ]
+        }
+      ],
+      "cognitive_operation": "Clasificar exclusiones originales, huecos, polos y cortes de racionales.",
+      "scenario": "Predicción, manipulación gráfica y contraste en Huecos y polos; ruta algebraica exacta.",
+      "expected_reasoning": "Comparar órdenes de factores y conservar dominio original.",
+      "oracle_id": "mm110-m7-polygraph",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m7-f48-error",
+          "rule": "Comparar órdenes de factores y conservar dominio original.",
+          "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+          "remediation": "Comparar órdenes de factores y conservar dominio original.",
+          "explanation": "Comparar órdenes de factores y conservar dominio original."
+        }
+      ],
+      "hint_policy_id": "m7-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
+      "transfer_variant_id": "m7-f48-t-1-variant",
+      "accessibility_fallback": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "evidence_rationale": "M7 r1 aprobado; implementación inicial no constituye certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m7-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m7-f48-a-1-variant",
+          "family": "guided",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f48-a-1"
+        },
+        {
+          "variant_id": "m7-f48-b-1-variant",
+          "family": "repair",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f48-b-1"
+        },
+        {
+          "variant_id": "m7-f48-c1-1-variant",
+          "family": "hueco",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f48-c1-1"
+        },
+        {
+          "variant_id": "m7-f48-c1-2-variant",
+          "family": "hueco",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f48-c1-2"
+        },
+        {
+          "variant_id": "m7-f48-c2-1-variant",
+          "family": "polo",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f48-c2-1"
+        },
+        {
+          "variant_id": "m7-f48-c2-2-variant",
+          "family": "polo",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f48-c2-2"
+        },
+        {
+          "variant_id": "m7-f48-c2-3-variant",
+          "family": "cortes",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f48-c2-3"
+        },
+        {
+          "variant_id": "m7-f48-c2-4-variant",
+          "family": "cortes",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f48-c2-4"
+        },
+        {
+          "variant_id": "m7-f48-t-1-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f48-t-1"
+        },
+        {
+          "variant_id": "m7-f48-t-2-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f48-t-2"
+        },
+        {
+          "variant_id": "m7-f48-e-1-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f48-e-1"
+        },
+        {
+          "variant_id": "m7-f48-e-2-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f48-e-2"
+        },
+        {
+          "variant_id": "m7-f48-e-3-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f48-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m7-f48-a-1",
+          "m7-f48-b-1",
+          "m7-f48-c1-1",
+          "m7-f48-c1-2",
+          "m7-f48-c2-1",
+          "m7-f48-c2-2",
+          "m7-f48-c2-3",
+          "m7-f48-c2-4",
+          "m7-f48-t-1",
+          "m7-f48-t-2"
+        ],
+        "practice_tutor": [
+          "m7-f48-a-1",
+          "m7-f48-b-1"
+        ],
+        "exam_preparation": [
+          "m7-f48-e-1",
+          "m7-f48-e-2",
+          "m7-f48-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m7-f49-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f49"
+      ],
+      "prerequisite_ids": [
+        "mm110-f48"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            288,
+            289,
+            290,
+            291,
+            292
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            187,
+            188,
+            189,
+            190
+          ]
+        }
+      ],
+      "cognitive_operation": "Determinar cociente, resto, asíntotas rectas y comportamiento lateral.",
+      "scenario": "Predicción, manipulación gráfica y contraste en Asíntotas; ruta algebraica exacta.",
+      "expected_reasoning": "Identidad de división y orden neto del polo, con signo local.",
+      "oracle_id": "mm110-m7-polygraph",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m7-f49-error",
+          "rule": "Identidad de división y orden neto del polo, con signo local.",
+          "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+          "remediation": "Identidad de división y orden neto del polo, con signo local.",
+          "explanation": "Identidad de división y orden neto del polo, con signo local."
+        }
+      ],
+      "hint_policy_id": "m7-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
+      "transfer_variant_id": "m7-f49-t-1-variant",
+      "accessibility_fallback": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "evidence_rationale": "M7 r1 aprobado; implementación inicial no constituye certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m7-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m7-f49-a-1-variant",
+          "family": "guided",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f49-a-1"
+        },
+        {
+          "variant_id": "m7-f49-b-1-variant",
+          "family": "repair",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f49-b-1"
+        },
+        {
+          "variant_id": "m7-f49-c1-1-variant",
+          "family": "horizontal",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f49-c1-1"
+        },
+        {
+          "variant_id": "m7-f49-c1-2-variant",
+          "family": "horizontal",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f49-c1-2"
+        },
+        {
+          "variant_id": "m7-f49-c2-1-variant",
+          "family": "oblicua",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f49-c2-1"
+        },
+        {
+          "variant_id": "m7-f49-c2-2-variant",
+          "family": "oblicua",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f49-c2-2"
+        },
+        {
+          "variant_id": "m7-f49-c2-3-variant",
+          "family": "orden-lateral",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f49-c2-3"
+        },
+        {
+          "variant_id": "m7-f49-c2-4-variant",
+          "family": "orden-lateral",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f49-c2-4"
+        },
+        {
+          "variant_id": "m7-f49-t-1-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f49-t-1"
+        },
+        {
+          "variant_id": "m7-f49-t-2-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f49-t-2"
+        },
+        {
+          "variant_id": "m7-f49-e-1-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f49-e-1"
+        },
+        {
+          "variant_id": "m7-f49-e-2-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f49-e-2"
+        },
+        {
+          "variant_id": "m7-f49-e-3-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f49-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m7-f49-a-1",
+          "m7-f49-b-1",
+          "m7-f49-c1-1",
+          "m7-f49-c1-2",
+          "m7-f49-c2-1",
+          "m7-f49-c2-2",
+          "m7-f49-c2-3",
+          "m7-f49-c2-4",
+          "m7-f49-t-1",
+          "m7-f49-t-2"
+        ],
+        "practice_tutor": [
+          "m7-f49-a-1",
+          "m7-f49-b-1"
+        ],
+        "exam_preparation": [
+          "m7-f49-e-1",
+          "m7-f49-e-2",
+          "m7-f49-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m7-f50-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f50"
+      ],
+      "prerequisite_ids": [
+        "mm110-f49"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            290,
+            291,
+            292,
+            293,
+            294
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            188,
+            189,
+            190,
+            191
+          ]
+        }
+      ],
+      "cognitive_operation": "Integrar signos, exclusiones y coincidencias con asíntotas rectas.",
+      "scenario": "Predicción, manipulación gráfica y contraste en Bosquejo racional; ruta algebraica exacta.",
+      "expected_reasoning": "Separar intervalos y resolver resto cero sobre el dominio original.",
+      "oracle_id": "mm110-m7-polygraph",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m7-f50-error",
+          "rule": "Separar intervalos y resolver resto cero sobre el dominio original.",
+          "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+          "remediation": "Separar intervalos y resolver resto cero sobre el dominio original.",
+          "explanation": "Separar intervalos y resolver resto cero sobre el dominio original."
+        }
+      ],
+      "hint_policy_id": "m7-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
+      "transfer_variant_id": "m7-f50-t-1-variant",
+      "accessibility_fallback": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "evidence_rationale": "M7 r1 aprobado; implementación inicial no constituye certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m7-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m7-f50-a-1-variant",
+          "family": "guided",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f50-a-1"
+        },
+        {
+          "variant_id": "m7-f50-b-1-variant",
+          "family": "repair",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f50-b-1"
+        },
+        {
+          "variant_id": "m7-f50-c1-1-variant",
+          "family": "signos-ramas",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f50-c1-1"
+        },
+        {
+          "variant_id": "m7-f50-c1-2-variant",
+          "family": "signos-ramas",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f50-c1-2"
+        },
+        {
+          "variant_id": "m7-f50-c2-1-variant",
+          "family": "cruce",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f50-c2-1"
+        },
+        {
+          "variant_id": "m7-f50-c2-2-variant",
+          "family": "cruce",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f50-c2-2"
+        },
+        {
+          "variant_id": "m7-f50-c2-3-variant",
+          "family": "hueco-grafico",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f50-c2-3"
+        },
+        {
+          "variant_id": "m7-f50-c2-4-variant",
+          "family": "hueco-grafico",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f50-c2-4"
+        },
+        {
+          "variant_id": "m7-f50-t-1-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m7-f50-t-1"
+        },
+        {
+          "variant_id": "m7-f50-t-2-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m7-f50-t-2"
+        },
+        {
+          "variant_id": "m7-f50-e-1-variant",
+          "family": "exam",
+          "representation": "GRAPHICAL",
+          "role": "EXAM",
+          "item_id": "m7-f50-e-1"
+        },
+        {
+          "variant_id": "m7-f50-e-2-variant",
+          "family": "exam",
+          "representation": "GRAPHICAL",
+          "role": "EXAM",
+          "item_id": "m7-f50-e-2"
+        },
+        {
+          "variant_id": "m7-f50-e-3-variant",
+          "family": "exam",
+          "representation": "GRAPHICAL",
+          "role": "EXAM",
+          "item_id": "m7-f50-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m7-f50-a-1",
+          "m7-f50-b-1",
+          "m7-f50-c1-1",
+          "m7-f50-c1-2",
+          "m7-f50-c2-1",
+          "m7-f50-c2-2",
+          "m7-f50-c2-3",
+          "m7-f50-c2-4",
+          "m7-f50-t-1",
+          "m7-f50-t-2"
+        ],
+        "practice_tutor": [
+          "m7-f50-a-1",
+          "m7-f50-b-1"
+        ],
+        "exam_preparation": [
+          "m7-f50-e-1",
+          "m7-f50-e-2",
+          "m7-f50-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m7-f51-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f51"
+      ],
+      "prerequisite_ids": [
+        "mm110-f50"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            218,
+            219,
+            293,
+            294
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            134,
+            190,
+            191
+          ]
+        }
+      ],
+      "cognitive_operation": "Optimizar modelos cuadráticos continuos y costo medio discreto con dominio físico.",
+      "scenario": "Predicción, manipulación gráfica y contraste en Modelación; ruta algebraica exacta.",
+      "expected_reasoning": "Comparar extremos permitidos y comprobar unidades y dominio.",
+      "oracle_id": "mm110-m7-polygraph",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m7-f51-error",
+          "rule": "Comparar extremos permitidos y comprobar unidades y dominio.",
+          "diagnostic_question": "¿Qué propiedad demuestra el resultado y bajo qué restricciones?",
+          "remediation": "Comparar extremos permitidos y comprobar unidades y dominio.",
+          "explanation": "Comparar extremos permitidos y comprobar unidades y dominio."
+        }
+      ],
+      "hint_policy_id": "m7-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
+      "transfer_variant_id": "m7-f51-t-1-variant",
+      "accessibility_fallback": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "evidence_rationale": "M7 r1 aprobado; implementación inicial no constituye certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m7-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m7-f51-a-1-variant",
+          "family": "guided",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f51-a-1"
+        },
+        {
+          "variant_id": "m7-f51-b-1-variant",
+          "family": "repair",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f51-b-1"
+        },
+        {
+          "variant_id": "m7-f51-c1-1-variant",
+          "family": "area-vertice",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f51-c1-1"
+        },
+        {
+          "variant_id": "m7-f51-c1-2-variant",
+          "family": "area-vertice",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f51-c1-2"
+        },
+        {
+          "variant_id": "m7-f51-c2-1-variant",
+          "family": "fronteras",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f51-c2-1"
+        },
+        {
+          "variant_id": "m7-f51-c2-2-variant",
+          "family": "fronteras",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f51-c2-2"
+        },
+        {
+          "variant_id": "m7-f51-c2-3-variant",
+          "family": "costo-discreto",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f51-c2-3"
+        },
+        {
+          "variant_id": "m7-f51-c2-4-variant",
+          "family": "costo-discreto",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f51-c2-4"
+        },
+        {
+          "variant_id": "m7-f51-t-1-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f51-t-1"
+        },
+        {
+          "variant_id": "m7-f51-t-2-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f51-t-2"
+        },
+        {
+          "variant_id": "m7-f51-e-1-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f51-e-1"
+        },
+        {
+          "variant_id": "m7-f51-e-2-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f51-e-2"
+        },
+        {
+          "variant_id": "m7-f51-e-3-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f51-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m7-f51-a-1",
+          "m7-f51-b-1",
+          "m7-f51-c1-1",
+          "m7-f51-c1-2",
+          "m7-f51-c2-1",
+          "m7-f51-c2-2",
+          "m7-f51-c2-3",
+          "m7-f51-c2-4",
+          "m7-f51-t-1",
+          "m7-f51-t-2"
+        ],
+        "practice_tutor": [
+          "m7-f51-a-1",
+          "m7-f51-b-1"
+        ],
+        "exam_preparation": [
+          "m7-f51-e-1",
+          "m7-f51-e-2",
+          "m7-f51-e-3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -11326,6 +13092,31 @@
         "test_mm110_m6_oracle",
         "test_mm110_m6_route",
         "test_m6_organizers_browser"
+      ],
+      "status": "IN_PROGRESS"
+    },
+    {
+      "module_id": "M7",
+      "course_id": "unah-mm110",
+      "objective_ids": [
+        "mm110-f44",
+        "mm110-f45",
+        "mm110-f46",
+        "mm110-f47",
+        "mm110-f48",
+        "mm110-f49",
+        "mm110-f50",
+        "mm110-f51"
+      ],
+      "depends_on": [
+        "M0",
+        "M6"
+      ],
+      "acceptance_test_ids": [
+        "test_mm110_m7_oracle",
+        "test_mm110_m7_route",
+        "test_m7_organizers_browser",
+        "test_m7_cumulative_browser"
       ],
       "status": "IN_PROGRESS"
     }
@@ -11923,6 +13714,118 @@
       "route_id": "mm110-f43-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f43",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f44-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f44",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f45-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f45",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f46-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f46",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f47-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f47",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f48-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f48",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f49-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f49",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f50-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f50",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f51-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f51",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,
