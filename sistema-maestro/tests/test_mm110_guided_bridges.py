@@ -298,12 +298,88 @@ FIXTURES={
     "withdrawal": "8"
   }
 }
+FIXTURES.update({
+  "F29": {
+    "prediction": "3",
+    "rows": [
+      "-3",
+      "2",
+      "3",
+      "2"
+    ],
+    "withdrawal": "7"
+  },
+  "F30": {
+    "prediction": "6",
+    "rows": [
+      "6",
+      "8",
+      "36",
+      "64",
+      "10"
+    ],
+    "withdrawal": "13"
+  },
+  "F31": {
+    "prediction": "-1",
+    "rows": [
+      "-1",
+      "1",
+      "4",
+      "-3"
+    ],
+    "withdrawal": "-3"
+  },
+  "F32": {
+    "prediction": "-2",
+    "rows": [
+      "4",
+      "-8",
+      "-2",
+      "-4",
+      "8",
+      "-2"
+    ],
+    "withdrawal": "-1/2"
+  },
+  "F33": {
+    "prediction": "6",
+    "rows": [
+      "6",
+      "4",
+      "-2/3",
+      "2"
+    ],
+    "withdrawal": "3"
+  },
+  "F34": {
+    "prediction": "0",
+    "rows": [
+      "4",
+      "2",
+      "3/2",
+      "-3",
+      "0"
+    ],
+    "withdrawal": "0"
+  },
+  "F35": {
+    "prediction": "4",
+    "rows": [
+      "4",
+      "10",
+      "42",
+      "[0,8]"
+    ],
+    "withdrawal": "12"
+  }
+})
 class GuidedBridges(unittest.TestCase):
     def test_exact_contracts_and_design_anchors(self):
         trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
         rows={f["objective_id"]:f for f in trace["families"]}
         self.assertEqual(set(FIXTURES),set(GROUPS))
-        self.assertEqual(28,len(GROUPS))
+        self.assertEqual(35,len(GROUPS))
         for f,g in GROUPS.items():
             with self.subTest(f=f):
                 k=FIXTURES[f]
@@ -331,6 +407,16 @@ class GuidedBridges(unittest.TestCase):
         self.assertTrue(check("(-inf,3)",["affine",-2,6,">"]))
         self.assertTrue(check("[3,inf)",["affine",2,-6,">="]))
         self.assertTrue(check("vacio",["quadratic",1,0,1]))
+
+    def test_cartesian_exact_roots_and_signed_slopes(self):
+        self.assertTrue(check("13",GROUPS["F30"]["withdrawal"]["expr"]))
+        self.assertFalse(check("17",GROUPS["F30"]["withdrawal"]["expr"]))
+        self.assertTrue(check("-0.5",GROUPS["F32"]["withdrawal"]["expr"]))
+        self.assertFalse(check("1/2",GROUPS["F32"]["withdrawal"]["expr"]))
+        self.assertFalse(check("(0,8]",GROUPS["F35"]["rows"][3]["expr"]))
+        self.assertEqual("3/2",answer_text(exact(["sqrt","9/4"])))
+        for expr in (["sqrt",2],["sqrt",-1]):
+            with self.assertRaises(ValueError):exact(expr)
 
     def test_all_phases_and_persistence(self):
         with tempfile.TemporaryDirectory() as tmp:

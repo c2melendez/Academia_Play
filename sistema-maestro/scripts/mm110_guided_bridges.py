@@ -57,6 +57,11 @@ def exact(expr,depth=0):
     if op=="sgn" and len(expr)==2:return Fraction((a>0)-(a<0))
     if op=="floor" and len(expr)==2:return Fraction(math.floor(a))
     if op=="abs" and len(expr)==2:return abs(a)
+    if op=="sqrt" and len(expr)==2:
+        if a<0:raise ValueError("negative radicand")
+        n,d=math.isqrt(a.numerator),math.isqrt(a.denominator)
+        if n*n!=a.numerator or d*d!=a.denominator:raise ValueError("nonrational square root outside bridge contract")
+        return Fraction(n,d)
     if len(expr)!=3:raise ValueError("arity")
     b=exact(expr[2],depth+1)
     if op=="+":return a+b

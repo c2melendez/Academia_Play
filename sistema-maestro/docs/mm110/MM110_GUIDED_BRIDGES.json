@@ -2126,6 +2126,637 @@
         "feedback": "69/8=8,625; 8 artículos cuestan L 75 y 9 cuestan L 83."
       },
       "route": "/m4-f28"
+    },
+    {
+      "family": "F29",
+      "title": "Orden y reflexión de coordenadas",
+      "objective": "mm110-f29",
+      "anchor": {
+        "line": 19,
+        "text": "| F29 Coordenadas y pertenencia: localizar y leer pares, distinguir ejes y cuadrantes, comprobar pertenencia y reflexión puntual | Recta numérica, signo, par ordenado, dos desplazamientos | Cuadrícula accesible con dos controles independientes y tabla de coordenadas | Detectar intercambio x/y, confusión de signo y punto sobre eje | Clasificar pares, aplicar reflexión y sustituir en una relación dada |"
+      },
+      "stimulus": "P=(-3,2). Construye P y su reflexión Q respecto al eje y.",
+      "prediction": {
+        "prompt": "Predice la abscisa de Q.",
+        "expr": [
+          "-",
+          0,
+          -3
+        ]
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "visual": "cartesian",
+      "rows": [
+        {
+          "label": "Abscisa de P",
+          "expr": -3
+        },
+        {
+          "label": "Ordenada de P",
+          "expr": 2
+        },
+        {
+          "label": "Abscisa de Q",
+          "expr": [
+            "-",
+            0,
+            -3
+          ]
+        },
+        {
+          "label": "Ordenada de Q",
+          "expr": 2
+        }
+      ],
+      "choices": [
+        "Reflejar en el eje y invierte x y conserva y.",
+        "Reflejar en el eje y invierte y y conserva x.",
+        "Reflejar en un eje intercambia las coordenadas."
+      ],
+      "explanation": "P está en II y Q en I; ambos tienen la misma ordenada y distan 3 unidades del eje y.",
+      "withdrawal": {
+        "prompt": "Sin cuadrícula: refleja R=(4,-7) respecto al eje x. ¿Cuál es la ordenada reflejada?",
+        "expr": [
+          "-",
+          0,
+          -7
+        ],
+        "feedback": "La reflexión respecto a x conserva la abscisa y cambia el signo de la ordenada."
+      },
+      "route": "/m5-f29"
+    },
+    {
+      "family": "F30",
+      "title": "Distancia y desplazamientos",
+      "objective": "mm110-f30",
+      "anchor": {
+        "line": 20,
+        "text": "| F30 Distancia: deducir y calcular la longitud exacta entre dos puntos | Desplazamientos, Pitágoras, raíz principal | Triángulo de desplazamientos con catetos y distancia | Comparar distancia euclidiana con recorrido horizontal más vertical | Calcular diferencias, suma de cuadrados y raíz exacta |"
+      },
+      "stimulus": "A=(-2,1), B=(4,9). Construye el triángulo de desplazamientos.",
+      "prediction": {
+        "prompt": "Predice Δx de A hacia B.",
+        "expr": [
+          "-",
+          4,
+          -2
+        ]
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "visual": "cartesian",
+      "rows": [
+        {
+          "label": "Δx",
+          "expr": [
+            "-",
+            4,
+            -2
+          ]
+        },
+        {
+          "label": "Δy",
+          "expr": [
+            "-",
+            9,
+            1
+          ]
+        },
+        {
+          "label": "(Δx)²",
+          "expr": [
+            "pow",
+            [
+              "-",
+              4,
+              -2
+            ],
+            2
+          ]
+        },
+        {
+          "label": "(Δy)²",
+          "expr": [
+            "pow",
+            [
+              "-",
+              9,
+              1
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Distancia euclidiana",
+          "expr": [
+            "sqrt",
+            [
+              "+",
+              [
+                "pow",
+                6,
+                2
+              ],
+              [
+                "pow",
+                8,
+                2
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "La distancia recta es la raíz de la suma de los cuadrados de ambos desplazamientos.",
+        "La distancia recta es la suma de los desplazamientos.",
+        "Se resta el cuadrado del desplazamiento vertical."
+      ],
+      "explanation": "Los catetos miden 6 y 8; Pitágoras produce 10, no 14.",
+      "withdrawal": {
+        "prompt": "Sin triángulo: distancia entre (1,-2) y (6,10).",
+        "expr": [
+          "sqrt",
+          [
+            "+",
+            [
+              "pow",
+              5,
+              2
+            ],
+            [
+              "pow",
+              12,
+              2
+            ]
+          ]
+        ],
+        "feedback": "Los catetos son 5 y 12; la hipotenusa mide 13."
+      },
+      "route": "/m5-f30"
+    },
+    {
+      "family": "F31",
+      "title": "Centro y reconstrucción de un extremo",
+      "objective": "mm110-f31",
+      "anchor": {
+        "line": 21,
+        "text": "| F31 Punto medio: hallar centro de segmento y reconstruir extremo desconocido | Promedio, fracciones, simetría central | Segmento y centro con coordenadas vinculadas | Distinguir promediar de dividir una sola coordenada | Resolver promedio por componente y verificar equidistancia colineal |"
+      },
+      "stimulus": "A=(-5,4), B=(3,-2). Calcula el centro M del segmento.",
+      "prediction": {
+        "prompt": "Predice x de M.",
+        "expr": [
+          "/",
+          [
+            "+",
+            -5,
+            3
+          ],
+          2
+        ]
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "visual": "cartesian",
+      "rows": [
+        {
+          "label": "Abscisa de M",
+          "expr": [
+            "/",
+            [
+              "+",
+              -5,
+              3
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Ordenada de M",
+          "expr": [
+            "/",
+            [
+              "+",
+              4,
+              -2
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Desplazamiento x de A a M",
+          "expr": [
+            "-",
+            -1,
+            -5
+          ]
+        },
+        {
+          "label": "Desplazamiento y de A a M",
+          "expr": [
+            "-",
+            1,
+            4
+          ]
+        }
+      ],
+      "choices": [
+        "Se promedian las dos abscisas y las dos ordenadas por separado.",
+        "Se divide solo la coordenada de A entre dos.",
+        "El centro siempre es el origen."
+      ],
+      "explanation": "M=(-1,1); el desplazamiento A→M es (4,-3), igual al de M→B.",
+      "withdrawal": {
+        "prompt": "Sin segmento: si A=(2,5) y M=(6,1), calcula la ordenada de B.",
+        "expr": [
+          "-",
+          [
+            "*",
+            2,
+            1
+          ],
+          5
+        ],
+        "feedback": "La ordenada de B es 2yM−yA; el promedio debe ser 1."
+      },
+      "route": "/m5-f31"
+    },
+    {
+      "family": "F32",
+      "title": "Pendiente como razón con signo",
+      "objective": "mm110-f32",
+      "anchor": {
+        "line": 22,
+        "text": "| F32 Pendiente: calcular razón, interpretar signo, horizontal, vertical e inversión del orden de puntos | Razón, cambio firmado, división no nula | Dos puntos móviles, tabla delta x/delta y y razón | Diferenciar razón, ángulo y altura; reparar inversión parcial del orden | Calcular razón y clasificar desde dos puntos |"
+      },
+      "stimulus": "A=(-1,5), B=(3,-3). Compara los desplazamientos firmados en ambos sentidos.",
+      "prediction": {
+        "prompt": "Predice la pendiente.",
+        "expr": [
+          "/",
+          [
+            "-",
+            -3,
+            5
+          ],
+          [
+            "-",
+            3,
+            -1
+          ]
+        ]
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "visual": "cartesian",
+      "rows": [
+        {
+          "label": "Δx de A a B",
+          "expr": [
+            "-",
+            3,
+            -1
+          ]
+        },
+        {
+          "label": "Δy de A a B",
+          "expr": [
+            "-",
+            -3,
+            5
+          ]
+        },
+        {
+          "label": "Pendiente de A a B",
+          "expr": [
+            "/",
+            -8,
+            4
+          ]
+        },
+        {
+          "label": "Δx de B a A",
+          "expr": [
+            "-",
+            -1,
+            3
+          ]
+        },
+        {
+          "label": "Δy de B a A",
+          "expr": [
+            "-",
+            5,
+            -3
+          ]
+        },
+        {
+          "label": "Pendiente de B a A",
+          "expr": [
+            "/",
+            8,
+            -4
+          ]
+        }
+      ],
+      "choices": [
+        "Invertir ambos desplazamientos conserva su cociente; una pendiente negativa indica descenso al aumentar x.",
+        "La pendiente cambia de signo al invertir ambos puntos.",
+        "La pendiente es solo el cambio vertical."
+      ],
+      "explanation": "m=−8/4=8/(−4)=−2; si Δx=0, la pendiente no está definida.",
+      "withdrawal": {
+        "prompt": "Sin tabla: calcula la pendiente entre (2,-1) y (-4,2).",
+        "expr": [
+          "/",
+          [
+            "-",
+            2,
+            -1
+          ],
+          [
+            "-",
+            -4,
+            2
+          ]
+        ],
+        "feedback": "Divide el cambio vertical 3 entre el cambio horizontal −6."
+      },
+      "route": "/m5-f32"
+    },
+    {
+      "family": "F33",
+      "title": "Recta mediante interceptos y pertenencia",
+      "objective": "mm110-f33",
+      "anchor": {
+        "line": 23,
+        "text": "| F33 Ecuaciones de recta: construir y reconocer formas equivalentes, interceptos y casos vertical/horizontal | Pendiente, ecuación equivalente, par solución | Tabla y gráfica coordinadas con controles de pendiente/intercepto | Contrastar ecuación y puntos de una recta; detectar recta vertical tratada como función | Obtener Ax+By=C y comprobar pertenencia y cortes |"
+      },
+      "stimulus": "Construye la recta 2x+3y=12 mediante sus cortes y verifica un tercer punto.",
+      "prediction": {
+        "prompt": "Predice el corte con el eje x.",
+        "expr": [
+          "/",
+          12,
+          2
+        ]
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "visual": "cartesian",
+      "rows": [
+        {
+          "label": "Abscisa del corte x",
+          "expr": [
+            "/",
+            12,
+            2
+          ]
+        },
+        {
+          "label": "Ordenada del corte y",
+          "expr": [
+            "/",
+            12,
+            3
+          ]
+        },
+        {
+          "label": "Pendiente",
+          "expr": [
+            "/",
+            -2,
+            3
+          ]
+        },
+        {
+          "label": "Ordenada cuando x=3",
+          "expr": [
+            "/",
+            [
+              "-",
+              12,
+              [
+                "*",
+                2,
+                3
+              ]
+            ],
+            3
+          ]
+        }
+      ],
+      "choices": [
+        "Los cortes se obtienen haciendo cero la otra coordenada; un punto pertenece si satisface la ecuación.",
+        "Para hallar el corte x se hace x=0.",
+        "La pendiente es el coeficiente de x sin despejar y."
+      ],
+      "explanation": "Los cortes (6,0) y (0,4) determinan la recta; (3,2) verifica 2·3+3·2=12.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: en 4x−2y=10, calcula y cuando x=4.",
+        "expr": [
+          "/",
+          [
+            "-",
+            [
+              "*",
+              4,
+              4
+            ],
+            10
+          ],
+          2
+        ],
+        "feedback": "Sustituye x=4: 16−2y=10, de donde y=3."
+      },
+      "route": "/m5-f33"
+    },
+    {
+      "family": "F34",
+      "title": "Rectas y producto de normales",
+      "objective": "mm110-f34",
+      "anchor": {
+        "line": 24,
+        "text": "| F34 Relaciones entre rectas: distinguir coincidentes, paralelas distintas, perpendiculares y otras secantes; construir una recta pedida | Vectores normales, proporcionalidad, producto escalar | Par de rectas con tabla de normales y relación | Refutar pendiente igual como prueba de paralelismo distinto, incluir ejes | Determinantes, producto escalar, proporcionalidad y punto dado |"
+      },
+      "stimulus": "Compara r: x+2y=4 y s: 2x−y=3. Construye cortes y producto escalar de sus normales.",
+      "prediction": {
+        "prompt": "Predice el producto escalar de (1,2) y (2,-1).",
+        "expr": [
+          "+",
+          [
+            "*",
+            1,
+            2
+          ],
+          [
+            "*",
+            2,
+            -1
+          ]
+        ]
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "visual": "cartesian",
+      "rows": [
+        {
+          "label": "Corte x de r",
+          "expr": 4
+        },
+        {
+          "label": "Corte y de r",
+          "expr": [
+            "/",
+            4,
+            2
+          ]
+        },
+        {
+          "label": "Corte x de s",
+          "expr": [
+            "/",
+            3,
+            2
+          ]
+        },
+        {
+          "label": "Corte y de s",
+          "expr": [
+            "/",
+            3,
+            -1
+          ]
+        },
+        {
+          "label": "Producto escalar de normales",
+          "expr": [
+            "+",
+            [
+              "*",
+              1,
+              2
+            ],
+            [
+              "*",
+              2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Normales no nulas con producto escalar cero corresponden a rectas perpendiculares.",
+        "Normales ortogonales corresponden a rectas paralelas.",
+        "Cualquier par de rectas secantes es perpendicular."
+      ],
+      "explanation": "Las normales son ortogonales: 1·2+2·(−1)=0. Las rectas son perpendiculares.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: calcula el producto escalar de las normales de 3x+y=5 y x−3y=8.",
+        "expr": [
+          "+",
+          [
+            "*",
+            3,
+            1
+          ],
+          [
+            "*",
+            1,
+            -3
+          ]
+        ],
+        "feedback": "El producto es 3−3=0; las rectas son perpendiculares."
+      },
+      "route": "/m5-f34"
+    },
+    {
+      "family": "F35",
+      "title": "Modelo lineal y dominio físico",
+      "objective": "mm110-f35",
+      "anchor": {
+        "line": 25,
+        "text": "| F35 Modelación lineal: identificar tasa y valor inicial, interpretar unidades y dominio, predecir sin extrapolar indebidamente | Proporción, ecuación lineal, intervalos, F32–F33 | Tabla de cantidades con escala/unidades y límite contextual | Contrastar modelos con pendiente/intercepto intercambiados | Construir modelo a partir de dos observaciones y comprobar dominio y predicción |"
+      },
+      "stimulus": "Un tanque contiene 18 L a los 2 min y 30 L a los 5 min. La tasa es constante desde t=0 hasta t=8 min.",
+      "prediction": {
+        "prompt": "Predice la tasa en L/min.",
+        "expr": [
+          "/",
+          [
+            "-",
+            30,
+            18
+          ],
+          [
+            "-",
+            5,
+            2
+          ]
+        ]
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "visual": "cartesian",
+      "rows": [
+        {
+          "label": "Tasa (L/min)",
+          "expr": [
+            "/",
+            12,
+            3
+          ]
+        },
+        {
+          "label": "Volumen inicial (L)",
+          "expr": [
+            "-",
+            18,
+            [
+              "*",
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Volumen a los 8 min (L)",
+          "expr": [
+            "+",
+            10,
+            [
+              "*",
+              4,
+              8
+            ]
+          ]
+        },
+        {
+          "label": "Dominio temporal (min)",
+          "expr": [
+            "interval",
+            "[0,8]"
+          ]
+        }
+      ],
+      "choices": [
+        "La tasa es cambio de volumen dividido por tiempo; el valor inicial se obtiene sustituyendo una observación y el dominio limita la predicción.",
+        "El volumen a los 2 min es necesariamente el inicial.",
+        "Se puede extrapolar fuera del intervalo sin comprobar el modelo."
+      ],
+      "explanation": "V(t)=10+4t para 0≤t≤8; la tasa tiene unidades L/min y el intercepto L.",
+      "withdrawal": {
+        "prompt": "Sin tabla: un tanque tiene 21 L a los 3 min y 33 L a los 7 min. A tasa constante, calcula el volumen inicial.",
+        "expr": [
+          "-",
+          21,
+          [
+            "*",
+            3,
+            [
+              "/",
+              12,
+              4
+            ]
+          ]
+        ],
+        "feedback": "La tasa es 3 L/min; V(0)=21−9=12."
+      },
+      "route": "/m5-f35"
     }
   ]
 }

@@ -53,6 +53,24 @@ function drawAlgebra(v,host){
     txt(200,23,v.family==="F21"?"Costo = base + tarifa × distancia":"Costo total y límite",15);
     a.forEach((_,i)=>{const y=35+i*38;rect(15,y,370,33,i%2?"#dceee7":"#dce8f6");txt(25,y+21,v.rows[i].slice(0,44),11,"start");txt(365,y+21,val(i),12,"end")});return;
   }
+  if(v.visual==="cartesian"){
+    const f=v.family, z=a.map(num), model=f==="F35";
+    const xmin=model?0:-10,xmax=10,ymin=model?0:-10,ymax=model?50:10;
+    const X=x=>42+330*(x-xmin)/(xmax-xmin),Y=y=>211-182*(y-ymin)/(ymax-ymin);
+    const finite=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
+    for(let k=xmin;k<=xmax;k+=model?2:2){line(X(k),29,X(k),211,"#c1cbd5");txt(X(k),228,String(k),10)}
+    for(let k=ymin;k<=ymax;k+=model?10:2){line(42,Y(k),372,Y(k),"#c1cbd5");txt(36,Y(k)+4,String(k),10,"end")}
+    line(X(0),29,X(0),211,"#142438",2);line(42,Y(0),372,Y(0),"#142438",2);
+    txt(385,228,model?"min":"x",11);txt(24,20,model?"L":"y",11);
+    const point=(x,y,label,color="#174c7c")=>{if(!finite(x,y))return;svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:color,"data-cartesian-point":label}));txt(X(x)+7,Y(y)-9,label,11,"start")};
+    const segment=(p,q,color="#315c99")=>{if(finite(...p)&&finite(...q))line(X(p[0]),Y(p[1]),X(q[0]),Y(q[1]),color,3)};
+    if(f==="F29"){point(z[0],z[1],"P");point(z[2],z[3],"Q","#9d3d22");segment([z[0],z[1]],[z[2],z[3]])}
+    if(f==="F30"||f==="F32"){const p=f==="F30"?[-2,1]:[-1,5],q=[p[0]+z[0],p[1]+z[1]],h=[q[0],p[1]];segment(p,h);segment(h,q,"#9d3d22");segment(p,q,"#17613b");point(...p,"A");point(...q,"B")}
+    if(f==="F31"){segment([-5,4],[3,-2]);point(-5,4,"A");point(3,-2,"B");point(z[0],z[1],"M","#9d3d22")}
+    if(f==="F33"||f==="F34"){segment([z[0],0],[0,z[1]]);point(z[0],0,"X");point(0,z[1],"Y");if(f==="F33")point(3,z[3],"P","#9d3d22");else{segment([z[2],0],[0,z[3]],"#9d3d22");point(z[2],0,"Xs","#9d3d22");point(0,z[3],"Ys","#9d3d22")}}
+    if(model){point(2,18,"Obs. 1");point(5,30,"Obs. 2");segment([0,z[1]],[8,z[1]+8*z[0]],"#17613b");point(8,z[2],"V(8)","#9d3d22")}
+    return;
+  }
   // Number lines: marks and regions are produced from the learner's own entries.
   const ranges=a.map(pieces),nums=a.map(num).filter(x=>Number.isFinite(x)&&Math.abs(x)<=1e6);
   for(const ps of ranges)for(const p of ps)for(const x of [p.lo,p.hi])if(Number.isFinite(x)&&Math.abs(x)<=1e6)nums.push(x);
@@ -95,5 +113,5 @@ function render(v){const same=current&&v.family===current.family&&v.phase===curr
 async function action(fn){if(busy)return;busy=true;try{await fn()}catch(e){$("status").textContent=e.message}finally{busy=false}}
 $("start").onclick=()=>action(async()=>render(await api("bridges/start",{family:$("family").value})));
 $("form").onsubmit=e=>{e.preventDefault();action(async()=>{const phase=current.phase,data=phase==="BUILD"?{values:current.rows.map((_,i)=>$("cell-"+i).value)}:phase==="EXPLAIN"?{reason:Number(document.querySelector('input[name="reason"]:checked').value)}:phase==="REFLECT"?{}:{answer:$("answer").value};render(await api("bridges/submit",{family:current.family,phase,data}));})};
-action(async()=>{await api("session",{});const list=await api("bridges");for(const [module,lo,hi] of [["M0",1,1],["M1",2,7],["M2",8,13],["M3",14,21],["M4",22,28]]){const group=node("optgroup");group.label=module;for(const v of list.filter(v=>Number(v.family.slice(1))>=lo&&Number(v.family.slice(1))<=hi)){const o=node("option",v.family+" · "+v.title);o.value=v.family;group.append(o)}$("family").append(group)}const target=location.hash.slice(1);if(list.some(v=>v.family===target))$("family").value=target;$("selector").hidden=false;$("status").textContent="Elige un puente. Tu fase se conserva entre sesiones."});
+action(async()=>{await api("session",{});const list=await api("bridges");for(const [module,lo,hi] of [["M0",1,1],["M1",2,7],["M2",8,13],["M3",14,21],["M4",22,28],["M5",29,35]]){const group=node("optgroup");group.label=module;for(const v of list.filter(v=>Number(v.family.slice(1))>=lo&&Number(v.family.slice(1))<=hi)){const o=node("option",v.family+" · "+v.title);o.value=v.family;group.append(o)}$("family").append(group)}const target=location.hash.slice(1);if(list.some(v=>v.family===target))$("family").value=target;$("selector").hidden=false;$("status").textContent="Elige un puente. Tu fase se conserva entre sesiones."});
 </script></body></html>
