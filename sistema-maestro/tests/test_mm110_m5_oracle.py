@@ -443,6 +443,8 @@ class CartesianOracle(unittest.TestCase):
     def test_limits_and_exactness(self):
         cases=[
           ("distance","0,0|1,1","1,1,2","sqrt(2)","VERIFIED"),
+          ("distance","0,0|3,3","3,3,18","3sqrt(2)","VERIFIED"),
+          ("locate","2,3","(2,3","I","REJECTED"),
           ("distance","0,0|1,1","1,1,2","1414/1000","REJECTED"),
           ("distance","0,0|3,4","3,4,25","-5","REJECTED"),
           ("line_points","1,2|3,6","2,4","4,-2,0","VERIFIED"),

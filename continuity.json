@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "72db935bf0f8eb56c2ec2f21305ed077dc05ce7d",
+  "repo_head_sha": "fd0b9e8997a6138d14f7198a475820499cf9596b",
   "last_observed_at": "2026-12-01T08:56:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -76,9 +76,11 @@
     "CI cbede8a: contract 46611233850 job 142516716446 582 OK (real prerequisite HTTP, M4 shared exposure/recovery and inconclusive tests); Chromium 46611233914 job 142516716736 56 OK, M3 cumulative regression OK and M4_EXAM_AXE 21/0/0; PostgreSQL 46611233767 job 142516715825 5 OK. Logs inspected; checkout tree not independently reconciled. No curricular certification or deploy.",
     "STEM-08 pace.py main blob 568cc57c69fc9bde6cc2f46fb83de2edcf45af4d verified via git hash-object, executed on local byte-identical copy with empty authentic reviewed-window projection: MEASURE, members=[], pairs=[]; no accepted-ID or rate fabricated.",
     "CI checkpoint 3fd5b52: 46612018500 contract, 46612018137 browser, 46612018495 PostgreSQL all SUCCESS provider, log counts not inspected.",
-    "APROBAR_DISEÑO b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563: direct explicit instruction 2026-12-01, recomputed NFC/LF SHA-256 exact match, design blob e7ec1cedb094587cbcbed72f0571c5f2995471a8."
+    "APROBAR_DISEÑO b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563: direct explicit instruction 2026-12-01, recomputed NFC/LF SHA-256 exact match, design blob e7ec1cedb094587cbcbed72f0571c5f2995471a8.",
+    "CI 72db935: contract 46616044296 job 142533281343 584 OK incl. M5 bank and exactness; Chromium 46616044383 and PG 46616044348 provider SUCCESS. No M5 UI at this revision.",
+    "STEM-08 main pace.py blob db64066301cec60c86ee3c2f7491994e821357d7 checked by git hash-object locally, executed against empty reviewed projection, MEASURE; no comparable acceptance windows."
   ],
-  "next_action": "Verify integrated F29–F35 M5 oracle/bank, route/coverage, seven organizers, HTTP prerequisite M0, cumulative exam and manifest; fix any failure. Inventory nominal 35 families/646 variants; 105 new M5 items (21 reserved E). M6–M9 pending exact designs; M0–M5 IN_PROGRESS; no certified numerator, rate UNKNOWN. No production/Supabase.",
+  "next_action": "Verify M5 integrated commit CI and corrective organizer changes (F29 reflection and membership, F34 axes, F35 domain-bounded graph/table and outside query, equivalent radical and strict pairs). Inventory 35 families/646 variants, all seven M5 routes and 21 reserved items. M6–M9 pending designs; no certified numerator, rate UNKNOWN. No production/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

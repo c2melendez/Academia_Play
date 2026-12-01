@@ -13,7 +13,9 @@ def q(x):
     return a
 
 def vec(s,n):
-    v=s.strip().removeprefix("(").removesuffix(")").split(",")
+    raw=s.strip()
+    if raw.startswith("(")!=raw.endswith(")"):raise ValueError("unbalanced pair")
+    v=raw.removeprefix("(").removesuffix(")").split(",")
     if len(v)!=n:raise ValueError("arity")
     return tuple(q(x) for x in v)
 

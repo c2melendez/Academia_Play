@@ -22,6 +22,14 @@ class M5Organizers(unittest.TestCase):
                         page.locator("#u").focus();page.keyboard.press("ArrowLeft")
                         if n==34:page.locator("#case").select_option("3")
                         expect(page.locator("#lab-result")).not_to_have_text(before)
+                        if n==29:
+                            page.locator("#case").select_option("2");expect(page.locator("#lab-result")).to_contain_text("reflejo P′")
+                            page.locator("#case").select_option("4");expect(page.locator("#lab-result")).to_contain_text("pertenece")
+                        if n==34:
+                            page.locator("#case").select_option("4");expect(page.locator("#lab-result")).to_contain_text("perpendiculares; intersección")
+                        if n==35:
+                            page.locator("#query-time").focus();page.keyboard.press("End");expect(page.locator("#lab-result")).to_contain_text("fuera del dominio")
+                            expect(page.locator("#model-table tbody tr")).to_have_count(3)
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                         result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                         print("M5_F"+str(n)+"_AXE",len(result["passes"]),[x["id"] for x in result["incomplete"]],[x["id"] for x in result["violations"]],flush=True)
