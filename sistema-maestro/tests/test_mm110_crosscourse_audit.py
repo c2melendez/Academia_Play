@@ -93,6 +93,23 @@ class ExactStimulusAudit(unittest.TestCase):
         self.assertEqual(signature("M5",{"id":"m5-f31-a","operation":"midpoint","stimulus":"1,2|3,4"}),
                          signature("M5",{"id":"m5-f31-b","operation":"midpoint","stimulus":"3,4|1,2"}))
 
+    def test_extended_exact_contracts_keep_domain_units_and_order(self):
+        from mm110_semantic_screen import signature,relation
+        self.assertEqual(relation("2*x+1<=3"),relation("1+x+x≤3"))
+        self.assertNotEqual(relation("abs(x)<2"),relation("x<2"))
+        self.assertNotEqual(relation("(x^2-1)/(x-1)>0"),relation("x+1>0"))
+        def key(m,op,s):return signature(m,{"id":m.lower()+"-f99-a","operation":op,"stimulus":s})
+        self.assertEqual(key("M5","line_slope","2,3|2/4"),key("M5","line_slope","2,3|1/2"))
+        self.assertNotEqual(key("M5","linear_context","2,8|6,20|2,6|5|min|L"),
+                            key("M5","linear_context","2,8|6,20|2,6|5|h|L"))
+        self.assertNotEqual(key("M6","projection","[0,3]|1|0"),key("M6","projection","[0,3)|1|0"))
+        self.assertEqual(key("M7","residue","(x+1)^2|2"),key("M7","residue","x^2+2x+1|2"))
+        self.assertNotEqual(key("M7","rational_structure","x-1|x-1;x-1"),key("M7","rational_structure","x-1|x-1"))
+        self.assertNotEqual(key("M8","verify_branch","1,2,0|[2,5]|+|[0,9]"),
+                            key("M8","verify_branch","1,2,0|[2,5]|-|[0,9]"))
+        self.assertEqual(key("M9","log_domain","2|x^2+x-2"),key("M9","log_domain","2|(x-1)*(x+2)"))
+        self.assertNotEqual(key("M9","log_domain","2|x"),key("M9","log_domain","3|x"))
+
     def test_whole_course_exact_screen_and_repaired_exposure(self):
         from mm110_semantic_screen import screen
         result=screen(banks())
@@ -104,6 +121,7 @@ class ExactStimulusAudit(unittest.TestCase):
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
+        self.assertGreater(sum(x.get("normalized",0) for x in rows.values()),900)
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
