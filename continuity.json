@@ -2,14 +2,14 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "3694aa9fbf7d0b888aaf1eec43c5264dc3fc36b4",
-  "last_observed_at": "2026-12-01T12:35:13Z",
+  "repo_head_sha": "6e168de235d0b6695ac66ee8b2b4c70ce7137e99",
+  "last_observed_at": "2026-12-01T12:51:03Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
   "active_course_id": "unah-mm110",
   "approved_design_revision": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
-  "active_module_id": "M7",
+  "active_module_id": "M8",
   "module_states": {
     "M0": "IN_PROGRESS",
     "M1": "IN_PROGRESS",
@@ -18,7 +18,8 @@
     "M4": "IN_PROGRESS",
     "M5": "IN_PROGRESS",
     "M6": "IN_PROGRESS",
-    "M7": "IN_PROGRESS"
+    "M7": "IN_PROGRESS",
+    "M8": "IN_PROGRESS"
   },
   "active_blockers": [
     "G-DEPLOY: diferido por decisión explícita del propietario hasta completar y certificar MM-110 en alcance pedagógico/funcional local. Supabase provisionado, plan Render Free exe-dc47deeq1p3s73d56lg0 validado y autorizado; credenciales, TLS, smoke y reinicio pendientes. No bloquea nuevos contenidos ni DONE_LOCAL; sí bloquea DONE_TECHNICAL y publicación productiva.",
@@ -30,7 +31,8 @@
     "M1: los 11 ejercicios complementarios de clasificación/dominio, contenido numérico y residuo/factor/división sintética son formativos; verificar transferencia y evaluación autónoma inéditas de estos objetivos y reconciliar la estimación local antes del cierre. G-ACADEMIC y G-EMPIRICAL independientes.",
     "M5: G-A11Y-MANUAL plus color-contrast incomplete in each of seven organizers; no automatic violations. Human teacher/empirical review, lab ADR and full source/gate evidence not closed. No promotion to DONE_LOCAL or DONE_TECHNICAL.",
     "M6: CI a0d1e5e verified including F42/reset; semantic review, manual contrast, G-LAB decision, teacher and empirical review pending. Affine graph scope restricted.",
-    "M7: contracts and F01 PG verified at 55e8a51; browser 60/61 failed F47 graph binding. Correction 528186d/96cf9b4 and regression 37de2c4, verification pending. Semantic review, full source review, manual accessibility, G-LAB, teacher/empirical gates remain independent."
+    "M7: corrective CI 37de2c4 verified (610 contracts, 61 browser, 5 PG); semantic review, full source review, manual contrast, G-LAB, teacher/empirical gates remain independent.",
+    "M8: independent 114-key review completed; full Python isolated-worker, SQLite, HTTP, Chromium and manifest CI pending. Semantic diversity, manual WCAG, full source review, G-LAB, teacher/empirical gates remain pending. Rational-endpoint scope limited; unsupported completeness inconclusive."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -115,9 +117,13 @@
     "M7 latest code regression ee3cc31: Chromium 46640480070, contracts 46640480074, PG 46640480081 queued at last observation; ADR head 8436040893337efb886856c09aa0536a5baa4f99 runs [{\"id\":46640538670,\"status\":\"queued\",\"conclusion\":null},{\"id\":46640538671,\"status\":\"queued\",\"conclusion\":null},{\"id\":46640538593,\"status\":\"queued\",\"conclusion\":null}]. Existing observer in M6 contract run reported approved denominator/accepted/remaining/percentage null, decision MEASURE. Macro net accepted UNKNOWN. No new certification PASS or rate claimed.",
     "M7 checkpoint 55e8a51 synthetic PR checkout 3b5495e: contract 46640698830 job 142618765498 609 OK (104 bank keys and negative answers, independent boundaries, worker fault injection, real SQLite routes/exam/HTTP, manifest); F01 PG 46640698814 job 142618764880 5 OK; Chromium 46640698881 job 142618765715 61 tests, one failure at F47 assessment graph visibility; cumulative mobile test succeeded but did not originally assert graph visibility. Axe F44-F47 zero violations, color-contrast incomplete; exam 21 passes, no incomplete/violations. F48-F51 organizer checks not reached in failing test. No M7 closure.",
     "Cause graph_segments vs graph_spec mismatch in M7 UI, corrected route 528186d34c3db3f2cccfced088d57ce854c84866 and exam 96cf9b440b169270bc846fa6811c5ac4613ec56f; new cumulative graph assertions 37de2c4881ee7195384320f74f43c62f4e2f3957, preserve failed route assertion. Fresh CI [{\"id\":46647122897,\"name\":\"Academia Play — MM110 browser QA\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46647122758,\"name\":\"Academia Play — contract QA\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46647122838,\"name\":\"Academia Play — F01 PostgreSQL QA\",\"status\":\"completed\",\"conclusion\":\"success\"}]; do not claim browser success pending completion.",
-    "M8 design d8120134aaaec586a330da7086bb688b8220084a and receipt 3694aa9fbf7d0b888aaf1eec43c5264dc3fc36b4; canonical SHA256 935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765, exact blob df790df4931a205706ab3ec2c15973f9181e4872. Selective text review Larson/Swokowski/Sullivan; six rendered pages visually inspected; source limitation recorded. Breen et al 2017 institutional abstract, Bagley et al 2015 indexed result, ERIC ED515854 timeout; hypotheses not efficacy. Eight candidate families F52–F59, not implemented. Macro unchanged 51 objectives, 884 variants, 8/10 proposed modules initiated; accepted/denominator/rate UNKNOWN."
+    "M8 design d8120134aaaec586a330da7086bb688b8220084a and receipt 3694aa9fbf7d0b888aaf1eec43c5264dc3fc36b4; canonical SHA256 935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765, exact blob df790df4931a205706ab3ec2c15973f9181e4872. Selective text review Larson/Swokowski/Sullivan; six rendered pages visually inspected; source limitation recorded. Breen et al 2017 institutional abstract, Bagley et al 2015 indexed result, ERIC ED515854 timeout; hypotheses not efficacy. Eight candidate families F52–F59, not implemented. Macro unchanged 51 objectives, 884 variants, 8/10 proposed modules initiated; accepted/denominator/rate UNKNOWN.",
+    "M7 corrective regression 37de2c4, actual synthetic PR checkout 42807a0 merged into main 784db724: contract 46647122758 job 142641198309 610 OK; Chromium 46647122897 job 142641198702 61 OK incl eight organizers and cumulative graphical stimuli; F01 PG 46647122838 job 142641198438 5 OK. Logs inspected. Axe all eight M7 organizers zero violations, one incomplete color-contrast each; M7 exam 21 passes, zero incomplete/violations. No gate promotion; no direct production claim.",
+    "M8 exact revision 935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765 approved by explicit user command; receipt e8d8be5a39cc2989bfbce6009485cf4dbf977943 design blob df790df4931a205706ab3ec2c15973f9181e4872 unchanged. M8 F52–F59 initial implementation: bounded exact composition/inverse kernel ed3da1b, isolated worker, 114 original bank items (90 learning, 24 E reserved), 29 subskills each two autonomous variants; SQLite route/tutor/cumulative exam, course HTTP/hub, eight organizers with equal-scale graphs and original-only F56 graph stimuli. Manifest 40cdbe8: 59 objectives/routes, 998 variants, 9 registered modules. ADR 6e168de. No accepted competence asserted.",
+    "Independent JS bank-key check on GitHub blob ab80381a00f5d85244ced510b9375def1090d4d6: 114/114 verified using bounded exact rational arithmetic, polynomial substitution, matrix identities and exact interval membership at all proven cuts and regions, finite tables and preimages. Not Python isolated-worker execution, route/browser CI or semantic diversity review. Additional F58 independent round-trip controls and tests 115fbb7/2257ccd; equal-scale graph ticks 17bcb94. Unsupported irrational interval endpoints INCONCLUSIVE; no general CAS.",
+    "M8 latest code regression 2257ccd provider runs [{\"id\":46650192623,\"name\":\"Academia Play — MM110 browser QA\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46650190925,\"name\":\"Academia Play — contract QA\",\"status\":\"queued\",\"conclusion\":null}]; manifest checkpoint 4a5cd05 contracts 46649778439 queued, Chromium 46649778427 in progress, F01 PG 46649778407 queued at last observation. Full new runtime suite not yet verified. Macro 59 registered objectives, 998 variants, 9/10 proposed modules initiated. Accepted count/denominator/rate UNKNOWN; no artificial PASS from inventory."
   ],
-  "next_action": "Verify M7 corrected browser run 46647122897 and contracts 46647122758 or successor; repair any failures, including F48–F51 organizer coverage and cumulative graph rendering. M8 exact revision approval required: APROBAR_DISEÑO 935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765, then implement F52–F59. Macro unchanged 51 families, 884 variants, 8/10 proposed modules initiated, accepted count and rate UNKNOWN. SQLite and deployment deferral maintained.",
+  "next_action": "Verify current M8 CI including 114 bank keys, independent fixtures, worker failures, M7 prerequisite and SQLite route coverage, exam separation, equal-scale reflection and F58 independent round-trip browser regression; repair failures and continue eligible prior gates. Then prepare M9 exact design (exponential and logarithmic functions); no implementation before approval. Macro 59 registered families, 998 variants, 9/10 proposed modules initiated, denominator/accepted count/rate UNKNOWN. SQLite and deployment deferral maintained.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
