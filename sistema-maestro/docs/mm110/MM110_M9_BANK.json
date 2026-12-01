@@ -590,6 +590,48 @@
       "feedback": "Sustituye toda la entrada desplazada antes de multiplicar y trasladar."
     },
     {
+      "id": "m9-f61-c2-5",
+      "stage": "C2",
+      "family": "corte",
+      "subskill": "corte",
+      "operation": "exp_cut",
+      "stimulus": "2|3,1,-12",
+      "expression": "f(x)=3·2^(x−1)−12; corte con eje x.",
+      "prompt": "Escribe −k/A; luego abscisa de corte con x (racional, vacio o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "La exponencial es positiva: solo si −k/A>0 existe corte; resuelve el exponente y suma el desplazamiento h.",
+        "Toda exponencial tiene un cero.",
+        "La asíntota horizontal es un corte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4",
+        "3"
+      ],
+      "feedback": "La exponencial es positiva: solo si −k/A>0 existe corte; resuelve el exponente y suma el desplazamiento h."
+    },
+    {
+      "id": "m9-f61-c2-6",
+      "stage": "C2",
+      "family": "corte",
+      "subskill": "corte",
+      "operation": "exp_cut",
+      "stimulus": "1/2|2,0,3",
+      "expression": "f(x)=2(1/2)^x+3; corte con eje x.",
+      "prompt": "Escribe −k/A; luego abscisa de corte con x (racional, vacio o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "La exponencial es positiva: solo si −k/A>0 existe corte; resuelve el exponente y suma el desplazamiento h.",
+        "Toda exponencial tiene un cero.",
+        "La asíntota horizontal es un corte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3/2",
+        "vacio"
+      ],
+      "feedback": "La exponencial es positiva: solo si −k/A>0 existe corte; resuelve el exponente y suma el desplazamiento h."
+    },
+    {
       "id": "m9-f62-a-1",
       "stage": "A",
       "family": "guided",
@@ -1449,6 +1491,48 @@
         "(-inf,-5) union (-5,inf)"
       ],
       "feedback": "El cuadrado es positivo si u≠0; el log de u sin valor absoluto exige u>0."
+    },
+    {
+      "id": "m9-f64-c2-7",
+      "stage": "C2",
+      "family": "expansion",
+      "subskill": "expansion",
+      "operation": "log_expand",
+      "stimulus": "2|(x+1)^2|x-2|(2,inf)",
+      "expression": "Expande log₂((x+1)²/(x−2)) en el dominio original x>2.",
+      "prompt": "Escribe términos coeficiente:argumento separados por ; (ej. 2:x+1;-1:x−2); luego dominio común original. No omitas las restricciones.",
+      "choices": [
+        "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos.",
+        "Distribuye log sobre sumas.",
+        "Se puede olvidar el dominio al expandir."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2:x+1;-1:x-2",
+        "(2,inf)"
+      ],
+      "feedback": "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos."
+    },
+    {
+      "id": "m9-f64-c2-8",
+      "stage": "C2",
+      "family": "expansion",
+      "subskill": "expansion",
+      "operation": "log_expand",
+      "stimulus": "3|(x-1)*(x+2)|1|(1,inf)",
+      "expression": "Expande log₃((x−1)(x+2)) conservando x>1.",
+      "prompt": "Escribe términos coeficiente:argumento separados por ; (ej. 2:x+1;-1:x−2); luego dominio común original. No omitas las restricciones.",
+      "choices": [
+        "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos.",
+        "Distribuye log sobre sumas.",
+        "Se puede olvidar el dominio al expandir."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1:x-1;1:x+2",
+        "(1,inf)"
+      ],
+      "feedback": "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos."
     },
     {
       "id": "m9-f65-a-1",
@@ -2436,6 +2520,48 @@
         "200*e^(1/5)"
       ],
       "feedback": "El modelo continuo utiliza e y tasa r por unidad temporal; conserva la forma exacta."
+    },
+    {
+      "id": "m9-f67-c2-9",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "discrete_model",
+      "stimulus": "20,2,3|0,3,6,9|4|h,g",
+      "expression": "20 g duplicados cada 3 h; solo se registran t={0,3,6,9}; lectura a 4 h.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|lista de tiempos separados por comas|unidad tiempo|unidad salida; luego valor exacto o fuera.",
+      "choices": [
+        "Evalúa únicamente tiempos del conjunto discreto de periodos permitido.",
+        "Interpola automáticamente todos los tiempos intermedios.",
+        "El factor se suma en cada periodo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "20,2,3|0,3,6,9|h|g",
+        "fuera"
+      ],
+      "feedback": "Evalúa únicamente tiempos del conjunto discreto de periodos permitido."
+    },
+    {
+      "id": "m9-f67-c2-10",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "discrete_recover",
+      "stimulus": "12,1,2|0,2,4,6|12|h,g",
+      "expression": "Modelo constante de 12 g registrado en {0,2,4,6} h; recupera todos los tiempos de lectura 12 g.",
+      "prompt": "Escribe A0,b,T|lista de tiempos separados por comas|unidad tiempo|unidad salida; luego lista de tiempos recuperados o vacio.",
+      "choices": [
+        "Busca todas las preimágenes en el conjunto discreto, incluso si el modelo es constante.",
+        "Toda salida entre mínimo y máximo se alcanza.",
+        "Un modelo constante siempre tiene una sola preimagen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "12,1,2|0,2,4,6|h|g",
+        "0,2,4,6"
+      ],
+      "feedback": "Busca todas las preimágenes en el conjunto discreto, incluso si el modelo es constante."
     }
   ]
 }
