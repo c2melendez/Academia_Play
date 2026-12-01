@@ -97,6 +97,20 @@ class AdmEvidenceTest(unittest.TestCase):
         r=capture(observe)
         self.assertEqual(set(r["members"]),{PLAY})
         self.assertIsNone(r["pair_screen"]);self.assertEqual(r["errors"][SIM]["status"],"UNKNOWN")
+    def test_concurrent_observation_preserves_sibling_and_separate_timing(self):
+        from threading import Barrier
+        barrier=Barrier(2)
+        def observe(repo):
+            barrier.wait(timeout=5)
+            if repo==SIM:raise ValueError("member blocked")
+            return project(repo,SHA,payload(repo),{})
+        result=capture(observe)
+        self.assertEqual(set(result["members"]),{PLAY})
+        self.assertEqual(result["errors"][SIM]["reason"],"member blocked")
+        self.assertGreaterEqual(result["observation_seconds"][PLAY],0)
+        self.assertNotIn("observation_seconds",result["members"][PLAY])
+        self.assertIsNone(result["pair_screen"])
+
     def calendar_capture(self,hour):
         def observe(repo):
             get,fetch=provider(repo)
