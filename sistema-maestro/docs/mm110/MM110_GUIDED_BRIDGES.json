@@ -4259,6 +4259,692 @@
         "feedback": "El ancho óptimo es 10 m y el largo 20 m; el área es 200 m²."
       },
       "route": "/m7-f51"
+    },
+    {
+      "family": "F52",
+      "title": "Encadenar dos máquinas",
+      "objective": "mm110-f52",
+      "anchor": {
+        "line": 17,
+        "text": "| F52 Composición como proceso | Evaluación F37, correspondencias F36 → salida intermedia se vuelve entrada | Dos máquinas encadenadas con entradas válidas e inválidas; conmutar orden | No confundir composición con producto ni invertir el orden | Obtener g(x), f(g(x)) y comparar f∘g con g∘f en entradas declaradas; tablas finitas con salidas faltantes |"
+      },
+      "stimulus": "f(u)=2u−1 y g(x)=x+4. Compara los dos órdenes cuando x=3.",
+      "prediction": {
+        "prompt": "Predice g(3).",
+        "expr": [
+          "+",
+          3,
+          4
+        ]
+      },
+      "organizer": "Construcción de composición e inversa",
+      "visual": "composition",
+      "rows": [
+        {
+          "label": "g(3)",
+          "expr": [
+            "+",
+            3,
+            4
+          ]
+        },
+        {
+          "label": "f(g(3))",
+          "expr": [
+            "-",
+            [
+              "*",
+              2,
+              [
+                "+",
+                3,
+                4
+              ]
+            ],
+            1
+          ]
+        },
+        {
+          "label": "f(3)",
+          "expr": [
+            "-",
+            [
+              "*",
+              2,
+              3
+            ],
+            1
+          ]
+        },
+        {
+          "label": "g(f(3))",
+          "expr": [
+            "+",
+            [
+              "-",
+              [
+                "*",
+                2,
+                3
+              ],
+              1
+            ],
+            4
+          ]
+        }
+      ],
+      "choices": [
+        "La salida de la primera función se convierte en entrada de la segunda; el orden puede cambiar el resultado.",
+        "Componer equivale a multiplicar las dos salidas.",
+        "Las composiciones siempre conmutan."
+      ],
+      "explanation": "f∘g da 13 y g∘f da 9; ambas usan los mismos valores iniciales, pero en diferente orden.",
+      "withdrawal": {
+        "prompt": "Sin máquinas: si F(t)=t² y G(t)=t−2, calcula F(G(5)).",
+        "expr": [
+          "pow",
+          [
+            "-",
+            5,
+            2
+          ],
+          2
+        ],
+        "feedback": "Primero G(5)=3, después F(3)=9."
+      },
+      "route": "/m8-f52"
+    },
+    {
+      "family": "F53",
+      "title": "Descomponer y expandir",
+      "objective": "mm110-f53",
+      "anchor": {
+        "line": 18,
+        "text": "| F53 Composición algebraica y descomposición | Sustitución completa, identidad polinómica → función interior/exterior | Variar affine/quad y construir expresión; escoger dos descomposiciones | No exigir una única descomposición; comprobar identidad, no apariencia | Normalizar composiciones polinómicas y verificar descomposición con dominio completo |"
+      },
+      "stimulus": "f(u)=u²+1, g(x)=3x−2. Construye los coeficientes A,B,C de f(g(x))=Ax²+Bx+C.",
+      "prediction": {
+        "prompt": "Predice A.",
+        "expr": [
+          "pow",
+          3,
+          2
+        ]
+      },
+      "organizer": "Construcción de composición e inversa",
+      "visual": "composition",
+      "rows": [
+        {
+          "label": "A (coeficiente cuadrático)",
+          "expr": [
+            "pow",
+            3,
+            2
+          ]
+        },
+        {
+          "label": "B (coeficiente lineal)",
+          "expr": [
+            "*",
+            2,
+            [
+              "*",
+              3,
+              -2
+            ]
+          ]
+        },
+        {
+          "label": "C (constante)",
+          "expr": [
+            "+",
+            [
+              "pow",
+              -2,
+              2
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Valor en x=-1",
+          "expr": [
+            "+",
+            [
+              "pow",
+              [
+                "-",
+                [
+                  "*",
+                  -1,
+                  3
+                ],
+                2
+              ],
+              2
+            ],
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "Se sustituye toda la función interior y se desarrolla el cuadrado incluyendo el término doble.",
+        "El cuadrado de una diferencia elimina el término doble.",
+        "La constante exterior debe multiplicarse por g(x)."
+      ],
+      "explanation": "f(g(x))=9x²−12x+5. En x=-1 se obtiene 26.",
+      "withdrawal": {
+        "prompt": "Sin tabla: coeficiente lineal de (2x+5)²−3.",
+        "expr": [
+          "*",
+          2,
+          [
+            "*",
+            2,
+            5
+          ]
+        ],
+        "feedback": "El término doble es 2·2·5·x."
+      },
+      "route": "/m8-f53"
+    },
+    {
+      "family": "F54",
+      "title": "Dominio antes de componer",
+      "objective": "mm110-f54",
+      "anchor": {
+        "line": 19,
+        "text": "| F54 Dominio compuesto | Restricciones originales F38/F48 y preimagen F37 → D_g ∩ g^{-1}(D_f) | Mover umbral y exclusión en recta de entrada/intermedia; mostrar entradas bloqueadas | Cancelación o cuadrado de radical no restaura dominio; verificar orden | Resolver preimagen de dominio para g afín, cuadrática de rama delimitada o finita; incluir desigualdades, exclusiones, extremos y vacío |"
+      },
+      "stimulus": "f(u)=√(u+1)/(u−3) y g(x)=2x−5. Construye las preimágenes de ambas restricciones.",
+      "prediction": {
+        "prompt": "Predice la frontera de la raíz.",
+        "expr": [
+          "/",
+          4,
+          2
+        ]
+      },
+      "organizer": "Construcción de composición e inversa",
+      "visual": "composition",
+      "rows": [
+        {
+          "label": "Condición de raíz en x",
+          "expr": [
+            "affine",
+            2,
+            -4,
+            ">="
+          ]
+        },
+        {
+          "label": "Condición de denominador en x",
+          "expr": [
+            "difference",
+            "(-inf,inf)",
+            [
+              "finite",
+              4
+            ]
+          ]
+        },
+        {
+          "label": "Dominio de f∘g",
+          "expr": [
+            "intersection",
+            [
+              "affine",
+              2,
+              -4,
+              ">="
+            ],
+            [
+              "difference",
+              "(-inf,inf)",
+              [
+                "finite",
+                4
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Se exige que g esté definida y que su salida pertenezca al dominio de f.",
+        "El dominio compuesto siempre es el dominio de g.",
+        "La condición de la raíz elimina automáticamente toda restricción del denominador."
+      ],
+      "explanation": "g(x)+1=2x−4≥0 y g(x)−3=2x−8≠0; x=4 queda fuera.",
+      "withdrawal": {
+        "prompt": "Sin recta: dominio de √(7−3x)/(x+1).",
+        "expr": [
+          "intersection",
+          [
+            "affine",
+            -3,
+            7,
+            ">="
+          ],
+          [
+            "difference",
+            "(-inf,inf)",
+            [
+              "finite",
+              -1
+            ]
+          ]
+        ],
+        "feedback": "x≤7/3 y x≠−1; se intersectan las condiciones."
+      },
+      "route": "/m8-f54"
+    },
+    {
+      "family": "F55",
+      "title": "Colisión de preimágenes",
+      "objective": "mm110-f55",
+      "anchor": {
+        "line": 20,
+        "text": "| F55 Inyectividad | Unicidad de imagen vs unicidad de preimagen → posibilidad de deshacer | Recta horizontal arrastrable y tabla de colisiones | Función muchos-a-uno sí es función, no invertible sobre toda imagen; una muestra no demuestra inyectividad | Exhibir colisión exacta o demostrar inyectividad por identidad de diferencias/monotonía estricta en clase acotada; restringir dominio |"
+      },
+      "stimulus": "f(x)=(x−1)². Construye las imágenes de -1, 1 y 3 y cuenta las preimágenes de 4 en R.",
+      "prediction": {
+        "prompt": "Predice f(-1).",
+        "expr": [
+          "pow",
+          [
+            "-",
+            -1,
+            1
+          ],
+          2
+        ]
+      },
+      "organizer": "Construcción de composición e inversa",
+      "visual": "composition",
+      "rows": [
+        {
+          "label": "f(-1)",
+          "expr": [
+            "pow",
+            [
+              "-",
+              -1,
+              1
+            ],
+            2
+          ]
+        },
+        {
+          "label": "f(1)",
+          "expr": 0
+        },
+        {
+          "label": "f(3)",
+          "expr": [
+            "pow",
+            [
+              "-",
+              3,
+              1
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Número de preimágenes de 4",
+          "expr": 2
+        },
+        {
+          "label": "Preimágenes de 4",
+          "expr": [
+            "finite",
+            -1,
+            3
+          ]
+        }
+      ],
+      "choices": [
+        "Una función puede tener dos entradas con la misma imagen, pero entonces no es inyectiva en ese dominio.",
+        "Dos entradas con igual salida hacen que no sea función.",
+        "La gráfica es inyectiva porque todos sus puntos tienen una sola imagen."
+      ],
+      "explanation": "f(-1)=f(3)=4. Restringir a x≥1 elimina esta colisión y la rama es estrictamente creciente.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: preimágenes de 9 para h(x)=x² en x≥0.",
+        "expr": [
+          "finite",
+          3
+        ],
+        "feedback": "La restricción elimina -3; solo se conserva 3."
+      },
+      "route": "/m8-f55"
+    },
+    {
+      "family": "F56",
+      "title": "Reflejar respecto de y=x",
+      "objective": "mm110-f56",
+      "anchor": {
+        "line": 21,
+        "text": "| F56 Inversa como correspondencia y reflexión | Pares, dominio/rango F39 → intercambiar entrada/salida | Reflejar puntos y curva en y=x con escalas iguales; enlazar tablas | Distinguir inversa de recíproco y reflejo en eje; reflejar relación no siempre función | Invertir pares exactos, extremos abiertos/cerrados y dominio/rango; identificar casos no inyectivos |"
+      },
+      "stimulus": "Una función inyectiva tiene P=(-3,2) y Q=(4,5). Construye los puntos correspondientes de su inversa.",
+      "prediction": {
+        "prompt": "Predice la abscisa de P′.",
+        "expr": 2
+      },
+      "organizer": "Construcción de composición e inversa",
+      "visual": "composition",
+      "rows": [
+        {
+          "label": "x de P′",
+          "expr": 2
+        },
+        {
+          "label": "y de P′",
+          "expr": -3
+        },
+        {
+          "label": "x de Q′",
+          "expr": 5
+        },
+        {
+          "label": "y de Q′",
+          "expr": 4
+        }
+      ],
+      "choices": [
+        "La inversa intercambia cada entrada con su imagen, reflejando los puntos respecto de y=x.",
+        "La inversa cambia solo el signo de x.",
+        "La inversa es el recíproco de cada ordenada."
+      ],
+      "explanation": "Los puntos de la inversa son (2,-3) y (5,4); se intercambian dominio e imagen.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: f es inyectiva y f(7)=-2. ¿f⁻¹(-2)?",
+        "expr": 7,
+        "feedback": "La inversa recupera la entrada que produjo -2."
+      },
+      "route": "/m8-f56"
+    },
+    {
+      "family": "F57",
+      "title": "Despejar la entrada original",
+      "objective": "mm110-f57",
+      "anchor": {
+        "line": 22,
+        "text": "| F57 Hallar inversa algebraica | Ecuaciones equivalentes M3 → despejar variable original y declarar rama | Variar coeficientes de afín, Möbius o cuadrática restringida; seleccionar rama | No admitir ± como función ni omitir exclusiones | Hallar inversa afín y fraccional lineal con determinante no nulo, o cuadrática restringida con signo de rama y radical exacto |"
+      },
+      "stimulus": "f(x)=5x−8. Escribe su inversa como g(y)=Ay+B y comprueba una entrada.",
+      "prediction": {
+        "prompt": "Predice A.",
+        "expr": [
+          "/",
+          1,
+          5
+        ]
+      },
+      "organizer": "Construcción de composición e inversa",
+      "visual": "composition",
+      "rows": [
+        {
+          "label": "A",
+          "expr": [
+            "/",
+            1,
+            5
+          ]
+        },
+        {
+          "label": "B",
+          "expr": [
+            "/",
+            8,
+            5
+          ]
+        },
+        {
+          "label": "g(12)",
+          "expr": [
+            "/",
+            [
+              "+",
+              12,
+              8
+            ],
+            5
+          ]
+        },
+        {
+          "label": "f(g(12))",
+          "expr": [
+            "-",
+            [
+              "*",
+              5,
+              4
+            ],
+            8
+          ]
+        }
+      ],
+      "choices": [
+        "Se despeja x de y=5x−8; se suma 8 y después se divide por 5.",
+        "Basta cambiar el signo de f.",
+        "La inversa se obtiene tomando 1/f(x)."
+      ],
+      "explanation": "g(y)=(y+8)/5. Como la pendiente es no nula, ambas funciones tienen dominio real.",
+      "withdrawal": {
+        "prompt": "Sin organizador: si f(x)=−3x+6, calcula f⁻¹(15).",
+        "expr": [
+          "/",
+          [
+            "-",
+            15,
+            6
+          ],
+          -3
+        ],
+        "feedback": "15=−3x+6 implica x=−3."
+      },
+      "route": "/m8-f57"
+    },
+    {
+      "family": "F58",
+      "title": "Verificar la ida y la vuelta",
+      "objective": "mm110-f58",
+      "anchor": {
+        "line": 23,
+        "text": "| F58 Verificar las dos identidades | Composición y dominio F53–54 → deshacer en ambos sentidos | Recorrido ida y vuelta con entradas de ambos dominios | Identidad es x, no 1; una composición o unos puntos no bastan | Probar f∘g=id en D_g y g∘f=id en D_f y comprobar dominios/imágenes; rechazar candidato que coincide solo en subconjunto |"
+      },
+      "stimulus": "f(x)=4x+7 y g(x)=(x−7)/4. Construye los coeficientes de ambas composiciones como Ax+B.",
+      "prediction": {
+        "prompt": "Predice el coeficiente A de f∘g.",
+        "expr": [
+          "*",
+          4,
+          [
+            "/",
+            1,
+            4
+          ]
+        ]
+      },
+      "organizer": "Construcción de composición e inversa",
+      "visual": "composition",
+      "rows": [
+        {
+          "label": "A de f∘g",
+          "expr": [
+            "*",
+            4,
+            [
+              "/",
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "label": "B de f∘g",
+          "expr": [
+            "+",
+            [
+              "*",
+              4,
+              [
+                "/",
+                -7,
+                4
+              ]
+            ],
+            7
+          ]
+        },
+        {
+          "label": "A de g∘f",
+          "expr": [
+            "/",
+            4,
+            4
+          ]
+        },
+        {
+          "label": "B de g∘f",
+          "expr": [
+            "/",
+            [
+              "-",
+              7,
+              7
+            ],
+            4
+          ]
+        },
+        {
+          "label": "f(g(-9))",
+          "expr": -9
+        }
+      ],
+      "choices": [
+        "Ambas composiciones son la identidad en sus dominios; una comprobación puntual no sustituye esta igualdad.",
+        "Las dos composiciones deben valer 1.",
+        "Comprobar una sola entrada basta para cualquier candidato."
+      ],
+      "explanation": "f∘g=x y g∘f=x para todo real, porque ambas expresiones se simplifican algebraicamente.",
+      "withdrawal": {
+        "prompt": "Sin tabla: si f(x)=2x+3 y h(x)=(x−3)/2, ¿coeficiente constante de h(f(x))?",
+        "expr": [
+          "/",
+          [
+            "-",
+            3,
+            3
+          ],
+          2
+        ],
+        "feedback": "La constante se cancela y la composición queda x."
+      },
+      "route": "/m8-f58"
+    },
+    {
+      "family": "F59",
+      "title": "Calibrar y recuperar una magnitud",
+      "objective": "mm110-f59",
+      "anchor": {
+        "line": 24,
+        "text": "| F59 Transferencia y modelación | Unidades, restricciones y cadenas M6–7 → calibrar, convertir y recuperar datos | Cadena de calibración, área cuadrática restringida y lectura de sensor | Deshacer transformación no significa dividir; no extrapolar fuera del intervalo de calibración | Componer y recuperar magnitudes con unidades, límites, entradas discretas y ausencia de inversa cuando hay ambigüedad |"
+      },
+      "stimulus": "Un sensor transforma temperatura T (°C) a V=2T+10 mV y luego a lectura R=3V−4. El modelo solo se calibra para 0≤T≤40.",
+      "prediction": {
+        "prompt": "Predice R cuando T=0.",
+        "expr": [
+          "-",
+          [
+            "*",
+            3,
+            10
+          ],
+          4
+        ]
+      },
+      "organizer": "Construcción de composición e inversa",
+      "visual": "composition",
+      "rows": [
+        {
+          "label": "V cuando T=20",
+          "expr": [
+            "+",
+            [
+              "*",
+              2,
+              20
+            ],
+            10
+          ]
+        },
+        {
+          "label": "R cuando T=20",
+          "expr": [
+            "-",
+            [
+              "*",
+              3,
+              50
+            ],
+            4
+          ]
+        },
+        {
+          "label": "V si R=86",
+          "expr": [
+            "/",
+            [
+              "+",
+              86,
+              4
+            ],
+            3
+          ]
+        },
+        {
+          "label": "T si R=86",
+          "expr": [
+            "/",
+            [
+              "-",
+              30,
+              10
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Intervalo de lecturas válidas",
+          "expr": [
+            "interval",
+            "[26,266]"
+          ]
+        }
+      ],
+      "choices": [
+        "Para recuperar T se deshacen las operaciones en orden inverso y se comprueba el intervalo de calibración.",
+        "Basta dividir R por 6 sin retirar el desplazamiento.",
+        "La fórmula garantiza validez física fuera de la calibración."
+      ],
+      "explanation": "R=6T+26. Con R=86, T=10 °C; el rango de calibración es [26,266].",
+      "withdrawal": {
+        "prompt": "Sin máquinas: si R=5T+12, recupera T cuando R=87.",
+        "expr": [
+          "/",
+          [
+            "-",
+            87,
+            12
+          ],
+          5
+        ],
+        "feedback": "Primero se resta 12 y después se divide por 5."
+      },
+      "route": "/m8-f59"
     }
   ]
 }

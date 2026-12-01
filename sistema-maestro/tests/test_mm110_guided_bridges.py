@@ -557,12 +557,96 @@ FIXTURES.update({
     "withdrawal": "200"
   }
 })
+FIXTURES.update({
+  "F52": {
+    "prediction": "7",
+    "rows": [
+      "7",
+      "13",
+      "5",
+      "9"
+    ],
+    "withdrawal": "9"
+  },
+  "F53": {
+    "prediction": "9",
+    "rows": [
+      "9",
+      "-12",
+      "5",
+      "26"
+    ],
+    "withdrawal": "20"
+  },
+  "F54": {
+    "prediction": "2",
+    "rows": [
+      "[2,inf)",
+      "(-inf,4) union (4,inf)",
+      "[2,4) union (4,inf)"
+    ],
+    "withdrawal": "(-inf,-1) union (-1,7/3]"
+  },
+  "F55": {
+    "prediction": "4",
+    "rows": [
+      "4",
+      "0",
+      "4",
+      "2",
+      "[-1,-1] union [3,3]"
+    ],
+    "withdrawal": "[3,3]"
+  },
+  "F56": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "-3",
+      "5",
+      "4"
+    ],
+    "withdrawal": "7"
+  },
+  "F57": {
+    "prediction": "1/5",
+    "rows": [
+      "1/5",
+      "8/5",
+      "4",
+      "12"
+    ],
+    "withdrawal": "-3"
+  },
+  "F58": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "-9"
+    ],
+    "withdrawal": "0"
+  },
+  "F59": {
+    "prediction": "26",
+    "rows": [
+      "50",
+      "146",
+      "30",
+      "10",
+      "[26,266]"
+    ],
+    "withdrawal": "15"
+  }
+})
 class GuidedBridges(unittest.TestCase):
     def test_exact_contracts_and_design_anchors(self):
         trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
         rows={f["objective_id"]:f for f in trace["families"]}
         self.assertEqual(set(FIXTURES),set(GROUPS))
-        self.assertEqual(51,len(GROUPS))
+        self.assertEqual(59,len(GROUPS))
         for f,g in GROUPS.items():
             with self.subTest(f=f):
                 k=FIXTURES[f]
@@ -625,6 +709,17 @@ class GuidedBridges(unittest.TestCase):
         self.assertFalse(check("2/3",GROUPS["F49"]["withdrawal"]["expr"]))
         self.assertFalse(check("(-inf,-2) union [2,inf)",GROUPS["F50"]["rows"][6]["expr"]))
         self.assertFalse(check("[0,12]",GROUPS["F51"]["rows"][4]["expr"]))
+
+    def test_composition_order_domain_and_inverse(self):
+        self.assertFalse(check("9",GROUPS["F52"]["rows"][1]["expr"]))
+        self.assertFalse(check("0",GROUPS["F53"]["rows"][1]["expr"]))
+        self.assertFalse(check("[2,inf)",GROUPS["F54"]["rows"][2]["expr"]))
+        self.assertTrue(check("(-inf,-1) union (-1,7/3]",GROUPS["F54"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[-3,-3] union [3,3]",GROUPS["F55"]["withdrawal"]["expr"]))
+        self.assertFalse(check("-2",GROUPS["F56"]["withdrawal"]["expr"]))
+        self.assertFalse(check("5",GROUPS["F57"]["rows"][0]["expr"]))
+        self.assertFalse(check("1",GROUPS["F58"]["withdrawal"]["expr"]))
+        self.assertFalse(check("43/3",GROUPS["F59"]["rows"][3]["expr"]))
 
     def test_all_phases_and_persistence(self):
         with tempfile.TemporaryDirectory() as tmp:
