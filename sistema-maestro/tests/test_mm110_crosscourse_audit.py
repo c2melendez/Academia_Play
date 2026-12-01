@@ -30,7 +30,7 @@ def fingerprint(i):
     if not fields:raise ValueError("no stimulus")
     return json.dumps(normalize(fields),sort_keys=True,ensure_ascii=False)
 def banks():
-    yield "M0",[{"id":i.item_id,"stage":"E" if i.mode=="exam_preparation" else "practice","stimulus":i.prompt} for i in F01]
+    yield "M0",[{"id":i.item_id,"stage":"E" if i.mode=="exam_preparation" else "practice","stimulus":i.prompt,"retired_from_new_attempts":i.retired_from_new_attempts} for i in F01]
     yield "M1",list(M1)+list(RESERVED)
     for n,pools in enumerate((M2,M3,M4,M5,M6,M7,M8,M9),2):
         yield "M"+str(n),[i for p in pools.values() for i in p]
@@ -110,18 +110,38 @@ class ExactStimulusAudit(unittest.TestCase):
         self.assertEqual(key("M9","log_domain","2|x^2+x-2"),key("M9","log_domain","2|(x-1)*(x+2)"))
         self.assertNotEqual(key("M9","log_domain","2|x"),key("M9","log_domain","3|x"))
 
+    def test_reviewed_m0_models_and_radical_domains(self):
+        from mm110_semantic_screen import M0_INPUTS,signature,radical_value_key
+        from mm110_f01_oracle import normalize
+        self.assertEqual(set(M0_INPUTS),{i.item_id for i in F01})
+        for i in F01:
+            op,expr,*rest=M0_INPUTS[i.item_id]
+            self.assertEqual(normalize(expr),normalize(i.expected),i.item_id)
+        self.assertEqual(signature("M0",{"id":"f01-exam-context-b"}),
+                         signature("M0",{"id":"f01-transfer-balance"}))
+        self.assertNotEqual(signature("M0",{"id":"f01-exam-context-c"}),
+                            signature("M0",{"id":"f01-transfer-balance"}))
+        self.assertEqual(radical_value_key("sqrt(8)"),radical_value_key("2*sqrt(2)"))
+        self.assertNotEqual(radical_value_key("(-16)^(3/4)"),radical_value_key("(-81)^(1/2)"))
+        def key(op,args):
+            return signature("M2",{"id":"m2-f12-test","operation":op,"oracle_args":args})
+        self.assertEqual(key("radical_abs",["x-3"]),key("radical_abs",["3-x"]))
+        self.assertNotEqual(key("radical_domain",["x-3"]),key("radical_domain",["3-x"]))
+        a={"id":"m8-f53-test","operation":"decompose","stimulus":"(x+1)^2|[0,3]"}
+        self.assertNotEqual(signature("M8",a),signature("M8",{**a,"stimulus":"x^2+2x+1|[0,3)"}))
+
     def test_whole_course_exact_screen_and_repaired_exposure(self):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1174,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1175,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1171,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(3,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(4,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1171,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
-        self.assertGreater(sum(x.get("normalized",0) for x in rows.values()),900)
+        self.assertEqual(1171,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}

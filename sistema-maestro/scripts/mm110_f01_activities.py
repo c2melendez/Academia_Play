@@ -18,6 +18,7 @@ class Item:
     explanation: str
     errors: tuple = ()
     required_form: str = "equivalent"
+    retired_from_new_attempts: bool = False
 
 ITEMS = (
     Item("f01-a-sign-positive","learning_path","foundation-sign",
@@ -89,7 +90,13 @@ ITEMS = (
          ("Se suma tres veces el importe positivo","Se resta solamente el importe variable","Se multiplica todo el importe por -3"),2,
          ("Un cargo disminuye el saldo.","Representa tres disminuciones iguales y distribuye el factor."),
          "Los cargos reducen el saldo en -3(x+4)=-3x-12 lempiras.",
-         (("-3x+12","f01-sign"),("-3x-4","f01-omit")),"expanded"),
+         (("-3x+12","f01-sign"),("-3x-4","f01-omit")),"expanded",True),
+    Item("f01-exam-context-c","exam_preparation","exam-context",
+         "Un depósito pierde 7 litros por minuto durante x minutos y otros 5 minutos. Escribe la variación total como suma de dos términos.","-7x-35",
+         "¿Por qué ambos términos representan pérdidas?",
+         ("Porque el tiempo es negativo","Porque la tasa de variación es -7 en ambos intervalos","Porque el depósito termina vacío"),1,(),
+         "La variación es -7(x+5)=-7x-35 litros.",
+         (("-7x+35","f01-sign"),("-7x-5","f01-omit")),"expanded"),
     Item("f01-transfer-reserve-fuel","learning_path","contextual",
          "Un motor consume 2 litros por hora. Funciona x horas por la mañana y media hora por la tarde. Escribe el consumo total como suma de dos términos.","2x+1",
          "¿Qué representa el término constante?",

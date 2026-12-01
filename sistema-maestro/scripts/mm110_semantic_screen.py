@@ -4,7 +4,8 @@ Compares mathematical inputs, not stored answers. Equal reduced expressions
 are not necessarily equal instructional tasks (e.g. polynomial zero).
 Unsupported grammars are explicitly unresolved; no sampling or eval.
 """
-import re,json
+import re,json,ast
+from mm110_radical_checks import parse as radical_parse, NonReal
 from collections import defaultdict,Counter
 from fractions import Fraction
 from mm110_f01_oracle import normalize, add, mul, Invalid, Budget
@@ -127,8 +128,64 @@ GRAPH_SCHEMA={
  "piecewise":("rules","q","label","label"),"discrete_piecewise":("rules","qs","q","label","label")}
 GRAPH_ONLY={"projection","extrema","variation","variation_segments","construct_piecewise"}
 
+# Reviewed transcription of the visible F01 task inputs; never read expected.
+# A matching model is a review candidate, not identity of narrative/context.
+M0_INPUTS={
+    "f01-a-sign-positive": ("number","(-3)*(-5)"),
+    "f01-a-fraction-negative": ("number","(-2/3)*(9/4)"),
+    "f01-b-predict": ("expand","4*(x+3)"),
+    "f01-b-group": ("number","4*(2+5)"),
+    "f01-route-expand": ("expand","7*(2x-3)"),
+    "f01-route-repair": ("repair","5*(x-4)","5x-4"),
+    "f01-route-transfer": ("context","8*(x+6)"),
+    "f01-transfer-perimeter": ("context","2*(x+5+3)"),
+    "f01-transfer-discount": ("context","(3/4)*(x+12)"),
+    "f01-transfer-balance": ("context","-3*(x+4)"),
+    "f01-transfer-reserve-fuel": ("context","2*(x+1/2)"),
+    "f01-transfer-reserve-temperature": ("context","-4*(x+2)"),
+    "f01-transfer-reserve-scale": ("context","(10x+15)/5"),
+    "f01-transfer-reserve-sharing": ("context","(6x-9)/3"),
+    "f01-tutor-inverse": ("inverse","18x-12","6"),
+    "f01-c-expand-negative": ("expand","-4*(3x-5)"),
+    "f01-c-expand-rational": ("expand","(2/3)*(9x+6)"),
+    "f01-c-repair-sign": ("repair","-3*(2x-7)","-6x-21"),
+    "f01-c-repair-rational": ("repair","(1/2)*(8x+8)","4x+8"),
+    "f01-c-inverse-negative": ("inverse","-24x+18","6"),
+    "f01-c-inverse-rational": ("inverse","9x-3","6"),
+    "f01-c-expand-trinomial": ("expand","-2*(3x+5-8)"),
+    "f01-c-repair-nested": ("repair","2*(3x-4)-5","6x-3"),
+    "f01-c-inverse-combine": ("inverse","12x-18+6x","6"),
+    "f01-exam-rational": ("expand","(-3/4)*(8x-12)"),
+    "f01-exam-repair": ("repair","3*(4x-7)+2","12x-19"),
+    "f01-exam-inverse": ("inverse","30x-42","6"),
+    "f01-exam-context": ("context","5*(x+8)"),
+    "f01-exam-combined": ("expand","-5*(2x-3)-4"),
+    "f01-exam-rational-b": ("expand","(5/6)*(12x-18)"),
+    "f01-exam-repair-b": ("repair","-2*(5x+4)+3","-10x+11"),
+    "f01-exam-inverse-b": ("inverse","-42x+24","6"),
+    "f01-exam-context-b": ("context","-3*(x+4)"),
+    "f01-exam-context-c": ("context","-7*(x+5)"),
+    "f01-exam-combined-b": ("expand","4*(2x-7)+9"),
+    "f01-a-sign-recovery": ("number","(-4)*(-6)"),
+    "f01-a-fraction-recovery": ("number","(5/6)*(-9/10)"),
+    "f01-b-group-recovery": ("number","6*(3+4)"),
+    "f01-b-predict-recovery": ("expand","3*(2x+5)"),
+}
+
+def radical_key(s):
+    return tuple(sorted(radical_parse(s).items()))
+
+def radical_value_key(s):
+    try:return ("real",radical_key(s))
+    except NonReal:
+        # Different undefined expressions are not all the same task.
+        return ("nonreal",ast.dump(ast.parse(s.replace("^","**"),mode="eval"),include_attributes=False))
+
 def signature(module,i):
     fid=i["id"].split("-")[1] if module!="M0" else "f01"
+    if module=="M0":
+        op,*args=M0_INPUTS[i["id"]]
+        return (op,tuple(rational_key(a) for a in args))
     if module=="M1":
         # Preserve operation, exponent and dividend/divisor order.
         args=tuple(rational_key(x) if isinstance(x,str) else x for x in i["arguments"])
@@ -136,6 +193,14 @@ def signature(module,i):
     if module=="M2" and fid in ("f08","f09","f10","f11"):
         lcd=tuple(rational_key(x) for x in i.get("lcd_inputs",[]))
         return (fid,rational_key(i["expression"]),lcd)
+    if module=="M2" and fid in ("f12","f13"):
+        op=i["operation"];args=i["oracle_args"]
+        if op=="radical_value":return (op,radical_value_key(args[0]))
+        if op=="radical_abs":
+            p=normalize(args[0]);return (op,polynomial(p if p[max(p)]>0 else {k:-v for k,v in p.items()}))
+        if op=="radical_domain":return (op,rational_key(args[0]))
+        if op=="rationalized":return (op,tuple(radical_key(a) for a in args))
+        raise ValueError("radical operation")
     if module=="M3":
         if i.get("spec"):
             return (fid,i.get("method"),frozen(i["spec"]))
@@ -163,6 +228,13 @@ def signature(module,i):
         # Signed displacement/determinant is part of the required proof.
         # Only midpoint is order-independent in both answer and proof.
         return (op,frozenset(parts) if op=="midpoint" else parts)
+    if module=="M6" and i["operation"]=="generator":
+        labels={"identidad":"x","raiz":"sqrt(x)"}
+        return ("generator",side(labels[i["stimulus"]]))
+    if module=="M6" and i["operation"]=="generator_match":
+        return ("generator_match",side(i["stimulus"]))
+    if module=="M8" and i["operation"]=="decompose":
+        return ("decompose",typed(i["stimulus"].split("|"),("poly","interval")))
     if module=="M6" and i["operation"]=="relation":
         d,p=i["stimulus"].split("|")
         return ("relation",frozenset(fraction_tuple(d)),frozenset(fraction_tuple(x) for x in p.split(";")))

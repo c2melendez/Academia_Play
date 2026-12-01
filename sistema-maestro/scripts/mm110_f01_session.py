@@ -181,7 +181,7 @@ class Session:
     @locked
     def start(self,item_id,mode):
         item = INDEX[item_id]
-        if item.mode != mode:
+        if item.mode != mode or item.retired_from_new_attempts:
             raise ValueError("Item unavailable in this mode")
         if any(a.get("exam_set") and not a.get("exam_review") for a in self._attempts.values()) and mode == "exam_preparation":
             raise ValueError("Complete active assessment first")
@@ -255,7 +255,7 @@ class Session:
         families = ("rational-identity","exam-repair","exam-inverse","exam-context","exam-combined")
         ids = []
         for family in families:
-            pool = [i for i in INDEX if INDEX[i].mode == "exam_preparation" and INDEX[i].family == family]
+            pool = [i for i in INDEX if INDEX[i].mode == "exam_preparation" and INDEX[i].family == family and not INDEX[i].retired_from_new_attempts]
             if not pool:
                 raise ValueError("Assessment blueprint mismatch")
             ids.append(min(pool,key=lambda i:sum(a["item"] == i for a in self._attempts.values())))

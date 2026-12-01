@@ -15,13 +15,21 @@ CASES = (
     ("f01-exam-rational-b","10x-15",1,"10x+15"),
     ("f01-exam-repair-b","-10x-5",2,"-10x+11"),
     ("f01-exam-inverse-b","6(-7x+4)",0,"6(7x+4)"),
-    ("f01-exam-context-b","-3x-12",1,"-3x+12"),
+    ("f01-exam-context-c","-7x-35",1,"-7x+35"),
     ("f01-exam-combined-b","8x-19",2,"8x+8"),
 )
 
 class ExamBankTests(unittest.TestCase):
+    def test_retired_context_no_new_exposure(self):
+        old="f01-exam-context-b";new="f01-exam-context-c"
+        s=Session("synthetic-retired-context")
+        self.assertTrue(assess(old,"-3x-12",1)["accepted"])
+        self.assertTrue(assess(new,"-7x-35",1)["accepted"])
+        with self.assertRaises(ValueError):s.start(old,"exam_preparation")
+        self.assertNotIn(old,{i["item_id"] for i in s.start_exam_set()["items"]})
+
     def test_bank_matches_independent_fixtures(self):
-        self.assertEqual({i for i,*_ in CASES},{i for i,v in INDEX.items() if v.mode=="exam_preparation"})
+        self.assertEqual({i for i,*_ in CASES},{i for i,v in INDEX.items() if v.mode=="exam_preparation" and not v.retired_from_new_attempts})
         for item,answer,reason,wrong in CASES:
             with self.subTest(item=item):
                 self.assertTrue(assess(item,answer,reason)["accepted"])

@@ -3912,6 +3912,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "f01-b-predict-recovery"
+        },
+        {
+          "variant_id": "f01-v-exam-context-c",
+          "family": "exam-context",
+          "representation": "VERBAL",
+          "role": "EXAM",
+          "item_id": "f01-exam-context-c"
         }
       ],
       "mode_item_ids": {
@@ -3957,7 +3964,8 @@
           "f01-exam-repair-b",
           "f01-exam-inverse-b",
           "f01-exam-context-b",
-          "f01-exam-combined-b"
+          "f01-exam-combined-b",
+          "f01-exam-context-c"
         ]
       }
     },
