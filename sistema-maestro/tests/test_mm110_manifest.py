@@ -18,7 +18,7 @@ class MM110ManifestTests(unittest.TestCase):
     def test_course_scope_and_provenance(self):
         course, = self.data['courses']
         self.assertEqual('unah-mm110', course['course_id'])
-        self.assertEqual(['mm110-f01'] + ['mm110-f%02d'%i for i in range(2,44)], course['objective_ids'])
+        self.assertEqual(['mm110-f01'] + ['mm110-f%02d'%i for i in range(2,52)], course['objective_ids'])
         source = next(s for s in self.data['sources'] if s['source_id'] == course['syllabus_source_id'])
         self.assertEqual('RECONSTRUCTED', source['kind'])
         self.assertEqual([], source['inspected_pages'])
@@ -116,6 +116,16 @@ class MM110ManifestTests(unittest.TestCase):
         from mm110_m6_assess import POOLS
         for f,pool in POOLS.items():
             a=next(a for a in self.data["activities"] if a["activity_id"]=="m6-"+f.lower()+"-pilot")
+            self.assertEqual({v["item_id"] for v in a["variants"]},{i["id"] for i in pool})
+            self.assertEqual(set(a["mode_item_ids"]["exam_preparation"]),{i["id"] for i in pool if i["stage"]=="E"})
+            self.assertEqual(set(a["mode_item_ids"]["practice_tutor"]),{i["id"] for i in pool if i["stage"] in ("A","B")})
+            self.assertEqual(set(a["mode_item_ids"]["learning_path"]),{i["id"] for i in pool if i["stage"]!="E"})
+        self.assertEqual([],validate_manifest(self.data))
+
+    def test_m7_inventory_and_separation(self):
+        from mm110_m7_assess import POOLS
+        for f,pool in POOLS.items():
+            a=next(a for a in self.data["activities"] if a["activity_id"]=="m7-"+f.lower()+"-pilot")
             self.assertEqual({v["item_id"] for v in a["variants"]},{i["id"] for i in pool})
             self.assertEqual(set(a["mode_item_ids"]["exam_preparation"]),{i["id"] for i in pool if i["stage"]=="E"})
             self.assertEqual(set(a["mode_item_ids"]["practice_tutor"]),{i["id"] for i in pool if i["stage"] in ("A","B")})
