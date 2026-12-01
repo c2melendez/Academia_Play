@@ -21,7 +21,7 @@ SCOPE="MAT-ARIT-01"
 IDENTITY="d85040f0457a6411b3e1e9e44b42ed78d11ad4b6"
 WORKFLOWS={PLAY:419377167,SIM:420101178}
 JOBS={PLAY:("verificar",("STEM-05 - conservar cola incremental por ID y hash","STEM PHUMA Pair - exportar huellas MAT-ARIT-01","Conservar índice PHUMA Pair sin claves")),SIM:("validate",("Measure PHUMA pair baseline without granting semantic PASS",))}
-FILES={PLAY:{"phuma-rdg-incremental-work-queue":["qa-rdg-work-queue.json"],"phuma-pair-operations-index":["phuma-pair-operations-index.json"]},SIM:{"m0-verification":["phuma-certification-continuity.json","phuma-pair-operations-index.json"]}}
+FILES={PLAY:{"phuma-rdg-incremental-work-queue":["qa-rdg-work-queue.json"],"phuma-pair-operations-index":["phuma-pair-operations-index.json"]},SIM:{"m0-verification":["phuma-certification-continuity.json","phuma-pair-operations-index.json","phuma-pair-baseline.json"]}}
 SHA=re.compile(r"[0-9a-f]{40}")
 HEX=re.compile(r"[0-9a-f]{64}")
 MAX_BYTES=24*1024*1024
@@ -180,6 +180,101 @@ def play_macro(queue,accepted,checkout=None):
                          for s in raw["subtopics"]],
             "reason":"Observation only; C09, teacher, empirical and publication closure separate."}
 
+def sim_macro(queue,all_rows,baseline,checkout):
+    """Reconcile native strata and candidate capacity; no independent exam replay."""
+    base={"status":"UNKNOWN","denominator":None,"inventory_observed":len(all_rows),
+          "certified_in_observed_inventory":0,"review_in_observed_inventory":len(all_rows),
+          "reason":"No approved total bank size; observed legacy inventory is not the goal."}
+    raw=queue.get("macro")
+    if raw is None:
+        return base | {"native_macro_status":"UNKNOWN","candidate_capacity":None}
+    need(raw.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+         and all(k in raw and raw[k] is None for k in ("approved_bank_target","global_completion","remaining_to_target"))
+         and raw.get("official_form")=={"questions":120,"minutes":170},"unsupported Sim macro contract")
+    need(baseline.get("schema")==1 and baseline.get("checkout")==checkout
+         and baseline.get("status")=="BASELINE_REVIEW" and baseline.get("certificationTransfer") is False
+         and type(baseline.get("semanticPass")) is int and baseline["semanticPass"]==0
+         and baseline.get("records")==len(all_rows) and baseline.get("duplicateIds")==[],
+         "Sim baseline identity/authority mismatch")
+    need(all(type(raw.get(k)) is int and raw[k]==v for k,v in
+             (("inventory",len(all_rows)),("review",len(all_rows)),("semantic_pass",0))),
+         "Sim macro totals mismatch")
+    keys=("area","topic","subtopic","level")
+    signals={"collision_ids":"STIMULUS_COLLISION","structural_ids":"STRUCTURAL_REVIEW",
+             "cosmetic_ids":"COSMETIC_REFRAME"}
+    strata={};unmapped=0
+    for item in all_rows.values():
+        scope=tuple(item.get(k) for k in keys)
+        need(all(k is None or isinstance(k,str) for k in scope),"invalid Sim scope")
+        unmapped+=int(any(not isinstance(k,str) or not k.strip() for k in scope))
+        reasons=item.get("reasons")
+        need(isinstance(reasons,list) and all(isinstance(r,str) for r in reasons),"invalid Sim reason list")
+        row=strata.setdefault(scope,dict(zip(keys,scope)) |
+            {"inventory":0,"review":0,"semantic_pass":0,"collision_ids":0,
+             "structural_ids":0,"cosmetic_ids":0,"numeric_reuse":0})
+        row["inventory"]+=1;row["review"]+=1
+        for k,signal in signals.items():row[k]+=int(signal in reasons)
+        row["numeric_reuse"]+=int(item["technical_check"]=="REUSE_VERIFIED_CHECK")
+    need(type(raw.get("unmapped_ids")) is int and raw["unmapped_ids"]==unmapped,
+         "Sim macro unmapped mismatch")
+    native=raw["strata"];need(isinstance(native,list) and len(native)==len(strata),"Sim strata count mismatch")
+    seen=set()
+    for row in native:
+        scope=tuple(row[k] for k in keys)
+        need(scope in strata and scope not in seen and row==strata[scope]
+             and all(type(row[k]) is int for k in row if k not in keys),"Sim stratum mismatch")
+        seen.add(scope)
+    need(seen==set(strata),"Sim strata incomplete")
+    def groups(field,signal):
+        source=baseline[field];need(isinstance(source,list),"invalid Sim identity groups")
+        members=set()
+        for group in source:
+            ids=group["ids"]
+            need(isinstance(ids,list) and len(ids)>=2 and all(isinstance(i,str) for i in ids)
+                 and len(set(ids))==len(ids) and set(ids)<=set(all_rows)
+                 and not members.intersection(ids),"invalid or overlapping Sim identity group")
+            members.update(ids)
+        need(members=={i for i,r in all_rows.items() if signal in r["reasons"]},"Sim identity reason mismatch")
+        return len(source),len(members)
+    collisions,collision_ids=groups("stimulusCollisions","STIMULUS_COLLISION")
+    structural,structural_ids=groups("structuralReview","STRUCTURAL_REVIEW")
+    distinct=baseline["distinctStimuli"]
+    need(type(distinct) is int and distinct==len(all_rows)-collision_ids+collisions,
+         "Sim distinct stimulus count mismatch")
+    counts=queue["counts"]
+    need(counts.get("collision_ids")==collision_ids and counts.get("structural_ids")==structural_ids
+         and counts.get("reuse_checks")==sum(r["numeric_reuse"] for r in strata.values()),
+         "Sim diagnostic totals mismatch")
+    capacity=raw["candidate_capacity"]
+    quotas={"espanol":30,"matematicas":30,"naturales":20,"sociales":20,"blandas":20}
+    levels={"basico","intermedio","avanzado"}
+    need(isinstance(capacity,list) and capacity==baseline["capacity"] and len(capacity)==len(levels),
+         "Sim native capacity mismatch")
+    seen=set();safe=[]
+    for row in capacity:
+        level=row["level"];forms=row["forms"];n=row["distinctQuestions"];block=row["block"]
+        need(level in levels and level not in seen and type(forms) is int and 0<=forms<=20
+             and type(n) is int and n==120*forms and n<=distinct,"invalid Sim capacity record")
+        seen.add(level)
+        for area,quota in quotas.items():
+            need(forms*quota<=sum(r["inventory"] for r in strata.values() if r["area"]==area and r["level"]==level),
+                 "Sim candidate capacity exceeds available area")
+        need((forms==20 and block is None) or
+             (forms<20 and isinstance(block,dict) and block.get("area") in set(quotas)|{"historial"}
+              and isinstance(block.get("reason"),str) and bool(block["reason"].strip())),
+             "Sim capacity stop reason missing")
+        safe.append({"level":level,"forms":forms,"distinctQuestions":n,
+                     "block":None if block is None else {"area":block["area"],"reason":block["reason"]}})
+    return base | {"native_macro_status":"PRODUCER_STRATA_RECONCILED",
+            "strata_count":len(strata),"unmapped_ids":unmapped,
+            "distinct_stimuli":distinct,"stimulus_collision_groups":collisions,
+            "collision_ids":collision_ids,"structural_review_groups":structural,"structural_ids":structural_ids,
+            "numeric_reuse":sum(r["numeric_reuse"] for r in strata.values()),
+            "candidate_capacity":safe,"official_form":{"questions":120,"minutes":170},
+            "capacity_authority":"SEEDED_NATIVE_CANDIDATE_NOT_CERTIFIED_NOT_MAXIMUM",
+            "independent_exam_replay_verified":False,"cross_level_originality_verified":False}
+
+
 def project(repo,sha,files,provenance):
     identity=identity_index(files["phuma-pair-operations-index.json"],repo,sha)
     if repo==PLAY:
@@ -208,7 +303,7 @@ def project(repo,sha,files,provenance):
         need(set(rows)==set(identity),"Sim identity/queue cohort mismatch")
         accepted=[]
         extra={"registered_pass":0,"review":len(rows),"numeric_checks_reusable":sum(r["technical_check"]=="REUSE_VERIFIED_CHECK" for r in rows.values()),"numeric_checks_not_semantic":True}
-        macro={"status":"UNKNOWN","denominator":None,"inventory_observed":len(all_rows),"certified_in_observed_inventory":0,"review_in_observed_inventory":len(all_rows),"reason":"No approved total bank size; observed legacy inventory is not the goal."}
+        macro=sim_macro(queue,all_rows,files["phuma-pair-baseline.json"],sha)
     return {"repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC","checkout":sha,
             "cohort_sha256":hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":repo,"ids":sorted(rows)}),
             "denominator":len(rows),"accepted_ids":sorted(accepted),"counts":extra,

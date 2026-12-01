@@ -7,7 +7,7 @@ import unittest
 import zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows,history_windows,play_macro
+from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows,history_windows,play_macro,sim_macro
 from pace import summarize
 
 SHA="1"*40
@@ -23,7 +23,7 @@ def payload(repo):
         return {"phuma-pair-operations-index.json":identity(repo,ids),
                 "qa-rdg-work-queue.json":{"fronts":[{"block_id":SCOPE,"entries":entries,"counts":{"selected":450,"registered_pass":1,"new_pass":0,"reusable":1,"review":449,"revalidation":0}}]}}
     ids=["s0","s1"]
-    return {"phuma-pair-operations-index.json":identity(repo,ids),"phuma-certification-continuity.json":{"schema":1,"checkout":SHA,
+    return {"phuma-pair-baseline.json":{},"phuma-pair-operations-index.json":identity(repo,ids),"phuma-certification-continuity.json":{"schema":1,"checkout":SHA,
         "semanticPromotionAuthorized":False,"counts":{"selected":2,"semantic_pass":0},"entries":[{"id":i,"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones",
         "semantic_status":"REVIEW","technical_check":"REUSE_VERIFIED_CHECK"} for i in ids]}}
 
@@ -245,5 +245,59 @@ class AdmEvidenceTest(unittest.TestCase):
         legacy=play_macro(self.macro_fixture(),["p0"],SHA)
         self.assertEqual(legacy["technical_inventory"]["status"],"UNKNOWN")
         self.assertEqual(legacy["confirmed_minimum"],1)
+
+    def sim_macro_fixture(self):
+        data=payload(SIM)
+        q=data["phuma-certification-continuity.json"]
+        for i,r in enumerate(q["entries"]):
+            r.update(level="basico",reasons=["A_H_NOT_ADJUDICATED","STIMULUS_COLLISION"])
+        q["counts"].update(collision_ids=2,structural_ids=0,reuse_checks=2)
+        capacity=[{"level":l,"forms":0,"distinctQuestions":0,
+                   "block":{"area":"espanol","reason":"cantidad bruta"}}
+                  for l in ("basico","intermedio","avanzado")]
+        data["phuma-pair-baseline.json"]={"schema":1,"checkout":SHA,"status":"BASELINE_REVIEW",
+            "certificationTransfer":False,"semanticPass":0,"records":2,"duplicateIds":[],
+            "stimulusCollisions":[{"key":"DO_NOT_EXPORT","ids":["s0","s1"]}],
+            "structuralReview":[],"distinctStimuli":1,"capacity":capacity}
+        q["macro"]={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","approved_bank_target":None,
+            "global_completion":None,"remaining_to_target":None,"inventory":2,"review":2,"semantic_pass":0,
+            "official_form":{"questions":120,"minutes":170},"candidate_capacity":capacity,
+            "unmapped_ids":0,"strata":[{"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones",
+            "level":"basico","inventory":2,"review":2,"semantic_pass":0,"collision_ids":2,
+            "structural_ids":0,"cosmetic_ids":0,"numeric_reuse":2}]}
+        return data
+
+    def test_sim_macro_reconciles_native_strata_without_exporting_keys(self):
+        row=project(SIM,SHA,self.sim_macro_fixture(),{})
+        m=row["macro"]
+        self.assertEqual(m["native_macro_status"],"PRODUCER_STRATA_RECONCILED")
+        self.assertEqual((m["strata_count"],m["distinct_stimuli"],m["collision_ids"]),(1,1,2))
+        self.assertEqual(m["candidate_capacity"][0]["forms"],0)
+        self.assertNotIn("DO_NOT_EXPORT",json.dumps(row))
+        self.assertFalse(m["independent_exam_replay_verified"])
+        self.assertFalse(m["cross_level_originality_verified"])
+        self.assertIsNone(m["denominator"])
+
+    def test_sim_macro_rejects_drift_counts_and_capacity_inflation(self):
+        from copy import deepcopy
+        for alter in (
+            lambda q,b:q["macro"].update(approved_bank_target=2),
+            lambda q,b:q["macro"]["strata"][0].update(inventory=3),
+            lambda q,b:q["macro"]["strata"][0].update(semantic_pass=1),
+            lambda q,b:q["macro"]["strata"].append(deepcopy(q["macro"]["strata"][0])),
+            lambda q,b:b.update(checkout="2"*40),
+            lambda q,b:b.update(distinctStimuli=2),
+            lambda q,b:b["stimulusCollisions"][0].update(ids=["s0","outside"]),
+            lambda q,b:q["macro"]["candidate_capacity"][0].update(forms=1,distinctQuestions=120),
+            lambda q,b:q["macro"]["candidate_capacity"][0].update(block=None),
+            lambda q,b:q["macro"]["candidate_capacity"][0].update(level="intermedio"),
+        ):
+            data=self.sim_macro_fixture();q=data["phuma-certification-continuity.json"];b=data["phuma-pair-baseline.json"]
+            alter(q,b)
+            with self.subTest(alter=alter),self.assertRaises(ValueError):project(SIM,SHA,data,{})
+        # A current native receipt cannot be replaced by an unrelated baseline.
+        data=self.sim_macro_fixture();data["phuma-pair-baseline.json"]={}
+        with self.assertRaises(ValueError):project(SIM,SHA,data,{})
+        self.assertIsNone(project(SIM,SHA,payload(SIM),{})["macro"]["candidate_capacity"])
 
 if __name__=="__main__":unittest.main()
