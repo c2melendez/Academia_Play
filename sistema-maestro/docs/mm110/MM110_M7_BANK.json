@@ -1,0 +1,2189 @@
+{
+  "revision": "4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06",
+  "items": [
+    {
+      "id": "m7-f44-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "vertex",
+      "stimulus": "x^2-4*x+1",
+      "expression": "f(x)=x²−4x+1.",
+      "prompt": "Escribe la expresión equivalente completando el cuadrado (usa x^2 y *); luego vértice (h,k)|eje h|rango (intervalos R, inf, -inf, union).",
+      "choices": [
+        "La identidad a(x-h)^2+k determina vértice, eje y rango según el signo de a.",
+        "El vértice siempre está sobre el eje y.",
+        "El rango depende del signo de h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-2)^2-3",
+        "2,-3|2|[-3,inf)"
+      ],
+      "feedback": "La identidad a(x-h)^2+k determina vértice, eje y rango según el signo de a."
+    },
+    {
+      "id": "m7-f44-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "quad_zeros",
+      "stimulus": "x^2-6*x+9",
+      "expression": "f(x)=x²−6x+9; ceros.",
+      "prompt": "Escribe el discriminante; luego raíces exactas separadas por ; o vacio. Usa sqrt(…) si procede.",
+      "choices": [
+        "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez.",
+        "El signo de a determina cuántas raíces hay.",
+        "Un discriminante negativo da dos raíces reales."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "3"
+      ],
+      "feedback": "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez."
+    },
+    {
+      "id": "m7-f44-c1-1",
+      "stage": "C1",
+      "family": "vertice",
+      "subskill": "vertice",
+      "operation": "vertex",
+      "stimulus": "-2*x^2+8*x-5",
+      "expression": "f(x)=−2x²+8x−5.",
+      "prompt": "Escribe la expresión equivalente completando el cuadrado (usa x^2 y *); luego vértice (h,k)|eje h|rango (intervalos R, inf, -inf, union).",
+      "choices": [
+        "La identidad a(x-h)^2+k determina vértice, eje y rango según el signo de a.",
+        "El vértice siempre está sobre el eje y.",
+        "El rango depende del signo de h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2*(x-2)^2+3",
+        "2,3|2|(-inf,3]"
+      ],
+      "feedback": "La identidad a(x-h)^2+k determina vértice, eje y rango según el signo de a."
+    },
+    {
+      "id": "m7-f44-c1-2",
+      "stage": "C1",
+      "family": "vertice",
+      "subskill": "vertice",
+      "operation": "vertex",
+      "stimulus": "2*x^2+4*x+5",
+      "expression": "f(x)=2x²+4x+5.",
+      "prompt": "Escribe la expresión equivalente completando el cuadrado (usa x^2 y *); luego vértice (h,k)|eje h|rango (intervalos R, inf, -inf, union).",
+      "choices": [
+        "La identidad a(x-h)^2+k determina vértice, eje y rango según el signo de a.",
+        "El vértice siempre está sobre el eje y.",
+        "El rango depende del signo de h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2*(x+1)^2+3",
+        "-1,3|-1|[3,inf)"
+      ],
+      "feedback": "La identidad a(x-h)^2+k determina vértice, eje y rango según el signo de a."
+    },
+    {
+      "id": "m7-f44-c2-1",
+      "stage": "C2",
+      "family": "ceros",
+      "subskill": "ceros",
+      "operation": "quad_zeros",
+      "stimulus": "x^2-2",
+      "expression": "f(x)=x²−2; raíces reales.",
+      "prompt": "Escribe el discriminante; luego raíces exactas separadas por ; o vacio. Usa sqrt(…) si procede.",
+      "choices": [
+        "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez.",
+        "El signo de a determina cuántas raíces hay.",
+        "Un discriminante negativo da dos raíces reales."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8",
+        "-sqrt(2);sqrt(2)"
+      ],
+      "feedback": "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez."
+    },
+    {
+      "id": "m7-f44-c2-2",
+      "stage": "C2",
+      "family": "ceros",
+      "subskill": "ceros",
+      "operation": "quad_zeros",
+      "stimulus": "x^2+2*x+4",
+      "expression": "f(x)=x²+2x+4; raíces reales.",
+      "prompt": "Escribe el discriminante; luego raíces exactas separadas por ; o vacio. Usa sqrt(…) si procede.",
+      "choices": [
+        "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez.",
+        "El signo de a determina cuántas raíces hay.",
+        "Un discriminante negativo da dos raíces reales."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-12",
+        "vacio"
+      ],
+      "feedback": "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez."
+    },
+    {
+      "id": "m7-f44-c2-3",
+      "stage": "C2",
+      "family": "rango-acotado",
+      "subskill": "rango-acotado",
+      "operation": "quad_interval",
+      "stimulus": "(x-1)^2|(-1,3]",
+      "expression": "f(x)=(x−1)² en (−1,3].",
+      "prompt": "Escribe el vértice (h,k); luego rango sobre el dominio indicado.",
+      "choices": [
+        "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados.",
+        "El vértice siempre pertenece al dominio.",
+        "Todo extremo abierto produce un extremo de rango abierto."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0",
+        "[0,4]"
+      ],
+      "feedback": "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados."
+    },
+    {
+      "id": "m7-f44-c2-4",
+      "stage": "C2",
+      "family": "rango-acotado",
+      "subskill": "rango-acotado",
+      "operation": "quad_interval",
+      "stimulus": "-x^2+4*x|[0,2)",
+      "expression": "f(x)=−x²+4x en [0,2).",
+      "prompt": "Escribe el vértice (h,k); luego rango sobre el dominio indicado.",
+      "choices": [
+        "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados.",
+        "El vértice siempre pertenece al dominio.",
+        "Todo extremo abierto produce un extremo de rango abierto."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,4",
+        "[0,4)"
+      ],
+      "feedback": "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados."
+    },
+    {
+      "id": "m7-f44-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "quad_interval",
+      "stimulus": "-x^2+6*x|[4,5]",
+      "expression": "Área A(t)=6t−t² en [4,5]. Determina rango.",
+      "prompt": "Escribe el vértice (h,k); luego rango sobre el dominio indicado.",
+      "choices": [
+        "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados.",
+        "El vértice siempre pertenece al dominio.",
+        "Todo extremo abierto produce un extremo de rango abierto."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,9",
+        "[5,8]"
+      ],
+      "feedback": "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados."
+    },
+    {
+      "id": "m7-f44-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "quad_zeros",
+      "stimulus": "2*x^2-10*x+12",
+      "expression": "Un modelo 2t²−10t+12; tiempos de salida cero.",
+      "prompt": "Escribe el discriminante; luego raíces exactas separadas por ; o vacio. Usa sqrt(…) si procede.",
+      "choices": [
+        "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez.",
+        "El signo de a determina cuántas raíces hay.",
+        "Un discriminante negativo da dos raíces reales."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4",
+        "2;3"
+      ],
+      "feedback": "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez."
+    },
+    {
+      "id": "m7-f44-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "vertex",
+      "stimulus": "3*x^2-12*x+7",
+      "expression": "f(x)=3x²−12x+7.",
+      "prompt": "Escribe la expresión equivalente completando el cuadrado (usa x^2 y *); luego vértice (h,k)|eje h|rango (intervalos R, inf, -inf, union).",
+      "choices": [
+        "La identidad a(x-h)^2+k determina vértice, eje y rango según el signo de a.",
+        "El vértice siempre está sobre el eje y.",
+        "El rango depende del signo de h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3*(x-2)^2-5",
+        "2,-5|2|[-5,inf)"
+      ],
+      "feedback": "La identidad a(x-h)^2+k determina vértice, eje y rango según el signo de a."
+    },
+    {
+      "id": "m7-f44-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "quad_interval",
+      "stimulus": "x^2+2*x|(-3,-1)",
+      "expression": "f(x)=x²+2x en (−3,−1).",
+      "prompt": "Escribe el vértice (h,k); luego rango sobre el dominio indicado.",
+      "choices": [
+        "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados.",
+        "El vértice siempre pertenece al dominio.",
+        "Todo extremo abierto produce un extremo de rango abierto."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,-1",
+        "(-1,3)"
+      ],
+      "feedback": "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados."
+    },
+    {
+      "id": "m7-f44-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "quad_zeros",
+      "stimulus": "2*x^2+4*x+2",
+      "expression": "f(x)=2x²+4x+2.",
+      "prompt": "Escribe el discriminante; luego raíces exactas separadas por ; o vacio. Usa sqrt(…) si procede.",
+      "choices": [
+        "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez.",
+        "El signo de a determina cuántas raíces hay.",
+        "Un discriminante negativo da dos raíces reales."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "-1"
+      ],
+      "feedback": "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez."
+    },
+    {
+      "id": "m7-f45-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "end",
+      "stimulus": "3*x^4-x+1",
+      "expression": "P(x)=3x⁴−x+1.",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,3",
+        "++|3"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "end",
+      "stimulus": "-x^3+2*x",
+      "expression": "P(x)=−x³+2x.",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,-1",
+        "+-|2"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-c1-1",
+      "stage": "C1",
+      "family": "normalizacion",
+      "subskill": "normalizacion",
+      "operation": "end",
+      "stimulus": "x^5-x^5+2*x^2-7",
+      "expression": "P(x)=x⁵−x⁵+2x²−7.",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,2",
+        "++|1"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-c1-2",
+      "stage": "C1",
+      "family": "normalizacion",
+      "subskill": "normalizacion",
+      "operation": "end",
+      "stimulus": "(x+1)*(x-1)-x^2+3*x",
+      "expression": "P(x)=(x+1)(x−1)−x²+3x.",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,3",
+        "-+|0"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-c2-1",
+      "stage": "C2",
+      "family": "extremos",
+      "subskill": "extremos",
+      "operation": "end",
+      "stimulus": "-4*x^6+2*x^3",
+      "expression": "P(x)=−4x⁶+2x³.",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6,-4",
+        "--|5"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-c2-2",
+      "stage": "C2",
+      "family": "extremos",
+      "subskill": "extremos",
+      "operation": "end",
+      "stimulus": "x^5/2-x^4",
+      "expression": "P(x)=x⁵/2−x⁴.",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5,1/2",
+        "-+|4"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-c2-3",
+      "stage": "C2",
+      "family": "constante",
+      "subskill": "constante",
+      "operation": "constant",
+      "stimulus": "3*x-3*x+7",
+      "expression": "P(x)=3x−3x+7.",
+      "prompt": "Escribe grado (0 o indefinido); luego valor constante.",
+      "choices": [
+        "El polinomio cero tiene grado indefinido; una constante no nula tiene grado cero.",
+        "Todo polinomio constante tiene grado uno.",
+        "El cero tiene grado cero por definición."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "7"
+      ],
+      "feedback": "El polinomio cero tiene grado indefinido; una constante no nula tiene grado cero."
+    },
+    {
+      "id": "m7-f45-c2-4",
+      "stage": "C2",
+      "family": "constante",
+      "subskill": "constante",
+      "operation": "constant",
+      "stimulus": "(x-1)*(x+1)-x^2+1",
+      "expression": "P(x)=(x−1)(x+1)−x²+1.",
+      "prompt": "Escribe grado (0 o indefinido); luego valor constante.",
+      "choices": [
+        "El polinomio cero tiene grado indefinido; una constante no nula tiene grado cero.",
+        "Todo polinomio constante tiene grado uno.",
+        "El cero tiene grado cero por definición."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "indefinido",
+        "0"
+      ],
+      "feedback": "El polinomio cero tiene grado indefinido; una constante no nula tiene grado cero."
+    },
+    {
+      "id": "m7-f45-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "end",
+      "stimulus": "-2*x^7+100*x^2",
+      "expression": "Modelo −2x⁷+100x²; conducta matemática lejana (no extrapolación física).",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7,-2",
+        "+-|6"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "end",
+      "stimulus": "(x-2)^2*(x+1)",
+      "expression": "Modelo factorizado (x−2)²(x+1).",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,1",
+        "-+|2"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "end",
+      "stimulus": "2*x^4-3*x^4+x",
+      "expression": "P(x)=2x⁴−3x⁴+x.",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,-1",
+        "--|3"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "end",
+      "stimulus": "-3*x+2",
+      "expression": "P(x)=−3x+2.",
+      "prompt": "Escribe grado,coeficiente principal; luego signos de los extremos izquierdo y derecho (+ o -), seguidos de | y cota máxima de giros.",
+      "choices": [
+        "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+        "El término constante determina el comportamiento final.",
+        "Un polinomio de grado n tiene exactamente n−1 giros."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,-3",
+        "+-|0"
+      ],
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+    },
+    {
+      "id": "m7-f45-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "constant",
+      "stimulus": "2-2",
+      "expression": "P(x)=2−2.",
+      "prompt": "Escribe grado (0 o indefinido); luego valor constante.",
+      "choices": [
+        "El polinomio cero tiene grado indefinido; una constante no nula tiene grado cero.",
+        "Todo polinomio constante tiene grado uno.",
+        "El cero tiene grado cero por definición."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "indefinido",
+        "0"
+      ],
+      "feedback": "El polinomio cero tiene grado indefinido; una constante no nula tiene grado cero."
+    },
+    {
+      "id": "m7-f46-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "multiplicity",
+      "stimulus": "(x-1)^2*(x+3)|x-1;x-1;x+3",
+      "expression": "P=(x−1)²(x+3).",
+      "prompt": "Escribe el producto de factores equivalente como expresión; luego raíz:multiplicidad separadas por ; o vacio.",
+      "choices": [
+        "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales.",
+        "Cada factor aporta una raíz distinta.",
+        "Las multiplicidades se suman aunque las raíces sean distintas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-1)^2*(x+3)",
+        "1:2;-3:1"
+      ],
+      "feedback": "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales."
+    },
+    {
+      "id": "m7-f46-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "residue",
+      "stimulus": "x^2-5|2",
+      "expression": "P=x²−5; ¿2 es raíz?",
+      "prompt": "Escribe el residuo P(r); luego si/no según sea raíz.",
+      "choices": [
+        "El teorema del residuo identifica P(r) y el factor x−r existe si P(r)=0.",
+        "El residuo es el coeficiente principal.",
+        "Todo número entero es raíz."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1",
+        "no"
+      ],
+      "feedback": "El teorema del residuo identifica P(r) y el factor x−r existe si P(r)=0."
+    },
+    {
+      "id": "m7-f46-c1-1",
+      "stage": "C1",
+      "family": "multiplicidad",
+      "subskill": "multiplicidad",
+      "operation": "multiplicity",
+      "stimulus": "(x+1)^3*(x-4)|x+1;x+1;x+1;x-4",
+      "expression": "P=(x+1)³(x−4).",
+      "prompt": "Escribe el producto de factores equivalente como expresión; luego raíz:multiplicidad separadas por ; o vacio.",
+      "choices": [
+        "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales.",
+        "Cada factor aporta una raíz distinta.",
+        "Las multiplicidades se suman aunque las raíces sean distintas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x+1)^3*(x-4)",
+        "-1:3;4:1"
+      ],
+      "feedback": "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales."
+    },
+    {
+      "id": "m7-f46-c1-2",
+      "stage": "C1",
+      "family": "multiplicidad",
+      "subskill": "multiplicidad",
+      "operation": "multiplicity",
+      "stimulus": "(x-2)*(x^2+1)|x-2;x^2+1",
+      "expression": "P=(x−2)(x²+1).",
+      "prompt": "Escribe el producto de factores equivalente como expresión; luego raíz:multiplicidad separadas por ; o vacio.",
+      "choices": [
+        "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales.",
+        "Cada factor aporta una raíz distinta.",
+        "Las multiplicidades se suman aunque las raíces sean distintas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-2)*(x^2+1)",
+        "2:1"
+      ],
+      "feedback": "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales."
+    },
+    {
+      "id": "m7-f46-c2-1",
+      "stage": "C2",
+      "family": "candidatos",
+      "subskill": "candidatos",
+      "operation": "candidates",
+      "stimulus": "2*x^2-3*x+1",
+      "expression": "P=2x²−3x+1.",
+      "prompt": "Escribe lista completa de candidatos racionales separados por comas; luego raíces racionales verificadas o vacio.",
+      "choices": [
+        "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero.",
+        "Todo candidato racional es raíz.",
+        "Solo se consideran candidatos enteros positivos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,-1/2,1/2,1",
+        "1/2,1"
+      ],
+      "feedback": "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero."
+    },
+    {
+      "id": "m7-f46-c2-2",
+      "stage": "C2",
+      "family": "candidatos",
+      "subskill": "candidatos",
+      "operation": "candidates",
+      "stimulus": "x^3-4*x",
+      "expression": "P=x³−4x.",
+      "prompt": "Escribe lista completa de candidatos racionales separados por comas; luego raíces racionales verificadas o vacio.",
+      "choices": [
+        "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero.",
+        "Todo candidato racional es raíz.",
+        "Solo se consideran candidatos enteros positivos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-4,-2,-1,1,2,4",
+        "-2,0,2"
+      ],
+      "feedback": "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero."
+    },
+    {
+      "id": "m7-f46-c2-3",
+      "stage": "C2",
+      "family": "residuo",
+      "subskill": "residuo",
+      "operation": "residue",
+      "stimulus": "x^3-2*x-4|2",
+      "expression": "P=x³−2x−4; ¿2 es raíz?",
+      "prompt": "Escribe el residuo P(r); luego si/no según sea raíz.",
+      "choices": [
+        "El teorema del residuo identifica P(r) y el factor x−r existe si P(r)=0.",
+        "El residuo es el coeficiente principal.",
+        "Todo número entero es raíz."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "si"
+      ],
+      "feedback": "El teorema del residuo identifica P(r) y el factor x−r existe si P(r)=0."
+    },
+    {
+      "id": "m7-f46-c2-4",
+      "stage": "C2",
+      "family": "residuo",
+      "subskill": "residuo",
+      "operation": "residue",
+      "stimulus": "2*x^2+x-3|-1",
+      "expression": "P=2x²+x−3; ¿−1 es raíz?",
+      "prompt": "Escribe el residuo P(r); luego si/no según sea raíz.",
+      "choices": [
+        "El teorema del residuo identifica P(r) y el factor x−r existe si P(r)=0.",
+        "El residuo es el coeficiente principal.",
+        "Todo número entero es raíz."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2",
+        "no"
+      ],
+      "feedback": "El teorema del residuo identifica P(r) y el factor x−r existe si P(r)=0."
+    },
+    {
+      "id": "m7-f46-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "candidates",
+      "stimulus": "3*x^2-5*x+2",
+      "expression": "Un ajuste da 3x²−5x+2; candidatos y raíces racionales.",
+      "prompt": "Escribe lista completa de candidatos racionales separados por comas; luego raíces racionales verificadas o vacio.",
+      "choices": [
+        "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero.",
+        "Todo candidato racional es raíz.",
+        "Solo se consideran candidatos enteros positivos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2,-1,-2/3,-1/3,1/3,2/3,1,2",
+        "2/3,1"
+      ],
+      "feedback": "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero."
+    },
+    {
+      "id": "m7-f46-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "multiplicity",
+      "stimulus": "x^2*(x-5)*(x^2+4)|x;x;x-5;x^2+4",
+      "expression": "Modelo x²(x−5)(x²+4): multiplicidades reales.",
+      "prompt": "Escribe el producto de factores equivalente como expresión; luego raíz:multiplicidad separadas por ; o vacio.",
+      "choices": [
+        "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales.",
+        "Cada factor aporta una raíz distinta.",
+        "Las multiplicidades se suman aunque las raíces sean distintas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2*(x-5)*(x^2+4)",
+        "0:2;5:1"
+      ],
+      "feedback": "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales."
+    },
+    {
+      "id": "m7-f46-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "multiplicity",
+      "stimulus": "2*(x+2)^2*(x-3)|2;x+2;x+2;x-3",
+      "expression": "P=2(x+2)²(x−3).",
+      "prompt": "Escribe el producto de factores equivalente como expresión; luego raíz:multiplicidad separadas por ; o vacio.",
+      "choices": [
+        "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales.",
+        "Cada factor aporta una raíz distinta.",
+        "Las multiplicidades se suman aunque las raíces sean distintas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2*(x+2)^2*(x-3)",
+        "-2:2;3:1"
+      ],
+      "feedback": "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales."
+    },
+    {
+      "id": "m7-f46-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "candidates",
+      "stimulus": "2*x^2+3*x+1",
+      "expression": "P=2x²+3x+1.",
+      "prompt": "Escribe lista completa de candidatos racionales separados por comas; luego raíces racionales verificadas o vacio.",
+      "choices": [
+        "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero.",
+        "Todo candidato racional es raíz.",
+        "Solo se consideran candidatos enteros positivos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,-1/2,1/2,1",
+        "-1,-1/2"
+      ],
+      "feedback": "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero."
+    },
+    {
+      "id": "m7-f46-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "residue",
+      "stimulus": "x^3+x+1|-1",
+      "expression": "P=x³+x+1; ¿−1 es raíz?",
+      "prompt": "Escribe el residuo P(r); luego si/no según sea raíz.",
+      "choices": [
+        "El teorema del residuo identifica P(r) y el factor x−r existe si P(r)=0.",
+        "El residuo es el coeficiente principal.",
+        "Todo número entero es raíz."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1",
+        "no"
+      ],
+      "feedback": "El teorema del residuo identifica P(r) y el factor x−r existe si P(r)=0."
+    },
+    {
+      "id": "m7-f47-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "poly_sign",
+      "stimulus": "x-1;x+1",
+      "expression": "P=(x−1)(x+1).",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1:1;1:1",
+        "(-inf,-1) union (1,inf)|(-1,1)"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+    },
+    {
+      "id": "m7-f47-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "poly_sign",
+      "stimulus": "x-2;x-2",
+      "expression": "P=(x−2)².",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2:2",
+        "(-inf,2) union (2,inf)|vacio"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+    },
+    {
+      "id": "m7-f47-c1-1",
+      "stage": "C1",
+      "family": "signos",
+      "subskill": "signos",
+      "operation": "poly_sign",
+      "stimulus": "-1;x;x-3",
+      "expression": "P=−x(x−3).",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0:1;3:1",
+        "(0,3)|(-inf,0) union (3,inf)"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+    },
+    {
+      "id": "m7-f47-c1-2",
+      "stage": "C1",
+      "family": "signos",
+      "subskill": "signos",
+      "operation": "poly_sign",
+      "stimulus": "x+2;x+2;x-1",
+      "expression": "P=(x+2)²(x−1).",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2:2;1:1",
+        "(1,inf)|(-inf,-2) union (-2,1)"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+    },
+    {
+      "id": "m7-f47-c2-1",
+      "stage": "C2",
+      "family": "sin-ceros",
+      "subskill": "sin-ceros",
+      "operation": "poly_sign",
+      "stimulus": "x^2+1",
+      "expression": "P=x²+1.",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "R|vacio"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+    },
+    {
+      "id": "m7-f47-c2-2",
+      "stage": "C2",
+      "family": "sin-ceros",
+      "subskill": "sin-ceros",
+      "operation": "poly_sign",
+      "stimulus": "-1;x^2+4",
+      "expression": "P=−(x²+4).",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "vacio|R"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+    },
+    {
+      "id": "m7-f47-c2-3",
+      "stage": "C2",
+      "family": "valor-intermedio",
+      "subskill": "valor-intermedio",
+      "operation": "ivt",
+      "stimulus": "x^3-x-1|1,2",
+      "expression": "P=x³−x−1 en [1,2].",
+      "prompt": "Escribe f(a),f(b); luego si/no según exista garantía por signos opuestos de al menos un cero estrictamente interior.",
+      "choices": [
+        "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad.",
+        "Signos iguales garantizan que no hay raíces.",
+        "Signos opuestos garantizan exactamente una raíz."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,5",
+        "si"
+      ],
+      "feedback": "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad."
+    },
+    {
+      "id": "m7-f47-c2-4",
+      "stage": "C2",
+      "family": "valor-intermedio",
+      "subskill": "valor-intermedio",
+      "operation": "ivt",
+      "stimulus": "x^2-1|-2,2",
+      "expression": "P=x²−1 en [−2,2].",
+      "prompt": "Escribe f(a),f(b); luego si/no según exista garantía por signos opuestos de al menos un cero estrictamente interior.",
+      "choices": [
+        "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad.",
+        "Signos iguales garantizan que no hay raíces.",
+        "Signos opuestos garantizan exactamente una raíz."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,3",
+        "no"
+      ],
+      "feedback": "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad."
+    },
+    {
+      "id": "m7-f47-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "ivt",
+      "stimulus": "x^3-5|1,3",
+      "expression": "Un modelo continuo polinómico t³−5; ¿garantía por signos opuestos en (1,3)?",
+      "prompt": "Escribe f(a),f(b); luego si/no según exista garantía por signos opuestos de al menos un cero estrictamente interior.",
+      "choices": [
+        "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad.",
+        "Signos iguales garantizan que no hay raíces.",
+        "Signos opuestos garantizan exactamente una raíz."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4,22",
+        "si"
+      ],
+      "feedback": "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad."
+    },
+    {
+      "id": "m7-f47-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "poly_sign",
+      "stimulus": "-1;x-1;x-1;x+3",
+      "expression": "Modelo −(x−1)²(x+3); regiones.",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3:1;1:2",
+        "(-inf,-3)|(-3,1) union (1,inf)"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+    },
+    {
+      "id": "m7-f47-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "poly_sign",
+      "stimulus": "x;x+1;x-2",
+      "expression": "P=x(x+1)(x−2).",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1:1;0:1;2:1",
+        "(-1,0) union (2,inf)|(-inf,-1) union (0,2)"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+    },
+    {
+      "id": "m7-f47-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "ivt",
+      "stimulus": "x^2+2|0,3",
+      "expression": "P=x²+2 en [0,3].",
+      "prompt": "Escribe f(a),f(b); luego si/no según exista garantía por signos opuestos de al menos un cero estrictamente interior.",
+      "choices": [
+        "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad.",
+        "Signos iguales garantizan que no hay raíces.",
+        "Signos opuestos garantizan exactamente una raíz."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,11",
+        "no"
+      ],
+      "feedback": "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad."
+    },
+    {
+      "id": "m7-f47-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "poly_sign",
+      "stimulus": "-2;x-4;x-4",
+      "expression": "P=−2(x−4)².",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4:2",
+        "vacio|(-inf,4) union (4,inf)"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+    },
+    {
+      "id": "m7-f48-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "rational_structure",
+      "stimulus": "x-2|x-2;x+1",
+      "expression": "(x−2)/[(x−2)(x+1)].",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-1) union (-1,2) union (2,inf)",
+        "2,1/3|-1|vacio|1"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "rational_structure",
+      "stimulus": "x-1|x-1;x-1",
+      "expression": "(x−1)/(x−1)².",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,1) union (1,inf)",
+        "vacio|1|vacio|-1"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-c1-1",
+      "stage": "C1",
+      "family": "hueco",
+      "subskill": "hueco",
+      "operation": "rational_structure",
+      "stimulus": "x+2;x+2|x+2",
+      "expression": "(x+2)²/(x+2).",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-2) union (-2,inf)",
+        "-2,0|vacio|vacio|2"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-c1-2",
+      "stage": "C1",
+      "family": "hueco",
+      "subskill": "hueco",
+      "operation": "rational_structure",
+      "stimulus": "x-3;x+1|x-3",
+      "expression": "(x−3)(x+1)/(x−3).",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,3) union (3,inf)",
+        "3,4|vacio|-1|1"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-c2-1",
+      "stage": "C2",
+      "family": "polo",
+      "subskill": "polo",
+      "operation": "rational_structure",
+      "stimulus": "1|x;x",
+      "expression": "1/x².",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,0) union (0,inf)",
+        "vacio|0|vacio|fuera"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-c2-2",
+      "stage": "C2",
+      "family": "polo",
+      "subskill": "polo",
+      "operation": "rational_structure",
+      "stimulus": "x+1|x+1;x+1;x-2",
+      "expression": "(x+1)/[(x+1)²(x−2)].",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-1) union (-1,2) union (2,inf)",
+        "vacio|-1,2|vacio|-1/2"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-c2-3",
+      "stage": "C2",
+      "family": "cortes",
+      "subskill": "cortes",
+      "operation": "rational_structure",
+      "stimulus": "x-4|x+2",
+      "expression": "(x−4)/(x+2).",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-2) union (-2,inf)",
+        "vacio|-2|4|-2"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-c2-4",
+      "stage": "C2",
+      "family": "cortes",
+      "subskill": "cortes",
+      "operation": "rational_structure",
+      "stimulus": "x;x-1|x+3",
+      "expression": "x(x−1)/(x+3).",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-3) union (-3,inf)",
+        "vacio|-3|0,1|0"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "rational_structure",
+      "stimulus": "x;x+2|x;x-1",
+      "expression": "Modelo (x(x+2))/(x(x−1)); identificar exclusiones y cortes.",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,0) union (0,1) union (1,inf)",
+        "0,-2|1|-2|fuera"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "rational_structure",
+      "stimulus": "x-5|x^2+1",
+      "expression": "Modelo (x−5)/(x²+1).",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R",
+        "vacio|vacio|5|-5"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "rational_structure",
+      "stimulus": "x-1;x-1|x-1;x+3",
+      "expression": "(x−1)²/[(x−1)(x+3)].",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-3) union (-3,1) union (1,inf)",
+        "1,0|-3|vacio|-1/3"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "rational_structure",
+      "stimulus": "2|x-4;x-4",
+      "expression": "2/(x−4)².",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,4) union (4,inf)",
+        "vacio|4|vacio|1/8"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f48-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "rational_structure",
+      "stimulus": "x+3|x",
+      "expression": "(x+3)/x.",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,0) union (0,inf)",
+        "vacio|0|-3|fuera"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+    },
+    {
+      "id": "m7-f49-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "asymptote",
+      "stimulus": "1|x-2",
+      "expression": "1/(x−2).",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|1",
+        "0|2:-+"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "asymptote",
+      "stimulus": "-2|x+1;x+1",
+      "expression": "−2/(x+1)².",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|-2",
+        "0|-1:--"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-c1-1",
+      "stage": "C1",
+      "family": "horizontal",
+      "subskill": "horizontal",
+      "operation": "asymptote",
+      "stimulus": "2;x+3|x-1",
+      "expression": "2(x+3)/(x−1).",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2|8",
+        "2|1:-+"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-c1-2",
+      "stage": "C1",
+      "family": "horizontal",
+      "subskill": "horizontal",
+      "operation": "asymptote",
+      "stimulus": "x-2|x;x",
+      "expression": "(x−2)/x².",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|x-2",
+        "0|0:--"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-c2-1",
+      "stage": "C2",
+      "family": "oblicua",
+      "subskill": "oblicua",
+      "operation": "asymptote",
+      "stimulus": "x^2+4|x-2",
+      "expression": "(x²+4)/(x−2).",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x+2|8",
+        "x+2|2:-+"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-c2-2",
+      "stage": "C2",
+      "family": "oblicua",
+      "subskill": "oblicua",
+      "operation": "asymptote",
+      "stimulus": "x+1;x-3|x-2",
+      "expression": "(x+1)(x−3)/(x−2).",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x|-3",
+        "x|2:+-"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-c2-3",
+      "stage": "C2",
+      "family": "orden-lateral",
+      "subskill": "orden-lateral",
+      "operation": "asymptote",
+      "stimulus": "x+2|x-1;x-1",
+      "expression": "(x+2)/(x−1)².",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|x+2",
+        "0|1:++"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-c2-4",
+      "stage": "C2",
+      "family": "orden-lateral",
+      "subskill": "orden-lateral",
+      "operation": "asymptote",
+      "stimulus": "-1|x;x;x",
+      "expression": "−1/x³.",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|-1",
+        "0|0:+-"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "asymptote",
+      "stimulus": "x;x;x|x-1",
+      "expression": "Modelo x³/(x−1); ¿asíntota recta?",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2+x+1|1",
+        "ninguna|1:-+"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "asymptote",
+      "stimulus": "x-3;x+1|x-3",
+      "expression": "Modelo (x−3)(x+1)/(x−3).",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x+1|0",
+        "x+1|vacio"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "asymptote",
+      "stimulus": "3;x-2|x+1",
+      "expression": "3(x−2)/(x+1).",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3|-9",
+        "3|-1:+-"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "asymptote",
+      "stimulus": "x^2+1|x+2",
+      "expression": "(x²+1)/(x+2).",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-2|5",
+        "x-2|-2:-+"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f49-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "asymptote",
+      "stimulus": "2|x+3;x+3",
+      "expression": "2/(x+3)².",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|2",
+        "0|-3:++"
+      ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+    },
+    {
+      "id": "m7-f50-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "rational_sign",
+      "stimulus": "x-1|x+1",
+      "expression": "(x−1)/(x+1).",
+      "prompt": "Escribe dominio original en intervalos; luego conjunto positivo|conjunto negativo.",
+      "choices": [
+        "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región.",
+        "Se unen las regiones a través de los polos.",
+        "El signo depende solamente del numerador."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-1) union (-1,inf)",
+        "(-inf,-1) union (1,inf)|(-1,1)"
+      ],
+      "feedback": "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región."
+    },
+    {
+      "id": "m7-f50-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "crossing",
+      "stimulus": "x|x-2;x+2",
+      "expression": "x/(x²−4): coincidencia con asíntota.",
+      "prompt": "Escribe cociente|resto; luego conjunto de abscisas donde coincide con la asíntota recta (intervalos o vacio).",
+      "choices": [
+        "La coincidencia requiere resto cero y una entrada del dominio original.",
+        "Una asíntota nunca se cruza.",
+        "Toda raíz del resto cuenta aunque esté excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|x",
+        "[0,0]"
+      ],
+      "feedback": "La coincidencia requiere resto cero y una entrada del dominio original."
+    },
+    {
+      "id": "m7-f50-c1-1",
+      "stage": "C1",
+      "family": "signos-ramas",
+      "subskill": "signos-ramas",
+      "operation": "rational_sign",
+      "stimulus": "1|x-3;x+1",
+      "expression": "1/[(x−3)(x+1)].",
+      "prompt": "Escribe dominio original en intervalos; luego conjunto positivo|conjunto negativo.",
+      "choices": [
+        "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región.",
+        "Se unen las regiones a través de los polos.",
+        "El signo depende solamente del numerador."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-1) union (-1,3) union (3,inf)",
+        "(-inf,-1) union (3,inf)|(-1,3)"
+      ],
+      "feedback": "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región."
+    },
+    {
+      "id": "m7-f50-c1-2",
+      "stage": "C1",
+      "family": "signos-ramas",
+      "subskill": "signos-ramas",
+      "operation": "rational_sign",
+      "stimulus": "x-2;x-2|x-1",
+      "expression": "(x−2)²/(x−1).",
+      "prompt": "Escribe dominio original en intervalos; luego conjunto positivo|conjunto negativo.",
+      "choices": [
+        "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región.",
+        "Se unen las regiones a través de los polos.",
+        "El signo depende solamente del numerador."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,1) union (1,inf)",
+        "(1,2) union (2,inf)|(-inf,1)"
+      ],
+      "feedback": "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región."
+    },
+    {
+      "id": "m7-f50-c2-1",
+      "stage": "C2",
+      "family": "cruce",
+      "subskill": "cruce",
+      "operation": "crossing",
+      "stimulus": "x+1;x-1|x;x",
+      "expression": "(x²−1)/x².",
+      "prompt": "Escribe cociente|resto; luego conjunto de abscisas donde coincide con la asíntota recta (intervalos o vacio).",
+      "choices": [
+        "La coincidencia requiere resto cero y una entrada del dominio original.",
+        "Una asíntota nunca se cruza.",
+        "Toda raíz del resto cuenta aunque esté excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1|-1",
+        "vacio"
+      ],
+      "feedback": "La coincidencia requiere resto cero y una entrada del dominio original."
+    },
+    {
+      "id": "m7-f50-c2-2",
+      "stage": "C2",
+      "family": "cruce",
+      "subskill": "cruce",
+      "operation": "crossing",
+      "stimulus": "x-3|x+1;x+2",
+      "expression": "(x−3)/[(x+1)(x+2)].",
+      "prompt": "Escribe cociente|resto; luego conjunto de abscisas donde coincide con la asíntota recta (intervalos o vacio).",
+      "choices": [
+        "La coincidencia requiere resto cero y una entrada del dominio original.",
+        "Una asíntota nunca se cruza.",
+        "Toda raíz del resto cuenta aunque esté excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|x-3",
+        "[3,3]"
+      ],
+      "feedback": "La coincidencia requiere resto cero y una entrada del dominio original."
+    },
+    {
+      "id": "m7-f50-c2-3",
+      "stage": "C2",
+      "family": "hueco-grafico",
+      "subskill": "hueco-grafico",
+      "operation": "rational_sign",
+      "stimulus": "x-2;x+1|x-2",
+      "expression": "(x−2)(x+1)/(x−2).",
+      "prompt": "Escribe dominio original en intervalos; luego conjunto positivo|conjunto negativo.",
+      "choices": [
+        "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región.",
+        "Se unen las regiones a través de los polos.",
+        "El signo depende solamente del numerador."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,2) union (2,inf)",
+        "(-1,2) union (2,inf)|(-inf,-1)"
+      ],
+      "feedback": "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región."
+    },
+    {
+      "id": "m7-f50-c2-4",
+      "stage": "C2",
+      "family": "hueco-grafico",
+      "subskill": "hueco-grafico",
+      "operation": "crossing",
+      "stimulus": "x-4;x+2|x-4",
+      "expression": "(x−4)(x+2)/(x−4).",
+      "prompt": "Escribe cociente|resto; luego conjunto de abscisas donde coincide con la asíntota recta (intervalos o vacio).",
+      "choices": [
+        "La coincidencia requiere resto cero y una entrada del dominio original.",
+        "Una asíntota nunca se cruza.",
+        "Toda raíz del resto cuenta aunque esté excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x+2|0",
+        "(-inf,4) union (4,inf)"
+      ],
+      "feedback": "La coincidencia requiere resto cero y una entrada del dominio original."
+    },
+    {
+      "id": "m7-f50-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "rational_sign",
+      "stimulus": "-1;x|x-1;x+1",
+      "expression": "Modelo −x/(x²−1); determina ramas por signo.",
+      "prompt": "Escribe dominio original en intervalos; luego conjunto positivo|conjunto negativo.",
+      "choices": [
+        "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región.",
+        "Se unen las regiones a través de los polos.",
+        "El signo depende solamente del numerador."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-1) union (-1,1) union (1,inf)",
+        "(-inf,-1) union (0,1)|(-1,0) union (1,inf)"
+      ],
+      "feedback": "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región."
+    },
+    {
+      "id": "m7-f50-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "crossing",
+      "stimulus": "x-2|x-2;x+1",
+      "expression": "Modelo (x−2)/[(x−2)(x+1)]; coincidencia con asíntota horizontal.",
+      "prompt": "Escribe cociente|resto; luego conjunto de abscisas donde coincide con la asíntota recta (intervalos o vacio).",
+      "choices": [
+        "La coincidencia requiere resto cero y una entrada del dominio original.",
+        "Una asíntota nunca se cruza.",
+        "Toda raíz del resto cuenta aunque esté excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|x-2",
+        "vacio"
+      ],
+      "feedback": "La coincidencia requiere resto cero y una entrada del dominio original."
+    },
+    {
+      "id": "m7-f50-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "rational_sign",
+      "stimulus": "x+2|x-3;x-3",
+      "expression": "(x+2)/(x−3)².",
+      "prompt": "Escribe dominio original en intervalos; luego conjunto positivo|conjunto negativo.",
+      "choices": [
+        "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región.",
+        "Se unen las regiones a través de los polos.",
+        "El signo depende solamente del numerador."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,3) union (3,inf)",
+        "(-2,3) union (3,inf)|(-inf,-2)"
+      ],
+      "feedback": "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región."
+    },
+    {
+      "id": "m7-f50-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "crossing",
+      "stimulus": "x+4|x-1;x+1",
+      "expression": "(x+4)/(x²−1).",
+      "prompt": "Escribe cociente|resto; luego conjunto de abscisas donde coincide con la asíntota recta (intervalos o vacio).",
+      "choices": [
+        "La coincidencia requiere resto cero y una entrada del dominio original.",
+        "Una asíntota nunca se cruza.",
+        "Toda raíz del resto cuenta aunque esté excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0|x+4",
+        "[-4,-4]"
+      ],
+      "feedback": "La coincidencia requiere resto cero y una entrada del dominio original."
+    },
+    {
+      "id": "m7-f50-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "rational_sign",
+      "stimulus": "x-1;x+3|x-1",
+      "expression": "(x−1)(x+3)/(x−1).",
+      "prompt": "Escribe dominio original en intervalos; luego conjunto positivo|conjunto negativo.",
+      "choices": [
+        "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región.",
+        "Se unen las regiones a través de los polos.",
+        "El signo depende solamente del numerador."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,1) union (1,inf)",
+        "(-3,1) union (1,inf)|(-inf,-3)"
+      ],
+      "feedback": "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región."
+    },
+    {
+      "id": "m7-f51-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "cost",
+      "stimulus": "24|2|1,2,4,6|piezas|L/pieza",
+      "expression": "Costo fijo 24 L, variable 2 L/pieza, lotes {1,2,4,6}. Mínimo del costo medio.",
+      "prompt": "Escribe modelo (F+v*x)/x|entradas separadas por comas|unidad entrada|unidad salida; luego (entrada,costo) del mínimo.",
+      "choices": [
+        "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido.",
+        "El mínimo siempre ocurre en cero.",
+        "La asíntota horizontal es un valor alcanzado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(24+2*x)/x|1,2,4,6|piezas|L/pieza",
+        "6,6"
+      ],
+      "feedback": "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido."
+    },
+    {
+      "id": "m7-f51-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "area",
+      "stimulus": "-x^2+8*x|[0,3)|m|m2",
+      "expression": "Área rectangular x(8−x), ancho x∈[0,3) m. Máximo.",
+      "prompt": "Escribe expresión|dominio|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+        "El máximo siempre es el vértice sin importar el dominio.",
+        "Una frontera excluida puede maximizar la función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-x^2+8*x|[0,3)|m|m2",
+        "ninguno"
+      ],
+      "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."
+    },
+    {
+      "id": "m7-f51-c1-1",
+      "stage": "C1",
+      "family": "area-vertice",
+      "subskill": "area-vertice",
+      "operation": "area",
+      "stimulus": "-x^2+10*x|[1,8]|m|m2",
+      "expression": "Área x(10−x), x∈[1,8] m.",
+      "prompt": "Escribe expresión|dominio|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+        "El máximo siempre es el vértice sin importar el dominio.",
+        "Una frontera excluida puede maximizar la función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-x^2+10*x|[1,8]|m|m2",
+        "5,25"
+      ],
+      "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."
+    },
+    {
+      "id": "m7-f51-c1-2",
+      "stage": "C1",
+      "family": "area-vertice",
+      "subskill": "area-vertice",
+      "operation": "area",
+      "stimulus": "-2*x^2+12*x|[0,5]|m|m2",
+      "expression": "Área x(12−2x), x∈[0,5] m.",
+      "prompt": "Escribe expresión|dominio|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+        "El máximo siempre es el vértice sin importar el dominio.",
+        "Una frontera excluida puede maximizar la función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2*x^2+12*x|[0,5]|m|m2",
+        "3,18"
+      ],
+      "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."
+    },
+    {
+      "id": "m7-f51-c2-1",
+      "stage": "C2",
+      "family": "fronteras",
+      "subskill": "fronteras",
+      "operation": "area",
+      "stimulus": "-x^2+12*x|[1,4]|m|m2",
+      "expression": "Área x(12−x), x∈[1,4] m.",
+      "prompt": "Escribe expresión|dominio|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+        "El máximo siempre es el vértice sin importar el dominio.",
+        "Una frontera excluida puede maximizar la función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-x^2+12*x|[1,4]|m|m2",
+        "4,32"
+      ],
+      "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."
+    },
+    {
+      "id": "m7-f51-c2-2",
+      "stage": "C2",
+      "family": "fronteras",
+      "subskill": "fronteras",
+      "operation": "area",
+      "stimulus": "-x^2+6*x|(4,5]|m|m2",
+      "expression": "Área x(6−x), x∈(4,5] m.",
+      "prompt": "Escribe expresión|dominio|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+        "El máximo siempre es el vértice sin importar el dominio.",
+        "Una frontera excluida puede maximizar la función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-x^2+6*x|(4,5]|m|m2",
+        "ninguno"
+      ],
+      "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."
+    },
+    {
+      "id": "m7-f51-c2-3",
+      "stage": "C2",
+      "family": "costo-discreto",
+      "subskill": "costo-discreto",
+      "operation": "cost",
+      "stimulus": "30|3|2,5,10|piezas|L/pieza",
+      "expression": "Costo fijo 30 L, variable 3 L/pieza, lotes {2,5,10}.",
+      "prompt": "Escribe modelo (F+v*x)/x|entradas separadas por comas|unidad entrada|unidad salida; luego (entrada,costo) del mínimo.",
+      "choices": [
+        "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido.",
+        "El mínimo siempre ocurre en cero.",
+        "La asíntota horizontal es un valor alcanzado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(30+3*x)/x|2,5,10|piezas|L/pieza",
+        "10,6"
+      ],
+      "feedback": "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido."
+    },
+    {
+      "id": "m7-f51-c2-4",
+      "stage": "C2",
+      "family": "costo-discreto",
+      "subskill": "costo-discreto",
+      "operation": "cost",
+      "stimulus": "18|4|1,3,6,9|piezas|L/pieza",
+      "expression": "Costo fijo 18 L, variable 4 L/pieza, lotes {1,3,6,9}.",
+      "prompt": "Escribe modelo (F+v*x)/x|entradas separadas por comas|unidad entrada|unidad salida; luego (entrada,costo) del mínimo.",
+      "choices": [
+        "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido.",
+        "El mínimo siempre ocurre en cero.",
+        "La asíntota horizontal es un valor alcanzado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(18+4*x)/x|1,3,6,9|piezas|L/pieza",
+        "9,6"
+      ],
+      "feedback": "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido."
+    },
+    {
+      "id": "m7-f51-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "area",
+      "stimulus": "-x^2+14*x|[8,10]|m|m2",
+      "expression": "Un terreno de lados x y 14−x, ancho restringido a [8,10] m. Área máxima.",
+      "prompt": "Escribe expresión|dominio|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+        "El máximo siempre es el vértice sin importar el dominio.",
+        "Una frontera excluida puede maximizar la función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-x^2+14*x|[8,10]|m|m2",
+        "8,48"
+      ],
+      "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."
+    },
+    {
+      "id": "m7-f51-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "cost",
+      "stimulus": "45|1|3,5,9,15|piezas|L/pieza",
+      "expression": "Un taller admite lotes {3,5,9,15}; costo fijo 45 L, variable 1 L/pieza.",
+      "prompt": "Escribe modelo (F+v*x)/x|entradas separadas por comas|unidad entrada|unidad salida; luego (entrada,costo) del mínimo.",
+      "choices": [
+        "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido.",
+        "El mínimo siempre ocurre en cero.",
+        "La asíntota horizontal es un valor alcanzado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(45+x)/x|3,5,9,15|piezas|L/pieza",
+        "15,4"
+      ],
+      "feedback": "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido."
+    },
+    {
+      "id": "m7-f51-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "area",
+      "stimulus": "-x^2+16*x|[2,7]|m|m2",
+      "expression": "Terreno x(16−x), x∈[2,7] m.",
+      "prompt": "Escribe expresión|dominio|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+        "El máximo siempre es el vértice sin importar el dominio.",
+        "Una frontera excluida puede maximizar la función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-x^2+16*x|[2,7]|m|m2",
+        "7,63"
+      ],
+      "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."
+    },
+    {
+      "id": "m7-f51-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "cost",
+      "stimulus": "56|2|2,4,7,14|piezas|L/pieza",
+      "expression": "Costo fijo 56 L y variable 2 L/pieza; lotes {2,4,7,14}.",
+      "prompt": "Escribe modelo (F+v*x)/x|entradas separadas por comas|unidad entrada|unidad salida; luego (entrada,costo) del mínimo.",
+      "choices": [
+        "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido.",
+        "El mínimo siempre ocurre en cero.",
+        "La asíntota horizontal es un valor alcanzado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(56+2*x)/x|2,4,7,14|piezas|L/pieza",
+        "14,6"
+      ],
+      "feedback": "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido."
+    },
+    {
+      "id": "m7-f51-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "area",
+      "stimulus": "-x^2+4*x|(2,4]|m|m2",
+      "expression": "Área x(4−x), x∈(2,4] m.",
+      "prompt": "Escribe expresión|dominio|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+        "El máximo siempre es el vértice sin importar el dominio.",
+        "Una frontera excluida puede maximizar la función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-x^2+4*x|(2,4]|m|m2",
+        "ninguno"
+      ],
+      "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."
+    }
+  ]
+}
