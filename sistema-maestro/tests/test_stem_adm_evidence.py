@@ -212,4 +212,38 @@ class AdmEvidenceTest(unittest.TestCase):
             queue=self.macro_fixture();alter(queue)
             with self.subTest(alter=alter),self.assertRaises(ValueError):play_macro(queue,["p0"])
 
+    def test_macro_inventory_receipt_binds_checkout_and_deduplicates_counts(self):
+        queue=self.macro_fixture()
+        raw=queue["macro"]
+        raw.update(checkout=SHA,inventory_positions=40500,unique_inventory_ids=40498,
+                   shared_inventory_ids=1,minimum_percentage=100/40500,percentage=None)
+        result=play_macro(queue,["p0"],SHA)
+        inv=result["technical_inventory"]
+        self.assertEqual(inv["status"],"PRODUCER_COUNTS_RECONCILED")
+        self.assertEqual(inv["duplicate_positions"],2)
+        self.assertEqual(inv["unique_inventory_ids"],40498)
+        self.assertFalse(inv["independent_id_ownership_verified"])
+        self.assertEqual(result["confirmed_minimum"],1)
+        self.assertIsNone(result["certified"])
+        self.assertAlmostEqual(result["minimum_percentage"],100/40500)
+
+    def test_macro_inventory_receipt_rejects_bad_identity_counts_and_percentage(self):
+        from copy import deepcopy
+        queue=self.macro_fixture()
+        queue["macro"].update(checkout=SHA,inventory_positions=40500,unique_inventory_ids=40498,
+                              shared_inventory_ids=1,minimum_percentage=100/40500,percentage=None)
+        for patch in ({"checkout":"2"*40},{"inventory_positions":40501},
+                      {"unique_inventory_ids":40501},{"shared_inventory_ids":0},
+                      {"shared_inventory_ids":3},{"unique_inventory_ids":1,"shared_inventory_ids":1},
+                      {"shared_inventory_ids":True},{"minimum_percentage":100},{"percentage":0}):
+            altered=deepcopy(queue);altered["macro"].update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                play_macro(altered,["p0"],SHA)
+        altered=deepcopy(queue);del altered["macro"]["unique_inventory_ids"]
+        with self.assertRaises(ValueError):play_macro(altered,["p0"],SHA)
+        with self.assertRaises(ValueError):play_macro(queue,["p0"],"2"*40)
+        legacy=play_macro(self.macro_fixture(),["p0"],SHA)
+        self.assertEqual(legacy["technical_inventory"]["status"],"UNKNOWN")
+        self.assertEqual(legacy["confirmed_minimum"],1)
+
 if __name__=="__main__":unittest.main()

@@ -79,7 +79,7 @@ def identity_index(data,repo,sha):
     return {i:{k:r[k] for k in ("id","prompt_sha256","stimulus_sha256")} for i,r in records.items()}
 
 
-def play_macro(queue,accepted):
+def play_macro(queue,accepted,checkout=None):
     """Project current producer coverage; a legacy local observation is only a lower bound."""
     raw=queue.get("macro")
     if raw is None:
@@ -89,7 +89,7 @@ def play_macro(queue,accepted):
                 "reason":"macro producer not available; MAT-ARIT-01 only"}
     need(raw.get("schema")==1 and raw.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
          and raw.get("denominator")==40500 and raw.get("subtopic_target")==90,"invalid macro producer contract")
-    scopes=set();blocks=set();minimum=0;observed=0
+    scopes=set();blocks=set();minimum=0;observed=0;technical_positions=0
     quotas={"principiante":30,"intermedio":50,"avanzado":70}
     expected={(mode,level) for mode in ("clasificar","quiz","construir") for level in quotas}
     fronts={};ids=set()
@@ -121,7 +121,8 @@ def play_macro(queue,accepted):
             key=(cell["mode"],cell["level"]);need(key in expected and key not in cells,"invalid or duplicate macro cell")
             cells.add(key);target=quotas[key[1]];n=cell["confirmed_minimum"];count=cell["selected"]
             need(cell["target"]==target and type(n) is int and type(count) is int and 0<=n<=count<=target
-                 and type(cell["technical_records"]) is int and cell["technical_records"]>=0,"invalid macro cell count")
+                 and type(cell["technical_records"]) is int and cell["technical_records"]>=count,"invalid macro cell count")
+            technical_positions+=cell["technical_records"]
             seen=cell["status"]=="OBSERVED"
             need(cell["status"] in ("OBSERVED","UNKNOWN") and (not seen or count==target),"invalid macro cell status")
             complete=complete and seen;confirmed+=n;selected+=count
@@ -142,8 +143,34 @@ def play_macro(queue,accepted):
          and raw["certified"]==(minimum if known else None)
          and raw["remaining"]==(40500-minimum if known else None)
          and raw["remaining_upper_bound"]==40500-minimum,"macro aggregate mismatch")
-    # Return only the verified producer summary and safe stratification, not any keys.
+    # The current producer supplies global ownership metadata from its native
+    # inventory. Check arithmetic and bind it to the observed checkout; this
+    # is not an independent reconstruction of all native IDs.
+    inventory_fields={"checkout","inventory_positions","unique_inventory_ids","shared_inventory_ids"}
+    present=inventory_fields.intersection(raw)
+    technical={"status":"UNKNOWN","reason":"legacy macro without global inventory receipt"}
+    if present:
+        need(present==inventory_fields and isinstance(checkout,str) and SHA.fullmatch(checkout)
+             and raw["checkout"]==checkout,"macro inventory checkout/receipt mismatch")
+        positions,distinct,shared=(raw[k] for k in ("inventory_positions","unique_inventory_ids","shared_inventory_ids"))
+        need(all(type(n) is int and n>=0 for n in (positions,distinct,shared))
+             and positions==technical_positions and shared<=distinct<=positions
+             and shared<=positions-distinct<=809*shared
+             and minimum<=distinct-shared,"macro global inventory counts disagree")
+        technical={"status":"PRODUCER_COUNTS_RECONCILED","checkout":checkout,
+                   "inventory_positions":positions,"unique_inventory_ids":distinct,
+                   "shared_inventory_ids":shared,"duplicate_positions":positions-distinct,
+                   "independent_id_ownership_verified":False}
+    for field,expected_value in (("minimum_percentage",minimum/40500*100),
+                                 ("percentage",minimum/40500*100 if known else None)):
+        if field in raw:
+            value=raw[field]
+            need((expected_value is None and value is None) or
+                 (expected_value is not None and type(value) in (int,float)
+                  and abs(value-expected_value)<1e-9),"macro percentage mismatch")
+    # Return only the reconciled producer summary and safe stratification, not any keys.
     return {"status":"OBSERVED" if known else "UNKNOWN","denominator":40500,
+            "technical_inventory":technical,"minimum_percentage":minimum/40500*100,
             "certified":minimum if known else None,"confirmed_minimum":minimum,
             "percentage":minimum/40500*100 if known else None,
             "remaining":40500-minimum if known else None,"remaining_upper_bound":40500-minimum,
@@ -171,7 +198,7 @@ def project(repo,sha,files,provenance):
                 accepted.append(i)
         need(c["reusable"]==len(accepted) and c["registered_pass"]>=len(accepted) and c["review"]+c["revalidation"]+c["reusable"]==len(rows),"Play count mismatch")
         extra={"registered_pass":c["registered_pass"],"revalidation":c["revalidation"],"review":c["review"]}
-        macro=play_macro(queue,accepted)
+        macro=play_macro(queue,accepted,sha)
     else:
         queue=files["phuma-certification-continuity.json"]
         need(queue.get("checkout")==sha and queue.get("schema")==1 and queue.get("semanticPromotionAuthorized") is False,"Sim queue checkout/schema mismatch")
