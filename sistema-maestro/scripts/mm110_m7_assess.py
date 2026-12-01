@@ -16,4 +16,4 @@ def assess(item_id,solution,reason,step):
     if v.status=="INCONCLUSIVE":return {"status":"RETRY"}
     if v.reason=="INVALID_FORMAT_OR_DOMAIN":return {"status":"INVALID_INPUT"}
     accepted=v.status=="VERIFIED" and reason==i["correct_reason"]
-    return {"status":"ASSESSED","accepted":accepted,"oracle_status":v.status,"oracle_reason":v.reason,"assisted":i["stage"] in ("A","B"),"eligible_evidence":accepted and i["stage"] in ("C1","C2","T"),"feedback":("Revisa también tu justificación. " if v.status=="VERIFIED" and not accepted else "")+i["feedback"]}
+    return {"status":"ASSESSED","accepted":accepted,"oracle_status":v.status,"oracle_reason":v.reason,"assisted":i["stage"] in ("A","B"),"eligible_evidence":accepted and i["stage"] in ("C1","C2","T") and not i.get("coverage_only"),"feedback":("Revisa también tu justificación. " if v.status=="VERIFIED" and not accepted else "")+i["feedback"]}

@@ -69,6 +69,8 @@ class FunctionOracle(unittest.TestCase):
             with self.subTest(answer=answer):
                 self.assertEqual(wanted,verify("construct_piecewise",stim,p,answer).status)
                 self.assertEqual(wanted,verify_isolated("function","construct_piecewise",stim,p,answer).status)
+        # These two distinct functions share BOTH domain and range exactly.
+        self.assertEqual("REJECTED",verify_isolated("function","construct_piecewise","[0,1)|0|2;[1,2]|0|3","[0,2]","0,3,1,3,closed,open;1,2,2,2,closed,closed").status)
         self.assertEqual("VERIFIED",verify("construct_piecewise","[1,1]|0|5","[1,1]","1,5,1,5,closed,closed").status)
         self.assertEqual("REJECTED",verify("construct_piecewise","[1,1]|0|5","[1,1]","1,5,1,5,open,closed").status)
         self.assertEqual("REJECTED",verify("construct_piecewise",stim,"[0,2)",cases[0][0]).status)
@@ -86,6 +88,8 @@ class FunctionOracle(unittest.TestCase):
                 with self.subTest(id=i["id"]):
                     v=assess(i["id"],z,0,p)
                     self.assertTrue(v.get("accepted"),v)
+                    if i.get("coverage_only"):
+                        self.assertFalse(v["eligible_evidence"])
                     self.assertFalse(assess(i["id"],z,1,p).get("accepted",False))
                     self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
                 if i["subskill"]:

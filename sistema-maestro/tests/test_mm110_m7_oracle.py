@@ -70,6 +70,8 @@ class PolyGraphOracle(unittest.TestCase):
                 with self.subTest(id=i["id"]):
                     v=assess(i["id"],z,0,p)
                     self.assertTrue(v.get("accepted"),v)
+                    if i.get("coverage_only"):
+                        self.assertFalse(v["eligible_evidence"])
                     self.assertFalse(assess(i["id"],z,1,p).get("accepted",False))
                     self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
                 if i["subskill"]:skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))

@@ -19,7 +19,7 @@ from mm110_m6_assess import POOLS as M6
 from mm110_m7_assess import POOLS as M7
 from mm110_m8_assess import POOLS as M8
 from mm110_m9_assess import POOLS as M9
-META={"id","stage","slot","family","subskill","prompt","choices","correct_reason","expected","feedback","explanation","reasoning_prompt"}
+META={"id","stage","slot","family","subskill","prompt","choices","correct_reason","expected","feedback","explanation","reasoning_prompt","coverage_only"}
 def normalize(x):
     if isinstance(x,str):return "".join(x.split()).replace("−","-")
     if isinstance(x,list):return [normalize(a) for a in x]
