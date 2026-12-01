@@ -7,6 +7,7 @@ REVISION="992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752"
 BANK=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M4_F22_BANK.json").read_text(encoding="utf8"))["items"])
 INDEX={i["id"]:i for i in BANK}
 POOLS={"F22":BANK,"F23":tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M4_F23_BANK.json").read_text(encoding="utf8"))["items"])}
+POOLS["F24"]=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M4_F24_BANK.json").read_text(encoding="utf8"))["items"])
 ALL_INDEX={i["id"]:i for pool in POOLS.values() for i in pool}
 
 def assess(item_id,solution,reason,step=None):
@@ -15,6 +16,8 @@ def assess(item_id,solution,reason,step=None):
         raise ValueError("reason")
     if item["operation"]=="affine_inequality":
         v=verify_isolated("affine_inequality_reason",item["expression"],step,solution,item["expected"][0])
+    elif item["operation"]=="compound_branches":
+        v=verify_isolated("compound_branches",item["left"],item["right"],item["connective"],step,solution)
     else:
         v=verify_isolated("interval_set",item["operation"],item["left"],item["right"],solution)
     if v.status=="INCONCLUSIVE":return {"status":"RETRY"}
@@ -60,7 +63,7 @@ class Store(SessionStore):
         return next(((k,a) for k,a in s["attempts"].items() if "result" not in a or (a["mode"]=="exam" and not a.get("reviewed"))),None)
     def _public(self,k,a):
         i=self.index[a["item"]]
-        return {"attempt_id":k,"id":i["id"],"stage":i["stage"],"mode":a["mode"],"operation":i["operation"],**({"expression":i["expression"]} if "expression" in i else {"left":i["left"],"right":i["right"]}),"prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]],"recorded":"result" in a}
+        return {"attempt_id":k,"id":i["id"],"stage":i["stage"],"mode":a["mode"],"operation":i["operation"],**({"expression":i["expression"]} if "expression" in i else {"left":i["left"],"right":i["right"]}),**({"connective":i["connective"]} if "connective" in i else {}),"prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]],"recorded":"result" in a}
     def _view(self,s):
         records=s["attempts"]
         route=[(k,a) for k,a in records.items() if a["mode"]=="route"]
@@ -113,7 +116,7 @@ class Store(SessionStore):
         return self._run(u,run)
     def submit(self,u,key,solution,reason,step=None):
         if not all(isinstance(v,str) and len(v)<=256 for v in (solution,)) or type(reason) is not int or not 0<=reason<3:raise ValueError("answer")
-        if self.family=="F23" and (not isinstance(step,str) or len(step)>256):raise ValueError("step")
+        if self.family in ("F23","F24") and (not isinstance(step,str) or len(step)>256):raise ValueError("step")
         if self.family=="F22" and step is not None:raise ValueError("unexpected step")
         def run(s):
             a=s["attempts"][key];pending=self._pending(s)
