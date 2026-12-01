@@ -251,7 +251,7 @@ class Course:
                 "fully_observed_families":sum(bool(d["required"]) and set(d["required"])<=set(d["observed"]) for d in known),
                 "exhausted":sum(len(d.get("exhausted",[])) for d in known)}
         options=self.f01.foundation_recovery_options(learner)
-        result["prerequisite_support"]=recovery_plan({**m0,**m1,**m2},options)
+        result["prerequisite_support"]=recovery_plan({**m0,**m1,**m2,**m3,**m4,**m5,**m6,**m7,**m8,**m9},options)
         return result
 
     def permitted(self,learner,module,path):

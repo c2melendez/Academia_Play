@@ -25,7 +25,7 @@ class Handler(BaseHandler):
             if not isinstance(d,dict):raise ValueError("object")
             prefix="/api/"+store.family.lower()
             if self.path==prefix+"/start" and not d:r=store.start(u)
-            elif self.path==prefix+"/coverage-start" and not d:r=store.start(u,"coverage")
+            elif self.path==prefix+"/coverage-start" and set(d) in (set(),{"skill"}):r=store.start(u,"coverage",skill=d.get("skill"))
             elif self.path==prefix+"/tutor-start" and set(d)=={"stage"}:r=store.start(u,"tutor",d["stage"])
             elif self.path==prefix+"/exam-start" and not d:r=store.start(u,"exam")
             elif self.path==prefix+"/submit" and not store.needs_step and set(d)=={"attempt_id","solution","reason"}:r=store.submit(u,d["attempt_id"],d["solution"],d["reason"])

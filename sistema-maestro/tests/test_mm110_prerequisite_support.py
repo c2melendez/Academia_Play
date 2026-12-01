@@ -9,13 +9,18 @@ class PrerequisiteSupport(unittest.TestCase):
     def test_registered_links_and_scope(self):
         manifest=json.loads((ROOT/"docs/mm110/MM110_MANIFEST.json").read_text(encoding="utf8"))
         self.assertEqual({t["design_objective"] for t in TARGETS},
-                         {o for m in manifest["modules"][:3] for o in m["objective_ids"]})
+                         {o for m in manifest["modules"] for o in m["objective_ids"]})
+        trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
+        rows={f["objective_id"]:f for f in trace["families"]}
+        for t in TARGETS:
+            self.assertEqual(rows[t["design_objective"]]["module_id"],t["module_id"])
+            self.assertIn(t["design_anchor"],rows[t["design_objective"]]["design_requirements"])
         with tempfile.TemporaryDirectory() as tmp:
             course=Course(Path(tmp)/"test.sqlite")
             status=course.status("learner")
             targets=status["prerequisite_support"]["targets"]
-            self.assertEqual(13,len(targets))
-            self.assertEqual(41,sum(len(t["supports"]) for t in targets))
+            self.assertEqual(67,len(targets))
+            self.assertEqual(209,sum(len(t["supports"]) for t in targets))
             for t in targets:
                 for e in t["supports"]:
                     if e["skill"] is None:self.assertEqual("DIRECT_EVIDENCE_UNAVAILABLE",e["state"])

@@ -16,7 +16,7 @@ class CourseBrowser(unittest.TestCase):
                     url="http://127.0.0.1:"+str(server.server_port)
                     page.goto(url)
                     expect(page.locator("#support")).to_be_visible()
-                    expect(page.locator("#support-target option")).to_have_count(13)
+                    expect(page.locator("#support-target option")).to_have_count(67)
                     page.locator("#support-target").select_option("F03")
                     edge=page.locator("#support-list li").filter(has_text="foundation-sign")
                     expect(edge).to_contain_text("Aún no observada")

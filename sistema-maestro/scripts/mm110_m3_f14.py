@@ -77,6 +77,10 @@ class Store(SessionStore):
         used={a["item"] for a in records.values() if self.index[a["item"]]["stage"] not in ("A","B")}
         seen={self.index[a["item"]]["subskill"] for a in records.values() if a["mode"] in ("route","coverage") and a.get("result",{}).get("accepted") and self.index[a["item"]]["subskill"]}
         required={i["subskill"] for i in self.bank if i["subskill"]}
+        review={self.index[a["item"]]["subskill"] for a in records.values()
+                if a["mode"] in ("route","coverage") and self.index[a["item"]]["subskill"]
+                and a.get("result",{}).get("status")=="ASSESSED" and a["result"].get("accepted") is False
+                and a["result"].get("assisted") is False and a["result"].get("oracle_status") in ("VERIFIED","REJECTED")}
         missing=required-seen
         available=[i for i in self.bank if i["subskill"] in missing and i["id"] not in used]
         stage=next((st for st in STAGES if st not in passed),None)
@@ -84,7 +88,7 @@ class Store(SessionStore):
         status="COMPLETE" if stage is None else "IN_PROGRESS" if any(i["stage"]==stage and i["id"] not in used for i in self.bank) or pending else "EXHAUSTED"
         if len(records)>=100 and not pending and stage is not None:status="ATTEMPT_LIMIT"
         return {"status":status,"stage":stage,"completed":len(passed),"mastery":mastery,
-                "coverage":{"required":sorted(required),"observed":sorted(seen),"missing":sorted(missing),"available":len(available),"exhausted":sorted(missing-{i["subskill"] for i in available})},
+                "coverage":{"required":sorted(required),"observed":sorted(seen),"missing":sorted(missing),"review_after_attempt":sorted(review-seen),"available":len(available),"exhausted":sorted(missing-{i["subskill"] for i in available})},
                 "exam_available":sum(i["stage"]=="E" and i["id"] not in used for i in self.bank)}
     def progress(self,u):return self._run(u,self._view)
     def active(self,u):
@@ -92,13 +96,14 @@ class Store(SessionStore):
             a=self._pending(s)
             return self._public(*a) if a else None
         return self._run(u,run)
-    def start(self,u,mode="route",stage=None):
+    def start(self,u,mode="route",stage=None,skill=None):
         if mode not in ("route","tutor","exam","coverage"):raise ValueError("mode")
+        if skill is not None and (mode!="coverage" or not isinstance(skill,str) or not skill or len(skill)>128):raise ValueError("unknown subskill")
         def run(s):
             pending=self._pending(s)
             if pending:
                 k,a=pending
-                if a["mode"]!=mode or (mode=="tutor" and self.index[a["item"]]["stage"]!=stage):raise ValueError("active attempt")
+                if a["mode"]!=mode or (mode=="tutor" and self.index[a["item"]]["stage"]!=stage) or (skill is not None and self.index[a["item"]]["subskill"]!=skill):raise ValueError("active attempt")
                 return self._public(k,a)
             view=self._view(s);records=s["attempts"]
             if len(records)>=100:raise ValueError("attempt limit")
@@ -111,7 +116,7 @@ class Store(SessionStore):
                 candidates=[i for i in self.bank if i["stage"]==stage]
             else:
                 if view["status"]!="COMPLETE":raise ValueError("route incomplete")
-                candidates=[i for i in self.bank if i["id"] not in used and (i["stage"]=="E" if mode=="exam" else i["subskill"] in view["coverage"]["missing"])]
+                candidates=[i for i in self.bank if i["id"] not in used and (i["stage"]=="E" if mode=="exam" else i["subskill"] in view["coverage"]["missing"] and (skill is None or i["subskill"]==skill))]
             if not candidates:raise ValueError("bank exhausted")
             i=secrets.SystemRandom().choice(candidates) if mode=="exam" else candidates[0]
             key=uuid4().hex;order=list(range(3));secrets.SystemRandom().shuffle(order)

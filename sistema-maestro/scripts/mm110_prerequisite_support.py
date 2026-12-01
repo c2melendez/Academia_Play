@@ -7,12 +7,13 @@ from urllib.parse import quote
 from pathlib import Path
 SPEC=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_PREREQUISITE_SUPPORT.json").read_text(encoding="utf8"))
 TARGETS=SPEC["targets"]
+MODULES={t["target"]:t["module_id"] for t in TARGETS}
 
 def recommendation(edge,views,foundation_options):
     source,skill=edge["source"],edge["skill"]
     view=views.get(source,{})
-    c=view.get("subskill_coverage",{})
-    href="/f01" if source=="F01" else "/m1#"+source if int(source[1:])<8 else "/m2-"+source.lower()
+    c=view.get("coverage",view.get("subskill_coverage",{}))
+    href="/f01" if source=="F01" else "/m1#"+source if MODULES[source]=="M1" else "/"+MODULES[source].lower()+"-"+source.lower()
     if skill is None or skill not in c.get("required",[]):
         state="DIRECT_EVIDENCE_UNAVAILABLE"
     elif skill in c.get("observed",[]):
@@ -46,5 +47,5 @@ def recommendation(edge,views,foundation_options):
 
 def recovery_plan(views,foundation_options):
     return {"scope":SPEC["scope"],"authority":"ADVISORY_ONLY",
-            "targets":[{"target":t["target"],"supports":[recommendation(e,views,foundation_options)
+            "targets":[{"target":t["target"],"module_id":t["module_id"],"title":t["title"],"supports":[recommendation(e,views,foundation_options)
                        for e in t["supports"]]} for t in TARGETS]}
