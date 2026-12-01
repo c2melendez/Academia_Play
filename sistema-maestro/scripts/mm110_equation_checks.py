@@ -107,7 +107,8 @@ def verify_quadratic(original,method,proof,answer):
     return _guard(run)
 
 
-from mm110_rational_checks import rational_normalize,rational_roots,verify_lcd,_excluded
+from mm110_rational_checks import Rational,RationalParser,rational_roots,_excluded,_remainder
+from mm110_f01_oracle import MAX_DEPTH
 
 def _difference(original,parser=normalize):
     if original.count("=")!=1:raise Invalid("one equation required")
@@ -136,12 +137,39 @@ def _quotient(a,b):
     if a:raise Invalid("not divisible")
     return clean(q)
 
+def _monic_lcd(a,b):
+    u,v=a,b
+    while v:u,v=v,_remainder(u,v)
+    m=mul(_quotient(a,u),b)
+    return clean({k:v/m[max(m)] for k,v in m.items()})
+
+class EquationRationalParser(RationalParser):
+    """Keep original holes and unreduced denominators; add using their LCM,
+    not a product that artificially duplicates a shared factor."""
+    def expr(self,depth=0):
+        if depth>MAX_DEPTH:raise Budget("nesting limit")
+        a=self.term(depth)
+        while self.peek() in ("+","-"):
+            sign=1 if self.take()=="+" else -1
+            b=self.term(depth)
+            m=_monic_lcd(a.denominator,b.denominator)
+            a=Rational(add(mul(a.numerator,_quotient(m,a.denominator)),
+                           mul(b.numerator,_quotient(m,b.denominator)),sign),
+                       m,a.excluded|b.excluded)
+        return a
+
+def _equation_rational(text):
+    p=EquationRationalParser(text)
+    r=p.expr()
+    if p.peek() is not None:raise Invalid("unexpected token")
+    return r
+
 def verify_rational_equation(original,proof,answer):
     """Proof: exclusions | monic LCD | cleared polynomial (equal to zero).
     Identity solution R means R minus the explicitly declared exclusions.
     """
     def run():
-        a,b=_difference(original,rational_normalize)
+        a,b=_difference(original,_equation_rational)
         fields=proof.split("|")
         if len(fields)!=3:raise Invalid("exclusions | LCD | polynomial")
         ex,lcd,cleared=map(str.strip,fields)
@@ -152,12 +180,7 @@ def verify_rational_equation(original,proof,answer):
         if not m or m[max(m)]!=1: return Verdict("REJECTED","EQUATION_LCD_MISMATCH")
         # Verify monic LCM of the normalized denominators by exact divisibility
         # and degree via polynomial Euclid. Preserve original holes separately.
-        from mm110_rational_checks import _remainder
-        u,v=a.denominator,b.denominator
-        while v:u,v=v,_remainder(u,v)
-        if (_remainder(m,a.denominator) or _remainder(m,b.denominator)
-            or max(m)!=max(a.denominator)+max(b.denominator)-max(u)
-            or not rational_roots(m).issubset(actual)):
+        if m!=_monic_lcd(a.denominator,b.denominator) or not rational_roots(m).issubset(actual):
             return Verdict("REJECTED","EQUATION_LCD_MISMATCH")
         d=add(mul(a.numerator,_quotient(m,a.denominator)),
               mul(b.numerator,_quotient(m,b.denominator)),-1)

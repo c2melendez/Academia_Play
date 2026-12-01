@@ -734,7 +734,7 @@
       ],
       "has_negative": true,
       "has_inconclusive": true,
-      "domain_policy": "Denominadores con factorización racional completa, MCD mónico de denominadores normalizados, raíces exactas del polinomio hasta grado 2 o descomposición racional completa; R significa dominio declarado.",
+      "domain_policy": "Denominadores con factorización racional completa, MCD mónico de denominadores normalizados, raíces exactas del polinomio hasta grado 2 o descomposición racional completa; R significa dominio declarado. Sumas con denominadores compartidos: usar MCD mónico en cada suma, preservar todos los huecos originales, no multiplicidad artificial.",
       "tolerance_policy": "Exactitud racional y radical; sin aproximación.",
       "runtime_isolation": "PROCESS_LIMITED"
     },
