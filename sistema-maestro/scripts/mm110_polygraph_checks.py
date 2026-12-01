@@ -1,6 +1,7 @@
 """M7 bounded exact polynomial/rational graph contracts, independent of bank keys."""
 from fractions import Fraction as Q
 from math import gcd,lcm
+import re
 from mm110_f01_oracle import normalize,add,mul,clean,Invalid,Budget,Verdict
 from mm110_rational_checks import _divisors,_synthetic,rational_roots
 from mm110_equation_checks import verify_quadratic
@@ -99,6 +100,16 @@ def end_behavior(p):
 def vertex(p):
     if degree(p)!=2:raise Budget("quadratic")
     a=p[2];h=-p.get(1,Q(0))/(2*a);return a,h,at(p,h)
+def square_form(s,p):
+    # Explicit completed-square form, not a copy of the expanded original.
+    t=re.sub(r"\s+","",s).replace("−","-").replace("²","^2")
+    m=re.fullmatch(r"([+-]?(?:\d+(?:/\d+)?)?\*?)(?:\(([^()]+)\)|(x))\^2([+-]\d+(?:/\d+)?)?",t)
+    if not m:return False
+    prefix=m.group(1).removesuffix("*")
+    scale=Q(-1) if prefix=="-" else Q(1) if prefix in ("","+") else q(prefix)
+    inner=poly(m.group(2) or m.group(3))
+    a,h,k=vertex(p)
+    return degree(inner)==1 and inner.get(1)==1 and inner.get(0,Q(0))==-h and scale==a and q(m.group(4) or "0")==k and poly(s)==p
 def quad_range(p,d):
     a,h,k=vertex(p);out=[]
     for half,reverse in ((Interval(None,h,False,True),a>0),(Interval(h,None,True,False),a<0)):
@@ -126,7 +137,7 @@ def verify(op,stim,step,sol):
         if op=="vertex":
             f=poly(stim);a,h,k=vertex(f)
             v,axis,rng=z.split("|")
-            return verdict(poly(p)==f and vec(v,2)==(h,k) and q(axis)==h and parse(rng)==quad_range(f,R))
+            return verdict(square_form(p,f) and vec(v,2)==(h,k) and q(axis)==h and parse(rng)==quad_range(f,R))
         if op=="quad_zeros":
             # Existing radical oracle verifies complete real root set.
             f=poly(stim);a,h,k=vertex(f)
@@ -179,7 +190,8 @@ def verify(op,stim,step,sol):
             if degree(quo)>1:raise Budget("line asymptote only")
             a,b=p.split("|")
             if not rem:return verdict(poly(a)==quo and poly(b)==rem and parse(z)==exclusions(dr))
-            roots=rational_roots(rem)
+            if degree(rem)==2 and rem.get(1,Q(0))**2-4*rem[2]*rem.get(0,Q(0))<0:roots=set()
+            else:roots=rational_roots(rem)
             return verdict(poly(a)==quo and poly(b)==rem and parse(z)==canonical([singleton(x) for x in roots if x not in dr]))
         if op=="cost":
             fixed,variable,ds,ux,uy=stim.split("|");fixed,variable=q(fixed),q(variable);d=finite(ds)
