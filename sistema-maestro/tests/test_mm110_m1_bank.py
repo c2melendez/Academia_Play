@@ -84,15 +84,21 @@ CASES = (
 ("m1-f06-c-perfect-square",["3x+5","3x+5"],["3x-5","3x+5"]),
 ("m1-f06-c-sum-cubes",["2x+5","4x^2-10x+25"],["2x+5","4x^2+10x+25"]),
 ("m1-f06-c-difference-cubes",["3x-4","9x^2+12x+16"],["3x-4","9x^2-12x+16"]),
+("m1-f02-e-v4","no","sí"),
+("m1-f03-e-v4","-7x+13","3x+1"),
+("m1-f04-e-v4","x^3-7x+6","x^3-3x+6"),
+("m1-f05-e-v4","27x^3+54x^2+36x+8","27x^3+8"),
+("m1-f06-e-v4",["6","-3x^4+5x^2-7"],["3","-6x^4+10x^2-14"]),
+("m1-f07-e-v4",["4x^2-12x","0"],["4x^2+12x","0"]),
 )
 
 class M1BankTests(unittest.TestCase):
     def test_inventory(self):
-        self.assertEqual(len(ITEMS),75)
+        self.assertEqual(len(ITEMS),81)
         self.assertEqual(set(INDEX),{x[0] for x in CASES})
         for family in ("F02","F03","F04","F05","F06","F07"):
             self.assertEqual(Counter(i["stage"] for i in ITEMS if i["family"]==family),
-                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":7 if family=="F07" else 8 if family=="F06" else 3 if family=="F05" else 2,"T":3,"E":3}))
+                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":7 if family=="F07" else 8 if family=="F06" else 3 if family=="F05" else 2,"T":3,"E":4}))
     def test_public_fields(self):
         for item in ITEMS:
             with self.subTest(id=item["id"]):
@@ -136,7 +142,7 @@ for item,correct,wrong in CASES:
 class M1ReasoningTests(unittest.TestCase):
     def test_all_items_reasoning(self):
         # Independently specified correct option indices for the current 60 items.
-        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2,0,1,2,0,1,0,0,1,2)
+        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2,0,1,2,0,1,0,0,1,2,1,2,0,1,2,0)
         self.assertEqual(len(keys),len(CASES))
         for (item,correct,wrong),key in zip(CASES,keys):
             with self.subTest(item=item):

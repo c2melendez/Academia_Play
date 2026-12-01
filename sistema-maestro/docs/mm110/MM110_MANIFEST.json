@@ -4136,6 +4136,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m1-f02-reserve-t-4"
+        },
+        {
+          "variant_id": "m1-f02-e-v4-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f02-e-v4"
         }
       ],
       "mode_item_ids": {
@@ -4179,7 +4186,8 @@
         "exam_preparation": [
           "m1-f02-e-6",
           "m1-f02-e-v2",
-          "m1-f02-e-v3"
+          "m1-f02-e-v3",
+          "m1-f02-e-v4"
         ]
       }
     },
@@ -4354,6 +4362,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m1-f03-reserve-t-3"
+        },
+        {
+          "variant_id": "m1-f03-e-v4-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f03-e-v4"
         }
       ],
       "mode_item_ids": {
@@ -4387,7 +4402,8 @@
         "exam_preparation": [
           "m1-f03-e-6",
           "m1-f03-e-v2",
-          "m1-f03-e-v3"
+          "m1-f03-e-v3",
+          "m1-f03-e-v4"
         ]
       }
     },
@@ -4585,6 +4601,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m1-f04-reserve-t-4"
+        },
+        {
+          "variant_id": "m1-f04-e-v4-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f04-e-v4"
         }
       ],
       "mode_item_ids": {
@@ -4621,7 +4644,8 @@
         "exam_preparation": [
           "m1-f04-e-6",
           "m1-f04-e-v2",
-          "m1-f04-e-v3"
+          "m1-f04-e-v3",
+          "m1-f04-e-v4"
         ]
       }
     },
@@ -4838,6 +4862,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m1-f05-reserve-c1-6"
+        },
+        {
+          "variant_id": "m1-f05-e-v4-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f05-e-v4"
         }
       ],
       "mode_item_ids": {
@@ -4877,7 +4908,8 @@
         "exam_preparation": [
           "m1-f05-e-6",
           "m1-f05-e-v2",
-          "m1-f05-e-v3"
+          "m1-f05-e-v3",
+          "m1-f05-e-v4"
         ]
       }
     },
@@ -5159,6 +5191,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m1-f06-reserve-c1-8"
+        },
+        {
+          "variant_id": "m1-f06-e-v4-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f06-e-v4"
         }
       ],
       "mode_item_ids": {
@@ -5213,7 +5252,8 @@
         "exam_preparation": [
           "m1-f06-e-6",
           "m1-f06-e-v2",
-          "m1-f06-e-v3"
+          "m1-f06-e-v3",
+          "m1-f06-e-v4"
         ]
       }
     },
@@ -5484,6 +5524,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m1-f07-reserve-t-6"
+        },
+        {
+          "variant_id": "m1-f07-e-v4-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f07-e-v4"
         }
       ],
       "mode_item_ids": {
@@ -5534,7 +5581,8 @@
         "exam_preparation": [
           "m1-f07-e-6",
           "m1-f07-e-v2",
-          "m1-f07-e-v3"
+          "m1-f07-e-v3",
+          "m1-f07-e-v4"
         ]
       }
     },

@@ -94,7 +94,7 @@ function renderExam(data){
     $("exam-prompt").textContent=examItem?examItem.family+" · "+examItem.prompt:"Todas las respuestas han sido registradas.";
     $("exam-answer").replaceChildren();$("exam-choices").replaceChildren();
     if(examItem){
-        const names=examItem.operation==="division"?["Cociente","Residuo"]:examItem.operation==="factor_product"?["Primer factor","Segundo factor"]:["Respuesta"];
+        const names=examItem.operation==="division"?["Cociente","Residuo"]:examItem.operation==="constant_factor"?["Factor numérico","Polinomio reducido"]:examItem.operation==="factor_product"?["Primer factor","Segundo factor"]:["Respuesta"];
         names.forEach((name,i)=>{const l=node("label",name);l.htmlFor="exam-ans"+i;const input=node("input");input.id=l.htmlFor;input.type="text";input.required=true;input.maxLength=256;input.autocomplete="off";$("exam-answer").append(l,input);});
         if(examItem.operation==="degree"){const l=node("label");l.className="option";const input=node("input");input.type="checkbox";input.id="exam-undefined";input.addEventListener("change",()=>{$("exam-ans0").required=!input.checked;$("exam-ans0").readOnly=input.checked;if(input.checked)$("exam-ans0").value="";});l.append(input,node("span","Grado indefinido (polinomio cero)"));$("exam-answer").append(l);}
         $("exam-reasoning").textContent=examItem.reasoning_prompt;choices($("exam-choices"),"exam-reason",examItem.choices);
@@ -105,7 +105,7 @@ $("start-exam").addEventListener("click",()=>action(async()=>{$("exam-status").t
 $("exam-form").addEventListener("submit",e=>{e.preventDefault();action(async()=>{
     let answer=$("exam-ans0").value.trim();
     if(examItem.operation==="degree"){if($("exam-undefined").checked)answer=null;else if(/^\d{1,2}$/.test(answer))answer=Number(answer);else throw new Error("Escribe un grado entero no negativo.");}
-    if(examItem.operation==="division"||examItem.operation==="factor_product")answer=[answer,$("exam-ans1").value.trim()];
+    if(examItem.operation==="division"||examItem.operation==="factor_product"||examItem.operation==="constant_factor")answer=[answer,$("exam-ans1").value.trim()];
     const result=await api("/api/m1/submit",{attempt_id:examItem.attempt_id,answer,reason_choice:choice("exam-reason")});
     if(result.status==="RECORDED"){renderExam(await api("/api/m1/exam/active"));$("exam-status").textContent="Respuesta registrada. No se revela la corrección.";}
     else $("exam-status").textContent=result.status==="RETRY"?"Comprobación inconclusa; intenta nuevamente.":"Revisa el formato de la respuesta.";

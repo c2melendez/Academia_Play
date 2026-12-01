@@ -1553,6 +1553,127 @@
       "correct_reason": 2,
       "explanation": "a³−b³=(a−b)(a²+ab+b²). Los productos mixtos se cancelan al expandir.",
       "supplemental": true
+    },
+    {
+      "id": "m1-f02-e-v4",
+      "family": "F02",
+      "operation": "classification",
+      "arguments": [
+        "x^2+1/x"
+      ],
+      "expected": "no",
+      "prompt": "¿Es x²+1/x un polinomio en x sobre todos los reales? Responde sí o no.",
+      "reasoning_prompt": "¿Qué impide clasificarlo como polinomio?",
+      "choices": [
+        "La suma tiene dos términos.",
+        "El término 1/x exige x≠0 y equivale a x⁻¹.",
+        "El coeficiente de x² es uno."
+      ],
+      "correct_reason": 1,
+      "explanation": "1/x tiene exponente −1 y excluye x=0; un polinomio solo admite exponentes enteros no negativos.",
+      "stage": "E"
+    },
+    {
+      "id": "m1-f03-e-v4",
+      "family": "F03",
+      "operation": "equivalent",
+      "arguments": [
+        "(4x^3-2x+7)-(4x^3+5x-6)"
+      ],
+      "expected": "-7x+13",
+      "prompt": "Dos modelos de costo se comparan restando el segundo del primero: (4x³−2x+7)−(4x³+5x−6). Reduce la diferencia.",
+      "reasoning_prompt": "¿Qué ocurre al quitar los paréntesis del segundo modelo?",
+      "choices": [
+        "Solo se cambia el signo del término cúbico.",
+        "Se suman los exponentes de los términos lineales.",
+        "Se cambia el signo de cada término del sustraendo."
+      ],
+      "correct_reason": 2,
+      "explanation": "Los cúbicos se cancelan, −2x−5x=−7x y 7−(−6)=13.",
+      "stage": "E"
+    },
+    {
+      "id": "m1-f04-e-v4",
+      "family": "F04",
+      "operation": "equivalent",
+      "arguments": [
+        "(x^2+2x-3)(x-2)"
+      ],
+      "expected": "x^3-7x+6",
+      "prompt": "Multiplica y reduce (x²+2x−3)(x−2).",
+      "reasoning_prompt": "¿Por qué desaparece el término cuadrático?",
+      "choices": [
+        "Los productos −2x² y 2x² son opuestos.",
+        "Todo producto de grados distintos pierde su término cuadrático.",
+        "Solo se multiplica el primer término de cada factor."
+      ],
+      "correct_reason": 0,
+      "explanation": "Al distribuir, se obtiene x³−2x²+2x²−4x−3x+6; los cuadráticos se cancelan.",
+      "stage": "E"
+    },
+    {
+      "id": "m1-f05-e-v4",
+      "family": "F05",
+      "operation": "equivalent",
+      "arguments": [
+        "(3x+2)^3"
+      ],
+      "expected": "27x^3+54x^2+36x+8",
+      "prompt": "Desarrolla y reduce (3x+2)³.",
+      "reasoning_prompt": "¿De dónde proviene 54x²?",
+      "choices": [
+        "De elevar 3x al cuadrado y sumar 2.",
+        "De tres productos (3x)²·2.",
+        "De multiplicar solamente los términos constantes."
+      ],
+      "correct_reason": 1,
+      "explanation": "El cubo de una suma incluye a³+3a²b+3ab²+b³. Con a=3x y b=2 resulta 27x³+54x²+36x+8.",
+      "stage": "E"
+    },
+    {
+      "id": "m1-f06-e-v4",
+      "family": "F06",
+      "operation": "constant_factor",
+      "arguments": [
+        "-18x^4+30x^2-42"
+      ],
+      "expected": [
+        "6",
+        "-3x^4+5x^2-7"
+      ],
+      "prompt": "Extrae el máximo factor común entero positivo de los coeficientes de −18x⁴+30x²−42. Escribe el factor y el polinomio reducido.",
+      "reasoning_prompt": "¿Cómo se comprueba que el factor numérico es máximo?",
+      "choices": [
+        "Se elige el valor absoluto del coeficiente mayor.",
+        "Se extrae siempre un factor negativo si el primer término es negativo.",
+        "Se calcula el MCD de 18, 30 y 42; los cocientes no comparten divisor entero mayor que 1."
+      ],
+      "correct_reason": 2,
+      "explanation": "MCD(18,30,42)=6. Dividir cada coeficiente por 6 conserva sus signos y da −3x⁴+5x²−7.",
+      "stage": "E"
+    },
+    {
+      "id": "m1-f07-e-v4",
+      "family": "F07",
+      "operation": "division",
+      "arguments": [
+        "4x^3-36x",
+        "x+3"
+      ],
+      "expected": [
+        "4x^2-12x",
+        "0"
+      ],
+      "prompt": "Comprueba si x+3 es factor de P(x)=4x³−36x mediante división sintética. Escribe cociente y residuo.",
+      "reasoning_prompt": "¿Qué confirma que x+3 es un factor?",
+      "choices": [
+        "P(−3)=0, por lo que el residuo de dividir por x+3 es cero.",
+        "P(3) debe ser distinto de cero.",
+        "El cociente debe ser constante."
+      ],
+      "correct_reason": 0,
+      "explanation": "Usa a=−3 y coeficientes 4,0,−36,0. El cociente es 4x²−12x y el residuo es 0; P(−3)=0.",
+      "stage": "E"
     }
   ]
 }
