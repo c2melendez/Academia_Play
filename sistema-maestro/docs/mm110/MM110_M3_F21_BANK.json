@@ -1,0 +1,448 @@
+{
+  "revision": "d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m3-f21-a",
+      "stage": "A",
+      "family": "foundation",
+      "subskill": null,
+      "spec": [
+        "cost",
+        18,
+        6,
+        60
+      ],
+      "expression": "Un servicio cobra L18 fijos y L6 por unidad. El total fue L60. x es la cantidad de unidades.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "18+6x=60|unidades|entero>=0",
+        "7"
+      ],
+      "choices": [
+        "Sumar cargo fijo y costo variable",
+        "Multiplicar ambos cargos",
+        "Restar el cargo variable"
+      ],
+      "correct_reason": 0,
+      "feedback": "18+6x=60; x=7 unidades."
+    },
+    {
+      "id": "m3-f21-b",
+      "stage": "B",
+      "family": "bridge",
+      "subskill": null,
+      "spec": [
+        "area",
+        3,
+        1,
+        40
+      ],
+      "expression": "Un rectángulo mide x metros de ancho y x+3 de largo; su área es 40 m².",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "x*(x+3)=40|m|real>0",
+        "5"
+      ],
+      "choices": [
+        "El área es suma de lados",
+        "El ancho debe ser positivo y el área es producto",
+        "Aceptar ancho −8"
+      ],
+      "correct_reason": 1,
+      "feedback": "x²+3x−40=0; x=5 o −8; solo 5 m."
+    },
+    {
+      "id": "m3-f21-c1-1",
+      "stage": "C1",
+      "family": "linear-model",
+      "subskill": "Costo fijo y variable",
+      "spec": [
+        "cost",
+        24,
+        7,
+        87
+      ],
+      "expression": "Un taller cobra L24 de revisión y L7 por pieza. Se pagaron L87. x es el número de piezas.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "24+7x=87|unidades|entero>=0",
+        "9"
+      ],
+      "choices": [
+        "Usar litros como unidad",
+        "Multiplicar revisión por piezas",
+        "Sumar revisión fija y costo por pieza"
+      ],
+      "correct_reason": 2,
+      "feedback": "7x=63; x=9 piezas."
+    },
+    {
+      "id": "m3-f21-c1-2",
+      "stage": "C1",
+      "family": "linear-model",
+      "subskill": "Costo fijo y variable",
+      "spec": [
+        "cost",
+        35,
+        9,
+        143
+      ],
+      "expression": "Una compra tiene L35 de entrega y L9 por artículo. El total es L143. x es la cantidad de artículos.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "35+9x=143|unidades|entero>=0",
+        "12"
+      ],
+      "choices": [
+        "Separar costo fijo de costo por artículo",
+        "Restar 9 del total sin multiplicar",
+        "Aceptar fracciones de artículos"
+      ],
+      "correct_reason": 0,
+      "feedback": "9x=108; x=12."
+    },
+    {
+      "id": "m3-f21-c1-3",
+      "stage": "C1",
+      "family": "linear-model",
+      "subskill": "Comparar planes",
+      "spec": [
+        "plans",
+        12,
+        8,
+        28
+      ],
+      "expression": "El plan A cuesta L12 por unidad; B cobra L28 fijos y L8 por unidad. x es la cantidad de unidades cuando cuestan igual.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "12x=28+8x|unidades|entero>=0",
+        "7"
+      ],
+      "choices": [
+        "Igualar solo tarifas por unidad",
+        "Igualar costos totales de ambos planes",
+        "Sumar ambas tarifas y el fijo"
+      ],
+      "correct_reason": 1,
+      "feedback": "4x=28; x=7."
+    },
+    {
+      "id": "m3-f21-c1-4",
+      "stage": "C1",
+      "family": "linear-model",
+      "subskill": "Comparar planes",
+      "spec": [
+        "plans",
+        15,
+        6,
+        81
+      ],
+      "expression": "El plan A cuesta L15 por unidad; B cobra L81 fijos más L6 por unidad. x es la cantidad al igualar costos.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "15x=81+6x|unidades|entero>=0",
+        "9"
+      ],
+      "choices": [
+        "Restar los costos unitarios sin igualar el total",
+        "El fijo se multiplica por x",
+        "La igualdad incluye el cargo fijo"
+      ],
+      "correct_reason": 2,
+      "feedback": "9x=81; x=9."
+    },
+    {
+      "id": "m3-f21-c2-1",
+      "stage": "C2",
+      "family": "context-filter",
+      "subskill": "Perímetro y unidades",
+      "spec": [
+        "perimeter",
+        4,
+        1,
+        48
+      ],
+      "expression": "Un rectángulo mide x metros de ancho y x+4 de largo. Su perímetro es 48 m.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "2*(x+x+4)=48|m|real>0",
+        "10"
+      ],
+      "choices": [
+        "El perímetro suma dos anchos y dos largos",
+        "El perímetro es área",
+        "La respuesta va en m²"
+      ],
+      "correct_reason": 0,
+      "feedback": "4x+8=48; x=10 m."
+    },
+    {
+      "id": "m3-f21-c2-2",
+      "stage": "C2",
+      "family": "context-filter",
+      "subskill": "Perímetro y unidades",
+      "spec": [
+        "perimeter",
+        7,
+        1,
+        62
+      ],
+      "expression": "Un rectángulo de ancho x metros tiene largo x+7 y perímetro 62 m.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "2*(2x+7)=62|m|real>0",
+        "12"
+      ],
+      "choices": [
+        "Multiplicar ancho por largo",
+        "Sumar los cuatro lados y exigir ancho positivo",
+        "La unidad es m²"
+      ],
+      "correct_reason": 1,
+      "feedback": "4x+14=62; x=12 m."
+    },
+    {
+      "id": "m3-f21-c2-3",
+      "stage": "C2",
+      "family": "context-filter",
+      "subskill": "Área y raíz física",
+      "spec": [
+        "area",
+        5,
+        1,
+        84
+      ],
+      "expression": "Un terreno rectangular tiene ancho x metros, largo x+5 y área 84 m².",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "x*(x+5)=84|m|real>0",
+        "7"
+      ],
+      "choices": [
+        "El ancho se mide en m²",
+        "Aceptar ambas raíces reales",
+        "La raíz negativa no representa longitud"
+      ],
+      "correct_reason": 2,
+      "feedback": "(x−7)(x+12)=0; ancho 7 m."
+    },
+    {
+      "id": "m3-f21-c2-4",
+      "stage": "C2",
+      "family": "context-filter",
+      "subskill": "Área y raíz física",
+      "spec": [
+        "area",
+        2,
+        1,
+        63
+      ],
+      "expression": "Una placa rectangular de ancho x metros tiene largo x+2 y área 63 m².",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "x*(x+2)=63|m|real>0",
+        "7"
+      ],
+      "choices": [
+        "Filtrar la raíz negativa del modelo cuadrático",
+        "Aceptar −9 metros",
+        "Sumar ancho y largo para el área"
+      ],
+      "correct_reason": 0,
+      "feedback": "(x−7)(x+9)=0; ancho 7 m."
+    },
+    {
+      "id": "m3-f21-t-1",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Distancia y tiempo",
+      "spec": [
+        "travel",
+        30,
+        45,
+        150
+      ],
+      "expression": "Dos móviles parten del mismo lugar en sentidos opuestos a 30 y 45 km/h. x es el tiempo en horas hasta separarse 150 km.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "30x+45x=150|h|real>=0",
+        "2"
+      ],
+      "choices": [
+        "Restar velocidades opuestas",
+        "Sumar las distancias recorridas en el mismo tiempo",
+        "La respuesta se mide en km"
+      ],
+      "correct_reason": 1,
+      "feedback": "75x=150; x=2 h."
+    },
+    {
+      "id": "m3-f21-t-2",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Distancia y tiempo",
+      "spec": [
+        "travel",
+        16,
+        24,
+        100
+      ],
+      "expression": "Dos ciclistas se alejan en sentidos opuestos desde un punto a 16 y 24 km/h. x es el tiempo en horas hasta separarse 100 km.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "16x+24x=100|h|real>=0",
+        "5/2"
+      ],
+      "choices": [
+        "Redondear el tiempo a 3 horas",
+        "Multiplicar velocidades",
+        "Sumar velocidades y conservar unidades de tiempo"
+      ],
+      "correct_reason": 2,
+      "feedback": "40x=100; x=5/2 h."
+    },
+    {
+      "id": "m3-f21-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "spec": [
+        "cost",
+        21,
+        11,
+        98
+      ],
+      "expression": "Un envío cuesta L21 fijos más L11 por paquete. El total es L98. x es el número de paquetes.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "21+11x=98|unidades|entero>=0",
+        "7"
+      ],
+      "choices": [
+        "Separar fijo y variable",
+        "Multiplicar el fijo por x",
+        "Aceptar cualquier real"
+      ],
+      "correct_reason": 0,
+      "feedback": "11x=77; x=7."
+    },
+    {
+      "id": "m3-f21-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "spec": [
+        "area",
+        4,
+        1,
+        96
+      ],
+      "expression": "Un jardín rectangular de ancho x metros tiene largo x+4 y área 96 m².",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "x*(x+4)=96|m|real>0",
+        "8"
+      ],
+      "choices": [
+        "Aceptar −12 metros",
+        "Filtrar la raíz negativa de la cuadrática",
+        "El ancho se expresa en m²"
+      ],
+      "correct_reason": 1,
+      "feedback": "(x−8)(x+12)=0; ancho 8 m."
+    },
+    {
+      "id": "m3-f21-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "spec": [
+        "travel",
+        22,
+        38,
+        210
+      ],
+      "expression": "Dos vehículos parten en sentidos opuestos a 22 y 38 km/h. x es el tiempo en horas hasta separarse 210 km.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "22x+38x=210|h|real>=0",
+        "7/2"
+      ],
+      "choices": [
+        "Redondear a 4 horas",
+        "Restar velocidades",
+        "Sumar las distancias y despejar tiempo"
+      ],
+      "correct_reason": 2,
+      "feedback": "60x=210; x=7/2 h."
+    },
+    {
+      "id": "m3-f21-c1-5",
+      "stage": "C1",
+      "family": "linear-model",
+      "subskill": "Conteo entero y modelo inviable",
+      "spec": [
+        "cost",
+        10,
+        4,
+        23
+      ],
+      "expression": "Un pedido cobra L10 fijos y L4 por caja indivisible. ¿Existe un número x de cajas que dé exactamente L23?",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "10+4x=23|unidades|entero>=0",
+        "vacio"
+      ],
+      "choices": [
+        "13/4 no es una cantidad entera de cajas",
+        "Redondear a 3 cajas",
+        "Aceptar 13/4 cajas indivisibles"
+      ],
+      "correct_reason": 0,
+      "feedback": "x=13/4 no cumple el dominio entero; no existe pedido exacto."
+    },
+    {
+      "id": "m3-f21-c1-6",
+      "stage": "C1",
+      "family": "linear-model",
+      "subskill": "Conteo entero y modelo inviable",
+      "spec": [
+        "cost",
+        12,
+        5,
+        29
+      ],
+      "expression": "Un pedido cobra L12 fijos y L5 por unidad indivisible. ¿Existe un número x de unidades que dé L29?",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "12+5x=29|unidades|entero>=0",
+        "vacio"
+      ],
+      "choices": [
+        "Redondear a 3",
+        "17/5 no pertenece a los enteros",
+        "Aceptar 17/5 unidades indivisibles"
+      ],
+      "correct_reason": 1,
+      "feedback": "x=17/5; el dominio excluye el resultado."
+    }
+  ]
+}

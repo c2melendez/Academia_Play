@@ -275,3 +275,43 @@ def verify_absolute_equation(original,proof,answer):
             for f in branches:target|=_poly_roots(f)
         return Verdict("VERIFIED","EXACT_ABSOLUTE_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","ABSOLUTE_SOLUTION_MISMATCH")
     return _guard(run)
+
+
+def verify_model(spec,proof,answer):
+    """Structured independent scenario parameters; no natural language inference."""
+    import json
+    def run():
+        data=json.loads(spec)
+        if not isinstance(data,list) or len(data)!=4:raise Invalid("scenario")
+        kind,*raw=data
+        if not all(type(x) is int and 0<x<=10000 for x in raw):raise Invalid("scenario parameters")
+        a,b,t=map(Fraction,raw)
+        # A: fixed plus unit rate; B: comparison of two positive rates
+        # with a fixed offset; C: rectangle perimeter; D: rectangle area;
+        # E: constant speed times time, expressed as two travel legs.
+        if kind=="cost":p={1:b,0:a-t};unit="unidades";domain="entero>=0"
+        elif kind=="plans":
+            if a<=b:raise Invalid("rates")
+            p={1:a-b,0:-t};unit="unidades";domain="entero>=0"
+        elif kind=="perimeter":p={1:4,0:2*a-t};unit="m";domain="real>0"
+        elif kind=="area":p={2:1,1:a,0:-t};unit="m";domain="real>0"
+        elif kind=="travel":p={1:a+b,0:-t};unit="h";domain="real>=0"
+        else:raise Invalid("scenario type")
+        p=clean(p)
+        fields=proof.split("|")
+        if len(fields)!=3:raise Invalid("equation | unit | domain")
+        eq,un,dom=map(str.strip,fields)
+        if un!=unit:return Verdict("REJECTED","MODEL_UNIT_MISMATCH")
+        if dom!=domain:return Verdict("REJECTED","MODEL_DOMAIN_MISMATCH")
+        l,r=_difference(eq);d=add(l,r,-1)
+        if not d or max(d)!=max(p):return Verdict("REJECTED","MODEL_EQUATION_MISMATCH")
+        scale=d[max(d)]/p[max(p)]
+        if d!=clean({k:v*scale for k,v in p.items()}):return Verdict("REJECTED","MODEL_EQUATION_MISMATCH")
+        target=set()
+        for key in _poly_roots(p):
+            if any(basis for basis,_ in key):raise Budget("nonrational context root")
+            x=dict(key).get((),Fraction(0))
+            if (domain=="real>0" and x>0 or domain=="real>=0" and x>=0 or domain=="entero>=0" and x>=0 and x.denominator==1):
+                target.add(key)
+        return Verdict("VERIFIED","EXACT_CONTEXT_MODEL") if _root_set(answer)==target else Verdict("REJECTED","MODEL_SOLUTION_MISMATCH")
+    return _guard(run)

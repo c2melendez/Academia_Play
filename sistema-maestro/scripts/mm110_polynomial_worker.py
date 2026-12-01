@@ -14,8 +14,9 @@ if __name__ == "__main__":
 from mm110_f01_oracle import Verdict, MAX_LENGTH, MAX_DEGREE
 from mm110_f01_oracle_worker import TIMEOUT_SECONDS, MEMORY_BYTES, CPU_SECONDS
 
-OPERATIONS = {"degree":2, "coefficient":3, "division":4, "factor_product":2, "classification":2, "constant_factor":3,"domain":2,"rational_equivalence":3,"reduced_rational":4,"lcd":3,"radical_value":2,"radical_abs":2,"radical_domain":2,"rationalized":4,"linear_step":4,"quadratic":4,"rational_equation":3,"higher_equation":4,"radical_equation":3,"absolute_equation":3}
+OPERATIONS = {"degree":2, "coefficient":3, "division":4, "factor_product":2, "classification":2, "constant_factor":3,"domain":2,"rational_equivalence":3,"reduced_rational":4,"lcd":3,"radical_value":2,"radical_abs":2,"radical_domain":2,"rationalized":4,"linear_step":4,"quadratic":4,"rational_equation":3,"higher_equation":4,"radical_equation":3,"absolute_equation":3,"context_model":3}
 VALID = {
+    "context_model": {("VERIFIED","EXACT_CONTEXT_MODEL"),("REJECTED","MODEL_EQUATION_MISMATCH"),("REJECTED","MODEL_UNIT_MISMATCH"),("REJECTED","MODEL_DOMAIN_MISMATCH"),("REJECTED","MODEL_SOLUTION_MISMATCH")},
     "radical_equation": {("VERIFIED","EXACT_RADICAL_EQUATION"),("REJECTED","RADICAL_SQUARED_MISMATCH"),("REJECTED","RADICAL_CANDIDATE_MISMATCH"),("REJECTED","RADICAL_SOLUTION_MISMATCH")},
     "absolute_equation": {("VERIFIED","EXACT_ABSOLUTE_EQUATION"),("REJECTED","ABSOLUTE_BRANCH_MISMATCH"),("REJECTED","ABSOLUTE_SOLUTION_MISMATCH")},
     "rational_equation": {("VERIFIED","EXACT_RATIONAL_EQUATION"),("REJECTED","EQUATION_DOMAIN_MISMATCH"),("REJECTED","EQUATION_LCD_MISMATCH"),("REJECTED","EQUATION_CLEARED_MISMATCH"),("REJECTED","EQUATION_ROOT_SET_MISMATCH")},
@@ -72,7 +73,7 @@ def _validate(operation,args):
         if exponent>MAX_DEGREE:
             return _budget()
         expressions = [expression,claimed]
-    elif operation in ("division","classification","constant_factor","lcd","radical_value","radical_abs","radical_domain","rationalized","linear_step","quadratic","rational_equation","higher_equation","radical_equation","absolute_equation"):
+    elif operation in ("division","classification","constant_factor","lcd","radical_value","radical_abs","radical_domain","rationalized","linear_step","quadratic","rational_equation","higher_equation","radical_equation","absolute_equation","context_model"):
         expressions = args
     else:
         expression,factors = args
@@ -119,8 +120,8 @@ def main():
     from mm110_polynomial_checks import verify_degree,verify_coefficient,verify_division,verify_factor_product,verify_classification,verify_constant_factor
     from mm110_rational_checks import verify_domain,verify_rational_equivalence,verify_reduced_rational,verify_lcd
     from mm110_radical_checks import verify_radical_value,verify_radical_abs,verify_radical_domain,verify_rationalized
-    from mm110_equation_checks import verify_linear_step,verify_quadratic,verify_rational_equation,verify_higher_equation,verify_radical_equation,verify_absolute_equation
-    dispatch = {"radical_equation":verify_radical_equation,"absolute_equation":verify_absolute_equation,"rational_equation":verify_rational_equation,"higher_equation":verify_higher_equation,"quadratic":verify_quadratic,"linear_step":verify_linear_step,"radical_value":verify_radical_value,"radical_abs":verify_radical_abs,"radical_domain":verify_radical_domain,"rationalized":verify_rationalized,"lcd":verify_lcd,"reduced_rational":verify_reduced_rational,"domain":verify_domain,"rational_equivalence":verify_rational_equivalence,"degree":verify_degree,"coefficient":verify_coefficient,
+    from mm110_equation_checks import verify_linear_step,verify_quadratic,verify_rational_equation,verify_higher_equation,verify_radical_equation,verify_absolute_equation,verify_model
+    dispatch = {"context_model":verify_model,"radical_equation":verify_radical_equation,"absolute_equation":verify_absolute_equation,"rational_equation":verify_rational_equation,"higher_equation":verify_higher_equation,"quadratic":verify_quadratic,"linear_step":verify_linear_step,"radical_value":verify_radical_value,"radical_abs":verify_radical_abs,"radical_domain":verify_radical_domain,"rationalized":verify_rationalized,"lcd":verify_lcd,"reduced_rational":verify_reduced_rational,"domain":verify_domain,"rational_equivalence":verify_rational_equivalence,"degree":verify_degree,"coefficient":verify_coefficient,
                 "division":verify_division,"factor_product":verify_factor_product,"classification":verify_classification,"constant_factor":verify_constant_factor}
     raw = sys.stdin.read(MAX_PAYLOAD+1)
     if len(raw)>MAX_PAYLOAD:

@@ -26,7 +26,7 @@
     {
       "source_id": "swokowski-13",
       "kind": "TEXTBOOK",
-      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44; 2.1 pp.56–61 físicas 75–80; 2.3 pp.75–83 físicas 94–102; 2.5 pp.94–100 físicas 113–119",
+      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44; 2.1 pp.56–61 físicas 75–80; 2.3 pp.75–83 físicas 94–102; 2.5 pp.94–100 físicas 113–119; 2.2 pp.64–66 físicas 83–85",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "fd7e66c407e92cf18ea05dbce53c8e51a0bf8b57520ca7353dd0842f8a2d4b1a",
       "inspected_pages": [
@@ -42,6 +42,9 @@
         78,
         79,
         80,
+        83,
+        84,
+        85,
         94,
         95,
         96,
@@ -145,7 +148,8 @@
         "mm110-f17",
         "mm110-f18",
         "mm110-f19",
-        "mm110-f20"
+        "mm110-f20",
+        "mm110-f21"
       ],
       "route_ids": [
         "mm110-f01-route",
@@ -167,7 +171,8 @@
         "mm110-f17-route",
         "mm110-f18-route",
         "mm110-f19-route",
-        "mm110-f20-route"
+        "mm110-f20-route",
+        "mm110-f21-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -705,6 +710,43 @@
       "misconception_ids": [
         "m3-f20-error"
       ]
+    },
+    {
+      "objective_id": "mm110-f21",
+      "course_id": "unah-mm110",
+      "description": "Construir y resolver modelos lineales/cuadráticos de una variable con unidades y dominio contextual.",
+      "prerequisite_ids": [
+        "mm110-f20",
+        "mm110-f14",
+        "mm110-f16"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            83,
+            84,
+            85
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m3-f21-error"
+      ]
     }
   ],
   "oracles": [
@@ -833,6 +875,18 @@
       "has_inconclusive": true,
       "domain_policy": "abs(ax+b)=c con a no nulo y coeficientes racionales; constantes o formas no afines INCONCLUSIVE.",
       "tolerance_policy": "Exactitud racional; sin aproximación.",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m3-context-model",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m3_f21"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "Cinco plantillas de modelos con parámetros enteros positivos, dominio estructurado, equivalencia polinómica por escala no nula; raíces racionales exactas y filtro contextual. No interpreta texto libre.",
+      "tolerance_policy": "Exactitud racional, sin aproximación.",
       "runtime_isolation": "PROCESS_LIMITED"
     }
   ],
@@ -1078,6 +1132,17 @@
       "diagnostic_question": "¿Todos los candidatos satisfacen la ecuación original?",
       "remediation_strategy": "Distancia negativa imposible, cero una raíz, positiva dos ramas; verificar conjunto exacto.",
       "verification_test_id": "test_mm110_m3_f19_f20",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m3-f21-error",
+      "objective_ids": [
+        "mm110-f21"
+      ],
+      "hypothesis": "Confundir magnitudes, unidades o aceptar cantidades fuera del dominio contextual.",
+      "diagnostic_question": "¿El resultado satisface las restricciones del contexto?",
+      "remediation_strategy": "Definir incógnita, igualar cantidades compatibles, resolver y filtrar según unidades y restricciones.",
+      "verification_test_id": "test_mm110_m3_f21",
       "status": "HYPOTHESIS"
     }
   ],
@@ -5581,6 +5646,211 @@
           "m3-f20-e-3"
         ]
       }
+    },
+    {
+      "activity_id": "m3-f21-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f21"
+      ],
+      "prerequisite_ids": [
+        "mm110-f20",
+        "mm110-f14",
+        "mm110-f16"
+      ],
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            83,
+            84,
+            85
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
+          ]
+        }
+      ],
+      "cognitive_operation": "Construir y resolver modelos lineales/cuadráticos de una variable con unidades y dominio contextual.",
+      "scenario": "Tabla manipulable ancho/largo/área y modelos de cantidades.",
+      "expected_reasoning": "Definir incógnita, igualar cantidades compatibles, resolver y filtrar según unidades y restricciones.",
+      "oracle_id": "mm110-m3-context-model",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m3-f21-error",
+          "rule": "Definir incógnita, igualar cantidades compatibles, resolver y filtrar según unidades y restricciones.",
+          "diagnostic_question": "¿La ecuación, unidad y solución representan el contexto?",
+          "remediation": "Definir incógnita, igualar cantidades compatibles, resolver y filtrar según unidades y restricciones.",
+          "explanation": "Definir incógnita, igualar cantidades compatibles, resolver y filtrar según unidades y restricciones."
+        }
+      ],
+      "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
+      "transfer_variant_id": "m3-f21-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m3-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m3-f21-a-variant",
+          "family": "foundation",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-a"
+        },
+        {
+          "variant_id": "m3-f21-b-variant",
+          "family": "bridge",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-b"
+        },
+        {
+          "variant_id": "m3-f21-c1-1-variant",
+          "family": "linear-model",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c1-1"
+        },
+        {
+          "variant_id": "m3-f21-c1-2-variant",
+          "family": "linear-model",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c1-2"
+        },
+        {
+          "variant_id": "m3-f21-c1-3-variant",
+          "family": "linear-model",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c1-3"
+        },
+        {
+          "variant_id": "m3-f21-c1-4-variant",
+          "family": "linear-model",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c1-4"
+        },
+        {
+          "variant_id": "m3-f21-c2-1-variant",
+          "family": "context-filter",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c2-1"
+        },
+        {
+          "variant_id": "m3-f21-c2-2-variant",
+          "family": "context-filter",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c2-2"
+        },
+        {
+          "variant_id": "m3-f21-c2-3-variant",
+          "family": "context-filter",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c2-3"
+        },
+        {
+          "variant_id": "m3-f21-c2-4-variant",
+          "family": "context-filter",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c2-4"
+        },
+        {
+          "variant_id": "m3-f21-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f21-t-1"
+        },
+        {
+          "variant_id": "m3-f21-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f21-t-2"
+        },
+        {
+          "variant_id": "m3-f21-e-1-variant",
+          "family": "exam-independent",
+          "representation": "VERBAL",
+          "role": "EXAM",
+          "item_id": "m3-f21-e-1"
+        },
+        {
+          "variant_id": "m3-f21-e-2-variant",
+          "family": "exam-independent",
+          "representation": "VERBAL",
+          "role": "EXAM",
+          "item_id": "m3-f21-e-2"
+        },
+        {
+          "variant_id": "m3-f21-e-3-variant",
+          "family": "exam-independent",
+          "representation": "VERBAL",
+          "role": "EXAM",
+          "item_id": "m3-f21-e-3"
+        },
+        {
+          "variant_id": "m3-f21-c1-5-variant",
+          "family": "linear-model",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c1-5"
+        },
+        {
+          "variant_id": "m3-f21-c1-6-variant",
+          "family": "linear-model",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m3-f21-c1-6"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m3-f21-a",
+          "m3-f21-b",
+          "m3-f21-c1-1",
+          "m3-f21-c1-2",
+          "m3-f21-c1-3",
+          "m3-f21-c1-4",
+          "m3-f21-c2-1",
+          "m3-f21-c2-2",
+          "m3-f21-c2-3",
+          "m3-f21-c2-4",
+          "m3-f21-t-1",
+          "m3-f21-t-2",
+          "m3-f21-c1-5",
+          "m3-f21-c1-6"
+        ],
+        "practice_tutor": [
+          "m3-f21-a",
+          "m3-f21-b"
+        ],
+        "exam_preparation": [
+          "m3-f21-e-1",
+          "m3-f21-e-2",
+          "m3-f21-e-3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -5670,7 +5940,8 @@
         "mm110-f17",
         "mm110-f18",
         "mm110-f19",
-        "mm110-f20"
+        "mm110-f20",
+        "mm110-f21"
       ],
       "depends_on": [
         "M0",
@@ -5685,7 +5956,9 @@
         "test_mm110_m3_f17_f18",
         "test_m3_f17_f18_browser",
         "test_mm110_m3_f19_f20",
-        "test_m3_f19_f20_browser"
+        "test_m3_f19_f20_browser",
+        "test_mm110_m3_f21",
+        "test_m3_f21_browser"
       ],
       "status": "IN_PROGRESS"
     }
@@ -5961,6 +6234,20 @@
       "route_id": "mm110-f20-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f20",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f21-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f21",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,
