@@ -128,3 +128,46 @@ class ImplementationAuditTests(unittest.TestCase):
             policy["links"][PACE]["revision_ancestor_of_main"]=True
             policy["links"][PACE]["blob"]=A
             self.assertIsNone(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL))
+
+    def test_audit_rechecks_coordinator_last_and_invalidates_dependent_reviews(self):
+        import implementation_audit as audit_module
+        for changed in ("AP","LITE",None):
+            with self.subTest(changed=changed):
+                calls={}; order=[]
+                def key(repo,branch):
+                    if branch=="curriculum/mm110":return "UNI"
+                    return next(m for m,r in REPOS.items() if r==repo)
+                def fake_head(get,repo,branch):
+                    m=key(repo,branch);calls[m]=calls.get(m,0)+1;order.append(m)
+                    return B if m==changed and calls[m]>1 else A
+                def fake_get(repo,path):
+                    if not path:return {"full_name":repo,"default_branch":"main"}
+                    if path.startswith("actions/runs?"):return {"total_count":0,"workflow_runs":[]}
+                    raise AssertionError(path)
+                tree={**REVIEWED_CANONICAL,SCI_PROMPT:A,PROMPT:A}
+                def fake_read(get,repo,sha,path):
+                    if path in REVIEWED_CANONICAL:return "",REVIEWED_CANONICAL[path]
+                    raise ValueError("no pilot in synthetic fixture")
+                with patch.object(audit_module,"head",side_effect=fake_head), \
+                     patch.object(audit_module,"resolve_science",return_value="science"), \
+                     patch.object(audit_module,"tree_at",return_value=tree), \
+                     patch.object(audit_module,"read_text",side_effect=fake_read), \
+                     patch.object(audit_module,"policy_check",return_value={"content_compatible":True}), \
+                     patch.object(audit_module,"contract_review",return_value={"status":"INTEROPERABILITY_VERIFIED"}), \
+                     patch.object(audit_module,"observe_play",return_value={"status":"UNKNOWN"}):
+                    result=audit_module.audit(get=fake_get)
+                self.assertEqual(order[-1],"AP")
+                cells={x["repository"]:x for x in result["cells"] if x["stem"]=="STEM-01"}
+                if changed=="AP":
+                    self.assertNotIn("AP",result["heads"])
+                    self.assertEqual(result["contract_reviews"],{})
+                    self.assertEqual(result["policy_checks"],{})
+                    self.assertTrue(all(not x["closure_authorized"] for x in cells.values()))
+                    self.assertIn("PLAY_CANONICAL_SNAPSHOT",result["errors"])
+                elif changed=="LITE":
+                    self.assertNotIn("LITE",result["contract_reviews"])
+                    self.assertFalse(cells[REPOS["LITE"]]["closure_authorized"])
+                    self.assertTrue(cells[REPOS["PLAY"]]["closure_authorized"])
+                else:
+                    self.assertTrue(cells[REPOS["LITE"]]["closure_authorized"])
+                    self.assertTrue(cells[REPOS["PLAY"]]["closure_authorized"])

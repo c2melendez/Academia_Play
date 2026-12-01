@@ -420,18 +420,29 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     if "AP" in heads:
         try:
             canonical={dest:read_text(get,REPOS["AP"],heads["AP"],dest)[1] for dest in REVIEWED_CANONICAL}
+            need(all(trees["AP"].get(dest)==blob for dest,blob in canonical.items()),"canonical contract tree identity drift")
             for member,h in heads.items():
                 try:
                     policies[member]=policy_check(get,"AP" if member=="UNI" else member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
                     contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
                 except Exception as exc:errors[member+"_POLICY"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
         except Exception as exc:errors["CANONICAL_POLICY"]=type(exc).__name__
-    for member,h in list(heads.items()):
+    # Recheck the coordinator last: every consumer review depends on its
+    # observed canonical revision, not just on the consumer head.
+    for member in sorted(heads,key=lambda m:m=="AP"):
+        h=heads[member]
         repo=REPOS["AP" if member=="UNI" else member]
         try:need(head(get,repo,branches[member])==h,"HEAD changed during observation")
         except Exception as exc:
             errors[member+"_HEAD"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
             heads.pop(member);trees.pop(member,None);policies.pop(member,None);runs.pop(member,None);contracts.pop(member,None)
+    if "AP" not in heads:
+        # Do not retain cross-repository compatibility claims from a rejected
+        # coordinator snapshot. Independent native observations remain usable.
+        for member in set(policies)|set(contracts):
+            errors[member+"_CANONICAL_SNAPSHOT"]="canonical coordinator HEAD not verified"
+        policies.clear()
+        contracts.clear()
     runner=observe_play(heads['PLAY'],get) if 'PLAY' in heads else {'status':'UNKNOWN'}
     pilot_lineage={"status":"UNKNOWN","authority":"IDENTITY_ONLY_NO_PASS_NO_REUSE_NO_REDISTRIBUTION"}
     if "AP" in heads:
