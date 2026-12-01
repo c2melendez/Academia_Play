@@ -100,7 +100,19 @@ class M8Browser(unittest.TestCase):
                             self.assertFalse({"expected","correct_reason","feedback","stimulus"}&set(a))
                         else:expect(page.locator("#assessment-graph")).to_be_hidden()
                         p,z,k=values(a)
-                        page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                        if n==56:
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            expect(page.locator("#learner-graph-apply")).to_be_disabled()
+                            for key,value in [["x0","4"],["y0","1"],["x1","5"],["y1","2"],["x2","7"],["y2","3"]]:page.locator("#learner-graph-"+key).fill(value)
+                            target="step"; expected="4,1;5,2;7,3"
+                            expect(page.locator("[data-learner-mark]")).to_have_count(3)
+                            page.locator("#learner-graph-apply").click()
+                            expect(page.locator("#"+target)).to_have_value(expected)
+                            self.assertEqual(expected,p if target=="step" else z)
+                            page.locator("#"+("solution" if target=="step" else "step")).fill(z if target=="step" else p)
+                        else:
+                            expect(page.locator("#learner-graph")).to_be_hidden()
+                            page.locator("#step").fill(p);page.locator("#solution").fill(z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")

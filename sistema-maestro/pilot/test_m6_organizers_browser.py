@@ -75,7 +75,19 @@ class M6Browser(unittest.TestCase):
                             self.assertTrue(all(set(v)=={"x1","y1","x2","y2","lc","hc"} for v in a["graph_segments"]))
                         else:expect(page.locator("#assessment-graph")).to_be_hidden()
                         p,z,k=values(a)
-                        page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                        if n==42:
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            expect(page.locator("#learner-graph-apply")).to_be_disabled()
+                            for key,value in [["x","6"],["y","2"]]:page.locator("#learner-graph-"+key).fill(value)
+                            target="solution"; expected="6,2"
+                            expect(page.locator("[data-learner-mark]")).to_have_count(1)
+                            page.locator("#learner-graph-apply").click()
+                            expect(page.locator("#"+target)).to_have_value(expected)
+                            self.assertEqual(expected,p if target=="step" else z)
+                            page.locator("#"+("solution" if target=="step" else "step")).fill(z if target=="step" else p)
+                        else:
+                            expect(page.locator("#learner-graph")).to_be_hidden()
+                            page.locator("#step").fill(p);page.locator("#solution").fill(z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
