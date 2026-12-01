@@ -1220,6 +1220,48 @@
       "feedback": "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada."
     },
     {
+      "id": "m8-f55-c2-7",
+      "stage": "C2",
+      "family": "determinante",
+      "subskill": "determinante",
+      "operation": "inject_mobius",
+      "stimulus": "2,1,1,-3|(-inf,3) union (3,inf)",
+      "expression": "f(x)=(2x+1)/(x−3), D=R sin 3.",
+      "prompt": "Escribe ad−bc; luego si/no (inyectiva en el dominio declarado).",
+      "choices": [
+        "El determinante no nulo permite despejar una única entrada; con determinante cero la función es constante sobre su dominio.",
+        "La exclusión del polo garantiza por sí sola inyectividad.",
+        "Todo cociente de polinomios es inyectivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-7",
+        "si"
+      ],
+      "feedback": "El determinante no nulo permite despejar una única entrada; con determinante cero la función es constante sobre su dominio."
+    },
+    {
+      "id": "m8-f55-c2-8",
+      "stage": "C2",
+      "family": "determinante",
+      "subskill": "determinante",
+      "operation": "inject_mobius",
+      "stimulus": "2,4,1,2|(-inf,-2) union (-2,inf)",
+      "expression": "f(x)=(2x+4)/(x+2), D=R sin −2.",
+      "prompt": "Escribe ad−bc; luego si/no (inyectiva en el dominio declarado).",
+      "choices": [
+        "El determinante no nulo permite despejar una única entrada; con determinante cero la función es constante sobre su dominio.",
+        "La exclusión del polo garantiza por sí sola inyectividad.",
+        "Todo cociente de polinomios es inyectivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "no"
+      ],
+      "feedback": "El determinante no nulo permite despejar una única entrada; con determinante cero la función es constante sobre su dominio."
+    },
+    {
       "id": "m8-f56-a-1",
       "stage": "A",
       "family": "guided",
