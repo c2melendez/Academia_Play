@@ -1,0 +1,78 @@
+"""Independent exact M9 fixtures, bank keys, worker fault paths."""
+import sys,unittest,subprocess
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from mm110_m9_assess import POOLS,ALL_INDEX,assess
+from mm110_exp_log_checks import verify
+from mm110_polynomial_worker import verify_isolated
+CASES=[
+("power","1/4,-3/2","64","8","VERIFIED"),
+("power","2,-1/2","1/2","-sqrt(2)/2","REJECTED"),
+("power","3,1/5","3","3","INCONCLUSIVE"),
+("base_valid","0","0","no","VERIFIED"),
+("sequence","20,30,45,135/2","3/2|10","geometrica|405/4","VERIFIED"),
+("exp_graph","1/2|-3,1,4","R|(-inf,4)","crece|4|1","VERIFIED"),
+("exp_graph","1/2|-3,1,4","R|(-inf,4]","crece|4|1","REJECTED"),
+("exp_cut","3|2,1,-18","9","3","VERIFIED"),
+("exp_cut","3|2,1,0","0","vacio","VERIFIED"),
+("log_value","1/3|27","-3","-3","VERIFIED"),
+("log_value","1|5","0","0","REJECTED"),
+("log_value","2|-5","0","0","REJECTED"),
+("log_value","2|7","49|4","7|2","VERIFIED"),
+("log_identity","exp_ln|R","(0,inf)","no","VERIFIED"),
+("log_graph","1/2|1,-1,3,0","(-inf,3)|R","crece|3|2","VERIFIED"),
+("log_domain","e|x^2+9","x^2+9","R","VERIFIED"),
+("log_domain","2|x^2-2","x^2-2","R","INCONCLUSIVE"),
+("log_laws","2|1:x-1;1:x+1","x^2-1|1","(1,inf)","VERIFIED"),
+("log_laws","2|1:x-1;1:x+1","x^2-1|1","(-inf,-1) union (1,inf)","REJECTED"),
+("log_expand","2|x^2|1|(0,inf)","2:x","(0,inf)","VERIFIED"),
+("log_expand","2|x^2|1|(-inf,0) union (0,inf)","2:x","(-inf,0) union (0,inf)","REJECTED"),
+("change_base","3|8|2","8|3|2","8|3","VERIFIED"),
+("exp_eq","9|27|1,-1,2,1","1,-1,2,1","-5/4","VERIFIED"),
+("exp_eq","4|2|1,0,2,0","1,0,2,0","R","VERIFIED"),
+("exp_eq","4|2|1,1,2,0","1,1,2,0","vacio","VERIFIED"),
+("exp_eq","2|3|1,0,1,1","1,0,1,1","3|2/3","VERIFIED"),
+("exp_level","3|1,2,0,7","7","7|9","VERIFIED"),
+("exp_level","2|1,0,2,4","4","R","VERIFIED"),
+("exp_level","2|-1,1,0,0","0","vacio","VERIFIED"),
+("log_eq","2|2|1:x-2;1:x+1","(2,inf)|x^2-x-6|-2,3","3","VERIFIED"),
+("log_eq","2|2|1:x-2;1:x+1","(2,inf)|x^2-x-6|-2,3","-2,3","REJECTED"),
+("log_eq","2|4|1:x;1:4-x","(0,4)|-x^2+4*x-16|vacio","vacio","VERIFIED"),
+("model","120,1/2,4|[0,20]|12|h,g","120,1/2,4|[0,20]|h|g","15","VERIFIED"),
+("recover","120,1/2,4|[0,20]|30|h,g","120,1/2,4|[0,20]|h|g","8","VERIFIED"),
+("recover","120,1/2,4|[0,8)|30|h,g","120,1/2,4|[0,8)|h|g","fuera","VERIFIED"),
+("discrete_model","8,2,2|0,2,4|1|h,g","8,2,2|0,2,4|h|g","fuera","VERIFIED"),
+("discrete_recover","8,1,2|0,2,4|8|h,g","8,1,2|0,2,4|h|g","0,2,4","VERIFIED"),
+("compound","100,1/5,2,1","11/10,2","121","VERIFIED"),
+("continuous","50,1/10,2","1/5","50*e^(1/5)","VERIFIED"),
+("effective","1/5,2","11/10","21/100","VERIFIED"),
+]
+class ExpLogOracle(unittest.TestCase):
+    def test_independent_boundaries(self):
+        for op,stim,p,z,wanted in CASES:
+            with self.subTest(op=op,stim=stim,p=p,z=z):
+                self.assertEqual(wanted,verify(op,stim,p,z).status)
+                self.assertEqual(wanted,verify_isolated("exp_log",op,stim,p,z).status)
+    def test_bank_and_negative_submissions(self):
+        self.assertEqual(122,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        for f,pool in POOLS.items():
+            skills={}
+            for i in pool:
+                p,z=i["expected"]
+                with self.subTest(id=i["id"]):
+                    v=assess(i["id"],z,0,p)
+                    self.assertTrue(v.get("accepted"),v)
+                    self.assertFalse(assess(i["id"],z,1,p).get("accepted",False))
+                    self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
+                if i["subskill"]:skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
+            self.assertTrue(all(len(x)>=2 for x in skills.values()))
+            self.assertEqual(3,sum(i["stage"]=="E" for i in pool))
+            self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
+        self.assertEqual(33,len({(f,i["subskill"]) for f,pool in POOLS.items() for i in pool if i["subskill"]}))
+    def test_fault_injection(self):
+        with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):
+            self.assertEqual("INCONCLUSIVE",verify_isolated("exp_log","power","4,3/2","64","8").status)
+            self.assertEqual({"status":"RETRY"},assess("m9-f60-a-1","8",0,"64"))
+        with patch("mm110_polynomial_worker.subprocess.run",return_value=subprocess.CompletedProcess([],0,'["VERIFIED","BOGUS"]','')):
+            self.assertEqual("INCONCLUSIVE",verify_isolated("exp_log","power","4,3/2","64","8").status)
