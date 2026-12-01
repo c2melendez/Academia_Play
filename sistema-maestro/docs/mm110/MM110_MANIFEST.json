@@ -2547,7 +2547,7 @@
       ],
       "has_negative": true,
       "has_inconclusive": true,
-      "domain_policy": "Polinomios univariados sobre Q, igualdad sobre R; grado del cero indefinido; producto de dos factores no constantes no prueba irreducibilidad; divisor no nulo y residuo de grado menor o cero. Clasificación acotada: gramática polinómica exacta y formas negativas explícitas; sintaxis no soportada INCONCLUSIVE. Factor común numérico: MCD positivo de coeficientes enteros de polinomio no nulo, comprobación exacta de producto.",
+      "domain_policy": "Polinomios univariados sobre Q, igualdad sobre R; grado del cero indefinido; producto de dos factores no constantes no prueba irreducibilidad; divisor no nulo y residuo de grado menor o cero. Clasificación acotada: gramática polinómica exacta, formas negativas explícitas y exclusiones reales probadas por el analizador racional acotado; sintaxis no soportada INCONCLUSIVE. Factor común numérico: MCD positivo de coeficientes enteros de polinomio no nulo, comprobación exacta de producto.",
       "tolerance_policy": "Racional exacto, sin muestreo",
       "runtime_isolation": "PROCESS_LIMITED"
     },
@@ -4223,6 +4223,27 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f02-e-v6"
+        },
+        {
+          "variant_id": "m1-f02-reserve-c1-7-variant",
+          "family": "grado",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-reserve-c1-7"
+        },
+        {
+          "variant_id": "m1-f02-reserve-t-7-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f02-reserve-t-7"
+        },
+        {
+          "variant_id": "m1-f02-e-v7-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f02-e-v7"
         }
       ],
       "mode_item_ids": {
@@ -4252,7 +4273,9 @@
           "m1-f02-reserve-t-4",
           "m1-f02-reserve-t-5",
           "m1-f02-reserve-c1-6",
-          "m1-f02-reserve-t-6"
+          "m1-f02-reserve-t-6",
+          "m1-f02-reserve-c1-7",
+          "m1-f02-reserve-t-7"
         ],
         "practice_tutor": [
           "m1-f02-a-1",
@@ -4272,7 +4295,8 @@
           "m1-f02-e-v3",
           "m1-f02-e-v4",
           "m1-f02-e-v5",
-          "m1-f02-e-v6"
+          "m1-f02-e-v6",
+          "m1-f02-e-v7"
         ]
       }
     },
@@ -4468,6 +4492,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f03-e-v6"
+        },
+        {
+          "variant_id": "m1-f03-e-v7-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f03-e-v7"
         }
       ],
       "mode_item_ids": {
@@ -4504,7 +4535,8 @@
           "m1-f03-e-v3",
           "m1-f03-e-v4",
           "m1-f03-e-v5",
-          "m1-f03-e-v6"
+          "m1-f03-e-v6",
+          "m1-f03-e-v7"
         ]
       }
     },
@@ -4723,6 +4755,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f04-e-v6"
+        },
+        {
+          "variant_id": "m1-f04-e-v7-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f04-e-v7"
         }
       ],
       "mode_item_ids": {
@@ -4762,7 +4801,8 @@
           "m1-f04-e-v3",
           "m1-f04-e-v4",
           "m1-f04-e-v5",
-          "m1-f04-e-v6"
+          "m1-f04-e-v6",
+          "m1-f04-e-v7"
         ]
       }
     },
@@ -5014,6 +5054,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f05-e-v6"
+        },
+        {
+          "variant_id": "m1-f05-e-v7-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f05-e-v7"
         }
       ],
       "mode_item_ids": {
@@ -5058,7 +5105,8 @@
           "m1-f05-e-v3",
           "m1-f05-e-v4",
           "m1-f05-e-v5",
-          "m1-f05-e-v6"
+          "m1-f05-e-v6",
+          "m1-f05-e-v7"
         ]
       }
     },
@@ -5403,6 +5451,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f06-e-v6"
+        },
+        {
+          "variant_id": "m1-f06-e-v7-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f06-e-v7"
         }
       ],
       "mode_item_ids": {
@@ -5466,7 +5521,8 @@
           "m1-f06-e-v3",
           "m1-f06-e-v4",
           "m1-f06-e-v5",
-          "m1-f06-e-v6"
+          "m1-f06-e-v6",
+          "m1-f06-e-v7"
         ]
       }
     },
@@ -5800,6 +5856,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f07-e-v6"
+        },
+        {
+          "variant_id": "m1-f07-e-v7-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m1-f07-e-v7"
         }
       ],
       "mode_item_ids": {
@@ -5859,7 +5922,8 @@
           "m1-f07-e-v3",
           "m1-f07-e-v4",
           "m1-f07-e-v5",
-          "m1-f07-e-v6"
+          "m1-f07-e-v6",
+          "m1-f07-e-v7"
         ]
       }
     },

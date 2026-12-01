@@ -19,6 +19,8 @@ FIXTURES = {
 }
 
 RECOVERY_FIXTURES = {
+    "m1-f02-reserve-c1-7": ("no","sí",0),
+    "m1-f02-reserve-t-7": ("no","sí",0),
     "m1-f02-reserve-t-6": ("no","sí",0),
     "m1-f05-reserve-c1-7": ("27x^3+108x^2+144x+64","27x^3+64",1),
     "m1-f06-reserve-c1-9": (["7","3x^3+5x^2+7"],["1","21x^3+35x^2+49"],0),
@@ -84,11 +86,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),98)
-        self.assertEqual(len(RESERVED_INDEX),98)
+        self.assertEqual(len(RESERVED),100)
+        self.assertEqual(len(RESERVED_INDEX),100)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":6,"C2":4,"T":6},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":7,"C2":4,"T":4},"F06":{"C1":10,"C2":6,"T":8},"F07":{"C1":8,"C2":4,"T":10}}[family])
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":7,"C2":4,"T":7},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":7,"C2":4,"T":4},"F06":{"C1":10,"C2":6,"T":8},"F07":{"C1":8,"C2":4,"T":10}}[family])
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -136,7 +138,7 @@ class ReservedTests(unittest.TestCase):
         trace = [
             ("m1-f02-b-class-rational",["m1-f02-reserve-c1-6","m1-f02-reserve-t-3","m1-f02-e-v5"],"direct"),
             ("m1-f02-b-class-negative",["m1-f02-reserve-c1-5","m1-f02-reserve-t-6","m1-f02-e-v6"],"direct negative exponent"),
-            ("m1-f02-b-class-hole",["m1-f02-reserve-c1-3","m1-f02-reserve-t-5","m1-f02-e-v4"],"related C/T/E: restriction; removable hole specifically untested"),
+            ("m1-f02-b-class-hole",["m1-f02-reserve-c1-7","m1-f02-reserve-t-7","m1-f02-e-v7"],"direct removable-hole classification and domain preservation"),
             ("m1-f07-c-remainder-value",["m1-f07-reserve-c1-4","m1-f07-reserve-t-7","m1-f07-e-v2"],"direct"),
             ("m1-f07-c-factor-zero",["m1-f07-reserve-c1-7","m1-f07-reserve-t-6","m1-f07-e-v4"],"direct"),
             ("m1-f07-c-factor-nonzero",["m1-f07-reserve-c1-8","m1-f07-reserve-t-10","m1-f07-e-v6"],"direct nonfactor decision"),
@@ -168,7 +170,7 @@ class ReservedTests(unittest.TestCase):
     def test_each_registered_subskill_has_two_unseen_variants(self):
         from mm110_m1_store import _RESERVED_SUBSKILL
         counts=Counter((i["family"],_RESERVED_SUBSKILL[i["id"]]) for i in RESERVED)
-        self.assertEqual(len(counts),39)
+        self.assertEqual(len(counts),40)
         self.assertGreaterEqual(min(counts.values()),2)
         self.assertEqual(len({(i["operation"],str(i["arguments"])) for i in RESERVED}),len(RESERVED))
 

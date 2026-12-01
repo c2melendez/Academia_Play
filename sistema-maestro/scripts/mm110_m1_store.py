@@ -25,6 +25,8 @@ _VARIANTS={v["item_id"]:v for a in _MANIFEST["activities"] for v in a["variants"
 
 # Diagnostic coverage of the reserved bank; never a new mastery rule.
 _RESERVED_SUBSKILL = {
+    "m1-f02-reserve-c1-7": "Hueco removible y dominio original",
+    "m1-f02-reserve-t-7": "Hueco removible y dominio original",
     "m1-f02-reserve-c1-1": "Grado tras reducción",
     "m1-f02-reserve-c1-2": "Polinomio cero",
     "m1-f02-reserve-c2-1": "Coeficiente tras expansión",

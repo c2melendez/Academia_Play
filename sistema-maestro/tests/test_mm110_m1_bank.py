@@ -102,15 +102,21 @@ CASES = (
 ("m1-f05-e-v6","64x^3+240x^2+300x+125","64x^3+125"),
 ("m1-f06-e-v6",["4x+7","4x+7"],["4x-7","4x-7"]),
 ("m1-f07-e-v6",["2x^2-x-2","7"],["2x^2-x-2","0"]),
+("m1-f02-e-v7","no","sí"),
+("m1-f03-e-v7","7x^3-11x^2+11","7x^3-11x^2+1"),
+("m1-f04-e-v7","6x^3-11x^2+5x-28","6x^3+11x^2+5x-28"),
+("m1-f05-e-v7","125x^3-150x^2+60x-8","125x^3-8"),
+("m1-f06-e-v7",["5x-4","3x+7"],["5x+4","3x+7"]),
+("m1-f07-e-v7",["4x^2+5x+20","49"],["4x^2+5x+20","0"]),
 )
 
 class M1BankTests(unittest.TestCase):
     def test_inventory(self):
-        self.assertEqual(len(ITEMS),93)
+        self.assertEqual(len(ITEMS),99)
         self.assertEqual(set(INDEX),{x[0] for x in CASES})
         for family in ("F02","F03","F04","F05","F06","F07"):
             self.assertEqual(Counter(i["stage"] for i in ITEMS if i["family"]==family),
-                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":7 if family=="F07" else 8 if family=="F06" else 3 if family=="F05" else 2,"T":3,"E":6}))
+                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":7 if family=="F07" else 8 if family=="F06" else 3 if family=="F05" else 2,"T":3,"E":7}))
     def test_public_fields(self):
         for item in ITEMS:
             with self.subTest(id=item["id"]):
@@ -155,6 +161,7 @@ class M1ReasoningTests(unittest.TestCase):
     def test_all_items_reasoning(self):
         # Independently specified correct option indices for the current 60 items.
         keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2,0,1,2,0,1,0,0,1,2,1,2,0,1,2,0,0,1,2,0,1,2,1,2,0,1,2,0)
+        keys=keys+(1,0,2,0,0,1)
         self.assertEqual(len(keys),len(CASES))
         for (item,correct,wrong),key in zip(CASES,keys):
             with self.subTest(item=item):
@@ -192,6 +199,12 @@ class ClassificationBoundaryTests(unittest.TestCase):
         for expression,claim,status in [
             ("1/(x-2)","no","VERIFIED"),
             ("x/x","sí","REJECTED"),
+            ("(x^2-49)/(x-7)","no","VERIFIED"),
+            ("(2x^2+10x)/(x+5)","sí","REJECTED"),
+            ("(x^2+3x-18)/(x+6)","no","VERIFIED"),
+            ("1/(x^2+1)","no","INCONCLUSIVE"),
+            ("1/(x-x)","no","INCONCLUSIVE"),
+            ("(x+2)/(x+2)+3","no","VERIFIED"),
             ("x^17","no","INCONCLUSIVE"),
             ("sqrt(x)","no","INCONCLUSIVE"),
             ("x+","no","INCONCLUSIVE"),

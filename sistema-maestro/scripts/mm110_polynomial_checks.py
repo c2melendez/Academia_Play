@@ -114,7 +114,16 @@ def verify_classification(expression, claimed):
                     or compact=="x/x"):
                 actual=False
             else:
-                return Verdict("INCONCLUSIVE","UNSUPPORTED_CLASSIFICATION")
+                # Prove exclusion from the ORIGINAL expression, not failure of
+                # the polynomial parser or the reduced expression's appearance.
+                from mm110_rational_checks import rational_normalize
+                try:
+                    rational=rational_normalize(expression)
+                except Invalid:
+                    return Verdict("INCONCLUSIVE","UNSUPPORTED_CLASSIFICATION")
+                if not rational.excluded:
+                    return Verdict("INCONCLUSIVE","UNSUPPORTED_CLASSIFICATION")
+                actual=False
         return Verdict("VERIFIED","EXACT_CLASSIFICATION") if actual==positive else Verdict("REJECTED","INCORRECT_CLASSIFICATION")
     return _guard(run)
 

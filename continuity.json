@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "2e29fb6df1986c7ef2760fb3165d0384bcbe84ba",
+  "repo_head_sha": "6489ca73c081ce7f6139c6070e41c22c7a9c71a5",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -36,7 +36,8 @@
     "M8: corrective CI 134150f verified (616 contracts,63 Chromium,5 F01 PG), F54 regression passed; semantic review, full source review, manual contrast, G-LAB, teacher/empirical gates remain separate.",
     "M9: 625 contract + 5 PG verified at fd9640f, browser 64/65 failure fixed c9d8d52, corrective Chromium 65/65 verified; corrective contracts pending. Manual contrast, semantic, full source, G-LAB, teacher/empirical remain separate. Rounded transcendental evaluation and general irrational recovery outside implemented contract.",
     "Whole-course audit: 0b430a5 verified P1 and P2 M0–M2, 752 tests. P2 M3–M4 candidate extends to 28/67 families,124 learner cells,21 reactive visual families; exact interval/set checks and F26 hole regression added; latest CI pending. Remaining 39 P2 bridges F29–F67 (M5–M9), conceptual depth, semantic novelty, 67 diagnostic_oracle_id blank, lab applicability, source/manual/teacher/empirical gates open; M1 removable-hole trace remains related. S2 timeout, 2024 copy not official current, C5 unresolved.",
-    "Diagnostic candidate: 67/67 route identifiers refer to shared advisory direct-probe oracle; 67 groups/73 components/146 probes (92 new), 255 support edges. CI pending; no change to mastery or access. Representative probes are not full prerequisite or subskill acceptance."
+    "Diagnostic candidate: 67/67 route identifiers refer to shared advisory direct-probe oracle; 67 groups/73 components/146 probes (92 new), 255 support edges. CI pending; no change to mastery or access. Representative probes are not full prerequisite or subskill acceptance.",
+    "M1 removable hole candidate: original-domain exclusions proven by bounded rational parser, 2 new C/T reserved variants plus seventh complete exam form (6 independent E items); 100 reserved,42 exam,40 subskills; all 15 supplements now directly linked by inspection. No previous IDs modified, CI pending, no academic promotion."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -166,7 +167,7 @@
     "CI M5 5c7192fa35543c28705fc402b31d6a903be3c948: contracts 679 run 46726953756/job 142927493537, browser 73 run 46726953419/job 142927491807, PostgreSQL 5 run 46726954641/job 142927497497; logs inspected; total 757. Exact roots and signed slopes and mobile Cartesian bridge passed. No academic acceptance.",
     "CI 2e29fb6df1986c7ef2760fb3165d0384bcbe84ba: 683 contracts run 46730877606/job 142941553711, 77 Chromium run 46730877758/job 142941554152, 5 PG run 46730877589/job 142941556095. All SUCCESS logs inspected; 765 tests. M7/M8 intermediate suites success provider. 67 guided families, 314 cells, 60 reactive visuals implemented; no academic PASS."
   ],
-  "next_action": "Verify diagnostic expansion CI and repair. Then semantic equivalence screen across 1163 curriculum candidates, resolve M1 indirect removable-hole trace and deepen guided subskills. 67 guided bridges,314 cells,60 visuals; 67 diagnostic groups,146 probes; no academic promotion. Accepted denominator and rate UNKNOWN; source/manual/teacher/empirical and deployment gates separate.",
+  "next_action": "Verify latest diagnostic and M1 candidate CI and repair. Semantic equivalence screen across 1171 curricular candidates (232 exam),146 direct probes,67 guided families. Deepen family subskills, lab/source/manual/teacher/empirical evidence. Accepted denominator and pace UNKNOWN; no deployment.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

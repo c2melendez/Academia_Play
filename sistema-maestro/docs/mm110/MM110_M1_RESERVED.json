@@ -2125,6 +2125,46 @@
       ],
       "correct_reason": 1,
       "explanation": "Los productos mixtos son 108x² y 144x; no se puede distribuir el cubo sobre la suma."
+    },
+    {
+      "id": "m1-f02-reserve-c1-7",
+      "family": "F02",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "classification",
+      "arguments": [
+        "(x^2-49)/(x-7)"
+      ],
+      "expected": "no",
+      "prompt": "¿(x²−49)/(x−7) representa una función polinómica definida en todos los reales? Responde sí o no.",
+      "reasoning_prompt": "¿Qué ocurre con el dominio después de factorizar?",
+      "choices": [
+        "Se cancela x−7, pero el cociente original sigue excluyendo x=7.",
+        "Cancelar el factor restaura x=7.",
+        "La diferencia de cuadrados obliga a excluir x=−7."
+      ],
+      "correct_reason": 0,
+      "explanation": "x²−49=(x−7)(x+7). El cociente vale x+7 si x≠7; la expresión original tiene un hueco y no define una función polinómica en R."
+    },
+    {
+      "id": "m1-f02-reserve-t-7",
+      "family": "F02",
+      "slot": "T",
+      "stage": "T",
+      "operation": "classification",
+      "arguments": [
+        "(2x^2+10x)/(x+5)"
+      ],
+      "expected": "no",
+      "prompt": "Un modelo de calibración se define por (2x²+10x)/(x+5). ¿Puede reemplazarse por 2x como función con dominio R, sin modificar el modelo? Responde sí o no.",
+      "reasoning_prompt": "¿Qué dato debe conservarse?",
+      "choices": [
+        "La exclusión de x=−5, aun cuando la regla reducida dé −10.",
+        "La inclusión de −5 porque 2x existe allí.",
+        "La exclusión de todos los números negativos."
+      ],
+      "correct_reason": 0,
+      "explanation": "2x(x+5)/(x+5)=2x solo si x≠−5. Una extensión a −5 cambia el dominio original; no se autoriza por cancelación."
     }
   ]
 }

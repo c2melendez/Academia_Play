@@ -1916,6 +1916,127 @@
       ],
       "correct_reason": 0,
       "explanation": "La división da 2x²−x−2 y residuo 7, luego no es factor."
+    },
+    {
+      "id": "m1-f02-e-v7",
+      "family": "F02",
+      "stage": "E",
+      "operation": "classification",
+      "arguments": [
+        "(x^2+3x-18)/(x+6)"
+      ],
+      "expected": "no",
+      "prompt": "¿(x²+3x−18)/(x+6) define una función polinómica sobre R? Responde sí o no.",
+      "reasoning_prompt": "¿Qué propiedad decide la clasificación?",
+      "choices": [
+        "La expresión tiene dos términos en el denominador.",
+        "La regla reducida x−3 conserva la exclusión de x=−6.",
+        "Factorizar vuelve válido todo valor de x."
+      ],
+      "correct_reason": 1,
+      "explanation": "x²+3x−18=(x+6)(x−3). La regla reducida no restaura x=−6; el dominio original no es R."
+    },
+    {
+      "id": "m1-f03-e-v7",
+      "family": "F03",
+      "stage": "E",
+      "operation": "equivalent",
+      "arguments": [
+        "(9x^3-4x^2+6)-(2x^3+7x^2-5)"
+      ],
+      "expected": "7x^3-11x^2+11",
+      "prompt": "Resta y reduce (9x³−4x²+6)−(2x³+7x²−5).",
+      "reasoning_prompt": "¿Cómo se obtiene la constante?",
+      "choices": [
+        "6−(−5)=11.",
+        "6−5=1.",
+        "6+(-5)=-11."
+      ],
+      "correct_reason": 0,
+      "explanation": "Se distribuye el signo negativo a todo el sustraendo; resultan 7x³−11x²+11."
+    },
+    {
+      "id": "m1-f04-e-v7",
+      "family": "F04",
+      "stage": "E",
+      "operation": "equivalent",
+      "arguments": [
+        "(3x-7)(2x^2+x+4)"
+      ],
+      "expected": "6x^3-11x^2+5x-28",
+      "prompt": "Multiplica y reduce (3x−7)(2x²+x+4).",
+      "reasoning_prompt": "¿Qué contribuciones forman el coeficiente cuadrático?",
+      "choices": [
+        "3x·4 y −7·x.",
+        "3x·2x² y −7·4.",
+        "3x·x y −7·2x²."
+      ],
+      "correct_reason": 2,
+      "explanation": "Los términos cuadráticos suman 3x²−14x²=−11x²; los lineales 12x−7x=5x."
+    },
+    {
+      "id": "m1-f05-e-v7",
+      "family": "F05",
+      "stage": "E",
+      "operation": "equivalent",
+      "arguments": [
+        "(5x-2)^3"
+      ],
+      "expected": "125x^3-150x^2+60x-8",
+      "prompt": "Desarrolla y reduce (5x−2)³.",
+      "reasoning_prompt": "¿De dónde procede el término lineal?",
+      "choices": [
+        "De 3(5x)(−2)².",
+        "De (5x)(−2).",
+        "De (5x)³."
+      ],
+      "correct_reason": 0,
+      "explanation": "El término lineal es 3(5x)(4)=60x, con término cuadrático −150x²."
+    },
+    {
+      "id": "m1-f06-e-v7",
+      "family": "F06",
+      "stage": "E",
+      "operation": "factor_product",
+      "arguments": [
+        "15x^2+23x-28"
+      ],
+      "expected": [
+        "5x-4",
+        "3x+7"
+      ],
+      "prompt": "Factoriza 15x²+23x−28 en dos factores no constantes.",
+      "reasoning_prompt": "¿Qué verifica el término lineal?",
+      "choices": [
+        "35x−12x=23x.",
+        "35x+12x=47x.",
+        "5x+3x=8x."
+      ],
+      "correct_reason": 0,
+      "explanation": "(5x−4)(3x+7)=15x²+35x−12x−28."
+    },
+    {
+      "id": "m1-f07-e-v7",
+      "family": "F07",
+      "stage": "E",
+      "operation": "division",
+      "arguments": [
+        "4x^3-7x^2+5x-11",
+        "x-3"
+      ],
+      "expected": [
+        "4x^2+5x+20",
+        "49"
+      ],
+      "prompt": "Divide 4x³−7x²+5x−11 entre x−3. Escribe cociente y residuo.",
+      "reasoning_prompt": "¿Es x−3 un factor?",
+      "choices": [
+        "Sí, porque el divisor es lineal.",
+        "No, porque el residuo 49 es distinto de cero.",
+        "Sí, porque el cociente tiene grado dos."
+      ],
+      "correct_reason": 1,
+      "explanation": "P=(x−3)(4x²+5x+20)+49; el residuo no es cero, por tanto x−3 no es factor."
     }
   ]
 }
