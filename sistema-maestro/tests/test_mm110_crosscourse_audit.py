@@ -97,9 +97,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1173,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1174,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1171,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(2,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(3,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1171,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -113,4 +113,5 @@ class ExactStimulusAudit(unittest.TestCase):
         # Review candidate, not a general semantic PASS.
         zero={"m1-f02-e-6","m1-f02-reserve-c1-2","m1-f02-reserve-c1-4"}
         self.assertTrue(any(zero <= {i["id"] for i in g} for g in result["cross_role_candidates"]))
+        self.assertFalse(any("m7-f45-e-3" in {i["id"] for i in g} for g in result["cross_role_candidates"]))
         print("MM110_EXACT_STIMULUS_SCREEN",json.dumps(result,ensure_ascii=False),flush=True)

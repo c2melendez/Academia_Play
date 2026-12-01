@@ -13182,6 +13182,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m7-f45-e-3"
+        },
+        {
+          "variant_id": "m7-f45-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f45-e-4"
         }
       ],
       "mode_item_ids": {
@@ -13204,7 +13211,8 @@
         "exam_preparation": [
           "m7-f45-e-1",
           "m7-f45-e-2",
-          "m7-f45-e-3"
+          "m7-f45-e-3",
+          "m7-f45-e-4"
         ]
       }
     },

@@ -545,7 +545,8 @@
         "indefinido",
         "0"
       ],
-      "feedback": "El polinomio cero tiene grado indefinido; una constante no nula tiene grado cero."
+      "feedback": "El polinomio cero tiene grado indefinido; una constante no nula tiene grado cero.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m7-f46-a-1",
@@ -2228,6 +2229,27 @@
         "-1/2,-3,5"
       ],
       "feedback": "La forma es −(1/2)(x+3)²+5. La parábola abre hacia abajo y su valor máximo es 5."
+    },
+    {
+      "id": "m7-f45-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "constant",
+      "stimulus": "(2*x+3)^2-4*x^2-12*x-14",
+      "expression": "P(x)=(2x+3)²−4x²−12x−14.",
+      "prompt": "Escribe grado (0 o indefinido); luego valor constante.",
+      "choices": [
+        "El polinomio cero tiene grado indefinido; una constante no nula tiene grado cero.",
+        "Todo polinomio constante tiene grado uno.",
+        "El cero tiene grado cero por definición."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "-5"
+      ],
+      "feedback": "Al desarrollar (2x+3)², los términos de grado 2 y 1 se cancelan; queda 9−14=−5, constante no nula de grado 0."
     }
   ]
 }

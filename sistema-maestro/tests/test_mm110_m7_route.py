@@ -20,6 +20,26 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M7Routes(unittest.TestCase):
+    def test_retired_exam_keeps_history_but_never_issues(self):
+        old,new="m7-f45-e-3","m7-f45-e-4"
+        from mm110_m7_assess import assess
+        with tempfile.TemporaryDirectory() as tmp:
+            stores={f:Store(Path(tmp)/"local.sqlite",f) for f in POOLS}
+            s=stores["F45"];c=Cumulative(stores)
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertIn(new,{i["id"] for i in s.bank})
+            self.assertEqual(3,len(c._fresh("F45",{"attempts":{}})))
+            self.assertNotIn(old,{i["id"] for i in c._fresh("F45",{"attempts":{}})})
+            self.assertTrue(assess(old,"0",0,"indefinido")["accepted"])
+            self.assertTrue(assess(new,"-5",0,"0")["accepted"])
+            self.assertFalse(assess(new,"0",0,"indefinido")["accepted"])
+            # Historical unfinished attempt remains readable and finishable.
+            s._run("historical",lambda state:state["attempts"].update({"old":{"item":old,"mode":"exam","order":[0,1,2]}}))
+            self.assertEqual(old,s.active("historical")["id"])
+            self.assertEqual({"status":"RECORDED"},s.submit("historical","old","0",0,"indefinido"))
+            self.assertTrue(s.finish_exam("historical","old")["accepted"])
+
     def test_all_routes_coverage_and_balanced_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"local.sqlite"

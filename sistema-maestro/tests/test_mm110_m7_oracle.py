@@ -62,7 +62,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("VERIFIED",verify("construct_quadratic","-1/2*x^2+x+5/2","R|(-inf,3]","-1/2,1,3").status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(106,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(107,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -76,7 +76,7 @@ class PolyGraphOracle(unittest.TestCase):
                     self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
                 if i["subskill"]:skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
             self.assertEqual(4 if f=="F44" else 3,len(skills));self.assertTrue(all(len(x)>=2 for x in skills.values()))
-            self.assertEqual(3,sum(i["stage"]=="E" for i in pool))
+            self.assertEqual(3,sum(i["stage"]=="E" and not i.get("retired_from_new_attempts") for i in pool))
             self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
     def test_fault_injection(self):
         with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):

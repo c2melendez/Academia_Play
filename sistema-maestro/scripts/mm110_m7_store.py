@@ -6,7 +6,11 @@ class Store(RouteStore):
     pools=POOLS
     revision=REVISION
     module_prefix="m7"
-    def __init__(self,path,family="F44"):super().__init__(path,family)
+    def __init__(self,path,family="F44"):
+        super().__init__(path,family)
+        # Index retains every historical ID for in-flight and reviewed attempts;
+        # only issuance/counting uses the active subset.
+        self.bank=tuple(i for i in self.bank if not i.get("retired_from_new_attempts"))
     @staticmethod
     def grade(item,solution,reason,step):return assess(item,solution,reason,step)
 
