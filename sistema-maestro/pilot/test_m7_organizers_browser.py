@@ -1,0 +1,93 @@
+"""M7 browser interaction and keyboard, no mastery from voluntary tutor."""
+import os,sys,tempfile,threading,unittest
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
+from mm110_course_http import Server
+from test_mm110_m7_route import values
+class M7Browser(unittest.TestCase):
+    def test_eight_organizers_and_tutor(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(base)
+                    expect(page.locator("#m7-state")).to_contain_text("Ruta bloqueada")
+                    for n in range(44,52):
+                        page.goto(base+"/m7-f"+str(n))
+                        expect(page.locator("#tutor-a")).to_be_visible()
+                        expect(page.locator("#start")).to_be_hidden()
+                        expect(page.locator("#manipulation")).to_be_hidden()
+                        page.locator("#predict").click()
+                        expect(page.locator("#lab-msg")).to_contain_text("Escribe una predicción")
+                        page.locator("#prediction").fill("Mi predicción")
+                        page.locator("#predict").click()
+                        expect(page.locator("#manipulation")).to_be_visible()
+                        self.assertGreaterEqual(page.locator("#representation-values tr").count(),3)
+                        before=page.locator("#lab-result").inner_text()
+                        if n==44:
+                            page.locator("#u").select_option("-1")
+                            expect(page.locator("#lab-result")).to_contain_text("(−∞,-2]")
+                        elif n==45:
+                            page.locator("#v").select_option("-1")
+                        elif n==46:
+                            page.locator("#v").focus();page.keyboard.press("Home")
+                            expect(page.locator("#lab-result")).to_contain_text("cruza")
+                        elif n==47:
+                            page.locator("#k").select_option("-1")
+                        elif n==48:
+                            expect(page.locator('#marks circle[fill="#fff"]')).to_have_count(1)
+                            page.locator("#k").focus();page.keyboard.press("End")
+                            expect(page.locator('#marks circle[fill="#fff"]')).to_have_count(0)
+                            expect(page.locator("#lab-result")).to_contain_text("es polo")
+                        elif n==49:
+                            page.locator("#sign").select_option("-1")
+                            expect(page.locator("#lab-result")).to_contain_text("+∞ / −∞")
+                        elif n==50:
+                            expect(page.locator("#marks path")).to_have_count(3)
+                            page.locator("#v").focus();page.keyboard.press("Home")
+                            page.keyboard.press("ArrowRight")
+                            expect(page.locator("#lab-result")).to_contain_text("excluido")
+                            expect(page.locator('#marks circle[fill="#fff"]')).to_have_count(1)
+                        elif n==51:
+                            page.locator("#case").select_option("1")
+                            expect(page.locator("#marks path")).to_have_count(0)
+                            expect(page.locator("#marks circle")).to_have_count(8)
+                            expect(page.locator("#lab-result")).to_contain_text("Costo medio mínimo")
+                        expect(page.locator("#lab-result")).not_to_have_text(before)
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                        result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                        print("M7_F"+str(n)+"_AXE",len(result["passes"]),[x["id"] for x in result["incomplete"]],[x["id"] for x in result["violations"]],flush=True)
+                        self.assertEqual([],result["violations"])
+                        page.locator("#reset-lab").click()
+                        expect(page.locator("#manipulation")).to_be_hidden()
+                        page.locator("#prediction").fill("Nueva predicción")
+                        page.locator("#predict").click()
+                        expect(page.locator("#lab-result")).to_have_text(before)
+                        page.locator("#tutor-a").click()
+                        expect(page.locator("#stage")).to_contain_text("tutor")
+                        a=page.evaluate("async()=>await(await fetch('/api/f"+str(n)+"/active')).json()")
+                        if n in (47,50):
+                            expect(page.locator("#assessment-graph")).to_be_visible()
+                            self.assertGreaterEqual(page.locator("#assessment-marks path").count(),1)
+                            self.assertEqual({"numerator","denominator","excluded","open_points"},set(a["graph_spec"]))
+                            self.assertFalse({"expected","correct_reason","feedback","stimulus"}&set(a))
+                        else:expect(page.locator("#assessment-graph")).to_be_hidden()
+                        p,z,k=values(a)
+                        page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        page.locator("#next").click()
+                        expect(page.locator("#tutor-a")).to_be_visible()
+                        expect(page.locator("#progress")).to_have_attribute("value","0")
+                    page.goto(base+"/m7-exam")
+                    expect(page.locator("#status")).to_contain_text("Completa las ocho rutas")
+                    expect(page.locator("#start")).to_be_hidden()
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
