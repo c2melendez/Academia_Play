@@ -40,9 +40,18 @@ class M8Browser(unittest.TestCase):
                             expect(page.locator("#representation-values")).to_contain_text("Descomposición alternativa")
                         elif n==54:
                             expect(page.locator("#lab-result")).to_contain_text("bloqueado")
+                            expect(page.locator('#marks circle[data-boundary="excluded"]')).to_have_count(1)
+                            expect(page.locator('#marks circle[data-boundary="threshold"][fill="#174c7c"]')).to_have_count(2)
                             page.locator("#v").focus();page.keyboard.press("Home")
+                            page.keyboard.press("ArrowRight");page.keyboard.press("ArrowRight")
+                            expect(page.locator('#marks circle[data-boundary="excluded"]')).to_have_count(0)
+                            expect(page.locator('#marks circle[data-boundary="threshold"][fill="#fff"]')).to_have_count(1)
+                            expect(page.locator("#representation-values")).to_contain_text("(0,∞)")
+                            page.keyboard.press("Home")
                             expect(page.locator("#lab-result")).to_contain_text("admitido")
                             expect(page.locator("#representation-values")).to_contain_text("ninguna")
+                            expect(page.locator('#marks circle[data-boundary="excluded"]')).to_have_count(0)
+                            expect(page.locator('#marks circle[data-boundary="threshold"][fill="#174c7c"]')).to_have_count(2)
                         elif n==55:
                             expect(page.locator("#marks circle")).to_have_count(2)
                             page.locator("#case").select_option("1")
