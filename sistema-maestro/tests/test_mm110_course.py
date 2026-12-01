@@ -55,6 +55,7 @@ class CourseTests(unittest.TestCase):
         self.req("/api/f23/start",{},403)
         self.req("/api/f24/start",{},403)
         self.req("/api/f25/start",{},403)
+        self.req("/api/f26/start",{},403)
         a=self.req("/api/f22/tutor-start",{"stage":"A"})
         self.assertEqual(self.req("/api/mm110/status")["resume"],"/m4-f22")
         self.req("/api/f14/progress",expected=403)
@@ -239,6 +240,21 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(self.req("/api/f25/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k}),{"status":"RECORDED"})
         self.req("/api/f22/progress",expected=403)
         self.assertTrue(self.req("/api/f25/exam-finish",{"attempt_id":a["attempt_id"]})["accepted"])
+        from test_mm110_m4_f26 import answer as rational_sign_answer
+        self.assertTrue(self.req("/api/mm110/status")["modules"]["M4"]["family_ready"]["F26"])
+        for _ in range(5):
+            a=self.req("/api/f26/start",{})
+            self.assertEqual(self.req("/api/mm110/status")["resume"],"/m4-f26")
+            self.req("/api/f25/progress",expected=403)
+            p,q,k=rational_sign_answer(a)
+            self.assertTrue(self.req("/api/f26/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})["accepted"])
+        state=self.req("/api/mm110/status")["modules"]["M4"]
+        self.assertEqual((state["completed"],state["maximum"]),(5,7))
+        a=self.req("/api/f26/exam-start",{})
+        p,q,k=rational_sign_answer(a)
+        self.assertEqual(self.req("/api/f26/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k}),{"status":"RECORDED"})
+        self.req("/api/f22/progress",expected=403)
+        self.assertTrue(self.req("/api/f26/exam-finish",{"attempt_id":a["attempt_id"]})["accepted"])
     def test_exam_barrier(self):
         self.req("/api/mm110/session",{},201)
         # Existing F01 exam is started by actual HTTP route.
