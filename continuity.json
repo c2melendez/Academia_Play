@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "d89ec1714190ca361253b65acdfa3585777cfdfe",
-  "last_observed_at": "2026-12-01T08:56:40Z",
+  "repo_head_sha": "78b32f41e0e663d258d33e7c89fe8768260f0d16",
+  "last_observed_at": "2026-12-01T09:35:34Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -25,7 +25,8 @@
     "G-SECURITY: autenticación institucional, revisión de producción, retención y reutilización de preguntas de examen pendientes; barreras de revisión durante evaluación múltiple verificadas localmente.",
     "G-ACADEMIC y G-EMPIRICAL: revisión docente y estudio pendientes.",
     "Banco C y T finito; inventario de reutilización y ADR pendientes.",
-    "M1: los 11 ejercicios complementarios de clasificación/dominio, contenido numérico y residuo/factor/división sintética son formativos; verificar transferencia y evaluación autónoma inéditas de estos objetivos y reconciliar la estimación local antes del cierre. G-ACADEMIC y G-EMPIRICAL independientes."
+    "M1: los 11 ejercicios complementarios de clasificación/dominio, contenido numérico y residuo/factor/división sintética son formativos; verificar transferencia y evaluación autónoma inéditas de estos objetivos y reconciliar la estimación local antes del cierre. G-ACADEMIC y G-EMPIRICAL independientes.",
+    "M5: G-A11Y-MANUAL plus color-contrast incomplete in each of seven organizers; no automatic violations. Human teacher/empirical review, lab ADR and full source/gate evidence not closed. No promotion to DONE_LOCAL or DONE_TECHNICAL."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -81,11 +82,14 @@
     "STEM-08 main pace.py blob db64066301cec60c86ee3c2f7491994e821357d7 checked by git hash-object locally, executed against empty reviewed projection, MEASURE; no comparable acceptance windows.",
     "fd0b9e8: Chromium run 46616564083 job 142535080957 SUCCESS 58 tests, M5_EXAM_AXE 21/0/0 and seven M5 organizers tested with 24–25 checks, one color-contrast incomplete per family, 0 violations; PostgreSQL 46616563960 job 142535080591 SUCCESS 5 tests; contractual 46616564405 job 142535081319 test step FAILURE, logs pending publication. Identified obsolete exact manifest scope assertion range(2,29) conflicting with approved 35 families; update to range(2,36), keep exact check. Verify final logs before attributing all failures.",
     "Reopened Larson 8 and Swokowski 13 physical pages cited for M5, file SHA-256 match. Corrected per-family source refs for reflection/membership, cuts and forms, perpendicularity; no regression or unsupported official scope imported. Text extraction has font/symbol degradation.",
-    "Contract run 46616564405 job 142535081319 completed: 591 tests, 10 failures (all MM110ManifestTests). M5 exact bank, limits, route recovery/coverage/exam, balanced shared exposure, and authentic HTTP prerequisite/accumulation tests all OK. Root causes: obsolete 28-ID assertion (d89ec17 fixes to 35) and 90 invalid SYMBOLIC variant representations; correct to existing ALGEBRAIC enum without altering schema/gates."
+    "Contract run 46616564405 job 142535081319 completed: 591 tests, 10 failures (all MM110ManifestTests). M5 exact bank, limits, route recovery/coverage/exam, balanced shared exposure, and authentic HTTP prerequisite/accumulation tests all OK. Root causes: obsolete 28-ID assertion (d89ec17 fixes to 35) and 90 invalid SYMBOLIC variant representations; correct to existing ALGEBRAIC enum without altering schema/gates.",
+    "CI 78b32f4 checkout PR merge 3f5746e37b791fc58d011c4240296139ba5c661a: contracts 46617479594 job 142538226663 591 OK incl. M5 oracle, inventory, prerequisite HTTP, route/coverage, shared exposure; Chromium 46617479798 job 142538227515 58 OK, M5_EXAM_AXE 21/0/0, M5 F29–F35 axe 24–26 checks, one color-contrast incomplete each, zero violations; PG 46617479544 job 142538226723 5 OK. Logs inspected. Compare curricular HEAD to tested merge: 17 transversal STEM/workflow/test files only, zero MM110/continuity/progress policy differences; no production deploy or curricular acceptance inferred.",
+    "Local exact-source deterministic contrasts: git hash-object mm110_cartesian_checks.py = e742a870451861d610c0d496809423dd1604bffb equals HEAD blob; 6840 + 6400 = 13240 positive/negative/limit contrasts succeeded with only Verdict dataclass shim; distinct from full isolated-worker CI. M5 bank 105 unique operation+stimulus keys; not semantic originality certification.",
+    "Macro provider observation uni_macro 46617479594: dossier 10 proposed modules, 35 objectives/routes registered, approved denominator and accepted competencies UNKNOWN. Direct read of six revision receipts M0–M5 exact approval IDs match recorded revisions (M5 canonical hash recomputed). Manifest 646 variants, +105 since M4; M0–M5 IN_PROGRESS; M6–M9 unimplemented, no portfolio denominator. Main pace blob db64066301cec60c86ee3c2f7491994e821357d7 MEASURE empty reviewed-window projection; no accepted net/rate inferred."
   ],
-  "next_action": "Verify repaired manifest and organizers on latest HEAD: 35 families, 646 variants, M5 105 records including 21 exam items. Prior functionality verified but no green combined SHA until CI completes. M5 curricular/academic/empirical/manual accessibility not certified; no production/Supabase. Next eligible: reconcile M5 CI, then design M6 subject to approval.",
+  "next_action": "M5 F29–F35 functional implementation and full CI SUCCESS on 78b32f4 (591+58+5). Next prepare exact M6 functions design for human approval (M6–M9 remaining), while resolving manual accessibility, M1 reserved coverage, lab ADR and source/gate evidence. Do not claim institutional or curricular closure. Macro acceptance and pace UNKNOWN. Production/Supabase deferred.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "cbede8ac809322219a8e83287c3a7f8b248c2cf0"
+  "qa_ci_verified_sha": "78b32f41e0e663d258d33e7c89fe8768260f0d16"
 }
