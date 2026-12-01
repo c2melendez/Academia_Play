@@ -1,0 +1,306 @@
+{
+  "revision": "d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m3-f19-a",
+      "stage": "A",
+      "family": "foundation",
+      "subskill": null,
+      "expression": "sqrt(2x+1)=5",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "2x-24|12",
+        "12"
+      ],
+      "choices": [
+        "Elevar ambos miembros al cuadrado y comprobar el candidato",
+        "Multiplicar solo el radicando por 2",
+        "La raíz vale ±5"
+      ],
+      "correct_reason": 0,
+      "feedback": "2x+1=25; x=12 y la raíz principal vale 5."
+    },
+    {
+      "id": "m3-f19-b",
+      "stage": "B",
+      "family": "bridge",
+      "subskill": null,
+      "expression": "sqrt(5x+6)=x",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "-x^2+5x+6|-1;6",
+        "6"
+      ],
+      "choices": [
+        "Aceptar −1 y 6",
+        "El miembro derecho debe ser no negativo",
+        "Descartar 6"
+      ],
+      "correct_reason": 1,
+      "feedback": "En −1 la raíz vale 1, no −1; en 6 vale 6."
+    },
+    {
+      "id": "m3-f19-c1-1",
+      "stage": "C1",
+      "family": "squaring",
+      "subskill": "Radicando afín y constante",
+      "expression": "sqrt(3x+7)=4",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "3x-9|3",
+        "3"
+      ],
+      "choices": [
+        "Tomar x=−3",
+        "Elevar al cuadrado solo un miembro",
+        "Comprobar el candidato en la ecuación original"
+      ],
+      "correct_reason": 2,
+      "feedback": "3x+7=16 y x=3 satisface la ecuación."
+    },
+    {
+      "id": "m3-f19-c1-2",
+      "stage": "C1",
+      "family": "squaring",
+      "subskill": "Radicando afín y constante",
+      "expression": "sqrt(7-2x)=3",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "-2x-2|-1",
+        "-1"
+      ],
+      "choices": [
+        "La raíz principal vale 3 en x=−1",
+        "Descartar todo x negativo",
+        "La raíz es −3"
+      ],
+      "correct_reason": 0,
+      "feedback": "7−2x=9; x=−1 es válido."
+    },
+    {
+      "id": "m3-f19-c1-3",
+      "stage": "C1",
+      "family": "squaring",
+      "subskill": "Radicando cuadrático",
+      "expression": "sqrt(x^2-9)=4",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "x^2-25|-5;5",
+        "-5;5"
+      ],
+      "choices": [
+        "Aceptar solamente x=5",
+        "Ambos signos de x satisfacen el radicando",
+        "El radicando vale −4"
+      ],
+      "correct_reason": 1,
+      "feedback": "x²=25; ambos candidatos dan raíz 4."
+    },
+    {
+      "id": "m3-f19-c1-4",
+      "stage": "C1",
+      "family": "squaring",
+      "subskill": "Radicando cuadrático",
+      "expression": "sqrt(x^2+5)=3",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "x^2-4|-2;2",
+        "-2;2"
+      ],
+      "choices": [
+        "No existe solución negativa de x",
+        "Solo x=2",
+        "El signo de x no determina el signo de la raíz"
+      ],
+      "correct_reason": 2,
+      "feedback": "x²=4; ambos candidatos dan raíz 3."
+    },
+    {
+      "id": "m3-f19-c2-1",
+      "stage": "C2",
+      "family": "sign-filter",
+      "subskill": "Candidato extraño por signo",
+      "expression": "sqrt(7x+8)=x",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "-x^2+7x+8|-1;8",
+        "8"
+      ],
+      "choices": [
+        "El candidato −1 no cumple Q(x)>=0",
+        "Aceptar los dos candidatos",
+        "Descartar 8"
+      ],
+      "correct_reason": 0,
+      "feedback": "El cuadrado produce −1 y 8, pero la raíz principal no es negativa."
+    },
+    {
+      "id": "m3-f19-c2-2",
+      "stage": "C2",
+      "family": "sign-filter",
+      "subskill": "Candidato extraño por signo",
+      "expression": "sqrt(2x+15)=x",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "-x^2+2x+15|-3;5",
+        "5"
+      ],
+      "choices": [
+        "Aceptar −3 por satisfacer el cuadrado",
+        "Comprobar el signo del miembro derecho",
+        "Descartar ambos"
+      ],
+      "correct_reason": 1,
+      "feedback": "En −3 la raíz es 3; en 5 es 5."
+    },
+    {
+      "id": "m3-f19-c2-3",
+      "stage": "C2",
+      "family": "sign-filter",
+      "subskill": "Miembro derecho negativo",
+      "expression": "sqrt(x+10)=-3",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "x+1|-1",
+        "vacio"
+      ],
+      "choices": [
+        "Aceptar x=1",
+        "Aceptar −1",
+        "La raíz principal nunca vale −3"
+      ],
+      "correct_reason": 2,
+      "feedback": "Al cuadrar aparece −1, pero no satisface la ecuación original."
+    },
+    {
+      "id": "m3-f19-c2-4",
+      "stage": "C2",
+      "family": "sign-filter",
+      "subskill": "Miembro derecho negativo",
+      "expression": "sqrt(4x+1)=-3",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "4x-8|2",
+        "vacio"
+      ],
+      "choices": [
+        "El signo negativo hace imposible la igualdad original",
+        "Aceptar 2",
+        "La raíz principal tiene dos signos"
+      ],
+      "correct_reason": 0,
+      "feedback": "El candidato 2 da raíz 3, no −3."
+    },
+    {
+      "id": "m3-f19-t-1",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Conservar candidato de frontera y positivo",
+      "expression": "sqrt(x+4)=x+4",
+      "method": "radical-equation",
+      "prompt": "Un modelo algebraico requiere igualdad entre la magnitud principal y el miembro derecho. Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "-x^2-7x-12|-4;-3",
+        "-4;-3"
+      ],
+      "choices": [
+        "Rechazar candidatos negativos de x sin evaluar Q",
+        "Verificar cero y uno en ambos miembros",
+        "Descartar la frontera cero"
+      ],
+      "correct_reason": 1,
+      "feedback": "En x=−4 ambos miembros valen 0; en x=−3 valen 1."
+    },
+    {
+      "id": "m3-f19-t-2",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Conservar candidato de frontera y positivo",
+      "expression": "sqrt(2x-6)=x-3",
+      "method": "radical-equation",
+      "prompt": "Un modelo algebraico requiere igualdad entre la magnitud principal y el miembro derecho. Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "-x^2+8x-15|3;5",
+        "3;5"
+      ],
+      "choices": [
+        "Descartar 5",
+        "Exigir Q estrictamente positivo",
+        "La frontera Q=0 está permitida"
+      ],
+      "correct_reason": 2,
+      "feedback": "En x=3 ambos miembros valen 0; en x=5 valen 2."
+    },
+    {
+      "id": "m3-f19-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "sqrt(4x+5)=x",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "-x^2+4x+5|-1;5",
+        "5"
+      ],
+      "choices": [
+        "Filtrar los candidatos con el signo original",
+        "Aceptar −1 y 5",
+        "Solo −1"
+      ],
+      "correct_reason": 0,
+      "feedback": "En −1 la raíz es 1; solo 5 es solución."
+    },
+    {
+      "id": "m3-f19-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "sqrt(3x+12)=-6",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "3x-24|8",
+        "vacio"
+      ],
+      "choices": [
+        "Aceptar 8",
+        "El candidato da raíz positiva, no −6",
+        "Aceptar −8"
+      ],
+      "correct_reason": 1,
+      "feedback": "En 8 la raíz principal es 6, no −6."
+    },
+    {
+      "id": "m3-f19-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "sqrt(x^2-16)=3",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "x^2-25|-5;5",
+        "-5;5"
+      ],
+      "choices": [
+        "La raíz es −3",
+        "Descartar −5",
+        "Comprobar los dos candidatos en el original"
+      ],
+      "correct_reason": 2,
+      "feedback": "Los dos candidatos dan radicando 9."
+    }
+  ]
+}

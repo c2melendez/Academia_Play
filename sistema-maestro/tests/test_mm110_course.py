@@ -131,6 +131,17 @@ class CourseTests(unittest.TestCase):
                 reason=a["choices"].index(ALL_INDEX[a["id"]]["choices"][k])
                 self.assertTrue(self.req("/api/"+f+"/submit",{"attempt_id":a["attempt_id"],"step":step,"solution":solution,"reason":reason})["accepted"])
             self.assertEqual(self.req("/api/mm110/status")["modules"]["M3"]["completed"],n)
+        from test_mm110_m3_f19_f20 import FIXTURES as RADICAL_FIXTURES
+        self.req("/api/f20/start",{},403)
+        for f,n in (("f19",6),("f20",7)):
+            for _ in range(5):
+                a=self.req("/api/"+f+"/start",{})
+                self.assertEqual(self.req("/api/mm110/status")["resume"],"/m3-"+f)
+                self.req("/api/f14/progress",expected=403)
+                step,solution,k=RADICAL_FIXTURES[a["id"]]
+                reason=a["choices"].index(ALL_INDEX[a["id"]]["choices"][k])
+                self.assertTrue(self.req("/api/"+f+"/submit",{"attempt_id":a["attempt_id"],"step":step,"solution":solution,"reason":reason})["accepted"])
+            self.assertEqual(self.req("/api/mm110/status")["modules"]["M3"]["completed"],n)
         self.assertEqual(self.req("/api/mm110/status",opener=other)["modules"]["M3"]["access"],"LOCKED")
         self.assertEqual([token],[c.value for c in self.jar])
     def test_exam_barrier(self):

@@ -223,3 +223,55 @@ def verify_higher_equation(original,method,proof,answer):
         else:raise Invalid("method")
         return Verdict("VERIFIED","EXACT_HIGHER_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","HIGHER_ROOT_SET_MISMATCH")
     return _guard(run)
+
+
+def _isolated_function(original,name):
+    if original.count("=")!=1:raise Invalid("one equation required")
+    left,right=map(str.strip,original.split("="))
+    if not left.startswith(name+"(") or not left.endswith(")"):
+        raise Budget("isolated function required")
+    return normalize(left[len(name)+1:-1]),normalize(right)
+
+def _at(p,x):
+    return sum((v*x**k for k,v in p.items()),Fraction(0))
+
+def verify_radical_equation(original,proof,answer):
+    """sqrt(P)=Q; exact rational candidates, then original principal-root filter."""
+    def run():
+        p,q=_isolated_function(original,"sqrt")
+        if max(p,default=0)>2 or max(q,default=0)>1:raise Budget("degree limit")
+        d=add(p,mul(q,q),-1)
+        if not d:raise Budget("identity after squaring requires interval analysis")
+        parts=proof.split("|")
+        if len(parts)!=2:raise Invalid("polynomial | candidates")
+        if normalize(parts[0])!=d:return Verdict("REJECTED","RADICAL_SQUARED_MISMATCH")
+        candidates=_poly_roots(d)
+        rational=[]
+        for k in candidates:
+            if any(basis for basis,_ in k):raise Budget("nonrational candidate")
+            rational.append(dict(k).get((),Fraction(0)))
+        if _root_set(parts[1])!=candidates:return Verdict("REJECTED","RADICAL_CANDIDATE_MISMATCH")
+        # P=Q² is already proved for these candidates; Q>=0 is essential.
+        target={_key(_r(x)) for x in rational if _at(p,x)>=0 and _at(q,x)>=0 and _at(p,x)==_at(q,x)**2}
+        return Verdict("VERIFIED","EXACT_RADICAL_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","RADICAL_SOLUTION_MISMATCH")
+    return _guard(run)
+
+def verify_absolute_equation(original,proof,answer):
+    """abs(ax+b)=c; exact branch polynomials or explicit impossibility."""
+    def run():
+        p,q=_isolated_function(original,"abs")
+        if max(p,default=0)!=1 or max(q,default=0)>0:raise Budget("affine absolute value and constant required")
+        v=q.get(0,Fraction(0))
+        if v<0:
+            if proof.strip().lower()!="imposible":return Verdict("REJECTED","ABSOLUTE_BRANCH_MISMATCH")
+            target=set()
+        else:
+            fields=proof.split(";")
+            if len(fields)!=2:raise Invalid("two branch polynomials")
+            branches=(add(p,q,-1),add(p,q))
+            claimed=tuple(map(normalize,fields))
+            if claimed!=branches and claimed!=branches[::-1]:return Verdict("REJECTED","ABSOLUTE_BRANCH_MISMATCH")
+            target=set()
+            for f in branches:target|=_poly_roots(f)
+        return Verdict("VERIFIED","EXACT_ABSOLUTE_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","ABSOLUTE_SOLUTION_MISMATCH")
+    return _guard(run)

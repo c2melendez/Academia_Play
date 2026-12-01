@@ -82,7 +82,7 @@
     {
       "source_id": "larson-8",
       "kind": "TEXTBOOK",
-      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833; A49–A51 físicas 859–861; A52–A55 físicas 862–865; A51 y A56 físicas 861,866",
+      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833; A49–A51 físicas 859–861; A52–A55 físicas 862–865; A51 y A56 físicas 861,866; A57–A58 físicas 867–868",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
       "inspected_pages": [
@@ -111,7 +111,9 @@
         863,
         864,
         865,
-        866
+        866,
+        867,
+        868
       ],
       "verification": "OPENED"
     }
@@ -141,7 +143,9 @@
         "mm110-f15",
         "mm110-f16",
         "mm110-f17",
-        "mm110-f18"
+        "mm110-f18",
+        "mm110-f19",
+        "mm110-f20"
       ],
       "route_ids": [
         "mm110-f01-route",
@@ -161,7 +165,9 @@
         "mm110-f15-route",
         "mm110-f16-route",
         "mm110-f17-route",
-        "mm110-f18-route"
+        "mm110-f18-route",
+        "mm110-f19-route",
+        "mm110-f20-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -644,6 +650,61 @@
       "misconception_ids": [
         "m3-f18-error"
       ]
+    },
+    {
+      "objective_id": "mm110-f19",
+      "course_id": "unah-mm110",
+      "description": "Resolver ecuaciones radicales aisladas y filtrar candidatos extraños.",
+      "prerequisite_ids": [
+        "mm110-f18",
+        "mm110-f12",
+        "mm110-f16"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            867
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            115,
+            116
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m3-f19-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f20",
+      "course_id": "unah-mm110",
+      "description": "Resolver ecuaciones de valor absoluto como distancias y ramas lineales.",
+      "prerequisite_ids": [
+        "mm110-f19",
+        "mm110-f14",
+        "mm110-f12"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            868
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            114
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m3-f20-error"
+      ]
     }
   ],
   "oracles": [
@@ -748,6 +809,30 @@
       "has_inconclusive": true,
       "domain_policy": "Grados 3–8, producto exacto de factores de grado 1 o 2; bicuadrática con raíces racionales en u, retorno exacto por radicales. Fuera de alcance INCONCLUSIVE.",
       "tolerance_policy": "Exactitud racional y radical; sin aproximación.",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m3-radical-equation",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m3_f19_f20"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "sqrt(P)=Q con grado P<=2, Q<=1, candidatos racionales; identidad después de cuadrar y raíces no racionales INCONCLUSIVE.",
+      "tolerance_policy": "Exactitud racional; sin aproximación.",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m3-absolute-equation",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m3_f19_f20"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "abs(ax+b)=c con a no nulo y coeficientes racionales; constantes o formas no afines INCONCLUSIVE.",
+      "tolerance_policy": "Exactitud racional; sin aproximación.",
       "runtime_isolation": "PROCESS_LIMITED"
     }
   ],
@@ -971,6 +1056,28 @@
       "diagnostic_question": "¿El conjunto final conserva dominio y todas las soluciones?",
       "remediation_strategy": "No perder el factor x; comprobar producto completo y regresar de u=x² con filtro u>=0.",
       "verification_test_id": "test_mm110_m3_f17_f18",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m3-f19-error",
+      "objective_ids": [
+        "mm110-f19"
+      ],
+      "hypothesis": "Confundir candidatos del cuadrado con soluciones del original.",
+      "diagnostic_question": "¿Todos los candidatos satisfacen la ecuación original?",
+      "remediation_strategy": "Elevar al cuadrado, obtener todos los candidatos, verificar radicando y signo del miembro derecho.",
+      "verification_test_id": "test_mm110_m3_f19_f20",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m3-f20-error",
+      "objective_ids": [
+        "mm110-f20"
+      ],
+      "hypothesis": "Omitir una rama, duplicar cero o aceptar distancia negativa.",
+      "diagnostic_question": "¿Todos los candidatos satisfacen la ecuación original?",
+      "remediation_strategy": "Distancia negativa imposible, cero una raíz, positiva dos ramas; verificar conjunto exacto.",
+      "verification_test_id": "test_mm110_m3_f19_f20",
       "status": "HYPOTHESIS"
     }
   ],
@@ -5067,6 +5174,365 @@
           "m3-f18-e-3"
         ]
       }
+    },
+    {
+      "activity_id": "m3-f19-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f19"
+      ],
+      "prerequisite_ids": [
+        "mm110-f18",
+        "mm110-f12",
+        "mm110-f16"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            867
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            115,
+            116
+          ]
+        }
+      ],
+      "cognitive_operation": "Resolver ecuaciones radicales aisladas y filtrar candidatos extraños.",
+      "scenario": "Filtro manipulable de candidatos del cuadrado.",
+      "expected_reasoning": "Elevar al cuadrado, obtener todos los candidatos, verificar radicando y signo del miembro derecho.",
+      "oracle_id": "mm110-m3-radical-equation",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m3-f19-error",
+          "rule": "Elevar al cuadrado, obtener todos los candidatos, verificar radicando y signo del miembro derecho.",
+          "diagnostic_question": "¿Todos los candidatos satisfacen la ecuación original?",
+          "remediation": "Elevar al cuadrado, obtener todos los candidatos, verificar radicando y signo del miembro derecho.",
+          "explanation": "Elevar al cuadrado, obtener todos los candidatos, verificar radicando y signo del miembro derecho."
+        }
+      ],
+      "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
+      "transfer_variant_id": "m3-f19-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m3-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m3-f19-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-a"
+        },
+        {
+          "variant_id": "m3-f19-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-b"
+        },
+        {
+          "variant_id": "m3-f19-c1-1-variant",
+          "family": "squaring",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-c1-1"
+        },
+        {
+          "variant_id": "m3-f19-c1-2-variant",
+          "family": "squaring",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-c1-2"
+        },
+        {
+          "variant_id": "m3-f19-c1-3-variant",
+          "family": "squaring",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-c1-3"
+        },
+        {
+          "variant_id": "m3-f19-c1-4-variant",
+          "family": "squaring",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-c1-4"
+        },
+        {
+          "variant_id": "m3-f19-c2-1-variant",
+          "family": "sign-filter",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-c2-1"
+        },
+        {
+          "variant_id": "m3-f19-c2-2-variant",
+          "family": "sign-filter",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-c2-2"
+        },
+        {
+          "variant_id": "m3-f19-c2-3-variant",
+          "family": "sign-filter",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-c2-3"
+        },
+        {
+          "variant_id": "m3-f19-c2-4-variant",
+          "family": "sign-filter",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f19-c2-4"
+        },
+        {
+          "variant_id": "m3-f19-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f19-t-1"
+        },
+        {
+          "variant_id": "m3-f19-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f19-t-2"
+        },
+        {
+          "variant_id": "m3-f19-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f19-e-1"
+        },
+        {
+          "variant_id": "m3-f19-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f19-e-2"
+        },
+        {
+          "variant_id": "m3-f19-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f19-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m3-f19-a",
+          "m3-f19-b",
+          "m3-f19-c1-1",
+          "m3-f19-c1-2",
+          "m3-f19-c1-3",
+          "m3-f19-c1-4",
+          "m3-f19-c2-1",
+          "m3-f19-c2-2",
+          "m3-f19-c2-3",
+          "m3-f19-c2-4",
+          "m3-f19-t-1",
+          "m3-f19-t-2"
+        ],
+        "practice_tutor": [
+          "m3-f19-a",
+          "m3-f19-b"
+        ],
+        "exam_preparation": [
+          "m3-f19-e-1",
+          "m3-f19-e-2",
+          "m3-f19-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m3-f20-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f20"
+      ],
+      "prerequisite_ids": [
+        "mm110-f19",
+        "mm110-f14",
+        "mm110-f12"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            868
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            114
+          ]
+        }
+      ],
+      "cognitive_operation": "Resolver ecuaciones de valor absoluto como distancias y ramas lineales.",
+      "scenario": "Recta de distancias con cero y distancia negativa.",
+      "expected_reasoning": "Distancia negativa imposible, cero una raíz, positiva dos ramas; verificar conjunto exacto.",
+      "oracle_id": "mm110-m3-absolute-equation",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m3-f20-error",
+          "rule": "Distancia negativa imposible, cero una raíz, positiva dos ramas; verificar conjunto exacto.",
+          "diagnostic_question": "¿Todos los candidatos satisfacen la ecuación original?",
+          "remediation": "Distancia negativa imposible, cero una raíz, positiva dos ramas; verificar conjunto exacto.",
+          "explanation": "Distancia negativa imposible, cero una raíz, positiva dos ramas; verificar conjunto exacto."
+        }
+      ],
+      "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
+      "transfer_variant_id": "m3-f20-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m3-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m3-f20-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-a"
+        },
+        {
+          "variant_id": "m3-f20-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-b"
+        },
+        {
+          "variant_id": "m3-f20-c1-1-variant",
+          "family": "two-branches",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-c1-1"
+        },
+        {
+          "variant_id": "m3-f20-c1-2-variant",
+          "family": "two-branches",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-c1-2"
+        },
+        {
+          "variant_id": "m3-f20-c1-3-variant",
+          "family": "two-branches",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-c1-3"
+        },
+        {
+          "variant_id": "m3-f20-c1-4-variant",
+          "family": "two-branches",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-c1-4"
+        },
+        {
+          "variant_id": "m3-f20-c2-1-variant",
+          "family": "distance-cases",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-c2-1"
+        },
+        {
+          "variant_id": "m3-f20-c2-2-variant",
+          "family": "distance-cases",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-c2-2"
+        },
+        {
+          "variant_id": "m3-f20-c2-3-variant",
+          "family": "distance-cases",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-c2-3"
+        },
+        {
+          "variant_id": "m3-f20-c2-4-variant",
+          "family": "distance-cases",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f20-c2-4"
+        },
+        {
+          "variant_id": "m3-f20-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f20-t-1"
+        },
+        {
+          "variant_id": "m3-f20-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f20-t-2"
+        },
+        {
+          "variant_id": "m3-f20-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f20-e-1"
+        },
+        {
+          "variant_id": "m3-f20-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f20-e-2"
+        },
+        {
+          "variant_id": "m3-f20-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f20-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m3-f20-a",
+          "m3-f20-b",
+          "m3-f20-c1-1",
+          "m3-f20-c1-2",
+          "m3-f20-c1-3",
+          "m3-f20-c1-4",
+          "m3-f20-c2-1",
+          "m3-f20-c2-2",
+          "m3-f20-c2-3",
+          "m3-f20-c2-4",
+          "m3-f20-t-1",
+          "m3-f20-t-2"
+        ],
+        "practice_tutor": [
+          "m3-f20-a",
+          "m3-f20-b"
+        ],
+        "exam_preparation": [
+          "m3-f20-e-1",
+          "m3-f20-e-2",
+          "m3-f20-e-3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -5154,7 +5620,9 @@
         "mm110-f15",
         "mm110-f16",
         "mm110-f17",
-        "mm110-f18"
+        "mm110-f18",
+        "mm110-f19",
+        "mm110-f20"
       ],
       "depends_on": [
         "M0",
@@ -5167,7 +5635,9 @@
         "test_mm110_m3_f15_f16",
         "test_m3_f15_f16_browser",
         "test_mm110_m3_f17_f18",
-        "test_m3_f17_f18_browser"
+        "test_m3_f17_f18_browser",
+        "test_mm110_m3_f19_f20",
+        "test_m3_f19_f20_browser"
       ],
       "status": "IN_PROGRESS"
     }
@@ -5415,6 +5885,34 @@
       "route_id": "mm110-f18-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f18",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f19-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f19",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f20-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f20",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,
