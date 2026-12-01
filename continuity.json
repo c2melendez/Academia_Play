@@ -2,14 +2,14 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "1b73eb9d51f8a267cc82afcb58e47b2a06fa7090",
-  "last_observed_at": "2026-12-01T11:23:59Z",
+  "repo_head_sha": "8436040893337efb886856c09aa0536a5baa4f99",
+  "last_observed_at": "2026-12-01T11:51:49Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
   "active_course_id": "unah-mm110",
   "approved_design_revision": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
-  "active_module_id": "M6",
+  "active_module_id": "M7",
   "module_states": {
     "M0": "IN_PROGRESS",
     "M1": "IN_PROGRESS",
@@ -17,7 +17,8 @@
     "M3": "IN_PROGRESS",
     "M4": "IN_PROGRESS",
     "M5": "IN_PROGRESS",
-    "M6": "IN_PROGRESS"
+    "M6": "IN_PROGRESS",
+    "M7": "IN_PROGRESS"
   },
   "active_blockers": [
     "G-DEPLOY: diferido por decisión explícita del propietario hasta completar y certificar MM-110 en alcance pedagógico/funcional local. Supabase provisionado, plan Render Free exe-dc47deeq1p3s73d56lg0 validado y autorizado; credenciales, TLS, smoke y reinicio pendientes. No bloquea nuevos contenidos ni DONE_LOCAL; sí bloquea DONE_TECHNICAL y publicación productiva.",
@@ -28,7 +29,8 @@
     "Banco C y T finito; inventario de reutilización y ADR pendientes.",
     "M1: los 11 ejercicios complementarios de clasificación/dominio, contenido numérico y residuo/factor/división sintética son formativos; verificar transferencia y evaluación autónoma inéditas de estos objetivos y reconciliar la estimación local antes del cierre. G-ACADEMIC y G-EMPIRICAL independientes.",
     "M5: G-A11Y-MANUAL plus color-contrast incomplete in each of seven organizers; no automatic violations. Human teacher/empirical review, lab ADR and full source/gate evidence not closed. No promotion to DONE_LOCAL or DONE_TECHNICAL.",
-    "M6: CI checkpoint 55687de verified; new F42/reset regression still requires verification. Semantic review, manual contrast, G-LAB decision, teacher and empirical review pending. Affine graph scope restricted."
+    "M6: CI a0d1e5e verified including F42/reset; semantic review, manual contrast, G-LAB decision, teacher and empirical review pending. Affine graph scope restricted.",
+    "M7: independent bank key review completed; full runtime isolated-worker/SQLite/HTTP/Chromium/manifest verification pending, no acceptance claimed. Complete semantic diversity, source visual review, G-LAB, manual WCAG, teacher/empirical gates. Degree/factorization scope bounded; unsupported completeness inconclusive."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -106,9 +108,13 @@
     "M6 CI checkpoint 55687de, synthetic PR checkout ce55602: 603 contract tests 46632430248 job 142590145906; 59 Chromium 46632430245 job 142590146712; 5 F01 PG 46632430249 job 142590147115, all success; logs inspected. Merge diff 15 transversal STEM/workflow paths, no M6 curriculum code diff. All eight M6 axe 26–27 passes, one incomplete color-contrast each, zero violations. 120 bank keys, isolated-worker negative/fault tests, SQLite route/coverage, HTTP prerequisites and balanced store exam tested. No manual/teacher/empirical gate promotion.",
     "M6 F42 correction 4fa8e650d74bdd83d83c4af3c4b8eb234f3a6b79: two full visible curves with vertex/domain/range, prediction reset to original control state across all eight organizers. Browser regression b1e32b8198d38f415238ab7ae5c05f86bb1df311. Provider runs [{\"id\":46635682565,\"status\":\"completed\",\"conclusion\":\"success\"},{\"id\":46635682522,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46635682619,\"status\":\"in_progress\",\"conclusion\":null}].",
     "M7 proposal c969847fb1eba20d4db2814b518d50a2f7ad5167; receipt 1b73eb9d51f8a267cc82afcb58e47b2a06fa7090; SHA-256 4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06; F44–F51 candidates, no approval or implementation. Local source text selected pages inspected; PDF extraction limitations, visual cotejo pending. Nair 2010 institutional abstract opened; no causal efficacy claim.",
-    "Macro observer in contract job 142590145906: 43 registered objectives/routes, 780 variants from existing manifest, 10 proposed modules, denominator/accepted/remaining/percentage null; STEM pace MEASURE, matrix 5 IMPLEMENTADO/31 PARCIAL/2 PENDIENTE/2 NO_VERIFICADO. Not proof of curriculum acceptance. No new families or variants added this window."
+    "Macro observer in contract job 142590145906: 43 registered objectives/routes, 780 variants from existing manifest, 10 proposed modules, denominator/accepted/remaining/percentage null; STEM pace MEASURE, matrix 5 IMPLEMENTADO/31 PARCIAL/2 PENDIENTE/2 NO_VERIFICADO. Not proof of curriculum acceptance. No new families or variants added this window.",
+    "M6 F42/reset regression checkpoint a0d1e5e: CI checkout 5e9fdec, contract 46636149955 job 142603051402 603 OK, Chromium 46636150039 job 142603072971 59 OK, F01 PG 46636150107 job 142603051416 5 OK. Logs inspected; F42 axe 27 passes, color-contrast incomplete, no violations. No manual/teacher/empirical gate promotion.",
+    "M7 exact revision 4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06 approved by direct user command; receipt fb0ca035f6a2f132f3a31df3b65b694c74656028, design blob 9cec4827518bd5233061a22fb2dca2ec97e2f899. M7 F44-F51 initial implementation: exact bounded polynomial/rational kernel, existing isolated worker, 104 bank items, 80 learning path, 24 E reserved, 24 subskills with two autonomous variants, SQLite route/tutor/cumulative exam, course HTTP/hub, eight organizers, graph stimuli F47/F50. Manifest 06cbcfd: 51 objectives/routes, 884 variants, 8 registered modules. ADR 8436040. No accepted competence asserted.",
+    "Independent bank-key check in JS on GitHub bank blob 9f775b9ad6156f101851b242a2d9f016724757d5: 104/104 verified using independent small-integer rational arithmetic, polynomial normalization, division, factor orders, exact interval membership at all proved cut points and regions; one irrational root fixture symbolic. This is not execution of Python worker or browser, and does not establish semantic diversity. Subsequent explicit completed-square proof and graph/area boundary corrections added with tests (d8f293b, b2f901d, ee3cc31); full CI pending.",
+    "M7 latest code regression ee3cc31: Chromium 46640480070, contracts 46640480074, PG 46640480081 queued at last observation; ADR head 8436040893337efb886856c09aa0536a5baa4f99 runs [{\"id\":46640538670,\"status\":\"queued\",\"conclusion\":null},{\"id\":46640538671,\"status\":\"queued\",\"conclusion\":null},{\"id\":46640538593,\"status\":\"queued\",\"conclusion\":null}]. Existing observer in M6 contract run reported approved denominator/accepted/remaining/percentage null, decision MEASURE. Macro net accepted UNKNOWN. No new certification PASS or rate claimed."
   ],
-  "next_action": "Verify F42/reset regression on b1e32b8 or successor; repair remaining eligible M6 gaps and retain independent review. M7 exact revision approval required: APROBAR_DISEÑO 4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06, then implement F44–F51. 43 families, 780 variants, 7/10 proposed modules initiated; M7 eight candidates separate. Acceptance/rate UNKNOWN; SQLite and deployment deferral maintained.",
+  "next_action": "Verify latest M7 CI and fix any failures, specifically completed-square proof, 104 bank keys, isolated-worker, route/coverage, cumulative exam, graph branches, F49 oblique, F51 excluded maximum and manifest. Continue eligible local acceptance and prior-module repairs; then prepare exact M8 design (composition and inverses), no implementation without approval. Macro 51 registered objectives, 884 variants, 8/10 proposed modules initiated; denominator, accepted count and rate UNKNOWN. SQLite and deferred deployment preserved.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
