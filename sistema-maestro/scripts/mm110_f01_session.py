@@ -71,6 +71,7 @@ class Session:
               if item.mode!="exam_preparation"}
         required=set(pool.values())
         observed=set()
+        review=set()
         exposed=set()
         for attempt in self._attempts.values():
             item_id=attempt["item"]
@@ -80,6 +81,11 @@ class Session:
                 exposed.add(item_id)
             result=attempt.get("assessment",{})
             if (attempt.get("closed") is True and attempt.get("assisted") is False
+                    and result.get("assisted") is False and result.get("previously_exposed") is False
+                    and result.get("accepted") is False and result.get("oracle_status") in ("VERIFIED","REJECTED")
+                    and result.get("oracle_reason")!="INVALID_FORMAT_OR_DOMAIN"):
+                review.add(pool[item_id])
+            if (attempt.get("closed") is True and attempt.get("assisted") is False
                     and result.get("assisted") is False
                     and result.get("accepted") is True
                     and result.get("oracle_status")=="VERIFIED"
@@ -88,8 +94,15 @@ class Session:
         unseen={family for key,family in pool.items() if key not in exposed}
         return {"scope":"NON_EXAM_BANK_FIRST_EXPOSURE",
                 "required":sorted(required),"observed":sorted(observed),
-                "not_observed":sorted(required-observed),
+                "not_observed":sorted(required-observed),"review_after_attempt":sorted(review-observed),
                 "exhausted":sorted(required-observed-unseen)}
+
+    @locked
+    def foundation_recovery_options(self):
+        """Public identifiers of non-exam A/B items; never reveal answer keys."""
+        exposed={a["item"] for a in self._attempts.values() if a.get("closed") or a.get("assisted")}
+        return {INDEX[slot].family:next((i for i in pool if i not in exposed),None)
+                for slot,pool in FOUNDATION_POOLS.items()}
 
     @locked
     def guided_progress(self):

@@ -107,10 +107,13 @@ class Store(SessionStore):
         required={SUBSKILLS[i["id"]] for i in items}
         observed={SUBSKILLS[a["item"]] for a in records if a.get("result",{}).get("oracle_status")=="VERIFIED" and a["result"].get("accepted") is True and a["result"].get("assisted") is False}
         candidates=[i for i in items if i["id"] not in used and SUBSKILLS[i["id"]] not in observed]
+        review={SUBSKILLS[a["item"]] for a in records
+                if a.get("result",{}).get("status")=="ASSESSED" and a["result"].get("accepted") is False
+                and a["result"].get("assisted") is False and a["result"].get("oracle_status") in ("VERIFIED","REJECTED")}
         missing=required-observed
         recoverable={SUBSKILLS[i["id"]] for i in candidates}
         return {"scope":"REGISTERED_AUTONOMOUS_BANK_ONLY","required":sorted(required),"observed":sorted(observed),
-                "not_observed":sorted(missing),"available":len(candidates),"exhausted":sorted(missing-recoverable)}
+                "not_observed":sorted(missing),"review_after_attempt":sorted(review-observed),"available":len(candidates),"exhausted":sorted(missing-recoverable)}
 
     @staticmethod
     def _view(s,family="F08"):

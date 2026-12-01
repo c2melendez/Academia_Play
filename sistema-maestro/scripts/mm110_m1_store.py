@@ -128,16 +128,20 @@ _RESERVED_SUBSKILL = {
 def reserved_subskill_coverage(records,family):
     required={_RESERVED_SUBSKILL[i["id"]] for i in RESERVED if i["family"]==family}
     observed=set()
+    review=set()
     for a in records.values():
         item=RESERVED_INDEX.get(a["item"])
         if not item or item["family"]!=family:
             continue
         r=a.get("result",{})
+        if (r.get("accepted") is False and r.get("assisted") is False
+                and r.get("status")=="ASSESSED" and r.get("oracle_status") in ("VERIFIED","REJECTED")):
+            review.add(_RESERVED_SUBSKILL[item["id"]])
         if (r.get("eligible_evidence") is True and r.get("accepted") is True
                 and r.get("oracle_status")=="VERIFIED" and r.get("assisted") is False):
             observed.add(_RESERVED_SUBSKILL[item["id"]])
     return {"required":sorted(required),"observed":sorted(observed),"not_observed":sorted(required-observed),
-            "scope":"RESERVED_BANK_ONLY"}
+            "scope":"RESERVED_BANK_ONLY","review_after_attempt":sorted(review-observed)}
 
 def reserved_mastery(records,family):
     """Local estimate, not an academic certificate or cross-module access grant."""

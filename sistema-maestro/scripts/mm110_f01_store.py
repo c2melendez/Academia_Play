@@ -64,6 +64,9 @@ class Store:
     def diagnostic_coverage(self, learner):
         return self._run(learner,lambda s:s.diagnostic_coverage())
 
+    def foundation_recovery_options(self, learner):
+        return self._run(learner,lambda s:s.foundation_recovery_options())
+
     def guided_progress(self, learner):
         return self._run(learner,lambda s:s.guided_progress())
 

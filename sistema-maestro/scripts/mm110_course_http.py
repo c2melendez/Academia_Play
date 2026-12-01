@@ -18,6 +18,7 @@ from mm110_m1_store import Store as M1Store
 from mm110_m2_f08_http import Handler as M2Handler, PAGE, CUMULATIVE_PAGE
 from mm110_m2_f08 import Store as M2Store, POOLS
 from mm110_pilot_page import render_pilot_page
+from mm110_prerequisite_support import recovery_plan
 from mm110_m3_f14 import Store as M3Store
 from mm110_m3_f14_http import Handler as M3Handler
 from mm110_m3_cumulative import Cumulative
@@ -249,6 +250,8 @@ class Course:
                 "observed":sum(len(d["observed"]) for d in known),
                 "fully_observed_families":sum(bool(d["required"]) and set(d["required"])<=set(d["observed"]) for d in known),
                 "exhausted":sum(len(d.get("exhausted",[])) for d in known)}
+        options=self.f01.foundation_recovery_options(learner)
+        result["prerequisite_support"]=recovery_plan({**m0,**m1,**m2},options)
         return result
 
     def permitted(self,learner,module,path):

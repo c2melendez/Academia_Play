@@ -148,5 +148,5 @@ $("reserved-form").addEventListener("submit",e=>{e.preventDefault();action(async
     $("reserved-next").textContent=reservedItem.coverage_only?"Siguiente subhabilidad pendiente":"Siguiente actividad inédita";
     $("reserved-back").hidden=false;
 });});
-action(async()=>{await api("/api/m1/session",{});const pending=await api("/api/m1/exam/active");if(pending)renderExam(pending);else{const r=await api("/api/m1/reserved/active");if(r)renderReserved(r);else await loadStudy();}});
+action(async()=>{await api("/api/m1/session",{});const pending=await api("/api/m1/exam/active");if(pending)renderExam(pending);else{const r=await api("/api/m1/reserved/active");if(r)renderReserved(r);else {const preferred=location.hash.slice(1);await loadStudy(/^F0[2-7]$/.test(preferred)?preferred:undefined);}}});
 </script></body></html>

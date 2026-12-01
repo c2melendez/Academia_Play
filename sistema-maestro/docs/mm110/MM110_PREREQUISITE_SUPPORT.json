@@ -1,0 +1,289 @@
+{
+  "scope": "P1_M0_M2_SUPPORT_MAP",
+  "status": "IMPLEMENTATION_CANDIDATE_NOT_NEW_CURRICULUM",
+  "targets": [
+    {
+      "target": "F01",
+      "design_objective": "mm110-f01",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Regla de signos"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-fraction",
+          "label": "Producto de fracciones"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-grouping",
+          "label": "Agrupación"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-prediction",
+          "label": "Predicción distributiva"
+        }
+      ]
+    },
+    {
+      "target": "F02",
+      "design_objective": "mm110-f02",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-prediction",
+          "label": "Reconocer términos mediante distribución"
+        },
+        {
+          "source": "F02",
+          "skill": null,
+          "label": "Potencias enteras no negativas: falta diagnóstico directo"
+        }
+      ]
+    },
+    {
+      "target": "F03",
+      "design_objective": "mm110-f03",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Signos"
+        },
+        {
+          "source": "F02",
+          "skill": "Coeficiente ausente",
+          "label": "Identificar coeficientes por exponente"
+        },
+        {
+          "source": "F02",
+          "skill": "Grado tras reducción",
+          "label": "Reducir términos semejantes"
+        }
+      ]
+    },
+    {
+      "target": "F04",
+      "design_objective": "mm110-f04",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-prediction",
+          "label": "Distribución"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-fraction",
+          "label": "Coeficientes racionales"
+        },
+        {
+          "source": "F02",
+          "skill": "Coeficiente tras expansión",
+          "label": "Interpretar coeficientes"
+        },
+        {
+          "source": "F03",
+          "skill": "Suma y cancelación",
+          "label": "Reducir productos parciales"
+        },
+        {
+          "source": "F04",
+          "skill": null,
+          "label": "Ley de exponentes: falta diagnóstico directo"
+        }
+      ]
+    },
+    {
+      "target": "F05",
+      "design_objective": "mm110-f05",
+      "supports": [
+        {
+          "source": "F04",
+          "skill": "Producto de binomios",
+          "label": "Multiplicar binomios"
+        }
+      ]
+    },
+    {
+      "target": "F06",
+      "design_objective": "mm110-f06",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "inverse",
+          "label": "Invertir distribución"
+        },
+        {
+          "source": "F04",
+          "skill": "Distribución de monomio",
+          "label": "Factor común"
+        },
+        {
+          "source": "F05",
+          "skill": "Producto de conjugados",
+          "label": "Identidades útiles"
+        }
+      ]
+    },
+    {
+      "target": "F07",
+      "design_objective": "mm110-f07",
+      "supports": [
+        {
+          "source": "F03",
+          "skill": "Resta con signos",
+          "label": "Restar productos parciales"
+        },
+        {
+          "source": "F04",
+          "skill": "Producto de polinomios",
+          "label": "Reconstruir dividendo"
+        },
+        {
+          "source": "F07",
+          "skill": null,
+          "label": "Divisor no nulo: falta diagnóstico directo"
+        }
+      ]
+    },
+    {
+      "target": "F08",
+      "design_objective": "mm110-f08",
+      "supports": [
+        {
+          "source": "F06",
+          "skill": "Factor común algebraico",
+          "label": "Raíces de factores"
+        },
+        {
+          "source": "F06",
+          "skill": "Trinomio mónico",
+          "label": "Factorizar denominador"
+        },
+        {
+          "source": "F02",
+          "skill": "Restricción del dominio",
+          "label": "Restricción original"
+        },
+        {
+          "source": "F08",
+          "skill": null,
+          "label": "División por cero: falta diagnóstico fundacional directo"
+        }
+      ]
+    },
+    {
+      "target": "F09",
+      "design_objective": "mm110-f09",
+      "supports": [
+        {
+          "source": "F08",
+          "skill": "Ceros de factores lineales",
+          "label": "Excluir ceros"
+        },
+        {
+          "source": "F08",
+          "skill": "Hueco tras cancelar",
+          "label": "Conservar dominio"
+        },
+        {
+          "source": "F06",
+          "skill": "Factor común algebraico",
+          "label": "Cancelar factores, no sumandos"
+        },
+        {
+          "source": "F09",
+          "skill": null,
+          "label": "Reciprocidad: falta diagnóstico directo"
+        }
+      ]
+    },
+    {
+      "target": "F10",
+      "design_objective": "mm110-f10",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-fraction",
+          "label": "Producto de fracciones"
+        },
+        {
+          "source": "F03",
+          "skill": "Suma con fracciones",
+          "label": "Sumar fracciones"
+        },
+        {
+          "source": "F03",
+          "skill": "Resta con signos",
+          "label": "Resta y signos"
+        },
+        {
+          "source": "F09",
+          "skill": "Producto y exclusiones",
+          "label": "Operaciones racionales"
+        }
+      ]
+    },
+    {
+      "target": "F11",
+      "design_objective": "mm110-f11",
+      "supports": [
+        {
+          "source": "F08",
+          "skill": "Restricciones de cociente compuesto",
+          "label": "Restricciones internas"
+        },
+        {
+          "source": "F09",
+          "skill": "Divisor racional y sus ceros",
+          "label": "Cociente de fracciones"
+        },
+        {
+          "source": "F10",
+          "skill": "Resta con denominadores distintos",
+          "label": "Combinar fracciones internas"
+        }
+      ]
+    },
+    {
+      "target": "F12",
+      "design_objective": "mm110-f12",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Signos"
+        },
+        {
+          "source": "F12",
+          "skill": null,
+          "label": "Potencias, paridad, valor absoluto y raíz principal: falta diagnóstico previo independiente"
+        }
+      ]
+    },
+    {
+      "target": "F13",
+      "design_objective": "mm110-f13",
+      "supports": [
+        {
+          "source": "F05",
+          "skill": "Producto de conjugados",
+          "label": "Conjugados"
+        },
+        {
+          "source": "F12",
+          "skill": "Raíz principal y valor absoluto",
+          "label": "Raíz principal"
+        },
+        {
+          "source": "F12",
+          "skill": "Radicales semejantes cuadrados",
+          "label": "Radicales semejantes"
+        }
+      ]
+    }
+  ]
+}
