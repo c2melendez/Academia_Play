@@ -480,11 +480,94 @@ def history_windows(captures):
         chains={repo:chains.get(repo,[])+[row] for repo,row in rows.items()}
     return [w for repo in WORKFLOWS for w in chains.get(repo,[])]
 
+COORDINATOR="c2melendez/Academia_Play"
+COORDINATOR_WORKFLOW=425123083
+
+def prior_captures(get=get_json,fetch=get_bytes,limit=7):
+    """Read only bounded, authenticated prior coordinator push artifacts.
+    A missing/expired artifact breaks history rather than inventing a window.
+    """
+    need(type(limit) is int and 1<=limit<=7,"invalid history limit")
+    data=get(COORDINATOR,"actions/runs?"+urlencode({"branch":"main","event":"push","per_page":30}))
+    runs=[r for r in data["workflow_runs"] if r.get("workflow_id")==COORDINATOR_WORKFLOW and r.get("head_branch")=="main" and r.get("event")=="push" and (r.get("repository") or {}).get("full_name")==COORDINATOR and r.get("status")=="completed"]
+    runs=sorted(runs,key=lambda r:(r["created_at"],r["id"]),reverse=True)[:limit]
+    repo_id=get(COORDINATOR,"")["id"]
+    captures=[]; errors=[]
+    for run in runs:
+        try:
+            need(run.get("conclusion")=="success" and run.get("run_attempt")==1,"coordinator run not eligible")
+            run_id=run["id"]; sha=run["head_sha"]
+            need(type(run_id) is int and run_id>0 and isinstance(sha,str) and SHA.fullmatch(sha),"invalid history checkout")
+            data=get(COORDINATOR,f"actions/runs/{run_id}/artifacts?"+urlencode({"name":"stem-adm-observation","per_page":100}))
+            need(data["total_count"]==len(data["artifacts"])==1,"missing history artifact")
+            a=data["artifacts"][0]; w=a["workflow_run"]
+            need(a["name"]=="stem-adm-observation" and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha and w.get("repository_id")==repo_id,"history provenance mismatch")
+            aid=a["id"]; need(type(aid) is int and aid>0,"invalid history artifact ID")
+            capture=read_archive(fetch(COORDINATOR,f"actions/artifacts/{aid}/zip"),a["digest"],["stem-adm-observation.json"])["stem-adm-observation.json"]
+            observed=checked_capture(capture)
+            need(when(run["created_at"])<=observed<=when(run["updated_at"]),"capture outside producer run")
+            captures.append(capture)
+        except Exception as exc:
+            errors.append({"run_id":run.get("id"),"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "provider or artifact unavailable"})
+            break
+    return list(reversed(captures)),errors
+
+def distinct_publication_windows(captures):
+    """Distinct observed producer checkouts, not agent execution time.
+    Identical SHA observations cannot fabricate additional productivity windows.
+    """
+    chains={repo:[] for repo in WORKFLOWS}
+    previous_time=None
+    for snapshot in captures:
+        now=checked_capture(snapshot)
+        need(previous_time is None or previous_time<now,"capture times must strictly increase")
+        previous_time=now
+        for repo in WORKFLOWS:
+            if repo not in snapshot["members"]:
+                chains[repo]=[]
+                continue
+            chain=chains[repo]
+            current=snapshot["members"][repo]
+            if chain:
+                prior=chain[-1]["members"][repo]
+                if prior["cohort_sha256"]!=current["cohort_sha256"] or prior["denominator"]!=current["denominator"]:
+                    chain=[]
+                elif prior["checkout"]==current["checkout"]:
+                    # Compare stable ledger/identity only: observer versions
+                    # can add diagnostic fields without changing the producer.
+                    for key in ("accepted_ids","identity","cohort_sha256","denominator","provenance"):
+                        need(prior[key]==current[key],"contradictory unchanged producer")
+                    continue
+            chain.append(snapshot)
+            chains[repo]=chain
+    result=[]
+    for repo,chain in chains.items():
+        for before,after in zip(chain,chain[1:]):
+            result.extend(w for w in windows(before,after) if w["repository"]==repo)
+    return result
+
+def automatic_pace(result,get=get_json,fetch=get_bytes):
+    try:
+        earlier,errors=prior_captures(get,fetch)
+        data=distinct_publication_windows(earlier+[result])
+        report=summarize({"windows":data})
+        report["history_errors"]=errors
+        report["authenticated_prior_captures"]=len(earlier)
+        report["distinct_publication_windows"]={repo:sum(w["repository"]==repo for w in data) for repo in WORKFLOWS}
+        report["measurement_limit"]="Observed publication windows only; not active academic time or causal proof. Same checkout never counts as a new window."
+        return report
+    except Exception as exc:
+        return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE","decision":"MEASURE","members":[],"pairs":[],"reason":str(exc) if isinstance(exc,ValueError) else "history unavailable","measurement_limit":"No authenticated comparable history; active time UNKNOWN."}
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--previous",type=Path,action="append",help="Independently verified capture; repeat in chronological order for comparable execution windows")
+    parser.add_argument("--history",action="store_true",help="Authenticate bounded prior coordinator observations and compare distinct producer checkouts")
     args=parser.parse_args()
+    need(not (args.history and args.previous),"select one history source")
     result=capture()
+    if args.history:
+        result["pace"]=automatic_pace(result)
     if args.previous:
         captures=[json.loads(path.read_text(encoding="utf-8")) for path in args.previous]+[result]
         data=history_windows(captures)
