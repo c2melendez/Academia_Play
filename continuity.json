@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "78b32f41e0e663d258d33e7c89fe8768260f0d16",
+  "repo_head_sha": "91dad79d77eba86876f9fa384fcb80d248de79ea",
   "last_observed_at": "2026-12-01T09:35:34Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -85,11 +85,13 @@
     "Contract run 46616564405 job 142535081319 completed: 591 tests, 10 failures (all MM110ManifestTests). M5 exact bank, limits, route recovery/coverage/exam, balanced shared exposure, and authentic HTTP prerequisite/accumulation tests all OK. Root causes: obsolete 28-ID assertion (d89ec17 fixes to 35) and 90 invalid SYMBOLIC variant representations; correct to existing ALGEBRAIC enum without altering schema/gates.",
     "CI 78b32f4 checkout PR merge 3f5746e37b791fc58d011c4240296139ba5c661a: contracts 46617479594 job 142538226663 591 OK incl. M5 oracle, inventory, prerequisite HTTP, route/coverage, shared exposure; Chromium 46617479798 job 142538227515 58 OK, M5_EXAM_AXE 21/0/0, M5 F29–F35 axe 24–26 checks, one color-contrast incomplete each, zero violations; PG 46617479544 job 142538226723 5 OK. Logs inspected. Compare curricular HEAD to tested merge: 17 transversal STEM/workflow/test files only, zero MM110/continuity/progress policy differences; no production deploy or curricular acceptance inferred.",
     "Local exact-source deterministic contrasts: git hash-object mm110_cartesian_checks.py = e742a870451861d610c0d496809423dd1604bffb equals HEAD blob; 6840 + 6400 = 13240 positive/negative/limit contrasts succeeded with only Verdict dataclass shim; distinct from full isolated-worker CI. M5 bank 105 unique operation+stimulus keys; not semantic originality certification.",
-    "Macro provider observation uni_macro 46617479594: dossier 10 proposed modules, 35 objectives/routes registered, approved denominator and accepted competencies UNKNOWN. Direct read of six revision receipts M0–M5 exact approval IDs match recorded revisions (M5 canonical hash recomputed). Manifest 646 variants, +105 since M4; M0–M5 IN_PROGRESS; M6–M9 unimplemented, no portfolio denominator. Main pace blob db64066301cec60c86ee3c2f7491994e821357d7 MEASURE empty reviewed-window projection; no accepted net/rate inferred."
+    "Macro provider observation uni_macro 46617479594: dossier 10 proposed modules, 35 objectives/routes registered, approved denominator and accepted competencies UNKNOWN. Direct read of six revision receipts M0–M5 exact approval IDs match recorded revisions (M5 canonical hash recomputed). Manifest 646 variants, +105 since M4; M0–M5 IN_PROGRESS; M6–M9 unimplemented, no portfolio denominator. Main pace blob db64066301cec60c86ee3c2f7491994e821357d7 MEASURE empty reviewed-window projection; no accepted net/rate inferred.",
+    "CI 3d8fd87: contract 46618364962 job 142541277775 591 OK; browser 46618364955 job 142541277650 58 OK, M5_EXAM_AXE 21/0/0, organizers 24–26 checks, color-contrast incomplete each, zero violations; PG 46618364913 job 142541277846 5 OK. Logs inspected; PR merge c24220e, checkout tree comparison pending. No curriculum acceptance.",
+    "Local direct oracle check 14 positives +14 wrong answers for added C2 bank; source git blob e742a870451861d610c0d496809423dd1604bffb matches repo, Verdict shim, not worker CI. pace.py main blob db64066301cec60c86ee3c2f7491994e821357d7 local identical, empty reviewed-window projection MEASURE. Comparison 3d8fd87...c24220e: 17 transversal files only; no curricular differences."
   ],
-  "next_action": "M5 F29–F35 functional implementation and full CI SUCCESS on 78b32f4 (591+58+5). Next prepare exact M6 functions design for human approval (M6–M9 remaining), while resolving manual accessibility, M1 reserved coverage, lab ADR and source/gate evidence. Do not claim institutional or curricular closure. Macro acceptance and pace UNKNOWN. Production/Supabase deferred.",
+  "next_action": "Verify current M5 CI: 119 items, 98 learning path, 21 reserved E, 35 subskills with two autonomous variants, 7 interactive organizers with equivalent tables, ADR M5; prediction F34 no case answer, aria-valuetext F35. Manifest 660 variants/35 families. Check detailed axe incomplete contrast, retain manual review; M6 design next, not approved. Macro acceptance/rate UNKNOWN, no deployment.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "78b32f41e0e663d258d33e7c89fe8768260f0d16"
+  "qa_ci_verified_sha": "3d8fd876ab246033df1c6fd96eb955e40eab9c20"
 }
