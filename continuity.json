@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "316bd07cdc44628b5fb7022891aecd2b36611aa3",
-  "last_observed_at": "2026-12-01T07:04:57Z",
+  "repo_head_sha": "6840b85e3f2df093d1803c1adead8ae0ba54fdc8",
+  "last_observed_at": "2026-12-01T07:23:29Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -63,11 +63,12 @@
     "CI da3f74bbc4be0e1704d6987925a796f1d1305adb checkout 8f9d78f19c85e2d0d0fafca8a514cbfc6f5ed718: 542 contratos 46564833160, 48 Chromium 46564833170, 5 PG 46564833167 SUCCESS; F21 axe 25/0/0, M3 examen axe 21/0/0; logs inspeccionados.",
     "CI PR23 ee4e07710fc546289f669a617f1a84cbe87682ae: contratos 552 OK run 46593675836 job 142457413661; logs inspeccionados (integración HTTP F22 y tres pruebas F22 OK). Browser 46593675935 y PostgreSQL 46593675929 SUCCESS proveedor, logs no inspeccionados. No se verificó árbol de checkout ni certificación curricular.",
     "APROBAR_DISEÑO 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752: instrucción directa 2026-11-30, revisión M4 persistida 12ff6c4f6b6de6c4022a9b4b5b1f1c0b00e3e8f6. F22 integrado con 15 ítems; F23 17 ítems y Store local, sin HTTP/UI todavía; F24 oráculo de combinación parcial. CI nuevo no observado.",
-    "CI f30facf: contracts 46595025163 job 142461866472 FAIL (558 tests, 1 error F23 test_local_progress; finish_exam omitted persisted step). Corrective commit 293bf33; verification pending. Chromium 46595025170 job 142461866099 49 OK, F22_AXE 25 passes, 1 incomplete color-contrast, 0 violations; PG 46595025054 SUCCESS provider. No new PASS for failed HEAD."
+    "CI f30facf: contracts 46595025163 job 142461866472 FAIL (558 tests, 1 error F23 test_local_progress; finish_exam omitted persisted step). Corrective commit 293bf33; verification pending. Chromium 46595025170 job 142461866099 49 OK, F22_AXE 25 passes, 1 incomplete color-contrast, 0 violations; PG 46595025054 SUCCESS provider. No new PASS for failed HEAD.",
+    "CI 71d747b: contracts 46597611216 job 142470547036 558 OK (F23 repair test ok); browser 46597611426 job 142470547351 50 OK (F22 axe 25/1 color-contrast/0, F23 24/1 color-contrast/0); PG 46597611276 SUCCESS provider. Logs contract/browser inspected; checkout tree equivalence not checked."
   ],
-  "next_action": "Verify CI of F23 integrated HEAD 316bd07 (fix 293bf33; API, prerequisite, navigation, browser tests). Resolve F22 axe color-contrast incomplete with manual review; do not mark G-A11Y PASS. Reconcile operational manifest; F24 oracle per-branch proof and bank/UI; F25–F28 pending. 458 nominal variants, 23 integrated families nominally, M4 2/7 implementation, curricular accepted denominator UNKNOWN. No deployment/Supabase.",
+  "next_action": "Verify CI F24 integrated HEAD 6840b85; correct any failures. F24 17 new items, proof of each branch, shared course and browser test; nominal 475 variants, 24 integrated families, M4 3/7 implementation, accepted macro UNKNOWN. Reconcile operational manifest and manual contrast. Continue F25 polynomial signs with exact factor completeness, then F26–F28. No deployment/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "ee4e07710fc546289f669a617f1a84cbe87682ae"
+  "qa_ci_verified_sha": "71d747b820a15d4336610cfd480e30ff5acafb03"
 }
