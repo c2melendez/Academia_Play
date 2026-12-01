@@ -58,6 +58,11 @@ class M8Browser(unittest.TestCase):
                             page.locator("#kind").select_option("2")
                             expect(page.locator("#representation-values")).to_contain_text("R sin")
                         elif n==58:
+                            expect(page.locator("#representation-values tr").filter(has_text="g(f(x))")).to_contain_text("3")
+                            expect(page.locator("#representation-values tr").filter(has_text="f(g(y))")).to_contain_text("7")
+                            page.locator("#y").focus();page.keyboard.press("ArrowLeft")
+                            expect(page.locator("#representation-values tr").filter(has_text="f(g(y))")).to_contain_text("6")
+                            expect(page.locator("#representation-values tr").filter(has_text="g(f(x))")).to_contain_text("3")
                             page.locator("#case").select_option("1")
                             expect(page.locator("#lab-result")).to_contain_text("Falla dominio")
                             expect(page.locator("#representation-values")).to_contain_text("fuera")
