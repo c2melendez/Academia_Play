@@ -101,3 +101,13 @@ class MM110ManifestTests(unittest.TestCase):
             self.assertEqual(set(a["mode_item_ids"]["practice_tutor"]),{i["id"] for i in pool if i["stage"] in ("A","B")})
             self.assertEqual(set(a["mode_item_ids"]["learning_path"]),{i["id"] for i in pool if i["stage"]!="E"})
         self.assertEqual([],validate_manifest(self.data))
+
+    def test_m5_inventory_and_separation(self):
+        from mm110_m5_assess import POOLS
+        for f,pool in POOLS.items():
+            a=next(a for a in self.data["activities"] if a["activity_id"]=="m5-"+f.lower()+"-pilot")
+            self.assertEqual({v["item_id"] for v in a["variants"]},{i["id"] for i in pool})
+            self.assertEqual(set(a["mode_item_ids"]["exam_preparation"]),{i["id"] for i in pool if i["stage"]=="E"})
+            self.assertEqual(set(a["mode_item_ids"]["practice_tutor"]),{i["id"] for i in pool if i["stage"] in ("A","B")})
+            self.assertEqual(set(a["mode_item_ids"]["learning_path"]),{i["id"] for i in pool if i["stage"]!="E"})
+        self.assertEqual([],validate_manifest(self.data))

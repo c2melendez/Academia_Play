@@ -54,10 +54,17 @@ STAGES=("A","B","C1","C2","T")
 RULE={"distinct_variant_families":2,"requires_transfer":True,"unassisted_required":True}
 
 class Store(SessionStore):
+    pools=POOLS
+    revision=REVISION
+    module_prefix="m4"
+    @staticmethod
+    def grade(item,solution,reason,step):return assess(item,solution,reason,step)
+    @property
+    def needs_step(self):return self.family!="F22"
     def __init__(self,path,family="F22"):
-        if family not in POOLS:raise ValueError("family")
-        self.family=family;self.bank=POOLS[family];self.index={i["id"]:i for i in self.bank}
-        self.table="m4_"+family.lower()+"_sessions"
+        if family not in self.pools:raise ValueError("family")
+        self.family=family;self.bank=self.pools[family];self.index={i["id"]:i for i in self.bank}
+        self.table=self.module_prefix+"_"+family.lower()+"_sessions"
         super().__init__(path)
         with closing(self.connect()) as db:
             db.execute(f"CREATE TABLE IF NOT EXISTS {self.table} (learner TEXT PRIMARY KEY,payload TEXT NOT NULL)")
@@ -67,8 +74,8 @@ class Store(SessionStore):
             db.execute("BEGIN IMMEDIATE")
             try:
                 row=db.execute(f"SELECT payload FROM {self.table} WHERE learner=?",(learner,)).fetchone()
-                s=json.loads(row[0]) if row else {"revision":REVISION,"attempts":{}}
-                if s["revision"]!=REVISION:raise ValueError("revision mismatch")
+                s=json.loads(row[0]) if row else {"revision":self.revision,"attempts":{}}
+                if s["revision"]!=self.revision:raise ValueError("revision mismatch")
                 if any(a.get("batch") and not a.get("reviewed") for a in s["attempts"].values()):raise ValueError("cumulative exam active")
                 result=fn(s)
                 db.execute(f"INSERT INTO {self.table} VALUES (?,?) ON CONFLICT(learner) DO UPDATE SET payload=excluded.payload",(learner,json.dumps(s,ensure_ascii=False)))
@@ -132,13 +139,13 @@ class Store(SessionStore):
         return self._run(u,run)
     def submit(self,u,key,solution,reason,step=None):
         if not all(isinstance(v,str) and len(v)<=256 for v in (solution,)) or type(reason) is not int or not 0<=reason<3:raise ValueError("answer")
-        if self.family in ("F23","F24","F25","F26","F27","F28") and (not isinstance(step,str) or len(step)>256):raise ValueError("step")
-        if self.family=="F22" and step is not None:raise ValueError("unexpected step")
+        if self.needs_step and (not isinstance(step,str) or len(step)>256):raise ValueError("step")
+        if not self.needs_step and step is not None:raise ValueError("unexpected step")
         def run(s):
             a=s["attempts"][key];pending=self._pending(s)
             if a.get("batch"):raise ValueError("cumulative exam only")
             if pending and pending[0]!=key:raise ValueError("active attempt boundary")
-            submission=[solution,reason] if self.family=="F22" else [solution,reason,step]
+            submission=[solution,reason] if not self.needs_step else [solution,reason,step]
             if "result" in a:
                 if a["submission"]!=submission:raise ValueError("conflicting replay")
                 return {"status":"RECORDED"} if a["mode"]=="exam" else dict(a["result"])
@@ -146,7 +153,7 @@ class Store(SessionStore):
                 # Defer even the oracle until explicit finish.
                 a.update(submission=submission,result={"status":"RECORDED"})
                 return {"status":"RECORDED"}
-            r=assess(a["item"],solution,a["order"][reason],step)
+            r=self.grade(a["item"],solution,a["order"][reason],step)
             if r["status"]!="ASSESSED":return r
             if a["mode"]!="route":
                 r["coverage_evidence"]=a["mode"]=="coverage" and r["accepted"]
@@ -162,7 +169,7 @@ class Store(SessionStore):
             if not a.get("reviewed"):
                 solution,reason,*rest=a["submission"]
                 step=rest[0] if rest else None
-                r=assess(a["item"],solution,a["order"][reason],step)
+                r=self.grade(a["item"],solution,a["order"][reason],step)
                 i=self.index[a["item"]]
                 a["result"]={**r,"eligible_evidence":False,"expected":i["expected"],"feedback":i["feedback"]}
                 a["reviewed"]=True

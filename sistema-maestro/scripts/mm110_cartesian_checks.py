@@ -56,8 +56,11 @@ def verify(op,stim,step,sol):
             ok=q(p)==v and z==("si" if v==l[2] else "no")
         elif op=="distance":
             a,b=map(lambda x:vec(x,2),parts);dx,dy=delta(a,b);sq=dx*dx+dy*dy
-            if z.startswith("sqrt(") and z.endswith(")"):
-                correct=q(z[5:-1])==sq
+            radical=re.fullmatch(r"(?:(\d+(?:/\d+)?)\*?)?sqrt\(([^()]+)\)",z)
+            if radical:
+                factor=q(radical.group(1)) if radical.group(1) else Q(1)
+                radicand=q(radical.group(2))
+                correct=radicand>=0 and factor*factor*radicand==sq
             else:
                 dist=q(z);correct=dist>=0 and dist*dist==sq
             ok=vec(p,3)==(dx,dy,sq) and correct

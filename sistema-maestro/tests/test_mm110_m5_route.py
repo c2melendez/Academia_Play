@@ -1,0 +1,62 @@
+"""M5 shared route/exam engine, independent answer fixtures and recovery."""
+import sys,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from mm110_m5_assess import POOLS,ALL_INDEX
+from mm110_m5_store import Store
+from mm110_m5_cumulative import Cumulative
+from test_mm110_m5_oracle import values
+def answer(s,u,a):
+    p,q,k=values(a);return s.submit(u,a["attempt_id"],q,k,p)
+def complete(stores,u):
+    for s in stores.values():
+        for _ in range(5):
+            a=s.start(u);r=answer(s,u,a);assert r.get("accepted"),r
+class M5Route(unittest.TestCase):
+    def test_each_family_recovery_coverage_exam(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"db.sqlite"
+            for f in POOLS:
+                s=Store(path,f)
+                a=s.start("u","tutor","A");self.assertFalse(answer(s,"u",a)["eligible_evidence"])
+                for _ in range(5):
+                    a=s.start("u");s=Store(path,f);self.assertEqual(a,s.start("u"))
+                    for key in ("expected","stimulus","correct_reason","feedback"):self.assertNotIn(key,a)
+                    self.assertTrue(answer(s,"u",a)["accepted"])
+                self.assertEqual(s.progress("u")["mastery"],"MASTERED")
+                while s.progress("u")["coverage"]["available"]:
+                    v=answer(s,"u",s.start("u","coverage"));self.assertTrue(v["coverage_evidence"]);self.assertFalse(v["eligible_evidence"])
+                self.assertEqual(s.progress("u")["coverage"]["missing"],[])
+                a=s.start("u","exam");self.assertEqual(answer(s,"u",a),{"status":"RECORDED"})
+                self.assertFalse(s.finish_exam("u",a["attempt_id"])["eligible_evidence"])
+                self.assertTrue(s.finish_exam("u",a["attempt_id"])["accepted"])
+    def test_balanced_shared_exposure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"db.sqlite";stores={f:Store(path,f) for f in POOLS};c=Cumulative(stores)
+            with self.assertRaises(ValueError):c.start("u")
+            complete(stores,"u")
+            a=stores["F29"].start("u","exam");used={a["id"]}
+            answer(stores["F29"],"u",a);stores["F29"].finish_exam("u",a["attempt_id"])
+            self.assertEqual(c.status("u")["balanced_remaining"],2)
+            for _ in range(2):
+                e=c.start("u");key=e["exam_id"]
+                self.assertEqual(Cumulative({f:Store(path,f) for f in POOLS}).active("u"),e)
+                with self.assertRaises(ValueError):c.finish("u",key)
+                with self.assertRaises(ValueError):stores["F29"].start("u","exam")
+                families=set()
+                with patch("mm110_m5_cumulative.assess",side_effect=AssertionError("early oracle")):
+                    while not e["ready_to_finish"]:
+                        a=e["current"];families.add(a["family"]);self.assertNotIn(a["id"],used);used.add(a["id"])
+                        self.assertNotIn("expected",a);p,q,k=values(a)
+                        v=c.submit("u",key,a["attempt_id"],p,q,k);self.assertEqual(set(v),{"status","exam"})
+                        self.assertEqual(v,c.submit("u",key,a["attempt_id"],p,q,k))
+                        with self.assertRaises(ValueError):c.submit("u",key,a["attempt_id"],p,"wrong",k)
+                        e=v["exam"]
+                self.assertEqual(families,set(POOLS))
+                v=c.finish("u",key);self.assertEqual(v["score"],7,v);self.assertEqual(v,c.finish("u",key))
+                self.assertTrue(all(not x["eligible_evidence"] for x in v["reviews"]))
+            self.assertEqual(c.status("u")["balanced_remaining"],0)
+            with self.assertRaises(ValueError):c.start("u")
+            self.assertIsNone(c.active("other"))
+            with self.assertRaises(KeyError):c.finish("other",key)

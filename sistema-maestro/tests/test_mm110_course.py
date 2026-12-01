@@ -42,6 +42,9 @@ class CourseTests(unittest.TestCase):
             self.req(path,{})
             self.assertEqual([token],[c.value for c in self.jar])
         state=self.req("/api/mm110/status")["modules"]
+        self.assertEqual(state["M5"]["access"],"LOCKED")
+        self.req("/api/f29/start",{},403)
+        self.req("/api/m5-exam/start",{},403)
         self.assertEqual(state["M1"]["access"],"LOCKED")
         self.assertEqual(state["M2"]["access"],"LOCKED")
         self.req("/api/m1/guided/start",{"family":"F03","item_id":"m1-f03-a-1"},403)
@@ -77,6 +80,8 @@ class CourseTests(unittest.TestCase):
             self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":answer,"reason_choice":reason})["accepted"])
         self.assertTrue(self.req("/api/f01/progress")["access_granted"])
         self.assertEqual(self.req("/api/mm110/status")["modules"]["M1"]["access"],"AVAILABLE")
+        self.assertEqual(self.req("/api/mm110/status")["modules"]["M5"]["access"],"AVAILABLE")
+        self.req("/api/f30/start",{},403)
         cases={i:a for i,a,_ in CASES}
         for f in FAMILIES:
             for stage,n,reason in (("a",1,0),("b",2,1),("c",3,2),("c",4,0),("t",5,1)):
@@ -300,6 +305,32 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(v["score"],7,v)
         self.assertTrue(all(not x["eligible_evidence"] for x in v["reviews"]))
         self.assertEqual(self.req("/api/m4-exam/finish",{"exam_id":key}),v)
+    def test_m5_real_prerequisite_and_accumulation(self):
+        self.req("/api/mm110/session",{},201)
+        for item,answer,reason in PRE+[TRANSFER[0][:3]]:
+            a=self.req("/api/f01/guided/start",{"item_id":item})
+            self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":answer,"reason_choice":reason})["accepted"])
+        from test_mm110_m5_oracle import values
+        for n in range(29,36):
+            f="f"+str(n)
+            for _ in range(5):
+                a=self.req("/api/"+f+"/start",{})
+                self.assertEqual(self.req("/api/mm110/status")["resume"],"/m5-"+f)
+                self.req("/api/f22/progress",expected=403)
+                p,q,k=values(a)
+                self.assertTrue(self.req("/api/"+f+"/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})["accepted"])
+        self.assertEqual(self.req("/api/mm110/status")["modules"]["M5"]["completed"],7)
+        e=self.req("/api/m5-exam/start",{});key=e["exam_id"]
+        self.assertEqual(self.req("/api/mm110/status")["resume"],"/m5-exam")
+        self.req("/api/f29/progress",expected=403)
+        self.req("/api/m5-exam/finish",{"exam_id":key},400)
+        while not e["ready_to_finish"]:
+            a=e["current"];p,q,k=values(a)
+            v=self.req("/api/m5-exam/submit",{"exam_id":key,"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})
+            self.assertEqual(set(v),{"status","exam"});e=v["exam"]
+        v=self.req("/api/m5-exam/finish",{"exam_id":key})
+        self.assertEqual(v["score"],7)
+        self.assertTrue(all(not x["eligible_evidence"] for x in v["reviews"]))
     def test_exam_barrier(self):
         self.req("/api/mm110/session",{},201)
         # Existing F01 exam is started by actual HTTP route.

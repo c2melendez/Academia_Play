@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "3fd5b528863430c1d4e646862a3bbd2c76fb2edb",
+  "repo_head_sha": "72db935bf0f8eb56c2ec2f21305ed077dc05ce7d",
   "last_observed_at": "2026-12-01T08:56:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -78,7 +78,7 @@
     "CI checkpoint 3fd5b52: 46612018500 contract, 46612018137 browser, 46612018495 PostgreSQL all SUCCESS provider, log counts not inspected.",
     "APROBAR_DISEÑO b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563: direct explicit instruction 2026-12-01, recomputed NFC/LF SHA-256 exact match, design blob e7ec1cedb094587cbcbed72f0571c5f2995471a8."
   ],
-  "next_action": "M5 F29–F35 exact oracle and 105 original bank candidates; verify isolated worker tests, integrate learning routes, organizers, individual and balanced exam, HTTP/course, manifest, regression. Candidate bank not accepted or yet part of inventory. No production/Supabase.",
+  "next_action": "Verify integrated F29–F35 M5 oracle/bank, route/coverage, seven organizers, HTTP prerequisite M0, cumulative exam and manifest; fix any failure. Inventory nominal 35 families/646 variants; 105 new M5 items (21 reserved E). M6–M9 pending exact designs; M0–M5 IN_PROGRESS; no certified numerator, rate UNKNOWN. No production/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

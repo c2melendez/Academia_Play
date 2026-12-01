@@ -1,0 +1,36 @@
+import os,sys,tempfile,threading,unittest
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
+from mm110_course_http import Server
+from test_mm110_m5_oracle import values
+class M5Organizers(unittest.TestCase):
+    def test_seven_organizers_and_tutor(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port)
+                    for n in range(29,36):
+                        page.goto(base+"/m5-f"+str(n));expect(page.locator("#tutor-a")).to_be_visible()
+                        expect(page.locator("#start")).to_be_hidden()
+                        page.locator("#prediction").fill("Mi predicción")
+                        page.locator("#predict").click();expect(page.locator("#manipulation")).to_be_visible()
+                        before=page.locator("#lab-result").inner_text()
+                        page.locator("#u").focus();page.keyboard.press("ArrowLeft")
+                        if n==34:page.locator("#case").select_option("3")
+                        expect(page.locator("#lab-result")).not_to_have_text(before)
+                        page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                        result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                        print("M5_F"+str(n)+"_AXE",len(result["passes"]),[x["id"] for x in result["incomplete"]],[x["id"] for x in result["violations"]],flush=True)
+                        self.assertEqual([],result["violations"])
+                        page.locator("#tutor-a").click();expect(page.locator("#stage")).to_contain_text("tutor")
+                        a=page.evaluate("async()=>await(await fetch('/api/f"+str(n)+"/active')).json()")
+                        p,q,k=values(a);page.locator("#step").fill(p);page.locator("#solution").fill(q)
+                        page.get_by_label(a["choices"][k],exact=True).check();page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        page.locator("#next").click();expect(page.locator("#tutor-a")).to_be_visible()
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)

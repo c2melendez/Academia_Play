@@ -26,7 +26,7 @@
     {
       "source_id": "swokowski-13",
       "kind": "TEXTBOOK",
-      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44; 2.1 pp.56–61 físicas 75–80; 2.3 pp.75–83 físicas 94–102; 2.5 pp.94–100 físicas 113–119; 2.2 pp.64–66 físicas 83–85; M4 §2.6–2.7 físicas 122–136 (impresas 103–117)",
+      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44; 2.1 pp.56–61 físicas 75–80; 2.3 pp.75–83 físicas 94–102; 2.5 pp.94–100 físicas 113–119; 2.2 pp.64–66 físicas 83–85; M4 §2.6–2.7 físicas 122–136 (impresas 103–117); M5 §3.1–3.3 físicas 145–148,153–158,167–178",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "fd7e66c407e92cf18ea05dbce53c8e51a0bf8b57520ca7353dd0842f8a2d4b1a",
       "inspected_pages": [
@@ -75,7 +75,29 @@
         133,
         134,
         135,
-        136
+        136,
+        145,
+        146,
+        147,
+        148,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178
       ],
       "verification": "OPENED"
     },
@@ -100,10 +122,26 @@
     {
       "source_id": "larson-8",
       "kind": "TEXTBOOK",
-      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833; A49–A51 físicas 859–861; A52–A55 físicas 862–865; A51 y A56 físicas 861,866; A57–A58 físicas 867–868; M4 A.6 físicas 873–882 (A63–A72)",
+      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833; A49–A51 físicas 859–861; A52–A55 físicas 862–865; A51 y A56 físicas 861,866; A57–A58 físicas 867–868; M4 A.6 físicas 873–882 (A63–A72); M5 §1.1–1.3 físicas 12,14–16,23–27,34–40",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
       "inspected_pages": [
+        12,
+        14,
+        15,
+        16,
+        23,
+        24,
+        25,
+        26,
+        27,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
         153,
         154,
         156,
@@ -181,7 +219,14 @@
         "mm110-f25",
         "mm110-f26",
         "mm110-f27",
-        "mm110-f28"
+        "mm110-f28",
+        "mm110-f29",
+        "mm110-f30",
+        "mm110-f31",
+        "mm110-f32",
+        "mm110-f33",
+        "mm110-f34",
+        "mm110-f35"
       ],
       "route_ids": [
         "mm110-f01-route",
@@ -211,7 +256,14 @@
         "mm110-f25-route",
         "mm110-f26-route",
         "mm110-f27-route",
-        "mm110-f28-route"
+        "mm110-f28-route",
+        "mm110-f29-route",
+        "mm110-f30-route",
+        "mm110-f31-route",
+        "mm110-f32-route",
+        "mm110-f33-route",
+        "mm110-f34-route",
+        "mm110-f35-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -971,6 +1023,195 @@
       "misconception_ids": [
         "m4-f28-error"
       ]
+    },
+    {
+      "objective_id": "mm110-f29",
+      "course_id": "unah-mm110",
+      "description": "Localizar pares, clasificar cuadrantes/ejes, reflejar y verificar pertenencia.",
+      "prerequisite_ids": [
+        "mm110-f01"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            12,
+            14
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            145,
+            146
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m5-f29-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f30",
+      "course_id": "unah-mm110",
+      "description": "Calcular distancia euclidiana exacta desde desplazamientos firmados.",
+      "prerequisite_ids": [
+        "mm110-f29"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            15,
+            16
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            147,
+            148
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m5-f30-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f31",
+      "course_id": "unah-mm110",
+      "description": "Hallar punto medio y reconstruir extremo mediante promedio y reflexión.",
+      "prerequisite_ids": [
+        "mm110-f30"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            15,
+            16
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            147,
+            148
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m5-f31-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f32",
+      "course_id": "unah-mm110",
+      "description": "Calcular pendiente exacta e interpretar horizontal, vertical y coincidencia de puntos.",
+      "prerequisite_ids": [
+        "mm110-f31"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            34,
+            35
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            167,
+            168
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m5-f32-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f33",
+      "course_id": "unah-mm110",
+      "description": "Construir rectas equivalentes, cortes y casos vertical/horizontal.",
+      "prerequisite_ids": [
+        "mm110-f32"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            36,
+            37
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            169,
+            170
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m5-f33-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f34",
+      "course_id": "unah-mm110",
+      "description": "Distinguir relaciones entre rectas y construir rectas o intersecciones determinadas.",
+      "prerequisite_ids": [
+        "mm110-f33"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            38,
+            39
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            171,
+            172
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m5-f34-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f35",
+      "course_id": "unah-mm110",
+      "description": "Modelar tasas lineales, intercepto, unidades, dominio y predicción.",
+      "prerequisite_ids": [
+        "mm110-f34"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            39,
+            40
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            176,
+            177
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m5-f35-error"
+      ]
     }
   ],
   "oracles": [
@@ -1196,6 +1437,19 @@
       "has_inconclusive": true,
       "domain_policy": "Modelos afines o de distancia con una o dos restricciones, dominio contextual y unidad explícitos, conteo entero acotado.",
       "tolerance_policy": "Exactitud racional y conjuntos canónicos; sin aproximación.",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m5-cartesian",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m5_oracle",
+        "test_mm110_m5_route"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "Racionales exactos acotados, rectas no degeneradas, distancias no negativas, dominio y unidades contextuales.",
+      "tolerance_policy": "Igualdad racional, raíces exactas por cuadrado, sin aproximación.",
       "runtime_isolation": "PROCESS_LIMITED"
     }
   ],
@@ -1529,6 +1783,83 @@
       "diagnostic_question": "¿El razonamiento conserva el conjunto de soluciones y las restricciones originales?",
       "remediation_strategy": "Traducir el problema antes de resolver, preservar unidades y dominio, ajustar extremos enteros exactos.",
       "verification_test_id": "test_mm110_m4_f28_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m5-f29-error",
+      "objective_ids": [
+        "mm110-f29"
+      ],
+      "hypothesis": "No distinguir las representaciones o restricciones propias de Coordenadas.",
+      "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+      "remediation_strategy": "El orden y los signos determinan ubicación; sustitución verifica pertenencia.",
+      "verification_test_id": "test_mm110_m5_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m5-f30-error",
+      "objective_ids": [
+        "mm110-f30"
+      ],
+      "hypothesis": "No distinguir las representaciones o restricciones propias de Distancia.",
+      "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+      "remediation_strategy": "Pitágoras y raíz principal; la distancia no es suma de desplazamientos.",
+      "verification_test_id": "test_mm110_m5_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m5-f31-error",
+      "objective_ids": [
+        "mm110-f31"
+      ],
+      "hypothesis": "No distinguir las representaciones o restricciones propias de Punto medio.",
+      "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+      "remediation_strategy": "Promediar por componente y conservar desplazamientos iguales.",
+      "verification_test_id": "test_mm110_m5_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m5-f32-error",
+      "objective_ids": [
+        "mm110-f32"
+      ],
+      "hypothesis": "No distinguir las representaciones o restricciones propias de Pendiente.",
+      "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+      "remediation_strategy": "Razón de cambios firmados; distinguir denominador cero y puntos coincidentes.",
+      "verification_test_id": "test_mm110_m5_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m5-f33-error",
+      "objective_ids": [
+        "mm110-f33"
+      ],
+      "hypothesis": "No distinguir las representaciones o restricciones propias de Ecuaciones de rectas.",
+      "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+      "remediation_strategy": "Proporcionalidad de todos los coeficientes; comprobar ambos puntos y casos de ejes.",
+      "verification_test_id": "test_mm110_m5_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m5-f34-error",
+      "objective_ids": [
+        "mm110-f34"
+      ],
+      "hypothesis": "No distinguir las representaciones o restricciones propias de Relaciones entre rectas.",
+      "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+      "remediation_strategy": "Normales proporcionales o producto escalar cero, con pertenencia y constantes.",
+      "verification_test_id": "test_mm110_m5_oracle",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m5-f35-error",
+      "objective_ids": [
+        "mm110-f35"
+      ],
+      "hypothesis": "No distinguir las representaciones o restricciones propias de Modelación lineal.",
+      "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+      "remediation_strategy": "Identificar tasa e intercepto, conservar unidades y dominio antes de predecir.",
+      "verification_test_id": "test_mm110_m5_oracle",
       "status": "HYPOTHESIS"
     }
   ],
@@ -7566,6 +7897,1259 @@
           "m4-f28-e-3"
         ]
       }
+    },
+    {
+      "activity_id": "m5-f29-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f29"
+      ],
+      "prerequisite_ids": [
+        "mm110-f01"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            12,
+            14
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            145,
+            146
+          ]
+        }
+      ],
+      "cognitive_operation": "Localizar pares, clasificar cuadrantes/ejes, reflejar y verificar pertenencia.",
+      "scenario": "Organizador cartesiano manipulable y práctica de Coordenadas.",
+      "expected_reasoning": "El orden y los signos determinan ubicación; sustitución verifica pertenencia.",
+      "oracle_id": "mm110-m5-cartesian",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m5-f29-error",
+          "rule": "El orden y los signos determinan ubicación; sustitución verifica pertenencia.",
+          "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+          "remediation": "El orden y los signos determinan ubicación; sustitución verifica pertenencia.",
+          "explanation": "El orden y los signos determinan ubicación; sustitución verifica pertenencia."
+        }
+      ],
+      "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
+      "transfer_variant_id": "m5-f29-t-1-variant",
+      "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m5-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m5-f29-a-variant",
+          "family": "guided",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-a"
+        },
+        {
+          "variant_id": "m5-f29-b-variant",
+          "family": "repair",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-b"
+        },
+        {
+          "variant_id": "m5-f29-c1-1-variant",
+          "family": "location",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c1-1"
+        },
+        {
+          "variant_id": "m5-f29-c1-2-variant",
+          "family": "location",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c1-2"
+        },
+        {
+          "variant_id": "m5-f29-c1-3-variant",
+          "family": "axes",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c1-3"
+        },
+        {
+          "variant_id": "m5-f29-c1-4-variant",
+          "family": "axes",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c1-4"
+        },
+        {
+          "variant_id": "m5-f29-c2-1-variant",
+          "family": "reflection",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c2-1"
+        },
+        {
+          "variant_id": "m5-f29-c2-2-variant",
+          "family": "reflection",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c2-2"
+        },
+        {
+          "variant_id": "m5-f29-c2-3-variant",
+          "family": "membership",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c2-3"
+        },
+        {
+          "variant_id": "m5-f29-c2-4-variant",
+          "family": "membership",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c2-4"
+        },
+        {
+          "variant_id": "m5-f29-t-1-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f29-t-1"
+        },
+        {
+          "variant_id": "m5-f29-t-2-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f29-t-2"
+        },
+        {
+          "variant_id": "m5-f29-e-1-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f29-e-1"
+        },
+        {
+          "variant_id": "m5-f29-e-2-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f29-e-2"
+        },
+        {
+          "variant_id": "m5-f29-e-3-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f29-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m5-f29-a",
+          "m5-f29-b",
+          "m5-f29-c1-1",
+          "m5-f29-c1-2",
+          "m5-f29-c1-3",
+          "m5-f29-c1-4",
+          "m5-f29-c2-1",
+          "m5-f29-c2-2",
+          "m5-f29-c2-3",
+          "m5-f29-c2-4",
+          "m5-f29-t-1",
+          "m5-f29-t-2"
+        ],
+        "practice_tutor": [
+          "m5-f29-a",
+          "m5-f29-b"
+        ],
+        "exam_preparation": [
+          "m5-f29-e-1",
+          "m5-f29-e-2",
+          "m5-f29-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m5-f30-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f30"
+      ],
+      "prerequisite_ids": [
+        "mm110-f29"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            15,
+            16
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            147,
+            148
+          ]
+        }
+      ],
+      "cognitive_operation": "Calcular distancia euclidiana exacta desde desplazamientos firmados.",
+      "scenario": "Organizador cartesiano manipulable y práctica de Distancia.",
+      "expected_reasoning": "Pitágoras y raíz principal; la distancia no es suma de desplazamientos.",
+      "oracle_id": "mm110-m5-cartesian",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m5-f30-error",
+          "rule": "Pitágoras y raíz principal; la distancia no es suma de desplazamientos.",
+          "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+          "remediation": "Pitágoras y raíz principal; la distancia no es suma de desplazamientos.",
+          "explanation": "Pitágoras y raíz principal; la distancia no es suma de desplazamientos."
+        }
+      ],
+      "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
+      "transfer_variant_id": "m5-f30-t-1-variant",
+      "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m5-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m5-f30-a-variant",
+          "family": "guided",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-a"
+        },
+        {
+          "variant_id": "m5-f30-b-variant",
+          "family": "repair",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-b"
+        },
+        {
+          "variant_id": "m5-f30-c1-1-variant",
+          "family": "integer",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c1-1"
+        },
+        {
+          "variant_id": "m5-f30-c1-2-variant",
+          "family": "integer",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c1-2"
+        },
+        {
+          "variant_id": "m5-f30-c1-3-variant",
+          "family": "signed",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c1-3"
+        },
+        {
+          "variant_id": "m5-f30-c1-4-variant",
+          "family": "signed",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c1-4"
+        },
+        {
+          "variant_id": "m5-f30-c2-1-variant",
+          "family": "radical",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c2-1"
+        },
+        {
+          "variant_id": "m5-f30-c2-2-variant",
+          "family": "radical",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c2-2"
+        },
+        {
+          "variant_id": "m5-f30-c2-3-variant",
+          "family": "fraction",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c2-3"
+        },
+        {
+          "variant_id": "m5-f30-c2-4-variant",
+          "family": "fraction",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c2-4"
+        },
+        {
+          "variant_id": "m5-f30-t-1-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f30-t-1"
+        },
+        {
+          "variant_id": "m5-f30-t-2-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f30-t-2"
+        },
+        {
+          "variant_id": "m5-f30-e-1-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f30-e-1"
+        },
+        {
+          "variant_id": "m5-f30-e-2-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f30-e-2"
+        },
+        {
+          "variant_id": "m5-f30-e-3-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f30-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m5-f30-a",
+          "m5-f30-b",
+          "m5-f30-c1-1",
+          "m5-f30-c1-2",
+          "m5-f30-c1-3",
+          "m5-f30-c1-4",
+          "m5-f30-c2-1",
+          "m5-f30-c2-2",
+          "m5-f30-c2-3",
+          "m5-f30-c2-4",
+          "m5-f30-t-1",
+          "m5-f30-t-2"
+        ],
+        "practice_tutor": [
+          "m5-f30-a",
+          "m5-f30-b"
+        ],
+        "exam_preparation": [
+          "m5-f30-e-1",
+          "m5-f30-e-2",
+          "m5-f30-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m5-f31-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f31"
+      ],
+      "prerequisite_ids": [
+        "mm110-f30"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            15,
+            16
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            147,
+            148
+          ]
+        }
+      ],
+      "cognitive_operation": "Hallar punto medio y reconstruir extremo mediante promedio y reflexión.",
+      "scenario": "Organizador cartesiano manipulable y práctica de Punto medio.",
+      "expected_reasoning": "Promediar por componente y conservar desplazamientos iguales.",
+      "oracle_id": "mm110-m5-cartesian",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m5-f31-error",
+          "rule": "Promediar por componente y conservar desplazamientos iguales.",
+          "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+          "remediation": "Promediar por componente y conservar desplazamientos iguales.",
+          "explanation": "Promediar por componente y conservar desplazamientos iguales."
+        }
+      ],
+      "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
+      "transfer_variant_id": "m5-f31-t-1-variant",
+      "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m5-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m5-f31-a-variant",
+          "family": "guided",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-a"
+        },
+        {
+          "variant_id": "m5-f31-b-variant",
+          "family": "repair",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-b"
+        },
+        {
+          "variant_id": "m5-f31-c1-1-variant",
+          "family": "midpoint",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c1-1"
+        },
+        {
+          "variant_id": "m5-f31-c1-2-variant",
+          "family": "midpoint",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c1-2"
+        },
+        {
+          "variant_id": "m5-f31-c1-3-variant",
+          "family": "fraction_mid",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c1-3"
+        },
+        {
+          "variant_id": "m5-f31-c1-4-variant",
+          "family": "fraction_mid",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c1-4"
+        },
+        {
+          "variant_id": "m5-f31-c2-1-variant",
+          "family": "endpoint",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c2-1"
+        },
+        {
+          "variant_id": "m5-f31-c2-2-variant",
+          "family": "endpoint",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c2-2"
+        },
+        {
+          "variant_id": "m5-f31-c2-3-variant",
+          "family": "fraction_end",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c2-3"
+        },
+        {
+          "variant_id": "m5-f31-c2-4-variant",
+          "family": "fraction_end",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c2-4"
+        },
+        {
+          "variant_id": "m5-f31-t-1-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f31-t-1"
+        },
+        {
+          "variant_id": "m5-f31-t-2-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f31-t-2"
+        },
+        {
+          "variant_id": "m5-f31-e-1-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f31-e-1"
+        },
+        {
+          "variant_id": "m5-f31-e-2-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f31-e-2"
+        },
+        {
+          "variant_id": "m5-f31-e-3-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f31-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m5-f31-a",
+          "m5-f31-b",
+          "m5-f31-c1-1",
+          "m5-f31-c1-2",
+          "m5-f31-c1-3",
+          "m5-f31-c1-4",
+          "m5-f31-c2-1",
+          "m5-f31-c2-2",
+          "m5-f31-c2-3",
+          "m5-f31-c2-4",
+          "m5-f31-t-1",
+          "m5-f31-t-2"
+        ],
+        "practice_tutor": [
+          "m5-f31-a",
+          "m5-f31-b"
+        ],
+        "exam_preparation": [
+          "m5-f31-e-1",
+          "m5-f31-e-2",
+          "m5-f31-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m5-f32-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f32"
+      ],
+      "prerequisite_ids": [
+        "mm110-f31"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            34,
+            35
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            167,
+            168
+          ]
+        }
+      ],
+      "cognitive_operation": "Calcular pendiente exacta e interpretar horizontal, vertical y coincidencia de puntos.",
+      "scenario": "Organizador cartesiano manipulable y práctica de Pendiente.",
+      "expected_reasoning": "Razón de cambios firmados; distinguir denominador cero y puntos coincidentes.",
+      "oracle_id": "mm110-m5-cartesian",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m5-f32-error",
+          "rule": "Razón de cambios firmados; distinguir denominador cero y puntos coincidentes.",
+          "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+          "remediation": "Razón de cambios firmados; distinguir denominador cero y puntos coincidentes.",
+          "explanation": "Razón de cambios firmados; distinguir denominador cero y puntos coincidentes."
+        }
+      ],
+      "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
+      "transfer_variant_id": "m5-f32-t-1-variant",
+      "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m5-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m5-f32-a-variant",
+          "family": "guided",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-a"
+        },
+        {
+          "variant_id": "m5-f32-b-variant",
+          "family": "repair",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-b"
+        },
+        {
+          "variant_id": "m5-f32-c1-1-variant",
+          "family": "positive",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c1-1"
+        },
+        {
+          "variant_id": "m5-f32-c1-2-variant",
+          "family": "positive",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c1-2"
+        },
+        {
+          "variant_id": "m5-f32-c1-3-variant",
+          "family": "negative",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c1-3"
+        },
+        {
+          "variant_id": "m5-f32-c1-4-variant",
+          "family": "negative",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c1-4"
+        },
+        {
+          "variant_id": "m5-f32-c2-1-variant",
+          "family": "horizontal",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c2-1"
+        },
+        {
+          "variant_id": "m5-f32-c2-2-variant",
+          "family": "horizontal",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c2-2"
+        },
+        {
+          "variant_id": "m5-f32-c2-3-variant",
+          "family": "vertical",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c2-3"
+        },
+        {
+          "variant_id": "m5-f32-c2-4-variant",
+          "family": "vertical",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c2-4"
+        },
+        {
+          "variant_id": "m5-f32-t-1-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f32-t-1"
+        },
+        {
+          "variant_id": "m5-f32-t-2-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f32-t-2"
+        },
+        {
+          "variant_id": "m5-f32-e-1-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f32-e-1"
+        },
+        {
+          "variant_id": "m5-f32-e-2-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f32-e-2"
+        },
+        {
+          "variant_id": "m5-f32-e-3-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f32-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m5-f32-a",
+          "m5-f32-b",
+          "m5-f32-c1-1",
+          "m5-f32-c1-2",
+          "m5-f32-c1-3",
+          "m5-f32-c1-4",
+          "m5-f32-c2-1",
+          "m5-f32-c2-2",
+          "m5-f32-c2-3",
+          "m5-f32-c2-4",
+          "m5-f32-t-1",
+          "m5-f32-t-2"
+        ],
+        "practice_tutor": [
+          "m5-f32-a",
+          "m5-f32-b"
+        ],
+        "exam_preparation": [
+          "m5-f32-e-1",
+          "m5-f32-e-2",
+          "m5-f32-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m5-f33-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f33"
+      ],
+      "prerequisite_ids": [
+        "mm110-f32"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            36,
+            37
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            169,
+            170
+          ]
+        }
+      ],
+      "cognitive_operation": "Construir rectas equivalentes, cortes y casos vertical/horizontal.",
+      "scenario": "Organizador cartesiano manipulable y práctica de Ecuaciones de rectas.",
+      "expected_reasoning": "Proporcionalidad de todos los coeficientes; comprobar ambos puntos y casos de ejes.",
+      "oracle_id": "mm110-m5-cartesian",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m5-f33-error",
+          "rule": "Proporcionalidad de todos los coeficientes; comprobar ambos puntos y casos de ejes.",
+          "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+          "remediation": "Proporcionalidad de todos los coeficientes; comprobar ambos puntos y casos de ejes.",
+          "explanation": "Proporcionalidad de todos los coeficientes; comprobar ambos puntos y casos de ejes."
+        }
+      ],
+      "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
+      "transfer_variant_id": "m5-f33-t-1-variant",
+      "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m5-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m5-f33-a-variant",
+          "family": "guided",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-a"
+        },
+        {
+          "variant_id": "m5-f33-b-variant",
+          "family": "repair",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-b"
+        },
+        {
+          "variant_id": "m5-f33-c1-1-variant",
+          "family": "points",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c1-1"
+        },
+        {
+          "variant_id": "m5-f33-c1-2-variant",
+          "family": "points",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c1-2"
+        },
+        {
+          "variant_id": "m5-f33-c1-3-variant",
+          "family": "slope",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c1-3"
+        },
+        {
+          "variant_id": "m5-f33-c1-4-variant",
+          "family": "slope",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c1-4"
+        },
+        {
+          "variant_id": "m5-f33-c2-1-variant",
+          "family": "cuts",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c2-1"
+        },
+        {
+          "variant_id": "m5-f33-c2-2-variant",
+          "family": "cuts",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c2-2"
+        },
+        {
+          "variant_id": "m5-f33-c2-3-variant",
+          "family": "cuts_axes",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c2-3"
+        },
+        {
+          "variant_id": "m5-f33-c2-4-variant",
+          "family": "cuts_axes",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c2-4"
+        },
+        {
+          "variant_id": "m5-f33-t-1-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f33-t-1"
+        },
+        {
+          "variant_id": "m5-f33-t-2-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f33-t-2"
+        },
+        {
+          "variant_id": "m5-f33-e-1-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f33-e-1"
+        },
+        {
+          "variant_id": "m5-f33-e-2-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f33-e-2"
+        },
+        {
+          "variant_id": "m5-f33-e-3-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f33-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m5-f33-a",
+          "m5-f33-b",
+          "m5-f33-c1-1",
+          "m5-f33-c1-2",
+          "m5-f33-c1-3",
+          "m5-f33-c1-4",
+          "m5-f33-c2-1",
+          "m5-f33-c2-2",
+          "m5-f33-c2-3",
+          "m5-f33-c2-4",
+          "m5-f33-t-1",
+          "m5-f33-t-2"
+        ],
+        "practice_tutor": [
+          "m5-f33-a",
+          "m5-f33-b"
+        ],
+        "exam_preparation": [
+          "m5-f33-e-1",
+          "m5-f33-e-2",
+          "m5-f33-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m5-f34-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f34"
+      ],
+      "prerequisite_ids": [
+        "mm110-f33"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            38,
+            39
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            171,
+            172
+          ]
+        }
+      ],
+      "cognitive_operation": "Distinguir relaciones entre rectas y construir rectas o intersecciones determinadas.",
+      "scenario": "Organizador cartesiano manipulable y práctica de Relaciones entre rectas.",
+      "expected_reasoning": "Normales proporcionales o producto escalar cero, con pertenencia y constantes.",
+      "oracle_id": "mm110-m5-cartesian",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m5-f34-error",
+          "rule": "Normales proporcionales o producto escalar cero, con pertenencia y constantes.",
+          "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+          "remediation": "Normales proporcionales o producto escalar cero, con pertenencia y constantes.",
+          "explanation": "Normales proporcionales o producto escalar cero, con pertenencia y constantes."
+        }
+      ],
+      "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
+      "transfer_variant_id": "m5-f34-t-1-variant",
+      "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m5-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m5-f34-a-variant",
+          "family": "guided",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-a"
+        },
+        {
+          "variant_id": "m5-f34-b-variant",
+          "family": "repair",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-b"
+        },
+        {
+          "variant_id": "m5-f34-c1-1-variant",
+          "family": "parallel",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c1-1"
+        },
+        {
+          "variant_id": "m5-f34-c1-2-variant",
+          "family": "parallel",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c1-2"
+        },
+        {
+          "variant_id": "m5-f34-c1-3-variant",
+          "family": "perpendicular",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c1-3"
+        },
+        {
+          "variant_id": "m5-f34-c1-4-variant",
+          "family": "perpendicular",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c1-4"
+        },
+        {
+          "variant_id": "m5-f34-c2-1-variant",
+          "family": "secant",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c2-1"
+        },
+        {
+          "variant_id": "m5-f34-c2-2-variant",
+          "family": "secant",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c2-2"
+        },
+        {
+          "variant_id": "m5-f34-c2-3-variant",
+          "family": "construct",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c2-3"
+        },
+        {
+          "variant_id": "m5-f34-c2-4-variant",
+          "family": "construct",
+          "representation": "SYMBOLIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c2-4"
+        },
+        {
+          "variant_id": "m5-f34-t-1-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f34-t-1"
+        },
+        {
+          "variant_id": "m5-f34-t-2-variant",
+          "family": "transfer",
+          "representation": "SYMBOLIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f34-t-2"
+        },
+        {
+          "variant_id": "m5-f34-e-1-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f34-e-1"
+        },
+        {
+          "variant_id": "m5-f34-e-2-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f34-e-2"
+        },
+        {
+          "variant_id": "m5-f34-e-3-variant",
+          "family": "exam",
+          "representation": "SYMBOLIC",
+          "role": "EXAM",
+          "item_id": "m5-f34-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m5-f34-a",
+          "m5-f34-b",
+          "m5-f34-c1-1",
+          "m5-f34-c1-2",
+          "m5-f34-c1-3",
+          "m5-f34-c1-4",
+          "m5-f34-c2-1",
+          "m5-f34-c2-2",
+          "m5-f34-c2-3",
+          "m5-f34-c2-4",
+          "m5-f34-t-1",
+          "m5-f34-t-2"
+        ],
+        "practice_tutor": [
+          "m5-f34-a",
+          "m5-f34-b"
+        ],
+        "exam_preparation": [
+          "m5-f34-e-1",
+          "m5-f34-e-2",
+          "m5-f34-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m5-f35-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f35"
+      ],
+      "prerequisite_ids": [
+        "mm110-f34"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            39,
+            40
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            176,
+            177
+          ]
+        }
+      ],
+      "cognitive_operation": "Modelar tasas lineales, intercepto, unidades, dominio y predicción.",
+      "scenario": "Organizador cartesiano manipulable y práctica de Modelación lineal.",
+      "expected_reasoning": "Identificar tasa e intercepto, conservar unidades y dominio antes de predecir.",
+      "oracle_id": "mm110-m5-cartesian",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m5-f35-error",
+          "rule": "Identificar tasa e intercepto, conservar unidades y dominio antes de predecir.",
+          "diagnostic_question": "¿Qué relación matemática conserva el procedimiento?",
+          "remediation": "Identificar tasa e intercepto, conservar unidades y dominio antes de predecir.",
+          "explanation": "Identificar tasa e intercepto, conservar unidades y dominio antes de predecir."
+        }
+      ],
+      "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
+      "transfer_variant_id": "m5-f35-t-1-variant",
+      "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m5-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m5-f35-a-variant",
+          "family": "guided",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-a"
+        },
+        {
+          "variant_id": "m5-f35-b-variant",
+          "family": "repair",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-b"
+        },
+        {
+          "variant_id": "m5-f35-c1-1-variant",
+          "family": "increase",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c1-1"
+        },
+        {
+          "variant_id": "m5-f35-c1-2-variant",
+          "family": "increase",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c1-2"
+        },
+        {
+          "variant_id": "m5-f35-c1-3-variant",
+          "family": "decrease",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c1-3"
+        },
+        {
+          "variant_id": "m5-f35-c1-4-variant",
+          "family": "decrease",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c1-4"
+        },
+        {
+          "variant_id": "m5-f35-c2-1-variant",
+          "family": "fraction",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c2-1"
+        },
+        {
+          "variant_id": "m5-f35-c2-2-variant",
+          "family": "fraction",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c2-2"
+        },
+        {
+          "variant_id": "m5-f35-c2-3-variant",
+          "family": "domain",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c2-3"
+        },
+        {
+          "variant_id": "m5-f35-c2-4-variant",
+          "family": "domain",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c2-4"
+        },
+        {
+          "variant_id": "m5-f35-t-1-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m5-f35-t-1"
+        },
+        {
+          "variant_id": "m5-f35-t-2-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m5-f35-t-2"
+        },
+        {
+          "variant_id": "m5-f35-e-1-variant",
+          "family": "exam",
+          "representation": "VERBAL",
+          "role": "EXAM",
+          "item_id": "m5-f35-e-1"
+        },
+        {
+          "variant_id": "m5-f35-e-2-variant",
+          "family": "exam",
+          "representation": "VERBAL",
+          "role": "EXAM",
+          "item_id": "m5-f35-e-2"
+        },
+        {
+          "variant_id": "m5-f35-e-3-variant",
+          "family": "exam",
+          "representation": "VERBAL",
+          "role": "EXAM",
+          "item_id": "m5-f35-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m5-f35-a",
+          "m5-f35-b",
+          "m5-f35-c1-1",
+          "m5-f35-c1-2",
+          "m5-f35-c1-3",
+          "m5-f35-c1-4",
+          "m5-f35-c2-1",
+          "m5-f35-c2-2",
+          "m5-f35-c2-3",
+          "m5-f35-c2-4",
+          "m5-f35-t-1",
+          "m5-f35-t-2"
+        ],
+        "practice_tutor": [
+          "m5-f35-a",
+          "m5-f35-b"
+        ],
+        "exam_preparation": [
+          "m5-f35-e-1",
+          "m5-f35-e-2",
+          "m5-f35-e-3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -7716,6 +9300,30 @@
         "test_mm110_course",
         "test_mm110_m4_cumulative",
         "test_m4_cumulative_browser"
+      ],
+      "status": "IN_PROGRESS"
+    },
+    {
+      "module_id": "M5",
+      "course_id": "unah-mm110",
+      "objective_ids": [
+        "mm110-f29",
+        "mm110-f30",
+        "mm110-f31",
+        "mm110-f32",
+        "mm110-f33",
+        "mm110-f34",
+        "mm110-f35"
+      ],
+      "depends_on": [
+        "M0"
+      ],
+      "acceptance_test_ids": [
+        "test_mm110_m5_oracle",
+        "test_mm110_m5_route",
+        "test_mm110_course",
+        "test_m5_organizers_browser",
+        "test_m5_cumulative_browser"
       ],
       "status": "IN_PROGRESS"
     }
@@ -8103,6 +9711,104 @@
       "route_id": "mm110-f28-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f28",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f29-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f29",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f30-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f30",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f31-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f31",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f32-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f32",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f33-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f33",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f34-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f34",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f35-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f35",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,
