@@ -97,6 +97,21 @@ def verify_dynamic_preflight(report,raw_inventory):
     need(all(memberships.values()) and sum(map(len,memberships.values()))==len(inventory) and set.union(*memberships.values())==set(inventory),"dynamic partition coverage mismatch")
     return inventory,memberships
 
+def verify_dynamic_shard(name, report, preflight, inventory, members):
+    """Verify a successful native partition, not its acceptance or reuse."""
+    need(report.get("schema")==2 and report.get("shard")==name
+         and report.get("identity")==preflight["identity"]
+         and type(report.get("exit_code")) is int and report["exit_code"]==0
+         and report.get("preflight_inventory_sha256")==preflight["inventory_sha256"]
+         and report.get("patterns")==preflight["partitions"][name], "dynamic shard identity mismatch")
+    rows=report["inventory"]
+    need(set(rows)==set(inventory) and members and members<=set(rows),"dynamic shard inventory mismatch")
+    own={k:rows[k] for k in members}
+    need(set(own.values())<=TERMINAL,"dynamic shard incomplete")
+    need(all(v=="not checked" for k,v in rows.items() if k not in members),"dynamic shard out-of-scope execution")
+    return own
+
+
 def verify_dynamic_aggregate(report,preflight,inventory,memberships):
     need(report.get("schema")==2 and report.get("status")=="EXECUTION_COMPLETE_NOT_ACCEPTANCE"
          and report.get("acceptance")=="REVIEW_REQUIRED" and report.get("baseline_comparable") is None
@@ -163,10 +178,33 @@ def observe_dynamic_campaign(r,pr,jobs,g,f):
                                       for s,ids in memberships.items()},
                   provider_successful_shards=sum(j["conclusion"]=="success" for j in shard_jobs.values()),
                   verified_completed_mutants=None,aggregate_verified=False)
+    # A failed aggregate does not erase authentic successful partition receipts.
+    # Verify each separately; unavailable or contradictory evidence stays pending.
+    verified={}; receipts={}; errors={}
+    for name,members in sorted(memberships.items()):
+        job=shard_jobs.get(name)
+        if not job or job["conclusion"]!="success":
+            continue
+        try:
+            data,_,receipt=retrieve("s19-backend-shard-"+name,job,"shard.json")
+            own=verify_dynamic_shard(name,data,preflight,inventory,members)
+            need(not set(verified)&set(own),"overlapping verified shards")
+            verified.update(own)
+            receipts[name]={**receipt,"selected":len(own),"counts":dict(Counter(own.values())),
+                            "ids_sha256":digest_ids(own)}
+        except Exception as exc:
+            errors[name]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+    result.update(verified_shards=receipts,shard_receipt_errors=errors,
+                  verified_completed_mutants=len(verified),
+                  verified_terminal_counts=dict(Counter(verified.values())),
+                  unverified_mutants=len(inventory)-len(verified),
+                  pending_partitions=sorted(set(memberships)-set(receipts)))
     aggregate=jobs.get("plus-backend-mutmut")
     if aggregate and aggregate["conclusion"]=="success":
-        need(set(shard_jobs)==set(memberships) and all(j["conclusion"]=="success" for j in shard_jobs.values()),"aggregate lacks all successful shards")
+        need(set(receipts)==set(memberships) and set(verified)==set(inventory),
+             "aggregate lacks independently verified shard receipts")
         data,_,receipt=retrieve("s19-plus-backend-mutmut",aggregate,"aggregate.json")
+        need(data["mutants"]==verified,"aggregate disagrees with shard receipts")
         result.update(verify_dynamic_aggregate(data,preflight,inventory,memberships),aggregate_verified=True,aggregate_receipt=receipt,
                       verified_completed_mutants=len(inventory),decision="REVIEW")
     need(g(f"pulls/{PR}")["head"]["sha"]==head,"S19 PR moved during observation")

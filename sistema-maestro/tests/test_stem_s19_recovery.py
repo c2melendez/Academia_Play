@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from s19_recovery import PATTERNS,residual_plan,digest_ids,verify_dynamic_preflight,verify_dynamic_aggregate,observe_dynamic_campaign
+from s19_recovery import PATTERNS,residual_plan,digest_ids,verify_dynamic_preflight,verify_dynamic_aggregate,observe_dynamic_campaign,verify_dynamic_shard
 
 class RecoveryTests(unittest.TestCase):
     def fixture(self):
@@ -82,3 +82,27 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(row["decision"],"WAIT")
         self.assertEqual(row["status"],"CURRENT_CAMPAIGN_PENDING")
         self.assertFalse(row["historical_reuse_authorized"])
+
+    def test_dynamic_shard_receipt_requires_exact_identity_and_terminal_scope(self):
+        p,raw=self.dynamic_fixture()
+        universe,parts=verify_dynamic_preflight(p,raw)
+        name="parsing-01"
+        row={"schema":2,"shard":name,"identity":dict(p["identity"]),"exit_code":0,
+             "preflight_inventory_sha256":p["inventory_sha256"],"patterns":p["partitions"][name],
+             "inventory":{k:"survived" if k in parts[name] else "not checked" for k in universe}}
+        self.assertEqual(verify_dynamic_shard(name,row,p,universe,parts[name]),
+                         {k:"survived" for k in parts[name]})
+        from copy import deepcopy
+        outside=next(k for k in universe if k not in parts[name])
+        inside=next(iter(parts[name]))
+        for alter in (lambda r:r.update(exit_code=137),
+                      lambda r:r.update(exit_code=False),
+                      lambda r:r.update(preflight_inventory_sha256="c"*64),
+                      lambda r:r["identity"].update(checkout="c"*40),
+                      lambda r:r.update(patterns=[]),
+                      lambda r:r["inventory"].update({inside:"not checked"}),
+                      lambda r:r["inventory"].update({outside:"killed"}),
+                      lambda r:r["inventory"].pop(outside)):
+            damaged=deepcopy(row);alter(damaged)
+            with self.subTest(alter=alter),self.assertRaises(ValueError):
+                verify_dynamic_shard(name,damaged,p,universe,parts[name])
