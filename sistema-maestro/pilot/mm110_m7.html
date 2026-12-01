@@ -26,7 +26,7 @@ result="Asíntotas x="+h+", y="+quo+"; lados "+left+" / "+right;
 data=[["Cociente",quo],["Tipo",slope?"oblicua":"horizontal"],["Polo",h],["Orden",m],["Izquierda",left],["Derecha",right]];
 contrast="La paridad del orden y el signo local determinan los lados. El cociente determina la asíntota recta, horizontal u oblicua."}
 if(n===6){let a=v("u"),b=v("v"),s=v("k");fn=x=>s*(x-b)/(x*x-a*a);opts={excluded:[-a,a],holes:b===a?[[a,s/(2*a)]]:b===-a?[[-a,-s/(2*a)]]:[],asym:[0,0]};let crosses=Math.abs(b)!==a;result=crosses?"Cruza y=0 en x="+b:"x="+b+" excluido; no cruza y=0";data=[["Dominio","R sin "+(-a)+", "+a],["Asíntota horizontal","y=0"],["Cero del numerador",b],["Corte permitido",crosses?b:"ninguno"],["Exclusiones removibles",opts.holes.length?b:"ninguna"]];contrast="No conectar ramas a través de polos o huecos. El cruce exige numerador cero y dominio válido."}
-if(n===7){let mode=v("case"),bound=v("u"),fixed=v("v");if(mode===0){let lower=Math.min(v("lower"),bound-1),closed=v("closed")===1,vertex=bound/2,x=Math.max(vertex,lower),attained=closed||x>lower;
+if(n===7){let mode=v("case"),bound=v("u"),fixed=v("v");if(mode===0){$("lower").max=String(bound-1);let lower=v("lower"),closed=v("closed")===1,vertex=bound/2,x=Math.max(vertex,lower),attained=closed||x>lower;
 fn=x=>x*(bound-x);
 opts={domain:[lower,bound],span:Math.max(5,bound),vertical:Math.max(8,bound*bound/4+2),openBoundary:closed?[]:[lower],marks:[[lower,fn(lower),closed],[bound,0],[x,fn(x),attained]]};
 result=attained?"Área máxima "+fn(x)+" m² en x="+x+" m":"No hay máximo alcanzado; cota superior "+fn(x)+" m²";
