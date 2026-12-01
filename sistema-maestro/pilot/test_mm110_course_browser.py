@@ -289,6 +289,39 @@ class CourseBrowser(unittest.TestCase):
             finally:
                 server.shutdown();thread.join(timeout=5)
 
+    def test_direct_probe_logarithm_recovery_mobile(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url)
+                    expect(page.locator("#support")).to_be_visible()
+                    page.locator("#support-target").select_option("F62")
+                    edge=page.locator("#support-list li").filter(has_text="Logaritmo de potencia reconocible")
+                    edge.get_by_role("link").click()
+                    expect(page.locator("#group")).to_have_value("F62")
+                    expect(page.locator("#group option")).to_have_count(67)
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("3")
+                    page.get_by_label("log_a(b) es el exponente k tal que a^k=b, con base válida.",exact=True).check()
+                    page.get_by_role("button",name="Comprobar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Revisa el fundamento")
+                    page.locator("#next").click()
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("3")
+                    page.get_by_label("log_a(b) es el exponente k tal que a^k=b, con base válida.",exact=True).check()
+                    page.get_by_role("button",name="Comprobar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Respuesta aceptada")
+                    page.locator("#next").click()
+                    expect(page.locator("#components")).to_contain_text("Observada sin ayuda")
+                    expect(page.locator("#start")).to_be_hidden()
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_direct_probe_recovery_mobile_and_no_credit(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

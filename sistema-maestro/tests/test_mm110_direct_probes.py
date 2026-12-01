@@ -60,6 +60,100 @@ FIXTURES={
   "probe-f64-log-domain-1": "no",
   "probe-f64-log-domain-2": "si"
 }
+FIXTURES.update({
+  "probe-f01-foundation-1": "-21",
+  "probe-f01-foundation-2": "-30",
+  "probe-f03-foundation-1": "9",
+  "probe-f03-foundation-2": "-7",
+  "probe-f05-foundation-1": "24",
+  "probe-f05-foundation-2": "-36",
+  "probe-f06-foundation-1": "4",
+  "probe-f06-foundation-2": "-3",
+  "probe-f10-foundation-1": "5",
+  "probe-f10-foundation-2": "6",
+  "probe-f11-foundation-1": "2/3",
+  "probe-f11-foundation-2": "-3/16",
+  "probe-f13-foundation-1": "8",
+  "probe-f13-foundation-2": "4",
+  "probe-f16-foundation-1": "9",
+  "probe-f16-foundation-2": "-44",
+  "probe-f17-foundation-1": "-7",
+  "probe-f17-foundation-2": "3",
+  "probe-f18-foundation-1": "0",
+  "probe-f18-foundation-2": "0",
+  "probe-f19-foundation-1": "14",
+  "probe-f19-foundation-2": "18",
+  "probe-f21-foundation-1": "11",
+  "probe-f21-foundation-2": "13",
+  "probe-f23-foundation-1": "6",
+  "probe-f23-foundation-2": "-5",
+  "probe-f24-foundation-1": "2",
+  "probe-f24-foundation-2": "-1",
+  "probe-f26-foundation-1": "-1",
+  "probe-f26-foundation-2": "1",
+  "probe-f27-foundation-1": "-3",
+  "probe-f27-foundation-2": "-3",
+  "probe-f28-foundation-1": "11",
+  "probe-f28-foundation-2": "9",
+  "probe-f33-foundation-1": "7",
+  "probe-f33-foundation-2": "-5",
+  "probe-f35-foundation-1": "4",
+  "probe-f35-foundation-2": "-6",
+  "probe-f37-foundation-1": "4",
+  "probe-f37-foundation-2": "10",
+  "probe-f38-foundation-1": "7",
+  "probe-f38-foundation-2": "-4",
+  "probe-f39-foundation-1": "4",
+  "probe-f39-foundation-2": "-5",
+  "probe-f40-foundation-1": "-2",
+  "probe-f40-foundation-2": "5/2",
+  "probe-f42-foundation-1": "5",
+  "probe-f42-foundation-2": "-6",
+  "probe-f43-foundation-1": "13",
+  "probe-f43-foundation-2": "-6",
+  "probe-f44-foundation-1": "11",
+  "probe-f44-foundation-2": "7",
+  "probe-f45-foundation-1": "6",
+  "probe-f45-foundation-2": "9",
+  "probe-f46-foundation-1": "4",
+  "probe-f46-foundation-2": "5",
+  "probe-f47-foundation-1": "1",
+  "probe-f47-foundation-2": "-1",
+  "probe-f48-foundation-1": "5/2",
+  "probe-f48-foundation-2": "2",
+  "probe-f49-foundation-1": "7/2",
+  "probe-f49-foundation-2": "-4/5",
+  "probe-f50-foundation-1": "4",
+  "probe-f50-foundation-2": "-5",
+  "probe-f51-foundation-1": "13",
+  "probe-f51-foundation-2": "162",
+  "probe-f52-foundation-1": "8",
+  "probe-f52-foundation-2": "12",
+  "probe-f53-foundation-1": "-24",
+  "probe-f53-foundation-2": "44",
+  "probe-f54-foundation-1": "1",
+  "probe-f54-foundation-2": "-1",
+  "probe-f56-foundation-1": "-8",
+  "probe-f56-foundation-2": "5",
+  "probe-f57-foundation-1": "5",
+  "probe-f57-foundation-2": "-4",
+  "probe-f58-foundation-1": "-4",
+  "probe-f58-foundation-2": "12",
+  "probe-f59-foundation-1": "12",
+  "probe-f59-foundation-2": "16",
+  "probe-f61-foundation-1": "-5",
+  "probe-f61-foundation-2": "5",
+  "probe-f62-foundation-1": "-3",
+  "probe-f62-foundation-2": "3",
+  "probe-f63-foundation-1": "4",
+  "probe-f63-foundation-2": "3",
+  "probe-f65-foundation-1": "2",
+  "probe-f65-foundation-2": "2",
+  "probe-f66-foundation-1": "-7",
+  "probe-f66-foundation-2": "-5",
+  "probe-f67-foundation-1": "60",
+  "probe-f67-foundation-2": "18"
+})
 class DirectProbes(unittest.TestCase):
     def test_approved_trace_and_separate_inventory(self):
         root=Path(__file__).resolve().parents[1]/"docs/mm110"
@@ -69,17 +163,24 @@ class DirectProbes(unittest.TestCase):
         rows={f["objective_id"]:f for f in trace["families"]}
         refs={e["probe_group"]:t for t in support["targets"] for e in t["supports"] if e.get("probe_group")}
         self.assertEqual(set(GROUPS),set(refs))
-        self.assertEqual(27,sum(len(g["components"]) for g in GROUPS.values()))
+        self.assertEqual(73,sum(len(g["components"]) for g in GROUPS.values()))
         for g in GROUPS.values():
             self.assertEqual(g["objective"],refs[g["id"]]["design_objective"])
             self.assertIn(g["design_anchor"],rows[g["objective"]]["design_requirements"])
             for c in g["components"]:self.assertEqual(2,len(c["items"]))
+        self.assertEqual({g["objective"] for g in GROUPS.values()},{r["objective_id"] for r in manifest["routes"]})
+        oracle=next(o for o in manifest["oracles"] if o["oracle_id"]=="mm110-direct-foundation-exact")
+        self.assertIn("test_mm110_direct_probes",oracle["fixture_ids"])
+        for r in manifest["routes"]:
+            self.assertEqual(oracle["oracle_id"],r["diagnostic_oracle_id"])
+            self.assertEqual("MASTERY",r["unlock_policy"])
+            self.assertFalse(r["diagnostic_evidence_required"])
         self.assertFalse(set(INDEX)&{v["item_id"] for a in manifest["activities"] for v in a["variants"]})
 
     def test_all_independent_answers_and_rationale(self):
         self.assertEqual(set(FIXTURES),set(INDEX))
-        self.assertEqual(21,len(GROUPS))
-        self.assertEqual(54,len(INDEX))
+        self.assertEqual(67,len(GROUPS))
+        self.assertEqual(146,len(INDEX))
         self.assertEqual(len(INDEX),len({i["prompt"] for i in INDEX.values()}))
         for key,answer in FIXTURES.items():
             with self.subTest(key=key):
@@ -91,6 +192,27 @@ class DirectProbes(unittest.TestCase):
                 self.assertFalse(grade(i,wrong,0)["accepted"])
                 self.assertFalse(grade(i,answer,0)["eligible_evidence"])
                 self.assertEqual("INVALID_INPUT",grade(i,"__import__('os')",0)["status"])
+    def test_invalid_authored_stimulus_is_inconclusive(self):
+        for expr in (["/",1,0],["log_power",1,3],["interval","[0,1]"],["unknown",2,3]):
+            result=grade({"operation":"exact_expr","args":[expr]},"1",0)
+            self.assertEqual("INCONCLUSIVE",result["status"])
+            self.assertFalse(result["eligible_evidence"])
+
+    def test_all_new_groups_recovery_without_credit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Store(Path(tmp)/"probes.sqlite")
+            for f in GROUPS:
+                if GROUPS[f]["components"][0]["id"]!="foundation":continue
+                with self.subTest(f=f):
+                    a=s.start("u",f)
+                    self.assertFalse(s.submit("u",a["attempt_id"],FIXTURES[a["id"]],a["choices"].index(INDEX[a["id"]]["choices"][1]))["accepted"])
+                    self.assertEqual("REVIEW_AFTER_ATTEMPT",s.report("u")[f]["state"])
+                    b=s.start("u",f);self.assertNotEqual(a["id"],b["id"])
+                    result=s.submit("u",b["attempt_id"],FIXTURES[b["id"]],b["choices"].index(INDEX[b["id"]]["choices"][0]))
+                    self.assertTrue(result["accepted"]);self.assertFalse(result["eligible_evidence"])
+                    self.assertEqual("OBSERVED",s.report("u")[f]["state"])
+                    self.assertEqual("NOT_OBSERVED",s.report("other")[f]["state"])
+
     def test_fresh_recovery_isolation_and_compound_completion(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"probes.sqlite";s=Store(path)

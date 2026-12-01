@@ -25,6 +25,12 @@
           "source": "F01",
           "skill": "foundation-prediction",
           "label": "Predicción distributiva"
+        },
+        {
+          "source": "F01",
+          "skill": null,
+          "label": "Signos y distributividad",
+          "probe_group": "F01"
         }
       ],
       "module_id": "M0",
@@ -75,6 +81,12 @@
           "source": "F02",
           "skill": "Grado tras reducción",
           "label": "Reducción previa como apoyo para reconocer términos semejantes"
+        },
+        {
+          "source": "F03",
+          "skill": null,
+          "label": "Restar términos semejantes",
+          "probe_group": "F03"
         }
       ],
       "module_id": "M1",
@@ -130,6 +142,12 @@
           "source": "F04",
           "skill": "Producto de binomios",
           "label": "Multiplicar binomios"
+        },
+        {
+          "source": "F05",
+          "skill": null,
+          "label": "Término doble del binomio",
+          "probe_group": "F05"
         }
       ],
       "module_id": "M1",
@@ -157,6 +175,12 @@
           "source": "F05",
           "skill": "Producto de conjugados",
           "label": "Identidades útiles"
+        },
+        {
+          "source": "F06",
+          "skill": null,
+          "label": "Invertir producto",
+          "probe_group": "F06"
         }
       ],
       "module_id": "M1",
@@ -283,6 +307,12 @@
           "source": "F09",
           "skill": "Producto y exclusiones",
           "label": "Operaciones racionales"
+        },
+        {
+          "source": "F10",
+          "skill": null,
+          "label": "Máximo exponente en denominador común",
+          "probe_group": "F10"
         }
       ],
       "module_id": "M2",
@@ -310,6 +340,12 @@
           "source": "F10",
           "skill": "Resta con denominadores distintos",
           "label": "Combinar fracciones internas"
+        },
+        {
+          "source": "F11",
+          "skill": null,
+          "label": "Dividir fracciones",
+          "probe_group": "F11"
         }
       ],
       "module_id": "M2",
@@ -360,6 +396,12 @@
           "source": "F12",
           "skill": "Radicales semejantes cuadrados",
           "label": "Radicales semejantes"
+        },
+        {
+          "source": "F13",
+          "skill": null,
+          "label": "Producto de conjugados",
+          "probe_group": "F13"
         }
       ],
       "module_id": "M2",
@@ -438,6 +480,12 @@
           "source": "F12",
           "skill": "Radicales semejantes cuadrados",
           "label": "Simplificación radical"
+        },
+        {
+          "source": "F16",
+          "skill": null,
+          "label": "Discriminante cuadrático",
+          "probe_group": "F16"
         }
       ],
       "module_id": "M3",
@@ -465,6 +513,12 @@
           "source": "F11",
           "skill": "Cero del divisor con x",
           "label": "Excluir ceros del divisor"
+        },
+        {
+          "source": "F17",
+          "skill": null,
+          "label": "Denominador original",
+          "probe_group": "F17"
         }
       ],
       "module_id": "M3",
@@ -492,6 +546,12 @@
           "source": "F15",
           "skill": "Extraer dos raíces",
           "label": "Extraer ambas raíces"
+        },
+        {
+          "source": "F18",
+          "skill": null,
+          "label": "Conservar el factor cero",
+          "probe_group": "F18"
         }
       ],
       "module_id": "M3",
@@ -519,6 +579,12 @@
           "source": "F14",
           "skill": "Aislar variable",
           "label": "Despeje"
+        },
+        {
+          "source": "F19",
+          "skill": null,
+          "label": "Verificar candidato radical",
+          "probe_group": "F19"
         }
       ],
       "module_id": "M3",
@@ -569,6 +635,12 @@
           "source": "F17",
           "skill": "Candidato excluido",
           "label": "Filtrar candidatos"
+        },
+        {
+          "source": "F21",
+          "skill": null,
+          "label": "Despejar magnitud con unidades",
+          "probe_group": "F21"
         }
       ],
       "module_id": "M3",
@@ -619,6 +691,12 @@
           "source": "F22",
           "skill": "notation",
           "label": "Notación de intervalos"
+        },
+        {
+          "source": "F23",
+          "skill": null,
+          "label": "Orden al dividir por negativo",
+          "probe_group": "F23"
         }
       ],
       "module_id": "M4",
@@ -646,6 +724,12 @@
           "source": "F23",
           "skill": "negative-scale",
           "label": "Escala negativa"
+        },
+        {
+          "source": "F24",
+          "skill": null,
+          "label": "Combinar dos condiciones",
+          "probe_group": "F24"
         }
       ],
       "module_id": "M4",
@@ -701,6 +785,12 @@
           "source": "F08",
           "skill": "Hueco tras cancelar",
           "label": "Conservar huecos"
+        },
+        {
+          "source": "F26",
+          "skill": null,
+          "label": "Signo racional y exclusión",
+          "probe_group": "F26"
         }
       ],
       "module_id": "M4",
@@ -728,6 +818,12 @@
           "source": "F24",
           "skill": "union",
           "label": "Unión"
+        },
+        {
+          "source": "F27",
+          "skill": null,
+          "label": "Centro y radio",
+          "probe_group": "F27"
         }
       ],
       "module_id": "M4",
@@ -755,6 +851,12 @@
           "source": "F24",
           "skill": "intersection",
           "label": "Restricciones simultáneas"
+        },
+        {
+          "source": "F28",
+          "skill": null,
+          "label": "Presupuesto discreto",
+          "probe_group": "F28"
         }
       ],
       "module_id": "M4",
@@ -889,6 +991,12 @@
           "source": "F29",
           "skill": "membership",
           "label": "Comprobar pertenencia"
+        },
+        {
+          "source": "F33",
+          "skill": null,
+          "label": "Intersección con eje",
+          "probe_group": "F33"
         }
       ],
       "module_id": "M5",
@@ -949,6 +1057,12 @@
           "source": "F21",
           "skill": "Distancia y tiempo",
           "label": "Unidades"
+        },
+        {
+          "source": "F35",
+          "skill": null,
+          "label": "Tasa y valor inicial",
+          "probe_group": "F35"
         }
       ],
       "module_id": "M5",
@@ -1004,6 +1118,12 @@
           "source": "F36",
           "skill": "unicidad",
           "label": "Unicidad de imagen"
+        },
+        {
+          "source": "F37",
+          "skill": null,
+          "label": "Sustitución de entrada completa",
+          "probe_group": "F37"
         }
       ],
       "module_id": "M6",
@@ -1031,6 +1151,12 @@
           "source": "F22",
           "skill": "intersection",
           "label": "Intersección de restricciones"
+        },
+        {
+          "source": "F38",
+          "skill": null,
+          "label": "Condiciones de dominio",
+          "probe_group": "F38"
         }
       ],
       "module_id": "M6",
@@ -1058,6 +1184,12 @@
           "source": "F38",
           "skill": "interseccion",
           "label": "Restricciones del dominio"
+        },
+        {
+          "source": "F39",
+          "skill": null,
+          "label": "Leer coordenadas e imagen",
+          "probe_group": "F39"
         }
       ],
       "module_id": "M6",
@@ -1085,6 +1217,12 @@
           "source": "F39",
           "skill": "proyeccion",
           "label": "Dominio y rango"
+        },
+        {
+          "source": "F40",
+          "skill": null,
+          "label": "Tasa media con cambios firmados",
+          "probe_group": "F40"
         }
       ],
       "module_id": "M6",
@@ -1145,6 +1283,12 @@
           "source": "F01",
           "skill": "foundation-sign",
           "label": "Signos de escala"
+        },
+        {
+          "source": "F42",
+          "skill": null,
+          "label": "Transformar la abscisa",
+          "probe_group": "F42"
         }
       ],
       "module_id": "M6",
@@ -1177,6 +1321,12 @@
           "source": "F39",
           "skill": "extremos",
           "label": "Extremos abiertos o cerrados"
+        },
+        {
+          "source": "F43",
+          "skill": null,
+          "label": "Elegir regla por intervalo",
+          "probe_group": "F43"
         }
       ],
       "module_id": "M6",
@@ -1204,6 +1354,12 @@
           "source": "F42",
           "skill": "traslacion",
           "label": "Trasladar gráfica"
+        },
+        {
+          "source": "F44",
+          "skill": null,
+          "label": "Vértice y valor extremo",
+          "probe_group": "F44"
         }
       ],
       "module_id": "M7",
@@ -1231,6 +1387,12 @@
           "source": "F41",
           "skill": "potencias",
           "label": "Generatrices de potencia"
+        },
+        {
+          "source": "F45",
+          "skill": null,
+          "label": "Grado y cota de giros",
+          "probe_group": "F45"
         }
       ],
       "module_id": "M7",
@@ -1258,6 +1420,12 @@
           "source": "F15",
           "skill": "Factorizar no mónicas",
           "label": "Factorización"
+        },
+        {
+          "source": "F46",
+          "skill": null,
+          "label": "Raíz y multiplicidad",
+          "probe_group": "F46"
         }
       ],
       "module_id": "M7",
@@ -1285,6 +1453,12 @@
           "source": "F45",
           "skill": "extremos",
           "label": "Conducta final"
+        },
+        {
+          "source": "F47",
+          "skill": null,
+          "label": "Signos de factores",
+          "probe_group": "F47"
         }
       ],
       "module_id": "M7",
@@ -1312,6 +1486,12 @@
           "source": "F26",
           "skill": "zeros-poles",
           "label": "Ceros y polos"
+        },
+        {
+          "source": "F48",
+          "skill": null,
+          "label": "Hueco después de cancelar",
+          "probe_group": "F48"
         }
       ],
       "module_id": "M7",
@@ -1339,6 +1519,12 @@
           "source": "F48",
           "skill": "polo",
           "label": "Polo racional"
+        },
+        {
+          "source": "F49",
+          "skill": null,
+          "label": "Asíntota horizontal de grados iguales",
+          "probe_group": "F49"
         }
       ],
       "module_id": "M7",
@@ -1371,6 +1557,12 @@
           "source": "F49",
           "skill": "oblicua",
           "label": "Asíntota oblicua"
+        },
+        {
+          "source": "F50",
+          "skill": null,
+          "label": "Polo y ramas",
+          "probe_group": "F50"
         }
       ],
       "module_id": "M7",
@@ -1403,6 +1595,12 @@
           "source": "F35",
           "skill": "domain",
           "label": "Dominio físico"
+        },
+        {
+          "source": "F51",
+          "skill": null,
+          "label": "Modelo de área",
+          "probe_group": "F51"
         }
       ],
       "module_id": "M7",
@@ -1430,6 +1628,12 @@
           "source": "F36",
           "skill": "unicidad",
           "label": "Unicidad"
+        },
+        {
+          "source": "F52",
+          "skill": null,
+          "label": "Orden de composición",
+          "probe_group": "F52"
         }
       ],
       "module_id": "M8",
@@ -1457,6 +1661,12 @@
           "source": "F52",
           "skill": "orden",
           "label": "Orden de composición"
+        },
+        {
+          "source": "F53",
+          "skill": null,
+          "label": "Expandir composición",
+          "probe_group": "F53"
         }
       ],
       "module_id": "M8",
@@ -1484,6 +1694,12 @@
           "source": "F37",
           "skill": "preimagen",
           "label": "Preimagen"
+        },
+        {
+          "source": "F54",
+          "skill": null,
+          "label": "Preimagen de exclusión",
+          "probe_group": "F54"
         }
       ],
       "module_id": "M8",
@@ -1539,6 +1755,12 @@
           "source": "F55",
           "skill": "colisiones",
           "label": "Colisión de preimágenes"
+        },
+        {
+          "source": "F56",
+          "skill": null,
+          "label": "Intercambiar entrada y salida",
+          "probe_group": "F56"
         }
       ],
       "module_id": "M8",
@@ -1571,6 +1793,12 @@
           "source": "F56",
           "skill": "dominio-rango",
           "label": "Intercambiar dominio y rango"
+        },
+        {
+          "source": "F57",
+          "skill": null,
+          "label": "Despejar una inversa afín",
+          "probe_group": "F57"
         }
       ],
       "module_id": "M8",
@@ -1598,6 +1826,12 @@
           "source": "F57",
           "skill": "rama",
           "label": "Restricción de rama"
+        },
+        {
+          "source": "F58",
+          "skill": null,
+          "label": "Identidad de ida y vuelta",
+          "probe_group": "F58"
         }
       ],
       "module_id": "M8",
@@ -1630,6 +1864,12 @@
           "source": "F58",
           "skill": "identidades",
           "label": "Comprobar ida y vuelta"
+        },
+        {
+          "source": "F59",
+          "skill": null,
+          "label": "Recuperación de medición",
+          "probe_group": "F59"
         }
       ],
       "module_id": "M8",
@@ -1690,6 +1930,12 @@
           "source": "F49",
           "skill": "horizontal",
           "label": "Asíntota horizontal"
+        },
+        {
+          "source": "F61",
+          "skill": null,
+          "label": "Potencia positiva y desplazamiento",
+          "probe_group": "F61"
         }
       ],
       "module_id": "M9",
@@ -1717,6 +1963,12 @@
           "source": "F56",
           "skill": "reflexion",
           "label": "Reflexión inversa"
+        },
+        {
+          "source": "F62",
+          "skill": null,
+          "label": "Logaritmo de potencia reconocible",
+          "probe_group": "F62"
         }
       ],
       "module_id": "M9",
@@ -1744,6 +1996,12 @@
           "source": "F23",
           "skill": "negative-scale",
           "label": "Argumento positivo"
+        },
+        {
+          "source": "F63",
+          "skill": null,
+          "label": "Frontera del argumento",
+          "probe_group": "F63"
         }
       ],
       "module_id": "M9",
@@ -1799,6 +2057,12 @@
           "source": "F64",
           "skill": "cambio-base",
           "label": "Cambio de base"
+        },
+        {
+          "source": "F65",
+          "skill": null,
+          "label": "Aislar potencia e igualar exponentes",
+          "probe_group": "F65"
         }
       ],
       "module_id": "M9",
@@ -1831,6 +2095,12 @@
           "source": "F17",
           "skill": "Candidato excluido",
           "label": "Verificar candidato"
+        },
+        {
+          "source": "F66",
+          "skill": null,
+          "label": "Argumentos originales de logaritmos",
+          "probe_group": "F66"
         }
       ],
       "module_id": "M9",
@@ -1863,6 +2133,12 @@
           "source": "F59",
           "skill": "recuperacion",
           "label": "Recuperar datos"
+        },
+        {
+          "source": "F67",
+          "skill": null,
+          "label": "Factor multiplicativo y semivida",
+          "probe_group": "F67"
         }
       ],
       "module_id": "M9",

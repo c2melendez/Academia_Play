@@ -7,6 +7,7 @@ from pathlib import Path
 from contextlib import closing
 from uuid import uuid4
 from mm110_m1_store import Store as SessionStore
+from mm110_guided_bridges import exact as exact_expression
 BANK=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
 GROUPS={g["id"]:g for g in BANK["groups"]}
 INDEX={i["id"]:i for g in GROUPS.values() for c in g["components"] for i in c["items"]}
@@ -15,6 +16,11 @@ REVISION="mm110-direct-probes-r1"
 def exact(item):
     a=item["args"];op=item["operation"]
     yes=lambda v:"si" if v else "no"
+    if op=="exact_expr":
+        if len(a)!=1:raise ValueError("expression arity")
+        value=exact_expression(a[0])
+        if not isinstance(value,Fraction):raise ValueError("scalar probe contract")
+        return value
     if op=="nonnegative":return yes(a[0]>=0)
     if op=="nonzero":return yes(a[0]!=0)
     if op=="positive":return yes(Fraction(a[0])>0)
@@ -54,7 +60,9 @@ def exact(item):
 def grade(item,answer,reason):
     if not isinstance(answer,str) or len(answer)>80 or type(reason) is not int or not 0<=reason<3:
         raise ValueError("invalid input")
-    expected=exact(item)
+    try:expected=exact(item)
+    except (ValueError,TypeError,IndexError,KeyError,ArithmeticError):
+        return {"status":"INCONCLUSIVE","oracle_status":"INCONCLUSIVE","eligible_evidence":False}
     value=answer.strip().lower()
     if isinstance(expected,Fraction):
         if not re.fullmatch(r"[+-]?\d{1,16}(?:/\d{1,16}|\.\d{1,16})?",value):

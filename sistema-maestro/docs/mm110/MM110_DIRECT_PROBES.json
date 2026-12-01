@@ -3,6 +3,66 @@
   "scope": "ADVISORY_PRE_ROUTE_ONLY",
   "groups": [
     {
+      "id": "F01",
+      "objective": "mm110-f01",
+      "design_anchor": {
+        "line": 14,
+        "text": "M0 F01: diagnóstico, predicción, área positiva, distributividad formal, signos negativos, ayudas decrecientes, transferencia inversa y repaso. Oráculo independiente por coeficientes exactos sobre polinomios reales; entrada inválida REJECTED, fallo de cómputo INCONCLUSIVE. No usar muestreo como prueba de identidad. Ruta, Tutor y Examen con ítems separados. Acceso permanente y dominio variable; teclado y alternativa textual. Hipótesis: puente visual más práctica simbólica mejora transferencia; evaluar frente a ejemplo guiado. Evidencia disciplinar, comparación detallada, registry, pruebas y revisión exacta pendientes. No implementar M0 antes de APROBAR_DISEÑO y migración contractual."
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Signos y distributividad",
+          "items": [
+            {
+              "id": "probe-f01-foundation-1",
+              "prompt": "Calcula −3(2+5).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  -3,
+                  [
+                    "+",
+                    2,
+                    5
+                  ]
+                ]
+              ],
+              "choices": [
+                "Se distribuye el factor sobre cada sumando y se conservan los signos.",
+                "Solo se multiplica el primer sumando.",
+                "Se cambia siempre el signo del factor."
+              ],
+              "feedback": "Se distribuye el factor sobre cada sumando y se conservan los signos."
+            },
+            {
+              "id": "probe-f01-foundation-2",
+              "prompt": "Calcula 6(−2−3).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  6,
+                  [
+                    "-",
+                    -2,
+                    3
+                  ]
+                ]
+              ],
+              "choices": [
+                "Se distribuye el factor sobre cada sumando y se conservan los signos.",
+                "Solo se multiplica el primer sumando.",
+                "Se cambia siempre el signo del factor."
+              ],
+              "feedback": "Se distribuye el factor sobre cada sumando y se conservan los signos."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "F02",
       "objective": "mm110-f02",
       "design_anchor": {
@@ -41,6 +101,58 @@
                 "El coeficiente determina si el exponente es válido."
               ],
               "feedback": "En un polinomio los exponentes de la variable son enteros no negativos; x^0 representa el término constante."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "objective": "mm110-f03",
+      "design_anchor": {
+        "line": 14,
+        "text": "| F03 Suma/resta | Signos y términos semejantes | Columnas por exponente con alternativa lineal | Sumas, resta con paréntesis, términos ausentes y cancelación | Diferencia de dos modelos polinómicos y justificación |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Restar términos semejantes",
+          "items": [
+            {
+              "id": "probe-f03-foundation-1",
+              "prompt": "Coeficiente de x² en (7x²+3)−(−2x²+5).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  7,
+                  -2
+                ]
+              ],
+              "choices": [
+                "Se resta el coeficiente del término del mismo exponente, incluido su signo.",
+                "Se suman los exponentes.",
+                "Restar un negativo conserva su signo negativo."
+              ],
+              "feedback": "Se resta el coeficiente del término del mismo exponente, incluido su signo."
+            },
+            {
+              "id": "probe-f03-foundation-2",
+              "prompt": "Coeficiente de x en (−4x+1)−(3x−8).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  -4,
+                  3
+                ]
+              ],
+              "choices": [
+                "Se resta el coeficiente del término del mismo exponente, incluido su signo.",
+                "Se suman los exponentes.",
+                "Restar un negativo conserva su signo negativo."
+              ],
+              "feedback": "Se resta el coeficiente del término del mismo exponente, incluido su signo."
             }
           ]
         }
@@ -87,6 +199,118 @@
                 "Se resta el menor exponente."
               ],
               "feedback": "Multiplicar potencias de igual base suma el número de factores de esa base."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "objective": "mm110-f05",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F05 Productos notables | Multiplicar binomios | Descomposición de áreas positivas, tabla y derivación simbólica | Cuadrado, conjugados, cubo; reparación de fórmulas falsas | Seleccionar identidad para simplificar una expresión nueva |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Término doble del binomio",
+          "items": [
+            {
+              "id": "probe-f05-foundation-1",
+              "prompt": "Coeficiente lineal de (3x+4)².",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  2,
+                  [
+                    "*",
+                    3,
+                    4
+                  ]
+                ]
+              ],
+              "choices": [
+                "El término lineal de (ax+b)² tiene coeficiente 2ab.",
+                "El término lineal es ab.",
+                "El cuadrado no tiene término lineal."
+              ],
+              "feedback": "El término lineal de (ax+b)² tiene coeficiente 2ab."
+            },
+            {
+              "id": "probe-f05-foundation-2",
+              "prompt": "Coeficiente lineal de (2x−9)².",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  2,
+                  [
+                    "*",
+                    2,
+                    -9
+                  ]
+                ]
+              ],
+              "choices": [
+                "El término lineal de (ax+b)² tiene coeficiente 2ab.",
+                "El término lineal es ab.",
+                "El cuadrado no tiene término lineal."
+              ],
+              "feedback": "El término lineal de (ax+b)² tiene coeficiente 2ab."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "objective": "mm110-f06",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F06 Factorización | Factor común e inversión | Agrupar términos y construir rectángulos; alternativa algebraica | Factor común, agrupación, diferencia de cuadrados, trinomios sobre Q; distinguir equivalencia de forma factorizada | Recuperar dimensiones a partir de un área, cuando el contexto lo permita |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Invertir producto",
+          "items": [
+            {
+              "id": "probe-f06-foundation-1",
+              "prompt": "Si 18x²+24x=6x(3x+k), calcula k.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  24,
+                  6
+                ]
+              ],
+              "choices": [
+                "El factor faltante se recupera dividiendo el coeficiente por el factor común no nulo.",
+                "Se resta el factor común.",
+                "Se multiplica de nuevo por el factor."
+              ],
+              "feedback": "El factor faltante se recupera dividiendo el coeficiente por el factor común no nulo."
+            },
+            {
+              "id": "probe-f06-foundation-2",
+              "prompt": "Si 14x²−21x=7x(2x+k), calcula k.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  -21,
+                  7
+                ]
+              ],
+              "choices": [
+                "El factor faltante se recupera dividiendo el coeficiente por el factor común no nulo.",
+                "Se resta el factor común.",
+                "Se multiplica de nuevo por el factor."
+              ],
+              "feedback": "El factor faltante se recupera dividiendo el coeficiente por el factor común no nulo."
             }
           ]
         }
@@ -221,6 +445,102 @@
                 "Se conserva el numerador y se duplica el denominador."
               ],
               "feedback": "Para invertir una fracción no nula, intercambia numerador y denominador, conservando el signo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "objective": "mm110-f10",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F10 Suma y resta | Fracciones y signos F03 | Tabla de factores y exponentes máximos para denominador común | MCD, numeradores equivalentes, resta distribuida y reducción | Combinar tasas racionales justificando restricciones |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Máximo exponente en denominador común",
+          "items": [
+            {
+              "id": "probe-f10-foundation-1",
+              "prompt": "Exponente de x+1 en el mínimo común denominador de (x+1)² y x(x+1)^5.",
+              "operation": "exact_expr",
+              "args": [
+                5
+              ],
+              "choices": [
+                "El denominador común mínimo usa el máximo exponente de cada factor común.",
+                "Se suman los exponentes de factores repetidos.",
+                "Se escoge el menor exponente."
+              ],
+              "feedback": "El denominador común mínimo usa el máximo exponente de cada factor común."
+            },
+            {
+              "id": "probe-f10-foundation-2",
+              "prompt": "Exponente de x−3 en el mínimo común denominador de (x−3)^6 y (x−3)³(x+2).",
+              "operation": "exact_expr",
+              "args": [
+                6
+              ],
+              "choices": [
+                "El denominador común mínimo usa el máximo exponente de cada factor común.",
+                "Se suman los exponentes de factores repetidos.",
+                "Se escoge el menor exponente."
+              ],
+              "feedback": "El denominador común mínimo usa el máximo exponente de cada factor común."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "objective": "mm110-f11",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F11 Fracciones complejas | Cociente de fracciones, F08–F10 | Árbol de subexpresiones y tabla de restricciones | Reducir numerador y denominador, invertir solo divisor no nulo; estrategia alternativa MCD | Simplificar un cociente compuesto y detectar exclusiones internas |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Dividir fracciones",
+          "items": [
+            {
+              "id": "probe-f11-foundation-1",
+              "prompt": "Calcula (3/5)÷(9/10).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  "3/5",
+                  "9/10"
+                ]
+              ],
+              "choices": [
+                "Dividir por una fracción no nula equivale a multiplicar por su recíproco.",
+                "Se invierte la primera fracción.",
+                "Se multiplican las fracciones sin invertir."
+              ],
+              "feedback": "Dividir por una fracción no nula equivale a multiplicar por su recíproco."
+            },
+            {
+              "id": "probe-f11-foundation-2",
+              "prompt": "Calcula (−7/8)÷(14/3).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  "-7/8",
+                  "14/3"
+                ]
+              ],
+              "choices": [
+                "Dividir por una fracción no nula equivale a multiplicar por su recíproco.",
+                "Se invierte la primera fracción.",
+                "Se multiplican las fracciones sin invertir."
+              ],
+              "feedback": "Dividir por una fracción no nula equivale a multiplicar por su recíproco."
             }
           ]
         }
@@ -377,6 +697,66 @@
       ]
     },
     {
+      "id": "F13",
+      "objective": "mm110-f13",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F13 Racionalización | Conjugados F05, radicales F12 | Productos cruzados y tabla de diferencia de cuadrados | Racionalizar denominador monomial o binomial con radicales numéricos exactos; conservar equivalencia | Elegir y justificar conjugado, verificar forma y valor sin aproximación |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Producto de conjugados",
+          "items": [
+            {
+              "id": "probe-f13-foundation-1",
+              "prompt": "Calcula (√17+3)(√17−3).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  17,
+                  [
+                    "pow",
+                    3,
+                    2
+                  ]
+                ]
+              ],
+              "choices": [
+                "(a+b)(a−b)=a²−b²; los términos cruzados se cancelan.",
+                "Se suman ambos cuadrados.",
+                "Se resta el segundo término sin elevarlo al cuadrado."
+              ],
+              "feedback": "(a+b)(a−b)=a²−b²; los términos cruzados se cancelan."
+            },
+            {
+              "id": "probe-f13-foundation-2",
+              "prompt": "Calcula (√29−5)(√29+5).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  29,
+                  [
+                    "pow",
+                    5,
+                    2
+                  ]
+                ]
+              ],
+              "choices": [
+                "(a+b)(a−b)=a²−b²; los términos cruzados se cancelan.",
+                "Se suman ambos cuadrados.",
+                "Se resta el segundo término sin elevarlo al cuadrado."
+              ],
+              "feedback": "(a+b)(a−b)=a²−b²; los términos cruzados se cancelan."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "F14",
       "objective": "mm110-f14",
       "design_anchor": {
@@ -465,6 +845,260 @@
       ]
     },
     {
+      "id": "F16",
+      "objective": "mm110-f16",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F16 Completar cuadrado y fórmula | F05/F12; mitad del coeficiente, discriminante | Cuadrado de área para completar | Reparar signo del discriminante y comparar métodos | Derivar fórmula, clasificar y resolver exacto |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Discriminante cuadrático",
+          "items": [
+            {
+              "id": "probe-f16-foundation-1",
+              "prompt": "Calcula el discriminante de 2x²−5x+2=0.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "pow",
+                    -5,
+                    2
+                  ],
+                  [
+                    "*",
+                    4,
+                    [
+                      "*",
+                      2,
+                      2
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "El discriminante de ax²+bx+c es b²−4ac.",
+                "El discriminante es b−4ac.",
+                "El discriminante usa b²+4ac."
+              ],
+              "feedback": "El discriminante de ax²+bx+c es b²−4ac."
+            },
+            {
+              "id": "probe-f16-foundation-2",
+              "prompt": "Calcula el discriminante de 3x²+2x+4=0.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "pow",
+                    2,
+                    2
+                  ],
+                  [
+                    "*",
+                    4,
+                    [
+                      "*",
+                      3,
+                      4
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "El discriminante de ax²+bx+c es b²−4ac.",
+                "El discriminante es b−4ac.",
+                "El discriminante usa b²+4ac."
+              ],
+              "feedback": "El discriminante de ax²+bx+c es b²−4ac."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "objective": "mm110-f17",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F17 Ecuaciones racionales | F08–F11; MCD y restricciones | Tabla de exclusiones y eliminación de denominadores | Detectar candidato excluido o identidad restringida | Multiplicar por MCD no nulo y verificar original |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Denominador original",
+          "items": [
+            {
+              "id": "probe-f17-foundation-1",
+              "prompt": "Valor excluido de (x+7)/(x+7).",
+              "operation": "exact_expr",
+              "args": [
+                -7
+              ],
+              "choices": [
+                "Se identifica el cero del denominador original antes de cancelar.",
+                "Cancelar restaura el valor excluido.",
+                "Todo numerador distinto de cero garantiza dominio real completo."
+              ],
+              "feedback": "Se identifica el cero del denominador original antes de cancelar."
+            },
+            {
+              "id": "probe-f17-foundation-2",
+              "prompt": "Valor excluido de (4x−12)/(2x−6).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  6,
+                  2
+                ]
+              ],
+              "choices": [
+                "Se identifica el cero del denominador original antes de cancelar.",
+                "Cancelar restaura el valor excluido.",
+                "Todo numerador distinto de cero garantiza dominio real completo."
+              ],
+              "feedback": "Se identifica el cero del denominador original antes de cancelar."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F18",
+      "objective": "mm110-f18",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F18 Polinomiales de grado superior y reducibles | F06/F07/F15; producto cero y sustitución u=x² | Árbol de factores, sustitución y retorno | Detectar raíz perdida al dividir por x; descartar u negativo | Factorizar, resolver factores y comprobar conjunto |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Conservar el factor cero",
+          "items": [
+            {
+              "id": "probe-f18-foundation-1",
+              "prompt": "Calcula x²(x−6) en x=0.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  [
+                    "pow",
+                    0,
+                    2
+                  ],
+                  [
+                    "-",
+                    0,
+                    6
+                  ]
+                ]
+              ],
+              "choices": [
+                "Un producto es cero si al menos un factor es cero; dividir por un factor variable puede perder soluciones.",
+                "Se divide por x sin condiciones.",
+                "Un producto cero exige que todos los factores sean cero."
+              ],
+              "feedback": "Un producto es cero si al menos un factor es cero; dividir por un factor variable puede perder soluciones."
+            },
+            {
+              "id": "probe-f18-foundation-2",
+              "prompt": "Calcula x(x+8)(x−2) en x=−8.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  -8,
+                  [
+                    "*",
+                    [
+                      "+",
+                      -8,
+                      8
+                    ],
+                    [
+                      "-",
+                      -8,
+                      2
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "Un producto es cero si al menos un factor es cero; dividir por un factor variable puede perder soluciones.",
+                "Se divide por x sin condiciones.",
+                "Un producto cero exige que todos los factores sean cero."
+              ],
+              "feedback": "Un producto es cero si al menos un factor es cero; dividir por un factor variable puede perder soluciones."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F19",
+      "objective": "mm110-f19",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F19 Ecuaciones radicales | F12; raíz principal y signo del otro miembro | Árbol de candidatos y filtro de dominio/signo | Comparar original con cuadrado; rechazar solución extraña | Aislar raíz, elevar al cuadrado, verificar |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Verificar candidato radical",
+          "items": [
+            {
+              "id": "probe-f19-foundation-1",
+              "prompt": "Valor de √49−(−7).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "sqrt",
+                    49
+                  ],
+                  -7
+                ]
+              ],
+              "choices": [
+                "La raíz cuadrada principal es no negativa; se verifica la igualdad original.",
+                "La raíz principal puede ser negativa.",
+                "Elevar al cuadrado siempre preserva equivalencia sin condiciones."
+              ],
+              "feedback": "La raíz cuadrada principal es no negativa; se verifica la igualdad original."
+            },
+            {
+              "id": "probe-f19-foundation-2",
+              "prompt": "Valor de √81−(−9).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "sqrt",
+                    81
+                  ],
+                  -9
+                ]
+              ],
+              "choices": [
+                "La raíz cuadrada principal es no negativa; se verifica la igualdad original.",
+                "La raíz principal puede ser negativa.",
+                "Elevar al cuadrado siempre preserva equivalencia sin condiciones."
+              ],
+              "feedback": "La raíz cuadrada principal es no negativa; se verifica la igualdad original."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "F20",
       "objective": "mm110-f20",
       "design_anchor": {
@@ -505,6 +1139,66 @@
                 "La distancia es siempre estrictamente positiva."
               ],
               "feedback": "La distancia entre a y b es |a-b| y vale cero si coinciden."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F21",
+      "objective": "mm110-f21",
+      "design_anchor": {
+        "line": 25,
+        "text": "| F21 Aplicaciones y modelación | F14–F20; unidades y restricciones físicas | Tabla de cantidades y modelo con parámetro editable | Comparar ecuación correcta con modelo dimensionalmente inválido | Definir incógnita, plantear, resolver, filtrar e interpretar |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Despejar magnitud con unidades",
+          "items": [
+            {
+              "id": "probe-f21-foundation-1",
+              "prompt": "Costo L 37 fijo más L 6/km; total L 103. ¿Cuántos km?",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    103,
+                    37
+                  ],
+                  6
+                ]
+              ],
+              "choices": [
+                "Se retira el costo fijo antes de dividir por la tarifa unitaria.",
+                "Se divide todo el costo por la tarifa.",
+                "Se suma el costo fijo al total."
+              ],
+              "feedback": "Se retira el costo fijo antes de dividir por la tarifa unitaria."
+            },
+            {
+              "id": "probe-f21-foundation-2",
+              "prompt": "Costo L 14 fijo más L 8/km; total L 118. ¿Cuántos km?",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    118,
+                    14
+                  ],
+                  8
+                ]
+              ],
+              "choices": [
+                "Se retira el costo fijo antes de dividir por la tarifa unitaria.",
+                "Se divide todo el costo por la tarifa.",
+                "Se suma el costo fijo al total."
+              ],
+              "feedback": "Se retira el costo fijo antes de dividir por la tarifa unitaria."
             }
           ]
         }
@@ -563,6 +1257,102 @@
       ]
     },
     {
+      "id": "F23",
+      "objective": "mm110-f23",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F23 Inecuaciones afines | F14; operación equivalente con orden | Balanza de orden: escalar por valor positivo/negativo | Reparar signo no invertido, identidad y contradicción | Resolver ax+b rel 0 y verificar intervalo |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Orden al dividir por negativo",
+          "items": [
+            {
+              "id": "probe-f23-foundation-1",
+              "prompt": "En −5x>−30, calcula la frontera x=−30/(−5).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  -30,
+                  -5
+                ]
+              ],
+              "choices": [
+                "Dividir por un negativo invierte el signo de la desigualdad; la frontera se calcula por división exacta.",
+                "El signo de orden nunca cambia.",
+                "El cociente de dos negativos es negativo."
+              ],
+              "feedback": "Dividir por un negativo invierte el signo de la desigualdad; la frontera se calcula por división exacta."
+            },
+            {
+              "id": "probe-f23-foundation-2",
+              "prompt": "En −4x≤20, calcula la frontera x=20/(−4).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  20,
+                  -4
+                ]
+              ],
+              "choices": [
+                "Dividir por un negativo invierte el signo de la desigualdad; la frontera se calcula por división exacta.",
+                "El signo de orden nunca cambia.",
+                "El cociente de dos negativos es negativo."
+              ],
+              "feedback": "Dividir por un negativo invierte el signo de la desigualdad; la frontera se calcula por división exacta."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F24",
+      "objective": "mm110-f24",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F24 Inecuaciones compuestas | F22/F23; y/o, desigualdad doble | Dos rectas y superposición, elegir unión/intersección | Detectar desigualdad incompatible o lógica mal aplicada | Resolver cada parte y combinar exactamente |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Combinar dos condiciones",
+          "items": [
+            {
+              "id": "probe-f24-foundation-1",
+              "prompt": "Frontera inferior de x≥−4 y x≥2.",
+              "operation": "exact_expr",
+              "args": [
+                2
+              ],
+              "choices": [
+                "Una intersección exige ambas condiciones; se conserva solo la zona común.",
+                "La intersección conserva toda la unión.",
+                "Se promedian las fronteras."
+              ],
+              "feedback": "Una intersección exige ambas condiciones; se conserva solo la zona común."
+            },
+            {
+              "id": "probe-f24-foundation-2",
+              "prompt": "Frontera superior de x≤7 y x≤−1.",
+              "operation": "exact_expr",
+              "args": [
+                -1
+              ],
+              "choices": [
+                "Una intersección exige ambas condiciones; se conserva solo la zona común.",
+                "La intersección conserva toda la unión.",
+                "Se promedian las fronteras."
+              ],
+              "feedback": "Una intersección exige ambas condiciones; se conserva solo la zona común."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "F25",
       "objective": "mm110-f25",
       "design_anchor": {
@@ -601,6 +1391,182 @@
                 "Ninguna raíz cambia de signo."
               ],
               "feedback": "A ambos lados de la raíz, una potencia par es positiva y una impar conserva el signo del factor."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F26",
+      "objective": "mm110-f26",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F26 Racionales y dominio | F17/F25; ceros vs polos, huecos | Tabla de signos con marcadores diferentes para polos y ceros | Detectar cancelación que recupera hueco o multiplicación por signo desconocido | Reducir diferencia, conservar dominio y resolver signos |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Signo racional y exclusión",
+          "items": [
+            {
+              "id": "probe-f26-foundation-1",
+              "prompt": "Signo de (x−5)/(x+2) en x=0: −1, 0 o 1.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "sgn",
+                  [
+                    "/",
+                    -5,
+                    2
+                  ]
+                ]
+              ],
+              "choices": [
+                "El signo del cociente depende de los signos de numerador y denominador, que no puede ser cero.",
+                "El denominador no cambia el signo.",
+                "Un cociente siempre es positivo."
+              ],
+              "feedback": "El signo del cociente depende de los signos de numerador y denominador, que no puede ser cero."
+            },
+            {
+              "id": "probe-f26-foundation-2",
+              "prompt": "Signo de (x+4)/(x−6) en x=−7: −1, 0 o 1.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "sgn",
+                  [
+                    "/",
+                    -3,
+                    -13
+                  ]
+                ]
+              ],
+              "choices": [
+                "El signo del cociente depende de los signos de numerador y denominador, que no puede ser cero.",
+                "El denominador no cambia el signo.",
+                "Un cociente siempre es positivo."
+              ],
+              "feedback": "El signo del cociente depende de los signos de numerador y denominador, que no puede ser cero."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F27",
+      "objective": "mm110-f27",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F27 Valor absoluto e inecuaciones | F20/F22–F24; distancia, interior/exterior | Recta de radio y centro, elegir regiones y extremos | Comparar menor/mayor, cero/umbral negativo | Resolver por ramas equivalentes y combinar |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Centro y radio",
+          "items": [
+            {
+              "id": "probe-f27-foundation-1",
+              "prompt": "Frontera izquierda de |x−6|<9.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  6,
+                  9
+                ]
+              ],
+              "choices": [
+                "Las fronteras de |x−c|<r son c−r y c+r.",
+                "Se multiplica centro por radio.",
+                "Ambas fronteras son positivas."
+              ],
+              "feedback": "Las fronteras de |x−c|<r son c−r y c+r."
+            },
+            {
+              "id": "probe-f27-foundation-2",
+              "prompt": "Frontera derecha de |x+5|≤2.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "+",
+                  -5,
+                  2
+                ]
+              ],
+              "choices": [
+                "Las fronteras de |x−c|<r son c−r y c+r.",
+                "Se multiplica centro por radio.",
+                "Ambas fronteras son positivas."
+              ],
+              "feedback": "Las fronteras de |x−c|<r son c−r y c+r."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F28",
+      "objective": "mm110-f28",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F28 Modelación y restricciones | F21/F23/F24; unidades, presupuesto, tolerancia | Tabla de cantidades y límite ajustable | Reparar modelo dimensional, redondeo indebido o límite estricto | Plantear modelo, resolver, filtrar dominio discreto/continuo e interpretar |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Presupuesto discreto",
+          "items": [
+            {
+              "id": "probe-f28-foundation-1",
+              "prompt": "L 91 disponibles, L 12 fijos y L 7 por artículo. Máximo entero.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "floor",
+                  [
+                    "/",
+                    [
+                      "-",
+                      91,
+                      12
+                    ],
+                    7
+                  ]
+                ]
+              ],
+              "choices": [
+                "La cantidad máxima entera es el piso del presupuesto variable dividido por el costo unitario.",
+                "Se redondea siempre hacia arriba.",
+                "Se ignora el costo fijo."
+              ],
+              "feedback": "La cantidad máxima entera es el piso del presupuesto variable dividido por el costo unitario."
+            },
+            {
+              "id": "probe-f28-foundation-2",
+              "prompt": "L 67 disponibles, L 9 fijos y L 6 por artículo. Máximo entero.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "floor",
+                  [
+                    "/",
+                    [
+                      "-",
+                      67,
+                      9
+                    ],
+                    6
+                  ]
+                ]
+              ],
+              "choices": [
+                "La cantidad máxima entera es el piso del presupuesto variable dividido por el costo unitario.",
+                "Se redondea siempre hacia arriba.",
+                "Se ignora el costo fijo."
+              ],
+              "feedback": "La cantidad máxima entera es el piso del presupuesto variable dividido por el costo unitario."
             }
           ]
         }
@@ -827,6 +1793,58 @@
       ]
     },
     {
+      "id": "F33",
+      "objective": "mm110-f33",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F33 Ecuaciones de recta: construir y reconocer formas equivalentes, interceptos y casos vertical/horizontal | Pendiente, ecuación equivalente, par solución | Tabla y gráfica coordinadas con controles de pendiente/intercepto | Contrastar ecuación y puntos de una recta; detectar recta vertical tratada como función | Obtener Ax+By=C y comprobar pertenencia y cortes |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Intersección con eje",
+          "items": [
+            {
+              "id": "probe-f33-foundation-1",
+              "prompt": "Abscisa del corte x de 3x+5y=21.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  21,
+                  3
+                ]
+              ],
+              "choices": [
+                "En el corte con x se fija y=0; en el corte con y se fija x=0.",
+                "Ambos cortes se calculan fijando y=0.",
+                "Se igualan los coeficientes."
+              ],
+              "feedback": "En el corte con x se fija y=0; en el corte con y se fija x=0."
+            },
+            {
+              "id": "probe-f33-foundation-2",
+              "prompt": "Ordenada del corte y de 4x−6y=30.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  30,
+                  -6
+                ]
+              ],
+              "choices": [
+                "En el corte con x se fija y=0; en el corte con y se fija x=0.",
+                "Ambos cortes se calculan fijando y=0.",
+                "Se igualan los coeficientes."
+              ],
+              "feedback": "En el corte con x se fija y=0; en el corte con y se fija x=0."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "F34",
       "objective": "mm110-f34",
       "design_anchor": {
@@ -917,6 +1935,74 @@
       ]
     },
     {
+      "id": "F35",
+      "objective": "mm110-f35",
+      "design_anchor": {
+        "line": 25,
+        "text": "| F35 Modelación lineal: identificar tasa y valor inicial, interpretar unidades y dominio, predecir sin extrapolar indebidamente | Proporción, ecuación lineal, intervalos, F32–F33 | Tabla de cantidades con escala/unidades y límite contextual | Contrastar modelos con pendiente/intercepto intercambiados | Construir modelo a partir de dos observaciones y comprobar dominio y predicción |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Tasa y valor inicial",
+          "items": [
+            {
+              "id": "probe-f35-foundation-1",
+              "prompt": "Un depósito pasa de 14 a 34 L entre t=2 y t=7 min. Tasa en L/min.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    34,
+                    14
+                  ],
+                  [
+                    "-",
+                    7,
+                    2
+                  ]
+                ]
+              ],
+              "choices": [
+                "Se obtiene la tasa a partir del cambio de salida dividido por el cambio de entrada.",
+                "La tasa es la salida inicial.",
+                "Se dividen los valores sin restar."
+              ],
+              "feedback": "Se obtiene la tasa a partir del cambio de salida dividido por el cambio de entrada."
+            },
+            {
+              "id": "probe-f35-foundation-2",
+              "prompt": "Un volumen pasa de 45 a 27 L entre t=1 y t=4 min. Tasa en L/min.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    27,
+                    45
+                  ],
+                  [
+                    "-",
+                    4,
+                    1
+                  ]
+                ]
+              ],
+              "choices": [
+                "Se obtiene la tasa a partir del cambio de salida dividido por el cambio de entrada.",
+                "La tasa es la salida inicial.",
+                "Se dividen los valores sin restar."
+              ],
+              "feedback": "Se obtiene la tasa a partir del cambio de salida dividido por el cambio de entrada."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "F36",
       "objective": "mm110-f36",
       "design_anchor": {
@@ -989,6 +2075,238 @@
       ]
     },
     {
+      "id": "F37",
+      "objective": "mm110-f37",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F37 Evaluación y notación: distinguir f(a), f(a+h), preimagen y ecuación | Sustitución con paréntesis, signos, equivalencia | Entrada deslizante enlazada a tabla y punto | Refutar f(a+h)=f(a)+h en general; distinguir entrada/salida | Sustitución exacta y resolución acotada de preimágenes |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Sustitución de entrada completa",
+          "items": [
+            {
+              "id": "probe-f37-foundation-1",
+              "prompt": "Si f(x)=x²+3x, calcula f(−4).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "+",
+                  [
+                    "pow",
+                    -4,
+                    2
+                  ],
+                  [
+                    "*",
+                    3,
+                    -4
+                  ]
+                ]
+              ],
+              "choices": [
+                "Se sustituye toda la entrada entre paréntesis antes de aplicar las operaciones.",
+                "Se suma el cambio de entrada al valor de salida.",
+                "Se elimina el cuadrado de una entrada negativa."
+              ],
+              "feedback": "Se sustituye toda la entrada entre paréntesis antes de aplicar las operaciones."
+            },
+            {
+              "id": "probe-f37-foundation-2",
+              "prompt": "Si f(x)=2x²−x, calcula f(−2).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "*",
+                    2,
+                    [
+                      "pow",
+                      -2,
+                      2
+                    ]
+                  ],
+                  -2
+                ]
+              ],
+              "choices": [
+                "Se sustituye toda la entrada entre paréntesis antes de aplicar las operaciones.",
+                "Se suma el cambio de entrada al valor de salida.",
+                "Se elimina el cuadrado de una entrada negativa."
+              ],
+              "feedback": "Se sustituye toda la entrada entre paréntesis antes de aplicar las operaciones."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F38",
+      "objective": "mm110-f38",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F38 Dominio algebraico y contextual | Denominador no nulo, raíz par, intersección de restricciones, intervalos | Recta de restricciones con extremos y exclusiones | Reparar cancelación que borra un hueco y confusión > / ≥ | Resolver e intersectar condiciones, justificar contexto |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Condiciones de dominio",
+          "items": [
+            {
+              "id": "probe-f38-foundation-1",
+              "prompt": "Frontera inferior del dominio de √(2x−14).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  14,
+                  2
+                ]
+              ],
+              "choices": [
+                "La raíz par exige radicando no negativo y el denominador no puede anularse.",
+                "La raíz par exige siempre un radicando positivo.",
+                "Se permite denominador cero si el numerador no es cero."
+              ],
+              "feedback": "La raíz par exige radicando no negativo y el denominador no puede anularse."
+            },
+            {
+              "id": "probe-f38-foundation-2",
+              "prompt": "Valor excluido de 1/(5x+20).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  -20,
+                  5
+                ]
+              ],
+              "choices": [
+                "La raíz par exige radicando no negativo y el denominador no puede anularse.",
+                "La raíz par exige siempre un radicando positivo.",
+                "Se permite denominador cero si el numerador no es cero."
+              ],
+              "feedback": "La raíz par exige radicando no negativo y el denominador no puede anularse."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F39",
+      "objective": "mm110-f39",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F39 Lectura de gráfica: dominio, rango, imágenes, ceros y cortes | Coordenadas, intervalos, punto abierto/cerrado | Proyección horizontal/vertical con tramos y tabla accesible | Contrastar proyección de curva completa vs solo extremos; huecos y valores repetidos | Leer descripción exacta de segmentos y puntos, reconstruir conjuntos |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Leer coordenadas e imagen",
+          "items": [
+            {
+              "id": "probe-f39-foundation-1",
+              "prompt": "Si (−6,4) pertenece a la gráfica de f, ¿f(−6)?",
+              "operation": "exact_expr",
+              "args": [
+                4
+              ],
+              "choices": [
+                "En un punto de la gráfica, la primera coordenada es entrada y la segunda es imagen.",
+                "Se intercambian dominio y rango.",
+                "La imagen es la suma de coordenadas."
+              ],
+              "feedback": "En un punto de la gráfica, la primera coordenada es entrada y la segunda es imagen."
+            },
+            {
+              "id": "probe-f39-foundation-2",
+              "prompt": "Si (8,−5) pertenece a la gráfica de g, ¿g(8)?",
+              "operation": "exact_expr",
+              "args": [
+                -5
+              ],
+              "choices": [
+                "En un punto de la gráfica, la primera coordenada es entrada y la segunda es imagen.",
+                "Se intercambian dominio y rango.",
+                "La imagen es la suma de coordenadas."
+              ],
+              "feedback": "En un punto de la gráfica, la primera coordenada es entrada y la segunda es imagen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F40",
+      "objective": "mm110-f40",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F40 Variación: intervalos crecientes/decrecientes/constantes, extremos locales y absolutos, tasa promedio | Orden, pendiente, diferencia de salidas, máximo alcanzado | Secante entre dos puntos, barrido por tramos | Distinguir altura, pendiente, máximo no alcanzado, valor y lugar | Calcular tasa y justificar monotonía/extremos a partir de tramos exactos |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Tasa media con cambios firmados",
+          "items": [
+            {
+              "id": "probe-f40-foundation-1",
+              "prompt": "Tasa media entre (−5,8) y (1,−4).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    -4,
+                    8
+                  ],
+                  [
+                    "-",
+                    1,
+                    -5
+                  ]
+                ]
+              ],
+              "choices": [
+                "La tasa media es el cambio de ordenada dividido por el cambio de abscisa.",
+                "La altura determina por sí sola la tasa.",
+                "Se divide el cambio horizontal por el vertical."
+              ],
+              "feedback": "La tasa media es el cambio de ordenada dividido por el cambio de abscisa."
+            },
+            {
+              "id": "probe-f40-foundation-2",
+              "prompt": "Tasa media entre (2,−7) y (6,3).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    3,
+                    -7
+                  ],
+                  [
+                    "-",
+                    6,
+                    2
+                  ]
+                ]
+              ],
+              "choices": [
+                "La tasa media es el cambio de ordenada dividido por el cambio de abscisa.",
+                "La altura determina por sí sola la tasa.",
+                "Se divide el cambio horizontal por el vertical."
+              ],
+              "feedback": "La tasa media es el cambio de ordenada dividido por el cambio de abscisa."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "F41",
       "objective": "mm110-f41",
       "design_anchor": {
@@ -1027,6 +2345,732 @@
                 "Toda función definida en R es par."
               ],
               "feedback": "Una función par satisface f(-x)=f(x); una impar f(-x)=-f(x)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F42",
+      "objective": "mm110-f42",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F42 Transformaciones: traducir puntos, dominio y rango en g(x)=a f(b(x-h))+k | Escalas, traslaciones, sustitución, signos | Desplazamiento y escala de una gráfica base | Contrastar f(x-h) con f(x)+h; escala horizontal inversa | Transformar pares y conjuntos por mapas afines con a,b no nulos |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Transformar la abscisa",
+          "items": [
+            {
+              "id": "probe-f42-foundation-1",
+              "prompt": "Si f contiene (8,1), abscisa correspondiente en f(4(x−3)).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "+",
+                  [
+                    "/",
+                    8,
+                    4
+                  ],
+                  3
+                ]
+              ],
+              "choices": [
+                "Para g(x)=f(b(x−h)), se iguala b(x−h) a la entrada original y se despeja x.",
+                "Se multiplica la abscisa original por b.",
+                "La traslación vertical determina x."
+              ],
+              "feedback": "Para g(x)=f(b(x−h)), se iguala b(x−h) a la entrada original y se despeja x."
+            },
+            {
+              "id": "probe-f42-foundation-2",
+              "prompt": "Si f contiene (−6,2), abscisa correspondiente en f(3(x+4)).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "/",
+                    -6,
+                    3
+                  ],
+                  4
+                ]
+              ],
+              "choices": [
+                "Para g(x)=f(b(x−h)), se iguala b(x−h) a la entrada original y se despeja x.",
+                "Se multiplica la abscisa original por b.",
+                "La traslación vertical determina x."
+              ],
+              "feedback": "Para g(x)=f(b(x−h)), se iguala b(x−h) a la entrada original y se despeja x."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F43",
+      "objective": "mm110-f43",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F43 Tramos y transferencia: seleccionar regla, leer umbrales y modelar dentro del dominio | Inecuaciones, F35 unidades, F36 unicidad, F38/F39 intervalos | Dos o tres tramos con control de umbral y puntos abiertos/cerrados | Reparar solapamiento, hueco o regla mal elegida; distinguir continuo/discreto | Tabla de condiciones, cálculo en frontera y modelo contextual inédito |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Elegir regla por intervalo",
+          "items": [
+            {
+              "id": "probe-f43-foundation-1",
+              "prompt": "h(x)=2x si x<5 y h(x)=x+8 si x≥5. Calcula h(5).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "+",
+                  5,
+                  8
+                ]
+              ],
+              "choices": [
+                "En la frontera se usa únicamente la regla cuyo intervalo incluye la entrada.",
+                "Se promedian las dos reglas.",
+                "Se aplica siempre la primera regla."
+              ],
+              "feedback": "En la frontera se usa únicamente la regla cuyo intervalo incluye la entrada."
+            },
+            {
+              "id": "probe-f43-foundation-2",
+              "prompt": "q(x)=3x si x≤−2 y q(x)=x−4 si x>−2. Calcula q(−2).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  3,
+                  -2
+                ]
+              ],
+              "choices": [
+                "En la frontera se usa únicamente la regla cuyo intervalo incluye la entrada.",
+                "Se promedian las dos reglas.",
+                "Se aplica siempre la primera regla."
+              ],
+              "feedback": "En la frontera se usa únicamente la regla cuyo intervalo incluye la entrada."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F44",
+      "objective": "mm110-f44",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F44 Cuadráticas: vértice, eje, rango, ceros y optimización acotada | Completar cuadrado M1/M3 → coordenadas y transformaciones M6 | Variar a,h,k con vértice y puntos enlazados | Confundir abscisa del vértice con extremo, discriminante cero con dos ceros | Hallar vértice, rango y máximos/mínimos en intervalo, evaluar fronteras |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Vértice y valor extremo",
+          "items": [
+            {
+              "id": "probe-f44-foundation-1",
+              "prompt": "Ordenada del vértice de −3(x+4)²+11.",
+              "operation": "exact_expr",
+              "args": [
+                11
+              ],
+              "choices": [
+                "En a(x−h)²+k, el vértice es (h,k); el signo de a determina máximo o mínimo.",
+                "El vértice es (−h,−k).",
+                "La altura extrema siempre es a."
+              ],
+              "feedback": "En a(x−h)²+k, el vértice es (h,k); el signo de a determina máximo o mínimo."
+            },
+            {
+              "id": "probe-f44-foundation-2",
+              "prompt": "Abscisa del vértice de 2(x−7)²−6.",
+              "operation": "exact_expr",
+              "args": [
+                7
+              ],
+              "choices": [
+                "En a(x−h)²+k, el vértice es (h,k); el signo de a determina máximo o mínimo.",
+                "El vértice es (−h,−k).",
+                "La altura extrema siempre es a."
+              ],
+              "feedback": "En a(x−h)²+k, el vértice es (h,k); el signo de a determina máximo o mínimo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F45",
+      "objective": "mm110-f45",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F45 Grado y conducta final | Potencias y signo → término dominante | Variar grado/paridad y signo, ampliar ventana | No inferir asíntota de ventana ni grado exacto de número de giros | Deducir dirección de extremos y cota de giros n−1, no igualdad |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Grado y cota de giros",
+          "items": [
+            {
+              "id": "probe-f45-foundation-1",
+              "prompt": "Cota máxima de giros de un polinomio de grado 7.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  7,
+                  1
+                ]
+              ],
+              "choices": [
+                "Un polinomio de grado n tiene como máximo n−1 giros.",
+                "Tiene exactamente n giros.",
+                "El término constante determina la cota."
+              ],
+              "feedback": "Un polinomio de grado n tiene como máximo n−1 giros."
+            },
+            {
+              "id": "probe-f45-foundation-2",
+              "prompt": "Cota máxima de giros de un polinomio de grado 10.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  10,
+                  1
+                ]
+              ],
+              "choices": [
+                "Un polinomio de grado n tiene como máximo n−1 giros.",
+                "Tiene exactamente n giros.",
+                "El término constante determina la cota."
+              ],
+              "feedback": "Un polinomio de grado n tiene como máximo n−1 giros."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F46",
+      "objective": "mm110-f46",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F46 Ceros, multiplicidad y candidatos racionales | Producto nulo/división → raíz-factor | Editar factores y observar cruce/contacto | Candidato racional no es raíz; duplicar factor cambia multiplicidad | Verificar residuo, lista completa de candidatos y ceros reales en clase admitida |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Raíz y multiplicidad",
+          "items": [
+            {
+              "id": "probe-f46-foundation-1",
+              "prompt": "Multiplicidad de −5 en (x+5)^4(x−2)².",
+              "operation": "exact_expr",
+              "args": [
+                4
+              ],
+              "choices": [
+                "La multiplicidad es el exponente del factor lineal correspondiente a la raíz.",
+                "La multiplicidad es la raíz misma.",
+                "Se suman los exponentes de todos los factores."
+              ],
+              "feedback": "La multiplicidad es el exponente del factor lineal correspondiente a la raíz."
+            },
+            {
+              "id": "probe-f46-foundation-2",
+              "prompt": "Multiplicidad de 7 en (x−7)^5(x+3).",
+              "operation": "exact_expr",
+              "args": [
+                5
+              ],
+              "choices": [
+                "La multiplicidad es el exponente del factor lineal correspondiente a la raíz.",
+                "La multiplicidad es la raíz misma.",
+                "Se suman los exponentes de todos los factores."
+              ],
+              "feedback": "La multiplicidad es el exponente del factor lineal correspondiente a la raíz."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F47",
+      "objective": "mm110-f47",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F47 Bosquejo polinómico | Ceros, signos M4, conducta final → restricciones de forma | Construir gráfica a partir de factores y tabla de signos | Distinguir restricciones necesarias de forma única; cambio de signo implica al menos un cero | Justificar signos por intervalos, cortes, comportamiento y localización de raíz sin inventar giros |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Signos de factores",
+          "items": [
+            {
+              "id": "probe-f47-foundation-1",
+              "prompt": "Signo (−1,0,1) de (x+2)(x−3)(x−5) en x=1.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "sgn",
+                  [
+                    "*",
+                    3,
+                    [
+                      "*",
+                      -2,
+                      -4
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "Se multiplican los signos de todos los factores evaluados en el punto.",
+                "El signo depende solo del primer factor.",
+                "Un producto de tres factores es siempre negativo."
+              ],
+              "feedback": "Se multiplican los signos de todos los factores evaluados en el punto."
+            },
+            {
+              "id": "probe-f47-foundation-2",
+              "prompt": "Signo (−1,0,1) de (x−2)²(x+4) en x=−6.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "sgn",
+                  [
+                    "*",
+                    [
+                      "pow",
+                      -8,
+                      2
+                    ],
+                    -2
+                  ]
+                ]
+              ],
+              "choices": [
+                "Se multiplican los signos de todos los factores evaluados en el punto.",
+                "El signo depende solo del primer factor.",
+                "Un producto de tres factores es siempre negativo."
+              ],
+              "feedback": "Se multiplican los signos de todos los factores evaluados en el punto."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F48",
+      "objective": "mm110-f48",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F48 Racionales: dominio, huecos, polos y ceros | Restricciones originales M2 → simplificación preservando dominio | Cancelar factores conservando marcas de exclusión | Denominador cero no siempre polo ni hueco; cero del numerador excluido no es corte | Comparar multiplicidades, clasificar exclusiones, calcular altura de hueco y cortes |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Hueco después de cancelar",
+          "items": [
+            {
+              "id": "probe-f48-foundation-1",
+              "prompt": "Altura del hueco de (x−3)(x+2)/[(x−3)(x−1)] en x=3.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  5,
+                  2
+                ]
+              ],
+              "choices": [
+                "La altura del hueco se obtiene evaluando la expresión reducida en el valor excluido, si es finita.",
+                "El hueco se convierte en un punto incluido.",
+                "Todo denominador nulo genera una asíntota vertical."
+              ],
+              "feedback": "La altura del hueco se obtiene evaluando la expresión reducida en el valor excluido, si es finita."
+            },
+            {
+              "id": "probe-f48-foundation-2",
+              "prompt": "Altura del hueco de (x+4)(x−2)/[(x+4)(x+1)] en x=−4.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  -6,
+                  -3
+                ]
+              ],
+              "choices": [
+                "La altura del hueco se obtiene evaluando la expresión reducida en el valor excluido, si es finita.",
+                "El hueco se convierte en un punto incluido.",
+                "Todo denominador nulo genera una asíntota vertical."
+              ],
+              "feedback": "La altura del hueco se obtiene evaluando la expresión reducida en el valor excluido, si es finita."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F49",
+      "objective": "mm110-f49",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F49 Asíntotas y conducta lateral | División M1, signos M4, recíproca M6 → cociente y resto | Explorar una vecindad a cada lado y ventana lejana | Asíntota horizontal/oblicua sí puede cruzarse, vertical no pertenece al dominio; sin muestreo como prueba | Determinar verticales, signos laterales y horizontal/oblicua por identidad de división |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Asíntota horizontal de grados iguales",
+          "items": [
+            {
+              "id": "probe-f49-foundation-1",
+              "prompt": "Altura horizontal de (7x²+3)/(2x²−1).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  7,
+                  2
+                ]
+              ],
+              "choices": [
+                "Con grados iguales, la asíntota horizontal es la razón de coeficientes dominantes.",
+                "Se divide el coeficiente constante del numerador por el del denominador.",
+                "Se suman los coeficientes dominantes."
+              ],
+              "feedback": "Con grados iguales, la asíntota horizontal es la razón de coeficientes dominantes."
+            },
+            {
+              "id": "probe-f49-foundation-2",
+              "prompt": "Altura horizontal de (−4x+1)/(5x−2).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  -4,
+                  5
+                ]
+              ],
+              "choices": [
+                "Con grados iguales, la asíntota horizontal es la razón de coeficientes dominantes.",
+                "Se divide el coeficiente constante del numerador por el del denominador.",
+                "Se suman los coeficientes dominantes."
+              ],
+              "feedback": "Con grados iguales, la asíntota horizontal es la razón de coeficientes dominantes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F50",
+      "objective": "mm110-f50",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F50 Reconstrucción gráfica racional | F48/F49 → cortes, signos y asíntotas | Armar ramas separadas, huecos y asíntotas con escala | Reparar rama que atraviesa polo o une hueco; descartar boceto incompatible | Demostrar signos por intervalos y cruce de asíntota con ecuación y dominio |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Polo y ramas",
+          "items": [
+            {
+              "id": "probe-f50-foundation-1",
+              "prompt": "Abscisa del polo de (x+3)/(2x−8).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  8,
+                  2
+                ]
+              ],
+              "choices": [
+                "El cero no cancelado del denominador separa ramas; no se puede unir a través del polo.",
+                "El numerador determina la asíntota vertical.",
+                "El polo es un punto incluido."
+              ],
+              "feedback": "El cero no cancelado del denominador separa ramas; no se puede unir a través del polo."
+            },
+            {
+              "id": "probe-f50-foundation-2",
+              "prompt": "Abscisa del polo de (x−1)/(3x+15).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  -15,
+                  3
+                ]
+              ],
+              "choices": [
+                "El cero no cancelado del denominador separa ramas; no se puede unir a través del polo.",
+                "El numerador determina la asíntota vertical.",
+                "El polo es un punto incluido."
+              ],
+              "feedback": "El cero no cancelado del denominador separa ramas; no se puede unir a través del polo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F51",
+      "objective": "mm110-f51",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F51 Transferencia y selección de modelo | F44–F50 → unidades, restricciones y decisiones | Comparar modelos cuadrático/racional y dominio físico | Refutar extrapolación o confundir asíntota con máximo | Resolver modelo acotado de área o costo medio y justificar supuesto, unidades y validez |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Modelo de área",
+          "items": [
+            {
+              "id": "probe-f51-foundation-1",
+              "prompt": "Ancho óptimo con 52 m de cerca para tres lados.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  52,
+                  4
+                ]
+              ],
+              "choices": [
+                "Con tres lados y cerca L, el área es x(L−2x); el ancho óptimo es L/4.",
+                "El ancho óptimo es L/2.",
+                "El área es igual a la longitud de cerca."
+              ],
+              "feedback": "Con tres lados y cerca L, el área es x(L−2x); el ancho óptimo es L/4."
+            },
+            {
+              "id": "probe-f51-foundation-2",
+              "prompt": "Área máxima con 36 m de cerca para tres lados.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  [
+                    "/",
+                    36,
+                    4
+                  ],
+                  [
+                    "-",
+                    36,
+                    [
+                      "*",
+                      2,
+                      [
+                        "/",
+                        36,
+                        4
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "Con tres lados y cerca L, el área es x(L−2x); el ancho óptimo es L/4.",
+                "El ancho óptimo es L/2.",
+                "El área es igual a la longitud de cerca."
+              ],
+              "feedback": "Con tres lados y cerca L, el área es x(L−2x); el ancho óptimo es L/4."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F52",
+      "objective": "mm110-f52",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F52 Composición como proceso | Evaluación F37, correspondencias F36 → salida intermedia se vuelve entrada | Dos máquinas encadenadas con entradas válidas e inválidas; conmutar orden | No confundir composición con producto ni invertir el orden | Obtener g(x), f(g(x)) y comparar f∘g con g∘f en entradas declaradas; tablas finitas con salidas faltantes |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Orden de composición",
+          "items": [
+            {
+              "id": "probe-f52-foundation-1",
+              "prompt": "f(u)=3u+2, g(x)=x−4. Calcula f(g(6)).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "+",
+                  [
+                    "*",
+                    3,
+                    [
+                      "-",
+                      6,
+                      4
+                    ]
+                  ],
+                  2
+                ]
+              ],
+              "choices": [
+                "La salida de la función interior es la entrada de la exterior.",
+                "Componer equivale a multiplicar salidas.",
+                "Se invierte siempre el orden indicado."
+              ],
+              "feedback": "La salida de la función interior es la entrada de la exterior."
+            },
+            {
+              "id": "probe-f52-foundation-2",
+              "prompt": "F(u)=u², G(x)=x+3. Calcula G(F(−3)).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "+",
+                  [
+                    "pow",
+                    -3,
+                    2
+                  ],
+                  3
+                ]
+              ],
+              "choices": [
+                "La salida de la función interior es la entrada de la exterior.",
+                "Componer equivale a multiplicar salidas.",
+                "Se invierte siempre el orden indicado."
+              ],
+              "feedback": "La salida de la función interior es la entrada de la exterior."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F53",
+      "objective": "mm110-f53",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F53 Composición algebraica y descomposición | Sustitución completa, identidad polinómica → función interior/exterior | Variar affine/quad y construir expresión; escoger dos descomposiciones | No exigir una única descomposición; comprobar identidad, no apariencia | Normalizar composiciones polinómicas y verificar descomposición con dominio completo |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Expandir composición",
+          "items": [
+            {
+              "id": "probe-f53-foundation-1",
+              "prompt": "Coeficiente lineal de (4x−3)²+2.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  2,
+                  [
+                    "*",
+                    4,
+                    -3
+                  ]
+                ]
+              ],
+              "choices": [
+                "Se sustituye toda la expresión interior y se aplica el término doble del cuadrado.",
+                "Se elimina el término lineal del cuadrado.",
+                "Se eleva solo el primer sumando."
+              ],
+              "feedback": "Se sustituye toda la expresión interior y se aplica el término doble del cuadrado."
+            },
+            {
+              "id": "probe-f53-foundation-2",
+              "prompt": "Constante de (2x+7)²−5.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "pow",
+                    7,
+                    2
+                  ],
+                  5
+                ]
+              ],
+              "choices": [
+                "Se sustituye toda la expresión interior y se aplica el término doble del cuadrado.",
+                "Se elimina el término lineal del cuadrado.",
+                "Se eleva solo el primer sumando."
+              ],
+              "feedback": "Se sustituye toda la expresión interior y se aplica el término doble del cuadrado."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F54",
+      "objective": "mm110-f54",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F54 Dominio compuesto | Restricciones originales F38/F48 y preimagen F37 → D_g ∩ g^{-1}(D_f) | Mover umbral y exclusión en recta de entrada/intermedia; mostrar entradas bloqueadas | Cancelación o cuadrado de radical no restaura dominio; verificar orden | Resolver preimagen de dominio para g afín, cuadrática de rama delimitada o finita; incluir desigualdades, exclusiones, extremos y vacío |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Preimagen de exclusión",
+          "items": [
+            {
+              "id": "probe-f54-foundation-1",
+              "prompt": "Si f(u)=1/(u−6) y g(x)=2x+4, ¿qué x se excluye?",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    6,
+                    4
+                  ],
+                  2
+                ]
+              ],
+              "choices": [
+                "Una entrada se excluye cuando su imagen bajo g es un valor prohibido para f.",
+                "El valor prohibido de f siempre es la misma entrada x.",
+                "La composición elimina todas las exclusiones."
+              ],
+              "feedback": "Una entrada se excluye cuando su imagen bajo g es un valor prohibido para f."
+            },
+            {
+              "id": "probe-f54-foundation-2",
+              "prompt": "Si f(u)=1/(u+5) y g(x)=3x−2, ¿qué x se excluye?",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "+",
+                    -5,
+                    2
+                  ],
+                  3
+                ]
+              ],
+              "choices": [
+                "Una entrada se excluye cuando su imagen bajo g es un valor prohibido para f.",
+                "El valor prohibido de f siempre es la misma entrada x.",
+                "La composición elimina todas las exclusiones."
+              ],
+              "feedback": "Una entrada se excluye cuando su imagen bajo g es un valor prohibido para f."
             }
           ]
         }
@@ -1103,6 +3147,246 @@
       ]
     },
     {
+      "id": "F56",
+      "objective": "mm110-f56",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F56 Inversa como correspondencia y reflexión | Pares, dominio/rango F39 → intercambiar entrada/salida | Reflejar puntos y curva en y=x con escalas iguales; enlazar tablas | Distinguir inversa de recíproco y reflejo en eje; reflejar relación no siempre función | Invertir pares exactos, extremos abiertos/cerrados y dominio/rango; identificar casos no inyectivos |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Intercambiar entrada y salida",
+          "items": [
+            {
+              "id": "probe-f56-foundation-1",
+              "prompt": "f es inyectiva y f(−8)=3. Calcula f⁻¹(3).",
+              "operation": "exact_expr",
+              "args": [
+                -8
+              ],
+              "choices": [
+                "La inversa de una función inyectiva intercambia entrada e imagen.",
+                "La inversa es el recíproco de la imagen.",
+                "La inversa cambia el signo de ambas coordenadas."
+              ],
+              "feedback": "La inversa de una función inyectiva intercambia entrada e imagen."
+            },
+            {
+              "id": "probe-f56-foundation-2",
+              "prompt": "g es inyectiva y g(5)=−9. Calcula g⁻¹(−9).",
+              "operation": "exact_expr",
+              "args": [
+                5
+              ],
+              "choices": [
+                "La inversa de una función inyectiva intercambia entrada e imagen.",
+                "La inversa es el recíproco de la imagen.",
+                "La inversa cambia el signo de ambas coordenadas."
+              ],
+              "feedback": "La inversa de una función inyectiva intercambia entrada e imagen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F57",
+      "objective": "mm110-f57",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F57 Hallar inversa algebraica | Ecuaciones equivalentes M3 → despejar variable original y declarar rama | Variar coeficientes de afín, Möbius o cuadrática restringida; seleccionar rama | No admitir ± como función ni omitir exclusiones | Hallar inversa afín y fraccional lineal con determinante no nulo, o cuadrática restringida con signo de rama y radical exacto |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Despejar una inversa afín",
+          "items": [
+            {
+              "id": "probe-f57-foundation-1",
+              "prompt": "Si f(x)=7x−4, calcula f⁻¹(31).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "+",
+                    31,
+                    4
+                  ],
+                  7
+                ]
+              ],
+              "choices": [
+                "Se despeja la entrada original retirando primero la constante y después dividiendo por la pendiente.",
+                "Se divide sin retirar la constante.",
+                "Se toma el recíproco de la función."
+              ],
+              "feedback": "Se despeja la entrada original retirando primero la constante y después dividiendo por la pendiente."
+            },
+            {
+              "id": "probe-f57-foundation-2",
+              "prompt": "Si g(x)=−2x+9, calcula g⁻¹(17).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    17,
+                    9
+                  ],
+                  -2
+                ]
+              ],
+              "choices": [
+                "Se despeja la entrada original retirando primero la constante y después dividiendo por la pendiente.",
+                "Se divide sin retirar la constante.",
+                "Se toma el recíproco de la función."
+              ],
+              "feedback": "Se despeja la entrada original retirando primero la constante y después dividiendo por la pendiente."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F58",
+      "objective": "mm110-f58",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F58 Verificar las dos identidades | Composición y dominio F53–54 → deshacer en ambos sentidos | Recorrido ida y vuelta con entradas de ambos dominios | Identidad es x, no 1; una composición o unos puntos no bastan | Probar f∘g=id en D_g y g∘f=id en D_f y comprobar dominios/imágenes; rechazar candidato que coincide solo en subconjunto |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Identidad de ida y vuelta",
+          "items": [
+            {
+              "id": "probe-f58-foundation-1",
+              "prompt": "f(x)=3x+8, g(x)=(x−8)/3. Calcula g(f(−4)).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    [
+                      "+",
+                      [
+                        "*",
+                        3,
+                        -4
+                      ],
+                      8
+                    ],
+                    8
+                  ],
+                  3
+                ]
+              ],
+              "choices": [
+                "Una composición de inversas devuelve la entrada original, no el número 1.",
+                "La composición de inversas es siempre 1.",
+                "Se suma la entrada y la salida."
+              ],
+              "feedback": "Una composición de inversas devuelve la entrada original, no el número 1."
+            },
+            {
+              "id": "probe-f58-foundation-2",
+              "prompt": "f(x)=5x−3, g(x)=(x+3)/5. Calcula f(g(12)).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "*",
+                    5,
+                    [
+                      "/",
+                      [
+                        "+",
+                        12,
+                        3
+                      ],
+                      5
+                    ]
+                  ],
+                  3
+                ]
+              ],
+              "choices": [
+                "Una composición de inversas devuelve la entrada original, no el número 1.",
+                "La composición de inversas es siempre 1.",
+                "Se suma la entrada y la salida."
+              ],
+              "feedback": "Una composición de inversas devuelve la entrada original, no el número 1."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F59",
+      "objective": "mm110-f59",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F59 Transferencia y modelación | Unidades, restricciones y cadenas M6–7 → calibrar, convertir y recuperar datos | Cadena de calibración, área cuadrática restringida y lectura de sensor | Deshacer transformación no significa dividir; no extrapolar fuera del intervalo de calibración | Componer y recuperar magnitudes con unidades, límites, entradas discretas y ausencia de inversa cuando hay ambigüedad |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Recuperación de medición",
+          "items": [
+            {
+              "id": "probe-f59-foundation-1",
+              "prompt": "Un sensor da R=8T+6. Recupera T si R=102.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    102,
+                    6
+                  ],
+                  8
+                ]
+              ],
+              "choices": [
+                "Para recuperar la entrada se deshacen las operaciones en orden inverso y se verifican unidades.",
+                "Se divide por la pendiente sin quitar el desplazamiento.",
+                "Se suma la constante al valor medido."
+              ],
+              "feedback": "Para recuperar la entrada se deshacen las operaciones en orden inverso y se verifican unidades."
+            },
+            {
+              "id": "probe-f59-foundation-2",
+              "prompt": "Calibración R=4T−11. Recupera T si R=53.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "+",
+                    53,
+                    11
+                  ],
+                  4
+                ]
+              ],
+              "choices": [
+                "Para recuperar la entrada se deshacen las operaciones en orden inverso y se verifican unidades.",
+                "Se divide por la pendiente sin quitar el desplazamiento.",
+                "Se suma la constante al valor medido."
+              ],
+              "feedback": "Para recuperar la entrada se deshacen las operaciones en orden inverso y se verifican unidades."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "F60",
       "objective": "mm110-f60",
       "design_anchor": {
@@ -1143,6 +3427,178 @@
                 "Se divide el primer término por el último."
               ],
               "feedback": "Una progresión geométrica tiene cociente constante entre términos consecutivos no nulos."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F61",
+      "objective": "mm110-f61",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F61 Funciones exponenciales y gráficas | F60, transformaciones M6 y asíntotas M7 → dominio, imagen, orientación y tasa | Variar base a, escala A, traslaciones h,k; comparar 0<a<1 y a>1; modelo discreto frente continuo | Asíntota no es punto alcanzado; a^0=1, no 0; crecimiento depende del signo de A también | Determinar dominio e imagen, corte, asíntota y monotonía de A·a^(x-h)+k (A≠0), incluir e como base exacta |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Potencia positiva y desplazamiento",
+          "items": [
+            {
+              "id": "probe-f61-foundation-1",
+              "prompt": "f(x)=3·2ˣ−8. Calcula f(0).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "*",
+                    3,
+                    [
+                      "pow",
+                      2,
+                      0
+                    ]
+                  ],
+                  8
+                ]
+              ],
+              "choices": [
+                "a^0=1 para base positiva; la escala y el desplazamiento se aplican después.",
+                "a^0=0.",
+                "El desplazamiento se multiplica por la potencia."
+              ],
+              "feedback": "a^0=1 para base positiva; la escala y el desplazamiento se aplican después."
+            },
+            {
+              "id": "probe-f61-foundation-2",
+              "prompt": "g(x)=−4·5ˣ+9. Calcula g(0).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "+",
+                  [
+                    "*",
+                    -4,
+                    [
+                      "pow",
+                      5,
+                      0
+                    ]
+                  ],
+                  9
+                ]
+              ],
+              "choices": [
+                "a^0=1 para base positiva; la escala y el desplazamiento se aplican después.",
+                "a^0=0.",
+                "El desplazamiento se multiplica por la potencia."
+              ],
+              "feedback": "a^0=1 para base positiva; la escala y el desplazamiento se aplican después."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F62",
+      "objective": "mm110-f62",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F62 Logaritmo como exponente e inversa | F60/F61 y M8 → deshacer multiplicación repetida y recuperar tiempo/exponente | Escala de pasos de duplicación y reducción, reflejar y=a^x en y=x, con razón/tiempo enlazados | log_a(x) no es recíproco ni división; base válida y argumento positivo; 0<a<1 invierte orden | Convertir entre formas, evaluar potencias reconocibles y verificar las identidades en dominios correctos |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Logaritmo de potencia reconocible",
+          "items": [
+            {
+              "id": "probe-f62-foundation-1",
+              "prompt": "Calcula log₅(1/125).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "log_power",
+                  5,
+                  "1/125"
+                ]
+              ],
+              "choices": [
+                "log_a(b) es el exponente k tal que a^k=b, con base válida.",
+                "El logaritmo es el cociente b/a.",
+                "El logaritmo de una fracción es siempre positivo."
+              ],
+              "feedback": "log_a(b) es el exponente k tal que a^k=b, con base válida."
+            },
+            {
+              "id": "probe-f62-foundation-2",
+              "prompt": "Calcula log₄(64).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "log_power",
+                  4,
+                  64
+                ]
+              ],
+              "choices": [
+                "log_a(b) es el exponente k tal que a^k=b, con base válida.",
+                "El logaritmo es el cociente b/a.",
+                "El logaritmo de una fracción es siempre positivo."
+              ],
+              "feedback": "log_a(b) es el exponente k tal que a^k=b, con base válida."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F63",
+      "objective": "mm110-f63",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F63 Funciones logarítmicas y dominio | F62, preimágenes M8 y desigualdades M4 → argumento positivo | Mover umbral y signo interior en recta numérica; observar gráfica reflejada/trasladada | log de 0/negativo no real, restricción estricta; confundir dominio y rango | Determinar dominio, asíntota vertical, corte y monotonía para A log_a(B(x-h))+k, A,B≠0; argumento polinómico factorizado en dominio |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Frontera del argumento",
+          "items": [
+            {
+              "id": "probe-f63-foundation-1",
+              "prompt": "Abscisa de la frontera de log₂(5x−20).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  20,
+                  5
+                ]
+              ],
+              "choices": [
+                "La frontera se obtiene igualando el argumento a cero, pero queda excluida del dominio.",
+                "El argumento cero se incluye.",
+                "La base determina la frontera independientemente del argumento."
+              ],
+              "feedback": "La frontera se obtiene igualando el argumento a cero, pero queda excluida del dominio."
+            },
+            {
+              "id": "probe-f63-foundation-2",
+              "prompt": "Abscisa de la frontera de log₃(12−4x).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  12,
+                  4
+                ]
+              ],
+              "choices": [
+                "La frontera se obtiene igualando el argumento a cero, pero queda excluida del dominio.",
+                "El argumento cero se incluye.",
+                "La base determina la frontera independientemente del argumento."
+              ],
+              "feedback": "La frontera se obtiene igualando el argumento a cero, pero queda excluida del dominio."
             }
           ]
         }
@@ -1223,6 +3679,190 @@
                 "Solo se permiten argumentos mayores que uno."
               ],
               "feedback": "Un logaritmo real admite argumentos positivos, incluso menores que uno, pero no cero ni negativos."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F65",
+      "objective": "mm110-f65",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F65 Ecuaciones exponenciales | Identidad, despeje y monotonía → raíz única o inexistente | Mover niveles, comparar bases, buscar intersección con tabla acotada | Igualar exponentes solo si bases válidas iguales; no tomar log de cantidad no positiva | Resolver base común y A·a^(mx+n)=c, bases distintas con exponentes afines (con casos identidad/contradicción), solución exacta logarítmica |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Aislar potencia e igualar exponentes",
+          "items": [
+            {
+              "id": "probe-f65-foundation-1",
+              "prompt": "Resuelve 4·3^(x+1)=108.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  [
+                    "log_power",
+                    3,
+                    [
+                      "/",
+                      108,
+                      4
+                    ]
+                  ],
+                  1
+                ]
+              ],
+              "choices": [
+                "Se aísla la potencia y se igualan exponentes de una misma base positiva distinta de 1.",
+                "Se iguala directamente el exponente al resultado total.",
+                "Se divide el resultado por el exponente."
+              ],
+              "feedback": "Se aísla la potencia y se igualan exponentes de una misma base positiva distinta de 1."
+            },
+            {
+              "id": "probe-f65-foundation-2",
+              "prompt": "Resuelve 2·5^(2x)=1250.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "log_power",
+                    5,
+                    [
+                      "/",
+                      1250,
+                      2
+                    ]
+                  ],
+                  2
+                ]
+              ],
+              "choices": [
+                "Se aísla la potencia y se igualan exponentes de una misma base positiva distinta de 1.",
+                "Se iguala directamente el exponente al resultado total.",
+                "Se divide el resultado por el exponente."
+              ],
+              "feedback": "Se aísla la potencia y se igualan exponentes de una misma base positiva distinta de 1."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F66",
+      "objective": "mm110-f66",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F66 Ecuaciones logarítmicas | F63–64 y M3 → equivalencias condicionadas | Desplazar argumentos, superponer dominio y candidatos algebraicos | Condensar puede introducir raíces extrañas; verificar todos los argumentos originales | Resolver log_a(L(x))=r, suma/diferencia de logs de argumentos lineales con base común; lista completa y filtro de dominio; cero/una/dos soluciones |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Argumentos originales de logaritmos",
+          "items": [
+            {
+              "id": "probe-f66-foundation-1",
+              "prompt": "En log₂(x−4)+log₂(x+1), calcula el argumento x−4 para el candidato x=−3.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  -3,
+                  4
+                ]
+              ],
+              "choices": [
+                "Cada argumento debe ser positivo por separado, aunque su producto sea positivo.",
+                "El producto positivo basta para admitir ambos logaritmos.",
+                "Se permite logaritmo de cero."
+              ],
+              "feedback": "Cada argumento debe ser positivo por separado, aunque su producto sea positivo."
+            },
+            {
+              "id": "probe-f66-foundation-2",
+              "prompt": "En log₃(x+2)+log₃(x−6), calcula el argumento x−6 para el candidato x=1.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "-",
+                  1,
+                  6
+                ]
+              ],
+              "choices": [
+                "Cada argumento debe ser positivo por separado, aunque su producto sea positivo.",
+                "El producto positivo basta para admitir ambos logaritmos.",
+                "Se permite logaritmo de cero."
+              ],
+              "feedback": "Cada argumento debe ser positivo por separado, aunque su producto sea positivo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F67",
+      "objective": "mm110-f67",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F67 Modelación y transferencia acumulativa | F60–66 y M8 → distinguir aditivo/multiplicativo, estimar y recuperar magnitudes | Cambiar tasa, duplicación/semivida y capitalización; comparar curvas y tiempos; límites físicos | Tasa porcentual no es factor; duplicación no es incremento constante; tiempo discreto no se interpola sin supuesto | Modelar A0 b^t o A0 e^(kt), semivida, crecimiento y capitalización discreta/continua; unidades, horizonte, recuperación y contraste de modelos |"
+      },
+      "components": [
+        {
+          "id": "foundation",
+          "title": "Factor multiplicativo y semivida",
+          "items": [
+            {
+              "id": "probe-f67-foundation-1",
+              "prompt": "Una muestra de 240 mg tiene semivida de 4 h. Masa tras 8 h.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  240,
+                  [
+                    "pow",
+                    "1/2",
+                    2
+                  ]
+                ]
+              ],
+              "choices": [
+                "Cada semivida multiplica por 1/2; el tiempo es el número de semividas por su duración.",
+                "Se resta la mitad inicial en cada paso.",
+                "El número de semividas es siempre igual al tiempo en horas."
+              ],
+              "feedback": "Cada semivida multiplica por 1/2; el tiempo es el número de semividas por su duración."
+            },
+            {
+              "id": "probe-f67-foundation-2",
+              "prompt": "Una muestra de 320 mg tiene semivida de 6 h. Horas hasta 40 mg.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  6,
+                  [
+                    "log_power",
+                    "1/2",
+                    [
+                      "/",
+                      40,
+                      320
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "Cada semivida multiplica por 1/2; el tiempo es el número de semividas por su duración.",
+                "Se resta la mitad inicial en cada paso.",
+                "El número de semividas es siempre igual al tiempo en horas."
+              ],
+              "feedback": "Cada semivida multiplica por 1/2; el tiempo es el número de semividas por su duración."
             }
           ]
         }

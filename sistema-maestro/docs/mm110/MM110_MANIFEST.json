@@ -2811,6 +2811,19 @@
       "domain_policy": "Bases racionales positivas o e; exponentes racionales acotados; productos de argumentos polinómicos con raíces racionales demostradas; modelos discretos o continuos acotados.",
       "tolerance_policy": "Exactitud por defecto, radicales y logaritmos estructurados; no aproximaciones como igualdad.",
       "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-direct-foundation-exact",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_direct_probes",
+        "test_mm110_prerequisite_support"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "Voluntary diagnostic, typed prevalidated stimuli: bounded exact rational expressions, supported categorical operations and recognized integer logarithms; invalid authored stimulus INCONCLUSIVE; no curricular credit or diagnostic equivalence.",
+      "tolerance_policy": "Exact rational equality and exact normalized categorical response; no sampling.",
+      "runtime_isolation": "PREVALIDATED"
     }
   ],
   "engines": [],
@@ -17384,7 +17397,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17398,7 +17411,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17412,7 +17425,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17426,7 +17439,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17440,7 +17453,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17454,7 +17467,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17468,7 +17481,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17482,7 +17495,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17496,7 +17509,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17510,7 +17523,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17524,7 +17537,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17538,7 +17551,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17552,7 +17565,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17566,7 +17579,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17580,7 +17593,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17594,7 +17607,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17608,7 +17621,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17622,7 +17635,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17636,7 +17649,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17650,7 +17663,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17664,7 +17677,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17678,7 +17691,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17692,7 +17705,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17706,7 +17719,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17720,7 +17733,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17734,7 +17747,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17748,7 +17761,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17762,7 +17775,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17776,7 +17789,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17790,7 +17803,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17804,7 +17817,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17818,7 +17831,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17832,7 +17845,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17846,7 +17859,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17860,7 +17873,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17874,7 +17887,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17888,7 +17901,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17902,7 +17915,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17916,7 +17929,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17930,7 +17943,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17944,7 +17957,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17958,7 +17971,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17972,7 +17985,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -17986,7 +17999,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18000,7 +18013,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18014,7 +18027,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18028,7 +18041,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18042,7 +18055,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18056,7 +18069,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18070,7 +18083,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18084,7 +18097,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18098,7 +18111,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18112,7 +18125,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18126,7 +18139,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18140,7 +18153,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18154,7 +18167,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18168,7 +18181,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18182,7 +18195,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18196,7 +18209,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18210,7 +18223,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18224,7 +18237,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18238,7 +18251,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18252,7 +18265,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18266,7 +18279,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18280,7 +18293,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18294,7 +18307,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     },
@@ -18308,7 +18321,7 @@
         "requires_transfer": true,
         "unassisted_required": true
       },
-      "diagnostic_oracle_id": "",
+      "diagnostic_oracle_id": "mm110-direct-foundation-exact",
       "diagnostic_evidence_required": false,
       "repeat_access": true
     }
