@@ -1,0 +1,66 @@
+"""Independent M7 boundary fixtures and bank checks against isolated oracle."""
+import sys,unittest,subprocess
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from mm110_m7_assess import POOLS,ALL_INDEX,assess
+from mm110_polygraph_checks import verify
+from mm110_polynomial_worker import verify_isolated
+
+CASES=[
+("vertex","2*x^2-12*x+10","2*(x-3)^2-8","3,-8|3|[-8,inf)","VERIFIED"),
+("quad_interval","x^2|(-2,2]","0,0","[0,4]","VERIFIED"),
+("quad_interval","x^2|(-2,2)","0,0","[0,4]","REJECTED"),
+("quad_zeros","x^2-3","12","-sqrt(3);sqrt(3)","VERIFIED"),
+("quad_zeros","x^2+1","-4","vacio","VERIFIED"),
+("end","-2*x^5+x","5,-2","+-|4","VERIFIED"),
+("end","-2*x^5+x","5,-2","+-|5","REJECTED"),
+("constant","x-x","indefinido","0","VERIFIED"),
+("multiplicity","(x+2)^2*(x-1)^3|x+2;x+2;x-1;x-1;x-1","(x+2)^2*(x-1)^3","-2:2;1:3","VERIFIED"),
+("multiplicity","x^2+1|x^2+1","x^2+1","vacio","VERIFIED"),
+("multiplicity","x^3-2|x^3-2","x^3-2","vacio","INCONCLUSIVE"),
+("candidates","2*x^2-5*x+2","-2,-1,-1/2,1/2,1,2","1/2,2","VERIFIED"),
+("residue","x^2-4|2","0","si","VERIFIED"),
+("poly_sign","x;x-2;x-2","0:1;2:2","(0,2) union (2,inf)|(-inf,0)","VERIFIED"),
+("poly_sign","x;x-2;x-2","0:1;2:2","(0,inf)|(-inf,0)","REJECTED"),
+("ivt","x^2-4|-3,3","5,5","no","VERIFIED"),
+("rational_structure","x-1;x-1|x-1;x+2","(-inf,-2) union (-2,1) union (1,inf)","1,0|-2|vacio|-1/2","VERIFIED"),
+("rational_structure","x-1;x-1|x-1;x+2","(-inf,-2) union (-2,inf)","1,0|-2|vacio|-1/2","REJECTED"),
+("asymptote","x^2+1|x-1","x+1|2","x+1|1:-+","VERIFIED"),
+("asymptote","1|x;x","0|1","0|0:-+","REJECTED"),
+("asymptote","x;x;x|x-1","x^2+x+1|1","ninguna|1:-+","VERIFIED"),
+("rational_sign","x-2|x-2;x+1","(-inf,-1) union (-1,2) union (2,inf)","(-1,2) union (2,inf)|(-inf,-1)","VERIFIED"),
+("crossing","x|x-1;x+1","0|x","[0,0]","VERIFIED"),
+("crossing","x-2|x-2;x+1","0|x-2","[2,2]","REJECTED"),
+("cost","60|3|1,10,20|piezas|L/pieza","(60+3*x)/x|1,10,20|piezas|L/pieza","20,6","VERIFIED"),
+("area","-x^2+6*x|[0,2)|m|m2","-x^2+6*x|[0,2)|m|m2","ninguno","VERIFIED"),
+("area","-x^2+6*x|[0,2)|m|m2","-x^2+6*x|[0,2)|m|m2","2,8","REJECTED"),
+("end","x^9","9,1","-+|8","INCONCLUSIVE"),
+]
+class PolyGraphOracle(unittest.TestCase):
+    def test_independent_boundaries(self):
+        for op,stim,p,z,wanted in CASES:
+            with self.subTest(op=op,stim=stim,p=p,z=z):
+                self.assertEqual(wanted,verify(op,stim,p,z).status)
+                self.assertEqual(wanted,verify_isolated("polygraph",op,stim,p,z).status)
+    def test_bank_and_negative_submissions(self):
+        self.assertEqual(104,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        for f,pool in POOLS.items():
+            skills={}
+            for i in pool:
+                p,z=i["expected"]
+                with self.subTest(id=i["id"]):
+                    v=assess(i["id"],z,0,p)
+                    self.assertTrue(v.get("accepted"),v)
+                    self.assertFalse(assess(i["id"],z,1,p).get("accepted",False))
+                    self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
+                if i["subskill"]:skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
+            self.assertEqual(3,len(skills));self.assertTrue(all(len(x)>=2 for x in skills.values()))
+            self.assertEqual(3,sum(i["stage"]=="E" for i in pool))
+            self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
+    def test_fault_injection(self):
+        with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):
+            self.assertEqual("INCONCLUSIVE",verify_isolated("polygraph","end","x^2","2,1","++|1").status)
+            self.assertEqual({"status":"RETRY"},assess("m7-f44-a-1","2,-3|2|[-3,inf)",0,"(x-2)^2-3"))
+        with patch("mm110_polynomial_worker.subprocess.run",return_value=subprocess.CompletedProcess([],0,'["VERIFIED","BOGUS"]','')):
+            self.assertEqual("INCONCLUSIVE",verify_isolated("polygraph","end","x^2","2,1","++|1").status)
