@@ -10,6 +10,7 @@ POOLS={"F22":BANK,"F23":tuple(json.loads((Path(__file__).resolve().parents[1]/"d
 POOLS["F24"]=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M4_F24_BANK.json").read_text(encoding="utf8"))["items"])
 POOLS["F25"]=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M4_F25_BANK.json").read_text(encoding="utf8"))["items"])
 POOLS["F26"]=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M4_F26_BANK.json").read_text(encoding="utf8"))["items"])
+POOLS["F27"]=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M4_F27_BANK.json").read_text(encoding="utf8"))["items"])
 ALL_INDEX={i["id"]:i for pool in POOLS.values() for i in pool}
 
 def assess(item_id,solution,reason,step=None):
@@ -18,7 +19,7 @@ def assess(item_id,solution,reason,step=None):
         raise ValueError("reason")
     if item["operation"]=="affine_inequality":
         v=verify_isolated("affine_inequality_reason",item["expression"],step,solution,item["expected"][0])
-    elif item["operation"] in ("polynomial_sign","rational_sign"):
+    elif item["operation"] in ("polynomial_sign","rational_sign","absolute_inequality"):
         v=verify_isolated(item["operation"],item["expression"],step,solution)
     elif item["operation"]=="compound_branches":
         v=verify_isolated("compound_branches",item["left"],item["right"],item["connective"],step,solution)
@@ -120,7 +121,7 @@ class Store(SessionStore):
         return self._run(u,run)
     def submit(self,u,key,solution,reason,step=None):
         if not all(isinstance(v,str) and len(v)<=256 for v in (solution,)) or type(reason) is not int or not 0<=reason<3:raise ValueError("answer")
-        if self.family in ("F23","F24","F25","F26") and (not isinstance(step,str) or len(step)>256):raise ValueError("step")
+        if self.family in ("F23","F24","F25","F26","F27") and (not isinstance(step,str) or len(step)>256):raise ValueError("step")
         if self.family=="F22" and step is not None:raise ValueError("unexpected step")
         def run(s):
             a=s["attempts"][key];pending=self._pending(s)
