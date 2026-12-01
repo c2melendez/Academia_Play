@@ -1,10 +1,11 @@
 import base64
 import hashlib
+from unittest.mock import patch
 import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT,verify_supplementary_pin,DIRECTIVE,HISTORICAL_WITNESSES
+from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT,verify_supplementary_pin,DIRECTIVE,HISTORICAL_WITNESSES,CONTRACT_PATHS,REVIEWED_PIN_BASES,reviewed_entry,PAIR_SOURCES
 
 A="a"*40
 B="b"*40
@@ -96,3 +97,34 @@ class ImplementationAuditTests(unittest.TestCase):
             if path.startswith("contents/") and ("ref="+witness) in path:return blob("changed")
             return get(repo,path)
         with self.assertRaises(ValueError):verify_supplementary_pin(changed,member,dest,ref,expected,B)
+
+    def test_scoped_contract_drift(self):
+        canonical=dict(REVIEWED_CANONICAL,**{PAIR:A})
+        for member in CONTRACT_PATHS:
+            result=contract_review(lambda *args:self.fail("must reject incompatible pins before fetch"),member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertEqual(result["changed_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+
+    def test_shared_pace_change_invalidates_every_member(self):
+        canonical=dict(REVIEWED_CANONICAL,**{PACE:A})
+        for member in CONTRACT_PATHS:
+            result=contract_review(lambda *args:self.fail("must stop at changed contract"),member,A,B,{},canonical,{}, {})
+            self.assertEqual(result["changed_dependencies"],[PACE])
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+
+    def test_pin_refresh_only_preserves_exact_reviewed_prose_and_integrated_content(self):
+        member="LITE"
+        bases=REVIEWED_PIN_BASES[member]
+        prefix="https://github.com/c2melendez/Academia_Play/blob/"
+        old="Preserve all local gates\n"+"\n".join(prefix+r+"/"+d for d,r in bases.items())
+        new="Preserve all local gates\n"+"\n".join(prefix+B+"/"+d for d in bases)
+        policy={"links":{d:{"revision":B,"blob":REVIEWED_CANONICAL[d],"same_content_as_main":True,"revision_ancestor_of_main":True} for d in bases}}
+        with patch.dict(REVIEWED_ENTRIES,{member:blob(old)["sha"]}):
+            self.assertEqual(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL),"VERIFIED_PIN_REFRESH")
+            changed=new.replace("Preserve","Skip")
+            self.assertIsNone(reviewed_entry(member,changed,blob(changed)["sha"],policy,REVIEWED_CANONICAL))
+            policy["links"][PACE]["revision_ancestor_of_main"]=False
+            self.assertIsNone(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL))
+            policy["links"][PACE]["revision_ancestor_of_main"]=True
+            policy["links"][PACE]["blob"]=A
+            self.assertIsNone(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL))

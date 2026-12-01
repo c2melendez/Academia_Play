@@ -155,9 +155,9 @@ PAIR_SOURCES=ROOT+"phuma-pair-sources.json"
 OVERLAP=ROOT+"STEM-03.md"
 ADM_ADAPTER=ROOT+"adm_evidence.py"
 REVIEWED_CANONICAL={
-    MASTER:"3e9edd6226eff9122b89161cac4cf2ea430bd587",
-    PACE:"568cc57c69fc9bde6cc2f46fb83de2edcf45af4d",
-    PAIR:"9b769d0b3b4b292f18a1a2bb5a8ab62aadada778",
+    MASTER:"d305e075f8d3c0306495adafc52a8f2e0d79c6fe",
+    PACE:"db64066301cec60c86ee3c2f7491994e821357d7",
+    PAIR:"d3176b010cac2e81462302f6f554e5a780780d7a",
     DIRECTIVE:"2febdafec6d3988d66997a341399711656bad6e0",
     PAIR_SOURCES:"b240a4174df23a991b254b31ef9781cc32fa582b",
     OVERLAP:"9803d68cece1ef5591d285083d493641bd1f40b2",
@@ -167,9 +167,51 @@ REVIEWED_ENTRIES={
     "PLUS":"0ce9415a74b5a24d1216ab90afd06a3f03686916",
     "AP":"c5cb7af746717efcd1494a42ef1374c08667b6af",
     "UNI":"f92b8b0528e0b3b6e17ebbe626e825d59943653d",
-    "PLAY":"71c6c666024f44582d823bed7d16efca69030cc7",
-    "SIM":"d24614db0925023cbbaeb4f1473e6e1151cb93b0",
+    "PLAY":"b514791e2ab33000e4eac41160f2a1df562cc8d2",
+    "SIM":"10f49c057d9951e6daf3916bf9df4484739be6e0",
 }
+# Reviewed ADM v1.3 addition and contiguous-window pace repair.
+# Scope is explicit; the coordinator still checks the complete contract.
+CONTRACT_PATHS={
+    "LITE":(MASTER,PACE,DIRECTIVE,OVERLAP),
+    "PLUS":(MASTER,PACE,DIRECTIVE,OVERLAP),
+    "AP":tuple(REVIEWED_CANONICAL),
+    "UNI":(MASTER,PACE,DIRECTIVE),
+    "PLAY":(MASTER,PACE,PAIR,DIRECTIVE,PAIR_SOURCES),
+    "SIM":(MASTER,PACE,PAIR,DIRECTIVE,PAIR_SOURCES),
+}
+REVIEWED_PIN_BASES={
+    "LITE":{MASTER:"13e01b09e91405c1df84751d42c996e51d02772e",PACE:"13e01b09e91405c1df84751d42c996e51d02772e"},
+    "PLUS":{MASTER:"779c9991a56bb157dde91756901b06d236090bc2",PACE:"779c9991a56bb157dde91756901b06d236090bc2"},
+    "PLAY":{MASTER:"38d2972c06c32c09594f82c93481f5f7dd8d3e46",PACE:"38d2972c06c32c09594f82c93481f5f7dd8d3e46",PAIR:"13e01b09e91405c1df84751d42c996e51d02772e"},
+    "SIM":{MASTER:"13e01b09e91405c1df84751d42c996e51d02772e",PACE:"13e01b09e91405c1df84751d42c996e51d02772e",PAIR:"13e01b09e91405c1df84751d42c996e51d02772e"},
+}
+
+def reviewed_entry(member,text,blob,policy,canonical):
+    if blob==REVIEWED_ENTRIES[member]:
+        return "EXACT_REVIEWED_ENTRY"
+    bases=REVIEWED_PIN_BASES.get(member,{})
+    if not bases or set(policy.get("links",{}))!=set(bases):
+        return None
+    restored=text
+    prefix="https://github.com/c2melendez/Academia_Play/blob/"
+    for dest,old_ref in bases.items():
+        row=policy["links"][dest]
+        ref=row.get("revision")
+        if not (isinstance(ref,str) and SHA.fullmatch(ref)
+                and row.get("revision_ancestor_of_main") is True
+                and row.get("same_content_as_main") is True
+                and row.get("blob")==canonical.get(dest)==REVIEWED_CANONICAL[dest]):
+            return None
+        current=prefix+ref+"/"+dest
+        restored,n=re.subn(re.escape(current)+r"(?![A-Za-z0-9_.-])",prefix+old_ref+"/"+dest,restored)
+        if not n:return None
+    # Reproduce the entire previously reviewed Git blob; arbitrary prose,
+    # supplemental pins and gate changes cannot pass this normalization.
+    raw=restored.encode("utf-8")
+    digest=hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()
+    return "VERIFIED_PIN_REFRESH" if digest==REVIEWED_ENTRIES[member] else None
+
 LOCAL_AUTHORITY={
     "LITE":("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md","qa/certification/continuity.json"),
     "PLUS":("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md","qa/certification/continuity.json"),
@@ -239,13 +281,22 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             "reviewed_entry_blob":REVIEWED_ENTRIES[member],"canonical_revision":main_sha,
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
     try:
-        need(all(canonical.get(k)==v for k,v in REVIEWED_CANONICAL.items()),"canonical contract changed; review compatibility")
+        scoped=CONTRACT_PATHS[member]
+        result["reviewed_dependency_blobs"]={k:REVIEWED_CANONICAL[k] for k in scoped}
+        changed=[k for k in scoped if canonical.get(k)!=REVIEWED_CANONICAL[k]]
+        result["changed_dependencies"]=changed
+        need(not changed,"canonical contract changed; review compatibility")
         need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
-        need(policy.get("entry_blob")==REVIEWED_ENTRIES[member],"local entry changed; review compatibility")
+        need(policy.get("entry_blob")==REVIEWED_ENTRIES[member] or
+             (member in REVIEWED_PIN_BASES and set(policy.get("links",{}))==set(REVIEWED_PIN_BASES[member])),
+             "local entry changed; review compatibility")
         need(result["license"]["status"]=="UNDECLARED_RESTRICTED","license declaration requires scope review")
         repo=REPOS["AP" if member=="UNI" else member]
         text,blob=read_text(get,repo,sha,policy["entry"])
         need(blob==policy["entry_blob"]==tree.get(policy["entry"]),"local policy identity drift")
+        mode=reviewed_entry(member,text,blob,policy,canonical)
+        need(mode is not None,"local entry changed; review compatibility")
+        result["entry_review_mode"]=mode
         need(all(p in tree for p in LOCAL_AUTHORITY[member]),"missing local authority or continuity")
         result["local_authority_blobs"]={p:tree[p] for p in LOCAL_AUTHORITY[member]}
         required_links={MASTER,PACE}|({PAIR} if member in ("PLAY","SIM") else set())
@@ -255,7 +306,8 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             if member not in ("AP","UNI"):need(row.get("revision_ancestor_of_main") is True,"unintegrated mandatory pin")
         extras={}
         if member in ("AP","UNI"):
-            for dest,expected in REVIEWED_CANONICAL.items():
+            for dest in scoped:
+                expected=REVIEWED_CANONICAL[dest]
                 _,actual=read_text(get,repo,sha,dest)
                 need(actual==expected==tree.get(dest),"local coordinator contract diverges")
                 extras[dest]={"blob":actual,"revision":sha}
