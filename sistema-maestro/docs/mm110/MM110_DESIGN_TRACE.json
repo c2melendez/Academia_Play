@@ -96,7 +96,12 @@
           "text": "Grafo F01: F01-A (operaciones con signos y fracciones; diagnóstico de producto de dos racionales; remediación con recta y reglas; salida dos productos justificados) → F01-B (puente entre agrupación y distribución; predicción y explicación de dos productos; remediación con agrupación explícita) → F01-C (target M1/C2, expansión y factorización inversa; dos familias de evidencia sin ayuda reveladora) → F01-T (transferencia novedosa; construir y justificar expresiones equivalentes sin pistas). Evidencia de diseño E3; ninguna actividad implementada. Rúbrica: multiplicar cada término, conservar signos, justificar equivalencia general; no basta acertar por sustitución particular. Examen independiente. Las ayudas que revelan la regla o el procedimiento se registran como asistidas y no acreditan dominio autónomo. Los errores de formato no descuentan dominio; INCONCLUSIVE tampoco."
         }
       ],
-      "mathematical_contract": [],
+      "mathematical_contract": [
+        {
+          "line": 37,
+          "text": "Normalizar AST permitido a mapa exponente→coeficiente racional exacto; comparar mapas sin ceros. Gramática cerrada, límites de longitud, profundidad, grado y magnitud; sin eval. VERIFIED si igualdad exacta, REJECTED si desigualdad demostrada o entrada fuera de gramática (distinguir motivo, no penalizar error de formato como brecha conceptual), INCONCLUSIVE ante agotamiento o fallo interno; no otorgar dominio ni restar puntos. Positivos: 7(2x-3) vs 14x-21; negativos: 5(x-4) vs 5x-4; identidad falsa que coincide en un punto: x² vs x; caso de límite de cómputo simulado por inyección de fallo. Oráculo independiente del generador. Justificación conceptual evaluada por rúbrica explícita, no solo igualdad de coeficientes."
+        }
+      ],
       "activity_id": "f01-distributivity",
       "route_id": "mm110-f01-route",
       "oracle_id": "mm110-poly-q-exact",
@@ -1023,7 +1028,12 @@
           "text": "| F16 Completar cuadrado y fórmula | F05/F12; mitad del coeficiente, discriminante | Cuadrado de área para completar | Reparar signo del discriminante y comparar métodos | Derivar fórmula, clasificar y resolver exacto |"
         }
       ],
-      "mathematical_contract": [],
+      "mathematical_contract": [
+        {
+          "line": 33,
+          "text": "- F15/F16: cuadráticas con coeficientes racionales, discriminante exacto; D<0 vacío en R, D=0 una raíz, D>0 dos raíces reales exactas, racionales o a+b*sqrt(d) con d entero positivo libre de cuadrados. No aceptar aproximaciones como igualdad. Verificar conjunto completo, no solo candidatos individuales. Pedir método cuando sea objetivo y comprobar evidencia de ese método; no inferirlo del resultado."
+        }
+      ],
       "activity_id": "m3-f16-pilot",
       "route_id": "mm110-f16-route",
       "oracle_id": "mm110-m3-quadratic-exact",
@@ -3927,7 +3937,12 @@
           "text": "| F63 Funciones logarítmicas y dominio | F62, preimágenes M8 y desigualdades M4 → argumento positivo | Mover umbral y signo interior en recta numérica; observar gráfica reflejada/trasladada | log de 0/negativo no real, restricción estricta; confundir dominio y rango | Determinar dominio, asíntota vertical, corte y monotonía para A log_a(B(x-h))+k, A,B≠0; argumento polinómico factorizado en dominio |"
         }
       ],
-      "mathematical_contract": [],
+      "mathematical_contract": [
+        {
+          "line": 29,
+          "text": "- F61 F63 dominio/rango simbólico por transformaciones, signo de escalas, base y signo interior; no certificar por puntos muestreados. Corte logarítmico cuando exponente racional admitido; si no, expresión exacta estructurada. e símbolo exacto, no confundir con decimal."
+        }
+      ],
       "activity_id": "m9-f63-pilot",
       "route_id": "mm110-f63-route",
       "oracle_id": "mm110-m9-exp-log",

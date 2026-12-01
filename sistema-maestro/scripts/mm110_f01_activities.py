@@ -250,7 +250,7 @@ ITEMS = (
          "4(2x-7)+9=8x-28+9=8x-19.",
          (("8x+8","f01-sign"),("8x+1","f01-omit")),"expanded"),
     Item("f01-a-sign-recovery","learning_path","foundation-sign",
-         "Una deuda de 6 lempiras se revierte 4 veces. Calcula (-4)*(-6). Escribe un entero.","24",
+         "Calcula (-4)*(-6). Escribe un entero y justifica el signo del producto.","24",
          "¿Por qué el producto es positivo?",
          ("El signo negativo del multiplicador invierte el signo de la cantidad; cuatro veces seis da 24.","Solo el segundo signo determina el resultado.","La multiplicación conserva siempre el signo negativo."),0,
          ("Compara los signos de los dos factores.","Multiplica 4 por 6 y aplica la regla de signos."),

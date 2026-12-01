@@ -35,6 +35,7 @@ class DesignTrace(unittest.TestCase):
                 lines=text.splitlines()
                 for f in (x for x in MATRIX["families"] if x["module_id"]==mod):
                     self.assertTrue(f["design_requirements"])
+                    self.assertTrue(f["mathematical_contract"])
                     for anchor in f["design_requirements"]+f["mathematical_contract"]:
                         self.assertEqual(anchor["text"],lines[anchor["line"]-1])
     def test_family_bijection_runtime_roles_and_evidence_pointers(self):
