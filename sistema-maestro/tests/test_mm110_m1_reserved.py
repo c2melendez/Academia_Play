@@ -19,6 +19,12 @@ FIXTURES = {
 }
 
 RECOVERY_FIXTURES = {
+    "m1-f06-reserve-c1-9": (["7","3x^3+5x^2+7"],["1","21x^3+35x^2+49"],0),
+    "m1-f06-reserve-c1-10": (["1","15x^3+22x-35"],["5","3x^3+22/5x-7"],1),
+    "m1-f06-reserve-t-8": (["1","8x^3-14x+15"],["2","4x^3-7x+15/2"],2),
+    "m1-f07-reserve-c1-7": (["2x^2-x-1","0"],["2x^2+x-1","0"],0),
+    "m1-f07-reserve-c1-8": (["3x+8","11"],["3x+8","0"],1),
+    "m1-f07-reserve-t-10": (["2x^2-7x+19","-45"],["2x^2-7x+19","0"],2),
     "m1-f02-reserve-t-5": ("no","sí",0),
     "m1-f02-reserve-c1-6": ("sí","no",1),
     "m1-f05-reserve-t-4": ("8x^3+60x^2+150x+125","8x^3+125",2),
@@ -76,11 +82,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),90)
-        self.assertEqual(len(RESERVED_INDEX),90)
+        self.assertEqual(len(RESERVED),96)
+        self.assertEqual(len(RESERVED_INDEX),96)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":6,"C2":4,"T":5},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":6,"C2":4,"T":4},"F06":{"C1":8,"C2":6,"T":7},"F07":{"C1":6,"C2":4,"T":9}}[family])
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":6,"C2":4,"T":5},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":6,"C2":4,"T":4},"F06":{"C1":10,"C2":6,"T":8},"F07":{"C1":8,"C2":4,"T":10}}[family])
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -121,6 +127,41 @@ class ReservedTests(unittest.TestCase):
                 self.assertNotIn("correct_reason",reserved_public_item(item))
                 self.assertNotIn(item,INDEX)
                 self.assertFalse(any(i["operation"]==RESERVED_INDEX[item]["operation"] and i["arguments"]==RESERVED_INDEX[item]["arguments"] for i in INDEX.values()))
+
+    def test_supplemental_c_t_e_witness_trace(self):
+        # Scope: correspondence and separation, not certified cognitive equivalence.
+        # Related witnesses deliberately retain their documented subcase gaps.
+        trace = [
+            ("m1-f02-b-class-rational",["m1-f02-reserve-c1-6","m1-f02-reserve-t-3","m1-f02-e-v5"],"direct"),
+            ("m1-f02-b-class-negative",["m1-f02-reserve-c1-5","m1-f02-reserve-t-5","m1-f02-e-v4"],"related T/E: rational domain, not negative power"),
+            ("m1-f02-b-class-hole",["m1-f02-reserve-c1-3","m1-f02-reserve-t-5","m1-f02-e-v4"],"related C/T/E: restriction; removable hole specifically untested"),
+            ("m1-f07-c-remainder-value",["m1-f07-reserve-c1-4","m1-f07-reserve-t-7","m1-f07-e-v2"],"direct"),
+            ("m1-f07-c-factor-zero",["m1-f07-reserve-c1-7","m1-f07-reserve-t-6","m1-f07-e-v4"],"direct"),
+            ("m1-f07-c-factor-nonzero",["m1-f07-reserve-c1-8","m1-f07-reserve-t-10","m1-f07-e-v2"],"related E: nonzero remainder, not explicit factor decision"),
+            ("m1-f06-c-content-positive",["m1-f06-reserve-c1-9","m1-f06-reserve-t-3","m1-f06-e-v4"],"direct numeric content"),
+            ("m1-f06-c-content-negative",["m1-f06-reserve-c1-3","m1-f06-reserve-t-3","m1-f06-e-v4"],"direct numeric content"),
+            ("m1-f06-c-content-one",["m1-f06-reserve-c1-10","m1-f06-reserve-t-8","m1-f06-e-v5"],"direct"),
+            ("m1-f07-c-synthetic-missing",["m1-f07-reserve-c1-6","m1-f07-reserve-t-8","m1-f07-e-v5"],"direct"),
+            ("m1-f07-c-synthetic-sign",["m1-f07-reserve-c1-5","m1-f07-reserve-t-9","m1-f07-e-v4"],"direct negative a"),
+            ("m1-f05-c-repair-cube",["m1-f05-reserve-c2-4","m1-f05-reserve-t-4","m1-f05-e-v5"],"related C: expansion rather than repair; E: difference rather than sum"),
+            ("m1-f06-c-perfect-square",["m1-f06-reserve-c2-6","m1-f06-reserve-t-5","m1-f06-e-v3"],"direct"),
+            ("m1-f06-c-sum-cubes",["m1-f06-reserve-c1-7","m1-f06-reserve-t-6","m1-f06-e-v2"],"direct"),
+            ("m1-f06-c-difference-cubes",["m1-f06-reserve-c1-8","m1-f06-reserve-t-7","m1-f06-e-6"],"direct"),
+        ]
+        self.assertEqual({i["id"] for i in INDEX.values() if i.get("supplemental")},
+                         {row[0] for row in trace})
+        for source, ids, limitation in trace:
+            with self.subTest(source=source):
+                origin=INDEX[source]
+                c,t,e=ids
+                self.assertEqual(len(set([source,*ids])),4)
+                self.assertEqual([RESERVED_INDEX[c]["stage"],RESERVED_INDEX[t]["stage"],INDEX[e]["stage"]],["C","T","E"])
+                self.assertEqual(RESERVED_INDEX[t]["slot"],"T")
+                rows=[origin,RESERVED_INDEX[c],RESERVED_INDEX[t],INDEX[e]]
+                self.assertEqual({i["family"] for i in rows},{origin["family"]})
+                self.assertEqual({i["operation"] for i in rows},{origin["operation"]})
+                self.assertEqual(len({(i["operation"],str(i["arguments"])) for i in rows}),4)
+                self.assertTrue(limitation)
 
     def test_each_registered_subskill_has_two_unseen_variants(self):
         from mm110_m1_store import _RESERVED_SUBSKILL

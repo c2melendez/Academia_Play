@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "283944ee16f81b2c2d4b3e2cbced12314e9da706",
-  "last_observed_at": "2026-12-01T14:50:00Z",
+  "repo_head_sha": "4ad36fba514e4487c9d07a072b158b8b3efbd3d2",
+  "last_observed_at": "2026-12-01T15:04:26Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -29,7 +29,7 @@
     "G-SECURITY: autenticación institucional, revisión de producción, retención y reutilización de preguntas de examen pendientes; barreras de revisión durante evaluación múltiple verificadas localmente.",
     "G-ACADEMIC y G-EMPIRICAL: revisión docente y estudio pendientes.",
     "Banco C y T finito; inventario de reutilización y ADR pendientes.",
-    "M1: 15 supplemental formative items; 39 autonomous subskills tracked in reserved bank; fourth exam form extends classification/domain, numeric content, and factor theorem. Verify corrective CI, then trace each supplement to distinct C/T/E and fix gaps. Academic/empirical review separate.",
+    "M1: 15 supplements mapped to distinct C/T/E IDs, 4 related rather than exact (negative exponent, removable hole, nonfactor decision in E, cube repair C/E). 39 subskills, 96 reserved candidate variants, 30 exam; verify CI and close exact-subcase gaps within approved grammar; teacher/empirical review separate.",
     "M5: G-A11Y-MANUAL plus color-contrast incomplete in each of seven organizers; no automatic violations. Human teacher/empirical review, lab ADR and full source/gate evidence not closed. No promotion to DONE_LOCAL or DONE_TECHNICAL.",
     "M6: CI a0d1e5e verified including F42/reset; semantic review, manual contrast, G-LAB decision, teacher and empirical review pending. Affine graph scope restricted.",
     "M7: corrective CI 37de2c4 verified (610 contracts, 61 browser, 5 PG); semantic review, full source review, manual contrast, G-LAB, teacher/empirical gates remain independent.",
@@ -139,11 +139,13 @@
     "Reopened institutional plan and department HTML (2026-12-01) confirming MM110 5 UV/no prerequisite, 2024 UNAH-VS third-party copy competencies 16-32, historical S2 timeout. Crosswalk 5200a38 / MM110_AUDITORIA_INTEGRAL_2026-12-01.md maps all 17 historical specific numerals to proposed families, does not establish current syllabus or mastery. Original reconstruction hash unchanged; C5 unresolved. Macro 10/10 initiated, 67 families,1120 variants, approved denominator/accepted/remaining/rate UNKNOWN; no new items or accepted competence counted. Branch 499 ahead/21 behind observed before checkpoint; no merge/deploy.",
     "UNI baseline provider observed f795e4a: contracts run 46663838359 job 142700270866 630 OK, browser 46663838441 job 142700270902 65 OK, PG 46663838764 job 142700273256 5 OK. Logs inspected: 67 objectives/1120 distinct runtime IDs/208 exam; literal screening zero groups across all modules; hub axe 19 passes/no incomplete/no violations. STEM-08 MEASURE from CI; no comparable accepted-unit windows or academic/empirical PASS. Checkout tree not independently matched.",
     "UNI M1 coverage commit 13d63f6: 81 reserved IDs mapped exactly to 39 labels across F02–F07 (6,4,6,6,9,8), hub reports before/after route, separate from access and mastery; new HTTP and browser regression. 46672653538 contracts and 46672653504 Chromium in progress, 46672653494 PG success observed at last query; do not promote new CI yet.",
-    "UNI M1 fourth form commit 283944e: six original E variants, 24 M1 exam items, preserves all earlier items, balanced one per family, updates manifest and test fixtures; corrective replacement of unsupported classification grammar with 1/(x+5) and new Chromium end-to-end regression prepared in same checkpoint commit. No new objective acceptance or deployment. Candidate inventory 1126 IDs, 214 exam; verify runtime CI."
+    "UNI M1 fourth form commit 283944e: six original E variants, 24 M1 exam items, preserves all earlier items, balanced one per family, updates manifest and test fixtures; corrective replacement of unsupported classification grammar with 1/(x+5) and new Chromium end-to-end regression prepared in same checkpoint commit. No new objective acceptance or deployment. Candidate inventory 1126 IDs, 214 exam; verify runtime CI.",
+    "CI 2445385: run 46673320369/job 142734220821 637 contracts OK, 46673320432/job 142734221967 66 Chromium OK, 46673320039/job 142734220734 5 PG OK; logs inspected, 67 objectives/1126 unique IDs/214 exam, fourth exam axe 21/0/0, hub axe 19/0/0; STEM-08 MEASURE. PR synthetic merge tree not yet independently compared.",
+    "M1 commit 4ad36fb adds 9 autonomous variants (8 T,1 C) and 6 exam items, fifth disjoint form. Candidate CI 46678026226 contracts, 46678026220 Chromium, 46678026127 PG in progress at observation. Subsequent checkpoint adds 6 autonomous variants (4 C,2 T), aligns square-factor prompt to oracle, and asserts C/T/E trace of all 15 formative supplements; 4 traces explicitly related rather than exact. No new accepted competence, no grant or mastery policy change. Candidate inventory 1147 variants: 735 practice,192 transfer,220 exam; M1 183, 96 reserved across same 39 labels, 30 exam; verify CI."
   ],
-  "next_action": "Verify CI of current curriculum HEAD (M1 39-subskill hub, fourth exam form and corrected classification; new Chromium test). Repair failures. Reconcile 67 objective/1126 variant candidate inventory, source and gate evidence. Continue M1 15 supplement trace and distinct autonomous/transfer/exam gaps; then semantic-equivalence checks and student-generated graph competencies. M0 coverage and approved macro acceptance denominator/rate UNKNOWN. No deployment or DB changes.",
+  "next_action": "Verify latest CI on M1 fifth form, expanded autonomous variants and trace regression; repair failures. Close explicit remaining exact subcase gaps (negative exponent/hole classification, nonfactor exam, cube repair); do not extend oracle domain without applicable approval. Continue M0 coverage and student-generated graph competencies; cross-course semantic equivalence, source, G-LAB and manual accessibility outstanding. Macro approved denominator and accepted/rate UNKNOWN, no DB/deploy changes.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "f795e4afe9e22f3d8c4a2f06d88ba3d2e971639f"
+  "qa_ci_verified_sha": "244538513ba1cc30d61b79fb166806a4f5bfc2d0"
 }

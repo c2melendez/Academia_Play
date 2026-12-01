@@ -115,6 +115,12 @@ _RESERVED_SUBSKILL = {
     "m1-f07-reserve-t-7": "Teorema del residuo",
     "m1-f07-reserve-t-8": "Coeficiente ausente en sintética",
     "m1-f07-reserve-t-9": "Divisor lineal",
+    "m1-f06-reserve-c1-9": "Máximo factor numérico",
+    "m1-f06-reserve-c1-10": "Máximo factor numérico",
+    "m1-f06-reserve-t-8": "Máximo factor numérico",
+    "m1-f07-reserve-c1-7": "Teorema del factor",
+    "m1-f07-reserve-c1-8": "Teorema del factor",
+    "m1-f07-reserve-t-10": "Teorema del factor",
 }
 
 def reserved_subskill_coverage(records,family):

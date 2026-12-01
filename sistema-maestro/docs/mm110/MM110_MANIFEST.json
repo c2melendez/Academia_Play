@@ -5282,6 +5282,27 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f06-e-v5"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c1-9-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c1-9"
+        },
+        {
+          "variant_id": "m1-f06-reserve-c1-10-variant",
+          "family": "factor-comun-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f06-reserve-c1-10"
+        },
+        {
+          "variant_id": "m1-f06-reserve-t-8-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f06-reserve-t-8"
         }
       ],
       "mode_item_ids": {
@@ -5319,7 +5340,10 @@
           "m1-f06-reserve-c1-8",
           "m1-f06-reserve-t-5",
           "m1-f06-reserve-t-6",
-          "m1-f06-reserve-t-7"
+          "m1-f06-reserve-t-7",
+          "m1-f06-reserve-c1-9",
+          "m1-f06-reserve-c1-10",
+          "m1-f06-reserve-t-8"
         ],
         "practice_tutor": [
           "m1-f06-a-1",
@@ -5647,6 +5671,27 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f07-e-v5"
+        },
+        {
+          "variant_id": "m1-f07-reserve-c1-7-variant",
+          "family": "divisor-lineal",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-reserve-c1-7"
+        },
+        {
+          "variant_id": "m1-f07-reserve-c1-8-variant",
+          "family": "divisor-lineal",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f07-reserve-c1-8"
+        },
+        {
+          "variant_id": "m1-f07-reserve-t-10-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f07-reserve-t-10"
         }
       ],
       "mode_item_ids": {
@@ -5681,7 +5726,10 @@
           "m1-f07-reserve-t-6",
           "m1-f07-reserve-t-7",
           "m1-f07-reserve-t-8",
-          "m1-f07-reserve-t-9"
+          "m1-f07-reserve-t-9",
+          "m1-f07-reserve-c1-7",
+          "m1-f07-reserve-c1-8",
+          "m1-f07-reserve-t-10"
         ],
         "practice_tutor": [
           "m1-f07-a-1",

@@ -1817,7 +1817,7 @@
         "6x+7",
         "6x+7"
       ],
-      "prompt": "El área de una placa cuadrada para x>0 es 36x²+84x+49. Recupera sus dos dimensiones iguales como factores no constantes.",
+      "prompt": "El área de una placa cuadrada para x>0 es 36x²+84x+49. Factoriza el área como producto de dos factores no constantes para reconocer su estructura de cuadrado perfecto.",
       "reasoning_prompt": "¿Qué permite identificar el lado?",
       "choices": [
         "Los extremos son cuadrados y el término central es 2(6x)(7).",
@@ -1944,6 +1944,147 @@
       ],
       "correct_reason": 2,
       "explanation": "El cociente es 3x²−14x+57 y el residuo P(−4)=−192−32−4+8=−220."
+    },
+    {
+      "id": "m1-f06-reserve-c1-9",
+      "family": "F06",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "constant_factor",
+      "arguments": [
+        "21x^3+35x^2+49"
+      ],
+      "expected": [
+        "7",
+        "3x^3+5x^2+7"
+      ],
+      "prompt": "Determina el máximo factor común entero positivo de 21x³+35x²+49. Escribe factor y cociente reducido.",
+      "reasoning_prompt": "¿Por qué no basta extraer el factor 1?",
+      "choices": [
+        "Los tres coeficientes comparten el divisor 7.",
+        "El grado de todo polinomio es su factor común.",
+        "El factor debe ser siempre igual al término independiente."
+      ],
+      "correct_reason": 0,
+      "explanation": "MCD(21,35,49)=7; los coeficientes del cociente no tienen un divisor común mayor que uno."
+    },
+    {
+      "id": "m1-f06-reserve-c1-10",
+      "family": "F06",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "constant_factor",
+      "arguments": [
+        "15x^3+22x-35"
+      ],
+      "expected": [
+        "1",
+        "15x^3+22x-35"
+      ],
+      "prompt": "Determina el máximo factor entero positivo común de los coeficientes de 15x³+22x−35 y escribe el polinomio reducido.",
+      "reasoning_prompt": "¿Qué significa que 15 y 35 compartan un factor 5?",
+      "choices": [
+        "Que 5 es necesariamente el factor de todos los coeficientes.",
+        "No basta: 22 no es múltiplo de 5 y el MCD total es 1.",
+        "Que el polinomio es irreducible."
+      ],
+      "correct_reason": 1,
+      "explanation": "Aunque 15 y 35 son múltiplos de 5, MCD(15,22,35)=1."
+    },
+    {
+      "id": "m1-f06-reserve-t-8",
+      "family": "F06",
+      "slot": "T",
+      "stage": "T",
+      "operation": "constant_factor",
+      "arguments": [
+        "8x^3-14x+15"
+      ],
+      "expected": [
+        "1",
+        "8x^3-14x+15"
+      ],
+      "prompt": "Se quiere repartir un modelo entero 8x³−14x+15 en el mayor número entero positivo de lotes algebraicos idénticos con coeficientes enteros. Escribe el número y el modelo de cada lote.",
+      "reasoning_prompt": "¿Por qué no es posible repartirlo en dos lotes enteros iguales?",
+      "choices": [
+        "Porque el término lineal es negativo.",
+        "Porque el grado es impar.",
+        "Porque 15 no es divisible por 2 y el MCD total es 1."
+      ],
+      "correct_reason": 2,
+      "explanation": "El factor común de 8,14,15 es 1; no existe una escala entera común mayor."
+    },
+    {
+      "id": "m1-f07-reserve-c1-7",
+      "family": "F07",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "2x^3+5x^2-4x-3",
+        "x+3"
+      ],
+      "expected": [
+        "2x^2-x-1",
+        "0"
+      ],
+      "prompt": "Divide 2x³+5x²−4x−3 entre x+3. Escribe cociente y residuo y determina si es factor mediante la justificación.",
+      "reasoning_prompt": "¿Qué condición comprueba que x+3 es factor?",
+      "choices": [
+        "El residuo es cero, equivalente a P(−3)=0.",
+        "El divisor es de primer grado.",
+        "P(3) es negativo."
+      ],
+      "correct_reason": 0,
+      "explanation": "La división da 2x²−x−1 y residuo cero."
+    },
+    {
+      "id": "m1-f07-reserve-c1-8",
+      "family": "F07",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "division",
+      "arguments": [
+        "3x^2+2x-5",
+        "x-2"
+      ],
+      "expected": [
+        "3x+8",
+        "11"
+      ],
+      "prompt": "Divide 3x²+2x−5 entre x−2. Escribe cociente y residuo y decide si el divisor es factor.",
+      "reasoning_prompt": "¿Qué conclusión se deduce del residuo?",
+      "choices": [
+        "Es factor porque el divisor tiene grado uno.",
+        "No es factor porque P(2)=11, distinto de cero.",
+        "Es factor porque el cociente es lineal."
+      ],
+      "correct_reason": 1,
+      "explanation": "La identidad es P=(x−2)(3x+8)+11; no hay división exacta."
+    },
+    {
+      "id": "m1-f07-reserve-t-10",
+      "family": "F07",
+      "slot": "T",
+      "stage": "T",
+      "operation": "division",
+      "arguments": [
+        "2x^3-3x^2+5x-7",
+        "x+2"
+      ],
+      "expected": [
+        "2x^2-7x+19",
+        "-45"
+      ],
+      "prompt": "Un modelo P(x)=2x³−3x²+5x−7 se propone como múltiplo de x+2. Comprueba esa hipótesis dividiendo y escribiendo cociente y residuo.",
+      "reasoning_prompt": "¿Qué decisión justifica el residuo calculado?",
+      "choices": [
+        "Aceptar el modelo porque el cociente es cuadrático.",
+        "Aceptar porque P(2) es distinto de cero.",
+        "Rechazar la hipótesis: P(−2)=−45, distinto de cero."
+      ],
+      "correct_reason": 2,
+      "explanation": "Con a=−2, el cociente es 2x²−7x+19 y el residuo −45; x+2 no es factor."
     }
   ]
 }
