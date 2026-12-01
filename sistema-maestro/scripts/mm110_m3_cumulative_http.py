@@ -9,6 +9,7 @@ class Handler:
         if request.path.startswith("/api/m6-exam/"):return "/api/m6-exam",request.server.course.m6_exam
         if request.path.startswith("/api/m7-exam/"):return "/api/m7-exam",request.server.course.m7_exam
         if request.path.startswith("/api/m8-exam/"):return "/api/m8-exam",request.server.course.m8_exam
+        if request.path.startswith("/api/m9-exam/"):return "/api/m9-exam",request.server.course.m9_exam
         raise ValueError("exam scope")
     def do_GET(self):
         u=self.learner();prefix,store=Handler._exam_target(self)
