@@ -3,7 +3,7 @@ import json,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_guided_bridges import GROUPS,Store,exact
+from mm110_guided_bridges import GROUPS,Store,exact,answer_text,check
 FIXTURES={
   "F01": {
     "prediction": "21",
@@ -133,6 +133,167 @@ FIXTURES={
       "6"
     ],
     "withdrawal": "9"
+  },
+  "F14": {
+    "prediction": "4",
+    "rows": [
+      "0",
+      "12",
+      "1",
+      "4",
+      "17"
+    ],
+    "withdrawal": "4"
+  },
+  "F15": {
+    "prediction": "2",
+    "rows": [
+      "4",
+      "-2",
+      "0",
+      "0"
+    ],
+    "withdrawal": "[-7,-7] union [7,7]"
+  },
+  "F16": {
+    "prediction": "9",
+    "rows": [
+      "3",
+      "9",
+      "16",
+      "64",
+      "-7",
+      "1"
+    ],
+    "withdrawal": "[-1,-1] union [5,5]"
+  },
+  "F17": {
+    "prediction": "0",
+    "rows": [
+      "3",
+      "3",
+      "0"
+    ],
+    "withdrawal": "vacio"
+  },
+  "F18": {
+    "prediction": "3",
+    "rows": [
+      "0",
+      "9",
+      "-3",
+      "3"
+    ],
+    "withdrawal": "[-4,-4] union [0,0] union [4,4]"
+  },
+  "F19": {
+    "prediction": "1",
+    "rows": [
+      "-1",
+      "2",
+      "-1",
+      "4",
+      "2"
+    ],
+    "withdrawal": "[3,3]"
+  },
+  "F20": {
+    "prediction": "2",
+    "rows": [
+      "3",
+      "5",
+      "-2",
+      "8",
+      "5"
+    ],
+    "withdrawal": "[-8,-8] union [4,4]"
+  },
+  "F21": {
+    "prediction": "8",
+    "rows": [
+      "18",
+      "7",
+      "56",
+      "8",
+      "74"
+    ],
+    "withdrawal": "6"
+  },
+  "F22": {
+    "prediction": "2",
+    "rows": [
+      "-3",
+      "2",
+      "0",
+      "4",
+      "(0,2)"
+    ],
+    "withdrawal": "[1,1]"
+  },
+  "F23": {
+    "prediction": "2",
+    "rows": [
+      "-6",
+      "-3",
+      "2",
+      "[2,inf)"
+    ],
+    "withdrawal": "(-inf,4)"
+  },
+  "F24": {
+    "prediction": "3",
+    "rows": [
+      "(-1,inf)",
+      "(-inf,3]",
+      "(-1,3]"
+    ],
+    "withdrawal": "(-inf,-2) union [5,inf)"
+  },
+  "F25": {
+    "prediction": "2",
+    "rows": [
+      "-2",
+      "1",
+      "-1",
+      "1",
+      "1",
+      "[-2,inf)"
+    ],
+    "withdrawal": "(-inf,-3)"
+  },
+  "F26": {
+    "prediction": "2",
+    "rows": [
+      "1",
+      "-2",
+      "3",
+      "-1",
+      "1",
+      "(-2,1) union (1,3]"
+    ],
+    "withdrawal": "(-inf,-1) union (4,inf)"
+  },
+  "F27": {
+    "prediction": "-1",
+    "rows": [
+      "2",
+      "3",
+      "-1",
+      "5",
+      "(-1,5)"
+    ],
+    "withdrawal": "(-inf,-5] union [3,inf)"
+  },
+  "F28": {
+    "prediction": "9",
+    "rows": [
+      "84",
+      "28/3",
+      "9",
+      "97",
+      "106"
+    ],
+    "withdrawal": "8"
   }
 }
 class GuidedBridges(unittest.TestCase):
@@ -140,14 +301,30 @@ class GuidedBridges(unittest.TestCase):
         trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
         rows={f["objective_id"]:f for f in trace["families"]}
         self.assertEqual(set(FIXTURES),set(GROUPS))
-        self.assertEqual(13,len(GROUPS))
+        self.assertEqual(28,len(GROUPS))
         for f,g in GROUPS.items():
             with self.subTest(f=f):
                 k=FIXTURES[f]
                 self.assertIn(g["anchor"],rows[g["objective"]]["design_requirements"])
-                self.assertEqual(k["prediction"],str(exact(g["prediction"]["expr"])))
-                self.assertEqual(k["rows"],[str(exact(r["expr"])) for r in g["rows"]])
-                self.assertEqual(k["withdrawal"],str(exact(g["withdrawal"]["expr"])))
+                self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+                self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+                self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+    def test_exact_sets_reject_lost_roots_holes_and_endpoint_errors(self):
+        cases=[
+            ("F15","[7,7]"),("F18","[-4,-4] union [4,4]"),("F19","[-2,-2] union [3,3]"),
+            ("F22","vacio"),("F23","(-inf,4]"),("F24","(-inf,-2] union [5,inf)"),
+            ("F25","(-inf,-3]"),("F26","(-inf,-1] union (4,inf)"),
+            ("F27","[-5,3]"),
+        ]
+        for family,wrong in cases:
+            with self.subTest(family=family):
+                expr=GROUPS[family]["withdrawal"]["expr"]
+                self.assertFalse(check(wrong,expr))
+                self.assertTrue(check(FIXTURES[family]["withdrawal"],expr))
+        self.assertFalse(check("(-2,3]",GROUPS["F26"]["rows"][-1]["expr"]))
+        self.assertTrue(check("(1,3] union (-2,1)",GROUPS["F26"]["rows"][-1]["expr"]))
+        self.assertTrue(check("[7,7] union [-7,-7]",GROUPS["F15"]["withdrawal"]["expr"]))
+
     def test_all_phases_and_persistence(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"bridge.sqlite"
@@ -162,7 +339,7 @@ class GuidedBridges(unittest.TestCase):
                     b=s.submit("u",f,"PREDICT",{"answer":"999"})
                     self.assertFalse(b["prediction_accepted"]);self.assertNotIn("values",b)
                     self.assertEqual(b,Store(path).start("u",f))
-                    bad=s.submit("u",f,"BUILD",{"values":["999"]*len(k["rows"])})
+                    bad=s.submit("u",f,"BUILD",{"values":["[999,999]" if isinstance(exact(r["expr"]),tuple) else "999" for r in g["rows"]]})
                     self.assertEqual("BUILD",bad["phase"]);self.assertFalse(any(bad["row_correct"]))
                     self.assertNotIn("values",bad)
                     e=s.submit("u",f,"BUILD",{"values":k["rows"]})

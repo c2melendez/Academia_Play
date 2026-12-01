@@ -1,11 +1,12 @@
 """Guided discovery: prediction, learner construction, justification, withdrawal.
 Bounded exact expression interpreter; training only, never curriculum credit.
 """
-import json,re,secrets
+import json,re,secrets,math
 from pathlib import Path
 from fractions import Fraction
 from contextlib import closing
 from mm110_m1_store import Store as SessionStore
+from mm110_interval_checks import Interval,canonical,intersection,complement,parse as parse_interval
 
 SPEC=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
 GROUPS={g["family"]:g for g in SPEC["groups"]}
@@ -14,8 +15,47 @@ REVISION="mm110-guided-bridges-r1"
 def exact(expr,depth=0):
     if depth>8:raise ValueError("expression depth")
     if type(expr) in (str,int):return Fraction(expr)
-    if not isinstance(expr,list) or not 2<=len(expr)<=3:raise ValueError("expression")
-    op=expr[0];a=exact(expr[1],depth+1)
+    if not isinstance(expr,list) or not expr:raise ValueError("expression")
+    op=expr[0]
+    if op=="interval":return parse_interval(expr[1])
+    if op=="finite":
+        roots=[exact(x,depth+1) for x in expr[1:]]
+        return canonical([Interval(x,x,True,True) for x in roots])
+    if op in ("intersection","union","difference"):
+        a,b=[parse_interval(x) if isinstance(x,str) else exact(x,depth+1) for x in expr[1:]]
+        return intersection(a,b) if op=="intersection" else canonical(a+b) if op=="union" else intersection(a,complement(b))
+    if op in ("quadratic","nonnegative_roots"):
+        a,b,c=map(Fraction,expr[1:]);d=b*b-4*a*c
+        if d<0:return ()
+        n,k=math.isqrt(d.numerator),math.isqrt(d.denominator)
+        if n*n!=d.numerator or k*k!=d.denominator:raise ValueError("nonrational roots outside bridge contract")
+        roots=[(-b+sign*Fraction(n,k))/(2*a) for sign in (-1,1)]
+        if op=="nonnegative_roots":roots=[x for x in roots if x>=0]
+        return canonical([Interval(x,x,True,True) for x in roots])
+    if op=="affine":
+        a,b=map(Fraction,expr[1:3]);rel=expr[3]
+        if not a or rel not in ("<","<=",">",">="):raise ValueError("affine contract")
+        if a<0:rel={"<":">","<=":">=",">":"<",">=":"<="}[rel]
+        x=-b/a;closed="=" in rel
+        return (Interval(None,x,False,closed),) if rel.startswith("<") else (Interval(x,None,closed,False),)
+    if op=="sign_regions":
+        factors,leading,rel=expr[1:]
+        if leading not in (-1,1) or rel not in ("<","<=",">",">="):raise ValueError("sign contract")
+        fs=sorted((Fraction(x),n,d) for x,n,d in factors)
+        if len({x for x,n,d in fs})!=len(fs):raise ValueError("duplicate root")
+        sign=leading;right=None;parts=[]
+        wanted=1 if rel.startswith(">") else -1
+        for x,n,d in reversed(fs):
+            if sign==wanted:parts.append(Interval(x,right))
+            if n and not d and "=" in rel:parts.append(Interval(x,x,True,True))
+            if (n+d)%2:sign=-sign
+            right=x
+        if sign==wanted:parts.append(Interval(None,right))
+        return canonical(parts)
+    if not 2<=len(expr)<=3:raise ValueError("expression")
+    a=exact(expr[1],depth+1)
+    if op=="sgn" and len(expr)==2:return Fraction((a>0)-(a<0))
+    if op=="floor" and len(expr)==2:return Fraction(math.floor(a))
     if op=="abs" and len(expr)==2:return abs(a)
     if len(expr)!=3:raise ValueError("arity")
     b=exact(expr[2],depth+1)
@@ -31,6 +71,22 @@ def parse(value):
     if not isinstance(value,str) or not re.fullmatch(r"[+-]?\d{1,12}(?:/\d{1,12}|\.\d{1,12})?",value.strip()):raise ValueError("exact rational required")
     try:return Fraction(value.strip())
     except ZeroDivisionError:raise ValueError("zero denominator") from None
+
+def answer_text(value):
+    if not isinstance(value,tuple):return str(value)
+    if not value:return "vacio"
+    return " union ".join(("[" if i.lc else "(")+("-inf" if i.lo is None else str(i.lo))+","+
+                          ("inf" if i.hi is None else str(i.hi))+("]" if i.hc else ")") for i in value)
+
+def parsed(value,target):
+    if isinstance(target,tuple):
+        try:return parse_interval(value)
+        except (TypeError,ZeroDivisionError):raise ValueError("interval required") from None
+    return parse(value)
+
+def check(value,expr):
+    target=exact(expr)
+    return parsed(value,target)==target
 
 class Store(SessionStore):
     def __init__(self,path):
@@ -53,12 +109,16 @@ class Store(SessionStore):
     def _view(f,a):
         g=GROUPS[f];phase=a["phase"]
         view={"family":f,"title":g["title"],"phase":phase,"training_only":True,"eligible_evidence":False}
-        if phase=="PREDICT":view.update(stimulus=g["stimulus"],prompt=g["prediction"]["prompt"])
+        if phase=="PREDICT":view.update(stimulus=g["stimulus"],prompt=g["prediction"]["prompt"],answer_kind="interval" if isinstance(exact(g["prediction"]["expr"]),tuple) else "rational")
         elif phase=="BUILD":view.update(stimulus=g["stimulus"],organizer=g["organizer"],rows=[r["label"] for r in g["rows"]],prediction_accepted=a["prediction_accepted"])
         elif phase=="EXPLAIN":view.update(stimulus=g["stimulus"],organizer=g["organizer"],rows=[r["label"] for r in g["rows"]],values=a["values"],choices=[g["choices"][i] for i in a["order"]])
         elif phase=="REFLECT":view.update(explanation=g["explanation"])
-        elif phase=="WITHDRAW":view.update(prompt=g["withdrawal"]["prompt"])
+        elif phase=="WITHDRAW":view.update(prompt=g["withdrawal"]["prompt"],answer_kind="interval" if isinstance(exact(g["withdrawal"]["expr"]),tuple) else "rational")
         elif phase=="DONE":view.update(withdrawal_accepted=a["withdrawal_accepted"],route=g["route"],explanation=g["explanation"])
+        if phase in ("BUILD","EXPLAIN"):
+            view["row_kinds"]=["interval" if isinstance(exact(r["expr"]),tuple) else "rational" for r in g["rows"]]
+            if g.get("visual"):view["visual"]=g["visual"]
+        if phase=="DONE" and g["withdrawal"].get("feedback"):view["withdrawal_feedback"]=g["withdrawal"]["feedback"]
         return view
     def report(self,u):
         return self._run(u,lambda s:[{"family":f,"title":g["title"],"phase":s.get(f,{}).get("phase","NOT_STARTED")} for f,g in GROUPS.items()])
@@ -76,17 +136,19 @@ class Store(SessionStore):
             a=s[f];g=GROUPS[f]
             if a["phase"]!=phase:raise ValueError("stale phase")
             if phase=="PREDICT" and set(data)=={"answer"}:
-                a["prediction_accepted"]=parse(data["answer"])==exact(g["prediction"]["expr"])
+                a["prediction_accepted"]=check(data["answer"],g["prediction"]["expr"])
                 a["phase"]="BUILD"
             elif phase=="BUILD" and set(data)=={"values"}:
                 values=data["values"]
                 if not isinstance(values,list) or len(values)!=len(g["rows"]):raise ValueError("row count")
-                correct=[parse(v)==exact(r["expr"]) for v,r in zip(values,g["rows"])]
+                targets=[exact(r["expr"]) for r in g["rows"]]
+                entered=[parsed(v,t) for v,t in zip(values,targets)]
+                correct=[v==t for v,t in zip(entered,targets)]
                 if not all(correct):
                     # No answer values are supplied; the learner revises the table.
                     a["tries"]=min(1000,a["tries"]+1)
                     return {**self._view(f,a),"row_correct":correct,"feedback":"Revisa las celdas marcadas. Conserva los signos y opera cada parte."}
-                a["values"]=[str(parse(v)) for v in values];a["phase"]="EXPLAIN"
+                a["values"]=[answer_text(v) for v in entered];a["phase"]="EXPLAIN"
             elif phase=="EXPLAIN" and set(data)=={"reason"}:
                 n=data["reason"]
                 if type(n) is not int or not 0<=n<3:raise ValueError("reason")
@@ -95,7 +157,7 @@ class Store(SessionStore):
             elif phase=="REFLECT" and not data:
                 a["phase"]="WITHDRAW"
             elif phase=="WITHDRAW" and set(data)=={"answer"}:
-                a["withdrawal_accepted"]=parse(data["answer"])==exact(g["withdrawal"]["expr"])
+                a["withdrawal_accepted"]=check(data["answer"],g["withdrawal"]["expr"])
                 a["phase"]="DONE"
             else:raise ValueError("invalid phase or payload")
             return self._view(f,a)

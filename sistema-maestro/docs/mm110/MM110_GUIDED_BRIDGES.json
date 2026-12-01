@@ -878,6 +878,1216 @@
         ]
       },
       "route": "/m2-f13"
+    },
+    {
+      "family": "F14",
+      "title": "Conservar ambos miembros",
+      "objective": "mm110-f14",
+      "anchor": {
+        "line": 18,
+        "text": "| F14 Ecuaciones lineales y equivalencia | F01/F03; igualdad y operaciones reversibles | Balanza algebraica con ambos miembros | Detectar división nula y distinguir identidad, contradicción y solución única | Resolver y verificar ambos miembros |"
+      },
+      "stimulus": "3x+5=17. Resta 5 en ambos miembros y después divide entre 3.",
+      "prediction": {
+        "prompt": "Predice el valor de x.",
+        "expr": [
+          "/",
+          [
+            "-",
+            17,
+            5
+          ],
+          3
+        ]
+      },
+      "organizer": "Balanza de igualdad",
+      "visual": "balance",
+      "rows": [
+        {
+          "label": "Término constante izquierdo tras restar 5",
+          "expr": [
+            "-",
+            5,
+            5
+          ]
+        },
+        {
+          "label": "Miembro derecho tras restar 5",
+          "expr": [
+            "-",
+            17,
+            5
+          ]
+        },
+        {
+          "label": "Coeficiente izquierdo tras dividir entre 3",
+          "expr": [
+            "/",
+            3,
+            3
+          ]
+        },
+        {
+          "label": "Miembro derecho tras dividir entre 3",
+          "expr": [
+            "/",
+            [
+              "-",
+              17,
+              5
+            ],
+            3
+          ]
+        },
+        {
+          "label": "Valor del miembro izquierdo al sustituir x",
+          "expr": [
+            "+",
+            [
+              "*",
+              3,
+              4
+            ],
+            5
+          ]
+        }
+      ],
+      "choices": [
+        "Aplicar la misma operación reversible a ambos miembros conserva exactamente las soluciones.",
+        "Se puede restar 5 solo a la izquierda.",
+        "Dividir por cero conserva las soluciones."
+      ],
+      "explanation": "La balanza conserva la equivalencia: 3x=12, x=4; al sustituir, ambos miembros valen 17.",
+      "withdrawal": {
+        "prompt": "Sin balanza: resuelve 5x-8=12. Escribe x.",
+        "expr": [
+          "/",
+          [
+            "+",
+            12,
+            8
+          ],
+          5
+        ],
+        "feedback": "5x=20 y x=4. La resta se deshace sumando 8 a ambos miembros."
+      },
+      "route": "/m3-f14"
+    },
+    {
+      "family": "F15",
+      "title": "Dos raíces, no una",
+      "objective": "mm110-f15",
+      "anchor": {
+        "line": 19,
+        "text": "| F15 Cuadráticas por factorización y raíz | F05/F06/F12; producto cero y dos signos | Tarjetas de factores y recta de raíces | Comparar extracción de raíz con pérdida del signo negativo | Resolver por factorización o extracción y sustituir |"
+      },
+      "stimulus": "(x-4)(x+2)=0.",
+      "prediction": {
+        "prompt": "Predice cuántas soluciones reales distintas hay.",
+        "expr": 2
+      },
+      "organizer": "Tarjetas de factores y recta de raíces",
+      "visual": "roots",
+      "rows": [
+        {
+          "label": "Raíz del factor x-4",
+          "expr": 4
+        },
+        {
+          "label": "Raíz del factor x+2",
+          "expr": -2
+        },
+        {
+          "label": "Producto de ambos factores cuando x=-2",
+          "expr": [
+            "*",
+            [
+              "-",
+              -2,
+              4
+            ],
+            [
+              "+",
+              -2,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Producto cuando x=4",
+          "expr": [
+            "*",
+            [
+              "-",
+              4,
+              4
+            ],
+            [
+              "+",
+              4,
+              2
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Un producto real es cero si al menos un factor es cero.",
+        "Los dos factores deben ser cero simultáneamente.",
+        "Se conserva solo la raíz positiva."
+      ],
+      "explanation": "Cada factor origina una rama; las raíces son -2 y 4 y ambas verifican la ecuación.",
+      "withdrawal": {
+        "prompt": "Sin tarjetas: escribe todas las soluciones de x²=49 como unión de intervalos puntuales, por ejemplo [a,a] union [b,b].",
+        "expr": [
+          "quadratic",
+          1,
+          0,
+          -49
+        ],
+        "feedback": "Las soluciones son -7 y 7; la raíz principal 7 no elimina la solución negativa."
+      },
+      "route": "/m3-f15"
+    },
+    {
+      "family": "F16",
+      "title": "Completar el cuadrado",
+      "objective": "mm110-f16",
+      "anchor": {
+        "line": 20,
+        "text": "| F16 Completar cuadrado y fórmula | F05/F12; mitad del coeficiente, discriminante | Cuadrado de área para completar | Reparar signo del discriminante y comparar métodos | Derivar fórmula, clasificar y resolver exacto |"
+      },
+      "stimulus": "x²+6x-7=0.",
+      "prediction": {
+        "prompt": "Predice el valor que debe añadirse a x²+6x para formar un cuadrado.",
+        "expr": [
+          "pow",
+          [
+            "/",
+            6,
+            2
+          ],
+          2
+        ]
+      },
+      "organizer": "Cuadrado completado y raíces",
+      "visual": "square",
+      "rows": [
+        {
+          "label": "Mitad del coeficiente lineal",
+          "expr": [
+            "/",
+            6,
+            2
+          ]
+        },
+        {
+          "label": "Cuadrado de la mitad",
+          "expr": [
+            "pow",
+            [
+              "/",
+              6,
+              2
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Miembro derecho tras completar",
+          "expr": [
+            "+",
+            7,
+            9
+          ]
+        },
+        {
+          "label": "Discriminante b²-4ac",
+          "expr": [
+            "-",
+            [
+              "pow",
+              6,
+              2
+            ],
+            [
+              "*",
+              [
+                "*",
+                4,
+                1
+              ],
+              -7
+            ]
+          ]
+        },
+        {
+          "label": "Raíz menor",
+          "expr": -7
+        },
+        {
+          "label": "Raíz mayor",
+          "expr": 1
+        }
+      ],
+      "choices": [
+        "Añadir el mismo cuadrado a ambos miembros mantiene la igualdad y permite extraer ambas raíces.",
+        "Se añade el cuadrado solo al miembro izquierdo.",
+        "El discriminante es b²+4ac."
+      ],
+      "explanation": "(x+3)²=16 implica x+3=±4, luego -7 y 1. El discriminante positivo confirma dos raíces.",
+      "withdrawal": {
+        "prompt": "Sin organizador: soluciones de x²-4x-5=0, como unión de puntos [a,a] union [b,b].",
+        "expr": [
+          "quadratic",
+          1,
+          -4,
+          -5
+        ],
+        "feedback": "(x-2)²=9, de modo que x=-1 o x=5."
+      },
+      "route": "/m3-f16"
+    },
+    {
+      "family": "F17",
+      "title": "Candidato excluido",
+      "objective": "mm110-f17",
+      "anchor": {
+        "line": 21,
+        "text": "| F17 Ecuaciones racionales | F08–F11; MCD y restricciones | Tabla de exclusiones y eliminación de denominadores | Detectar candidato excluido o identidad restringida | Multiplicar por MCD no nulo y verificar original |"
+      },
+      "stimulus": "(x-3)/(x-3)=x-2.",
+      "prediction": {
+        "prompt": "Predice cuántas soluciones admite la ecuación original.",
+        "expr": 0
+      },
+      "organizer": "Exclusiones y filtro de candidatos",
+      "visual": "filter",
+      "rows": [
+        {
+          "label": "Valor excluido por el denominador",
+          "expr": 3
+        },
+        {
+          "label": "Candidato al resolver 1=x-2",
+          "expr": [
+            "+",
+            1,
+            2
+          ]
+        },
+        {
+          "label": "Denominador evaluado en ese candidato",
+          "expr": [
+            "-",
+            3,
+            3
+          ]
+        }
+      ],
+      "choices": [
+        "El candidato obtenido al simplificar debe pertenecer al dominio original.",
+        "Cancelar el factor restaura automáticamente x=3.",
+        "Un candidato que satisface la ecuación reducida siempre es solución."
+      ],
+      "explanation": "La regla reducida vale 1 fuera de x=3; el único candidato es precisamente el punto excluido.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones de (x-5)/(x-5)=x-4. Escribe vacío o intervalos puntuales.",
+        "expr": [
+          "difference",
+          [
+            "finite",
+            [
+              "+",
+              1,
+              4
+            ]
+          ],
+          [
+            "finite",
+            5
+          ]
+        ],
+        "feedback": "x=5 es el único candidato, pero anula el denominador original; el conjunto es vacío."
+      },
+      "route": "/m3-f17"
+    },
+    {
+      "family": "F18",
+      "title": "No perder la raíz cero",
+      "objective": "mm110-f18",
+      "anchor": {
+        "line": 22,
+        "text": "| F18 Polinomiales de grado superior y reducibles | F06/F07/F15; producto cero y sustitución u=x² | Árbol de factores, sustitución y retorno | Detectar raíz perdida al dividir por x; descartar u negativo | Factorizar, resolver factores y comprobar conjunto |"
+      },
+      "stimulus": "x⁴-9x²=0, es decir x²(x²-9)=0.",
+      "prediction": {
+        "prompt": "Predice cuántas raíces reales distintas hay.",
+        "expr": 3
+      },
+      "organizer": "Árbol de factores y retorno de sustitución",
+      "visual": "roots",
+      "rows": [
+        {
+          "label": "Raíz del factor x²",
+          "expr": 0
+        },
+        {
+          "label": "Valor de u=x² en la segunda rama",
+          "expr": 9
+        },
+        {
+          "label": "Raíz negativa de x²=9",
+          "expr": -3
+        },
+        {
+          "label": "Raíz positiva de x²=9",
+          "expr": 3
+        }
+      ],
+      "choices": [
+        "Factorizar conserva x=0; una sustitución u=x² requiere u no negativo.",
+        "Dividir por x² sin condición conserva todas las soluciones.",
+        "Solo se toma la raíz principal positiva."
+      ],
+      "explanation": "Las tres raíces son -3, 0 y 3. Dividir por x² habría eliminado la raíz cero.",
+      "withdrawal": {
+        "prompt": "Sin árbol: soluciones de x⁴-16x²=0. Escribe la unión de intervalos puntuales.",
+        "expr": [
+          "union",
+          [
+            "finite",
+            0
+          ],
+          [
+            "quadratic",
+            1,
+            0,
+            -16
+          ]
+        ],
+        "feedback": "x²(x²-16)=0; se conservan las tres raíces -4, 0, 4."
+      },
+      "route": "/m3-f18"
+    },
+    {
+      "family": "F19",
+      "title": "Filtrar raíces extrañas",
+      "objective": "mm110-f19",
+      "anchor": {
+        "line": 23,
+        "text": "| F19 Ecuaciones radicales | F12; raíz principal y signo del otro miembro | Árbol de candidatos y filtro de dominio/signo | Comparar original con cuadrado; rechazar solución extraña | Aislar raíz, elevar al cuadrado, verificar |"
+      },
+      "stimulus": "√(x+2)=x. Al cuadrar se obtiene x²-x-2=0.",
+      "prediction": {
+        "prompt": "Predice cuántos candidatos satisfacen el original.",
+        "expr": 1
+      },
+      "organizer": "Árbol de candidatos y verificación",
+      "visual": "filter",
+      "rows": [
+        {
+          "label": "Candidato menor",
+          "expr": -1
+        },
+        {
+          "label": "Candidato mayor",
+          "expr": 2
+        },
+        {
+          "label": "Miembro derecho para x=-1",
+          "expr": -1
+        },
+        {
+          "label": "Radicando para x=2",
+          "expr": [
+            "+",
+            2,
+            2
+          ]
+        },
+        {
+          "label": "Raíz principal para x=2",
+          "expr": 2
+        }
+      ],
+      "choices": [
+        "La raíz principal no es negativa; hay que verificar candidatos en el original.",
+        "Elevar al cuadrado siempre conserva todas las soluciones.",
+        "El radicando no negativo basta para aceptar cualquier candidato."
+      ],
+      "explanation": "x=-1 tiene radicando 1 pero miembro derecho negativo. Solo x=2 verifica el original.",
+      "withdrawal": {
+        "prompt": "Sin filtro: soluciones de √(x+6)=x. Escribe intervalo puntual o vacío.",
+        "expr": [
+          "nonnegative_roots",
+          1,
+          -1,
+          -6
+        ],
+        "feedback": "Al cuadrar salen -2 y 3; -2 no cumple la condición x≥0. Solo 3 verifica."
+      },
+      "route": "/m3-f19"
+    },
+    {
+      "family": "F20",
+      "title": "Dos puntos a una distancia",
+      "objective": "mm110-f20",
+      "anchor": {
+        "line": 24,
+        "text": "| F20 Ecuaciones de valor absoluto | F12; distancia no negativa | Recta de distancias al centro | Refutar rama omitida o distancia negativa | Resolver dos ramas, caso cero y caso imposible |"
+      },
+      "stimulus": "|x-3|=5.",
+      "prediction": {
+        "prompt": "Predice la cantidad de soluciones.",
+        "expr": 2
+      },
+      "organizer": "Recta de distancias",
+      "visual": "distance",
+      "rows": [
+        {
+          "label": "Centro",
+          "expr": 3
+        },
+        {
+          "label": "Radio",
+          "expr": 5
+        },
+        {
+          "label": "Punto a la izquierda",
+          "expr": [
+            "-",
+            3,
+            5
+          ]
+        },
+        {
+          "label": "Punto a la derecha",
+          "expr": [
+            "+",
+            3,
+            5
+          ]
+        },
+        {
+          "label": "Distancia del punto izquierdo al centro",
+          "expr": [
+            "abs",
+            [
+              "-",
+              -2,
+              3
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Los puntos a distancia positiva r de c son c-r y c+r.",
+        "Siempre hay una única solución a la derecha.",
+        "Una distancia negativa tiene dos soluciones."
+      ],
+      "explanation": "Los puntos -2 y 8 están a cinco unidades de 3. Si r=0 hay uno; si r<0 no hay ninguno.",
+      "withdrawal": {
+        "prompt": "Sin recta: resuelve |x+2|=6 como unión de intervalos puntuales.",
+        "expr": [
+          "finite",
+          [
+            "-",
+            -2,
+            6
+          ],
+          [
+            "+",
+            -2,
+            6
+          ]
+        ],
+        "feedback": "Los puntos se encuentran a seis unidades del centro -2: -8 y 4."
+      },
+      "route": "/m3-f20"
+    },
+    {
+      "family": "F21",
+      "title": "Modelar cantidades con unidades",
+      "objective": "mm110-f21",
+      "anchor": {
+        "line": 25,
+        "text": "| F21 Aplicaciones y modelación | F14–F20; unidades y restricciones físicas | Tabla de cantidades y modelo con parámetro editable | Comparar ecuación correcta con modelo dimensionalmente inválido | Definir incógnita, plantear, resolver, filtrar e interpretar |"
+      },
+      "stimulus": "Un taxi cobra L 18 de base y L 7 por km. El total es L 74. Sea x el recorrido en km.",
+      "prediction": {
+        "prompt": "Predice x.",
+        "expr": [
+          "/",
+          [
+            "-",
+            74,
+            18
+          ],
+          7
+        ]
+      },
+      "organizer": "Tabla de cantidades y modelo",
+      "visual": "quantities",
+      "rows": [
+        {
+          "label": "Cargo base (L)",
+          "expr": 18
+        },
+        {
+          "label": "Tarifa (L/km)",
+          "expr": 7
+        },
+        {
+          "label": "Cargo variable (L)",
+          "expr": [
+            "-",
+            74,
+            18
+          ]
+        },
+        {
+          "label": "Recorrido (km)",
+          "expr": [
+            "/",
+            56,
+            7
+          ]
+        },
+        {
+          "label": "Costo reconstruido (L)",
+          "expr": [
+            "+",
+            18,
+            [
+              "*",
+              7,
+              8
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "El costo fijo más tarifa por recorrido debe igualar el total, con recorrido no negativo.",
+        "Se suman directamente kilómetros y lempiras.",
+        "Se divide todo el total por la tarifa sin restar la base."
+      ],
+      "explanation": "18+7x=74, x=8 km. Las unidades son coherentes y el recorrido es no negativo.",
+      "withdrawal": {
+        "prompt": "Sin tabla: base L 25 y L 9/km; total L 79. Calcula los km.",
+        "expr": [
+          "/",
+          [
+            "-",
+            79,
+            25
+          ],
+          9
+        ],
+        "feedback": "79-25=54 L; 54/9=6 km."
+      },
+      "route": "/m3-f21"
+    },
+    {
+      "family": "F22",
+      "title": "Extremos en la intersección",
+      "objective": "mm110-f22",
+      "anchor": {
+        "line": 16,
+        "text": "| F22 Orden, intervalos y conjuntos | F01/F20; punto, extremo, unión e intersección | Recta con puntos abiertos/cerrados y dos intervalos | Detectar extremo mal incluido o unir en vez de intersectar | Traducir notaciones y calcular conjuntos |"
+      },
+      "stimulus": "A=[-3,2) y B=(0,4].",
+      "prediction": {
+        "prompt": "Predice la cota superior de A∩B.",
+        "expr": 2
+      },
+      "organizer": "Dos intervalos y superposición",
+      "visual": "intervals",
+      "rows": [
+        {
+          "label": "Cota inferior de A",
+          "expr": -3
+        },
+        {
+          "label": "Cota superior de A",
+          "expr": 2
+        },
+        {
+          "label": "Cota inferior de B",
+          "expr": 0
+        },
+        {
+          "label": "Cota superior de B",
+          "expr": 4
+        },
+        {
+          "label": "Escribe A∩B con extremos abiertos o cerrados",
+          "expr": [
+            "intersection",
+            "[-3,2)",
+            "(0,4]"
+          ]
+        }
+      ],
+      "choices": [
+        "La intersección exige pertenecer a ambos conjuntos y respetar los extremos.",
+        "Se toma cualquier punto de cualquiera de los conjuntos.",
+        "Todo extremo de la intersección se incluye."
+      ],
+      "explanation": "La región común es (0,2): 0 no pertenece a B y 2 no pertenece a A.",
+      "withdrawal": {
+        "prompt": "Sin recta: intersección de [-5,1] y [1,6). Escribe un intervalo.",
+        "expr": [
+          "intersection",
+          "[-5,1]",
+          "[1,6)"
+        ],
+        "feedback": "El único punto común es 1, incluido por ambos conjuntos."
+      },
+      "route": "/m4-f22"
+    },
+    {
+      "family": "F23",
+      "title": "Escalar por un negativo",
+      "objective": "mm110-f23",
+      "anchor": {
+        "line": 17,
+        "text": "| F23 Inecuaciones afines | F14; operación equivalente con orden | Balanza de orden: escalar por valor positivo/negativo | Reparar signo no invertido, identidad y contradicción | Resolver ax+b rel 0 y verificar intervalo |"
+      },
+      "stimulus": "-3x+6 ≤ 0.",
+      "prediction": {
+        "prompt": "Predice el valor de frontera.",
+        "expr": [
+          "/",
+          -6,
+          -3
+        ]
+      },
+      "organizer": "Recta de escala y orden",
+      "visual": "intervals",
+      "rows": [
+        {
+          "label": "Miembro derecho tras restar 6",
+          "expr": -6
+        },
+        {
+          "label": "Factor por el que se divide",
+          "expr": -3
+        },
+        {
+          "label": "Frontera al dividir",
+          "expr": [
+            "/",
+            -6,
+            -3
+          ]
+        },
+        {
+          "label": "Conjunto solución en intervalos",
+          "expr": [
+            "affine",
+            -3,
+            6,
+            "<="
+          ]
+        }
+      ],
+      "choices": [
+        "Dividir por una cantidad negativa invierte la desigualdad.",
+        "La división conserva siempre la dirección.",
+        "El signo negativo obliga a excluir el extremo."
+      ],
+      "explanation": "-3x≤-6 se convierte en x≥2. El extremo se incluye por la relación no estricta.",
+      "withdrawal": {
+        "prompt": "Sin balanza: resuelve -2x+8>0. Escribe el intervalo.",
+        "expr": [
+          "affine",
+          -2,
+          8,
+          ">"
+        ],
+        "feedback": "-2x>-8 implica x<4; la frontera no se incluye."
+      },
+      "route": "/m4-f23"
+    },
+    {
+      "family": "F24",
+      "title": "Intersección de restricciones",
+      "objective": "mm110-f24",
+      "anchor": {
+        "line": 18,
+        "text": "| F24 Inecuaciones compuestas | F22/F23; y/o, desigualdad doble | Dos rectas y superposición, elegir unión/intersección | Detectar desigualdad incompatible o lógica mal aplicada | Resolver cada parte y combinar exactamente |"
+      },
+      "stimulus": "x>-1 y 2x≤6.",
+      "prediction": {
+        "prompt": "Predice la cota superior común.",
+        "expr": 3
+      },
+      "organizer": "Rectas de restricciones",
+      "visual": "intervals",
+      "rows": [
+        {
+          "label": "Primera restricción en intervalos",
+          "expr": [
+            "affine",
+            1,
+            1,
+            ">"
+          ]
+        },
+        {
+          "label": "Segunda restricción en intervalos",
+          "expr": [
+            "affine",
+            2,
+            -6,
+            "<="
+          ]
+        },
+        {
+          "label": "Superposición de ambas",
+          "expr": [
+            "intersection",
+            "(-1,inf)",
+            "(-inf,3]"
+          ]
+        }
+      ],
+      "choices": [
+        "La palabra y exige intersección; o exige unión.",
+        "Y exige unión de ambas regiones.",
+        "Basta resolver la primera restricción."
+      ],
+      "explanation": "x>-1 y x≤3 dan (-1,3]. Se exige pertenecer a ambas regiones.",
+      "withdrawal": {
+        "prompt": "Sin rectas: resuelve x<-2 o x≥5. Escribe la unión de intervalos.",
+        "expr": [
+          "union",
+          "(-inf,-2)",
+          "[5,inf)"
+        ],
+        "feedback": "Las dos regiones se unen; -2 queda excluido y 5 incluido."
+      },
+      "route": "/m4-f24"
+    },
+    {
+      "family": "F25",
+      "title": "Signos y multiplicidad",
+      "objective": "mm110-f25",
+      "anchor": {
+        "line": 19,
+        "text": "| F25 Polinómicas y análisis de signos | F15/F18; ceros, paridad de multiplicidades | Tabla de signos por factores y regiones | Refutar regla de producto cero aplicada a desigualdad | Factorizar, ordenar ceros, deducir signos y extremos |"
+      },
+      "stimulus": "(x+2)(x-1)² ≥ 0.",
+      "prediction": {
+        "prompt": "Predice cuántos ceros reales distintos hay.",
+        "expr": 2
+      },
+      "organizer": "Tabla de signos por regiones",
+      "visual": "signs",
+      "rows": [
+        {
+          "label": "Cero del primer factor",
+          "expr": -2
+        },
+        {
+          "label": "Cero del segundo factor",
+          "expr": 1
+        },
+        {
+          "label": "Signo del producto en x=-3 (−1,0,1)",
+          "expr": [
+            "sgn",
+            [
+              "*",
+              [
+                "+",
+                -3,
+                2
+              ],
+              [
+                "pow",
+                [
+                  "-",
+                  -3,
+                  1
+                ],
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Signo en x=0 (−1,0,1)",
+          "expr": [
+            "sgn",
+            [
+              "*",
+              2,
+              [
+                "pow",
+                -1,
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Signo en x=2 (−1,0,1)",
+          "expr": [
+            "sgn",
+            [
+              "*",
+              4,
+              [
+                "pow",
+                1,
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Conjunto completo solución",
+          "expr": [
+            "sign_regions",
+            [
+              [
+                -2,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                0
+              ]
+            ],
+            1,
+            ">="
+          ]
+        }
+      ],
+      "choices": [
+        "Una multiplicidad par no invierte el signo, pero el cero se incluye si la relación admite igualdad.",
+        "Toda raíz cambia el signo.",
+        "Se resuelve la desigualdad tomando solo los ceros."
+      ],
+      "explanation": "El signo cambia en -2 y permanece positivo a ambos lados de 1. Ambos ceros se incluyen.",
+      "withdrawal": {
+        "prompt": "Sin tabla: resuelve (x+3)(x-2)²<0. Escribe intervalos.",
+        "expr": [
+          "sign_regions",
+          [
+            [
+              -3,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ],
+          1,
+          "<"
+        ],
+        "feedback": "El producto es negativo únicamente para x<-3; los ceros se excluyen."
+      },
+      "route": "/m4-f25"
+    },
+    {
+      "family": "F26",
+      "title": "Distinguir cero, polo y hueco",
+      "objective": "mm110-f26",
+      "anchor": {
+        "line": 20,
+        "text": "| F26 Racionales y dominio | F17/F25; ceros vs polos, huecos | Tabla de signos con marcadores diferentes para polos y ceros | Detectar cancelación que recupera hueco o multiplicación por signo desconocido | Reducir diferencia, conservar dominio y resolver signos |"
+      },
+      "stimulus": "(x-1)(x-3)/[(x-1)(x+2)] ≤ 0.",
+      "prediction": {
+        "prompt": "Predice cuántos valores excluye el dominio original.",
+        "expr": 2
+      },
+      "organizer": "Tabla de ceros, polos y huecos",
+      "visual": "signs",
+      "rows": [
+        {
+          "label": "Hueco por cancelación",
+          "expr": 1
+        },
+        {
+          "label": "Polo",
+          "expr": -2
+        },
+        {
+          "label": "Cero permitido",
+          "expr": 3
+        },
+        {
+          "label": "Signo en x=0 (−1,0,1)",
+          "expr": [
+            "sgn",
+            [
+              "/",
+              [
+                "-",
+                0,
+                3
+              ],
+              [
+                "+",
+                0,
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Signo en x=4 (−1,0,1)",
+          "expr": [
+            "sgn",
+            [
+              "/",
+              [
+                "-",
+                4,
+                3
+              ],
+              [
+                "+",
+                4,
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Conjunto solución sin recuperar el hueco",
+          "expr": [
+            "sign_regions",
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                3,
+                1,
+                0
+              ],
+              [
+                -2,
+                0,
+                1
+              ]
+            ],
+            1,
+            "<="
+          ]
+        }
+      ],
+      "choices": [
+        "Los polos y huecos nunca pertenecen al dominio; un cero permitido sí puede incluirse.",
+        "Cancelar un factor elimina su exclusión.",
+        "Todo punto crítico se incluye cuando la relación es ≤."
+      ],
+      "explanation": "La regla reducida (x-3)/(x+2) es no positiva entre -2 y 3, pero se excluye 1.",
+      "withdrawal": {
+        "prompt": "Sin tabla: resuelve (x-4)/(x+1)>0. Escribe unión de intervalos.",
+        "expr": [
+          "sign_regions",
+          [
+            [
+              4,
+              1,
+              0
+            ],
+            [
+              -1,
+              0,
+              1
+            ]
+          ],
+          1,
+          ">"
+        ],
+        "feedback": "Cero 4 y polo -1 excluidos; los signos son positivos en las regiones exteriores."
+      },
+      "route": "/m4-f26"
+    },
+    {
+      "family": "F27",
+      "title": "Interior o exterior de un radio",
+      "objective": "mm110-f27",
+      "anchor": {
+        "line": 21,
+        "text": "| F27 Valor absoluto e inecuaciones | F20/F22–F24; distancia, interior/exterior | Recta de radio y centro, elegir regiones y extremos | Comparar menor/mayor, cero/umbral negativo | Resolver por ramas equivalentes y combinar |"
+      },
+      "stimulus": "|x-2|<3.",
+      "prediction": {
+        "prompt": "Predice la frontera izquierda.",
+        "expr": [
+          "-",
+          2,
+          3
+        ]
+      },
+      "organizer": "Recta de centro, radio y región",
+      "visual": "distance",
+      "rows": [
+        {
+          "label": "Centro",
+          "expr": 2
+        },
+        {
+          "label": "Radio",
+          "expr": 3
+        },
+        {
+          "label": "Frontera izquierda",
+          "expr": [
+            "-",
+            2,
+            3
+          ]
+        },
+        {
+          "label": "Frontera derecha",
+          "expr": [
+            "+",
+            2,
+            3
+          ]
+        },
+        {
+          "label": "Región interior estricta",
+          "expr": [
+            "interval",
+            "(-1,5)"
+          ]
+        }
+      ],
+      "choices": [
+        "Distancia menor que el radio describe el interior, excluyendo fronteras en el caso estricto.",
+        "Distancia menor describe siempre las regiones exteriores.",
+        "Los extremos se incluyen aunque el signo sea estricto."
+      ],
+      "explanation": "|x-2|<3 equivale a -1<x<5.",
+      "withdrawal": {
+        "prompt": "Sin recta: resuelve |x+1|≥4, escribe unión de intervalos.",
+        "expr": [
+          "union",
+          "(-inf,-5]",
+          "[3,inf)"
+        ],
+        "feedback": "Distancia al centro -1 al menos 4: x≤-5 o x≥3."
+      },
+      "route": "/m4-f27"
+    },
+    {
+      "family": "F28",
+      "title": "Presupuesto y cantidades enteras",
+      "objective": "mm110-f28",
+      "anchor": {
+        "line": 22,
+        "text": "| F28 Modelación y restricciones | F21/F23/F24; unidades, presupuesto, tolerancia | Tabla de cantidades y límite ajustable | Reparar modelo dimensional, redondeo indebido o límite estricto | Plantear modelo, resolver, filtrar dominio discreto/continuo e interpretar |"
+      },
+      "stimulus": "Dispones de L 100, con L 16 de costo fijo y L 9 por artículo. Sea n la cantidad entera no negativa.",
+      "prediction": {
+        "prompt": "Predice la cantidad máxima de artículos.",
+        "expr": [
+          "floor",
+          [
+            "/",
+            [
+              "-",
+              100,
+              16
+            ],
+            9
+          ]
+        ]
+      },
+      "organizer": "Modelo de presupuesto y límite",
+      "visual": "quantities",
+      "rows": [
+        {
+          "label": "Presupuesto variable (L)",
+          "expr": [
+            "-",
+            100,
+            16
+          ]
+        },
+        {
+          "label": "Cota real superior de n",
+          "expr": [
+            "/",
+            84,
+            9
+          ]
+        },
+        {
+          "label": "Máximo entero permitido",
+          "expr": [
+            "floor",
+            [
+              "/",
+              84,
+              9
+            ]
+          ]
+        },
+        {
+          "label": "Costo del máximo (L)",
+          "expr": [
+            "+",
+            16,
+            [
+              "*",
+              9,
+              9
+            ]
+          ]
+        },
+        {
+          "label": "Costo de un artículo adicional (L)",
+          "expr": [
+            "+",
+            16,
+            [
+              "*",
+              9,
+              10
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Se aplica el límite al modelo con unidades y se toma el mayor entero factible.",
+        "Se redondea al entero más cercano aunque exceda el presupuesto.",
+        "Se ignora el costo fijo."
+      ],
+      "explanation": "n≤28/3; el máximo entero es 9. El costo de 10 artículos excede L 100.",
+      "withdrawal": {
+        "prompt": "Sin tabla: presupuesto L 80, costo fijo L 11 y L 8 por artículo. ¿Máximo entero?",
+        "expr": [
+          "floor",
+          [
+            "/",
+            [
+              "-",
+              80,
+              11
+            ],
+            8
+          ]
+        ],
+        "feedback": "69/8=8,625; 8 artículos cuestan L 75 y 9 cuestan L 83."
+      },
+      "route": "/m4-f28"
     }
   ]
 }
