@@ -31,14 +31,17 @@ from mm110_m5_assess import POOLS as M5POOLS
 from mm110_m5_cumulative import Cumulative as M5Cumulative
 from mm110_m6_store import Store as M6Store
 from mm110_m7_store import Store as M7Store
+from mm110_m8_store import Store as M8Store
 from mm110_m6_assess import POOLS as M6POOLS
 from mm110_m7_assess import POOLS as M7POOLS
+from mm110_m8_assess import POOLS as M8POOLS
 from mm110_m6_cumulative import Cumulative as M6Cumulative
 from mm110_m7_cumulative import Cumulative as M7Cumulative
+from mm110_m8_cumulative import Cumulative as M8Cumulative
 
 HUB=PAGE.with_name("mm110_course.html")
 FAMILIES=("F02","F03","F04","F05","F06","F07")
-MODULE_PAGES={"M0":"/f01","M1":"/m1","M2":"/m2-f08","M3":"/m3-f14","M4":"/m4-f22","M5":"/m5-f29","M6":"/m6-f36","M7":"/m7-f44"}
+MODULE_PAGES={"M0":"/f01","M1":"/m1","M2":"/m2-f08","M3":"/m3-f14","M4":"/m4-f22","M5":"/m5-f29","M6":"/m6-f36","M7":"/m7-f44","M8":"/m8-f52"}
 SESSION_PATHS={"/api/mm110/session","/api/f01/session","/api/m1/session","/api/f08/session"}
 REVISION="mm110-local-course-access-r1"
 
@@ -57,8 +60,10 @@ class Course:
         self.m5_exam=M5Cumulative(self.m5_stores)
         self.m6_stores={f:M6Store(path,f) for f in M6POOLS}
         self.m7_stores={f:M7Store(path,f) for f in M7POOLS}
+        self.m8_stores={f:M8Store(path,f) for f in M8POOLS}
         self.m6_exam=M6Cumulative(self.m6_stores)
         self.m7_exam=M7Cumulative(self.m7_stores)
+        self.m8_exam=M8Cumulative(self.m8_stores)
         with closing(self.m1.connect()) as db:
             db.execute("CREATE TABLE IF NOT EXISTS mm110_access (learner TEXT NOT NULL, module TEXT NOT NULL, revision TEXT NOT NULL, PRIMARY KEY(learner,module))")
 
@@ -76,7 +81,21 @@ class Course:
         if self.m5_active(learner):return "M5"
         if self.m6_active(learner):return "M6"
         if self.m7_active(learner):return "M7"
+        if self.m8_active(learner):return "M8"
         return None
+
+    def m8_active(self,learner):
+        if self.m8_exam.active(learner):return "M8-EXAM"
+        return next((f for f,store in self.m8_stores.items() if store.active(learner)),None)
+
+    def m8_ready(self,learner,family):
+        if family=="F52":return True
+        prior=self.m8_stores["F"+str(int(family[1:])-1)].progress(learner)
+        return prior["status"]=="COMPLETE" and prior["mastery"]=="MASTERED"
+
+    def m8_resume(self,learner):
+        f=self.m8_active(learner)
+        return "/m8-exam" if f=="M8-EXAM" else "/m8-"+f.lower()
 
     def m7_active(self,learner):
         if self.m7_exam.active(learner):return "M7-EXAM"
@@ -145,7 +164,7 @@ class Course:
 
     def status(self,learner):
         active=self.active_module(learner)
-        if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else self.m4_resume(learner) if active=="M4" else self.m5_resume(learner) if active=="M5" else self.m6_resume(learner) if active=="M6" else self.m7_resume(learner) if active=="M7" else MODULE_PAGES[active]}
+        if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else self.m4_resume(learner) if active=="M4" else self.m5_resume(learner) if active=="M5" else self.m6_resume(learner) if active=="M6" else self.m7_resume(learner) if active=="M7" else self.m8_resume(learner) if active=="M8" else MODULE_PAGES[active]}
         f01=self.f01.snapshot(learner)
         m0_ready=bool(f01["access_grants"])
         m1={f:self.m1.reserved_progress(learner,f) for f in FAMILIES}
@@ -158,6 +177,8 @@ class Course:
         m5_complete=all(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m5.values())
         m6={f:s.progress(learner) for f,s in self.m6_stores.items()}
         m6_complete=all(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m6.values())
+        m7={f:s.progress(learner) for f,s in self.m7_stores.items()}
+        m7_complete=all(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m7.values())
         # Append-only grants; estimates are never promoted by the access record.
         with closing(self.m1.connect()) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -168,6 +189,8 @@ class Course:
                 db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M6",REVISION))
             if m0_ready and m6_complete:
                 db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M7",REVISION))
+            if m0_ready and m7_complete:
+                db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M8",REVISION))
             if m0_ready and m1_complete:
                 db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M2",REVISION))
             if m0_ready and m1_complete and m2_complete:
@@ -177,7 +200,7 @@ class Course:
             grants={row[0] for row in db.execute("SELECT module FROM mm110_access WHERE learner=? AND revision=?",(learner,REVISION))}
             db.commit()
         m4={f:s.progress(learner) for f,s in self.m4_stores.items()}
-        m7={f:s.progress(learner) for f,s in self.m7_stores.items()}
+        m8={f:s.progress(learner) for f,s in self.m8_stores.items()}
         return {"active_module":None,"modules":{
             "M0":{"access":"AVAILABLE","mastery":f01["mastery_estimate"],"completed":int(m0_ready),"maximum":1},
             "M1":{"access":"AVAILABLE" if "M1" in grants else "LOCKED","completed":sum(v["status"]=="EVIDENCE_COLLECTED" and v["mastery"]=="MASTERED" for v in m1.values()),"maximum":len(FAMILIES)},
@@ -186,7 +209,8 @@ class Course:
             "M4":{"access":"AVAILABLE" if "M4" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m4.values()),"maximum":7,"implemented":7,"family_ready":{f:self.m4_ready(learner,f) for f in m4}},
             "M5":{"access":"AVAILABLE" if "M5" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m5.values()),"maximum":7,"implemented":7,"family_ready":{f:self.m5_ready(learner,f) for f in m5}},
             "M6":{"access":"AVAILABLE" if "M6" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m6.values()),"maximum":8,"implemented":8,"family_ready":{f:self.m6_ready(learner,f) for f in m6}},
-            "M7":{"access":"AVAILABLE" if "M7" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m7.values()),"maximum":8,"implemented":8,"family_ready":{f:self.m7_ready(learner,f) for f in m7}}},
+            "M7":{"access":"AVAILABLE" if "M7" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m7.values()),"maximum":8,"implemented":8,"family_ready":{f:self.m7_ready(learner,f) for f in m7}},
+            "M8":{"access":"AVAILABLE" if "M8" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m8.values()),"maximum":8,"implemented":8,"family_ready":{f:self.m8_ready(learner,f) for f in m8}}},
             "authority":"LOCAL_PROGRESS_ONLY"}
 
     def permitted(self,learner,module,path):
@@ -195,10 +219,11 @@ class Course:
         if module=="M0":return True
         # Formative support remains accessible without granting route credit.
         if module=="M1" and path in ("/api/m1/predict","/api/m1/assess"):return True
-        if module in ("M2","M3","M4","M5","M6","M7") and path.endswith("/tutor-start"):return True
+        if module in ("M2","M3","M4","M5","M6","M7","M8") and path.endswith("/tutor-start"):return True
         allowed=self.status(learner)["modules"][module]["access"]=="AVAILABLE"
         if module=="M3" and path.startswith("/api/m3-exam/"):return allowed
         if module=="M4" and path.startswith("/api/m4-exam/"):return allowed
+        if module=="M8":return allowed and (path.startswith("/api/m8-exam/") or self.m8_ready(learner,path.split("/")[2].upper()))
         if module=="M7":return allowed and (path.startswith("/api/m7-exam/") or self.m7_ready(learner,path.split("/")[2].upper()))
         if module=="M6":return allowed and (path.startswith("/api/m6-exam/") or self.m6_ready(learner,path.split("/")[2].upper()))
         if module=="M5":return allowed and (path.startswith("/api/m5-exam/") or self.m5_ready(learner,path.split("/")[2].upper()))
@@ -237,6 +262,7 @@ class Handler(M2Handler,F01Handler):
         if re.fullmatch(r"/m5-(?:f29|f3[0-5]|exam)",self.path) or re.match(r"^/api/(?:f29|f3[0-5]|m5-exam)/",self.path):return "M5"
         if re.fullmatch(r"/m6-(?:f3[6-9]|f4[0-3]|exam)",self.path) or re.match(r"^/api/(?:f3[6-9]|f4[0-3]|m6-exam)/",self.path):return "M6"
         if re.fullmatch(r"/m7-(?:f4[4-9]|f5[01]|exam)",self.path) or re.match(r"^/api/(?:f4[4-9]|f5[01]|m7-exam)/",self.path):return "M7"
+        if re.fullmatch(r"/m8-(?:f5[2-9]|exam)",self.path) or re.match(r"^/api/(?:f5[2-9]|m8-exam)/",self.path):return "M8"
         return None
 
     def _page(self,module,learner):
@@ -247,10 +273,11 @@ class Handler(M2Handler,F01Handler):
         if active=="M5" and self.path!=course.m5_resume(learner):return self._redirect(course.m5_resume(learner))
         if active=="M6" and self.path!=course.m6_resume(learner):return self._redirect(course.m6_resume(learner))
         if active=="M7" and self.path!=course.m7_resume(learner):return self._redirect(course.m7_resume(learner))
+        if active=="M8" and self.path!=course.m8_resume(learner):return self._redirect(course.m8_resume(learner))
         if active and active!=module:return self._redirect(MODULE_PAGES[active])
         if module=="M2" and learner and course.m2.cumulative_active(learner) and self.path!="/m2-exam":
             return self._redirect("/m2-exam")
-        raw=render_pilot_page("mm110_m7_exam.html" if self.path=="/m7-exam" else "mm110_m7.html") if module=="M7" else render_pilot_page("mm110_m6_exam.html" if self.path=="/m6-exam" else "mm110_m6.html") if module=="M6" else PAGE.with_name("mm110_m5_exam.html" if self.path=="/m5-exam" else "mm110_m5.html").read_bytes() if module=="M5" else PAGE.with_name("mm110_m4_exam.html" if self.path=="/m4-exam" else "mm110_m4_f22.html").read_bytes() if module=="M4" else render_pilot_page("mm110_f01.html") if module=="M0" else render_pilot_page("mm110_m1.html") if module=="M1" else PAGE.with_name("mm110_m3_exam.html" if self.path=="/m3-exam" else "mm110_m3_f14.html").read_bytes() if module=="M3" else (CUMULATIVE_PAGE if self.path=="/m2-exam" else PAGE).read_bytes()
+        raw=render_pilot_page("mm110_m8_exam.html" if self.path=="/m8-exam" else "mm110_m8.html") if module=="M8" else render_pilot_page("mm110_m7_exam.html" if self.path=="/m7-exam" else "mm110_m7.html") if module=="M7" else render_pilot_page("mm110_m6_exam.html" if self.path=="/m6-exam" else "mm110_m6.html") if module=="M6" else PAGE.with_name("mm110_m5_exam.html" if self.path=="/m5-exam" else "mm110_m5.html").read_bytes() if module=="M5" else PAGE.with_name("mm110_m4_exam.html" if self.path=="/m4-exam" else "mm110_m4_f22.html").read_bytes() if module=="M4" else render_pilot_page("mm110_f01.html") if module=="M0" else render_pilot_page("mm110_m1.html") if module=="M1" else PAGE.with_name("mm110_m3_exam.html" if self.path=="/m3-exam" else "mm110_m3_f14.html").read_bytes() if module=="M3" else (CUMULATIVE_PAGE if self.path=="/m2-exam" else PAGE).read_bytes()
         # One shared entry link in the trusted local templates. No student data.
         banner=b'<nav aria-label="Curso MM-110" style="padding:0.75rem;background:white;color:#142438"><a style="color:#174c7c" href="/">Volver al curso MM-110</a></nav>'
         if learner and not active and module!="M0" and course.status(learner)["modules"][module]["access"]=="LOCKED":
@@ -260,8 +287,8 @@ class Handler(M2Handler,F01Handler):
     def _delegate(self,module,method):
         # Only one request at a time; native handlers retain their full
         # validation and store-level first-exposure controls.
-        self.server.store={"M0":self.server.course.f01,"M1":self.server.course.m1,"M2":self.server.course.m2,"M3":self.server.course.m3,"M4":self.server.course.m4,"M5":self.server.course.m5_stores["F29"],"M6":self.server.course.m6_stores["F36"],"M7":self.server.course.m7_stores["F44"]}[module]
-        if (module=="M3" and self.path.startswith("/api/m3-exam/")) or (module=="M4" and self.path.startswith("/api/m4-exam/")) or (module=="M5" and self.path.startswith("/api/m5-exam/")) or (module=="M6" and self.path.startswith("/api/m6-exam/")) or (module=="M7" and self.path.startswith("/api/m7-exam/")):
+        self.server.store={"M0":self.server.course.f01,"M1":self.server.course.m1,"M2":self.server.course.m2,"M3":self.server.course.m3,"M4":self.server.course.m4,"M5":self.server.course.m5_stores["F29"],"M6":self.server.course.m6_stores["F36"],"M7":self.server.course.m7_stores["F44"],"M8":self.server.course.m8_stores["F52"]}[module]
+        if (module=="M3" and self.path.startswith("/api/m3-exam/")) or (module=="M4" and self.path.startswith("/api/m4-exam/")) or (module=="M5" and self.path.startswith("/api/m5-exam/")) or (module=="M6" and self.path.startswith("/api/m6-exam/")) or (module=="M7" and self.path.startswith("/api/m7-exam/")) or (module=="M8" and self.path.startswith("/api/m8-exam/")):
             try:return getattr(M3ExamHandler,method)(self)
             finally:self.server.store=self.server.course.m2
         if module=="M3":self.server.store=self.server.course.m3_stores[self.path.split("/")[2].upper()]
@@ -269,7 +296,8 @@ class Handler(M2Handler,F01Handler):
         if module=="M5":self.server.store=self.server.course.m5_stores[self.path.split("/")[2].upper()]
         if module=="M6":self.server.store=self.server.course.m6_stores[self.path.split("/")[2].upper()]
         if module=="M7":self.server.store=self.server.course.m7_stores[self.path.split("/")[2].upper()]
-        handler={"M0":F01Handler,"M1":M1Handler,"M2":M2Handler,"M3":M3Handler,"M4":M4Handler,"M5":M4Handler,"M6":M4Handler,"M7":M4Handler}[module]
+        if module=="M8":self.server.store=self.server.course.m8_stores[self.path.split("/")[2].upper()]
+        handler={"M0":F01Handler,"M1":M1Handler,"M2":M2Handler,"M3":M3Handler,"M4":M4Handler,"M5":M4Handler,"M6":M4Handler,"M7":M4Handler,"M8":M4Handler}[module]
         try:return getattr(handler,method)(self)
         finally:self.server.store=self.server.course.m2
 
@@ -290,6 +318,7 @@ class Handler(M2Handler,F01Handler):
         if active=="M5" and self.server.course.m5_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
         if active=="M6" and self.server.course.m6_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
         if active=="M7" and self.server.course.m7_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
+        if active=="M8" and self.server.course.m8_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
         return self._delegate(module,"do_GET")
 
     def _session(self):
@@ -324,6 +353,7 @@ class Handler(M2Handler,F01Handler):
         if active=="M5" and self.server.course.m5_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
         if active=="M6" and self.server.course.m6_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
         if active=="M7" and self.server.course.m7_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
+        if active=="M8" and self.server.course.m8_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
         # Allow submission of an already started voluntary tutor item in M2.
         # With no active item, the existing native store also rejects bogus IDs.
         if not course.permitted(learner,module,self.path):
