@@ -1,0 +1,2357 @@
+{
+  "revision": "bb3087529a71c3ff5085848170d56e0c81289cc90f251b7a783ec4f00a359ad8",
+  "items": [
+    {
+      "id": "m6-f36-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "relation",
+      "stimulus": "1,2|1,4;2,4",
+      "expression": "Dominio {1,2}; pares (1,4),(2,4).",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "si"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "relation",
+      "stimulus": "0,2|0,3;0,5",
+      "expression": "Dominio {0,2}; pares (0,3),(0,5).",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,2",
+        "no"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-c1-1",
+      "stage": "C1",
+      "family": "totalidad",
+      "subskill": "totalidad",
+      "operation": "relation",
+      "stimulus": "-1,0,2|-1,4;2,7",
+      "expression": "Dominio {-1,0,2}; pares (-1,4),(2,7).",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "no"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-c1-2",
+      "stage": "C1",
+      "family": "totalidad",
+      "subskill": "totalidad",
+      "operation": "relation",
+      "stimulus": "2,3|2,8;3,9;4,10",
+      "expression": "Dominio {2,3}; pares (2,8),(3,9),(4,10).",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4",
+        "no"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-c1-3",
+      "stage": "C1",
+      "family": "unicidad",
+      "subskill": "unicidad",
+      "operation": "relation",
+      "stimulus": "-2,1|-2,4;-2,5;1,0",
+      "expression": "Dominio {-2,1}; pares (-2,4),(-2,5),(1,0).",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2",
+        "no"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-c1-4",
+      "stage": "C1",
+      "family": "unicidad",
+      "subskill": "unicidad",
+      "operation": "relation",
+      "stimulus": "3,4|3,2;3,2;4,6",
+      "expression": "Dominio {3,4}; pares (3,2),(3,2),(4,6).",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "si"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-c2-1",
+      "stage": "C2",
+      "family": "muchos-a-uno",
+      "subskill": "muchos-a-uno",
+      "operation": "relation",
+      "stimulus": "-3,3|-3,9;3,9",
+      "expression": "Dominio {-3,3}; pares (-3,9),(3,9).",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "si"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-c2-2",
+      "stage": "C2",
+      "family": "muchos-a-uno",
+      "subskill": "muchos-a-uno",
+      "operation": "relation",
+      "stimulus": "0,1,5|0,-2;1,-2;5,-2",
+      "expression": "Dominio {0,1,5}; tres salidas iguales a -2.",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "si"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-c2-3",
+      "stage": "C2",
+      "family": "tramos",
+      "subskill": "tramos",
+      "operation": "relation_graph",
+      "stimulus": "[0,4]#[0,2]|1|0;[2,4]|0|2",
+      "expression": "Dominio [0,4]. y=x en [0,2]; y=2 en [2,4].",
+      "prompt": "Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+        "Los tramos siempre son función aunque se contradigan.",
+        "Un hueco dentro del dominio declarado no importa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "ninguno",
+        "si"
+      ],
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+    },
+    {
+      "id": "m6-f36-c2-4",
+      "stage": "C2",
+      "family": "tramos",
+      "subskill": "tramos",
+      "operation": "relation_graph",
+      "stimulus": "[0,4]#[0,2]|1|0;[2,4]|0|3",
+      "expression": "Dominio [0,4]. y=x en [0,2]; y=3 en [2,4].",
+      "prompt": "Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+        "Los tramos siempre son función aunque se contradigan.",
+        "Un hueco dentro del dominio declarado no importa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "conflicto",
+        "no"
+      ],
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+    },
+    {
+      "id": "m6-f36-c2-5",
+      "stage": "C2",
+      "family": "vertical",
+      "subskill": "vertical",
+      "operation": "vertical",
+      "stimulus": "2,-1,3",
+      "expression": "Segmento vertical desde (2,-1) hasta (2,3).",
+      "prompt": "Escribe la abscisa del segmento; luego si/no.",
+      "choices": [
+        "Dos alturas distintas para la misma abscisa incumplen unicidad.",
+        "La orientación vertical garantiza una función.",
+        "Cualquier segmento es función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2",
+        "no"
+      ],
+      "feedback": "Dos alturas distintas para la misma abscisa incumplen unicidad."
+    },
+    {
+      "id": "m6-f36-c2-6",
+      "stage": "C2",
+      "family": "vertical",
+      "subskill": "vertical",
+      "operation": "vertical",
+      "stimulus": "-4,7,7",
+      "expression": "Relación representada por el punto (-4,7), extremos coincidentes.",
+      "prompt": "Escribe la abscisa del segmento; luego si/no.",
+      "choices": [
+        "Dos alturas distintas para la misma abscisa incumplen unicidad.",
+        "La orientación vertical garantiza una función.",
+        "Cualquier segmento es función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4",
+        "si"
+      ],
+      "feedback": "Dos alturas distintas para la misma abscisa incumplen unicidad."
+    },
+    {
+      "id": "m6-f36-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "relation_graph",
+      "stimulus": "[0,6]#[0,2]|1|1;(3,6]|0|4",
+      "expression": "Un control declara válido [0,6]; regla y=x+1 en [0,2], y=4 en (3,6].",
+      "prompt": "Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+        "Los tramos siempre son función aunque se contradigan.",
+        "Un hueco dentro del dominio declarado no importa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "cobertura",
+        "no"
+      ],
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+    },
+    {
+      "id": "m6-f36-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "relation",
+      "stimulus": "10,20,30|10,2;20,2;30,5;30,6",
+      "expression": "Tres códigos 10,20,30; un registro asigna 2 a 10 y 20, y 5 y 6 a 30.",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "30",
+        "no"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "relation",
+      "stimulus": "-1,1,2|-1,0;1,0;2,3",
+      "expression": "Dominio {-1,1,2}; pares (-1,0),(1,0),(2,3).",
+      "prompt": "Escribe todas las entradas problemáticas separadas por comas (vacio si ninguna); indica si/no.",
+      "choices": [
+        "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas.",
+        "Dos entradas diferentes no pueden compartir una salida.",
+        "Basta que una entrada tenga al menos una salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "si"
+      ],
+      "feedback": "Cada entrada del dominio declarado debe tener exactamente una salida y no debe haber entradas externas."
+    },
+    {
+      "id": "m6-f36-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "relation_graph",
+      "stimulus": "[-2,2]#[-2,0]|0|1;(0,1]|0|2",
+      "expression": "Dominio [-2,2]. y=1 en [-2,0]; y=2 en (0,1].",
+      "prompt": "Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+        "Los tramos siempre son función aunque se contradigan.",
+        "Un hueco dentro del dominio declarado no importa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "cobertura",
+        "no"
+      ],
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+    },
+    {
+      "id": "m6-f36-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "vertical",
+      "stimulus": "5,1,6",
+      "expression": "Segmento vertical con extremos (5,1),(5,6).",
+      "prompt": "Escribe la abscisa del segmento; luego si/no.",
+      "choices": [
+        "Dos alturas distintas para la misma abscisa incumplen unicidad.",
+        "La orientación vertical garantiza una función.",
+        "Cualquier segmento es función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5",
+        "no"
+      ],
+      "feedback": "Dos alturas distintas para la misma abscisa incumplen unicidad."
+    },
+    {
+      "id": "m6-f37-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "evaluate",
+      "stimulus": "2,3|-2",
+      "expression": "f(x)=2+3x; evalúa f(-2).",
+      "prompt": "Escribe los términos numéricos de menor a mayor grado, separados por comas; luego su suma.",
+      "choices": [
+        "Se sustituye en todos los términos respetando potencias y signos.",
+        "Solo se sustituye en el término de mayor grado.",
+        "Se suman coeficientes sin usar la entrada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,-6",
+        "-4"
+      ],
+      "feedback": "Se sustituye en todos los términos respetando potencias y signos."
+    },
+    {
+      "id": "m6-f37-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "shift_evaluate",
+      "stimulus": "0,0,1|2|3",
+      "expression": "f(x)=x²; calcula f(2+3).",
+      "prompt": "Escribe la entrada a+h; luego f(a+h).",
+      "choices": [
+        "Primero se calcula la entrada completa y después se evalúa la expresión.",
+        "Siempre f(a+h)=f(a)+h.",
+        "Se multiplica f(a) por h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5",
+        "25"
+      ],
+      "feedback": "Primero se calcula la entrada completa y después se evalúa la expresión."
+    },
+    {
+      "id": "m6-f37-c1-1",
+      "stage": "C1",
+      "family": "sustitucion",
+      "subskill": "sustitucion",
+      "operation": "evaluate",
+      "stimulus": "-3,2,1|-3",
+      "expression": "f(x)=x²+2x-3; f(-3).",
+      "prompt": "Escribe los términos numéricos de menor a mayor grado, separados por comas; luego su suma.",
+      "choices": [
+        "Se sustituye en todos los términos respetando potencias y signos.",
+        "Solo se sustituye en el término de mayor grado.",
+        "Se suman coeficientes sin usar la entrada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3,-6,9",
+        "0"
+      ],
+      "feedback": "Se sustituye en todos los términos respetando potencias y signos."
+    },
+    {
+      "id": "m6-f37-c1-2",
+      "stage": "C1",
+      "family": "sustitucion",
+      "subskill": "sustitucion",
+      "operation": "evaluate",
+      "stimulus": "1,-2,4|1/2",
+      "expression": "f(x)=1-2x+4x²; f(1/2).",
+      "prompt": "Escribe los términos numéricos de menor a mayor grado, separados por comas; luego su suma.",
+      "choices": [
+        "Se sustituye en todos los términos respetando potencias y signos.",
+        "Solo se sustituye en el término de mayor grado.",
+        "Se suman coeficientes sin usar la entrada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,-1,1",
+        "1"
+      ],
+      "feedback": "Se sustituye en todos los términos respetando potencias y signos."
+    },
+    {
+      "id": "m6-f37-c2-1",
+      "stage": "C2",
+      "family": "entrada-compuesta",
+      "subskill": "entrada-compuesta",
+      "operation": "shift_evaluate",
+      "stimulus": "1,-2,1|4|-1",
+      "expression": "f(x)=x²-2x+1; f(4-1).",
+      "prompt": "Escribe la entrada a+h; luego f(a+h).",
+      "choices": [
+        "Primero se calcula la entrada completa y después se evalúa la expresión.",
+        "Siempre f(a+h)=f(a)+h.",
+        "Se multiplica f(a) por h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3",
+        "4"
+      ],
+      "feedback": "Primero se calcula la entrada completa y después se evalúa la expresión."
+    },
+    {
+      "id": "m6-f37-c2-2",
+      "stage": "C2",
+      "family": "entrada-compuesta",
+      "subskill": "entrada-compuesta",
+      "operation": "shift_evaluate",
+      "stimulus": "0,3|1/2|1/6",
+      "expression": "f(x)=3x; f(1/2+1/6).",
+      "prompt": "Escribe la entrada a+h; luego f(a+h).",
+      "choices": [
+        "Primero se calcula la entrada completa y después se evalúa la expresión.",
+        "Siempre f(a+h)=f(a)+h.",
+        "Se multiplica f(a) por h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2/3",
+        "2"
+      ],
+      "feedback": "Primero se calcula la entrada completa y después se evalúa la expresión."
+    },
+    {
+      "id": "m6-f37-c2-3",
+      "stage": "C2",
+      "family": "preimagen",
+      "subskill": "preimagen",
+      "operation": "preimage",
+      "stimulus": "[0,4]|2|1#5",
+      "expression": "f(x)=2x+1 en [0,4]; preimagen de 5.",
+      "prompt": "Escribe el dominio como unión de intervalos (R, vacio, -inf, inf); luego el conjunto completo de preimágenes en igual formato.",
+      "choices": [
+        "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo.",
+        "Una imagen tiene siempre una sola preimagen.",
+        "Se ignoran las restricciones al resolver."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,4]",
+        "[2,2]"
+      ],
+      "feedback": "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo."
+    },
+    {
+      "id": "m6-f37-c2-4",
+      "stage": "C2",
+      "family": "preimagen",
+      "subskill": "preimagen",
+      "operation": "preimage",
+      "stimulus": "(-2,3]|0|7#7",
+      "expression": "f(x)=7 en (-2,3]; preimagen de 7.",
+      "prompt": "Escribe el dominio como unión de intervalos (R, vacio, -inf, inf); luego el conjunto completo de preimágenes en igual formato.",
+      "choices": [
+        "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo.",
+        "Una imagen tiene siempre una sola preimagen.",
+        "Se ignoran las restricciones al resolver."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-2,3]",
+        "(-2,3]"
+      ],
+      "feedback": "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo."
+    },
+    {
+      "id": "m6-f37-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "preimage",
+      "stimulus": "[0,5]|3|2#20",
+      "expression": "Un tanque tiene V(t)=3t+2 en [0,5]. ¿Cuándo alcanza 20 L?",
+      "prompt": "Escribe el dominio como unión de intervalos (R, vacio, -inf, inf); luego el conjunto completo de preimágenes en igual formato.",
+      "choices": [
+        "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo.",
+        "Una imagen tiene siempre una sola preimagen.",
+        "Se ignoran las restricciones al resolver."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,5]",
+        "vacio"
+      ],
+      "feedback": "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo."
+    },
+    {
+      "id": "m6-f37-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "evaluate",
+      "stimulus": "6,-1,2|2",
+      "expression": "Un costo experimental C(n)=6-n+2n². Calcula C(2).",
+      "prompt": "Escribe los términos numéricos de menor a mayor grado, separados por comas; luego su suma.",
+      "choices": [
+        "Se sustituye en todos los términos respetando potencias y signos.",
+        "Solo se sustituye en el término de mayor grado.",
+        "Se suman coeficientes sin usar la entrada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6,-2,8",
+        "12"
+      ],
+      "feedback": "Se sustituye en todos los términos respetando potencias y signos."
+    },
+    {
+      "id": "m6-f37-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "evaluate",
+      "stimulus": "-1,0,3|-2",
+      "expression": "f(x)=3x²-1; f(-2).",
+      "prompt": "Escribe los términos numéricos de menor a mayor grado, separados por comas; luego su suma.",
+      "choices": [
+        "Se sustituye en todos los términos respetando potencias y signos.",
+        "Solo se sustituye en el término de mayor grado.",
+        "Se suman coeficientes sin usar la entrada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,0,12",
+        "11"
+      ],
+      "feedback": "Se sustituye en todos los términos respetando potencias y signos."
+    },
+    {
+      "id": "m6-f37-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "shift_evaluate",
+      "stimulus": "5,2|3|1/2",
+      "expression": "f(x)=5+2x; f(3+1/2).",
+      "prompt": "Escribe la entrada a+h; luego f(a+h).",
+      "choices": [
+        "Primero se calcula la entrada completa y después se evalúa la expresión.",
+        "Siempre f(a+h)=f(a)+h.",
+        "Se multiplica f(a) por h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7/2",
+        "12"
+      ],
+      "feedback": "Primero se calcula la entrada completa y después se evalúa la expresión."
+    },
+    {
+      "id": "m6-f37-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "preimage",
+      "stimulus": "[-3,3]|-2|1#-3",
+      "expression": "f(x)=1-2x en [-3,3]; preimagen de -3.",
+      "prompt": "Escribe el dominio como unión de intervalos (R, vacio, -inf, inf); luego el conjunto completo de preimágenes en igual formato.",
+      "choices": [
+        "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo.",
+        "Una imagen tiene siempre una sola preimagen.",
+        "Se ignoran las restricciones al resolver."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-3,3]",
+        "[2,2]"
+      ],
+      "feedback": "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo."
+    },
+    {
+      "id": "m6-f38-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "restricted_domain",
+      "stimulus": "1|3|1|R",
+      "expression": "sqrt(x+3)/(x-1), sin restricción contextual.",
+      "prompt": "Escribe el conjunto donde el radicando es no negativo; luego el dominio final. Usa R, vacio, -inf, inf y union.",
+      "choices": [
+        "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos.",
+        "El radicando debe ser estrictamente positivo siempre.",
+        "El denominador puede ser cero si el numerador también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-3,inf)",
+        "[-3,1) union (1,inf)"
+      ],
+      "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
+    },
+    {
+      "id": "m6-f38-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "hole_domain",
+      "stimulus": "2|R",
+      "expression": "(x²-4)/(x-2) se simplifica a x+2; dominio original.",
+      "prompt": "Escribe la exclusión original; luego el dominio final en intervalos (R, vacio, -inf, inf, union).",
+      "choices": [
+        "Una cancelación algebraica no recupera entradas excluidas por la expresión original.",
+        "Cancelar un factor elimina también la restricción.",
+        "Solo se considera el intervalo de salidas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2",
+        "(-inf,2) union (2,inf)"
+      ],
+      "feedback": "Una cancelación algebraica no recupera entradas excluidas por la expresión original."
+    },
+    {
+      "id": "m6-f38-c1-1",
+      "stage": "C1",
+      "family": "raiz",
+      "subskill": "raiz",
+      "operation": "restricted_domain",
+      "stimulus": "-1|4|8|R",
+      "expression": "sqrt(4-x)/(x-8), dominio real.",
+      "prompt": "Escribe el conjunto donde el radicando es no negativo; luego el dominio final. Usa R, vacio, -inf, inf y union.",
+      "choices": [
+        "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos.",
+        "El radicando debe ser estrictamente positivo siempre.",
+        "El denominador puede ser cero si el numerador también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,4]",
+        "(-inf,4]"
+      ],
+      "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
+    },
+    {
+      "id": "m6-f38-c1-2",
+      "stage": "C1",
+      "family": "raiz",
+      "subskill": "raiz",
+      "operation": "restricted_domain",
+      "stimulus": "2|-6|-1|R",
+      "expression": "sqrt(2x-6)/(x+1), dominio real.",
+      "prompt": "Escribe el conjunto donde el radicando es no negativo; luego el dominio final. Usa R, vacio, -inf, inf y union.",
+      "choices": [
+        "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos.",
+        "El radicando debe ser estrictamente positivo siempre.",
+        "El denominador puede ser cero si el numerador también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[3,inf)",
+        "[3,inf)"
+      ],
+      "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
+    },
+    {
+      "id": "m6-f38-c2-1",
+      "stage": "C2",
+      "family": "exclusion",
+      "subskill": "exclusion",
+      "operation": "hole_domain",
+      "stimulus": "-3|R",
+      "expression": "(x²-9)/(x+3), dominio original.",
+      "prompt": "Escribe la exclusión original; luego el dominio final en intervalos (R, vacio, -inf, inf, union).",
+      "choices": [
+        "Una cancelación algebraica no recupera entradas excluidas por la expresión original.",
+        "Cancelar un factor elimina también la restricción.",
+        "Solo se considera el intervalo de salidas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3",
+        "(-inf,-3) union (-3,inf)"
+      ],
+      "feedback": "Una cancelación algebraica no recupera entradas excluidas por la expresión original."
+    },
+    {
+      "id": "m6-f38-c2-2",
+      "stage": "C2",
+      "family": "exclusion",
+      "subskill": "exclusion",
+      "operation": "hole_domain",
+      "stimulus": "0|[-2,2]",
+      "expression": "x²/x, intervalo contextual [-2,2].",
+      "prompt": "Escribe la exclusión original; luego el dominio final en intervalos (R, vacio, -inf, inf, union).",
+      "choices": [
+        "Una cancelación algebraica no recupera entradas excluidas por la expresión original.",
+        "Cancelar un factor elimina también la restricción.",
+        "Solo se considera el intervalo de salidas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "[-2,0) union (0,2]"
+      ],
+      "feedback": "Una cancelación algebraica no recupera entradas excluidas por la expresión original."
+    },
+    {
+      "id": "m6-f38-c2-3",
+      "stage": "C2",
+      "family": "interseccion",
+      "subskill": "interseccion",
+      "operation": "restricted_domain",
+      "stimulus": "1|0|2|[-1,5]",
+      "expression": "sqrt(x)/(x-2), contexto [-1,5].",
+      "prompt": "Escribe el conjunto donde el radicando es no negativo; luego el dominio final. Usa R, vacio, -inf, inf y union.",
+      "choices": [
+        "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos.",
+        "El radicando debe ser estrictamente positivo siempre.",
+        "El denominador puede ser cero si el numerador también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,inf)",
+        "[0,2) union (2,5]"
+      ],
+      "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
+    },
+    {
+      "id": "m6-f38-c2-4",
+      "stage": "C2",
+      "family": "interseccion",
+      "subskill": "interseccion",
+      "operation": "restricted_domain",
+      "stimulus": "-2|6|0|[1,7]",
+      "expression": "sqrt(6-2x)/x, contexto [1,7].",
+      "prompt": "Escribe el conjunto donde el radicando es no negativo; luego el dominio final. Usa R, vacio, -inf, inf y union.",
+      "choices": [
+        "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos.",
+        "El radicando debe ser estrictamente positivo siempre.",
+        "El denominador puede ser cero si el numerador también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,3]",
+        "[1,3]"
+      ],
+      "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
+    },
+    {
+      "id": "m6-f38-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "restricted_domain",
+      "stimulus": "1|-8|4|[0,7]",
+      "expression": "Una fórmula sqrt(t-8)/(t-4) se propone para t en [0,7].",
+      "prompt": "Escribe el conjunto donde el radicando es no negativo; luego el dominio final. Usa R, vacio, -inf, inf y union.",
+      "choices": [
+        "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos.",
+        "El radicando debe ser estrictamente positivo siempre.",
+        "El denominador puede ser cero si el numerador también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[8,inf)",
+        "vacio"
+      ],
+      "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
+    },
+    {
+      "id": "m6-f38-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "hole_domain",
+      "stimulus": "5|[5,8]",
+      "expression": "Una tasa (t²-25)/(t-5) está definida solo si el original existe, con 5≤t≤8.",
+      "prompt": "Escribe la exclusión original; luego el dominio final en intervalos (R, vacio, -inf, inf, union).",
+      "choices": [
+        "Una cancelación algebraica no recupera entradas excluidas por la expresión original.",
+        "Cancelar un factor elimina también la restricción.",
+        "Solo se considera el intervalo de salidas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5",
+        "(5,8]"
+      ],
+      "feedback": "Una cancelación algebraica no recupera entradas excluidas por la expresión original."
+    },
+    {
+      "id": "m6-f38-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "restricted_domain",
+      "stimulus": "-1|2|2|R",
+      "expression": "sqrt(2-x)/(x-2).",
+      "prompt": "Escribe el conjunto donde el radicando es no negativo; luego el dominio final. Usa R, vacio, -inf, inf y union.",
+      "choices": [
+        "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos.",
+        "El radicando debe ser estrictamente positivo siempre.",
+        "El denominador puede ser cero si el numerador también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,2]",
+        "(-inf,2)"
+      ],
+      "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
+    },
+    {
+      "id": "m6-f38-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "hole_domain",
+      "stimulus": "1/2|[0,1]",
+      "expression": "(2x-1)/(2x-1), contexto [0,1].",
+      "prompt": "Escribe la exclusión original; luego el dominio final en intervalos (R, vacio, -inf, inf, union).",
+      "choices": [
+        "Una cancelación algebraica no recupera entradas excluidas por la expresión original.",
+        "Cancelar un factor elimina también la restricción.",
+        "Solo se considera el intervalo de salidas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/2",
+        "[0,1/2) union (1/2,1]"
+      ],
+      "feedback": "Una cancelación algebraica no recupera entradas excluidas por la expresión original."
+    },
+    {
+      "id": "m6-f38-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "restricted_domain",
+      "stimulus": "3|3|0|[-2,3)",
+      "expression": "sqrt(3x+3)/x, contexto [-2,3).",
+      "prompt": "Escribe el conjunto donde el radicando es no negativo; luego el dominio final. Usa R, vacio, -inf, inf y union.",
+      "choices": [
+        "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos.",
+        "El radicando debe ser estrictamente positivo siempre.",
+        "El denominador puede ser cero si el numerador también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-1,inf)",
+        "[-1,0) union (0,3)"
+      ],
+      "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
+    },
+    {
+      "id": "m6-f39-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "projection",
+      "stimulus": "(0,3]|0|2",
+      "expression": "Segmento horizontal y=2 desde x=0 abierto hasta x=3 cerrado.",
+      "prompt": "Escribe dominio como prueba; luego rango. Usa intervalos, R, vacio, -inf, inf y union; singleton [a,a].",
+      "choices": [
+        "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados.",
+        "El rango siempre tiene los mismos extremos que el dominio.",
+        "Solo se proyectan los extremos dibujados, aunque estén abiertos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(0,3]",
+        "[2,2]"
+      ],
+      "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f39-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "projection",
+      "stimulus": "[0,2)|1|0;[3,3]|0|2",
+      "expression": "y=x en [0,2); punto aislado (3,2).",
+      "prompt": "Escribe dominio como prueba; luego rango. Usa intervalos, R, vacio, -inf, inf y union; singleton [a,a].",
+      "choices": [
+        "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados.",
+        "El rango siempre tiene los mismos extremos que el dominio.",
+        "Solo se proyectan los extremos dibujados, aunque estén abiertos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,2) union [3,3]",
+        "[0,2]"
+      ],
+      "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f39-c1-1",
+      "stage": "C1",
+      "family": "extremos",
+      "subskill": "extremos",
+      "operation": "projection",
+      "stimulus": "(-1,2]|-2|1",
+      "expression": "y=1-2x en (-1,2].",
+      "prompt": "Escribe dominio como prueba; luego rango. Usa intervalos, R, vacio, -inf, inf y union; singleton [a,a].",
+      "choices": [
+        "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados.",
+        "El rango siempre tiene los mismos extremos que el dominio.",
+        "Solo se proyectan los extremos dibujados, aunque estén abiertos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-1,2]",
+        "[-3,3)"
+      ],
+      "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f39-c1-2",
+      "stage": "C1",
+      "family": "extremos",
+      "subskill": "extremos",
+      "operation": "projection",
+      "stimulus": "[1,4)|2|-2",
+      "expression": "y=2x-2 en [1,4).",
+      "prompt": "Escribe dominio como prueba; luego rango. Usa intervalos, R, vacio, -inf, inf y union; singleton [a,a].",
+      "choices": [
+        "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados.",
+        "El rango siempre tiene los mismos extremos que el dominio.",
+        "Solo se proyectan los extremos dibujados, aunque estén abiertos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[1,4)",
+        "[0,6)"
+      ],
+      "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f39-c2-1",
+      "stage": "C2",
+      "family": "proyeccion",
+      "subskill": "proyeccion",
+      "operation": "projection",
+      "stimulus": "[-2,-1]|0|3;(1,2)|1|0",
+      "expression": "y=3 en [-2,-1]; y=x en (1,2).",
+      "prompt": "Escribe dominio como prueba; luego rango. Usa intervalos, R, vacio, -inf, inf y union; singleton [a,a].",
+      "choices": [
+        "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados.",
+        "El rango siempre tiene los mismos extremos que el dominio.",
+        "Solo se proyectan los extremos dibujados, aunque estén abiertos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-2,-1] union (1,2)",
+        "(1,2) union [3,3]"
+      ],
+      "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f39-c2-2",
+      "stage": "C2",
+      "family": "proyeccion",
+      "subskill": "proyeccion",
+      "operation": "projection",
+      "stimulus": "[0,2]|0|-1;[4,6]|0|-1",
+      "expression": "Dos segmentos y=-1 en [0,2] y [4,6].",
+      "prompt": "Escribe dominio como prueba; luego rango. Usa intervalos, R, vacio, -inf, inf y union; singleton [a,a].",
+      "choices": [
+        "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados.",
+        "El rango siempre tiene los mismos extremos que el dominio.",
+        "Solo se proyectan los extremos dibujados, aunque estén abiertos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,2] union [4,6]",
+        "[-1,-1]"
+      ],
+      "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f39-c2-3",
+      "stage": "C2",
+      "family": "ceros-imagen",
+      "subskill": "ceros-imagen",
+      "operation": "graph_read",
+      "stimulus": "[-2,2]|1|0#-1",
+      "expression": "y=x en [-2,2]. Halla ceros e imagen de -1.",
+      "prompt": "Escribe conjunto de ceros en intervalos; luego la imagen de la entrada pedida o fuera.",
+      "choices": [
+        "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio.",
+        "El cero es siempre el corte con el eje vertical.",
+        "Un punto abierto sí pertenece al gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,0]",
+        "-1"
+      ],
+      "feedback": "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio."
+    },
+    {
+      "id": "m6-f39-c2-4",
+      "stage": "C2",
+      "family": "ceros-imagen",
+      "subskill": "ceros-imagen",
+      "operation": "graph_read",
+      "stimulus": "[1,3]|0|0;(3,5]|1|-3#3",
+      "expression": "y=0 en [1,3]; y=x-3 en (3,5]. Ceros e imagen de 3.",
+      "prompt": "Escribe conjunto de ceros en intervalos; luego la imagen de la entrada pedida o fuera.",
+      "choices": [
+        "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio.",
+        "El cero es siempre el corte con el eje vertical.",
+        "Un punto abierto sí pertenece al gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[1,3]",
+        "0"
+      ],
+      "feedback": "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio."
+    },
+    {
+      "id": "m6-f39-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "graph_read",
+      "stimulus": "[0,2)|1|1;[4,5]|-1|5#3",
+      "expression": "Registro: y=x+1 en [0,2), y=5-x en [4,5]. Ceros e imagen de 3.",
+      "prompt": "Escribe conjunto de ceros en intervalos; luego la imagen de la entrada pedida o fuera.",
+      "choices": [
+        "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio.",
+        "El cero es siempre el corte con el eje vertical.",
+        "Un punto abierto sí pertenece al gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[5,5]",
+        "fuera"
+      ],
+      "feedback": "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio."
+    },
+    {
+      "id": "m6-f39-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "projection",
+      "stimulus": "[0,1)|2|0;[2,2]|0|2",
+      "expression": "Sensor: y=2x en [0,1), lectura puntual (2,2).",
+      "prompt": "Escribe dominio como prueba; luego rango. Usa intervalos, R, vacio, -inf, inf y union; singleton [a,a].",
+      "choices": [
+        "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados.",
+        "El rango siempre tiene los mismos extremos que el dominio.",
+        "Solo se proyectan los extremos dibujados, aunque estén abiertos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,1) union [2,2]",
+        "[0,2]"
+      ],
+      "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f39-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "projection",
+      "stimulus": "(-3,0)|0|4;[0,2]|1|4",
+      "expression": "y=4 en (-3,0); y=x+4 en [0,2].",
+      "prompt": "Escribe dominio como prueba; luego rango. Usa intervalos, R, vacio, -inf, inf y union; singleton [a,a].",
+      "choices": [
+        "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados.",
+        "El rango siempre tiene los mismos extremos que el dominio.",
+        "Solo se proyectan los extremos dibujados, aunque estén abiertos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-3,2]",
+        "[4,6]"
+      ],
+      "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f39-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "graph_read",
+      "stimulus": "(-2,1]|2|2#-2",
+      "expression": "y=2x+2 en (-2,1]. Ceros e imagen de -2.",
+      "prompt": "Escribe conjunto de ceros en intervalos; luego la imagen de la entrada pedida o fuera.",
+      "choices": [
+        "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio.",
+        "El cero es siempre el corte con el eje vertical.",
+        "Un punto abierto sí pertenece al gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-1,-1]",
+        "fuera"
+      ],
+      "feedback": "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio."
+    },
+    {
+      "id": "m6-f39-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "projection",
+      "stimulus": "[0,1]|1|2;(2,4]|0|-2",
+      "expression": "y=x+2 en [0,1]; y=-2 en (2,4].",
+      "prompt": "Escribe dominio como prueba; luego rango. Usa intervalos, R, vacio, -inf, inf y union; singleton [a,a].",
+      "choices": [
+        "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados.",
+        "El rango siempre tiene los mismos extremos que el dominio.",
+        "Solo se proyectan los extremos dibujados, aunque estén abiertos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,1] union (2,4]",
+        "[-2,-2] union [2,3]"
+      ],
+      "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f40-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "rate",
+      "stimulus": "[0,4]|2|1#0,3",
+      "expression": "f(x)=2x+1 en [0,4]; tasa de 0 a 3.",
+      "prompt": "Escribe Δx,Δy (segunda observación menos primera); luego la tasa promedio.",
+      "choices": [
+        "La tasa promedio es el cambio de salida dividido por el cambio no nulo de entrada.",
+        "Se divide la altura final por la entrada final.",
+        "La tasa promedio siempre es la altura del gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,6",
+        "2"
+      ],
+      "feedback": "La tasa promedio es el cambio de salida dividido por el cambio no nulo de entrada."
+    },
+    {
+      "id": "m6-f40-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "extrema",
+      "stimulus": "[0,3)|2|1",
+      "expression": "y=2x+1 en [0,3). Extremos absolutos.",
+      "prompt": "Escribe conjuntos de lugares del mínimo y máximo separados por ; (vacio si no existe). Luego valores mínimo;máximo (ninguno si no existe).",
+      "choices": [
+        "Un extremo absoluto debe alcanzarse; un extremo abierto no es máximo o mínimo salvo que otra parte lo alcance.",
+        "El supremo siempre es el máximo.",
+        "El valor del máximo es su abscisa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,0];vacio",
+        "1;ninguno"
+      ],
+      "feedback": "Un extremo absoluto debe alcanzarse; un extremo abierto no es máximo o mínimo salvo que otra parte lo alcance."
+    },
+    {
+      "id": "m6-f40-c1-1",
+      "stage": "C1",
+      "family": "variacion",
+      "subskill": "variacion",
+      "operation": "variation",
+      "stimulus": "[-2,3]|-3|7",
+      "expression": "y=7-3x en [-2,3].",
+      "prompt": "Escribe el intervalo indicado; luego creciente, decreciente o constante.",
+      "choices": [
+        "El signo de la pendiente clasifica un tramo afín no degenerado.",
+        "Una función positiva siempre es creciente.",
+        "Una función con intercepto negativo siempre decrece."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-2,3]",
+        "decreciente"
+      ],
+      "feedback": "El signo de la pendiente clasifica un tramo afín no degenerado."
+    },
+    {
+      "id": "m6-f40-c1-2",
+      "stage": "C1",
+      "family": "variacion",
+      "subskill": "variacion",
+      "operation": "variation",
+      "stimulus": "(1,4]|0|5",
+      "expression": "y=5 en (1,4].",
+      "prompt": "Escribe el intervalo indicado; luego creciente, decreciente o constante.",
+      "choices": [
+        "El signo de la pendiente clasifica un tramo afín no degenerado.",
+        "Una función positiva siempre es creciente.",
+        "Una función con intercepto negativo siempre decrece."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1,4]",
+        "constante"
+      ],
+      "feedback": "El signo de la pendiente clasifica un tramo afín no degenerado."
+    },
+    {
+      "id": "m6-f40-c2-1",
+      "stage": "C2",
+      "family": "tasa",
+      "subskill": "tasa",
+      "operation": "rate",
+      "stimulus": "[0,2]|1|0;(2,4]|-1|4#1,4",
+      "expression": "y=x en [0,2]; y=4-x en (2,4]. Tasa de 1 a 4.",
+      "prompt": "Escribe Δx,Δy (segunda observación menos primera); luego la tasa promedio.",
+      "choices": [
+        "La tasa promedio es el cambio de salida dividido por el cambio no nulo de entrada.",
+        "Se divide la altura final por la entrada final.",
+        "La tasa promedio siempre es la altura del gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,-1",
+        "-1/3"
+      ],
+      "feedback": "La tasa promedio es el cambio de salida dividido por el cambio no nulo de entrada."
+    },
+    {
+      "id": "m6-f40-c2-2",
+      "stage": "C2",
+      "family": "tasa",
+      "subskill": "tasa",
+      "operation": "rate",
+      "stimulus": "[-3,4]|-2|1#-2,1",
+      "expression": "y=1-2x en [-3,4]. Tasa de -2 a 1.",
+      "prompt": "Escribe Δx,Δy (segunda observación menos primera); luego la tasa promedio.",
+      "choices": [
+        "La tasa promedio es el cambio de salida dividido por el cambio no nulo de entrada.",
+        "Se divide la altura final por la entrada final.",
+        "La tasa promedio siempre es la altura del gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,-6",
+        "-2"
+      ],
+      "feedback": "La tasa promedio es el cambio de salida dividido por el cambio no nulo de entrada."
+    },
+    {
+      "id": "m6-f40-c2-3",
+      "stage": "C2",
+      "family": "absolutos",
+      "subskill": "absolutos",
+      "operation": "extrema",
+      "stimulus": "(-2,2]|-1|0",
+      "expression": "y=-x en (-2,2].",
+      "prompt": "Escribe conjuntos de lugares del mínimo y máximo separados por ; (vacio si no existe). Luego valores mínimo;máximo (ninguno si no existe).",
+      "choices": [
+        "Un extremo absoluto debe alcanzarse; un extremo abierto no es máximo o mínimo salvo que otra parte lo alcance.",
+        "El supremo siempre es el máximo.",
+        "El valor del máximo es su abscisa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[2,2];vacio",
+        "-2;ninguno"
+      ],
+      "feedback": "Un extremo absoluto debe alcanzarse; un extremo abierto no es máximo o mínimo salvo que otra parte lo alcance."
+    },
+    {
+      "id": "m6-f40-c2-4",
+      "stage": "C2",
+      "family": "absolutos",
+      "subskill": "absolutos",
+      "operation": "extrema",
+      "stimulus": "[0,2]|0|3;[4,4]|0|1",
+      "expression": "y=3 en [0,2], punto (4,1).",
+      "prompt": "Escribe conjuntos de lugares del mínimo y máximo separados por ; (vacio si no existe). Luego valores mínimo;máximo (ninguno si no existe).",
+      "choices": [
+        "Un extremo absoluto debe alcanzarse; un extremo abierto no es máximo o mínimo salvo que otra parte lo alcance.",
+        "El supremo siempre es el máximo.",
+        "El valor del máximo es su abscisa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[4,4];[0,2]",
+        "1;3"
+      ],
+      "feedback": "Un extremo absoluto debe alcanzarse; un extremo abierto no es máximo o mínimo salvo que otra parte lo alcance."
+    },
+    {
+      "id": "m6-f40-c2-5",
+      "stage": "C2",
+      "family": "locales",
+      "subskill": "locales",
+      "operation": "local_extremum",
+      "stimulus": "[-2,0]|-1|0;(0,2]|1|0#0",
+      "expression": "y=-x en [-2,0], y=x en (0,2]; clasifica x=0.",
+      "prompt": "Escribe el valor f(x); luego minimo, maximo, ambos o ninguno. Extremos no estrictos respecto al dominio.",
+      "choices": [
+        "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades.",
+        "Un mínimo local tiene que ser mínimo absoluto.",
+        "Todo punto donde cambia un tramo es un máximo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "minimo"
+      ],
+      "feedback": "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades."
+    },
+    {
+      "id": "m6-f40-c2-6",
+      "stage": "C2",
+      "family": "locales",
+      "subskill": "locales",
+      "operation": "local_extremum",
+      "stimulus": "[-2,0)|1|0;[0,2]|-1|4#0",
+      "expression": "y=x en [-2,0), y=4-x en [0,2]; clasifica x=0.",
+      "prompt": "Escribe el valor f(x); luego minimo, maximo, ambos o ninguno. Extremos no estrictos respecto al dominio.",
+      "choices": [
+        "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades.",
+        "Un mínimo local tiene que ser mínimo absoluto.",
+        "Todo punto donde cambia un tramo es un máximo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4",
+        "maximo"
+      ],
+      "feedback": "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades."
+    },
+    {
+      "id": "m6-f40-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "rate",
+      "stimulus": "[0,3]|3|1;(3,5]|-1|13#0,5",
+      "expression": "Volumen V=3t+1 hasta t=3, después V=13-t hasta t=5. Tasa promedio total.",
+      "prompt": "Escribe Δx,Δy (segunda observación menos primera); luego la tasa promedio.",
+      "choices": [
+        "La tasa promedio es el cambio de salida dividido por el cambio no nulo de entrada.",
+        "Se divide la altura final por la entrada final.",
+        "La tasa promedio siempre es la altura del gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5,7",
+        "7/5"
+      ],
+      "feedback": "La tasa promedio es el cambio de salida dividido por el cambio no nulo de entrada."
+    },
+    {
+      "id": "m6-f40-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "local_extremum",
+      "stimulus": "[0,1]|1|0;[3,3]|0|10#3",
+      "expression": "Registro de y=x en [0,1] y dato aislado (3,10). Extremo local no estricto en x=3.",
+      "prompt": "Escribe el valor f(x); luego minimo, maximo, ambos o ninguno. Extremos no estrictos respecto al dominio.",
+      "choices": [
+        "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades.",
+        "Un mínimo local tiene que ser mínimo absoluto.",
+        "Todo punto donde cambia un tramo es un máximo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "10",
+        "ambos"
+      ],
+      "feedback": "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades."
+    },
+    {
+      "id": "m6-f40-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "extrema",
+      "stimulus": "[-1,1]|1|0;[2,3]|0|-2",
+      "expression": "y=x en [-1,1]; y=-2 en [2,3].",
+      "prompt": "Escribe conjuntos de lugares del mínimo y máximo separados por ; (vacio si no existe). Luego valores mínimo;máximo (ninguno si no existe).",
+      "choices": [
+        "Un extremo absoluto debe alcanzarse; un extremo abierto no es máximo o mínimo salvo que otra parte lo alcance.",
+        "El supremo siempre es el máximo.",
+        "El valor del máximo es su abscisa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[2,3];[1,1]",
+        "-2;1"
+      ],
+      "feedback": "Un extremo absoluto debe alcanzarse; un extremo abierto no es máximo o mínimo salvo que otra parte lo alcance."
+    },
+    {
+      "id": "m6-f40-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "local_extremum",
+      "stimulus": "[-2,2]|1|0#0",
+      "expression": "y=x en [-2,2]; clasifica x=0.",
+      "prompt": "Escribe el valor f(x); luego minimo, maximo, ambos o ninguno. Extremos no estrictos respecto al dominio.",
+      "choices": [
+        "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades.",
+        "Un mínimo local tiene que ser mínimo absoluto.",
+        "Todo punto donde cambia un tramo es un máximo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "ninguno"
+      ],
+      "feedback": "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades."
+    },
+    {
+      "id": "m6-f40-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "variation",
+      "stimulus": "[0,6)|1/2|-4",
+      "expression": "y=x/2-4 en [0,6).",
+      "prompt": "Escribe el intervalo indicado; luego creciente, decreciente o constante.",
+      "choices": [
+        "El signo de la pendiente clasifica un tramo afín no degenerado.",
+        "Una función positiva siempre es creciente.",
+        "Una función con intercepto negativo siempre decrece."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,6)",
+        "creciente"
+      ],
+      "feedback": "El signo de la pendiente clasifica un tramo afín no degenerado."
+    },
+    {
+      "id": "m6-f41-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "generator",
+      "stimulus": "identidad",
+      "expression": "Determina conjuntos y paridad de la generatriz identidad, f(x)=x.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "choices": [
+        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
+        "Toda función con potencia par es par sin revisar dominio.",
+        "Toda gráfica que pasa por el origen es impar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;R",
+        "impar"
+      ],
+      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+    },
+    {
+      "id": "m6-f41-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "generator",
+      "stimulus": "raiz",
+      "expression": "Determina conjuntos y paridad de la generatriz raiz, f(x)=sqrt(x).",
+      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "choices": [
+        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
+        "Toda función con potencia par es par sin revisar dominio.",
+        "Toda gráfica que pasa por el origen es impar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,inf);[0,inf)",
+        "ninguna"
+      ],
+      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+    },
+    {
+      "id": "m6-f41-c1-1",
+      "stage": "C1",
+      "family": "potencias",
+      "subskill": "potencias",
+      "operation": "generator_match",
+      "stimulus": "x^2",
+      "expression": "Identifica la generatriz f(x)=x^2.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;[0,inf)",
+        "cuadratica|par"
+      ],
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+    },
+    {
+      "id": "m6-f41-c1-2",
+      "stage": "C1",
+      "family": "potencias",
+      "subskill": "potencias",
+      "operation": "generator_match",
+      "stimulus": "x^3",
+      "expression": "Identifica la generatriz f(x)=x^3.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;R",
+        "cubica|impar"
+      ],
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+    },
+    {
+      "id": "m6-f41-c2-1",
+      "stage": "C2",
+      "family": "simetria",
+      "subskill": "simetria",
+      "operation": "generator_match",
+      "stimulus": "abs(x)",
+      "expression": "Identifica la generatriz f(x)=abs(x).",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;[0,inf)",
+        "valor_absoluto|par"
+      ],
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+    },
+    {
+      "id": "m6-f41-c2-2",
+      "stage": "C2",
+      "family": "simetria",
+      "subskill": "simetria",
+      "operation": "generator_match",
+      "stimulus": "0",
+      "expression": "Identifica la generatriz f(x)=0.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;[0,0]",
+        "cero|ambas"
+      ],
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+    },
+    {
+      "id": "m6-f41-c2-3",
+      "stage": "C2",
+      "family": "restricciones",
+      "subskill": "restricciones",
+      "operation": "generator_match",
+      "stimulus": "sqrt(x)",
+      "expression": "Identifica la generatriz f(x)=sqrt(x).",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,inf);[0,inf)",
+        "raiz|ninguna"
+      ],
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+    },
+    {
+      "id": "m6-f41-c2-4",
+      "stage": "C2",
+      "family": "restricciones",
+      "subskill": "restricciones",
+      "operation": "generator_match",
+      "stimulus": "1/x",
+      "expression": "Identifica la generatriz f(x)=1/x.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,0) union (0,inf);(-inf,0) union (0,inf)",
+        "reciproca|impar"
+      ],
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+    },
+    {
+      "id": "m6-f41-c2-5",
+      "stage": "C2",
+      "family": "constante-identidad",
+      "subskill": "constante-identidad",
+      "operation": "generator_match",
+      "stimulus": "2",
+      "expression": "Identifica la generatriz f(x)=2.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;[2,2]",
+        "constante_no_nula|par"
+      ],
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+    },
+    {
+      "id": "m6-f41-c2-6",
+      "stage": "C2",
+      "family": "constante-identidad",
+      "subskill": "constante-identidad",
+      "operation": "generator_match",
+      "stimulus": "x",
+      "expression": "Identifica la generatriz f(x)=x.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;R",
+        "identidad|impar"
+      ],
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+    },
+    {
+      "id": "m6-f41-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "generator",
+      "stimulus": "reciproca",
+      "expression": "Determina conjuntos y paridad de la generatriz reciproca, f(x)=1/x.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "choices": [
+        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
+        "Toda función con potencia par es par sin revisar dominio.",
+        "Toda gráfica que pasa por el origen es impar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,0) union (0,inf);(-inf,0) union (0,inf)",
+        "impar"
+      ],
+      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+    },
+    {
+      "id": "m6-f41-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "generator",
+      "stimulus": "cero",
+      "expression": "Determina conjuntos y paridad de la generatriz cero, f(x)=0.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "choices": [
+        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
+        "Toda función con potencia par es par sin revisar dominio.",
+        "Toda gráfica que pasa por el origen es impar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;[0,0]",
+        "ambas"
+      ],
+      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+    },
+    {
+      "id": "m6-f41-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "generator",
+      "stimulus": "cuadratica",
+      "expression": "Determina conjuntos y paridad de la generatriz cuadratica, f(x)=x^2.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "choices": [
+        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
+        "Toda función con potencia par es par sin revisar dominio.",
+        "Toda gráfica que pasa por el origen es impar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;[0,inf)",
+        "par"
+      ],
+      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+    },
+    {
+      "id": "m6-f41-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "generator",
+      "stimulus": "cubica",
+      "expression": "Determina conjuntos y paridad de la generatriz cubica, f(x)=x^3.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "choices": [
+        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
+        "Toda función con potencia par es par sin revisar dominio.",
+        "Toda gráfica que pasa por el origen es impar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;R",
+        "impar"
+      ],
+      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+    },
+    {
+      "id": "m6-f41-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "generator",
+      "stimulus": "constante_no_nula",
+      "expression": "Determina conjuntos y paridad de la generatriz constante no nula, f(x)=2.",
+      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "choices": [
+        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
+        "Toda función con potencia par es par sin revisar dominio.",
+        "Toda gráfica que pasa por el origen es impar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R;[2,2]",
+        "par"
+      ],
+      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+    },
+    {
+      "id": "m6-f42-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "transform_point",
+      "stimulus": "1,1,2,-3,4,5",
+      "expression": "g(x)=f(x-2)-3; (4,5) en f.",
+      "prompt": "Escribe la nueva abscisa; luego el nuevo par ordenado.",
+      "choices": [
+        "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k.",
+        "La nueva abscisa es b u+h.",
+        "Las traslaciones horizontales y verticales se aplican a la misma coordenada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6",
+        "6,2"
+      ],
+      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k."
+    },
+    {
+      "id": "m6-f42-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "transform_point",
+      "stimulus": "-2,2,1,5,4,3",
+      "expression": "g(x)=-2 f(2(x-1))+5; (4,3) en f.",
+      "prompt": "Escribe la nueva abscisa; luego el nuevo par ordenado.",
+      "choices": [
+        "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k.",
+        "La nueva abscisa es b u+h.",
+        "Las traslaciones horizontales y verticales se aplican a la misma coordenada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3",
+        "3,-1"
+      ],
+      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k."
+    },
+    {
+      "id": "m6-f42-c1-1",
+      "stage": "C1",
+      "family": "traslacion",
+      "subskill": "traslacion",
+      "operation": "transform_point",
+      "stimulus": "1,1,-2,4,5,-1",
+      "expression": "g(x)=f(x+2)+4; (5,-1) en f.",
+      "prompt": "Escribe la nueva abscisa; luego el nuevo par ordenado.",
+      "choices": [
+        "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k.",
+        "La nueva abscisa es b u+h.",
+        "Las traslaciones horizontales y verticales se aplican a la misma coordenada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3",
+        "3,3"
+      ],
+      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k."
+    },
+    {
+      "id": "m6-f42-c1-2",
+      "stage": "C1",
+      "family": "traslacion",
+      "subskill": "traslacion",
+      "operation": "transform_point",
+      "stimulus": "1,1,3,-5,-4,2",
+      "expression": "g(x)=f(x-3)-5; (-4,2) en f.",
+      "prompt": "Escribe la nueva abscisa; luego el nuevo par ordenado.",
+      "choices": [
+        "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k.",
+        "La nueva abscisa es b u+h.",
+        "Las traslaciones horizontales y verticales se aplican a la misma coordenada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1",
+        "-1,-3"
+      ],
+      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k."
+    },
+    {
+      "id": "m6-f42-c2-1",
+      "stage": "C2",
+      "family": "escala",
+      "subskill": "escala",
+      "operation": "transform_point",
+      "stimulus": "3,1/2,0,0,2,-1",
+      "expression": "g(x)=3f(x/2); (2,-1) en f.",
+      "prompt": "Escribe la nueva abscisa; luego el nuevo par ordenado.",
+      "choices": [
+        "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k.",
+        "La nueva abscisa es b u+h.",
+        "Las traslaciones horizontales y verticales se aplican a la misma coordenada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4",
+        "4,-3"
+      ],
+      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k."
+    },
+    {
+      "id": "m6-f42-c2-2",
+      "stage": "C2",
+      "family": "escala",
+      "subskill": "escala",
+      "operation": "transform_point",
+      "stimulus": "-1,-2,0,0,6,4",
+      "expression": "g(x)=-f(-2x); (6,4) en f.",
+      "prompt": "Escribe la nueva abscisa; luego el nuevo par ordenado.",
+      "choices": [
+        "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k.",
+        "La nueva abscisa es b u+h.",
+        "Las traslaciones horizontales y verticales se aplican a la misma coordenada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3",
+        "-3,-4"
+      ],
+      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k."
+    },
+    {
+      "id": "m6-f42-c2-3",
+      "stage": "C2",
+      "family": "conjuntos",
+      "subskill": "conjuntos",
+      "operation": "transform_sets",
+      "stimulus": "2,-1,0,1#[1,3)#(0,2]",
+      "expression": "g(x)=2f(-x)+1; D=[1,3), R=(0,2].",
+      "prompt": "Escribe el dominio transformado; luego rango transformado, con intervalos exactos.",
+      "choices": [
+        "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión.",
+        "Las escalas negativas no cambian el orden de extremos.",
+        "El rango se transforma con b y h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-3,-1]",
+        "(1,5]"
+      ],
+      "feedback": "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión."
+    },
+    {
+      "id": "m6-f42-c2-4",
+      "stage": "C2",
+      "family": "conjuntos",
+      "subskill": "conjuntos",
+      "operation": "transform_sets",
+      "stimulus": "-2,1/2,1,0#(-inf,4]#[0,inf)",
+      "expression": "g(x)=-2f((x-1)/2); D=(-inf,4], R=[0,inf).",
+      "prompt": "Escribe el dominio transformado; luego rango transformado, con intervalos exactos.",
+      "choices": [
+        "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión.",
+        "Las escalas negativas no cambian el orden de extremos.",
+        "El rango se transforma con b y h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,9]",
+        "(-inf,0]"
+      ],
+      "feedback": "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión."
+    },
+    {
+      "id": "m6-f42-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "transform_sets",
+      "stimulus": "1,2,3,-1#[0,6]#[2,5]",
+      "expression": "Un modelo g(t)=f(2(t-3))-1; D original [0,6], rango [2,5].",
+      "prompt": "Escribe el dominio transformado; luego rango transformado, con intervalos exactos.",
+      "choices": [
+        "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión.",
+        "Las escalas negativas no cambian el orden de extremos.",
+        "El rango se transforma con b y h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[3,6]",
+        "[1,4]"
+      ],
+      "feedback": "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión."
+    },
+    {
+      "id": "m6-f42-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "transform_point",
+      "stimulus": "1/2,-1,4,2,2,8",
+      "expression": "Un registro g(t)=f(4-t)/2+2; punto observado (2,8) de f.",
+      "prompt": "Escribe la nueva abscisa; luego el nuevo par ordenado.",
+      "choices": [
+        "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k.",
+        "La nueva abscisa es b u+h.",
+        "Las traslaciones horizontales y verticales se aplican a la misma coordenada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2",
+        "2,6"
+      ],
+      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k."
+    },
+    {
+      "id": "m6-f42-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "transform_point",
+      "stimulus": "-3,4,-1,2,8,-2",
+      "expression": "g(x)=-3f(4(x+1))+2; (8,-2) en f.",
+      "prompt": "Escribe la nueva abscisa; luego el nuevo par ordenado.",
+      "choices": [
+        "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k.",
+        "La nueva abscisa es b u+h.",
+        "Las traslaciones horizontales y verticales se aplican a la misma coordenada."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1",
+        "1,8"
+      ],
+      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k."
+    },
+    {
+      "id": "m6-f42-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "transform_sets",
+      "stimulus": "-1,-2,1,3#(0,4]#[-2,1)",
+      "expression": "g(x)=-f(-2(x-1))+3; D=(0,4], R=[-2,1).",
+      "prompt": "Escribe el dominio transformado; luego rango transformado, con intervalos exactos.",
+      "choices": [
+        "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión.",
+        "Las escalas negativas no cambian el orden de extremos.",
+        "El rango se transforma con b y h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-1,1)",
+        "(2,5]"
+      ],
+      "feedback": "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión."
+    },
+    {
+      "id": "m6-f42-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "transform_sets",
+      "stimulus": "2,1,0,0#[-3,-1] union (1,2]#[-2,2]",
+      "expression": "g(x)=2f(x); D=[-3,-1] union (1,2], R=[-2,2].",
+      "prompt": "Escribe el dominio transformado; luego rango transformado, con intervalos exactos.",
+      "choices": [
+        "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión.",
+        "Las escalas negativas no cambian el orden de extremos.",
+        "El rango se transforma con b y h."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-3,-1] union (1,2]",
+        "[-4,4]"
+      ],
+      "feedback": "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión."
+    },
+    {
+      "id": "m6-f43-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "piecewise",
+      "stimulus": "[0,2]|0|4;(2,5]|3|-2#2#min#L",
+      "expression": "V=4 L si 0≤t≤2 min; V=3t-2 L si 2<t≤5. Consulta t=2 min.",
+      "prompt": "Escribe dominio total|unidad de entrada|unidad de salida; luego el valor solicitado o fuera.",
+      "choices": [
+        "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
+        "Siempre se usa la primera regla.",
+        "Se extrapola la última regla fuera del dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,5]|min|L",
+        "4"
+      ],
+      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+    },
+    {
+      "id": "m6-f43-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "relation_graph",
+      "stimulus": "[0,4]#[0,2]|0|1;[2,4]|0|3",
+      "expression": "Dos reglas de un sistema: y=1 en [0,2], y=3 en [2,4]; dominio [0,4].",
+      "prompt": "Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+        "Los tramos siempre son función aunque se contradigan.",
+        "Un hueco dentro del dominio declarado no importa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "conflicto",
+        "no"
+      ],
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+    },
+    {
+      "id": "m6-f43-c1-1",
+      "stage": "C1",
+      "family": "fronteras",
+      "subskill": "fronteras",
+      "operation": "piecewise",
+      "stimulus": "[0,3)|0|2;[3,6]|1|0#3#h#km",
+      "expression": "D=2 km si 0≤t<3 h, D=t km si 3≤t≤6. Consulta 3 h.",
+      "prompt": "Escribe dominio total|unidad de entrada|unidad de salida; luego el valor solicitado o fuera.",
+      "choices": [
+        "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
+        "Siempre se usa la primera regla.",
+        "Se extrapola la última regla fuera del dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,6]|h|km",
+        "3"
+      ],
+      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+    },
+    {
+      "id": "m6-f43-c1-2",
+      "stage": "C1",
+      "family": "fronteras",
+      "subskill": "fronteras",
+      "operation": "piecewise",
+      "stimulus": "[1,4]|2|1;(4,7]|0|9#4#min#L",
+      "expression": "V=2t+1 en [1,4], V=9 en (4,7]; t=4 min.",
+      "prompt": "Escribe dominio total|unidad de entrada|unidad de salida; luego el valor solicitado o fuera.",
+      "choices": [
+        "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
+        "Siempre se usa la primera regla.",
+        "Se extrapola la última regla fuera del dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[1,7]|min|L",
+        "9"
+      ],
+      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+    },
+    {
+      "id": "m6-f43-c2-1",
+      "stage": "C2",
+      "family": "cobertura",
+      "subskill": "cobertura",
+      "operation": "relation_graph",
+      "stimulus": "[0,5]#[0,2)|1|0;(2,5]|1|0",
+      "expression": "Se declara [0,5]; y=x en [0,2) y (2,5].",
+      "prompt": "Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+        "Los tramos siempre son función aunque se contradigan.",
+        "Un hueco dentro del dominio declarado no importa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "cobertura",
+        "no"
+      ],
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+    },
+    {
+      "id": "m6-f43-c2-2",
+      "stage": "C2",
+      "family": "cobertura",
+      "subskill": "cobertura",
+      "operation": "relation_graph",
+      "stimulus": "[0,5]#[0,3]|1|0;[3,5]|-1|6",
+      "expression": "Se declara [0,5]; y=x en [0,3], y=6-x en [3,5].",
+      "prompt": "Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+        "Los tramos siempre son función aunque se contradigan.",
+        "Un hueco dentro del dominio declarado no importa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "ninguno",
+        "si"
+      ],
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+    },
+    {
+      "id": "m6-f43-c2-3",
+      "stage": "C2",
+      "family": "contexto",
+      "subskill": "contexto",
+      "operation": "piecewise",
+      "stimulus": "[0,2]|1|5;(2,4]|-1|9#5#h#L",
+      "expression": "V=t+5 L hasta 2 h, V=9-t L después hasta 4 h; consulta 5 h.",
+      "prompt": "Escribe dominio total|unidad de entrada|unidad de salida; luego el valor solicitado o fuera.",
+      "choices": [
+        "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
+        "Siempre se usa la primera regla.",
+        "Se extrapola la última regla fuera del dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,4]|h|L",
+        "fuera"
+      ],
+      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+    },
+    {
+      "id": "m6-f43-c2-4",
+      "stage": "C2",
+      "family": "contexto",
+      "subskill": "contexto",
+      "operation": "piecewise",
+      "stimulus": "[0,2]|2|1;[4,5]|0|7#3#min#L",
+      "expression": "V=2t+1 en [0,2], V=7 en [4,5]; consulta 3 min.",
+      "prompt": "Escribe dominio total|unidad de entrada|unidad de salida; luego el valor solicitado o fuera.",
+      "choices": [
+        "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
+        "Siempre se usa la primera regla.",
+        "Se extrapola la última regla fuera del dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,2] union [4,5]|min|L",
+        "fuera"
+      ],
+      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+    },
+    {
+      "id": "m6-f43-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "piecewise",
+      "stimulus": "[0,1]|0|20;(1,4]|5|15#3#h#L",
+      "expression": "Un depósito conserva 20 L hasta 1 h y aumenta según V=5t+15 hasta 4 h; calcula V(3).",
+      "prompt": "Escribe dominio total|unidad de entrada|unidad de salida; luego el valor solicitado o fuera.",
+      "choices": [
+        "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
+        "Siempre se usa la primera regla.",
+        "Se extrapola la última regla fuera del dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,4]|h|L",
+        "30"
+      ],
+      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+    },
+    {
+      "id": "m6-f43-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "relation_graph",
+      "stimulus": "[0,6]#[0,2]|0|4;[2,4]|1|3;(5,6]|0|8",
+      "expression": "Se promete cobertura [0,6]; reglas y=4 hasta 2, y=x+3 en [2,4], y=8 en (5,6].",
+      "prompt": "Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+        "Los tramos siempre son función aunque se contradigan.",
+        "Un hueco dentro del dominio declarado no importa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "cobertura_y_conflicto",
+        "no"
+      ],
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+    },
+    {
+      "id": "m6-f43-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "piecewise",
+      "stimulus": "[0,1)|0|3;[1,4]|2|1#1#h#km",
+      "expression": "D=3 en [0,1), D=2t+1 en [1,4]; t=1 h.",
+      "prompt": "Escribe dominio total|unidad de entrada|unidad de salida; luego el valor solicitado o fuera.",
+      "choices": [
+        "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
+        "Siempre se usa la primera regla.",
+        "Se extrapola la última regla fuera del dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,4]|h|km",
+        "3"
+      ],
+      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+    },
+    {
+      "id": "m6-f43-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "relation_graph",
+      "stimulus": "[0,4]#[0,3]|0|2;[2,4]|0|2",
+      "expression": "Dominio [0,4], ambas reglas y=2 en [0,3] y [2,4].",
+      "prompt": "Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+        "Los tramos siempre son función aunque se contradigan.",
+        "Un hueco dentro del dominio declarado no importa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "ninguno",
+        "si"
+      ],
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+    },
+    {
+      "id": "m6-f43-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "piecewise",
+      "stimulus": "[2,3]|1|0;(3,6]|-1|6#6#min#L",
+      "expression": "V=t en [2,3], V=6-t en (3,6]; consulta 6 min.",
+      "prompt": "Escribe dominio total|unidad de entrada|unidad de salida; luego el valor solicitado o fuera.",
+      "choices": [
+        "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
+        "Siempre se usa la primera regla.",
+        "Se extrapola la última regla fuera del dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[2,6]|min|L",
+        "0"
+      ],
+      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+    }
+  ]
+}
