@@ -1,0 +1,19 @@
+{
+  "status": "DESIGN_PROPOSED",
+  "approval_status": "PENDING_HUMAN_APPROVAL",
+  "design_path": "sistema-maestro/docs/mm110/MM110_M6_DISENO_PROPUESTO.md",
+  "design_revision_id": "bb3087529a71c3ff5085848170d56e0c81289cc90f251b7a783ec4f00a359ad8",
+  "canonicalization": "UTF-8, NFC, LF, exactly one final LF; SHA-256",
+  "scope": "M6 F36–F43, propuesta r1",
+  "prerequisite": "M0/M5; recuperación M1–M4 según diagnóstico",
+  "source_status": "PARTIAL_TEXTBOOK_REVIEW_LARSON_SWOKOWSKI",
+  "approval": null,
+  "limitations": [
+    "Vigencia institucional no acreditada",
+    "No transferir PASS ni incluir M7–M9",
+    "Revisión docente y empírica independientes",
+    "Supabase y publicación diferidas"
+  ],
+  "next_action": "APROBAR_DISEÑO de revisión exacta antes de implementación curricular M6; continuar reparaciones M5 elegibles.",
+  "design_blob": "a3e25cf928d62f428de5075e6e1f28602ffbda0e"
+}
