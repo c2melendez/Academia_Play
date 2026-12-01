@@ -38,7 +38,10 @@ class F22Tests(unittest.TestCase):
                 self.assertEqual(r["eligible_evidence"],n>=2)
             self.assertEqual(s.progress("learner")["mastery"],"MASTERED")
             while s.progress("learner")["coverage"]["available"]:
-                a=s.start("learner","coverage")
+                p=s.progress("learner")["coverage"]
+                target=next(x for x in reversed(p["missing"]) if x not in p["exhausted"])
+                a=s.start("learner","coverage",skill=target)
+                self.assertEqual(target,s.index[a["id"]]["subskill"])
                 r=s.submit("learner",a["attempt_id"],*answer(a))
                 self.assertTrue(r["coverage_evidence"])
                 self.assertFalse(r["eligible_evidence"])

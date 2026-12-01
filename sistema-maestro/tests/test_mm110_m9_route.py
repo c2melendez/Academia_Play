@@ -37,7 +37,13 @@ class M9Routes(unittest.TestCase):
                     self.assertTrue(answer(s,"u",a)["accepted"])
                 self.assertEqual(s.progress("u")["mastery"],"MASTERED")
                 while s.progress("u")["coverage"]["available"]:
-                    v=answer(s,"u",s.start("u","coverage"))
+                    p=s.progress("u")["coverage"]
+                    target=next(x for x in reversed(p["missing"]) if x not in p["exhausted"])
+                    a=s.start("u","coverage",skill=target)
+                    self.assertEqual(target,ALL_INDEX[a["id"]]["subskill"])
+                    self.assertEqual(a,s.start("u","coverage",skill=target))
+                    with self.assertRaises(ValueError):s.start("u","coverage",skill="unknown skill")
+                    v=answer(s,"u",a)
                     self.assertTrue(v["coverage_evidence"]);self.assertFalse(v["eligible_evidence"])
                 self.assertEqual([],s.progress("u")["coverage"]["missing"])
             a=stores["F60"].start("u","exam")

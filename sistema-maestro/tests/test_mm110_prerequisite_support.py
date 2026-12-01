@@ -43,3 +43,8 @@ class PrerequisiteSupport(unittest.TestCase):
         self.assertEqual("EXHAUSTED",e["Resta con signos"]["state"])
         self.assertEqual("REVIEW_ONLY",e["Resta con signos"]["action"])
         self.assertEqual("/m2-f09#Producto%20y%20exclusiones",e["Producto y exclusiones"]["href"])
+        later={"F54":{"status":"COMPLETE","coverage":{"required":["afin"],"observed":[],"missing":["afin"],"exhausted":[],"review_after_attempt":["afin"]}}}
+        t=next(t for t in recovery_plan(later,{})["targets"] if t["target"]=="F63")
+        edge=next(e for e in t["supports"] if e["source"]=="F54")
+        self.assertEqual("TARGETED_COVERAGE",edge["action"])
+        self.assertEqual("/m8-f54#afin",edge["href"])

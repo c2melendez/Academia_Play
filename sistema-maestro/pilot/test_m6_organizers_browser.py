@@ -56,6 +56,8 @@ class M6Browser(unittest.TestCase):
                     page.get_by_role("button",name="Registrar respuesta").click()
                     expect(page.locator("#feedback")).to_contain_text("Revisa tu respuesta.")
                     page.locator("#next").click()
+                    expect(page.locator("#coverage-skill")).to_be_visible()
+                    page.locator("#coverage-skill").select_option("construccion_grafica")
                     page.locator("#coverage-start").click()
                     a=page.evaluate("async()=>await(await fetch('/api/f43/active')).json()")
                     self.assertEqual("m6-f43-c2-graph-2",a["id"])

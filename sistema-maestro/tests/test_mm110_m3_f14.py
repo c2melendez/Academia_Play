@@ -61,7 +61,12 @@ class F14Tests(unittest.TestCase):
                 self.assertTrue(submit(s,"u",a)["accepted"])
             p=s.progress("u");self.assertEqual(p["mastery"],"MASTERED")
             self.assertEqual(len(p["coverage"]["observed"]),3)
-            a=s.start("u","coverage")
+            target=p["coverage"]["missing"][0]
+            with self.assertRaises(ValueError):s.start("u","coverage",skill="unknown skill")
+            a=s.start("u","coverage",skill=target)
+            self.assertEqual(target,s.index[a["id"]]["subskill"])
+            self.assertEqual(a,s.start("u","coverage",skill=target))
+            with self.assertRaises(ValueError):s.start("u","coverage",skill="unknown skill")
             r=submit(s,"u",a);self.assertTrue(r["coverage_evidence"]);self.assertFalse(r["eligible_evidence"])
             self.assertEqual(len(s.progress("u")["coverage"]["observed"]),4)
             a=s.start("u","exam")
