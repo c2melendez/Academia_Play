@@ -88,3 +88,36 @@ def verify_compound_branches(left,right,connective,proof,answer):
         if _claimed(answer)!=target:return Verdict("REJECTED","INEQUALITY_SET_MISMATCH")
         return Verdict("VERIFIED","EXACT_COMPOUND_BRANCHES")
     return _guard(run)
+
+def absolute_sets(original):
+    """Exact branches for |ax+b| rel c, with explicit negative threshold."""
+    fields=re.split(r"(<=|>=|<|>)",original.replace("≤","<=").replace("≥",">="))
+    if len(fields)!=3:raise Invalid("one comparison required")
+    left,rel,right=map(str.strip,fields)
+    if not left.startswith("abs(") or not left.endswith(")"):raise Budget("isolated absolute value required")
+    p,q=normalize(left[4:-1]),normalize(right)
+    if max(p,default=0)!=1 or max(q,default=0)>0:raise Budget("nonconstant affine argument and constant threshold required")
+    c=q.get(0,Fraction(0))
+    if c<0:return None,None,(Interval(None,None),) if rel.startswith(">") else ()
+    # Less: p rel c AND -p rel c; greater: p rel c OR -p rel c.
+    a=solutions(p,rel,q)
+    b=solutions({k:-v for k,v in p.items()},rel,q)
+    target=intersection(a,b) if rel.startswith("<") else canonical(a+b)
+    return a,b,target
+
+def verify_absolute_inequality(original,proof,answer):
+    """Proof: exact sets for p rel c; -p rel c, in that order,
+    or 'negativo' when threshold is negative. Zero uses both branches.
+    """
+    def run():
+        a,b,target=absolute_sets(original)
+        if a is None:
+            if proof.strip().lower()!="negativo":return Verdict("REJECTED","ABS_THRESHOLD_MISMATCH")
+        else:
+            fields=proof.split(";")
+            if len(fields)!=2:raise Invalid("two branch sets required")
+            if _claimed(fields[0])!=a or _claimed(fields[1])!=b:
+                return Verdict("REJECTED","ABS_BRANCH_SET_MISMATCH")
+        if _claimed(answer)!=target:return Verdict("REJECTED","INEQUALITY_SET_MISMATCH")
+        return Verdict("VERIFIED","EXACT_ABSOLUTE_INEQUALITY")
+    return _guard(run)
