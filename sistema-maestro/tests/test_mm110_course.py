@@ -282,6 +282,24 @@ class CourseTests(unittest.TestCase):
             self.assertTrue(self.req("/api/f28/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})["accepted"])
         state=self.req("/api/mm110/status")["modules"]["M4"]
         self.assertEqual((state["completed"],state["maximum"]),(7,7))
+        from test_mm110_m4_cumulative import values
+        e=self.req("/api/m4-exam/start",{})
+        self.assertEqual(e["maximum"],7)
+        self.assertEqual(self.req("/api/mm110/status")["resume"],"/m4-exam")
+        self.req("/api/f22/progress",expected=403)
+        self.req("/api/m3-exam/status",expected=403)
+        self.req("/api/m4-exam/finish",{"exam_id":e["exam_id"]},400)
+        key=e["exam_id"]
+        while not e["ready_to_finish"]:
+            a=e["current"];p,q,k=values(a)
+            response=self.req("/api/m4-exam/submit",{"exam_id":key,"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})
+            self.assertEqual(set(response),{"status","exam"})
+            e=response["exam"]
+            self.assertEqual(e,self.req("/api/m4-exam/active"))
+        v=self.req("/api/m4-exam/finish",{"exam_id":key})
+        self.assertEqual(v["score"],7,v)
+        self.assertTrue(all(not x["eligible_evidence"] for x in v["reviews"]))
+        self.assertEqual(self.req("/api/m4-exam/finish",{"exam_id":key}),v)
     def test_exam_barrier(self):
         self.req("/api/mm110/session",{},201)
         # Existing F01 exam is started by actual HTTP route.

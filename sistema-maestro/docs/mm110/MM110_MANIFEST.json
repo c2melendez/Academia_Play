@@ -7713,7 +7713,9 @@
         "test_mm110_m4_f28_oracle",
         "test_m4_f28_browser",
         "test_mm110_m4_f28",
-        "test_mm110_course"
+        "test_mm110_course",
+        "test_mm110_m4_cumulative",
+        "test_m4_cumulative_browser"
       ],
       "status": "IN_PROGRESS"
     }

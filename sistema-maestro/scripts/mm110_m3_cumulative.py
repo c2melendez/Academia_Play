@@ -5,26 +5,35 @@ from uuid import uuid4
 from mm110_m3_f14 import Store,POOLS,REVISION,ALL_INDEX,assess
 
 class Cumulative:
+    table="m3_cumulative"
+    pools=POOLS
+    revision=REVISION
+    index=ALL_INDEX
+    @staticmethod
+    def _pending(store,state):return store._pending(state)
+    def _grade(self,i,p,q,r):return assess(i["id"],p,q,r)
+    def _stimulus(self,i):return i["expression"]
+    def _validate_step(self,f,step):pass
     def __init__(self,stores):
-        if set(stores)!=set(POOLS):raise ValueError("family scope")
+        if set(stores)!=set(self.pools):raise ValueError("family scope")
         self.stores=stores
         self.connection=next(iter(stores.values())).connect
         with closing(self.connection()) as db:
-            db.execute("CREATE TABLE IF NOT EXISTS m3_cumulative (learner TEXT PRIMARY KEY,payload TEXT NOT NULL)")
+            db.execute(f"CREATE TABLE IF NOT EXISTS {self.table} (learner TEXT PRIMARY KEY,payload TEXT NOT NULL)")
     def _run(self,u,fn):
         if not isinstance(u,str) or not u or len(u)>128:raise ValueError("learner")
         with closing(self.connection()) as db:
             db.execute("BEGIN IMMEDIATE")
             try:
-                row=db.execute("SELECT payload FROM m3_cumulative WHERE learner=?",(u,)).fetchone()
-                meta=json.loads(row[0]) if row else {"revision":REVISION,"exams":{}}
+                row=db.execute(f"SELECT payload FROM {self.table} WHERE learner=?",(u,)).fetchone()
+                meta=json.loads(row[0]) if row else {"revision":self.revision,"exams":{}}
                 states={}
                 for f,store in self.stores.items():
                     row=db.execute(f"SELECT payload FROM {store.table} WHERE learner=?",(u,)).fetchone()
-                    states[f]=json.loads(row[0]) if row else {"revision":REVISION,"attempts":{}}
-                if meta["revision"]!=REVISION or any(s["revision"]!=REVISION for s in states.values()):raise ValueError("revision mismatch")
+                    states[f]=json.loads(row[0]) if row else {"revision":self.revision,"attempts":{}}
+                if meta["revision"]!=self.revision or any(s["revision"]!=self.revision for s in states.values()):raise ValueError("revision mismatch")
                 result=fn(meta,states)
-                db.execute("INSERT INTO m3_cumulative VALUES (?,?) ON CONFLICT(learner) DO UPDATE SET payload=excluded.payload",(u,json.dumps(meta,ensure_ascii=False)))
+                db.execute(f"INSERT INTO {self.table} VALUES (?,?) ON CONFLICT(learner) DO UPDATE SET payload=excluded.payload",(u,json.dumps(meta,ensure_ascii=False)))
                 for f,store in self.stores.items():
                     db.execute(f"INSERT INTO {store.table} VALUES (?,?) ON CONFLICT(learner) DO UPDATE SET payload=excluded.payload",(u,json.dumps(states[f],ensure_ascii=False)))
                 db.commit();return result
@@ -46,12 +55,12 @@ class Cumulative:
         return self._run(u,run)
     def _fresh(self,f,s):
         used={a["item"] for a in s["attempts"].values()}
-        return [i for i in POOLS[f] if i["stage"]=="E" and i["id"] not in used]
+        return [i for i in self.pools[f] if i["stage"]=="E" and i["id"] not in used]
     def status(self,u):
         def run(m,s):
             a=self._active(m)
             if a:return {"active":self._view(*a,s)}
-            ready=all(self.stores[f]._view(v)["status"]=="COMPLETE" and self.stores[f]._view(v)["mastery"]=="MASTERED" and not Store._pending(v) and len(v["attempts"])<100 for f,v in s.items())
+            ready=all(self.stores[f]._view(v)["status"]=="COMPLETE" and self.stores[f]._view(v)["mastery"]=="MASTERED" and not self._pending(self.stores[f],v) and len(v["attempts"])<100 for f,v in s.items())
             return {"active":None,"ready":ready,"balanced_remaining":min(len(self._fresh(f,v)) for f,v in s.items()) if ready else 0,"last_review_id":next(reversed(m["exams"]),None)}
         return self._run(u,run)
     def start(self,u):
@@ -61,7 +70,7 @@ class Cumulative:
             picks=[]
             for f,v in s.items():
                 p=self.stores[f]._view(v)
-                if p["status"]!="COMPLETE" or p["mastery"]!="MASTERED" or Store._pending(v) or len(v["attempts"])>=100:raise ValueError("route or attempt boundary")
+                if p["status"]!="COMPLETE" or p["mastery"]!="MASTERED" or self._pending(self.stores[f],v) or len(v["attempts"])>=100:raise ValueError("route or attempt boundary")
                 fresh=self._fresh(f,v)
                 if not fresh:raise ValueError("balanced bank exhausted")
                 picks.append((f,secrets.SystemRandom().choice(fresh)))
@@ -80,6 +89,7 @@ class Cumulative:
             if active and active[0]!=exam:raise ValueError("active exam boundary")
             f=next((f for f,k in e["entries"] if k==key),None)
             if f is None:raise ValueError("attempt not in exam")
+            self._validate_step(f,step)
             a=s[f]["attempts"][key];submission=[step,solution,reason]
             if "submission" in a:
                 if a["submission"]!=submission:raise ValueError("conflicting replay")
@@ -96,9 +106,9 @@ class Cumulative:
             if not self._view(exam,e,s)["ready_to_finish"]:raise ValueError("incomplete exam")
             reviews=[]
             for f,k in e["entries"]:
-                a=s[f]["attempts"][k];i=ALL_INDEX[a["item"]]
-                p,q,r=a["submission"];v=assess(i["id"],p,q,a["order"][r])
-                review={**v,"eligible_evidence":False,"family":f,"id":i["id"],"expression":i["expression"],"expected":i["expected"],"feedback":i["feedback"],"correct_reason":i["choices"][i["correct_reason"]]}
+                a=s[f]["attempts"][k];i=self.index[a["item"]]
+                p,q,r=a["submission"];v=self._grade(i,p,q,a["order"][r])
+                review={**v,"eligible_evidence":False,"family":f,"id":i["id"],"expression":self._stimulus(i),"expected":i["expected"],"feedback":i["feedback"],"correct_reason":i["choices"][i["correct_reason"]]}
                 a.update(result=review,reviewed=True);reviews.append(review)
             correct=sum(x.get("accepted") is True for x in reviews)
             inconclusive=sum(x["status"]=="RETRY" for x in reviews)

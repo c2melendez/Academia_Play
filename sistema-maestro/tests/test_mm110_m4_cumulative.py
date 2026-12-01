@@ -1,0 +1,95 @@
+"""Balanced M4 exam with shared exposure, atomic reservation and independent answers."""
+import sys,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from mm110_m4_f22 import Store,POOLS,ALL_INDEX
+from mm110_m4_cumulative import Cumulative
+from test_mm110_m4_f22 import answer as f22
+from test_mm110_m4_f23 import FIXTURES as f23
+from test_mm110_m4_f24 import answer as f24
+from test_mm110_m4_f25 import answer as f25
+from test_mm110_m4_f26 import answer as f26
+from test_mm110_m4_f27 import answer as f27
+from test_mm110_m4_f28 import answer as f28
+
+def values(a):
+    f=a["id"].split("-")[1]
+    if f=="f22":
+        q,k=f22(a);return "",q,k
+    if f=="f23":
+        p,q=f23[a["id"].removeprefix("m4-f23-")]
+        i=ALL_INDEX[a["id"]]
+        return p,q,a["choices"].index(i["choices"][i["correct_reason"]])
+    return {"f24":f24,"f25":f25,"f26":f26,"f27":f27,"f28":f28}[f](a)
+
+def native_submit(s,u,a):
+    p,q,k=values(a)
+    return s.submit(u,a["attempt_id"],q,k,None if s.family=="F22" else p)
+
+def complete(stores,u):
+    for s in stores.values():
+        for _ in range(5):
+            a=s.start(u)
+            result=native_submit(s,u,a)
+            assert result.get("accepted"),result
+
+class M4CumulativeTests(unittest.TestCase):
+    def test_shared_exposure_recovery_and_no_early_grading(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"s.sqlite";stores={f:Store(path,f) for f in POOLS};c=Cumulative(stores)
+            with self.assertRaises(ValueError):c.start("u")
+            complete(stores,"u")
+            a=stores["F22"].start("u","exam");first=a["id"]
+            native_submit(stores["F22"],"u",a);stores["F22"].finish_exam("u",a["attempt_id"])
+            self.assertEqual(c.status("u")["balanced_remaining"],2)
+            used={first}
+            for _ in range(2):
+                e=c.start("u");key=e["exam_id"]
+                self.assertEqual(Cumulative({f:Store(path,f) for f in POOLS}).active("u"),e)
+                self.assertEqual(e,c.start("u"))
+                with self.assertRaises(ValueError):c.finish("u",key)
+                with self.assertRaises(ValueError):stores["F22"].start("u","exam")
+                families=set()
+                with patch("mm110_m4_cumulative.assess",side_effect=AssertionError("early oracle")):
+                    while not e["ready_to_finish"]:
+                        a=e["current"];families.add(a["family"])
+                        self.assertNotIn(a["id"],used);used.add(a["id"])
+                        for field in ("expected","model","correct_reason","feedback"):self.assertNotIn(field,a)
+                        if a["family"]=="F22":
+                            with self.assertRaises(ValueError):c.submit("u",key,a["attempt_id"],"unexpected","R",0)
+                        r=c.submit("u",key,a["attempt_id"],*values(a))
+                        self.assertEqual(r,c.submit("u",key,a["attempt_id"],*values(a)))
+                        with self.assertRaises(ValueError):c.submit("u",key,a["attempt_id"],"wrong","999",0)
+                        with self.assertRaises(ValueError):c.submit("u",key,"foreign",*values(a))
+                        self.assertEqual(set(r),{"status","exam"});e=r["exam"]
+                self.assertEqual(families,set(POOLS))
+                review=c.finish("u",key)
+                self.assertEqual(review["score"],7,review)
+                self.assertEqual(review,c.finish("u",key))
+                self.assertTrue(all(not v["eligible_evidence"] for v in review["reviews"]))
+            self.assertEqual(c.status("u")["balanced_remaining"],0)
+            with self.assertRaises(ValueError):c.start("u")
+            self.assertEqual(stores["F23"].progress("u")["exam_available"],1)
+            a=stores["F23"].start("u","exam");self.assertNotIn(a["id"],used)
+            native_submit(stores["F23"],"u",a)
+            self.assertTrue(stores["F23"].finish_exam("u",a["attempt_id"])["accepted"])
+            self.assertTrue(all(s.progress("u")["mastery"]=="MASTERED" for s in stores.values()))
+            self.assertIsNone(c.active("other"))
+            with self.assertRaises(KeyError):c.finish("other",key)
+    def test_inconclusive_is_not_incorrect_or_mastery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stores={f:Store(Path(tmp)/"db.sqlite",f) for f in POOLS}
+            c=Cumulative(stores);complete(stores,"u")
+            e=c.start("u");key=e["exam_id"]
+            while not e["ready_to_finish"]:
+                a=e["current"];e=c.submit("u",key,a["attempt_id"],*values(a))["exam"]
+            from mm110_m4_f22 import assess
+            def uncertain(ident,*args):
+                return {"status":"RETRY"} if ident.startswith("m4-f28-") else assess(ident,*args)
+            with patch("mm110_m4_cumulative.assess",side_effect=uncertain):
+                v=c.finish("u",key)
+            self.assertIsNone(v["score"])
+            self.assertEqual((v["verified_correct"],v["inconclusive"]),(6,1))
+            self.assertTrue(all(not x["eligible_evidence"] for x in v["reviews"]))

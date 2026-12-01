@@ -25,6 +25,7 @@ from mm110_m3_cumulative_http import Handler as M3ExamHandler
 
 from mm110_m4_f22 import Store as M4Store
 from mm110_m4_f22_http import Handler as M4Handler
+from mm110_m4_cumulative import Cumulative as M4Cumulative
 
 HUB=PAGE.with_name("mm110_course.html")
 FAMILIES=("F02","F03","F04","F05","F06","F07")
@@ -42,6 +43,7 @@ class Course:
         self.m3_exam=Cumulative(self.m3_stores)
         self.m4=M4Store(path)
         self.m4_stores={"F22":self.m4,"F23":M4Store(path,"F23"),"F24":M4Store(path,"F24"),"F25":M4Store(path,"F25"),"F26":M4Store(path,"F26"),"F27":M4Store(path,"F27"),"F28":M4Store(path,"F28")}
+        self.m4_exam=M4Cumulative(self.m4_stores)
         with closing(self.m1.connect()) as db:
             db.execute("CREATE TABLE IF NOT EXISTS mm110_access (learner TEXT NOT NULL, module TEXT NOT NULL, revision TEXT NOT NULL, PRIMARY KEY(learner,module))")
 
@@ -59,6 +61,7 @@ class Course:
         return None
 
     def m4_active(self,learner):
+        if self.m4_exam.active(learner):return "M4-EXAM"
         return next((f for f,store in self.m4_stores.items() if store.active(learner)),None)
 
     def m4_ready(self,learner,family):
@@ -67,7 +70,8 @@ class Course:
         return before["status"]=="COMPLETE" and before["mastery"]=="MASTERED"
 
     def m4_resume(self,learner):
-        return "/m4-"+self.m4_active(learner).lower()
+        f=self.m4_active(learner)
+        return "/m4-exam" if f=="M4-EXAM" else "/m4-"+f.lower()
 
     def m3_active(self,learner):
         if self.m3_exam.active(learner):return "M3-EXAM"
@@ -124,6 +128,7 @@ class Course:
         if module in ("M2","M3","M4") and path.endswith("/tutor-start"):return True
         allowed=self.status(learner)["modules"][module]["access"]=="AVAILABLE"
         if module=="M3" and path.startswith("/api/m3-exam/"):return allowed
+        if module=="M4" and path.startswith("/api/m4-exam/"):return allowed
         if module=="M4":return allowed and self.m4_ready(learner,path.split("/")[2].upper())
         return allowed and (module!="M3" or self.m3_ready(learner,path.split("/")[2].upper()))
 
@@ -155,7 +160,7 @@ class Handler(M2Handler,F01Handler):
         if self.path=="/m1" or self.path.startswith("/api/m1/"):return "M1"
         if re.fullmatch(r"/m2-(?:f0[89]|f1[0-3]|exam)",self.path) or re.match(r"^/api/(?:f0[89]|f1[0-3]|m2-exam)/",self.path):return "M2"
         if re.fullmatch(r"/m3-(?:f1[456789]|f2[01]|exam)",self.path) or re.match(r"^/api/(?:f1[456789]|f2[01]|m3-exam)/",self.path):return "M3"
-        if self.path in ("/m4-f22","/m4-f23","/m4-f24","/m4-f25","/m4-f26","/m4-f27","/m4-f28") or re.match(r"^/api/f2[2345678]/",self.path):return "M4"
+        if self.path in ("/m4-f22","/m4-f23","/m4-f24","/m4-f25","/m4-f26","/m4-f27","/m4-f28","/m4-exam") or re.match(r"^/api/(?:f2[2345678]|m4-exam)/",self.path):return "M4"
         return None
 
     def _page(self,module,learner):
@@ -166,7 +171,7 @@ class Handler(M2Handler,F01Handler):
         if active and active!=module:return self._redirect(MODULE_PAGES[active])
         if module=="M2" and learner and course.m2.cumulative_active(learner) and self.path!="/m2-exam":
             return self._redirect("/m2-exam")
-        raw=PAGE.with_name("mm110_m4_f22.html").read_bytes() if module=="M4" else render_pilot_page("mm110_f01.html") if module=="M0" else render_pilot_page("mm110_m1.html") if module=="M1" else PAGE.with_name("mm110_m3_exam.html" if self.path=="/m3-exam" else "mm110_m3_f14.html").read_bytes() if module=="M3" else (CUMULATIVE_PAGE if self.path=="/m2-exam" else PAGE).read_bytes()
+        raw=PAGE.with_name("mm110_m4_exam.html" if self.path=="/m4-exam" else "mm110_m4_f22.html").read_bytes() if module=="M4" else render_pilot_page("mm110_f01.html") if module=="M0" else render_pilot_page("mm110_m1.html") if module=="M1" else PAGE.with_name("mm110_m3_exam.html" if self.path=="/m3-exam" else "mm110_m3_f14.html").read_bytes() if module=="M3" else (CUMULATIVE_PAGE if self.path=="/m2-exam" else PAGE).read_bytes()
         # One shared entry link in the trusted local templates. No student data.
         banner=b'<nav aria-label="Curso MM-110" style="padding:0.75rem;background:white;color:#142438"><a style="color:#174c7c" href="/">Volver al curso MM-110</a></nav>'
         if learner and not active and module!="M0" and course.status(learner)["modules"][module]["access"]=="LOCKED":
@@ -177,8 +182,9 @@ class Handler(M2Handler,F01Handler):
         # Only one request at a time; native handlers retain their full
         # validation and store-level first-exposure controls.
         self.server.store={"M0":self.server.course.f01,"M1":self.server.course.m1,"M2":self.server.course.m2,"M3":self.server.course.m3,"M4":self.server.course.m4}[module]
-        if module=="M3" and self.path.startswith("/api/m3-exam/"):
-            return getattr(M3ExamHandler,method)(self)
+        if (module=="M3" and self.path.startswith("/api/m3-exam/")) or (module=="M4" and self.path.startswith("/api/m4-exam/")):
+            try:return getattr(M3ExamHandler,method)(self)
+            finally:self.server.store=self.server.course.m2
         if module=="M3":self.server.store=self.server.course.m3_stores[self.path.split("/")[2].upper()]
         if module=="M4":self.server.store=self.server.course.m4_stores[self.path.split("/")[2].upper()]
         handler={"M0":F01Handler,"M1":M1Handler,"M2":M2Handler,"M3":M3Handler,"M4":M4Handler}[module]
