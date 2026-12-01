@@ -6,12 +6,17 @@ from mm110_polynomial_worker import verify_isolated
 REVISION="992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752"
 BANK=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M4_F22_BANK.json").read_text(encoding="utf8"))["items"])
 INDEX={i["id"]:i for i in BANK}
+POOLS={"F22":BANK,"F23":tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M4_F23_BANK.json").read_text(encoding="utf8"))["items"])}
+ALL_INDEX={i["id"]:i for pool in POOLS.values() for i in pool}
 
-def assess(item_id,solution,reason):
-    item=INDEX[item_id]
+def assess(item_id,solution,reason,step=None):
+    item=ALL_INDEX[item_id]
     if type(reason) is not int or not 0<=reason<len(item["choices"]):
         raise ValueError("reason")
-    v=verify_isolated("interval_set",item["operation"],item["left"],item["right"],solution)
+    if item["operation"]=="affine_inequality":
+        v=verify_isolated("affine_inequality_reason",item["expression"],step,solution,item["expected"][0])
+    else:
+        v=verify_isolated("interval_set",item["operation"],item["left"],item["right"],solution)
     if v.status=="INCONCLUSIVE":return {"status":"RETRY"}
     if v.reason=="INVALID_FORMAT_OR_DOMAIN":return {"status":"INVALID_INPUT"}
     accepted=v.status=="VERIFIED" and reason==item["correct_reason"]
@@ -31,8 +36,8 @@ RULE={"distinct_variant_families":2,"requires_transfer":True,"unassisted_require
 
 class Store(SessionStore):
     def __init__(self,path,family="F22"):
-        if family!="F22":raise ValueError("family")
-        self.family=family;self.bank=BANK;self.index={i["id"]:i for i in self.bank}
+        if family not in POOLS:raise ValueError("family")
+        self.family=family;self.bank=POOLS[family];self.index={i["id"]:i for i in self.bank}
         self.table="m4_"+family.lower()+"_sessions"
         super().__init__(path)
         with closing(self.connect()) as db:
@@ -55,7 +60,7 @@ class Store(SessionStore):
         return next(((k,a) for k,a in s["attempts"].items() if "result" not in a or (a["mode"]=="exam" and not a.get("reviewed"))),None)
     def _public(self,k,a):
         i=self.index[a["item"]]
-        return {"attempt_id":k,"id":i["id"],"stage":i["stage"],"mode":a["mode"],"operation":i["operation"],"left":i["left"],"right":i["right"],"prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]],"recorded":"result" in a}
+        return {"attempt_id":k,"id":i["id"],"stage":i["stage"],"mode":a["mode"],"operation":i["operation"],**({"expression":i["expression"]} if "expression" in i else {"left":i["left"],"right":i["right"]}),"prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]],"recorded":"result" in a}
     def _view(self,s):
         records=s["attempts"]
         route=[(k,a) for k,a in records.items() if a["mode"]=="route"]
@@ -106,13 +111,15 @@ class Store(SessionStore):
             records[key]={"item":i["id"],"mode":mode,"order":order}
             return self._public(key,records[key])
         return self._run(u,run)
-    def submit(self,u,key,solution,reason):
+    def submit(self,u,key,solution,reason,step=None):
         if not all(isinstance(v,str) and len(v)<=256 for v in (solution,)) or type(reason) is not int or not 0<=reason<3:raise ValueError("answer")
+        if self.family=="F23" and (not isinstance(step,str) or len(step)>256):raise ValueError("step")
+        if self.family=="F22" and step is not None:raise ValueError("unexpected step")
         def run(s):
             a=s["attempts"][key];pending=self._pending(s)
             if a.get("batch"):raise ValueError("cumulative exam only")
             if pending and pending[0]!=key:raise ValueError("active attempt boundary")
-            submission=[solution,reason]
+            submission=[solution,reason] if self.family=="F22" else [solution,reason,step]
             if "result" in a:
                 if a["submission"]!=submission:raise ValueError("conflicting replay")
                 return {"status":"RECORDED"} if a["mode"]=="exam" else dict(a["result"])
@@ -120,7 +127,7 @@ class Store(SessionStore):
                 # Defer even the oracle until explicit finish.
                 a.update(submission=submission,result={"status":"RECORDED"})
                 return {"status":"RECORDED"}
-            r=assess(a["item"],solution,a["order"][reason])
+            r=assess(a["item"],solution,a["order"][reason],step)
             if r["status"]!="ASSESSED":return r
             if a["mode"]!="route":
                 r["coverage_evidence"]=a["mode"]=="coverage" and r["accepted"]
@@ -134,7 +141,8 @@ class Store(SessionStore):
             a=s["attempts"][key];pending=self._pending(s)
             if a.get("batch") or a["mode"]!="exam" or "submission" not in a or pending and pending[0]!=key:raise ValueError("exam boundary")
             if not a.get("reviewed"):
-                solution,reason=a["submission"]
+                solution,reason,*rest=a["submission"]
+                step=rest[0] if rest else None
                 r=assess(a["item"],solution,a["order"][reason])
                 i=self.index[a["item"]]
                 a["result"]={**r,"eligible_evidence":False,"expected":i["expected"],"feedback":i["feedback"]}
