@@ -36,6 +36,11 @@ class M5Organizers(unittest.TestCase):
                         if n==34:
                             page.locator("#case").select_option("4");expect(page.locator("#lab-result")).to_contain_text("perpendiculares; intersección")
                         if n==35:
+                            expect(page.locator('[data-axis-title="x"]')).to_have_text("t (min)")
+                            expect(page.locator('[data-axis-title="y"]')).to_have_text("V (L)")
+                            expect(page.locator('[data-axis="x"][data-tick="2"]')).to_have_text("4")
+                            expect(page.locator('[data-axis="y"][data-tick="4"]')).to_have_text("16")
+                            expect(page.locator('[data-axis="x"][data-tick="-1"]')).to_have_count(0)
                             page.locator("#query-time").focus();page.keyboard.press("End");expect(page.locator("#lab-result")).to_contain_text("fuera del dominio")
                             expect(page.locator("#model-table tbody tr")).to_have_count(3)
                             expect(page.locator("#query-time")).to_have_attribute("aria-valuetext","6 minutos")
