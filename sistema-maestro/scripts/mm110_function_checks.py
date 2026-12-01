@@ -1,0 +1,168 @@
+"""M6 exact, bounded mathematical kernel; no bank keys, eval or sampled proofs.
+
+Graph contract: finite list of affine rules on rational intervals (singletons
+allowed), with explicit open/closed boundaries. A vertical segment with two
+distinct y values is represented by the separate vertical relation operation.
+Unsupported non-affine graphs are not silently approximated.
+"""
+from fractions import Fraction as Q
+from mm110_f01_oracle import Verdict
+from mm110_cartesian_checks import q,vec,Limit
+from mm110_interval_checks import Interval,parse,canonical,intersection,complement
+
+R=(Interval(None,None),)
+def singleton(x):return Interval(x,x,True,True)
+def includes(d,x):return bool(intersection(d,(singleton(x),)))
+def affine(d,a,b):
+    if not a:
+        return (singleton(b),) if d else ()
+    def endpoint(x):return None if x is None else a*x+b
+    return canonical([Interval(endpoint(i.lo),endpoint(i.hi),i.lc,i.hc) if a>0
+        else Interval(endpoint(i.hi),endpoint(i.lo),i.hc,i.lc) for i in d])
+def finite(s):
+    if s.strip()=="vacio":return set()
+    parts=s.split(",")
+    if len(parts)>32:raise Limit("set")
+    return {q(x) for x in parts}
+def rules(s):
+    parts=s.split(";")
+    if len(parts)>12:raise Limit("rules")
+    out=[]
+    for part in parts:
+        d,m,b=part.split("|")
+        domain=parse(d)
+        if not domain:raise ValueError("empty rule")
+        out.append((domain,q(m),q(b)))
+    return out
+def conflicts(rs):
+    for i,(d,m,b) in enumerate(rs):
+        for e,n,c in rs[:i]:
+            overlap=intersection(d,e)
+            if not overlap or (m,b)==(n,c):continue
+            if m==n:return True
+            same=(c-b)/(m-n)
+            if overlap!=(singleton(same),):return True
+    return False
+def graph(s):
+    rs=rules(s)
+    if conflicts(rs):raise Limit("not a function")
+    return rs
+def domain(rs):return canonical([i for d,_,_ in rs for i in d])
+def image(rs):return canonical([i for d,m,b in rs for i in affine(d,m,b)])
+def values(rs,x):return {m*x+b for d,m,b in rs if includes(d,x)}
+def preimages(rs,y):
+    out=[]
+    for d,m,b in rs:
+        if m:
+            x=(y-b)/m
+            if includes(d,x):out.append(singleton(x))
+        elif b==y:out.extend(d)
+    return canonical(out)
+def pointset(s):
+    return tuple(singleton(x) for x in sorted(finite(s)))
+def verdict(ok):return Verdict("VERIFIED","EXACT_FUNCTION") if ok else Verdict("REJECTED","FUNCTION_MISMATCH")
+
+def verify(op,stim,step,sol):
+    try:
+        if not all(isinstance(v,str) for v in (op,stim,step,sol)):raise ValueError("input")
+        if any(len(v)>256 for v in (op,stim,step,sol)):raise Limit("length")
+        p,z=step.strip(),sol.strip()
+        if op=="relation":
+            declared,pairs=stim.split("|");d=finite(declared)
+            rows=[vec(t,2) for t in pairs.split(";")] if pairs else []
+            if len(rows)>32:raise Limit("pairs")
+            missing=d-{x for x,y in rows};extra={x for x,y in rows}-d
+            multiple={x for x in d if len({y for a,y in rows if a==x})>1}
+            bad=missing|extra|multiple
+            # All offending inputs, not a yes/no label alone.
+            return verdict(finite(p)==bad and z==("no" if bad else "si"))
+        if op=="relation_graph":
+            ds,rs=stim.split("#");d=parse(ds);rr=rules(rs)
+            uncovered=domain(rr)!=d; clash=conflicts(rr)
+            expected="cobertura_y_conflicto" if uncovered and clash else "cobertura" if uncovered else "conflicto" if clash else "ninguno"
+            return verdict(p==expected and z==("no" if uncovered or clash else "si"))
+        if op=="vertical":
+            x,y1,y2=vec(stim,3)
+            return verdict(q(p)==x and z==("si" if y1==y2 else "no"))
+        if op=="evaluate":
+            # Polynomial coefficients in ascending order, rational argument.
+            cs,x=stim.split("|");coeff=[q(v) for v in cs.split(",")];x=q(x)
+            if not 1<=len(coeff)<=9:raise Limit("degree")
+            terms=tuple(c*x**i for i,c in enumerate(coeff))
+            return verdict(vec(p,len(terms))==terms and q(z)==sum(terms))
+        if op=="shift_evaluate":
+            cs,a,h=stim.split("|");coeff=[q(v) for v in cs.split(",")];x=q(a)+q(h)
+            if not 1<=len(coeff)<=9:raise Limit("degree")
+            return verdict(q(p)==x and q(z)==sum(c*x**i for i,c in enumerate(coeff)))
+        if op=="preimage":
+            rs,ys=stim.split("#");rr=graph(rs);y=q(ys)
+            return verdict(parse(p)==domain(rr) and parse(z)==preimages(rr,y))
+        if op=="restricted_domain":
+            # sqrt(a*x+b)/(x-c), intersect with explicit contextual domain.
+            a,b,c,ctx=stim.split("|");a,b,c=q(a),q(b),q(c)
+            rad=R if a==0 and b>=0 else () if a==0 else (Interval(-b/a,None,True,False),) if a>0 else (Interval(None,-b/a,False,True),)
+            restricted=intersection(intersection(rad,complement((singleton(c),))),parse(ctx))
+            return verdict(parse(p)==rad and parse(z)==restricted)
+        if op=="hole_domain":
+            excluded,ctx=stim.split("|");c=q(excluded)
+            return verdict(q(p)==c and parse(z)==intersection(complement((singleton(c),)),parse(ctx)))
+        if op=="projection":
+            rr=graph(stim)
+            return verdict(parse(p)==domain(rr) and parse(z)==image(rr))
+        if op=="graph_read":
+            rs,xs=stim.split("#");rr=graph(rs);x=q(xs);v=values(rr,x)
+            return verdict(parse(p)==preimages(rr,Q(0)) and (z=="fuera" if not v else q(z)==next(iter(v))))
+        if op=="rate":
+            rs,xs=stim.split("#");rr=graph(rs);a,b=vec(xs,2)
+            if a==b:raise Limit("same abscissa")
+            va,vb=values(rr,a),values(rr,b)
+            if not va or not vb:raise Limit("outside domain")
+            dy=next(iter(vb))-next(iter(va));dx=b-a
+            return verdict(vec(p,2)==(dx,dy) and q(z)==dy/dx)
+        if op=="variation":
+            # One affine piece: classification on its stated non-singleton interval.
+            rr=graph(stim)
+            if len(rr)!=1:raise Limit("piece scope")
+            d,m,b=rr[0]
+            if len(d)!=1 or d[0].lo==d[0].hi and d[0].lo is not None:raise Limit("singleton")
+            return verdict(parse(p)==d and z==("creciente" if m>0 else "decreciente" if m<0 else "constante"))
+        if op=="extrema":
+            rr=graph(stim);im=image(rr)
+            if not im:raise Limit("empty graph")
+            lo,hi=im[0].lo,im[-1].hi
+            # Report attained absolute minimum and maximum VALUES; step is location sets.
+            minimum=lo if im[0].lc else None;maximum=hi if im[-1].hc else None
+            low,high=z.split(";");loc1,loc2=p.split(";")
+            check=lambda s,v:s=="ninguno" if v is None else q(s)==v
+            return verdict(check(low,minimum) and check(high,maximum) and
+                parse(loc1)==(() if minimum is None else preimages(rr,minimum)) and
+                parse(loc2)==(() if maximum is None else preimages(rr,maximum)))
+        if op=="generator":
+            name=stim
+            catalog={
+                "identidad":("r","r","impar"),
+                "constante_no_nula":("r","[2,2]","par"),
+                "valor_absoluto":("r","[0,inf)","par"),
+                "cuadratica":("r","[0,inf)","par"),
+                "cubica":("r","r","impar"),
+                "raiz":("[0,inf)","[0,inf)","ninguna"),
+                "reciproca":("(-inf,0) union (0,inf)","(-inf,0) union (0,inf)","impar"),
+                "cero":("r","[0,0]","ambas")}
+            if name not in catalog:raise Limit("generator")
+            ds,rs,parity=catalog[name];d,r=p.split(";")
+            return verdict(parse(d)==parse(ds) and parse(r)==parse(rs) and z==parity)
+        if op=="transform_point":
+            a,b,h,k,u,v=vec(stim,6)
+            if not a or not b:raise Limit("nonzero scales only")
+            return verdict(q(p)==u/b+h and vec(z,2)==(u/b+h,a*v+k))
+        if op=="transform_sets":
+            coeff,ds,rs=stim.split("#");a,b,h,k=vec(coeff,4)
+            if not a or not b:raise Limit("nonzero scales only")
+            return verdict(parse(p)==affine(parse(ds),1/b,h) and parse(z)==affine(parse(rs),a,k))
+        if op=="piecewise":
+            rs,xs,ux,uy=stim.split("#");rr=graph(rs);x=q(xs)
+            d,px,py=p.split("|");v=values(rr,x)
+            return verdict(parse(d)==domain(rr) and px==ux and py==uy and (z=="fuera" if not v else q(z)==next(iter(v))))
+        return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
+    except Limit:return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
+    except (ValueError,TypeError,IndexError,ZeroDivisionError):return Verdict("REJECTED","INVALID_FORMAT_OR_DOMAIN")
