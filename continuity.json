@@ -2,21 +2,22 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "0572af6966dfc156138919d859372e295ba187fc",
-  "last_observed_at": "2026-12-01T10:40:56Z",
+  "repo_head_sha": "13aebc2ea1591e167c53b1bf8ac9be86eebed58b",
+  "last_observed_at": "2026-12-01T11:01:08Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
   "active_course_id": "unah-mm110",
   "approved_design_revision": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
-  "active_module_id": "M5",
+  "active_module_id": "M6",
   "module_states": {
     "M0": "IN_PROGRESS",
     "M1": "IN_PROGRESS",
     "M2": "IN_PROGRESS",
     "M3": "IN_PROGRESS",
     "M4": "IN_PROGRESS",
-    "M5": "IN_PROGRESS"
+    "M5": "IN_PROGRESS",
+    "M6": "IN_PROGRESS"
   },
   "active_blockers": [
     "G-DEPLOY: diferido por decisión explícita del propietario hasta completar y certificar MM-110 en alcance pedagógico/funcional local. Supabase provisionado, plan Render Free exe-dc47deeq1p3s73d56lg0 validado y autorizado; credenciales, TLS, smoke y reinicio pendientes. No bloquea nuevos contenidos ni DONE_LOCAL; sí bloquea DONE_TECHNICAL y publicación productiva.",
@@ -26,7 +27,8 @@
     "G-ACADEMIC y G-EMPIRICAL: revisión docente y estudio pendientes.",
     "Banco C y T finito; inventario de reutilización y ADR pendientes.",
     "M1: los 11 ejercicios complementarios de clasificación/dominio, contenido numérico y residuo/factor/división sintética son formativos; verificar transferencia y evaluación autónoma inéditas de estos objetivos y reconciliar la estimación local antes del cierre. G-ACADEMIC y G-EMPIRICAL independientes.",
-    "M5: G-A11Y-MANUAL plus color-contrast incomplete in each of seven organizers; no automatic violations. Human teacher/empirical review, lab ADR and full source/gate evidence not closed. No promotion to DONE_LOCAL or DONE_TECHNICAL."
+    "M5: G-A11Y-MANUAL plus color-contrast incomplete in each of seven organizers; no automatic violations. Human teacher/empirical review, lab ADR and full source/gate evidence not closed. No promotion to DONE_LOCAL or DONE_TECHNICAL.",
+    "M6: new contract, isolated-worker, SQLite, HTTP and Chromium regression pending same-version verification; semantic review of 120 items, manual accessibility, G-LAB decision and teacher/empirical review pending. F39/F40 graph contract restricted to affine pieces; no full coverage assertion."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -95,9 +97,14 @@
     "M6 proposed F36–F43: design 48dd35b, receipt dde5687, canonical SHA-256 bb3087529a71c3ff5085848170d56e0c81289cc90f251b7a783ec4f00a359ad8, blob a3e25cf928d62f428de5075e6e1f28602ffbda0e. Hash algorithm checked against abc and prior approved M5 canonical hash. Textbook pages inspected; Trujillo et al. 2023 HTML opened, domain/range study full text 403. No approval, no implementation or inventory promotion.",
     "Selective STEM reconciliation b81abcf/38c7530/d538c4f/c45a4ab: pace.py, its tests, PHUMA_PAIR_MASTER and PROMPT_MAESTRO_STEM blobs exact main match at fetch. CI 46628221671, 46628221431, 46628221553 queued when inspected. Not entire branch integration. pace.py blob db64066301cec60c86ee3c2f7491994e821357d7 local git hash-object matched; executed with empty authentic-window projection: MEASURE, members=[], pairs=[]. Macro observer prior CI confirms denominator, accepted and remaining UNKNOWN; 35 registered families, 660 variants, 6 of 10 proposed modules; eight M6 candidates separate.",
     "CI 803b6c5: Chromium 46628411086 job 142576171379 58 OK incl. coincident-points keyboard regression; PostgreSQL 46628411048 job 142576171144 5 OK. Checkout 4485123; compare differences: .github/workflows/academia-play-contracts.yml, sistema-maestro/scripts/branch_continuity.py, sistema-maestro/stem/adm_evidence.py, sistema-maestro/stem/implementation_audit.py, sistema-maestro/stem/pilot.py, sistema-maestro/stem/runner_evidence.py, sistema-maestro/stem/s19_recovery.py, sistema-maestro/stem/sci_evidence.py, sistema-maestro/tests/test_stem_adm_evidence.py, sistema-maestro/tests/test_stem_branch_continuity.py, sistema-maestro/tests/test_stem_implementation_audit.py, sistema-maestro/tests/test_stem_pilot.py, sistema-maestro/tests/test_stem_runner_evidence.py, sistema-maestro/tests/test_stem_s19_recovery.py, sistema-maestro/tests/test_stem_sci_evidence.py. Contracts 46628411081 in progress last observed. M5 axe 26–27 checks per organizer, 1 incomplete color-contrast each, zero violations; exam 21/0/0. No gate promotion.",
-    "F35 physical model supports signed rate a/4 and initial volume 10+b/2, a,b integers -4..4, t 0..4 min. Code c5d4b056261069127d4b476a994c7377deb43fd4; keyboard/three rate signs/table test 0572af6966dfc156138919d859372e295ba187fc. Independent arithmetic enumeration of 405 cases after checking source formula (blob 3bad778179cdaefc8e211e6ba41f3c5c4ee194f8), volume 4..16 L, not browser test. CI 46629178406/46629178443/46629178386 queued on inspection; no PASS claimed. M6 revision still PENDING_HUMAN_APPROVAL, no F36 implementation."
+    "F35 physical model supports signed rate a/4 and initial volume 10+b/2, a,b integers -4..4, t 0..4 min. Code c5d4b056261069127d4b476a994c7377deb43fd4; keyboard/three rate signs/table test 0572af6966dfc156138919d859372e295ba187fc. Independent arithmetic enumeration of 405 cases after checking source formula (blob 3bad778179cdaefc8e211e6ba41f3c5c4ee194f8), volume 4..16 L, not browser test. CI 46629178406/46629178443/46629178386 queued on inspection; no PASS claimed. M6 revision still PENDING_HUMAN_APPROVAL, no F36 implementation.",
+    "APROBAR_DISEÑO bb3087529a71c3ff5085848170d56e0c81289cc90f251b7a783ec4f00a359ad8 direct explicit user authorization 2026-12-01; receipt commit abee37d; approved design blob a3e25cf928d62f428de5075e6e1f28602ffbda0e unchanged.",
+    "M5 baseline e652a21: contract 46629302788 job 142579286239 597 OK; Chromium 46629302789 job 142579285943 58 OK incl. signed-rate regression; PG 46629302742 job 142579285884 5 OK; checkout 1a3aa17, logs inspected, not exact tree reconciliation. No gate promotion. F35 axe 26 passes, 1 incomplete color-contrast, no violations.",
+    "M6 implemented initial eight-family scope F36-F43: 120 items (96 learning path, 24 E reserved), 32 subskills each two autonomous variants; exact bounded function kernel, isolated worker, SQLite route/tutor/cumulative exam, course HTTP/hub, eight organizers and graphical assessment stimuli F39/F40. Manifest 2838fdd: 43 objectives, 780 variants, 7 registered modules; M6 IN_PROGRESS. ADR 13aebc2. No new accepted competence asserted.",
+    "Local direct check: byte-identical git blobs d92fbc48468a5fa8bb62dac70362987e2e28b2b1 (kernel) and 23588931ae7f90472719c7661b46fa1ce2989e9f (interval algebra); minimal Verdict shim and exact extracted q/vec/Limit helpers. 120 stored keys VERIFIED; 120 malformed and 120 length-limit cases not VERIFIED; 360 checks total. Not isolated-worker or full server/browser CI; bank fixture review is not semantic certification. Direct clone unavailable DNS; connector edits actual.",
+    "M6 CI f7bacd1: Chromium 46631305788 in progress, contracts 46631305860 queued, PG 46631305876 in progress last observed; newer graphical tests f4d5f4f contract 46632213579 and PG 46632213526 queued; latest ADR head 13aebc2ea1591e167c53b1bf8ac9be86eebed58b provider runs [{\"id\":46632345920,\"status\":\"queued\",\"conclusion\":null},{\"id\":46632346558,\"status\":\"queued\",\"conclusion\":null},{\"id\":46632345824,\"status\":\"queued\",\"conclusion\":null}]. No PASS for unverified new code."
   ],
-  "next_action": "Verify F35 signed-rate browser regression and contracts at 0572af6 or successor. M6 exact design approval required: APROBAR_DISEÑO bb3087529a71c3ff5085848170d56e0c81289cc90f251b7a783ec4f00a359ad8. Continue eligible M5 repairs; manual review independent. Macro 35 registered families, 660 variants; M6 candidates 8 separate; accepted denominator/rate UNKNOWN. SQLite and deploy deferral preserved.",
+  "next_action": "Verify newest M6 CI including 120 bank keys, independent boundary cases, route recovery/coverage, eight-family cumulative exam, graph stimuli and browser organizers; repair any failures on current checkout. Complete local M6 acceptance and outstanding M0-M5 gates; then design M7 with exact approval. Macro 43 registered objectives and 780 variants, 7/10 proposed modules implemented/in progress; approved total competency denominator, accepted competency count and rate UNKNOWN. SQLite, deferred deployment and no costs preserved.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
