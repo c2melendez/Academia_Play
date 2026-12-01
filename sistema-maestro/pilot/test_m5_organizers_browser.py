@@ -17,6 +17,9 @@ class M5Organizers(unittest.TestCase):
                         page.goto(base+"/m5-f"+str(n));expect(page.locator("#tutor-a")).to_be_visible()
                         expect(page.locator("#start")).to_be_hidden()
                         expect(page.locator("#prediction-stimulus")).to_contain_text("Datos del ejemplo:")
+                        if n==34:
+                            expect(page.locator("#prediction-stimulus")).to_contain_text("L1: y=x; L2:")
+                            expect(page.locator("#prediction-stimulus")).not_to_contain_text("Coincidentes")
                         page.locator("#prediction").fill("Mi predicción")
                         page.locator("#predict").click();expect(page.locator("#manipulation")).to_be_visible()
                         before=page.locator("#lab-result").inner_text()
@@ -35,6 +38,7 @@ class M5Organizers(unittest.TestCase):
                         if n==35:
                             page.locator("#query-time").focus();page.keyboard.press("End");expect(page.locator("#lab-result")).to_contain_text("fuera del dominio")
                             expect(page.locator("#model-table tbody tr")).to_have_count(3)
+                            expect(page.locator("#query-time")).to_have_attribute("aria-valuetext","6 minutos")
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                         result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                         print("M5_F"+str(n)+"_AXE",len(result["passes"]),[x["id"] for x in result["incomplete"]],[x["id"] for x in result["violations"]],flush=True)
