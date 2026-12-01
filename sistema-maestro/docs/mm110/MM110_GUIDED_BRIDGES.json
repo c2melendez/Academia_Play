@@ -6385,6 +6385,760 @@
         "feedback": "Q=2x+3/2; R=−4x+15/2. El coeficiente solicitado es −4."
       },
       "route": "/m1#F07"
+    },
+    {
+      "family": "F08-dominio-original",
+      "parent_family": "F08",
+      "subskill": "dominio-original",
+      "title": "Distinguir igualdad formal de igualdad de funciones",
+      "objective": "mm110-f08",
+      "anchor": {
+        "line": 18,
+        "text": "| F08 Dominio racional | Dividir por cero y raíces de factores | Recta con puntos excluidos y tabla textual | Determinar dominio original; distinguir identidad formal de igualdad de funciones | Detectar un punto perdido al simplificar un modelo |"
+      },
+      "stimulus": "A=(x²−64)/(x−8); B=x+8.",
+      "prediction": {
+        "prompt": "Predice el conjunto de exclusiones de A.",
+        "expr": [
+          "rational_exclusions",
+          "(x^2-64)/(x-8)"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Exclusiones de A",
+          "expr": [
+            "rational_exclusions",
+            "(x^2-64)/(x-8)"
+          ]
+        },
+        {
+          "label": "Dominio de A",
+          "expr": [
+            "difference",
+            "R",
+            [
+              "rational_exclusions",
+              "(x^2-64)/(x-8)"
+            ]
+          ]
+        },
+        {
+          "label": "Dominio de B",
+          "expr": [
+            "difference",
+            "R",
+            [
+              "rational_exclusions",
+              "x+8"
+            ]
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido de A",
+          "expr": [
+            "rational_coef",
+            "(x^2-64)/(x-8)",
+            "n",
+            0
+          ]
+        }
+      ],
+      "choices": [
+        "Las reglas reducidas coinciden pero el dominio de A no contiene 8.",
+        "Cancelar un factor restablece automáticamente todos los valores.",
+        "Los ceros del numerador se excluyen del dominio."
+      ],
+      "explanation": "A=x+8 solo para x≠8; B está definida en todos los reales.",
+      "withdrawal": {
+        "prompt": "Sin tabla: dominio original de (x²−36)/(x+6).",
+        "expr": [
+          "difference",
+          "R",
+          [
+            "rational_exclusions",
+            "(x^2-36)/(x+6)"
+          ]
+        ],
+        "feedback": "El factor x+6 se cancela pero x=−6 sigue excluido."
+      },
+      "route": "/m2-f08"
+    },
+    {
+      "family": "F09-producto",
+      "parent_family": "F09",
+      "subskill": "producto",
+      "title": "Producto de fracciones y exclusiones",
+      "objective": "mm110-f09",
+      "anchor": {
+        "line": 19,
+        "text": "| F09 Reducción, producto y cociente | Factorización F06 y reciprocidad | Fichas de factores numerador/denominador, no cancelación de términos | Factorizar y cancelar factores no nulos, multiplicar y dividir; conservar exclusiones y ceros del divisor | Comparar dos expresiones simplificadas que difieren en dominio |"
+      },
+      "stimulus": "Multiplica (x−11)/(x+4) por (x+4)/(x−2).",
+      "prediction": {
+        "prompt": "Predice las exclusiones del producto original.",
+        "expr": [
+          "rational_exclusions",
+          "((x-11)/(x+4))*((x+4)/(x-2))"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Exclusiones del primer factor",
+          "expr": [
+            "rational_exclusions",
+            "(x-11)/(x+4)"
+          ]
+        },
+        {
+          "label": "Exclusiones del segundo factor",
+          "expr": [
+            "rational_exclusions",
+            "(x+4)/(x-2)"
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "((x-11)/(x+4))*((x+4)/(x-2))",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Constante del denominador mónico reducido",
+          "expr": [
+            "rational_coef",
+            "((x-11)/(x+4))*((x+4)/(x-2))",
+            "d",
+            0
+          ]
+        },
+        {
+          "label": "Dominio original del producto",
+          "expr": [
+            "difference",
+            "R",
+            [
+              "rational_exclusions",
+              "((x-11)/(x+4))*((x+4)/(x-2))"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Se conserva la unión de exclusiones de ambos factores aunque uno se cancele.",
+        "Se conservan solo los ceros del denominador final.",
+        "Se excluyen todos los ceros de los numeradores."
+      ],
+      "explanation": "El producto se reduce a (x−11)/(x−2), con x≠−4,2.",
+      "withdrawal": {
+        "prompt": "Sin tabla: exclusiones de (x+9)/(x−3) · (x−3)/(x+1).",
+        "expr": [
+          "rational_exclusions",
+          "((x+9)/(x-3))*((x-3)/(x+1))"
+        ],
+        "feedback": "Los denominadores originales excluyen 3 y −1."
+      },
+      "route": "/m2-f09"
+    },
+    {
+      "family": "F09-division",
+      "parent_family": "F09",
+      "subskill": "division",
+      "title": "Dividir y excluir los ceros del divisor",
+      "objective": "mm110-f09",
+      "anchor": {
+        "line": 19,
+        "text": "| F09 Reducción, producto y cociente | Factorización F06 y reciprocidad | Fichas de factores numerador/denominador, no cancelación de términos | Factorizar y cancelar factores no nulos, multiplicar y dividir; conservar exclusiones y ceros del divisor | Comparar dos expresiones simplificadas que difieren en dominio |"
+      },
+      "stimulus": "Divide (x+7)/(x−5) entre (x+7)/(x+2).",
+      "prediction": {
+        "prompt": "Predice las exclusiones de la división.",
+        "expr": [
+          "rational_exclusions",
+          "((x+7)/(x-5))/((x+7)/(x+2))"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Exclusiones del dividendo",
+          "expr": [
+            "rational_exclusions",
+            "(x+7)/(x-5)"
+          ]
+        },
+        {
+          "label": "Exclusiones del divisor",
+          "expr": [
+            "rational_exclusions",
+            "(x+7)/(x+2)"
+          ]
+        },
+        {
+          "label": "Cero del numerador del divisor",
+          "expr": [
+            "finite",
+            -7
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "((x+7)/(x-5))/((x+7)/(x+2))",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Exclusiones totales",
+          "expr": [
+            "rational_exclusions",
+            "((x+7)/(x-5))/((x+7)/(x+2))"
+          ]
+        }
+      ],
+      "choices": [
+        "El divisor debe estar definido y ser distinto de cero, además de las restricciones del dividendo.",
+        "Solo importa el denominador de la fracción final.",
+        "Se puede dividir por cero si el factor se cancela."
+      ],
+      "explanation": "Se obtiene (x+2)/(x−5), con x≠−7,−2,5.",
+      "withdrawal": {
+        "prompt": "Sin tabla: exclusiones de (x−4)/(x+8) dividido por (x−4)/(x−1).",
+        "expr": [
+          "rational_exclusions",
+          "((x-4)/(x+8))/((x-4)/(x-1))"
+        ],
+        "feedback": "Se excluyen −8, 1 y 4."
+      },
+      "route": "/m2-f09"
+    },
+    {
+      "family": "F10-resta",
+      "parent_family": "F10",
+      "subskill": "resta",
+      "title": "Construir una resta con denominador común",
+      "objective": "mm110-f10",
+      "anchor": {
+        "line": 20,
+        "text": "| F10 Suma y resta | Fracciones y signos F03 | Tabla de factores y exponentes máximos para denominador común | MCD, numeradores equivalentes, resta distribuida y reducción | Combinar tasas racionales justificando restricciones |"
+      },
+      "stimulus": "Calcula 3/(x−9) − 2/(x+4).",
+      "prediction": {
+        "prompt": "Predice el grado del MCD mónico.",
+        "expr": [
+          "lcd_degree",
+          "x-9",
+          "x+4"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Constante del primer numerador ampliado 3(x+4)",
+          "expr": [
+            "poly_coef",
+            "3(x+4)",
+            0
+          ]
+        },
+        {
+          "label": "Constante del segundo numerador ampliado 2(x−9)",
+          "expr": [
+            "poly_coef",
+            "2(x-9)",
+            0
+          ]
+        },
+        {
+          "label": "Coeficiente de x del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "3/(x-9)-2/(x+4)",
+            "n",
+            1
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "3/(x-9)-2/(x+4)",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Exclusiones originales",
+          "expr": [
+            "rational_exclusions",
+            "3/(x-9)-2/(x+4)"
+          ]
+        }
+      ],
+      "choices": [
+        "Se resta el segundo numerador completo tras construir un denominador común.",
+        "Se restan directamente los denominadores.",
+        "Solo se resta el término principal del segundo numerador."
+      ],
+      "explanation": "El numerador es 3x+12−(2x−18)=x+30, sobre (x−9)(x+4).",
+      "withdrawal": {
+        "prompt": "Sin tabla: constante del numerador reducido de 5/(x+6)−3/(x−8), con denominador mónico.",
+        "expr": [
+          "rational_coef",
+          "5/(x+6)-3/(x-8)",
+          "n",
+          0
+        ],
+        "feedback": "5(x−8)−3(x+6)=2x−58."
+      },
+      "route": "/m2-f10"
+    },
+    {
+      "family": "F11-compleja-variable",
+      "parent_family": "F11",
+      "subskill": "compleja-variable",
+      "title": "Fracciones complejas con restricciones internas",
+      "objective": "mm110-f11",
+      "anchor": {
+        "line": 21,
+        "text": "| F11 Fracciones complejas | Cociente de fracciones, F08–F10 | Árbol de subexpresiones y tabla de restricciones | Reducir numerador y denominador, invertir solo divisor no nulo; estrategia alternativa MCD | Simplificar un cociente compuesto y detectar exclusiones internas |"
+      },
+      "stimulus": "Simplifica (1/(x−10)+1)/(1/(x+3)).",
+      "prediction": {
+        "prompt": "Predice las exclusiones de la fracción compleja.",
+        "expr": [
+          "rational_exclusions",
+          "(1/(x-10)+1)/(1/(x+3))"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Exclusiones de la rama numerador",
+          "expr": [
+            "rational_exclusions",
+            "1/(x-10)+1"
+          ]
+        },
+        {
+          "label": "Exclusiones de la rama divisor",
+          "expr": [
+            "rational_exclusions",
+            "1/(x+3)"
+          ]
+        },
+        {
+          "label": "Coeficiente de x² del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "(1/(x-10)+1)/(1/(x+3))",
+            "n",
+            2
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "(1/(x-10)+1)/(1/(x+3))",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Exclusiones totales",
+          "expr": [
+            "rational_exclusions",
+            "(1/(x-10)+1)/(1/(x+3))"
+          ]
+        }
+      ],
+      "choices": [
+        "Se invierte la rama divisora no nula, conservando las restricciones internas.",
+        "Se invierte también la rama numerador.",
+        "El dominio se recupera al desaparecer un denominador interior."
+      ],
+      "explanation": "Resulta (x−9)(x+3)/(x−10), con x≠−3,10.",
+      "withdrawal": {
+        "prompt": "Sin tabla: exclusiones de (1/(x−12)+2)/(1/(x+5)).",
+        "expr": [
+          "rational_exclusions",
+          "(1/(x-12)+2)/(1/(x+5))"
+        ],
+        "feedback": "Las restricciones internas siguen siendo −5 y 12."
+      },
+      "route": "/m2-f11"
+    },
+    {
+      "family": "F12-radicales-semejantes",
+      "parent_family": "F12",
+      "subskill": "radicales-semejantes",
+      "title": "Extraer factores y combinar radicales semejantes",
+      "objective": "mm110-f12",
+      "anchor": {
+        "line": 22,
+        "text": "| F12 Exponentes racionales y radicales | Potencias, paridad, valor absoluto y raíz principal | Tabla radicando/índice/signo, recta real | Convertir potencias y radicales; extraer factores, radicales semejantes; identificar casos no reales y restricciones | Refutar una simplificación incorrecta para x negativo |"
+      },
+      "stimulus": "Simplifica √180−2√45+3√20.",
+      "prediction": {
+        "prompt": "Predice el coeficiente de √5 tras simplificar.",
+        "expr": [
+          "radical_coef",
+          "sqrt(180)-2*sqrt(45)+3*sqrt(20)",
+          "sqrt(5)"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Coeficiente de √5 en √180",
+          "expr": [
+            "radical_coef",
+            "sqrt(180)",
+            "sqrt(5)"
+          ]
+        },
+        {
+          "label": "Coeficiente de √5 en −2√45",
+          "expr": [
+            "radical_coef",
+            "-2*sqrt(45)",
+            "sqrt(5)"
+          ]
+        },
+        {
+          "label": "Coeficiente de √5 en 3√20",
+          "expr": [
+            "radical_coef",
+            "3*sqrt(20)",
+            "sqrt(5)"
+          ]
+        },
+        {
+          "label": "Coeficiente total de √5",
+          "expr": [
+            "radical_coef",
+            "sqrt(180)-2*sqrt(45)+3*sqrt(20)",
+            "sqrt(5)"
+          ]
+        }
+      ],
+      "choices": [
+        "Solo se combinan radicales con la misma parte radical después de extraer cuadrados perfectos.",
+        "Se suman directamente los radicandos.",
+        "El coeficiente exterior se introduce sin elevarlo al cuadrado."
+      ],
+      "explanation": "6√5−6√5+6√5=6√5.",
+      "withdrawal": {
+        "prompt": "Sin tabla: coeficiente de √7 en √112−√63+2√28.",
+        "expr": [
+          "radical_coef",
+          "sqrt(112)-sqrt(63)+2*sqrt(28)",
+          "sqrt(7)"
+        ],
+        "feedback": "4−3+4=5."
+      },
+      "route": "/m2-f12"
+    },
+    {
+      "family": "F12-potencias-racionales",
+      "parent_family": "F12",
+      "subskill": "potencias-racionales",
+      "title": "Potencias racionales con bases negativas",
+      "objective": "mm110-f12",
+      "anchor": {
+        "line": 22,
+        "text": "| F12 Exponentes racionales y radicales | Potencias, paridad, valor absoluto y raíz principal | Tabla radicando/índice/signo, recta real | Convertir potencias y radicales; extraer factores, radicales semejantes; identificar casos no reales y restricciones | Refutar una simplificación incorrecta para x negativo |"
+      },
+      "stimulus": "Compara (−343)^(2/3), (−625)^(1/4) y (8/27)^(−2/3). Escribe 1 si es real y 0 si no.",
+      "prediction": {
+        "prompt": "¿Es real (−625)^(1/4)?",
+        "expr": [
+          "radical_real",
+          "(-625)^(1/4)"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Valor de (−343)^(2/3)",
+          "expr": [
+            "radical_coef",
+            "(-343)^(2/3)",
+            "1"
+          ]
+        },
+        {
+          "label": "Indicador real de (−625)^(1/4)",
+          "expr": [
+            "radical_real",
+            "(-625)^(1/4)"
+          ]
+        },
+        {
+          "label": "Valor de (8/27)^(−2/3)",
+          "expr": [
+            "radical_coef",
+            "(8/27)^(-2/3)",
+            "1"
+          ]
+        }
+      ],
+      "choices": [
+        "En los reales, una raíz de índice par de una base negativa no existe; el exponente negativo implica recíproco.",
+        "Todas las raíces de bases negativas son reales.",
+        "Un exponente negativo siempre produce un número negativo."
+      ],
+      "explanation": "La raíz cúbica de −343 es −7; su cuadrado es 49. La segunda potencia no es real; la tercera vale 9/4.",
+      "withdrawal": {
+        "prompt": "Sin tabla: valor de (−512)^(−2/3).",
+        "expr": [
+          "radical_coef",
+          "(-512)^(-2/3)",
+          "1"
+        ],
+        "feedback": "La raíz cúbica es −8; el cuadrado es 64 y su recíproco 1/64."
+      },
+      "route": "/m2-f12"
+    },
+    {
+      "family": "F12-dominio-radical",
+      "parent_family": "F12",
+      "subskill": "dominio-radical",
+      "title": "Dominio de una raíz principal lineal",
+      "objective": "mm110-f12",
+      "anchor": {
+        "line": 22,
+        "text": "| F12 Exponentes racionales y radicales | Potencias, paridad, valor absoluto y raíz principal | Tabla radicando/índice/signo, recta real | Convertir potencias y radicales; extraer factores, radicales semejantes; identificar casos no reales y restricciones | Refutar una simplificación incorrecta para x negativo |"
+      },
+      "stimulus": "Considera √(17−4x).",
+      "prediction": {
+        "prompt": "Predice el dominio real.",
+        "expr": [
+          "affine",
+          -4,
+          17,
+          ">="
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Frontera donde el radicando es cero",
+          "expr": [
+            "/",
+            17,
+            4
+          ]
+        },
+        {
+          "label": "Radicando en x=4",
+          "expr": [
+            "-",
+            17,
+            [
+              "*",
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "label": "Radicando en x=5",
+          "expr": [
+            "-",
+            17,
+            [
+              "*",
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "label": "Dominio exacto",
+          "expr": [
+            "affine",
+            -4,
+            17,
+            ">="
+          ]
+        }
+      ],
+      "choices": [
+        "El radicando debe ser no negativo; al dividir por un coeficiente negativo se invierte la desigualdad.",
+        "El radicando debe ser estrictamente positivo.",
+        "Toda raíz principal admite todos los reales."
+      ],
+      "explanation": "17−4x≥0 equivale a x≤17/4; el extremo está incluido.",
+      "withdrawal": {
+        "prompt": "Sin tabla: dominio de √(6x+13).",
+        "expr": [
+          "affine",
+          6,
+          13,
+          ">="
+        ],
+        "feedback": "6x≥−13, por tanto x≥−13/6."
+      },
+      "route": "/m2-f12"
+    },
+    {
+      "family": "F13-monomio",
+      "parent_family": "F13",
+      "subskill": "monomio",
+      "title": "Racionalizar un denominador monomial",
+      "objective": "mm110-f13",
+      "anchor": {
+        "line": 23,
+        "text": "| F13 Racionalización | Conjugados F05, radicales F12 | Productos cruzados y tabla de diferencia de cuadrados | Racionalizar denominador monomial o binomial con radicales numéricos exactos; conservar equivalencia | Elegir y justificar conjugado, verificar forma y valor sin aproximación |"
+      },
+      "stimulus": "Racionaliza 11/(2√19).",
+      "prediction": {
+        "prompt": "Predice el denominador tras multiplicar por √19.",
+        "expr": [
+          "radical_coef",
+          "2*sqrt(19)*sqrt(19)",
+          "1"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Factor de racionalización al cuadrado",
+          "expr": [
+            "radical_coef",
+            "sqrt(19)*sqrt(19)",
+            "1"
+          ]
+        },
+        {
+          "label": "Coeficiente de √19 en el numerador ampliado",
+          "expr": [
+            "radical_coef",
+            "11*sqrt(19)",
+            "sqrt(19)"
+          ]
+        },
+        {
+          "label": "Denominador racional ampliado",
+          "expr": [
+            "radical_coef",
+            "2*sqrt(19)*sqrt(19)",
+            "1"
+          ]
+        },
+        {
+          "label": "Coeficiente de √19 en el resultado",
+          "expr": [
+            "radical_coef",
+            "(11*sqrt(19))/38",
+            "sqrt(19)"
+          ]
+        }
+      ],
+      "choices": [
+        "Se multiplica numerador y denominador por el mismo radical no nulo.",
+        "Se multiplica únicamente el denominador.",
+        "Se elimina la raíz sin modificar el cociente."
+      ],
+      "explanation": "11/(2√19)=11√19/38.",
+      "withdrawal": {
+        "prompt": "Sin tabla: coeficiente de √23 en 5/(3√23) racionalizado.",
+        "expr": [
+          "radical_coef",
+          "5/(3*sqrt(23))",
+          "sqrt(23)"
+        ],
+        "feedback": "5√23/69, por tanto 5/69."
+      },
+      "route": "/m2-f13"
+    },
+    {
+      "family": "F13-dos-radicales",
+      "parent_family": "F13",
+      "subskill": "dos-radicales",
+      "title": "Racionalizar con conjugado de dos radicales",
+      "objective": "mm110-f13",
+      "anchor": {
+        "line": 23,
+        "text": "| F13 Racionalización | Conjugados F05, radicales F12 | Productos cruzados y tabla de diferencia de cuadrados | Racionalizar denominador monomial o binomial con radicales numéricos exactos; conservar equivalencia | Elegir y justificar conjugado, verificar forma y valor sin aproximación |"
+      },
+      "stimulus": "Racionaliza 8/(√31−√7).",
+      "prediction": {
+        "prompt": "Predice el denominador tras aplicar el conjugado.",
+        "expr": [
+          "radical_coef",
+          "(sqrt(31)-sqrt(7))*(sqrt(31)+sqrt(7))",
+          "1"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Cuadrado del primer radical",
+          "expr": [
+            "radical_coef",
+            "sqrt(31)*sqrt(31)",
+            "1"
+          ]
+        },
+        {
+          "label": "Cuadrado del segundo radical",
+          "expr": [
+            "radical_coef",
+            "sqrt(7)*sqrt(7)",
+            "1"
+          ]
+        },
+        {
+          "label": "Denominador racional",
+          "expr": [
+            "radical_coef",
+            "(sqrt(31)-sqrt(7))*(sqrt(31)+sqrt(7))",
+            "1"
+          ]
+        },
+        {
+          "label": "Coeficiente de √31 en el resultado",
+          "expr": [
+            "radical_coef",
+            "(8*(sqrt(31)+sqrt(7)))/24",
+            "sqrt(31)"
+          ]
+        },
+        {
+          "label": "Coeficiente de √7 en el resultado",
+          "expr": [
+            "radical_coef",
+            "(8*(sqrt(31)+sqrt(7)))/24",
+            "sqrt(7)"
+          ]
+        }
+      ],
+      "choices": [
+        "El conjugado convierte la diferencia de radicales en una diferencia de cuadrados.",
+        "Se usa el mismo signo en ambos factores.",
+        "El denominador resulta de sumar los radicandos."
+      ],
+      "explanation": "8(√31+√7)/24=(√31+√7)/3.",
+      "withdrawal": {
+        "prompt": "Sin tabla: coeficiente de √11 en la forma racionalizada de 6/(√17+√11).",
+        "expr": [
+          "radical_coef",
+          "(6*(sqrt(17)-sqrt(11)))/(17-11)",
+          "sqrt(11)"
+        ],
+        "feedback": "El denominador es 6 y la forma reducida es √17−√11."
+      },
+      "route": "/m2-f13"
     }
   ]
 }

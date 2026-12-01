@@ -8,6 +8,9 @@ from contextlib import closing
 from mm110_m1_store import Store as SessionStore
 from mm110_interval_checks import Interval,canonical,intersection,complement,parse as parse_interval
 from mm110_f01_oracle import normalize,add,mul
+from mm110_rational_checks import rational_normalize,_remainder
+from mm110_semantic_screen import rational_key
+from mm110_radical_checks import parse as parse_radical,NonReal
 
 SPEC=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
 GROUPS={g["family"]:g for g in SPEC["groups"]}
@@ -21,6 +24,32 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op=="rational_exclusions":
+        if len(expr)!=2:raise ValueError("rational arity")
+        return canonical([Interval(x,x,True,True) for x in rational_normalize(expr[1]).excluded])
+    if op=="rational_coef":
+        if len(expr)!=4 or expr[2] not in ("n","d") or type(expr[3]) is not int or not 0<=expr[3]<=16:raise ValueError("rational coefficient")
+        n,d,_=rational_key(expr[1])
+        return dict(n if expr[2]=="n" else d).get(expr[3],Fraction(0))
+    if op=="lcd_degree":
+        if len(expr)!=3:raise ValueError("lcd arity")
+        a,b=map(normalize,expr[1:])
+        if not a or not b:raise ValueError("zero denominator")
+        u,v=a,b
+        while v:u,v=v,_remainder(u,v)
+        return Fraction(max(a)+max(b)-max(u))
+    if op=="radical_real":
+        if len(expr)!=2:raise ValueError("radical arity")
+        try:parse_radical(expr[1])
+        except NonReal:return Fraction(0)
+        return Fraction(1)
+    if op=="radical_coef":
+        if len(expr)!=3:raise ValueError("radical coefficient arity")
+        value,basis=map(parse_radical,expr[1:])
+        if len(basis)!=1:raise ValueError("single radical basis required")
+        (key,scale),=basis.items()
+        if scale!=1:raise ValueError("unit radical basis required")
+        return value.get(key,Fraction(0))
     if op in ("poly_coef","poly_count"):
         if len(expr)!=(3 if op=="poly_coef" else 2):raise ValueError("polynomial arity")
         p=normalize(expr[1])

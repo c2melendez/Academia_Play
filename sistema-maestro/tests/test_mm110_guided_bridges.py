@@ -821,9 +821,126 @@ SUPPLEMENT_FIXTURES={
   }
 }
 
+SUPPLEMENT_FIXTURES.update({
+  "F08-dominio-original": {
+    "prediction": "[8,8]",
+    "rows": [
+      "[8,8]",
+      "(-inf,8) union (8,inf)",
+      "(-inf,inf)",
+      "8"
+    ],
+    "withdrawal": "(-inf,-6) union (-6,inf)"
+  },
+  "F09-producto": {
+    "prediction": "[-4,-4] union [2,2]",
+    "rows": [
+      "[-4,-4]",
+      "[2,2]",
+      "-11",
+      "-2",
+      "(-inf,-4) union (-4,2) union (2,inf)"
+    ],
+    "withdrawal": "[-1,-1] union [3,3]"
+  },
+  "F09-division": {
+    "prediction": "[-7,-7] union [-2,-2] union [5,5]",
+    "rows": [
+      "[5,5]",
+      "[-2,-2]",
+      "[-7,-7]",
+      "2",
+      "[-7,-7] union [-2,-2] union [5,5]"
+    ],
+    "withdrawal": "[-8,-8] union [1,1] union [4,4]"
+  },
+  "F10-resta": {
+    "prediction": "2",
+    "rows": [
+      "12",
+      "-18",
+      "1",
+      "30",
+      "[-4,-4] union [9,9]"
+    ],
+    "withdrawal": "-58"
+  },
+  "F11-compleja-variable": {
+    "prediction": "[-3,-3] union [10,10]",
+    "rows": [
+      "[10,10]",
+      "[-3,-3]",
+      "1",
+      "-27",
+      "[-3,-3] union [10,10]"
+    ],
+    "withdrawal": "[-5,-5] union [12,12]"
+  },
+  "F12-radicales-semejantes": {
+    "prediction": "6",
+    "rows": [
+      "6",
+      "-6",
+      "6",
+      "6"
+    ],
+    "withdrawal": "5"
+  },
+  "F12-potencias-racionales": {
+    "prediction": "0",
+    "rows": [
+      "49",
+      "0",
+      "9/4"
+    ],
+    "withdrawal": "1/64"
+  },
+  "F12-dominio-radical": {
+    "prediction": "(-inf,17/4]",
+    "rows": [
+      "17/4",
+      "1",
+      "-3",
+      "(-inf,17/4]"
+    ],
+    "withdrawal": "[-13/6,inf)"
+  },
+  "F13-monomio": {
+    "prediction": "38",
+    "rows": [
+      "19",
+      "11",
+      "38",
+      "11/38"
+    ],
+    "withdrawal": "5/69"
+  },
+  "F13-dos-radicales": {
+    "prediction": "24",
+    "rows": [
+      "31",
+      "7",
+      "24",
+      "1/3",
+      "1/3"
+    ],
+    "withdrawal": "-1"
+  }
+})
+
 class GuidedBridges(unittest.TestCase):
+    def test_rational_and_radical_supplement_mutants(self):
+        self.assertTrue(check("[2,2] union [3,3]",["rational_exclusions","((x-2)/(x-3))/((x-2)/(x-3))"]))
+        self.assertFalse(check("[3,3]",["rational_exclusions","((x-2)/(x-3))/((x-2)/(x-3))"]))
+        self.assertEqual(0,exact(["radical_real","(-16)^(1/4)"]))
+        self.assertEqual(1,exact(["radical_real","(-8)^(1/3)"]))
+        self.assertEqual(2,exact(["radical_coef","sqrt(8)","sqrt(2)"]))
+        self.assertEqual(4,exact(["lcd_degree","(x-1)^3","(x-1)^2*(x+2)"]))
+        self.assertFalse(check("(-inf,17/4)",["affine",-4,17,">="]))
+        with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
+
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(8,len(SUPPLEMENTS))
+        self.assertEqual(18,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
