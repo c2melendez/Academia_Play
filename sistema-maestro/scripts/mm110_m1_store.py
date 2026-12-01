@@ -451,8 +451,10 @@ class Store:
             return self._reserve_public(key,records[key])
         return self._run(learner,run)
 
-    def coverage_start(self,learner,family):
-        """Optional post-C1/C2/T diagnostic; never alters mastery or slot credit."""
+    def coverage_start(self,learner,family,skill=None):
+        """Optional post-C1/C2/T diagnostic, optionally directed to one skill."""
+        if skill is not None and (not isinstance(skill,str) or not skill or len(skill)>128):
+            raise ValueError("unknown subskill")
         def run(s):
             if self._active(s):
                 raise ValueError("active exam boundary")
@@ -462,13 +464,13 @@ class Store:
             key=self._reserve_open(s)
             if key:
                 a=records[key]
-                if a.get("coverage_only") is not True or RESERVED_INDEX[a["item"]]["family"]!=family:
+                if a.get("coverage_only") is not True or RESERVED_INDEX[a["item"]]["family"]!=family or (skill is not None and _RESERVED_SUBSKILL[a["item"]]!=skill):
                     raise ValueError("complete pending reserved attempt")
                 return self._reserve_public(key,a)
             view=self._reserve_view(s,family)
             if view["status"]!="EVIDENCE_COLLECTED":
                 raise ValueError("complete autonomous sequence first")
-            candidates=self._coverage_candidates(records,family)
+            candidates=[i for i in self._coverage_candidates(records,family) if skill is None or _RESERVED_SUBSKILL[i["id"]]==skill]
             if not candidates:
                 raise ValueError("no unseen subskill variants")
             item=candidates[0]

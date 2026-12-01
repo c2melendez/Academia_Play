@@ -172,7 +172,9 @@ class Store(SessionStore):
             records[key]={"item":i["id"],"order":order}
             return self._public(key,records[key])
         return self._run(learner,run)
-    def coverage_start(self,learner,family):
+    def coverage_start(self,learner,family,skill=None):
+        if skill is not None and (not isinstance(skill,str) or not skill or len(skill)>128):
+            raise ValueError("unknown subskill")
         def run(s):
             self._guard_cumulative(s)
             if family not in POOLS or self._view(s,family)["status"]!="COMPLETE":
@@ -180,13 +182,13 @@ class Store(SessionStore):
             records=s["attempts"]
             for key,a in records.items():
                 if "result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed")):
-                    if a.get("coverage_only") and family_of(a["item"])==family:
+                    if a.get("coverage_only") and family_of(a["item"])==family and (skill is None or SUBSKILLS.get(a["item"])==skill):
                         return self._public(key,a)
                     raise ValueError("complete active attempt")
             if len(records)>=100:raise ValueError("attempt limit")
             coverage=self._coverage(s,family)
             used={a["item"] for a in records.values()}
-            i=next((i for i in POOLS[family] if i["id"] in SUBSKILLS and i["id"] not in used and SUBSKILLS[i["id"]] in coverage["not_observed"]),None)
+            i=next((i for i in POOLS[family] if i["id"] in SUBSKILLS and i["id"] not in used and SUBSKILLS[i["id"]] in coverage["not_observed"] and (skill is None or SUBSKILLS[i["id"]]==skill)),None)
             if i is None:raise ValueError("no unseen coverage item")
             key=uuid4().hex
             order=list(range(3));secrets.SystemRandom().shuffle(order)

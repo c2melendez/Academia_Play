@@ -112,8 +112,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_data(403,{"error":"active exam"})
             if self.path=="/api/m1/reserved/start" and set(data)=={"family"}:
                 result=store.reserved_start(learner,data["family"])
-            elif self.path=="/api/m1/reserved/coverage-start" and set(data)=={"family"}:
-                result=store.coverage_start(learner,data["family"])
+            elif self.path=="/api/m1/reserved/coverage-start" and set(data) in ({"family"},{"family","skill"}):
+                result=store.coverage_start(learner,data["family"],data.get("skill"))
             elif self.path=="/api/m1/reserved/submit" and set(data)=={"attempt_id","answer","reason_choice"}:
                 result=store.reserved_submit(learner,data["attempt_id"],data["answer"],data["reason_choice"])
             elif store.reserved_active(learner):

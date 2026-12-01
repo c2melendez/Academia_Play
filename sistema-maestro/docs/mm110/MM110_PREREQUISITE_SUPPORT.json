@@ -35,7 +35,7 @@
         {
           "source": "F01",
           "skill": "foundation-prediction",
-          "label": "Reconocer términos mediante distribución"
+          "label": "Distribución como apoyo para reconocer términos"
         },
         {
           "source": "F02",
@@ -61,7 +61,7 @@
         {
           "source": "F02",
           "skill": "Grado tras reducción",
-          "label": "Reducir términos semejantes"
+          "label": "Reducción previa como apoyo para reconocer términos semejantes"
         }
       ]
     },
@@ -156,7 +156,7 @@
         {
           "source": "F06",
           "skill": "Factor común algebraico",
-          "label": "Raíces de factores"
+          "label": "Factor común algebraico como apoyo para factorizar denominadores"
         },
         {
           "source": "F06",

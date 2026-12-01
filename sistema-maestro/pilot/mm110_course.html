@@ -9,12 +9,12 @@ async function api(path,data){const r=await fetch("/api/mm110/"+path,data===unde
 function showSupport(data){
   if(!data||data.authority!=="ADVISORY_ONLY")return;
   const labels={OBSERVED:"Observada sin ayuda",NOT_OBSERVED:"Aún no observada",REVIEW_AFTER_ATTEMPT:"Revisar tras un intento no aceptado",EXHAUSTED:"Sin variante inédita disponible",DIRECT_EVIDENCE_UNAVAILABLE:"Sin comprobación directa registrada"};
-  const actions={PRACTICE:"Practicar fundamento",REVIEW_ONLY:"Repasar (sin nueva evidencia garantizada)",REVIEW_THEN_ROUTE:"Repasar y completar ruta",REVIEW_THEN_COVERAGE:"Repasar y comprobar cobertura pendiente"};
+  const actions={PRACTICE:"Practicar fundamento",REVIEW_ONLY:"Repasar (sin nueva evidencia garantizada)",REVIEW_THEN_ROUTE:"Repasar y completar ruta",TARGETED_COVERAGE:"Comprobar esta subhabilidad"};
   const select=$("support-target"),list=$("support-list");select.replaceChildren();
   for(const t of data.targets){const o=document.createElement("option");o.value=t.target;o.textContent=t.target;select.append(o)}
   function render(){const t=data.targets.find(t=>t.target===select.value);if(!t)return;list.replaceChildren();
     $("support-summary").textContent=t.supports.filter(e=>e.state==="OBSERVED").length+" de "+t.supports.length+" apoyos con observación registrada. No es una certificación.";
-    for(const e of t.supports){const li=document.createElement("li");li.textContent=e.label+" · "+e.source+" · "+labels[e.state];
+    for(const e of t.supports){const li=document.createElement("li");li.textContent=e.label+" · "+e.source+(e.skill?" ("+e.skill+")":"")+" · "+labels[e.state];
       if(e.href){const a=document.createElement("a");a.href=e.href;a.textContent=actions[e.action];li.append(document.createTextNode(" — "),a)}list.append(li)}
   }
   select.addEventListener("change",render);$("support").hidden=false;render();

@@ -76,8 +76,8 @@ class Handler(BaseHandler):
                 return self.send_data(403,{"error":"active cumulative exam"})
             elif self.path in ("/api/f08/start","/api/f09/start","/api/f08/exam-start","/api/f09/exam-start","/api/f10/start","/api/f10/exam-start","/api/f11/start","/api/f11/exam-start","/api/f12/start","/api/f12/exam-start","/api/f13/start","/api/f13/exam-start") and not data:
                 result=store.start(learner,self.path.split("/")[2].upper(),self.path.endswith("exam-start"))
-            elif self.path in ("/api/f08/coverage-start","/api/f09/coverage-start","/api/f10/coverage-start","/api/f11/coverage-start","/api/f12/coverage-start","/api/f13/coverage-start") and not data:
-                result=store.coverage_start(learner,self.path.split("/")[2].upper())
+            elif self.path in ("/api/f08/coverage-start","/api/f09/coverage-start","/api/f10/coverage-start","/api/f11/coverage-start","/api/f12/coverage-start","/api/f13/coverage-start") and set(data) in (set(),{"skill"}):
+                result=store.coverage_start(learner,self.path.split("/")[2].upper(),data.get("skill"))
             elif self.path in ("/api/f08/tutor-start","/api/f09/tutor-start","/api/f10/tutor-start","/api/f11/tutor-start","/api/f12/tutor-start","/api/f13/tutor-start") and set(data)=={"stage"}:
                 result=store.start_tutor(learner,self.path.split("/")[2].upper(),data["stage"])
             elif self.path=="/api/f08/submit" and set(data)=={"attempt_id","exclusions","reason"}:

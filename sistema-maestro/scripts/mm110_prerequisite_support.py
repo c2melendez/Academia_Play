@@ -3,6 +3,7 @@ Mapping is a candidate operationalization of approved foundation/bridge clauses.
 No inferred learner deficit from a missing observation; no exam disclosure.
 """
 import json
+from urllib.parse import quote
 from pathlib import Path
 SPEC=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_PREREQUISITE_SUPPORT.json").read_text(encoding="utf8"))
 TARGETS=SPEC["targets"]
@@ -38,9 +39,9 @@ def recommendation(edge,views,foundation_options):
         elif view.get("status") not in ("COMPLETE","EVIDENCE_COLLECTED"):
             action="REVIEW_THEN_ROUTE"
         else:
-            # A precise skill target is advisory until a targeted item selector is
-            # available; never suggest an arbitrary variant is this specific skill.
-            action="REVIEW_THEN_COVERAGE" if action=="PRACTICE" else action
+            if action=="PRACTICE":
+                action="TARGETED_COVERAGE"
+                href+=("/" if int(source[1:])<8 else "#")+quote(skill,safe="")
     return {**edge,"state":state,"action":action,"href":href if action!="NONE" else None}
 
 def recovery_plan(views,foundation_options):
