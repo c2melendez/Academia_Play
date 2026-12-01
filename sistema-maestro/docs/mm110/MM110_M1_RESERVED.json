@@ -2085,6 +2085,46 @@
       ],
       "correct_reason": 2,
       "explanation": "Con a=−2, el cociente es 2x²−7x+19 y el residuo −45; x+2 no es factor."
+    },
+    {
+      "id": "m1-f02-reserve-t-6",
+      "family": "F02",
+      "slot": "T",
+      "stage": "T",
+      "operation": "classification",
+      "arguments": [
+        "x^-4"
+      ],
+      "expected": "no",
+      "prompt": "Un modelo de intensidad usa x⁻⁴. ¿Puede tratarse como un polinomio definido sobre todos los reales? Responde sí o no.",
+      "reasoning_prompt": "¿Qué ocurre cuando x=0?",
+      "choices": [
+        "El modelo queda indefinido porque x⁻⁴=1/x⁴.",
+        "El modelo vale cero.",
+        "El exponente negativo solo cambia el signo."
+      ],
+      "correct_reason": 0,
+      "explanation": "Un exponente entero negativo exige x distinto de cero; no es polinomio."
+    },
+    {
+      "id": "m1-f05-reserve-c1-7",
+      "family": "F05",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "equivalent",
+      "arguments": [
+        "(3x+4)^3"
+      ],
+      "expected": "27x^3+108x^2+144x+64",
+      "prompt": "Corrige la igualdad (3x+4)³=27x³+64 escribiendo el desarrollo reducido.",
+      "reasoning_prompt": "¿Qué se omitió?",
+      "choices": [
+        "El término constante.",
+        "Los productos mixtos 3(3x)²·4 y 3(3x)·4².",
+        "La potencia del primer término."
+      ],
+      "correct_reason": 1,
+      "explanation": "Los productos mixtos son 108x² y 144x; no se puede distribuir el cubo sobre la suma."
     }
   ]
 }

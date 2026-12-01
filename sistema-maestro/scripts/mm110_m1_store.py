@@ -121,6 +121,8 @@ _RESERVED_SUBSKILL = {
     "m1-f07-reserve-c1-7": "Teorema del factor",
     "m1-f07-reserve-c1-8": "Teorema del factor",
     "m1-f07-reserve-t-10": "Teorema del factor",
+    "m1-f02-reserve-t-6": "Restricción del dominio",
+    "m1-f05-reserve-c1-7": "Corrección de identidad falsa",
 }
 
 def reserved_subskill_coverage(records,family):

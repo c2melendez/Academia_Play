@@ -19,6 +19,8 @@ FIXTURES = {
 }
 
 RECOVERY_FIXTURES = {
+    "m1-f02-reserve-t-6": ("no","sí",0),
+    "m1-f05-reserve-c1-7": ("27x^3+108x^2+144x+64","27x^3+64",1),
     "m1-f06-reserve-c1-9": (["7","3x^3+5x^2+7"],["1","21x^3+35x^2+49"],0),
     "m1-f06-reserve-c1-10": (["1","15x^3+22x-35"],["5","3x^3+22/5x-7"],1),
     "m1-f06-reserve-t-8": (["1","8x^3-14x+15"],["2","4x^3-7x+15/2"],2),
@@ -82,11 +84,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),96)
-        self.assertEqual(len(RESERVED_INDEX),96)
+        self.assertEqual(len(RESERVED),98)
+        self.assertEqual(len(RESERVED_INDEX),98)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":6,"C2":4,"T":5},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":6,"C2":4,"T":4},"F06":{"C1":10,"C2":6,"T":8},"F07":{"C1":8,"C2":4,"T":10}}[family])
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":6,"C2":4,"T":6},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":7,"C2":4,"T":4},"F06":{"C1":10,"C2":6,"T":8},"F07":{"C1":8,"C2":4,"T":10}}[family])
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -133,17 +135,17 @@ class ReservedTests(unittest.TestCase):
         # Related witnesses deliberately retain their documented subcase gaps.
         trace = [
             ("m1-f02-b-class-rational",["m1-f02-reserve-c1-6","m1-f02-reserve-t-3","m1-f02-e-v5"],"direct"),
-            ("m1-f02-b-class-negative",["m1-f02-reserve-c1-5","m1-f02-reserve-t-5","m1-f02-e-v4"],"related T/E: rational domain, not negative power"),
+            ("m1-f02-b-class-negative",["m1-f02-reserve-c1-5","m1-f02-reserve-t-6","m1-f02-e-v6"],"direct negative exponent"),
             ("m1-f02-b-class-hole",["m1-f02-reserve-c1-3","m1-f02-reserve-t-5","m1-f02-e-v4"],"related C/T/E: restriction; removable hole specifically untested"),
             ("m1-f07-c-remainder-value",["m1-f07-reserve-c1-4","m1-f07-reserve-t-7","m1-f07-e-v2"],"direct"),
             ("m1-f07-c-factor-zero",["m1-f07-reserve-c1-7","m1-f07-reserve-t-6","m1-f07-e-v4"],"direct"),
-            ("m1-f07-c-factor-nonzero",["m1-f07-reserve-c1-8","m1-f07-reserve-t-10","m1-f07-e-v2"],"related E: nonzero remainder, not explicit factor decision"),
+            ("m1-f07-c-factor-nonzero",["m1-f07-reserve-c1-8","m1-f07-reserve-t-10","m1-f07-e-v6"],"direct nonfactor decision"),
             ("m1-f06-c-content-positive",["m1-f06-reserve-c1-9","m1-f06-reserve-t-3","m1-f06-e-v4"],"direct numeric content"),
             ("m1-f06-c-content-negative",["m1-f06-reserve-c1-3","m1-f06-reserve-t-3","m1-f06-e-v4"],"direct numeric content"),
             ("m1-f06-c-content-one",["m1-f06-reserve-c1-10","m1-f06-reserve-t-8","m1-f06-e-v5"],"direct"),
             ("m1-f07-c-synthetic-missing",["m1-f07-reserve-c1-6","m1-f07-reserve-t-8","m1-f07-e-v5"],"direct"),
             ("m1-f07-c-synthetic-sign",["m1-f07-reserve-c1-5","m1-f07-reserve-t-9","m1-f07-e-v4"],"direct negative a"),
-            ("m1-f05-c-repair-cube",["m1-f05-reserve-c2-4","m1-f05-reserve-t-4","m1-f05-e-v5"],"related C: expansion rather than repair; E: difference rather than sum"),
+            ("m1-f05-c-repair-cube",["m1-f05-reserve-c1-7","m1-f05-reserve-t-4","m1-f05-e-v6"],"direct repair cube of sum"),
             ("m1-f06-c-perfect-square",["m1-f06-reserve-c2-6","m1-f06-reserve-t-5","m1-f06-e-v3"],"direct"),
             ("m1-f06-c-sum-cubes",["m1-f06-reserve-c1-7","m1-f06-reserve-t-6","m1-f06-e-v2"],"direct"),
             ("m1-f06-c-difference-cubes",["m1-f06-reserve-c1-8","m1-f06-reserve-t-7","m1-f06-e-6"],"direct"),

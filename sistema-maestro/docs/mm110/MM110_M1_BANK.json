@@ -1795,6 +1795,127 @@
       ],
       "correct_reason": 2,
       "explanation": "Con a=2 se obtienen 5,10,20,38 y residuo 79; los ceros mantienen las posiciones."
+    },
+    {
+      "id": "m1-f02-e-v6",
+      "family": "F02",
+      "stage": "E",
+      "operation": "classification",
+      "arguments": [
+        "x^-5"
+      ],
+      "expected": "no",
+      "prompt": "¿Es x⁻⁵ un polinomio en x sobre todos los reales? Responde sí o no.",
+      "reasoning_prompt": "¿Qué condición incumple?",
+      "choices": [
+        "Tiene coeficiente uno.",
+        "Tiene exponente entero negativo y excluye x=0.",
+        "Tiene un solo término."
+      ],
+      "correct_reason": 1,
+      "explanation": "x⁻⁵=1/x⁵ y no está definido en cero."
+    },
+    {
+      "id": "m1-f03-e-v6",
+      "family": "F03",
+      "stage": "E",
+      "operation": "equivalent",
+      "arguments": [
+        "(6x^3-5x+2)+(2x^3+5x-9)"
+      ],
+      "expected": "8x^3-7",
+      "prompt": "Suma y reduce (6x³−5x+2)+(2x³+5x−9).",
+      "reasoning_prompt": "¿Por qué no queda término lineal?",
+      "choices": [
+        "Se suman los exponentes.",
+        "Se ignoran los términos de grado uno.",
+        "Sus coeficientes son opuestos."
+      ],
+      "correct_reason": 2,
+      "explanation": "−5x+5x=0; los cúbicos suman 8x³ y las constantes −7."
+    },
+    {
+      "id": "m1-f04-e-v6",
+      "family": "F04",
+      "stage": "E",
+      "operation": "equivalent",
+      "arguments": [
+        "(3x^2-2x+1)(x+2)"
+      ],
+      "expected": "3x^3+4x^2-3x+2",
+      "prompt": "Multiplica y reduce (3x²−2x+1)(x+2).",
+      "reasoning_prompt": "¿Qué productos forman el término lineal?",
+      "choices": [
+        "−2x·2 y 1·x.",
+        "3x²·2 y −2x·x.",
+        "Solo 1·x."
+      ],
+      "correct_reason": 0,
+      "explanation": "Los lineales son −4x+x=−3x."
+    },
+    {
+      "id": "m1-f05-e-v6",
+      "family": "F05",
+      "stage": "E",
+      "operation": "equivalent",
+      "arguments": [
+        "(4x+5)^3"
+      ],
+      "expected": "64x^3+240x^2+300x+125",
+      "prompt": "Corrige el desarrollo (4x+5)³=64x³+125. Escribe el polinomio reducido.",
+      "reasoning_prompt": "¿Por qué no basta sumar los cubos?",
+      "choices": [
+        "El término constante es negativo.",
+        "La multiplicación de tres binomios produce también términos mixtos.",
+        "El exponente se debe sumar a cada término."
+      ],
+      "correct_reason": 1,
+      "explanation": "Los productos mixtos son 3(4x)²·5=240x² y 3(4x)·25=300x."
+    },
+    {
+      "id": "m1-f06-e-v6",
+      "family": "F06",
+      "stage": "E",
+      "operation": "factor_product",
+      "arguments": [
+        "16x^2+56x+49"
+      ],
+      "expected": [
+        "4x+7",
+        "4x+7"
+      ],
+      "prompt": "Factoriza 16x²+56x+49 como producto de dos factores no constantes.",
+      "reasoning_prompt": "¿Qué confirma el cuadrado perfecto?",
+      "choices": [
+        "El grado es dos.",
+        "La constante es impar.",
+        "56x=2(4x)(7), con extremos cuadrados."
+      ],
+      "correct_reason": 2,
+      "explanation": "Es (4x+7)²."
+    },
+    {
+      "id": "m1-f07-e-v6",
+      "family": "F07",
+      "stage": "E",
+      "operation": "division",
+      "arguments": [
+        "2x^3+x^2-3x+5",
+        "x+1"
+      ],
+      "expected": [
+        "2x^2-x-2",
+        "7"
+      ],
+      "prompt": "Divide 2x³+x²−3x+5 entre x+1. Escribe cociente y residuo; decide en la justificación si x+1 es factor.",
+      "reasoning_prompt": "¿Qué conclusión se deduce?",
+      "choices": [
+        "No es factor: P(−1)=7, distinto de cero.",
+        "Es factor porque el divisor es lineal.",
+        "Es factor porque el cociente es cuadrático."
+      ],
+      "correct_reason": 0,
+      "explanation": "La división da 2x²−x−2 y residuo 7, luego no es factor."
     }
   ]
 }

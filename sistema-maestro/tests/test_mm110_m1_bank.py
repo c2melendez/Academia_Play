@@ -96,15 +96,21 @@ CASES = (
 ("m1-f05-e-v5","64x^3-144x^2+108x-27","64x^3-27"),
 ("m1-f06-e-v5",["1","-14x^3+21x^2-25"],["7","-2x^3+3x^2-25/7"]),
 ("m1-f07-e-v5",["5x^3+10x^2+20x+38","79"],["5x^3+10x^2+20x+38","-79"]),
+("m1-f02-e-v6","no","sí"),
+("m1-f03-e-v6","8x^3-7","8x^3+10x-7"),
+("m1-f04-e-v6","3x^3+4x^2-3x+2","3x^3+4x^2+3x+2"),
+("m1-f05-e-v6","64x^3+240x^2+300x+125","64x^3+125"),
+("m1-f06-e-v6",["4x+7","4x+7"],["4x-7","4x-7"]),
+("m1-f07-e-v6",["2x^2-x-2","7"],["2x^2-x-2","0"]),
 )
 
 class M1BankTests(unittest.TestCase):
     def test_inventory(self):
-        self.assertEqual(len(ITEMS),87)
+        self.assertEqual(len(ITEMS),93)
         self.assertEqual(set(INDEX),{x[0] for x in CASES})
         for family in ("F02","F03","F04","F05","F06","F07"):
             self.assertEqual(Counter(i["stage"] for i in ITEMS if i["family"]==family),
-                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":7 if family=="F07" else 8 if family=="F06" else 3 if family=="F05" else 2,"T":3,"E":5}))
+                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":7 if family=="F07" else 8 if family=="F06" else 3 if family=="F05" else 2,"T":3,"E":6}))
     def test_public_fields(self):
         for item in ITEMS:
             with self.subTest(id=item["id"]):
@@ -148,7 +154,7 @@ for item,correct,wrong in CASES:
 class M1ReasoningTests(unittest.TestCase):
     def test_all_items_reasoning(self):
         # Independently specified correct option indices for the current 60 items.
-        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2,0,1,2,0,1,0,0,1,2,1,2,0,1,2,0,0,1,2,0,1,2)
+        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2,0,1,2,0,1,0,0,1,2,1,2,0,1,2,0,0,1,2,0,1,2,1,2,0,1,2,0)
         self.assertEqual(len(keys),len(CASES))
         for (item,correct,wrong),key in zip(CASES,keys):
             with self.subTest(item=item):
