@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "13aebc2ea1591e167c53b1bf8ac9be86eebed58b",
-  "last_observed_at": "2026-12-01T11:01:08Z",
+  "repo_head_sha": "1b73eb9d51f8a267cc82afcb58e47b2a06fa7090",
+  "last_observed_at": "2026-12-01T11:23:59Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -28,7 +28,7 @@
     "Banco C y T finito; inventario de reutilización y ADR pendientes.",
     "M1: los 11 ejercicios complementarios de clasificación/dominio, contenido numérico y residuo/factor/división sintética son formativos; verificar transferencia y evaluación autónoma inéditas de estos objetivos y reconciliar la estimación local antes del cierre. G-ACADEMIC y G-EMPIRICAL independientes.",
     "M5: G-A11Y-MANUAL plus color-contrast incomplete in each of seven organizers; no automatic violations. Human teacher/empirical review, lab ADR and full source/gate evidence not closed. No promotion to DONE_LOCAL or DONE_TECHNICAL.",
-    "M6: new contract, isolated-worker, SQLite, HTTP and Chromium regression pending same-version verification; semantic review of 120 items, manual accessibility, G-LAB decision and teacher/empirical review pending. F39/F40 graph contract restricted to affine pieces; no full coverage assertion."
+    "M6: CI checkpoint 55687de verified; new F42/reset regression still requires verification. Semantic review, manual contrast, G-LAB decision, teacher and empirical review pending. Affine graph scope restricted."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -102,9 +102,13 @@
     "M5 baseline e652a21: contract 46629302788 job 142579286239 597 OK; Chromium 46629302789 job 142579285943 58 OK incl. signed-rate regression; PG 46629302742 job 142579285884 5 OK; checkout 1a3aa17, logs inspected, not exact tree reconciliation. No gate promotion. F35 axe 26 passes, 1 incomplete color-contrast, no violations.",
     "M6 implemented initial eight-family scope F36-F43: 120 items (96 learning path, 24 E reserved), 32 subskills each two autonomous variants; exact bounded function kernel, isolated worker, SQLite route/tutor/cumulative exam, course HTTP/hub, eight organizers and graphical assessment stimuli F39/F40. Manifest 2838fdd: 43 objectives, 780 variants, 7 registered modules; M6 IN_PROGRESS. ADR 13aebc2. No new accepted competence asserted.",
     "Local direct check: byte-identical git blobs d92fbc48468a5fa8bb62dac70362987e2e28b2b1 (kernel) and 23588931ae7f90472719c7661b46fa1ce2989e9f (interval algebra); minimal Verdict shim and exact extracted q/vec/Limit helpers. 120 stored keys VERIFIED; 120 malformed and 120 length-limit cases not VERIFIED; 360 checks total. Not isolated-worker or full server/browser CI; bank fixture review is not semantic certification. Direct clone unavailable DNS; connector edits actual.",
-    "M6 CI f7bacd1: Chromium 46631305788 in progress, contracts 46631305860 queued, PG 46631305876 in progress last observed; newer graphical tests f4d5f4f contract 46632213579 and PG 46632213526 queued; latest ADR head 13aebc2ea1591e167c53b1bf8ac9be86eebed58b provider runs [{\"id\":46632345920,\"status\":\"queued\",\"conclusion\":null},{\"id\":46632346558,\"status\":\"queued\",\"conclusion\":null},{\"id\":46632345824,\"status\":\"queued\",\"conclusion\":null}]. No PASS for unverified new code."
+    "M6 CI f7bacd1: Chromium 46631305788 in progress, contracts 46631305860 queued, PG 46631305876 in progress last observed; newer graphical tests f4d5f4f contract 46632213579 and PG 46632213526 queued; latest ADR head 13aebc2ea1591e167c53b1bf8ac9be86eebed58b provider runs [{\"id\":46632345920,\"status\":\"queued\",\"conclusion\":null},{\"id\":46632346558,\"status\":\"queued\",\"conclusion\":null},{\"id\":46632345824,\"status\":\"queued\",\"conclusion\":null}]. No PASS for unverified new code.",
+    "M6 CI checkpoint 55687de, synthetic PR checkout ce55602: 603 contract tests 46632430248 job 142590145906; 59 Chromium 46632430245 job 142590146712; 5 F01 PG 46632430249 job 142590147115, all success; logs inspected. Merge diff 15 transversal STEM/workflow paths, no M6 curriculum code diff. All eight M6 axe 26–27 passes, one incomplete color-contrast each, zero violations. 120 bank keys, isolated-worker negative/fault tests, SQLite route/coverage, HTTP prerequisites and balanced store exam tested. No manual/teacher/empirical gate promotion.",
+    "M6 F42 correction 4fa8e650d74bdd83d83c4af3c4b8eb234f3a6b79: two full visible curves with vertex/domain/range, prediction reset to original control state across all eight organizers. Browser regression b1e32b8198d38f415238ab7ae5c05f86bb1df311. Provider runs [{\"id\":46635682565,\"status\":\"completed\",\"conclusion\":\"success\"},{\"id\":46635682522,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46635682619,\"status\":\"in_progress\",\"conclusion\":null}].",
+    "M7 proposal c969847fb1eba20d4db2814b518d50a2f7ad5167; receipt 1b73eb9d51f8a267cc82afcb58e47b2a06fa7090; SHA-256 4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06; F44–F51 candidates, no approval or implementation. Local source text selected pages inspected; PDF extraction limitations, visual cotejo pending. Nair 2010 institutional abstract opened; no causal efficacy claim.",
+    "Macro observer in contract job 142590145906: 43 registered objectives/routes, 780 variants from existing manifest, 10 proposed modules, denominator/accepted/remaining/percentage null; STEM pace MEASURE, matrix 5 IMPLEMENTADO/31 PARCIAL/2 PENDIENTE/2 NO_VERIFICADO. Not proof of curriculum acceptance. No new families or variants added this window."
   ],
-  "next_action": "Verify newest M6 CI including 120 bank keys, independent boundary cases, route recovery/coverage, eight-family cumulative exam, graph stimuli and browser organizers; repair any failures on current checkout. Complete local M6 acceptance and outstanding M0-M5 gates; then design M7 with exact approval. Macro 43 registered objectives and 780 variants, 7/10 proposed modules implemented/in progress; approved total competency denominator, accepted competency count and rate UNKNOWN. SQLite, deferred deployment and no costs preserved.",
+  "next_action": "Verify F42/reset regression on b1e32b8 or successor; repair remaining eligible M6 gaps and retain independent review. M7 exact revision approval required: APROBAR_DISEÑO 4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06, then implement F44–F51. 43 families, 780 variants, 7/10 proposed modules initiated; M7 eight candidates separate. Acceptance/rate UNKNOWN; SQLite and deployment deferral maintained.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
