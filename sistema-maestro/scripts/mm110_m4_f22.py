@@ -143,7 +143,7 @@ class Store(SessionStore):
             if not a.get("reviewed"):
                 solution,reason,*rest=a["submission"]
                 step=rest[0] if rest else None
-                r=assess(a["item"],solution,a["order"][reason])
+                r=assess(a["item"],solution,a["order"][reason],step)
                 i=self.index[a["item"]]
                 a["result"]={**r,"eligible_evidence":False,"expected":i["expected"],"feedback":i["feedback"]}
                 a["reviewed"]=True
