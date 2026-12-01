@@ -53,6 +53,7 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(state["M4"]["access"],"LOCKED")
         self.req("/api/f22/start",{},403)
         self.req("/api/f23/start",{},403)
+        self.req("/api/f24/start",{},403)
         a=self.req("/api/f22/tutor-start",{"stage":"A"})
         self.assertEqual(self.req("/api/mm110/status")["resume"],"/m4-f22")
         self.req("/api/f14/progress",expected=403)
@@ -201,12 +202,27 @@ class CourseTests(unittest.TestCase):
             i=M4_INDEX[a["id"]]; k=a["choices"].index(i["choices"][i["correct_reason"]])
             self.assertTrue(self.req("/api/f23/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})["accepted"])
         self.assertEqual(self.req("/api/mm110/status")["modules"]["M4"]["completed"],2)
+        self.assertTrue(self.req("/api/mm110/status")["modules"]["M4"]["family_ready"]["F24"])
         a=self.req("/api/f23/exam-start",{})
         p,q=AFFINE_FIXTURES[a["id"].removeprefix("m4-f23-")]
         i=M4_INDEX[a["id"]]; k=a["choices"].index(i["choices"][i["correct_reason"]])
         self.assertEqual(self.req("/api/f23/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k}),{"status":"RECORDED"})
         self.req("/api/f22/progress",expected=403)
         self.assertTrue(self.req("/api/f23/exam-finish",{"attempt_id":a["attempt_id"]})["accepted"])
+        from test_mm110_m4_f24 import answer as compound_answer
+        for _ in range(5):
+            a=self.req("/api/f24/start",{})
+            self.assertEqual(self.req("/api/mm110/status")["resume"],"/m4-f24")
+            self.req("/api/f23/progress",expected=403)
+            p,q,k=compound_answer(a)
+            self.assertTrue(self.req("/api/f24/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})["accepted"])
+        state=self.req("/api/mm110/status")["modules"]["M4"]
+        self.assertEqual((state["completed"],state["maximum"]),(3,7))
+        a=self.req("/api/f24/exam-start",{})
+        p,q,k=compound_answer(a)
+        self.assertEqual(self.req("/api/f24/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k}),{"status":"RECORDED"})
+        self.req("/api/f22/progress",expected=403)
+        self.assertTrue(self.req("/api/f24/exam-finish",{"attempt_id":a["attempt_id"]})["accepted"])
     def test_exam_barrier(self):
         self.req("/api/mm110/session",{},201)
         # Existing F01 exam is started by actual HTTP route.
