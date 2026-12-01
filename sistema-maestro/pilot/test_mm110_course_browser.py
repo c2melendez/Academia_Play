@@ -18,6 +18,8 @@ class CourseBrowser(unittest.TestCase):
                     page.goto(url)
                     expect(page.locator("#m1-state")).to_contain_text("Ruta bloqueada")
                     expect(page.locator("#m9-coverage")).to_contain_text("0 de 33 observadas")
+                    expect(page.locator("#m0-coverage")).to_contain_text("0 de 8 observadas")
+                    expect(page.locator("#m0-coverage")).to_contain_text("no equivale a certificación")
                     expect(page.locator("#m1-coverage")).to_contain_text("0 de 39 observadas")
                     expect(page.locator("#m1-coverage")).to_contain_text("no equivale a certificación")
                     expect(page.locator("#m2-coverage")).to_contain_text("0 de 38 observadas")

@@ -79,6 +79,10 @@ class CourseTests(unittest.TestCase):
             a=self.req("/api/f01/guided/start",{"item_id":item})
             self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":answer,"reason_choice":reason})["accepted"])
         self.assertTrue(self.req("/api/f01/progress")["access_granted"])
+        m0=self.req("/api/mm110/status")["modules"]["M0"]
+        self.assertEqual(8,m0["subskill_coverage"]["required"])
+        self.assertEqual(8,m0["subskill_coverage"]["observed"])
+        self.assertEqual(1,m0["subskill_coverage"]["fully_observed_families"])
         self.assertEqual(self.req("/api/mm110/status")["modules"]["M1"]["access"],"AVAILABLE")
         self.assertEqual(self.req("/api/mm110/status")["modules"]["M5"]["access"],"AVAILABLE")
         self.req("/api/f30/start",{},403)
@@ -350,6 +354,15 @@ class CourseTests(unittest.TestCase):
         token=next(c.value for c in self.jar if c.name=="mm110")
         u=self.server.course.m2.learner_for_token(token)
         state=self.req("/api/mm110/status")["modules"]
+        self.assertEqual(8,state["M0"]["subskill_coverage"]["required"])
+        self.assertEqual(0,state["M0"]["subskill_coverage"]["observed"])
+        self.assertEqual(0,state["M0"]["completed"])
+        a=self.req("/api/f01/guided/start",{"item_id":"f01-a-sign-positive"})
+        self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":"15","reason_choice":0})["accepted"])
+        state=self.req("/api/mm110/status")["modules"]
+        self.assertEqual(1,state["M0"]["subskill_coverage"]["observed"])
+        self.assertEqual(0,state["M0"]["completed"])
+        self.assertEqual("LOCKED",state["M1"]["access"])
         initial=state["M9"]["subskill_coverage"]
         self.assertEqual(33,initial["required"])
         self.assertEqual(0,initial["observed"])

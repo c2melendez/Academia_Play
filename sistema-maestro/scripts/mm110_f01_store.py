@@ -61,6 +61,9 @@ class Store:
     def snapshot(self, learner):
         return self._run(learner,lambda s:s.snapshot())
 
+    def diagnostic_coverage(self, learner):
+        return self._run(learner,lambda s:s.diagnostic_coverage())
+
     def guided_progress(self, learner):
         return self._run(learner,lambda s:s.guided_progress())
 

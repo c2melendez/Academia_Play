@@ -53,6 +53,38 @@ class Session:
         return deepcopy(self._state)
 
     @locked
+    def diagnostic_coverage(self):
+        """First-exposure observations of non-exam bank families, not mastery.
+
+        Foundation responses are intentionally outside mastery evidence.
+        Count them here only when independently correct and unassisted.
+        Never disclose exam items, answers, or results through this projection.
+        """
+        pool={key:item.family for key,item in INDEX.items()
+              if item.mode!="exam_preparation"}
+        required=set(pool.values())
+        observed=set()
+        exposed=set()
+        for attempt in self._attempts.values():
+            item_id=attempt["item"]
+            if item_id not in pool:
+                continue
+            if attempt.get("closed") or attempt.get("assisted"):
+                exposed.add(item_id)
+            result=attempt.get("assessment",{})
+            if (attempt.get("closed") is True and attempt.get("assisted") is False
+                    and result.get("assisted") is False
+                    and result.get("accepted") is True
+                    and result.get("oracle_status")=="VERIFIED"
+                    and result.get("previously_exposed") is False):
+                observed.add(pool[item_id])
+        unseen={family for key,family in pool.items() if key not in exposed}
+        return {"scope":"NON_EXAM_BANK_FIRST_EXPOSURE",
+                "required":sorted(required),"observed":sorted(observed),
+                "not_observed":sorted(required-observed),
+                "exhausted":sorted(required-observed-unseen)}
+
+    @locked
     def guided_progress(self):
         completed = {a["item"] for a in self._attempts.values()
                      if a.get("guided") and a.get("closed")

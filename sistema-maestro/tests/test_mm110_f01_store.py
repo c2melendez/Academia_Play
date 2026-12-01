@@ -19,6 +19,29 @@ class F01StoreTests(unittest.TestCase):
     def start(self,item="f01-route-expand",mode="learning_path"):
         return self.store.start(self.user,item,mode)["attempt_id"]
 
+    def test_diagnostic_coverage_first_exposure_and_isolation(self):
+        initial=self.store.diagnostic_coverage(self.user)
+        self.assertEqual(8,len(initial["required"]))
+        self.assertEqual([],initial["observed"])
+        key=self.start("f01-a-sign-positive")
+        self.assertTrue(self.store.submit(self.user,key,"15",0)["accepted"])
+        key=self.start("f01-a-fraction-negative")
+        self.store.request_hint(self.user,key,0)
+        self.assertTrue(self.store.submit(self.user,key,"-3/2",1)["accepted"])
+        key=self.start("f01-a-fraction-negative")
+        self.assertTrue(self.store.submit(self.user,key,"-3/2",1)["accepted"])
+        key=self.start("f01-b-group")
+        self.assertFalse(self.store.submit(self.user,key,"13",1)["accepted"])
+        key=self.start("f01-b-group")
+        self.assertTrue(self.store.submit(self.user,key,"28",1)["accepted"])
+        key=self.start("f01-exam-rational","exam_preparation")
+        self.assertEqual({"status":"RECORDED"},self.store.submit(self.user,key,"-6x+9",0))
+        report=Store(self.path).diagnostic_coverage(self.user)
+        self.assertEqual(["foundation-sign"],report["observed"])
+        self.assertEqual(["foundation-fraction","foundation-grouping"],report["exhausted"])
+        self.assertEqual([],Store(self.path).snapshot(self.user)["mastery_evidence"])
+        self.assertEqual([],Store(self.path).diagnostic_coverage("another")["observed"])
+
     def test_restart_retains_attempt(self):
         key=self.start()
         reopened=Store(self.path)

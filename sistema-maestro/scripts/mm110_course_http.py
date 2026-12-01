@@ -185,6 +185,7 @@ class Course:
         active=self.active_module(learner)
         if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else self.m4_resume(learner) if active=="M4" else self.m5_resume(learner) if active=="M5" else self.m6_resume(learner) if active=="M6" else self.m7_resume(learner) if active=="M7" else self.m8_resume(learner) if active=="M8" else self.m9_resume(learner) if active=="M9" else MODULE_PAGES[active]}
         f01=self.f01.snapshot(learner)
+        m0={"F01":{"subskill_coverage":self.f01.diagnostic_coverage(learner)}}
         m0_ready=bool(f01["access_grants"])
         m1={f:self.m1.reserved_progress(learner,f) for f in FAMILIES}
         m1_complete=all(v["status"]=="EVIDENCE_COLLECTED" and v["mastery"]=="MASTERED" for v in m1.values())
@@ -238,7 +239,7 @@ class Course:
             "authority":"LOCAL_PROGRESS_ONLY"}
         # Report subskill evidence separately from access grants and route mastery.
         # A missing coverage contract is unknown, not zero or full coverage.
-        for name,views in (("M1",m1),("M2",m2),("M3",m3),("M4",m4),("M5",m5),("M6",m6),("M7",m7),("M8",m8),("M9",m9)):
+        for name,views in (("M0",m0),("M1",m1),("M2",m2),("M3",m3),("M4",m4),("M5",m5),("M6",m6),("M7",m7),("M8",m8),("M9",m9)):
             data=[v.get("coverage",v.get("subskill_coverage")) for v in views.values()]
             known=[d for d in data if isinstance(d,dict) and "required" in d and "observed" in d]
             result["modules"][name]["subskill_coverage"]={
