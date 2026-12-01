@@ -137,6 +137,24 @@ def verify(op,stim,step,sol):
             return verdict(check(low,minimum) and check(high,maximum) and
                 parse(loc1)==(() if minimum is None else preimages(rr,minimum)) and
                 parse(loc2)==(() if maximum is None else preimages(rr,maximum)))
+        if op=="local_extremum":
+            rs,xs=stim.split("#");rr=graph(rs);x=q(xs);vv=values(rr,x)
+            if not vv:raise Limit("point outside domain")
+            v=next(iter(vv));minimum=maximum=True
+            # Relative-domain, non-strict local extrema. On each side only
+            # intervals accumulating at x matter; isolated points satisfy both.
+            for d,m,b in rr:
+                for i in d:
+                    left=(i.lo is None or i.lo<x) and (i.hi is None or i.hi>=x)
+                    right=(i.hi is None or i.hi>x) and (i.lo is None or i.lo<=x)
+                    for direction,present in ((-1,left),(1,right)):
+                        if not present:continue
+                        gap=m*x+b-v
+                        sign=gap if gap else direction*m
+                        if sign<0:minimum=False
+                        if sign>0:maximum=False
+            target="ambos" if minimum and maximum else "minimo" if minimum else "maximo" if maximum else "ninguno"
+            return verdict(q(p)==v and z==target)
         if op in ("generator","generator_match"):
             names={"x":"identidad","2":"constante_no_nula","abs(x)":"valor_absoluto","x^2":"cuadratica","x^3":"cubica","sqrt(x)":"raiz","1/x":"reciproca","0":"cero"}
             name=stim if op=="generator" else names.get(stim)
