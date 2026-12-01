@@ -29,7 +29,7 @@ class Handler(BaseHandler):
             elif self.path==prefix+"/tutor-start" and set(d)=={"stage"}:r=store.start(u,"tutor",d["stage"])
             elif self.path==prefix+"/exam-start" and not d:r=store.start(u,"exam")
             elif self.path==prefix+"/submit" and store.family=="F22" and set(d)=={"attempt_id","solution","reason"}:r=store.submit(u,d["attempt_id"],d["solution"],d["reason"])
-            elif self.path==prefix+"/submit" and store.family in ("F23","F24") and set(d)=={"attempt_id","solution","reason","step"}:r=store.submit(u,d["attempt_id"],d["solution"],d["reason"],d["step"])
+            elif self.path==prefix+"/submit" and store.family in ("F23","F24","F25") and set(d)=={"attempt_id","solution","reason","step"}:r=store.submit(u,d["attempt_id"],d["solution"],d["reason"],d["step"])
             elif self.path==prefix+"/exam-finish" and set(d)=={"attempt_id"}:r=store.finish_exam(u,d["attempt_id"])
             else:return self.send_data(404,{"error":"not found"})
             return self.send_data(200,r)
