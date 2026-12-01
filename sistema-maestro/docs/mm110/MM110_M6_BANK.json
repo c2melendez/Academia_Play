@@ -905,6 +905,48 @@
       "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
     },
     {
+      "id": "m6-f38-c2-5",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "discrete_domain",
+      "stimulus": "1|-1|3|0,1,2,3,4",
+      "expression": "sqrt(x−1)/(x−3), con x∈{0,1,2,3,4}.",
+      "prompt": "Escribe las entradas admisibles por el radical, luego el dominio final; usa listas separadas por comas o vacio.",
+      "choices": [
+        "Filtra las entradas del conjunto declarado; conserva las restricciones del radical y denominador.",
+        "El dominio discreto se convierte en un intervalo continuo.",
+        "El denominador puede valer cero si el radical también vale cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,2,3,4",
+        "1,2,4"
+      ],
+      "feedback": "Filtra las entradas del conjunto declarado; conserva las restricciones del radical y denominador."
+    },
+    {
+      "id": "m6-f38-c2-6",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "discrete_domain",
+      "stimulus": "-2|6|0|-2,0,2,4",
+      "expression": "sqrt(6−2x)/x, con x∈{-2,0,2,4}.",
+      "prompt": "Escribe las entradas admisibles por el radical, luego el dominio final; usa listas separadas por comas o vacio.",
+      "choices": [
+        "Filtra las entradas del conjunto declarado; conserva las restricciones del radical y denominador.",
+        "El dominio discreto se convierte en un intervalo continuo.",
+        "El denominador puede valer cero si el radical también vale cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2,0,2",
+        "-2,2"
+      ],
+      "feedback": "Filtra las entradas del conjunto declarado; conserva las restricciones del radical y denominador."
+    },
+    {
       "id": "m6-f39-a-1",
       "stage": "A",
       "family": "guided",
@@ -1176,6 +1218,48 @@
         "[-2,-2] union [2,3]"
       ],
       "feedback": "Proyecta todos los puntos sobre cada eje y conserva exactamente los extremos alcanzados."
+    },
+    {
+      "id": "m6-f39-c2-5",
+      "stage": "C2",
+      "family": "corte-vertical",
+      "subskill": "corte-vertical",
+      "operation": "graph_read",
+      "stimulus": "[-2,3]|1|2#0",
+      "expression": "y=x+2 en [-2,3]. Ceros e imagen de 0 (corte vertical).",
+      "prompt": "Escribe conjunto de ceros en intervalos; luego la imagen de la entrada pedida o fuera.",
+      "choices": [
+        "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio.",
+        "El cero es siempre el corte con el eje vertical.",
+        "Un punto abierto sí pertenece al gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-2,-2]",
+        "2"
+      ],
+      "feedback": "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio."
+    },
+    {
+      "id": "m6-f39-c2-6",
+      "stage": "C2",
+      "family": "corte-vertical",
+      "subskill": "corte-vertical",
+      "operation": "graph_read",
+      "stimulus": "(0,3]|-1|3#0",
+      "expression": "y=3−x en (0,3]. Ceros e imagen de 0 (si existe).",
+      "prompt": "Escribe conjunto de ceros en intervalos; luego la imagen de la entrada pedida o fuera.",
+      "choices": [
+        "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio.",
+        "El cero es siempre el corte con el eje vertical.",
+        "Un punto abierto sí pertenece al gráfico."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[3,3]",
+        "fuera"
+      ],
+      "feedback": "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio."
     },
     {
       "id": "m6-f40-a-1",
@@ -1493,6 +1577,48 @@
       "feedback": "El signo de la pendiente clasifica un tramo afín no degenerado."
     },
     {
+      "id": "m6-f40-c2-7",
+      "stage": "C2",
+      "family": "tramos",
+      "subskill": "tramos",
+      "operation": "variation_segments",
+      "stimulus": "[-3,0]|2|6;(0,2]|-1|6;[4,5]|0|3",
+      "expression": "y=2x+6 en [-3,0], y=6−x en (0,2], y=3 en [4,5]. Clasifica cada tramo.",
+      "prompt": "Escribe los intervalos de los tramos en orden, separados por ;. Luego creciente, decreciente o constante para cada tramo, separados por ;.",
+      "choices": [
+        "La pendiente de cada tramo determina su variación en ese tramo; no une huecos ni saltos.",
+        "El signo de la altura determina crecimiento.",
+        "Se usa la primera pendiente para todos los tramos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-3,0];(0,2];[4,5]",
+        "creciente;decreciente;constante"
+      ],
+      "feedback": "La pendiente de cada tramo determina su variación en ese tramo; no une huecos ni saltos."
+    },
+    {
+      "id": "m6-f40-c2-8",
+      "stage": "C2",
+      "family": "tramos",
+      "subskill": "tramos",
+      "operation": "variation_segments",
+      "stimulus": "[0,1)|0|4;[1,3]|1|0;(3,5]|-1|6",
+      "expression": "y=4 en [0,1), y=x en [1,3], y=6−x en (3,5]. Clasifica cada tramo.",
+      "prompt": "Escribe los intervalos de los tramos en orden, separados por ;. Luego creciente, decreciente o constante para cada tramo, separados por ;.",
+      "choices": [
+        "La pendiente de cada tramo determina su variación en ese tramo; no une huecos ni saltos.",
+        "El signo de la altura determina crecimiento.",
+        "Se usa la primera pendiente para todos los tramos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,1);[1,3];(3,5]",
+        "constante;creciente;decreciente"
+      ],
+      "feedback": "La pendiente de cada tramo determina su variación en ese tramo; no une huecos ni saltos."
+    },
+    {
       "id": "m6-f41-a-1",
       "stage": "A",
       "family": "guided",
@@ -1707,105 +1833,105 @@
       "stage": "T",
       "family": "transfer",
       "subskill": null,
-      "operation": "generator",
-      "stimulus": "reciproca",
-      "expression": "Determina conjuntos y paridad de la generatriz reciproca, f(x)=1/x.",
-      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "operation": "generator_restricted",
+      "stimulus": "cuadratica#[-1,3]",
+      "expression": "Un modelo f(x)=x² solo se admite en [-1,3].",
+      "prompt": "Escribe dominio;rango; separa ambos conjuntos con ;. Luego par, impar, ambas o ninguna.",
       "choices": [
-        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
-        "Toda función con potencia par es par sin revisar dominio.",
-        "Toda gráfica que pasa por el origen es impar."
+        "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad.",
+        "La paridad depende solo del exponente, aunque el dominio no sea simétrico.",
+        "El rango siempre es R si la expresión es polinómica."
       ],
       "correct_reason": 0,
       "expected": [
-        "(-inf,0) union (0,inf);(-inf,0) union (0,inf)",
-        "impar"
+        "[-1,3];[0,9]",
+        "ninguna"
       ],
-      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+      "feedback": "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad."
     },
     {
       "id": "m6-f41-t-2",
       "stage": "T",
       "family": "transfer",
       "subskill": null,
-      "operation": "generator",
-      "stimulus": "cero",
-      "expression": "Determina conjuntos y paridad de la generatriz cero, f(x)=0.",
-      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "operation": "generator_restricted",
+      "stimulus": "cero#[-1,1]",
+      "expression": "Un sensor entrega f(x)=0 para cualquier entrada del dominio [-1,1].",
+      "prompt": "Escribe dominio;rango; separa ambos conjuntos con ;. Luego par, impar, ambas o ninguna.",
       "choices": [
-        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
-        "Toda función con potencia par es par sin revisar dominio.",
-        "Toda gráfica que pasa por el origen es impar."
+        "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad.",
+        "La paridad depende solo del exponente, aunque el dominio no sea simétrico.",
+        "El rango siempre es R si la expresión es polinómica."
       ],
       "correct_reason": 0,
       "expected": [
-        "R;[0,0]",
+        "[-1,1];[0,0]",
         "ambas"
       ],
-      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+      "feedback": "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad."
     },
     {
       "id": "m6-f41-e-1",
       "stage": "E",
       "family": "exam",
       "subskill": null,
-      "operation": "generator",
-      "stimulus": "cuadratica",
-      "expression": "Determina conjuntos y paridad de la generatriz cuadratica, f(x)=x^2.",
-      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "operation": "generator_restricted",
+      "stimulus": "cuadratica#[-2,1)",
+      "expression": "f(x)=x² con dominio [-2,1).",
+      "prompt": "Escribe dominio;rango; separa ambos conjuntos con ;. Luego par, impar, ambas o ninguna.",
       "choices": [
-        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
-        "Toda función con potencia par es par sin revisar dominio.",
-        "Toda gráfica que pasa por el origen es impar."
+        "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad.",
+        "La paridad depende solo del exponente, aunque el dominio no sea simétrico.",
+        "El rango siempre es R si la expresión es polinómica."
       ],
       "correct_reason": 0,
       "expected": [
-        "R;[0,inf)",
-        "par"
+        "[-2,1);[0,4]",
+        "ninguna"
       ],
-      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+      "feedback": "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad."
     },
     {
       "id": "m6-f41-e-2",
       "stage": "E",
       "family": "exam",
       "subskill": null,
-      "operation": "generator",
-      "stimulus": "cubica",
-      "expression": "Determina conjuntos y paridad de la generatriz cubica, f(x)=x^3.",
-      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "operation": "generator_restricted",
+      "stimulus": "cubica#[-2,2]",
+      "expression": "f(x)=x³ con dominio [-2,2].",
+      "prompt": "Escribe dominio;rango; separa ambos conjuntos con ;. Luego par, impar, ambas o ninguna.",
       "choices": [
-        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
-        "Toda función con potencia par es par sin revisar dominio.",
-        "Toda gráfica que pasa por el origen es impar."
+        "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad.",
+        "La paridad depende solo del exponente, aunque el dominio no sea simétrico.",
+        "El rango siempre es R si la expresión es polinómica."
       ],
       "correct_reason": 0,
       "expected": [
-        "R;R",
+        "[-2,2];[-8,8]",
         "impar"
       ],
-      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+      "feedback": "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad."
     },
     {
       "id": "m6-f41-e-3",
       "stage": "E",
       "family": "exam",
       "subskill": null,
-      "operation": "generator",
-      "stimulus": "constante_no_nula",
-      "expression": "Determina conjuntos y paridad de la generatriz constante no nula, f(x)=2.",
-      "prompt": "Escribe dominio;rango en intervalos. Luego par, impar, ambas o ninguna.",
+      "operation": "generator_restricted",
+      "stimulus": "constante_no_nula#(0,3]",
+      "expression": "f(x)=2 con dominio (0,3].",
+      "prompt": "Escribe dominio;rango; separa ambos conjuntos con ;. Luego par, impar, ambas o ninguna.",
       "choices": [
-        "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x).",
-        "Toda función con potencia par es par sin revisar dominio.",
-        "Toda gráfica que pasa por el origen es impar."
+        "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad.",
+        "La paridad depende solo del exponente, aunque el dominio no sea simétrico.",
+        "El rango siempre es R si la expresión es polinómica."
       ],
       "correct_reason": 0,
       "expected": [
-        "R;[2,2]",
-        "par"
+        "(0,3];[2,2]",
+        "ninguna"
       ],
-      "feedback": "El dominio debe ser simétrico antes de comprobar f(-x)=f(x) o f(-x)=-f(x)."
+      "feedback": "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad."
     },
     {
       "id": "m6-f42-a-1",
@@ -2352,6 +2478,48 @@
         "0"
       ],
       "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+    },
+    {
+      "id": "m6-f43-c2-5",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "discrete_piecewise",
+      "stimulus": "[0,2]|0|4;(2,6]|1|2#0,2,4,6#3#piezas#L",
+      "expression": "L(n)=4 si 0≤n≤2, L(n)=n+2 si 2<n≤6; solo lotes {0,2,4,6} piezas. Consulta 3 piezas.",
+      "prompt": "Escribe las entradas declaradas separadas por comas|unidad de entrada|unidad de salida; luego el valor pedido o fuera.",
+      "choices": [
+        "Primero comprueba que la entrada pertenece al conjunto discreto y después aplica la regla válida.",
+        "Toda entrada dentro del intervalo envolvente es válida.",
+        "Se aplica siempre la primera regla."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,2,4,6|piezas|L",
+        "fuera"
+      ],
+      "feedback": "Primero comprueba que la entrada pertenece al conjunto discreto y después aplica la regla válida."
+    },
+    {
+      "id": "m6-f43-c2-6",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "discrete_piecewise",
+      "stimulus": "[1,3]|2|0;(3,5]|0|6#1,3,5#5#piezas#L",
+      "expression": "L(n)=2n si 1≤n≤3, L(n)=6 si 3<n≤5; solo {1,3,5} piezas. Consulta 5 piezas.",
+      "prompt": "Escribe las entradas declaradas separadas por comas|unidad de entrada|unidad de salida; luego el valor pedido o fuera.",
+      "choices": [
+        "Primero comprueba que la entrada pertenece al conjunto discreto y después aplica la regla válida.",
+        "Toda entrada dentro del intervalo envolvente es válida.",
+        "Se aplica siempre la primera regla."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,3,5|piezas|L",
+        "6"
+      ],
+      "feedback": "Primero comprueba que la entrada pertenece al conjunto discreto y después aplica la regla válida."
     }
   ]
 }
