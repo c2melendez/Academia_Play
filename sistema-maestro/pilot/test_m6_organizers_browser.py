@@ -75,7 +75,18 @@ class M6Browser(unittest.TestCase):
                             self.assertTrue(all(set(v)=={"x1","y1","x2","y2","lc","hc"} for v in a["graph_segments"]))
                         else:expect(page.locator("#assessment-graph")).to_be_hidden()
                         p,z,k=values(a)
-                        if n==42:
+                        if n==39:
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            for key,value in (("x1","0"),("y1","2"),("x2","3"),("y2","2")):page.locator("#learner-graph-"+key).fill(value)
+                            page.locator("#learner-graph-lc").select_option("open")
+                            page.locator("#learner-graph-hc").select_option("closed")
+                            expect(page.locator('[data-learner-mark="endpoint-open"]')).to_have_count(1)
+                            expect(page.locator('[data-learner-mark="endpoint-closed"]')).to_have_count(1)
+                            page.locator("#learner-graph-apply").click()
+                            expect(page.locator("#step")).to_have_value("(0,3]")
+                            expect(page.locator("#solution")).to_have_value("[2,2]")
+                            self.assertEqual((p,z),("(0,3]","[2,2]"))
+                        elif n==42:
                             expect(page.locator("#learner-graph")).to_be_visible()
                             expect(page.locator("#learner-graph-apply")).to_be_disabled()
                             for key,value in [["x","6"],["y","2"]]:page.locator("#learner-graph-"+key).fill(value)

@@ -89,7 +89,16 @@ class M7Browser(unittest.TestCase):
                             self.assertFalse({"expected","correct_reason","feedback","stimulus"}&set(a))
                         else:expect(page.locator("#assessment-graph")).to_be_hidden()
                         p,z,k=values(a)
-                        if n==44:
+                        if n==48:
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            for key,value in (("hole","2,1/3"),("pole","-1"),("zero","vacio"),("intercept","1")):page.locator("#learner-graph-"+key).fill(value)
+                            expect(page.locator('[data-learner-mark="open"]')).to_have_count(1)
+                            expect(page.locator('[data-learner-mark="vertical"]')).to_have_count(1)
+                            page.locator("#learner-graph-apply").click()
+                            expect(page.locator("#solution")).to_have_value("2,1/3|-1|vacio|1")
+                            self.assertEqual(z,"2,1/3|-1|vacio|1")
+                            page.locator("#step").fill(p)
+                        elif n==44:
                             expect(page.locator("#learner-graph")).to_be_visible()
                             expect(page.locator("#learner-graph-apply")).to_be_disabled()
                             for key,value in [["h","2"],["k","-3"],["axis","2"],["range","[-3,inf)"]]:page.locator("#learner-graph-"+key).fill(value)

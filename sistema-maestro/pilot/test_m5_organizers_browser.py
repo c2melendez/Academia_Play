@@ -107,7 +107,19 @@ class M5Organizers(unittest.TestCase):
                             page.locator("#next").click()
                             expect(page.locator("#tutor-a")).to_be_visible()
                             continue
-                        p,q,k=values(a);page.locator("#step").fill(p);page.locator("#solution").fill(q)
+                        p,q,k=values(a)
+                        if n==29:
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            page.locator("#learner-graph-x").fill("-2")
+                            page.locator("#learner-graph-y").fill("3")
+                            expect(page.locator('[data-learner-mark="point"]')).to_have_count(1)
+                            page.locator("#learner-graph-apply").click()
+                            expect(page.locator("#step")).to_have_value("-2,3")
+                            self.assertEqual(p,"-2,3")
+                        else:
+                            expect(page.locator("#learner-graph")).to_be_hidden()
+                            page.locator("#step").fill(p)
+                        page.locator("#solution").fill(q)
                         page.get_by_label(a["choices"][k],exact=True).check();page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
                         page.locator("#next").click();expect(page.locator("#tutor-a")).to_be_visible()

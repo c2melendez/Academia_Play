@@ -13,6 +13,8 @@ def render_pilot_page(name):
         if template.count(marker)!=1 or "</script" in script.lower():
             raise ValueError("invalid learner graph template")
         return template.replace(marker,script)
+    if name=="mm110_m5.html":
+        return add_learner_graph((PILOT/name).read_text(encoding="utf-8")).encode("utf-8")
     if name in ("mm110_m9.html","mm110_m9_exam.html"):
         template=(PILOT/name).read_text(encoding="utf-8")
         script=(PILOT/"mm110_m9_graph.js").read_text(encoding="utf-8")
