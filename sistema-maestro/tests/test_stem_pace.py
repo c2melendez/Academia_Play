@@ -8,9 +8,9 @@ from pace import summarize
 def window(day,before,after,repo="c2melendez/desafio-gramatical",**extra):
     return dict(line="ADM",scope="MAT-ARIT-01",repository=repo,criterion="PASS_SEMANTIC",
                 cohort_sha256="a"*64,mapping_sha256="b"*64,denominator=10,
-                before_sha="1"*40,after_sha="2"*40,source_kind="REVIEWED_LOCAL_LEDGER",
+                before_sha=f"{day:040x}",after_sha=f"{day+1:040x}",source_kind="REVIEWED_LOCAL_LEDGER",
                 evidence_ref="synthetic:fixture",
-                start=f"2026-11-{day:02d}T00:00:00Z",end=f"2026-11-{day:02d}T01:00:00Z",
+                start=f"2026-11-01T{day-1:02d}:00:00Z",end=f"2026-11-01T{day:02d}:00:00Z",
                 accepted_before=before,accepted_after=after,**extra)
 
 class PaceTest(unittest.TestCase):
@@ -55,6 +55,36 @@ class PaceTest(unittest.TestCase):
         a=window(1,[],["a"]);b=window(2,[],[])
         b["cohort_sha256"]="c"*64
         self.assertEqual(summarize({"windows":[a,b]})["members"][0]["decision"],"MEASURE")
+    def test_unobserved_interval_resets_stall_and_accepts_independent_snapshot(self):
+        a=window(1,[],[])
+        b=window(3,[],[])
+        r=summarize({"windows":[a,b]})["members"][0]
+        self.assertEqual(r["decision"],"MEASURE")
+        self.assertEqual(r["history_boundary"],"UNOBSERVED_INTERVAL")
+        self.assertEqual(r["comparable_windows"],1)
+        # IDs may legitimately change across a missing observation.
+        b["accepted_before"]=["x"]
+        b["accepted_after"]=["x"]
+        r=summarize({"windows":[a,b]})["members"][0]
+        self.assertEqual((r["accepted_count"],r["remaining_in_cohort"]),(1,9))
+        self.assertEqual(r["net"],0)
+
+    def test_gap_prevents_stale_baseline_but_retains_fresh_revocation(self):
+        rows=[window(1,[],["a","b"]),window(2,["a","b"],["a","b","c","d"]),
+              window(3,["a","b","c","d"],["a","b","c","d","e","f"])]
+        rows.append(window(5,["a","b","c","d","e","f"],["a","b","c","d","e"]))
+        r=summarize({"windows":rows})["members"][0]
+        self.assertIsNone(r["baseline"])
+        self.assertEqual(r["signals"],["REVOCATION"])
+        self.assertEqual(r["decision"],"DIAGNOSE")
+
+    def test_same_boundary_requires_same_checkout(self):
+        a=window(1,[],["a"])
+        b=window(2,["a"],["a","b"])
+        b["before_sha"]="f"*40
+        with self.assertRaisesRegex(ValueError,"contradictory boundary checkout"):
+            summarize({"windows":[a,b]})
+
     def test_completed_cohort_not_stalled(self):
         a=window(1,[],["a"]);a["denominator"]=1
         b=window(2,["a"],["a"]);b["denominator"]=1
