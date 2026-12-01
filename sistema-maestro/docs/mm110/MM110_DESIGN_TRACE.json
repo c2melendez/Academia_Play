@@ -1,0 +1,4242 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Projection of approved design to manifest/runtime/testing; not an acceptance ledger or gate authority. Exact clauses are anchors, not claims of fulfillment. No curricular PASS.",
+  "baseline_sha": "6fc5144123f9ec9f13827d7a64b97622ba11deb0",
+  "modules": [
+    {
+      "module_id": "M0",
+      "design_path": "sistema-maestro/docs/mm110/MM110_DISENO_PEDAGOGICO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_F01.json",
+      "approved_sha256": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
+      "design_blob": "6bf2c983be1e2673e279ede339358bdd83cc2740"
+    },
+    {
+      "module_id": "M1",
+      "design_path": "sistema-maestro/docs/mm110/MM110_M1_DISENO_PROPUESTO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_M1_PROPUESTA.json",
+      "approved_sha256": "bb8efaa1adb12a5181e9dbbc897c02f9ed6ba9e0b12608568fc63219a7c14f53",
+      "design_blob": "305faf877f9fb46ed6bdd2e2006006a784d8d965"
+    },
+    {
+      "module_id": "M2",
+      "design_path": "sistema-maestro/docs/mm110/MM110_M2_DISENO_PROPUESTO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_M2_PROPUESTA.json",
+      "approved_sha256": "7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a",
+      "design_blob": "03f43c144b3de0afd5545ca0eb79c3c802ec728e"
+    },
+    {
+      "module_id": "M3",
+      "design_path": "sistema-maestro/docs/mm110/MM110_M3_DISENO_PROPUESTO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_M3_PROPUESTA.json",
+      "approved_sha256": "d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38",
+      "design_blob": "0b9b43a36e5285399dcba828ab6934683c7378f9"
+    },
+    {
+      "module_id": "M4",
+      "design_path": "sistema-maestro/docs/mm110/MM110_M4_DISENO_PROPUESTO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_M4_PROPUESTA.json",
+      "approved_sha256": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+      "design_blob": "ee05a3865f2e64b80a67cdce971002775ea5e2af"
+    },
+    {
+      "module_id": "M5",
+      "design_path": "sistema-maestro/docs/mm110/MM110_M5_DISENO_PROPUESTO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_M5_PROPUESTA.json",
+      "approved_sha256": "b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563",
+      "design_blob": "e7ec1cedb094587cbcbed72f0571c5f2995471a8"
+    },
+    {
+      "module_id": "M6",
+      "design_path": "sistema-maestro/docs/mm110/MM110_M6_DISENO_PROPUESTO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_M6_PROPUESTA.json",
+      "approved_sha256": "bb3087529a71c3ff5085848170d56e0c81289cc90f251b7a783ec4f00a359ad8",
+      "design_blob": "a3e25cf928d62f428de5075e6e1f28602ffbda0e"
+    },
+    {
+      "module_id": "M7",
+      "design_path": "sistema-maestro/docs/mm110/MM110_M7_DISENO_PROPUESTO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_M7_PROPUESTA.json",
+      "approved_sha256": "4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06",
+      "design_blob": "9cec4827518bd5233061a22fb2dca2ec97e2f899"
+    },
+    {
+      "module_id": "M8",
+      "design_path": "sistema-maestro/docs/mm110/MM110_M8_DISENO_PROPUESTO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_M8_PROPUESTA.json",
+      "approved_sha256": "935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765",
+      "design_blob": "df790df4931a205706ab3ec2c15973f9181e4872"
+    },
+    {
+      "module_id": "M9",
+      "design_path": "sistema-maestro/docs/mm110/MM110_M9_DISENO_PROPUESTO.md",
+      "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_M9_PROPUESTA.json",
+      "approved_sha256": "b58fe6d2467013ea2aece28d4647daac7e29700f01dd4cacd9f018354ff28157",
+      "design_blob": "a041ff3594526af53a72430cca0134acbd25055d"
+    }
+  ],
+  "families": [
+    {
+      "module_id": "M0",
+      "objective_id": "mm110-f01",
+      "design_requirements": [
+        {
+          "line": 14,
+          "text": "M0 F01: diagnóstico, predicción, área positiva, distributividad formal, signos negativos, ayudas decrecientes, transferencia inversa y repaso. Oráculo independiente por coeficientes exactos sobre polinomios reales; entrada inválida REJECTED, fallo de cómputo INCONCLUSIVE. No usar muestreo como prueba de identidad. Ruta, Tutor y Examen con ítems separados. Acceso permanente y dominio variable; teclado y alternativa textual. Hipótesis: puente visual más práctica simbólica mejora transferencia; evaluar frente a ejemplo guiado. Evidencia disciplinar, comparación detallada, registry, pruebas y revisión exacta pendientes. No implementar M0 antes de APROBAR_DISEÑO y migración contractual."
+        },
+        {
+          "line": 18,
+          "text": "Target curricular: transformar expresiones polinómicas mediante propiedades de los reales (M1/C2); M0 F01 es el apoyo habilitante, no un resultado oficial independiente. Fuentes: Swokowski 13 p. 4 y Sullivan Algebra & Trigonometry 11 pp. 10,16; ver matriz. Dominio: polinomios en x con coeficientes racionales exactos, evaluados sobre R; sin divisiones por expresiones variables, funciones ni exponentes no enteros en este corte."
+        },
+        {
+          "line": 39,
+          "text": "Dominio provisional: dos familias distintas y transferencia sin ayuda, con evidencia VERIFIED y justificación suficiente. Acceso desbloqueado monotónico; dominio revisable; eventos idempotentes; no datos personales en repo. Ruta/Tutor/Lab/Examen comparten objetivo y oráculo, no ítems. Teclado, lector de pantalla, alternativa tabular y textual, diseño móvil; pruebas E2E, persistencia y revisión humana pendientes. No se inicia implementación curricular. Registry y decisión REUSE/EXTEND/CREATE pendientes de inspección."
+        },
+        {
+          "line": 45,
+          "text": "Grafo F01: F01-A (operaciones con signos y fracciones; diagnóstico de producto de dos racionales; remediación con recta y reglas; salida dos productos justificados) → F01-B (puente entre agrupación y distribución; predicción y explicación de dos productos; remediación con agrupación explícita) → F01-C (target M1/C2, expansión y factorización inversa; dos familias de evidencia sin ayuda reveladora) → F01-T (transferencia novedosa; construir y justificar expresiones equivalentes sin pistas). Evidencia de diseño E3; ninguna actividad implementada. Rúbrica: multiplicar cada término, conservar signos, justificar equivalencia general; no basta acertar por sustitución particular. Examen independiente. Las ayudas que revelan la regla o el procedimiento se registran como asistidas y no acreditan dominio autónomo. Los errores de formato no descuentan dominio; INCONCLUSIVE tampoco."
+        }
+      ],
+      "mathematical_contract": [],
+      "activity_id": "f01-distributivity",
+      "route_id": "mm110-f01-route",
+      "oracle_id": "mm110-poly-q-exact",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            23
+          ]
+        },
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            48,
+            54
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test-f01-oracle",
+          "test-f01-transfer",
+          "test-f01-progress",
+          "test-f01-accessibility",
+          "test_mm110_course",
+          "test_mm110_course_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M1",
+      "objective_id": "mm110-f02",
+      "design_requirements": [
+        {
+          "line": 13,
+          "text": "| F02 Estructura | Potencias enteras no negativas; identificar coeficiente | Tarjetas de términos y tabla exponente-coeficiente | Clasificar, reducir antes de determinar grado, distinguir polinomio cero de constante no nula | Inferir grado tras cancelación en un modelo |"
+        },
+        {
+          "line": 66,
+          "text": "| F02 | Tarjetas de coeficientes por grado | Detectar grado falso tras cancelación | Reducir y justificar grado en texto |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 40,
+          "text": "- F02: distinguir expresión polinómica de expresión racional no polinómica; grado después de reducción; cero sin grado definido."
+        }
+      ],
+      "activity_id": "m1-f02-pilot",
+      "route_id": "mm110-f02-route",
+      "oracle_id": "mm110-m1-poly-q",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            837
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m1_bank",
+          "test_mm110_m1_reserved",
+          "test_mm110_m1_store",
+          "test_m1_browser",
+          "test_mm110_manifest",
+          "test_mm110_course",
+          "test_mm110_course_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M1",
+      "objective_id": "mm110-f03",
+      "design_requirements": [
+        {
+          "line": 14,
+          "text": "| F03 Suma/resta | Signos y términos semejantes | Columnas por exponente con alternativa lineal | Sumas, resta con paréntesis, términos ausentes y cancelación | Diferencia de dos modelos polinómicos y justificación |"
+        },
+        {
+          "line": 67,
+          "text": "| F03 | Columnas alineadas por exponentes | Reparar resta con signo exterior | Operación escrita y comprobación de coeficientes |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 41,
+          "text": "- F03: sumar/restar por coeficientes, conservar términos ausentes y comprobar cancelaciones."
+        }
+      ],
+      "activity_id": "m1-f03-pilot",
+      "route_id": "mm110-f03-route",
+      "oracle_id": "mm110-m1-poly-q",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            838
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m1_bank",
+          "test_mm110_m1_reserved",
+          "test_mm110_m1_store",
+          "test_m1_browser",
+          "test_mm110_manifest",
+          "test_mm110_course",
+          "test_mm110_course_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M1",
+      "objective_id": "mm110-f04",
+      "design_requirements": [
+        {
+          "line": 15,
+          "text": "| F04 Multiplicación | Distributividad F01 y ley de exponentes | Cuadrícula de productos parciales, tabla accesible | Monomio por polinomio, binomios, polinomios con signos y fracciones | Modelo de área con lados polinómicos y restricciones físicas explícitas |"
+        },
+        {
+          "line": 68,
+          "text": "| F04 | Cuadrícula de productos parciales | Identificar producto omitido | Distribución simbólica con retiro de ayuda |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 42,
+          "text": "- F04: productos de monomios y polinomios, signos y coeficientes racionales; reducción de productos parciales."
+        }
+      ],
+      "activity_id": "m1-f04-pilot",
+      "route_id": "mm110-f04-route",
+      "oracle_id": "mm110-m1-poly-q",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            838
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m1_bank",
+          "test_mm110_m1_reserved",
+          "test_mm110_m1_store",
+          "test_m1_browser",
+          "test_mm110_manifest",
+          "test_mm110_course",
+          "test_mm110_course_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M1",
+      "objective_id": "mm110-f05",
+      "design_requirements": [
+        {
+          "line": 16,
+          "text": "| F05 Productos notables | Multiplicar binomios | Descomposición de áreas positivas, tabla y derivación simbólica | Cuadrado, conjugados, cubo; reparación de fórmulas falsas | Seleccionar identidad para simplificar una expresión nueva |"
+        },
+        {
+          "line": 69,
+          "text": "| F05 | Descomposición de áreas con lados positivos | Refutar identidad falsa | Derivación algebraica y elección de identidad |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 43,
+          "text": "- F05: cuadrados y cubos de binomios y producto de conjugados; distinguir fórmulas falsas mediante expansión exacta."
+        }
+      ],
+      "activity_id": "m1-f05-pilot",
+      "route_id": "mm110-f05-route",
+      "oracle_id": "mm110-m1-poly-q",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            839
+          ]
+        },
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            81,
+            82
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m1_bank",
+          "test_mm110_m1_reserved",
+          "test_mm110_m1_store",
+          "test_m1_browser",
+          "test_mm110_manifest",
+          "test_mm110_course",
+          "test_mm110_course_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M1",
+      "objective_id": "mm110-f06",
+      "design_requirements": [
+        {
+          "line": 17,
+          "text": "| F06 Factorización | Factor común e inversión | Agrupar términos y construir rectángulos; alternativa algebraica | Factor común, agrupación, diferencia de cuadrados, trinomios sobre Q; distinguir equivalencia de forma factorizada | Recuperar dimensiones a partir de un área, cuando el contexto lo permita |"
+        },
+        {
+          "line": 70,
+          "text": "| F06 | Agrupación de términos y rectángulos válidos | Distinguir factor común de factorización parcial | Factorizar y comprobar mediante expansión |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 44,
+          "text": "- F06: factor común, agrupación, diferencia de cuadrados, trinomio cuadrado perfecto, trinomios con coeficiente principal no unitario y suma/diferencia de cubos. Exigir forma y equivalencia; no confundir factorización parcial con irreducibilidad."
+        }
+      ],
+      "activity_id": "m1-f06-pilot",
+      "route_id": "mm110-f06-route",
+      "oracle_id": "mm110-m1-poly-q",
+      "source_refs": [
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            87,
+            88
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m1_bank",
+          "test_mm110_m1_reserved",
+          "test_mm110_m1_store",
+          "test_m1_browser",
+          "test_mm110_manifest",
+          "test_mm110_course",
+          "test_mm110_course_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M1",
+      "objective_id": "mm110-f07",
+      "design_requirements": [
+        {
+          "line": 18,
+          "text": "| F07 División | Operaciones F03/F04, divisor no nulo | Tabla de división larga y sintética con pasos escritos | Cociente y residuo, divisor lineal, teorema del residuo y factor | Reconstruir dividendo y detectar residuo incompatible |"
+        },
+        {
+          "line": 71,
+          "text": "| F07 | Tabla de división larga/sintética paso a paso | Detectar residuo de grado inválido | División escrita y reconstrucción del dividendo |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 45,
+          "text": "- F07: división larga con divisores lineales y de grado superior, división sintética para x-a, residuo y factor; verificar identidad y grado del residuo, incluido residuo cero. No admitir divisor cero."
+        }
+      ],
+      "activity_id": "m1-f07-pilot",
+      "route_id": "mm110-f07-route",
+      "oracle_id": "mm110-m1-poly-q",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            153,
+            154,
+            156,
+            157
+          ]
+        },
+        {
+          "source_id": "sullivan-11",
+          "pages": [
+            82,
+            83,
+            84
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m1_bank",
+          "test_mm110_m1_reserved",
+          "test_mm110_m1_store",
+          "test_m1_browser",
+          "test_mm110_manifest",
+          "test_mm110_course",
+          "test_mm110_course_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M2",
+      "objective_id": "mm110-f08",
+      "design_requirements": [
+        {
+          "line": 18,
+          "text": "| F08 Dominio racional | Dividir por cero y raíces de factores | Recta con puntos excluidos y tabla textual | Determinar dominio original; distinguir identidad formal de igualdad de funciones | Detectar un punto perdido al simplificar un modelo |"
+        },
+        {
+          "line": 29,
+          "text": "| F08 | Recta con exclusiones | Comparar dos dominios y refutar cancelación | Resolver factores nulos y escribir conjunto |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 48,
+          "text": "- F08: (x-6)/(x-6) vale 1 solo si x distinto de 6; responder 1 sin exclusión no demuestra equivalencia de funciones."
+        }
+      ],
+      "activity_id": "m2-f08-pilot",
+      "route_id": "mm110-f08-route",
+      "oracle_id": "mm110-m2-rational-q",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            849,
+            850
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m2_rational",
+          "test_mm110_m2_f08",
+          "test_mm110_m2_f09",
+          "test_m2_f08_browser",
+          "test_mm110_m2_f10_f11",
+          "test_m2_f10_f11_browser",
+          "test_mm110_m2_f12_f13",
+          "test_m2_f12_f13_browser",
+          "test_mm110_m2_cumulative",
+          "test_m2_cumulative_browser",
+          "test_mm110_course",
+          "test_mm110_course_browser",
+          "test_mm110_m2_coverage",
+          "test_m2_coverage_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M2",
+      "objective_id": "mm110-f09",
+      "design_requirements": [
+        {
+          "line": 19,
+          "text": "| F09 Reducción, producto y cociente | Factorización F06 y reciprocidad | Fichas de factores numerador/denominador, no cancelación de términos | Factorizar y cancelar factores no nulos, multiplicar y dividir; conservar exclusiones y ceros del divisor | Comparar dos expresiones simplificadas que difieren en dominio |"
+        },
+        {
+          "line": 30,
+          "text": "| F09 | Fichas de factores | Identificar cancelación de sumandos o ceros del divisor | Factorización simbólica y restricciones |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 49,
+          "text": "- F09: ((x+4)/(x-3))/((x+4)/(x+2)) = (x+2)/(x-3), con exclusiones -4, -2, 3. Rechazar pérdida de exclusiones o inversión incorrecta."
+        }
+      ],
+      "activity_id": "m2-f09-pilot",
+      "route_id": "mm110-f09-route",
+      "oracle_id": "mm110-m2-rational-q",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            849,
+            850,
+            851
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m2_rational",
+          "test_mm110_m2_f08",
+          "test_mm110_m2_f09",
+          "test_m2_f08_browser",
+          "test_mm110_m2_f10_f11",
+          "test_m2_f10_f11_browser",
+          "test_mm110_m2_f12_f13",
+          "test_m2_f12_f13_browser",
+          "test_mm110_m2_cumulative",
+          "test_m2_cumulative_browser",
+          "test_mm110_course",
+          "test_mm110_course_browser",
+          "test_mm110_m2_coverage",
+          "test_m2_coverage_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M2",
+      "objective_id": "mm110-f10",
+      "design_requirements": [
+        {
+          "line": 20,
+          "text": "| F10 Suma y resta | Fracciones y signos F03 | Tabla de factores y exponentes máximos para denominador común | MCD, numeradores equivalentes, resta distribuida y reducción | Combinar tasas racionales justificando restricciones |"
+        },
+        {
+          "line": 31,
+          "text": "| F10 | Tabla de multiplicidades | Comparar MCD con producto de denominadores | Algoritmo algebraico con pasos retirados |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 50,
+          "text": "- F10: 2/(x-4)-1/(x+1) = (x+6)/((x-4)(x+1)), x distinto de 4 y -1. Comprobar ambos coeficientes y signos."
+        }
+      ],
+      "activity_id": "m2-f10-pilot",
+      "route_id": "mm110-f10-route",
+      "oracle_id": "mm110-m2-rational-q",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            851,
+            852
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m2_rational",
+          "test_mm110_m2_f08",
+          "test_mm110_m2_f09",
+          "test_m2_f08_browser",
+          "test_mm110_m2_f10_f11",
+          "test_m2_f10_f11_browser",
+          "test_mm110_m2_f12_f13",
+          "test_m2_f12_f13_browser",
+          "test_mm110_m2_cumulative",
+          "test_m2_cumulative_browser",
+          "test_mm110_course",
+          "test_mm110_course_browser",
+          "test_mm110_m2_coverage",
+          "test_m2_coverage_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M2",
+      "objective_id": "mm110-f11",
+      "design_requirements": [
+        {
+          "line": 21,
+          "text": "| F11 Fracciones complejas | Cociente de fracciones, F08–F10 | Árbol de subexpresiones y tabla de restricciones | Reducir numerador y denominador, invertir solo divisor no nulo; estrategia alternativa MCD | Simplificar un cociente compuesto y detectar exclusiones internas |"
+        },
+        {
+          "line": 32,
+          "text": "| F11 | Árbol de cocientes | Comparar simplificación interior con multiplicar por MCD | Secuencia escrita con registro de exclusiones |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 51,
+          "text": "- F11: (1+2/x)/(1-3/x)=(x+2)/(x-3), x distinto de 0 y 3; excluir también el cero del divisor externo."
+        }
+      ],
+      "activity_id": "m2-f11-pilot",
+      "route_id": "mm110-f11-route",
+      "oracle_id": "mm110-m2-rational-q",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            853
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m2_rational",
+          "test_mm110_m2_f08",
+          "test_mm110_m2_f09",
+          "test_m2_f08_browser",
+          "test_mm110_m2_f10_f11",
+          "test_m2_f10_f11_browser",
+          "test_mm110_m2_f12_f13",
+          "test_m2_f12_f13_browser",
+          "test_mm110_m2_cumulative",
+          "test_m2_cumulative_browser",
+          "test_mm110_course",
+          "test_mm110_course_browser",
+          "test_mm110_m2_coverage",
+          "test_m2_coverage_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M2",
+      "objective_id": "mm110-f12",
+      "design_requirements": [
+        {
+          "line": 22,
+          "text": "| F12 Exponentes racionales y radicales | Potencias, paridad, valor absoluto y raíz principal | Tabla radicando/índice/signo, recta real | Convertir potencias y radicales; extraer factores, radicales semejantes; identificar casos no reales y restricciones | Refutar una simplificación incorrecta para x negativo |"
+        },
+        {
+          "line": 33,
+          "text": "| F12 | Tabla de paridad y signos | Contraejemplo de raíz de cuadrado o suma | Simplificación exacta por factorización |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 52,
+          "text": "- F12: raíz cuadrada de (x-8)^2=|x-8| en R; el signo de x-8 no se puede omitir. Raíz cúbica de -216=-6. Ejemplos independientes, no copiados."
+        }
+      ],
+      "activity_id": "m2-f12-pilot",
+      "route_id": "mm110-f12-route",
+      "oracle_id": "mm110-m2-radical-exact",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            828,
+            829,
+            830,
+            831,
+            832,
+            833
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            40,
+            41,
+            42,
+            43,
+            44
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m2_rational",
+          "test_mm110_m2_f08",
+          "test_mm110_m2_f09",
+          "test_m2_f08_browser",
+          "test_mm110_m2_f10_f11",
+          "test_m2_f10_f11_browser",
+          "test_mm110_m2_f12_f13",
+          "test_m2_f12_f13_browser",
+          "test_mm110_m2_cumulative",
+          "test_m2_cumulative_browser",
+          "test_mm110_course",
+          "test_mm110_course_browser",
+          "test_mm110_m2_coverage",
+          "test_m2_coverage_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M2",
+      "objective_id": "mm110-f13",
+      "design_requirements": [
+        {
+          "line": 23,
+          "text": "| F13 Racionalización | Conjugados F05, radicales F12 | Productos cruzados y tabla de diferencia de cuadrados | Racionalizar denominador monomial o binomial con radicales numéricos exactos; conservar equivalencia | Elegir y justificar conjugado, verificar forma y valor sin aproximación |"
+        },
+        {
+          "line": 34,
+          "text": "| F13 | Tabla de conjugados | Detectar multiplicación por un factor nulo o por solo el numerador | Derivación simbólica y comprobación exacta |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 53,
+          "text": "- F13: 2/(sqrt(7)+1)=(sqrt(7)-1)/3; comprobar denominador racional y equivalencia exacta."
+        }
+      ],
+      "activity_id": "m2-f13-pilot",
+      "route_id": "mm110-f13-route",
+      "oracle_id": "mm110-m2-radical-exact",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            831,
+            832
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            42,
+            43
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m2_rational",
+          "test_mm110_m2_f08",
+          "test_mm110_m2_f09",
+          "test_m2_f08_browser",
+          "test_mm110_m2_f10_f11",
+          "test_m2_f10_f11_browser",
+          "test_mm110_m2_f12_f13",
+          "test_m2_f12_f13_browser",
+          "test_mm110_m2_cumulative",
+          "test_m2_cumulative_browser",
+          "test_mm110_course",
+          "test_mm110_course_browser",
+          "test_mm110_m2_coverage",
+          "test_m2_coverage_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M3",
+      "objective_id": "mm110-f14",
+      "design_requirements": [
+        {
+          "line": 18,
+          "text": "| F14 Ecuaciones lineales y equivalencia | F01/F03; igualdad y operaciones reversibles | Balanza algebraica con ambos miembros | Detectar división nula y distinguir identidad, contradicción y solución única | Resolver y verificar ambos miembros |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 32,
+          "text": "- F14: ecuaciones afines en una variable sobre R, coeficientes racionales; resolver ax+b=0 y separar a=0,b=0 (R) de a=0,b distinto de 0 (vacío). Verificar equivalencia de pasos admitidos y resultado."
+        }
+      ],
+      "activity_id": "m3-f14-pilot",
+      "route_id": "mm110-f14-route",
+      "oracle_id": "mm110-m3-linear-exact",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            859,
+            860,
+            861
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            75,
+            76,
+            77,
+            78,
+            79,
+            80
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m3_f14",
+          "test_m3_f14_browser",
+          "test_mm110_m3_f15_f16",
+          "test_m3_f15_f16_browser",
+          "test_mm110_m3_f17_f18",
+          "test_m3_f17_f18_browser",
+          "test_mm110_m3_f19_f20",
+          "test_m3_f19_f20_browser",
+          "test_mm110_m3_f21",
+          "test_m3_f21_browser",
+          "test_mm110_m3_cumulative",
+          "test_m3_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M3",
+      "objective_id": "mm110-f15",
+      "design_requirements": [
+        {
+          "line": 19,
+          "text": "| F15 Cuadráticas por factorización y raíz | F05/F06/F12; producto cero y dos signos | Tarjetas de factores y recta de raíces | Comparar extracción de raíz con pérdida del signo negativo | Resolver por factorización o extracción y sustituir |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 33,
+          "text": "- F15/F16: cuadráticas con coeficientes racionales, discriminante exacto; D<0 vacío en R, D=0 una raíz, D>0 dos raíces reales exactas, racionales o a+b*sqrt(d) con d entero positivo libre de cuadrados. No aceptar aproximaciones como igualdad. Verificar conjunto completo, no solo candidatos individuales. Pedir método cuando sea objetivo y comprobar evidencia de ese método; no inferirlo del resultado."
+        }
+      ],
+      "activity_id": "m3-f15-pilot",
+      "route_id": "mm110-f15-route",
+      "oracle_id": "mm110-m3-quadratic-exact",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            862,
+            863,
+            864,
+            865
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m3_f14",
+          "test_m3_f14_browser",
+          "test_mm110_m3_f15_f16",
+          "test_m3_f15_f16_browser",
+          "test_mm110_m3_f17_f18",
+          "test_m3_f17_f18_browser",
+          "test_mm110_m3_f19_f20",
+          "test_m3_f19_f20_browser",
+          "test_mm110_m3_f21",
+          "test_m3_f21_browser",
+          "test_mm110_m3_cumulative",
+          "test_m3_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M3",
+      "objective_id": "mm110-f16",
+      "design_requirements": [
+        {
+          "line": 20,
+          "text": "| F16 Completar cuadrado y fórmula | F05/F12; mitad del coeficiente, discriminante | Cuadrado de área para completar | Reparar signo del discriminante y comparar métodos | Derivar fórmula, clasificar y resolver exacto |"
+        }
+      ],
+      "mathematical_contract": [],
+      "activity_id": "m3-f16-pilot",
+      "route_id": "mm110-f16-route",
+      "oracle_id": "mm110-m3-quadratic-exact",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            862,
+            863,
+            864,
+            865
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m3_f14",
+          "test_m3_f14_browser",
+          "test_mm110_m3_f15_f16",
+          "test_m3_f15_f16_browser",
+          "test_mm110_m3_f17_f18",
+          "test_m3_f17_f18_browser",
+          "test_mm110_m3_f19_f20",
+          "test_m3_f19_f20_browser",
+          "test_mm110_m3_f21",
+          "test_m3_f21_browser",
+          "test_mm110_m3_cumulative",
+          "test_m3_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M3",
+      "objective_id": "mm110-f17",
+      "design_requirements": [
+        {
+          "line": 21,
+          "text": "| F17 Ecuaciones racionales | F08–F11; MCD y restricciones | Tabla de exclusiones y eliminación de denominadores | Detectar candidato excluido o identidad restringida | Multiplicar por MCD no nulo y verificar original |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 34,
+          "text": "- F17: dominio de ambas expresiones racionales, diferencia en Q[x], conjunto solución de numerador compatible con exclusiones; identidad restringida representa R menos conjunto finito. Primer corte denominadores totalmente factorizables en lineales racionales, numerador grado <=2 o factorización exacta comprobable. Sin demostración de totalidad de raíces, INCONCLUSIVE."
+        }
+      ],
+      "activity_id": "m3-f17-pilot",
+      "route_id": "mm110-f17-route",
+      "oracle_id": "mm110-m3-rational-equation",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            861
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m3_f14",
+          "test_m3_f14_browser",
+          "test_mm110_m3_f15_f16",
+          "test_m3_f15_f16_browser",
+          "test_mm110_m3_f17_f18",
+          "test_m3_f17_f18_browser",
+          "test_mm110_m3_f19_f20",
+          "test_m3_f19_f20_browser",
+          "test_mm110_m3_f21",
+          "test_m3_f21_browser",
+          "test_mm110_m3_cumulative",
+          "test_m3_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M3",
+      "objective_id": "mm110-f18",
+      "design_requirements": [
+        {
+          "line": 22,
+          "text": "| F18 Polinomiales de grado superior y reducibles | F06/F07/F15; producto cero y sustitución u=x² | Árbol de factores, sustitución y retorno | Detectar raíz perdida al dividir por x; descartar u negativo | Factorizar, resolver factores y comprobar conjunto |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 35,
+          "text": "- F18: polinomios acotados con factorización completa en factores lineales racionales o cuadráticos exactos; bicuadráticas mediante u=x² con raíces u racionales y u>=0. Cero como raíz si corresponde, multiplicidad no duplica respuesta. Fuera de alcance raíces de grado arbitrario y radicales anidados."
+        }
+      ],
+      "activity_id": "m3-f18-pilot",
+      "route_id": "mm110-f18-route",
+      "oracle_id": "mm110-m3-higher-equation",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            866
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m3_f14",
+          "test_m3_f14_browser",
+          "test_mm110_m3_f15_f16",
+          "test_m3_f15_f16_browser",
+          "test_mm110_m3_f17_f18",
+          "test_m3_f17_f18_browser",
+          "test_mm110_m3_f19_f20",
+          "test_m3_f19_f20_browser",
+          "test_mm110_m3_f21",
+          "test_m3_f21_browser",
+          "test_mm110_m3_cumulative",
+          "test_m3_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M3",
+      "objective_id": "mm110-f19",
+      "design_requirements": [
+        {
+          "line": 23,
+          "text": "| F19 Ecuaciones radicales | F12; raíz principal y signo del otro miembro | Árbol de candidatos y filtro de dominio/signo | Comparar original con cuadrado; rechazar solución extraña | Aislar raíz, elevar al cuadrado, verificar |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 36,
+          "text": "- F19: sqrt(P(x))=Q(x), P de grado <=2 y Q afín; resolver P−Q²=0, comprobar P>=0 y Q>=0 exactamente, incluyendo candidato extráneo. Primer corte candidatos racionales, identidad tras cuadrar con condiciones no resueltas INCONCLUSIVE. No afirmar cubrir dos radicales ni índices generales."
+        }
+      ],
+      "activity_id": "m3-f19-pilot",
+      "route_id": "mm110-f19-route",
+      "oracle_id": "mm110-m3-radical-equation",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            867
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            115,
+            116
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m3_f14",
+          "test_m3_f14_browser",
+          "test_mm110_m3_f15_f16",
+          "test_m3_f15_f16_browser",
+          "test_mm110_m3_f17_f18",
+          "test_m3_f17_f18_browser",
+          "test_mm110_m3_f19_f20",
+          "test_m3_f19_f20_browser",
+          "test_mm110_m3_f21",
+          "test_m3_f21_browser",
+          "test_mm110_m3_cumulative",
+          "test_m3_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M3",
+      "objective_id": "mm110-f20",
+      "design_requirements": [
+        {
+          "line": 24,
+          "text": "| F20 Ecuaciones de valor absoluto | F12; distancia no negativa | Recta de distancias al centro | Refutar rama omitida o distancia negativa | Resolver dos ramas, caso cero y caso imposible |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 37,
+          "text": "- F20: abs(ax+b)=c racional, a no nulo; c negativo vacío, cero una raíz, positivo dos ramas. Casos constantes explícitos o INCONCLUSIVE si no implementados."
+        }
+      ],
+      "activity_id": "m3-f20-pilot",
+      "route_id": "mm110-f20-route",
+      "oracle_id": "mm110-m3-absolute-equation",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            868
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            114
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m3_f14",
+          "test_m3_f14_browser",
+          "test_mm110_m3_f15_f16",
+          "test_m3_f15_f16_browser",
+          "test_mm110_m3_f17_f18",
+          "test_m3_f17_f18_browser",
+          "test_mm110_m3_f19_f20",
+          "test_m3_f19_f20_browser",
+          "test_mm110_m3_f21",
+          "test_m3_f21_browser",
+          "test_mm110_m3_cumulative",
+          "test_m3_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M3",
+      "objective_id": "mm110-f21",
+      "design_requirements": [
+        {
+          "line": 25,
+          "text": "| F21 Aplicaciones y modelación | F14–F20; unidades y restricciones físicas | Tabla de cantidades y modelo con parámetro editable | Comparar ecuación correcta con modelo dimensionalmente inválido | Definir incógnita, plantear, resolver, filtrar e interpretar |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 38,
+          "text": "- F21: modelo lineal/cuadrático de una variable, parámetros racionales, dominio contextual declarado, unidades compatibles y solución exacta. El oráculo no infiere unidades ni ecuación de texto libre: validar campos estructurados y comprobar modelo y solución contra una especificación independiente."
+        }
+      ],
+      "activity_id": "m3-f21-pilot",
+      "route_id": "mm110-f21-route",
+      "oracle_id": "mm110-m3-context-model",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            83,
+            84,
+            85
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m3_f14",
+          "test_m3_f14_browser",
+          "test_mm110_m3_f15_f16",
+          "test_m3_f15_f16_browser",
+          "test_mm110_m3_f17_f18",
+          "test_m3_f17_f18_browser",
+          "test_mm110_m3_f19_f20",
+          "test_m3_f19_f20_browser",
+          "test_mm110_m3_f21",
+          "test_m3_f21_browser",
+          "test_mm110_m3_cumulative",
+          "test_m3_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M4",
+      "objective_id": "mm110-f22",
+      "design_requirements": [
+        {
+          "line": 16,
+          "text": "| F22 Orden, intervalos y conjuntos | F01/F20; punto, extremo, unión e intersección | Recta con puntos abiertos/cerrados y dos intervalos | Detectar extremo mal incluido o unir en vez de intersectar | Traducir notaciones y calcular conjuntos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 30,
+          "text": "- F22: normalización de intervalos, unión e intersección, complemento relativo a R y equivalencia de notación. Verificar apertura/cierre de puntos exactos, incluyendo conjuntos unitarios y vacío."
+        }
+      ],
+      "activity_id": "m4-f22-pilot",
+      "route_id": "mm110-f22-route",
+      "oracle_id": "mm110-m4-interval-set",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            873,
+            874
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            122,
+            123
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m4_f22",
+          "test_m4_f22_browser",
+          "test_mm110_m4_f23",
+          "test_m4_f23_browser",
+          "test_mm110_m4_f24",
+          "test_m4_f24_browser",
+          "test_mm110_m4_f25",
+          "test_m4_f25_browser",
+          "test_mm110_m4_f26",
+          "test_m4_f26_browser",
+          "test_mm110_m4_f27",
+          "test_m4_f27_browser",
+          "test_mm110_m4_f28_oracle",
+          "test_m4_f28_browser",
+          "test_mm110_m4_f28",
+          "test_mm110_course",
+          "test_mm110_m4_cumulative",
+          "test_m4_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M4",
+      "objective_id": "mm110-f23",
+      "design_requirements": [
+        {
+          "line": 17,
+          "text": "| F23 Inecuaciones afines | F14; operación equivalente con orden | Balanza de orden: escalar por valor positivo/negativo | Reparar signo no invertido, identidad y contradicción | Resolver ax+b rel 0 y verificar intervalo |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 31,
+          "text": "- F23: normalizar diferencias afines Q[x], comparar coeficiente de x con cero, obtener intervalo incluyendo desigualdad no estricta; constantes verdaderas/falsas. Verificar un paso reversible con inversión cuando el escalar común es negativo, no asumir signo de factor variable. "
+        }
+      ],
+      "activity_id": "m4-f23-pilot",
+      "route_id": "mm110-f23-route",
+      "oracle_id": "mm110-m4-affine-inequality",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            874,
+            875
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            124,
+            125
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m4_f22",
+          "test_m4_f22_browser",
+          "test_mm110_m4_f23",
+          "test_m4_f23_browser",
+          "test_mm110_m4_f24",
+          "test_m4_f24_browser",
+          "test_mm110_m4_f25",
+          "test_m4_f25_browser",
+          "test_mm110_m4_f26",
+          "test_m4_f26_browser",
+          "test_mm110_m4_f27",
+          "test_m4_f27_browser",
+          "test_mm110_m4_f28_oracle",
+          "test_m4_f28_browser",
+          "test_mm110_m4_f28",
+          "test_mm110_course",
+          "test_mm110_m4_cumulative",
+          "test_m4_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M4",
+      "objective_id": "mm110-f24",
+      "design_requirements": [
+        {
+          "line": 18,
+          "text": "| F24 Inecuaciones compuestas | F22/F23; y/o, desigualdad doble | Dos rectas y superposición, elegir unión/intersección | Detectar desigualdad incompatible o lógica mal aplicada | Resolver cada parte y combinar exactamente |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 32,
+          "text": "- F24: dos comparaciones afines conectadas por AND/OR, incluyendo desigualdad doble con tres expresiones; producir conjunto de cada rama y unión/intersección canónica según operador. No interpretar sintaxis libre ambigua."
+        }
+      ],
+      "activity_id": "m4-f24-pilot",
+      "route_id": "mm110-f24-route",
+      "oracle_id": "mm110-m4-compound-inequality",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            876
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            125,
+            126
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m4_f22",
+          "test_m4_f22_browser",
+          "test_mm110_m4_f23",
+          "test_m4_f23_browser",
+          "test_mm110_m4_f24",
+          "test_m4_f24_browser",
+          "test_mm110_m4_f25",
+          "test_m4_f25_browser",
+          "test_mm110_m4_f26",
+          "test_m4_f26_browser",
+          "test_mm110_m4_f27",
+          "test_m4_f27_browser",
+          "test_mm110_m4_f28_oracle",
+          "test_m4_f28_browser",
+          "test_mm110_m4_f28",
+          "test_mm110_course",
+          "test_mm110_m4_cumulative",
+          "test_m4_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M4",
+      "objective_id": "mm110-f25",
+      "design_requirements": [
+        {
+          "line": 19,
+          "text": "| F25 Polinómicas y análisis de signos | F15/F18; ceros, paridad de multiplicidades | Tabla de signos por factores y regiones | Refutar regla de producto cero aplicada a desigualdad | Factorizar, ordenar ceros, deducir signos y extremos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 33,
+          "text": "- F25: polinomio de grado 1–8 completamente descompuesto en lineales racionales y cuadráticos irreducibles de signo fijo; verificación de reconstrucción exacta, ceros/multiplicidades y signos entre puntos críticos por evaluación racional exacta tras demostrar que no hay otros ceros. No aceptar muestras de puntos aisladas como demostración. Raíces irracionales que requieran extremos algebraicos quedan INCONCLUSIVE en primer corte."
+        }
+      ],
+      "activity_id": "m4-f25-pilot",
+      "route_id": "mm110-f25-route",
+      "oracle_id": "mm110-m4-polynomial-sign",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            131,
+            132,
+            133
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m4_f22",
+          "test_m4_f22_browser",
+          "test_mm110_m4_f23",
+          "test_m4_f23_browser",
+          "test_mm110_m4_f24",
+          "test_m4_f24_browser",
+          "test_mm110_m4_f25",
+          "test_m4_f25_browser",
+          "test_mm110_m4_f26",
+          "test_m4_f26_browser",
+          "test_mm110_m4_f27",
+          "test_m4_f27_browser",
+          "test_mm110_m4_f28_oracle",
+          "test_m4_f28_browser",
+          "test_mm110_m4_f28",
+          "test_mm110_course",
+          "test_mm110_m4_cumulative",
+          "test_m4_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M4",
+      "objective_id": "mm110-f26",
+      "design_requirements": [
+        {
+          "line": 20,
+          "text": "| F26 Racionales y dominio | F17/F25; ceros vs polos, huecos | Tabla de signos con marcadores diferentes para polos y ceros | Detectar cancelación que recupera hueco o multiplicación por signo desconocido | Reducir diferencia, conservar dominio y resolver signos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 34,
+          "text": "- F26: diferencia racional mediante normalizador que conserve dominio original; numerador/denominador con factorización comprobable dentro de F25, incluidos ceros cancelados del denominador. Clasificar puntos excluidos aunque cancelen; estrictas/no estrictas, identidad restringida; ningún polo/hueco entra en solución. Sin raíz completa, INCONCLUSIVE."
+        }
+      ],
+      "activity_id": "m4-f26-pilot",
+      "route_id": "mm110-f26-route",
+      "oracle_id": "mm110-m4-rational-sign",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            133,
+            134,
+            135
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m4_f22",
+          "test_m4_f22_browser",
+          "test_mm110_m4_f23",
+          "test_m4_f23_browser",
+          "test_mm110_m4_f24",
+          "test_m4_f24_browser",
+          "test_mm110_m4_f25",
+          "test_m4_f25_browser",
+          "test_mm110_m4_f26",
+          "test_m4_f26_browser",
+          "test_mm110_m4_f27",
+          "test_m4_f27_browser",
+          "test_mm110_m4_f28_oracle",
+          "test_m4_f28_browser",
+          "test_mm110_m4_f28",
+          "test_mm110_course",
+          "test_mm110_m4_cumulative",
+          "test_m4_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M4",
+      "objective_id": "mm110-f27",
+      "design_requirements": [
+        {
+          "line": 21,
+          "text": "| F27 Valor absoluto e inecuaciones | F20/F22–F24; distancia, interior/exterior | Recta de radio y centro, elegir regiones y extremos | Comparar menor/mayor, cero/umbral negativo | Resolver por ramas equivalentes y combinar |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 35,
+          "text": "- F27: abs(ax+b) rel c racional, a no nulo; comparar c con 0 antes de derivar intersección (menor) o unión (mayor), casos c=0 y negativos explícitos. Verificar ambas ramas y extremos; formas no afines INCONCLUSIVE."
+        }
+      ],
+      "activity_id": "m4-f27-pilot",
+      "route_id": "mm110-f27-route",
+      "oracle_id": "mm110-m4-absolute-inequality",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            877
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            127,
+            128
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m4_f22",
+          "test_m4_f22_browser",
+          "test_mm110_m4_f23",
+          "test_m4_f23_browser",
+          "test_mm110_m4_f24",
+          "test_m4_f24_browser",
+          "test_mm110_m4_f25",
+          "test_m4_f25_browser",
+          "test_mm110_m4_f26",
+          "test_m4_f26_browser",
+          "test_mm110_m4_f27",
+          "test_m4_f27_browser",
+          "test_mm110_m4_f28_oracle",
+          "test_m4_f28_browser",
+          "test_mm110_m4_f28",
+          "test_mm110_course",
+          "test_mm110_m4_cumulative",
+          "test_m4_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M4",
+      "objective_id": "mm110-f28",
+      "design_requirements": [
+        {
+          "line": 22,
+          "text": "| F28 Modelación y restricciones | F21/F23/F24; unidades, presupuesto, tolerancia | Tabla de cantidades y límite ajustable | Reparar modelo dimensional, redondeo indebido o límite estricto | Plantear modelo, resolver, filtrar dominio discreto/continuo e interpretar |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 36,
+          "text": "- F28: modelos afines/compuestos de una variable, parámetros racionales positivos, campos estructurados de modelo original, unidad y dominio contextual; presupuesto/conteo entero, tiempo continuo, tolerancia. Intervalos reales exactos y, si conteo entero acotado, mínimo/máximo entero usando piso/techo exacto y ajuste por extremo abierto. No interpretar texto libre ni inferir una ecuación correcta de la solución final. No modelos no acotados con enumeración infinita."
+        }
+      ],
+      "activity_id": "m4-f28-pilot",
+      "route_id": "mm110-f28-route",
+      "oracle_id": "mm110-m4-context-inequality",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            878
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            130,
+            131
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m4_f22",
+          "test_m4_f22_browser",
+          "test_mm110_m4_f23",
+          "test_m4_f23_browser",
+          "test_mm110_m4_f24",
+          "test_m4_f24_browser",
+          "test_mm110_m4_f25",
+          "test_m4_f25_browser",
+          "test_mm110_m4_f26",
+          "test_m4_f26_browser",
+          "test_mm110_m4_f27",
+          "test_m4_f27_browser",
+          "test_mm110_m4_f28_oracle",
+          "test_m4_f28_browser",
+          "test_mm110_m4_f28",
+          "test_mm110_course",
+          "test_mm110_m4_cumulative",
+          "test_m4_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M5",
+      "objective_id": "mm110-f29",
+      "design_requirements": [
+        {
+          "line": 19,
+          "text": "| F29 Coordenadas y pertenencia: localizar y leer pares, distinguir ejes y cuadrantes, comprobar pertenencia y reflexión puntual | Recta numérica, signo, par ordenado, dos desplazamientos | Cuadrícula accesible con dos controles independientes y tabla de coordenadas | Detectar intercambio x/y, confusión de signo y punto sobre eje | Clasificar pares, aplicar reflexión y sustituir en una relación dada |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 38,
+          "text": "- F29: par racional y cuadrante/eje/origen exactos; reflexiones respecto a eje/origen; pertenencia a relaciones afines de dos variables mediante sustitución. No generalizar a curvas arbitrarias."
+        },
+        {
+          "line": 48,
+          "text": "- F29: (-3,0) pertenece al eje x, no al III; reflexión de (-2,5) en eje y es (2,5)."
+        }
+      ],
+      "activity_id": "m5-f29-pilot",
+      "route_id": "mm110-f29-route",
+      "oracle_id": "mm110-m5-cartesian",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            12,
+            23,
+            27
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            145,
+            153,
+            155,
+            157,
+            158
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m5_oracle",
+          "test_mm110_m5_route",
+          "test_mm110_course",
+          "test_m5_organizers_browser",
+          "test_m5_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M5",
+      "objective_id": "mm110-f30",
+      "design_requirements": [
+        {
+          "line": 20,
+          "text": "| F30 Distancia: deducir y calcular la longitud exacta entre dos puntos | Desplazamientos, Pitágoras, raíz principal | Triángulo de desplazamientos con catetos y distancia | Comparar distancia euclidiana con recorrido horizontal más vertical | Calcular diferencias, suma de cuadrados y raíz exacta |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 39,
+          "text": "- F30: diferencias firmadas, d² racional no negativo; distancia no negativa en forma racional o radical exacta, reutilizar verificador de radicales si soporta contrato; aceptar igualdad exacta demostrada al cuadrar, no decimales aproximados. Puntos coincidentes d=0."
+        },
+        {
+          "line": 49,
+          "text": "- F30: A=(-1,2), B=(2,6), d²=25, d=5; A=B implica d=0; (0,0),(1,1) distancia sqrt(2)."
+        }
+      ],
+      "activity_id": "m5-f30-pilot",
+      "route_id": "mm110-f30-route",
+      "oracle_id": "mm110-m5-cartesian",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            146,
+            147
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m5_oracle",
+          "test_mm110_m5_route",
+          "test_mm110_course",
+          "test_m5_organizers_browser",
+          "test_m5_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M5",
+      "objective_id": "mm110-f31",
+      "design_requirements": [
+        {
+          "line": 21,
+          "text": "| F31 Punto medio: hallar centro de segmento y reconstruir extremo desconocido | Promedio, fracciones, simetría central | Segmento y centro con coordenadas vinculadas | Distinguir promediar de dividir una sola coordenada | Resolver promedio por componente y verificar equidistancia colineal |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 40,
+          "text": "- F31: centro componente a componente, extremo faltante por reflexión central; comprobar identidad de promedio y no solo igualdad de distancias."
+        },
+        {
+          "line": 50,
+          "text": "- F31: A=(-3,2), B=(2,-1), M=(-1/2,1/2); con A y M reconstruir B."
+        }
+      ],
+      "activity_id": "m5-f31-pilot",
+      "route_id": "mm110-f31-route",
+      "oracle_id": "mm110-m5-cartesian",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            15
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            148
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m5_oracle",
+          "test_mm110_m5_route",
+          "test_mm110_course",
+          "test_m5_organizers_browser",
+          "test_m5_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M5",
+      "objective_id": "mm110-f32",
+      "design_requirements": [
+        {
+          "line": 22,
+          "text": "| F32 Pendiente: calcular razón, interpretar signo, horizontal, vertical e inversión del orden de puntos | Razón, cambio firmado, división no nula | Dos puntos móviles, tabla delta x/delta y y razón | Diferenciar razón, ángulo y altura; reparar inversión parcial del orden | Calcular razón y clasificar desde dos puntos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 41,
+          "text": "- F32: dos puntos distintos; delta firmado y razón exacta; dx=0, dy≠0 vertical SIN_PENDIENTE, dy=0 horizontal; puntos coincidentes no determinan recta. Escalas gráficas distintas no cambian coordenadas matemáticas."
+        },
+        {
+          "line": 51,
+          "text": "- F32: A=(3,1), B=(-1,7): pendiente -3/2; (4,-1),(4,5) vertical; duplicado indeterminado."
+        }
+      ],
+      "activity_id": "m5-f32-pilot",
+      "route_id": "mm110-f32-route",
+      "oracle_id": "mm110-m5-cartesian",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            34,
+            36,
+            37
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            168,
+            169,
+            170
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m5_oracle",
+          "test_mm110_m5_route",
+          "test_mm110_course",
+          "test_m5_organizers_browser",
+          "test_m5_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M5",
+      "objective_id": "mm110-f33",
+      "design_requirements": [
+        {
+          "line": 23,
+          "text": "| F33 Ecuaciones de recta: construir y reconocer formas equivalentes, interceptos y casos vertical/horizontal | Pendiente, ecuación equivalente, par solución | Tabla y gráfica coordinadas con controles de pendiente/intercepto | Contrastar ecuación y puntos de una recta; detectar recta vertical tratada como función | Obtener Ax+By=C y comprobar pertenencia y cortes |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 42,
+          "text": "- F33: tripleta racional (A,B,C), (A,B)≠(0,0); normalizar proporcionalidad mediante productos cruzados, no exigir una forma textual única. Puntos y ecuación original como fuente, no clave. Interceptos de recta coincidente con eje: conjunto de infinitos puntos del eje correspondiente, no un solo punto; recta paralela disjunta no tiene corte. Formas punto-pendiente y pendiente-intercepto convertidas a representación estructurada. No aceptar 0=0."
+        },
+        {
+          "line": 52,
+          "text": "- F33: recta por (1,2),(3,6) equivalente a 2x-y=0; x=4 no corta eje y; y=0 coincide con eje x."
+        }
+      ],
+      "activity_id": "m5-f33-pilot",
+      "route_id": "mm110-f33-route",
+      "oracle_id": "mm110-m5-cartesian",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            26,
+            34,
+            35,
+            38
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            155,
+            171,
+            172,
+            173
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m5_oracle",
+          "test_mm110_m5_route",
+          "test_mm110_course",
+          "test_m5_organizers_browser",
+          "test_m5_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M5",
+      "objective_id": "mm110-f34",
+      "design_requirements": [
+        {
+          "line": 24,
+          "text": "| F34 Relaciones entre rectas: distinguir coincidentes, paralelas distintas, perpendiculares y otras secantes; construir una recta pedida | Vectores normales, proporcionalidad, producto escalar | Par de rectas con tabla de normales y relación | Refutar pendiente igual como prueba de paralelismo distinto, incluir ejes | Determinantes, producto escalar, proporcionalidad y punto dado |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 43,
+          "text": "- F34: normales proporcionales y constantes proporcionales distinguen coincidencia de paralelismo distinto. Determinante no nulo prueba secancia; producto escalar cero prueba perpendicularidad, incluidos ejes. Recta construida requiere relación solicitada y punto. Intersección puntual solo cuando determinada, sin extender sistemas generales."
+        },
+        {
+          "line": 53,
+          "text": "- F34: x=2 y y=-3 perpendiculares; 2x-y=4 y 4x-2y=8 coincidentes; 2x-y=4 y 4x-2y=7 paralelas distintas."
+        }
+      ],
+      "activity_id": "m5-f34-pilot",
+      "route_id": "mm110-f34-route",
+      "oracle_id": "mm110-m5-cartesian",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            39
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            174,
+            175,
+            176
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m5_oracle",
+          "test_mm110_m5_route",
+          "test_mm110_course",
+          "test_m5_organizers_browser",
+          "test_m5_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M5",
+      "objective_id": "mm110-f35",
+      "design_requirements": [
+        {
+          "line": 25,
+          "text": "| F35 Modelación lineal: identificar tasa y valor inicial, interpretar unidades y dominio, predecir sin extrapolar indebidamente | Proporción, ecuación lineal, intervalos, F32–F33 | Tabla de cantidades con escala/unidades y límite contextual | Contrastar modelos con pendiente/intercepto intercambiados | Construir modelo a partir de dos observaciones y comprobar dominio y predicción |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 44,
+          "text": "- F35: modelo afín con tasas racionales, dos observaciones con abscisas distintas, unidad de entrada/salida, dominio contextual racional e interpretación. Verificar ambos coeficientes y unidades, pertenencia al dominio y valor solicitado. No regresión ni extrapolación no autorizada; distinguir modelo aproximado de ley exacta. No evaluar texto libre."
+        },
+        {
+          "line": 54,
+          "text": "- F35: un medidor pasa de 8 L a los 2 min a 20 L a los 6 min; tasa 3 L/min, modelo 3t+2, dominio observado [2,6], predicción en t=5 de 17 L; t=9 no pertenece al dominio."
+        }
+      ],
+      "activity_id": "m5-f35-pilot",
+      "route_id": "mm110-f35-route",
+      "oracle_id": "mm110-m5-cartesian",
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            40
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            177,
+            178
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m5_oracle",
+          "test_mm110_m5_route",
+          "test_mm110_course",
+          "test_m5_organizers_browser",
+          "test_m5_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M6",
+      "objective_id": "mm110-f36",
+      "design_requirements": [
+        {
+          "line": 16,
+          "text": "| F36 Relación y función: justificar existencia y unicidad de imagen por entrada | Conjuntos, pares, variable y correspondencia | Flechas editables y barrido vertical | Contrastar función constante, muchos-a-uno, entrada sin salida y dos salidas | Clasificar relación finita con dominio declarado y testigo |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 33,
+          "text": "- F36: comprobar totalidad sobre dominio declarado y unicidad por clave, admitir duplicados idénticos como mismo par; exigir testigo de ausencia o conflicto. En segmentos afines, intersección de dominios con salidas incompatibles y verticales; no inferir unicidad de muestra."
+        }
+      ],
+      "activity_id": "m6-f36-pilot",
+      "route_id": "mm110-f36-route",
+      "oracle_id": "mm110-m6-function",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            183,
+            184,
+            185
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            49,
+            50,
+            65
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m6_oracle",
+          "test_mm110_m6_route",
+          "test_m6_organizers_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M6",
+      "objective_id": "mm110-f37",
+      "design_requirements": [
+        {
+          "line": 17,
+          "text": "| F37 Evaluación y notación: distinguir f(a), f(a+h), preimagen y ecuación | Sustitución con paréntesis, signos, equivalencia | Entrada deslizante enlazada a tabla y punto | Refutar f(a+h)=f(a)+h en general; distinguir entrada/salida | Sustitución exacta y resolución acotada de preimágenes |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 34,
+          "text": "- F37: sustitución exacta en AST acotado; preimagen completa solo en modelos explícitos con solución demostrable; comprobar pertenencia al dominio."
+        }
+      ],
+      "activity_id": "m6-f37-pilot",
+      "route_id": "mm110-f37-route",
+      "oracle_id": "mm110-m6-function",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            184,
+            186,
+            187
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            51,
+            52,
+            53
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m6_oracle",
+          "test_mm110_m6_route",
+          "test_m6_organizers_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M6",
+      "objective_id": "mm110-f38",
+      "design_requirements": [
+        {
+          "line": 18,
+          "text": "| F38 Dominio algebraico y contextual | Denominador no nulo, raíz par, intersección de restricciones, intervalos | Recta de restricciones con extremos y exclusiones | Reparar cancelación que borra un hueco y confusión > / ≥ | Resolver e intersectar condiciones, justificar contexto |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 35,
+          "text": "- F38: intervalo canónico con extremos abiertos/cerrados, conjuntos finitos/discretos separados, restricciones originales conservadas aun tras simplificar; intersección exacta con dominio contextual."
+        }
+      ],
+      "activity_id": "m6-f38-pilot",
+      "route_id": "mm110-f38-route",
+      "oracle_id": "mm110-m6-function",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            187,
+            188,
+            189
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            54,
+            55,
+            56,
+            57
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m6_oracle",
+          "test_mm110_m6_route",
+          "test_m6_organizers_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M6",
+      "objective_id": "mm110-f39",
+      "design_requirements": [
+        {
+          "line": 19,
+          "text": "| F39 Lectura de gráfica: dominio, rango, imágenes, ceros y cortes | Coordenadas, intervalos, punto abierto/cerrado | Proyección horizontal/vertical con tramos y tabla accesible | Contrastar proyección de curva completa vs solo extremos; huecos y valores repetidos | Leer descripción exacta de segmentos y puntos, reconstruir conjuntos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 36,
+          "text": "- F39: unión de proyecciones de segmentos afines y puntos aislados; tramo constante aporta singleton si no vacío; excluir extremos no alcanzados, incluirlos si otro tramo los alcanza; ceros mediante resolución exacta, segmento sobre eje aporta intervalo. No concluir comportamiento fuera del gráfico declarado."
+        }
+      ],
+      "activity_id": "m6-f39-pilot",
+      "route_id": "mm110-f39-route",
+      "oracle_id": "mm110-m6-function",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            188,
+            189,
+            190
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            65,
+            66,
+            67
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m6_oracle",
+          "test_mm110_m6_route",
+          "test_m6_organizers_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M6",
+      "objective_id": "mm110-f40",
+      "design_requirements": [
+        {
+          "line": 20,
+          "text": "| F40 Variación: intervalos crecientes/decrecientes/constantes, extremos locales y absolutos, tasa promedio | Orden, pendiente, diferencia de salidas, máximo alcanzado | Secante entre dos puntos, barrido por tramos | Distinguir altura, pendiente, máximo no alcanzado, valor y lugar | Calcular tasa y justificar monotonía/extremos a partir de tramos exactos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 37,
+          "text": "- F40: pendiente de segmentos no degenerados por diferencias exactas; dominio partido, no unir a través de huecos. Extremos locales/absolutos con convención explícita de vecindad relativa al dominio, reportar coordenada y valor; supremo no alcanzado no es máximo. Tasa promedio exige dos abscisas distintas del dominio; no implica monotonía."
+        }
+      ],
+      "activity_id": "m6-f40-pilot",
+      "route_id": "mm110-f40-route",
+      "oracle_id": "mm110-m6-function",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            190,
+            191
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            67,
+            68,
+            69,
+            70
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m6_oracle",
+          "test_mm110_m6_route",
+          "test_m6_organizers_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M6",
+      "objective_id": "mm110-f41",
+      "design_requirements": [
+        {
+          "line": 21,
+          "text": "| F41 Generatrices: reconocer identidad, constante, valor absoluto, cuadrática, cúbica, raíz y recíproca; paridad | Potencias, raíz, restricciones, simetría | Tarjetas de gráfica/fórmula/tabla coordinadas | Diferenciar simetría axial/origen y dominio no simétrico | Clasificar y deducir dominio/rango de plantillas delimitadas |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 38,
+          "text": "- F41: catálogo cerrado de generatrices con dominio/rango derivados de identidades exactas; paridad exige dominio simétrico y prueba algebraica o estructura conocida, no muestreo."
+        }
+      ],
+      "activity_id": "m6-f41-pilot",
+      "route_id": "mm110-f41-route",
+      "oracle_id": "mm110-m6-function",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            199,
+            200,
+            201,
+            202
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            69,
+            70,
+            76,
+            77,
+            78
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m6_oracle",
+          "test_mm110_m6_route",
+          "test_m6_organizers_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M6",
+      "objective_id": "mm110-f42",
+      "design_requirements": [
+        {
+          "line": 22,
+          "text": "| F42 Transformaciones: traducir puntos, dominio y rango en g(x)=a f(b(x-h))+k | Escalas, traslaciones, sustitución, signos | Desplazamiento y escala de una gráfica base | Contrastar f(x-h) con f(x)+h; escala horizontal inversa | Transformar pares y conjuntos por mapas afines con a,b no nulos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 39,
+          "text": "- F42: mapa de puntos (u,v)→(u/b+h,a*v+k); transformar intervalos con inversión de extremos si multiplicador negativo. Rechazar b=0/a=0 en este contrato acotado; no afirmar que no sean funciones."
+        }
+      ],
+      "activity_id": "m6-f42-pilot",
+      "route_id": "mm110-f42-route",
+      "oracle_id": "mm110-m6-function",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            201,
+            202,
+            203,
+            204,
+            205
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            83
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m6_oracle",
+          "test_mm110_m6_route",
+          "test_m6_organizers_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M6",
+      "objective_id": "mm110-f43",
+      "design_requirements": [
+        {
+          "line": 23,
+          "text": "| F43 Tramos y transferencia: seleccionar regla, leer umbrales y modelar dentro del dominio | Inecuaciones, F35 unidades, F36 unicidad, F38/F39 intervalos | Dos o tres tramos con control de umbral y puntos abiertos/cerrados | Reparar solapamiento, hueco o regla mal elegida; distinguir continuo/discreto | Tabla de condiciones, cálculo en frontera y modelo contextual inédito |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 40,
+          "text": "- F43: reglas afines/constantes sobre intervalos finitos o dominios explícitos; comprobar cobertura y unicidad en fronteras, igualdad compatible si dos reglas coinciden en punto; verificar unidades y no extrapolar. Sin discontinuidad automática como error."
+        }
+      ],
+      "activity_id": "m6-f43-pilot",
+      "route_id": "mm110-f43-route",
+      "oracle_id": "mm110-m6-function",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            205,
+            206,
+            207,
+            208,
+            209
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            79,
+            80
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m6_oracle",
+          "test_mm110_m6_route",
+          "test_m6_organizers_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M7",
+      "objective_id": "mm110-f44",
+      "design_requirements": [
+        {
+          "line": 16,
+          "text": "| F44 Cuadráticas: vértice, eje, rango, ceros y optimización acotada | Completar cuadrado M1/M3 → coordenadas y transformaciones M6 | Variar a,h,k con vértice y puntos enlazados | Confundir abscisa del vértice con extremo, discriminante cero con dos ceros | Hallar vértice, rango y máximos/mínimos en intervalo, evaluar fronteras |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 27,
+          "text": "- F44 completar cuadrado por identidad exacta; a≠0, h=−b/(2a), k=f(h); rango y extremos atendiendo inclusión; raíces racionales o radicales exactos con discriminante verificado. No aproximar como igualdad."
+        }
+      ],
+      "activity_id": "m7-f44-pilot",
+      "route_id": "mm110-f44-route",
+      "oracle_id": "mm110-m7-polygraph",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            214,
+            215,
+            216,
+            218,
+            219
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            130,
+            132,
+            134
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m7_oracle",
+          "test_mm110_m7_route",
+          "test_m7_organizers_browser",
+          "test_m7_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M7",
+      "objective_id": "mm110-f45",
+      "design_requirements": [
+        {
+          "line": 17,
+          "text": "| F45 Grado y conducta final | Potencias y signo → término dominante | Variar grado/paridad y signo, ampliar ventana | No inferir asíntota de ventana ni grado exacto de número de giros | Deducir dirección de extremos y cota de giros n−1, no igualdad |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 28,
+          "text": "- F45 grado tras normalización, coeficiente principal no nulo, paridad y signo; constante/cero por contrato separado; cota de giros no certifica número."
+        }
+      ],
+      "activity_id": "m7-f45-pilot",
+      "route_id": "mm110-f45-route",
+      "oracle_id": "mm110-m7-polygraph",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            247,
+            248,
+            249,
+            250
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            140,
+            141,
+            142
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m7_oracle",
+          "test_mm110_m7_route",
+          "test_m7_organizers_browser",
+          "test_m7_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M7",
+      "objective_id": "mm110-f46",
+      "design_requirements": [
+        {
+          "line": 18,
+          "text": "| F46 Ceros, multiplicidad y candidatos racionales | Producto nulo/división → raíz-factor | Editar factores y observar cruce/contacto | Candidato racional no es raíz; duplicar factor cambia multiplicidad | Verificar residuo, lista completa de candidatos y ceros reales en clase admitida |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 29,
+          "text": "- F46 comprobar P(r)=0, dividir por (x−r) hasta resto no nulo; racionales candidatos ± divisores del término constante / divisores del principal tras factor x^k y normalización entera. Solo conjuntos exhaustivos con justificación de factores restantes."
+        }
+      ],
+      "activity_id": "m7-f46-pilot",
+      "route_id": "mm110-f46-route",
+      "oracle_id": "mm110-m7-polygraph",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            257,
+            258,
+            259,
+            264,
+            265,
+            266,
+            267,
+            268
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            145,
+            146,
+            154,
+            155,
+            156,
+            169,
+            170
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m7_oracle",
+          "test_mm110_m7_route",
+          "test_m7_organizers_browser",
+          "test_m7_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M7",
+      "objective_id": "mm110-f47",
+      "design_requirements": [
+        {
+          "line": 19,
+          "text": "| F47 Bosquejo polinómico | Ceros, signos M4, conducta final → restricciones de forma | Construir gráfica a partir de factores y tabla de signos | Distinguir restricciones necesarias de forma única; cambio de signo implica al menos un cero | Justificar signos por intervalos, cortes, comportamiento y localización de raíz sin inventar giros |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 30,
+          "text": "- F47 producto de factores con signos exactos en celdas inducidas por raíces; valor intermedio garantiza existencia, no unicidad. No certificar forma cualitativa completa de curva por muestras."
+        }
+      ],
+      "activity_id": "m7-f47-pilot",
+      "route_id": "mm110-f47-route",
+      "oracle_id": "mm110-m7-polygraph",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            250,
+            251,
+            252,
+            253
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            145,
+            146
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m7_oracle",
+          "test_mm110_m7_route",
+          "test_m7_organizers_browser",
+          "test_m7_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M7",
+      "objective_id": "mm110-f48",
+      "design_requirements": [
+        {
+          "line": 20,
+          "text": "| F48 Racionales: dominio, huecos, polos y ceros | Restricciones originales M2 → simplificación preservando dominio | Cancelar factores conservando marcas de exclusión | Denominador cero no siempre polo ni hueco; cero del numerador excluido no es corte | Comparar multiplicidades, clasificar exclusiones, calcular altura de hueco y cortes |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 31,
+          "text": "- F48 dominio original, cancelación por identidad; orden neto de factor en cada exclusión: si denominador reducido aún se anula, polo; si no, hueco. Ceros en dominio, corte vertical solo si 0 permitido."
+        }
+      ],
+      "activity_id": "m7-f48-pilot",
+      "route_id": "mm110-f48-route",
+      "oracle_id": "mm110-m7-polygraph",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            284,
+            285,
+            286,
+            287,
+            288
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            184,
+            185,
+            186,
+            187
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m7_oracle",
+          "test_mm110_m7_route",
+          "test_m7_organizers_browser",
+          "test_m7_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M7",
+      "objective_id": "mm110-f49",
+      "design_requirements": [
+        {
+          "line": 21,
+          "text": "| F49 Asíntotas y conducta lateral | División M1, signos M4, recíproca M6 → cociente y resto | Explorar una vecindad a cada lado y ventana lejana | Asíntota horizontal/oblicua sí puede cruzarse, vertical no pertenece al dominio; sin muestreo como prueba | Determinar verticales, signos laterales y horizontal/oblicua por identidad de división |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 32,
+          "text": "- F49 lado de polo por signo del coeficiente local no nulo y paridad del orden. División P=QD+R con grado R<grado D; Q constante da horizontal, lineal oblicua; si grado Q>1 declarar sin asíntota recta de ese tipo, no generalizar. No exigir que gráfica no cruce horizontal."
+        }
+      ],
+      "activity_id": "m7-f49-pilot",
+      "route_id": "mm110-f49-route",
+      "oracle_id": "mm110-m7-polygraph",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            288,
+            289,
+            290,
+            291,
+            292
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            187,
+            188,
+            189,
+            190
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m7_oracle",
+          "test_mm110_m7_route",
+          "test_m7_organizers_browser",
+          "test_m7_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M7",
+      "objective_id": "mm110-f50",
+      "design_requirements": [
+        {
+          "line": 22,
+          "text": "| F50 Reconstrucción gráfica racional | F48/F49 → cortes, signos y asíntotas | Armar ramas separadas, huecos y asíntotas con escala | Reparar rama que atraviesa polo o une hueco; descartar boceto incompatible | Demostrar signos por intervalos y cruce de asíntota con ecuación y dominio |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 33,
+          "text": "- F50 comprobar restricciones analíticas y cada rama por signos exactos; SVG ilustrativo con extremos y exclusiones, descripción numérica/textual equivalente, sin atravesar polos por interpolación."
+        }
+      ],
+      "activity_id": "m7-f50-pilot",
+      "route_id": "mm110-f50-route",
+      "oracle_id": "mm110-m7-polygraph",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            290,
+            291,
+            292,
+            293,
+            294
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            188,
+            189,
+            190,
+            191
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m7_oracle",
+          "test_mm110_m7_route",
+          "test_m7_organizers_browser",
+          "test_m7_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M7",
+      "objective_id": "mm110-f51",
+      "design_requirements": [
+        {
+          "line": 23,
+          "text": "| F51 Transferencia y selección de modelo | F44–F50 → unidades, restricciones y decisiones | Comparar modelos cuadrático/racional y dominio físico | Refutar extrapolación o confundir asíntota con máximo | Resolver modelo acotado de área o costo medio y justificar supuesto, unidades y validez |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 34,
+          "text": "- F51 contraste de modelos mediante enunciado, identidad, unidades y conjunto factible; si optimización abierta sin extremo, reportar no alcanzado; discreto por conjunto finito explícito."
+        }
+      ],
+      "activity_id": "m7-f51-pilot",
+      "route_id": "mm110-f51-route",
+      "oracle_id": "mm110-m7-polygraph",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            218,
+            219,
+            293,
+            294
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            134,
+            190,
+            191
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m7_oracle",
+          "test_mm110_m7_route",
+          "test_m7_organizers_browser",
+          "test_m7_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M8",
+      "objective_id": "mm110-f52",
+      "design_requirements": [
+        {
+          "line": 17,
+          "text": "| F52 Composición como proceso | Evaluación F37, correspondencias F36 → salida intermedia se vuelve entrada | Dos máquinas encadenadas con entradas válidas e inválidas; conmutar orden | No confundir composición con producto ni invertir el orden | Obtener g(x), f(g(x)) y comparar f∘g con g∘f en entradas declaradas; tablas finitas con salidas faltantes |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 28,
+          "text": "- F52: tablas con dominio declarado y salida única; calcular intermedio y resultado solo si pertenece a D_f. Aceptar no definida sin penalizar falta de salida del modelo. En polinomios, sustitución por Horner exacto."
+        }
+      ],
+      "activity_id": "m8-f52-pilot",
+      "route_id": "mm110-f52-route",
+      "oracle_id": "mm110-m8-composition",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            313
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            88,
+            89
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            297,
+            298
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m8_oracle",
+          "test_mm110_m8_route",
+          "test_m8_organizers_browser",
+          "test_m8_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M8",
+      "objective_id": "mm110-f53",
+      "design_requirements": [
+        {
+          "line": 18,
+          "text": "| F53 Composición algebraica y descomposición | Sustitución completa, identidad polinómica → función interior/exterior | Variar affine/quad y construir expresión; escoger dos descomposiciones | No exigir una única descomposición; comprobar identidad, no apariencia | Normalizar composiciones polinómicas y verificar descomposición con dominio completo |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 29,
+          "text": "- F53: identidad sobre Q[x] por normalización, grado intermedio/final acotado (≤8 propuesto); para descomposición comparar producto de composición e igualdad de dominio. No aceptar una expresión igual con dominio menor."
+        }
+      ],
+      "activity_id": "m8-f53-pilot",
+      "route_id": "mm110-f53-route",
+      "oracle_id": "mm110-m8-composition",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            313
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            88,
+            89
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            300,
+            301
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m8_oracle",
+          "test_mm110_m8_route",
+          "test_m8_organizers_browser",
+          "test_m8_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M8",
+      "objective_id": "mm110-f54",
+      "design_requirements": [
+        {
+          "line": 19,
+          "text": "| F54 Dominio compuesto | Restricciones originales F38/F48 y preimagen F37 → D_g ∩ g^{-1}(D_f) | Mover umbral y exclusión en recta de entrada/intermedia; mostrar entradas bloqueadas | Cancelación o cuadrado de radical no restaura dominio; verificar orden | Resolver preimagen de dominio para g afín, cuadrática de rama delimitada o finita; incluir desigualdades, exclusiones, extremos y vacío |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 30,
+          "text": "- F54: contrato de componentes etiquetados: affine, radical lineal, racional recíproca, cuadrática restringida a rama y tablas finitas. Preimágenes exactas con intervalos y extremos; cuadrática: usar raíces racionales/radicales admitidas; si no se puede probar el conjunto completo, INCONCLUSIVE. No inferir dominio por gráfica ni dominio natural de expresión reducida."
+        }
+      ],
+      "activity_id": "m8-f54-pilot",
+      "route_id": "mm110-f54-route",
+      "oracle_id": "mm110-m8-composition",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            318,
+            319
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            88,
+            89
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            297,
+            298,
+            300
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m8_oracle",
+          "test_mm110_m8_route",
+          "test_m8_organizers_browser",
+          "test_m8_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M8",
+      "objective_id": "mm110-f55",
+      "design_requirements": [
+        {
+          "line": 20,
+          "text": "| F55 Inyectividad | Unicidad de imagen vs unicidad de preimagen → posibilidad de deshacer | Recta horizontal arrastrable y tabla de colisiones | Función muchos-a-uno sí es función, no invertible sobre toda imagen; una muestra no demuestra inyectividad | Exhibir colisión exacta o demostrar inyectividad por identidad de diferencias/monotonía estricta en clase acotada; restringir dominio |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 31,
+          "text": "- F55: para tablas contar preimágenes; para afines pendiente no nula; para cuadrática a≠0, comprobar rama monotónica sobre intervalo y, si ambas ramas aparecen, igualdad de salidas reflejadas usando intersección exacta (no basta que el dominio cruce vértice si es discontinuo). Möbius con determinante no nulo, exclusión original. Constante inyectiva solo con ≤1 entrada. Para otras clases sin prueba, INCONCLUSIVE."
+        }
+      ],
+      "activity_id": "m8-f55-pilot",
+      "route_id": "mm110-f55-route",
+      "oracle_id": "mm110-m8-composition",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            313,
+            315,
+            316
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            97,
+            98
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            305,
+            306,
+            307
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m8_oracle",
+          "test_mm110_m8_route",
+          "test_m8_organizers_browser",
+          "test_m8_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M8",
+      "objective_id": "mm110-f56",
+      "design_requirements": [
+        {
+          "line": 21,
+          "text": "| F56 Inversa como correspondencia y reflexión | Pares, dominio/rango F39 → intercambiar entrada/salida | Reflejar puntos y curva en y=x con escalas iguales; enlazar tablas | Distinguir inversa de recíproco y reflejo en eje; reflejar relación no siempre función | Invertir pares exactos, extremos abiertos/cerrados y dominio/rango; identificar casos no inyectivos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 32,
+          "text": "- F56: pares invertidos con conjuntos y extremos canónicos; si no función, devolver testigo de colisión, no inventar inversa. Reflejo y=x requiere escalas iguales y tabla equivalente; curva es ilustrativa."
+        }
+      ],
+      "activity_id": "m8-f56-pilot",
+      "route_id": "mm110-f56-route",
+      "oracle_id": "mm110-m8-composition",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            315,
+            316
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            98,
+            99
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            307,
+            308
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m8_oracle",
+          "test_mm110_m8_route",
+          "test_m8_organizers_browser",
+          "test_m8_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M8",
+      "objective_id": "mm110-f57",
+      "design_requirements": [
+        {
+          "line": 22,
+          "text": "| F57 Hallar inversa algebraica | Ecuaciones equivalentes M3 → despejar variable original y declarar rama | Variar coeficientes de afín, Möbius o cuadrática restringida; seleccionar rama | No admitir ± como función ni omitir exclusiones | Hallar inversa afín y fraccional lineal con determinante no nulo, o cuadrática restringida con signo de rama y radical exacto |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 33,
+          "text": "- F57: afín ax+b, a≠0, inversa (x-b)/a; Möbius (ax+b)/(cx+d), c≠0 y ad-bc≠0, excluir -d/c y en inversa a/c; preservar restricciones contextuales por imagen/preimagen. Cuadrática a(x-h)^2+k en rama x≥h o x≤h (o subintervalo), inversa h±sqrt((x-k)/a) según rama; verificar signos, inclusión y extremos. No generalizar a polinomios arbitrarios."
+        }
+      ],
+      "activity_id": "m8-f57-pilot",
+      "route_id": "mm110-f57-route",
+      "oracle_id": "mm110-m8-composition",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            318,
+            319,
+            320
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            99,
+            100
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            309,
+            310,
+            311
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m8_oracle",
+          "test_mm110_m8_route",
+          "test_m8_organizers_browser",
+          "test_m8_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M8",
+      "objective_id": "mm110-f58",
+      "design_requirements": [
+        {
+          "line": 23,
+          "text": "| F58 Verificar las dos identidades | Composición y dominio F53–54 → deshacer en ambos sentidos | Recorrido ida y vuelta con entradas de ambos dominios | Identidad es x, no 1; una composición o unos puntos no bastan | Probar f∘g=id en D_g y g∘f=id en D_f y comprobar dominios/imágenes; rechazar candidato que coincide solo en subconjunto |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 34,
+          "text": "- F58: identidad de composiciones y exactitud de dominios por prueba algebraica, no muestreo. Para rama radical, verificar condición de signo que permite sqrt(u²)=|u| y no u incondicional. Ambas identidades en D_f y D_g propios; dominio de inversa igual imagen original. Probar candidatos defectuosos aun cuando coincidan en un punto."
+        }
+      ],
+      "activity_id": "m8-f58-pilot",
+      "route_id": "mm110-f58-route",
+      "oracle_id": "mm110-m8-composition",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            315,
+            316,
+            318
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            97,
+            99,
+            100
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            305,
+            309,
+            311
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m8_oracle",
+          "test_mm110_m8_route",
+          "test_m8_organizers_browser",
+          "test_m8_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M8",
+      "objective_id": "mm110-f59",
+      "design_requirements": [
+        {
+          "line": 24,
+          "text": "| F59 Transferencia y modelación | Unidades, restricciones y cadenas M6–7 → calibrar, convertir y recuperar datos | Cadena de calibración, área cuadrática restringida y lectura de sensor | Deshacer transformación no significa dividir; no extrapolar fuera del intervalo de calibración | Componer y recuperar magnitudes con unidades, límites, entradas discretas y ausencia de inversa cuando hay ambigüedad |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 35,
+          "text": "- F59: cadena de modelos especificados, unidad intermedia compatible, dominio factible; valor y procedimiento exactos; recuperar todas las preimágenes si no es único, sin llamar inversa a una relación multivaluada. Comparar discreto/continuo. Restringir tareas contextuales a clases con oráculo demostrado."
+        }
+      ],
+      "activity_id": "m8-f59-pilot",
+      "route_id": "mm110-f59-route",
+      "oracle_id": "mm110-m8-composition",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            318,
+            319
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            88,
+            89,
+            100
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            300,
+            301,
+            310,
+            311
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m8_oracle",
+          "test_mm110_m8_route",
+          "test_m8_organizers_browser",
+          "test_m8_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M9",
+      "objective_id": "mm110-f60",
+      "design_requirements": [
+        {
+          "line": 17,
+          "text": "| F60 Potencias y cambio multiplicativo | Exponente entero/racional, raíz principal, fracciones → razón constante por intervalos iguales | Comparar sucesión aritmética y geométrica, cambiar factor y número de pasos, retroceder | Exponente negativo no implica resultado negativo; base negativa/0 no define exponencial real general; factor no es incremento | Evaluar potencias racionales de base positiva, reescribir por factores, identificar razón vs diferencia; casos 0 y 1 separados |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 28,
+          "text": "- F60 base racional positiva y exponente racional acotado; elevar ambos lados a denominador de exponente con positividad comprobada, factorizar/extraer raíces perfectas, mantener radical exacto para casos admitidos; distinguir base no válida para función de potencias enteras puntuales."
+        }
+      ],
+      "activity_id": "m9-f60-pilot",
+      "route_id": "mm110-f60-route",
+      "oracle_id": "mm110-m9-exp-log",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            324,
+            325
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            219,
+            220
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            317,
+            318
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m9_oracle",
+          "test_mm110_m9_route",
+          "test_m9_organizers_browser",
+          "test_m9_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M9",
+      "objective_id": "mm110-f61",
+      "design_requirements": [
+        {
+          "line": 18,
+          "text": "| F61 Funciones exponenciales y gráficas | F60, transformaciones M6 y asíntotas M7 → dominio, imagen, orientación y tasa | Variar base a, escala A, traslaciones h,k; comparar 0<a<1 y a>1; modelo discreto frente continuo | Asíntota no es punto alcanzado; a^0=1, no 0; crecimiento depende del signo de A también | Determinar dominio e imagen, corte, asíntota y monotonía de A·a^(x-h)+k (A≠0), incluir e como base exacta |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 29,
+          "text": "- F61 F63 dominio/rango simbólico por transformaciones, signo de escalas, base y signo interior; no certificar por puntos muestreados. Corte logarítmico cuando exponente racional admitido; si no, expresión exacta estructurada. e símbolo exacto, no confundir con decimal."
+        }
+      ],
+      "activity_id": "m9-f61-pilot",
+      "route_id": "mm110-f61-route",
+      "oracle_id": "mm110-m9-exp-log",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            324,
+            325,
+            328
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            219,
+            220,
+            222
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            317,
+            318,
+            320
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m9_oracle",
+          "test_mm110_m9_route",
+          "test_m9_organizers_browser",
+          "test_m9_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M9",
+      "objective_id": "mm110-f62",
+      "design_requirements": [
+        {
+          "line": 19,
+          "text": "| F62 Logaritmo como exponente e inversa | F60/F61 y M8 → deshacer multiplicación repetida y recuperar tiempo/exponente | Escala de pasos de duplicación y reducción, reflejar y=a^x en y=x, con razón/tiempo enlazados | log_a(x) no es recíproco ni división; base válida y argumento positivo; 0<a<1 invierte orden | Convertir entre formas, evaluar potencias reconocibles y verificar las identidades en dominios correctos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 30,
+          "text": "- F62 igualdad a^r=b con base a>0,a≠1 y b>0; resolver casos racionales demostrables por factores, otros expresión log estructurada; ln(e^x)=x y e^(ln x)=x solo x>0 en segunda."
+        }
+      ],
+      "activity_id": "m9-f62-pilot",
+      "route_id": "mm110-f62-route",
+      "oracle_id": "mm110-m9-exp-log",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            346,
+            347
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            230,
+            231
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            334,
+            335
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m9_oracle",
+          "test_mm110_m9_route",
+          "test_m9_organizers_browser",
+          "test_m9_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M9",
+      "objective_id": "mm110-f63",
+      "design_requirements": [
+        {
+          "line": 20,
+          "text": "| F63 Funciones logarítmicas y dominio | F62, preimágenes M8 y desigualdades M4 → argumento positivo | Mover umbral y signo interior en recta numérica; observar gráfica reflejada/trasladada | log de 0/negativo no real, restricción estricta; confundir dominio y rango | Determinar dominio, asíntota vertical, corte y monotonía para A log_a(B(x-h))+k, A,B≠0; argumento polinómico factorizado en dominio |"
+        }
+      ],
+      "mathematical_contract": [],
+      "activity_id": "m9-f63-pilot",
+      "route_id": "mm110-f63-route",
+      "oracle_id": "mm110-m9-exp-log",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            346,
+            347,
+            349
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            230,
+            231,
+            233
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            334,
+            335,
+            337
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m9_oracle",
+          "test_mm110_m9_route",
+          "test_m9_organizers_browser",
+          "test_m9_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M9",
+      "objective_id": "mm110-f64",
+      "design_requirements": [
+        {
+          "line": 21,
+          "text": "| F64 Propiedades y cambio de base | Leyes de potencias e inversas → producto, cociente y potencia | Construir equivalencias con bloques de factores y exponentes; cambiar base y comparar | log(u+v) no se separa; log(u²)=2log(u) solo u>0, usar 2log|u| si u≠0; cambio de base no invierte cociente | Expandir/condensar con condiciones originales, verificar igualdad algebraica y dominio, cambio de base exacto |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 31,
+          "text": "- F64 representar términos de log como factores positivos con exponentes racionales y base válida. Comprobar identidad multiplicativa y dominio original completo, no solo forma condensada; verificar equivalencias de cambio de base por identidad exacta, prohibir división por log(1). Identidades fuera de clase: INCONCLUSIVE."
+        }
+      ],
+      "activity_id": "m9-f64-pilot",
+      "route_id": "mm110-f64-route",
+      "oracle_id": "mm110-m9-exp-log",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            360,
+            361
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            240,
+            241
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            347,
+            348
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m9_oracle",
+          "test_mm110_m9_route",
+          "test_m9_organizers_browser",
+          "test_m9_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M9",
+      "objective_id": "mm110-f65",
+      "design_requirements": [
+        {
+          "line": 22,
+          "text": "| F65 Ecuaciones exponenciales | Identidad, despeje y monotonía → raíz única o inexistente | Mover niveles, comparar bases, buscar intersección con tabla acotada | Igualar exponentes solo si bases válidas iguales; no tomar log de cantidad no positiva | Resolver base común y A·a^(mx+n)=c, bases distintas con exponentes afines (con casos identidad/contradicción), solución exacta logarítmica |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 32,
+          "text": "- F65 para base común a, resolver igualdad de exponentes; para dos bases positivas distintas con exponentes afines, transformar a logaritmos y comprobar coeficientes. Tratar denominador cero (dependencia multiplicativa de bases), identidad/contradicción por factorización racional y comparación exacta; si no se prueba la no nulidad, INCONCLUSIVE. Aislar A·a^(mx+n)=c: comprobar c/A>0, m≠0, casos constantes. Conservar forma log exacta; no aceptar una aproximación como igualdad."
+        }
+      ],
+      "activity_id": "m9-f65-pilot",
+      "route_id": "mm110-f65-route",
+      "oracle_id": "mm110-m9-exp-log",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            368,
+            369,
+            371
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            247,
+            248,
+            250
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            356,
+            357
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m9_oracle",
+          "test_mm110_m9_route",
+          "test_m9_organizers_browser",
+          "test_m9_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M9",
+      "objective_id": "mm110-f66",
+      "design_requirements": [
+        {
+          "line": 23,
+          "text": "| F66 Ecuaciones logarítmicas | F63–64 y M3 → equivalencias condicionadas | Desplazar argumentos, superponer dominio y candidatos algebraicos | Condensar puede introducir raíces extrañas; verificar todos los argumentos originales | Resolver log_a(L(x))=r, suma/diferencia de logs de argumentos lineales con base común; lista completa y filtro de dominio; cero/una/dos soluciones |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 33,
+          "text": "- F66 dominio original intersección de argumentos positivos; condensar producto/cociente, verificar polinomio resultante y conjunto completo por oráculo independiente de raíces; verificar candidatos en dominio, incluso si productos positivos de dos negativos. Radicales o soluciones fuera de contrato: INCONCLUSIVE. No penalizar un defecto de estímulo."
+        }
+      ],
+      "activity_id": "m9-f66-pilot",
+      "route_id": "mm110-f66-route",
+      "oracle_id": "mm110-m9-exp-log",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            368,
+            369,
+            371
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            247,
+            248,
+            250
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            356,
+            357,
+            359
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m9_oracle",
+          "test_mm110_m9_route",
+          "test_m9_organizers_browser",
+          "test_m9_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "module_id": "M9",
+      "objective_id": "mm110-f67",
+      "design_requirements": [
+        {
+          "line": 24,
+          "text": "| F67 Modelación y transferencia acumulativa | F60–66 y M8 → distinguir aditivo/multiplicativo, estimar y recuperar magnitudes | Cambiar tasa, duplicación/semivida y capitalización; comparar curvas y tiempos; límites físicos | Tasa porcentual no es factor; duplicación no es incremento constante; tiempo discreto no se interpola sin supuesto | Modelar A0 b^t o A0 e^(kt), semivida, crecimiento y capitalización discreta/continua; unidades, horizonte, recuperación y contraste de modelos |"
+        }
+      ],
+      "mathematical_contract": [
+        {
+          "line": 34,
+          "text": "- F67 contrato de unidades de entrada, salida y tiempo; A0>0, factor positivo, dominio temporal declarado y criterio de discreto/continuo; factor 1 como caso constante. A partir de semivida/duplicación se construye exponente t/T. Interés compuesto P(1+r/n)^(nt), continuo Pe^(rt), periodo de capitalización entero positivo, r y base admitidos, diferencia nominal/efectiva. No prometer ajuste real ni extrapolar; requerir supuestos explícitos. "
+        }
+      ],
+      "activity_id": "m9-f67-pilot",
+      "route_id": "mm110-f67-route",
+      "oracle_id": "mm110-m9-exp-log",
+      "source_refs": [
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            337,
+            338,
+            339,
+            371
+          ]
+        },
+        {
+          "source_id": "larson-8",
+          "pages": [
+            225,
+            258,
+            259,
+            261
+          ]
+        },
+        {
+          "source_id": "sullivan-precalc-11",
+          "pages": [
+            323,
+            363,
+            373,
+            374,
+            375
+          ]
+        }
+      ],
+      "implementation_locator": {
+        "bank_items": "manifest activity variants and runtime banks() join",
+        "module_test_ids": [
+          "test_mm110_m9_oracle",
+          "test_mm110_m9_route",
+          "test_m9_organizers_browser",
+          "test_m9_cumulative_browser"
+        ]
+      },
+      "assessment": {
+        "structural": "CHECK_BY_CI",
+        "foundation_and_bridge": "REVIEW_REQUIRED",
+        "active_interaction": "REVIEW_REQUIRED",
+        "unassisted_transfer_and_semantic_novelty": "REVIEW_REQUIRED",
+        "diagnostic_recovery": "REVIEW_REQUIRED",
+        "academic": "REVIEW_REQUIRED",
+        "empirical": "REVIEW_REQUIRED",
+        "manual_accessibility": "REVIEW_REQUIRED",
+        "lab_applicability": "REVIEW_REQUIRED"
+      }
+    }
+  ]
+}
