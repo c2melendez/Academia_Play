@@ -45,7 +45,7 @@ def _claimed(answer):
     try:return parse(answer)
     except (ValueError,ZeroDivisionError,TypeError) as exc:raise Invalid("interval syntax") from exc
 
-def verify_affine(original,step,answer):
+def verify_affine(original,step,answer,reason_step=None):
     """Require one genuine common addition or nonzero scalar operation."""
     def run():
         p,rel,q=sides(original)
@@ -58,6 +58,8 @@ def verify_affine(original,step,answer):
         scaling=ratio is not None and ratio!=1 and new==(REVERSE[rel] if ratio<0 else rel)
         if not (translation or scaling):return Verdict("REJECTED","INEQUALITY_STEP_INVALID")
         if solutions(r,new,s)!=target:return Verdict("REJECTED","INEQUALITY_STEP_INVALID")
+        if reason_step is not None and (r,new,s)!=sides(reason_step):
+            return Verdict("REJECTED","INEQUALITY_REASON_STEP_MISMATCH")
         return Verdict("VERIFIED","EXACT_AFFINE_INEQUALITY")
     return _guard(run)
 
