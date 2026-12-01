@@ -390,17 +390,26 @@ def screen(a,b):
     return {"status":"EXACT_SCREEN_ONLY","matches":result,"semantic_originality_verified":False,"limitations":"Play game models only, not RDG or exam; Sim legacy bank; no structural or semantic clearance"}
 
 def capture(observe=observe_member):
-    members={};errors={};ci_profiles={}
-    for repo in (PLAY,SIM):
-        try:
-            row=dict(observe(repo))
-            # Timing remains outside immutable ledger projections and cannot change pace history.
-            if "ci_profile" in row: ci_profiles[repo]=row.pop("ci_profile")
-            members[repo]=row
-        except Exception as exc:
-            errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
+    # Independent read-only member observations; no shared ledger writers.
+    from concurrent.futures import ThreadPoolExecutor
+    from time import monotonic
+    def observe_timed(repo):
+        start=monotonic()
+        return dict(observe(repo)), round(monotonic()-start, 6)
+    members={};errors={};ci_profiles={};observation_seconds={}
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures={repo:executor.submit(observe_timed,repo) for repo in (PLAY,SIM)}
+        for repo in (PLAY,SIM):
+            try:
+                row,seconds=futures[repo].result()
+                observation_seconds[repo]=seconds
+                # Timing remains outside immutable ledger projections and cannot change pace history.
+                if "ci_profile" in row: ci_profiles[repo]=row.pop("ci_profile")
+                members[repo]=row
+            except Exception as exc:
+                errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
     if len(members)==2 and any(members[r]["repository"]!=r for r in members): raise ValueError("member identity mismatch")
-    return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,
+    return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,"observation_seconds":observation_seconds,
             "pair_screen":screen(members[PLAY],members[SIM]) if len(members)==2 else None}
 
 def checked_projection(repo,row):
