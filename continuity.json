@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "75a583434af921d95c13437eb46ccc9e0eaf84f0",
+  "repo_head_sha": "fb72e61a5ff0e3489f774c493b600cdf0a2e73ef",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -41,7 +41,8 @@
     "P04 third pass candidate: explicit reviewed M0 input mapping for all 38 historical items plus new F01 context-c; M0 context-b retired from new issuance (same repeated-loss model as transfer-balance), history immutable. Radical exact keys M2, M6 generatrices, M8 decomposition with domain. 1175 registered/1171 active, 234 registered E/232 active E. CI required for all 1171 normalized; exact key equality is screen only, not full semantic originality. Cross-prompt comparison with diagnostic/bridges still needs typed stimulus extraction; literal-only negative result. No general academic PASS.",
     "Corrective candidate after 9abe78b failures: corrected F01 retirement flag by item ID and stable order; 13 literal exact_expr targets now derived; no general academic PASS. Need fresh CI.",
     "P05 M1 candidate: 8 supplementary guided subskill paths with separate persistence keys, 38 learner cells, full phase tests and mobile cube case. Existing 67 base bridges untouched. Polynomial exact coefficient/count/long-division contracts, not academic evidence. CI pending. P04 F02 group: monomial cancellation exam vs subtracting equal binomials and expanding product identity in practice; same outcome, different procedure; retain review, no blanket uniqueness PASS. Need supplement vs exam typed stimulus review and deeper remaining families.",
-    "P05 M2 candidate: 10 new supplemental paths F08-F13, 44 learner cells, 64 response checks. Total 85 paths; no new curricular/exam items. Exact rational exclusions, rational coefficients, LCD degree, radical basis coefficients and real-root flag. CI pending; no claim of academic acceptance, no deployment."
+    "P05 M2 candidate: 10 new supplemental paths F08-F13, 44 learner cells, 64 response checks. Total 85 paths; no new curricular/exam items. Exact rational exclusions, rational coefficients, LCD degree, radical basis coefficients and real-root flag. CI pending; no claim of academic acceptance, no deployment.",
+    "P05 M2 follow-up: rational-valued radical responses require entire expression rational; derive divisor zero and conjugate products from original operands, not stored denominator constants. New CI pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",

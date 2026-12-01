@@ -43,6 +43,11 @@ def exact(expr,depth=0):
         try:parse_radical(expr[1])
         except NonReal:return Fraction(0)
         return Fraction(1)
+    if op=="radical_rational":
+        if len(expr)!=2:raise ValueError("radical arity")
+        value=parse_radical(expr[1])
+        if any(k for k in value):raise ValueError("rational value required")
+        return value.get((),Fraction(0))
     if op=="radical_coef":
         if len(expr)!=3:raise ValueError("radical coefficient arity")
         value,basis=map(parse_radical,expr[1:])

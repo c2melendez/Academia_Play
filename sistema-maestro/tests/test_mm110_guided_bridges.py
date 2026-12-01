@@ -935,6 +935,8 @@ class GuidedBridges(unittest.TestCase):
         self.assertEqual(0,exact(["radical_real","(-16)^(1/4)"]))
         self.assertEqual(1,exact(["radical_real","(-8)^(1/3)"]))
         self.assertEqual(2,exact(["radical_coef","sqrt(8)","sqrt(2)"]))
+        self.assertEqual(8,exact(["radical_rational","sqrt(64)"]))
+        with self.assertRaises(ValueError):exact(["radical_rational","sqrt(2)+1"])
         self.assertEqual(4,exact(["lcd_degree","(x-1)^3","(x-1)^2*(x+2)"]))
         self.assertFalse(check("(-inf,17/4)",["affine",-4,17,">="]))
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])

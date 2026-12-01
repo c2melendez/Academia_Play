@@ -6582,8 +6582,8 @@
         {
           "label": "Cero del numerador del divisor",
           "expr": [
-            "finite",
-            -7
+            "rational_exclusions",
+            "1/(x+7)"
           ]
         },
         {
@@ -6870,9 +6870,8 @@
         {
           "label": "Valor de (−343)^(2/3)",
           "expr": [
-            "radical_coef",
-            "(-343)^(2/3)",
-            "1"
+            "radical_rational",
+            "(-343)^(2/3)"
           ]
         },
         {
@@ -6885,9 +6884,8 @@
         {
           "label": "Valor de (8/27)^(−2/3)",
           "expr": [
-            "radical_coef",
-            "(8/27)^(-2/3)",
-            "1"
+            "radical_rational",
+            "(8/27)^(-2/3)"
           ]
         }
       ],
@@ -6900,9 +6898,8 @@
       "withdrawal": {
         "prompt": "Sin tabla: valor de (−512)^(−2/3).",
         "expr": [
-          "radical_coef",
-          "(-512)^(-2/3)",
-          "1"
+          "radical_rational",
+          "(-512)^(-2/3)"
         ],
         "feedback": "La raíz cúbica es −8; el cuadrado es 64 y su recíproco 1/64."
       },
@@ -7004,9 +7001,8 @@
       "prediction": {
         "prompt": "Predice el denominador tras multiplicar por √19.",
         "expr": [
-          "radical_coef",
-          "2*sqrt(19)*sqrt(19)",
-          "1"
+          "radical_rational",
+          "2*sqrt(19)*sqrt(19)"
         ]
       },
       "organizer": "Tabla de construcción y contraste",
@@ -7014,9 +7010,8 @@
         {
           "label": "Factor de racionalización al cuadrado",
           "expr": [
-            "radical_coef",
-            "sqrt(19)*sqrt(19)",
-            "1"
+            "radical_rational",
+            "sqrt(19)*sqrt(19)"
           ]
         },
         {
@@ -7030,16 +7025,15 @@
         {
           "label": "Denominador racional ampliado",
           "expr": [
-            "radical_coef",
-            "2*sqrt(19)*sqrt(19)",
-            "1"
+            "radical_rational",
+            "2*sqrt(19)*sqrt(19)"
           ]
         },
         {
           "label": "Coeficiente de √19 en el resultado",
           "expr": [
             "radical_coef",
-            "(11*sqrt(19))/38",
+            "(11*sqrt(19))/(2*sqrt(19)*sqrt(19))",
             "sqrt(19)"
           ]
         }
@@ -7075,9 +7069,8 @@
       "prediction": {
         "prompt": "Predice el denominador tras aplicar el conjugado.",
         "expr": [
-          "radical_coef",
-          "(sqrt(31)-sqrt(7))*(sqrt(31)+sqrt(7))",
-          "1"
+          "radical_rational",
+          "(sqrt(31)-sqrt(7))*(sqrt(31)+sqrt(7))"
         ]
       },
       "organizer": "Tabla de construcción y contraste",
@@ -7085,32 +7078,29 @@
         {
           "label": "Cuadrado del primer radical",
           "expr": [
-            "radical_coef",
-            "sqrt(31)*sqrt(31)",
-            "1"
+            "radical_rational",
+            "sqrt(31)*sqrt(31)"
           ]
         },
         {
           "label": "Cuadrado del segundo radical",
           "expr": [
-            "radical_coef",
-            "sqrt(7)*sqrt(7)",
-            "1"
+            "radical_rational",
+            "sqrt(7)*sqrt(7)"
           ]
         },
         {
           "label": "Denominador racional",
           "expr": [
-            "radical_coef",
-            "(sqrt(31)-sqrt(7))*(sqrt(31)+sqrt(7))",
-            "1"
+            "radical_rational",
+            "(sqrt(31)-sqrt(7))*(sqrt(31)+sqrt(7))"
           ]
         },
         {
           "label": "Coeficiente de √31 en el resultado",
           "expr": [
             "radical_coef",
-            "(8*(sqrt(31)+sqrt(7)))/24",
+            "(8*(sqrt(31)+sqrt(7)))/((sqrt(31)-sqrt(7))*(sqrt(31)+sqrt(7)))",
             "sqrt(31)"
           ]
         },
@@ -7118,7 +7108,7 @@
           "label": "Coeficiente de √7 en el resultado",
           "expr": [
             "radical_coef",
-            "(8*(sqrt(31)+sqrt(7)))/24",
+            "(8*(sqrt(31)+sqrt(7)))/((sqrt(31)-sqrt(7))*(sqrt(31)+sqrt(7)))",
             "sqrt(7)"
           ]
         }
@@ -7133,7 +7123,7 @@
         "prompt": "Sin tabla: coeficiente de √11 en la forma racionalizada de 6/(√17+√11).",
         "expr": [
           "radical_coef",
-          "(6*(sqrt(17)-sqrt(11)))/(17-11)",
+          "(6*(sqrt(17)-sqrt(11)))/((sqrt(17)+sqrt(11))*(sqrt(17)-sqrt(11)))",
           "sqrt(11)"
         ],
         "feedback": "El denominador es 6 y la forma reducida es √17−√11."
