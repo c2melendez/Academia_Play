@@ -41,7 +41,7 @@ class Course:
         self.m3_stores={"F14":self.m3,"F15":M3Store(path,"F15"),"F16":M3Store(path,"F16"),"F17":M3Store(path,"F17"),"F18":M3Store(path,"F18"),"F19":M3Store(path,"F19"),"F20":M3Store(path,"F20"),"F21":M3Store(path,"F21")}
         self.m3_exam=Cumulative(self.m3_stores)
         self.m4=M4Store(path)
-        self.m4_stores={"F22":self.m4,"F23":M4Store(path,"F23"),"F24":M4Store(path,"F24"),"F25":M4Store(path,"F25")}
+        self.m4_stores={"F22":self.m4,"F23":M4Store(path,"F23"),"F24":M4Store(path,"F24"),"F25":M4Store(path,"F25"),"F26":M4Store(path,"F26")}
         with closing(self.m1.connect()) as db:
             db.execute("CREATE TABLE IF NOT EXISTS mm110_access (learner TEXT NOT NULL, module TEXT NOT NULL, revision TEXT NOT NULL, PRIMARY KEY(learner,module))")
 
@@ -63,7 +63,7 @@ class Course:
 
     def m4_ready(self,learner,family):
         if family=="F22":return True
-        before=self.m4_stores[{"F23":"F22","F24":"F23","F25":"F24"}[family]].progress(learner)
+        before=self.m4_stores[{"F23":"F22","F24":"F23","F25":"F24","F26":"F25"}[family]].progress(learner)
         return before["status"]=="COMPLETE" and before["mastery"]=="MASTERED"
 
     def m4_resume(self,learner):
@@ -112,7 +112,7 @@ class Course:
             "M1":{"access":"AVAILABLE" if "M1" in grants else "LOCKED","completed":sum(v["status"]=="EVIDENCE_COLLECTED" and v["mastery"]=="MASTERED" for v in m1.values()),"maximum":len(FAMILIES)},
             "M2":{"access":"AVAILABLE" if "M2" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m2.values()),"maximum":len(POOLS)},
             "M3":{"access":"AVAILABLE" if "M3" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m3.values()),"maximum":8,"implemented":8,"family_ready":{f:self.m3_ready(learner,f) for f in m3}},
-            "M4":{"access":"AVAILABLE" if "M4" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m4.values()),"maximum":7,"implemented":4,"family_ready":{f:self.m4_ready(learner,f) for f in m4}}},
+            "M4":{"access":"AVAILABLE" if "M4" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m4.values()),"maximum":7,"implemented":5,"family_ready":{f:self.m4_ready(learner,f) for f in m4}}},
             "authority":"LOCAL_PROGRESS_ONLY"}
 
     def permitted(self,learner,module,path):
@@ -155,7 +155,7 @@ class Handler(M2Handler,F01Handler):
         if self.path=="/m1" or self.path.startswith("/api/m1/"):return "M1"
         if re.fullmatch(r"/m2-(?:f0[89]|f1[0-3]|exam)",self.path) or re.match(r"^/api/(?:f0[89]|f1[0-3]|m2-exam)/",self.path):return "M2"
         if re.fullmatch(r"/m3-(?:f1[456789]|f2[01]|exam)",self.path) or re.match(r"^/api/(?:f1[456789]|f2[01]|m3-exam)/",self.path):return "M3"
-        if self.path in ("/m4-f22","/m4-f23","/m4-f24","/m4-f25") or re.match(r"^/api/f2[2345]/",self.path):return "M4"
+        if self.path in ("/m4-f22","/m4-f23","/m4-f24","/m4-f25","/m4-f26") or re.match(r"^/api/f2[23456]/",self.path):return "M4"
         return None
 
     def _page(self,module,learner):
