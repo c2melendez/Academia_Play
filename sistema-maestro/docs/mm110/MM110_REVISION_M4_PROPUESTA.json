@@ -1,18 +1,25 @@
 {
-  "status": "DESIGN_PROPOSED",
-  "approval_status": "PENDING_HUMAN_APPROVAL",
+  "status": "DESIGN_APPROVED",
+  "approval_status": "HUMAN_APPROVED",
   "design_path": "sistema-maestro/docs/mm110/MM110_M4_DISENO_PROPUESTO.md",
   "design_revision_id": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
   "canonicalization": "UTF-8, NFC, LF, exactly one final LF; SHA-256",
   "scope": "M4 F22–F28, propuesta r1",
   "prerequisite": "M0–M3; mantener revisiones aprobadas",
   "source_status": "PARTIAL_TEXTBOOK_REVIEW_LARSON_SWOKOWSKI",
-  "approval": null,
+  "approval": {
+    "date": "2026-11-30",
+    "source": "direct_explicit_user_instruction_in_conversation",
+    "command": "APROBAR_DISEÑO 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+    "approved_revision_id": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+    "scope": "Implementación M4 F22–F28 conforme a revisión r1"
+  },
   "limitations": [
     "Vigencia institucional no acreditada",
     "Extremos irracionales generales fuera de primer corte",
     "G-ACADEMIC/G-EMPIRICAL independientes",
     "Supabase y publicación diferidos"
   ],
-  "next_action": "APROBAR_DISEÑO 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752 requerido antes de implementar M4."
+  "next_action": "Implementar F22 y oráculo exacto de intervalos; continuar F23–F28 con pruebas y evidencia.",
+  "design_blob": "ee05a3865f2e64b80a67cdce971002775ea5e2af"
 }
