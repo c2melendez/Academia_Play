@@ -47,6 +47,7 @@ class RadicalAbsoluteBrowser(unittest.TestCase):
                         r=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                         print(f.upper()+"_AXE",len(r["passes"]),[x["id"] for x in r["incomplete"]],[x["id"] for x in r["violations"]],flush=True)
                         self.assertEqual([],r["violations"])
+                        if f=="f20":self.assertNotIn("color-contrast",[x["id"] for x in r["incomplete"]])
                         page.locator("#next").click()
                         expect(page.locator("#status")).to_contain_text("0 de 5")
                     browser.close()
