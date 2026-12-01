@@ -43,6 +43,6 @@ class CumulativeBrowser(unittest.TestCase):
                     self.assertEqual([],r["violations"])
                     page.reload();expect(page.locator("#last")).to_be_visible()
                     page.locator("#last").click();expect(page.locator("#score")).to_have_text("8 de 8 aciertos.")
-                    expect(page.locator("#bar")).to_have_value("8")
+                    expect(page.locator("#bar")).to_have_attribute("value","8")
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
