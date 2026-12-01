@@ -441,6 +441,20 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             pilot_lineage=verify_source_lineage(json.loads(fixture),raw.encode("utf-8"))
         except Exception as exc:
             pilot_lineage["reason"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+    # Report identity of existing consumer copies separately from native
+    # execution and licensing. A divergent or missing fixture is not reusable.
+    pilot_copies={}
+    canonical_fixture=trees.get("AP",{}).get(ROOT+"arithmetic-pilot.json")
+    for member in ("LITE","PLUS","PLAY","SIM"):
+        if member not in heads:
+            pilot_copies[member]={"status":"UNKNOWN"}
+            continue
+        actual=trees[member].get("qa/stem/arithmetic-pilot.json")
+        status=("UNKNOWN" if not canonical_fixture else "MISSING" if not actual
+                else "IDENTICAL_BYTES" if actual==canonical_fixture else "DIFFERENT_BYTES")
+        pilot_copies[member]={"status":status,"head":heads[member],"blob":actual,
+                             "canonical_blob":canonical_fixture,
+                             "authority":"IDENTITY_ONLY_NO_PASS_NO_REUSE"}
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
@@ -460,6 +474,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                     cell["next_action"]=review["reason"]+"; "+cell["next_action"]
             if member=="AP" and index==2:
                 cell["evidence"]=pilot_lineage
+            if member in pilot_copies and index==2:
+                cell["evidence"]=pilot_copies[member]
             if member=="PLAY" and index==4:
                 cell["evidence"]=runner
                 if runner.get("status")=="PRIMARY_EXECUTION_VERIFIED" and runner.get("head")==heads.get("PLAY") and not cell["missing_paths"]:
@@ -469,7 +485,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             cells.append(cell)
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
-            "runner_evidence":runner,"contract_reviews":contracts,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":

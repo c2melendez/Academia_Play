@@ -13,7 +13,7 @@ FROZEN_SOURCE = {
     "path":"qa/certification/rdg/evidence/MAT-ARIT-01-v79-OP04-pass.json",
 }
 FROZEN_SOURCE_BLOB = "d810d1f2f1151aa25f4f2a3b22a253b2a57c5873"
-PATTERN = re.compile(r"Calcula √\((\d{1,6})/(\d{1,6})\) \+ (\d{1,6})/(\d{1,6}) − (\d{1,6})/(\d{1,6})\.")
+PATTERN = re.compile(r"Calcula √\((\d{1,6})/(\d{1,6})\) \+ (\d{1,6})/(\d{1,6}) − (\d{1,6})/(\d{1,6})\.", re.ASCII)
 def reference(stimulus):
     match = PATTERN.fullmatch(stimulus)
     if not match:
@@ -38,7 +38,7 @@ def canonical_fingerprint(inputs):
     return hashlib.sha256(json.dumps(inputs,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode("utf-8")).hexdigest()
 
 def validate(data):
-    if data["schema_version"] != 1 or not data["cases"]:
+    if type(data["schema_version"]) is not int or data["schema_version"] != 1 or not data["cases"]:
         raise ValueError("unsupported or empty pilot")
     seen=set()
     for case in data["cases"]:
@@ -51,7 +51,7 @@ def validate(data):
         a,b,c,d,e,f=match.groups()
         if case["expression"] != f"sqrt({a}/{b})+{c}/{d}-{e}/{f}":
             raise ValueError("expression does not preserve stimulus")
-        if reference(case["stimulus"]) != Fraction(case["expected"]):
+        if str(reference(case["stimulus"])) != case["expected"]:
             raise ValueError("incorrect expected result: "+case["id"])
     return sorted(seen)
 
