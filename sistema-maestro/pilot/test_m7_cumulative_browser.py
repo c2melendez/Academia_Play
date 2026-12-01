@@ -29,6 +29,13 @@ class CumulativeBrowser(unittest.TestCase):
                     self.assertEqual(403,page.evaluate("async()=> (await fetch('/api/f44/progress')).status"))
                     for n in range(8):
                         a=page.evaluate("async()=> (await(await fetch('/api/m7-exam/active')).json()).current")
+                        if a["family"] in ("F47","F50"):
+                            self.assertEqual({"numerator","denominator","excluded","open_points"},set(a["graph_spec"]))
+                            expect(page.locator("#assessment-graph")).to_be_visible()
+                            self.assertGreaterEqual(page.locator("#assessment-marks path").count(),1)
+                        else:
+                            expect(page.locator("#assessment-graph")).to_be_hidden()
+                        self.assertFalse({"expected","correct_reason","feedback","stimulus"}&set(a))
                         p,q,k=values(a)
                         page.locator("#step").fill(p);page.locator("#solution").fill(q)
                         page.get_by_label(a["choices"][k],exact=True).check()
