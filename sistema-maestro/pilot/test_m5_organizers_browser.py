@@ -50,6 +50,16 @@ class M5Organizers(unittest.TestCase):
                         self.assertEqual([],result["violations"])
                         for check in result["incomplete"]:
                             print("M5_INCOMPLETE",n,check["id"],[(node["target"],node.get("failureSummary")) for node in check["nodes"]],flush=True)
+                        if n in (30,31,32):
+                            xy=-2 if n==31 else 0
+                            for control in ("u","v"):
+                                page.locator("#"+control).focus();page.keyboard.press("Home")
+                                for _ in range(xy+4):page.keyboard.press("ArrowRight")
+                            coincident=page.locator('#marks text[data-point="'+str(xy)+','+str(xy)+'"]')
+                            expect(coincident).to_have_count(1)
+                            expect(coincident).to_have_text("A / B / M" if n==31 else "A / B")
+                            if n==30:expect(page.locator("#lab-result")).to_contain_text("d²=0")
+                            if n==32:expect(page.locator("#lab-result")).to_contain_text("puntos coincidentes")
                         page.locator("#tutor-a").click();expect(page.locator("#stage")).to_contain_text("tutor")
                         a=page.evaluate("async()=>await(await fetch('/api/f"+str(n)+"/active')).json()")
                         p,q,k=values(a);page.locator("#step").fill(p);page.locator("#solution").fill(q)
