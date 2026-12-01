@@ -117,7 +117,7 @@ class Store(SessionStore):
         if family not in POOLS:
             raise ValueError("unknown family")
         if family in PREVIOUS and mastery(s,PREVIOUS[family])!="MASTERED":
-            return {"status":"LOCKED","stage":None,"completed":0,"mastery":"UNASSESSED","active":False}
+            return {"status":"LOCKED","stage":None,"completed":0,"mastery":"UNASSESSED","active":False,"subskill_coverage":Store._coverage(s,family)}
         records={k:a for k,a in s["attempts"].items() if family_of(a["item"])==family and ALL_INDEX[a["item"]]["stage"]!="E" and not a.get("tutor") and not a.get("coverage_only")}
         passed={ALL_INDEX[a["item"]]["stage"] for a in records.values() if a.get("result",{}).get("accepted") is True}
         used={a["item"] for a in records.values() if ALL_INDEX[a["item"]]["stage"] not in ("A","B")}
@@ -127,7 +127,7 @@ class Store(SessionStore):
                 candidates=[i for i in POOLS[family] if i["stage"]==stage and i["id"] not in used]
                 return {"status":"IN_PROGRESS" if candidates or active else "EXHAUSTED",
                         "stage":stage,"completed":len(passed),"mastery":mastery(s,family),
-                        "active":bool(active)}
+                        "active":bool(active),"subskill_coverage":Store._coverage(s,family)}
         return {"status":"COMPLETE","stage":None,"completed":len(passed),"mastery":mastery(s,family),"active":False,"subskill_coverage":Store._coverage(s,family)}
     @staticmethod
     def _public(key,a):
