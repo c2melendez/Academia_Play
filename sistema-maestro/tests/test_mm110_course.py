@@ -350,7 +350,8 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(33,initial["required"])
         self.assertEqual(0,initial["observed"])
         self.assertEqual(0,initial["fully_observed_families"])
-        self.assertIsNone(state["M2"]["subskill_coverage"]["required"])
+        self.assertEqual(38,state["M2"]["subskill_coverage"]["required"])
+        self.assertEqual(0,state["M2"]["subskill_coverage"]["observed"])
         from test_mm110_m9_route import values
         store=self.server.course.m9_stores["F60"]
         for _ in range(5):
