@@ -20,6 +20,7 @@ from mm110_m2_f08 import Store as M2Store, POOLS
 from mm110_pilot_page import render_pilot_page
 from mm110_prerequisite_support import recovery_plan
 from mm110_direct_probes import Store as DirectProbeStore
+from mm110_guided_bridges import Store as GuidedBridgeStore
 from mm110_m3_f14 import Store as M3Store
 from mm110_m3_f14_http import Handler as M3Handler
 from mm110_m3_cumulative import Cumulative
@@ -54,6 +55,7 @@ class Course:
     def __init__(self,path):
         self.f01=F01Store(path)
         self.direct_probes=DirectProbeStore(path)
+        self.bridges=GuidedBridgeStore(path)
         self.m1=M1Store(path)
         self.m2=M2Store(path)
         self.m3=M3Store(path)
@@ -351,8 +353,13 @@ class Handler(M2Handler,F01Handler):
     def do_GET(self):
         if not self.host_ok():return self.send_data(403,{"error":"host"})
         if self.path=="/":return self.send_data(200,HUB.read_bytes(),"text/html")
+        if self.path=="/puentes":return self.send_data(200,HUB.with_name("mm110_guided_bridges.html").read_bytes(),"text/html")
         if self.path=="/diagnostico":return self.send_data(200,HUB.with_name("mm110_direct_probes.html").read_bytes(),"text/html")
         learner=self.learner()
+        if self.path=="/api/mm110/bridges":
+            if not learner:return self.send_data(401,{"error":"session required"})
+            if self.server.course.active_module(learner):return self.send_data(403,{"error":"active module boundary"})
+            return self.send_data(200,self.server.course.bridges.report(learner))
         if self.path=="/api/mm110/probes":
             if not learner:return self.send_data(401,{"error":"session required"})
             if self.server.course.active_module(learner):return self.send_data(403,{"error":"active module boundary"})
@@ -404,9 +411,13 @@ class Handler(M2Handler,F01Handler):
             if len(raw)!=n:raise ValueError("body")
             data=json.loads(raw)
             if not isinstance(data,dict):raise ValueError("object")
-            if self.path.endswith("/start") and set(data)=={"group"}:
+            if self.path=="/api/mm110/bridges/start" and set(data)=={"family"}:
+                result=course.bridges.start(learner,data["family"])
+            elif self.path=="/api/mm110/bridges/submit" and set(data)=={"family","phase","data"}:
+                result=course.bridges.submit(learner,data["family"],data["phase"],data["data"])
+            elif self.path=="/api/mm110/probes/start" and set(data)=={"group"}:
                 result=course.direct_probes.start(learner,data["group"])
-            elif self.path.endswith("/submit") and set(data)=={"attempt_id","answer","reason"}:
+            elif self.path=="/api/mm110/probes/submit" and set(data)=={"attempt_id","answer","reason"}:
                 result=course.direct_probes.submit(learner,data["attempt_id"],data["answer"],data["reason"])
             else:raise ValueError("request")
         except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
@@ -418,7 +429,7 @@ class Handler(M2Handler,F01Handler):
         if not self.host_ok() or self.headers.get_all("Origin",[])!=[origin]:
             return self.send_data(403,{"error":"origin"})
         if self.path in SESSION_PATHS:return self._session()
-        if self.path in ("/api/mm110/probes/start","/api/mm110/probes/submit"):
+        if self.path in ("/api/mm110/probes/start","/api/mm110/probes/submit","/api/mm110/bridges/start","/api/mm110/bridges/submit"):
             return self._direct_probe()
         module=self._module()
         if not module or not self.path.startswith("/api/"):return self.send_data(404,{"error":"not found"})

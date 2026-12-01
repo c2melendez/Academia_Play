@@ -33,6 +33,38 @@ class CourseTests(unittest.TestCase):
         except HTTPError as exc:
             self.assertEqual(exc.code,expected)
             return json.loads(exc.read())
+    def test_guided_bridge_before_route_and_no_mastery_credit(self):
+        self.req("/api/mm110/bridges",expected=401)
+        self.req("/api/mm110/session",{},201)
+        before=self.req("/api/mm110/status")["modules"]
+        self.assertEqual(13,len(self.req("/api/mm110/bridges")))
+        a=self.req("/api/mm110/bridges/start",{"family":"F04"})
+        self.assertEqual("PREDICT",a["phase"])
+        self.assertNotIn("rows",a)
+        def submit(phase,data,expected=200,opener=None):
+            return self.req("/api/mm110/bridges/submit",{"family":"F04","phase":phase,"data":data},expected,opener)
+        submit("BUILD",{"values":["2","8","-3","-12"]},400)
+        a=submit("PREDICT",{"answer":"11"})
+        self.assertFalse(a["prediction_accepted"])
+        self.assertEqual("BUILD",a["phase"])
+        bad=submit("BUILD",{"values":["2","8","3","-12"]})
+        self.assertEqual([True,True,False,True],bad["row_correct"])
+        other=build_opener(HTTPCookieProcessor(CookieJar()))
+        self.req("/api/mm110/session",{},201,other)
+        submit("BUILD",{"values":["2","8","-3","-12"]},400,other)
+        a=submit("BUILD",{"values":["2","8","-3","-12"]})
+        reason=a["choices"].index("Cada término de un factor multiplica cada término del otro.")
+        w=submit("EXPLAIN",{"reason":reason})
+        self.assertEqual("WITHDRAW",w["phase"])
+        self.assertNotIn("rows",w)
+        d=submit("WITHDRAW",{"answer":"-13"})
+        self.assertTrue(d["withdrawal_accepted"]);self.assertFalse(d["eligible_evidence"])
+        self.assertEqual(before,self.req("/api/mm110/status")["modules"])
+        self.req("/api/f08/tutor-start",{"stage":"A"})
+        self.req("/api/mm110/bridges",expected=403)
+        self.req("/api/mm110/bridges/start",{"family":"F04"},403)
+        submit("WITHDRAW",{"answer":"-13"},403)
+
     def test_direct_probes_before_route_without_access_or_mastery_credit(self):
         self.req("/api/mm110/probes",expected=401)
         self.req("/api/mm110/session",{},201)
