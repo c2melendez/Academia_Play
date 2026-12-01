@@ -13,6 +13,25 @@ function select(id,label,opts){let l=document.createElement("label");l.htmlFor=i
 const v=id=>Number($(id).value),g=$("marks"),fmt=x=>Number.isInteger(x)?String(x):String(Math.round(x*1000)/1000);
 function rows(data){$("representation-values").replaceChildren();for(const [key,val] of data){let tr=document.createElement("tr"),th=document.createElement("th"),td=document.createElement("td");th.scope="row";th.textContent=key;td.textContent=String(val);tr.append(th,td);$("representation-values").append(tr)}}
 function machine(labels){g.replaceChildren();for(let i=0;i<labels.length;i++){let rect=document.createElementNS("http://www.w3.org/2000/svg","rect");rect.setAttribute("x",20);rect.setAttribute("y",12+i*76);rect.setAttribute("width",280);rect.setAttribute("height",54);rect.setAttribute("rx",7);rect.setAttribute("fill","#edf4fa");rect.setAttribute("stroke","#174c7c");g.append(rect);let t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",160);t.setAttribute("y",45+i*76);t.setAttribute("fill","#142438");t.setAttribute("font-size",13);t.setAttribute("text-anchor","middle");t.textContent=labels[i];g.append(t);if(i<labels.length-1){let p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M160 "+(66+i*76)+" v19 m-5 -5 l5 5 5 -5");p.setAttribute("stroke","#142438");p.setAttribute("fill","none");g.append(p)}}}
+// Exact domain picture for F54: the visible window is not the domain bound.
+function domainLine(h,e,x){
+  g.replaceChildren();
+  const excluded=e>=0?h+e*e:null,lo=Math.min(-4,h-1,x-1),hi=Math.max(13,h+2,x+1,excluded===null?0:excluded+1),X=t=>24+272*(t-lo)/(hi-lo);
+  function el(tag,attrs,label){const a=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);if(label!==undefined)a.textContent=label;g.append(a)}
+  const line=(a,b,y,c,w=1)=>el("line",{x1:X(a),x2:X(b),y1:y,y2:y,stroke:c,"stroke-width":w});
+  const mark=(t,y,closed,kind)=>el("circle",{cx:X(t),cy:y,r:5,fill:closed?"#174c7c":"#fff",stroke:"#174c7c","stroke-width":2,"data-boundary":kind});
+  const label=(t,y,txt)=>el("text",{x:X(t),y,fill:"#142438","font-size":11,"text-anchor":"middle"},txt);
+  for(const [y,title] of [[75,"Dominio de la raíz"],[165,"Dominio de la composición"]]){
+    el("text",{x:16,y:y-26,fill:"#142438","font-size":13},title);
+    line(lo,hi,y,"#617389");line(h,hi,y,"#174c7c",3);
+    el("path",{d:"M"+(X(hi)-8)+" "+(y-5)+" L"+X(hi)+" "+y+" L"+(X(hi)-8)+" "+(y+5),stroke:"#174c7c","stroke-width":2,fill:"none"});
+    mark(h,y,y===75||excluded!==h,"threshold");label(h,y+21,h);
+    if(y===165&&excluded!==null&&excluded!==h){mark(excluded,y,false,"excluded");label(excluded,y+35,excluded)}
+    el("path",{d:"M"+X(x)+" "+(y-17)+" v-12",stroke:"#a14200","stroke-width":2});
+    label(x,y-34,"x="+x);
+  }
+  el("text",{x:16,y:238,fill:"#142438","font-size":11},"Círculo vacío: excluido. Flecha: continúa hacia +∞.");
+}
 function draw(){let result,contrast,data,opts=null,flow=null;
 if(n===0){let x=v("u"),a=v("v"),b=v("k"),order=v("order"),limited=v("limited"),f=t=>a*t+b,gf=t=>t*t,mid=order?f(x):gf(x),blocked=limited===1&&(order?Math.abs(mid)>3:mid>3),out=blocked?null:order?gf(mid):f(mid);result="Intermedio "+mid+"; "+(blocked?"fuera del dominio exterior":"resultado "+out);data=[["Entrada",x],["Primera función",order?"f":"g"],["Salida intermedia",mid],["Dominio exterior",limited?"[−3,3]":"R"],["Resultado",blocked?"fuera":out],["f(g(x)) sin restricción",f(gf(x))],["g(f(x)) sin restricción",gf(f(x))]];flow=["Entrada x="+x,(order?"f":"g")+" → "+mid,blocked?"Bloqueado por dominio":(order?"g":"f")+" → "+out];contrast="Componer no es multiplicar. Comprueba la salida intermedia antes de evaluar la segunda función."}
 if(n===1){let a=v("u"),b=v("v"),c=v("k"),f=t=>t*t+c,inner=t=>a*t+b;let text=a+"²x² + ("+(2*a*b)+")x + ("+(b*b+c)+")",other=a+"x² + ("+(a*c+b)+")";result="f∘g: "+text+"; g∘f: "+other;data=[["f(t)","t² + ("+c+")"],["g(x)",a+"x + ("+b+")"],["f(g(x))",a*a+"x² + ("+2*a*b+")x + ("+(b*b+c)+")"],["g(f(x))",other],["Descomposición alternativa","interior x+b/a; exterior a²t²+c"],["Dominio","R en ambas"]];opts={curves:[{fn:x=>f(inner(x))},{fn:x=>inner(f(x)),color:"#a14200"}],span:8};contrast="La sustitución completa produce identidades diferentes. Dos descomposiciones pueden ser equivalentes sobre el mismo dominio."}
@@ -30,7 +49,7 @@ data=[["Dominio f","[0,3]"],["Imagen f","["+low+","+high+"]"],["Dominio candidat
 flow=["Entrada x="+x+"; entrada y="+y,"f(x)="+fx+"; g(y)="+(gy===null?"fuera":fmt(gy)),"g(f(x))="+(gx===null?"fuera":fmt(gx))+"; f(g(y))="+(fy===null?"fuera":fmt(fy))];
 contrast="Las entradas x e y se eligen independientemente. Aunque las dos pruebas puntuales coincidan, la identidad algebraica y la correspondencia de dominios completos deben demostrarse."}
 if(n===7){let x=v("u"),a=v("v"),mode=v("case"),lo=0,hi=10,m=a*3,b=24,pre=(x-b)/m,ok=pre>=lo&&pre<=hi&&(mode===0||Number.isInteger(pre)&&pre%2===0);result=ok?"Entrada recuperada "+fmt(pre)+" min":"Lectura fuera del conjunto factible";data=[["Modelo","R="+m+"T+24"],["Unidades","T en min, R en L"],["Dominio",mode?"{0,2,4,6,8,10}":"[0,10]"],["Imagen",mode?Array.from({length:6},(_,i)=>m*i*2+b).join(", "):"["+b+","+(m*hi+b)+"]"],["Lectura R",x],["Recuperación",ok?fmt(pre):"fuera"]];flow=["Lectura R="+x,"Deshacer: (R−24)/"+m,ok?"T="+fmt(pre):"No permitido"];contrast="Verifica unidades y dominio. Un valor entre dos salidas discretas no es necesariamente recuperable."}
-if(flow)machine(flow);else drawM8(g,opts);$("lab-result").textContent=result;$("graph-desc").textContent=result;$("contrast").textContent=contrast;rows(data)
+if(n===2)domainLine(v("u"),v("v"),v("k"));else if(flow)machine(flow);else drawM8(g,opts);$("lab-result").textContent=result;$("graph-desc").textContent=result;$("contrast").textContent=contrast;rows(data)
 }
 if(n===0){slider("u","Entrada x",-3,3,2);slider("v","Pendiente a",1,3,2);slider("k","Constante b",-2,3,1);select("order","Orden",[[0,"g primero"],[1,"f primero"]]);select("limited","Dominio exterior",[[0,"Todos los reales"],[1,"Restringido"]])}
 if(n===1){slider("u","Factor interior a",1,3,1);slider("v","Traslación interior b",-3,3,2);slider("k","Constante exterior c",-3,3,0)}
