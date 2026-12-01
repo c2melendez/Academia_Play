@@ -9,6 +9,7 @@ from mm110_polynomial_worker import verify_isolated
 
 CASES=[
 ("vertex","2*x^2-12*x+10","2*(x-3)^2-8","3,-8|3|[-8,inf)","VERIFIED"),
+("vertex","2*x^2-12*x+10","2*x^2-12*x+10","3,-8|3|[-8,inf)","REJECTED"),
 ("quad_interval","x^2|(-2,2]","0,0","[0,4]","VERIFIED"),
 ("quad_interval","x^2|(-2,2)","0,0","[0,4]","REJECTED"),
 ("quad_zeros","x^2-3","12","-sqrt(3);sqrt(3)","VERIFIED"),
@@ -32,6 +33,7 @@ CASES=[
 ("rational_sign","x-2|x-2;x+1","(-inf,-1) union (-1,2) union (2,inf)","(-1,2) union (2,inf)|(-inf,-1)","VERIFIED"),
 ("crossing","x|x-1;x+1","0|x","[0,0]","VERIFIED"),
 ("crossing","x-2|x-2;x+1","0|x-2","[2,2]","REJECTED"),
+("crossing","x^2+1|x-2;x+2;x+3","0|x^2+1","vacio","VERIFIED"),
 ("cost","60|3|1,10,20|piezas|L/pieza","(60+3*x)/x|1,10,20|piezas|L/pieza","20,6","VERIFIED"),
 ("area","-x^2+6*x|[0,2)|m|m2","-x^2+6*x|[0,2)|m|m2","ninguno","VERIFIED"),
 ("area","-x^2+6*x|[0,2)|m|m2","-x^2+6*x|[0,2)|m|m2","2,8","REJECTED"),
