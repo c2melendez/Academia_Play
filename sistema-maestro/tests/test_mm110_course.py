@@ -151,6 +151,20 @@ class CourseTests(unittest.TestCase):
             reason=a["choices"].index(ALL_INDEX[a["id"]]["choices"][k])
             self.assertTrue(self.req("/api/f21/submit",{"attempt_id":a["attempt_id"],"step":step,"solution":solution,"reason":reason})["accepted"])
         self.assertEqual(self.req("/api/mm110/status")["modules"]["M3"]["completed"],8)
+        from test_mm110_m3_cumulative import values
+        e=self.req("/api/m3-exam/start",{})
+        key=e["exam_id"]
+        self.assertEqual(self.req("/api/mm110/status")["resume"],"/m3-exam")
+        self.req("/api/f21/progress",expected=403)
+        self.req("/api/m3-exam/finish",{"exam_id":key},400)
+        for _ in range(8):
+            a=e["current"];p,q,k=values(a)
+            r=self.req("/api/m3-exam/submit",{"exam_id":key,"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})
+            self.assertEqual(set(r),{"status","exam"});e=r["exam"]
+        self.assertTrue(e["ready_to_finish"])
+        r=self.req("/api/m3-exam/finish",{"exam_id":key})
+        self.assertEqual(r["score"],8)
+        self.assertEqual(self.req("/api/mm110/status")["modules"]["M3"]["completed"],8)
         self.assertEqual(self.req("/api/mm110/status",opener=other)["modules"]["M3"]["access"],"LOCKED")
         self.assertEqual([token],[c.value for c in self.jar])
     def test_exam_barrier(self):

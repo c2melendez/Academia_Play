@@ -885,7 +885,7 @@
       ],
       "has_negative": true,
       "has_inconclusive": true,
-      "domain_policy": "Cinco plantillas de modelos con parámetros enteros positivos, dominio estructurado, equivalencia polinómica por escala no nula; raíces racionales exactas y filtro contextual. No interpreta texto libre.",
+      "domain_policy": "Cinco plantillas de modelos con parámetros enteros positivos, dominio estructurado, miembros del modelo original normalizados independientemente, intercambio permitido, ecuación ya despejada no demuestra modelación; raíces racionales exactas y filtro contextual. No interpreta texto libre.",
       "tolerance_policy": "Exactitud racional, sin aproximación.",
       "runtime_isolation": "PROCESS_LIMITED"
     }

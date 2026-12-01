@@ -40,7 +40,9 @@ class ModelTests(unittest.TestCase):
     def test_adversarial(self):
         for spec,p,q,status in [
             (["cost",15,8,135],"15+8x=135|unidades|entero>=0","15","VERIFIED"),
-            (["cost",15,8,135],"8x=120|unidades|entero>=0","15","VERIFIED"),
+            (["cost",15,8,135],"135=8x+15|unidades|entero>=0","15","VERIFIED"),
+            (["cost",15,8,135],"8x=120|unidades|entero>=0","15","REJECTED"),
+            (["cost",15,8,135],"x=15|unidades|entero>=0","15","REJECTED"),
             (["cost",15,8,135],"x=15|m|entero>=0","15","REJECTED"),
             (["cost",15,8,135],"15+8x=135|unidades|real>=0","15","REJECTED"),
             (["cost",15,8,135],"15+8x=136|unidades|entero>=0","15","REJECTED"),

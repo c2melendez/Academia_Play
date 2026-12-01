@@ -289,24 +289,22 @@ def verify_model(spec,proof,answer):
         # A: fixed plus unit rate; B: comparison of two positive rates
         # with a fixed offset; C: rectangle perimeter; D: rectangle area;
         # E: constant speed times time, expressed as two travel legs.
-        if kind=="cost":p={1:b,0:a-t};unit="unidades";domain="entero>=0"
+        if kind=="cost":left={1:b,0:a};right={0:t};unit="unidades";domain="entero>=0"
         elif kind=="plans":
             if a<=b:raise Invalid("rates")
-            p={1:a-b,0:-t};unit="unidades";domain="entero>=0"
-        elif kind=="perimeter":p={1:4,0:2*a-t};unit="m";domain="real>0"
-        elif kind=="area":p={2:1,1:a,0:-t};unit="m";domain="real>0"
-        elif kind=="travel":p={1:a+b,0:-t};unit="h";domain="real>=0"
+            left={1:a};right={1:b,0:t};unit="unidades";domain="entero>=0"
+        elif kind=="perimeter":left={1:Fraction(4),0:2*a};right={0:t};unit="m";domain="real>0"
+        elif kind=="area":left={2:Fraction(1),1:a};right={0:t};unit="m";domain="real>0"
+        elif kind=="travel":left={1:a+b};right={0:t};unit="h";domain="real>=0"
         else:raise Invalid("scenario type")
-        p=clean(p)
+        p=add(left,right,-1)
         fields=proof.split("|")
         if len(fields)!=3:raise Invalid("equation | unit | domain")
         eq,un,dom=map(str.strip,fields)
         if un!=unit:return Verdict("REJECTED","MODEL_UNIT_MISMATCH")
         if dom!=domain:return Verdict("REJECTED","MODEL_DOMAIN_MISMATCH")
-        l,r=_difference(eq);d=add(l,r,-1)
-        if not d or max(d)!=max(p):return Verdict("REJECTED","MODEL_EQUATION_MISMATCH")
-        scale=d[max(d)]/p[max(p)]
-        if d!=clean({k:v*scale for k,v in p.items()}):return Verdict("REJECTED","MODEL_EQUATION_MISMATCH")
+        l,r=_difference(eq)
+        if (l,r)!=(left,right) and (l,r)!=(right,left):return Verdict("REJECTED","MODEL_EQUATION_MISMATCH")
         target=set()
         for key in _poly_roots(p):
             if any(basis for basis,_ in key):raise Budget("nonrational context root")

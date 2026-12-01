@@ -52,7 +52,7 @@ class Cumulative:
             a=self._active(m)
             if a:return {"active":self._view(*a,s)}
             ready=all(self.stores[f]._view(v)["status"]=="COMPLETE" and self.stores[f]._view(v)["mastery"]=="MASTERED" and not Store._pending(v) and len(v["attempts"])<100 for f,v in s.items())
-            return {"active":None,"ready":ready,"balanced_remaining":min(len(self._fresh(f,v)) for f,v in s.items()) if ready else 0}
+            return {"active":None,"ready":ready,"balanced_remaining":min(len(self._fresh(f,v)) for f,v in s.items()) if ready else 0,"last_review_id":next(reversed(m["exams"]),None)}
         return self._run(u,run)
     def start(self,u):
         def run(m,s):
