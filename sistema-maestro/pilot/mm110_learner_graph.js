@@ -1,6 +1,7 @@
 /* Learner-authored Cartesian marks. Tutor only; no access or mastery authority. */
 function createLearnerGraph(host, attempt) {
   host.replaceChildren();host.hidden=true;
+  if(attempt.operation==="construct_piecewise"&&attempt.mode==="coverage"&&!attempt.recorded){createPiecewiseConstruction(host);return}
   const configs={
     locate:{title:"Sitúa el punto en el plano",fields:[["x","Abscisa x"],["y","Ordenada y"]],target:"step",format:v=>v.join(","),marks:v=>[["point",v[0],v[1]]]},
     projection:{title:"Construye el segmento y sus extremos",fields:[["x1","Abscisa inicial"],["y1","Ordenada inicial"],["lc","Extremo inicial","endpoint"],["x2","Abscisa final"],["y2","Ordenada final"],["hc","Extremo final","endpoint"]],target:"both",
@@ -97,4 +98,69 @@ function createLearnerGraph(host, attempt) {
   for(const e of inputs)e.addEventListener("input",()=>{targets.forEach(t=>t.value="");draw()});
   apply.addEventListener("click",()=>{const v=draw();if(v!==null){const values=Array.isArray(v)?v:[v];targets.forEach((t,i)=>t.value=values[i]);status.textContent+=". Datos trasladados; completa los otros campos y la justificación.";targets[0].focus()}});
   draw();
+}
+
+/* Coverage-only: serialize the student's geometry, never derive a mathematical answer
+   from the stimulus or offer a solution check on the client. */
+function createPiecewiseConstruction(host){
+  host.hidden=false;
+  const make=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
+  host.append(make("legend","Construye la gráfica completa por tramos"));
+  host.append(make("p","Elige entre uno y seis tramos. Escribe coordenadas racionales y selecciona si cada extremo está incluido. Para un punto aislado repite el par ordenado y cierra ambos extremos. No se calculan respuestas ni se muestran pistas. Puedes introducir la representación exacta directamente en el campo Resultado."));
+  const l=make("label","Número de tramos o puntos");l.htmlFor="piece-count";
+  const count=make("select");count.id=l.htmlFor;
+  for(let n=1;n<=6;n++){const o=make("option",String(n));o.value=n;count.append(o)}
+  const rows=make("div");host.append(l,count,rows);
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  function el(p,tag,attrs,txt){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(txt!==undefined)e.textContent=txt;p.append(e);return e}
+  svg.setAttribute("viewBox","0 0 320 270");svg.setAttribute("role","img");svg.setAttribute("aria-labelledby","piece-title piece-desc");
+  el(svg,"title",{id:"piece-title"},"Gráfica construida por el estudiante");
+  const desc=el(svg,"desc",{id:"piece-desc"},"Sin tramos.");
+  const g=el(svg,"g",{});host.append(svg);
+  const status=make("p");status.id="piece-status";status.setAttribute("role","status");host.append(status);
+  const apply=make("button","Usar mi gráfica en la respuesta");apply.type="button";apply.id="piece-apply";host.append(apply);
+  const target=document.getElementById("solution");
+  let inputs=[];
+  function rational(v){if(!/^[+-]?\d{1,6}(?:\/[1-9]\d{0,5})?$/.test(v))return NaN;let [a,b="1"]=v.split("/");let x=Number(a)/Number(b);return Math.abs(x)<=10000?x:NaN}
+  function draw(){
+    const values=inputs.map(row=>row.map(e=>e.value.trim()));
+    const valid=values.every(row=>row.slice(0,4).every(v=>Number.isFinite(rational(v)))&&row.slice(4).every(v=>["open","closed"].includes(v)));
+    const pieces=valid?values:[];
+    const extent=Math.max(5,...pieces.flatMap(row=>row.slice(0,4).map(v=>Math.abs(rational(v)))))*1.15;
+    const X=x=>160+100*x/extent,Y=y=>130-100*y/extent;
+    g.replaceChildren();
+    el(g,"rect",{x:60,y:30,width:200,height:200,fill:"white",stroke:"#617389"});
+    el(g,"line",{x1:60,y1:130,x2:260,y2:130,stroke:"#142438"});el(g,"line",{x1:160,y1:30,x2:160,y2:230,stroke:"#142438"});
+    for(const k of [-1,1]){const t=Number((k*extent).toFixed(3));el(g,"text",{x:X(k*extent),y:246,"text-anchor":"middle","font-size":11,fill:"#142438"},String(t));el(g,"text",{x:54,y:Y(k*extent)+4,"text-anchor":"end","font-size":11,fill:"#142438"},String(t))}
+    el(g,"text",{x:274,y:134,fill:"#142438"},"x");el(g,"text",{x:166,y:19,fill:"#142438"},"y");
+    const endpoints=[];
+    for(const row of pieces){const [x,y,z,w]=row.slice(0,4).map(rational);
+      if(x!==z||y!==w)el(g,"line",{x1:X(x),y1:Y(y),x2:X(z),y2:Y(w),stroke:"#174c7c","stroke-width":2.5,"data-piece-segment":"true"});
+      endpoints.push([x,y,row[4]],[z,w,row[5]]);
+    }
+    // Filled points remain visible at a shared position regardless of rule order.
+    for(const [x,y,state] of endpoints.sort((a,b)=>Number(a[2]==="closed")-Number(b[2]==="closed")))el(g,"circle",{cx:X(x),cy:Y(y),r:5,fill:state==="closed"?"#17613b":"white",stroke:"#17613b","stroke-width":2,"data-piece-endpoint":state});
+    const msg=valid?pieces.map((v,i)=>"Tramo "+(i+1)+": ("+v[0]+","+v[1]+") "+(v[4]==="closed"?"incluido":"excluido")+" a ("+v[2]+","+v[3]+") "+(v[5]==="closed"?"incluido":"excluido")).join("; "):"Completa las coordenadas y el estado de todos los extremos.";
+    desc.textContent=msg;status.textContent=msg;apply.dataset.learnerInvalid=String(!valid);apply.disabled=!valid;
+    return valid?pieces.map(v=>v.join(",")).join(";"):null;
+  }
+  function rebuild(){
+    const previous=inputs.map(row=>row.map(e=>e.value));rows.replaceChildren();inputs=[];
+    for(let i=0;i<Number(count.value);i++){
+      const group=make("fieldset"),legend=make("legend","Tramo o punto "+(i+1));group.append(legend);
+      const row=[];
+      for(const [key,label] of [["x1","Abscisa inicial"],["y1","Ordenada inicial"],["x2","Abscisa final"],["y2","Ordenada final"],["lc","Extremo inicial"],["hc","Extremo final"]]){
+        const isEnd=key==="lc"||key==="hc",e=make(isEnd?"select":"input"),labelEl=make("label",label);
+        e.id="piece-"+i+"-"+key;labelEl.htmlFor=e.id;
+        if(isEnd){for(const [v,name] of [["","Selecciona"],["open","Abierto"],["closed","Cerrado"]]){const o=make("option",name);o.value=v;e.append(o)}}else{e.type="text";e.maxLength=20;e.autocomplete="off";e.style.width="100%"}
+        e.value=previous[i]?.[row.length]??"";
+        e.addEventListener("input",()=>{target.value="";draw()});row.push(e);group.append(labelEl,e);
+      }
+      inputs.push(row);rows.append(group);
+    }
+    target.value="";draw();
+  }
+  count.addEventListener("change",rebuild);
+  apply.addEventListener("click",()=>{const value=draw();if(value!==null){if(value.length>256){status.textContent="La representación excede el límite de 256 caracteres. Usa fracciones reducidas o menos tramos equivalentes.";return}target.value=value;target.focus()}});
+  rebuild();
 }

@@ -7,6 +7,80 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m6_route import values
 class M6Browser(unittest.TestCase):
+    def test_autonomous_piecewise_graph_mobile(self):
+        from test_mm110_m6_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(base)
+                    expect(page.locator("#m6-state")).to_contain_text("Ruta bloqueada")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    # Fixture grants access only in this temporary DB. Real prerequisite paths
+                    # are verified by CourseTests and M6Routes.
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M6","mm110-local-course-access-r1"))
+                    for family in ("F42","F43"):
+                        store=server.course.m6_stores[family]
+                        for _ in range(5):
+                            self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    store=server.course.m6_stores["F43"]
+                    while True:
+                        a=store.start(u,"coverage")
+                        if a["operation"]=="construct_piecewise":break
+                        self.assertTrue(answer(store,u,a)["coverage_evidence"])
+                    page.goto(base+"/m6-f43")
+                    expect(page.locator("#stage")).to_contain_text("coverage")
+                    expect(page.locator("#learner-graph")).to_be_visible()
+                    expect(page.locator("#lab")).to_be_hidden()
+                    expect(page.locator("#assessment-graph")).to_be_hidden()
+                    expect(page.locator("#piece-apply")).to_be_disabled()
+                    self.assertFalse({"expected","feedback","stimulus","correct_reason","graph_segments"}&set(a))
+                    page.locator("#piece-count").select_option("2")
+                    def fill(rows):
+                        for i,row in enumerate(rows):
+                            for key,val in zip(("x1","y1","x2","y2","lc","hc"),row):
+                                control=page.locator("#piece-"+str(i)+"-"+key)
+                                if key in ("lc","hc"):control.select_option(val)
+                                else:control.fill(val)
+                    fill([("-2","3","1","0","closed","open"),("1","-1","4","-1","closed","closed")])
+                    expect(page.locator("[data-piece-segment]")).to_have_count(2)
+                    expect(page.locator('[data-piece-endpoint="open"]')).to_have_count(1)
+                    page.locator("#piece-apply").click()
+                    expect(page.locator("#solution")).to_have_value("-2,3,1,0,closed,open;1,-1,4,-1,closed,closed")
+                    page.locator("#step").fill("[-2,4]")
+                    page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Revisa tu respuesta.")
+                    page.locator("#next").click()
+                    page.locator("#coverage-start").click()
+                    a=page.evaluate("async()=>await(await fetch('/api/f43/active')).json()")
+                    self.assertEqual("m6-f43-c2-graph-2",a["id"])
+                    expect(page.locator("#piece-count")).to_have_value("1")
+                    page.locator("#piece-count").select_option("3")
+                    fill([("-3","4","-1","2","closed","closed"),("1","0","4","6","open","open"),("1","5","1","5","closed","closed")])
+                    expect(page.locator("[data-piece-segment]")).to_have_count(2)
+                    expect(page.locator('[data-piece-endpoint="open"]')).to_have_count(2)
+                    page.locator("#piece-apply").click()
+                    expect(page.locator("#solution")).to_have_value("-3,4,-1,2,closed,closed;1,0,4,6,open,open;1,5,1,5,closed,closed")
+                    page.locator("#step").fill("[-3,-1] union [1,4)")
+                    page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    print("M6_F43_CONSTRUCTION_AXE",len(result["passes"]),[x["id"] for x in result["incomplete"]],[x["id"] for x in result["violations"]],flush=True)
+                    self.assertEqual([],result["violations"])
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    page.locator("#next").click()
+                    expect(page.locator("#coverage")).to_contain_text("pendientes: ninguna")
+                    self.assertIn("construccion_grafica",store.progress(u)["coverage"]["observed"])
+                    self.assertEqual(5,store.progress(u)["completed"])
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
