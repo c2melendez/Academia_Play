@@ -156,6 +156,12 @@ def verify(op,stim,step,sol):
             single=not d or len(d)==1 and d[0].lo is not None and d[0].lo==d[0].hi
             ok=bool(a) or single
             return verdict(q(p)==a and z==("si" if ok else "no"))
+        if op=="inject_mobius":
+            coeff,ds=stim.split("|");a,b,c,d=vec(coeff,4);dom=parse(ds)
+            if not c or includes(dom,-d/c):raise Budget("valid Mobius domain")
+            det=a*d-b*c
+            single=not dom or len(dom)==1 and dom[0].lo is not None and dom[0].lo==dom[0].hi
+            return verdict(q(p)==det and z==("si" if det or single else "no"))
         if op=="inverse_pairs":
             t=rows(stim);rev={(y,x) for x,y in t.items()}
             ok=len(set(t.values()))==len(t)
