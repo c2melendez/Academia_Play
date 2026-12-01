@@ -1,0 +1,77 @@
+"""M8 independent exact boundary fixtures and all bank keys against isolated worker."""
+import sys,unittest,subprocess
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from mm110_m8_assess import POOLS,ALL_INDEX,assess
+from mm110_composition_checks import verify
+from mm110_polynomial_worker import verify_isolated
+CASES=[
+("chain","2*x+1|x^2|3","9,7","19,49","VERIFIED"),
+("chain","2*x+1|x^2|3","9,7","49,19","REJECTED"),
+("table_chain","1,2;2,3|1,4;2,1|1","4,2","fuera,1","VERIFIED"),
+("compose","x^2+3|2*x-1","4*x^2-4*x+4","2*x^2+5","VERIFIED"),
+("decompose","(2*x-1)^2+3|R","x^2+3|2*x-1|R|R","4*x^2-4*x+4|R","VERIFIED"),
+("decompose","(2*x-1)^2+3|R","x^2+3|2*x-1|R|[0,3]","4*x^2-4*x+4|R","REJECTED"),
+("affine_domain","-2,1|[0,5]|[-3,1)","(0,2]","(0,2]","VERIFIED"),
+("affine_domain","0,4|[1,2]|[0,3]","vacio","vacio","VERIFIED"),
+("sqrt_domain","1,1|3|R","[-1,inf)","[-1,8) union (8,inf)","VERIFIED"),
+("sqrt_domain","1,1|3|R","[-1,inf)","[-1,inf)","REJECTED"),
+("sqrt_domain","1,1|-3|R","[-1,inf)","[-1,inf)","VERIFIED"),
+("reciprocal_domain","0|R|[-1,1]","(-inf,-1] union [1,inf)","(-inf,-1] union [1,inf)","VERIFIED"),
+("reciprocal_domain","0|R|[0,0]","vacio","vacio","VERIFIED"),
+("quad_domain","1,0,0|R|[1,4]","[-2,-1] union [1,2]","[-2,-1] union [1,2]","VERIFIED"),
+("quad_domain","1,0,0|R|[2,4]","[-2,-1] union [1,2]","[-2,-1] union [1,2]","INCONCLUSIVE"),
+("table_domain","2,3|1,2;2,3","1,2","1","VERIFIED"),
+("inject_quad","1,2,0|[0,4]","1,3","no","VERIFIED"),
+("inject_quad","1,2,0|[2,4]","vacio","si","VERIFIED"),
+("inject_quad","1,0,0|[-4,-3] union [1,2]","vacio","si","VERIFIED"),
+("inject_quad","1,0,0|[-3,-2) union [2,2]","vacio","si","VERIFIED"),
+("inject_quad","1,0,0|[-3,-2] union [2,2]","-2,2","no","VERIFIED"),
+("inject_affine","0,8|[1,1]","0","si","VERIFIED"),
+("inject_mobius","3,6,1,2|(-inf,-2) union (-2,inf)","0","no","VERIFIED"),
+("inverse_pairs","-2,5;1,0;3,4","5,-2;0,1;4,3","si","VERIFIED"),
+("inverse_pairs","1,2;3,2","2,1;2,3","si","REJECTED"),
+("inverse_sets","-2,1|(0,3]","[-5,1)","(0,3]","VERIFIED"),
+("inverse_matrix","2,1,1,-3|(-inf,3) union (3,inf)","3,1,1,-2","3,1,1,-2|(-inf,2) union (2,inf)","VERIFIED"),
+("inverse_matrix","2,1,1,-3|(-inf,3) union (3,inf)","3,1,1,-2","3,1,1,-2|R","REJECTED"),
+("inverse_matrix","1,2,1,0|[-4,-1]","0,-2,-1,1","0,-2,-1,1|[-1,1/2]","VERIFIED"),
+("inverse_quad","2,1,3|(-inf,1]","2,1,3","-|1|3|2|[3,inf)","VERIFIED"),
+("inverse_quad","2,1,3|(-inf,1]","2,1,3","+|1|3|2|[3,inf)","REJECTED"),
+("verify_inverse","3,-4,0,1|1,4,0,3|R|R","3,0,0,3|3,0,0,3","si","VERIFIED"),
+("verify_inverse","3,-4,0,1|1,4,0,3|R|[0,inf)","3,0,0,3|3,0,0,3","si","REJECTED"),
+("verify_branch","1,0,0|[-2,0]|+|[0,4]","x-h>=0","rama","VERIFIED"),
+("calibrate","2,10,3,-6|[0,20]|150|C,L","6*x+24|[24,144]|C|L","fuera","VERIFIED"),
+("recover_quad","1,2,0|[0,4]|1|s,m","(x-2)^2|[0,4]|s|m","[1,1] union [3,3]","VERIFIED"),
+("recover_quad","1,2,0|[0,4]|1|s,m","(x-2)^2|[0,4]|s|m","[1,1]","REJECTED"),
+("recover_discrete","2,1|0,2,4|3|piezas,L","2*x+1|1,5,9|piezas|L","vacio","VERIFIED"),
+("compose","x^8|x^2","x^16","x^16","INCONCLUSIVE"),
+]
+class CompositionOracle(unittest.TestCase):
+    def test_independent_boundaries(self):
+        for op,stim,p,z,wanted in CASES:
+            with self.subTest(op=op,stim=stim,p=p,z=z):
+                self.assertEqual(wanted,verify(op,stim,p,z).status)
+                self.assertEqual(wanted,verify_isolated("composition",op,stim,p,z).status)
+    def test_bank_and_negative_submissions(self):
+        self.assertEqual(114,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        for f,pool in POOLS.items():
+            skills={}
+            for i in pool:
+                p,z=i["expected"]
+                with self.subTest(id=i["id"]):
+                    v=assess(i["id"],z,0,p)
+                    self.assertTrue(v.get("accepted"),v)
+                    self.assertFalse(assess(i["id"],z,1,p).get("accepted",False))
+                    self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
+                if i["subskill"]:skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
+            self.assertTrue(all(len(x)>=2 for x in skills.values()))
+            self.assertEqual(3,sum(i["stage"]=="E" for i in pool))
+            self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
+        self.assertEqual(29,len({(f,i["subskill"]) for f,pool in POOLS.items() for i in pool if i["subskill"]}))
+    def test_fault_injection(self):
+        with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):
+            self.assertEqual("INCONCLUSIVE",verify_isolated("composition","chain","x+1|x^2|2","4,3","5,9").status)
+            self.assertEqual({"status":"RETRY"},assess("m8-f52-a-1","9,25",0,"4,5"))
+        with patch("mm110_polynomial_worker.subprocess.run",return_value=subprocess.CompletedProcess([],0,'["VERIFIED","BOGUS"]','')):
+            self.assertEqual("INCONCLUSIVE",verify_isolated("composition","chain","x+1|x^2|2","4,3","5,9").status)
