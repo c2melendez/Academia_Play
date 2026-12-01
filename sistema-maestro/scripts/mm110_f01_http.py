@@ -123,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
         if not learner:
             return self._send(401,{"error":"session required"})
         if self.path == "/api/f01/items":
-            return self._send(200,[{"item_id":i.item_id,"mode":i.mode,"family":i.family} for i in ITEMS])
+            return self._send(200,[{"item_id":i.item_id,"mode":i.mode,"family":i.family} for i in ITEMS if not i.retired_from_new_attempts])
         if self.path == "/api/f01/exam/set/active":
             return self._send(200,self.server.store.active_exam_set(learner))
         if self.path == "/api/f01/exam/pending":

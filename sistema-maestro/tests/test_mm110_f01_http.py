@@ -97,6 +97,16 @@ class F01HTTPTests(unittest.TestCase):
         self.assertEqual(400,self.submit(b,key,"14x-21",1)[0])
         self.assertEqual(200,self.submit(a,key,"14x-21",1)[0])
         self.assertEqual(0,self.request("/api/f01/progress",cookie=b)[1]["evidence_count"])
+    def test_retired_exam_hidden_and_rejected_for_new_attempts(self):
+        c=self.session()
+        status,items,_=self.request("/api/f01/items",cookie=c)
+        self.assertEqual(200,status)
+        ids={i["item_id"] for i in items}
+        self.assertNotIn("f01-exam-context-b",ids)
+        self.assertIn("f01-exam-context-c",ids)
+        self.assertEqual(400,self.request("/api/f01/start",{"item_id":"f01-exam-context-b","mode":"exam_preparation"},c)[0])
+        self.start(c,"f01-exam-context-c","exam_preparation")
+
     def test_exam_does_not_disclose(self):
         c=self.session()
         key=self.start(c,"f01-exam-rational","exam_preparation")
