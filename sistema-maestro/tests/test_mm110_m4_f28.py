@@ -5,22 +5,23 @@ from collections import Counter
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from mm110_m4_f22 import Store,POOLS,ALL_INDEX,assess
 
+# Independently solved feasible sets; never read from bank expected values.
 FIXTURES={
-  "a": "AND",
-  "b": "AND",
-  "c1-1": "AND",
-  "c1-2": "AND",
-  "c1-3": "AND",
-  "c1-4": "AND",
-  "c2-1": "AND",
-  "c2-2": "AND",
-  "c2-3": "AND",
-  "c2-4": "AND",
-  "t-1": "OR",
-  "t-2": "AND",
-  "e-1": "AND",
-  "e-2": "AND",
-  "e-3": "AND"
+  "a": "0:8",
+  "b": "0:4",
+  "c1-1": "0:9",
+  "c1-2": "0:6",
+  "c1-3": "4:9",
+  "c1-4": "6:9",
+  "c2-1": "[0,5]",
+  "c2-2": "(7/2,10]",
+  "c2-3": "[47/4,49/4]",
+  "c2-4": "(25/3,29/3)",
+  "t-1": "0:2;7:10",
+  "t-2": "[5/2,13/2)",
+  "e-1": "0:8",
+  "e-2": "[24/5,26/5]",
+  "e-3": "5:6"
 }
 def answer(a):
     i=ALL_INDEX[a["id"]]
@@ -35,7 +36,9 @@ class ContextBank(unittest.TestCase):
         for i in POOLS["F28"]:
             q=FIXTURES[i["id"].removeprefix("m4-f28-")]
             with self.subTest(id=i["id"]):
-                self.assertTrue(assess(i["id"],q,0,i["model"])["accepted"])
+                result=assess(i["id"],q,0,i["model"])
+                self.assertEqual(result.get("status"),"ASSESSED",result)
+                self.assertTrue(result["accepted"],result)
                 self.assertFalse(assess(i["id"],q,1,i["model"])["accepted"])
                 wrong=json.loads(i["model"]);wrong["unit"]="incorrecta"
                 self.assertFalse(assess(i["id"],q,0,json.dumps(wrong))["accepted"])
