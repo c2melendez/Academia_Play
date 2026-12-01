@@ -33,6 +33,31 @@ class CourseTests(unittest.TestCase):
         except HTTPError as exc:
             self.assertEqual(exc.code,expected)
             return json.loads(exc.read())
+    def test_support_first_exposure_recovery_and_active_boundary(self):
+        self.req("/api/mm110/session",{},201)
+        def support(target,skill,opener=None):
+            status=self.req("/api/mm110/status",opener=opener)
+            return next(e for t in status["prerequisite_support"]["targets"] if t["target"]==target
+                        for e in t["supports"] if e["skill"]==skill)
+        first=support("F03","foundation-sign")
+        self.assertEqual(("NOT_OBSERVED","/f01#f01-a-sign-positive"),(first["state"],first["href"]))
+        a=self.req("/api/f01/guided/start",{"item_id":"f01-a-sign-positive"})
+        self.assertFalse(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":"-15","reason_choice":0})["accepted"])
+        edge=support("F03","foundation-sign")
+        self.assertEqual(("REVIEW_AFTER_ATTEMPT","/f01#f01-a-sign-recovery"),(edge["state"],edge["href"]))
+        a=self.req("/api/f01/start",{"item_id":"f01-a-sign-recovery","mode":"learning_path"})
+        self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":"24","reason_choice":0})["accepted"])
+        self.assertEqual("OBSERVED",support("F03","foundation-sign")["state"])
+        self.assertEqual("OBSERVED",support("F12","foundation-sign")["state"])
+        self.assertEqual("LOCKED",self.req("/api/mm110/status")["modules"]["M1"]["access"])
+        self.assertEqual("UNASSESSED",self.req("/api/mm110/status")["modules"]["M0"]["mastery"])
+        other=build_opener(HTTPCookieProcessor(CookieJar()))
+        self.req("/api/mm110/session",{},201,other)
+        self.assertEqual("NOT_OBSERVED",support("F03","foundation-sign",other)["state"])
+        self.req("/api/f08/tutor-start",{"stage":"A"})
+        self.assertNotIn("prerequisite_support",self.req("/api/mm110/status"))
+        self.req("/api/f01/guided/start",{"item_id":"f01-a-fraction-negative"},403)
+
     def test_identity_and_real_prerequisites(self):
         self.req("/api/mm110/session",{},201)
         token=next(c.value for c in self.jar if c.name=="mm110")

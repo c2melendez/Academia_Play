@@ -36,7 +36,7 @@ def recommendation(edge,views,foundation_options):
             href+="#tutor" if skill=="inverse" else ""
         elif state=="DIRECT_EVIDENCE_UNAVAILABLE":
             action="REVIEW_ONLY"
-        elif view.get("status") not in ("COMPLETE","EVIDENCE_COLLECTED"):
+        elif view.get("status") not in ("COMPLETE","EVIDENCE_COLLECTED") and action=="PRACTICE":
             action="REVIEW_THEN_ROUTE"
         else:
             if action=="PRACTICE":

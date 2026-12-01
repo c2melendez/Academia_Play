@@ -1,0 +1,40 @@
+"""Trace the P1 advisory links to actual registered skills, never to invented grades."""
+import json,sys,tempfile,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from mm110_course_http import Course
+from mm110_prerequisite_support import TARGETS,recovery_plan
+class PrerequisiteSupport(unittest.TestCase):
+    def test_registered_links_and_scope(self):
+        manifest=json.loads((ROOT/"docs/mm110/MM110_MANIFEST.json").read_text(encoding="utf8"))
+        self.assertEqual({t["design_objective"] for t in TARGETS},
+                         {o for m in manifest["modules"][:3] for o in m["objective_ids"]})
+        with tempfile.TemporaryDirectory() as tmp:
+            course=Course(Path(tmp)/"test.sqlite")
+            status=course.status("learner")
+            targets=status["prerequisite_support"]["targets"]
+            self.assertEqual(13,len(targets))
+            self.assertEqual(41,sum(len(t["supports"]) for t in targets))
+            for t in targets:
+                for e in t["supports"]:
+                    if e["skill"] is None:self.assertEqual("DIRECT_EVIDENCE_UNAVAILABLE",e["state"])
+                    else:self.assertEqual("NOT_OBSERVED",e["state"],e)
+            self.assertEqual("ADVISORY_ONLY",status["prerequisite_support"]["authority"])
+    def test_pure_projection_state_priority_and_directed_links(self):
+        def view(required,observed=(),review=(),exhausted=(),status="EVIDENCE_COLLECTED"):
+            return {"status":status,"subskill_coverage":{"required":required,"observed":observed,
+                         "review_after_attempt":review,"exhausted":exhausted}}
+        v={"F03":view(["Suma con fracciones","Resta con signos"],review=["Suma con fracciones"],exhausted=["Resta con signos"]),
+           "F01":view(["foundation-fraction"],observed=["foundation-fraction"]),
+           "F09":view(["Producto y exclusiones"],status="COMPLETE")}
+        t=next(t for t in recovery_plan(v,{})["targets"] if t["target"]=="F10")
+        e={e["skill"]:e for e in t["supports"]}
+        self.assertEqual("OBSERVED",e["foundation-fraction"]["state"])
+        self.assertIsNone(e["foundation-fraction"]["href"])
+        self.assertEqual("REVIEW_AFTER_ATTEMPT",e["Suma con fracciones"]["state"])
+        self.assertEqual("TARGETED_COVERAGE",e["Suma con fracciones"]["action"])
+        self.assertEqual("/m1#F03/Suma%20con%20fracciones",e["Suma con fracciones"]["href"])
+        self.assertEqual("EXHAUSTED",e["Resta con signos"]["state"])
+        self.assertEqual("REVIEW_ONLY",e["Resta con signos"]["action"])
+        self.assertEqual("/m2-f09#Producto%20y%20exclusiones",e["Producto y exclusiones"]["href"])

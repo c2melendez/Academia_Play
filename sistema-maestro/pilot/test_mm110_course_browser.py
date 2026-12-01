@@ -7,6 +7,49 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_course_http import Server
 
 class CourseBrowser(unittest.TestCase):
+    def test_support_recovers_signs_from_hub(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url)
+                    expect(page.locator("#support")).to_be_visible()
+                    expect(page.locator("#support-target option")).to_have_count(13)
+                    page.locator("#support-target").select_option("F03")
+                    edge=page.locator("#support-list li").filter(has_text="foundation-sign")
+                    expect(edge).to_contain_text("Aún no observada")
+                    edge.get_by_role("link").click()
+                    expect(page.locator("#item")).to_have_value("f01-a-sign-positive")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("-15")
+                    page.locator('input[name="reason"][value="0"]').check()
+                    page.locator("#form button[type=submit]").click()
+                    expect(page.locator("#feedback")).to_contain_text("signos")
+                    page.goto(url)
+                    page.locator("#support-target").select_option("F03")
+                    edge=page.locator("#support-list li").filter(has_text="foundation-sign")
+                    expect(edge).to_contain_text("Revisar tras un intento")
+                    edge.get_by_role("link").click()
+                    expect(page.locator("#item")).to_have_value("f01-a-sign-recovery")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("24")
+                    page.locator('input[name="reason"][value="0"]').check()
+                    page.locator("#form button[type=submit]").click()
+                    expect(page.locator("#feedback")).to_contain_text("Respuesta aceptada")
+                    page.goto(url)
+                    page.locator("#support-target").select_option("F03")
+                    expect(page.locator("#support-list li").filter(has_text="foundation-sign")).to_contain_text("Observada sin ayuda")
+                    expect(page.locator("#m1-state")).to_contain_text("Ruta bloqueada")
+                    expect(page.locator("#support-list li").filter(has_text="Coeficiente ausente").get_by_role("link")).to_have_attribute("href","/m1#F02")
+                    page.locator("#support-list li").filter(has_text="Coeficiente ausente").get_by_role("link").click()
+                    expect(page.locator("#review-title")).to_contain_text("F02")
+                    expect(page.locator("#practice-mode")).to_have_value("free")
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_hub_navigation(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
