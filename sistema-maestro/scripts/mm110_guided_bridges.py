@@ -56,7 +56,8 @@ class Store(SessionStore):
         if phase=="PREDICT":view.update(stimulus=g["stimulus"],prompt=g["prediction"]["prompt"])
         elif phase=="BUILD":view.update(stimulus=g["stimulus"],organizer=g["organizer"],rows=[r["label"] for r in g["rows"]],prediction_accepted=a["prediction_accepted"])
         elif phase=="EXPLAIN":view.update(stimulus=g["stimulus"],organizer=g["organizer"],rows=[r["label"] for r in g["rows"]],values=a["values"],choices=[g["choices"][i] for i in a["order"]])
-        elif phase=="WITHDRAW":view.update(prompt=g["withdrawal"]["prompt"],explanation=g["explanation"])
+        elif phase=="REFLECT":view.update(explanation=g["explanation"])
+        elif phase=="WITHDRAW":view.update(prompt=g["withdrawal"]["prompt"])
         elif phase=="DONE":view.update(withdrawal_accepted=a["withdrawal_accepted"],route=g["route"],explanation=g["explanation"])
         return view
     def report(self,u):
@@ -90,6 +91,8 @@ class Store(SessionStore):
                 n=data["reason"]
                 if type(n) is not int or not 0<=n<3:raise ValueError("reason")
                 if a["order"][n]!=0:return {**self._view(f,a),"feedback":"Revisa la justificación: los resultados de la tabla deben corresponder a la regla general."}
+                a["phase"]="REFLECT"
+            elif phase=="REFLECT" and not data:
                 a["phase"]="WITHDRAW"
             elif phase=="WITHDRAW" and set(data)=={"answer"}:
                 a["withdrawal_accepted"]=parse(data["answer"])==exact(g["withdrawal"]["expr"])

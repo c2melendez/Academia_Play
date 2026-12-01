@@ -7,6 +7,57 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_course_http import Server
 
 class CourseBrowser(unittest.TestCase):
+    def test_guided_bridge_build_and_withdraw_mobile(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url)
+                    page.get_by_role("link",name="Explorar puentes conceptuales").click()
+                    expect(page.locator("#family option")).to_have_count(13)
+                    page.locator("#family").select_option("F04")
+                    page.locator("#start").click()
+                    expect(page.locator("#phase")).to_contain_text("Predicción")
+                    expect(page.locator("#cell-0")).to_have_count(0)
+                    page.locator("#answer").fill("11")
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Construcción")
+                    expect(page.locator(".diagram svg")).to_be_visible()
+                    for i,v in enumerate(("2","8","3","-12")):page.locator("#cell-"+str(i)).fill(v)
+                    page.locator("#submit").click()
+                    expect(page.locator("#cell-2")).to_have_attribute("aria-invalid","true")
+                    expect(page.locator("#row-status-2")).to_have_text("Revisar")
+                    page.locator("#cell-2").fill("-3")
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Justificación")
+                    page.get_by_label("Cada término de un factor multiplica cada término del otro.",exact=True).check()
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Contraste")
+                    expect(page.locator("#fields")).to_contain_text("2x²+5x-12")
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Retiro")
+                    expect(page.locator(".diagram")).to_have_count(0)
+                    expect(page.locator("#fields")).not_to_contain_text("2x²+5x-12")
+                    page.reload()
+                    page.locator("#family").select_option("F04")
+                    page.locator("#start").click()
+                    expect(page.locator("#phase")).to_contain_text("Retiro")
+                    page.locator("#answer").fill("-13")
+                    page.locator("#submit").click()
+                    expect(page.locator("#feedback")).to_contain_text("Caso nuevo aceptado")
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    print("MM110_BRIDGE_AXE",len(result["passes"]),[x["id"] for x in result["incomplete"]],[x["id"] for x in result["violations"]],flush=True)
+                    self.assertEqual([],result["violations"])
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    page.get_by_role("link",name="Volver al curso MM-110").click()
+                    expect(page.locator("#m1-state")).to_contain_text("Ruta bloqueada")
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_direct_probe_recovery_mobile_and_no_credit(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
