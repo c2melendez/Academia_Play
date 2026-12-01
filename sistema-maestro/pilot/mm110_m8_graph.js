@@ -3,7 +3,7 @@ function drawM8(g,{curves=[],points=[],horizontal=null,reflection=false,span=6}=
  g.replaceChildren();const X=x=>160+x*100/span,Y=y=>130-y*100/span;
  function el(tag,a,t){let e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(a))e.setAttribute(k,v);if(t!==undefined)e.textContent=t;g.append(e);return e}
  function line(x,y,u,v,c,w=1,dash){el("line",{x1:X(x),y1:Y(y),x2:X(u),y2:Y(v),stroke:c,"stroke-width":w,...(dash?{"stroke-dasharray":dash}:{})})}
- for(let i=-3;i<=3;i++){let x=i*span/3;line(x,-span,x,span,"#d4dce5");line(-span,x,span,x,"#d4dce5");if(i){el("text",{x:X(x),y:246,fill:"#142438","font-size":10,"text-anchor":"middle"},x);el("text",{x:52,y:Y(x)+4,fill:"#142438","font-size":10,"text-anchor":"end"},x)}}
+ for(let i=-3;i<=3;i++){let x=i*span/3;line(x,-span,x,span,"#d4dce5");line(-span,x,span,x,"#d4dce5");if(i){el("text",{x:X(x),y:246,fill:"#142438","font-size":10,"text-anchor":"middle"},Number(x.toPrecision(4)));el("text",{x:52,y:Y(x)+4,fill:"#142438","font-size":10,"text-anchor":"end"},Number(x.toPrecision(4)))}}
  line(-span,0,span,0,"#142438",1.5);line(0,-span,0,span,"#142438",1.5);
  el("text",{x:270,y:125,fill:"#142438","font-size":12},"x");el("text",{x:166,y:20,fill:"#142438","font-size":12},"y");
  if(reflection)line(-span,-span,span,span,"#64748b",1.5,"5 4");
