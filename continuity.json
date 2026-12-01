@@ -58,7 +58,7 @@
     "CI eac2fc75aa1c780b4d5e0f8a303312ab869672dc checkout 2b787d9e108ab2ab99dd215aea2741f7e1efbd26: 523 contratos 46551584098, 43 Chromium 46551584095, 5 PG 46551584080 SUCCESS; logs inspeccionados.",
     "CI 831cab203a1d7eb1c9c0cb8691d7cf3975c36fba checkout 9e84ead1645466f3c370c28974e91280f70146db: 528 contratos 46552914462, 44 Chromium 46552914495, 5 PG 46552914501 SUCCESS, logs inspeccionados."
   ],
-  "next_action": "Verificar F17/F18, 30 variantes nuevas, 367 total, 18 objetivos, M3 5/8. Continuar F19/F20 conforme diseño aprobado. No cierre ni publicación/BD; macro UNKNOWN.",
+  "next_action": "Verificar F17/F18: 36 variantes nuevas, 13 subhabilidades con dos oportunidades, 373 variantes totales, 18 objetivos, M3 5/8. MCD de denominadores compartidos, candidatos mixtos y agrupación. Continuar F19/F20 aprobadas. No cierre ni publicación/BD; macro UNKNOWN.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

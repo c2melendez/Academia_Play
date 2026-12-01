@@ -243,6 +243,86 @@
       "feedback": "La cuadrática es x²−4x−16=0; ambas raíces son admisibles."
     },
     {
+      "id": "m3-f17-c1-5",
+      "stage": "C1",
+      "family": "clear-denominator",
+      "subskill": "Denominadores compartidos y multiplicidades",
+      "expression": "2/(x+2)+3/(x+2)=1",
+      "method": "rational",
+      "prompt": "Escribe exclusiones separadas por ; (o ninguno) | MCD mónico | polinomio izquierdo menos derecho al multiplicar por el MCD. Solución: raíces separadas por ;, vacío o R si es identidad en el dominio declarado. Selecciona la justificación.",
+      "expected": [
+        "-2|x+2|-x+3",
+        "3"
+      ],
+      "choices": [
+        "El MCD es (x+2)^2",
+        "El MCD contiene x+2 una sola vez",
+        "Excluir 3"
+      ],
+      "correct_reason": 1,
+      "feedback": "2+3=x+2, por tanto x=3."
+    },
+    {
+      "id": "m3-f17-c1-6",
+      "stage": "C1",
+      "family": "clear-denominator",
+      "subskill": "Denominadores compartidos y multiplicidades",
+      "expression": "1/(x-3)^2+2/(x-3)=1",
+      "method": "rational",
+      "prompt": "Escribe exclusiones separadas por ; (o ninguno) | MCD mónico | polinomio izquierdo menos derecho al multiplicar por el MCD. Solución: raíces separadas por ;, vacío o R si es identidad en el dominio declarado. Selecciona la justificación.",
+      "expected": [
+        "3|(x-3)^2|-x^2+8x-14",
+        "4-sqrt(2);4+sqrt(2)"
+      ],
+      "choices": [
+        "Basta una potencia",
+        "El MCD tiene potencia tres",
+        "El MCD conserva la potencia máxima de x−3, que es dos"
+      ],
+      "correct_reason": 2,
+      "feedback": "1+2(x−3)−(x−3)^2=−x²+8x−14; ninguna raíz es 3."
+    },
+    {
+      "id": "m3-f17-c2-5",
+      "stage": "C2",
+      "family": "domain-filter",
+      "subskill": "Separar candidato válido de excluido",
+      "expression": "(x^2-16)/(x-4)=10",
+      "method": "rational",
+      "prompt": "Escribe exclusiones separadas por ; (o ninguno) | MCD mónico | polinomio izquierdo menos derecho al multiplicar por el MCD. Solución: raíces separadas por ;, vacío o R si es identidad en el dominio declarado. Selecciona la justificación.",
+      "expected": [
+        "4|x-4|x^2-10x+24",
+        "6"
+      ],
+      "choices": [
+        "La ecuación polinómica tiene 4 y 6, pero 4 se excluye",
+        "Aceptar ambos candidatos",
+        "Descartar ambos candidatos"
+      ],
+      "correct_reason": 0,
+      "feedback": "(x−4)(x−6)=0 y el dominio excluye 4; queda 6."
+    },
+    {
+      "id": "m3-f17-c2-6",
+      "stage": "C2",
+      "family": "domain-filter",
+      "subskill": "Separar candidato válido de excluido",
+      "expression": "(x^2-49)/(x+7)=2",
+      "method": "rational",
+      "prompt": "Escribe exclusiones separadas por ; (o ninguno) | MCD mónico | polinomio izquierdo menos derecho al multiplicar por el MCD. Solución: raíces separadas por ;, vacío o R si es identidad en el dominio declarado. Selecciona la justificación.",
+      "expected": [
+        "-7|x+7|x^2-2x-63",
+        "9"
+      ],
+      "choices": [
+        "Aceptar ambos candidatos",
+        "El candidato −7 anula el denominador y 9 no",
+        "Solo se acepta −7"
+      ],
+      "correct_reason": 1,
+      "feedback": "(x+7)(x−9)=0 y −7 está excluido; queda 9."
+    },
+    {
       "id": "m3-f17-e-1",
       "stage": "E",
       "family": "exam-independent",

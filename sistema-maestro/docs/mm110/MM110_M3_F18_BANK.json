@@ -243,6 +243,46 @@
       "feedback": "(u−3)^2=0; x=±√3."
     },
     {
+      "id": "m3-f18-c1-5",
+      "stage": "C1",
+      "family": "factor-complete",
+      "subskill": "Factorizar por agrupación",
+      "expression": "x^3+2x^2-9x-18=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "x+2;x-3;x+3",
+        "-2;-3;3"
+      ],
+      "choices": [
+        "Aceptar únicamente x=3",
+        "Dividir por x+2 y eliminar su raíz",
+        "Agrupar para extraer x+2 y factorizar diferencia de cuadrados"
+      ],
+      "correct_reason": 2,
+      "feedback": "x²(x+2)−9(x+2)=(x+2)(x−3)(x+3)."
+    },
+    {
+      "id": "m3-f18-c1-6",
+      "stage": "C1",
+      "family": "factor-complete",
+      "subskill": "Factorizar por agrupación",
+      "expression": "2x^3-6x^2-8x+24=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "2x-6;x-2;x+2",
+        "3;-2;2"
+      ],
+      "choices": [
+        "Agrupar por 2x−6 y conservar sus ceros",
+        "Eliminar 2x−6 por división",
+        "Aceptar solo x=3"
+      ],
+      "correct_reason": 0,
+      "feedback": "x²(2x−6)−4(2x−6)=(2x−6)(x−2)(x+2)."
+    },
+    {
       "id": "m3-f18-e-1",
       "stage": "E",
       "family": "exam-independent",

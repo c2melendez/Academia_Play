@@ -8,6 +8,12 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_polynomial_worker import verify_isolated
 from mm110_m3_f14 import Store,POOLS,ALL_INDEX,assess
 FIXTURES={
+"m3-f17-c1-5":["-2|x+2|-x+3","3",1],
+"m3-f17-c1-6":["3|(x-3)^2|-x^2+8x-14","4-sqrt(2);4+sqrt(2)",2],
+"m3-f17-c2-5":["4|x-4|x^2-10x+24","6",0],
+"m3-f17-c2-6":["-7|x+7|x^2-2x-63","9",1],
+"m3-f18-c1-5":["x+2;x-3;x+3","-2;-3;3",2],
+"m3-f18-c1-6":["2x-6;x-2;x+2","3;-2;2",0],
 "m3-f17-a":["2|x-2|-x+7","7",0],
 "m3-f17-b":["5|x-5|x^2-10x+25","vacio",1],
 "m3-f17-c1-1":["-3|x+3|-x-8","-8",2],
@@ -46,8 +52,10 @@ class RationalHigherTests(unittest.TestCase):
     def test_all_variants(self):
         self.assertEqual(set(FIXTURES),{i["id"] for f in ("F17","F18") for i in POOLS[f]})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))
-        for f in ("F17","F18"):
-            self.assertEqual(set(Counter(i["subskill"] for i in POOLS[f] if i["subskill"]).values()),{2})
+        for f,n in (("F17",7),("F18",6)):
+            counts=Counter(i["subskill"] for i in POOLS[f] if i["subskill"])
+            self.assertEqual(len(counts),n)
+            self.assertEqual(set(counts.values()),{2})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,p,q,k)["accepted"])
