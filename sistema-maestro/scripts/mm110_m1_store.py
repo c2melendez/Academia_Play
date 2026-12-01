@@ -119,7 +119,7 @@ def reserved_subskill_coverage(records,family):
         if (r.get("eligible_evidence") is True and r.get("accepted") is True
                 and r.get("oracle_status")=="VERIFIED" and r.get("assisted") is False):
             observed.add(_RESERVED_SUBSKILL[item["id"]])
-    return {"observed":sorted(observed),"not_observed":sorted(required-observed),
+    return {"required":sorted(required),"observed":sorted(observed),"not_observed":sorted(required-observed),
             "scope":"RESERVED_BANK_ONLY"}
 
 def reserved_mastery(records,family):
@@ -375,21 +375,20 @@ class Store:
                   and a.get("result",{}).get("eligible_evidence") is True}
         mastery=reserved_mastery(records,family)
         open_key=Store._reserve_open(s)
+        coverage=reserved_subskill_coverage(records,family)
+        candidates=Store._coverage_candidates(records,family)
+        available_labels={_RESERVED_SUBSKILL[i["id"]] for i in candidates}
+        coverage.update({"available":len(candidates),
+                         "exhausted":sorted(set(coverage["not_observed"])-available_labels)})
         for slot in ("C1","C2","T"):
             if slot not in credited:
                 available=sum(i["slot"]==slot and i["id"] not in used for i in pool)
                 return {"family":family,"slot":slot,"credited_slots":sorted(credited),
                         "available":available,"pending":bool(open_key),
                         "status":"IN_PROGRESS" if open_key or available else "EXHAUSTED",
-                        "mastery":mastery, **({"subskill_coverage":reserved_subskill_coverage(records,family)}
-                            if not open_key and not available else {})}
-        coverage=reserved_subskill_coverage(records,family)
-        candidates=Store._coverage_candidates(records,family)
-        available_labels={_RESERVED_SUBSKILL[i["id"]] for i in candidates}
-        coverage.update({"available":len(candidates),
-                         "exhausted":sorted(set(coverage["not_observed"])-available_labels),
-                         "status":"AVAILABLE" if candidates else
-                                  "EXHAUSTED" if coverage["not_observed"] else "COMPLETE"})
+                        "mastery":mastery, **({"subskill_coverage":{**coverage,"status":"ROUTE_PENDING"}}
+                            if not open_key else {})}
+        coverage["status"]="AVAILABLE" if candidates else "EXHAUSTED" if coverage["not_observed"] else "COMPLETE"
         return {"family":family,"slot":None,"credited_slots":sorted(credited),
                 "available":0,"pending":bool(open_key),"status":"EVIDENCE_COLLECTED","mastery":mastery,
                 "subskill_coverage":coverage}

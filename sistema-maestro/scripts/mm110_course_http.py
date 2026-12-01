@@ -238,7 +238,7 @@ class Course:
             "authority":"LOCAL_PROGRESS_ONLY"}
         # Report subskill evidence separately from access grants and route mastery.
         # A missing coverage contract is unknown, not zero or full coverage.
-        for name,views in (("M2",m2),("M3",m3),("M4",m4),("M5",m5),("M6",m6),("M7",m7),("M8",m8),("M9",m9)):
+        for name,views in (("M1",m1),("M2",m2),("M3",m3),("M4",m4),("M5",m5),("M6",m6),("M7",m7),("M8",m8),("M9",m9)):
             data=[v.get("coverage",v.get("subskill_coverage")) for v in views.values()]
             known=[d for d in data if isinstance(d,dict) and "required" in d and "observed" in d]
             result["modules"][name]["subskill_coverage"]={

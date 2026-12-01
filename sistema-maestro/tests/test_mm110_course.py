@@ -96,6 +96,10 @@ class CourseTests(unittest.TestCase):
                 self.assertTrue(self.req("/api/m1/reserved/submit",{"attempt_id":a["attempt_id"],"answer":correct,"reason_choice":reason})["eligible_evidence"])
         state=self.req("/api/mm110/status")
         self.assertEqual(state["modules"]["M1"]["completed"],6)
+        coverage=state["modules"]["M1"]["subskill_coverage"]
+        self.assertEqual(39,coverage["required"])
+        self.assertGreater(coverage["observed"],0)
+        self.assertLess(coverage["observed"],coverage["required"])
         self.assertEqual(state["modules"]["M2"]["access"],"AVAILABLE")
         self.assertEqual(self.req("/api/f08/start",{})["id"],"m2-f08-a")
         self.assertEqual(self.req("/api/mm110/status")["active_module"],"M2")
@@ -350,6 +354,10 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(33,initial["required"])
         self.assertEqual(0,initial["observed"])
         self.assertEqual(0,initial["fully_observed_families"])
+        self.assertEqual(39,state["M1"]["subskill_coverage"]["required"])
+        self.assertEqual(6,state["M1"]["subskill_coverage"]["families_reported"])
+        self.assertEqual(0,state["M1"]["subskill_coverage"]["observed"])
+        self.assertEqual("LOCKED",state["M1"]["access"])
         self.assertEqual(38,state["M2"]["subskill_coverage"]["required"])
         self.assertEqual(0,state["M2"]["subskill_coverage"]["observed"])
         from test_mm110_m9_route import values
