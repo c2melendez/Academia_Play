@@ -3,11 +3,12 @@ import sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from mm110_direct_probes import Store,INDEX,GROUPS,grade,exact
+import json
 FIXTURES={
   "probe-f02-exponent-1": "si",
   "probe-f02-exponent-2": "no",
   "probe-f04-product-1": "7",
-  "probe-f04-product-2": "7",
+  "probe-f04-product-2": "8",
   "probe-f07-divisor-1": "no",
   "probe-f07-divisor-2": "si",
   "probe-f08-zero-1": "no",
@@ -25,7 +26,7 @@ FIXTURES={
   "probe-f14-reversible-1": "no",
   "probe-f14-reversible-2": "si",
   "probe-f15-zero-product-1": "0",
-  "probe-f15-zero-product-2": "0",
+  "probe-f15-zero-product-2": "no",
   "probe-f20-distance-1": "7",
   "probe-f20-distance-2": "0",
   "probe-f22-endpoint-1": "no",
@@ -39,7 +40,7 @@ FIXTURES={
   "probe-f31-mean-1": "5/2",
   "probe-f31-mean-2": "3/2",
   "probe-f32-ratio-1": "-3/2",
-  "probe-f32-ratio-2": "-3/2",
+  "probe-f32-ratio-2": "-5/2",
   "probe-f32-nonzero-1": "no",
   "probe-f32-nonzero-2": "si",
   "probe-f34-proportional-1": "si",
@@ -60,6 +61,21 @@ FIXTURES={
   "probe-f64-log-domain-2": "si"
 }
 class DirectProbes(unittest.TestCase):
+    def test_approved_trace_and_separate_inventory(self):
+        root=Path(__file__).resolve().parents[1]/"docs/mm110"
+        trace=json.loads((root/"MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
+        support=json.loads((root/"MM110_PREREQUISITE_SUPPORT.json").read_text(encoding="utf8"))
+        manifest=json.loads((root/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        rows={f["objective_id"]:f for f in trace["families"]}
+        refs={e["probe_group"]:t for t in support["targets"] for e in t["supports"] if e.get("probe_group")}
+        self.assertEqual(set(GROUPS),set(refs))
+        self.assertEqual(27,sum(len(g["components"]) for g in GROUPS.values()))
+        for g in GROUPS.values():
+            self.assertEqual(g["objective"],refs[g["id"]]["design_objective"])
+            self.assertIn(g["design_anchor"],rows[g["objective"]]["design_requirements"])
+            for c in g["components"]:self.assertEqual(2,len(c["items"]))
+        self.assertFalse(set(INDEX)&{v["item_id"] for a in manifest["activities"] for v in a["variants"]})
+
     def test_all_independent_answers_and_rationale(self):
         self.assertEqual(set(FIXTURES),set(INDEX))
         self.assertEqual(21,len(GROUPS))
@@ -105,4 +121,6 @@ class DirectProbes(unittest.TestCase):
                 key=a["choices"].index(INDEX[a["id"]]["choices"][1])
                 self.assertFalse(s.submit("u",a["attempt_id"],FIXTURES[a["id"]],key)["accepted"])
             self.assertEqual("EXHAUSTED",s.report("u")["F02"]["state"])
+            self.assertTrue(s.report("u")["F02"]["components"][0]["review"])
+            self.assertNotIn("review",s.report("other")["F02"]["components"][0])
             with self.assertRaises(ValueError):s.start("u","F02")

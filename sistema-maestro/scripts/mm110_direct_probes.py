@@ -28,6 +28,7 @@ def exact(item):
         n=math.isqrt(a[0])
         if n*n!=a[0]:raise ValueError("nonexact stimulus")
         return Fraction(n)
+    if op=="zero_forces_other":return yes(a[0]!=0)
     if op=="zero_product":
         if a[0]==0:raise ValueError("invalid stimulus")
         return Fraction(0)
@@ -94,10 +95,10 @@ class Store(SessionStore):
             tried=[a for a in records.values() if a["item"] in ids]
             observed=any(a.get("result",{}).get("accepted") is True for a in tried)
             used={a["item"] for a in tried if "result" in a}
-            pending=next((a for a in tried if "result" not in a),None)
             remaining=len(ids-used)
             state="OBSERVED" if observed else "EXHAUSTED" if not remaining else "REVIEW_AFTER_ATTEMPT" if used else "NOT_OBSERVED"
-            components.append({"id":c["id"],"title":c["title"],"state":state,"remaining":remaining})
+            components.append({"id":c["id"],"title":c["title"],"state":state,"remaining":remaining,
+                               **({"review":c["items"][0]["feedback"]} if state=="EXHAUSTED" else {})})
         states={c["state"] for c in components}
         state="OBSERVED" if states=={"OBSERVED"} else "EXHAUSTED" if states<= {"OBSERVED","EXHAUSTED"} else "REVIEW_AFTER_ATTEMPT" if states & {"REVIEW_AFTER_ATTEMPT","EXHAUSTED"} else "NOT_OBSERVED"
         return {"state":state,"components":components}

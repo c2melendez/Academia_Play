@@ -16,7 +16,7 @@
           "items": [
             {
               "id": "probe-f02-exponent-1",
-              "prompt": "¿Puede x^0 ser un término de un polinomio? Responde sí o no.",
+              "prompt": "¿Es 0 un exponente entero no negativo admisible para un término constante de un polinomio? Sí o no.",
               "operation": "nonnegative",
               "args": [
                 0
@@ -75,11 +75,11 @@
             },
             {
               "id": "probe-f04-product-2",
-              "prompt": "Completa a^2·a^5 = a^n. Escribe n.",
+              "prompt": "Completa a^2·a^6 = a^n. Escribe n.",
               "operation": "add",
               "args": [
                 2,
-                5
+                6
               ],
               "choices": [
                 "Para una misma base, se suman los exponentes.",
@@ -448,17 +448,17 @@
             },
             {
               "id": "probe-f15-zero-product-2",
-              "prompt": "Si (-7)·c=0, calcula c.",
-              "operation": "zero_product",
+              "prompt": "Si a·b=0 y a=0, ¿es obligatorio que b=0? Sí o no.",
+              "operation": "zero_forces_other",
               "args": [
-                -7
+                0
               ],
               "choices": [
-                "Un producto cero con un factor no nulo obliga a que el otro sea cero.",
-                "Ambos factores deben ser cero.",
-                "Un factor negativo obliga a un resultado negativo."
+                "No: cuando un factor es cero, el producto es cero para cualquier otro factor.",
+                "Sí: un producto cero obliga a ambos factores a ser cero.",
+                "Sí: la igualdad permite dividir entre el factor cero."
               ],
-              "feedback": "En los reales, ab=0 implica a=0 o b=0; si uno no es cero, el otro sí."
+              "feedback": "El producto es cero si al menos un factor es cero. Si ya sabes que a=0, b puede ser cualquier número real."
             }
           ]
         }
@@ -775,10 +775,10 @@
             },
             {
               "id": "probe-f32-ratio-2",
-              "prompt": "Calcula Δy/Δx si Δy=3 y Δx=-2.",
+              "prompt": "Calcula Δy/Δx si Δy=5 y Δx=-2.",
               "operation": "divide",
               "args": [
-                3,
+                5,
                 -2
               ],
               "choices": [

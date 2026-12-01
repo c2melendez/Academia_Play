@@ -7,6 +7,50 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_course_http import Server
 
 class CourseBrowser(unittest.TestCase):
+    def test_direct_probe_recovery_mobile_and_no_credit(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url)
+                    expect(page.locator("#support")).to_be_visible()
+                    page.locator("#support-target").select_option("F30")
+                    edge=page.locator("#support-list li").filter(has_text="Pitágoras")
+                    expect(edge).to_contain_text("Aún no observada")
+                    edge.get_by_role("link").click()
+                    expect(page.locator("#group")).to_have_value("F30")
+                    page.locator("#start").click()
+                    expect(page.locator("#prompt")).to_contain_text("3 y 4")
+                    page.locator("#answer").fill("7")
+                    page.get_by_label("El cuadrado de la hipotenusa es la suma de los cuadrados de los catetos.",exact=True).check()
+                    page.get_by_role("button",name="Comprobar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Revisa el fundamento")
+                    page.locator("#next").click()
+                    expect(page.locator("#components")).to_contain_text("Revisar tras intento")
+                    page.locator("#start").click()
+                    expect(page.locator("#prompt")).to_contain_text("5 y 12")
+                    page.locator("#answer").fill("13")
+                    page.get_by_label("El cuadrado de la hipotenusa es la suma de los cuadrados de los catetos.",exact=True).check()
+                    page.get_by_role("button",name="Comprobar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Respuesta aceptada")
+                    page.locator("#next").click()
+                    expect(page.locator("#components")).to_contain_text("Observada sin ayuda")
+                    expect(page.locator("#start")).to_be_hidden()
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    print("MM110_PROBE_AXE",len(result["passes"]),[x["id"] for x in result["incomplete"]],[x["id"] for x in result["violations"]],flush=True)
+                    self.assertEqual([],result["violations"])
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                    page.get_by_role("link",name="Volver al curso MM-110").click()
+                    expect(page.locator("#m5-state")).to_contain_text("Ruta bloqueada")
+                    page.locator("#support-target").select_option("F30")
+                    expect(page.locator("#support-list li").filter(has_text="Pitágoras")).to_contain_text("Observada sin ayuda")
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_support_recovers_signs_from_hub(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
