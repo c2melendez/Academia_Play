@@ -103,6 +103,10 @@ def verify(op,stim,step,sol):
             rad=R if a==0 and b>=0 else () if a==0 else (Interval(-b/a,None,True,False),) if a>0 else (Interval(None,-b/a,False,True),)
             restricted=intersection(intersection(rad,complement((singleton(c),))),parse(ctx))
             return verdict(parse(p)==rad and parse(z)==restricted)
+        if op=="discrete_domain":
+            a,b,c,ds=stim.split("|");a,b,c=q(a),q(b),q(c);d=finite(ds)
+            root_ok={x for x in d if a*x+b>=0}
+            return verdict(finite(p)==root_ok and finite(z)==root_ok-{c})
         if op=="hole_domain":
             excluded,ctx=stim.split("|");c=q(excluded)
             return verdict(q(p)==c and parse(z)==intersection(complement((singleton(c),)),parse(ctx)))
@@ -126,6 +130,15 @@ def verify(op,stim,step,sol):
             d,m,b=rr[0]
             if len(d)!=1 or d[0].lo==d[0].hi and d[0].lo is not None:raise Limit("singleton")
             return verdict(parse(p)==d and z==("creciente" if m>0 else "decreciente" if m<0 else "constante"))
+        if op=="variation_segments":
+            rr=graph(stim)
+            if any(len(d)!=1 or d[0].lo is not None and d[0].lo==d[0].hi for d,m,b in rr):raise Limit("nondegenerate pieces")
+            # Classification is for each supplied piece in stated order,
+            # not a claim of maximal monotonic intervals across jumps.
+            given=p.split(";");classes=z.split(";")
+            return verdict(len(given)==len(rr)==len(classes) and all(
+                parse(ds)==d and kind==("creciente" if m>0 else "decreciente" if m<0 else "constante")
+                for ds,kind,(d,m,b) in zip(given,classes,rr)))
         if op=="extrema":
             rr=graph(stim);im=image(rr)
             if not im:raise Limit("empty graph")
@@ -173,6 +186,24 @@ def verify(op,stim,step,sol):
                 family,claim=z.split("|")
                 return verdict(parse(d)==parse(ds) and parse(r)==parse(rs) and family==name and claim==parity)
             return verdict(parse(d)==parse(ds) and parse(r)==parse(rs) and z==parity)
+        if op=="generator_restricted":
+            name,ds=stim.split("#");d=parse(ds)
+            if not d or any(i.lo is None or i.hi is None for i in d):raise Limit("bounded domain")
+            if name not in ("cuadratica","cubica","valor_absoluto","identidad","constante_no_nula","cero"):raise Limit("generator scope")
+            if name=="cuadratica" or name=="valor_absoluto":
+                left=intersection(d,(Interval(None,Q(0),False,True),))
+                right=intersection(d,(Interval(Q(0),None,True,False),))
+                fn=(lambda x:x*x) if name=="cuadratica" else abs
+                result=canonical([Interval(fn(i.hi),fn(i.lo),i.hc,i.lc) for i in left]+
+                                 [Interval(fn(i.lo),fn(i.hi),i.lc,i.hc) for i in right])
+            elif name=="cubica":result=canonical([Interval(i.lo**3,i.hi**3,i.lc,i.hc) for i in d])
+            elif name=="identidad":result=d
+            else:result=(singleton(Q(0 if name=="cero" else 2)),)
+            symmetric=d==affine(d,-1,0)
+            only_zero=d==(singleton(Q(0)),)
+            parity="ninguna" if not symmetric else "ambas" if name=="cero" or only_zero and name!="constante_no_nula" else "impar" if name in ("cubica","identidad") else "par"
+            ds_answer,rs_answer=p.split(";")
+            return verdict(parse(ds_answer)==d and parse(rs_answer)==result and z==parity)
         if op=="transform_point":
             a,b,h,k,u,v=vec(stim,6)
             if not a or not b:raise Limit("nonzero scales only")
@@ -181,6 +212,11 @@ def verify(op,stim,step,sol):
             coeff,ds,rs=stim.split("#");a,b,h,k=vec(coeff,4)
             if not a or not b:raise Limit("nonzero scales only")
             return verdict(parse(p)==affine(parse(ds),1/b,h) and parse(z)==affine(parse(rs),a,k))
+        if op=="discrete_piecewise":
+            rs,ds,xs,ux,uy=stim.split("#");rr=rules(rs);d=finite(ds);x=q(xs)
+            if not d or any(len(values(rr,t))!=1 for t in d):raise Limit("invalid discrete model")
+            claimed,px,py=p.split("|")
+            return verdict(finite(claimed)==d and px==ux and py==uy and (z=="fuera" if x not in d else q(z)==next(iter(values(rr,x)))))
         if op=="piecewise":
             rs,xs,ux,uy=stim.split("#");rr=graph(rs);x=q(xs)
             d,px,py=p.split("|");v=values(rr,x)
