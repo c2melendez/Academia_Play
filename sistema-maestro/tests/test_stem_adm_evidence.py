@@ -119,6 +119,44 @@ class AdmEvidenceTest(unittest.TestCase):
         row["observed_at"]=f"2026-11-28T{hour:02d}:00:00Z"
         return row
 
+    def test_distinct_publication_windows_does_not_count_same_sha_or_bridge_missing(self):
+        from adm_evidence import distinct_publication_windows
+        a,b,c,d=[self.calendar_capture(h) for h in range(4)]
+        for n,row in enumerate((c,d),2):
+            row["members"][PLAY]["checkout"]=str(n)*40
+            row["members"][PLAY]["provenance"]["run_id"]=10+n
+        result=distinct_publication_windows([a,b,c,d])
+        self.assertEqual(len(result),2)
+        self.assertTrue(all(w["repository"]==PLAY and w["before_sha"]!=w["after_sha"] for w in result))
+        self.assertTrue(all("active_hours" not in w for w in result))
+        del c["members"][PLAY]
+        c["errors"][PLAY]={"status":"UNKNOWN"}
+        self.assertFalse(distinct_publication_windows([a,b,c,d]))
+
+    def test_automatic_pace_reads_bound_historical_artifact(self):
+        from adm_evidence import COORDINATOR, COORDINATOR_WORKFLOW, automatic_pace, prior_captures
+        old=self.calendar_capture(0);new=self.calendar_capture(1)
+        new["members"][PLAY]["checkout"]="2"*40
+        new["members"][PLAY]["provenance"]["run_id"]=11
+        new["members"][PLAY]["accepted_ids"]=["p0","p1"]
+        raw=archive({"stem-adm-observation.json":old})
+        run={"id":9,"head_sha":"3"*40,"head_branch":"main","event":"push","status":"completed","conclusion":"success","run_attempt":1,"workflow_id":COORDINATOR_WORKFLOW,"repository":{"full_name":COORDINATOR},"created_at":"2026-11-27T23:59:00Z","updated_at":"2026-11-28T00:01:00Z"}
+        artifact={"id":5,"name":"stem-adm-observation","expired":False,"digest":"sha256:"+hashlib.sha256(raw).hexdigest(),"workflow_run":{"id":9,"head_sha":"3"*40,"repository_id":99}}
+        def get(repo,path):
+            self.assertEqual(repo,COORDINATOR)
+            if path=="":return {"id":99}
+            if path.startswith("actions/runs?"):return {"workflow_runs":[run]}
+            if "/artifacts?" in path:return {"total_count":1,"artifacts":[artifact]}
+            raise AssertionError(path)
+        def fetch(repo,path):return raw
+        report=automatic_pace(new,get,fetch)
+        self.assertEqual(report["authenticated_prior_captures"],1)
+        self.assertEqual(report["distinct_publication_windows"][PLAY],1)
+        self.assertEqual(next(x for x in report["members"] if x["repository"]==PLAY)["net"],1)
+        artifact["digest"]="sha256:"+"0"*64
+        captures,errors=prior_captures(get,fetch)
+        self.assertEqual(captures,[]);self.assertEqual(len(errors),1)
+
     def test_same_checkout_calendar_stall_and_no_active_time(self):
         a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
         data=history_windows([a,b,c])
