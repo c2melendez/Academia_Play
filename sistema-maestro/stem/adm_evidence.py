@@ -309,6 +309,38 @@ def project(repo,sha,files,provenance):
             "denominator":len(rows),"accepted_ids":sorted(accepted),"counts":extra,
             "identity_revision":IDENTITY,"identity":list(identity.values()),"provenance":provenance,"macro":macro}
 
+def ci_step_profile(job, checkout, run_id):
+    """Advisory timing of the authenticated producer job, never agent active time."""
+    base={"authority":"CI_TIME_OBSERVATION_ONLY","checkout":checkout,"run_id":run_id,
+          "job_id":job["id"],"job_name":job["name"],"active_hours":None,
+          "status":"UNKNOWN","job_seconds":None,"measured_step_seconds":None,
+          "unattributed_seconds":None,"steps":[]}
+    try:
+        start,end=when(job["started_at"]),when(job["completed_at"])
+        need(start<=end,"invalid job time")
+        intervals=[];numbers=set()
+        for step in job["steps"]:
+            if step.get("conclusion")=="skipped" and not step.get("started_at") and not step.get("completed_at"):
+                continue
+            n=step["number"]
+            need(type(n) is int and n>0 and n not in numbers,"invalid step number")
+            numbers.add(n)
+            a,b=when(step["started_at"]),when(step["completed_at"])
+            need(start<=a<=b<=end,"invalid step time")
+            need(isinstance(step["name"],str) and bool(step["name"].strip()),"invalid step name")
+            intervals.append((a,b,n,step["name"],step.get("conclusion")))
+        intervals.sort()
+        need(bool(intervals) and all(a[1]<=b[0] for a,b in zip(intervals,intervals[1:])),"missing/overlapping step times")
+        seconds=(end-start).total_seconds()
+        steps=[{"number":n,"name":name,"seconds":(b-a).total_seconds(),"conclusion":conclusion}
+               for a,b,n,name,conclusion in intervals]
+        measured=sum(s["seconds"] for s in steps)
+        return base | {"status":"OBSERVED_PRODUCER_JOB","job_seconds":seconds,
+                       "measured_step_seconds":measured,"unattributed_seconds":seconds-measured,
+                       "steps":steps,"longest_steps":sorted(steps,key=lambda s:(-s["seconds"],s["number"]))[:10]}
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        return base | {"reason":"Missing or inconsistent provider timestamps; not zero duration."}
+
 def observe_member(repo,get=get_json,fetch=get_bytes):
     # Resolve current main through provider, not a cached event SHA.
     meta=get(repo,"")
@@ -343,7 +375,9 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted))
         artifacts.append({"id":artifact_id,"name":artifact_name,"digest":a["digest"]})
     need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during observation")
-    return project(repo,sha,merged,{"run_id":run_id,"attempt":attempt,"job_id":job["id"],"artifacts":artifacts,"event":"push"})
+    row=project(repo,sha,merged,{"run_id":run_id,"attempt":attempt,"job_id":job["id"],"artifacts":artifacts,"event":"push"})
+    row["ci_profile"]=ci_step_profile(job,sha,run_id)
+    return row
 
 def screen(a,b):
     need(a["identity_revision"]==b["identity_revision"],"identity revisions differ")
@@ -356,13 +390,17 @@ def screen(a,b):
     return {"status":"EXACT_SCREEN_ONLY","matches":result,"semantic_originality_verified":False,"limitations":"Play game models only, not RDG or exam; Sim legacy bank; no structural or semantic clearance"}
 
 def capture(observe=observe_member):
-    members={};errors={}
+    members={};errors={};ci_profiles={}
     for repo in (PLAY,SIM):
-        try: members[repo]=observe(repo)
+        try:
+            row=dict(observe(repo))
+            # Timing remains outside immutable ledger projections and cannot change pace history.
+            if "ci_profile" in row: ci_profiles[repo]=row.pop("ci_profile")
+            members[repo]=row
         except Exception as exc:
             errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
     if len(members)==2 and any(members[r]["repository"]!=r for r in members): raise ValueError("member identity mismatch")
-    return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,
+    return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,
             "pair_screen":screen(members[PLAY],members[SIM]) if len(members)==2 else None}
 
 def checked_projection(repo,row):

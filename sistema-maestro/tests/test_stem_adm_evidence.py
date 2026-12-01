@@ -7,7 +7,7 @@ import unittest
 import zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows,history_windows,play_macro,sim_macro
+from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows,history_windows,play_macro,sim_macro,ci_step_profile
 from pace import summarize
 
 SHA="1"*40
@@ -299,5 +299,35 @@ class AdmEvidenceTest(unittest.TestCase):
         data=self.sim_macro_fixture();data["phuma-pair-baseline.json"]={}
         with self.assertRaises(ValueError):project(SIM,SHA,data,{})
         self.assertIsNone(project(SIM,SHA,payload(SIM),{})["macro"]["candidate_capacity"])
+
+
+    def test_ci_stage_profile_measures_only_producer_job_not_active_time(self):
+        job={"id":20,"name":"validate","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:05:00Z",
+             "steps":[{"number":1,"name":"compile","started_at":"2026-12-01T01:00:10Z","completed_at":"2026-12-01T01:01:00Z","conclusion":"success"},
+                      {"number":2,"name":"audit","started_at":"2026-12-01T01:01:10Z","completed_at":"2026-12-01T01:04:00Z","conclusion":"success"},
+                      {"number":3,"name":"not needed","conclusion":"skipped"}]}
+        r=ci_step_profile(job,SHA,10)
+        self.assertEqual(r["status"],"OBSERVED_PRODUCER_JOB")
+        self.assertEqual((r["job_seconds"],r["measured_step_seconds"],r["unattributed_seconds"]),(300,220,80))
+        self.assertEqual(r["longest_steps"][0]["name"],"audit")
+        self.assertIsNone(r["active_hours"])
+        self.assertEqual(r["checkout"],SHA)
+
+    def test_ci_profile_unknown_on_missing_or_inconsistent_timestamps(self):
+        job={"id":20,"name":"validate","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:05:00Z",
+             "steps":[{"number":1,"name":"a","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:03:00Z","conclusion":"success"},
+                      {"number":2,"name":"b","started_at":"2026-12-01T01:02:00Z","completed_at":"2026-12-01T01:04:00Z","conclusion":"success"}]}
+        for bad in (job,{"id":20,"name":"validate"},{**job,"completed_at":None}):
+            r=ci_step_profile(bad,SHA,10)
+            self.assertEqual(r["status"],"UNKNOWN")
+            self.assertIsNone(r["job_seconds"])
+            self.assertIsNone(r["active_hours"])
+
+    def test_ci_profile_does_not_modify_immutable_ledger_projection(self):
+        a,b=self.calendar_capture(0),self.calendar_capture(1)
+        self.assertEqual(set(a["ci_profiles"]),{PLAY,SIM})
+        self.assertNotIn("ci_profile",a["members"][PLAY])
+        del a["ci_profiles"]  # legacy capture
+        self.assertEqual(len(windows(a,b)),2)
 
 if __name__=="__main__":unittest.main()
