@@ -1,0 +1,346 @@
+{
+  "revision": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+  "family": "F25",
+  "items": [
+    {
+      "id": "m4-f25-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "polynomial_sign",
+      "expression": "(x-1)(x+2)>0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "El producto es positivo cuando ambos factores tienen el mismo signo.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-1;x+2",
+        "(-inf,-2) union (1,inf)"
+      ],
+      "feedback": "Los ceros separan regiones de signo constante."
+    },
+    {
+      "id": "m4-f25-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "polynomial_sign",
+      "expression": "(x-2)^2(x+1)<=0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "La raíz doble 2 no cambia el signo, pero satisface la igualdad.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-2;x-2;x+1",
+        "(-inf,-1] union [2,2]"
+      ],
+      "feedback": "La raíz aislada 2 pertenece a la solución no estricta."
+    },
+    {
+      "id": "m4-f25-c1-1",
+      "stage": "C1",
+      "family": "simple",
+      "subskill": "simple",
+      "operation": "polynomial_sign",
+      "expression": "(x-3)(x+4)<0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "Entre raíces simples los factores tienen signos opuestos.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-3;x+4",
+        "(-4,3)"
+      ],
+      "feedback": "Una desigualdad estricta excluye los ceros."
+    },
+    {
+      "id": "m4-f25-c1-2",
+      "stage": "C1",
+      "family": "simple",
+      "subskill": "simple",
+      "operation": "polynomial_sign",
+      "expression": "-2(x+1)(x-5)>=0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "El factor constante negativo cambia el signo del producto.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2;x+1;x-5",
+        "[-1,5]"
+      ],
+      "feedback": "El intervalo interior se incluye junto con sus extremos."
+    },
+    {
+      "id": "m4-f25-c1-3",
+      "stage": "C1",
+      "family": "expanded",
+      "subskill": "expanded",
+      "operation": "polynomial_sign",
+      "expression": "x^2-5x+6<=0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "La factorización completa identifica las dos raíces.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-2;x-3",
+        "[2,3]"
+      ],
+      "feedback": "Los ceros se incluyen porque la relación es no estricta."
+    },
+    {
+      "id": "m4-f25-c1-4",
+      "stage": "C1",
+      "family": "expanded",
+      "subskill": "expanded",
+      "operation": "polynomial_sign",
+      "expression": "x^2+x-12>0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "El polinomio mónico es positivo fuera de sus dos raíces simples.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x+4;x-3",
+        "(-inf,-4) union (3,inf)"
+      ],
+      "feedback": "La región interior tiene signo negativo."
+    },
+    {
+      "id": "m4-f25-c2-1",
+      "stage": "C2",
+      "family": "even",
+      "subskill": "even",
+      "operation": "polynomial_sign",
+      "expression": "(x+2)^2(x-4)>=0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "Una raíz de multiplicidad par no cambia el signo y puede quedar aislada.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x+2;x+2;x-4",
+        "[-2,-2] union [4,inf)"
+      ],
+      "feedback": "El cero -2 se admite aunque las regiones adyacentes sean negativas."
+    },
+    {
+      "id": "m4-f25-c2-2",
+      "stage": "C2",
+      "family": "even",
+      "subskill": "even",
+      "operation": "polynomial_sign",
+      "expression": "(x-5)^2(x+2)<0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "La raíz doble no invierte el signo.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-5;x-5;x+2",
+        "(-inf,-2)"
+      ],
+      "feedback": "El signo negativo solo aparece a la izquierda de -2."
+    },
+    {
+      "id": "m4-f25-c2-3",
+      "stage": "C2",
+      "family": "fixed",
+      "subskill": "fixed",
+      "operation": "polynomial_sign",
+      "expression": "(x^2+1)(x-3)<=0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "El factor cuadrático es estrictamente positivo para todo real.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2+1;x-3",
+        "(-inf,3]"
+      ],
+      "feedback": "Solo el factor lineal determina el signo."
+    },
+    {
+      "id": "m4-f25-c2-4",
+      "stage": "C2",
+      "family": "fixed",
+      "subskill": "fixed",
+      "operation": "polynomial_sign",
+      "expression": "-(x^2+4)(x+1)>0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "El cuadrático es positivo y la constante negativa invierte el signo.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1;x^2+4;x+1",
+        "(-inf,-1)"
+      ],
+      "feedback": "El único cero real es -1, excluido por la relación estricta."
+    },
+    {
+      "id": "m4-f25-c2-5",
+      "stage": "C2",
+      "family": "all-empty",
+      "subskill": "all-empty",
+      "operation": "polynomial_sign",
+      "expression": "x^2+1>=0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "Un cuadrático de discriminante negativo y coeficiente principal positivo es positivo en todo R.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2+1",
+        "R"
+      ],
+      "feedback": "No hay puntos críticos reales."
+    },
+    {
+      "id": "m4-f25-c2-6",
+      "stage": "C2",
+      "family": "all-empty",
+      "subskill": "all-empty",
+      "operation": "polynomial_sign",
+      "expression": "x^2+4<0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "La suma de un cuadrado y 4 no puede ser negativa.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2+4",
+        "vacio"
+      ],
+      "feedback": "La solución es vacía."
+    },
+    {
+      "id": "m4-f25-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "polynomial_sign",
+      "expression": "(x-2)(x-6)<=0",
+      "prompt": "Un indicador de desviación (x-2)(x-6) debe ser no positivo. Determina los ajustes reales permitidos.",
+      "choices": [
+        "La restricción no positiva exige la región entre raíces.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-2;x-6",
+        "[2,6]"
+      ],
+      "feedback": "Ambos límites están permitidos."
+    },
+    {
+      "id": "m4-f25-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "polynomial_sign",
+      "expression": "(x+3)(x-7)>=0",
+      "prompt": "Un indicador (x+3)(x-7) debe ser no negativo. Determina las regiones reales permitidas.",
+      "choices": [
+        "El indicador es no negativo fuera del intervalo entre raíces.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x+3;x-7",
+        "(-inf,-3] union [7,inf)"
+      ],
+      "feedback": "Los extremos corresponden al valor cero permitido."
+    },
+    {
+      "id": "m4-f25-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "polynomial_sign",
+      "expression": "x^2-16<0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "La diferencia de cuadrados tiene dos raíces simples.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-4;x+4",
+        "(-4,4)"
+      ],
+      "feedback": "La desigualdad estricta no incluye los extremos."
+    },
+    {
+      "id": "m4-f25-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "polynomial_sign",
+      "expression": "(x-1)^2>=0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "Todo cuadrado real es no negativo.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-1;x-1",
+        "R"
+      ],
+      "feedback": "La raíz también cumple la desigualdad."
+    },
+    {
+      "id": "m4-f25-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "polynomial_sign",
+      "expression": "-(x+2)^2>0",
+      "prompt": "Reconstruye la diferencia mediante factores completos separados por punto y coma. Determina el conjunto solución y justifica sus signos.",
+      "choices": [
+        "El opuesto de un cuadrado nunca es positivo.",
+        "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
+        "Toda raíz real cambia el signo, independientemente de su multiplicidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1;x+2;x+2",
+        "vacio"
+      ],
+      "feedback": "La igualdad en -2 no cumple una relación estricta."
+    }
+  ]
+}
