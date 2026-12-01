@@ -115,6 +115,14 @@ def verify(op,stim,step,sol):
                 if not x-h:return verdict(q(p)==0 and q(z)==A+k)
                 return verdict(q(p)==x-h and z.replace(" ","")==str(A)+"*e^("+str(x-h)+")+"+str(k))
             return verdict(q(p)==x-h and radical(z)==radical(str(A)+"*"+valpow(a,x-h)+"+"+str(k)))
+        if op=="exp_cut":
+            a,params=stim.split("|");a=base(a);A,h,k=vec(params,3)
+            if not A:raise Budget("nonconstant")
+            t=-k/A
+            if q(p)!=t:return verdict(False)
+            if t<=0:return verdict(z=="vacio")
+            if a=="e":return verdict(z.replace(" ","")==str(h)+"+ln("+str(t)+")")
+            return verdict(logclaim(plus(logs(t),logs(a),h),logs(a),z))
         if op=="log_value":
             a,y=stim.split("|");a=base(a);y=q(y)
             # Step claims exponent for the equivalent power; same proof checked independently.
@@ -139,6 +147,10 @@ def verify(op,stim,step,sol):
             a,terms=stim.split("|");base(a);n,d,domain=product_terms(terms)
             pn,pd=p.split("|")
             return verdict(poly(pn)==n and poly(pd)==d and parse(z)==domain)
+        if op=="log_expand":
+            a,ns,ds,domain=stim.split("|");base(a);n,d=poly(ns),poly(ds)
+            pn,pd,actual=product_terms(p)
+            return verdict(mul(pn,d)==mul(n,pd) and actual==parse(domain)==parse(z))
         if op=="change_base":
             a,b,c=map(q,stim.split("|"));base(str(a));base(str(c))
             if b<=0:raise Invalid("positive argument")
@@ -152,7 +164,7 @@ def verify(op,stim,step,sol):
             if a=="e" or b=="e":
                 if a!=b:raise Budget("mixed e")
                 D,N=m-u,v-n
-                return verdict(vec(p,2)==(D,N) and (z==("R" if not N else "vacio") if not D else q(z)==N/D))
+                return verdict(vec(p,4)==(m,n,u,v) and (z==("R" if not N else "vacio") if not D else q(z)==N/D))
             D=plus(scale(logs(a),m),scale(logs(b),u),-1);N=plus(scale(logs(b),v),scale(logs(a),n),-1)
             # Proof: original four affine exponent coefficients.
             if vec(p,4)!=(m,n,u,v):return verdict(False)
@@ -195,6 +207,14 @@ def verify(op,stim,step,sol):
             if rr is None:raise Budget("irrational recovery domain")
             x=rr*T
             return verdict(q(z)==x if includes(d,x) else z=="fuera")
+        if op in ("discrete_model","discrete_recover"):
+            params,ds,target,units=stim.split("|");A,b,T=vec(params,3);d=finite(ds);target=q(target)
+            if A<=0 or b<=0 or T<=0 or any(t<0 or (t/T).denominator!=1 for t in d):raise Budget("discrete periods")
+            model,dom,ux,uy=p.split("|")
+            if vec(model,3)!=(A,b,T) or finite(dom)!=d or ux+","+uy!=units:return verdict(False)
+            if op=="discrete_model":return verdict(q(z)==A*power(b,int(target/T)) if target in d else z=="fuera")
+            found={t for t in d if A*power(b,int(t/T))==target}
+            return verdict(finite(z)==found)
         if op=="compound":
             P,r,n,t=vec(stim,4)
             if P<=0 or n<=0 or n.denominator!=1 or (n*t).denominator!=1 or t<0 or 1+r/n<=0:raise Budget("capitalization contract")
