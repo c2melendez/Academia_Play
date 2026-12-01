@@ -5,6 +5,12 @@ PILOT = Path(__file__).resolve().parents[1] / "pilot"
 MARKER = "/* STEM_AREA_GRID */"
 
 def render_pilot_page(name):
+    if name in ("mm110_m7.html","mm110_m7_exam.html"):
+        template=(PILOT/name).read_text(encoding="utf-8")
+        script=(PILOT/"mm110_m7_graph.js").read_text(encoding="utf-8")
+        marker="/* M7_GRAPH_STIMULUS */"
+        if template.count(marker)!=1 or "</script" in script.lower():raise ValueError("invalid M7 graph template")
+        return template.replace(marker,script).encode("utf-8")
     if name in ("mm110_m6.html","mm110_m6_exam.html"):
         template=(PILOT/name).read_text(encoding="utf-8")
         script=(PILOT/"mm110_m6_graph.js").read_text(encoding="utf-8")
