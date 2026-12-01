@@ -71,3 +71,20 @@ def verify_compound(left,right,connective,answer):
         target=intersection(a,b) if connective=="AND" else canonical(a+b)
         return Verdict("VERIFIED","EXACT_COMPOUND_INEQUALITY") if _claimed(answer)==target else Verdict("REJECTED","INEQUALITY_SET_MISMATCH")
     return _guard(run)
+
+def verify_compound_branches(left,right,connective,proof,answer):
+    """Verify both exact branch sets before accepting their combination.
+    Proof is two interval expressions separated by one semicolon.
+    A double inequality is represented as adjacent ordered comparisons.
+    """
+    def run():
+        if connective not in ("AND","OR"):raise Invalid("connective")
+        fields=proof.split(";")
+        if len(fields)!=2:raise Invalid("two branch sets required")
+        a=solutions(*sides(left));b=solutions(*sides(right))
+        if _claimed(fields[0])!=a:return Verdict("REJECTED","COMPOUND_LEFT_MISMATCH")
+        if _claimed(fields[1])!=b:return Verdict("REJECTED","COMPOUND_RIGHT_MISMATCH")
+        target=intersection(a,b) if connective=="AND" else canonical(a+b)
+        if _claimed(answer)!=target:return Verdict("REJECTED","INEQUALITY_SET_MISMATCH")
+        return Verdict("VERIFIED","EXACT_COMPOUND_BRANCHES")
+    return _guard(run)
