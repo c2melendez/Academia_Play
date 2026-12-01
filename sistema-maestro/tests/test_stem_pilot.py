@@ -74,3 +74,35 @@ class StemPilotTests(unittest.TestCase):
             digest=hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()
             with patch("pilot.FROZEN_SOURCE_BLOB",digest),self.assertRaisesRegex(ValueError,reason):
                 verify_source_lineage(self.data,raw)
+
+    def test_cross_language_domain_and_canonical_output(self):
+        # Synthetic witnesses; no exam-bank items or acceptance transfer.
+        for stimulus,expected in [
+            ("Calcula √(2/8) + 1/2 − 1/4.","3/4"),
+            ("Calcula √(8/2) + 1/3 − 1/3.","2"),
+            ("Calcula √(0/8) + 1/3 − 1/3.","0"),
+            ("Calcula √(998001/1) + 0/1 − 0/1.","999"),
+        ]:
+            with self.subTest(stimulus=stimulus):
+                self.assertEqual(str(reference(stimulus)),expected)
+        for stimulus in [
+            "Calcula √(2/3) + 1/2 − 1/4.",
+            "Calcula √(1/0) + 1/2 − 1/4.",
+            "Calcula √(1/4) + 1/0 − 1/4.",
+            "Calcula √(1/4) + 1/2 − 1/0.",
+            "Calcula √(1000000/1) + 1/2 − 1/4.",
+            "Calcula √(1/4) + 1/2 − 1/4.\n",
+            "Calcula √(١/٤) + 1/2 − 1/4.",
+        ]:
+            with self.subTest(stimulus=stimulus), self.assertRaises(ValueError):
+                reference(stimulus)
+
+    def test_fixture_requires_canonical_expected_and_integer_schema(self):
+        data=copy.deepcopy(self.data)
+        data["cases"][0]["expected"]="-4/34"
+        with self.assertRaisesRegex(ValueError,"incorrect expected"):
+            validate(data)
+        data=copy.deepcopy(self.data)
+        data["schema_version"]=True
+        with self.assertRaisesRegex(ValueError,"unsupported"):
+            validate(data)
