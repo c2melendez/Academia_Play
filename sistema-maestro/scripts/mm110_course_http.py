@@ -41,6 +41,7 @@ class Course:
         self.m3_stores={"F14":self.m3,"F15":M3Store(path,"F15"),"F16":M3Store(path,"F16"),"F17":M3Store(path,"F17"),"F18":M3Store(path,"F18"),"F19":M3Store(path,"F19"),"F20":M3Store(path,"F20"),"F21":M3Store(path,"F21")}
         self.m3_exam=Cumulative(self.m3_stores)
         self.m4=M4Store(path)
+        self.m4_stores={"F22":self.m4,"F23":M4Store(path,"F23")}
         with closing(self.m1.connect()) as db:
             db.execute("CREATE TABLE IF NOT EXISTS mm110_access (learner TEXT NOT NULL, module TEXT NOT NULL, revision TEXT NOT NULL, PRIMARY KEY(learner,module))")
 
@@ -54,8 +55,19 @@ class Course:
         if self.m2.cumulative_active(learner) or self.m2.active(learner):
             return "M2"
         if self.m3_active(learner):return "M3"
-        if self.m4.active(learner):return "M4"
+        if self.m4_active(learner):return "M4"
         return None
+
+    def m4_active(self,learner):
+        return next((f for f,store in self.m4_stores.items() if store.active(learner)),None)
+
+    def m4_ready(self,learner,family):
+        if family=="F22":return True
+        before=self.m4.progress(learner)
+        return before["status"]=="COMPLETE" and before["mastery"]=="MASTERED"
+
+    def m4_resume(self,learner):
+        return "/m4-"+self.m4_active(learner).lower()
 
     def m3_active(self,learner):
         if self.m3_exam.active(learner):return "M3-EXAM"
@@ -72,7 +84,7 @@ class Course:
 
     def status(self,learner):
         active=self.active_module(learner)
-        if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else MODULE_PAGES[active]}
+        if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else self.m4_resume(learner) if active=="M4" else MODULE_PAGES[active]}
         f01=self.f01.snapshot(learner)
         m0_ready=bool(f01["access_grants"])
         m1={f:self.m1.reserved_progress(learner,f) for f in FAMILIES}
@@ -94,13 +106,13 @@ class Course:
                 db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M4",REVISION))
             grants={row[0] for row in db.execute("SELECT module FROM mm110_access WHERE learner=? AND revision=?",(learner,REVISION))}
             db.commit()
-        m4=self.m4.progress(learner)
+        m4={f:s.progress(learner) for f,s in self.m4_stores.items()}
         return {"active_module":None,"modules":{
             "M0":{"access":"AVAILABLE","mastery":f01["mastery_estimate"],"completed":int(m0_ready),"maximum":1},
             "M1":{"access":"AVAILABLE" if "M1" in grants else "LOCKED","completed":sum(v["status"]=="EVIDENCE_COLLECTED" and v["mastery"]=="MASTERED" for v in m1.values()),"maximum":len(FAMILIES)},
             "M2":{"access":"AVAILABLE" if "M2" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m2.values()),"maximum":len(POOLS)},
             "M3":{"access":"AVAILABLE" if "M3" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m3.values()),"maximum":8,"implemented":8,"family_ready":{f:self.m3_ready(learner,f) for f in m3}},
-            "M4":{"access":"AVAILABLE" if "M4" in grants else "LOCKED","completed":int(m4["status"]=="COMPLETE" and m4["mastery"]=="MASTERED"),"maximum":7,"implemented":1}},
+            "M4":{"access":"AVAILABLE" if "M4" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m4.values()),"maximum":7,"implemented":2,"family_ready":{f:self.m4_ready(learner,f) for f in m4}}},
             "authority":"LOCAL_PROGRESS_ONLY"}
 
     def permitted(self,learner,module,path):
@@ -112,6 +124,7 @@ class Course:
         if module in ("M2","M3","M4") and path.endswith("/tutor-start"):return True
         allowed=self.status(learner)["modules"][module]["access"]=="AVAILABLE"
         if module=="M3" and path.startswith("/api/m3-exam/"):return allowed
+        if module=="M4":return allowed and self.m4_ready(learner,path.split("/")[2].upper())
         return allowed and (module!="M3" or self.m3_ready(learner,path.split("/")[2].upper()))
 
 class Handler(M2Handler,F01Handler):
@@ -142,13 +155,14 @@ class Handler(M2Handler,F01Handler):
         if self.path=="/m1" or self.path.startswith("/api/m1/"):return "M1"
         if re.fullmatch(r"/m2-(?:f0[89]|f1[0-3]|exam)",self.path) or re.match(r"^/api/(?:f0[89]|f1[0-3]|m2-exam)/",self.path):return "M2"
         if re.fullmatch(r"/m3-(?:f1[456789]|f2[01]|exam)",self.path) or re.match(r"^/api/(?:f1[456789]|f2[01]|m3-exam)/",self.path):return "M3"
-        if self.path=="/m4-f22" or self.path.startswith("/api/f22/"):return "M4"
+        if self.path in ("/m4-f22","/m4-f23") or re.match(r"^/api/f2[23]/",self.path):return "M4"
         return None
 
     def _page(self,module,learner):
         course=self.server.course
         active=course.active_module(learner) if learner else None
         if active=="M3" and self.path!=course.m3_resume(learner):return self._redirect(course.m3_resume(learner))
+        if active=="M4" and self.path!=course.m4_resume(learner):return self._redirect(course.m4_resume(learner))
         if active and active!=module:return self._redirect(MODULE_PAGES[active])
         if module=="M2" and learner and course.m2.cumulative_active(learner) and self.path!="/m2-exam":
             return self._redirect("/m2-exam")
@@ -166,6 +180,7 @@ class Handler(M2Handler,F01Handler):
         if module=="M3" and self.path.startswith("/api/m3-exam/"):
             return getattr(M3ExamHandler,method)(self)
         if module=="M3":self.server.store=self.server.course.m3_stores[self.path.split("/")[2].upper()]
+        if module=="M4":self.server.store=self.server.course.m4_stores[self.path.split("/")[2].upper()]
         handler={"M0":F01Handler,"M1":M1Handler,"M2":M2Handler,"M3":M3Handler,"M4":M4Handler}[module]
         try:return getattr(handler,method)(self)
         finally:self.server.store=self.server.course.m2
@@ -183,6 +198,7 @@ class Handler(M2Handler,F01Handler):
         active=self.server.course.active_module(learner)
         if active and active!=module:return self.send_data(403,{"error":"active module boundary"})
         if active=="M3" and self.server.course.m3_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
+        if active=="M4" and self.server.course.m4_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
         return self._delegate(module,"do_GET")
 
     def _session(self):
@@ -213,6 +229,7 @@ class Handler(M2Handler,F01Handler):
         active=course.active_module(learner)
         if active and active!=module:return self.send_data(403,{"error":"active module boundary"})
         if active=="M3" and self.server.course.m3_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
+        if active=="M4" and self.server.course.m4_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
         # Allow submission of an already started voluntary tutor item in M2.
         # With no active item, the existing native store also rejects bogus IDs.
         if not course.permitted(learner,module,self.path):
