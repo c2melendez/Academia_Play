@@ -55,6 +55,13 @@ class M6Browser(unittest.TestCase):
                         page.locator("#tutor-a").click()
                         expect(page.locator("#stage")).to_contain_text("tutor")
                         a=page.evaluate("async()=>await(await fetch('/api/f"+str(n)+"/active')).json()")
+                        if n in (39,40):
+                            expect(page.locator("#assessment-graph")).to_be_visible()
+                            self.assertGreaterEqual(page.locator("#assessment-marks circle").count(),2)
+                            self.assertTrue(a["graph_segments"])
+                            self.assertFalse({"expected","correct_reason","feedback","stimulus"}&set(a))
+                            self.assertTrue(all(set(v)=={"x1","y1","x2","y2","lc","hc"} for v in a["graph_segments"]))
+                        else:expect(page.locator("#assessment-graph")).to_be_hidden()
                         p,z,k=values(a)
                         page.locator("#step").fill(p);page.locator("#solution").fill(z)
                         page.get_by_label(a["choices"][k],exact=True).check()
