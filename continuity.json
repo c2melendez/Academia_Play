@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "4f915dbf907cbda45bd4eb799ea3364fc34f40cc",
-  "last_observed_at": "2026-12-01T06:53:53Z",
+  "repo_head_sha": "316bd07cdc44628b5fb7022891aecd2b36611aa3",
+  "last_observed_at": "2026-12-01T07:04:57Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -62,9 +62,10 @@
     "CI 8fc0c72365bd599df186629bf4ba3d4ede6c80ad checkout 2627b9edcd6d2110cf15ad7b8af0a708414f84da: 536 contratos 46560611655, 46 Chromium 46560611763, 5 PG 46560611680 SUCCESS, axe F19 21/0/0 F20 24/0/0.",
     "CI da3f74bbc4be0e1704d6987925a796f1d1305adb checkout 8f9d78f19c85e2d0d0fafca8a514cbfc6f5ed718: 542 contratos 46564833160, 48 Chromium 46564833170, 5 PG 46564833167 SUCCESS; F21 axe 25/0/0, M3 examen axe 21/0/0; logs inspeccionados.",
     "CI PR23 ee4e07710fc546289f669a617f1a84cbe87682ae: contratos 552 OK run 46593675836 job 142457413661; logs inspeccionados (integración HTTP F22 y tres pruebas F22 OK). Browser 46593675935 y PostgreSQL 46593675929 SUCCESS proveedor, logs no inspeccionados. No se verificó árbol de checkout ni certificación curricular.",
-    "APROBAR_DISEÑO 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752: instrucción directa 2026-11-30, revisión M4 persistida 12ff6c4f6b6de6c4022a9b4b5b1f1c0b00e3e8f6. F22 integrado con 15 ítems; F23 17 ítems y Store local, sin HTTP/UI todavía; F24 oráculo de combinación parcial. CI nuevo no observado."
+    "APROBAR_DISEÑO 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752: instrucción directa 2026-11-30, revisión M4 persistida 12ff6c4f6b6de6c4022a9b4b5b1f1c0b00e3e8f6. F22 integrado con 15 ítems; F23 17 ítems y Store local, sin HTTP/UI todavía; F24 oráculo de combinación parcial. CI nuevo no observado.",
+    "CI f30facf: contracts 46595025163 job 142461866472 FAIL (558 tests, 1 error F23 test_local_progress; finish_exam omitted persisted step). Corrective commit 293bf33; verification pending. Chromium 46595025170 job 142461866099 49 OK, F22_AXE 25 passes, 1 incomplete color-contrast, 0 violations; PG 46595025054 SUCCESS provider. No new PASS for failed HEAD."
   ],
-  "next_action": "Verificar CI de 4f915db y prueba browser F22 (741fa81). Integrar F23 HTTP/UI con balanza de orden, prerrequisito F22 y manifiesto; probar cobertura y examen. F24 requiere prueba de conjuntos de cada rama y banco/UI; continuar F25–F28. Inventario nominal 458 variantes (426 previas +15 F22 +17 F23), 22 familias integradas y F23 parcial; total de competencias aceptadas UNKNOWN. Sin publicación ni Supabase.",
+  "next_action": "Verify CI of F23 integrated HEAD 316bd07 (fix 293bf33; API, prerequisite, navigation, browser tests). Resolve F22 axe color-contrast incomplete with manual review; do not mark G-A11Y PASS. Reconcile operational manifest; F24 oracle per-branch proof and bank/UI; F25–F28 pending. 458 nominal variants, 23 integrated families nominally, M4 2/7 implementation, curricular accepted denominator UNKNOWN. No deployment/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
