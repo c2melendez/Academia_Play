@@ -137,8 +137,9 @@ def verify(op,stim,step,sol):
             return verdict(check(low,minimum) and check(high,maximum) and
                 parse(loc1)==(() if minimum is None else preimages(rr,minimum)) and
                 parse(loc2)==(() if maximum is None else preimages(rr,maximum)))
-        if op=="generator":
-            name=stim
+        if op in ("generator","generator_match"):
+            names={"x":"identidad","2":"constante_no_nula","abs(x)":"valor_absoluto","x^2":"cuadratica","x^3":"cubica","sqrt(x)":"raiz","1/x":"reciproca","0":"cero"}
+            name=stim if op=="generator" else names.get(stim)
             catalog={
                 "identidad":("r","r","impar"),
                 "constante_no_nula":("r","[2,2]","par"),
@@ -150,6 +151,9 @@ def verify(op,stim,step,sol):
                 "cero":("r","[0,0]","ambas")}
             if name not in catalog:raise Limit("generator")
             ds,rs,parity=catalog[name];d,r=p.split(";")
+            if op=="generator_match":
+                family,claim=z.split("|")
+                return verdict(parse(d)==parse(ds) and parse(r)==parse(rs) and family==name and claim==parity)
             return verdict(parse(d)==parse(ds) and parse(r)==parse(rs) and z==parity)
         if op=="transform_point":
             a,b,h,k,u,v=vec(stim,6)
