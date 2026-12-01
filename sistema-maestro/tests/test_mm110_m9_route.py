@@ -1,0 +1,129 @@
+"""M9 route, recovery, exposure, cumulative exams and actual shared HTTP boundary."""
+import sys,tempfile,unittest,json,threading
+from pathlib import Path
+from urllib.request import Request,build_opener,HTTPCookieProcessor
+from urllib.error import HTTPError
+from http.cookiejar import CookieJar
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from mm110_m9_assess import POOLS,ALL_INDEX
+from mm110_m9_store import Store
+from mm110_m9_cumulative import Cumulative
+from mm110_course_http import Server
+from test_mm110_f01_transfer import PRE,TRANSFER
+from test_mm110_m5_oracle import values as m5_values
+from test_mm110_m6_route import values as m6_values
+from test_mm110_m7_route import values as m7_values
+from test_mm110_m8_route import values as m8_values
+def values(a):
+    i=ALL_INDEX[a["id"]]
+    p,z=i["expected"]
+    return p,z,a["choices"].index(i["choices"][i["correct_reason"]])
+def answer(store,u,a):
+    p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
+class M9Routes(unittest.TestCase):
+    def test_all_routes_coverage_and_balanced_exam(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"local.sqlite"
+            stores={f:Store(db,f) for f in POOLS};c=Cumulative(stores)
+            with self.assertRaises(ValueError):c.start("u")
+            for f,s in stores.items():
+                a=s.start("u","tutor","A")
+                self.assertFalse(answer(s,"u",a)["eligible_evidence"])
+                for _ in range(5):
+                    a=s.start("u");s=Store(db,f)
+                    self.assertEqual(a,s.start("u"))
+                    self.assertFalse({"expected","feedback","stimulus","correct_reason"}&set(a))
+                    self.assertTrue(answer(s,"u",a)["accepted"])
+                self.assertEqual(s.progress("u")["mastery"],"MASTERED")
+                while s.progress("u")["coverage"]["available"]:
+                    v=answer(s,"u",s.start("u","coverage"))
+                    self.assertTrue(v["coverage_evidence"]);self.assertFalse(v["eligible_evidence"])
+                self.assertEqual([],s.progress("u")["coverage"]["missing"])
+            a=stores["F60"].start("u","exam")
+            self.assertEqual({"status":"RECORDED"},answer(stores["F60"],"u",a))
+            self.assertTrue(stores["F60"].finish_exam("u",a["attempt_id"])["accepted"])
+            used={a["id"]}
+            self.assertEqual(2,c.status("u")["balanced_remaining"])
+            for _ in range(2):
+                e=c.start("u");key=e["exam_id"];families=set()
+                self.assertEqual(e,Cumulative({f:Store(db,f) for f in POOLS}).active("u"))
+                with self.assertRaises(ValueError):c.finish("u",key)
+                with self.assertRaises(ValueError):stores["F60"].start("u","exam")
+                with patch("mm110_m9_cumulative.assess",side_effect=AssertionError("early grade")):
+                    while not e["ready_to_finish"]:
+                        a=e["current"];families.add(a["family"])
+                        self.assertNotIn(a["id"],used);used.add(a["id"])
+                        p,z,k=values(a)
+                        v=c.submit("u",key,a["attempt_id"],p,z,k)
+                        self.assertEqual(set(v),{"status","exam"})
+                        self.assertEqual(v,c.submit("u",key,a["attempt_id"],p,z,k))
+                        e=v["exam"]
+                self.assertEqual(set(POOLS),families)
+                review=c.finish("u",key)
+                self.assertEqual(8,review["score"],review)
+                self.assertEqual(review,c.finish("u",key))
+                self.assertTrue(all(not i["eligible_evidence"] for i in review["reviews"]))
+            self.assertEqual(0,c.status("u")["balanced_remaining"])
+            self.assertIsNone(c.active("other"))
+    def test_http_prerequisite_tutor_and_active_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"local.sqlite") as server:
+            t=threading.Thread(target=server.serve_forever,daemon=True);t.start()
+            try:
+                base="http://127.0.0.1:"+str(server.server_port)
+                jar=CookieJar();opener=build_opener(HTTPCookieProcessor(jar))
+                def req(path,data=None,status=200):
+                    request=Request(base+path,data=None if data is None else json.dumps(data).encode(),headers={"Content-Type":"application/json","Origin":base})
+                    try:
+                        with opener.open(request,timeout=20) as response:
+                            self.assertEqual(status,response.status);return json.loads(response.read())
+                    except HTTPError as e:
+                        self.assertEqual(status,e.code);return json.loads(e.read())
+                req("/api/mm110/session",{},201)
+                self.assertEqual("LOCKED",req("/api/mm110/status")["modules"]["M9"]["access"])
+                req("/api/f60/start",{},403);req("/api/m9-exam/start",{},403)
+                a=req("/api/f60/tutor-start",{"stage":"A"})
+                self.assertEqual("/m9-f60",req("/api/mm110/status")["resume"])
+                req("/api/f61/progress",status=403);req("/api/f29/progress",status=403)
+                p,z,k=values(a)
+                self.assertFalse(req("/api/f60/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":z,"reason":k})["eligible_evidence"])
+                # M0 authentic HTTP evidence followed by real M5, M6 and M7 store evidence.
+                for item,ans,k in PRE+[TRANSFER[0][:3]]:
+                    a=req("/api/f01/guided/start",{"item_id":item})
+                    self.assertTrue(req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":ans,"reason_choice":k})["accepted"])
+                self.assertEqual("LOCKED",req("/api/mm110/status")["modules"]["M9"]["access"])
+                token=next(c.value for c in jar if c.name=="mm110")
+                u=server.course.m2.learner_for_token(token)
+                for s in server.course.m5_stores.values():
+                    for _ in range(5):
+                        a=s.start(u);p,z,k=m5_values(a)
+                        self.assertTrue(s.submit(u,a["attempt_id"],z,k,p)["accepted"])
+                self.assertEqual("LOCKED",req("/api/mm110/status")["modules"]["M9"]["access"])
+                for s in server.course.m6_stores.values():
+                    for _ in range(5):
+                        a=s.start(u);p,z,k=m6_values(a)
+                        self.assertTrue(s.submit(u,a["attempt_id"],z,k,p)["accepted"])
+                self.assertEqual("LOCKED",req("/api/mm110/status")["modules"]["M9"]["access"])
+                for s in server.course.m7_stores.values():
+                    for _ in range(5):
+                        a=s.start(u);p,z,k=m7_values(a)
+                        self.assertTrue(s.submit(u,a["attempt_id"],z,k,p)["accepted"])
+                self.assertEqual("LOCKED",req("/api/mm110/status")["modules"]["M9"]["access"])
+                for s in server.course.m8_stores.values():
+                    for _ in range(5):
+                        a=s.start(u);p,z,k=m8_values(a)
+                        self.assertTrue(s.submit(u,a["attempt_id"],z,k,p)["accepted"])
+                self.assertEqual("AVAILABLE",req("/api/mm110/status")["modules"]["M9"]["access"])
+                req("/api/f61/start",{},403)
+                for _ in range(5):
+                    a=req("/api/f60/start",{});p,z,k=values(a)
+                    self.assertTrue(req("/api/f60/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":z,"reason":k})["accepted"])
+                self.assertTrue(req("/api/mm110/status")["modules"]["M9"]["family_ready"]["F61"])
+                self.assertEqual("F61",req("/api/f61/start",{})["id"].split("-")[1].upper())
+            finally:server.shutdown();t.join(timeout=5)
+
+def complete(stores,u):
+    for s in stores.values():
+        for _ in range(5):
+            a=s.start(u)
+            assert answer(s,u,a)["accepted"]
