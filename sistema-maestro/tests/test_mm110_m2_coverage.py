@@ -12,7 +12,7 @@ from test_mm110_m2_f12_f13 import FIXTURES as F1213
 
 FIXTURES={
 "m2-f08-c1-1-reserve":[["2/3","-7"],0,None],
-"m2-f08-c2-1-reserve":[["-11"],1,None],
+"m2-f08-c2-1-reserve":[["13"],0,None],
 "m2-f08-t-1-reserve":[["-6"],2,None],
 "m2-f09-c1-1-reserve":[["x-7","x-4",["-4","4"]],0,None],
 "m2-f09-c2-1-reserve":[["x-2","x-11",["-8","11"]],1,None],

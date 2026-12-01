@@ -431,18 +431,18 @@
       "id": "m2-f08-c2-1-reserve",
       "stage": "C2",
       "family": "preserve-holes",
-      "expression": "(x^2-121)/(x+11)",
+      "expression": "(x^2-169)/(x-13)",
       "expected": [
-        "-11"
+        "13"
       ],
       "prompt": "Indica todas las exclusiones del dominio original.",
       "choices": [
+        "Cancelar x−13 no recupera 13",
         "La forma lineal admite todo real",
-        "Cancelar x+11 no recupera −11",
-        "Se excluye 11"
+        "Se excluye −13"
       ],
-      "correct_reason": 1,
-      "feedback": "La expresión inicial no existe en −11."
+      "correct_reason": 0,
+      "feedback": "La expresión inicial no existe en 13; la igualdad con x+13 solo vale en el dominio original."
     },
     {
       "id": "m2-f08-t-1-reserve",
