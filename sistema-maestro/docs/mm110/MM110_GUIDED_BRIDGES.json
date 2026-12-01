@@ -4945,6 +4945,797 @@
         "feedback": "Primero se resta 12 y después se divide por 5."
       },
       "route": "/m8-f59"
+    },
+    {
+      "family": "F60",
+      "title": "Razón constante y exponente negativo",
+      "objective": "mm110-f60",
+      "anchor": {
+        "line": 17,
+        "text": "| F60 Potencias y cambio multiplicativo | Exponente entero/racional, raíz principal, fracciones → razón constante por intervalos iguales | Comparar sucesión aritmética y geométrica, cambiar factor y número de pasos, retroceder | Exponente negativo no implica resultado negativo; base negativa/0 no define exponencial real general; factor no es incremento | Evaluar potencias racionales de base positiva, reescribir por factores, identificar razón vs diferencia; casos 0 y 1 separados |"
+      },
+      "stimulus": "Compara A(n)=12+4n con G(n)=12(3/2)ⁿ. Construye G para n=-1,0,1,2 y compara cambios.",
+      "prediction": {
+        "prompt": "G(-1)",
+        "expr": [
+          "*",
+          12,
+          [
+            "pow",
+            "3/2",
+            -1
+          ]
+        ]
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "visual": "exp-log",
+      "rows": [
+        {
+          "label": "G(-1)",
+          "expr": [
+            "*",
+            12,
+            [
+              "pow",
+              "3/2",
+              -1
+            ]
+          ]
+        },
+        {
+          "label": "G(0)",
+          "expr": [
+            "*",
+            12,
+            [
+              "pow",
+              "3/2",
+              0
+            ]
+          ]
+        },
+        {
+          "label": "G(1)",
+          "expr": [
+            "*",
+            12,
+            [
+              "pow",
+              "3/2",
+              1
+            ]
+          ]
+        },
+        {
+          "label": "G(2)",
+          "expr": [
+            "*",
+            12,
+            [
+              "pow",
+              "3/2",
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Razón G(2)/G(1)",
+          "expr": [
+            "/",
+            27,
+            18
+          ]
+        },
+        {
+          "label": "A(2)−A(1)",
+          "expr": [
+            "-",
+            20,
+            16
+          ]
+        }
+      ],
+      "choices": [
+        "El modelo geométrico multiplica por un factor constante; el exponente negativo invierte el factor, no el signo.",
+        "Un exponente negativo produce un número negativo.",
+        "Ambos modelos tienen incrementos constantes."
+      ],
+      "explanation": "G multiplica por 3/2; A suma 4.",
+      "withdrawal": {
+        "prompt": "Sin tabla: 48(2/3)⁻².",
+        "expr": [
+          "*",
+          48,
+          [
+            "pow",
+            "2/3",
+            -2
+          ]
+        ],
+        "feedback": "(2/3)⁻²=9/4; 48·9/4=108."
+      },
+      "route": "/m9-f60"
+    },
+    {
+      "family": "F61",
+      "title": "Exponencial transformada y asíntota",
+      "objective": "mm110-f61",
+      "anchor": {
+        "line": 18,
+        "text": "| F61 Funciones exponenciales y gráficas | F60, transformaciones M6 y asíntotas M7 → dominio, imagen, orientación y tasa | Variar base a, escala A, traslaciones h,k; comparar 0<a<1 y a>1; modelo discreto frente continuo | Asíntota no es punto alcanzado; a^0=1, no 0; crecimiento depende del signo de A también | Determinar dominio e imagen, corte, asíntota y monotonía de A·a^(x-h)+k (A≠0), incluir e como base exacta |"
+      },
+      "stimulus": "f(x)=−2·3ˣ+5. Construye puntos, asíntota y rango.",
+      "prediction": {
+        "prompt": "f(0)",
+        "expr": [
+          "+",
+          [
+            "*",
+            -2,
+            [
+              "pow",
+              3,
+              0
+            ]
+          ],
+          5
+        ]
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "visual": "exp-log",
+      "rows": [
+        {
+          "label": "f(-1)",
+          "expr": [
+            "+",
+            [
+              "*",
+              -2,
+              [
+                "pow",
+                3,
+                -1
+              ]
+            ],
+            5
+          ]
+        },
+        {
+          "label": "f(0)",
+          "expr": [
+            "+",
+            [
+              "*",
+              -2,
+              [
+                "pow",
+                3,
+                0
+              ]
+            ],
+            5
+          ]
+        },
+        {
+          "label": "f(1)",
+          "expr": [
+            "+",
+            [
+              "*",
+              -2,
+              [
+                "pow",
+                3,
+                1
+              ]
+            ],
+            5
+          ]
+        },
+        {
+          "label": "Altura de la asíntota",
+          "expr": 5
+        },
+        {
+          "label": "Rango",
+          "expr": [
+            "interval",
+            "(-inf,5)"
+          ]
+        }
+      ],
+      "choices": [
+        "La escala negativa refleja la gráfica; 3ˣ es positiva y la altura 5 no se alcanza.",
+        "Base mayor que 1 implica crecimiento incluso con escala negativa.",
+        "La asíntota pertenece al rango."
+      ],
+      "explanation": "f decrece en R y su rango es (-∞,5).",
+      "withdrawal": {
+        "prompt": "Sin gráfica: rango de 4·(1/2)ˣ−7.",
+        "expr": [
+          "interval",
+          "(-7,inf)"
+        ],
+        "feedback": "La potencia y su escala son positivas; -7 no se alcanza."
+      },
+      "route": "/m9-f61"
+    },
+    {
+      "family": "F62",
+      "title": "Logaritmo como exponente",
+      "objective": "mm110-f62",
+      "anchor": {
+        "line": 19,
+        "text": "| F62 Logaritmo como exponente e inversa | F60/F61 y M8 → deshacer multiplicación repetida y recuperar tiempo/exponente | Escala de pasos de duplicación y reducción, reflejar y=a^x en y=x, con razón/tiempo enlazados | log_a(x) no es recíproco ni división; base válida y argumento positivo; 0<a<1 invierte orden | Convertir entre formas, evaluar potencias reconocibles y verificar las identidades en dominios correctos |"
+      },
+      "stimulus": "Completa los exponentes de base 2 asociados a 1/8, 1, 4 y 16; compara la base 1/2.",
+      "prediction": {
+        "prompt": "log₂(1/8)",
+        "expr": [
+          "log_power",
+          2,
+          "1/8"
+        ]
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "visual": "exp-log",
+      "rows": [
+        {
+          "label": "log₂(1/8)",
+          "expr": [
+            "log_power",
+            2,
+            "1/8"
+          ]
+        },
+        {
+          "label": "log₂(1)",
+          "expr": [
+            "log_power",
+            2,
+            1
+          ]
+        },
+        {
+          "label": "log₂(4)",
+          "expr": [
+            "log_power",
+            2,
+            4
+          ]
+        },
+        {
+          "label": "log₂(16)",
+          "expr": [
+            "log_power",
+            2,
+            16
+          ]
+        },
+        {
+          "label": "log₁/₂(8)",
+          "expr": [
+            "log_power",
+            "1/2",
+            8
+          ]
+        }
+      ],
+      "choices": [
+        "El logaritmo recupera el exponente: aʸ=x, con base positiva distinta de 1 y argumento positivo.",
+        "El logaritmo es el recíproco del argumento.",
+        "El logaritmo de 1 vale 1."
+      ],
+      "explanation": "2⁻³=1/8 y (1/2)⁻³=8.",
+      "withdrawal": {
+        "prompt": "Sin tabla: log₃(1/81).",
+        "expr": [
+          "log_power",
+          3,
+          "1/81"
+        ],
+        "feedback": "3⁻⁴=1/81."
+      },
+      "route": "/m9-f62"
+    },
+    {
+      "family": "F63",
+      "title": "Argumento positivo y frontera",
+      "objective": "mm110-f63",
+      "anchor": {
+        "line": 20,
+        "text": "| F63 Funciones logarítmicas y dominio | F62, preimágenes M8 y desigualdades M4 → argumento positivo | Mover umbral y signo interior en recta numérica; observar gráfica reflejada/trasladada | log de 0/negativo no real, restricción estricta; confundir dominio y rango | Determinar dominio, asíntota vertical, corte y monotonía para A log_a(B(x-h))+k, A,B≠0; argumento polinómico factorizado en dominio |"
+      },
+      "stimulus": "f(x)=log₂(6−2x). Construye dominio, asíntota y valores válidos.",
+      "prediction": {
+        "prompt": "Abscisa de la asíntota",
+        "expr": [
+          "/",
+          6,
+          2
+        ]
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "visual": "exp-log",
+      "rows": [
+        {
+          "label": "Dominio",
+          "expr": [
+            "affine",
+            -2,
+            6,
+            ">"
+          ]
+        },
+        {
+          "label": "Abscisa de la asíntota",
+          "expr": [
+            "/",
+            6,
+            2
+          ]
+        },
+        {
+          "label": "f(1)",
+          "expr": [
+            "log_power",
+            2,
+            4
+          ]
+        },
+        {
+          "label": "f(2)",
+          "expr": [
+            "log_power",
+            2,
+            2
+          ]
+        },
+        {
+          "label": "Cero de f",
+          "expr": [
+            "/",
+            [
+              "-",
+              6,
+              1
+            ],
+            2
+          ]
+        }
+      ],
+      "choices": [
+        "El argumento es estrictamente positivo; la frontera 3 queda excluida.",
+        "log₂(0)=0.",
+        "El argumento admite cero."
+      ],
+      "explanation": "La gráfica decrece y x=3 es asíntota vertical excluida.",
+      "withdrawal": {
+        "prompt": "Sin recta: dominio de log₅(3x+9).",
+        "expr": [
+          "affine",
+          3,
+          9,
+          ">"
+        ],
+        "feedback": "3x+9>0 implica x>−3."
+      },
+      "route": "/m9-f63"
+    },
+    {
+      "family": "F64",
+      "title": "Producto, cociente y potencia",
+      "objective": "mm110-f64",
+      "anchor": {
+        "line": 21,
+        "text": "| F64 Propiedades y cambio de base | Leyes de potencias e inversas → producto, cociente y potencia | Construir equivalencias con bloques de factores y exponentes; cambiar base y comparar | log(u+v) no se separa; log(u²)=2log(u) solo u>0, usar 2log|u| si u≠0; cambio de base no invierte cociente | Expandir/condensar con condiciones originales, verificar igualdad algebraica y dominio, cambio de base exacto |"
+      },
+      "stimulus": "En base 3, u=9 y v=27. Construye los logaritmos de sus productos, cocientes y potencias.",
+      "prediction": {
+        "prompt": "log₃(uv)",
+        "expr": [
+          "log_power",
+          3,
+          [
+            "*",
+            9,
+            27
+          ]
+        ]
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "visual": "exp-log",
+      "rows": [
+        {
+          "label": "log₃(u)",
+          "expr": [
+            "log_power",
+            3,
+            9
+          ]
+        },
+        {
+          "label": "log₃(v)",
+          "expr": [
+            "log_power",
+            3,
+            27
+          ]
+        },
+        {
+          "label": "log₃(uv)",
+          "expr": [
+            "log_power",
+            3,
+            [
+              "*",
+              9,
+              27
+            ]
+          ]
+        },
+        {
+          "label": "log₃(u/v)",
+          "expr": [
+            "log_power",
+            3,
+            [
+              "/",
+              9,
+              27
+            ]
+          ]
+        },
+        {
+          "label": "log₃(u²)",
+          "expr": [
+            "log_power",
+            3,
+            [
+              "pow",
+              9,
+              2
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Producto, cociente y potencia se convierten en suma, diferencia y multiplicación de exponentes, con argumentos positivos.",
+        "El logaritmo de una suma se separa siempre.",
+        "El logaritmo de un cociente es el cociente de logaritmos."
+      ],
+      "explanation": "log₃(9·27)=2+3 y log₃(9/27)=2−3; las leyes no se extienden a sumas.",
+      "withdrawal": {
+        "prompt": "Sin bloques: log₂(32/4).",
+        "expr": [
+          "log_power",
+          2,
+          [
+            "/",
+            32,
+            4
+          ]
+        ],
+        "feedback": "32/4=8=2³; también 5−2=3."
+      },
+      "route": "/m9-f64"
+    },
+    {
+      "family": "F65",
+      "title": "Ecuación exponencial",
+      "objective": "mm110-f65",
+      "anchor": {
+        "line": 22,
+        "text": "| F65 Ecuaciones exponenciales | Identidad, despeje y monotonía → raíz única o inexistente | Mover niveles, comparar bases, buscar intersección con tabla acotada | Igualar exponentes solo si bases válidas iguales; no tomar log de cantidad no positiva | Resolver base común y A·a^(mx+n)=c, bases distintas con exponentes afines (con casos identidad/contradicción), solución exacta logarítmica |"
+      },
+      "stimulus": "Resuelve 5·2^(3x−1)=40. Aísla la potencia, recupera el exponente y verifica.",
+      "prediction": {
+        "prompt": "Exponente que produce 8 en base 2",
+        "expr": [
+          "log_power",
+          2,
+          8
+        ]
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "visual": "exp-log",
+      "rows": [
+        {
+          "label": "Potencia aislada",
+          "expr": [
+            "/",
+            40,
+            5
+          ]
+        },
+        {
+          "label": "Exponente de 2",
+          "expr": [
+            "log_power",
+            2,
+            8
+          ]
+        },
+        {
+          "label": "3x",
+          "expr": [
+            "+",
+            3,
+            1
+          ]
+        },
+        {
+          "label": "Solución x",
+          "expr": [
+            "/",
+            4,
+            3
+          ]
+        },
+        {
+          "label": "Expresión original en x=4/3",
+          "expr": [
+            "*",
+            5,
+            [
+              "pow",
+              2,
+              [
+                "-",
+                [
+                  "*",
+                  "4/3",
+                  3
+                ],
+                1
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Se aísla la potencia, se usa la inyectividad de la exponencial de base válida y se verifica.",
+        "Se iguala el exponente a 40.",
+        "Se divide 40 entre el exponente."
+      ],
+      "explanation": "2^(3x−1)=8=2³, por tanto x=4/3.",
+      "withdrawal": {
+        "prompt": "Sin tabla: resuelve 3·5^(2x+1)=375.",
+        "expr": [
+          "/",
+          [
+            "-",
+            [
+              "log_power",
+              5,
+              [
+                "/",
+                375,
+                3
+              ]
+            ],
+            1
+          ],
+          2
+        ],
+        "feedback": "375/3=125=5³; 2x+1=3."
+      },
+      "route": "/m9-f65"
+    },
+    {
+      "family": "F66",
+      "title": "Filtrar raíces en argumentos originales",
+      "objective": "mm110-f66",
+      "anchor": {
+        "line": 23,
+        "text": "| F66 Ecuaciones logarítmicas | F63–64 y M3 → equivalencias condicionadas | Desplazar argumentos, superponer dominio y candidatos algebraicos | Condensar puede introducir raíces extrañas; verificar todos los argumentos originales | Resolver log_a(L(x))=r, suma/diferencia de logs de argumentos lineales con base común; lista completa y filtro de dominio; cero/una/dos soluciones |"
+      },
+      "stimulus": "Resuelve log₂(x−1)+log₂(x+2)=log₂(10). Condensa y filtra candidatos.",
+      "prediction": {
+        "prompt": "Límite inferior del dominio",
+        "expr": 1
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "visual": "exp-log",
+      "rows": [
+        {
+          "label": "Dominio original",
+          "expr": [
+            "intersection",
+            [
+              "affine",
+              1,
+              -1,
+              ">"
+            ],
+            [
+              "affine",
+              1,
+              2,
+              ">"
+            ]
+          ]
+        },
+        {
+          "label": "Candidatos de x²+x−12=0",
+          "expr": [
+            "quadratic",
+            1,
+            1,
+            -12
+          ]
+        },
+        {
+          "label": "Candidatos válidos",
+          "expr": [
+            "intersection",
+            [
+              "quadratic",
+              1,
+              1,
+              -12
+            ],
+            [
+              "affine",
+              1,
+              -1,
+              ">"
+            ]
+          ]
+        },
+        {
+          "label": "Producto de argumentos en x=3",
+          "expr": [
+            "*",
+            [
+              "-",
+              3,
+              1
+            ],
+            [
+              "+",
+              3,
+              2
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Condensar conserva equivalencia solo donde ambos argumentos originales son positivos; se filtran los candidatos.",
+        "Toda raíz cuadrática es válida.",
+        "Basta que el producto de los argumentos sea positivo."
+      ],
+      "explanation": "Los candidatos -4 y 3 resuelven la cuadrática, pero solo 3 satisface ambos argumentos.",
+      "withdrawal": {
+        "prompt": "Sin esquema: soluciones de log₃(x)+log₃(x−2)=log₃(8).",
+        "expr": [
+          "intersection",
+          [
+            "quadratic",
+            1,
+            -2,
+            -8
+          ],
+          [
+            "affine",
+            1,
+            -2,
+            ">"
+          ]
+        ],
+        "feedback": "Los candidatos son -2 y 4; el dominio x>2 conserva 4."
+      },
+      "route": "/m9-f66"
+    },
+    {
+      "family": "F67",
+      "title": "Semivida y recuperación de tiempo",
+      "objective": "mm110-f67",
+      "anchor": {
+        "line": 24,
+        "text": "| F67 Modelación y transferencia acumulativa | F60–66 y M8 → distinguir aditivo/multiplicativo, estimar y recuperar magnitudes | Cambiar tasa, duplicación/semivida y capitalización; comparar curvas y tiempos; límites físicos | Tasa porcentual no es factor; duplicación no es incremento constante; tiempo discreto no se interpola sin supuesto | Modelar A0 b^t o A0 e^(kt), semivida, crecimiento y capitalización discreta/continua; unidades, horizonte, recuperación y contraste de modelos |"
+      },
+      "stimulus": "Una muestra de 160 mg se reduce a la mitad cada 3 h: M(t)=160(1/2)^(t/3), t≥0.",
+      "prediction": {
+        "prompt": "M(3)",
+        "expr": [
+          "*",
+          160,
+          [
+            "pow",
+            "1/2",
+            1
+          ]
+        ]
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "visual": "exp-log",
+      "rows": [
+        {
+          "label": "M(0) (mg)",
+          "expr": 160
+        },
+        {
+          "label": "M(3) (mg)",
+          "expr": [
+            "*",
+            160,
+            [
+              "pow",
+              "1/2",
+              1
+            ]
+          ]
+        },
+        {
+          "label": "M(6) (mg)",
+          "expr": [
+            "*",
+            160,
+            [
+              "pow",
+              "1/2",
+              2
+            ]
+          ]
+        },
+        {
+          "label": "M(9) (mg)",
+          "expr": [
+            "*",
+            160,
+            [
+              "pow",
+              "1/2",
+              3
+            ]
+          ]
+        },
+        {
+          "label": "Semividas para 10 mg",
+          "expr": [
+            "log_power",
+            "1/2",
+            [
+              "/",
+              10,
+              160
+            ]
+          ]
+        },
+        {
+          "label": "Tiempo para 10 mg (h)",
+          "expr": [
+            "*",
+            3,
+            4
+          ]
+        }
+      ],
+      "choices": [
+        "Cada semivida multiplica por 1/2; el tiempo es el exponente recuperado multiplicado por 3 h.",
+        "Se pierden siempre 80 mg cada tres horas.",
+        "Cuatro semividas equivalen a cuatro horas."
+      ],
+      "explanation": "10/160=(1/2)⁴; hacen falta 12 h. La masa no alcanza cero en tiempo finito.",
+      "withdrawal": {
+        "prompt": "Sin tabla: 96 mg se reducen a la mitad cada 5 h. ¿Cuándo quedan 12 mg?",
+        "expr": [
+          "*",
+          5,
+          [
+            "log_power",
+            "1/2",
+            [
+              "/",
+              12,
+              96
+            ]
+          ]
+        ],
+        "feedback": "12/96=1/8; tres semividas de cinco horas son 15 h."
+      },
+      "route": "/m9-f67"
     }
   ]
 }

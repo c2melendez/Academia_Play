@@ -17,6 +17,13 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op=="log_power":
+        if len(expr)!=3:raise ValueError("log power arity")
+        a,b=[exact(x,depth+1) for x in expr[1:]]
+        if not isinstance(a,Fraction) or not isinstance(b,Fraction) or a<=0 or a==1 or b<=0:raise ValueError("log domain")
+        for k in range(-12,13):
+            if a**k==b:return Fraction(k)
+        raise ValueError("noninteger or out-of-bound logarithm outside bridge contract")
     if op=="images":
         if len(expr)!=3 or not isinstance(expr[1],list) or len(expr[1])>32:raise ValueError("relation contract")
         x=exact(expr[2],depth+1);outputs=set()

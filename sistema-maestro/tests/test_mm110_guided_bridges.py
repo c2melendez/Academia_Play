@@ -641,12 +641,103 @@ FIXTURES.update({
     "withdrawal": "15"
   }
 })
+FIXTURES.update({
+  "F60": {
+    "prediction": "8",
+    "rows": [
+      "8",
+      "12",
+      "18",
+      "27",
+      "3/2",
+      "4"
+    ],
+    "withdrawal": "108"
+  },
+  "F61": {
+    "prediction": "3",
+    "rows": [
+      "13/3",
+      "3",
+      "-1",
+      "5",
+      "(-inf,5)"
+    ],
+    "withdrawal": "(-7,inf)"
+  },
+  "F62": {
+    "prediction": "-3",
+    "rows": [
+      "-3",
+      "0",
+      "2",
+      "4",
+      "-3"
+    ],
+    "withdrawal": "-4"
+  },
+  "F63": {
+    "prediction": "3",
+    "rows": [
+      "(-inf,3)",
+      "3",
+      "2",
+      "1",
+      "5/2"
+    ],
+    "withdrawal": "(-3,inf)"
+  },
+  "F64": {
+    "prediction": "5",
+    "rows": [
+      "2",
+      "3",
+      "5",
+      "-1",
+      "4"
+    ],
+    "withdrawal": "3"
+  },
+  "F65": {
+    "prediction": "3",
+    "rows": [
+      "8",
+      "3",
+      "4",
+      "4/3",
+      "40"
+    ],
+    "withdrawal": "1"
+  },
+  "F66": {
+    "prediction": "1",
+    "rows": [
+      "(1,inf)",
+      "[-4,-4] union [3,3]",
+      "[3,3]",
+      "10"
+    ],
+    "withdrawal": "[4,4]"
+  },
+  "F67": {
+    "prediction": "80",
+    "rows": [
+      "160",
+      "80",
+      "40",
+      "20",
+      "4",
+      "12"
+    ],
+    "withdrawal": "15"
+  }
+})
 class GuidedBridges(unittest.TestCase):
     def test_exact_contracts_and_design_anchors(self):
         trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
         rows={f["objective_id"]:f for f in trace["families"]}
         self.assertEqual(set(FIXTURES),set(GROUPS))
-        self.assertEqual(59,len(GROUPS))
+        self.assertEqual(67,len(GROUPS))
         for f,g in GROUPS.items():
             with self.subTest(f=f):
                 k=FIXTURES[f]
@@ -720,6 +811,20 @@ class GuidedBridges(unittest.TestCase):
         self.assertFalse(check("5",GROUPS["F57"]["rows"][0]["expr"]))
         self.assertFalse(check("1",GROUPS["F58"]["withdrawal"]["expr"]))
         self.assertFalse(check("43/3",GROUPS["F59"]["rows"][3]["expr"]))
+
+    def test_exponential_log_exact_domain_and_roots(self):
+        self.assertEqual("-3",answer_text(exact(["log_power","1/2",8])))
+        self.assertEqual("0",answer_text(exact(["log_power",3,1])))
+        for args in ([1,8],[0,8],[-2,8],[2,0],[2,-3],[2,3],[2,8192]):
+            with self.assertRaises(ValueError):exact(["log_power",*args])
+        self.assertFalse(check("-108",GROUPS["F60"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[-7,inf)",GROUPS["F61"]["withdrawal"]["expr"]))
+        self.assertFalse(check("4",GROUPS["F62"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[-3,inf)",GROUPS["F63"]["withdrawal"]["expr"]))
+        self.assertFalse(check("5/2",GROUPS["F64"]["withdrawal"]["expr"]))
+        self.assertFalse(check("3",GROUPS["F65"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[-2,-2] union [4,4]",GROUPS["F66"]["withdrawal"]["expr"]))
+        self.assertFalse(check("3",GROUPS["F67"]["withdrawal"]["expr"]))
 
     def test_all_phases_and_persistence(self):
         with tempfile.TemporaryDirectory() as tmp:

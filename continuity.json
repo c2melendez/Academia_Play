@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "04cfd7a42f62bb334d2c2125bcc7322f27f7c2f4",
+  "repo_head_sha": "9c7d2f5e81d8754ef4b830483c65abbea2dd792e",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -38,7 +38,8 @@
     "Whole-course audit: 0b430a5 verified P1 and P2 M0–M2, 752 tests. P2 M3–M4 candidate extends to 28/67 families,124 learner cells,21 reactive visual families; exact interval/set checks and F26 hole regression added; latest CI pending. Remaining 39 P2 bridges F29–F67 (M5–M9), conceptual depth, semantic novelty, 67 diagnostic_oracle_id blank, lab applicability, source/manual/teacher/empirical gates open; M1 removable-hole trace remains related. S2 timeout, 2024 copy not official current, C5 unresolved.",
     "P2 M6 candidate F36–F43: 8 guided bridges, 39 new learner cells, relation images, function-specific diagrams, exact domains, range, transformations and piecewise endpoints. New CI pending; no academic acceptance.",
     "P2 M7 candidate F44–F51: 8 guided bridges, 44 cells; separate rational branches, holes, poles and signs, tests pending. No curricular acceptance.",
-    "P2 M8 candidate F52–F59: 8 guided bridges, 34 cells; composition order, domain exclusions, inverse reflection and calibration; tests pending. No curricular acceptance."
+    "P2 M8 candidate F52–F59: 8 guided bridges, 34 cells; composition order, domain exclusions, inverse reflection and calibration; tests pending. No curricular acceptance.",
+    "P2 M9 candidate F60–F67: 8 guided bridges, 41 cells; exact integer logarithms limited to exponent [-12,12], domain filtering and semilife; tests pending. No curricular acceptance."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -167,7 +168,7 @@
     "P2 M3–M4 35fe7e1,766f5fa,dacb7a8: 15 new guided families F14–F28, 73 new learner-produced cells, 15 predictions and 15 new withdrawal examples (103 response checks); cumulative 28/67 bridges,124 cells,180 checks. Exact rational and canonical interval/set equality, finite roots, rational quadratic roots, nonnegative-root filter, affine inequalities with negative scale, signs via ordered zeros/poles and multiplicity, union/intersection/difference. 15 reactive visuals in M3/M4 (balance, root marks, square, filter, quantities, interval/region overlays, sign tables, center/radius), cumulative 21/28 visual bridge families; learner-entered values and textual alternative; new withdrawal-specific feedback only after final response. F26 all four sign regions and retained removable hole, equivalent reordered intervals accepted; exact server oracle tests, session phase/persistence, HTTP no credit and mobile negative case/axe regression. Independent JS check on committed data: 160 scalar fixtures compared numerically, 20 set fixtures checked for membership on 201 rational sample points each (sanity only, not proof); 28 exact design anchors matched, no mismatches. Production exact set and browser regressions still pending CI: [[{\"id\":46722756268,\"name\":\"Academia Play — contract QA\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46722756591,\"name\":\"Academia Play — MM110 browser QA\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46722756292,\"name\":\"Academia Play — F01 PostgreSQL QA\",\"status\":\"completed\",\"conclusion\":\"success\"}],[{\"id\":46722475393,\"name\":\"Academia Play — MM110 browser QA\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46722475309,\"name\":\"Academia Play — contract QA\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46722474918,\"name\":\"Academia Play — F01 PostgreSQL QA\",\"status\":\"completed\",\"conclusion\":\"success\"}]]. No manifest ID change; 1163 curricular candidates and 54 direct probes remain distinct from 28 guided training units. No new academic PASS.",
     "CI M5 5c7192fa35543c28705fc402b31d6a903be3c948: contracts 679 run 46726953756/job 142927493537, browser 73 run 46726953419/job 142927491807, PostgreSQL 5 run 46726954641/job 142927497497; logs inspected; total 757. Exact roots and signed slopes and mobile Cartesian bridge passed. No academic acceptance."
   ],
-  "next_action": "Verify M6–M8 CI by SHA and repair; continue M9 F60–F67. 59/67 guided families, 273 cells, 52 visual families, 8 remaining. Keep 1163 candidates and 54 probes separate; no academic promotion or deployment.",
+  "next_action": "Verify M6–M9 CI by SHA and repair. P2 bridge presence 67/67 scoped families, 314 cells, 60 reactive visual families; no unimplemented family in this slice. Next improve conceptual depth, semantic novelty, direct diagnostic oracle IDs, M1 indirect removable-hole trace, lab applicability, source/manual/teacher/empirical gates. 1163 curricular candidates and 54 direct probes distinct; accepted denominator/rate UNKNOWN. No deployment or academic promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
