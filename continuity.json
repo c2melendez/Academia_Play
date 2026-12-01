@@ -52,7 +52,7 @@
     "CI 418aebfc9a58ca1c184a6e7bca8716275b37f196 checkout 96456707cd3112798a9d5b5c24c92ca5f962e895: 502 contratos 46286125184, 39 Chromium 46286125272, 5 PostgreSQL 46286125193, SUCCESS (evidencia previa revisada).",
     "CI 0d7079d6021fec935484506ccdbe3e69ce58cb93 checkout 9956be33299bb09a3574761294e14dec2d843568: 510 contratos 46327960920, 41 Chromium 46327960945, 5 PostgreSQL 46327960998 SUCCESS, logs inspeccionados."
   ],
-  "next_action": "Verificar M2 cobertura complementaria y 18 variantes de recuperación, evidencia diagnóstica separada del dominio. 276 variantes, 13 objetivos; diseño M3 pendiente de aprobación. Sin cierre ni publicación/BD; macro UNKNOWN.",
+  "next_action": "Verificar M2 38 nuevas variantes, 38 subhabilidades registradas con dos oportunidades cada una, cobertura separada. M3 diseño propuesto r1 F14–F21: APROBAR_DISEÑO d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 pendiente. 296 variantes, 13 objetivos operativos; macro UNKNOWN. No implementar M3 sin aprobación, continuar correcciones M2 elegibles; no publicación ni BD remota.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

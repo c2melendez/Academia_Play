@@ -408,6 +408,457 @@
         "3",
         "4+sqrt(7)"
       ]
+    },
+    {
+      "id": "m2-f08-c1-1-reserve",
+      "stage": "C1",
+      "family": "factor-zeros",
+      "expression": "1/((3x-2)*(x+7))",
+      "expected": [
+        "2/3",
+        "-7"
+      ],
+      "prompt": "Indica todas las exclusiones del dominio original.",
+      "choices": [
+        "Ambos factores deben ser no nulos",
+        "El numerador determina las restricciones",
+        "Se excluyen solamente los enteros"
+      ],
+      "correct_reason": 0,
+      "feedback": "Los factores se anulan en 2/3 y −7."
+    },
+    {
+      "id": "m2-f08-c2-1-reserve",
+      "stage": "C2",
+      "family": "preserve-holes",
+      "expression": "(x^2-121)/(x+11)",
+      "expected": [
+        "-11"
+      ],
+      "prompt": "Indica todas las exclusiones del dominio original.",
+      "choices": [
+        "La forma lineal admite todo real",
+        "Cancelar x+11 no recupera −11",
+        "Se excluye 11"
+      ],
+      "correct_reason": 1,
+      "feedback": "La expresión inicial no existe en −11."
+    },
+    {
+      "id": "m2-f08-t-1-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "(x^2-36)/(x+6)",
+      "expected": [
+        "-6"
+      ],
+      "prompt": "Indica todas las exclusiones del dominio original.",
+      "choices": [
+        "Se excluye 6",
+        "La identidad admite todo real",
+        "La forma reducida conserva el hueco en −6"
+      ],
+      "correct_reason": 2,
+      "feedback": "La igualdad con x−6 es válida solo cuando x es distinto de −6."
+    },
+    {
+      "id": "m2-f09-c1-1-reserve",
+      "stage": "C1",
+      "family": "factor-reduction",
+      "expression": "(x^2-3x-28)/(x^2-16)",
+      "expected": [
+        "x-7",
+        "x-4",
+        [
+          "-4",
+          "4"
+        ]
+      ],
+      "prompt": "Simplifica y conserva todas las exclusiones originales.",
+      "choices": [
+        "Factorizar ambos cuadráticos y cancelar x+4",
+        "Cancelar términos x²",
+        "Excluir solo 4"
+      ],
+      "correct_reason": 0,
+      "feedback": "(x−7)(x+4)/((x+4)(x−4)) conserva −4 y 4."
+    },
+    {
+      "id": "m2-f09-c2-1-reserve",
+      "stage": "C2",
+      "family": "product-division",
+      "expression": "((x-2)/(x+8))*((x+8)/(x-11))",
+      "expected": [
+        "x-2",
+        "x-11",
+        [
+          "-8",
+          "11"
+        ]
+      ],
+      "prompt": "Simplifica y conserva todas las exclusiones originales.",
+      "choices": [
+        "Solo se excluye 11",
+        "El producto conserva los ceros de ambos denominadores",
+        "Se excluye 2"
+      ],
+      "correct_reason": 1,
+      "feedback": "El factor x+8 se cancela únicamente en su dominio."
+    },
+    {
+      "id": "m2-f09-t-1-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "((x-10)/(x+1))/((x-10)/(x-5))",
+      "expected": [
+        "x-5",
+        "x+1",
+        [
+          "10",
+          "-1",
+          "5"
+        ]
+      ],
+      "prompt": "Simplifica y conserva todas las exclusiones originales.",
+      "choices": [
+        "Se cancela sin restricciones",
+        "Solo se excluye −1",
+        "El divisor debe existir y no anularse"
+      ],
+      "correct_reason": 2,
+      "feedback": "El divisor se anula en 10 y no existe en 5."
+    },
+    {
+      "id": "m2-f10-c1-1-reserve",
+      "stage": "C1",
+      "family": "lcd-multiplicity",
+      "expression": "3/(x+4)+2/(x+4)^2",
+      "expected": [
+        "3x+14",
+        "(x+4)^2",
+        [
+          "-4"
+        ]
+      ],
+      "prompt": "Combina y reduce; indica el denominador común mínimo mónico y el dominio original.",
+      "choices": [
+        "La potencia máxima es dos",
+        "La potencia máxima es tres",
+        "Basta x+4"
+      ],
+      "correct_reason": 0,
+      "feedback": "3(x+4)+2=3x+14.",
+      "lcd_inputs": [
+        "x+4",
+        "(x+4)^2"
+      ],
+      "expected_lcd": "(x+4)^2"
+    },
+    {
+      "id": "m2-f10-c2-1-reserve",
+      "stage": "C2",
+      "family": "subtraction-sign",
+      "expression": "(3x+1)/(x+2)-(x-8)/(x+2)",
+      "expected": [
+        "2x+9",
+        "x+2",
+        [
+          "-2"
+        ]
+      ],
+      "prompt": "Combina y reduce; indica el denominador común mínimo mónico y el dominio original.",
+      "choices": [
+        "Se resta x y también 8",
+        "El signo menos afecta a x−8 completo",
+        "Se restan denominadores"
+      ],
+      "correct_reason": 1,
+      "feedback": "3x+1−(x−8)=2x+9.",
+      "lcd_inputs": [
+        "x+2",
+        "x+2"
+      ],
+      "expected_lcd": "x+2"
+    },
+    {
+      "id": "m2-f10-t-1-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "2/(x-7)+5/(x+7)",
+      "expected": [
+        "7x-21",
+        "(x-7)*(x+7)",
+        [
+          "7",
+          "-7"
+        ]
+      ],
+      "prompt": "Combina y reduce; indica el denominador común mínimo mónico y el dominio original.",
+      "choices": [
+        "El resultado recupera ambos ceros",
+        "Solo importa el numerador",
+        "Ambas tasas requieren denominadores no nulos"
+      ],
+      "correct_reason": 2,
+      "feedback": "2(x+7)+5(x−7)=7x−21.",
+      "lcd_inputs": [
+        "x-7",
+        "x+7"
+      ],
+      "expected_lcd": "(x-7)*(x+7)"
+    },
+    {
+      "id": "m2-f11-c1-1-reserve",
+      "stage": "C1",
+      "family": "combine-inner",
+      "expression": "(2/x+3/(x-2))/(4/x)",
+      "expected": [
+        "5x-4",
+        "4*(x-2)",
+        [
+          "0",
+          "2"
+        ]
+      ],
+      "prompt": "Simplifica y conserva todas las exclusiones originales.",
+      "choices": [
+        "Combinar arriba antes de invertir el divisor",
+        "Sumar directamente los denominadores",
+        "Recuperar x=0"
+      ],
+      "correct_reason": 0,
+      "feedback": "El numerador interno es (5x−4)/(x(x−2)); se cancela x sin recuperar cero."
+    },
+    {
+      "id": "m2-f11-c2-1-reserve",
+      "stage": "C2",
+      "family": "outer-divisor",
+      "expression": "(3/x)/(1+8/x)",
+      "expected": [
+        "3",
+        "x+8",
+        [
+          "0",
+          "-8"
+        ]
+      ],
+      "prompt": "Simplifica y conserva todas las exclusiones originales.",
+      "choices": [
+        "El divisor se anula en 8",
+        "El divisor compuesto se anula en −8",
+        "Solo se excluye cero"
+      ],
+      "correct_reason": 1,
+      "feedback": "El divisor es (x+8)/x."
+    },
+    {
+      "id": "m2-f11-t-1-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "(1+9/x)/(1-7/x)",
+      "expected": [
+        "x+9",
+        "x-7",
+        [
+          "0",
+          "7"
+        ]
+      ],
+      "prompt": "Simplifica y conserva todas las exclusiones originales.",
+      "choices": [
+        "Se excluye solo −9",
+        "Multiplicar por x recupera cero",
+        "Multiplicar por x elimina denominadores internos sin recuperar cero"
+      ],
+      "correct_reason": 2,
+      "feedback": "La forma original no existe en 0 y el divisor se anula en 7."
+    },
+    {
+      "id": "m2-f12-c1-1-reserve",
+      "stage": "C1",
+      "family": "numeric-powers",
+      "expression": "(-216)^(2/3)",
+      "expected": [
+        "36",
+        "1",
+        []
+      ],
+      "prompt": "Escribe la respuesta exacta real, la condición del dominio o no real, según la expresión.",
+      "choices": [
+        "La raíz cúbica de −216 es −6 y se eleva al cuadrado",
+        "Toda base negativa es no real",
+        "La raíz cúbica es 6"
+      ],
+      "correct_reason": 0,
+      "feedback": "(−6)²=36.",
+      "operation": "radical_value",
+      "oracle_args": [
+        "(-216)^(2/3)"
+      ]
+    },
+    {
+      "id": "m2-f12-c1-2-reserve",
+      "stage": "C1",
+      "family": "numeric-powers",
+      "expression": "sqrt(75)-sqrt(12)",
+      "expected": [
+        "3*sqrt(3)",
+        "1",
+        []
+      ],
+      "prompt": "Escribe la respuesta exacta real, la condición del dominio o no real, según la expresión.",
+      "choices": [
+        "Restar los radicandos",
+        "Extraer cuadrados perfectos y restar coeficientes",
+        "No son radicales semejantes"
+      ],
+      "correct_reason": 1,
+      "feedback": "5√3−2√3=3√3.",
+      "operation": "radical_value",
+      "oracle_args": [
+        "sqrt(75)-sqrt(12)"
+      ]
+    },
+    {
+      "id": "m2-f12-c2-1-reserve",
+      "stage": "C2",
+      "family": "root-domain",
+      "expression": "sqrt(5*x-30)",
+      "expected": [
+        "x>=6",
+        "1",
+        []
+      ],
+      "prompt": "Escribe la respuesta exacta real, la condición del dominio o no real, según la expresión.",
+      "choices": [
+        "Se requiere x menor que seis",
+        "Debe ser estrictamente positivo",
+        "El radicando debe ser mayor o igual a cero"
+      ],
+      "correct_reason": 2,
+      "feedback": "5x−30≥0 equivale a x≥6.",
+      "operation": "radical_domain",
+      "oracle_args": [
+        "5*x-30"
+      ]
+    },
+    {
+      "id": "m2-f12-c2-3-reserve",
+      "stage": "C2",
+      "family": "root-domain",
+      "expression": "sqrt(18-3*x)",
+      "expected": [
+        "x<=6",
+        "1",
+        []
+      ],
+      "prompt": "Escribe la respuesta exacta real, la condición del dominio o no real, según la expresión.",
+      "choices": [
+        "Dividir por −3 invierte la desigualdad",
+        "La dirección no cambia",
+        "Se excluye el extremo"
+      ],
+      "correct_reason": 0,
+      "feedback": "18−3x≥0 equivale a x≤6.",
+      "operation": "radical_domain",
+      "oracle_args": [
+        "18-3*x"
+      ]
+    },
+    {
+      "id": "m2-f12-t-1-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "cbrt(-54)+cbrt(128)",
+      "expected": [
+        "cbrt(2)",
+        "1",
+        []
+      ],
+      "prompt": "Escribe la respuesta exacta real, la condición del dominio o no real, según la expresión.",
+      "choices": [
+        "Las raíces cúbicas negativas no son reales",
+        "Extraer cubos perfectos conservando el signo",
+        "Sumar los radicandos"
+      ],
+      "correct_reason": 1,
+      "feedback": "−3∛2+4∛2=∛2.",
+      "operation": "radical_value",
+      "oracle_args": [
+        "cbrt(-54)+cbrt(128)"
+      ]
+    },
+    {
+      "id": "m2-f13-c1-1-reserve",
+      "stage": "C1",
+      "family": "monomial-rationalization",
+      "expression": "2/sqrt(11)",
+      "expected": [
+        "2*sqrt(11)",
+        "11",
+        []
+      ],
+      "prompt": "Racionaliza el denominador sin modificar el valor.",
+      "choices": [
+        "El denominador sigue siendo radical",
+        "Multiplicar solamente abajo",
+        "Multiplicar por sqrt(11)/sqrt(11)"
+      ],
+      "correct_reason": 2,
+      "feedback": "√11·√11=11.",
+      "operation": "rationalized",
+      "oracle_args": [
+        "2",
+        "sqrt(11)"
+      ]
+    },
+    {
+      "id": "m2-f13-c2-1-reserve",
+      "stage": "C2",
+      "family": "conjugate",
+      "expression": "1/(sqrt(8)-1)",
+      "expected": [
+        "2*sqrt(2)+1",
+        "7",
+        []
+      ],
+      "prompt": "Racionaliza el denominador sin modificar el valor.",
+      "choices": [
+        "Usar el conjugado sqrt(8)+1",
+        "El producto vale 9",
+        "Multiplicar por el mismo binomio"
+      ],
+      "correct_reason": 0,
+      "feedback": "El denominador es 8−1=7 y √8=2√2.",
+      "operation": "rationalized",
+      "oracle_args": [
+        "1",
+        "sqrt(8)-1"
+      ]
+    },
+    {
+      "id": "m2-f13-t-1-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "5/(sqrt(14)-3)",
+      "expected": [
+        "sqrt(14)+3",
+        "1",
+        []
+      ],
+      "prompt": "Racionaliza el denominador sin modificar el valor.",
+      "choices": [
+        "El conjugado produce 14+9",
+        "El conjugado produce 14−9 y se cancela 5",
+        "Se cancela un sumando"
+      ],
+      "correct_reason": 1,
+      "feedback": "5(√14+3)/5=√14+3.",
+      "operation": "rationalized",
+      "oracle_args": [
+        "5",
+        "sqrt(14)-3"
+      ]
     }
   ],
   "subskills": {
@@ -466,6 +917,26 @@
     "m2-f13-t-2": "Transferencia con suma",
     "m2-f13-c1-recovery": "Racionalizar con coeficiente",
     "m2-f13-c2-recovery": "Conjugado de dos radicales",
-    "m2-f13-t-recovery": "Transferencia con suma"
+    "m2-f13-t-recovery": "Transferencia con suma",
+    "m2-f08-c1-1-reserve": "Ceros de factores lineales",
+    "m2-f08-c2-1-reserve": "Hueco tras cancelar",
+    "m2-f08-t-1-reserve": "Equivalencia con hueco",
+    "m2-f09-c1-1-reserve": "Reducir factores cuadráticos",
+    "m2-f09-c2-1-reserve": "Producto y exclusiones",
+    "m2-f09-t-1-reserve": "Transferencia de cociente",
+    "m2-f10-c1-1-reserve": "Potencia repetida en MCD",
+    "m2-f10-c2-1-reserve": "Resta con igual denominador",
+    "m2-f10-t-1-reserve": "Suma de tasas",
+    "m2-f11-c1-1-reserve": "Combinar fracciones internas distintas",
+    "m2-f11-c2-1-reserve": "Cero del divisor con x",
+    "m2-f11-t-1-reserve": "Eliminar denominadores internos",
+    "m2-f12-c1-1-reserve": "Base negativa e índice impar",
+    "m2-f12-c1-2-reserve": "Radicales semejantes cuadrados",
+    "m2-f12-c2-1-reserve": "Dominio lineal creciente",
+    "m2-f12-c2-3-reserve": "Dominio lineal decreciente",
+    "m2-f12-t-1-reserve": "Radicales cúbicos con signo",
+    "m2-f13-c1-1-reserve": "Racionalizar monomio simple",
+    "m2-f13-c2-1-reserve": "Conjugado con constante",
+    "m2-f13-t-1-reserve": "Transferencia con diferencia"
   }
 }

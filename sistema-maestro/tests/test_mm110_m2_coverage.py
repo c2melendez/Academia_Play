@@ -11,6 +11,26 @@ from test_mm110_m2_f10_f11 import FIXTURES as F1011
 from test_mm110_m2_f12_f13 import FIXTURES as F1213
 
 FIXTURES={
+"m2-f08-c1-1-reserve":[["2/3","-7"],0,None],
+"m2-f08-c2-1-reserve":[["-11"],1,None],
+"m2-f08-t-1-reserve":[["-6"],2,None],
+"m2-f09-c1-1-reserve":[["x-7","x-4",["-4","4"]],0,None],
+"m2-f09-c2-1-reserve":[["x-2","x-11",["-8","11"]],1,None],
+"m2-f09-t-1-reserve":[["x-5","x+1",["10","-1","5"]],2,None],
+"m2-f10-c1-1-reserve":[["3x+14","(x+4)^2",["-4"]],0,"(x+4)^2"],
+"m2-f10-c2-1-reserve":[["2x+9","x+2",["-2"]],1,"x+2"],
+"m2-f10-t-1-reserve":[["7x-21","(x-7)*(x+7)",["7","-7"]],2,"(x-7)*(x+7)"],
+"m2-f11-c1-1-reserve":[["5x-4","4*(x-2)",["0","2"]],0,None],
+"m2-f11-c2-1-reserve":[["3","x+8",["0","-8"]],1,None],
+"m2-f11-t-1-reserve":[["x+9","x-7",["0","7"]],2,None],
+"m2-f12-c1-1-reserve":[["36","1",[]],0,None],
+"m2-f12-c1-2-reserve":[["3*sqrt(3)","1",[]],1,None],
+"m2-f12-c2-1-reserve":[["x>=6","1",[]],2,None],
+"m2-f12-c2-3-reserve":[["x<=6","1",[]],0,None],
+"m2-f12-t-1-reserve":[["cbrt(2)","1",[]],1,None],
+"m2-f13-c1-1-reserve":[["2*sqrt(11)","11",[]],2,None],
+"m2-f13-c2-1-reserve":[["2*sqrt(2)+1","7",[]],0,None],
+"m2-f13-t-1-reserve":[["sqrt(14)+3","1",[]],1,None],
 "m2-f08-c1-recovery":[["3","-4"],1,None],
 "m2-f08-c2-recovery":[["6","-2"],2,None],
 "m2-f08-t-recovery":[["0","-7"],0,None],
@@ -52,7 +72,11 @@ def respond(s,u,a,wrong=False):
 
 class M2CoverageTests(unittest.TestCase):
     def test_recovery_exact(self):
-        self.assertEqual(len(RECOVERY),18)
+        self.assertEqual(len(RECOVERY),38)
+        from collections import Counter
+        counts=Counter(SUBSKILLS.values())
+        self.assertEqual(len(counts),38)
+        self.assertEqual(set(counts.values()),{2})
         self.assertEqual(set(SUBSKILLS),{i["id"] for pool in POOLS.values() for i in pool if i["stage"] in ("C1","C2","T")})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))
         for i in RECOVERY:

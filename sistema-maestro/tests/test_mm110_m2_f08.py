@@ -58,6 +58,9 @@ class F08Tests(unittest.TestCase):
         third=self.s.start("learner")
         self.assertEqual(third["id"],"m2-f08-c1-recovery")
         self.assertFalse(self.s.submit("learner",third["attempt_id"],["999"],0)["accepted"])
+        fourth=self.s.start("learner")
+        self.assertEqual(fourth["id"],"m2-f08-c1-1-reserve")
+        self.assertFalse(self.s.submit("learner",fourth["attempt_id"],["999"],0)["accepted"])
         self.assertEqual(self.s.progress("learner")["status"],"EXHAUSTED")
         self.assertEqual(self.s.progress("learner")["mastery"],"UNASSESSED")
         with self.assertRaises(ValueError):
