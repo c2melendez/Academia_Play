@@ -63,6 +63,39 @@ class M6Routes(unittest.TestCase):
                 self.assertTrue(all(not i["eligible_evidence"] for i in review["reviews"]))
             self.assertEqual(0,c.status("u")["balanced_remaining"])
             self.assertIsNone(c.active("other"))
+    def test_graph_coverage_rejects_wrong_shape_and_never_grants_mastery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"graph.sqlite"
+            s=Store(db,"F43")
+            for _ in range(5):
+                a=s.start("u")
+                self.assertFalse(ALL_INDEX[a["id"]].get("coverage_only",False))
+                self.assertTrue(answer(s,"u",a)["accepted"])
+            before=s.progress("u")
+            self.assertIn("construccion_grafica",before["coverage"]["missing"])
+            while True:
+                a=s.start("u","coverage")
+                if a["operation"]=="construct_piecewise":break
+                self.assertTrue(answer(s,"u",a)["coverage_evidence"])
+            self.assertEqual("m6-f43-c2-graph-1",a["id"])
+            p,z,k=values(a)
+            wrong="-2,3,1,0,closed,open;1,-1,4,-1,closed,closed"
+            result=s.submit("u",a["attempt_id"],wrong,k,p)
+            self.assertFalse(result["accepted"])
+            self.assertFalse(result["coverage_evidence"])
+            self.assertIn("construccion_grafica",s.progress("u")["coverage"]["missing"])
+            a=Store(db,"F43").start("u","coverage")
+            self.assertEqual("m6-f43-c2-graph-2",a["id"])
+            result=answer(s,"u",a)
+            self.assertTrue(result["coverage_evidence"])
+            self.assertFalse(result["eligible_evidence"])
+            after=Store(db,"F43").progress("u")
+            self.assertIn("construccion_grafica",after["coverage"]["observed"])
+            self.assertEqual(before["mastery"],after["mastery"])
+            self.assertEqual(before["completed"],after["completed"])
+            self.assertEqual(before["exam_available"],after["exam_available"])
+            self.assertNotIn("construccion_grafica",s.progress("other")["coverage"]["observed"])
+
     def test_http_prerequisite_tutor_and_active_boundary(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"local.sqlite") as server:
             t=threading.Thread(target=server.serve_forever,daemon=True);t.start()

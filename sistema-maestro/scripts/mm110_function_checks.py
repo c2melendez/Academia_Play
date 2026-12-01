@@ -60,6 +60,34 @@ def preimages(rs,y):
     return canonical(out)
 def pointset(s):
     return tuple(singleton(x) for x in sorted(finite(s)))
+def endpoint_graph(text):
+    """Parse learner-produced finite segments, exact rationals, explicit endpoints."""
+    parts=text.split(";")
+    if len(parts)>12:raise Limit("segments")
+    rs=[]
+    for part in parts:
+        x,y,z,w,lc,hc=part.split(",")
+        x,y,z,w=q(x),q(y),q(z),q(w)
+        if lc not in ("open","closed") or hc not in ("open","closed"):
+            raise ValueError("endpoint state")
+        if z<x or (x==z and (y!=w or lc!="closed" or hc!="closed")):
+            raise ValueError("nonfunction or empty segment")
+        d=(Interval(x,z,lc=="closed",hc=="closed"),)
+        m=(w-y)/(z-x) if x!=z else Q(0)
+        rs.append((d,m,y-m*x))
+    return rs
+
+def same_graph(expected,claimed):
+    """Exact equality of functions; partition, ordering and redundant overlaps do not matter."""
+    if conflicts(claimed) or domain(expected)!=domain(claimed):return False
+    for d,m,b in expected:
+        for e,n,c in claimed:
+            overlap=intersection(d,e)
+            if not overlap or (m,b)==(n,c):continue
+            # Unequal affine expressions agree at at most one abscissa.
+            if m==n or overlap!=(singleton((c-b)/(m-n)),):return False
+    return True
+
 def verdict(ok):return Verdict("VERIFIED","EXACT_FUNCTION") if ok else Verdict("REJECTED","FUNCTION_MISMATCH")
 
 def verify(op,stim,step,sol):
@@ -110,6 +138,9 @@ def verify(op,stim,step,sol):
         if op=="hole_domain":
             excluded,ctx=stim.split("|");c=q(excluded)
             return verdict(q(p)==c and parse(z)==intersection(complement((singleton(c),)),parse(ctx)))
+        if op=="construct_piecewise":
+            rr=graph(stim);claimed=endpoint_graph(z)
+            return verdict(parse(p)==domain(rr) and same_graph(rr,claimed))
         if op=="projection":
             rr=graph(stim)
             return verdict(parse(p)==domain(rr) and parse(z)==image(rr))

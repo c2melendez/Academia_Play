@@ -52,10 +52,33 @@ class FunctionOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,p=p):
                 self.assertEqual(verify(op,stim,p,z).status,wanted)
                 self.assertEqual(verify_isolated("function",op,stim,p,z).status,wanted)
+    def test_construct_graph_exact_equivalence(self):
+        # Independent fixtures: same projections are not sufficient.
+        stim="[0,2)|1|0;[2,4]|-1|6"
+        p="[0,4]"
+        cases=[
+            ("0,0,2,2,closed,open;2,4,4,2,closed,closed","VERIFIED"),
+            ("2,4,4,2,closed,closed;0,0,1,1,closed,closed;1,1,2,2,closed,open","VERIFIED"),
+            ("0,0,2,2,closed,closed;2,4,4,2,closed,closed","REJECTED"),
+            ("0,0,2,2,closed,open;2,4,4,2,open,closed","REJECTED"),
+            ("0,2,2,0,closed,open;2,4,4,2,closed,closed","REJECTED"),
+            ("0,0,2,2,closed,open;2,4,4,2,closed,closed;2,2,2,4,closed,closed","REJECTED"),
+            ("0,0,2,2,closed,open;2,4,4,2,closed,closed;5,5,5,5,closed,closed","REJECTED"),
+        ]
+        for answer,wanted in cases:
+            with self.subTest(answer=answer):
+                self.assertEqual(wanted,verify("construct_piecewise",stim,p,answer).status)
+                self.assertEqual(wanted,verify_isolated("function","construct_piecewise",stim,p,answer).status)
+        self.assertEqual("VERIFIED",verify("construct_piecewise","[1,1]|0|5","[1,1]","1,5,1,5,closed,closed").status)
+        self.assertEqual("REJECTED",verify("construct_piecewise","[1,1]|0|5","[1,1]","1,5,1,5,open,closed").status)
+        self.assertEqual("REJECTED",verify("construct_piecewise",stim,"[0,2)",cases[0][0]).status)
+        self.assertEqual("REJECTED",verify("construct_piecewise","[0,2]|1|0","[0,2]","0,0,2,2,closed,closed;1,3,1,3,closed,closed").status)
+        self.assertEqual("INCONCLUSIVE",verify("construct_piecewise",stim,p,";".join(["0,0,1,1,closed,closed"]*13)).status)
+
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),120)
+        self.assertEqual(len(ALL_INDEX),122)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:

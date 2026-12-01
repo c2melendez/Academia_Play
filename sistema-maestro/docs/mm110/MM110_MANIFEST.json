@@ -12689,6 +12689,20 @@
           "representation": "TABULAR",
           "role": "PRACTICE",
           "item_id": "m6-f43-c2-6"
+        },
+        {
+          "variant_id": "m6-f43-c2-graph-1-variant",
+          "family": "fronteras",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m6-f43-c2-graph-1"
+        },
+        {
+          "variant_id": "m6-f43-c2-graph-2-variant",
+          "family": "fronteras",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m6-f43-c2-graph-2"
         }
       ],
       "mode_item_ids": {
@@ -12704,7 +12718,9 @@
           "m6-f43-t-1",
           "m6-f43-t-2",
           "m6-f43-c2-5",
-          "m6-f43-c2-6"
+          "m6-f43-c2-6",
+          "m6-f43-c2-graph-1",
+          "m6-f43-c2-graph-2"
         ],
         "practice_tutor": [
           "m6-f43-a-1",

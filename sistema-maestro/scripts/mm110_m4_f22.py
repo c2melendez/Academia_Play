@@ -100,7 +100,7 @@ class Store(SessionStore):
         available=[i for i in self.bank if i["subskill"] in missing and i["id"] not in used]
         stage=next((st for st in STAGES if st not in passed),None)
         pending=self._pending(s)
-        status="COMPLETE" if stage is None else "IN_PROGRESS" if any(i["stage"]==stage and i["id"] not in used for i in self.bank) or pending else "EXHAUSTED"
+        status="COMPLETE" if stage is None else "IN_PROGRESS" if any(i["stage"]==stage and i["id"] not in used and not i.get("coverage_only") for i in self.bank) or pending else "EXHAUSTED"
         if len(records)>=100 and not pending and stage is not None:status="ATTEMPT_LIMIT"
         return {"status":status,"stage":stage,"completed":len(passed),"mastery":mastery,
                 "coverage":{"required":sorted(required),"observed":sorted(seen),"missing":sorted(missing),"available":len(available),"exhausted":sorted(missing-{i["subskill"] for i in available})},
@@ -124,7 +124,7 @@ class Store(SessionStore):
             used={a["item"] for a in records.values() if self.index[a["item"]]["stage"] not in ("A","B")}
             if mode=="route":
                 if view["status"]!="IN_PROGRESS":raise ValueError("route unavailable")
-                candidates=[i for i in self.bank if i["stage"]==view["stage"] and i["id"] not in used]
+                candidates=[i for i in self.bank if i["stage"]==view["stage"] and i["id"] not in used and not i.get("coverage_only")]
             elif mode=="tutor":
                 if stage not in ("A","B"):raise ValueError("tutor stage")
                 candidates=[i for i in self.bank if i["stage"]==stage]
