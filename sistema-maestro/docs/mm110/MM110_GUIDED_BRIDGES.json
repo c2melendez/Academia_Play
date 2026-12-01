@@ -7129,6 +7129,753 @@
         "feedback": "El denominador es 6 y la forma reducida es √17−√11."
       },
       "route": "/m2-f13"
+    },
+    {
+      "family": "F14-casos-lineales",
+      "parent_family": "F14",
+      "subskill": "casos-lineales",
+      "title": "Identidad, contradicción y solución única",
+      "objective": "mm110-f14",
+      "anchor": {
+        "line": 18,
+        "text": "| F14 Ecuaciones lineales y equivalencia | F01/F03; igualdad y operaciones reversibles | Balanza algebraica con ambos miembros | Detectar división nula y distinguir identidad, contradicción y solución única | Resolver y verificar ambos miembros |"
+      },
+      "stimulus": "Compara A: 4(x−3)=4x−12; B: 6(x+2)=6x+13; C: 7x−9=2x+16.",
+      "prediction": {
+        "prompt": "Predice el conjunto solución de A.",
+        "expr": [
+          "linear_solutions",
+          4,
+          -12,
+          4,
+          -12
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Coeficiente neto de x en A",
+          "expr": [
+            "-",
+            4,
+            4
+          ]
+        },
+        {
+          "label": "Constante neta en B",
+          "expr": [
+            "-",
+            12,
+            13
+          ]
+        },
+        {
+          "label": "Soluciones de A",
+          "expr": [
+            "linear_solutions",
+            4,
+            -12,
+            4,
+            -12
+          ]
+        },
+        {
+          "label": "Soluciones de B",
+          "expr": [
+            "linear_solutions",
+            6,
+            12,
+            6,
+            13
+          ]
+        },
+        {
+          "label": "Soluciones de C",
+          "expr": [
+            "linear_solutions",
+            7,
+            -9,
+            2,
+            16
+          ]
+        }
+      ],
+      "choices": [
+        "Si el coeficiente neto es cero, la igualdad de constantes decide identidad o contradicción.",
+        "Siempre se divide por el coeficiente neto, incluso si es cero.",
+        "Toda ecuación lineal tiene exactamente una solución."
+      ],
+      "explanation": "A es identidad; B contradicción; C tiene solución x=5.",
+      "withdrawal": {
+        "prompt": "Sin tabla: conjunto solución de 9(x−2)=9x−17.",
+        "expr": [
+          "linear_solutions",
+          9,
+          -18,
+          9,
+          -17
+        ],
+        "feedback": "Se obtiene −18=−17, contradicción; el conjunto es vacío."
+      },
+      "route": "/m3-f14"
+    },
+    {
+      "family": "F15-raiz-dos-signos",
+      "parent_family": "F15",
+      "subskill": "raiz-dos-signos",
+      "title": "Extraer raíz tras aislar el cuadrado",
+      "objective": "mm110-f15",
+      "anchor": {
+        "line": 19,
+        "text": "| F15 Cuadráticas por factorización y raíz | F05/F06/F12; producto cero y dos signos | Tarjetas de factores y recta de raíces | Comparar extracción de raíz con pérdida del signo negativo | Resolver por factorización o extracción y sustituir |"
+      },
+      "stimulus": "Resuelve 3(x−4)²=108.",
+      "prediction": {
+        "prompt": "Predice el valor de (x−4)².",
+        "expr": [
+          "/",
+          108,
+          3
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Cociente 108/3",
+          "expr": [
+            "/",
+            108,
+            3
+          ]
+        },
+        {
+          "label": "Raíz principal del cociente",
+          "expr": [
+            "sqrt",
+            [
+              "/",
+              108,
+              3
+            ]
+          ]
+        },
+        {
+          "label": "Desplazamiento negativo",
+          "expr": [
+            "-",
+            4,
+            [
+              "sqrt",
+              [
+                "/",
+                108,
+                3
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Desplazamiento positivo",
+          "expr": [
+            "+",
+            4,
+            [
+              "sqrt",
+              [
+                "/",
+                108,
+                3
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Conjunto solución",
+          "expr": [
+            "quadratic",
+            3,
+            -24,
+            -60
+          ]
+        }
+      ],
+      "choices": [
+        "Al extraer una raíz de una ecuación cuadrática se consideran ambos signos.",
+        "Solo se conserva la raíz positiva de x.",
+        "Se divide el número exterior dentro del cuadrado sin modificarlo."
+      ],
+      "explanation": "x−4=±6, por tanto x=−2 o x=10.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones de 2(x+5)²=98.",
+        "expr": [
+          "quadratic",
+          2,
+          20,
+          -48
+        ],
+        "feedback": "x+5=±7; las soluciones son −12 y 2."
+      },
+      "route": "/m3-f15"
+    },
+    {
+      "family": "F16-discriminante",
+      "parent_family": "F16",
+      "subskill": "discriminante",
+      "title": "Clasificar por el discriminante",
+      "objective": "mm110-f16",
+      "anchor": {
+        "line": 20,
+        "text": "| F16 Completar cuadrado y fórmula | F05/F12; mitad del coeficiente, discriminante | Cuadrado de área para completar | Reparar signo del discriminante y comparar métodos | Derivar fórmula, clasificar y resolver exacto |"
+      },
+      "stimulus": "Compara A: 2x²−12x+18=0 y B: 3x²+2x+5=0.",
+      "prediction": {
+        "prompt": "Predice el discriminante de A.",
+        "expr": [
+          "discriminant",
+          2,
+          -12,
+          18
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "b² de A",
+          "expr": [
+            "pow",
+            -12,
+            2
+          ]
+        },
+        {
+          "label": "4ac de A",
+          "expr": [
+            "*",
+            4,
+            [
+              "*",
+              2,
+              18
+            ]
+          ]
+        },
+        {
+          "label": "Discriminante de B",
+          "expr": [
+            "discriminant",
+            3,
+            2,
+            5
+          ]
+        },
+        {
+          "label": "Soluciones reales de A",
+          "expr": [
+            "quadratic",
+            2,
+            -12,
+            18
+          ]
+        },
+        {
+          "label": "Soluciones reales de B",
+          "expr": [
+            "quadratic",
+            3,
+            2,
+            5
+          ]
+        }
+      ],
+      "choices": [
+        "Discriminante cero implica una raíz doble; discriminante negativo implica ninguna raíz real.",
+        "El discriminante siempre es positivo.",
+        "Una raíz doble cuenta como dos valores reales distintos."
+      ],
+      "explanation": "A tiene una raíz doble x=3; B no tiene soluciones reales.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones reales de 4x²−20x+25=0.",
+        "expr": [
+          "quadratic",
+          4,
+          -20,
+          25
+        ],
+        "feedback": "Δ=0 y x=5/2."
+      },
+      "route": "/m3-f16"
+    },
+    {
+      "family": "F17-identidad-restringida",
+      "parent_family": "F17",
+      "subskill": "identidad-restringida",
+      "title": "Identidades racionales con dominio restringido",
+      "objective": "mm110-f17",
+      "anchor": {
+        "line": 21,
+        "text": "| F17 Ecuaciones racionales | F08–F11; MCD y restricciones | Tabla de exclusiones y eliminación de denominadores | Detectar candidato excluido o identidad restringida | Multiplicar por MCD no nulo y verificar original |"
+      },
+      "stimulus": "Compara A: (x²−100)/(x−10)=x+10 y B: (x−8)/(x−8)=x−7.",
+      "prediction": {
+        "prompt": "Predice las soluciones de A.",
+        "expr": [
+          "rational_solutions",
+          "(x^2-100)/(x-10)",
+          "x+10"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Exclusiones de A",
+          "expr": [
+            "rational_exclusions",
+            "(x^2-100)/(x-10)"
+          ]
+        },
+        {
+          "label": "Conjunto solución de A",
+          "expr": [
+            "rational_solutions",
+            "(x^2-100)/(x-10)",
+            "x+10"
+          ]
+        },
+        {
+          "label": "Exclusiones de B",
+          "expr": [
+            "rational_exclusions",
+            "(x-8)/(x-8)"
+          ]
+        },
+        {
+          "label": "Candidato de B después de simplificar",
+          "expr": [
+            "linear_solutions",
+            0,
+            1,
+            1,
+            -7
+          ]
+        },
+        {
+          "label": "Soluciones válidas de B",
+          "expr": [
+            "rational_solutions",
+            "(x-8)/(x-8)",
+            "x-7"
+          ]
+        }
+      ],
+      "choices": [
+        "Se comprueba el dominio original aun cuando la simplificación sea una identidad.",
+        "Una identidad racional siempre admite todos los reales.",
+        "Un candidato excluido se recupera si satisface la expresión reducida."
+      ],
+      "explanation": "A es identidad fuera de x=10; B solo produce el candidato excluido x=8, por lo que no tiene solución.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones de (x²−121)/(x+11)=x−11.",
+        "expr": [
+          "rational_solutions",
+          "(x^2-121)/(x+11)",
+          "x-11"
+        ],
+        "feedback": "La identidad es válida excepto en −11."
+      },
+      "route": "/m3-f17"
+    },
+    {
+      "family": "F17-mcd-ecuacion",
+      "parent_family": "F17",
+      "subskill": "mcd-ecuacion",
+      "title": "Eliminar denominadores y verificar candidatos",
+      "objective": "mm110-f17",
+      "anchor": {
+        "line": 21,
+        "text": "| F17 Ecuaciones racionales | F08–F11; MCD y restricciones | Tabla de exclusiones y eliminación de denominadores | Detectar candidato excluido o identidad restringida | Multiplicar por MCD no nulo y verificar original |"
+      },
+      "stimulus": "Resuelve 2/(x−6)+1/(x+1)=0.",
+      "prediction": {
+        "prompt": "Predice las exclusiones originales.",
+        "expr": [
+          "rational_exclusions",
+          "2/(x-6)+1/(x+1)"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Grado del MCD mónico",
+          "expr": [
+            "lcd_degree",
+            "x-6",
+            "x+1"
+          ]
+        },
+        {
+          "label": "Coeficiente lineal del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "2/(x-6)+1/(x+1)",
+            "n",
+            1
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "2/(x-6)+1/(x+1)",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Solución candidata y válida",
+          "expr": [
+            "rational_solutions",
+            "2/(x-6)+1/(x+1)",
+            "0"
+          ]
+        }
+      ],
+      "choices": [
+        "Multiplicar por el MCD es reversible solo fuera de sus ceros; luego se comprueba la ecuación original.",
+        "Se igualan a cero todos los denominadores.",
+        "Se eliminan denominadores sin imponer restricciones."
+      ],
+      "explanation": "3x−4=0; x=4/3 es permitido.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones de 3/(x−8)+2/(x+2)=0.",
+        "expr": [
+          "rational_solutions",
+          "3/(x-8)+2/(x+2)",
+          "0"
+        ],
+        "feedback": "5x−10=0; x=2 no está excluido."
+      },
+      "route": "/m3-f17"
+    },
+    {
+      "family": "F18-sustitucion-bicuadrada",
+      "parent_family": "F18",
+      "subskill": "sustitucion-bicuadrada",
+      "title": "Sustitución u=x² y retorno a x",
+      "objective": "mm110-f18",
+      "anchor": {
+        "line": 22,
+        "text": "| F18 Polinomiales de grado superior y reducibles | F06/F07/F15; producto cero y sustitución u=x² | Árbol de factores, sustitución y retorno | Detectar raíz perdida al dividir por x; descartar u negativo | Factorizar, resolver factores y comprobar conjunto |"
+      },
+      "stimulus": "Resuelve x⁴−5x²−36=0 con u=x².",
+      "prediction": {
+        "prompt": "Predice las soluciones de u²−5u−36=0.",
+        "expr": [
+          "quadratic",
+          1,
+          -5,
+          -36
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Soluciones de la ecuación en u",
+          "expr": [
+            "quadratic",
+            1,
+            -5,
+            -36
+          ]
+        },
+        {
+          "label": "Valores permitidos de u",
+          "expr": [
+            "intersection",
+            [
+              "quadratic",
+              1,
+              -5,
+              -36
+            ],
+            "[0,inf)"
+          ]
+        },
+        {
+          "label": "Raíz principal del valor positivo",
+          "expr": [
+            "sqrt",
+            9
+          ]
+        },
+        {
+          "label": "Conjunto solución original",
+          "expr": [
+            "biquadratic_solutions",
+            1,
+            -5,
+            -36
+          ]
+        }
+      ],
+      "choices": [
+        "Se descartan los valores negativos de u y cada u positivo genera dos valores de x.",
+        "Se conservan todos los valores de u como soluciones de x.",
+        "La sustitución u=x² permite conservar u negativo."
+      ],
+      "explanation": "u=−4 o 9; solo 9 es admisible; x=±3.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones de x⁴−13x²+36=0.",
+        "expr": [
+          "biquadratic_solutions",
+          1,
+          -13,
+          36
+        ],
+        "feedback": "u=4 o 9; x=±2,±3."
+      },
+      "route": "/m3-f18"
+    },
+    {
+      "family": "F19-filtro-signo",
+      "parent_family": "F19",
+      "subskill": "filtro-signo",
+      "title": "Filtrar candidatos al elevar al cuadrado",
+      "objective": "mm110-f19",
+      "anchor": {
+        "line": 23,
+        "text": "| F19 Ecuaciones radicales | F12; raíz principal y signo del otro miembro | Árbol de candidatos y filtro de dominio/signo | Comparar original con cuadrado; rechazar solución extraña | Aislar raíz, elevar al cuadrado, verificar |"
+      },
+      "stimulus": "Resuelve √(3x+10)=x+2.",
+      "prediction": {
+        "prompt": "Predice candidatos al cuadrar.",
+        "expr": [
+          "quadratic",
+          1,
+          1,
+          -6
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Dominio del radicando",
+          "expr": [
+            "affine",
+            3,
+            10,
+            ">="
+          ]
+        },
+        {
+          "label": "Condición del miembro derecho",
+          "expr": [
+            "affine",
+            1,
+            2,
+            ">="
+          ]
+        },
+        {
+          "label": "Candidatos de la ecuación cuadrática",
+          "expr": [
+            "quadratic",
+            1,
+            1,
+            -6
+          ]
+        },
+        {
+          "label": "Soluciones originales",
+          "expr": [
+            "radical_solutions",
+            3,
+            10,
+            1,
+            2
+          ]
+        }
+      ],
+      "choices": [
+        "Cuadrar puede introducir candidatos; el miembro derecho debe ser no negativo y verificarse la igualdad original.",
+        "Todos los candidatos de la ecuación cuadrada son válidos.",
+        "La raíz principal puede ser negativa."
+      ],
+      "explanation": "Los candidatos son −3 y 2; −3 da miembro derecho negativo, por lo que solo x=2 es solución.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones de √(5x+4)=x+2.",
+        "expr": [
+          "radical_solutions",
+          5,
+          4,
+          1,
+          2
+        ],
+        "feedback": "Al cuadrar resulta x²−x=0. Ambos candidatos 0 y 1 cumplen las condiciones."
+      },
+      "route": "/m3-f19"
+    },
+    {
+      "family": "F20-cero-imposible",
+      "parent_family": "F20",
+      "subskill": "cero-imposible",
+      "title": "Distancia cero y distancia imposible",
+      "objective": "mm110-f20",
+      "anchor": {
+        "line": 24,
+        "text": "| F20 Ecuaciones de valor absoluto | F12; distancia no negativa | Recta de distancias al centro | Refutar rama omitida o distancia negativa | Resolver dos ramas, caso cero y caso imposible |"
+      },
+      "stimulus": "Compara A: |3x−12|=0 y B: |2x+7|=−3.",
+      "prediction": {
+        "prompt": "Predice las soluciones de B.",
+        "expr": [
+          "absolute_solutions",
+          2,
+          7,
+          -3
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Centro de A",
+          "expr": [
+            "/",
+            12,
+            3
+          ]
+        },
+        {
+          "label": "Soluciones de A",
+          "expr": [
+            "absolute_solutions",
+            3,
+            -12,
+            0
+          ]
+        },
+        {
+          "label": "Soluciones de B",
+          "expr": [
+            "absolute_solutions",
+            2,
+            7,
+            -3
+          ]
+        },
+        {
+          "label": "Soluciones de |3x−12|=6",
+          "expr": [
+            "absolute_solutions",
+            3,
+            -12,
+            6
+          ]
+        }
+      ],
+      "choices": [
+        "Una distancia negativa es imposible; la distancia cero da un único centro y la positiva dos ramas.",
+        "Siempre hay dos soluciones, incluso cuando la distancia es negativa.",
+        "La distancia cero no tiene soluciones."
+      ],
+      "explanation": "A tiene x=4; B es imposible; la distancia 6 genera x=2 o 6.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones de |5x+15|=0.",
+        "expr": [
+          "absolute_solutions",
+          5,
+          15,
+          0
+        ],
+        "feedback": "El interior debe ser cero: x=−3."
+      },
+      "route": "/m3-f20"
+    },
+    {
+      "family": "F21-area-rectangulo",
+      "parent_family": "F21",
+      "subskill": "area-rectangulo",
+      "title": "Modelar una situación cuadrática y filtrar dimensiones",
+      "objective": "mm110-f21",
+      "anchor": {
+        "line": 25,
+        "text": "| F21 Aplicaciones y modelación | F14–F20; unidades y restricciones físicas | Tabla de cantidades y modelo con parámetro editable | Comparar ecuación correcta con modelo dimensionalmente inválido | Definir incógnita, plantear, resolver, filtrar e interpretar |"
+      },
+      "stimulus": "Un rectángulo tiene ancho x m, largo x+7 m y área 60 m². Exige x>0.",
+      "prediction": {
+        "prompt": "Predice las raíces algebraicas de x²+7x−60=0.",
+        "expr": [
+          "quadratic",
+          1,
+          7,
+          -60
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Raíces algebraicas",
+          "expr": [
+            "quadratic",
+            1,
+            7,
+            -60
+          ]
+        },
+        {
+          "label": "Anchos físicamente admisibles",
+          "expr": [
+            "intersection",
+            [
+              "quadratic",
+              1,
+              7,
+              -60
+            ],
+            "(0,inf)"
+          ]
+        },
+        {
+          "label": "Largo cuando x=5",
+          "expr": [
+            "+",
+            5,
+            7
+          ]
+        },
+        {
+          "label": "Área verificada",
+          "expr": [
+            "*",
+            5,
+            [
+              "+",
+              5,
+              7
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "El modelo usa unidades de área y filtra raíces que no representan longitudes positivas.",
+        "Toda raíz algebraica es una dimensión válida.",
+        "Se suman ancho y largo para obtener el área."
+      ],
+      "explanation": "x=5 o −12; solo 5 m es ancho válido. Largo 12 m, área 60 m².",
+      "withdrawal": {
+        "prompt": "Sin tabla: ancho positivo si el largo es x+9 m y el área 90 m².",
+        "expr": [
+          "intersection",
+          [
+            "quadratic",
+            1,
+            9,
+            -90
+          ],
+          "(0,inf)"
+        ],
+        "feedback": "Las raíces son −15 y 6; el ancho es 6 m."
+      },
+      "route": "/m3-f21"
     }
   ]
 }

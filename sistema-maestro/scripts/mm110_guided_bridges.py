@@ -8,7 +8,7 @@ from contextlib import closing
 from mm110_m1_store import Store as SessionStore
 from mm110_interval_checks import Interval,canonical,intersection,complement,parse as parse_interval
 from mm110_f01_oracle import normalize,add,mul
-from mm110_rational_checks import rational_normalize,_remainder
+from mm110_rational_checks import rational_normalize,_remainder,rational_roots
 from mm110_semantic_screen import rational_key
 from mm110_radical_checks import parse as parse_radical,NonReal
 
@@ -24,6 +24,46 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op=="linear_solutions":
+        if len(expr)!=5:raise ValueError("linear arity")
+        a,b,c,d=map(Fraction,expr[1:])
+        if a==c:return parse_interval("R") if b==d else ()
+        x=(d-b)/(a-c)
+        return canonical([Interval(x,x,True,True)])
+    if op=="discriminant":
+        if len(expr)!=4:raise ValueError("quadratic arity")
+        a,b,c=map(Fraction,expr[1:])
+        if not a:raise ValueError("quadratic required")
+        return b*b-4*a*c
+    if op=="rational_solutions":
+        if len(expr)!=3:raise ValueError("equation arity")
+        p=rational_normalize("("+expr[1]+")-("+expr[2]+")")
+        excluded=canonical([Interval(x,x,True,True) for x in p.excluded])
+        if not p.numerator:return complement(excluded)
+        return canonical([Interval(x,x,True,True) for x in rational_roots(p.numerator) if x not in p.excluded])
+    if op=="biquadratic_solutions":
+        if len(expr)!=4:raise ValueError("biquadratic arity")
+        a,b,c=map(Fraction,expr[1:])
+        if not a:raise ValueError("biquadratic required")
+        us=exact(["quadratic",str(a),str(b),str(c)],depth+1)
+        xs=set()
+        for u in us:
+            if u.lo>=0:
+                root=exact(["sqrt",str(u.lo)],depth+1)
+                xs.update((root,-root))
+        return canonical([Interval(x,x,True,True) for x in xs])
+    if op=="radical_solutions":
+        if len(expr)!=5:raise ValueError("radical equation arity")
+        a,b,c,d=map(Fraction,expr[1:])
+        if not c:raise ValueError("nonconstant right member required")
+        candidates=exact(["quadratic",str(c*c),str(2*c*d-a),str(d*d-b)],depth+1)
+        return canonical([i for i in candidates if a*i.lo+b>=0 and c*i.lo+d>=0 and (c*i.lo+d)**2==a*i.lo+b])
+    if op=="absolute_solutions":
+        if len(expr)!=4:raise ValueError("absolute equation arity")
+        a,b,k=map(Fraction,expr[1:])
+        if not a:raise ValueError("nonconstant interior required")
+        if k<0:return ()
+        return canonical([Interval(x,x,True,True) for x in {(-b+k)/a,(-b-k)/a}])
     if op=="rational_exclusions":
         if len(expr)!=2:raise ValueError("rational arity")
         return canonical([Interval(x,x,True,True) for x in rational_normalize(expr[1]).excluded])

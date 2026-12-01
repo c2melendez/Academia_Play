@@ -928,7 +928,116 @@ SUPPLEMENT_FIXTURES.update({
   }
 })
 
+SUPPLEMENT_FIXTURES.update({
+  "F14-casos-lineales": {
+    "prediction": "(-inf,inf)",
+    "rows": [
+      "0",
+      "-1",
+      "(-inf,inf)",
+      "vacio",
+      "[5,5]"
+    ],
+    "withdrawal": "vacio"
+  },
+  "F15-raiz-dos-signos": {
+    "prediction": "36",
+    "rows": [
+      "36",
+      "6",
+      "-2",
+      "10",
+      "[-2,-2] union [10,10]"
+    ],
+    "withdrawal": "[-12,-12] union [2,2]"
+  },
+  "F16-discriminante": {
+    "prediction": "0",
+    "rows": [
+      "144",
+      "144",
+      "-56",
+      "[3,3]",
+      "vacio"
+    ],
+    "withdrawal": "[5/2,5/2]"
+  },
+  "F17-identidad-restringida": {
+    "prediction": "(-inf,10) union (10,inf)",
+    "rows": [
+      "[10,10]",
+      "(-inf,10) union (10,inf)",
+      "[8,8]",
+      "[8,8]",
+      "vacio"
+    ],
+    "withdrawal": "(-inf,-11) union (-11,inf)"
+  },
+  "F17-mcd-ecuacion": {
+    "prediction": "[-1,-1] union [6,6]",
+    "rows": [
+      "2",
+      "3",
+      "-4",
+      "[4/3,4/3]"
+    ],
+    "withdrawal": "[2,2]"
+  },
+  "F18-sustitucion-bicuadrada": {
+    "prediction": "[-4,-4] union [9,9]",
+    "rows": [
+      "[-4,-4] union [9,9]",
+      "[9,9]",
+      "3",
+      "[-3,-3] union [3,3]"
+    ],
+    "withdrawal": "[-3,-3] union [-2,-2] union [2,2] union [3,3]"
+  },
+  "F19-filtro-signo": {
+    "prediction": "[-3,-3] union [2,2]",
+    "rows": [
+      "[-10/3,inf)",
+      "[-2,inf)",
+      "[-3,-3] union [2,2]",
+      "[2,2]"
+    ],
+    "withdrawal": "[0,0] union [1,1]"
+  },
+  "F20-cero-imposible": {
+    "prediction": "vacio",
+    "rows": [
+      "4",
+      "[4,4]",
+      "vacio",
+      "[2,2] union [6,6]"
+    ],
+    "withdrawal": "[-3,-3]"
+  },
+  "F21-area-rectangulo": {
+    "prediction": "[-12,-12] union [5,5]",
+    "rows": [
+      "[-12,-12] union [5,5]",
+      "[5,5]",
+      "12",
+      "60"
+    ],
+    "withdrawal": "[6,6]"
+  }
+})
+
 class GuidedBridges(unittest.TestCase):
+    def test_equation_supplement_mutants(self):
+        self.assertTrue(check("R",["linear_solutions",2,3,2,3]))
+        self.assertTrue(check("vacio",["linear_solutions",2,3,2,4]))
+        self.assertTrue(check("(-inf,4) union (4,inf)",["rational_solutions","(x-4)/(x-4)","1"]))
+        self.assertFalse(check("R",["rational_solutions","(x-4)/(x-4)","1"]))
+        self.assertTrue(check("vacio",["rational_solutions","(x-4)/(x-4)","x-3"]))
+        self.assertFalse(check("[-3,-3] union [2,2]",["radical_solutions",3,10,1,2]))
+        self.assertTrue(check("[2,2]",["radical_solutions",3,10,1,2]))
+        self.assertTrue(check("[0,0]",["biquadratic_solutions",1,0,0]))
+        self.assertTrue(check("vacio",["absolute_solutions",2,1,-1]))
+        self.assertTrue(check("[-1/2,-1/2]",["absolute_solutions",2,1,0]))
+
     def test_rational_and_radical_supplement_mutants(self):
         self.assertTrue(check("[2,2] union [3,3]",["rational_exclusions","((x-2)/(x-3))/((x-2)/(x-3))"]))
         self.assertFalse(check("[3,3]",["rational_exclusions","((x-2)/(x-3))/((x-2)/(x-3))"]))
@@ -942,7 +1051,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(18,len(SUPPLEMENTS))
+        self.assertEqual(27,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
@@ -1060,7 +1169,8 @@ class GuidedBridges(unittest.TestCase):
                     self.assertNotIn("choices",p);self.assertNotIn("explanation",p)
                     with self.assertRaises(ValueError):s.submit("u",f,"BUILD",{"values":k["rows"]})
                     with self.assertRaises(ValueError):s.submit("u",f,"PREDICT",{"answer":"1/0"})
-                    b=s.submit("u",f,"PREDICT",{"answer":"999"})
+                    wrong="[999,999]" if p["answer_kind"]=="interval" else "999"
+                    b=s.submit("u",f,"PREDICT",{"answer":wrong})
                     self.assertFalse(b["prediction_accepted"]);self.assertNotIn("values",b)
                     self.assertEqual(b,Store(path).start("u",f))
                     bad=s.submit("u",f,"BUILD",{"values":["[999,999]" if isinstance(exact(r["expr"]),tuple) else "999" for r in g["rows"]]})
