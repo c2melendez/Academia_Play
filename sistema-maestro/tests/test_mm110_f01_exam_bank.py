@@ -25,6 +25,9 @@ class ExamBankTests(unittest.TestCase):
         s=Session("synthetic-retired-context")
         self.assertTrue(assess(old,"-3x-12",1)["accepted"])
         self.assertTrue(assess(new,"-7x-35",1)["accepted"])
+        self.assertFalse(INDEX["f01-transfer-balance"].retired_from_new_attempts)
+        self.assertEqual("f01-exam-context",next(i["item_id"] for i in s.start_exam_set()["items"] if INDEX[i["item_id"]].family=="exam-context"))
+        s=Session("synthetic-retired-context-new")
         with self.assertRaises(ValueError):s.start(old,"exam_preparation")
         self.assertNotIn(old,{i["item_id"] for i in s.start_exam_set()["items"]})
 

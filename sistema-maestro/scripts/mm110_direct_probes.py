@@ -8,6 +8,8 @@ from contextlib import closing
 from uuid import uuid4
 from mm110_m1_store import Store as SessionStore
 from mm110_guided_bridges import exact as exact_expression
+from mm110_f01_oracle import normalize, Invalid, Budget
+from mm110_rational_checks import _synthetic
 BANK=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
 GROUPS={g["id"]:g for g in BANK["groups"]}
 INDEX={i["id"]:i for g in GROUPS.values() for c in g["components"] for i in c["items"]}
@@ -17,10 +19,38 @@ def exact(item):
     a=item["args"];op=item["operation"]
     yes=lambda v:"si" if v else "no"
     if op=="exact_expr":
-        if len(a)!=1:raise ValueError("expression arity")
+        if len(a)!=1 or not isinstance(a[0],list):raise ValueError("derived expression required")
         value=exact_expression(a[0])
         if not isinstance(value,Fraction):raise ValueError("scalar probe contract")
         return value
+    if op=="lcd_exponent":
+        if len(a)!=2 or any(type(n) is not int or not 0<=n<=16 for n in a):raise ValueError("exponents")
+        return Fraction(max(a))
+    if op=="linear_zero":
+        m,b=map(Fraction,a)
+        if not m:raise ValueError("nonlinear contract")
+        return -b/m
+    if op=="bound_intersection":
+        direction,u,v=a
+        if direction not in ("lower","upper"):raise ValueError("bound direction")
+        return (max if direction=="lower" else min)(Fraction(u),Fraction(v))
+    if op=="vertex_coordinate":
+        m,b,k=map(Fraction,a[:3])
+        if not m or len(a)!=4 or a[3] not in ("x","y"):raise ValueError("quadratic vertex")
+        x=-b/(2*m)
+        return x if a[3]=="x" else m*x*x+b*x+k
+    if op=="root_multiplicity":
+        p=normalize(a[0]);root=Fraction(a[1]);count=0
+        if not p:raise ValueError("zero polynomial")
+        while max(p)>0:
+            q,remainder=_synthetic(p,root)
+            if remainder:break
+            count+=1;p=q
+        return Fraction(count)
+    if op=="inverse_lookup":
+        values=[x for x,y in a[0] if y==a[1]]
+        if len(values)!=1:raise ValueError("ambiguous inverse")
+        return Fraction(values[0])
     if op=="nonnegative":return yes(a[0]>=0)
     if op=="nonzero":return yes(a[0]!=0)
     if op=="positive":return yes(Fraction(a[0])>0)
@@ -61,7 +91,7 @@ def grade(item,answer,reason):
     if not isinstance(answer,str) or len(answer)>80 or type(reason) is not int or not 0<=reason<3:
         raise ValueError("invalid input")
     try:expected=exact(item)
-    except (ValueError,TypeError,IndexError,KeyError,ArithmeticError):
+    except (ValueError,TypeError,IndexError,KeyError,ArithmeticError,Invalid,Budget):
         return {"status":"INCONCLUSIVE","oracle_status":"INCONCLUSIVE","eligible_evidence":False}
     value=answer.strip().lower()
     if isinstance(expected,Fraction):

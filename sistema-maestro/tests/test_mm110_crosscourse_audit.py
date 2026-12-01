@@ -114,6 +114,7 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import M0_INPUTS,signature,radical_value_key
         from mm110_f01_oracle import normalize
         self.assertEqual(set(M0_INPUTS),{i.item_id for i in F01})
+        self.assertEqual({"f01-exam-context-b"},{i.item_id for i in F01 if i.retired_from_new_attempts})
         for i in F01:
             op,expr,*rest=M0_INPUTS[i.item_id]
             self.assertEqual(normalize(expr),normalize(i.expected),i.item_id)

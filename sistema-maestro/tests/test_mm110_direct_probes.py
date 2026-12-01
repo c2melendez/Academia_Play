@@ -155,6 +155,22 @@ FIXTURES.update({
   "probe-f67-foundation-2": "18"
 })
 class DirectProbes(unittest.TestCase):
+    def test_scalar_probes_require_derivation_and_mutants(self):
+        self.assertFalse([i["id"] for i in INDEX.values() if i["operation"]=="exact_expr" and not isinstance(i["args"][0],list)])
+        self.assertEqual("INCONCLUSIVE",grade({"operation":"exact_expr","args":[5]},"5",0)["status"])
+        for op,args,want in [
+            ("lcd_exponent",[9,3],9),("linear_zero",[2,6],-3),
+            ("bound_intersection",["upper",8,2],2),
+            ("vertex_coordinate",[2,-12,21,"y"],3),
+            ("root_multiplicity",["(x-4)^3*(x+1)",4],3),
+            ("inverse_lookup",[[[2,7],[5,9]],9],5),
+            ("lookup",[[[1,8],[3,6]],3],6),
+        ]:
+            self.assertEqual(want,exact({"operation":op,"args":args}))
+        self.assertEqual("INCONCLUSIVE",grade({"operation":"inverse_lookup","args":[[[1,4],[2,4]],4]},"1",0)["status"])
+        self.assertEqual("INCONCLUSIVE",grade({"operation":"root_multiplicity","args":["x-x",0]},"0",0)["status"])
+
+
     def test_approved_trace_and_separate_inventory(self):
         root=Path(__file__).resolve().parents[1]/"docs/mm110"
         trace=json.loads((root/"MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
