@@ -340,3 +340,32 @@ class CourseTests(unittest.TestCase):
         self.req("/api/m1/catalog",expected=403)
         self.req("/api/m2-exam/status",expected=403)
         self.req("/api/f08/tutor-start",{"stage":"A"},403)
+
+    def test_registered_coverage_separate_from_route_mastery(self):
+        self.req("/api/mm110/session",{},201)
+        token=next(c.value for c in self.jar if c.name=="mm110")
+        u=self.server.course.m2.learner_for_token(token)
+        state=self.req("/api/mm110/status")["modules"]
+        initial=state["M9"]["subskill_coverage"]
+        self.assertEqual(33,initial["required"])
+        self.assertEqual(0,initial["observed"])
+        self.assertEqual(0,initial["fully_observed_families"])
+        self.assertIsNone(state["M2"]["subskill_coverage"]["required"])
+        from test_mm110_m9_route import values
+        store=self.server.course.m9_stores["F60"]
+        for _ in range(5):
+            a=store.start(u);p,z,k=values(a)
+            self.assertTrue(store.submit(u,a["attempt_id"],z,k,p)["accepted"])
+        state=self.req("/api/mm110/status")["modules"]["M9"]
+        self.assertEqual(1,state["completed"])
+        self.assertEqual("LOCKED",state["access"])
+        self.assertEqual(2,state["subskill_coverage"]["observed"])
+        self.assertEqual(0,state["subskill_coverage"]["fully_observed_families"])
+        for _ in range(2):
+            a=store.start(u,"coverage");p,z,k=values(a)
+            self.assertTrue(store.submit(u,a["attempt_id"],z,k,p)["accepted"])
+        state=self.req("/api/mm110/status")["modules"]["M9"]
+        self.assertEqual(1,state["completed"])
+        self.assertEqual(4,state["subskill_coverage"]["observed"])
+        self.assertEqual(1,state["subskill_coverage"]["fully_observed_families"])
+        self.assertEqual("LOCKED",state["access"])
