@@ -34,6 +34,26 @@ def owner(name):
 def digest_ids(ids):
     return hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()
 
+def cancelled_observation(run,head):
+    """A provider cancellation is not a successful execution or an artifact audit."""
+    need(run.get("status")=="completed" and run.get("conclusion")=="cancelled",
+         "invalid cancelled S19 run")
+    attempt=run.get("run_attempt")
+    need(SHA.fullmatch(head) and run.get("head_sha")==head
+         and type(run.get("id")) is int and run["id"]>0
+         and type(attempt) is int and attempt>=1,"invalid cancelled S19 identity")
+    return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+            "repository":REPO,"pr":PR,"pr_head":head,"run_id":run["id"],
+            "attempt":attempt,"provider_status":"completed","provider_conclusion":"cancelled",
+            "status":"REVIEW_REQUIRED","decision":"REVIEW","acceptance":"REVIEW_REQUIRED",
+            "failure_classification":"CANCELLED_NO_FINAL_RECEIPT",
+            "historical_reuse_authorized":False,"baseline_comparable":None,
+            "verified_completed_mutants":None,"aggregate_verified":False,
+            "observed_at":datetime.now(timezone.utc).isoformat(),
+            "limits":"Provider cancellation only; final and partial receipts not inspected in this path. "
+                     "Previously verified historical receipts remain historical; no residual dispatch, PASS or REUSE."}
+
+
 def residual_plan(preflight,reports,chunk_size=400):
     need(type(chunk_size) is int and 1<=chunk_size<=400,"invalid bounded plan size")
     need(preflight.get("acceptance")=="PREFLIGHT_ONLY","invalid preflight authority")
@@ -221,6 +241,12 @@ def get_observation(get=get_json,fetch=get_bytes):
     runs=[r for r in page["workflow_runs"] if r.get("path","").split("@",1)[0]==WORKFLOW and r["head_sha"]==head and any(p["number"]==PR for p in r.get("pull_requests",[]))]
     need(runs,"no S19 run for current PR head")
     r=max(runs,key=lambda x:(x["created_at"],x["id"]));run=r["id"];attempt=r["run_attempt"]
+    if r["status"]=="completed" and r["conclusion"]=="cancelled":
+        result=cancelled_observation(r,head)
+        current=g(f"pulls/{PR}")
+        need(current.get("state")=="open" and current["head"]["sha"]==head,
+             "S19 PR moved during cancellation observation")
+        return result
     # Attempt 1 generated the retained evidence. The latest attempt proves the
     # parsing failure still persists; it is not a new six-shard execution.
     def jobs(a):

@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from s19_recovery import PATTERNS,residual_plan,digest_ids,verify_dynamic_preflight,verify_dynamic_aggregate,observe_dynamic_campaign,verify_dynamic_shard
+from s19_recovery import PATTERNS,residual_plan,digest_ids,verify_dynamic_preflight,verify_dynamic_aggregate,observe_dynamic_campaign,verify_dynamic_shard,cancelled_observation,get_observation
 
 class RecoveryTests(unittest.TestCase):
     def fixture(self):
@@ -106,3 +106,47 @@ class RecoveryTests(unittest.TestCase):
             damaged=deepcopy(row);alter(damaged)
             with self.subTest(alter=alter),self.assertRaises(ValueError):
                 verify_dynamic_shard(name,damaged,p,universe,parts[name])
+
+    def test_cancelled_observation_preserves_unknown_receipts_and_no_reuse(self):
+        head="a"*40
+        run={"id":77,"run_attempt":2,"status":"completed","conclusion":"cancelled","head_sha":head}
+        r=cancelled_observation(run,head)
+        self.assertEqual(r["failure_classification"],"CANCELLED_NO_FINAL_RECEIPT")
+        self.assertEqual(r["decision"],"REVIEW")
+        self.assertIsNone(r["verified_completed_mutants"])
+        self.assertFalse(r["aggregate_verified"])
+        self.assertFalse(r["historical_reuse_authorized"])
+        self.assertNotIn("residual_chunks",r)
+        for patch in ({"id":0},{"run_attempt":False},{"head_sha":"b"*40},{"conclusion":"success"}):
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                cancelled_observation({**run,**patch},head)
+
+    def test_cancelled_run_short_circuits_and_rechecks_pr_head(self):
+        head="a"*40
+        repo="c2melendez/precision-lab-plus"
+        for moved in (False,True):
+            calls=[]
+            def get(repository,path):
+                self.assertEqual(repository,repo)
+                calls.append(path)
+                if path=="pulls/49":
+                    sha="b"*40 if moved and calls.count(path)>1 else head
+                    return {"state":"open","head":{"sha":sha,"repo":{"full_name":repo}},
+                            "base":{"repo":{"full_name":repo}}}
+                if path.startswith("actions/runs?"):
+                    return {"total_count":1,"workflow_runs":[{
+                        "id":88,"run_attempt":2,"status":"completed","conclusion":"cancelled",
+                        "path":".github/workflows/s19-mutation.yml@main","head_sha":head,
+                        "created_at":"2026-11-30T00:00:00Z","pull_requests":[{"number":49}]
+                    }]}
+                self.fail("unexpected API path: "+path)
+            def fetch(repository,path):
+                self.fail("cancelled observation must not fetch: "+path)
+            if moved:
+                with self.assertRaisesRegex(ValueError,"PR moved"):
+                    get_observation(get,fetch)
+            else:
+                result=get_observation(get,fetch)
+                self.assertEqual(result["status"],"REVIEW_REQUIRED")
+                self.assertEqual(result["run_id"],88)
+            self.assertEqual(len(calls),3)
