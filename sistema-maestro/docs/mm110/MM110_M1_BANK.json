@@ -1674,6 +1674,127 @@
       "correct_reason": 0,
       "explanation": "Usa a=−3 y coeficientes 4,0,−36,0. El cociente es 4x²−12x y el residuo es 0; P(−3)=0.",
       "stage": "E"
+    },
+    {
+      "id": "m1-f02-e-v5",
+      "family": "F02",
+      "stage": "E",
+      "operation": "classification",
+      "arguments": [
+        "(9/8)x^5+3/11"
+      ],
+      "expected": "sí",
+      "prompt": "¿Es (9/8)x⁵+3/11 un polinomio en x sobre todos los reales? Responde sí o no.",
+      "reasoning_prompt": "¿Qué caracteriza a los exponentes y coeficientes?",
+      "choices": [
+        "Los exponentes de x son enteros no negativos y los coeficientes son constantes.",
+        "Los coeficientes racionales impiden ser polinomio.",
+        "Debe haber una x en todos los términos."
+      ],
+      "correct_reason": 0,
+      "explanation": "Las fracciones son coeficientes constantes; los exponentes son 5 y 0."
+    },
+    {
+      "id": "m1-f03-e-v5",
+      "family": "F03",
+      "stage": "E",
+      "operation": "equivalent",
+      "arguments": [
+        "(7x^4+3x^2-8)-(2x^4-5x^2+4)"
+      ],
+      "expected": "5x^4+8x^2-12",
+      "prompt": "Resta y reduce (7x⁴+3x²−8)−(2x⁴−5x²+4).",
+      "reasoning_prompt": "¿Qué ocurre con −5x² del sustraendo?",
+      "choices": [
+        "Se conserva su signo.",
+        "Se convierte en +5x².",
+        "Desaparece porque su exponente es par."
+      ],
+      "correct_reason": 1,
+      "explanation": "Al distribuir el signo menos, se obtiene 5x⁴+8x²−12."
+    },
+    {
+      "id": "m1-f04-e-v5",
+      "family": "F04",
+      "stage": "E",
+      "operation": "equivalent",
+      "arguments": [
+        "(2x^2+x-4)(x+3)"
+      ],
+      "expected": "2x^3+7x^2-x-12",
+      "prompt": "Multiplica y reduce (2x²+x−4)(x+3).",
+      "reasoning_prompt": "¿Qué términos producen el coeficiente lineal?",
+      "choices": [
+        "2x²·3 y x·x.",
+        "−4·3 y x·3.",
+        "x·3 y −4·x."
+      ],
+      "correct_reason": 2,
+      "explanation": "Los productos lineales son 3x−4x=−x."
+    },
+    {
+      "id": "m1-f05-e-v5",
+      "family": "F05",
+      "stage": "E",
+      "operation": "equivalent",
+      "arguments": [
+        "(4x-3)^3"
+      ],
+      "expected": "64x^3-144x^2+108x-27",
+      "prompt": "Un estudiante afirma que (4x−3)³=64x³−27. Escribe la expansión correcta.",
+      "reasoning_prompt": "¿Qué error cometió?",
+      "choices": [
+        "Omitió los términos mixtos del cubo de una diferencia.",
+        "Cambió el signo del término constante.",
+        "Usó una potencia que no es entera."
+      ],
+      "correct_reason": 0,
+      "explanation": "El cubo de una diferencia tiene cuatro términos: 64x³−144x²+108x−27."
+    },
+    {
+      "id": "m1-f06-e-v5",
+      "family": "F06",
+      "stage": "E",
+      "operation": "constant_factor",
+      "arguments": [
+        "-14x^3+21x^2-25"
+      ],
+      "expected": [
+        "1",
+        "-14x^3+21x^2-25"
+      ],
+      "prompt": "Determina el máximo factor común entero positivo de los coeficientes de −14x³+21x²−25 y escribe el polinomio reducido.",
+      "reasoning_prompt": "¿Por qué el factor común de los tres coeficientes no es 7?",
+      "choices": [
+        "Porque el coeficiente principal es negativo.",
+        "Porque 25 no es múltiplo de 7.",
+        "Porque todos los trinomios tienen MCD cero."
+      ],
+      "correct_reason": 1,
+      "explanation": "MCD(14,21,25)=1. No significa que no exista otra factorización polinómica."
+    },
+    {
+      "id": "m1-f07-e-v5",
+      "family": "F07",
+      "stage": "E",
+      "operation": "division",
+      "arguments": [
+        "5x^4-2x+3",
+        "x-2"
+      ],
+      "expected": [
+        "5x^3+10x^2+20x+38",
+        "79"
+      ],
+      "prompt": "Aplica división sintética a 5x⁴−2x+3 entre x−2 y escribe cociente y residuo.",
+      "reasoning_prompt": "¿Qué lista de coeficientes utiliza el algoritmo?",
+      "choices": [
+        "5,−2,3",
+        "5,0,−2,3",
+        "5,0,0,−2,3"
+      ],
+      "correct_reason": 2,
+      "explanation": "Con a=2 se obtienen 5,10,20,38 y residuo 79; los ceros mantienen las posiciones."
     }
   ]
 }

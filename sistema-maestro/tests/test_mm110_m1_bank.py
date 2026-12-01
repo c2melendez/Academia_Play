@@ -90,15 +90,21 @@ CASES = (
 ("m1-f05-e-v4","27x^3+54x^2+36x+8","27x^3+8"),
 ("m1-f06-e-v4",["6","-3x^4+5x^2-7"],["3","-6x^4+10x^2-14"]),
 ("m1-f07-e-v4",["4x^2-12x","0"],["4x^2+12x","0"]),
+("m1-f02-e-v5","sí","no"),
+("m1-f03-e-v5","5x^4+8x^2-12","5x^4-2x^2-4"),
+("m1-f04-e-v5","2x^3+7x^2-x-12","2x^3+7x^2+x-12"),
+("m1-f05-e-v5","64x^3-144x^2+108x-27","64x^3-27"),
+("m1-f06-e-v5",["1","-14x^3+21x^2-25"],["7","-2x^3+3x^2-25/7"]),
+("m1-f07-e-v5",["5x^3+10x^2+20x+38","79"],["5x^3+10x^2+20x+38","-79"]),
 )
 
 class M1BankTests(unittest.TestCase):
     def test_inventory(self):
-        self.assertEqual(len(ITEMS),81)
+        self.assertEqual(len(ITEMS),87)
         self.assertEqual(set(INDEX),{x[0] for x in CASES})
         for family in ("F02","F03","F04","F05","F06","F07"):
             self.assertEqual(Counter(i["stage"] for i in ITEMS if i["family"]==family),
-                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":7 if family=="F07" else 8 if family=="F06" else 3 if family=="F05" else 2,"T":3,"E":4}))
+                             Counter({"A":1,"B":4 if family=="F02" else 1,"C":7 if family=="F07" else 8 if family=="F06" else 3 if family=="F05" else 2,"T":3,"E":5}))
     def test_public_fields(self):
         for item in ITEMS:
             with self.subTest(id=item["id"]):
@@ -142,7 +148,7 @@ for item,correct,wrong in CASES:
 class M1ReasoningTests(unittest.TestCase):
     def test_all_items_reasoning(self):
         # Independently specified correct option indices for the current 60 items.
-        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2,0,1,2,0,1,0,0,1,2,1,2,0,1,2,0)
+        keys=(0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,1,0,0,1,2,1,0,2,0,2,1,0,2,1,1,2,1,0,2,0,0,2,1,0,0,1,2,0,1,2,0,1,2,0,1,0,0,1,2,1,2,0,1,2,0,0,1,2,0,1,2)
         self.assertEqual(len(keys),len(CASES))
         for (item,correct,wrong),key in zip(CASES,keys):
             with self.subTest(item=item):

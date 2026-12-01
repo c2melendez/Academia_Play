@@ -19,6 +19,15 @@ FIXTURES = {
 }
 
 RECOVERY_FIXTURES = {
+    "m1-f02-reserve-t-5": ("no","sí",0),
+    "m1-f02-reserve-c1-6": ("sí","no",1),
+    "m1-f05-reserve-t-4": ("8x^3+60x^2+150x+125","8x^3+125",2),
+    "m1-f06-reserve-t-5": (["6x+7","6x+7"],["6x-7","6x-7"],0),
+    "m1-f06-reserve-t-6": (["6x+5","36x^2-30x+25"],["6x+5","36x^2+30x+25"],1),
+    "m1-f06-reserve-t-7": (["7x-2","49x^2+14x+4"],["7x-2","49x^2-14x+4"],2),
+    "m1-f07-reserve-t-7": (["2x^2+7x+14","46"],["2x^2+7x+14","-46"],0),
+    "m1-f07-reserve-t-8": (["2x^3-4x^2+8x-21","51"],["2x^3-4x^2+8x-21","-51"],1),
+    "m1-f07-reserve-t-9": (["3x^2-14x+57","-220"],["3x^2-14x+57","220"],2),
     "m1-f02-reserve-c2-3": ("5","11",0),
     "m1-f03-reserve-c1-3": ("x^3-5x+5","x^3+9x+5",1),
     "m1-f03-reserve-c2-3": ("4x^4-2x^2+8","4x^4+2x^2-2",2),
@@ -67,11 +76,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),81)
-        self.assertEqual(len(RESERVED_INDEX),81)
+        self.assertEqual(len(RESERVED),90)
+        self.assertEqual(len(RESERVED_INDEX),90)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":5,"C2":4,"T":4},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":6,"C2":4,"T":3},"F06":{"C1":8,"C2":6,"T":4},"F07":{"C1":6,"C2":4,"T":6}}[family])
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":6,"C2":4,"T":5},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":6,"C2":4,"T":4},"F06":{"C1":8,"C2":6,"T":7},"F07":{"C1":6,"C2":4,"T":9}}[family])
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])

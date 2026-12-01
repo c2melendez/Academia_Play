@@ -93,9 +93,9 @@ class M1StoreTests(unittest.TestCase):
         self.assertEqual(result[0],result[1])
         self.assertEqual(len(result[0]["items"]),6)
 
-    def test_four_disjoint_forms_and_exhaustion(self):
+    def test_five_disjoint_forms_and_exhaustion(self):
         used=set()
-        for _ in range(4):
+        for _ in range(5):
             e=self.store.start_exam("rotation")
             self.assertEqual(e,Store(self.path).active_exam("rotation"))
             ids={i["id"] for i in e["items"]}
@@ -109,7 +109,7 @@ class M1StoreTests(unittest.TestCase):
             self.assertEqual(result["score"],6)
             for i,review in zip(e["items"],result["reviews"]):
                 self.assertEqual(i["choices"][review["correct_reason"]],INDEX[i["id"]]["choices"][INDEX[i["id"]]["correct_reason"]])
-        self.assertEqual(len(used),24)
+        self.assertEqual(len(used),30)
         with self.assertRaisesRegex(ValueError,"fresh exam bank exhausted"):
             self.store.start_exam("rotation")
 

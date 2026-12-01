@@ -106,6 +106,15 @@ _RESERVED_SUBSKILL = {
     "m1-f07-reserve-t-5": "Grado del residuo",
     "m1-f07-reserve-c1-6": "Coeficiente ausente en sintética",
     "m1-f07-reserve-t-6": "Teorema del factor",
+    "m1-f02-reserve-t-5": "Restricción del dominio",
+    "m1-f02-reserve-c1-6": "Coeficientes racionales",
+    "m1-f05-reserve-t-4": "Corrección de identidad falsa",
+    "m1-f06-reserve-t-5": "Trinomio cuadrado perfecto",
+    "m1-f06-reserve-t-6": "Suma de cubos",
+    "m1-f06-reserve-t-7": "Diferencia de cubos",
+    "m1-f07-reserve-t-7": "Teorema del residuo",
+    "m1-f07-reserve-t-8": "Coeficiente ausente en sintética",
+    "m1-f07-reserve-t-9": "Divisor lineal",
 }
 
 def reserved_subskill_coverage(records,family):

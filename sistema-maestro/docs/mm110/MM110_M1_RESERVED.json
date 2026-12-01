@@ -1743,6 +1743,207 @@
       ],
       "correct_reason": 0,
       "explanation": "P(3)=81−81=0; la división es exacta."
+    },
+    {
+      "id": "m1-f02-reserve-t-5",
+      "family": "F02",
+      "slot": "T",
+      "stage": "T",
+      "operation": "classification",
+      "arguments": [
+        "1/(x-7)"
+      ],
+      "expected": "no",
+      "prompt": "Un modelo de rendimiento usa 1/(x−7). ¿Puede sustituirse por una función polinómica sobre todos los reales? Responde sí o no.",
+      "reasoning_prompt": "¿Qué propiedad impide la sustitución?",
+      "choices": [
+        "El modelo excluye x=7, mientras que un polinomio admite todo real.",
+        "Todo cociente es constante.",
+        "El numerador es positivo."
+      ],
+      "correct_reason": 0,
+      "explanation": "La singularidad en x=7 impide la equivalencia global con un polinomio."
+    },
+    {
+      "id": "m1-f02-reserve-c1-6",
+      "family": "F02",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "classification",
+      "arguments": [
+        "(11/4)x^3-9"
+      ],
+      "expected": "sí",
+      "prompt": "¿Es (11/4)x³−9 un polinomio en x sobre todos los reales? Responde sí o no.",
+      "reasoning_prompt": "¿Qué condición cumplen sus términos?",
+      "choices": [
+        "Los coeficientes deben ser enteros.",
+        "Los exponentes de x son enteros no negativos y sus coeficientes son constantes.",
+        "Solo los monomios son polinomios."
+      ],
+      "correct_reason": 1,
+      "explanation": "El coeficiente 11/4 es una constante racional; no limita el dominio."
+    },
+    {
+      "id": "m1-f05-reserve-t-4",
+      "family": "F05",
+      "slot": "T",
+      "stage": "T",
+      "operation": "equivalent",
+      "arguments": [
+        "(2x+5)^3"
+      ],
+      "expected": "8x^3+60x^2+150x+125",
+      "prompt": "Una hoja de cálculo modela el volumen de un cubo de lado 2x+5 (x>0) como 8x³+125. Escribe el desarrollo correcto.",
+      "reasoning_prompt": "¿Qué términos faltan en el modelo?",
+      "choices": [
+        "Solo el término constante.",
+        "Ninguno: el cubo se distribuye sobre la suma.",
+        "Los dos términos mixtos de la expansión cúbica."
+      ],
+      "correct_reason": 2,
+      "explanation": "El volumen incluye 3(2x)²·5 y 3(2x)·25 además de ambos cubos."
+    },
+    {
+      "id": "m1-f06-reserve-t-5",
+      "family": "F06",
+      "slot": "T",
+      "stage": "T",
+      "operation": "factor_product",
+      "arguments": [
+        "36x^2+84x+49"
+      ],
+      "expected": [
+        "6x+7",
+        "6x+7"
+      ],
+      "prompt": "El área de una placa cuadrada para x>0 es 36x²+84x+49. Recupera sus dos dimensiones iguales como factores no constantes.",
+      "reasoning_prompt": "¿Qué permite identificar el lado?",
+      "choices": [
+        "Los extremos son cuadrados y el término central es 2(6x)(7).",
+        "El término central es la suma de los extremos.",
+        "Toda área cuadrática tiene dimensiones iguales."
+      ],
+      "correct_reason": 0,
+      "explanation": "El trinomio es (6x+7)², y para x>0 ambos lados son positivos."
+    },
+    {
+      "id": "m1-f06-reserve-t-6",
+      "family": "F06",
+      "slot": "T",
+      "stage": "T",
+      "operation": "factor_product",
+      "arguments": [
+        "216x^3+125"
+      ],
+      "expected": [
+        "6x+5",
+        "36x^2-30x+25"
+      ],
+      "prompt": "Dos cubos de lados 6x y 5 (x>0) aportan un volumen total 216x³+125. Exprésalo como producto de dos factores no constantes.",
+      "reasoning_prompt": "¿Por qué el factor cuadrático tiene término mixto negativo?",
+      "choices": [
+        "Porque el volumen de uno de los cubos es negativo.",
+        "Para que los términos mixtos se anulen al multiplicar.",
+        "Porque todo trinomio tiene signos alternados."
+      ],
+      "correct_reason": 1,
+      "explanation": "La identidad de suma de cubos da (6x+5)(36x²−30x+25)."
+    },
+    {
+      "id": "m1-f06-reserve-t-7",
+      "family": "F06",
+      "slot": "T",
+      "stage": "T",
+      "operation": "factor_product",
+      "arguments": [
+        "343x^3-8"
+      ],
+      "expected": [
+        "7x-2",
+        "49x^2+14x+4"
+      ],
+      "prompt": "Un sólido cúbico de lado 7x contiene un hueco cúbico de lado 2, con x>2/7. Factoriza el volumen restante en dos factores no constantes.",
+      "reasoning_prompt": "¿Por qué el factor cuadrático lleva término mixto positivo?",
+      "choices": [
+        "Porque la resta de volúmenes se convierte en suma de cubos.",
+        "Porque el hueco tiene volumen negativo.",
+        "Para cancelar los términos cruzados al multiplicar por 7x−2."
+      ],
+      "correct_reason": 2,
+      "explanation": "La diferencia de cubos es (7x−2)(49x²+14x+4)."
+    },
+    {
+      "id": "m1-f07-reserve-t-7",
+      "family": "F07",
+      "slot": "T",
+      "stage": "T",
+      "operation": "division",
+      "arguments": [
+        "2x^3+x^2-7x+4",
+        "x-3"
+      ],
+      "expected": [
+        "2x^2+7x+14",
+        "46"
+      ],
+      "prompt": "Un modelo P(x)=2x³+x²−7x+4 debe comprobarse en x=3 usando el residuo de su división por x−3. Escribe cociente y residuo.",
+      "reasoning_prompt": "¿Qué valor permite comprobar el modelo?",
+      "choices": [
+        "P(3), igual al residuo.",
+        "P(−3), igual al cociente.",
+        "P(0), igual al grado."
+      ],
+      "correct_reason": 0,
+      "explanation": "La división da cociente 2x²+7x+14 y residuo P(3)=54+9−21+4=46."
+    },
+    {
+      "id": "m1-f07-reserve-t-8",
+      "family": "F07",
+      "slot": "T",
+      "stage": "T",
+      "operation": "division",
+      "arguments": [
+        "2x^4-5x+9",
+        "x+2"
+      ],
+      "expected": [
+        "2x^3-4x^2+8x-21",
+        "51"
+      ],
+      "prompt": "Para verificar un modelo P(x)=2x⁴−5x+9 en x=−2, un compañero omite los coeficientes de x³ y x² en la división sintética. Corrige su cálculo: divide P(x) por x+2 y escribe cociente y residuo.",
+      "reasoning_prompt": "¿Qué lista de entrada preserva los grados?",
+      "choices": [
+        "2,−5,9",
+        "2,0,0,−5,9",
+        "2,0,−5,9,0"
+      ],
+      "correct_reason": 1,
+      "explanation": "Con a=−2 se usan 2,0,0,−5,9; las sumas sucesivas dan 2,−4,8,−21,51."
+    },
+    {
+      "id": "m1-f07-reserve-t-9",
+      "family": "F07",
+      "slot": "T",
+      "stage": "T",
+      "operation": "division",
+      "arguments": [
+        "3x^3-2x^2+x+8",
+        "x+4"
+      ],
+      "expected": [
+        "3x^2-14x+57",
+        "-220"
+      ],
+      "prompt": "Para comprobar P(−4) mediante división sintética, divide P(x)=3x³−2x²+x+8 entre x+4. Escribe cociente y residuo.",
+      "reasoning_prompt": "¿Qué número debe colocarse en la tabla sintética?",
+      "choices": [
+        "4, porque aparece +4.",
+        "8, porque es el término constante.",
+        "−4, porque x+4=x−(−4)."
+      ],
+      "correct_reason": 2,
+      "explanation": "El cociente es 3x²−14x+57 y el residuo P(−4)=−192−32−4+8=−220."
     }
   ]
 }
