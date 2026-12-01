@@ -141,7 +141,7 @@ def verify_report(report,repo,sha,run,receipt,manifest,raw,digest):
          and report.get("sha")==sha and str(report.get("run"))==str(run) and str(report.get("attempt"))=="1",
          "native report identity mismatch")
     need(report.get("sources")==manifest,"native source manifest mismatch")
-    need(report.get("certification_pass_count")==0 and receipt.get("certification_pass_count")==0,"unsupported certification authority")
+    need(report.get("certification_pass_count")==0 and (receipt is None or receipt.get("certification_pass_count")==0),"unsupported certification authority")
     rows=unique(report["rows"])
     need(len(rows)==324,"incomplete TR324 cohort")
     for i,r in rows.items():
@@ -150,7 +150,9 @@ def verify_report(report,repo,sha,run,receipt,manifest,raw,digest):
              and r.get("certification")=="REVIEW" and r.get("observation") in STATES,"invalid diagnostic row")
     counts=dict(Counter(r["observation"] for r in rows.values()))
     failures=sorted(i for i,r in rows.items() if r["observation"]=="FAIL_OBSERVED")
-    need(report["counts"]==counts==receipt["counts"] and sorted(receipt["fail_ids"])==failures,"diagnostic count mismatch")
+    need(report["counts"]==counts,"diagnostic count mismatch")
+    if receipt is not None:
+        need(counts==receipt["counts"] and sorted(receipt["fail_ids"])==failures,"ledger diagnostic count mismatch")
     need(type(report["test_exit_code"]) is int and report["test_exit_code"]>=0,"invalid test exit code")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         members=z.infolist()
@@ -158,27 +160,15 @@ def verify_report(report,repo,sha,run,receipt,manifest,raw,digest):
         xml=[x for x in members if not x.is_dir() and x.filename.split("/")[-1]=="tr324.xml"]
         need(len(xml)==1,"missing or ambiguous JUnit")
         junit=hashlib.sha256(z.read(xml[0])).hexdigest()
-    need(junit==report["junit_sha256"]==receipt["junit_sha256"],"JUnit digest mismatch")
-    need(digest=="sha256:"+receipt["artifact_sha256"],"ledger artifact digest mismatch")
+    need(junit==report["junit_sha256"],"JUnit digest mismatch")
+    if receipt is not None:
+        need(junit==receipt["junit_sha256"],"ledger JUnit digest mismatch")
+        need(digest=="sha256:"+receipt["artifact_sha256"],"ledger artifact digest mismatch")
     return {"counts":counts,"fail_ids":failures,"diagnostic_ids":len(rows),"native_exit_code":report["test_exit_code"],
-            "certification_pass_count":0,"junit_sha256":junit}
+            "certification_pass_count":0,"junit_sha256":junit,
+            "per_id":{i:{"observation":r["observation"],"fixture_row_sha256":r["fixture_row_sha256"]} for i,r in rows.items()}}
 
-def observe_member(repo,get=get_json,fetch=get_bytes):
-    need(repo in SCI_REPOS,"unknown SCI repository")
-    meta=get(repo,"")
-    need(meta.get("full_name")==repo,"repository identity mismatch")
-    ref="git/ref/heads/"+BRANCH
-    head=get(repo,ref)["object"]["sha"];need(SHA.fullmatch(head),"invalid canonical HEAD")
-    cp,cpblob=pinned_json(repo,CHECKPOINT,head,get)
-    need(cp.get("repository")==repo and cp.get("canonical_branch")==BRANCH and cp.get("global_certification")=="OPEN",
-         "unsupported SCI continuity")
-    receipt=cp["pending_tr324_v2"]["tr324_observations"]
-    sha=receipt["sha"];run=receipt["run_id"];aid=receipt["artifact_id"]
-    need(SHA.fullmatch(sha) and type(run) is int and run>0 and type(aid) is int and aid>0,"invalid native receipt")
-    manifest,mb=pinned_json(repo,MANIFEST,head,get)
-    index=manifest_index(manifest)
-    current=source_blobs(repo,head,index,get)
-    need(current["MANIFEST.json"]==mb and current==source_blobs(repo,sha,index,get),"source identity changed since native verification")
+def read_native_report(repo,sha,run,receipt,index,meta,get,fetch):
     r=get(repo,f"actions/runs/{run}")
     need(r.get("id")==run and r.get("head_sha")==sha and r.get("head_branch")==BRANCH and r.get("event")=="push"
          and r.get("path","").split("@",1)[0]==WORKFLOW and r.get("run_attempt")==1 and r.get("status")=="completed"
@@ -203,18 +193,71 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     page=get(repo,f"actions/runs/{run}/artifacts?"+urlencode({"name":name,"per_page":100}))
     arts=page["artifacts"];need(page["total_count"]==len(arts)==1,"missing or ambiguous native artifact")
     a=arts[0];ar=a["workflow_run"]
-    need(a["id"]==aid and a["name"]==name and not a["expired"] and ar["id"]==run and ar["head_sha"]==sha
+    aid=a["id"]
+    need((receipt is None or aid==receipt["artifact_id"]) and a["name"]==name and not a["expired"] and ar["id"]==run and ar["head_sha"]==sha
          and ar["repository_id"]==meta["id"],"native artifact provenance mismatch")
+    need(f"Artifact ID {aid}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,"artifact upload log mismatch")
     raw=fetch(repo,f"actions/artifacts/{aid}/zip")
     report=read_archive(raw,a["digest"],["tr324.json"])["tr324.json"]
     diagnostic=verify_report(report,repo,sha,run,receipt,index,raw,a["digest"])
+    need((r["conclusion"]=="success")== (diagnostic["native_exit_code"]==0 and not diagnostic["fail_ids"]),"native conclusion/diagnostic mismatch")
+    return {"execution_checkout":sha,"run_id":run,"job_id":jid,"artifact_id":aid,"artifact_digest":a["digest"],"native_run_conclusion":r["conclusion"],"native_diagnostic":diagnostic}
+
+
+def compare_diagnostics(old,new,source_ids):
+    a=old["per_id"];b=new["per_id"]
+    need(set(a)==set(b)==set(source_ids),"TR324 ID cohort changed")
+    need(all(a[i]["fixture_row_sha256"]==b[i]["fixture_row_sha256"] for i in a),"TR324 fixture identity changed")
+    changed=[{"id":i,"before":a[i]["observation"],"after":b[i]["observation"]} for i in sorted(a) if a[i]["observation"]!=b[i]["observation"]]
+    return {"changed":changed,"recovered_from_failure":[r["id"] for r in changed if r["before"]=="FAIL_OBSERVED" and r["after"]=="REVIEW_TEST_OK"],
+            "new_failures":[r["id"] for r in changed if r["after"]=="FAIL_OBSERVED"],
+            "certification_pass_delta":None,"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE"}
+
+def latest_current_run(repo,head,get):
+    page=get(repo,"actions/runs?"+urlencode({"head_sha":head,"branch":BRANCH,"event":"push","per_page":100}))
+    runs=page["workflow_runs"]
+    need(page["total_count"]==len(runs),"incomplete current native runs")
+    matches=[r for r in runs if r.get("path","").split("@",1)[0]==WORKFLOW and r.get("head_sha")==head and r.get("head_branch")==BRANCH and r.get("event")=="push"]
+    return max(matches,key=lambda r:(r["created_at"],r["id"])) if matches else None
+
+def current_head_observation(repo,head,historical,index,inventory,meta,get,fetch):
+    if historical["execution_checkout"]==head:
+        return {"status":"LEDGER_CHECKOUT_CURRENT","run_id":historical["run_id"],"certification_transfer":False}
+    try:
+        r=latest_current_run(repo,head,get)
+        if r is None:return {"status":"NO_EXACT_HEAD_PUSH_OBSERVED","certification_transfer":False}
+        if r["status"]!="completed":return {"status":"CURRENT_RUN_PENDING","run_id":r["id"],"certification_transfer":False}
+        current=read_native_report(repo,head,r["id"],None,index,meta,get,fetch)
+        source_ids=[x["id"] for x in inventory["matrices"]["TR324"]["rows"] if x["role"]=="SOURCE_CASE_CANDIDATE"]
+        delta=compare_diagnostics(historical["native_diagnostic"],current["native_diagnostic"],source_ids)
+        return {"status":"NEW_NATIVE_DIAGNOSTIC_PENDING_LOCAL_RECONCILIATION",**current,"delta":delta,"certification_transfer":False}
+    except Exception as exc:
+        return {"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else ("HTTP "+str(exc.code) if hasattr(exc,"code") else type(exc).__name__),"certification_transfer":False}
+
+def observe_member(repo,get=get_json,fetch=get_bytes):
+    need(repo in SCI_REPOS,"unknown SCI repository")
+    meta=get(repo,"")
+    need(meta.get("full_name")==repo,"repository identity mismatch")
+    ref="git/ref/heads/"+BRANCH
+    head=get(repo,ref)["object"]["sha"];need(SHA.fullmatch(head),"invalid canonical HEAD")
+    cp,cpblob=pinned_json(repo,CHECKPOINT,head,get)
+    need(cp.get("repository")==repo and cp.get("canonical_branch")==BRANCH and cp.get("global_certification")=="OPEN",
+         "unsupported SCI continuity")
+    receipt=cp["pending_tr324_v2"]["tr324_observations"]
+    sha=receipt["sha"];run=receipt["run_id"];aid=receipt["artifact_id"]
+    need(SHA.fullmatch(sha) and type(run) is int and run>0 and type(aid) is int and aid>0,"invalid native receipt")
+    manifest,mb=pinned_json(repo,MANIFEST,head,get)
+    index=manifest_index(manifest)
+    current=source_blobs(repo,head,index,get)
+    need(current["MANIFEST.json"]==mb and current==source_blobs(repo,sha,index,get),"source identity changed since native verification")
+    historical=read_native_report(repo,sha,run,receipt,index,meta,get,fetch)
     inventory=read_matrix_inventory(repo,head,index,current,get)
+    latest=current_head_observation(repo,head,historical,index,inventory,meta,get,fetch)
     need(get(repo,ref)["object"]["sha"]==head,"canonical HEAD moved during observation")
     return {"repository":repo,"current_head":head,"execution_checkout":sha,"source_manifest_blob":mb,"checkpoint_blob":cpblob,
             "source_families_verified":len(index),"sources":index,"source_blobs":current,"source_identity_unchanged":True,
             "global_certification":cp["global_certification"],"global_denominator":None,"global_accepted":None,
-            "matrix_inventory":inventory,"native_diagnostic":diagnostic,"native_run_conclusion":r["conclusion"],"run_id":run,"job_id":jid,
-            "artifact_id":aid,"artifact_digest":a["digest"],"blockers":[{"id":b["id"],"status":b["status"]} for b in cp["blockers"]],
+            "matrix_inventory":inventory,**historical,"current_head_observation":latest,"blockers":[{"id":b["id"],"status":b["status"]} for b in cp["blockers"]],
             "next_action":cp["next_action"]["id"],"decision":"MEASURE",
             "limits":"Source identity and historical TR324 diagnosis only; current motor equivalence, all unique IDs, required layers and integral PASS not established."}
 

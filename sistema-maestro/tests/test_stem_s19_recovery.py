@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from s19_recovery import PATTERNS,residual_plan,digest_ids,cancelled_observation,get_observation
+from s19_recovery import PATTERNS,residual_plan,digest_ids,verify_dynamic_preflight,verify_dynamic_aggregate,observe_dynamic_campaign,verify_dynamic_shard,cancelled_observation,get_observation
 
 class RecoveryTests(unittest.TestCase):
     def fixture(self):
@@ -44,35 +44,109 @@ class RecoveryTests(unittest.TestCase):
             p,r=self.fixture();alter(p,r)
             with self.subTest(alter=alter),self.assertRaises(ValueError):residual_plan(p,r)
 
-    def test_cancelled_run_is_review_not_unknown_or_pass(self):
-        pr={"head":{"sha":"a"*40}}
-        run={"id":77,"status":"completed","conclusion":"cancelled","run_attempt":1}
-        result=cancelled_observation(pr,run,"a"*40)
-        self.assertEqual(result["status"],"REVIEW_REQUIRED")
-        self.assertEqual(result["failure_classification"],"CANCELLED_NO_FINAL_RECEIPT")
-        self.assertIsNone(result["baseline_comparable"])
-        self.assertIn("no hay recibo final",result["limits"])
-        with self.assertRaises(ValueError):
-            cancelled_observation(pr,{**run,"id":0},"a"*40)
+    def dynamic_fixture(self):
+        p,r=self.fixture()
+        universe=set(r[0]["inventory"])
+        parsing=sorted(k for k in universe if k.startswith("app.services.parsing"))
+        p["partitions"]={"parsing-01":parsing,**{s:list(v) for s,v in PATTERNS.items() if s!="parsing"}}
+        raw="\n".join(f"{k}: "+("killed" if k==p["witness"] else "not checked") for k in sorted(universe))
+        return p,raw
 
-    def test_get_observation_short_circuits_cancelled_run_without_artifacts(self):
+    def test_dynamic_preflight_preserves_exact_union(self):
+        p,raw=self.dynamic_fixture()
+        universe,parts=verify_dynamic_preflight(p,raw)
+        self.assertEqual(len(universe),9)
+        self.assertEqual(len(parts["parsing-01"]),3)
+        p["partitions"]["parsing-01"].pop()
+        with self.assertRaises(ValueError):verify_dynamic_preflight(p,raw)
+
+    def test_dynamic_aggregate_never_accepts_and_rejects_missing_ids(self):
+        p,raw=self.dynamic_fixture()
+        universe,parts=verify_dynamic_preflight(p,raw)
+        r={"schema":2,"status":"EXECUTION_COMPLETE_NOT_ACCEPTANCE","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,
+           "identity":p["identity"],"preflight_inventory_sha256":p["inventory_sha256"],"partitions":list(parts),
+           "mutants":{k:"killed" for k in universe},"total":len(universe),"counts":{"killed":len(universe)},"score_killed_percent":100}
+        self.assertEqual(verify_dynamic_aggregate(r,p,universe,parts)["acceptance"],"REVIEW_REQUIRED")
+        r["mutants"].pop(next(iter(universe)))
+        with self.assertRaises(ValueError):verify_dynamic_aggregate(r,p,universe,parts)
+
+    def test_pending_current_campaign_requires_no_artifact_or_dispatch(self):
+        sha="a"*40;base="b"*40
+        pr={"head":{"sha":sha},"base":{"ref":"canonical"}}
+        r={"id":12,"run_attempt":1,"status":"in_progress","conclusion":None,"pull_requests":[{"number":49,"base":{"sha":base}}]}
+        def get(path):
+            if path=="git/ref/heads/canonical":return {"object":{"sha":base}}
+            if path=="pulls/49":return pr
+            raise AssertionError(path)
+        row=observe_dynamic_campaign(r,pr,{},get,lambda path:self.fail("unexpected artifact request"))
+        self.assertEqual(row["decision"],"WAIT")
+        self.assertEqual(row["status"],"CURRENT_CAMPAIGN_PENDING")
+        self.assertFalse(row["historical_reuse_authorized"])
+
+    def test_dynamic_shard_receipt_requires_exact_identity_and_terminal_scope(self):
+        p,raw=self.dynamic_fixture()
+        universe,parts=verify_dynamic_preflight(p,raw)
+        name="parsing-01"
+        row={"schema":2,"shard":name,"identity":dict(p["identity"]),"exit_code":0,
+             "preflight_inventory_sha256":p["inventory_sha256"],"patterns":p["partitions"][name],
+             "inventory":{k:"survived" if k in parts[name] else "not checked" for k in universe}}
+        self.assertEqual(verify_dynamic_shard(name,row,p,universe,parts[name]),
+                         {k:"survived" for k in parts[name]})
+        from copy import deepcopy
+        outside=next(k for k in universe if k not in parts[name])
+        inside=next(iter(parts[name]))
+        for alter in (lambda r:r.update(exit_code=137),
+                      lambda r:r.update(exit_code=False),
+                      lambda r:r.update(preflight_inventory_sha256="c"*64),
+                      lambda r:r["identity"].update(checkout="c"*40),
+                      lambda r:r.update(patterns=[]),
+                      lambda r:r["inventory"].update({inside:"not checked"}),
+                      lambda r:r["inventory"].update({outside:"killed"}),
+                      lambda r:r["inventory"].pop(outside)):
+            damaged=deepcopy(row);alter(damaged)
+            with self.subTest(alter=alter),self.assertRaises(ValueError):
+                verify_dynamic_shard(name,damaged,p,universe,parts[name])
+
+    def test_cancelled_observation_preserves_unknown_receipts_and_no_reuse(self):
         head="a"*40
-        calls=[]
-        def get(repo,path):
-            calls.append(path)
-            if path=="pulls/49":
-                return {"state":"open","head":{"sha":head,"repo":{"full_name":"c2melendez/precision-lab-plus"}},
-                        "base":{"repo":{"full_name":"c2melendez/precision-lab-plus"}}}
-            if path.startswith("actions/runs?"):
-                return {"total_count":1,"workflow_runs":[{
-                    "id":88,"run_attempt":2,"status":"completed","conclusion":"cancelled",
-                    "path":".github/workflows/s19-mutation.yml@main","head_sha":head,
-                    "created_at":"2026-11-30T00:00:00Z","pull_requests":[{"number":49}]
-                }]}
-            self.fail(f"unexpected API path: {path}")
-        def fetch(repo,path):
-            self.fail(f"cancelled observation must not fetch: {path}")
-        result=get_observation(get,fetch)
-        self.assertEqual(result["status"],"REVIEW_REQUIRED")
-        self.assertEqual(result["run_id"],88)
-        self.assertEqual(len(calls),2)
+        run={"id":77,"run_attempt":2,"status":"completed","conclusion":"cancelled","head_sha":head}
+        r=cancelled_observation(run,head)
+        self.assertEqual(r["failure_classification"],"CANCELLED_NO_FINAL_RECEIPT")
+        self.assertEqual(r["decision"],"REVIEW")
+        self.assertIsNone(r["verified_completed_mutants"])
+        self.assertFalse(r["aggregate_verified"])
+        self.assertFalse(r["historical_reuse_authorized"])
+        self.assertNotIn("residual_chunks",r)
+        for patch in ({"id":0},{"run_attempt":False},{"head_sha":"b"*40},{"conclusion":"success"}):
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                cancelled_observation({**run,**patch},head)
+
+    def test_cancelled_run_short_circuits_and_rechecks_pr_head(self):
+        head="a"*40
+        repo="c2melendez/precision-lab-plus"
+        for moved in (False,True):
+            calls=[]
+            def get(repository,path):
+                self.assertEqual(repository,repo)
+                calls.append(path)
+                if path=="pulls/49":
+                    sha="b"*40 if moved and calls.count(path)>1 else head
+                    return {"state":"open","head":{"sha":sha,"repo":{"full_name":repo}},
+                            "base":{"repo":{"full_name":repo}}}
+                if path.startswith("actions/runs?"):
+                    return {"total_count":1,"workflow_runs":[{
+                        "id":88,"run_attempt":2,"status":"completed","conclusion":"cancelled",
+                        "path":".github/workflows/s19-mutation.yml@main","head_sha":head,
+                        "created_at":"2026-11-30T00:00:00Z","pull_requests":[{"number":49}]
+                    }]}
+                self.fail("unexpected API path: "+path)
+            def fetch(repository,path):
+                self.fail("cancelled observation must not fetch: "+path)
+            if moved:
+                with self.assertRaisesRegex(ValueError,"PR moved"):
+                    get_observation(get,fetch)
+            else:
+                result=get_observation(get,fetch)
+                self.assertEqual(result["status"],"REVIEW_REQUIRED")
+                self.assertEqual(result["run_id"],88)
+            self.assertEqual(len(calls),3)
