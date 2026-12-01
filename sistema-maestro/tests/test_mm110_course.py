@@ -50,6 +50,14 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(state["M3"]["access"],"LOCKED")
         self.req("/api/f14/start",{},403)
         self.req("/api/f14/exam-start",{},403)
+        self.assertEqual(state["M4"]["access"],"LOCKED")
+        self.req("/api/f22/start",{},403)
+        a=self.req("/api/f22/tutor-start",{"stage":"A"})
+        self.assertEqual(self.req("/api/mm110/status")["resume"],"/m4-f22")
+        self.req("/api/f14/progress",expected=403)
+        from test_mm110_m4_f22 import answer as interval_answer
+        sol,reason=interval_answer(a)
+        self.assertFalse(self.req("/api/f22/submit",{"attempt_id":a["attempt_id"],"solution":sol,"reason":reason})["eligible_evidence"])
         # Voluntary tutor is available but cannot advance M1/M2 routes.
         r=self.req("/api/m1/assess",{"item_id":"m1-f03-a-1","answer":"5x^2","reason_choice":0})
         self.assertFalse(r["eligible_evidence"])
@@ -167,6 +175,20 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(self.req("/api/mm110/status")["modules"]["M3"]["completed"],8)
         self.assertEqual(self.req("/api/mm110/status",opener=other)["modules"]["M3"]["access"],"LOCKED")
         self.assertEqual([token],[c.value for c in self.jar])
+        self.assertEqual(self.req("/api/mm110/status")["modules"]["M4"]["access"],"AVAILABLE")
+        for _ in range(5):
+            a=self.req("/api/f22/start",{})
+            self.assertEqual(self.req("/api/mm110/status")["resume"],"/m4-f22")
+            self.req("/api/f21/progress",expected=403)
+            sol,reason=interval_answer(a)
+            self.assertTrue(self.req("/api/f22/submit",{"attempt_id":a["attempt_id"],"solution":sol,"reason":reason})["accepted"])
+        state=self.req("/api/mm110/status")["modules"]["M4"]
+        self.assertEqual((state["completed"],state["maximum"]),(1,7))
+        a=self.req("/api/f22/exam-start",{})
+        sol,reason=interval_answer(a)
+        self.assertEqual(self.req("/api/f22/submit",{"attempt_id":a["attempt_id"],"solution":sol,"reason":reason}),{"status":"RECORDED"})
+        self.req("/api/f14/progress",expected=403)
+        self.assertTrue(self.req("/api/f22/exam-finish",{"attempt_id":a["attempt_id"]})["accepted"])
     def test_exam_barrier(self):
         self.req("/api/mm110/session",{},201)
         # Existing F01 exam is started by actual HTTP route.
