@@ -42,6 +42,9 @@ class M9Browser(unittest.TestCase):
                         elif n==63:
                             page.locator("#v").select_option("-1")
                             expect(page.locator("#lab-result")).to_contain_text("(−∞,1)")
+                            expect(page.locator("#domain-visual")).to_be_visible()
+                            expect(page.locator('#domain-marks circle[data-boundary="open"]')).to_have_attribute("fill","#fff")
+                            expect(page.locator("#domain-desc")).to_have_text("x menor que 1; extremo abierto.")
                         elif n==64:
                             page.locator("#v").focus();page.keyboard.press("Home")
                             page.locator("#k").focus();page.keyboard.press("Home")
@@ -56,9 +59,12 @@ class M9Browser(unittest.TestCase):
                             page.locator("#k").focus();page.keyboard.press("End")
                             expect(page.locator("#marks circle")).to_have_count(2)
                         elif n==67:
+                            expect(page.locator("#representation-values tr").filter(has_text="Tiempo recuperado")).to_contain_text("12 h")
                             page.locator("#case").select_option("1")
                             page.locator("#u").focus();page.keyboard.press("ArrowLeft")
                             expect(page.locator("#lab-result")).to_contain_text("fuera del conjunto discreto")
+                            page.locator("#target").focus();page.keyboard.press("ArrowRight")
+                            expect(page.locator("#representation-values tr").filter(has_text="Tiempo recuperado")).to_contain_text("fuera del dominio")
                             page.locator("#case").select_option("3")
                             expect(page.locator("#representation-values")).to_contain_text("e^")
                         expect(page.locator("#lab-result")).not_to_have_text(before)
