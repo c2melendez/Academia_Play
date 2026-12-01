@@ -19,6 +19,7 @@ from mm110_m2_f08_http import Handler as M2Handler, PAGE, CUMULATIVE_PAGE
 from mm110_m2_f08 import Store as M2Store, POOLS
 from mm110_pilot_page import render_pilot_page
 from mm110_prerequisite_support import recovery_plan
+from mm110_direct_probes import Store as DirectProbeStore
 from mm110_m3_f14 import Store as M3Store
 from mm110_m3_f14_http import Handler as M3Handler
 from mm110_m3_cumulative import Cumulative
@@ -52,6 +53,7 @@ REVISION="mm110-local-course-access-r1"
 class Course:
     def __init__(self,path):
         self.f01=F01Store(path)
+        self.direct_probes=DirectProbeStore(path)
         self.m1=M1Store(path)
         self.m2=M2Store(path)
         self.m3=M3Store(path)
@@ -251,7 +253,7 @@ class Course:
                 "fully_observed_families":sum(bool(d["required"]) and set(d["required"])<=set(d["observed"]) for d in known),
                 "exhausted":sum(len(d.get("exhausted",[])) for d in known)}
         options=self.f01.foundation_recovery_options(learner)
-        result["prerequisite_support"]=recovery_plan({**m0,**m1,**m2,**m3,**m4,**m5,**m6,**m7,**m8,**m9},options)
+        result["prerequisite_support"]=recovery_plan({**m0,**m1,**m2,**m3,**m4,**m5,**m6,**m7,**m8,**m9},options,self.direct_probes.report(learner))
         return result
 
     def permitted(self,learner,module,path):
@@ -349,7 +351,12 @@ class Handler(M2Handler,F01Handler):
     def do_GET(self):
         if not self.host_ok():return self.send_data(403,{"error":"host"})
         if self.path=="/":return self.send_data(200,HUB.read_bytes(),"text/html")
+        if self.path=="/diagnostico":return self.send_data(200,HUB.with_name("mm110_direct_probes.html").read_bytes(),"text/html")
         learner=self.learner()
+        if self.path=="/api/mm110/probes":
+            if not learner:return self.send_data(401,{"error":"session required"})
+            if self.server.course.active_module(learner):return self.send_data(403,{"error":"active module boundary"})
+            return self.send_data(200,self.server.course.direct_probes.report(learner))
         if self.path=="/api/mm110/status":
             return self.send_data(200,self.server.course.status(learner)) if learner else self.send_data(401,{"error":"session required"})
         module=self._module()
@@ -382,11 +389,37 @@ class Handler(M2Handler,F01Handler):
         token=self.server.course.m2.create_token()
         return self.send_data(201,{"status":"session active"},token=token) if token else self.send_data(503,{"error":"session limit"})
 
+    def _direct_probe(self):
+        learner=self.learner()
+        if not learner:return self.send_data(401,{"error":"session required"})
+        course=self.server.course
+        if course.active_module(learner):return self.send_data(403,{"error":"active module boundary"})
+        if self.headers.get_content_type()!="application/json":return self.send_data(415,{"error":"JSON required"})
+        try:
+            lengths=self.headers.get_all("Content-Length",[])
+            if len(lengths)!=1 or self.headers.get("Transfer-Encoding") is not None:raise ValueError("framing")
+            n=int(lengths[0])
+            if not 0<n<=4096:raise ValueError("length")
+            raw=self.rfile.read(n)
+            if len(raw)!=n:raise ValueError("body")
+            data=json.loads(raw)
+            if not isinstance(data,dict):raise ValueError("object")
+            if self.path.endswith("/start") and set(data)=={"group"}:
+                result=course.direct_probes.start(learner,data["group"])
+            elif self.path.endswith("/submit") and set(data)=={"attempt_id","answer","reason"}:
+                result=course.direct_probes.submit(learner,data["attempt_id"],data["answer"],data["reason"])
+            else:raise ValueError("request")
+        except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
+            return self.send_data(400,{"error":"invalid or unavailable diagnostic request"})
+        return self.send_data(200,result)
+
     def do_POST(self):
         origin="http://127.0.0.1:"+str(self.server.server_port)
         if not self.host_ok() or self.headers.get_all("Origin",[])!=[origin]:
             return self.send_data(403,{"error":"origin"})
         if self.path in SESSION_PATHS:return self._session()
+        if self.path in ("/api/mm110/probes/start","/api/mm110/probes/submit"):
+            return self._direct_probe()
         module=self._module()
         if not module or not self.path.startswith("/api/"):return self.send_data(404,{"error":"not found"})
         learner=self.learner()

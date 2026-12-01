@@ -9,7 +9,14 @@ SPEC=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_PREREQUIS
 TARGETS=SPEC["targets"]
 MODULES={t["target"]:t["module_id"] for t in TARGETS}
 
-def recommendation(edge,views,foundation_options):
+def recommendation(edge,views,foundation_options,probes=None):
+    if edge.get("probe_group"):
+        group=edge["probe_group"]
+        report=(probes or {}).get(group)
+        state=report["state"] if report else "DIRECT_EVIDENCE_UNAVAILABLE"
+        action="NONE" if state=="OBSERVED" else "DIRECT_PROBE" if state in ("NOT_OBSERVED","REVIEW_AFTER_ATTEMPT") else "REVIEW_ONLY"
+        return {**edge,"state":state,"action":action,"href":None if action=="NONE" else "/diagnostico#"+group,
+                "components":report["components"] if report else []}
     source,skill=edge["source"],edge["skill"]
     view=views.get(source,{})
     c=view.get("coverage",view.get("subskill_coverage",{}))
@@ -45,7 +52,7 @@ def recommendation(edge,views,foundation_options):
                 href+=("/" if int(source[1:])<8 else "#")+quote(skill,safe="")
     return {**edge,"state":state,"action":action,"href":href if action!="NONE" else None}
 
-def recovery_plan(views,foundation_options):
+def recovery_plan(views,foundation_options,probes=None):
     return {"scope":SPEC["scope"],"authority":"ADVISORY_ONLY",
-            "targets":[{"target":t["target"],"module_id":t["module_id"],"title":t["title"],"supports":[recommendation(e,views,foundation_options)
+            "targets":[{"target":t["target"],"module_id":t["module_id"],"title":t["title"],"supports":[recommendation(e,views,foundation_options,probes)
                        for e in t["supports"]]} for t in TARGETS]}

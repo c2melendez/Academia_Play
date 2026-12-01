@@ -33,6 +33,34 @@ class CourseTests(unittest.TestCase):
         except HTTPError as exc:
             self.assertEqual(exc.code,expected)
             return json.loads(exc.read())
+    def test_direct_probes_before_route_without_access_or_mastery_credit(self):
+        self.req("/api/mm110/probes",expected=401)
+        self.req("/api/mm110/session",{},201)
+        before=self.req("/api/mm110/status")["modules"]
+        a=self.req("/api/mm110/probes/start",{"group":"F30"})
+        self.assertNotIn("args",a)
+        reason=a["choices"].index("El cuadrado de la hipotenusa es la suma de los cuadrados de los catetos.")
+        bad=self.req("/api/mm110/probes/submit",{"attempt_id":a["attempt_id"],"answer":"7","reason":reason})
+        self.assertFalse(bad["accepted"])
+        self.assertEqual("REVIEW_AFTER_ATTEMPT",self.req("/api/mm110/probes")["F30"]["state"])
+        b=self.req("/api/mm110/probes/start",{"group":"F30"})
+        self.assertNotEqual(a["id"],b["id"])
+        reason=b["choices"].index("El cuadrado de la hipotenusa es la suma de los cuadrados de los catetos.")
+        other=build_opener(HTTPCookieProcessor(CookieJar()))
+        self.req("/api/mm110/session",{},201,other)
+        self.req("/api/mm110/probes/submit",{"attempt_id":b["attempt_id"],"answer":"13","reason":reason},400,other)
+        good=self.req("/api/mm110/probes/submit",{"attempt_id":b["attempt_id"],"answer":"13","reason":reason})
+        self.assertTrue(good["accepted"]);self.assertFalse(good["eligible_evidence"])
+        status=self.req("/api/mm110/status")
+        self.assertEqual(before,status["modules"])
+        edge=next(e for t in status["prerequisite_support"]["targets"] if t["target"]=="F30" for e in t["supports"] if e.get("probe_group"))
+        self.assertEqual("OBSERVED",edge["state"])
+        self.assertEqual("NOT_OBSERVED",self.req("/api/mm110/probes",opener=other)["F30"]["state"])
+        self.req("/api/f08/tutor-start",{"stage":"A"})
+        self.req("/api/mm110/probes",expected=403)
+        self.req("/api/mm110/probes/start",{"group":"F30"},403)
+        self.req("/api/mm110/probes/submit",{"attempt_id":b["attempt_id"],"answer":"13","reason":reason},403)
+
     def test_support_first_exposure_recovery_and_active_boundary(self):
         self.req("/api/mm110/session",{},201)
         def support(target,skill,opener=None):

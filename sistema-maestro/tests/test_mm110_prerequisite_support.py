@@ -23,8 +23,12 @@ class PrerequisiteSupport(unittest.TestCase):
             self.assertEqual(209,sum(len(t["supports"]) for t in targets))
             for t in targets:
                 for e in t["supports"]:
-                    if e["skill"] is None:self.assertEqual("DIRECT_EVIDENCE_UNAVAILABLE",e["state"])
-                    else:self.assertEqual("NOT_OBSERVED",e["state"],e)
+                    self.assertEqual("NOT_OBSERVED",e["state"],e)
+                    if e["skill"] is None:
+                        self.assertEqual("DIRECT_PROBE",e["action"])
+                        self.assertEqual("/diagnostico#"+t["target"],e["href"])
+                        self.assertTrue(e["components"])
+            self.assertEqual(21,sum(bool(e.get("probe_group")) for t in targets for e in t["supports"]))
             self.assertEqual("ADVISORY_ONLY",status["prerequisite_support"]["authority"])
     def test_pure_projection_state_priority_and_directed_links(self):
         def view(required,observed=(),review=(),exhausted=(),status="EVIDENCE_COLLECTED"):
