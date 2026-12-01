@@ -237,10 +237,10 @@
       "choices": [
         "La raíz es x=1",
         "D=36",
-        "El mínimo del cuadrado completado es positivo"
+        "El polinomio (x−1)^2+9 es estrictamente positivo para todo real"
       ],
       "correct_reason": 2,
-      "feedback": "(x−1)^2=−9, imposible en R."
+      "feedback": "El polinomio tiene mínimo 9, por lo que no se anula; (x−1)^2=−9 es imposible en R."
     },
     {
       "id": "m3-f16-e-1",

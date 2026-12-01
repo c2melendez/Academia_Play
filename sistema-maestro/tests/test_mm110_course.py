@@ -96,6 +96,8 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(state["M2"]["completed"],6)
         self.assertEqual(state["M3"]["access"],"AVAILABLE")
         self.assertEqual(state["M3"]["completed"],0)
+        self.req("/api/f15/start",{},403)
+        self.req("/api/f16/start",{},403)
         from test_mm110_m3_f14 import FIXTURES
         from mm110_m3_f14 import INDEX
         for _ in range(5):
@@ -106,6 +108,18 @@ class CourseTests(unittest.TestCase):
             reason=a["choices"].index(INDEX[a["id"]]["choices"][k])
             self.assertTrue(self.req("/api/f14/submit",{"attempt_id":a["attempt_id"],"step":step,"solution":solution,"reason":reason})["accepted"])
         self.assertEqual(self.req("/api/mm110/status")["modules"]["M3"]["completed"],1)
+        self.req("/api/f16/start",{},403)
+        from test_mm110_m3_f15_f16 import FIXTURES as QUADRATIC_FIXTURES
+        from mm110_m3_f14 import ALL_INDEX
+        for f,n in (("f15",2),("f16",3)):
+            for _ in range(5):
+                a=self.req("/api/"+f+"/start",{})
+                self.assertEqual(self.req("/api/mm110/status")["resume"],"/m3-"+f)
+                self.req("/api/f14/progress",expected=403)
+                step,solution,k=QUADRATIC_FIXTURES[a["id"]]
+                reason=a["choices"].index(ALL_INDEX[a["id"]]["choices"][k])
+                self.assertTrue(self.req("/api/"+f+"/submit",{"attempt_id":a["attempt_id"],"step":step,"solution":solution,"reason":reason})["accepted"])
+            self.assertEqual(self.req("/api/mm110/status")["modules"]["M3"]["completed"],n)
         self.assertEqual(self.req("/api/mm110/status",opener=other)["modules"]["M3"]["access"],"LOCKED")
         self.assertEqual([token],[c.value for c in self.jar])
     def test_exam_barrier(self):
