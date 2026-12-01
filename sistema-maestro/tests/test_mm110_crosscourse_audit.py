@@ -19,7 +19,7 @@ from mm110_m6_assess import POOLS as M6
 from mm110_m7_assess import POOLS as M7
 from mm110_m8_assess import POOLS as M8
 from mm110_m9_assess import POOLS as M9
-META={"id","stage","slot","family","subskill","prompt","choices","correct_reason","expected","feedback","explanation","reasoning_prompt","coverage_only"}
+META={"retired_from_new_attempts","id","stage","slot","family","subskill","prompt","choices","correct_reason","expected","feedback","explanation","reasoning_prompt","coverage_only"}
 def normalize(x):
     if isinstance(x,str):return "".join(x.split()).replace("−","-")
     if isinstance(x,list):return [normalize(a) for a in x]
@@ -75,3 +75,42 @@ class CrossCourseAudit(unittest.TestCase):
             report[module]={"items":len(pool),"literal_collision_groups":len(collisions),"registered_skills":len(skills),"under_two_literal_variants":under}
         across=[a for a in cross.values() if len({i[0] for i in a})>1]
         print("MM110_LITERAL_AUDIT",json.dumps({"modules":report,"cross_module_collision_groups":across},ensure_ascii=False),flush=True)
+
+class ExactStimulusAudit(unittest.TestCase):
+    def test_exact_signature_preserves_domain_and_task(self):
+        from mm110_semantic_screen import rational_key,signature
+        self.assertEqual(rational_key("(x^2-9)/(x-3)"),rational_key("(x+3)*(x-3)/(x-3)"))
+        self.assertNotEqual(rational_key("(x^2-9)/(x-3)"),rational_key("x+3"))
+        self.assertNotEqual(rational_key("x/x"),rational_key("(x-1)/(x-1)"))
+        self.assertEqual(rational_key("2/(2x-2)"),rational_key("1/(x-1)"))
+        self.assertEqual(rational_key("x^-2"),rational_key("1/x^2"))
+        self.assertEqual(rational_key("(x+1)^2"),rational_key("x^2+2x+1"))
+        self.assertNotEqual(signature("M1",{"id":"m1-f02-a","operation":"degree","arguments":["x+1"]}),
+                            signature("M1",{"id":"m1-f02-a","operation":"coefficient","arguments":["x+1",1]}))
+        for op in ("distance","slope"):
+            self.assertNotEqual(signature("M5",{"id":"m5-f30-a","operation":op,"stimulus":"1,2|3,4"}),
+                                signature("M5",{"id":"m5-f30-b","operation":op,"stimulus":"3,4|1,2"}))
+        self.assertEqual(signature("M5",{"id":"m5-f31-a","operation":"midpoint","stimulus":"1,2|3,4"}),
+                         signature("M5",{"id":"m5-f31-b","operation":"midpoint","stimulus":"3,4|1,2"}))
+
+    def test_whole_course_exact_screen_and_repaired_exposure(self):
+        from mm110_semantic_screen import screen
+        result=screen(banks())
+        rows=result["modules"]
+        self.assertEqual(1173,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1171,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(2,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(1171,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(201,rows["M1"]["registered"])
+        self.assertEqual(199,rows["M1"]["normalized"])
+        old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
+        new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
+        candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
+        self.assertFalse((old|new)&candidates)
+        # All M1 zero-degree stimuli are intentionally different procedures:
+        # monomial cancellation, subtract equal binomials, and expand identity.
+        # Review candidate, not a general semantic PASS.
+        zero={"m1-f02-e-6","m1-f02-reserve-c1-2","m1-f02-reserve-c1-4"}
+        self.assertTrue(any(zero <= {i["id"] for i in g} for g in result["cross_role_candidates"]))
+        print("MM110_EXACT_STIMULUS_SCREEN",json.dumps(result,ensure_ascii=False),flush=True)

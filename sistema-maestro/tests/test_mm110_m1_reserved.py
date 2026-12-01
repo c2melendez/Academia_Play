@@ -19,6 +19,8 @@ FIXTURES = {
 }
 
 RECOVERY_FIXTURES = {
+    "m1-f02-reserve-c1-8": ("no","sí",0),
+    "m1-f02-reserve-t-8": ("no","sí",0),
     "m1-f02-reserve-c1-7": ("no","sí",0),
     "m1-f02-reserve-t-7": ("no","sí",0),
     "m1-f02-reserve-t-6": ("no","sí",0),
@@ -86,11 +88,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),100)
-        self.assertEqual(len(RESERVED_INDEX),100)
+        self.assertEqual(len(RESERVED),102)
+        self.assertEqual(len(RESERVED_INDEX),102)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":7,"C2":4,"T":7},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":7,"C2":4,"T":4},"F06":{"C1":10,"C2":6,"T":8},"F07":{"C1":8,"C2":4,"T":10}}[family])
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":8,"C2":4,"T":8},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":7,"C2":4,"T":4},"F06":{"C1":10,"C2":6,"T":8},"F07":{"C1":8,"C2":4,"T":10}}[family])
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -138,7 +140,7 @@ class ReservedTests(unittest.TestCase):
         trace = [
             ("m1-f02-b-class-rational",["m1-f02-reserve-c1-6","m1-f02-reserve-t-3","m1-f02-e-v5"],"direct"),
             ("m1-f02-b-class-negative",["m1-f02-reserve-c1-5","m1-f02-reserve-t-6","m1-f02-e-v6"],"direct negative exponent"),
-            ("m1-f02-b-class-hole",["m1-f02-reserve-c1-7","m1-f02-reserve-t-7","m1-f02-e-v7"],"direct removable-hole classification and domain preservation"),
+            ("m1-f02-b-class-hole",["m1-f02-reserve-c1-8","m1-f02-reserve-t-7","m1-f02-e-v7"],"direct removable-hole classification and domain preservation"),
             ("m1-f07-c-remainder-value",["m1-f07-reserve-c1-4","m1-f07-reserve-t-7","m1-f07-e-v2"],"direct"),
             ("m1-f07-c-factor-zero",["m1-f07-reserve-c1-7","m1-f07-reserve-t-6","m1-f07-e-v4"],"direct"),
             ("m1-f07-c-factor-nonzero",["m1-f07-reserve-c1-8","m1-f07-reserve-t-10","m1-f07-e-v6"],"direct nonfactor decision"),
@@ -167,9 +169,25 @@ class ReservedTests(unittest.TestCase):
                 self.assertEqual(len({(i["operation"],str(i["arguments"])) for i in rows}),4)
                 self.assertTrue(limitation)
 
+    def test_reused_stimuli_retired_from_new_attempts_without_deleting_history(self):
+        from mm110_m1_store import active_reserved, Store, _RESERVED_SUBSKILL
+        old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
+        new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
+        active={i["id"] for i in active_reserved("F02")}
+        self.assertFalse(old & active)
+        self.assertTrue(new <= active)
+        self.assertTrue(old <= set(RESERVED_INDEX))
+        self.assertEqual(18,len(active))
+        self.assertEqual({_RESERVED_SUBSKILL[x] for x in old},{_RESERVED_SUBSKILL[x] for x in new})
+        fresh={i["id"] for i in Store._coverage_candidates({},"F02")}
+        self.assertTrue(new <= fresh)
+        self.assertFalse(old & fresh)
+        for item in old | new:
+            self.assertTrue(assess_reserved(item,"no",0)["eligible_evidence"])
+
     def test_each_registered_subskill_has_two_unseen_variants(self):
         from mm110_m1_store import _RESERVED_SUBSKILL
-        counts=Counter((i["family"],_RESERVED_SUBSKILL[i["id"]]) for i in RESERVED)
+        counts=Counter((i["family"],_RESERVED_SUBSKILL[i["id"]]) for i in RESERVED if not i.get("retired_from_new_attempts"))
         self.assertEqual(len(counts),40)
         self.assertGreaterEqual(min(counts.values()),2)
         self.assertEqual(len({(i["operation"],str(i["arguments"])) for i in RESERVED}),len(RESERVED))

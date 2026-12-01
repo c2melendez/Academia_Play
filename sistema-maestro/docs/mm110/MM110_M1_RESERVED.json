@@ -1762,7 +1762,8 @@
         "El numerador es positivo."
       ],
       "correct_reason": 0,
-      "explanation": "La singularidad en x=7 impide la equivalencia global con un polinomio."
+      "explanation": "La singularidad en x=7 impide la equivalencia global con un polinomio.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m1-f02-reserve-c1-6",
@@ -2144,7 +2145,8 @@
         "La diferencia de cuadrados obliga a excluir x=−7."
       ],
       "correct_reason": 0,
-      "explanation": "x²−49=(x−7)(x+7). El cociente vale x+7 si x≠7; la expresión original tiene un hueco y no define una función polinómica en R."
+      "explanation": "x²−49=(x−7)(x+7). El cociente vale x+7 si x≠7; la expresión original tiene un hueco y no define una función polinómica en R.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m1-f02-reserve-t-7",
@@ -2165,6 +2167,46 @@
       ],
       "correct_reason": 0,
       "explanation": "2x(x+5)/(x+5)=2x solo si x≠−5. Una extensión a −5 cambia el dominio original; no se autoriza por cancelación."
+    },
+    {
+      "id": "m1-f02-reserve-c1-8",
+      "family": "F02",
+      "slot": "C1",
+      "stage": "C",
+      "operation": "classification",
+      "arguments": [
+        "(9x^2-121)/(3x-11)"
+      ],
+      "expected": "no",
+      "prompt": "¿(9x²−121)/(3x−11) representa una función polinómica definida en todos los reales? Responde sí o no.",
+      "reasoning_prompt": "¿Qué ocurre al factorizar y cancelar?",
+      "choices": [
+        "La regla reducida 3x+11 conserva la exclusión x=11/3.",
+        "La cancelación restaura todo el dominio real.",
+        "Se excluye únicamente x=−11/3."
+      ],
+      "correct_reason": 0,
+      "explanation": "9x²−121=(3x−11)(3x+11); el cociente es 3x+11 solo si x≠11/3."
+    },
+    {
+      "id": "m1-f02-reserve-t-8",
+      "family": "F02",
+      "slot": "T",
+      "stage": "T",
+      "operation": "classification",
+      "arguments": [
+        "1/(7x+19)"
+      ],
+      "expected": "no",
+      "prompt": "Un modelo de sensibilidad utiliza 1/(7x+19). ¿Puede ser una función polinómica definida para todo x real? Responde sí o no.",
+      "reasoning_prompt": "¿Qué restricción impone el denominador original?",
+      "choices": [
+        "Se excluye x=−19/7; la función polinómica sobre R no tiene esa exclusión.",
+        "Se excluye x=19/7.",
+        "Todo denominador lineal define una función polinómica."
+      ],
+      "correct_reason": 0,
+      "explanation": "7x+19=0 cuando x=−19/7; el dominio original no es todo R."
     }
   ]
 }

@@ -4244,6 +4244,20 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f02-e-v7"
+        },
+        {
+          "variant_id": "m1-f02-reserve-c1-8-variant",
+          "family": "grado",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m1-f02-reserve-c1-8"
+        },
+        {
+          "variant_id": "m1-f02-reserve-t-8-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f02-reserve-t-8"
         }
       ],
       "mode_item_ids": {
@@ -4275,7 +4289,9 @@
           "m1-f02-reserve-c1-6",
           "m1-f02-reserve-t-6",
           "m1-f02-reserve-c1-7",
-          "m1-f02-reserve-t-7"
+          "m1-f02-reserve-t-7",
+          "m1-f02-reserve-c1-8",
+          "m1-f02-reserve-t-8"
         ],
         "practice_tutor": [
           "m1-f02-a-1",

@@ -25,6 +25,8 @@ _VARIANTS={v["item_id"]:v for a in _MANIFEST["activities"] for v in a["variants"
 
 # Diagnostic coverage of the reserved bank; never a new mastery rule.
 _RESERVED_SUBSKILL = {
+    "m1-f02-reserve-c1-8": "Hueco removible y dominio original",
+    "m1-f02-reserve-t-8": "Restricción del dominio",
     "m1-f02-reserve-c1-7": "Hueco removible y dominio original",
     "m1-f02-reserve-t-7": "Hueco removible y dominio original",
     "m1-f02-reserve-c1-1": "Grado tras reducción",
@@ -127,8 +129,13 @@ _RESERVED_SUBSKILL = {
     "m1-f05-reserve-c1-7": "Corrección de identidad falsa",
 }
 
+def active_reserved(family):
+    """Keep historical IDs resolvable, but never issue retired stimuli anew."""
+    return [i for i in RESERVED if i['family']==family and not i.get('retired_from_new_attempts',False)]
+
+
 def reserved_subskill_coverage(records,family):
-    required={_RESERVED_SUBSKILL[i["id"]] for i in RESERVED if i["family"]==family}
+    required={_RESERVED_SUBSKILL[i["id"]] for i in active_reserved(family)}
     observed=set()
     review=set()
     for a in records.values():
@@ -382,7 +389,7 @@ class Store:
     def _coverage_candidates(records,family):
         missing=set(reserved_subskill_coverage(records,family)["not_observed"])
         used={a["item"] for a in records.values()}
-        return [i for i in RESERVED if i["family"]==family and i["id"] not in used
+        return [i for i in active_reserved(family) if i["id"] not in used
                 and _RESERVED_SUBSKILL[i["id"]] in missing]
 
     @staticmethod
@@ -390,7 +397,7 @@ class Store:
         if family not in FAMILIES:
             raise ValueError("unknown family")
         records=s.get("reserved_attempts",{})
-        pool=[i for i in RESERVED if i["family"]==family]
+        pool=active_reserved(family)
         used={a["item"] for a in records.values()}
         credited={RESERVED_INDEX[a["item"]]["slot"] for a in records.values()
                   if a["item"] in RESERVED_INDEX and RESERVED_INDEX[a["item"]]["family"]==family
@@ -445,7 +452,7 @@ class Store:
             if view["status"]!="IN_PROGRESS":
                 raise ValueError("reserved slot complete or exhausted")
             used={a["item"] for a in records.values()}
-            item=next(i for i in RESERVED if i["family"]==family and i["slot"]==view["slot"] and i["id"] not in used)
+            item=next(i for i in active_reserved(family) if i["slot"]==view["slot"] and i["id"] not in used)
             key=uuid4().hex
             order=list(range(3))
             secrets.SystemRandom().shuffle(order)
