@@ -463,12 +463,106 @@ FIXTURES.update({
     "withdrawal": "23"
   }
 })
+FIXTURES.update({
+  "F44": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "8",
+      "0",
+      "-10",
+      "[-10,8]"
+    ],
+    "withdrawal": "12"
+  },
+  "F45": {
+    "prediction": "-1",
+    "rows": [
+      "5",
+      "-3",
+      "1",
+      "-1",
+      "4"
+    ],
+    "withdrawal": "7"
+  },
+  "F46": {
+    "prediction": "2",
+    "rows": [
+      "-2",
+      "2",
+      "3",
+      "1",
+      "-18",
+      "[-2,-2] union [3,3]"
+    ],
+    "withdrawal": "3"
+  },
+  "F47": {
+    "prediction": "1",
+    "rows": [
+      "-1",
+      "1",
+      "-1",
+      "1",
+      "(-3,1) union (4,inf)"
+    ],
+    "withdrawal": "(-inf,-1) union (-1,2)"
+  },
+  "F48": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "-3/2",
+      "4",
+      "-1",
+      "(-inf,2) union (2,4) union (4,inf)"
+    ],
+    "withdrawal": "(-inf,-3) union (-3,1) union (1,inf)"
+  },
+  "F49": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "1",
+      "-5",
+      "9",
+      "-1",
+      "1"
+    ],
+    "withdrawal": "3/2"
+  },
+  "F50": {
+    "prediction": "-2",
+    "rows": [
+      "-2",
+      "2",
+      "1",
+      "-1",
+      "-3",
+      "5",
+      "(-inf,-2) union (2,inf)"
+    ],
+    "withdrawal": "(-inf,-3) union (1,inf)"
+  },
+  "F51": {
+    "prediction": "6",
+    "rows": [
+      "6",
+      "12",
+      "72",
+      "64",
+      "(0,12)"
+    ],
+    "withdrawal": "200"
+  }
+})
 class GuidedBridges(unittest.TestCase):
     def test_exact_contracts_and_design_anchors(self):
         trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
         rows={f["objective_id"]:f for f in trace["families"]}
         self.assertEqual(set(FIXTURES),set(GROUPS))
-        self.assertEqual(43,len(GROUPS))
+        self.assertEqual(51,len(GROUPS))
         for f,g in GROUPS.items():
             with self.subTest(f=f):
                 k=FIXTURES[f]
@@ -521,6 +615,16 @@ class GuidedBridges(unittest.TestCase):
         self.assertFalse(check("-7",GROUPS["F42"]["rows"][0]["expr"]))
         self.assertFalse(check("20",GROUPS["F43"]["withdrawal"]["expr"]))
         self.assertFalse(check("[0,3]",GROUPS["F43"]["rows"][5]["expr"]))
+
+    def test_polynomial_rational_exclusions_and_extrema(self):
+        self.assertFalse(check("1",GROUPS["F44"]["withdrawal"]["expr"]))
+        self.assertFalse(check("8",GROUPS["F45"]["withdrawal"]["expr"]))
+        self.assertFalse(check("1",GROUPS["F46"]["rows"][1]["expr"]))
+        self.assertFalse(check("[-3,1] union (4,inf)",GROUPS["F47"]["rows"][4]["expr"]))
+        self.assertFalse(check("(-inf,4) union (4,inf)",GROUPS["F48"]["rows"][4]["expr"]))
+        self.assertFalse(check("2/3",GROUPS["F49"]["withdrawal"]["expr"]))
+        self.assertFalse(check("(-inf,-2) union [2,inf)",GROUPS["F50"]["rows"][6]["expr"]))
+        self.assertFalse(check("[0,12]",GROUPS["F51"]["rows"][4]["expr"]))
 
     def test_all_phases_and_persistence(self):
         with tempfile.TemporaryDirectory() as tmp:

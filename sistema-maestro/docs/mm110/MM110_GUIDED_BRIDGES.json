@@ -3587,6 +3587,678 @@
         "feedback": "Solo la segunda condición incluye 4; 15+2·4=23, no 20."
       },
       "route": "/m6-f43"
+    },
+    {
+      "family": "F44",
+      "title": "Vértice y máximo alcanzado",
+      "objective": "mm110-f44",
+      "anchor": {
+        "line": 16,
+        "text": "| F44 Cuadráticas: vértice, eje, rango, ceros y optimización acotada | Completar cuadrado M1/M3 → coordenadas y transformaciones M6 | Variar a,h,k con vértice y puntos enlazados | Confundir abscisa del vértice con extremo, discriminante cero con dos ceros | Hallar vértice, rango y máximos/mínimos en intervalo, evaluar fronteras |"
+      },
+      "stimulus": "p(x)=-2(x−1)²+8, -1≤x≤4. Construye el vértice, los valores de frontera y el rango.",
+      "prediction": {
+        "prompt": "Abscisa del vértice",
+        "expr": 1
+      },
+      "organizer": "Construcción polinómica y racional",
+      "visual": "poly-rational",
+      "rows": [
+        {
+          "label": "Abscisa del vértice",
+          "expr": 1
+        },
+        {
+          "label": "Ordenada del vértice",
+          "expr": 8
+        },
+        {
+          "label": "p(-1)",
+          "expr": [
+            "+",
+            [
+              "*",
+              -2,
+              [
+                "pow",
+                -2,
+                2
+              ]
+            ],
+            8
+          ]
+        },
+        {
+          "label": "p(4)",
+          "expr": [
+            "+",
+            [
+              "*",
+              -2,
+              [
+                "pow",
+                3,
+                2
+              ]
+            ],
+            8
+          ]
+        },
+        {
+          "label": "Rango acotado",
+          "expr": [
+            "interval",
+            "[-10,8]"
+          ]
+        }
+      ],
+      "choices": [
+        "El vértice da el máximo porque a<0; el mínimo se obtiene comparando las fronteras.",
+        "El máximo es la abscisa del vértice.",
+        "El rango de toda parábola acotada es R."
+      ],
+      "explanation": "El máximo es 8 y el mínimo -10; ambos se alcanzan.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: máximo de (x+2)²+3 para -4≤x≤1.",
+        "expr": [
+          "+",
+          [
+            "pow",
+            3,
+            2
+          ],
+          3
+        ],
+        "feedback": "El vértice da el mínimo; las fronteras dan 7 y 12."
+      },
+      "route": "/m7-f44"
+    },
+    {
+      "family": "F45",
+      "title": "Término dominante y extremos",
+      "objective": "mm110-f45",
+      "anchor": {
+        "line": 17,
+        "text": "| F45 Grado y conducta final | Potencias y signo → término dominante | Variar grado/paridad y signo, ampliar ventana | No inferir asíntota de ventana ni grado exacto de número de giros | Deducir dirección de extremos y cota de giros n−1, no igualdad |"
+      },
+      "stimulus": "p(x)=-3x⁵+2x²+1. Usa -1 para conducta hacia -∞ y 1 para +∞.",
+      "prediction": {
+        "prompt": "Signo hacia la derecha",
+        "expr": [
+          "sgn",
+          -3
+        ]
+      },
+      "organizer": "Construcción polinómica y racional",
+      "visual": "poly-rational",
+      "rows": [
+        {
+          "label": "Grado",
+          "expr": 5
+        },
+        {
+          "label": "Coeficiente dominante",
+          "expr": -3
+        },
+        {
+          "label": "Signo a la izquierda",
+          "expr": [
+            "sgn",
+            [
+              "*",
+              -3,
+              [
+                "pow",
+                -1,
+                5
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Signo a la derecha",
+          "expr": [
+            "sgn",
+            -3
+          ]
+        },
+        {
+          "label": "Cota máxima de giros",
+          "expr": [
+            "-",
+            5,
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "El término dominante impar y negativo sube a la izquierda y baja a la derecha; n−1 es solo una cota de giros.",
+        "El término constante determina ambos extremos.",
+        "Todo polinomio de grado 5 tiene exactamente cuatro giros."
+      ],
+      "explanation": "La conducta final depende de -3x⁵; el número exacto de giros no se deduce del grado.",
+      "withdrawal": {
+        "prompt": "Sin esquema: máximo número de giros de 4x⁸−x+2.",
+        "expr": [
+          "-",
+          8,
+          1
+        ],
+        "feedback": "La cota es n−1=7."
+      },
+      "route": "/m7-f45"
+    },
+    {
+      "family": "F46",
+      "title": "Raíz, multiplicidad y candidato",
+      "objective": "mm110-f46",
+      "anchor": {
+        "line": 18,
+        "text": "| F46 Ceros, multiplicidad y candidatos racionales | Producto nulo/división → raíz-factor | Editar factores y observar cruce/contacto | Candidato racional no es raíz; duplicar factor cambia multiplicidad | Verificar residuo, lista completa de candidatos y ceros reales en clase admitida |"
+      },
+      "stimulus": "p(x)=(x+2)²(x−3). Construye sus ceros y verifica el candidato 1.",
+      "prediction": {
+        "prompt": "Multiplicidad de -2",
+        "expr": 2
+      },
+      "organizer": "Construcción polinómica y racional",
+      "visual": "poly-rational",
+      "rows": [
+        {
+          "label": "Primer cero",
+          "expr": -2
+        },
+        {
+          "label": "Multiplicidad del primer cero",
+          "expr": 2
+        },
+        {
+          "label": "Segundo cero",
+          "expr": 3
+        },
+        {
+          "label": "Multiplicidad del segundo cero",
+          "expr": 1
+        },
+        {
+          "label": "p(1)",
+          "expr": [
+            "*",
+            [
+              "pow",
+              3,
+              2
+            ],
+            -2
+          ]
+        },
+        {
+          "label": "Conjunto de ceros",
+          "expr": [
+            "finite",
+            -2,
+            3
+          ]
+        }
+      ],
+      "choices": [
+        "Una multiplicidad par toca el eje sin cruzarlo; una impar cambia el signo. Un candidato debe verificarse.",
+        "Todo cero cruza el eje.",
+        "Todo candidato racional es raíz."
+      ],
+      "explanation": "En -2 hay contacto y en 3 cruce; 1 no es raíz porque p(1)=-18.",
+      "withdrawal": {
+        "prompt": "Sin esquema: multiplicidad de 4 en (x−4)³(x+1)².",
+        "expr": 3,
+        "feedback": "El factor x−4 aparece tres veces."
+      },
+      "route": "/m7-f46"
+    },
+    {
+      "family": "F47",
+      "title": "Signos del bosquejo",
+      "objective": "mm110-f47",
+      "anchor": {
+        "line": 19,
+        "text": "| F47 Bosquejo polinómico | Ceros, signos M4, conducta final → restricciones de forma | Construir gráfica a partir de factores y tabla de signos | Distinguir restricciones necesarias de forma única; cambio de signo implica al menos un cero | Justificar signos por intervalos, cortes, comportamiento y localización de raíz sin inventar giros |"
+      },
+      "stimulus": "p(x)=(x+3)(x−1)(x−4). Construye los signos de los cuatro intervalos.",
+      "prediction": {
+        "prompt": "Signo de p(0)",
+        "expr": [
+          "sgn",
+          [
+            "*",
+            [
+              "*",
+              3,
+              -1
+            ],
+            -4
+          ]
+        ]
+      },
+      "organizer": "Construcción polinómica y racional",
+      "visual": "poly-rational",
+      "rows": [
+        {
+          "label": "Signo en (-∞,-3), x=-4",
+          "expr": [
+            "sgn",
+            [
+              "*",
+              [
+                "*",
+                -1,
+                -5
+              ],
+              -8
+            ]
+          ]
+        },
+        {
+          "label": "Signo en (-3,1), x=0",
+          "expr": [
+            "sgn",
+            [
+              "*",
+              [
+                "*",
+                3,
+                -1
+              ],
+              -4
+            ]
+          ]
+        },
+        {
+          "label": "Signo en (1,4), x=2",
+          "expr": [
+            "sgn",
+            [
+              "*",
+              [
+                "*",
+                5,
+                1
+              ],
+              -2
+            ]
+          ]
+        },
+        {
+          "label": "Signo en (4,∞), x=5",
+          "expr": [
+            "sgn",
+            [
+              "*",
+              [
+                "*",
+                8,
+                4
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "label": "Conjunto p(x)>0",
+          "expr": [
+            "union",
+            "(-3,1)",
+            "(4,inf)"
+          ]
+        }
+      ],
+      "choices": [
+        "Los factores simples cambian de signo al cruzar cada cero; el bosquejo debe respetar esos signos.",
+        "Todo intervalo tiene signo positivo.",
+        "Los ceros pertenecen al conjunto estrictamente positivo."
+      ],
+      "explanation": "Los signos alternan -,+,-,+; esto no determina por sí solo los giros exactos.",
+      "withdrawal": {
+        "prompt": "Sin tabla: dónde (x+1)²(x−2)<0.",
+        "expr": [
+          "union",
+          "(-inf,-1)",
+          "(-1,2)"
+        ],
+        "feedback": "El cuadrado es positivo excepto en -1; x−2 es negativo antes de 2."
+      },
+      "route": "/m7-f47"
+    },
+    {
+      "family": "F48",
+      "title": "Cancelar sin borrar el dominio",
+      "objective": "mm110-f48",
+      "anchor": {
+        "line": 20,
+        "text": "| F48 Racionales: dominio, huecos, polos y ceros | Restricciones originales M2 → simplificación preservando dominio | Cancelar factores conservando marcas de exclusión | Denominador cero no siempre polo ni hueco; cero del numerador excluido no es corte | Comparar multiplicidades, clasificar exclusiones, calcular altura de hueco y cortes |"
+      },
+      "stimulus": "r(x)=(x−2)(x+1)/[(x−2)(x−4)]. Construye hueco, polo y corte permitido.",
+      "prediction": {
+        "prompt": "Abscisa del hueco",
+        "expr": 2
+      },
+      "organizer": "Construcción polinómica y racional",
+      "visual": "poly-rational",
+      "rows": [
+        {
+          "label": "Abscisa del hueco",
+          "expr": 2
+        },
+        {
+          "label": "Altura del hueco",
+          "expr": [
+            "/",
+            3,
+            -2
+          ]
+        },
+        {
+          "label": "Abscisa del polo",
+          "expr": 4
+        },
+        {
+          "label": "Cero permitido",
+          "expr": -1
+        },
+        {
+          "label": "Dominio",
+          "expr": [
+            "difference",
+            "(-inf,inf)",
+            [
+              "finite",
+              2,
+              4
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Cancelar solo produce una expresión equivalente en el dominio original; el hueco permanece excluido.",
+        "Cancelar vuelve a incluir 2.",
+        "Todo cero del numerador es un corte permitido."
+      ],
+      "explanation": "La forma reducida (x+1)/(x−4) tiene hueco (2,-3/2), polo 4 y cero -1.",
+      "withdrawal": {
+        "prompt": "Sin dibujo: dominio de (x+3)(x−5)/[(x+3)(x−1)].",
+        "expr": [
+          "difference",
+          "(-inf,inf)",
+          [
+            "finite",
+            -3,
+            1
+          ]
+        ],
+        "feedback": "-3 y 1 siguen excluidos por el denominador original."
+      },
+      "route": "/m7-f48"
+    },
+    {
+      "family": "F49",
+      "title": "Asíntota y signos laterales",
+      "objective": "mm110-f49",
+      "anchor": {
+        "line": 21,
+        "text": "| F49 Asíntotas y conducta lateral | División M1, signos M4, recíproca M6 → cociente y resto | Explorar una vecindad a cada lado y ventana lejana | Asíntota horizontal/oblicua sí puede cruzarse, vertical no pertenece al dominio; sin muestreo como prueba | Determinar verticales, signos laterales y horizontal/oblicua por identidad de división |"
+      },
+      "stimulus": "r(x)=(2x+5)/(x−1)=2+7/(x−1). Construye asíntotas y signos laterales.",
+      "prediction": {
+        "prompt": "Altura horizontal",
+        "expr": 2
+      },
+      "organizer": "Construcción polinómica y racional",
+      "visual": "poly-rational",
+      "rows": [
+        {
+          "label": "Altura horizontal",
+          "expr": 2
+        },
+        {
+          "label": "Abscisa vertical",
+          "expr": 1
+        },
+        {
+          "label": "r(0)",
+          "expr": [
+            "/",
+            5,
+            -1
+          ]
+        },
+        {
+          "label": "r(2)",
+          "expr": [
+            "/",
+            9,
+            1
+          ]
+        },
+        {
+          "label": "Signo del resto a la izquierda",
+          "expr": [
+            "sgn",
+            [
+              "/",
+              7,
+              -1
+            ]
+          ]
+        },
+        {
+          "label": "Signo del resto a la derecha",
+          "expr": [
+            "sgn",
+            [
+              "/",
+              7,
+              1
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "La división separa el término constante y el resto; el denominador controla el signo lateral.",
+        "La asíntota horizontal es necesariamente un máximo.",
+        "Los lados de todo polo simple tienen el mismo signo."
+      ],
+      "explanation": "El resto tiende a cero lejos del polo; a la izquierda diverge negativamente y a la derecha positivamente.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: altura horizontal de (3x−7)/(2x+4).",
+        "expr": [
+          "/",
+          3,
+          2
+        ],
+        "feedback": "Los grados iguales dan la razón de coeficientes dominantes."
+      },
+      "route": "/m7-f49"
+    },
+    {
+      "family": "F50",
+      "title": "Ramas separadas y restricciones",
+      "objective": "mm110-f50",
+      "anchor": {
+        "line": 22,
+        "text": "| F50 Reconstrucción gráfica racional | F48/F49 → cortes, signos y asíntotas | Armar ramas separadas, huecos y asíntotas con escala | Reparar rama que atraviesa polo o une hueco; descartar boceto incompatible | Demostrar signos por intervalos y cruce de asíntota con ecuación y dominio |"
+      },
+      "stimulus": "r(x)=(x+2)/(x−2). Construye cortes, polo, asíntota horizontal y signos.",
+      "prediction": {
+        "prompt": "Corte con x",
+        "expr": -2
+      },
+      "organizer": "Construcción polinómica y racional",
+      "visual": "poly-rational",
+      "rows": [
+        {
+          "label": "Cero",
+          "expr": -2
+        },
+        {
+          "label": "Polo",
+          "expr": 2
+        },
+        {
+          "label": "Asíntota horizontal",
+          "expr": 1
+        },
+        {
+          "label": "r(0)",
+          "expr": [
+            "/",
+            2,
+            -2
+          ]
+        },
+        {
+          "label": "r(1)",
+          "expr": [
+            "/",
+            3,
+            -1
+          ]
+        },
+        {
+          "label": "r(3)",
+          "expr": [
+            "/",
+            5,
+            1
+          ]
+        },
+        {
+          "label": "Conjunto r(x)>0",
+          "expr": [
+            "union",
+            "(-inf,-2)",
+            "(2,inf)"
+          ]
+        }
+      ],
+      "choices": [
+        "La gráfica separa ramas en el polo y respeta el signo de numerador y denominador.",
+        "Una rama continua atraviesa x=2.",
+        "El corte -2 pertenece al conjunto estrictamente positivo."
+      ],
+      "explanation": "El cero divide signos en el dominio y el polo separa ramas.",
+      "withdrawal": {
+        "prompt": "Sin dibujo: dónde (x−1)/(x+3)>0.",
+        "expr": [
+          "union",
+          "(-inf,-3)",
+          "(1,inf)"
+        ],
+        "feedback": "Los factores tienen igual signo antes de -3 y después de 1."
+      },
+      "route": "/m7-f50"
+    },
+    {
+      "family": "F51",
+      "title": "Optimización con dominio físico",
+      "objective": "mm110-f51",
+      "anchor": {
+        "line": 23,
+        "text": "| F51 Transferencia y selección de modelo | F44–F50 → unidades, restricciones y decisiones | Comparar modelos cuadrático/racional y dominio físico | Refutar extrapolación o confundir asíntota con máximo | Resolver modelo acotado de área o costo medio y justificar supuesto, unidades y validez |"
+      },
+      "stimulus": "Se cercan tres lados de un rectángulo junto a un muro con 24 m de cerca. A(x)=x(24−2x), 0<x<12.",
+      "prediction": {
+        "prompt": "Ancho óptimo",
+        "expr": [
+          "/",
+          24,
+          4
+        ]
+      },
+      "organizer": "Construcción polinómica y racional",
+      "visual": "poly-rational",
+      "rows": [
+        {
+          "label": "Ancho óptimo (m)",
+          "expr": [
+            "/",
+            24,
+            4
+          ]
+        },
+        {
+          "label": "Largo (m)",
+          "expr": [
+            "-",
+            24,
+            [
+              "*",
+              2,
+              6
+            ]
+          ]
+        },
+        {
+          "label": "Área máxima (m²)",
+          "expr": [
+            "*",
+            6,
+            12
+          ]
+        },
+        {
+          "label": "Área si x=4 (m²)",
+          "expr": [
+            "*",
+            4,
+            [
+              "-",
+              24,
+              [
+                "*",
+                2,
+                4
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Dominio físico",
+          "expr": [
+            "interval",
+            "(0,12)"
+          ]
+        }
+      ],
+      "choices": [
+        "El máximo interior del modelo es factible si las dimensiones son positivas; el área se expresa en m².",
+        "La mayor área ocurre en x=12 por ser el mayor ancho.",
+        "El dominio físico incluye cualquier real."
+      ],
+      "explanation": "A=-2(x−6)²+72; el máximo factible es 72 m².",
+      "withdrawal": {
+        "prompt": "Sin esquema: área máxima si hay 40 m de cerca para el mismo diseño.",
+        "expr": [
+          "*",
+          [
+            "/",
+            40,
+            4
+          ],
+          [
+            "-",
+            40,
+            [
+              "*",
+              2,
+              [
+                "/",
+                40,
+                4
+              ]
+            ]
+          ]
+        ],
+        "feedback": "El ancho óptimo es 10 m y el largo 20 m; el área es 200 m²."
+      },
+      "route": "/m7-f51"
     }
   ]
 }
