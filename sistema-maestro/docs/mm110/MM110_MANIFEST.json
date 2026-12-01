@@ -7960,105 +7960,105 @@
         {
           "variant_id": "m5-f29-a-variant",
           "family": "guided",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-a"
         },
         {
           "variant_id": "m5-f29-b-variant",
           "family": "repair",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-b"
         },
         {
           "variant_id": "m5-f29-c1-1-variant",
           "family": "location",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-c1-1"
         },
         {
           "variant_id": "m5-f29-c1-2-variant",
           "family": "location",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-c1-2"
         },
         {
           "variant_id": "m5-f29-c1-3-variant",
           "family": "axes",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-c1-3"
         },
         {
           "variant_id": "m5-f29-c1-4-variant",
           "family": "axes",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-c1-4"
         },
         {
           "variant_id": "m5-f29-c2-1-variant",
           "family": "reflection",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-c2-1"
         },
         {
           "variant_id": "m5-f29-c2-2-variant",
           "family": "reflection",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-c2-2"
         },
         {
           "variant_id": "m5-f29-c2-3-variant",
           "family": "membership",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-c2-3"
         },
         {
           "variant_id": "m5-f29-c2-4-variant",
           "family": "membership",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-c2-4"
         },
         {
           "variant_id": "m5-f29-t-1-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f29-t-1"
         },
         {
           "variant_id": "m5-f29-t-2-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f29-t-2"
         },
         {
           "variant_id": "m5-f29-e-1-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f29-e-1"
         },
         {
           "variant_id": "m5-f29-e-2-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f29-e-2"
         },
         {
           "variant_id": "m5-f29-e-3-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f29-e-3"
         }
@@ -8140,105 +8140,105 @@
         {
           "variant_id": "m5-f30-a-variant",
           "family": "guided",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-a"
         },
         {
           "variant_id": "m5-f30-b-variant",
           "family": "repair",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-b"
         },
         {
           "variant_id": "m5-f30-c1-1-variant",
           "family": "integer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c1-1"
         },
         {
           "variant_id": "m5-f30-c1-2-variant",
           "family": "integer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c1-2"
         },
         {
           "variant_id": "m5-f30-c1-3-variant",
           "family": "signed",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c1-3"
         },
         {
           "variant_id": "m5-f30-c1-4-variant",
           "family": "signed",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c1-4"
         },
         {
           "variant_id": "m5-f30-c2-1-variant",
           "family": "radical",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c2-1"
         },
         {
           "variant_id": "m5-f30-c2-2-variant",
           "family": "radical",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c2-2"
         },
         {
           "variant_id": "m5-f30-c2-3-variant",
           "family": "fraction",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c2-3"
         },
         {
           "variant_id": "m5-f30-c2-4-variant",
           "family": "fraction",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c2-4"
         },
         {
           "variant_id": "m5-f30-t-1-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f30-t-1"
         },
         {
           "variant_id": "m5-f30-t-2-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f30-t-2"
         },
         {
           "variant_id": "m5-f30-e-1-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f30-e-1"
         },
         {
           "variant_id": "m5-f30-e-2-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f30-e-2"
         },
         {
           "variant_id": "m5-f30-e-3-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f30-e-3"
         }
@@ -8317,105 +8317,105 @@
         {
           "variant_id": "m5-f31-a-variant",
           "family": "guided",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-a"
         },
         {
           "variant_id": "m5-f31-b-variant",
           "family": "repair",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-b"
         },
         {
           "variant_id": "m5-f31-c1-1-variant",
           "family": "midpoint",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-c1-1"
         },
         {
           "variant_id": "m5-f31-c1-2-variant",
           "family": "midpoint",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-c1-2"
         },
         {
           "variant_id": "m5-f31-c1-3-variant",
           "family": "fraction_mid",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-c1-3"
         },
         {
           "variant_id": "m5-f31-c1-4-variant",
           "family": "fraction_mid",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-c1-4"
         },
         {
           "variant_id": "m5-f31-c2-1-variant",
           "family": "endpoint",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-c2-1"
         },
         {
           "variant_id": "m5-f31-c2-2-variant",
           "family": "endpoint",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-c2-2"
         },
         {
           "variant_id": "m5-f31-c2-3-variant",
           "family": "fraction_end",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-c2-3"
         },
         {
           "variant_id": "m5-f31-c2-4-variant",
           "family": "fraction_end",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f31-c2-4"
         },
         {
           "variant_id": "m5-f31-t-1-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f31-t-1"
         },
         {
           "variant_id": "m5-f31-t-2-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f31-t-2"
         },
         {
           "variant_id": "m5-f31-e-1-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f31-e-1"
         },
         {
           "variant_id": "m5-f31-e-2-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f31-e-2"
         },
         {
           "variant_id": "m5-f31-e-3-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f31-e-3"
         }
@@ -8498,105 +8498,105 @@
         {
           "variant_id": "m5-f32-a-variant",
           "family": "guided",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-a"
         },
         {
           "variant_id": "m5-f32-b-variant",
           "family": "repair",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-b"
         },
         {
           "variant_id": "m5-f32-c1-1-variant",
           "family": "positive",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-c1-1"
         },
         {
           "variant_id": "m5-f32-c1-2-variant",
           "family": "positive",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-c1-2"
         },
         {
           "variant_id": "m5-f32-c1-3-variant",
           "family": "negative",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-c1-3"
         },
         {
           "variant_id": "m5-f32-c1-4-variant",
           "family": "negative",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-c1-4"
         },
         {
           "variant_id": "m5-f32-c2-1-variant",
           "family": "horizontal",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-c2-1"
         },
         {
           "variant_id": "m5-f32-c2-2-variant",
           "family": "horizontal",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-c2-2"
         },
         {
           "variant_id": "m5-f32-c2-3-variant",
           "family": "vertical",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-c2-3"
         },
         {
           "variant_id": "m5-f32-c2-4-variant",
           "family": "vertical",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-c2-4"
         },
         {
           "variant_id": "m5-f32-t-1-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f32-t-1"
         },
         {
           "variant_id": "m5-f32-t-2-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f32-t-2"
         },
         {
           "variant_id": "m5-f32-e-1-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f32-e-1"
         },
         {
           "variant_id": "m5-f32-e-2-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f32-e-2"
         },
         {
           "variant_id": "m5-f32-e-3-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f32-e-3"
         }
@@ -8681,105 +8681,105 @@
         {
           "variant_id": "m5-f33-a-variant",
           "family": "guided",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-a"
         },
         {
           "variant_id": "m5-f33-b-variant",
           "family": "repair",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-b"
         },
         {
           "variant_id": "m5-f33-c1-1-variant",
           "family": "points",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-c1-1"
         },
         {
           "variant_id": "m5-f33-c1-2-variant",
           "family": "points",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-c1-2"
         },
         {
           "variant_id": "m5-f33-c1-3-variant",
           "family": "slope",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-c1-3"
         },
         {
           "variant_id": "m5-f33-c1-4-variant",
           "family": "slope",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-c1-4"
         },
         {
           "variant_id": "m5-f33-c2-1-variant",
           "family": "cuts",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-c2-1"
         },
         {
           "variant_id": "m5-f33-c2-2-variant",
           "family": "cuts",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-c2-2"
         },
         {
           "variant_id": "m5-f33-c2-3-variant",
           "family": "cuts_axes",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-c2-3"
         },
         {
           "variant_id": "m5-f33-c2-4-variant",
           "family": "cuts_axes",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-c2-4"
         },
         {
           "variant_id": "m5-f33-t-1-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f33-t-1"
         },
         {
           "variant_id": "m5-f33-t-2-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f33-t-2"
         },
         {
           "variant_id": "m5-f33-e-1-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f33-e-1"
         },
         {
           "variant_id": "m5-f33-e-2-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f33-e-2"
         },
         {
           "variant_id": "m5-f33-e-3-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f33-e-3"
         }
@@ -8860,105 +8860,105 @@
         {
           "variant_id": "m5-f34-a-variant",
           "family": "guided",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-a"
         },
         {
           "variant_id": "m5-f34-b-variant",
           "family": "repair",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-b"
         },
         {
           "variant_id": "m5-f34-c1-1-variant",
           "family": "parallel",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c1-1"
         },
         {
           "variant_id": "m5-f34-c1-2-variant",
           "family": "parallel",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c1-2"
         },
         {
           "variant_id": "m5-f34-c1-3-variant",
           "family": "perpendicular",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c1-3"
         },
         {
           "variant_id": "m5-f34-c1-4-variant",
           "family": "perpendicular",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c1-4"
         },
         {
           "variant_id": "m5-f34-c2-1-variant",
           "family": "secant",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c2-1"
         },
         {
           "variant_id": "m5-f34-c2-2-variant",
           "family": "secant",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c2-2"
         },
         {
           "variant_id": "m5-f34-c2-3-variant",
           "family": "construct",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c2-3"
         },
         {
           "variant_id": "m5-f34-c2-4-variant",
           "family": "construct",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c2-4"
         },
         {
           "variant_id": "m5-f34-t-1-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f34-t-1"
         },
         {
           "variant_id": "m5-f34-t-2-variant",
           "family": "transfer",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m5-f34-t-2"
         },
         {
           "variant_id": "m5-f34-e-1-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f34-e-1"
         },
         {
           "variant_id": "m5-f34-e-2-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f34-e-2"
         },
         {
           "variant_id": "m5-f34-e-3-variant",
           "family": "exam",
-          "representation": "SYMBOLIC",
+          "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f34-e-3"
         }

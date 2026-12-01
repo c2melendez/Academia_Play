@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "c439228615d3ec40a4441d1b20caea16e33a2e20",
+  "repo_head_sha": "d89ec1714190ca361253b65acdfa3585777cfdfe",
   "last_observed_at": "2026-12-01T08:56:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -80,9 +80,10 @@
     "CI 72db935: contract 46616044296 job 142533281343 584 OK incl. M5 bank and exactness; Chromium 46616044383 and PG 46616044348 provider SUCCESS. No M5 UI at this revision.",
     "STEM-08 main pace.py blob db64066301cec60c86ee3c2f7491994e821357d7 checked by git hash-object locally, executed against empty reviewed projection, MEASURE; no comparable acceptance windows.",
     "fd0b9e8: Chromium run 46616564083 job 142535080957 SUCCESS 58 tests, M5_EXAM_AXE 21/0/0 and seven M5 organizers tested with 24–25 checks, one color-contrast incomplete per family, 0 violations; PostgreSQL 46616563960 job 142535080591 SUCCESS 5 tests; contractual 46616564405 job 142535081319 test step FAILURE, logs pending publication. Identified obsolete exact manifest scope assertion range(2,29) conflicting with approved 35 families; update to range(2,36), keep exact check. Verify final logs before attributing all failures.",
-    "Reopened Larson 8 and Swokowski 13 physical pages cited for M5, file SHA-256 match. Corrected per-family source refs for reflection/membership, cuts and forms, perpendicularity; no regression or unsupported official scope imported. Text extraction has font/symbol degradation."
+    "Reopened Larson 8 and Swokowski 13 physical pages cited for M5, file SHA-256 match. Corrected per-family source refs for reflection/membership, cuts and forms, perpendicularity; no regression or unsupported official scope imported. Text extraction has font/symbol degradation.",
+    "Contract run 46616564405 job 142535081319 completed: 591 tests, 10 failures (all MM110ManifestTests). M5 exact bank, limits, route recovery/coverage/exam, balanced shared exposure, and authentic HTTP prerequisite/accumulation tests all OK. Root causes: obsolete 28-ID assertion (d89ec17 fixes to 35) and 90 invalid SYMBOLIC variant representations; correct to existing ALGEBRAIC enum without altering schema/gates."
   ],
-  "next_action": "Verify complete logs of failed contractual run 46616564405; repair any additional failures. Verify c439228 and new manifest correction HEAD on full contract/browser/PG runs. M5 local implementation F29–F35, 105 records; no curricular certification, no production. M6–M9 designs pending.",
+  "next_action": "Verify repaired manifest and organizers on latest HEAD: 35 families, 646 variants, M5 105 records including 21 exam items. Prior functionality verified but no green combined SHA until CI completes. M5 curricular/academic/empirical/manual accessibility not certified; no production/Supabase. Next eligible: reconcile M5 CI, then design M6 subject to approval.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
