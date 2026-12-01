@@ -65,13 +65,21 @@ def summarize(data):
         rows.sort(key=lambda w: w["_start"])
         for a, b in zip(rows, rows[1:]):
             require(a["_end"] <= b["_start"], "overlapping windows")
-            if (a["cohort_sha256"], a["denominator"]) == (b["cohort_sha256"], b["denominator"]):
+            if (a["cohort_sha256"], a["denominator"]) == (b["cohort_sha256"], b["denominator"]) and a["_end"] == b["_start"]:
                 require(a["_after"] == b["_before"], "discontinuous ledger projection")
+                require(a["after_sha"] == b["before_sha"], "contradictory boundary checkout")
         last = rows[-1]
-        # Stop comparison at a cohort change; never mix denominators or revisions.
-        comparable = []
-        for row in reversed(rows):
+        # Only adjacent authenticated observations form a comparison chain.
+        # A gap may conceal accepted/revoked IDs; it is not a zero-progress window.
+        comparable = [last]
+        history_boundary = "START_OF_HISTORY"
+        for row in reversed(rows[:-1]):
+            newer = comparable[-1]
             if (row["cohort_sha256"], row["denominator"]) != (last["cohort_sha256"], last["denominator"]):
+                history_boundary = "COHORT_CHANGED"
+                break
+            if row["_end"] != newer["_start"]:
+                history_boundary = "UNOBSERVED_INTERVAL"
                 break
             comparable.append(row)
         comparable.reverse()
@@ -87,7 +95,10 @@ def summarize(data):
             signals.append("REVOCATION")
         decision = "DIAGNOSE" if signals else "COMPLETE_COHORT" if last["coverage"]==1 else "MEASURE" if basis is None else "CONTINUE"
         report = {k:last[k] for k in ("line","scope","repository","criterion","cohort_sha256","denominator","before_sha","after_sha","end","evidence_ref","added","revoked","net","coverage","wall_hours","rate_wall","rate_active")}
-        report.update(baseline=basis, rate_basis=rate_key, signals=signals, decision=decision)
+        report.update(baseline=basis, rate_basis=rate_key, signals=signals, decision=decision,
+                      comparable_windows=len(comparable), history_boundary=history_boundary,
+                      accepted_count=len(last["_after"]),
+                      remaining_in_cohort=last["denominator"]-len(last["_after"]))
         reports.append(report)
         latest[(line,scope,criterion,repo)] = last
     pairs = []
