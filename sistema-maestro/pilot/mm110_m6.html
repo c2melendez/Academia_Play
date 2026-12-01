@@ -7,7 +7,7 @@ const pred=["Dominio {1,2}, pares (1,3),(2,3). ¿Es función?","f(x)=x²−2x+1;
 $("heading").textContent="MM-110 · "+family+" "+names[n];document.title=$("heading").textContent;$("intro").textContent=bridges[n];$("bridge").textContent=bridges[n]+" El ejemplo interactivo es independiente del reactivo evaluado.";$("prediction-stimulus").textContent=pred[n];
 let current,busy=false;
 async function api(path,data){const url=path==="session"?"/api/mm110/session":"/api/"+family.toLowerCase()+"/"+path;const r=await fetch(url,data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!r.ok)throw Error("Operación no disponible. Comprueba prerrequisitos e intento activo.");return r.json()}
-async function action(fn){if(busy)return;busy=true;$("error").textContent="";document.querySelectorAll("button").forEach(b=>b.disabled=true);try{await fn()}catch(e){$("error").textContent=e.message}finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}}
+async function action(fn){if(busy)return;busy=true;$("error").textContent="";document.querySelectorAll("button").forEach(b=>b.disabled=true);try{await fn()}catch(e){$("error").textContent=e.message}finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=b.dataset.learnerInvalid==="true")}}
 const g=$("marks"), NS="http://www.w3.org/2000/svg", X=x=>160+25*x,Y=y=>130-25*y;
 function el(tag,attrs,label){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(label!==undefined)e.textContent=label;g.append(e);return e}
 function line(x,y,z,w,c="#174c7c"){el("line",{x1:X(x),y1:Y(y),x2:X(z),y2:Y(w),stroke:c,"stroke-width":2.5})}

@@ -90,7 +90,7 @@ function createLearnerGraph(host, attempt) {
       else el(g,"line",{x1:60,y1:Y(x),x2:260,y2:Y(x),stroke:"#a14200","stroke-width":2,"stroke-dasharray":"5 4","data-learner-mark":"horizontal"});
     }
     const msg=valid?marks.map(m=>m[0]==="segment"?"Segmento de ("+m[1]+","+m[2]+") a ("+m[3]+","+m[4]+")":m[0]==="vertical"?"Recta x="+m[1]:m[0]==="horizontal"?"Recta y="+m[1]:["open","endpoint-open"].includes(m[0])?"Punto abierto ("+m[1]+","+m[2]+")":"Punto incluido ("+m[1]+","+m[2]+")").join("; "):"Completa todos los campos con el formato indicado.";
-    desc.textContent=msg;status.textContent=msg;apply.disabled=!valid;
+    desc.textContent=msg;status.textContent=msg;apply.dataset.learnerInvalid=String(!valid);apply.disabled=!valid;
     return valid?cfg.format(vals):null;
   }
   const targets=(cfg.target==="both"?["step","solution"]:[cfg.target]).map(id=>document.getElementById(id));
