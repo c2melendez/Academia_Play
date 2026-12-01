@@ -271,6 +271,17 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(self.req("/api/f27/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k}),{"status":"RECORDED"})
         self.req("/api/f22/progress",expected=403)
         self.assertTrue(self.req("/api/f27/exam-finish",{"attempt_id":a["attempt_id"]})["accepted"])
+        from test_mm110_m4_f28 import answer as context_answer
+        self.assertTrue(self.req("/api/mm110/status")["modules"]["M4"]["family_ready"]["F28"])
+        for _ in range(5):
+            a=self.req("/api/f28/start",{})
+            self.assertNotIn("model",a)
+            self.assertEqual(self.req("/api/mm110/status")["resume"],"/m4-f28")
+            self.req("/api/f27/progress",None,403)
+            p,q,k=context_answer(a)
+            self.assertTrue(self.req("/api/f28/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})["accepted"])
+        state=self.req("/api/mm110/status")["modules"]["M4"]
+        self.assertEqual((state["completed"],state["maximum"]),(7,7))
     def test_exam_barrier(self):
         self.req("/api/mm110/session",{},201)
         # Existing F01 exam is started by actual HTTP route.

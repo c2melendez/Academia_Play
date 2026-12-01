@@ -1,0 +1,321 @@
+{
+  "revision": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+  "family": "F28",
+  "items": [
+    {
+      "id": "m4-f28-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Un taller cobra L17 de inscripción y L6 por pieza. Se permiten de 0 a 20 piezas enteras y el presupuesto máximo es L65. x cuenta piezas; unidad: piezas.",
+      "model": "{\"constraints\":[\"17+6x<=65\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"piezas\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El costo fijo consume L17; divide el saldo entre 6 y conserva solo cantidades enteras admisibles.",
+        "Se divide todo el presupuesto entre 6.",
+        "La restricción del presupuesto exige un mínimo de piezas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"17+6x<=65\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"piezas\"}",
+        "0:8"
+      ],
+      "feedback": "El costo fijo consume L17; divide el saldo entre 6 y conserva solo cantidades enteras admisibles."
+    },
+    {
+      "id": "m4-f28-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Una actividad cobra L9 de entrada y L5 por juego. Se admiten de 0 a 12 juegos enteros, con gasto estrictamente inferior a L34. x cuenta juegos; unidad: juegos.",
+      "model": "{\"constraints\":[\"9+5x<34\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"juegos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El valor 5 cuesta exactamente L34 y se excluye por el límite estricto.",
+        "Se incluye 5 porque el gasto no supera L34.",
+        "Se permiten fracciones de juego."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"9+5x<34\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"juegos\"}",
+        "0:4"
+      ],
+      "feedback": "El valor 5 cuesta exactamente L34 y se excluye por el límite estricto."
+    },
+    {
+      "id": "m4-f28-c1-1",
+      "stage": "C1",
+      "family": "budget",
+      "subskill": "budget",
+      "operation": "context_inequality",
+      "expression": "Un encargo tiene cargo fijo L22 y L9 por cuaderno. Pueden comprarse de 0 a 18 cuadernos enteros; el gasto no debe superar L104. x cuenta cuadernos; unidad: cuadernos.",
+      "model": "{\"constraints\":[\"22+9x<=104\"],\"connective\":\"AND\",\"domain\":\"[0,18]\",\"kind\":\"integer\",\"unit\":\"cuadernos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El límite real es 82/9; el mayor entero permitido es 9.",
+        "Se redondea al entero más cercano sin comprobar el gasto.",
+        "El cargo fijo no interviene."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"22+9x<=104\"],\"connective\":\"AND\",\"domain\":\"[0,18]\",\"kind\":\"integer\",\"unit\":\"cuadernos\"}",
+        "0:9"
+      ],
+      "feedback": "El límite real es 82/9; el mayor entero permitido es 9."
+    },
+    {
+      "id": "m4-f28-c1-2",
+      "stage": "C1",
+      "family": "budget",
+      "subskill": "budget",
+      "operation": "context_inequality",
+      "expression": "Una excursión tiene cargo fijo L11 y L8 por boleto. Hay de 0 a 16 boletos enteros; se requiere pagar menos de L67. x cuenta boletos; unidad: boletos.",
+      "model": "{\"constraints\":[\"11+8x<67\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El límite real es 7, pero la desigualdad estricta lo excluye.",
+        "7 es admisible por ser el límite.",
+        "El resultado debe incluir 7 aunque falte presupuesto."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"11+8x<67\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+        "0:6"
+      ],
+      "feedback": "El límite real es 7, pero la desigualdad estricta lo excluye."
+    },
+    {
+      "id": "m4-f28-c1-3",
+      "stage": "C1",
+      "family": "count",
+      "subskill": "count",
+      "operation": "context_inequality",
+      "expression": "Una estantería admite de 0 a 15 cajas enteras. El envío debe tener al menos 4 cajas y como máximo 9. x cuenta cajas; unidad: cajas.",
+      "model": "{\"constraints\":[\"x>=4\",\"x<=9\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Ambos requisitos deben cumplirse a la vez e incluyen sus extremos.",
+        "Basta satisfacer uno de los requisitos.",
+        "Los extremos se excluyen siempre."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"x>=4\",\"x<=9\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
+        "4:9"
+      ],
+      "feedback": "Ambos requisitos deben cumplirse a la vez e incluyen sus extremos."
+    },
+    {
+      "id": "m4-f28-c1-4",
+      "stage": "C1",
+      "family": "count",
+      "subskill": "count",
+      "operation": "context_inequality",
+      "expression": "Cada paquete contiene 3 fichas. Se permiten de 0 a 20 paquetes enteros y se necesitan al menos 17 fichas pero menos de 28. x cuenta paquetes; unidad: paquetes.",
+      "model": "{\"constraints\":[\"3x>=17\",\"3x<28\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"paquetes\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "17/3 obliga a subir a 6; 28/3 deja 9 como máximo.",
+        "Se redondean ambos extremos hacia abajo.",
+        "Se suman los conjuntos de las dos condiciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"3x>=17\",\"3x<28\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"paquetes\"}",
+        "6:9"
+      ],
+      "feedback": "17/3 obliga a subir a 6; 28/3 deja 9 como máximo."
+    },
+    {
+      "id": "m4-f28-c2-1",
+      "stage": "C2",
+      "family": "continuous",
+      "subskill": "continuous",
+      "operation": "context_inequality",
+      "expression": "Un depósito contiene inicialmente 4 litros y recibe 3 litros por minuto. Se observa entre 0 y 12 minutos continuos y no puede superar 19 litros. x es el tiempo; unidad: min.",
+      "model": "{\"constraints\":[\"4+3x<=19\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"real\",\"unit\":\"min\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El tiempo continuo admite fracciones; el instante 5 alcanza el límite permitido.",
+        "Solo se permiten minutos enteros.",
+        "Se excluye el instante 5 aunque se permite alcanzar el límite."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"4+3x<=19\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"real\",\"unit\":\"min\"}",
+        "[0,5]"
+      ],
+      "feedback": "El tiempo continuo admite fracciones; el instante 5 alcanza el límite permitido."
+    },
+    {
+      "id": "m4-f28-c2-2",
+      "stage": "C2",
+      "family": "continuous",
+      "subskill": "continuous",
+      "operation": "context_inequality",
+      "expression": "Una batería parte de 8 unidades de carga y gana 2 por hora. Durante las primeras 10 horas continuas debe superar 15 unidades. x es el tiempo; unidad: h.",
+      "model": "{\"constraints\":[\"8+2x>15\"],\"connective\":\"AND\",\"domain\":\"[0,10]\",\"kind\":\"real\",\"unit\":\"h\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se requiere superar 15, por lo que 7/2 queda fuera; 10 sí pertenece al dominio.",
+        "El instante 7/2 cumple por igualdad.",
+        "Se sustituye 7/2 por 4."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"8+2x>15\"],\"connective\":\"AND\",\"domain\":\"[0,10]\",\"kind\":\"real\",\"unit\":\"h\"}",
+        "(7/2,10]"
+      ],
+      "feedback": "Se requiere superar 15, por lo que 7/2 queda fuera; 10 sí pertenece al dominio."
+    },
+    {
+      "id": "m4-f28-c2-3",
+      "stage": "C2",
+      "family": "tolerance",
+      "subskill": "tolerance",
+      "operation": "context_inequality",
+      "expression": "Una barra debe medir 12 cm con desviación de como máximo 1/4 cm. El instrumento admite longitudes continuas de 0 a 20 cm. x es longitud; unidad: cm.",
+      "model": "{\"constraints\":[\"abs(x-12)<=1/4\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"real\",\"unit\":\"cm\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "La desviación es una distancia respecto de 12; ambos límites se permiten.",
+        "Se utiliza x<=1/4 sin considerar el valor nominal.",
+        "Los extremos siempre se excluyen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"abs(x-12)<=1/4\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"real\",\"unit\":\"cm\"}",
+        "[47/4,49/4]"
+      ],
+      "feedback": "La desviación es una distancia respecto de 12; ambos límites se permiten."
+    },
+    {
+      "id": "m4-f28-c2-4",
+      "stage": "C2",
+      "family": "tolerance",
+      "subskill": "tolerance",
+      "operation": "context_inequality",
+      "expression": "Una solución debe pesar 9 g con desviación estrictamente menor que 2/3 g. La balanza admite masas continuas de 0 a 15 g. x es masa; unidad: g.",
+      "model": "{\"constraints\":[\"abs(x-9)<2/3\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"real\",\"unit\":\"g\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se admiten masas a ambos lados de 9, pero no las que alcanzan la desviación límite.",
+        "Se usa una unión exterior.",
+        "Se incluyen los extremos por ser una tolerancia."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"abs(x-9)<2/3\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"real\",\"unit\":\"g\"}",
+        "(25/3,29/3)"
+      ],
+      "feedback": "Se admiten masas a ambos lados de 9, pero no las que alcanzan la desviación límite."
+    },
+    {
+      "id": "m4-f28-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "context_inequality",
+      "expression": "Un sistema de reservas acepta de 0 a 10 asientos enteros. Hay promoción si se reservan menos de 3 o al menos 7. x cuenta asientos; unidad: asientos.",
+      "model": "{\"constraints\":[\"x<3\",\"x>=7\"],\"connective\":\"OR\",\"domain\":\"[0,10]\",\"kind\":\"integer\",\"unit\":\"asientos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "La promoción usa una unión; el dominio entero conserva dos rangos separados.",
+        "La promoción exige satisfacer simultáneamente ambas condiciones.",
+        "Se incluyen también los valores entre 3 y 6."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"x<3\",\"x>=7\"],\"connective\":\"OR\",\"domain\":\"[0,10]\",\"kind\":\"integer\",\"unit\":\"asientos\"}",
+        "0:2;7:10"
+      ],
+      "feedback": "La promoción usa una unión; el dominio entero conserva dos rangos separados."
+    },
+    {
+      "id": "m4-f28-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "context_inequality",
+      "expression": "Un sensor registra 2x+1 voltios cuando han transcurrido x segundos continuos, de 0 a 9. El registro debe ser al menos 6 V y estrictamente menor que 14 V. x es tiempo; unidad: s.",
+      "model": "{\"constraints\":[\"2x+1>=6\",\"2x+1<14\"],\"connective\":\"AND\",\"domain\":\"[0,9]\",\"kind\":\"real\",\"unit\":\"s\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "La intersección exige ambos límites; 5/2 entra y 13/2 queda fuera.",
+        "Se responde en voltios aunque x representa tiempo.",
+        "Se toma la unión porque hay dos condiciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"2x+1>=6\",\"2x+1<14\"],\"connective\":\"AND\",\"domain\":\"[0,9]\",\"kind\":\"real\",\"unit\":\"s\"}",
+        "[5/2,13/2)"
+      ],
+      "feedback": "La intersección exige ambos límites; 5/2 entra y 13/2 queda fuera."
+    },
+    {
+      "id": "m4-f28-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Una impresora cobra L12 de preparación y L4 por póster. Admite de 0 a 25 pósteres enteros y el cliente quiere gastar estrictamente menos de L48. x cuenta pósteres; unidad: pósteres.",
+      "model": "{\"constraints\":[\"12+4x<48\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El límite 9 agota exactamente L48 y no cumple el requisito estricto.",
+        "El mayor número permitido es 9 por alcanzar el límite.",
+        "Las cantidades pueden ser no enteras."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"12+4x<48\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
+        "0:8"
+      ],
+      "feedback": "El límite 9 agota exactamente L48 y no cumple el requisito estricto."
+    },
+    {
+      "id": "m4-f28-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Un calibrador acepta piezas de longitud continua de 0 a 8 mm. Su longitud nominal es 5 mm y admite desviación máxima de 1/5 mm. x es longitud; unidad: mm.",
+      "model": "{\"constraints\":[\"abs(x-5)<=1/5\"],\"connective\":\"AND\",\"domain\":\"[0,8]\",\"kind\":\"real\",\"unit\":\"mm\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "La distancia a 5 no puede superar 1/5, incluidos los extremos.",
+        "El intervalo debe ser exterior al objetivo.",
+        "Se rechazan los extremos por ser una distancia."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"abs(x-5)<=1/5\"],\"connective\":\"AND\",\"domain\":\"[0,8]\",\"kind\":\"real\",\"unit\":\"mm\"}",
+        "[24/5,26/5]"
+      ],
+      "feedback": "La distancia a 5 no puede superar 1/5, incluidos los extremos."
+    },
+    {
+      "id": "m4-f28-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Una máquina utiliza x ciclos enteros, de 0 a 12. Debe producir al menos 9 unidades a razón de 2 por ciclo, consumiendo menos de 26 unidades de energía a razón de 4 por ciclo. x cuenta ciclos; unidad: ciclos.",
+      "model": "{\"constraints\":[\"2x>=9\",\"4x<26\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"ciclos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El mínimo entero es 5 y el máximo entero es 6, por ambas restricciones.",
+        "Se aceptan todos los ciclos desde 4.",
+        "Se aplica solo la restricción energética."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"2x>=9\",\"4x<26\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"ciclos\"}",
+        "5:6"
+      ],
+      "feedback": "El mínimo entero es 5 y el máximo entero es 6, por ambas restricciones."
+    }
+  ]
+}

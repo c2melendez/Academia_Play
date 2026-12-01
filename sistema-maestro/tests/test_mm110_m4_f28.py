@@ -1,0 +1,59 @@
+"""F28 original bank, independent outcome fixtures and local persistence."""
+import sys,tempfile,unittest,json
+from pathlib import Path
+from collections import Counter
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from mm110_m4_f22 import Store,POOLS,ALL_INDEX,assess
+
+FIXTURES={
+  "a": "AND",
+  "b": "AND",
+  "c1-1": "AND",
+  "c1-2": "AND",
+  "c1-3": "AND",
+  "c1-4": "AND",
+  "c2-1": "AND",
+  "c2-2": "AND",
+  "c2-3": "AND",
+  "c2-4": "AND",
+  "t-1": "OR",
+  "t-2": "AND",
+  "e-1": "AND",
+  "e-2": "AND",
+  "e-3": "AND"
+}
+def answer(a):
+    i=ALL_INDEX[a["id"]]
+    return i["model"],FIXTURES[a["id"].removeprefix("m4-f28-")],a["choices"].index(i["choices"][i["correct_reason"]])
+def respond(s,a):
+    p,q,k=answer(a)
+    return s.submit("u",a["attempt_id"],q,k,p)
+class ContextBank(unittest.TestCase):
+    def test_bank(self):
+        self.assertEqual({"m4-f28-"+k for k in FIXTURES},{i["id"] for i in POOLS["F28"]})
+        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F28"] if i["subskill"]).values()),{2})
+        for i in POOLS["F28"]:
+            q=FIXTURES[i["id"].removeprefix("m4-f28-")]
+            with self.subTest(id=i["id"]):
+                self.assertTrue(assess(i["id"],q,0,i["model"])["accepted"])
+                self.assertFalse(assess(i["id"],q,1,i["model"])["accepted"])
+                wrong=json.loads(i["model"]);wrong["unit"]="incorrecta"
+                self.assertFalse(assess(i["id"],q,0,json.dumps(wrong))["accepted"])
+                self.assertFalse(assess(i["id"],"999:999" if wrong["kind"]=="integer" else "[999,999]",0,i["model"])["accepted"])
+    def test_local_progress(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"local.sqlite";s=Store(p,"F28")
+            for _ in range(5):
+                a=s.start("u")
+                for key in ("model","expected","correct_reason"):self.assertNotIn(key,a)
+                s=Store(p,"F28");self.assertEqual(a,s.start("u"))
+                self.assertTrue(respond(s,a)["accepted"])
+            self.assertEqual(s.progress("u")["mastery"],"MASTERED")
+            self.assertEqual(Store(p,"F27").progress("u")["completed"],0)
+            while s.progress("u")["coverage"]["available"]:
+                r=respond(s,s.start("u","coverage"))
+                self.assertTrue(r["coverage_evidence"]);self.assertFalse(r["eligible_evidence"])
+            self.assertEqual(s.progress("u")["coverage"]["missing"],[])
+            a=s.start("u","exam")
+            self.assertEqual(respond(s,a),{"status":"RECORDED"})
+            self.assertTrue(Store(p,"F28").finish_exam("u",a["attempt_id"])["accepted"])
