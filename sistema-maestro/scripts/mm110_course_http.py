@@ -224,7 +224,7 @@ class Course:
             db.commit()
         m4={f:s.progress(learner) for f,s in self.m4_stores.items()}
         m9={f:s.progress(learner) for f,s in self.m9_stores.items()}
-        return {"active_module":None,"modules":{
+        result={"active_module":None,"modules":{
             "M0":{"access":"AVAILABLE","mastery":f01["mastery_estimate"],"completed":int(m0_ready),"maximum":1},
             "M1":{"access":"AVAILABLE" if "M1" in grants else "LOCKED","completed":sum(v["status"]=="EVIDENCE_COLLECTED" and v["mastery"]=="MASTERED" for v in m1.values()),"maximum":len(FAMILIES)},
             "M2":{"access":"AVAILABLE" if "M2" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m2.values()),"maximum":len(POOLS)},
@@ -236,6 +236,19 @@ class Course:
             "M8":{"access":"AVAILABLE" if "M8" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m8.values()),"maximum":8,"implemented":8,"family_ready":{f:self.m8_ready(learner,f) for f in m8}},
             "M9":{"access":"AVAILABLE" if "M9" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m9.values()),"maximum":8,"implemented":8,"family_ready":{f:self.m9_ready(learner,f) for f in m9}}},
             "authority":"LOCAL_PROGRESS_ONLY"}
+        # Report subskill evidence separately from access grants and route mastery.
+        # A missing coverage contract is unknown, not zero or full coverage.
+        for name,views in (("M2",m2),("M3",m3),("M4",m4),("M5",m5),("M6",m6),("M7",m7),("M8",m8),("M9",m9)):
+            data=[v.get("coverage",v.get("subskill_coverage")) for v in views.values()]
+            known=[d for d in data if isinstance(d,dict) and "required" in d and "observed" in d]
+            result["modules"][name]["subskill_coverage"]={
+                "scope":"REGISTERED_BANK_ONLY",
+                "families_reported":len(known),"families_total":len(views),
+                "required":sum(len(d["required"]) for d in known) if len(known)==len(views) else None,
+                "observed":sum(len(d["observed"]) for d in known),
+                "fully_observed_families":sum(bool(d["required"]) and set(d["required"])<=set(d["observed"]) for d in known),
+                "exhausted":sum(len(d.get("exhausted",[])) for d in known)}
+        return result
 
     def permitted(self,learner,module,path):
         active=self.active_module(learner)
