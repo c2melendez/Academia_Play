@@ -18,6 +18,11 @@ F11_BANK=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110
 F12_BANK=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M2_F12_BANK.json").read_text(encoding="utf8"))["items"])
 F13_BANK=tuple(json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M2_F13_BANK.json").read_text(encoding="utf8"))["items"])
 POOLS={"F08":BANK+EXAM08,"F09":F09_BANK,"F10":F10_BANK,"F11":F11_BANK,"F12":F12_BANK,"F13":F13_BANK}
+_COVERAGE=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_M2_RECOVERY.json").read_text(encoding="utf8"))
+RECOVERY=tuple(_COVERAGE["items"])
+SUBSKILLS=_COVERAGE["subskills"]
+for _f in POOLS:
+    POOLS[_f]+=tuple(i for i in RECOVERY if i["id"].split("-")[1].upper()==_f)
 ALL_INDEX={i["id"]:i for pool in POOLS.values() for i in pool}
 PREVIOUS={"F09":"F08","F10":"F09","F11":"F10","F12":"F11","F13":"F12"}
 _MANIFEST=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_MANIFEST.json").read_text(encoding="utf8"))
@@ -63,7 +68,7 @@ def assess(item_id,exclusions,reason,numerator=None,denominator=None,lcd=None):
 def mastery(state,family="F08"):
     evidence=[]
     for key,a in state["attempts"].items():
-        if family_of(a["item"])==family and a.get("result",{}).get("eligible_evidence") is True:
+        if not a.get("coverage_only") and family_of(a["item"])==family and a.get("result",{}).get("eligible_evidence") is True:
             i=ALL_INDEX[a["item"]]
             evidence.append({"evidence_id":key,"variant_family":i["family"],
                              "role":"TRANSFER" if i["stage"]=="T" else "PRACTICE",
@@ -95,12 +100,25 @@ class Store(SessionStore):
                 db.rollback()
                 raise
     @staticmethod
+    def _coverage(s,family):
+        items=[i for i in POOLS[family] if i["id"] in SUBSKILLS]
+        records=[a for a in s["attempts"].values() if a["item"] in SUBSKILLS and family_of(a["item"])==family]
+        used={a["item"] for a in records}
+        required={SUBSKILLS[i["id"]] for i in items}
+        observed={SUBSKILLS[a["item"]] for a in records if a.get("result",{}).get("oracle_status")=="VERIFIED" and a["result"].get("accepted") is True and a["result"].get("assisted") is False}
+        candidates=[i for i in items if i["id"] not in used and SUBSKILLS[i["id"]] not in observed]
+        missing=required-observed
+        recoverable={SUBSKILLS[i["id"]] for i in candidates}
+        return {"scope":"REGISTERED_AUTONOMOUS_BANK_ONLY","required":sorted(required),"observed":sorted(observed),
+                "not_observed":sorted(missing),"available":len(candidates),"exhausted":sorted(missing-recoverable)}
+
+    @staticmethod
     def _view(s,family="F08"):
         if family not in POOLS:
             raise ValueError("unknown family")
         if family in PREVIOUS and mastery(s,PREVIOUS[family])!="MASTERED":
             return {"status":"LOCKED","stage":None,"completed":0,"mastery":"UNASSESSED","active":False}
-        records={k:a for k,a in s["attempts"].items() if family_of(a["item"])==family and ALL_INDEX[a["item"]]["stage"]!="E" and not a.get("tutor")}
+        records={k:a for k,a in s["attempts"].items() if family_of(a["item"])==family and ALL_INDEX[a["item"]]["stage"]!="E" and not a.get("tutor") and not a.get("coverage_only")}
         passed={ALL_INDEX[a["item"]]["stage"] for a in records.values() if a.get("result",{}).get("accepted") is True}
         used={a["item"] for a in records.values() if ALL_INDEX[a["item"]]["stage"] not in ("A","B")}
         active=next((key for key,a in records.items() if "result" not in a),None)
@@ -110,12 +128,12 @@ class Store(SessionStore):
                 return {"status":"IN_PROGRESS" if candidates or active else "EXHAUSTED",
                         "stage":stage,"completed":len(passed),"mastery":mastery(s,family),
                         "active":bool(active)}
-        return {"status":"COMPLETE","stage":None,"completed":len(passed),"mastery":mastery(s,family),"active":False}
+        return {"status":"COMPLETE","stage":None,"completed":len(passed),"mastery":mastery(s,family),"active":False,"subskill_coverage":Store._coverage(s,family)}
     @staticmethod
     def _public(key,a):
         i=ALL_INDEX[a["item"]]
         return {"family":family_of(a["item"]),"attempt_id":key,"id":i["id"],"stage":i["stage"],"expression":i["expression"],
-                "prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]],**({"tutor":True} if a.get("tutor") else {})}
+                "prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]],**({"tutor":True} if a.get("tutor") else {}),**({"coverage_only":True} if a.get("coverage_only") else {})}
     def progress(self,learner,family="F08"):
         def run(s):
             self._guard_cumulative(s)
@@ -132,7 +150,7 @@ class Store(SessionStore):
             records=s["attempts"]
             for key,a in records.items():
                 if "result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed")):
-                    if a.get("tutor") or family_of(a["item"])!=family or (ALL_INDEX[a["item"]]["stage"]=="E")!=exam:
+                    if a.get("tutor") or a.get("coverage_only") or family_of(a["item"])!=family or (ALL_INDEX[a["item"]]["stage"]=="E")!=exam:
                         raise ValueError("complete active attempt")
                     return {**self._public(key,a),"recorded":"result" in a} if exam else self._public(key,a)
             view=self._view(s,family)
@@ -151,6 +169,28 @@ class Store(SessionStore):
             records[key]={"item":i["id"],"order":order}
             return self._public(key,records[key])
         return self._run(learner,run)
+    def coverage_start(self,learner,family):
+        def run(s):
+            self._guard_cumulative(s)
+            if family not in POOLS or self._view(s,family)["status"]!="COMPLETE":
+                raise ValueError("complete primary route first")
+            records=s["attempts"]
+            for key,a in records.items():
+                if "result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed")):
+                    if a.get("coverage_only") and family_of(a["item"])==family:
+                        return self._public(key,a)
+                    raise ValueError("complete active attempt")
+            if len(records)>=100:raise ValueError("attempt limit")
+            coverage=self._coverage(s,family)
+            used={a["item"] for a in records.values()}
+            i=next((i for i in POOLS[family] if i["id"] in SUBSKILLS and i["id"] not in used and SUBSKILLS[i["id"]] in coverage["not_observed"]),None)
+            if i is None:raise ValueError("no unseen coverage item")
+            key=uuid4().hex
+            order=list(range(3));secrets.SystemRandom().shuffle(order)
+            records[key]={"item":i["id"],"order":order,"coverage_only":True}
+            return self._public(key,records[key])
+        return self._run(learner,run)
+
     def start_tutor(self,learner,family,stage):
         """Only A/B stimuli; never credit route stages or autonomous evidence."""
         if family not in POOLS or stage not in ("A","B"):
@@ -201,6 +241,10 @@ class Store(SessionStore):
                 return {"status":"RECORDED"} if exam else dict(a["result"])
             r=assess(a["item"],exclusions,a["order"][reason],numerator,denominator,lcd)
             if r["status"]=="ASSESSED":
+                if a.get("coverage_only"):
+                    r["coverage_evidence"]=r["eligible_evidence"]
+                    r["eligible_evidence"]=False
+                    r["coverage_only"]=True
                 a.update(submission=submission,result=r)
                 if exam:
                     return {"status":"RECORDED"}

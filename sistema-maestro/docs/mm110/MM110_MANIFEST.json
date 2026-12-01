@@ -2746,6 +2746,27 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m2-f08-e-3"
+        },
+        {
+          "variant_id": "m2-f08-c1-recovery-variant",
+          "family": "factor-zeros",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f08-c1-recovery"
+        },
+        {
+          "variant_id": "m2-f08-c2-recovery-variant",
+          "family": "preserve-holes",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f08-c2-recovery"
+        },
+        {
+          "variant_id": "m2-f08-t-recovery-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f08-t-recovery"
         }
       ],
       "mode_item_ids": {
@@ -2757,7 +2778,10 @@
           "m2-f08-c2-1",
           "m2-f08-c2-2",
           "m2-f08-t-1",
-          "m2-f08-t-2"
+          "m2-f08-t-2",
+          "m2-f08-c1-recovery",
+          "m2-f08-c2-recovery",
+          "m2-f08-t-recovery"
         ],
         "practice_tutor": [
           "m2-f08-a",
@@ -2889,6 +2913,27 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m2-f09-e-3"
+        },
+        {
+          "variant_id": "m2-f09-c1-recovery-variant",
+          "family": "factor-reduction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f09-c1-recovery"
+        },
+        {
+          "variant_id": "m2-f09-c2-recovery-variant",
+          "family": "product-division",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f09-c2-recovery"
+        },
+        {
+          "variant_id": "m2-f09-t-recovery-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f09-t-recovery"
         }
       ],
       "mode_item_ids": {
@@ -2900,7 +2945,10 @@
           "m2-f09-c2-1",
           "m2-f09-c2-2",
           "m2-f09-t-1",
-          "m2-f09-t-2"
+          "m2-f09-t-2",
+          "m2-f09-c1-recovery",
+          "m2-f09-c2-recovery",
+          "m2-f09-t-recovery"
         ],
         "practice_tutor": [
           "m2-f09-a",
@@ -3030,6 +3078,27 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m2-f10-e-3"
+        },
+        {
+          "variant_id": "m2-f10-c1-recovery-variant",
+          "family": "lcd-multiplicity",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f10-c1-recovery"
+        },
+        {
+          "variant_id": "m2-f10-c2-recovery-variant",
+          "family": "subtraction-sign",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f10-c2-recovery"
+        },
+        {
+          "variant_id": "m2-f10-t-recovery-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f10-t-recovery"
         }
       ],
       "mode_item_ids": {
@@ -3041,7 +3110,10 @@
           "m2-f10-c2-1",
           "m2-f10-c2-2",
           "m2-f10-t-1",
-          "m2-f10-t-2"
+          "m2-f10-t-2",
+          "m2-f10-c1-recovery",
+          "m2-f10-c2-recovery",
+          "m2-f10-t-recovery"
         ],
         "practice_tutor": [
           "m2-f10-a",
@@ -3170,6 +3242,27 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m2-f11-e-3"
+        },
+        {
+          "variant_id": "m2-f11-c1-recovery-variant",
+          "family": "combine-inner",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f11-c1-recovery"
+        },
+        {
+          "variant_id": "m2-f11-c2-recovery-variant",
+          "family": "outer-divisor",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f11-c2-recovery"
+        },
+        {
+          "variant_id": "m2-f11-t-recovery-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f11-t-recovery"
         }
       ],
       "mode_item_ids": {
@@ -3181,7 +3274,10 @@
           "m2-f11-c2-1",
           "m2-f11-c2-2",
           "m2-f11-t-1",
-          "m2-f11-t-2"
+          "m2-f11-t-2",
+          "m2-f11-c1-recovery",
+          "m2-f11-c2-recovery",
+          "m2-f11-t-recovery"
         ],
         "practice_tutor": [
           "m2-f11-a",
@@ -3339,6 +3435,27 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m2-f12-e-3"
+        },
+        {
+          "variant_id": "m2-f12-c1-recovery-variant",
+          "family": "numeric-powers",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-c1-recovery"
+        },
+        {
+          "variant_id": "m2-f12-c2-recovery-variant",
+          "family": "root-domain",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f12-c2-recovery"
+        },
+        {
+          "variant_id": "m2-f12-t-recovery-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f12-t-recovery"
         }
       ],
       "mode_item_ids": {
@@ -3352,7 +3469,10 @@
           "m2-f12-c2-2",
           "m2-f12-c2-3",
           "m2-f12-t-1",
-          "m2-f12-t-2"
+          "m2-f12-t-2",
+          "m2-f12-c1-recovery",
+          "m2-f12-c2-recovery",
+          "m2-f12-t-recovery"
         ],
         "practice_tutor": [
           "m2-f12-a",
@@ -3489,6 +3609,27 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m2-f13-e-3"
+        },
+        {
+          "variant_id": "m2-f13-c1-recovery-variant",
+          "family": "monomial-rationalization",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f13-c1-recovery"
+        },
+        {
+          "variant_id": "m2-f13-c2-recovery-variant",
+          "family": "conjugate",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m2-f13-c2-recovery"
+        },
+        {
+          "variant_id": "m2-f13-t-recovery-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f13-t-recovery"
         }
       ],
       "mode_item_ids": {
@@ -3500,7 +3641,10 @@
           "m2-f13-c2-1",
           "m2-f13-c2-2",
           "m2-f13-t-1",
-          "m2-f13-t-2"
+          "m2-f13-t-2",
+          "m2-f13-c1-recovery",
+          "m2-f13-c2-recovery",
+          "m2-f13-t-recovery"
         ],
         "practice_tutor": [
           "m2-f13-a",
@@ -3585,7 +3729,9 @@
         "test_mm110_m2_cumulative",
         "test_m2_cumulative_browser",
         "test_mm110_course",
-        "test_mm110_course_browser"
+        "test_mm110_course_browser",
+        "test_mm110_m2_coverage",
+        "test_m2_coverage_browser"
       ],
       "status": "IN_PROGRESS"
     }
