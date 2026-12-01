@@ -26,6 +26,13 @@ C_POOLS = {
     "f01-tutor-inverse": ("f01-tutor-inverse","f01-c-inverse-negative","f01-c-inverse-rational","f01-c-inverse-combine"),
 }
 ALL_C = {i for pool in C_POOLS.values() for i in pool}
+FOUNDATION_POOLS = {
+    "f01-a-sign-positive": ("f01-a-sign-positive","f01-a-sign-recovery"),
+    "f01-a-fraction-negative": ("f01-a-fraction-negative","f01-a-fraction-recovery"),
+    "f01-b-group": ("f01-b-group","f01-b-group-recovery"),
+    "f01-b-predict": ("f01-b-predict","f01-b-predict-recovery"),
+}
+ALL_FOUNDATION = {i for pool in FOUNDATION_POOLS.values() for i in pool}
 
 RULE = {"distinct_variant_families":2,"requires_transfer":True,"unassisted_required":True}
 
@@ -90,6 +97,13 @@ class Session:
                      if a.get("guided") and a.get("closed")
                      and a.get("assessment", {}).get("accepted")
                      and not a.get("assisted")}
+        # Preserve existing A/B completion policy and historical access. Fresh
+        # recovery is preferred, but a repeated formative answer is never
+        # promoted to first-exposure diagnostic or mastery evidence.
+        foundation_completed=completed & ALL_FOUNDATION
+        completed.difference_update(ALL_FOUNDATION)
+        completed.update(slot for slot,pool in FOUNDATION_POOLS.items()
+                         if foundation_completed.intersection(pool))
         # Canonical C slots represent distinct families, not the number of variants.
         completed.difference_update(ALL_C)
         for slot, pool in C_POOLS.items():
@@ -107,6 +121,17 @@ class Session:
         for stage, ids in enumerate(GUIDED_STAGES):
             pending = [i for i in ids if i not in completed]
             if pending:
+                if stage in (0,1):
+                    exposed={a["item"] for a in self._attempts.values()
+                             if a.get("closed") or a.get("assisted")}
+                    choices=[];recovery=[];exhausted=[]
+                    for slot in pending:
+                        fresh=next((i for i in FOUNDATION_POOLS[slot] if i not in exposed),None)
+                        choices.append(fresh or slot)
+                        if fresh and fresh!=slot:recovery.append(INDEX[slot].family)
+                        if fresh is None:exhausted.append(INDEX[slot].family)
+                    return {"stage":"ABCT"[stage],"pending":choices,"completed":sorted(completed),
+                            "foundation_recovery":recovery,"foundation_exhausted":exhausted}
                 if stage == 2:
                     exposed = {a["item"] for a in self._attempts.values()
                                if a.get("closed") or a.get("assisted")}

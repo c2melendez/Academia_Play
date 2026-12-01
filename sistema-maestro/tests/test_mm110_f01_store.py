@@ -38,9 +38,52 @@ class F01StoreTests(unittest.TestCase):
         self.assertEqual({"status":"RECORDED"},self.store.submit(self.user,key,"-6x+9",0))
         report=Store(self.path).diagnostic_coverage(self.user)
         self.assertEqual(["foundation-sign"],report["observed"])
-        self.assertEqual(["foundation-fraction","foundation-grouping"],report["exhausted"])
+        self.assertEqual([],report["exhausted"])
         self.assertEqual([],Store(self.path).snapshot(self.user)["mastery_evidence"])
         self.assertEqual([],Store(self.path).diagnostic_coverage("another")["observed"])
+
+    def test_guided_foundation_recovery_fresh_and_no_mastery(self):
+        start=lambda item: self.store.start_guided(self.user,item)["attempt_id"]
+        key=start("f01-a-sign-positive")
+        self.assertFalse(self.store.submit(self.user,key,"-15",0)["accepted"])
+        p=Store(self.path).guided_progress(self.user)
+        self.assertIn("f01-a-sign-recovery",p["pending"])
+        self.assertIn("foundation-sign",p["foundation_recovery"])
+        self.assertNotIn("f01-a-sign-positive",p["pending"])
+        key=start("f01-a-sign-recovery")
+        self.assertTrue(self.store.submit(self.user,key,"24",0)["accepted"])
+        key=start("f01-a-fraction-negative")
+        self.store.request_hint(self.user,key,0)
+        self.assertTrue(self.store.submit(self.user,key,"-3/2",1)["accepted"])
+        key=start("f01-a-fraction-recovery")
+        self.assertTrue(self.store.submit(self.user,key,"-3/4",0)["accepted"])
+        self.assertEqual("B",self.store.guided_progress(self.user)["stage"])
+        key=start("f01-b-group")
+        self.assertFalse(self.store.submit(self.user,key,"13",1)["accepted"])
+        key=start("f01-b-group-recovery")
+        self.assertTrue(self.store.submit(self.user,key,"42",0)["accepted"])
+        key=start("f01-b-predict")
+        self.assertFalse(self.store.submit(self.user,key,"4x+3",2)["accepted"])
+        key=start("f01-b-predict-recovery")
+        self.assertTrue(self.store.submit(self.user,key,"6x+15",0)["accepted"])
+        p=Store(self.path).guided_progress(self.user)
+        self.assertEqual("C",p["stage"])
+        self.assertEqual(4,len(p["completed"]))
+        self.assertEqual(4,len(self.store.diagnostic_coverage(self.user)["observed"]))
+        self.assertEqual([],self.store.snapshot(self.user)["mastery_evidence"])
+        self.assertEqual([],self.store.snapshot(self.user)["access_grants"])
+
+    def test_foundation_exhaustion_preserves_formative_route_but_not_diagnosis(self):
+        for item in ("f01-a-sign-positive","f01-a-sign-recovery"):
+            key=self.store.start_guided(self.user,item)["attempt_id"]
+            self.assertFalse(self.store.submit(self.user,key,"-1",0)["accepted"])
+        p=self.store.guided_progress(self.user)
+        self.assertIn("foundation-sign",p["foundation_exhausted"])
+        self.assertIn("foundation-sign",self.store.diagnostic_coverage(self.user)["exhausted"])
+        key=self.store.start_guided(self.user,"f01-a-sign-positive")["attempt_id"]
+        self.assertTrue(self.store.submit(self.user,key,"15",0)["accepted"])
+        self.assertNotIn("foundation-sign",self.store.diagnostic_coverage(self.user)["observed"])
+        self.assertIn("f01-a-sign-positive",self.store.guided_progress(self.user)["completed"])
 
     def test_restart_retains_attempt(self):
         key=self.start()

@@ -3871,6 +3871,34 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "f01-exam-combined-b"
+        },
+        {
+          "variant_id": "f01-a-sign-recovery-variant",
+          "family": "foundation-sign",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "f01-a-sign-recovery"
+        },
+        {
+          "variant_id": "f01-a-fraction-recovery-variant",
+          "family": "foundation-fraction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "f01-a-fraction-recovery"
+        },
+        {
+          "variant_id": "f01-b-group-recovery-variant",
+          "family": "foundation-grouping",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "f01-b-group-recovery"
+        },
+        {
+          "variant_id": "f01-b-predict-recovery-variant",
+          "family": "foundation-prediction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "f01-b-predict-recovery"
         }
       ],
       "mode_item_ids": {
@@ -3894,7 +3922,11 @@
           "f01-c-repair-sign",
           "f01-c-repair-rational",
           "f01-c-expand-trinomial",
-          "f01-c-repair-nested"
+          "f01-c-repair-nested",
+          "f01-a-sign-recovery",
+          "f01-a-fraction-recovery",
+          "f01-b-group-recovery",
+          "f01-b-predict-recovery"
         ],
         "practice_tutor": [
           "f01-tutor-inverse",
