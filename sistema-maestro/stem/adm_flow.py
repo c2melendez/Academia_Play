@@ -1,0 +1,96 @@
+"""RE-01/04/05/06/07: actual CI flow observations, including unsuccessful runs.
+Distinct from semantic productivity, publication and academic active hours.
+"""
+import json
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from urllib.parse import urlencode
+from adm_evidence import get_json, PLAY, SIM, COORDINATOR, WORKFLOWS, COORDINATOR_WORKFLOW, need
+from pace import when, SHA
+
+REPOS={**WORKFLOWS,COORDINATOR:COORDINATOR_WORKFLOW}
+OUTCOMES={"success","failure","cancelled","timed_out","action_required","neutral","skipped","stale","startup_failure"}
+def span(a,b):
+    a,b=when(a),when(b)
+    need(a<=b,"invalid time interval")
+    return a,b
+
+def union_seconds(intervals):
+    merged=[]
+    for a,b in sorted(intervals):
+        if merged and a<=merged[-1][1]:
+            merged[-1]=(merged[-1][0],max(merged[-1][1],b))
+        else: merged.append((a,b))
+    return sum((b-a).total_seconds() for a,b in merged)
+
+def overlap_seconds(a,b):
+    intersections=[(max(x,u),min(y,v)) for x,y in a for u,v in b if max(x,u)<min(y,v)]
+    return union_seconds(intersections)
+
+def measure_run(repo,run,jobs):
+    need(repo in REPOS and run["workflow_id"]==REPOS[repo] and run["repository"]["full_name"]==repo,"run scope")
+    need(run["event"] in ("push","pull_request") and run["status"]=="completed" and run["conclusion"] in OUTCOMES,"run not complete")
+    need(type(run["id"]) is int and run["id"]>0 and type(run["run_attempt"]) is int and run["run_attempt"]>0 and SHA.fullmatch(run["head_sha"]),"run identity")
+    created,ended=span(run["created_at"],run["updated_at"])
+    rows=[];ids=set()
+    for j in jobs:
+        need(j["run_id"]==run["id"] and j["run_attempt"]==run["run_attempt"] and j["head_sha"]==run["head_sha"],"job provenance")
+        need(type(j["id"]) is int and j["id"]>0 and j["id"] not in ids,"duplicate job")
+        ids.add(j["id"])
+        need(j["status"]=="completed" and j["conclusion"] in OUTCOMES,"incomplete job")
+        if not j.get("started_at") and not j.get("completed_at") and j["conclusion"]=="skipped":continue
+        a,b=span(j["started_at"],j["completed_at"])
+        need(created<=a<=b<=ended,"job outside run")
+        rows.append({"job_id":j["id"],"name":j["name"],"conclusion":j["conclusion"],"start":j["started_at"],"end":j["completed_at"],"runner_seconds":(b-a).total_seconds()})
+    need(bool(rows),"no measured jobs")
+    intervals=[span(j["start"],j["end"]) for j in rows]
+    return {"repository":repo,"run_id":run["id"],"attempt":run["run_attempt"],"head_sha":run["head_sha"],"event":run["event"],"conclusion":run["conclusion"],"created_at":run["created_at"],"updated_at":run["updated_at"],"jobs":rows,
+            "time_to_first_job_seconds":(min(a for a,b in intervals)-created).total_seconds(),
+            "runner_seconds":sum(j["runner_seconds"] for j in rows),"job_union_seconds":union_seconds(intervals),
+            "failed_job_seconds":sum(j["runner_seconds"] for j in rows if j["conclusion"] in ("failure","timed_out")),
+            "academic_active_hours":None}
+
+def observe(repo,get=get_json,limit=5):
+    need(type(limit) is int and 1<=limit<=5,"bounded history")
+    payload=get(repo,"actions/workflows/"+str(REPOS[repo])+"/runs?"+urlencode({"per_page":20}))
+    selected=[r for r in payload["workflow_runs"] if r.get("status")=="completed" and r.get("event") in ("push","pull_request")][:limit]
+    rows=[];errors=[];seen=set()
+    for r in selected:
+        try:
+            identity=(r["id"],r["run_attempt"])
+            need(identity not in seen,"duplicate run");seen.add(identity)
+            # Latest attempt only; do not claim completeness of earlier reruns.
+            data=get(repo,f"actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100")
+            need(data["total_count"]==len(data["jobs"]),"incomplete jobs page")
+            rows.append(measure_run(repo,r,data["jobs"]))
+        except Exception as exc:
+            errors.append({"run_id":r.get("id"),"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "provider unavailable or inconsistent"})
+    return {"runs":rows,"errors":errors}
+
+def report(observe_fn=observe):
+    members={};errors={}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures={repo:pool.submit(observe_fn,repo) for repo in REPOS}
+        for repo,f in futures.items():
+            try:
+                data=f.result()
+                members[repo]=data
+            except Exception:
+                errors[repo]="UNKNOWN_PROVIDER"
+    def intervals(repo):
+        return [span(j["start"],j["end"]) for r in members.get(repo,{}).get("runs",[]) for j in r["jobs"]]
+    def summary(repo):
+        runs=members.get(repo,{}).get("runs",[])
+        if not runs:return None
+        return {"observed_runs":len(runs),"distinct_heads":len({r["head_sha"] for r in runs}),"failed_runs":sum(r["conclusion"]=="failure" for r in runs),
+                "runner_seconds":sum(r["runner_seconds"] for r in runs),"failed_job_seconds":sum(r["failed_job_seconds"] for r in runs),
+                "non_success_run_runner_seconds":sum(r["runner_seconds"] for r in runs if r["conclusion"]!="success"),
+                "active_academic_hours":None}
+    # Non-overlap never implies serial orchestration: bounded samples may miss jobs.
+    a,b=intervals(PLAY),intervals(SIM)
+    return {"schema":1,"authority":"OBSERVED_CI_FLOW_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),"members":members,"errors":errors,"summary":{r:summary(r) for r in REPOS},
+            "adm_cross_member_runner_overlap_seconds":overlap_seconds(a,b) if a and b else None,
+            "limits":"Latest five completed push/PR runs per repo; newest attempt only; runner interval overlap is not simultaneous academic editing. UNI contracts and ADM item certification are not equivalent. No active academic hours, causal speedup or semantic PASS inferred."}
+
+if __name__=="__main__":
+    print(json.dumps(report(),ensure_ascii=False,indent=2))
