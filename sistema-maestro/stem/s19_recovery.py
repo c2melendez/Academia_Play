@@ -117,6 +117,47 @@ def verify_dynamic_preflight(report,raw_inventory):
     need(all(memberships.values()) and sum(map(len,memberships.values()))==len(inventory) and set.union(*memberships.values())==set(inventory),"dynamic partition coverage mismatch")
     return inventory,memberships
 
+def diagnostic_function_debt(inventory, verified, incomplete):
+    """Partition by native instrumented function, never infer mutation equivalence."""
+    need(set(verified)<=set(inventory) and set(incomplete)<=set(inventory)
+         and not set(verified)&set(incomplete),"diagnostic scope mismatch")
+    need(set(verified.values())<=TERMINAL,"invalid verified diagnostic status")
+    groups={}
+    for mutant in sorted(inventory):
+        match=re.fullmatch(r"(.+)__mutmut_[0-9]+",mutant)
+        # Keep unknown naming shapes distinct rather than guessing a function.
+        key=match.group(1) if match else "UNRESOLVED:"+mutant
+        row=groups.setdefault(key,{"function":key,"total":0,"verified":Counter(),
+                                   "incomplete":Counter(),"unobserved":0})
+        row["total"]+=1
+        if mutant in verified:row["verified"][verified[mutant]]+=1
+        elif mutant in incomplete:row["incomplete"][incomplete[mutant]]+=1
+        else:row["unobserved"]+=1
+    rows=list(groups.values())
+    rows.sort(key=lambda r:(-r["verified"]["survived"],-r["incomplete"]["survived"],
+                            -r["verified"]["no tests"],-r["unobserved"],r["function"]))
+    return {"authority":"DIAGNOSTIC_ONLY_NO_CAUSE_OR_ACCEPTANCE",
+            "function_count":len(rows),"functions":rows,
+            "limits":"Native function labels, not established root causes. Incomplete statuses never count as verified completion or reuse."}
+
+
+def verify_incomplete_dynamic_shard(name,report,preflight,inventory,members):
+    """Read failed-job receipt separately; do not promote its terminal-looking entries."""
+    rc=report.get("exit_code")
+    need(report.get("schema")==2 and report.get("shard")==name
+         and report.get("identity")==preflight["identity"]
+         and type(rc) is int and rc!=0
+         and report.get("preflight_inventory_sha256")==preflight["inventory_sha256"]
+         and report.get("patterns")==preflight["partitions"][name],"incomplete shard identity mismatch")
+    rows=report["inventory"]
+    need(set(rows)==set(inventory) and members and members<=set(rows),"incomplete shard inventory mismatch")
+    own={k:rows[k] for k in members}
+    statuses=TERMINAL|{"not checked","skipped","suspicious","check was interrupted by user","segfault"}
+    need(set(own.values())<=statuses,"unknown incomplete shard status")
+    need(all(v=="not checked" for k,v in rows.items() if k not in members),"incomplete shard out-of-scope execution")
+    return own
+
+
 def verify_dynamic_shard(name, report, preflight, inventory, members):
     """Verify a successful native partition, not its acceptance or reuse."""
     need(report.get("schema")==2 and report.get("shard")==name
@@ -167,9 +208,9 @@ def observe_dynamic_campaign(r,pr,jobs,g,f):
     page=g(f"actions/runs/{run}/artifacts?per_page=100")
     arts={a["name"]:a for a in page["artifacts"]}
     need(page["total_count"]==len(page["artifacts"])==len(arts),"incomplete or ambiguous current artifacts")
-    def retrieve(name,job,file):
+    def retrieve(name,job,file,conclusion="success"):
         a=arts[name];ar=a["workflow_run"]
-        need(job["conclusion"]=="success" and not a["expired"] and ar["id"]==run and ar["head_sha"]==head,"current artifact provenance mismatch")
+        need(job["conclusion"]==conclusion and not a["expired"] and ar["id"]==run and ar["head_sha"]==head,"current artifact provenance mismatch")
         log=f(f"actions/jobs/{job['id']}/logs").decode()
         need(f"Artifact ID {a['id']}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,"current artifact upload mismatch")
         raw=f(f"actions/artifacts/{a['id']}/zip")
@@ -219,6 +260,27 @@ def observe_dynamic_campaign(r,pr,jobs,g,f):
                   verified_terminal_counts=dict(Counter(verified.values())),
                   unverified_mutants=len(inventory)-len(verified),
                   pending_partitions=sorted(set(memberships)-set(receipts)))
+    incomplete={}; incomplete_receipts={}; incomplete_errors={}
+    for name,members in sorted(memberships.items()):
+        job=shard_jobs.get(name)
+        if not job or job["conclusion"]!="failure":
+            continue
+        artifact_name="s19-backend-shard-"+name
+        if artifact_name not in arts:
+            incomplete_errors[name]="NO_ARTIFACT"
+            continue
+        try:
+            data,_,receipt=retrieve(artifact_name,job,"shard.json",conclusion="failure")
+            own=verify_incomplete_dynamic_shard(name,data,preflight,inventory,members)
+            need(not (set(verified)|set(incomplete))&set(own),"overlapping incomplete shard")
+            incomplete.update(own)
+            incomplete_receipts[name]={**receipt,"selected":len(own),"counts":dict(Counter(own.values())),
+                                       "exit_code":data["exit_code"],"ids_sha256":digest_ids(own)}
+        except Exception as exc:
+            incomplete_errors[name]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+    result.update(incomplete_shard_receipts=incomplete_receipts,incomplete_receipt_errors=incomplete_errors,
+                  incomplete_observed_mutants=len(incomplete),
+                  function_debt=diagnostic_function_debt(inventory,verified,incomplete))
     aggregate=jobs.get("plus-backend-mutmut")
     if aggregate and aggregate["conclusion"]=="success":
         need(set(receipts)==set(memberships) and set(verified)==set(inventory),
