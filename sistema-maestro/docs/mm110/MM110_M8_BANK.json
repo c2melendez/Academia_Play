@@ -1,0 +1,2357 @@
+{
+  "revision": "935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765",
+  "items": [
+    {
+      "id": "m8-f52-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "chain",
+      "stimulus": "2*x+1|x^2|2",
+      "expression": "f(x)=2x+1, g(x)=x², entrada 2.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)), separados por comas.",
+      "choices": [
+        "La salida de la primera función es la entrada de la segunda; el orden importa.",
+        "Componer significa multiplicar resultados.",
+        "Siempre se aplica f primero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,5",
+        "9,25"
+      ],
+      "feedback": "La salida de la primera función es la entrada de la segunda; el orden importa."
+    },
+    {
+      "id": "m8-f52-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "table_chain",
+      "stimulus": "0,1;1,3|0,2;1,0|0",
+      "expression": "f: 0→1, 1→3; g: 0→2, 1→0. Entrada 0.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
+      "choices": [
+        "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente.",
+        "Una salida faltante se reemplaza por cero.",
+        "Si x pertenece a ambos dominios, las composiciones siempre existen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,1",
+        "fuera,0"
+      ],
+      "feedback": "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente."
+    },
+    {
+      "id": "m8-f52-c1-1",
+      "stage": "C1",
+      "family": "orden",
+      "subskill": "orden",
+      "operation": "chain",
+      "stimulus": "x+4|2*x-1|3",
+      "expression": "f(x)=x+4, g(x)=2x−1, entrada 3.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)), separados por comas.",
+      "choices": [
+        "La salida de la primera función es la entrada de la segunda; el orden importa.",
+        "Componer significa multiplicar resultados.",
+        "Siempre se aplica f primero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5,7",
+        "9,13"
+      ],
+      "feedback": "La salida de la primera función es la entrada de la segunda; el orden importa."
+    },
+    {
+      "id": "m8-f52-c1-2",
+      "stage": "C1",
+      "family": "orden",
+      "subskill": "orden",
+      "operation": "chain",
+      "stimulus": "-x+2|x^2+1|-1",
+      "expression": "f(x)=2−x, g(x)=x²+1, entrada −1.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)), separados por comas.",
+      "choices": [
+        "La salida de la primera función es la entrada de la segunda; el orden importa.",
+        "Componer significa multiplicar resultados.",
+        "Siempre se aplica f primero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,3",
+        "0,10"
+      ],
+      "feedback": "La salida de la primera función es la entrada de la segunda; el orden importa."
+    },
+    {
+      "id": "m8-f52-c2-1",
+      "stage": "C2",
+      "family": "tablas",
+      "subskill": "tablas",
+      "operation": "table_chain",
+      "stimulus": "1,4;2,5;3,1|1,2;2,3;4,1|1",
+      "expression": "f: 1→4,2→5,3→1; g: 1→2,2→3,4→1. Entrada 1.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
+      "choices": [
+        "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente.",
+        "Una salida faltante se reemplaza por cero.",
+        "Si x pertenece a ambos dominios, las composiciones siempre existen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,4",
+        "5,1"
+      ],
+      "feedback": "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente."
+    },
+    {
+      "id": "m8-f52-c2-2",
+      "stage": "C2",
+      "family": "tablas",
+      "subskill": "tablas",
+      "operation": "table_chain",
+      "stimulus": "0,2;2,1|1,0;2,2|2",
+      "expression": "f: 0→2,2→1; g: 1→0,2→2. Entrada 2.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
+      "choices": [
+        "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente.",
+        "Una salida faltante se reemplaza por cero.",
+        "Si x pertenece a ambos dominios, las composiciones siempre existen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,1",
+        "1,0"
+      ],
+      "feedback": "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente."
+    },
+    {
+      "id": "m8-f52-c2-3",
+      "stage": "C2",
+      "family": "fuera",
+      "subskill": "fuera",
+      "operation": "table_chain",
+      "stimulus": "1,2;2,4|0,1;1,3|1",
+      "expression": "f:1→2,2→4; g:0→1,1→3. Entrada 1.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
+      "choices": [
+        "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente.",
+        "Una salida faltante se reemplaza por cero.",
+        "Si x pertenece a ambos dominios, las composiciones siempre existen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,2",
+        "fuera,fuera"
+      ],
+      "feedback": "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente."
+    },
+    {
+      "id": "m8-f52-c2-4",
+      "stage": "C2",
+      "family": "fuera",
+      "subskill": "fuera",
+      "operation": "table_chain",
+      "stimulus": "0,0;1,2|1,0;2,1|0",
+      "expression": "f:0→0,1→2; g:1→0,2→1. Entrada 0.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
+      "choices": [
+        "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente.",
+        "Una salida faltante se reemplaza por cero.",
+        "Si x pertenece a ambos dominios, las composiciones siempre existen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "fuera,0",
+        "fuera,fuera"
+      ],
+      "feedback": "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente."
+    },
+    {
+      "id": "m8-f52-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "chain",
+      "stimulus": "3*x-2|x+5|4",
+      "expression": "Dos ajustes f(t)=3t−2, g(t)=t+5, entrada 4.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)), separados por comas.",
+      "choices": [
+        "La salida de la primera función es la entrada de la segunda; el orden importa.",
+        "Componer significa multiplicar resultados.",
+        "Siempre se aplica f primero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9,10",
+        "25,15"
+      ],
+      "feedback": "La salida de la primera función es la entrada de la segunda; el orden importa."
+    },
+    {
+      "id": "m8-f52-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "table_chain",
+      "stimulus": "2,4;4,8|1,2;2,4;8,1|2",
+      "expression": "Control f:2→4,4→8; g:1→2,2→4,8→1. Entrada 2.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
+      "choices": [
+        "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente.",
+        "Una salida faltante se reemplaza por cero.",
+        "Si x pertenece a ambos dominios, las composiciones siempre existen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,4",
+        "8,fuera"
+      ],
+      "feedback": "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente."
+    },
+    {
+      "id": "m8-f52-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "chain",
+      "stimulus": "x^2-1|3*x+2|-2",
+      "expression": "f(x)=x²−1, g(x)=3x+2, entrada −2.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)), separados por comas.",
+      "choices": [
+        "La salida de la primera función es la entrada de la segunda; el orden importa.",
+        "Componer significa multiplicar resultados.",
+        "Siempre se aplica f primero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4,3",
+        "15,11"
+      ],
+      "feedback": "La salida de la primera función es la entrada de la segunda; el orden importa."
+    },
+    {
+      "id": "m8-f52-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "table_chain",
+      "stimulus": "1,1;2,3|1,2;3,1|1",
+      "expression": "f:1→1,2→3; g:1→2,3→1. Entrada 1.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
+      "choices": [
+        "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente.",
+        "Una salida faltante se reemplaza por cero.",
+        "Si x pertenece a ambos dominios, las composiciones siempre existen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,1",
+        "3,2"
+      ],
+      "feedback": "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente."
+    },
+    {
+      "id": "m8-f52-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "chain",
+      "stimulus": "x/2|x-3|7",
+      "expression": "f(x)=x/2, g(x)=x−3, entrada 7.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)), separados por comas.",
+      "choices": [
+        "La salida de la primera función es la entrada de la segunda; el orden importa.",
+        "Componer significa multiplicar resultados.",
+        "Siempre se aplica f primero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,7/2",
+        "2,1/2"
+      ],
+      "feedback": "La salida de la primera función es la entrada de la segunda; el orden importa."
+    },
+    {
+      "id": "m8-f53-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "compose",
+      "stimulus": "x^2|x+2",
+      "expression": "f(x)=x², g(x)=x+2.",
+      "prompt": "Escribe f(g(x)) como expresión polinómica; luego g(f(x)). Usa x, ^ y *.",
+      "choices": [
+        "Sustituye la expresión completa y simplifica por identidad algebraica.",
+        "Se multiplican las funciones.",
+        "Se intercambia el orden sin comprobar la identidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2+4*x+4",
+        "x^2+2"
+      ],
+      "feedback": "Sustituye la expresión completa y simplifica por identidad algebraica."
+    },
+    {
+      "id": "m8-f53-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "compose",
+      "stimulus": "2*x+1|x^2-3",
+      "expression": "f(x)=2x+1, g(x)=x²−3.",
+      "prompt": "Escribe f(g(x)) como expresión polinómica; luego g(f(x)). Usa x, ^ y *.",
+      "choices": [
+        "Sustituye la expresión completa y simplifica por identidad algebraica.",
+        "Se multiplican las funciones.",
+        "Se intercambia el orden sin comprobar la identidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2*x^2-5",
+        "4*x^2+4*x-2"
+      ],
+      "feedback": "Sustituye la expresión completa y simplifica por identidad algebraica."
+    },
+    {
+      "id": "m8-f53-c1-1",
+      "stage": "C1",
+      "family": "identidad",
+      "subskill": "identidad",
+      "operation": "compose",
+      "stimulus": "x^2+1|2*x-1",
+      "expression": "f(x)=x²+1, g(x)=2x−1.",
+      "prompt": "Escribe f(g(x)) como expresión polinómica; luego g(f(x)). Usa x, ^ y *.",
+      "choices": [
+        "Sustituye la expresión completa y simplifica por identidad algebraica.",
+        "Se multiplican las funciones.",
+        "Se intercambia el orden sin comprobar la identidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4*x^2-4*x+2",
+        "2*x^2+1"
+      ],
+      "feedback": "Sustituye la expresión completa y simplifica por identidad algebraica."
+    },
+    {
+      "id": "m8-f53-c1-2",
+      "stage": "C1",
+      "family": "identidad",
+      "subskill": "identidad",
+      "operation": "compose",
+      "stimulus": "3*x-2|x^3",
+      "expression": "f(x)=3x−2, g(x)=x³.",
+      "prompt": "Escribe f(g(x)) como expresión polinómica; luego g(f(x)). Usa x, ^ y *.",
+      "choices": [
+        "Sustituye la expresión completa y simplifica por identidad algebraica.",
+        "Se multiplican las funciones.",
+        "Se intercambia el orden sin comprobar la identidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3*x^3-2",
+        "(3*x-2)^3"
+      ],
+      "feedback": "Sustituye la expresión completa y simplifica por identidad algebraica."
+    },
+    {
+      "id": "m8-f53-c2-1",
+      "stage": "C2",
+      "family": "descomposicion",
+      "subskill": "descomposicion",
+      "operation": "decompose",
+      "stimulus": "(x+3)^2-1|R",
+      "expression": "Descompón H(x)=(x+3)²−1, D=R.",
+      "prompt": "Escribe f|g|dominio f|dominio g. Luego expresión compuesta|dominio compuesto. Usa R o intervalos; evita función identidad y constantes.",
+      "choices": [
+        "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones.",
+        "Solo existe una descomposición.",
+        "La expresión simplificada basta aunque cambie el dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2-1|x+3|R|R",
+        "(x+3)^2-1|R"
+      ],
+      "feedback": "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones."
+    },
+    {
+      "id": "m8-f53-c2-2",
+      "stage": "C2",
+      "family": "descomposicion",
+      "subskill": "descomposicion",
+      "operation": "decompose",
+      "stimulus": "(2*x+1)^3|R",
+      "expression": "Descompón H(x)=(2x+1)³, D=R.",
+      "prompt": "Escribe f|g|dominio f|dominio g. Luego expresión compuesta|dominio compuesto. Usa R o intervalos; evita función identidad y constantes.",
+      "choices": [
+        "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones.",
+        "Solo existe una descomposición.",
+        "La expresión simplificada basta aunque cambie el dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^3|2*x+1|R|R",
+        "(2*x+1)^3|R"
+      ],
+      "feedback": "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones."
+    },
+    {
+      "id": "m8-f53-c2-3",
+      "stage": "C2",
+      "family": "dominio-descompuesto",
+      "subskill": "dominio-descompuesto",
+      "operation": "decompose",
+      "stimulus": "(x-2)^2|[2,5]",
+      "expression": "Descompón H(x)=(x−2)², D=[2,5].",
+      "prompt": "Escribe f|g|dominio f|dominio g. Luego expresión compuesta|dominio compuesto. Usa R o intervalos; evita función identidad y constantes.",
+      "choices": [
+        "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones.",
+        "Solo existe una descomposición.",
+        "La expresión simplificada basta aunque cambie el dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2|x-2|[0,3]|[2,5]",
+        "(x-2)^2|[2,5]"
+      ],
+      "feedback": "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones."
+    },
+    {
+      "id": "m8-f53-c2-4",
+      "stage": "C2",
+      "family": "dominio-descompuesto",
+      "subskill": "dominio-descompuesto",
+      "operation": "decompose",
+      "stimulus": "(3-x)^2+2|(1,3]",
+      "expression": "Descompón H(x)=(3−x)²+2, D=(1,3].",
+      "prompt": "Escribe f|g|dominio f|dominio g. Luego expresión compuesta|dominio compuesto. Usa R o intervalos; evita función identidad y constantes.",
+      "choices": [
+        "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones.",
+        "Solo existe una descomposición.",
+        "La expresión simplificada basta aunque cambie el dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2+2|3-x|[0,2)|R",
+        "(3-x)^2+2|(1,3]"
+      ],
+      "feedback": "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones."
+    },
+    {
+      "id": "m8-f53-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "compose",
+      "stimulus": "4*x+2|x^2+2*x",
+      "expression": "Modelo f(t)=4t+2, g(t)=t²+2t; ambas composiciones.",
+      "prompt": "Escribe f(g(x)) como expresión polinómica; luego g(f(x)). Usa x, ^ y *.",
+      "choices": [
+        "Sustituye la expresión completa y simplifica por identidad algebraica.",
+        "Se multiplican las funciones.",
+        "Se intercambia el orden sin comprobar la identidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4*x^2+8*x+2",
+        "(4*x+2)^2+2*(4*x+2)"
+      ],
+      "feedback": "Sustituye la expresión completa y simplifica por identidad algebraica."
+    },
+    {
+      "id": "m8-f53-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "decompose",
+      "stimulus": "(x/2-1)^2|[2,8]",
+      "expression": "Calibración H(x)=(x/2−1)² en [2,8]. Descompón.",
+      "prompt": "Escribe f|g|dominio f|dominio g. Luego expresión compuesta|dominio compuesto. Usa R o intervalos; evita función identidad y constantes.",
+      "choices": [
+        "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones.",
+        "Solo existe una descomposición.",
+        "La expresión simplificada basta aunque cambie el dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2|x/2-1|[0,3]|R",
+        "(x/2-1)^2|[2,8]"
+      ],
+      "feedback": "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones."
+    },
+    {
+      "id": "m8-f53-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "compose",
+      "stimulus": "x^2-4|3*x-1",
+      "expression": "f(x)=x²−4, g(x)=3x−1.",
+      "prompt": "Escribe f(g(x)) como expresión polinómica; luego g(f(x)). Usa x, ^ y *.",
+      "choices": [
+        "Sustituye la expresión completa y simplifica por identidad algebraica.",
+        "Se multiplican las funciones.",
+        "Se intercambia el orden sin comprobar la identidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9*x^2-6*x-3",
+        "3*x^2-13"
+      ],
+      "feedback": "Sustituye la expresión completa y simplifica por identidad algebraica."
+    },
+    {
+      "id": "m8-f53-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "decompose",
+      "stimulus": "(x+1)^4|R",
+      "expression": "Descompón H(x)=(x+1)^4.",
+      "prompt": "Escribe f|g|dominio f|dominio g. Luego expresión compuesta|dominio compuesto. Usa R o intervalos; evita función identidad y constantes.",
+      "choices": [
+        "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones.",
+        "Solo existe una descomposición.",
+        "La expresión simplificada basta aunque cambie el dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2|(x+1)^2|R|R",
+        "(x+1)^4|R"
+      ],
+      "feedback": "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones."
+    },
+    {
+      "id": "m8-f53-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "decompose",
+      "stimulus": "(2*x-4)^2|(2,4]",
+      "expression": "Descompón H(x)=(2x−4)², D=(2,4].",
+      "prompt": "Escribe f|g|dominio f|dominio g. Luego expresión compuesta|dominio compuesto. Usa R o intervalos; evita función identidad y constantes.",
+      "choices": [
+        "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones.",
+        "Solo existe una descomposición.",
+        "La expresión simplificada basta aunque cambie el dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2|2*x-4|(0,4]|R",
+        "(2*x-4)^2|(2,4]"
+      ],
+      "feedback": "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones."
+    },
+    {
+      "id": "m8-f54-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "affine_domain",
+      "stimulus": "2,1|R|[3,7]",
+      "expression": "g(x)=2x+1 en R; Df=[3,7].",
+      "prompt": "Escribe la preimagen del dominio exterior por g; luego su intersección con el dominio declarado de g. Usa intervalos, R, vacio, inf, union.",
+      "choices": [
+        "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos.",
+        "El dominio es siempre la intersección directa de los dos dominios.",
+        "El dominio exterior se usa sin transformar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[1,3]",
+        "[1,3]"
+      ],
+      "feedback": "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos."
+    },
+    {
+      "id": "m8-f54-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "sqrt_domain",
+      "stimulus": "1,0|2|R",
+      "expression": "g(x)=sqrt(x); f(t)=1/(t−2), contexto R.",
+      "prompt": "Escribe el dominio de la raíz antes del contexto; luego el dominio de la composición. Usa intervalos.",
+      "choices": [
+        "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo.",
+        "Elevar al cuadrado permite olvidar el signo de la raíz.",
+        "Un denominador cero se admite si el radicando también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,inf)",
+        "[0,4) union (4,inf)"
+      ],
+      "feedback": "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo."
+    },
+    {
+      "id": "m8-f54-c1-1",
+      "stage": "C1",
+      "family": "afin",
+      "subskill": "afin",
+      "operation": "affine_domain",
+      "stimulus": "-2,4|[0,5]|(0,6]",
+      "expression": "g(x)=4−2x en [0,5]; Df=(0,6].",
+      "prompt": "Escribe la preimagen del dominio exterior por g; luego su intersección con el dominio declarado de g. Usa intervalos, R, vacio, inf, union.",
+      "choices": [
+        "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos.",
+        "El dominio es siempre la intersección directa de los dos dominios.",
+        "El dominio exterior se usa sin transformar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-1,2)",
+        "[0,2)"
+      ],
+      "feedback": "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos."
+    },
+    {
+      "id": "m8-f54-c1-2",
+      "stage": "C1",
+      "family": "afin",
+      "subskill": "afin",
+      "operation": "affine_domain",
+      "stimulus": "3,-1|[0,1]|[5,8]",
+      "expression": "g(x)=3x−1 en [0,1]; Df=[5,8].",
+      "prompt": "Escribe la preimagen del dominio exterior por g; luego su intersección con el dominio declarado de g. Usa intervalos, R, vacio, inf, union.",
+      "choices": [
+        "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos.",
+        "El dominio es siempre la intersección directa de los dos dominios.",
+        "El dominio exterior se usa sin transformar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[2,3]",
+        "vacio"
+      ],
+      "feedback": "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos."
+    },
+    {
+      "id": "m8-f54-c2-1",
+      "stage": "C2",
+      "family": "radical",
+      "subskill": "radical",
+      "operation": "sqrt_domain",
+      "stimulus": "2,2|0|[-2,4]",
+      "expression": "g(x)=sqrt(2x+2), f(t)=1/t; contexto [−2,4].",
+      "prompt": "Escribe el dominio de la raíz antes del contexto; luego el dominio de la composición. Usa intervalos.",
+      "choices": [
+        "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo.",
+        "Elevar al cuadrado permite olvidar el signo de la raíz.",
+        "Un denominador cero se admite si el radicando también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-1,inf)",
+        "(-1,4]"
+      ],
+      "feedback": "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo."
+    },
+    {
+      "id": "m8-f54-c2-2",
+      "stage": "C2",
+      "family": "radical",
+      "subskill": "radical",
+      "operation": "sqrt_domain",
+      "stimulus": "-1,9|-2|[0,10]",
+      "expression": "g(x)=sqrt(9−x); f(t)=1/(t+2); contexto [0,10].",
+      "prompt": "Escribe el dominio de la raíz antes del contexto; luego el dominio de la composición. Usa intervalos.",
+      "choices": [
+        "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo.",
+        "Elevar al cuadrado permite olvidar el signo de la raíz.",
+        "Un denominador cero se admite si el radicando también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,9]",
+        "[0,9]"
+      ],
+      "feedback": "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo."
+    },
+    {
+      "id": "m8-f54-c2-3",
+      "stage": "C2",
+      "family": "cuadratica",
+      "subskill": "cuadratica",
+      "operation": "quad_domain",
+      "stimulus": "1,2,0|[2,6]|[1,9)",
+      "expression": "g(x)=(x−2)², Dg=[2,6]; Df=[1,9).",
+      "prompt": "Escribe la preimagen por la cuadrática sin el contexto; luego dominio final. Usa intervalos exactos.",
+      "choices": [
+        "Despeja ambas ramas donde proceda, conservando extremos, y después intersecta con el dominio declarado.",
+        "Solo se considera la raíz positiva aun sin restricción de rama.",
+        "Se ignora el dominio de la función interior."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-1,1] union [3,5)",
+        "[3,5)"
+      ],
+      "feedback": "Despeja ambas ramas donde proceda, conservando extremos, y después intersecta con el dominio declarado."
+    },
+    {
+      "id": "m8-f54-c2-4",
+      "stage": "C2",
+      "family": "cuadratica",
+      "subskill": "cuadratica",
+      "operation": "quad_domain",
+      "stimulus": "-1,0,4|[-3,0]|[0,3]",
+      "expression": "g(x)=4−x², Dg=[−3,0]; Df=[0,3].",
+      "prompt": "Escribe la preimagen por la cuadrática sin el contexto; luego dominio final. Usa intervalos exactos.",
+      "choices": [
+        "Despeja ambas ramas donde proceda, conservando extremos, y después intersecta con el dominio declarado.",
+        "Solo se considera la raíz positiva aun sin restricción de rama.",
+        "Se ignora el dominio de la función interior."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-2,-1] union [1,2]",
+        "[-2,-1]"
+      ],
+      "feedback": "Despeja ambas ramas donde proceda, conservando extremos, y después intersecta con el dominio declarado."
+    },
+    {
+      "id": "m8-f54-c2-5",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "table_domain",
+      "stimulus": "2,5;4,7|0,2;1,3;2,4",
+      "expression": "f:2→5,4→7; g:0→2,1→3,2→4.",
+      "prompt": "Escribe las entradas de g; luego las entradas válidas de f∘g. Listas con comas o vacio.",
+      "choices": [
+        "Filtra entradas de g cuyas salidas pertenecen al dominio de f.",
+        "Compara directamente los dominios de f y g.",
+        "Toda salida de g es válida como entrada de f."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,1,2",
+        "0,2"
+      ],
+      "feedback": "Filtra entradas de g cuyas salidas pertenecen al dominio de f."
+    },
+    {
+      "id": "m8-f54-c2-6",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "table_domain",
+      "stimulus": "0,1|1,2;2,3",
+      "expression": "f:0→1; g:1→2,2→3.",
+      "prompt": "Escribe las entradas de g; luego las entradas válidas de f∘g. Listas con comas o vacio.",
+      "choices": [
+        "Filtra entradas de g cuyas salidas pertenecen al dominio de f.",
+        "Compara directamente los dominios de f y g.",
+        "Toda salida de g es válida como entrada de f."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,2",
+        "vacio"
+      ],
+      "feedback": "Filtra entradas de g cuyas salidas pertenecen al dominio de f."
+    },
+    {
+      "id": "m8-f54-c2-7",
+      "stage": "C2",
+      "family": "reciproca",
+      "subskill": "reciproca",
+      "operation": "reciprocal_domain",
+      "stimulus": "0|R|[1,2]",
+      "expression": "g(x)=1/x, Dg=R sin 0; Df=[1,2].",
+      "prompt": "Escribe la preimagen del dominio exterior por la recíproca; luego el dominio compuesto con el contexto.",
+      "choices": [
+        "La recíproca excluye su polo y nunca alcanza cero; cada rama preserva sus restricciones.",
+        "La recíproca admite todas las entradas.",
+        "Se toma la preimagen de cero como el polo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[1/2,1]",
+        "[1/2,1]"
+      ],
+      "feedback": "La recíproca excluye su polo y nunca alcanza cero; cada rama preserva sus restricciones."
+    },
+    {
+      "id": "m8-f54-c2-8",
+      "stage": "C2",
+      "family": "reciproca",
+      "subskill": "reciproca",
+      "operation": "reciprocal_domain",
+      "stimulus": "2|[0,4]|(-inf,-1]",
+      "expression": "g(x)=1/(x−2), contexto [0,4]; Df=(−∞,−1].",
+      "prompt": "Escribe la preimagen del dominio exterior por la recíproca; luego el dominio compuesto con el contexto.",
+      "choices": [
+        "La recíproca excluye su polo y nunca alcanza cero; cada rama preserva sus restricciones.",
+        "La recíproca admite todas las entradas.",
+        "Se toma la preimagen de cero como el polo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[1,2)",
+        "[1,2)"
+      ],
+      "feedback": "La recíproca excluye su polo y nunca alcanza cero; cada rama preserva sus restricciones."
+    },
+    {
+      "id": "m8-f54-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "sqrt_domain",
+      "stimulus": "1,1|3|[-1,10]",
+      "expression": "Sensor g(x)=sqrt(x+1); ajuste f(t)=1/(t−3); contexto [−1,10].",
+      "prompt": "Escribe el dominio de la raíz antes del contexto; luego el dominio de la composición. Usa intervalos.",
+      "choices": [
+        "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo.",
+        "Elevar al cuadrado permite olvidar el signo de la raíz.",
+        "Un denominador cero se admite si el radicando también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-1,inf)",
+        "[-1,8) union (8,10]"
+      ],
+      "feedback": "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo."
+    },
+    {
+      "id": "m8-f54-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "affine_domain",
+      "stimulus": "-1,5|[0,4]|[2,4)",
+      "expression": "Control g(x)=5−x, contexto [0,4]; siguiente proceso admite [2,4).",
+      "prompt": "Escribe la preimagen del dominio exterior por g; luego su intersección con el dominio declarado de g. Usa intervalos, R, vacio, inf, union.",
+      "choices": [
+        "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos.",
+        "El dominio es siempre la intersección directa de los dos dominios.",
+        "El dominio exterior se usa sin transformar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1,3]",
+        "(1,3]"
+      ],
+      "feedback": "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos."
+    },
+    {
+      "id": "m8-f54-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "quad_domain",
+      "stimulus": "1,-1,0|[-5,-1]|(0,4]",
+      "expression": "g(x)=(x+1)² en [−5,−1]; Df=(0,4].",
+      "prompt": "Escribe la preimagen por la cuadrática sin el contexto; luego dominio final. Usa intervalos exactos.",
+      "choices": [
+        "Despeja ambas ramas donde proceda, conservando extremos, y después intersecta con el dominio declarado.",
+        "Solo se considera la raíz positiva aun sin restricción de rama.",
+        "Se ignora el dominio de la función interior."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-3,-1) union (-1,1]",
+        "[-3,-1)"
+      ],
+      "feedback": "Despeja ambas ramas donde proceda, conservando extremos, y después intersecta con el dominio declarado."
+    },
+    {
+      "id": "m8-f54-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "reciprocal_domain",
+      "stimulus": "-1|R|[-2,-1]",
+      "expression": "g(x)=1/(x+1); Df=[−2,−1].",
+      "prompt": "Escribe la preimagen del dominio exterior por la recíproca; luego el dominio compuesto con el contexto.",
+      "choices": [
+        "La recíproca excluye su polo y nunca alcanza cero; cada rama preserva sus restricciones.",
+        "La recíproca admite todas las entradas.",
+        "Se toma la preimagen de cero como el polo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-2,-3/2]",
+        "[-2,-3/2]"
+      ],
+      "feedback": "La recíproca excluye su polo y nunca alcanza cero; cada rama preserva sus restricciones."
+    },
+    {
+      "id": "m8-f54-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "sqrt_domain",
+      "stimulus": "3,-3|3|[0,6]",
+      "expression": "g(x)=sqrt(3x−3), f(t)=1/(t−3), contexto [0,6].",
+      "prompt": "Escribe el dominio de la raíz antes del contexto; luego el dominio de la composición. Usa intervalos.",
+      "choices": [
+        "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo.",
+        "Elevar al cuadrado permite olvidar el signo de la raíz.",
+        "Un denominador cero se admite si el radicando también es cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[1,inf)",
+        "[1,4) union (4,6]"
+      ],
+      "feedback": "La raíz exige radicando no negativo; el valor excluido del denominador se elimina solo si la raíz puede alcanzarlo."
+    },
+    {
+      "id": "m8-f55-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "inject_table",
+      "stimulus": "0,2;1,2;2,3",
+      "expression": "Tabla 0→2,1→2,2→3; ¿inyectiva?",
+      "prompt": "Escribe todas las salidas que tienen dos o más entradas distintas, o vacio; luego si/no (inyectiva).",
+      "choices": [
+        "Inyectividad exige que cada salida tenga a lo sumo una preimagen.",
+        "Una función con salida compartida deja de ser función.",
+        "La inyectividad exige que todos los valores reales sean imágenes."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2",
+        "no"
+      ],
+      "feedback": "Inyectividad exige que cada salida tenga a lo sumo una preimagen."
+    },
+    {
+      "id": "m8-f55-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "inject_quad",
+      "stimulus": "1,0,0|[-2,2]",
+      "expression": "f(x)=x² en [−2,2].",
+      "prompt": "Escribe dos entradas distintas con igual salida, separadas por coma; vacio si no existen; luego si/no (inyectiva).",
+      "choices": [
+        "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo.",
+        "Toda cuadrática es no inyectiva incluso restringida a una rama.",
+        "Cruzar el vértice siempre implica colisión incluso con dominio discontinuo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,1",
+        "no"
+      ],
+      "feedback": "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo."
+    },
+    {
+      "id": "m8-f55-c1-1",
+      "stage": "C1",
+      "family": "colisiones",
+      "subskill": "colisiones",
+      "operation": "inject_table",
+      "stimulus": "-2,5;0,6;3,5;4,6",
+      "expression": "Tabla −2→5,0→6,3→5,4→6.",
+      "prompt": "Escribe todas las salidas que tienen dos o más entradas distintas, o vacio; luego si/no (inyectiva).",
+      "choices": [
+        "Inyectividad exige que cada salida tenga a lo sumo una preimagen.",
+        "Una función con salida compartida deja de ser función.",
+        "La inyectividad exige que todos los valores reales sean imágenes."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5,6",
+        "no"
+      ],
+      "feedback": "Inyectividad exige que cada salida tenga a lo sumo una preimagen."
+    },
+    {
+      "id": "m8-f55-c1-2",
+      "stage": "C1",
+      "family": "colisiones",
+      "subskill": "colisiones",
+      "operation": "inject_table",
+      "stimulus": "1,3;2,5;3,7",
+      "expression": "Tabla 1→3,2→5,3→7.",
+      "prompt": "Escribe todas las salidas que tienen dos o más entradas distintas, o vacio; luego si/no (inyectiva).",
+      "choices": [
+        "Inyectividad exige que cada salida tenga a lo sumo una preimagen.",
+        "Una función con salida compartida deja de ser función.",
+        "La inyectividad exige que todos los valores reales sean imágenes."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "si"
+      ],
+      "feedback": "Inyectividad exige que cada salida tenga a lo sumo una preimagen."
+    },
+    {
+      "id": "m8-f55-c2-1",
+      "stage": "C2",
+      "family": "rama",
+      "subskill": "rama",
+      "operation": "inject_quad",
+      "stimulus": "2,1,3|(-inf,1]",
+      "expression": "f(x)=2(x−1)²+3 en (−∞,1].",
+      "prompt": "Escribe dos entradas distintas con igual salida, separadas por coma; vacio si no existen; luego si/no (inyectiva).",
+      "choices": [
+        "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo.",
+        "Toda cuadrática es no inyectiva incluso restringida a una rama.",
+        "Cruzar el vértice siempre implica colisión incluso con dominio discontinuo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "si"
+      ],
+      "feedback": "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo."
+    },
+    {
+      "id": "m8-f55-c2-2",
+      "stage": "C2",
+      "family": "rama",
+      "subskill": "rama",
+      "operation": "inject_quad",
+      "stimulus": "-1,2,4|[0,3]",
+      "expression": "f(x)=4−(x−2)² en [0,3].",
+      "prompt": "Escribe dos entradas distintas con igual salida, separadas por coma; vacio si no existen; luego si/no (inyectiva).",
+      "choices": [
+        "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo.",
+        "Toda cuadrática es no inyectiva incluso restringida a una rama.",
+        "Cruzar el vértice siempre implica colisión incluso con dominio discontinuo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,3",
+        "no"
+      ],
+      "feedback": "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo."
+    },
+    {
+      "id": "m8-f55-c2-3",
+      "stage": "C2",
+      "family": "discontinuo",
+      "subskill": "discontinuo",
+      "operation": "inject_quad",
+      "stimulus": "1,0,0|[-4,-3] union [0,2]",
+      "expression": "f(x)=x² sobre [−4,−3]∪[0,2].",
+      "prompt": "Escribe dos entradas distintas con igual salida, separadas por coma; vacio si no existen; luego si/no (inyectiva).",
+      "choices": [
+        "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo.",
+        "Toda cuadrática es no inyectiva incluso restringida a una rama.",
+        "Cruzar el vértice siempre implica colisión incluso con dominio discontinuo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "si"
+      ],
+      "feedback": "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo."
+    },
+    {
+      "id": "m8-f55-c2-4",
+      "stage": "C2",
+      "family": "discontinuo",
+      "subskill": "discontinuo",
+      "operation": "inject_quad",
+      "stimulus": "1,0,1|[-4,-2] union [1,3]",
+      "expression": "f(x)=x²+1 sobre [−4,−2]∪[1,3].",
+      "prompt": "Escribe dos entradas distintas con igual salida, separadas por coma; vacio si no existen; luego si/no (inyectiva).",
+      "choices": [
+        "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo.",
+        "Toda cuadrática es no inyectiva incluso restringida a una rama.",
+        "Cruzar el vértice siempre implica colisión incluso con dominio discontinuo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2,2",
+        "no"
+      ],
+      "feedback": "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo."
+    },
+    {
+      "id": "m8-f55-c2-5",
+      "stage": "C2",
+      "family": "afin",
+      "subskill": "afin",
+      "operation": "inject_affine",
+      "stimulus": "-2,7|(-inf,4]",
+      "expression": "f(x)=7−2x en (−∞,4].",
+      "prompt": "Escribe la pendiente; luego si/no (inyectiva sobre dominio declarado).",
+      "choices": [
+        "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada.",
+        "Toda constante es no inyectiva aun con dominio de un punto.",
+        "El intercepto determina la inyectividad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2",
+        "si"
+      ],
+      "feedback": "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada."
+    },
+    {
+      "id": "m8-f55-c2-6",
+      "stage": "C2",
+      "family": "afin",
+      "subskill": "afin",
+      "operation": "inject_affine",
+      "stimulus": "0,4|[2,2]",
+      "expression": "f(x)=4, D={2}.",
+      "prompt": "Escribe la pendiente; luego si/no (inyectiva sobre dominio declarado).",
+      "choices": [
+        "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada.",
+        "Toda constante es no inyectiva aun con dominio de un punto.",
+        "El intercepto determina la inyectividad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "si"
+      ],
+      "feedback": "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada."
+    },
+    {
+      "id": "m8-f55-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "inject_quad",
+      "stimulus": "1,3,0|[1,5]",
+      "expression": "Un sensor registra (t−3)², t en [1,5]; ¿recuperación única?",
+      "prompt": "Escribe dos entradas distintas con igual salida, separadas por coma; vacio si no existen; luego si/no (inyectiva).",
+      "choices": [
+        "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo.",
+        "Toda cuadrática es no inyectiva incluso restringida a una rama.",
+        "Cruzar el vértice siempre implica colisión incluso con dominio discontinuo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,4",
+        "no"
+      ],
+      "feedback": "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo."
+    },
+    {
+      "id": "m8-f55-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "inject_affine",
+      "stimulus": "0,8|[0,5]",
+      "expression": "Un sensor permanece en 8 para tiempos [0,5].",
+      "prompt": "Escribe la pendiente; luego si/no (inyectiva sobre dominio declarado).",
+      "choices": [
+        "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada.",
+        "Toda constante es no inyectiva aun con dominio de un punto.",
+        "El intercepto determina la inyectividad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "no"
+      ],
+      "feedback": "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada."
+    },
+    {
+      "id": "m8-f55-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "inject_quad",
+      "stimulus": "2,-1,0|[-3,-2] union [1,2]",
+      "expression": "f(x)=2(x+1)² en [−3,−2]∪[1,2].",
+      "prompt": "Escribe dos entradas distintas con igual salida, separadas por coma; vacio si no existen; luego si/no (inyectiva).",
+      "choices": [
+        "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo.",
+        "Toda cuadrática es no inyectiva incluso restringida a una rama.",
+        "Cruzar el vértice siempre implica colisión incluso con dominio discontinuo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3,1",
+        "no"
+      ],
+      "feedback": "Dos entradas distintas simétricas respecto al vértice producen la misma imagen; importa el dominio completo."
+    },
+    {
+      "id": "m8-f55-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "inject_table",
+      "stimulus": "0,0;2,1;4,2",
+      "expression": "Tabla 0→0,2→1,4→2.",
+      "prompt": "Escribe todas las salidas que tienen dos o más entradas distintas, o vacio; luego si/no (inyectiva).",
+      "choices": [
+        "Inyectividad exige que cada salida tenga a lo sumo una preimagen.",
+        "Una función con salida compartida deja de ser función.",
+        "La inyectividad exige que todos los valores reales sean imágenes."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "vacio",
+        "si"
+      ],
+      "feedback": "Inyectividad exige que cada salida tenga a lo sumo una preimagen."
+    },
+    {
+      "id": "m8-f55-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "inject_affine",
+      "stimulus": "3,-4|R",
+      "expression": "f(x)=3x−4 en R.",
+      "prompt": "Escribe la pendiente; luego si/no (inyectiva sobre dominio declarado).",
+      "choices": [
+        "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada.",
+        "Toda constante es no inyectiva aun con dominio de un punto.",
+        "El intercepto determina la inyectividad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3",
+        "si"
+      ],
+      "feedback": "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada."
+    },
+    {
+      "id": "m8-f56-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "inverse_pairs",
+      "stimulus": "1,4;2,5;3,7",
+      "expression": "Pares (1,4),(2,5),(3,7).",
+      "prompt": "Escribe pares invertidos y,x separados por ;. Luego si/no según la relación inversa sea función.",
+      "choices": [
+        "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes.",
+        "La inversa se obtiene negando coordenadas.",
+        "La inversa de toda función es una función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,1;5,2;7,3",
+        "si"
+      ],
+      "feedback": "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes."
+    },
+    {
+      "id": "m8-f56-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "inverse_pairs",
+      "stimulus": "0,2;1,2",
+      "expression": "Pares (0,2),(1,2).",
+      "prompt": "Escribe pares invertidos y,x separados por ;. Luego si/no según la relación inversa sea función.",
+      "choices": [
+        "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes.",
+        "La inversa se obtiene negando coordenadas.",
+        "La inversa de toda función es una función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,0;2,1",
+        "no"
+      ],
+      "feedback": "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes."
+    },
+    {
+      "id": "m8-f56-c1-1",
+      "stage": "C1",
+      "family": "pares",
+      "subskill": "pares",
+      "operation": "inverse_pairs",
+      "stimulus": "-2,3;0,1;5,-1",
+      "expression": "Pares (−2,3),(0,1),(5,−1).",
+      "prompt": "Escribe pares invertidos y,x separados por ;. Luego si/no según la relación inversa sea función.",
+      "choices": [
+        "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes.",
+        "La inversa se obtiene negando coordenadas.",
+        "La inversa de toda función es una función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,-2;1,0;-1,5",
+        "si"
+      ],
+      "feedback": "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes."
+    },
+    {
+      "id": "m8-f56-c1-2",
+      "stage": "C1",
+      "family": "pares",
+      "subskill": "pares",
+      "operation": "inverse_pairs",
+      "stimulus": "1,-1;2,0;3,-1",
+      "expression": "Pares (1,−1),(2,0),(3,−1).",
+      "prompt": "Escribe pares invertidos y,x separados por ;. Luego si/no según la relación inversa sea función.",
+      "choices": [
+        "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes.",
+        "La inversa se obtiene negando coordenadas.",
+        "La inversa de toda función es una función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,1;0,2;-1,3",
+        "no"
+      ],
+      "feedback": "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes."
+    },
+    {
+      "id": "m8-f56-c2-1",
+      "stage": "C2",
+      "family": "dominio-rango",
+      "subskill": "dominio-rango",
+      "operation": "inverse_sets",
+      "stimulus": "2,-1|(0,3]",
+      "expression": "f(x)=2x−1 en (0,3].",
+      "prompt": "Escribe dominio de la inversa; luego rango de la inversa en intervalos.",
+      "choices": [
+        "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas.",
+        "Dominio y rango se conservan sin intercambiar.",
+        "Se toman recíprocos de los extremos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-1,5]",
+        "(0,3]"
+      ],
+      "feedback": "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas."
+    },
+    {
+      "id": "m8-f56-c2-2",
+      "stage": "C2",
+      "family": "dominio-rango",
+      "subskill": "dominio-rango",
+      "operation": "inverse_sets",
+      "stimulus": "-3,1|[-2,1)",
+      "expression": "f(x)=1−3x en [−2,1).",
+      "prompt": "Escribe dominio de la inversa; luego rango de la inversa en intervalos.",
+      "choices": [
+        "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas.",
+        "Dominio y rango se conservan sin intercambiar.",
+        "Se toman recíprocos de los extremos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-2,7]",
+        "[-2,1)"
+      ],
+      "feedback": "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas."
+    },
+    {
+      "id": "m8-f56-c2-3",
+      "stage": "C2",
+      "family": "reflexion",
+      "subskill": "reflexion",
+      "operation": "inverse_point",
+      "stimulus": "2,7|3,1",
+      "expression": "Punto (2,7) de f(x)=3x+1.",
+      "prompt": "Escribe coordenadas del punto reflejado y,x; luego f^-1(y).",
+      "choices": [
+        "La reflexión en y=x intercambia coordenadas, y la inversa recupera la entrada original.",
+        "El reflejo cambia solo el signo de x.",
+        "La inversa es el recíproco de la salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7,2",
+        "2"
+      ],
+      "feedback": "La reflexión en y=x intercambia coordenadas, y la inversa recupera la entrada original."
+    },
+    {
+      "id": "m8-f56-c2-4",
+      "stage": "C2",
+      "family": "reflexion",
+      "subskill": "reflexion",
+      "operation": "inverse_point",
+      "stimulus": "-3,8|-2,2",
+      "expression": "Punto (−3,8) de f(x)=2−2x.",
+      "prompt": "Escribe coordenadas del punto reflejado y,x; luego f^-1(y).",
+      "choices": [
+        "La reflexión en y=x intercambia coordenadas, y la inversa recupera la entrada original.",
+        "El reflejo cambia solo el signo de x.",
+        "La inversa es el recíproco de la salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8,-3",
+        "-3"
+      ],
+      "feedback": "La reflexión en y=x intercambia coordenadas, y la inversa recupera la entrada original."
+    },
+    {
+      "id": "m8-f56-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "inverse_sets",
+      "stimulus": "1/2,2|[0,8)",
+      "expression": "Conversión S=T/2+2, T∈[0,8).",
+      "prompt": "Escribe dominio de la inversa; luego rango de la inversa en intervalos.",
+      "choices": [
+        "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas.",
+        "Dominio y rango se conservan sin intercambiar.",
+        "Se toman recíprocos de los extremos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[2,6)",
+        "[0,8)"
+      ],
+      "feedback": "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas."
+    },
+    {
+      "id": "m8-f56-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "inverse_pairs",
+      "stimulus": "10,1;20,2;30,2",
+      "expression": "Registro 10→1,20→2,30→2; invierte y comprueba unicidad.",
+      "prompt": "Escribe pares invertidos y,x separados por ;. Luego si/no según la relación inversa sea función.",
+      "choices": [
+        "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes.",
+        "La inversa se obtiene negando coordenadas.",
+        "La inversa de toda función es una función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,10;2,20;2,30",
+        "no"
+      ],
+      "feedback": "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes."
+    },
+    {
+      "id": "m8-f56-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "inverse_pairs",
+      "stimulus": "-1,0;0,1;2,4",
+      "expression": "Pares (−1,0),(0,1),(2,4).",
+      "prompt": "Escribe pares invertidos y,x separados por ;. Luego si/no según la relación inversa sea función.",
+      "choices": [
+        "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes.",
+        "La inversa se obtiene negando coordenadas.",
+        "La inversa de toda función es una función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-1;1,0;4,2",
+        "si"
+      ],
+      "feedback": "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes."
+    },
+    {
+      "id": "m8-f56-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "inverse_sets",
+      "stimulus": "-2,4|(1,3]",
+      "expression": "f(x)=4−2x en (1,3].",
+      "prompt": "Escribe dominio de la inversa; luego rango de la inversa en intervalos.",
+      "choices": [
+        "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas.",
+        "Dominio y rango se conservan sin intercambiar.",
+        "Se toman recíprocos de los extremos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-2,2)",
+        "(1,3]"
+      ],
+      "feedback": "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas."
+    },
+    {
+      "id": "m8-f56-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "inverse_point",
+      "stimulus": "4,-1|-1,3",
+      "expression": "Punto (4,−1) de f(x)=3−x.",
+      "prompt": "Escribe coordenadas del punto reflejado y,x; luego f^-1(y).",
+      "choices": [
+        "La reflexión en y=x intercambia coordenadas, y la inversa recupera la entrada original.",
+        "El reflejo cambia solo el signo de x.",
+        "La inversa es el recíproco de la salida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,4",
+        "4"
+      ],
+      "feedback": "La reflexión en y=x intercambia coordenadas, y la inversa recupera la entrada original."
+    },
+    {
+      "id": "m8-f57-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "inverse_matrix",
+      "stimulus": "2,3,0,1|R",
+      "expression": "f(x)=2x+3 en R.",
+      "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
+      "choices": [
+        "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original.",
+        "La inversa es el recíproco de la expresión.",
+        "El dominio de la inversa siempre es R."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,-3,0,2",
+        "1,-3,0,2|R"
+      ],
+      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original."
+    },
+    {
+      "id": "m8-f57-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "inverse_quad",
+      "stimulus": "1,0,0|(-inf,0]",
+      "expression": "f(x)=x² en x≤0.",
+      "prompt": "Escribe a,h,k de a(x-h)^2+k; luego signo + o -|h|k|a|dominio inverso para h±sqrt((x-k)/a).",
+      "choices": [
+        "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original.",
+        "Se admiten simultáneamente ambos signos como función.",
+        "Se usa raíz positiva aunque el dominio esté a la izquierda del vértice."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0,0",
+        "-|0|0|1|[0,inf)"
+      ],
+      "feedback": "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original."
+    },
+    {
+      "id": "m8-f57-c1-1",
+      "stage": "C1",
+      "family": "afin",
+      "subskill": "afin",
+      "operation": "inverse_matrix",
+      "stimulus": "-3,6,0,1|[0,4]",
+      "expression": "f(x)=6−3x en [0,4].",
+      "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
+      "choices": [
+        "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original.",
+        "La inversa es el recíproco de la expresión.",
+        "El dominio de la inversa siempre es R."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,-6,0,-3",
+        "1,-6,0,-3|[-6,6]"
+      ],
+      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original."
+    },
+    {
+      "id": "m8-f57-c1-2",
+      "stage": "C1",
+      "family": "afin",
+      "subskill": "afin",
+      "operation": "inverse_matrix",
+      "stimulus": "1,4,0,2|(0,6]",
+      "expression": "f(x)=(x+4)/2 en (0,6].",
+      "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
+      "choices": [
+        "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original.",
+        "La inversa es el recíproco de la expresión.",
+        "El dominio de la inversa siempre es R."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,-4,0,1",
+        "2,-4,0,1|(2,5]"
+      ],
+      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original."
+    },
+    {
+      "id": "m8-f57-c2-1",
+      "stage": "C2",
+      "family": "mobius",
+      "subskill": "mobius",
+      "operation": "inverse_matrix",
+      "stimulus": "2,1,1,-3|(-inf,3) union (3,inf)",
+      "expression": "f(x)=(2x+1)/(x−3), D=R sin 3.",
+      "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
+      "choices": [
+        "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original.",
+        "La inversa es el recíproco de la expresión.",
+        "El dominio de la inversa siempre es R."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3,-1,-1,2",
+        "-3,-1,-1,2|(-inf,2) union (2,inf)"
+      ],
+      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original."
+    },
+    {
+      "id": "m8-f57-c2-2",
+      "stage": "C2",
+      "family": "mobius",
+      "subskill": "mobius",
+      "operation": "inverse_matrix",
+      "stimulus": "1,2,1,0|[1,4]",
+      "expression": "f(x)=(x+2)/x en [1,4].",
+      "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
+      "choices": [
+        "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original.",
+        "La inversa es el recíproco de la expresión.",
+        "El dominio de la inversa siempre es R."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-2,-1,1",
+        "0,-2,-1,1|[3/2,3]"
+      ],
+      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original."
+    },
+    {
+      "id": "m8-f57-c2-3",
+      "stage": "C2",
+      "family": "rama",
+      "subskill": "rama",
+      "operation": "inverse_quad",
+      "stimulus": "2,1,3|[1,4]",
+      "expression": "f(x)=2(x−1)²+3 en [1,4].",
+      "prompt": "Escribe a,h,k de a(x-h)^2+k; luego signo + o -|h|k|a|dominio inverso para h±sqrt((x-k)/a).",
+      "choices": [
+        "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original.",
+        "Se admiten simultáneamente ambos signos como función.",
+        "Se usa raíz positiva aunque el dominio esté a la izquierda del vértice."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,1,3",
+        "+|1|3|2|[3,21]"
+      ],
+      "feedback": "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original."
+    },
+    {
+      "id": "m8-f57-c2-4",
+      "stage": "C2",
+      "family": "rama",
+      "subskill": "rama",
+      "operation": "inverse_quad",
+      "stimulus": "-1,2,5|(-1,2]",
+      "expression": "f(x)=5−(x−2)² en (−1,2].",
+      "prompt": "Escribe a,h,k de a(x-h)^2+k; luego signo + o -|h|k|a|dominio inverso para h±sqrt((x-k)/a).",
+      "choices": [
+        "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original.",
+        "Se admiten simultáneamente ambos signos como función.",
+        "Se usa raíz positiva aunque el dominio esté a la izquierda del vértice."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,2,5",
+        "-|2|5|-1|(-4,5]"
+      ],
+      "feedback": "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original."
+    },
+    {
+      "id": "m8-f57-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "inverse_matrix",
+      "stimulus": "3,-6,0,2|[2,8)",
+      "expression": "Calibración R=(3T−6)/2, T∈[2,8).",
+      "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
+      "choices": [
+        "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original.",
+        "La inversa es el recíproco de la expresión.",
+        "El dominio de la inversa siempre es R."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,6,0,3",
+        "2,6,0,3|[0,9)"
+      ],
+      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original."
+    },
+    {
+      "id": "m8-f57-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "inverse_quad",
+      "stimulus": "1,3,2|[0,3]",
+      "expression": "Sensor S=(t−3)²+2 en [0,3].",
+      "prompt": "Escribe a,h,k de a(x-h)^2+k; luego signo + o -|h|k|a|dominio inverso para h±sqrt((x-k)/a).",
+      "choices": [
+        "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original.",
+        "Se admiten simultáneamente ambos signos como función.",
+        "Se usa raíz positiva aunque el dominio esté a la izquierda del vértice."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,3,2",
+        "-|3|2|1|[2,11]"
+      ],
+      "feedback": "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original."
+    },
+    {
+      "id": "m8-f57-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "inverse_matrix",
+      "stimulus": "3,2,1,1|(-inf,-1) union (-1,inf)",
+      "expression": "f(x)=(3x+2)/(x+1), D=R sin −1.",
+      "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
+      "choices": [
+        "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original.",
+        "La inversa es el recíproco de la expresión.",
+        "El dominio de la inversa siempre es R."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,-2,-1,3",
+        "1,-2,-1,3|(-inf,3) union (3,inf)"
+      ],
+      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original."
+    },
+    {
+      "id": "m8-f57-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "inverse_quad",
+      "stimulus": "3,-2,-1|[-2,0)",
+      "expression": "f(x)=3(x+2)²−1 en [−2,0).",
+      "prompt": "Escribe a,h,k de a(x-h)^2+k; luego signo + o -|h|k|a|dominio inverso para h±sqrt((x-k)/a).",
+      "choices": [
+        "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original.",
+        "Se admiten simultáneamente ambos signos como función.",
+        "Se usa raíz positiva aunque el dominio esté a la izquierda del vértice."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,-2,-1",
+        "+|-2|-1|3|[-1,11)"
+      ],
+      "feedback": "La rama del dominio original determina el signo de la raíz; el dominio inverso es la imagen original."
+    },
+    {
+      "id": "m8-f57-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "inverse_matrix",
+      "stimulus": "4,1,0,3|[-3,0]",
+      "expression": "f(x)=(4x+1)/3 en [−3,0].",
+      "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
+      "choices": [
+        "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original.",
+        "La inversa es el recíproco de la expresión.",
+        "El dominio de la inversa siempre es R."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,-1,0,4",
+        "3,-1,0,4|[-11/3,1/3]"
+      ],
+      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original."
+    },
+    {
+      "id": "m8-f58-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "verify_inverse",
+      "stimulus": "2,3,0,1|1,-3,0,2|R|R",
+      "expression": "f(x)=2x+3; g(x)=(x−3)/2, ambos D=R.",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,0,0,2|2,0,0,2",
+        "si"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "verify_inverse",
+      "stimulus": "2,0,0,1|1,0,0,3|R|R",
+      "expression": "f(x)=2x, g(x)=x/3, ambos D=R.",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,0,0,3|2,0,0,3",
+        "algebra"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-c1-1",
+      "stage": "C1",
+      "family": "identidades",
+      "subskill": "identidades",
+      "operation": "verify_inverse",
+      "stimulus": "3,-1,0,1|1,1,0,3|R|R",
+      "expression": "f(x)=3x−1, g(x)=(x+1)/3, ambos D=R.",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,0,0,3|3,0,0,3",
+        "si"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-c1-2",
+      "stage": "C1",
+      "family": "identidades",
+      "subskill": "identidades",
+      "operation": "verify_inverse",
+      "stimulus": "1,2,0,1|1,2,0,1|R|R",
+      "expression": "f(x)=x+2, g(x)=x+2, ambos D=R.",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,4,0,1|1,4,0,1",
+        "algebra"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-c2-1",
+      "stage": "C2",
+      "family": "dominios",
+      "subskill": "dominios",
+      "operation": "verify_inverse",
+      "stimulus": "2,1,0,1|1,-1,0,2|[0,3]|[1,7)",
+      "expression": "f(x)=2x+1 en [0,3]; g(x)=(x−1)/2 en [1,7).",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,0,0,2|2,0,0,2",
+        "dominio"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-c2-2",
+      "stage": "C2",
+      "family": "dominios",
+      "subskill": "dominios",
+      "operation": "verify_inverse",
+      "stimulus": "-1,4,0,1|-1,4,0,1|(0,2]|[2,4)",
+      "expression": "f(x)=4−x en (0,2]; g(x)=4−x en [2,4).",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0,0,1|1,0,0,1",
+        "si"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-c2-3",
+      "stage": "C2",
+      "family": "racional",
+      "subskill": "racional",
+      "operation": "verify_inverse",
+      "stimulus": "2,1,1,-3|-3,-1,-1,2|(-inf,3) union (3,inf)|(-inf,2) union (2,inf)",
+      "expression": "f(x)=(2x+1)/(x−3), D=R sin 3; g(x)=(−3x−1)/(−x+2), D=R sin 2.",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-7,0,0,-7|-7,0,0,-7",
+        "si"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-c2-4",
+      "stage": "C2",
+      "family": "racional",
+      "subskill": "racional",
+      "operation": "verify_inverse",
+      "stimulus": "1,2,1,0|0,-2,-1,1|[1,4]|(3/2,3]",
+      "expression": "f(x)=(x+2)/x, D=[1,4]; g(x)=−2/(1−x), D=(3/2,3].",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2,0,0,-2|-2,0,0,-2",
+        "dominio"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-c2-5",
+      "stage": "C2",
+      "family": "rama",
+      "subskill": "rama",
+      "operation": "verify_branch",
+      "stimulus": "1,2,0|[2,5]|+|[0,9]",
+      "expression": "f(x)=(x−2)² en [2,5], g(x)=2+sqrt(x) en [0,9].",
+      "prompt": "Escribe condición x-h>=0 o x-h<=0 que requiere la rama propuesta; luego si, rama o dominio según el defecto.",
+      "choices": [
+        "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso.",
+        "sqrt(u²)=u para todo real.",
+        "Una rama correcta basta aunque falten entradas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-h>=0",
+        "si"
+      ],
+      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso."
+    },
+    {
+      "id": "m8-f58-c2-6",
+      "stage": "C2",
+      "family": "rama",
+      "subskill": "rama",
+      "operation": "verify_branch",
+      "stimulus": "1,2,0|[-1,2]|+|[0,9]",
+      "expression": "f(x)=(x−2)² en [−1,2], candidato g(x)=2+sqrt(x) en [0,9].",
+      "prompt": "Escribe condición x-h>=0 o x-h<=0 que requiere la rama propuesta; luego si, rama o dominio según el defecto.",
+      "choices": [
+        "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso.",
+        "sqrt(u²)=u para todo real.",
+        "Una rama correcta basta aunque falten entradas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-h>=0",
+        "rama"
+      ],
+      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso."
+    },
+    {
+      "id": "m8-f58-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "verify_branch",
+      "stimulus": "2,1,3|[0,1]|-|[3,5)",
+      "expression": "Sensor f=2(t−1)²+3 en [0,1]; g=1−sqrt((x−3)/2) en [3,5).",
+      "prompt": "Escribe condición x-h>=0 o x-h<=0 que requiere la rama propuesta; luego si, rama o dominio según el defecto.",
+      "choices": [
+        "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso.",
+        "sqrt(u²)=u para todo real.",
+        "Una rama correcta basta aunque falten entradas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-h<=0",
+        "dominio"
+      ],
+      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso."
+    },
+    {
+      "id": "m8-f58-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "verify_branch",
+      "stimulus": "-1,3,4|[3,5]|+|[0,4]",
+      "expression": "Modelo f=4−(t−3)² en [3,5]; g=3+sqrt(4−x) en [0,4].",
+      "prompt": "Escribe condición x-h>=0 o x-h<=0 que requiere la rama propuesta; luego si, rama o dominio según el defecto.",
+      "choices": [
+        "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso.",
+        "sqrt(u²)=u para todo real.",
+        "Una rama correcta basta aunque falten entradas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-h>=0",
+        "si"
+      ],
+      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso."
+    },
+    {
+      "id": "m8-f58-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "verify_inverse",
+      "stimulus": "4,2,0,1|1,-2,0,4|(0,2]|(2,10]",
+      "expression": "f(x)=4x+2 en (0,2]; g(x)=(x−2)/4 en (2,10].",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,0,0,4|4,0,0,4",
+        "si"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "verify_inverse",
+      "stimulus": "1,0,1,1|1,0,-1,1|(-inf,-1) union (-1,inf)|(-inf,1) union (1,inf)",
+      "expression": "f(x)=x/(x+1), D=R sin −1; g(x)=x/(1−x), D=R sin 1.",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0,0,1|1,0,0,1",
+        "si"
+      ],
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+    },
+    {
+      "id": "m8-f58-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "verify_branch",
+      "stimulus": "1,-1,2|[-3,-1]|-|[2,6]",
+      "expression": "f(x)=(x+1)²+2 en [−3,−1], g=−1−sqrt(x−2) en [2,6].",
+      "prompt": "Escribe condición x-h>=0 o x-h<=0 que requiere la rama propuesta; luego si, rama o dominio según el defecto.",
+      "choices": [
+        "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso.",
+        "sqrt(u²)=u para todo real.",
+        "Una rama correcta basta aunque falten entradas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-h<=0",
+        "si"
+      ],
+      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso."
+    },
+    {
+      "id": "m8-f59-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "calibrate",
+      "stimulus": "2,10,3,-6|[0,20]|60|C,L",
+      "expression": "T en [0,20] C; S=2T+10; R=3S−6 L. Recupera T si R=60 L.",
+      "prompt": "Escribe expresión compuesta|rango|unidad entrada|unidad salida. Luego entrada recuperada o fuera.",
+      "choices": [
+        "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible.",
+        "Se divide la salida por la primera pendiente sin restar interceptos.",
+        "Se extrapola fuera de la calibración."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6*x+24|[24,144]|C|L",
+        "6"
+      ],
+      "feedback": "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible."
+    },
+    {
+      "id": "m8-f59-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "recover_quad",
+      "stimulus": "1,2,0|[0,4]|1|s,m",
+      "expression": "Sensor distancia (t−2)² m, t∈[0,4] s; recupera t si lee 1 m.",
+      "prompt": "Escribe expresión|rango|unidad entrada|unidad salida; luego todas las preimágenes como intervalos de un punto o vacio.",
+      "choices": [
+        "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico.",
+        "La recuperación cuadrática siempre da una entrada.",
+        "Se descarta arbitrariamente la rama negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-2)^2|[0,4]|s|m",
+        "[1,1] union [3,3]"
+      ],
+      "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico."
+    },
+    {
+      "id": "m8-f59-c1-1",
+      "stage": "C1",
+      "family": "cadena",
+      "subskill": "cadena",
+      "operation": "calibrate",
+      "stimulus": "3,2,2,1|[0,5]|23|s,L",
+      "expression": "t∈[0,5] s; S=3t+2, V=2S+1 L; V=23 L.",
+      "prompt": "Escribe expresión compuesta|rango|unidad entrada|unidad salida. Luego entrada recuperada o fuera.",
+      "choices": [
+        "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible.",
+        "Se divide la salida por la primera pendiente sin restar interceptos.",
+        "Se extrapola fuera de la calibración."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6*x+5|[5,35]|s|L",
+        "3"
+      ],
+      "feedback": "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible."
+    },
+    {
+      "id": "m8-f59-c1-2",
+      "stage": "C1",
+      "family": "cadena",
+      "subskill": "cadena",
+      "operation": "calibrate",
+      "stimulus": "-2,10,3,0|[0,4]|12|h,L",
+      "expression": "t∈[0,4] h; S=10−2t, V=3S L; V=12 L.",
+      "prompt": "Escribe expresión compuesta|rango|unidad entrada|unidad salida. Luego entrada recuperada o fuera.",
+      "choices": [
+        "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible.",
+        "Se divide la salida por la primera pendiente sin restar interceptos.",
+        "Se extrapola fuera de la calibración."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-6*x+30|[6,30]|h|L",
+        "3"
+      ],
+      "feedback": "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible."
+    },
+    {
+      "id": "m8-f59-c2-1",
+      "stage": "C2",
+      "family": "recuperacion",
+      "subskill": "recuperacion",
+      "operation": "recover_quad",
+      "stimulus": "2,1,3|[1,4]|11|s,m",
+      "expression": "Distancia 2(t−1)²+3 m, t∈[1,4] s, lectura 11 m.",
+      "prompt": "Escribe expresión|rango|unidad entrada|unidad salida; luego todas las preimágenes como intervalos de un punto o vacio.",
+      "choices": [
+        "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico.",
+        "La recuperación cuadrática siempre da una entrada.",
+        "Se descarta arbitrariamente la rama negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2*(x-1)^2+3|[3,21]|s|m",
+        "[3,3]"
+      ],
+      "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico."
+    },
+    {
+      "id": "m8-f59-c2-2",
+      "stage": "C2",
+      "family": "recuperacion",
+      "subskill": "recuperacion",
+      "operation": "recover_quad",
+      "stimulus": "1,3,0|[0,6]|4|s,m",
+      "expression": "Distancia (t−3)² m, t∈[0,6] s, lectura 4 m.",
+      "prompt": "Escribe expresión|rango|unidad entrada|unidad salida; luego todas las preimágenes como intervalos de un punto o vacio.",
+      "choices": [
+        "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico.",
+        "La recuperación cuadrática siempre da una entrada.",
+        "Se descarta arbitrariamente la rama negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-3)^2|[0,9]|s|m",
+        "[1,1] union [5,5]"
+      ],
+      "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico."
+    },
+    {
+      "id": "m8-f59-c2-3",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "recover_discrete",
+      "stimulus": "2,1|1,3,5|7|piezas,L",
+      "expression": "L(n)=2n+1 L, n∈{1,3,5} piezas; lectura 7 L.",
+      "prompt": "Escribe expresión|lista de salidas|unidad entrada|unidad salida; luego entradas posibles separadas por comas o vacio.",
+      "choices": [
+        "El conjunto discreto limita la recuperación; una salida intermedia no garantiza un lote válido.",
+        "El dominio discreto se reemplaza por intervalo continuo.",
+        "Toda salida entre mínimo y máximo es alcanzable."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2*x+1|3,7,11|piezas|L",
+        "3"
+      ],
+      "feedback": "El conjunto discreto limita la recuperación; una salida intermedia no garantiza un lote válido."
+    },
+    {
+      "id": "m8-f59-c2-4",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "recover_discrete",
+      "stimulus": "3,2|0,2,4|5|piezas,L",
+      "expression": "L(n)=3n+2 L, n∈{0,2,4} piezas; lectura 5 L.",
+      "prompt": "Escribe expresión|lista de salidas|unidad entrada|unidad salida; luego entradas posibles separadas por comas o vacio.",
+      "choices": [
+        "El conjunto discreto limita la recuperación; una salida intermedia no garantiza un lote válido.",
+        "El dominio discreto se reemplaza por intervalo continuo.",
+        "Toda salida entre mínimo y máximo es alcanzable."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3*x+2|2,8,14|piezas|L",
+        "vacio"
+      ],
+      "feedback": "El conjunto discreto limita la recuperación; una salida intermedia no garantiza un lote válido."
+    },
+    {
+      "id": "m8-f59-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "calibrate",
+      "stimulus": "2,1,4,-1|(0,3]|3|h,L",
+      "expression": "t∈(0,3] h; S=2t+1, V=4S−1 L; lectura 3 L.",
+      "prompt": "Escribe expresión compuesta|rango|unidad entrada|unidad salida. Luego entrada recuperada o fuera.",
+      "choices": [
+        "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible.",
+        "Se divide la salida por la primera pendiente sin restar interceptos.",
+        "Se extrapola fuera de la calibración."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8*x+3|(3,27]|h|L",
+        "fuera"
+      ],
+      "feedback": "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible."
+    },
+    {
+      "id": "m8-f59-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "recover_quad",
+      "stimulus": "-1,2,9|[0,2)|9|m,m2",
+      "expression": "Área 9−(x−2)² m² con x∈[0,2) m; área observada 9.",
+      "prompt": "Escribe expresión|rango|unidad entrada|unidad salida; luego todas las preimágenes como intervalos de un punto o vacio.",
+      "choices": [
+        "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico.",
+        "La recuperación cuadrática siempre da una entrada.",
+        "Se descarta arbitrariamente la rama negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9-(x-2)^2|[5,9)|m|m2",
+        "vacio"
+      ],
+      "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico."
+    },
+    {
+      "id": "m8-f59-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "calibrate",
+      "stimulus": "1,3,2,4|[1,6]|18|min,L",
+      "expression": "t∈[1,6] min; S=t+3,V=2S+4 L; lectura 18 L.",
+      "prompt": "Escribe expresión compuesta|rango|unidad entrada|unidad salida. Luego entrada recuperada o fuera.",
+      "choices": [
+        "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible.",
+        "Se divide la salida por la primera pendiente sin restar interceptos.",
+        "Se extrapola fuera de la calibración."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2*x+10|[12,22]|min|L",
+        "4"
+      ],
+      "feedback": "Encadena modelos con unidades compatibles y deshaz la transformación solo en el rango factible."
+    },
+    {
+      "id": "m8-f59-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "recover_discrete",
+      "stimulus": "-2,10|1,2,4|6|piezas,L",
+      "expression": "V(n)=10−2n L, n∈{1,2,4} piezas; lectura 6 L.",
+      "prompt": "Escribe expresión|lista de salidas|unidad entrada|unidad salida; luego entradas posibles separadas por comas o vacio.",
+      "choices": [
+        "El conjunto discreto limita la recuperación; una salida intermedia no garantiza un lote válido.",
+        "El dominio discreto se reemplaza por intervalo continuo.",
+        "Toda salida entre mínimo y máximo es alcanzable."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "10-2*x|2,6,8|piezas|L",
+        "2"
+      ],
+      "feedback": "El conjunto discreto limita la recuperación; una salida intermedia no garantiza un lote válido."
+    },
+    {
+      "id": "m8-f59-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "recover_quad",
+      "stimulus": "1,-1,1|[-3,1]|2|s,m",
+      "expression": "Distancia (t+1)²+1 m; t∈[−3,1] s, lectura 2 m.",
+      "prompt": "Escribe expresión|rango|unidad entrada|unidad salida; luego todas las preimágenes como intervalos de un punto o vacio.",
+      "choices": [
+        "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico.",
+        "La recuperación cuadrática siempre da una entrada.",
+        "Se descarta arbitrariamente la rama negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x+1)^2+1|[1,5]|s|m",
+        "[-2,-2] union [0,0]"
+      ],
+      "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico."
+    }
+  ]
+}
