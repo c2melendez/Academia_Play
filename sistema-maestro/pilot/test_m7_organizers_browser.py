@@ -32,6 +32,7 @@ class M7Browser(unittest.TestCase):
                         if n==44:
                             page.locator("#u").select_option("-1")
                             expect(page.locator("#lab-result")).to_contain_text("(−∞,-2]")
+                            expect(page.locator("#marks circle")).to_have_count(3)
                         elif n==45:
                             page.locator("#v").select_option("-1")
                         elif n==46:
@@ -47,6 +48,8 @@ class M7Browser(unittest.TestCase):
                         elif n==49:
                             page.locator("#sign").select_option("-1")
                             expect(page.locator("#lab-result")).to_contain_text("+∞ / −∞")
+                            page.locator("#slope").select_option("1")
+                            expect(page.locator("#representation-values")).to_contain_text("oblicua")
                         elif n==50:
                             expect(page.locator("#marks path")).to_have_count(3)
                             page.locator("#v").focus();page.keyboard.press("Home")
@@ -54,6 +57,13 @@ class M7Browser(unittest.TestCase):
                             expect(page.locator("#lab-result")).to_contain_text("excluido")
                             expect(page.locator('#marks circle[fill="#fff"]')).to_have_count(1)
                         elif n==51:
+                            page.locator("#u").focus();page.keyboard.press("Home")
+                            page.locator("#lower").focus();page.keyboard.press("End")
+                            page.locator("#closed").select_option("0")
+                            expect(page.locator("#lab-result")).to_contain_text("No hay máximo alcanzado")
+                            expect(page.locator("#representation-values")).to_contain_text("(3,4]")
+                            page.locator("#u").focus();page.keyboard.press("Home")
+                            for _ in range(4):page.keyboard.press("ArrowRight")
                             page.locator("#case").select_option("1")
                             expect(page.locator("#marks path")).to_have_count(0)
                             expect(page.locator("#marks circle")).to_have_count(8)
