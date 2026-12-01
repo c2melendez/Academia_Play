@@ -60,7 +60,7 @@
     "CI 4254f94aaaeb412d93bb62b92ae2e73584443432 checkout 1f896f100fdd46dacd23e6dc3fb7aaed1c7ca5bc: 531 contratos 46554433725, 45 Chromium 46554433709, 5 PG 46554433679 SUCCESS; logs inspeccionados.",
     "CI 8fc0c72365bd599df186629bf4ba3d4ede6c80ad checkout 2627b9edcd6d2110cf15ad7b8af0a708414f84da: 536 contratos 46560611655, 46 Chromium 46560611763, 5 PG 46560611680 SUCCESS, axe F19 21/0/0 F20 24/0/0."
   ],
-  "next_action": "Verificar F21 17 variantes, 426 total, 21 objetivos, M3 8/8 implementadas. Simulacro acumulativo M3 pendiente, no cierre ni publicación/BD; macro UNKNOWN.",
+  "next_action": "Verificar F21 y simulacro acumulativo M3: 426 variantes, 21 objetivos, 8/8 familias M3; 24 E, tres formas máximas si no hubo examen individual. Preparar diseño M4 después de CI y correcciones. No cierre académico/empírico ni producción; macro UNKNOWN.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

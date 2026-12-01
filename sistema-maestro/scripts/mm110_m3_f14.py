@@ -57,6 +57,7 @@ class Store(SessionStore):
                 row=db.execute(f"SELECT payload FROM {self.table} WHERE learner=?",(learner,)).fetchone()
                 s=json.loads(row[0]) if row else {"revision":REVISION,"attempts":{}}
                 if s["revision"]!=REVISION:raise ValueError("revision mismatch")
+                if any(a.get("batch") and not a.get("reviewed") for a in s["attempts"].values()):raise ValueError("cumulative exam active")
                 result=fn(s)
                 db.execute(f"INSERT INTO {self.table} VALUES (?,?) ON CONFLICT(learner) DO UPDATE SET payload=excluded.payload",(learner,json.dumps(s,ensure_ascii=False)))
                 db.commit();return result
@@ -121,6 +122,7 @@ class Store(SessionStore):
         if not all(isinstance(v,str) and len(v)<=256 for v in (step,solution)) or type(reason) is not int or not 0<=reason<3:raise ValueError("answer")
         def run(s):
             a=s["attempts"][key];pending=self._pending(s)
+            if a.get("batch"):raise ValueError("cumulative exam only")
             if pending and pending[0]!=key:raise ValueError("active attempt boundary")
             submission=[step,solution,reason]
             if "result" in a:
@@ -142,7 +144,7 @@ class Store(SessionStore):
     def finish_exam(self,u,key):
         def run(s):
             a=s["attempts"][key];pending=self._pending(s)
-            if a["mode"]!="exam" or "submission" not in a or pending and pending[0]!=key:raise ValueError("exam boundary")
+            if a.get("batch") or a["mode"]!="exam" or "submission" not in a or pending and pending[0]!=key:raise ValueError("exam boundary")
             if not a.get("reviewed"):
                 step,solution,reason=a["submission"]
                 r=assess(a["item"],step,solution,a["order"][reason])

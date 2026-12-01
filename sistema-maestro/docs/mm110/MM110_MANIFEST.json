@@ -5958,7 +5958,9 @@
         "test_mm110_m3_f19_f20",
         "test_m3_f19_f20_browser",
         "test_mm110_m3_f21",
-        "test_m3_f21_browser"
+        "test_m3_f21_browser",
+        "test_mm110_m3_cumulative",
+        "test_m3_cumulative_browser"
       ],
       "status": "IN_PROGRESS"
     }
