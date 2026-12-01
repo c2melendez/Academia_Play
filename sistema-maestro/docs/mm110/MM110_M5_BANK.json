@@ -1,0 +1,2210 @@
+{
+  "revision": "b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563",
+  "items": [
+    {
+      "id": "m5-f29-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "locate",
+      "stimulus": "-2,3",
+      "expression": "P=(-2,3)",
+      "prompt": "Escribe el par ordenado como prueba; clasifica I, II, III, IV, eje x, eje y u origen.",
+      "choices": [
+        "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje.",
+        "Un punto con cero pertenece a un cuadrante.",
+        "Intercambiar x e y conserva siempre el cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2,3",
+        "II"
+      ],
+      "feedback": "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje."
+    },
+    {
+      "id": "m5-f29-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "reflect",
+      "stimulus": "2,-3|x",
+      "expression": "P=(2,-3); reflexión respecto a x",
+      "prompt": "Escribe la ubicación original (I, II, III, IV, eje x, eje y, origen) y el par reflejado.",
+      "choices": [
+        "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas.",
+        "Reflejar siempre intercambia las coordenadas.",
+        "Una reflexión cambia la distancia al origen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "IV",
+        "2,3"
+      ],
+      "feedback": "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas."
+    },
+    {
+      "id": "m5-f29-c1-1",
+      "stage": "C1",
+      "family": "location",
+      "subskill": "location",
+      "operation": "locate",
+      "stimulus": "-4,-1",
+      "expression": "P=(-4,-1)",
+      "prompt": "Escribe el par ordenado como prueba; clasifica I, II, III, IV, eje x, eje y u origen.",
+      "choices": [
+        "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje.",
+        "Un punto con cero pertenece a un cuadrante.",
+        "Intercambiar x e y conserva siempre el cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4,-1",
+        "III"
+      ],
+      "feedback": "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje."
+    },
+    {
+      "id": "m5-f29-c1-2",
+      "stage": "C1",
+      "family": "location",
+      "subskill": "location",
+      "operation": "locate",
+      "stimulus": "5,2",
+      "expression": "P=(5,2)",
+      "prompt": "Escribe el par ordenado como prueba; clasifica I, II, III, IV, eje x, eje y u origen.",
+      "choices": [
+        "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje.",
+        "Un punto con cero pertenece a un cuadrante.",
+        "Intercambiar x e y conserva siempre el cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5,2",
+        "I"
+      ],
+      "feedback": "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje."
+    },
+    {
+      "id": "m5-f29-c1-3",
+      "stage": "C1",
+      "family": "axes",
+      "subskill": "axes",
+      "operation": "locate",
+      "stimulus": "0,-4",
+      "expression": "P=(0,-4)",
+      "prompt": "Escribe el par ordenado como prueba; clasifica I, II, III, IV, eje x, eje y u origen.",
+      "choices": [
+        "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje.",
+        "Un punto con cero pertenece a un cuadrante.",
+        "Intercambiar x e y conserva siempre el cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-4",
+        "eje y"
+      ],
+      "feedback": "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje."
+    },
+    {
+      "id": "m5-f29-c1-4",
+      "stage": "C1",
+      "family": "axes",
+      "subskill": "axes",
+      "operation": "locate",
+      "stimulus": "-6,0",
+      "expression": "P=(-6,0)",
+      "prompt": "Escribe el par ordenado como prueba; clasifica I, II, III, IV, eje x, eje y u origen.",
+      "choices": [
+        "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje.",
+        "Un punto con cero pertenece a un cuadrante.",
+        "Intercambiar x e y conserva siempre el cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-6,0",
+        "eje x"
+      ],
+      "feedback": "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje."
+    },
+    {
+      "id": "m5-f29-c2-1",
+      "stage": "C2",
+      "family": "reflection",
+      "subskill": "reflection",
+      "operation": "reflect",
+      "stimulus": "-3,4|y",
+      "expression": "P=(-3,4); reflexión respecto a y",
+      "prompt": "Escribe la ubicación original (I, II, III, IV, eje x, eje y, origen) y el par reflejado.",
+      "choices": [
+        "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas.",
+        "Reflejar siempre intercambia las coordenadas.",
+        "Una reflexión cambia la distancia al origen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "II",
+        "3,4"
+      ],
+      "feedback": "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas."
+    },
+    {
+      "id": "m5-f29-c2-2",
+      "stage": "C2",
+      "family": "reflection",
+      "subskill": "reflection",
+      "operation": "reflect",
+      "stimulus": "-2,-5|origen",
+      "expression": "P=(-2,-5); reflexión respecto a origen",
+      "prompt": "Escribe la ubicación original (I, II, III, IV, eje x, eje y, origen) y el par reflejado.",
+      "choices": [
+        "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas.",
+        "Reflejar siempre intercambia las coordenadas.",
+        "Una reflexión cambia la distancia al origen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "III",
+        "2,5"
+      ],
+      "feedback": "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas."
+    },
+    {
+      "id": "m5-f29-c2-3",
+      "stage": "C2",
+      "family": "membership",
+      "subskill": "membership",
+      "operation": "member",
+      "stimulus": "2,3|2,1,7",
+      "expression": "P=(2,3); (A,B,C)=(2,1,7)",
+      "prompt": "Escribe el valor Ax+By como prueba y si o no según pertenezca a Ax+By=C.",
+      "choices": [
+        "La pertenencia exige que el par satisfaga la igualdad exacta.",
+        "Basta que una coordenada satisfaga la igualdad.",
+        "Pertenecer depende solo del cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7",
+        "si"
+      ],
+      "feedback": "La pertenencia exige que el par satisfaga la igualdad exacta."
+    },
+    {
+      "id": "m5-f29-c2-4",
+      "stage": "C2",
+      "family": "membership",
+      "subskill": "membership",
+      "operation": "member",
+      "stimulus": "-1,4|3,2,6",
+      "expression": "P=(-1,4); (A,B,C)=(3,2,6)",
+      "prompt": "Escribe el valor Ax+By como prueba y si o no según pertenezca a Ax+By=C.",
+      "choices": [
+        "La pertenencia exige que el par satisfaga la igualdad exacta.",
+        "Basta que una coordenada satisfaga la igualdad.",
+        "Pertenecer depende solo del cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5",
+        "no"
+      ],
+      "feedback": "La pertenencia exige que el par satisfaga la igualdad exacta."
+    },
+    {
+      "id": "m5-f29-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "member",
+      "stimulus": "3,-2|2,-3,12",
+      "expression": "P=(3,-2); (A,B,C)=(2,-3,12)",
+      "prompt": "Escribe el valor Ax+By como prueba y si o no según pertenezca a Ax+By=C.",
+      "choices": [
+        "La pertenencia exige que el par satisfaga la igualdad exacta.",
+        "Basta que una coordenada satisfaga la igualdad.",
+        "Pertenecer depende solo del cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "12",
+        "si"
+      ],
+      "feedback": "La pertenencia exige que el par satisfaga la igualdad exacta."
+    },
+    {
+      "id": "m5-f29-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "reflect",
+      "stimulus": "0,-7|origen",
+      "expression": "P=(0,-7); reflexión respecto a origen",
+      "prompt": "Escribe la ubicación original (I, II, III, IV, eje x, eje y, origen) y el par reflejado.",
+      "choices": [
+        "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas.",
+        "Reflejar siempre intercambia las coordenadas.",
+        "Una reflexión cambia la distancia al origen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "eje y",
+        "0,7"
+      ],
+      "feedback": "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas."
+    },
+    {
+      "id": "m5-f29-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "locate",
+      "stimulus": "0,0",
+      "expression": "P=(0,0)",
+      "prompt": "Escribe el par ordenado como prueba; clasifica I, II, III, IV, eje x, eje y u origen.",
+      "choices": [
+        "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje.",
+        "Un punto con cero pertenece a un cuadrante.",
+        "Intercambiar x e y conserva siempre el cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,0",
+        "origen"
+      ],
+      "feedback": "El signo de cada coordenada determina el cuadrante; cero sitúa el punto en un eje."
+    },
+    {
+      "id": "m5-f29-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "member",
+      "stimulus": "-2,5|4,1,-2",
+      "expression": "P=(-2,5); (A,B,C)=(4,1,-2)",
+      "prompt": "Escribe el valor Ax+By como prueba y si o no según pertenezca a Ax+By=C.",
+      "choices": [
+        "La pertenencia exige que el par satisfaga la igualdad exacta.",
+        "Basta que una coordenada satisfaga la igualdad.",
+        "Pertenecer depende solo del cuadrante."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3",
+        "no"
+      ],
+      "feedback": "La pertenencia exige que el par satisfaga la igualdad exacta."
+    },
+    {
+      "id": "m5-f29-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "reflect",
+      "stimulus": "5,-4|y",
+      "expression": "P=(5,-4); reflexión respecto a y",
+      "prompt": "Escribe la ubicación original (I, II, III, IV, eje x, eje y, origen) y el par reflejado.",
+      "choices": [
+        "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas.",
+        "Reflejar siempre intercambia las coordenadas.",
+        "Una reflexión cambia la distancia al origen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "IV",
+        "-5,-4"
+      ],
+      "feedback": "Reflejar en un eje conserva su coordenada y cambia el signo de la otra; en el origen cambian ambas."
+    },
+    {
+      "id": "m5-f30-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "distance",
+      "stimulus": "0,0|3,4",
+      "expression": "A=(0,0); B=(3,4)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,4,25",
+        "5"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "distance",
+      "stimulus": "-2,1|1,-3",
+      "expression": "A=(-2,1); B=(1,-3)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,-4,25",
+        "5"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-c1-1",
+      "stage": "C1",
+      "family": "integer",
+      "subskill": "integer",
+      "operation": "distance",
+      "stimulus": "-3,2|5,8",
+      "expression": "A=(-3,2); B=(5,8)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8,6,100",
+        "10"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-c1-2",
+      "stage": "C1",
+      "family": "integer",
+      "subskill": "integer",
+      "operation": "distance",
+      "stimulus": "2,-1|-3,11",
+      "expression": "A=(2,-1); B=(-3,11)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-5,12,169",
+        "13"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-c1-3",
+      "stage": "C1",
+      "family": "signed",
+      "subskill": "signed",
+      "operation": "distance",
+      "stimulus": "3,5|-1,2",
+      "expression": "A=(3,5); B=(-1,2)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4,-3,25",
+        "5"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-c1-4",
+      "stage": "C1",
+      "family": "signed",
+      "subskill": "signed",
+      "operation": "distance",
+      "stimulus": "5,-2|-7,3",
+      "expression": "A=(5,-2); B=(-7,3)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-12,5,169",
+        "13"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-c2-1",
+      "stage": "C2",
+      "family": "radical",
+      "subskill": "radical",
+      "operation": "distance",
+      "stimulus": "0,0|1,2",
+      "expression": "A=(0,0); B=(1,2)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,2,5",
+        "sqrt(5)"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-c2-2",
+      "stage": "C2",
+      "family": "radical",
+      "subskill": "radical",
+      "operation": "distance",
+      "stimulus": "-2,4|3,6",
+      "expression": "A=(-2,4); B=(3,6)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5,2,29",
+        "sqrt(29)"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-c2-3",
+      "stage": "C2",
+      "family": "fraction",
+      "subskill": "fraction",
+      "operation": "distance",
+      "stimulus": "1/2,2|2,4",
+      "expression": "A=(1/2,2); B=(2,4)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3/2,2,25/4",
+        "5/2"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-c2-4",
+      "stage": "C2",
+      "family": "fraction",
+      "subskill": "fraction",
+      "operation": "distance",
+      "stimulus": "1/3,-1|1/3,1/2",
+      "expression": "A=(1/3,-1); B=(1/3,1/2)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,3/2,9/4",
+        "3/2"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "distance",
+      "stimulus": "-2,7|-2,7",
+      "expression": "A=(-2,7); B=(-2,7)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,0,0",
+        "0"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "distance",
+      "stimulus": "1/2,1/2|-1/2,-1/2",
+      "expression": "A=(1/2,1/2); B=(-1/2,-1/2)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,-1,2",
+        "sqrt(2)"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "distance",
+      "stimulus": "2,3|-4,11",
+      "expression": "A=(2,3); B=(-4,11)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-6,8,100",
+        "10"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "distance",
+      "stimulus": "-1,2|2,5",
+      "expression": "A=(-1,2); B=(2,5)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,3,18",
+        "sqrt(18)"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f30-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "distance",
+      "stimulus": "1/4,0|1/4,-3/4",
+      "expression": "A=(1/4,0); B=(1/4,-3/4)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-3/4,9/16",
+        "3/4"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
+    },
+    {
+      "id": "m5-f31-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "midpoint",
+      "stimulus": "-2,0|4,6",
+      "expression": "A=(-2,0); B=(4,6)",
+      "prompt": "Escribe xA+xB,yA+yB como prueba y el punto medio.",
+      "choices": [
+        "Promediar cada coordenada conserva el centro del segmento.",
+        "Solo se promedia la coordenada horizontal.",
+        "El centro se obtiene restando las coordenadas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,6",
+        "1,3"
+      ],
+      "feedback": "Promediar cada coordenada conserva el centro del segmento."
+    },
+    {
+      "id": "m5-f31-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "endpoint",
+      "stimulus": "-2,1|0,3",
+      "expression": "A=(-2,1); M=(0,3)",
+      "prompt": "Escribe M−A como prueba y reconstruye B.",
+      "choices": [
+        "El desplazamiento de A a M debe ser igual al desplazamiento de M a B.",
+        "El extremo desconocido es el promedio de A y M.",
+        "Basta que B tenga la misma coordenada x que M."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,2",
+        "2,5"
+      ],
+      "feedback": "El desplazamiento de A a M debe ser igual al desplazamiento de M a B."
+    },
+    {
+      "id": "m5-f31-c1-1",
+      "stage": "C1",
+      "family": "midpoint",
+      "subskill": "midpoint",
+      "operation": "midpoint",
+      "stimulus": "-5,1|3,7",
+      "expression": "A=(-5,1); B=(3,7)",
+      "prompt": "Escribe xA+xB,yA+yB como prueba y el punto medio.",
+      "choices": [
+        "Promediar cada coordenada conserva el centro del segmento.",
+        "Solo se promedia la coordenada horizontal.",
+        "El centro se obtiene restando las coordenadas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2,8",
+        "-1,4"
+      ],
+      "feedback": "Promediar cada coordenada conserva el centro del segmento."
+    },
+    {
+      "id": "m5-f31-c1-2",
+      "stage": "C1",
+      "family": "midpoint",
+      "subskill": "midpoint",
+      "operation": "midpoint",
+      "stimulus": "4,-6|-2,2",
+      "expression": "A=(4,-6); B=(-2,2)",
+      "prompt": "Escribe xA+xB,yA+yB como prueba y el punto medio.",
+      "choices": [
+        "Promediar cada coordenada conserva el centro del segmento.",
+        "Solo se promedia la coordenada horizontal.",
+        "El centro se obtiene restando las coordenadas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,-4",
+        "1,-2"
+      ],
+      "feedback": "Promediar cada coordenada conserva el centro del segmento."
+    },
+    {
+      "id": "m5-f31-c1-3",
+      "stage": "C1",
+      "family": "fraction_mid",
+      "subskill": "fraction_mid",
+      "operation": "midpoint",
+      "stimulus": "-3,2|2,-1",
+      "expression": "A=(-3,2); B=(2,-1)",
+      "prompt": "Escribe xA+xB,yA+yB como prueba y el punto medio.",
+      "choices": [
+        "Promediar cada coordenada conserva el centro del segmento.",
+        "Solo se promedia la coordenada horizontal.",
+        "El centro se obtiene restando las coordenadas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,1",
+        "-1/2,1/2"
+      ],
+      "feedback": "Promediar cada coordenada conserva el centro del segmento."
+    },
+    {
+      "id": "m5-f31-c1-4",
+      "stage": "C1",
+      "family": "fraction_mid",
+      "subskill": "fraction_mid",
+      "operation": "midpoint",
+      "stimulus": "1/2,-1|3/2,4",
+      "expression": "A=(1/2,-1); B=(3/2,4)",
+      "prompt": "Escribe xA+xB,yA+yB como prueba y el punto medio.",
+      "choices": [
+        "Promediar cada coordenada conserva el centro del segmento.",
+        "Solo se promedia la coordenada horizontal.",
+        "El centro se obtiene restando las coordenadas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,3",
+        "1,3/2"
+      ],
+      "feedback": "Promediar cada coordenada conserva el centro del segmento."
+    },
+    {
+      "id": "m5-f31-c2-1",
+      "stage": "C2",
+      "family": "endpoint",
+      "subskill": "endpoint",
+      "operation": "endpoint",
+      "stimulus": "2,-3|4,1",
+      "expression": "A=(2,-3); M=(4,1)",
+      "prompt": "Escribe M−A como prueba y reconstruye B.",
+      "choices": [
+        "El desplazamiento de A a M debe ser igual al desplazamiento de M a B.",
+        "El extremo desconocido es el promedio de A y M.",
+        "Basta que B tenga la misma coordenada x que M."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,4",
+        "6,5"
+      ],
+      "feedback": "El desplazamiento de A a M debe ser igual al desplazamiento de M a B."
+    },
+    {
+      "id": "m5-f31-c2-2",
+      "stage": "C2",
+      "family": "endpoint",
+      "subskill": "endpoint",
+      "operation": "endpoint",
+      "stimulus": "-4,5|-1,2",
+      "expression": "A=(-4,5); M=(-1,2)",
+      "prompt": "Escribe M−A como prueba y reconstruye B.",
+      "choices": [
+        "El desplazamiento de A a M debe ser igual al desplazamiento de M a B.",
+        "El extremo desconocido es el promedio de A y M.",
+        "Basta que B tenga la misma coordenada x que M."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,-3",
+        "2,-1"
+      ],
+      "feedback": "El desplazamiento de A a M debe ser igual al desplazamiento de M a B."
+    },
+    {
+      "id": "m5-f31-c2-3",
+      "stage": "C2",
+      "family": "fraction_end",
+      "subskill": "fraction_end",
+      "operation": "endpoint",
+      "stimulus": "1,2|1/2,-1/2",
+      "expression": "A=(1,2); M=(1/2,-1/2)",
+      "prompt": "Escribe M−A como prueba y reconstruye B.",
+      "choices": [
+        "El desplazamiento de A a M debe ser igual al desplazamiento de M a B.",
+        "El extremo desconocido es el promedio de A y M.",
+        "Basta que B tenga la misma coordenada x que M."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1/2,-5/2",
+        "0,-3"
+      ],
+      "feedback": "El desplazamiento de A a M debe ser igual al desplazamiento de M a B."
+    },
+    {
+      "id": "m5-f31-c2-4",
+      "stage": "C2",
+      "family": "fraction_end",
+      "subskill": "fraction_end",
+      "operation": "endpoint",
+      "stimulus": "1/2,1/3|1,2/3",
+      "expression": "A=(1/2,1/3); M=(1,2/3)",
+      "prompt": "Escribe M−A como prueba y reconstruye B.",
+      "choices": [
+        "El desplazamiento de A a M debe ser igual al desplazamiento de M a B.",
+        "El extremo desconocido es el promedio de A y M.",
+        "Basta que B tenga la misma coordenada x que M."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/2,1/3",
+        "3/2,1"
+      ],
+      "feedback": "El desplazamiento de A a M debe ser igual al desplazamiento de M a B."
+    },
+    {
+      "id": "m5-f31-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "endpoint",
+      "stimulus": "-3,-4|-3,-4",
+      "expression": "A=(-3,-4); M=(-3,-4)",
+      "prompt": "Escribe M−A como prueba y reconstruye B.",
+      "choices": [
+        "El desplazamiento de A a M debe ser igual al desplazamiento de M a B.",
+        "El extremo desconocido es el promedio de A y M.",
+        "Basta que B tenga la misma coordenada x que M."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,0",
+        "-3,-4"
+      ],
+      "feedback": "El desplazamiento de A a M debe ser igual al desplazamiento de M a B."
+    },
+    {
+      "id": "m5-f31-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "midpoint",
+      "stimulus": "-2/3,5|4/3,-2",
+      "expression": "A=(-2/3,5); B=(4/3,-2)",
+      "prompt": "Escribe xA+xB,yA+yB como prueba y el punto medio.",
+      "choices": [
+        "Promediar cada coordenada conserva el centro del segmento.",
+        "Solo se promedia la coordenada horizontal.",
+        "El centro se obtiene restando las coordenadas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2/3,3",
+        "1/3,3/2"
+      ],
+      "feedback": "Promediar cada coordenada conserva el centro del segmento."
+    },
+    {
+      "id": "m5-f31-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "midpoint",
+      "stimulus": "-8,3|1,4",
+      "expression": "A=(-8,3); B=(1,4)",
+      "prompt": "Escribe xA+xB,yA+yB como prueba y el punto medio.",
+      "choices": [
+        "Promediar cada coordenada conserva el centro del segmento.",
+        "Solo se promedia la coordenada horizontal.",
+        "El centro se obtiene restando las coordenadas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-7,7",
+        "-7/2,7/2"
+      ],
+      "feedback": "Promediar cada coordenada conserva el centro del segmento."
+    },
+    {
+      "id": "m5-f31-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "endpoint",
+      "stimulus": "-1,7|2,1",
+      "expression": "A=(-1,7); M=(2,1)",
+      "prompt": "Escribe M−A como prueba y reconstruye B.",
+      "choices": [
+        "El desplazamiento de A a M debe ser igual al desplazamiento de M a B.",
+        "El extremo desconocido es el promedio de A y M.",
+        "Basta que B tenga la misma coordenada x que M."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,-6",
+        "5,-5"
+      ],
+      "feedback": "El desplazamiento de A a M debe ser igual al desplazamiento de M a B."
+    },
+    {
+      "id": "m5-f31-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "endpoint",
+      "stimulus": "3/2,-2|1/2,1/2",
+      "expression": "A=(3/2,-2); M=(1/2,1/2)",
+      "prompt": "Escribe M−A como prueba y reconstruye B.",
+      "choices": [
+        "El desplazamiento de A a M debe ser igual al desplazamiento de M a B.",
+        "El extremo desconocido es el promedio de A y M.",
+        "Basta que B tenga la misma coordenada x que M."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1,5/2",
+        "-1/2,3"
+      ],
+      "feedback": "El desplazamiento de A a M debe ser igual al desplazamiento de M a B."
+    },
+    {
+      "id": "m5-f32-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "slope",
+      "stimulus": "0,0|2,3",
+      "expression": "A=(0,0); B=(2,3)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,3",
+        "3/2"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "slope",
+      "stimulus": "4,1|4,6",
+      "expression": "A=(4,1); B=(4,6)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,5",
+        "vertical"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-c1-1",
+      "stage": "C1",
+      "family": "positive",
+      "subskill": "positive",
+      "operation": "slope",
+      "stimulus": "-2,1|4,4",
+      "expression": "A=(-2,1); B=(4,4)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6,3",
+        "1/2"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-c1-2",
+      "stage": "C1",
+      "family": "positive",
+      "subskill": "positive",
+      "operation": "slope",
+      "stimulus": "4,8|0,2",
+      "expression": "A=(4,8); B=(0,2)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4,-6",
+        "3/2"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-c1-3",
+      "stage": "C1",
+      "family": "negative",
+      "subskill": "negative",
+      "operation": "slope",
+      "stimulus": "1,5|5,-3",
+      "expression": "A=(1,5); B=(5,-3)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,-8",
+        "-2"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-c1-4",
+      "stage": "C1",
+      "family": "negative",
+      "subskill": "negative",
+      "operation": "slope",
+      "stimulus": "3,1|-1,7",
+      "expression": "A=(3,1); B=(-1,7)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4,6",
+        "-3/2"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-c2-1",
+      "stage": "C2",
+      "family": "horizontal",
+      "subskill": "horizontal",
+      "operation": "slope",
+      "stimulus": "-2,3|5,3",
+      "expression": "A=(-2,3); B=(5,3)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7,0",
+        "0"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-c2-2",
+      "stage": "C2",
+      "family": "horizontal",
+      "subskill": "horizontal",
+      "operation": "slope",
+      "stimulus": "7,-4|-3,-4",
+      "expression": "A=(7,-4); B=(-3,-4)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-10,0",
+        "0"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-c2-3",
+      "stage": "C2",
+      "family": "vertical",
+      "subskill": "vertical",
+      "operation": "slope",
+      "stimulus": "2,4|2,-3",
+      "expression": "A=(2,4); B=(2,-3)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-7",
+        "vertical"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-c2-4",
+      "stage": "C2",
+      "family": "vertical",
+      "subskill": "vertical",
+      "operation": "slope",
+      "stimulus": "-1,-1|-1,9",
+      "expression": "A=(-1,-1); B=(-1,9)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,10",
+        "vertical"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "slope",
+      "stimulus": "3,3|3,3",
+      "expression": "A=(3,3); B=(3,3)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,0",
+        "indeterminada"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "slope",
+      "stimulus": "1/2,-1|3/2,1/2",
+      "expression": "A=(1/2,-1); B=(3/2,1/2)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,3/2",
+        "3/2"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "slope",
+      "stimulus": "-3,6|1,0",
+      "expression": "A=(-3,6); B=(1,0)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,-6",
+        "-3/2"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "slope",
+      "stimulus": "-5,4|-5,-2",
+      "expression": "A=(-5,4); B=(-5,-2)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-6",
+        "vertical"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f32-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "slope",
+      "stimulus": "-2,7|3,7",
+      "expression": "A=(-2,7); B=(3,7)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5,0",
+        "0"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
+    },
+    {
+      "id": "m5-f33-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "line_points",
+      "stimulus": "1,2|3,6",
+      "expression": "A=(1,2); B=(3,6)",
+      "prompt": "Escribe dx,dy y una tripleta A,B,C para Ax+By=C que contenga los puntos.",
+      "choices": [
+        "Ambos puntos deben satisfacer la misma ecuación no degenerada.",
+        "Una recta válida debe tener siempre B distinto de cero.",
+        "Una ecuación que contiene un punto contiene todos los demás."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,4",
+        "2,-1,0"
+      ],
+      "feedback": "Ambos puntos deben satisfacer la misma ecuación no degenerada."
+    },
+    {
+      "id": "m5-f33-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "line_cuts",
+      "stimulus": "1,0,4",
+      "expression": "Ax+By=C con (A,B,C)=(1,0,4)",
+      "prompt": "Escribe una tripleta equivalente y los cortes x;y (racional, todo o ninguno).",
+      "choices": [
+        "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje.",
+        "Toda recta corta ambos ejes en un punto.",
+        "Los cortes son los coeficientes A y B."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0,4",
+        "4;ninguno"
+      ],
+      "feedback": "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje."
+    },
+    {
+      "id": "m5-f33-c1-1",
+      "stage": "C1",
+      "family": "points",
+      "subskill": "points",
+      "operation": "line_points",
+      "stimulus": "-1,3|2,9",
+      "expression": "A=(-1,3); B=(2,9)",
+      "prompt": "Escribe dx,dy y una tripleta A,B,C para Ax+By=C que contenga los puntos.",
+      "choices": [
+        "Ambos puntos deben satisfacer la misma ecuación no degenerada.",
+        "Una recta válida debe tener siempre B distinto de cero.",
+        "Una ecuación que contiene un punto contiene todos los demás."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,6",
+        "2,-1,-5"
+      ],
+      "feedback": "Ambos puntos deben satisfacer la misma ecuación no degenerada."
+    },
+    {
+      "id": "m5-f33-c1-2",
+      "stage": "C1",
+      "family": "points",
+      "subskill": "points",
+      "operation": "line_points",
+      "stimulus": "0,-3|4,1",
+      "expression": "A=(0,-3); B=(4,1)",
+      "prompt": "Escribe dx,dy y una tripleta A,B,C para Ax+By=C que contenga los puntos.",
+      "choices": [
+        "Ambos puntos deben satisfacer la misma ecuación no degenerada.",
+        "Una recta válida debe tener siempre B distinto de cero.",
+        "Una ecuación que contiene un punto contiene todos los demás."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,4",
+        "1,-1,3"
+      ],
+      "feedback": "Ambos puntos deben satisfacer la misma ecuación no degenerada."
+    },
+    {
+      "id": "m5-f33-c1-3",
+      "stage": "C1",
+      "family": "slope",
+      "subskill": "slope",
+      "operation": "line_slope",
+      "stimulus": "2,5|3",
+      "expression": "P=(2,5); m=3",
+      "prompt": "Escribe m·x del punto como prueba y tripleta A,B,C de la recta.",
+      "choices": [
+        "La pendiente y el punto determinan el intercepto; ecuaciones proporcionales son equivalentes.",
+        "El intercepto es siempre la coordenada y del punto.",
+        "Multiplicar solo un coeficiente conserva la recta."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6",
+        "3,-1,1"
+      ],
+      "feedback": "La pendiente y el punto determinan el intercepto; ecuaciones proporcionales son equivalentes."
+    },
+    {
+      "id": "m5-f33-c1-4",
+      "stage": "C1",
+      "family": "slope",
+      "subskill": "slope",
+      "operation": "line_slope",
+      "stimulus": "-2,1|-1/2",
+      "expression": "P=(-2,1); m=-1/2",
+      "prompt": "Escribe m·x del punto como prueba y tripleta A,B,C de la recta.",
+      "choices": [
+        "La pendiente y el punto determinan el intercepto; ecuaciones proporcionales son equivalentes.",
+        "El intercepto es siempre la coordenada y del punto.",
+        "Multiplicar solo un coeficiente conserva la recta."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1",
+        "1,2,0"
+      ],
+      "feedback": "La pendiente y el punto determinan el intercepto; ecuaciones proporcionales son equivalentes."
+    },
+    {
+      "id": "m5-f33-c2-1",
+      "stage": "C2",
+      "family": "cuts",
+      "subskill": "cuts",
+      "operation": "line_cuts",
+      "stimulus": "2,3,6",
+      "expression": "Ax+By=C con (A,B,C)=(2,3,6)",
+      "prompt": "Escribe una tripleta equivalente y los cortes x;y (racional, todo o ninguno).",
+      "choices": [
+        "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje.",
+        "Toda recta corta ambos ejes en un punto.",
+        "Los cortes son los coeficientes A y B."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4,6,12",
+        "3;2"
+      ],
+      "feedback": "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje."
+    },
+    {
+      "id": "m5-f33-c2-2",
+      "stage": "C2",
+      "family": "cuts",
+      "subskill": "cuts",
+      "operation": "line_cuts",
+      "stimulus": "-1,2,4",
+      "expression": "Ax+By=C con (A,B,C)=(-1,2,4)",
+      "prompt": "Escribe una tripleta equivalente y los cortes x;y (racional, todo o ninguno).",
+      "choices": [
+        "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje.",
+        "Toda recta corta ambos ejes en un punto.",
+        "Los cortes son los coeficientes A y B."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2,4,8",
+        "-4;2"
+      ],
+      "feedback": "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje."
+    },
+    {
+      "id": "m5-f33-c2-3",
+      "stage": "C2",
+      "family": "cuts_axes",
+      "subskill": "cuts_axes",
+      "operation": "line_cuts",
+      "stimulus": "0,1,0",
+      "expression": "Ax+By=C con (A,B,C)=(0,1,0)",
+      "prompt": "Escribe una tripleta equivalente y los cortes x;y (racional, todo o ninguno).",
+      "choices": [
+        "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje.",
+        "Toda recta corta ambos ejes en un punto.",
+        "Los cortes son los coeficientes A y B."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,2,0",
+        "todo;0"
+      ],
+      "feedback": "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje."
+    },
+    {
+      "id": "m5-f33-c2-4",
+      "stage": "C2",
+      "family": "cuts_axes",
+      "subskill": "cuts_axes",
+      "operation": "line_cuts",
+      "stimulus": "1,0,0",
+      "expression": "Ax+By=C con (A,B,C)=(1,0,0)",
+      "prompt": "Escribe una tripleta equivalente y los cortes x;y (racional, todo o ninguno).",
+      "choices": [
+        "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje.",
+        "Toda recta corta ambos ejes en un punto.",
+        "Los cortes son los coeficientes A y B."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,0,0",
+        "0;todo"
+      ],
+      "feedback": "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje."
+    },
+    {
+      "id": "m5-f33-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "line_points",
+      "stimulus": "-3,5|-3,-2",
+      "expression": "A=(-3,5); B=(-3,-2)",
+      "prompt": "Escribe dx,dy y una tripleta A,B,C para Ax+By=C que contenga los puntos.",
+      "choices": [
+        "Ambos puntos deben satisfacer la misma ecuación no degenerada.",
+        "Una recta válida debe tener siempre B distinto de cero.",
+        "Una ecuación que contiene un punto contiene todos los demás."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-7",
+        "1,0,-3"
+      ],
+      "feedback": "Ambos puntos deben satisfacer la misma ecuación no degenerada."
+    },
+    {
+      "id": "m5-f33-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "line_points",
+      "stimulus": "-2,4|7,4",
+      "expression": "A=(-2,4); B=(7,4)",
+      "prompt": "Escribe dx,dy y una tripleta A,B,C para Ax+By=C que contenga los puntos.",
+      "choices": [
+        "Ambos puntos deben satisfacer la misma ecuación no degenerada.",
+        "Una recta válida debe tener siempre B distinto de cero.",
+        "Una ecuación que contiene un punto contiene todos los demás."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9,0",
+        "0,1,4"
+      ],
+      "feedback": "Ambos puntos deben satisfacer la misma ecuación no degenerada."
+    },
+    {
+      "id": "m5-f33-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "line_slope",
+      "stimulus": "3,-1|2/3",
+      "expression": "P=(3,-1); m=2/3",
+      "prompt": "Escribe m·x del punto como prueba y tripleta A,B,C de la recta.",
+      "choices": [
+        "La pendiente y el punto determinan el intercepto; ecuaciones proporcionales son equivalentes.",
+        "El intercepto es siempre la coordenada y del punto.",
+        "Multiplicar solo un coeficiente conserva la recta."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2",
+        "2,-3,9"
+      ],
+      "feedback": "La pendiente y el punto determinan el intercepto; ecuaciones proporcionales son equivalentes."
+    },
+    {
+      "id": "m5-f33-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "line_cuts",
+      "stimulus": "3,-2,12",
+      "expression": "Ax+By=C con (A,B,C)=(3,-2,12)",
+      "prompt": "Escribe una tripleta equivalente y los cortes x;y (racional, todo o ninguno).",
+      "choices": [
+        "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje.",
+        "Toda recta corta ambos ejes en un punto.",
+        "Los cortes son los coeficientes A y B."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6,-4,24",
+        "4;-6"
+      ],
+      "feedback": "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje."
+    },
+    {
+      "id": "m5-f33-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "line_points",
+      "stimulus": "-1,-2|2,4",
+      "expression": "A=(-1,-2); B=(2,4)",
+      "prompt": "Escribe dx,dy y una tripleta A,B,C para Ax+By=C que contenga los puntos.",
+      "choices": [
+        "Ambos puntos deben satisfacer la misma ecuación no degenerada.",
+        "Una recta válida debe tener siempre B distinto de cero.",
+        "Una ecuación que contiene un punto contiene todos los demás."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,6",
+        "2,-1,0"
+      ],
+      "feedback": "Ambos puntos deben satisfacer la misma ecuación no degenerada."
+    },
+    {
+      "id": "m5-f34-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "relation",
+      "stimulus": "1,-1,0|1,1,4",
+      "expression": "Rectas con coeficientes (1,-1,0) y (1,1,4)",
+      "prompt": "Escribe determinante,producto escalar de las normales; clasifica coincidentes, paralelas, perpendiculares o secantes.",
+      "choices": [
+        "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad.",
+        "Toda pendiente igual significa rectas distintas.",
+        "Cualquier par de rectas secantes es perpendicular."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,0",
+        "perpendiculares"
+      ],
+      "feedback": "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad."
+    },
+    {
+      "id": "m5-f34-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "relation",
+      "stimulus": "2,-1,4|4,-2,8",
+      "expression": "Rectas con coeficientes (2,-1,4) y (4,-2,8)",
+      "prompt": "Escribe determinante,producto escalar de las normales; clasifica coincidentes, paralelas, perpendiculares o secantes.",
+      "choices": [
+        "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad.",
+        "Toda pendiente igual significa rectas distintas.",
+        "Cualquier par de rectas secantes es perpendicular."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,10",
+        "coincidentes"
+      ],
+      "feedback": "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad."
+    },
+    {
+      "id": "m5-f34-c1-1",
+      "stage": "C1",
+      "family": "parallel",
+      "subskill": "parallel",
+      "operation": "relation",
+      "stimulus": "2,3,4|4,6,7",
+      "expression": "Rectas con coeficientes (2,3,4) y (4,6,7)",
+      "prompt": "Escribe determinante,producto escalar de las normales; clasifica coincidentes, paralelas, perpendiculares o secantes.",
+      "choices": [
+        "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad.",
+        "Toda pendiente igual significa rectas distintas.",
+        "Cualquier par de rectas secantes es perpendicular."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,26",
+        "paralelas"
+      ],
+      "feedback": "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad."
+    },
+    {
+      "id": "m5-f34-c1-2",
+      "stage": "C1",
+      "family": "parallel",
+      "subskill": "parallel",
+      "operation": "relation",
+      "stimulus": "1,2,3|-2,-4,-6",
+      "expression": "Rectas con coeficientes (1,2,3) y (-2,-4,-6)",
+      "prompt": "Escribe determinante,producto escalar de las normales; clasifica coincidentes, paralelas, perpendiculares o secantes.",
+      "choices": [
+        "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad.",
+        "Toda pendiente igual significa rectas distintas.",
+        "Cualquier par de rectas secantes es perpendicular."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-10",
+        "coincidentes"
+      ],
+      "feedback": "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad."
+    },
+    {
+      "id": "m5-f34-c1-3",
+      "stage": "C1",
+      "family": "perpendicular",
+      "subskill": "perpendicular",
+      "operation": "relation",
+      "stimulus": "1,0,2|0,1,-3",
+      "expression": "Rectas con coeficientes (1,0,2) y (0,1,-3)",
+      "prompt": "Escribe determinante,producto escalar de las normales; clasifica coincidentes, paralelas, perpendiculares o secantes.",
+      "choices": [
+        "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad.",
+        "Toda pendiente igual significa rectas distintas.",
+        "Cualquier par de rectas secantes es perpendicular."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0",
+        "perpendiculares"
+      ],
+      "feedback": "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad."
+    },
+    {
+      "id": "m5-f34-c1-4",
+      "stage": "C1",
+      "family": "perpendicular",
+      "subskill": "perpendicular",
+      "operation": "relation",
+      "stimulus": "3,2,1|-2,3,9",
+      "expression": "Rectas con coeficientes (3,2,1) y (-2,3,9)",
+      "prompt": "Escribe determinante,producto escalar de las normales; clasifica coincidentes, paralelas, perpendiculares o secantes.",
+      "choices": [
+        "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad.",
+        "Toda pendiente igual significa rectas distintas.",
+        "Cualquier par de rectas secantes es perpendicular."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "13,0",
+        "perpendiculares"
+      ],
+      "feedback": "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad."
+    },
+    {
+      "id": "m5-f34-c2-1",
+      "stage": "C2",
+      "family": "secant",
+      "subskill": "secant",
+      "operation": "relation",
+      "stimulus": "1,2,4|2,1,5",
+      "expression": "Rectas con coeficientes (1,2,4) y (2,1,5)",
+      "prompt": "Escribe determinante,producto escalar de las normales; clasifica coincidentes, paralelas, perpendiculares o secantes.",
+      "choices": [
+        "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad.",
+        "Toda pendiente igual significa rectas distintas.",
+        "Cualquier par de rectas secantes es perpendicular."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3,4",
+        "secantes"
+      ],
+      "feedback": "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad."
+    },
+    {
+      "id": "m5-f34-c2-2",
+      "stage": "C2",
+      "family": "secant",
+      "subskill": "secant",
+      "operation": "intersection",
+      "stimulus": "1,1,5|1,-1,1",
+      "expression": "Rectas con coeficientes (1,1,5) y (1,-1,1)",
+      "prompt": "Escribe determinante de las normales y el par de intersección.",
+      "choices": [
+        "Un determinante no nulo permite un único punto común que satisface ambas rectas.",
+        "Basta satisfacer una ecuación.",
+        "Toda pareja de rectas tiene una intersección única."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2",
+        "3,2"
+      ],
+      "feedback": "Un determinante no nulo permite un único punto común que satisface ambas rectas."
+    },
+    {
+      "id": "m5-f34-c2-3",
+      "stage": "C2",
+      "family": "construct",
+      "subskill": "construct",
+      "operation": "related_line",
+      "stimulus": "2,-1,4|0,3|paralelas",
+      "expression": "Recta (2,-1,4); punto (0,3); relación paralelas",
+      "prompt": "Escribe el determinante (paralelas) o producto escalar (perpendiculares) de normales y la tripleta A,B,C pedida.",
+      "choices": [
+        "La relación entre normales y la pertenencia al punto deben cumplirse simultáneamente.",
+        "La relación sola fija una recta única.",
+        "Cambiar solo el término constante siempre produce perpendicularidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "2,-1,-3"
+      ],
+      "feedback": "La relación entre normales y la pertenencia al punto deben cumplirse simultáneamente."
+    },
+    {
+      "id": "m5-f34-c2-4",
+      "stage": "C2",
+      "family": "construct",
+      "subskill": "construct",
+      "operation": "related_line",
+      "stimulus": "1,2,0|2,1|perpendiculares",
+      "expression": "Recta (1,2,0); punto (2,1); relación perpendiculares",
+      "prompt": "Escribe el determinante (paralelas) o producto escalar (perpendiculares) de normales y la tripleta A,B,C pedida.",
+      "choices": [
+        "La relación entre normales y la pertenencia al punto deben cumplirse simultáneamente.",
+        "La relación sola fija una recta única.",
+        "Cambiar solo el término constante siempre produce perpendicularidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "2,-1,3"
+      ],
+      "feedback": "La relación entre normales y la pertenencia al punto deben cumplirse simultáneamente."
+    },
+    {
+      "id": "m5-f34-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "related_line",
+      "stimulus": "1,0,3|-2,4|perpendiculares",
+      "expression": "Recta (1,0,3); punto (-2,4); relación perpendiculares",
+      "prompt": "Escribe el determinante (paralelas) o producto escalar (perpendiculares) de normales y la tripleta A,B,C pedida.",
+      "choices": [
+        "La relación entre normales y la pertenencia al punto deben cumplirse simultáneamente.",
+        "La relación sola fija una recta única.",
+        "Cambiar solo el término constante siempre produce perpendicularidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "0,1,4"
+      ],
+      "feedback": "La relación entre normales y la pertenencia al punto deben cumplirse simultáneamente."
+    },
+    {
+      "id": "m5-f34-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "intersection",
+      "stimulus": "2,1,7|1,-1,2",
+      "expression": "Rectas con coeficientes (2,1,7) y (1,-1,2)",
+      "prompt": "Escribe determinante de las normales y el par de intersección.",
+      "choices": [
+        "Un determinante no nulo permite un único punto común que satisface ambas rectas.",
+        "Basta satisfacer una ecuación.",
+        "Toda pareja de rectas tiene una intersección única."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3",
+        "3,1"
+      ],
+      "feedback": "Un determinante no nulo permite un único punto común que satisface ambas rectas."
+    },
+    {
+      "id": "m5-f34-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "relation",
+      "stimulus": "1,0,-4|1,0,2",
+      "expression": "Rectas con coeficientes (1,0,-4) y (1,0,2)",
+      "prompt": "Escribe determinante,producto escalar de las normales; clasifica coincidentes, paralelas, perpendiculares o secantes.",
+      "choices": [
+        "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad.",
+        "Toda pendiente igual significa rectas distintas.",
+        "Cualquier par de rectas secantes es perpendicular."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,1",
+        "paralelas"
+      ],
+      "feedback": "Normales proporcionales requieren comprobar la constante; producto escalar cero indica perpendicularidad."
+    },
+    {
+      "id": "m5-f34-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "related_line",
+      "stimulus": "3,-2,1|1,2|perpendiculares",
+      "expression": "Recta (3,-2,1); punto (1,2); relación perpendiculares",
+      "prompt": "Escribe el determinante (paralelas) o producto escalar (perpendiculares) de normales y la tripleta A,B,C pedida.",
+      "choices": [
+        "La relación entre normales y la pertenencia al punto deben cumplirse simultáneamente.",
+        "La relación sola fija una recta única.",
+        "Cambiar solo el término constante siempre produce perpendicularidad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "2,3,8"
+      ],
+      "feedback": "La relación entre normales y la pertenencia al punto deben cumplirse simultáneamente."
+    },
+    {
+      "id": "m5-f34-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "intersection",
+      "stimulus": "1,2,8|3,-1,3",
+      "expression": "Rectas con coeficientes (1,2,8) y (3,-1,3)",
+      "prompt": "Escribe determinante de las normales y el par de intersección.",
+      "choices": [
+        "Un determinante no nulo permite un único punto común que satisface ambas rectas.",
+        "Basta satisfacer una ecuación.",
+        "Toda pareja de rectas tiene una intersección única."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-7",
+        "2,3"
+      ],
+      "feedback": "Un determinante no nulo permite un único punto común que satisface ambas rectas."
+    },
+    {
+      "id": "m5-f35-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "linear_context",
+      "stimulus": "2,8|6,20|2,6|5|min|L",
+      "expression": "Registro de medición: a 2 min se observan 8 L; a 6 min se observan 20 L. Modelo lineal válido desde 2 hasta 6 min, incluidos. Predicción para 5 min.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,2|2,6|min|L",
+        "17"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "linear_context",
+      "stimulus": "0,30|4,18|0,8|6|min|L",
+      "expression": "Registro de medición: a 0 min se observan 30 L; a 4 min se observan 18 L. Modelo lineal válido desde 0 hasta 8 min, incluidos. Predicción para 6 min.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3,30|0,8|min|L",
+        "12"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-c1-1",
+      "stage": "C1",
+      "family": "increase",
+      "subskill": "increase",
+      "operation": "linear_context",
+      "stimulus": "0,4|3,10|0,6|5|h|km",
+      "expression": "Registro de medición: a 0 h se observan 4 km; a 3 h se observan 10 km. Modelo lineal válido desde 0 hasta 6 h, incluidos. Predicción para 5 h.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,4|0,6|h|km",
+        "14"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-c1-2",
+      "stage": "C1",
+      "family": "increase",
+      "subskill": "increase",
+      "operation": "linear_context",
+      "stimulus": "1,7|5,19|1,8|7|piezas|L",
+      "expression": "Registro de medición: a 1 piezas se observan 7 L; a 5 piezas se observan 19 L. Modelo lineal válido desde 1 hasta 8 piezas, incluidos. Predicción para 7 piezas.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,4|1,8|piezas|L",
+        "25"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-c1-3",
+      "stage": "C1",
+      "family": "decrease",
+      "subskill": "decrease",
+      "operation": "linear_context",
+      "stimulus": "0,25|5,15|0,10|9|min|L",
+      "expression": "Registro de medición: a 0 min se observan 25 L; a 5 min se observan 15 L. Modelo lineal válido desde 0 hasta 10 min, incluidos. Predicción para 9 min.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2,25|0,10|min|L",
+        "7"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-c1-4",
+      "stage": "C1",
+      "family": "decrease",
+      "subskill": "decrease",
+      "operation": "linear_context",
+      "stimulus": "2,18|6,6|2,8|4|h|km",
+      "expression": "Registro de medición: a 2 h se observan 18 km; a 6 h se observan 6 km. Modelo lineal válido desde 2 hasta 8 h, incluidos. Predicción para 4 h.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3,24|2,8|h|km",
+        "12"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-c2-1",
+      "stage": "C2",
+      "family": "fraction",
+      "subskill": "fraction",
+      "operation": "linear_context",
+      "stimulus": "0,2|4,5|0,8|6|min|L",
+      "expression": "Registro de medición: a 0 min se observan 2 L; a 4 min se observan 5 L. Modelo lineal válido desde 0 hasta 8 min, incluidos. Predicción para 6 min.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3/4,2|0,8|min|L",
+        "13/2"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-c2-2",
+      "stage": "C2",
+      "family": "fraction",
+      "subskill": "fraction",
+      "operation": "linear_context",
+      "stimulus": "1,2|3,3|1,5|4|h|km",
+      "expression": "Registro de medición: a 1 h se observan 2 km; a 3 h se observan 3 km. Modelo lineal válido desde 1 hasta 5 h, incluidos. Predicción para 4 h.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/2,3/2|1,5|h|km",
+        "7/2"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-c2-3",
+      "stage": "C2",
+      "family": "domain",
+      "subskill": "domain",
+      "operation": "linear_context",
+      "stimulus": "1,6|3,10|1,3|4|min|L",
+      "expression": "Registro de medición: a 1 min se observan 6 L; a 3 min se observan 10 L. Modelo lineal válido desde 1 hasta 3 min, incluidos. Predicción para 4 min.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,4|1,3|min|L",
+        "fuera"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-c2-4",
+      "stage": "C2",
+      "family": "domain",
+      "subskill": "domain",
+      "operation": "linear_context",
+      "stimulus": "2,5|6,9|2,6|0|h|km",
+      "expression": "Registro de medición: a 2 h se observan 5 km; a 6 h se observan 9 km. Modelo lineal válido desde 2 hasta 6 h, incluidos. Predicción para 0 h.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,3|2,6|h|km",
+        "fuera"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "linear_context",
+      "stimulus": "0,12|4,12|0,7|7|min|L",
+      "expression": "Registro de medición: a 0 min se observan 12 L; a 4 min se observan 12 L. Modelo lineal válido desde 0 hasta 7 min, incluidos. Predicción para 7 min.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,12|0,7|min|L",
+        "12"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "linear_context",
+      "stimulus": "1,3|5,11|1,5|5|h|km",
+      "expression": "Registro de medición: a 1 h se observan 3 km; a 5 h se observan 11 km. Modelo lineal válido desde 1 hasta 5 h, incluidos. Predicción para 5 h.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,1|1,5|h|km",
+        "11"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "linear_context",
+      "stimulus": "2,9|5,15|2,7|6|min|L",
+      "expression": "Registro de medición: a 2 min se observan 9 L; a 5 min se observan 15 L. Modelo lineal válido desde 2 hasta 7 min, incluidos. Predicción para 6 min.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,5|2,7|min|L",
+        "17"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "linear_context",
+      "stimulus": "0,16|4,10|0,8|7|min|L",
+      "expression": "Registro de medición: a 0 min se observan 16 L; a 4 min se observan 10 L. Modelo lineal válido desde 0 hasta 8 min, incluidos. Predicción para 7 min.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3/2,16|0,8|min|L",
+        "11/2"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "linear_context",
+      "stimulus": "1,4|3,8|1,3|5|h|km",
+      "expression": "Registro de medición: a 1 h se observan 4 km; a 3 h se observan 8 km. Modelo lineal válido desde 1 hasta 3 h, incluidos. Predicción para 5 h.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y; predice el valor pedido o fuera si no pertenece al dominio.",
+      "choices": [
+        "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir.",
+        "El intercepto siempre es la primera observación.",
+        "Un modelo lineal permite extrapolar a cualquier valor sin restricciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,2|1,3|h|km",
+        "fuera"
+      ],
+      "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    }
+  ]
+}

@@ -1,18 +1,25 @@
 {
-  "status": "DESIGN_PROPOSED",
-  "approval_status": "PENDING_HUMAN_APPROVAL",
+  "status": "DESIGN_APPROVED",
+  "approval_status": "HUMAN_APPROVED",
   "design_path": "sistema-maestro/docs/mm110/MM110_M5_DISENO_PROPUESTO.md",
   "design_revision_id": "b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563",
   "canonicalization": "UTF-8, NFC, LF, exactly one final LF; SHA-256",
   "scope": "M5 F29–F35, propuesta r1",
   "prerequisite": "M0 curricular; recuperación de puentes de M2–M4 según diagnóstico",
   "source_status": "PARTIAL_TEXTBOOK_REVIEW_LARSON_SWOKOWSKI",
-  "approval": null,
+  "approval": {
+    "date": "2026-12-01",
+    "source": "direct_explicit_user_instruction_in_conversation",
+    "command": "APROBAR_DISEÑO b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563",
+    "approved_revision_id": "b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563",
+    "scope": "Implementación integral M5 F29–F35 conforme a revisión r1"
+  },
   "limitations": [
     "Vigencia institucional no acreditada",
     "No regresión, cónicas ni sistemas generales",
     "Revisión docente y empírica independientes",
     "Supabase y publicación diferidos"
   ],
-  "next_action": "APROBAR_DISEÑO b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563 antes de implementar F29"
+  "next_action": "Implementar y verificar F29–F35; no sustituye revisión docente ni empírica.",
+  "design_blob": "e7ec1cedb094587cbcbed72f0571c5f2995471a8"
 }

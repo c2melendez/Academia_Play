@@ -2,20 +2,21 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "f799fe239cb6f36f374d5f7ef0df902d852b2ddc",
+  "repo_head_sha": "3fd5b528863430c1d4e646862a3bbd2c76fb2edb",
   "last_observed_at": "2026-12-01T08:56:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
   "active_course_id": "unah-mm110",
   "approved_design_revision": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
-  "active_module_id": "M4",
+  "active_module_id": "M5",
   "module_states": {
     "M0": "IN_PROGRESS",
     "M1": "IN_PROGRESS",
     "M2": "IN_PROGRESS",
     "M3": "IN_PROGRESS",
-    "M4": "IN_PROGRESS"
+    "M4": "IN_PROGRESS",
+    "M5": "IN_PROGRESS"
   },
   "active_blockers": [
     "G-DEPLOY: diferido por decisión explícita del propietario hasta completar y certificar MM-110 en alcance pedagógico/funcional local. Supabase provisionado, plan Render Free exe-dc47deeq1p3s73d56lg0 validado y autorizado; credenciales, TLS, smoke y reinicio pendientes. No bloquea nuevos contenidos ni DONE_LOCAL; sí bloquea DONE_TECHNICAL y publicación productiva.",
@@ -73,9 +74,11 @@
     "CI 3d64cba contract 46608943721 job 142508869431 FAIL: 579 tests, 17 errors due to test fixture generator selecting connective AND/OR instead of independently solved feasible sets. F28 bank models and all 15 sets manually reconciled. Replaced fixture with independently solved literals and explicit status assertion; new CI required.",
     "CI 263d772: contracts 46609909278 job 142512142931 580 OK; Chromium 46609909204 job 142512142231 55 OK, F28 axe 25/0/0; PostgreSQL 46609909145 job 142512141966 5 OK. Logs inspected; no fresh checkout tree comparison or curricular certification.",
     "CI cbede8a: contract 46611233850 job 142516716446 582 OK (real prerequisite HTTP, M4 shared exposure/recovery and inconclusive tests); Chromium 46611233914 job 142516716736 56 OK, M3 cumulative regression OK and M4_EXAM_AXE 21/0/0; PostgreSQL 46611233767 job 142516715825 5 OK. Logs inspected; checkout tree not independently reconciled. No curricular certification or deploy.",
-    "STEM-08 pace.py main blob 568cc57c69fc9bde6cc2f46fb83de2edcf45af4d verified via git hash-object, executed on local byte-identical copy with empty authentic reviewed-window projection: MEASURE, members=[], pairs=[]; no accepted-ID or rate fabricated."
+    "STEM-08 pace.py main blob 568cc57c69fc9bde6cc2f46fb83de2edcf45af4d verified via git hash-object, executed on local byte-identical copy with empty authentic reviewed-window projection: MEASURE, members=[], pairs=[]; no accepted-ID or rate fabricated.",
+    "CI checkpoint 3fd5b52: 46612018500 contract, 46612018137 browser, 46612018495 PostgreSQL all SUCCESS provider, log counts not inspected.",
+    "APROBAR_DISEÑO b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563: direct explicit instruction 2026-12-01, recomputed NFC/LF SHA-256 exact match, design blob e7ec1cedb094587cbcbed72f0571c5f2995471a8."
   ],
-  "next_action": "M4 cumulative integration cbede8a CI SUCCESS, 7-family exam; 28 families and 541 variants nominal manifest unchanged. M5 proposal f799fe2, F29–F35, pending explicit APROBAR_DISEÑO b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563. Do not implement M5 without approval. Verify proposal/checkpoint CI and reconcile curricular acceptance; independently address M1 coverage, manual WCAG contrast, source and other local gates. M6–M9 design/implementation pending, macro accepted and rate UNKNOWN. No production/Supabase.",
+  "next_action": "M5 F29–F35 exact oracle and 105 original bank candidates; verify isolated worker tests, integrate learning routes, organizers, individual and balanced exam, HTTP/course, manifest, regression. Candidate bank not accepted or yet part of inventory. No production/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
