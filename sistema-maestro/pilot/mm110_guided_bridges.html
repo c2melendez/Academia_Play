@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);let current,busy=false;
 const names={PREDICT:"1 de 4 · Predicción",BUILD:"2 de 4 · Construcción",EXPLAIN:"3 de 4 · Justificación",REFLECT:"3 de 4 · Contraste de la regla",WITHDRAW:"4 de 4 · Retiro del organizador",DONE:"Recorrido terminado"};
 async function api(path,data){const r=await fetch("/api/mm110/"+path,data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!r.ok)throw Error("Solicitud no disponible. Si hay un intento activo, termínalo desde el curso. Revisa también el formato de tu respuesta.");return r.json()}
 function node(tag,text){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el}
-function input(label,id){const l=node("label",label),e=node("input");e.id=id;e.type="text";e.required=true;e.maxLength=80;e.autocomplete="off";l.htmlFor=id;return [l,e]}
+function input(label,id){const l=node("label",label),e=node("input");e.id=id;e.type="text";e.required=true;e.maxLength=160;e.autocomplete="off";l.htmlFor=id;return [l,e]}
 function drawModel(v,host){
  const ns="http://www.w3.org/2000/svg";
  function el(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,x])=>e.setAttribute(k,x));if(text!==undefined)e.textContent=text;return e}
@@ -24,21 +24,76 @@ function drawModel(v,host){
  };
  if(v.phase==="BUILD")v.rows.forEach((_,i)=>$("cell-"+i).addEventListener("input",redraw));redraw();
 }
+// Draw only learner-entered values; interval parsing here is illustrative.
+// Exact set equality remains exclusively a server-side decision.
+function drawAlgebra(v,host){
+ const ns="http://www.w3.org/2000/svg";
+ function el(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,x])=>e.setAttribute(k,x));if(text!==undefined)e.textContent=text;return e}
+ const wrap=node("div");wrap.className="diagram";const svg=el("svg",{viewBox:"0 0 400 245",role:"img","aria-label":"Organizador de "+v.organizer+". La tabla editable contiene la alternativa textual.","data-algebra-model":v.visual});wrap.append(svg);host.append(wrap);
+ const raw=()=>v.phase==="BUILD"?v.rows.map((_,i)=>$("cell-"+i).value.trim()):v.values;
+ const num=s=>{if(typeof s!=="string"||!/^[+-]?\d{1,12}(?:\/\d{1,12}|\.\d{1,12})?$/.test(s))return NaN;const p=s.split("/").map(Number);return p.length===2?p[0]/p[1]:p[0]};
+ function pieces(s){if(typeof s!=="string")return [];if(s.toLowerCase()==="r"||s==="ℝ")return [{lo:-Infinity,hi:Infinity,lc:false,hc:false}];return s.split(/\s*(?:union|unión|∪)\s*/i).flatMap(t=>{const m=t.match(/^([\[(])([^,]+),([^,]+)([\])])$/);if(!m)return [];const lo=m[2].trim()==="-inf"?-Infinity:num(m[2].trim()),hi=m[3].trim()==="inf"?Infinity:num(m[3].trim()),lc=m[1]==="[",hc=m[4]==="]";return Number.isNaN(lo)||Number.isNaN(hi)||lo>hi||lo===hi&&!(lc&&hc)||!Number.isFinite(lo)&&lc||!Number.isFinite(hi)&&hc?[]:[{lo,hi,lc,hc}]})}
+ function redraw(){
+  svg.replaceChildren();const a=raw(),txt=(x,y,t,size=13,anchor="middle")=>svg.append(el("text",{x,y,"font-size":size,"text-anchor":anchor,fill:"#142438"},t)),line=(x1,y1,x2,y2,color="#52677b",width=1)=>svg.append(el("line",{x1,y1,x2,y2,stroke:color,"stroke-width":width})),rect=(x,y,w,h,color="#dce8f6")=>svg.append(el("rect",{x,y,width:w,height:h,rx:4,fill:color,stroke:"#52677b"}));
+  const val=i=>a[i]||"?";
+  if(v.visual==="balance"){
+    txt(200,23,"Conserva ambos miembros",16);line(55,62,345,62,"#315c99",3);
+    svg.append(el("path",{d:"M 200 62 L 171 112 L 229 112 Z",fill:"#dce8f6",stroke:"#52677b"}));
+    rect(25,77,135,58);rect(240,77,135,58);txt(92,98,"3x + "+val(0));txt(307,98,val(1));txt(200,129,"=");
+    rect(25,163,135,48,"#dceee7");rect(240,163,135,48,"#dceee7");txt(92,191,val(2)+"x");txt(307,191,val(3));txt(200,191,"=");return;
+  }
+  if(v.visual==="square"){
+    txt(200,22,"Descomposición del cuadrado (esquema)",14);rect(70,40,125,125);rect(195,40,75,125,"#dceee7");rect(70,165,125,65,"#dceee7");rect(195,165,75,65,"#f5e3d9");txt(132,104,"x²",18);txt(232,104,val(0)+"x");txt(132,198,val(0)+"x");txt(232,198,val(1));txt(306,68,"Δ = "+val(3));txt(306,103,"= "+val(2));return;
+  }
+  if(v.visual==="filter"){
+    txt(200,25,"Candidato → condición original → decisión",14);
+    const ids=v.family==="F17"?[1,0,2]:[0,2,1,3,4];ids.forEach((id,i)=>{const y=40+i*39;rect(16,y,368,32,i%2?"#dceee7":"#dce8f6");txt(25,y+21,v.rows[id].split(":")[0].slice(0,40),11,"start");txt(366,y+21,val(id),13,"end")});return;
+  }
+  if(v.visual==="quantities"){
+    txt(200,23,v.family==="F21"?"Costo = base + tarifa × distancia":"Costo total y límite",15);
+    a.forEach((_,i)=>{const y=35+i*38;rect(15,y,370,33,i%2?"#dceee7":"#dce8f6");txt(25,y+21,v.rows[i].slice(0,44),11,"start");txt(365,y+21,val(i),12,"end")});return;
+  }
+  // Number lines: marks and regions are produced from the learner's own entries.
+  const ranges=a.map(pieces),nums=a.map(num).filter(x=>Number.isFinite(x)&&Math.abs(x)<=1e6);
+  for(const ps of ranges)for(const p of ps)for(const x of [p.lo,p.hi])if(Number.isFinite(x)&&Math.abs(x)<=1e6)nums.push(x);
+  const extent=Math.max(6,...nums.map(Math.abs))+2,X=n=>200+170*n/extent;
+  function axis(y){line(22,y,378,y);txt(10,y+4,"−∞",10,"start");txt(390,y+4,"+∞",10,"end");line(X(0),y-5,X(0),y+5);txt(X(0),y+17,"0",10)}
+  function dot(x,y,closed,color="#174c7c",label="",role="point"){if(!Number.isFinite(x)||Math.abs(x)>extent)return;svg.append(el("circle",{cx:X(x),cy:y,r:5,fill:closed?color:"white",stroke:color,"stroke-width":2,"data-mark":role}));if(label)txt(X(x),y-11,label,11)}
+  function segment(p,y,color){const l=Number.isFinite(p.lo)?X(p.lo):22,h=Number.isFinite(p.hi)?X(p.hi):378;if(l<22||h>378||l>h)return;line(l,y,h,y,color,5);dot(p.lo,y,p.lc,color,"","interval-end");dot(p.hi,y,p.hc,color,"","interval-end")}
+  if(v.visual==="intervals"){
+    const entries=v.family==="F22"?[[{lo:num(a[0]),hi:num(a[1]),lc:true,hc:false}],[{lo:num(a[2]),hi:num(a[3]),lc:false,hc:true}],ranges[4]]:v.family==="F24"?ranges:[ranges[3]];
+    entries.forEach((ps,i)=>{const y=55+i*75;txt(20,y-19,entries.length===3?["Primera","Segunda","Combinación"][i]:"Solución que propusiste",12,"start");axis(y);ps.filter(p=>!Number.isNaN(p.lo)&&!Number.isNaN(p.hi)).forEach(p=>segment(p,y,["#315c99","#9d3d22","#17613b"][i]))});return;
+  }
+  if(v.visual==="signs"){
+    axis(70);const markers=v.family==="F25"?[[0,"Cero",true],[1,"Cero",true]]:[[0,"Hueco",false],[1,"Polo",false],[2,"Cero",true]];
+    markers.forEach(([i,label,closed])=>dot(num(a[i]),70,closed,closed?"#315c99":"#9d3d22",label+" "+val(i),label));
+    txt(200,112,"Signos que asignaste a las regiones",12);
+    const indices=v.family==="F25"?[2,3,4]:[3,4];indices.forEach((id,i)=>{const w=350/indices.length;rect(25+i*w,122,w-5,38);txt(25+i*w+(w-5)/2,146,val(id),15)});
+    axis(207);ranges[a.length-1].forEach(p=>segment(p,207,"#17613b"));return;
+  }
+  if(v.visual==="distance"){
+    axis(80);const center=num(a[0]),lo=num(a[2]),hi=num(a[3]);dot(center,80,true,"#52677b","Centro "+val(0));dot(lo,80,v.family==="F20","#315c99",val(2));dot(hi,80,v.family==="F20","#315c99",val(3));if(Number.isFinite(center)&&Number.isFinite(lo)&&Number.isFinite(hi)){line(X(lo),50,X(center),50,"#315c99",3);line(X(center),50,X(hi),50,"#9d3d22",3);txt(200,24,"Radio: "+val(1))}
+    if(v.family==="F27"){axis(173);ranges[4].forEach(p=>segment(p,173,"#17613b"))}return;
+  }
+  if(v.visual==="roots"){axis(90);const ids=v.family==="F15"?[0,1]:[0,2,3];ids.forEach(i=>dot(num(a[i]),90,true,"#315c99",val(i),"root"));txt(200,148,"Raíces que construiste",14);return}
+ }
+ if(v.phase==="BUILD")v.rows.forEach((_,i)=>$("cell-"+i).addEventListener("input",redraw));redraw();
+}
 function render(v){const same=current&&v.family===current.family&&v.phase===current.phase;current=v;$("activity").hidden=false;$("title").textContent=v.family+" · "+v.title;$("phase").textContent=names[v.phase];$("stimulus").textContent=v.stimulus||"";$("explanation").hidden=true;$("explanation").textContent="";$("feedback").textContent=v.feedback||"";$("form").hidden=v.phase==="DONE";$("route").hidden=v.phase!=="DONE";
  if(same&&v.phase==="BUILD"&&v.row_correct){v.row_correct.forEach((ok,i)=>{$("cell-"+i).setAttribute("aria-invalid",String(!ok));$("row-status-"+i).textContent=ok?"Correcta":"Revisar";});return}
  if(same&&v.phase==="EXPLAIN"&&v.feedback)return;
  const fields=$("fields");fields.replaceChildren();
- if(v.phase==="PREDICT"||v.phase==="WITHDRAW"){if(v.phase==="WITHDRAW"){fields.append(node("p","La tabla ya no está disponible. Resuelve un caso distinto sin sus celdas."));}fields.append(...input(v.prompt,"answer"));}
- if(v.phase==="BUILD"||v.phase==="EXPLAIN"){fields.append(node("h3",v.organizer));if(v.phase==="BUILD")fields.append(node("p",v.prediction_accepted?"Predicción aceptada. Construye las partes para justificarla.":"Contrasta tu predicción construyendo todas las partes. No se revela el resultado."));const cells=node("div");cells.className="cells"+(["F04","F05"].includes(v.family)?" product-grid":"");v.rows.forEach((label,i)=>{const cell=node("div");cell.className="cell";if(v.phase==="BUILD"){cell.append(...input(label,"cell-"+i));const st=node("p");st.id="row-status-"+i;cell.append(st)}else cell.append(node("p",label),node("strong",v.values[i]));cells.append(cell)});fields.append(cells);if(["F01","F04","F05","F08","F09","F11"].includes(v.family))drawModel(v,fields);}
+ if(v.phase==="PREDICT"||v.phase==="WITHDRAW"){if(v.phase==="WITHDRAW"){fields.append(node("p","La tabla ya no está disponible. Resuelve un caso distinto sin sus celdas."));}fields.append(...input(v.prompt,"answer"));if(v.answer_kind==="interval")fields.append(node("p","Formato: [a,b], (a,b), -inf, inf, union; punto [a,a]; vacio si no hay solución."));}
+ if(v.phase==="BUILD"||v.phase==="EXPLAIN"){fields.append(node("h3",v.organizer));if(v.phase==="BUILD")fields.append(node("p",v.prediction_accepted?"Predicción aceptada. Construye las partes para justificarla.":"Contrasta tu predicción construyendo todas las partes. No se revela el resultado."));const cells=node("div");cells.className="cells"+(["F04","F05"].includes(v.family)?" product-grid":"");v.rows.forEach((label,i)=>{const cell=node("div");cell.className="cell";if(v.phase==="BUILD"){cell.append(...input(label,"cell-"+i));if(v.row_kinds?.[i]==="interval")cell.append(node("p","Usa intervalos, union, inf o vacio."));const st=node("p");st.id="row-status-"+i;cell.append(st)}else cell.append(node("p",label),node("strong",v.values[i]));cells.append(cell)});fields.append(cells);if(v.visual)drawAlgebra(v,fields);else if(["F01","F04","F05","F08","F09","F11"].includes(v.family))drawModel(v,fields);}
  if(v.phase==="EXPLAIN"){const fs=node("fieldset");fs.append(node("legend","¿Qué regla justifica las partes que construiste?"));v.choices.forEach((c,i)=>{const l=node("label"),r=node("input");r.type="radio";r.name="reason";r.value=i;r.required=true;l.append(r,document.createTextNode(" "+c));fs.append(l)});fields.append(fs)}
  if(v.phase==="REFLECT"){fields.append(node("p",v.explanation),node("p","Cuando estés listo, continúa al caso nuevo."));}
  $("submit").textContent=v.phase==="REFLECT"?"Retirar organizador y continuar":"Comprobar";
- if(v.phase==="DONE"){$("feedback").textContent=(v.withdrawal_accepted?"Caso nuevo aceptado. ":"El caso nuevo no fue aceptado. ")+v.explanation+" Continúa en la ruta curricular para practicar y comprobar dominio."; $("route").href=v.route}
+ if(v.phase==="DONE"){$("feedback").textContent=(v.withdrawal_accepted?"Caso nuevo aceptado. ":"El caso nuevo no fue aceptado. ")+(v.withdrawal_feedback||v.explanation)+" Continúa en la ruta curricular para practicar y comprobar dominio."; $("route").href=v.route}
  // No solved organizer or feedback explanation remains in the withdrawal DOM.
  $("title").focus();
 }
 async function action(fn){if(busy)return;busy=true;try{await fn()}catch(e){$("status").textContent=e.message}finally{busy=false}}
 $("start").onclick=()=>action(async()=>render(await api("bridges/start",{family:$("family").value})));
 $("form").onsubmit=e=>{e.preventDefault();action(async()=>{const phase=current.phase,data=phase==="BUILD"?{values:current.rows.map((_,i)=>$("cell-"+i).value)}:phase==="EXPLAIN"?{reason:Number(document.querySelector('input[name="reason"]:checked').value)}:phase==="REFLECT"?{}:{answer:$("answer").value};render(await api("bridges/submit",{family:current.family,phase,data}));})};
-action(async()=>{await api("session",{});const list=await api("bridges");for(const v of list){const o=node("option",v.family+" · "+v.title);o.value=v.family;$("family").append(o)}const target=location.hash.slice(1);if(list.some(v=>v.family===target))$("family").value=target;$("selector").hidden=false;$("status").textContent="Elige un puente. Tu fase se conserva entre sesiones."});
+action(async()=>{await api("session",{});const list=await api("bridges");for(const [module,lo,hi] of [["M0",1,1],["M1",2,7],["M2",8,13],["M3",14,21],["M4",22,28]]){const group=node("optgroup");group.label=module;for(const v of list.filter(v=>Number(v.family.slice(1))>=lo&&Number(v.family.slice(1))<=hi)){const o=node("option",v.family+" · "+v.title);o.value=v.family;group.append(o)}$("family").append(group)}const target=location.hash.slice(1);if(list.some(v=>v.family===target))$("family").value=target;$("selector").hidden=false;$("status").textContent="Elige un puente. Tu fase se conserva entre sesiones."});
 </script></body></html>
