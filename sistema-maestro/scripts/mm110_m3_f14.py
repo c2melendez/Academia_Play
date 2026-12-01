@@ -20,8 +20,14 @@ def assess(item_id,step,solution,reason):
     if v.status=="INCONCLUSIVE":return {"status":"RETRY"}
     if v.reason=="INVALID_FORMAT_OR_DOMAIN":return {"status":"INVALID_INPUT"}
     accepted=v.status=="VERIFIED" and reason==item["correct_reason"]
+    prefix={"STEP_NOT_EQUIVALENT":"El paso cambia el conjunto solución. ",
+            "STEP_NOT_CHANGED":"Es necesario realizar una operación, no solo reescribir. ",
+            "STEP_NOT_REVERSIBLE_OPERATION":"El paso no corresponde a una sola operación reversible común. ",
+            "STEP_REASON_MISMATCH":"El paso no corresponde a la operación que se está evaluando. ",
+            "SOLUTION_SET_MISMATCH":"El conjunto solución no coincide con el original. "}.get(v.reason,"")
+    if v.status=="VERIFIED" and not accepted:prefix="El paso y el conjunto son correctos, pero la justificación no corresponde. "
     return {"status":"ASSESSED","accepted":accepted,"oracle_status":v.status,"oracle_reason":v.reason,
-            "assisted":item["stage"] in ("A","B"),"feedback":item["feedback"],
+            "assisted":item["stage"] in ("A","B"),"feedback":prefix+item["feedback"],
             "eligible_evidence":accepted and item["stage"] in ("C1","C2","T")}
 
 class Store(SessionStore):

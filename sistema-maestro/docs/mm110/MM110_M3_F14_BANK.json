@@ -8,7 +8,7 @@
       "family": "foundation",
       "subskill": null,
       "expression": "x+7=12",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "x=5",
         "5"
@@ -27,7 +27,7 @@
       "family": "bridge",
       "subskill": null,
       "expression": "2x+3=11",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "2x=8",
         "4"
@@ -46,7 +46,7 @@
       "family": "linear-isolation",
       "subskill": "Aislar variable",
       "expression": "4(x-2)=2x+6",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "2x-8=6",
         "7"
@@ -65,7 +65,7 @@
       "family": "linear-isolation",
       "subskill": "Aislar variable",
       "expression": "(x+5)/3=4",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "x+5=12",
         "7"
@@ -84,7 +84,7 @@
       "family": "identity-contradiction",
       "subskill": "Identidad",
       "expression": "3(x+4)=3x+12",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "0=0",
         "R"
@@ -103,7 +103,7 @@
       "family": "identity-contradiction",
       "subskill": "Contradicción",
       "expression": "5x+8=5x-2",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "8=-2",
         "vacio"
@@ -122,7 +122,7 @@
       "family": "identity-contradiction",
       "subskill": "Identidad",
       "expression": "7(x-3)=7x-21",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "0=0",
         "R"
@@ -141,7 +141,7 @@
       "family": "identity-contradiction",
       "subskill": "Contradicción",
       "expression": "2(x+9)=2x+17",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "18=17",
         "vacio"
@@ -160,7 +160,7 @@
       "family": "transfer-contextual",
       "subskill": "Transferencia de equivalencia",
       "expression": "6x+15=51",
-      "prompt": "Un servicio cobra 15 fijos y 6 por unidad; el total es 51. Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Un servicio cobra 15 fijos y 6 por unidad; el total es 51. Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "6x=36",
         "6"
@@ -179,7 +179,7 @@
       "family": "transfer-contextual",
       "subskill": "Transferencia de equivalencia",
       "expression": "9x+4=5x+24",
-      "prompt": "Dos planes cuestan 9x+4 y 5x+24. ¿Cuándo coinciden? Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Dos planes cuestan 9x+4 y 5x+24. ¿Cuándo coinciden? Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "4x+4=24",
         "5"
@@ -198,7 +198,7 @@
       "family": "exam-independent",
       "subskill": null,
       "expression": "3(x+2)=2x+13",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "x+6=13",
         "7"
@@ -217,7 +217,7 @@
       "family": "exam-independent",
       "subskill": null,
       "expression": "4(x-7)=4x-28",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "0=0",
         "R"
@@ -236,7 +236,7 @@
       "family": "exam-independent",
       "subskill": null,
       "expression": "8x-5=8x+6",
-      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "prompt": "Selecciona la justificación de la operación, escribe el paso equivalente que corresponde a esa operación y el conjunto solución.",
       "expected": [
         "-5=6",
         "vacio"

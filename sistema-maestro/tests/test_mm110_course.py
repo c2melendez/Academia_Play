@@ -47,6 +47,9 @@ class CourseTests(unittest.TestCase):
         self.req("/api/m1/guided/start",{"family":"F03","item_id":"m1-f03-a-1"},403)
         self.req("/api/f08/start",{},403)
         self.req("/api/m2-exam/start",{},403)
+        self.assertEqual(state["M3"]["access"],"LOCKED")
+        self.req("/api/f14/start",{},403)
+        self.req("/api/f14/exam-start",{},403)
         # Voluntary tutor is available but cannot advance M1/M2 routes.
         r=self.req("/api/m1/assess",{"item_id":"m1-f03-a-1","answer":"5x^2","reason_choice":0})
         self.assertFalse(r["eligible_evidence"])
@@ -85,6 +88,26 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(self.req("/api/mm110/status",opener=other)["modules"]["M1"]["access"],"LOCKED")
         from mm110_course_http import Course
         self.assertEqual(Course(self.path).status(learner)["active_module"],"M2")
+        self.req("/api/f14/tutor-start",{"stage":"A"},403)
+        # Use authentic independent answer fixtures to complete the M2 store,
+        # then exercise the integrated F14 API, preserving the same cookie.
+        complete(self.server.course.m2,learner)
+        state=self.req("/api/mm110/status")["modules"]
+        self.assertEqual(state["M2"]["completed"],6)
+        self.assertEqual(state["M3"]["access"],"AVAILABLE")
+        self.assertEqual(state["M3"]["completed"],0)
+        from test_mm110_m3_f14 import FIXTURES
+        from mm110_m3_f14 import INDEX
+        for _ in range(5):
+            a=self.req("/api/f14/start",{})
+            self.assertEqual(self.req("/api/mm110/status")["active_module"],"M3")
+            self.req("/api/f08/progress",expected=403)
+            step,solution,k=FIXTURES[a["id"]]
+            reason=a["choices"].index(INDEX[a["id"]]["choices"][k])
+            self.assertTrue(self.req("/api/f14/submit",{"attempt_id":a["attempt_id"],"step":step,"solution":solution,"reason":reason})["accepted"])
+        self.assertEqual(self.req("/api/mm110/status")["modules"]["M3"]["completed"],1)
+        self.assertEqual(self.req("/api/mm110/status",opener=other)["modules"]["M3"]["access"],"LOCKED")
+        self.assertEqual([token],[c.value for c in self.jar])
     def test_exam_barrier(self):
         self.req("/api/mm110/session",{},201)
         # Existing F01 exam is started by actual HTTP route.

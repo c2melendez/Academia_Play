@@ -28,6 +28,9 @@ def submit(s,u,a,wrong=False):
 class F14Tests(unittest.TestCase):
     def test_exact_and_adversarial(self):
         self.assertEqual(set(FIXTURES),set(INDEX))
+        from collections import Counter
+        self.assertEqual(set(Counter(i["subskill"] for i in INDEX.values() if i["subskill"]).values()),{2})
+        self.assertEqual(len({i["expression"] for i in INDEX.values()}),len(INDEX))
         for ident,(step,solution,key) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,step,solution,key)["accepted"])
