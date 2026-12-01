@@ -67,6 +67,36 @@ class CourseTests(unittest.TestCase):
         self.req("/api/mm110/bridges/start",{"family":"F04"},403)
         submit("WITHDRAW",{"answer":"-13"},403)
 
+    def test_guided_rational_signs_exact_hole_and_no_credit(self):
+        self.req("/api/mm110/session",{},201)
+        before=self.req("/api/mm110/status")["modules"]
+        a=self.req("/api/mm110/bridges/start",{"family":"F26"})
+        self.assertEqual("PREDICT",a["phase"])
+        self.assertNotIn("visual",a)
+        def submit(phase,data,expected=200):
+            return self.req("/api/mm110/bridges/submit",{"family":"F26","phase":phase,"data":data},expected)
+        a=submit("PREDICT",{"answer":"2"})
+        self.assertEqual("signs",a["visual"])
+        self.assertEqual("interval",a["row_kinds"][-1])
+        self.assertNotIn("values",a)
+        prefix=["1","-2","3","1","-1","-1","1"]
+        bad=submit("BUILD",{"values":prefix+["(-2,3]"]})
+        self.assertEqual("BUILD",bad["phase"])
+        self.assertEqual([True]*7+[False],bad["row_correct"])
+        a=submit("BUILD",{"values":prefix+["(1,3] union (-2,1)"]})
+        self.assertEqual("EXPLAIN",a["phase"])
+        self.assertEqual("(-2,1) union (1,3]",a["values"][-1])
+        r=a["choices"].index("Los polos y huecos nunca pertenecen al dominio; un cero permitido sí puede incluirse.")
+        submit("EXPLAIN",{"reason":r})
+        w=submit("REFLECT",{})
+        self.assertEqual("interval",w["answer_kind"])
+        self.assertNotIn("visual",w);self.assertNotIn("rows",w);self.assertNotIn("explanation",w)
+        submit("WITHDRAW",{"answer":"1/0"},400)
+        result=submit("WITHDRAW",{"answer":"(-inf,-1) union (4,inf)"})
+        self.assertTrue(result["withdrawal_accepted"])
+        self.assertFalse(result["eligible_evidence"])
+        self.assertEqual(before,self.req("/api/mm110/status")["modules"])
+
     def test_direct_probes_before_route_without_access_or_mastery_credit(self):
         self.req("/api/mm110/probes",expected=401)
         self.req("/api/mm110/session",{},201)

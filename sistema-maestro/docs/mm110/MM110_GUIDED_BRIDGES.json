@@ -959,17 +959,17 @@
       ],
       "explanation": "La balanza conserva la equivalencia: 3x=12, x=4; al sustituir, ambos miembros valen 17.",
       "withdrawal": {
-        "prompt": "Sin balanza: resuelve 5x-8=12. Escribe x.",
+        "prompt": "Sin balanza: resuelve 5x-8=22. Escribe x.",
         "expr": [
           "/",
           [
             "+",
-            12,
+            22,
             8
           ],
           5
         ],
-        "feedback": "5x=20 y x=4. La resta se deshace sumando 8 a ambos miembros."
+        "feedback": "5x=30 y x=6. La resta se deshace sumando 8 a ambos miembros."
       },
       "route": "/m3-f14"
     },
@@ -1825,6 +1825,25 @@
           "expr": 3
         },
         {
+          "label": "Signo en x=-3 (−1,0,1)",
+          "expr": [
+            "sgn",
+            [
+              "/",
+              [
+                "-",
+                -3,
+                3
+              ],
+              [
+                "+",
+                -3,
+                2
+              ]
+            ]
+          ]
+        },
+        {
           "label": "Signo en x=0 (−1,0,1)",
           "expr": [
             "sgn",
@@ -1838,6 +1857,25 @@
               [
                 "+",
                 0,
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Signo en x=2 (−1,0,1)",
+          "expr": [
+            "sgn",
+            [
+              "/",
+              [
+                "-",
+                2,
+                3
+              ],
+              [
+                "+",
+                2,
                 2
               ]
             ]

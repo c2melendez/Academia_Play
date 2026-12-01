@@ -143,7 +143,7 @@ FIXTURES={
       "4",
       "17"
     ],
-    "withdrawal": "4"
+    "withdrawal": "6"
   },
   "F15": {
     "prediction": "2",
@@ -267,6 +267,8 @@ FIXTURES={
       "1",
       "-2",
       "3",
+      "1",
+      "-1",
       "-1",
       "1",
       "(-2,1) union (1,3]"
@@ -324,6 +326,11 @@ class GuidedBridges(unittest.TestCase):
         self.assertFalse(check("(-2,3]",GROUPS["F26"]["rows"][-1]["expr"]))
         self.assertTrue(check("(1,3] union (-2,1)",GROUPS["F26"]["rows"][-1]["expr"]))
         self.assertTrue(check("[7,7] union [-7,-7]",GROUPS["F15"]["withdrawal"]["expr"]))
+        self.assertTrue(check("(-inf,1) union (1,inf)",["sign_regions",[[1,1,1]],1,">"]))
+        self.assertTrue(check("[2,2]",["sign_regions",[[2,2,0]],1,"<="]))
+        self.assertTrue(check("(-inf,3)",["affine",-2,6,">"]))
+        self.assertTrue(check("[3,inf)",["affine",2,-6,">="]))
+        self.assertTrue(check("vacio",["quadratic",1,0,1]))
 
     def test_all_phases_and_persistence(self):
         with tempfile.TemporaryDirectory() as tmp:

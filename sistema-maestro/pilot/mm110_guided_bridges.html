@@ -32,7 +32,7 @@ function drawAlgebra(v,host){
  const wrap=node("div");wrap.className="diagram";const svg=el("svg",{viewBox:"0 0 400 245",role:"img","aria-label":"Organizador de "+v.organizer+". La tabla editable contiene la alternativa textual.","data-algebra-model":v.visual});wrap.append(svg);host.append(wrap);
  const raw=()=>v.phase==="BUILD"?v.rows.map((_,i)=>$("cell-"+i).value.trim()):v.values;
  const num=s=>{if(typeof s!=="string"||!/^[+-]?\d{1,12}(?:\/\d{1,12}|\.\d{1,12})?$/.test(s))return NaN;const p=s.split("/").map(Number);return p.length===2?p[0]/p[1]:p[0]};
- function pieces(s){if(typeof s!=="string")return [];if(s.toLowerCase()==="r"||s==="ℝ")return [{lo:-Infinity,hi:Infinity,lc:false,hc:false}];return s.split(/\s*(?:union|unión|∪)\s*/i).flatMap(t=>{const m=t.match(/^([\[(])([^,]+),([^,]+)([\])])$/);if(!m)return [];const lo=m[2].trim()==="-inf"?-Infinity:num(m[2].trim()),hi=m[3].trim()==="inf"?Infinity:num(m[3].trim()),lc=m[1]==="[",hc=m[4]==="]";return Number.isNaN(lo)||Number.isNaN(hi)||lo>hi||lo===hi&&!(lc&&hc)||!Number.isFinite(lo)&&lc||!Number.isFinite(hi)&&hc?[]:[{lo,hi,lc,hc}]})}
+ function pieces(s){if(typeof s!=="string")return [];if(s.toLowerCase()==="r"||s==="ℝ")return [{lo:-Infinity,hi:Infinity,lc:false,hc:false}];return s.split(/\s*(?:union|unión|∪)\s*/i).flatMap(t=>{const m=t.trim().match(/^([\[(])([^,]+),([^,]+)([\])])$/);if(!m)return [];const lo=m[2].trim()==="-inf"?-Infinity:num(m[2].trim()),hi=m[3].trim()==="inf"?Infinity:num(m[3].trim()),lc=m[1]==="[",hc=m[4]==="]";return Number.isNaN(lo)||Number.isNaN(hi)||lo>hi||lo===hi&&!(lc&&hc)||!Number.isFinite(lo)&&lc||!Number.isFinite(hi)&&hc?[]:[{lo,hi,lc,hc}]})}
  function redraw(){
   svg.replaceChildren();const a=raw(),txt=(x,y,t,size=13,anchor="middle")=>svg.append(el("text",{x,y,"font-size":size,"text-anchor":anchor,fill:"#142438"},t)),line=(x1,y1,x2,y2,color="#52677b",width=1)=>svg.append(el("line",{x1,y1,x2,y2,stroke:color,"stroke-width":width})),rect=(x,y,w,h,color="#dce8f6")=>svg.append(el("rect",{x,y,width:w,height:h,rx:4,fill:color,stroke:"#52677b"}));
   const val=i=>a[i]||"?";
@@ -59,7 +59,7 @@ function drawAlgebra(v,host){
   const extent=Math.max(6,...nums.map(Math.abs))+2,X=n=>200+170*n/extent;
   function axis(y){line(22,y,378,y);txt(10,y+4,"−∞",10,"start");txt(390,y+4,"+∞",10,"end");line(X(0),y-5,X(0),y+5);txt(X(0),y+17,"0",10)}
   function dot(x,y,closed,color="#174c7c",label="",role="point"){if(!Number.isFinite(x)||Math.abs(x)>extent)return;svg.append(el("circle",{cx:X(x),cy:y,r:5,fill:closed?color:"white",stroke:color,"stroke-width":2,"data-mark":role}));if(label)txt(X(x),y-11,label,11)}
-  function segment(p,y,color){const l=Number.isFinite(p.lo)?X(p.lo):22,h=Number.isFinite(p.hi)?X(p.hi):378;if(l<22||h>378||l>h)return;line(l,y,h,y,color,5);dot(p.lo,y,p.lc,color,"","interval-end");dot(p.hi,y,p.hc,color,"","interval-end")}
+  function segment(p,y,color){const l=Number.isFinite(p.lo)?X(p.lo):22,h=Number.isFinite(p.hi)?X(p.hi):378;if(!Number.isFinite(l)||!Number.isFinite(h)||l<22||h>378||l>h)return;line(l,y,h,y,color,5);dot(p.lo,y,p.lc,color,"","interval-end");dot(p.hi,y,p.hc,color,"","interval-end")}
   if(v.visual==="intervals"){
     const entries=v.family==="F22"?[[{lo:num(a[0]),hi:num(a[1]),lc:true,hc:false}],[{lo:num(a[2]),hi:num(a[3]),lc:false,hc:true}],ranges[4]]:v.family==="F24"?ranges:[ranges[3]];
     entries.forEach((ps,i)=>{const y=55+i*75;txt(20,y-19,entries.length===3?["Primera","Segunda","Combinación"][i]:"Solución que propusiste",12,"start");axis(y);ps.filter(p=>!Number.isNaN(p.lo)&&!Number.isNaN(p.hi)).forEach(p=>segment(p,y,["#315c99","#9d3d22","#17613b"][i]))});return;
@@ -67,8 +67,8 @@ function drawAlgebra(v,host){
   if(v.visual==="signs"){
     axis(70);const markers=v.family==="F25"?[[0,"Cero",true],[1,"Cero",true]]:[[0,"Hueco",false],[1,"Polo",false],[2,"Cero",true]];
     markers.forEach(([i,label,closed])=>dot(num(a[i]),70,closed,closed?"#315c99":"#9d3d22",label+" "+val(i),label));
-    txt(200,112,"Signos que asignaste a las regiones",12);
-    const indices=v.family==="F25"?[2,3,4]:[3,4];indices.forEach((id,i)=>{const w=350/indices.length;rect(25+i*w,122,w-5,38);txt(25+i*w+(w-5)/2,146,val(id),15)});
+    txt(200,112,"Signos de izquierda a derecha",12);
+    const indices=v.family==="F25"?[2,3,4]:[3,4,5,6];indices.forEach((id,i)=>{const w=350/indices.length;rect(25+i*w,122,w-5,38);txt(25+i*w+(w-5)/2,139,v.family==="F25"?["x=-3","x=0","x=2"][i]:["x=-3","x=0","x=2","x=4"][i],10);txt(25+i*w+(w-5)/2,155,val(id),13)});
     axis(207);ranges[a.length-1].forEach(p=>segment(p,207,"#17613b"));return;
   }
   if(v.visual==="distance"){

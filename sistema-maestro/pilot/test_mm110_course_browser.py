@@ -58,6 +58,55 @@ class CourseBrowser(unittest.TestCase):
             finally:
                 server.shutdown();thread.join(timeout=5)
 
+    def test_guided_rational_signs_and_hole_mobile(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url)
+                    page.goto(url+"/m4-f26")
+                    expect(page.locator("#bridge-link")).to_have_attribute("href","/puentes#F26")
+                    page.locator("#bridge-link").click()
+                    expect(page.locator("#family")).to_have_value("F26")
+                    page.locator("#start").click()
+                    expect(page.locator("#phase")).to_contain_text("Predicción")
+                    expect(page.locator("[data-algebra-model]")).to_have_count(0)
+                    page.locator("#answer").fill("2");page.locator("#submit").click()
+                    expect(page.locator("[data-algebra-model=signs]")).to_be_visible()
+                    for i,v in enumerate(("1","-2","3","1","-1","-1","1","(-2,3]")):page.locator("#cell-"+str(i)).fill(v)
+                    expect(page.locator('[data-mark="Hueco"]')).to_have_count(1)
+                    expect(page.locator('[data-mark="Polo"]')).to_have_count(1)
+                    expect(page.locator('[data-mark="Cero"]')).to_have_count(1)
+                    page.locator("#submit").click()
+                    expect(page.locator("#cell-7")).to_have_attribute("aria-invalid","true")
+                    expect(page.locator("#row-status-7")).to_have_text("Revisar")
+                    page.locator("#cell-7").fill("(-2,1) union (1,3]")
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Justificación")
+                    page.get_by_label("Los polos y huecos nunca pertenecen al dominio; un cero permitido sí puede incluirse.",exact=True).check()
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Contraste")
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Retiro")
+                    expect(page.locator("[data-algebra-model]")).to_have_count(0)
+                    page.locator("#answer").fill("(-inf,-1] union (4,inf)")
+                    page.locator("#submit").click()
+                    expect(page.locator("#feedback")).to_contain_text("El caso nuevo no fue aceptado")
+                    expect(page.locator("#feedback")).to_contain_text("polo -1 excluidos")
+                    expect(page.locator("#route")).to_have_attribute("href","/m4-f26")
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    print("MM110_BRIDGE_F26_AXE",len(result["passes"]),[x["id"] for x in result["incomplete"]],[x["id"] for x in result["violations"]],flush=True)
+                    self.assertEqual([],result["violations"])
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    page.get_by_role("link",name="Volver al curso MM-110").click()
+                    expect(page.locator("#m4-state")).to_contain_text("Ruta bloqueada")
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_direct_probe_recovery_mobile_and_no_credit(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
