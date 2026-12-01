@@ -137,3 +137,22 @@ jobs:
           name: stem-implementation-audit
           path: stem-implementation-audit.json
           retention-days: 30
+
+      - name: Observe ADM and UNI runner flow including failures
+        if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/adm_flow.py > stem-adm-flow.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-adm-flow.json"))
+          print("ADM_RE_FLOW "+json.dumps({"summary":r["summary"],"overlap_seconds":r["adm_cross_member_runner_overlap_seconds"],"errors":r["errors"],"limits":r["limits"]},ensure_ascii=False))
+          PY
+      - name: Preserve measured runner flow
+        if: ${{ always() && hashFiles('stem-adm-flow.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-adm-flow
+          path: stem-adm-flow.json
+          retention-days: 30
