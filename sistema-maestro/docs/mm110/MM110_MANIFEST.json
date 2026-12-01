@@ -26,7 +26,7 @@
     {
       "source_id": "swokowski-13",
       "kind": "TEXTBOOK",
-      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44",
+      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44; 2.1 pp.56–61 físicas 75–80",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "fd7e66c407e92cf18ea05dbce53c8e51a0bf8b57520ca7353dd0842f8a2d4b1a",
       "inspected_pages": [
@@ -35,7 +35,13 @@
         41,
         42,
         43,
-        44
+        44,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80
       ],
       "verification": "OPENED"
     },
@@ -60,7 +66,7 @@
     {
       "source_id": "larson-8",
       "kind": "TEXTBOOK",
-      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833",
+      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833; A49–A51 físicas 859–861",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
       "inspected_pages": [
@@ -81,7 +87,10 @@
         850,
         851,
         852,
-        853
+        853,
+        859,
+        860,
+        861
       ],
       "verification": "OPENED"
     }
@@ -106,7 +115,8 @@
         "mm110-f10",
         "mm110-f11",
         "mm110-f12",
-        "mm110-f13"
+        "mm110-f13",
+        "mm110-f14"
       ],
       "route_ids": [
         "mm110-f01-route",
@@ -121,7 +131,8 @@
         "mm110-f10-route",
         "mm110-f11-route",
         "mm110-f12-route",
-        "mm110-f13-route"
+        "mm110-f13-route",
+        "mm110-f14-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -438,6 +449,40 @@
       "misconception_ids": [
         "m2-f13-error"
       ]
+    },
+    {
+      "objective_id": "mm110-f14",
+      "course_id": "unah-mm110",
+      "description": "Resolver ecuaciones afines y distinguir solución única, identidad y contradicción, comprobando un paso reversible.",
+      "prerequisite_ids": [
+        "mm110-f01",
+        "mm110-f03",
+        "mm110-f13"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            859,
+            860,
+            861
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            75,
+            76,
+            77,
+            78,
+            79,
+            80
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m3-f14-error"
+      ]
     }
   ],
   "oracles": [
@@ -494,6 +539,18 @@
       "has_inconclusive": true,
       "domain_policy": "R; raíces numéricas cuadradas/cúbicas racionales acotadas, exponentes reducidos con denominador 1,2,3, raíces pares negativas no reales; abs de lineal, dominio de raíz cuadrada lineal, racionalización numérica de radicales cuadrados. Otros casos INCONCLUSIVE; sin muestreo. Índices pares reducidos hasta 16 con base racional negativa se clasifican NO REAL aun si el valor numérico de ese índice no está implementado.",
       "tolerance_policy": "Identidad exacta en base de radicales primos y coeficientes racionales; sin tolerancia.",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m3-linear-exact",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m3_f14"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "Afines Q[x] sobre R; paso de suma/resta común o escala racional no nula; conjunto único, R o vacío. No lineales fuera de alcance.",
+      "tolerance_policy": "Exactitud racional; sin aproximación.",
       "runtime_isolation": "PROCESS_LIMITED"
     }
   ],
@@ -662,6 +719,17 @@
       "diagnostic_question": "¿Qué signo y qué dominio debe conservar la expresión?",
       "remediation_strategy": "Multiplicar por factor no nulo o conjugado; exigir denominador racional.",
       "verification_test_id": "test_mm110_m2_f12_f13",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m3-f14-error",
+      "objective_ids": [
+        "mm110-f14"
+      ],
+      "hypothesis": "Operar unilateralmente, dividir por cero o confundir identidad y contradicción.",
+      "diagnostic_question": "¿Qué conjunto solución conserva el paso?",
+      "remediation_strategy": "Operar en ambos miembros por igual; multiplicar o dividir solo por constante no nula; verificar el conjunto solución.",
+      "verification_test_id": "test_mm110_m3_f14",
       "status": "HYPOTHESIS"
     }
   ],
@@ -3816,6 +3884,176 @@
           "m2-f13-e-3"
         ]
       }
+    },
+    {
+      "activity_id": "m3-f14-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f14"
+      ],
+      "prerequisite_ids": [
+        "mm110-f01",
+        "mm110-f03",
+        "mm110-f13"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            859,
+            860,
+            861
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            75,
+            76,
+            77,
+            78,
+            79,
+            80
+          ]
+        }
+      ],
+      "cognitive_operation": "Resolver ecuaciones afines y distinguir solución única, identidad y contradicción, comprobando un paso reversible.",
+      "scenario": "Balanza manipulable posterior al puente; comprobación autónoma y examen independiente.",
+      "expected_reasoning": "Operar en ambos miembros por igual; multiplicar o dividir solo por constante no nula; verificar el conjunto solución.",
+      "oracle_id": "mm110-m3-linear-exact",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m3-f14-error",
+          "rule": "Operar en ambos miembros por igual; multiplicar o dividir solo por constante no nula; verificar el conjunto solución.",
+          "diagnostic_question": "¿Se conserva el conjunto solución al operar en un solo miembro?",
+          "remediation": "Operar en ambos miembros por igual; multiplicar o dividir solo por constante no nula; verificar el conjunto solución.",
+          "explanation": "Operar en ambos miembros por igual; multiplicar o dividir solo por constante no nula; verificar el conjunto solución."
+        }
+      ],
+      "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
+      "transfer_variant_id": "m3-f14-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m3-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m3-f14-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f14-a"
+        },
+        {
+          "variant_id": "m3-f14-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f14-b"
+        },
+        {
+          "variant_id": "m3-f14-c1-1-variant",
+          "family": "linear-isolation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f14-c1-1"
+        },
+        {
+          "variant_id": "m3-f14-c1-2-variant",
+          "family": "linear-isolation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f14-c1-2"
+        },
+        {
+          "variant_id": "m3-f14-c2-1-variant",
+          "family": "identity-contradiction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f14-c2-1"
+        },
+        {
+          "variant_id": "m3-f14-c2-2-variant",
+          "family": "identity-contradiction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f14-c2-2"
+        },
+        {
+          "variant_id": "m3-f14-c2-3-variant",
+          "family": "identity-contradiction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f14-c2-3"
+        },
+        {
+          "variant_id": "m3-f14-c2-4-variant",
+          "family": "identity-contradiction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f14-c2-4"
+        },
+        {
+          "variant_id": "m3-f14-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f14-t-1"
+        },
+        {
+          "variant_id": "m3-f14-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f14-t-2"
+        },
+        {
+          "variant_id": "m3-f14-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f14-e-1"
+        },
+        {
+          "variant_id": "m3-f14-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f14-e-2"
+        },
+        {
+          "variant_id": "m3-f14-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f14-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m3-f14-a",
+          "m3-f14-b",
+          "m3-f14-c1-1",
+          "m3-f14-c1-2",
+          "m3-f14-c2-1",
+          "m3-f14-c2-2",
+          "m3-f14-c2-3",
+          "m3-f14-c2-4",
+          "m3-f14-t-1",
+          "m3-f14-t-2"
+        ],
+        "practice_tutor": [
+          "m3-f14-a",
+          "m3-f14-b"
+        ],
+        "exam_preparation": [
+          "m3-f14-e-1",
+          "m3-f14-e-2",
+          "m3-f14-e-3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -3892,6 +4130,23 @@
         "test_mm110_course_browser",
         "test_mm110_m2_coverage",
         "test_m2_coverage_browser"
+      ],
+      "status": "IN_PROGRESS"
+    },
+    {
+      "module_id": "M3",
+      "course_id": "unah-mm110",
+      "objective_ids": [
+        "mm110-f14"
+      ],
+      "depends_on": [
+        "M0",
+        "M1",
+        "M2"
+      ],
+      "acceptance_test_ids": [
+        "test_mm110_m3_f14",
+        "test_m3_f14_browser"
       ],
       "status": "IN_PROGRESS"
     }
@@ -4069,6 +4324,20 @@
       "route_id": "mm110-f13-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f13",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f14-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f14",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,

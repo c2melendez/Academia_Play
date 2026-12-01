@@ -1,0 +1,253 @@
+{
+  "revision": "d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m3-f14-a",
+      "stage": "A",
+      "family": "foundation",
+      "subskill": null,
+      "expression": "x+7=12",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "x=5",
+        "5"
+      ],
+      "choices": [
+        "Restar 7 a ambos miembros",
+        "Restar 7 solo a la izquierda",
+        "Dividir ambos por cero"
+      ],
+      "correct_reason": 0,
+      "feedback": "Restar 7 a ambos miembros conserva la igualdad: x=5."
+    },
+    {
+      "id": "m3-f14-b",
+      "stage": "B",
+      "family": "bridge",
+      "subskill": null,
+      "expression": "2x+3=11",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "2x=8",
+        "4"
+      ],
+      "choices": [
+        "Restar 3 solo del miembro derecho",
+        "Restar 3 a ambos miembros",
+        "Sumar 3 a un miembro y restarlo al otro"
+      ],
+      "correct_reason": 1,
+      "feedback": "Restar 3 deja 2x=8; dividir por 2 da x=4."
+    },
+    {
+      "id": "m3-f14-c1-1",
+      "stage": "C1",
+      "family": "linear-isolation",
+      "subskill": "Aislar variable",
+      "expression": "4(x-2)=2x+6",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "2x-8=6",
+        "7"
+      ],
+      "choices": [
+        "Cambiar el signo de 8 sin operar",
+        "Dividir por x sin verificar",
+        "Restar 2x a ambos miembros"
+      ],
+      "correct_reason": 2,
+      "feedback": "2x−8=6; 2x=14; x=7."
+    },
+    {
+      "id": "m3-f14-c1-2",
+      "stage": "C1",
+      "family": "linear-isolation",
+      "subskill": "Aislar variable",
+      "expression": "(x+5)/3=4",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "x+5=12",
+        "7"
+      ],
+      "choices": [
+        "Multiplicar ambos miembros por 3",
+        "Multiplicar solo x por 3",
+        "Dividir ambos miembros por cero"
+      ],
+      "correct_reason": 0,
+      "feedback": "Multiplicar por 3 da x+5=12, luego x=7."
+    },
+    {
+      "id": "m3-f14-c2-1",
+      "stage": "C2",
+      "family": "identity-contradiction",
+      "subskill": "Identidad",
+      "expression": "3(x+4)=3x+12",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "0=0",
+        "R"
+      ],
+      "choices": [
+        "La variable se cancela y queda x=0",
+        "Al restar 3x+12 a ambos miembros se obtiene identidad",
+        "Dividir por el coeficiente cero"
+      ],
+      "correct_reason": 1,
+      "feedback": "La ecuación vale para todo real."
+    },
+    {
+      "id": "m3-f14-c2-2",
+      "stage": "C2",
+      "family": "identity-contradiction",
+      "subskill": "Contradicción",
+      "expression": "5x+8=5x-2",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "8=-2",
+        "vacio"
+      ],
+      "choices": [
+        "Toda igualdad sin x es identidad",
+        "La variable se cancela y queda x=0",
+        "Al restar 5x queda una igualdad falsa"
+      ],
+      "correct_reason": 2,
+      "feedback": "8 no es igual a −2: ningún real satisface la ecuación."
+    },
+    {
+      "id": "m3-f14-c2-3",
+      "stage": "C2",
+      "family": "identity-contradiction",
+      "subskill": "Identidad",
+      "expression": "7(x-3)=7x-21",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "0=0",
+        "R"
+      ],
+      "choices": [
+        "Ambos miembros son el mismo polinomio",
+        "Se debe dividir por cero",
+        "No tiene solución porque desaparece x"
+      ],
+      "correct_reason": 0,
+      "feedback": "Restar 7x−21 da 0=0; todos los reales."
+    },
+    {
+      "id": "m3-f14-c2-4",
+      "stage": "C2",
+      "family": "identity-contradiction",
+      "subskill": "Contradicción",
+      "expression": "2(x+9)=2x+17",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "18=17",
+        "vacio"
+      ],
+      "choices": [
+        "La solución es 1",
+        "Restar 2x a ambos miembros revela contradicción",
+        "La ecuación es identidad"
+      ],
+      "correct_reason": 1,
+      "feedback": "18=17 es falso para todo real."
+    },
+    {
+      "id": "m3-f14-t-1",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Transferencia de equivalencia",
+      "expression": "6x+15=51",
+      "prompt": "Un servicio cobra 15 fijos y 6 por unidad; el total es 51. Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "6x=36",
+        "6"
+      ],
+      "choices": [
+        "Sumar 15 al total",
+        "Dividir por el costo fijo",
+        "Restar el costo fijo de ambos miembros"
+      ],
+      "correct_reason": 2,
+      "feedback": "La tarifa fija es 15 y la variable 6 por unidad: x=6."
+    },
+    {
+      "id": "m3-f14-t-2",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Transferencia de equivalencia",
+      "expression": "9x+4=5x+24",
+      "prompt": "Dos planes cuestan 9x+4 y 5x+24. ¿Cuándo coinciden? Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "4x+4=24",
+        "5"
+      ],
+      "choices": [
+        "Restar 5x a ambos miembros",
+        "Restar 5x solo a la izquierda",
+        "Igualar los coeficientes sin constantes"
+      ],
+      "correct_reason": 0,
+      "feedback": "Los dos planes tienen el mismo costo en x=5."
+    },
+    {
+      "id": "m3-f14-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "3(x+2)=2x+13",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "x+6=13",
+        "7"
+      ],
+      "choices": [
+        "Restar 2x solo a la izquierda",
+        "Restar 2x a ambos miembros",
+        "Dividir por x"
+      ],
+      "correct_reason": 1,
+      "feedback": "x+6=13, x=7."
+    },
+    {
+      "id": "m3-f14-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "4(x-7)=4x-28",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "0=0",
+        "R"
+      ],
+      "choices": [
+        "La solución es x=0",
+        "Dividir por cero",
+        "Restar la expresión común de ambos miembros"
+      ],
+      "correct_reason": 2,
+      "feedback": "Ambos miembros son idénticos."
+    },
+    {
+      "id": "m3-f14-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "8x-5=8x+6",
+      "prompt": "Escribe un paso equivalente (una operación en ambos miembros), el conjunto solución y selecciona la justificación.",
+      "expected": [
+        "-5=6",
+        "vacio"
+      ],
+      "choices": [
+        "Restar 8x a ambos miembros",
+        "La solución es x=11",
+        "Todos los reales satisfacen la igualdad"
+      ],
+      "correct_reason": 0,
+      "feedback": "La igualdad −5=6 es falsa."
+    }
+  ]
+}

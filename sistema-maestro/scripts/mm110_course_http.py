@@ -18,10 +18,12 @@ from mm110_m1_store import Store as M1Store
 from mm110_m2_f08_http import Handler as M2Handler, PAGE, CUMULATIVE_PAGE
 from mm110_m2_f08 import Store as M2Store, POOLS
 from mm110_pilot_page import render_pilot_page
+from mm110_m3_f14 import Store as M3Store
+from mm110_m3_f14_http import Handler as M3Handler
 
 HUB=PAGE.with_name("mm110_course.html")
 FAMILIES=("F02","F03","F04","F05","F06","F07")
-MODULE_PAGES={"M0":"/f01","M1":"/m1","M2":"/m2-f08"}
+MODULE_PAGES={"M0":"/f01","M1":"/m1","M2":"/m2-f08","M3":"/m3-f14"}
 SESSION_PATHS={"/api/mm110/session","/api/f01/session","/api/m1/session","/api/f08/session"}
 REVISION="mm110-local-course-access-r1"
 
@@ -30,6 +32,7 @@ class Course:
         self.f01=F01Store(path)
         self.m1=M1Store(path)
         self.m2=M2Store(path)
+        self.m3=M3Store(path)
         with closing(self.m1.connect()) as db:
             db.execute("CREATE TABLE IF NOT EXISTS mm110_access (learner TEXT NOT NULL, module TEXT NOT NULL, revision TEXT NOT NULL, PRIMARY KEY(learner,module))")
 
@@ -42,6 +45,7 @@ class Course:
             return "M1"
         if self.m2.cumulative_active(learner) or self.m2.active(learner):
             return "M2"
+        if self.m3.active(learner):return "M3"
         return None
 
     def status(self,learner):
@@ -51,6 +55,8 @@ class Course:
         m0_ready=bool(f01["access_grants"])
         m1={f:self.m1.reserved_progress(learner,f) for f in FAMILIES}
         m1_complete=all(v["status"]=="EVIDENCE_COLLECTED" and v["mastery"]=="MASTERED" for v in m1.values())
+        m2={f:self.m2.progress(learner,f) for f in POOLS}
+        m2_complete=all(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m2.values())
         # Append-only grants; estimates are never promoted by the access record.
         with closing(self.m1.connect()) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -58,13 +64,16 @@ class Course:
                 db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M1",REVISION))
             if m0_ready and m1_complete:
                 db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M2",REVISION))
+            if m0_ready and m1_complete and m2_complete:
+                db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(learner,"M3",REVISION))
             grants={row[0] for row in db.execute("SELECT module FROM mm110_access WHERE learner=? AND revision=?",(learner,REVISION))}
             db.commit()
-        m2={f:self.m2.progress(learner,f) for f in POOLS}
+        m3=self.m3.progress(learner)
         return {"active_module":None,"modules":{
             "M0":{"access":"AVAILABLE","mastery":f01["mastery_estimate"],"completed":int(m0_ready),"maximum":1},
             "M1":{"access":"AVAILABLE" if "M1" in grants else "LOCKED","completed":sum(v["status"]=="EVIDENCE_COLLECTED" and v["mastery"]=="MASTERED" for v in m1.values()),"maximum":len(FAMILIES)},
-            "M2":{"access":"AVAILABLE" if "M2" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m2.values()),"maximum":len(POOLS)}},
+            "M2":{"access":"AVAILABLE" if "M2" in grants else "LOCKED","completed":sum(v["status"]=="COMPLETE" and v["mastery"]=="MASTERED" for v in m2.values()),"maximum":len(POOLS)},
+            "M3":{"access":"AVAILABLE" if "M3" in grants else "LOCKED","completed":int(m3["status"]=="COMPLETE" and m3["mastery"]=="MASTERED"),"maximum":8,"implemented":1}},
             "authority":"LOCAL_PROGRESS_ONLY"}
 
     def permitted(self,learner,module,path):
@@ -73,7 +82,7 @@ class Course:
         if module=="M0":return True
         # Formative support remains accessible without granting route credit.
         if module=="M1" and path in ("/api/m1/predict","/api/m1/assess"):return True
-        if module=="M2" and path.endswith("/tutor-start"):return True
+        if module in ("M2","M3") and path.endswith("/tutor-start"):return True
         return self.status(learner)["modules"][module]["access"]=="AVAILABLE"
 
 class Handler(M2Handler,F01Handler):
@@ -103,6 +112,7 @@ class Handler(M2Handler,F01Handler):
             return "M0"
         if self.path=="/m1" or self.path.startswith("/api/m1/"):return "M1"
         if re.fullmatch(r"/m2-(?:f0[89]|f1[0-3]|exam)",self.path) or re.match(r"^/api/(?:f0[89]|f1[0-3]|m2-exam)/",self.path):return "M2"
+        if self.path=="/m3-f14" or self.path.startswith("/api/f14/"):return "M3"
         return None
 
     def _page(self,module,learner):
@@ -111,7 +121,7 @@ class Handler(M2Handler,F01Handler):
         if active and active!=module:return self._redirect(MODULE_PAGES[active])
         if module=="M2" and learner and course.m2.cumulative_active(learner) and self.path!="/m2-exam":
             return self._redirect("/m2-exam")
-        raw=render_pilot_page("mm110_f01.html") if module=="M0" else render_pilot_page("mm110_m1.html") if module=="M1" else (CUMULATIVE_PAGE if self.path=="/m2-exam" else PAGE).read_bytes()
+        raw=render_pilot_page("mm110_f01.html") if module=="M0" else render_pilot_page("mm110_m1.html") if module=="M1" else PAGE.with_name("mm110_m3_f14.html").read_bytes() if module=="M3" else (CUMULATIVE_PAGE if self.path=="/m2-exam" else PAGE).read_bytes()
         # One shared entry link in the trusted local templates. No student data.
         banner=b'<nav aria-label="Curso MM-110" style="padding:0.75rem;background:white;color:#142438"><a style="color:#174c7c" href="/">Volver al curso MM-110</a></nav>'
         if learner and not active and module!="M0" and course.status(learner)["modules"][module]["access"]=="LOCKED":
@@ -121,8 +131,8 @@ class Handler(M2Handler,F01Handler):
     def _delegate(self,module,method):
         # Only one request at a time; native handlers retain their full
         # validation and store-level first-exposure controls.
-        self.server.store={"M0":self.server.course.f01,"M1":self.server.course.m1,"M2":self.server.course.m2}[module]
-        handler={"M0":F01Handler,"M1":M1Handler,"M2":M2Handler}[module]
+        self.server.store={"M0":self.server.course.f01,"M1":self.server.course.m1,"M2":self.server.course.m2,"M3":self.server.course.m3}[module]
+        handler={"M0":F01Handler,"M1":M1Handler,"M2":M2Handler,"M3":M3Handler}[module]
         try:return getattr(handler,method)(self)
         finally:self.server.store=self.server.course.m2
 

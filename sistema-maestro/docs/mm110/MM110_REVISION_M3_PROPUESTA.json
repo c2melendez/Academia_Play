@@ -1,18 +1,26 @@
 {
-  "status": "DESIGN_PROPOSED",
-  "approval_status": "PENDING_HUMAN_APPROVAL",
+  "status": "DESIGN_APPROVED",
+  "approval_status": "HUMAN_APPROVED",
   "design_path": "sistema-maestro/docs/mm110/MM110_M3_DISENO_PROPUESTO.md",
   "design_revision_id": "d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38",
   "canonicalization": "UTF-8, NFC, LF, exactly one final LF; SHA-256",
   "scope": "M3 F14–F21, propuesta r1",
   "prerequisite": "M0/M1/M2; no alterar revisiones aprobadas",
   "source_status": "PARTIAL_TEXTBOOK_REVIEW_LARSON_SWOKOWSKI",
-  "approval": null,
+  "approval": {
+    "date": "2026-11-30",
+    "source": "direct_explicit_user_instruction_in_conversation",
+    "command": "APROBAR_DISEÑO d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38",
+    "approved_revision_id": "d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38",
+    "scope": "Implementación M3 F14–F21 conforme a revisión r1"
+  },
   "limitations": [
     "Vigencia institucional no acreditada",
     "Casos generales fuera de alcance",
     "G-ACADEMIC/G-EMPIRICAL independientes",
     "Supabase y publicación diferidos"
   ],
-  "next_action": "Solicitar APROBAR_DISEÑO d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38; no implementar M3 antes de aprobación."
+  "next_action": "Implementar F14, verificar equivalencia de pasos y conjunto solución; continuar F15–F21.",
+  "design_blob": "0b9b43a36e5285399dcba828ab6934683c7378f9",
+  "design_commit": "a3d6bcba1aabc8c9ab10b429c1f0b2bc49f97745"
 }
