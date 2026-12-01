@@ -31,10 +31,18 @@ def assess(item_id,solution,reason,step=None):
     if v.status=="INCONCLUSIVE":return {"status":"RETRY"}
     if v.reason=="INVALID_FORMAT_OR_DOMAIN":return {"status":"INVALID_INPUT"}
     accepted=v.status=="VERIFIED" and reason==item["correct_reason"]
+    diagnosis=""
+    if item["operation"]=="context_inequality":
+        diagnosis={
+            "CONTEXT_MODEL_MISMATCH":"Revisa la traducción del enunciado: una solución equivalente no demuestra el modelo original. ",
+            "CONTEXT_UNIT_MISMATCH":"La unidad debe corresponder a la incógnita, no a la cantidad comparada. ",
+            "CONTEXT_DOMAIN_MISMATCH":"Distingue el intervalo físico original del conjunto factible y el tipo entero o continuo. ",
+            "CONTEXT_SOLUTION_MISMATCH":"Comprueba los extremos abiertos/cerrados, el dominio físico y el filtrado de enteros. ",
+        }.get(v.reason,"")
     return {"status":"ASSESSED","accepted":accepted,"oracle_status":v.status,
             "oracle_reason":v.reason,"assisted":item["stage"] in ("A","B"),
             "eligible_evidence":accepted and item["stage"] in ("C1","C2","T"),
-            "feedback":("Revisa la justificación. " if v.status=="VERIFIED" and not accepted else "")+item["feedback"]}
+            "feedback":("Revisa la justificación. " if v.status=="VERIFIED" and not accepted else "")+diagnosis+item["feedback"]}
 
 import secrets
 from contextlib import closing

@@ -12,9 +12,9 @@
       "model": "{\"constraints\":[\"17+6x<=65\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"piezas\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "El costo fijo consume L17; divide el saldo entre 6 y conserva solo cantidades enteras admisibles.",
-        "Se divide todo el presupuesto entre 6.",
-        "La restricción del presupuesto exige un mínimo de piezas."
+        "Se resta el costo fijo antes de dividir y se conservan cantidades enteras.",
+        "Se divide todo el presupuesto sin restar el costo fijo.",
+        "El presupuesto máximo exige una cantidad mínima."
       ],
       "correct_reason": 0,
       "expected": [
@@ -33,9 +33,9 @@
       "model": "{\"constraints\":[\"9+5x<34\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"juegos\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "El valor 5 cuesta exactamente L34 y se excluye por el límite estricto.",
-        "Se incluye 5 porque el gasto no supera L34.",
-        "Se permiten fracciones de juego."
+        "El límite estricto excluye la cantidad cuyo costo iguala el presupuesto.",
+        "El límite estricto incluye la igualdad.",
+        "Los juegos pueden comprarse por fracciones."
       ],
       "correct_reason": 0,
       "expected": [
@@ -54,7 +54,7 @@
       "model": "{\"constraints\":[\"22+9x<=104\"],\"connective\":\"AND\",\"domain\":\"[0,18]\",\"kind\":\"integer\",\"unit\":\"cuadernos\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "El límite real es 82/9; el mayor entero permitido es 9.",
+        "El costo fijo se descuenta y el extremo se filtra según los enteros permitidos.",
         "Se redondea al entero más cercano sin comprobar el gasto.",
         "El cargo fijo no interviene."
       ],
@@ -75,9 +75,9 @@
       "model": "{\"constraints\":[\"11+8x<67\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "El límite real es 7, pero la desigualdad estricta lo excluye.",
-        "7 es admisible por ser el límite.",
-        "El resultado debe incluir 7 aunque falte presupuesto."
+        "Se excluye la cantidad que iguala el presupuesto antes de proyectar a enteros.",
+        "Un gasto igual al límite también cumple un requisito estricto.",
+        "Se acepta el límite entero sin revisar la comparación."
       ],
       "correct_reason": 0,
       "expected": [
@@ -96,9 +96,9 @@
       "model": "{\"constraints\":[\"x>=4\",\"x<=9\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "Ambos requisitos deben cumplirse a la vez e incluyen sus extremos.",
-        "Basta satisfacer uno de los requisitos.",
-        "Los extremos se excluyen siempre."
+        "Ambas condiciones deben cumplirse y los extremos no estrictos se conservan.",
+        "Basta satisfacer una condición.",
+        "Los extremos de todo intervalo se excluyen."
       ],
       "correct_reason": 0,
       "expected": [
@@ -117,9 +117,9 @@
       "model": "{\"constraints\":[\"3x>=17\",\"3x<28\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"paquetes\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "17/3 obliga a subir a 6; 28/3 deja 9 como máximo.",
-        "Se redondean ambos extremos hacia abajo.",
-        "Se suman los conjuntos de las dos condiciones."
+        "Se intersectan las restricciones y se ajustan los extremos a cantidades enteras factibles.",
+        "Se redondean los dos extremos hacia abajo en todos los casos.",
+        "Se unen los conjuntos de las dos condiciones."
       ],
       "correct_reason": 0,
       "expected": [
@@ -138,9 +138,9 @@
       "model": "{\"constraints\":[\"4+3x<=19\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"real\",\"unit\":\"min\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "El tiempo continuo admite fracciones; el instante 5 alcanza el límite permitido.",
+        "El tiempo continuo admite fracciones y el límite no estricto incluye la igualdad.",
         "Solo se permiten minutos enteros.",
-        "Se excluye el instante 5 aunque se permite alcanzar el límite."
+        "El instante de igualdad siempre se excluye."
       ],
       "correct_reason": 0,
       "expected": [
@@ -159,9 +159,9 @@
       "model": "{\"constraints\":[\"8+2x>15\"],\"connective\":\"AND\",\"domain\":\"[0,10]\",\"kind\":\"real\",\"unit\":\"h\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "Se requiere superar 15, por lo que 7/2 queda fuera; 10 sí pertenece al dominio.",
-        "El instante 7/2 cumple por igualdad.",
-        "Se sustituye 7/2 por 4."
+        "Superar el umbral excluye la igualdad; se intersecta con el período observado.",
+        "El umbral estricto se incluye.",
+        "El extremo racional se reemplaza por un entero."
       ],
       "correct_reason": 0,
       "expected": [
@@ -180,9 +180,9 @@
       "model": "{\"constraints\":[\"abs(x-12)<=1/4\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"real\",\"unit\":\"cm\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "La desviación es una distancia respecto de 12; ambos límites se permiten.",
-        "Se utiliza x<=1/4 sin considerar el valor nominal.",
-        "Los extremos siempre se excluyen."
+        "La desviación se interpreta como distancia respecto de la longitud nominal.",
+        "Se compara directamente la longitud con la desviación sin considerar la referencia.",
+        "Una tolerancia no estricta excluye ambos extremos."
       ],
       "correct_reason": 0,
       "expected": [
@@ -201,9 +201,9 @@
       "model": "{\"constraints\":[\"abs(x-9)<2/3\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"real\",\"unit\":\"g\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "Se admiten masas a ambos lados de 9, pero no las que alcanzan la desviación límite.",
+        "La desviación estricta define una región interior sin sus extremos.",
         "Se usa una unión exterior.",
-        "Se incluyen los extremos por ser una tolerancia."
+        "La tolerancia estricta incluye sus extremos."
       ],
       "correct_reason": 0,
       "expected": [
@@ -222,9 +222,9 @@
       "model": "{\"constraints\":[\"x<3\",\"x>=7\"],\"connective\":\"OR\",\"domain\":\"[0,10]\",\"kind\":\"integer\",\"unit\":\"asientos\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "La promoción usa una unión; el dominio entero conserva dos rangos separados.",
-        "La promoción exige satisfacer simultáneamente ambas condiciones.",
-        "Se incluyen también los valores entre 3 y 6."
+        "La disyunción permite cualquiera de las condiciones y se filtra por el dominio entero.",
+        "La disyunción exige cumplir simultáneamente ambas condiciones.",
+        "Se completa todo hueco entre los dos conjuntos."
       ],
       "correct_reason": 0,
       "expected": [
@@ -243,9 +243,9 @@
       "model": "{\"constraints\":[\"2x+1>=6\",\"2x+1<14\"],\"connective\":\"AND\",\"domain\":\"[0,9]\",\"kind\":\"real\",\"unit\":\"s\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "La intersección exige ambos límites; 5/2 entra y 13/2 queda fuera.",
-        "Se responde en voltios aunque x representa tiempo.",
-        "Se toma la unión porque hay dos condiciones."
+        "Se intersectan las restricciones manteniendo la unidad de la incógnita.",
+        "La respuesta usa la unidad de la magnitud medida en vez de la incógnita.",
+        "Se toma la unión por tener dos condiciones."
       ],
       "correct_reason": 0,
       "expected": [
@@ -264,9 +264,9 @@
       "model": "{\"constraints\":[\"12+4x<48\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "El límite 9 agota exactamente L48 y no cumple el requisito estricto.",
-        "El mayor número permitido es 9 por alcanzar el límite.",
-        "Las cantidades pueden ser no enteras."
+        "Se descuenta el cargo fijo y se excluye la igualdad antes de filtrar a enteros.",
+        "La igualdad satisface el límite estricto.",
+        "Las cantidades indivisibles pueden ser fraccionarias."
       ],
       "correct_reason": 0,
       "expected": [
@@ -285,9 +285,9 @@
       "model": "{\"constraints\":[\"abs(x-5)<=1/5\"],\"connective\":\"AND\",\"domain\":\"[0,8]\",\"kind\":\"real\",\"unit\":\"mm\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "La distancia a 5 no puede superar 1/5, incluidos los extremos.",
-        "El intervalo debe ser exterior al objetivo.",
-        "Se rechazan los extremos por ser una distancia."
+        "La desviación acota la distancia respecto del valor nominal e incluye la igualdad.",
+        "La distancia máxima define una región exterior.",
+        "Toda tolerancia excluye sus extremos."
       ],
       "correct_reason": 0,
       "expected": [
@@ -306,9 +306,9 @@
       "model": "{\"constraints\":[\"2x>=9\",\"4x<26\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"ciclos\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "El mínimo entero es 5 y el máximo entero es 6, por ambas restricciones.",
-        "Se aceptan todos los ciclos desde 4.",
-        "Se aplica solo la restricción energética."
+        "Las dos restricciones se intersectan y se filtran por el dominio entero.",
+        "Se redondea el extremo inferior hacia abajo sin comprobarlo.",
+        "Se aplica solo el límite de consumo."
       ],
       "correct_reason": 0,
       "expected": [
