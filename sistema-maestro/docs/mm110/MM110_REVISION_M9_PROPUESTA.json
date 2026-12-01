@@ -1,12 +1,18 @@
 {
-  "status": "DESIGN_PROPOSED",
-  "approval_status": "PENDING_HUMAN_APPROVAL",
+  "status": "DESIGN_APPROVED",
+  "approval_status": "HUMAN_APPROVED",
   "design_path": "sistema-maestro/docs/mm110/MM110_M9_DISENO_PROPUESTO.md",
   "design_revision_id": "b58fe6d2467013ea2aece28d4647daac7e29700f01dd4cacd9f018354ff28157",
   "canonicalization": "UTF-8, NFC, LF, exactly one final LF; SHA-256",
   "scope": "M9 F60–F67, propuesta r1",
   "source_status": "SELECTIVE_TEXT_REVIEW_THREE_TEXTBOOKS_TWELVE_RENDERED_PAGES",
-  "approval": null,
+  "approval": {
+    "date": "2026-12-01",
+    "source": "direct_explicit_user_instruction_in_conversation",
+    "command": "APROBAR_DISEÑO b58fe6d2467013ea2aece28d4647daac7e29700f01dd4cacd9f018354ff28157",
+    "approved_revision_id": "b58fe6d2467013ea2aece28d4647daac7e29700f01dd4cacd9f018354ff28157",
+    "scope": "M9 F60–F67 r1"
+  },
   "design_blob": "a041ff3594526af53a72430cca0134acbd25055d",
-  "next_action": "APROBAR_DISEÑO de revisión exacta antes de implementar M9; verificar nueva regresión F54; sin cierre automático de MM110."
+  "next_action": "Implement M9 F60–F67"
 }
