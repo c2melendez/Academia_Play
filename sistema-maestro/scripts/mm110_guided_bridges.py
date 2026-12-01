@@ -17,6 +17,15 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op=="images":
+        if len(expr)!=3 or not isinstance(expr[1],list) or len(expr[1])>32:raise ValueError("relation contract")
+        x=exact(expr[2],depth+1);outputs=set()
+        for p in expr[1]:
+            if not isinstance(p,list) or len(p)!=2:raise ValueError("ordered pair")
+            a,b=[exact(q,depth+1) for q in p]
+            if not isinstance(a,Fraction) or not isinstance(b,Fraction):raise ValueError("rational pair")
+            if a==x:outputs.add(b)
+        return Fraction(len(outputs))
     if op=="interval":return parse_interval(expr[1])
     if op=="finite":
         roots=[exact(x,depth+1) for x in expr[1:]]

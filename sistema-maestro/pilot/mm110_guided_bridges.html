@@ -53,6 +53,44 @@ function drawAlgebra(v,host){
     txt(200,23,v.family==="F21"?"Costo = base + tarifa × distancia":"Costo total y límite",15);
     a.forEach((_,i)=>{const y=35+i*38;rect(15,y,370,33,i%2?"#dceee7":"#dce8f6");txt(25,y+21,v.rows[i].slice(0,44),11,"start");txt(365,y+21,val(i),12,"end")});return;
   }
+  if(v.visual==="function"){
+    const f=v.family,z=a.map(num);
+    if(f==="F36"){
+      txt(78,24,"Entradas",14);txt(320,24,"Imágenes",14);
+      const left=[-2,0,2,4],right=[3,1,-1],L=i=>52+i*49,R=i=>65+i*65;
+      [[0,0],[1,0],[2,1],[2,2]].forEach(([i,j])=>{line(101,L(i),292,R(j),"#52677b",2);const y=R(j),dy=L(i)>y?5:-5;svg.append(el("path",{d:"M 284 "+(y+dy)+" L 292 "+y+" L 283 "+(y-dy),fill:"none",stroke:"#52677b","stroke-width":2}))});
+      left.forEach((x,i)=>{rect(36,L(i)-15,65,30);txt(68,L(i)+4,String(x));txt(111,L(i)-12,"n="+val(i),11,"start")});
+      right.forEach((y,i)=>{rect(292,R(i)-15,65,30,"#dceee7");txt(325,R(i)+4,String(y))});return;
+    }
+    if(f==="F38"){
+      const X=x=>200+27*x;const ys=[59,127,195],labels=["Raíz","Denominador","Intersección"];
+      a.forEach((s,i)=>{const y=ys[i];txt(18,y-18,labels[i],12,"start");line(24,y,376,y);for(let k=-6;k<=6;k+=2){line(X(k),y-4,X(k),y+4);txt(X(k),y+16,String(k),10)}
+        pieces(s).forEach(p=>{let l=Math.max(-6,p.lo),h=Math.min(6,p.hi);if(l>h)return;line(X(l),y,X(h),y,["#315c99","#9d3d22","#17613b"][i],4);
+          for(const [x,closed] of [[p.lo,p.lc],[p.hi,p.hc]])if(Number.isFinite(x)&&x>=-6&&x<=6)svg.append(el("circle",{cx:X(x),cy:y,r:5,fill:closed?"#174c7c":"white",stroke:"#174c7c","stroke-width":2,"data-function-end":closed?"closed":"open"}));
+        });});return;
+    }
+    const tariff=f==="F43",xmin=tariff?0:-6,xmax=tariff?6:6,ymin=tariff?0:-6,ymax=tariff?30:10;
+    const X=x=>45+315*(x-xmin)/(xmax-xmin),Y=y=>210-180*(y-ymin)/(ymax-ymin);
+    const ok=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
+    for(let k=xmin;k<=xmax;k+=tariff?1:2){line(X(k),30,X(k),210,"#c1cbd5");txt(X(k),226,String(k),10)}
+    for(let k=ymin;k<=ymax;k+=tariff?5:2){line(45,Y(k),360,Y(k),"#c1cbd5");txt(39,Y(k)+4,String(k),10,"end")}
+    line(X(0),30,X(0),210,"#142438",2);line(45,Y(0),360,Y(0),"#142438",2);
+    txt(381,226,tariff?"t":"x",11);txt(26,20,tariff?"T":"y",11);
+    const point=(x,y,label,closed=true,color="#174c7c")=>{if(!ok(x,y))return;svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:closed?color:"white",stroke:color,"stroke-width":2,"data-function-point":label,"data-function-end":closed?"closed":"open"}));if(label)txt(X(x)+6,Y(y)-9,label,11,"start")};
+    const segment=(p,q,color="#315c99")=>{if(ok(...p)&&ok(...q))line(X(p[0]),Y(p[1]),X(q[0]),Y(q[1]),color,3)};
+    if(f==="F37"){[-2,0,3,4].forEach((x,i)=>point(x,z[i],""));}
+    if(f==="F39"){
+      segment([-4,2],[0,-2]);segment([0,-2],[3,1]);point(-4,2,"A",false);point(0,-2,"B");point(3,1,"C");
+      for(const p of pieces(a[0]))if(Number.isFinite(p.lo)&&Number.isFinite(p.hi)&&p.lo>=xmin&&p.hi<=xmax){line(X(p.lo),Y(0)+7,X(p.hi),Y(0)+7,"#17613b",5);for(const [x,closed] of [[p.lo,p.lc],[p.hi,p.hc]])svg.append(el("circle",{cx:X(x),cy:Y(0)+7,r:4,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2}));}
+      for(const p of pieces(a[1]))if(Number.isFinite(p.lo)&&Number.isFinite(p.hi)&&p.lo>=ymin&&p.hi<=ymax){line(X(0)-7,Y(p.lo),X(0)-7,Y(p.hi),"#9d3d22",5);for(const [y,closed] of [[p.lo,p.lc],[p.hi,p.hc]])svg.append(el("circle",{cx:X(0)-7,cy:Y(y),r:4,fill:closed?"#9d3d22":"white",stroke:"#9d3d22","stroke-width":2}));}
+      for(const p of pieces(a[3]))if(p.lo===p.hi)point(p.lo,0,"",true,"#17613b");
+    }
+    if(f==="F40"){segment([-3,4],[1,-4]);segment([1,-4],[5,2]);point(-3,4,"A");point(1,-4,"B");point(5,2,"C");point(z[2],z[3],"M",true,"#9d3d22");txt(200,18,"Tasas: "+val(0)+" y "+val(1),13)}
+    if(f==="F41"){const xs=[-3,-1,0,1,3];xs.forEach((x,i)=>{point(x,z[i],"");if(i)segment([xs[i-1],z[i-1]],[x,z[i]])})}
+    if(f==="F42"){point(-4,2,"P");point(2,-1,"Q");point(z[0],z[1],"P′",true,"#9d3d22");point(z[2],z[3],"Q′",true,"#9d3d22");}
+    if(tariff){segment([0,z[0]],[3,z[2]]);segment([3,z[3]],[6,z[4]],"#9d3d22");point(0,z[0],"");point(2,z[1],"");point(3,z[2],"",false);point(3,z[3],"",true,"#9d3d22");point(6,z[4],"",true,"#9d3d22")}
+    return;
+  }
   if(v.visual==="cartesian"){
     const f=v.family, z=a.map(num), model=f==="F35";
     const xmin=model?0:-10,xmax=10,ymin=model?0:-10,ymax=model?50:10;
@@ -113,5 +151,5 @@ function render(v){const same=current&&v.family===current.family&&v.phase===curr
 async function action(fn){if(busy)return;busy=true;try{await fn()}catch(e){$("status").textContent=e.message}finally{busy=false}}
 $("start").onclick=()=>action(async()=>render(await api("bridges/start",{family:$("family").value})));
 $("form").onsubmit=e=>{e.preventDefault();action(async()=>{const phase=current.phase,data=phase==="BUILD"?{values:current.rows.map((_,i)=>$("cell-"+i).value)}:phase==="EXPLAIN"?{reason:Number(document.querySelector('input[name="reason"]:checked').value)}:phase==="REFLECT"?{}:{answer:$("answer").value};render(await api("bridges/submit",{family:current.family,phase,data}));})};
-action(async()=>{await api("session",{});const list=await api("bridges");for(const [module,lo,hi] of [["M0",1,1],["M1",2,7],["M2",8,13],["M3",14,21],["M4",22,28],["M5",29,35]]){const group=node("optgroup");group.label=module;for(const v of list.filter(v=>Number(v.family.slice(1))>=lo&&Number(v.family.slice(1))<=hi)){const o=node("option",v.family+" · "+v.title);o.value=v.family;group.append(o)}$("family").append(group)}const target=location.hash.slice(1);if(list.some(v=>v.family===target))$("family").value=target;$("selector").hidden=false;$("status").textContent="Elige un puente. Tu fase se conserva entre sesiones."});
+action(async()=>{await api("session",{});const list=await api("bridges");for(const [module,lo,hi] of [["M0",1,1],["M1",2,7],["M2",8,13],["M3",14,21],["M4",22,28],["M5",29,35],["M6",36,43]]){const group=node("optgroup");group.label=module;for(const v of list.filter(v=>Number(v.family.slice(1))>=lo&&Number(v.family.slice(1))<=hi)){const o=node("option",v.family+" · "+v.title);o.value=v.family;group.append(o)}$("family").append(group)}const target=location.hash.slice(1);if(list.some(v=>v.family===target))$("family").value=target;$("selector").hidden=false;$("status").textContent="Elige un puente. Tu fase se conserva entre sesiones."});
 </script></body></html>

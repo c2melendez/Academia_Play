@@ -374,12 +374,101 @@ FIXTURES.update({
     "withdrawal": "12"
   }
 })
+FIXTURES.update({
+  "F36": {
+    "prediction": "2",
+    "rows": [
+      "1",
+      "1",
+      "2",
+      "0"
+    ],
+    "withdrawal": "2"
+  },
+  "F37": {
+    "prediction": "8",
+    "rows": [
+      "8",
+      "0",
+      "3",
+      "8",
+      "4"
+    ],
+    "withdrawal": "5"
+  },
+  "F38": {
+    "prediction": "-3",
+    "rows": [
+      "[-3,inf)",
+      "(-inf,2) union (2,inf)",
+      "[-3,2) union (2,inf)"
+    ],
+    "withdrawal": "(-inf,-1) union (-1,5]"
+  },
+  "F39": {
+    "prediction": "-2",
+    "rows": [
+      "(-4,3]",
+      "[-2,2)",
+      "-2",
+      "[-2,-2] union [2,2]"
+    ],
+    "withdrawal": "[-1,5)"
+  },
+  "F40": {
+    "prediction": "-2",
+    "rows": [
+      "-2",
+      "3/2",
+      "1",
+      "-4",
+      "(-3,1)",
+      "(1,5)"
+    ],
+    "withdrawal": "-3/2"
+  },
+  "F41": {
+    "prediction": "3",
+    "rows": [
+      "3",
+      "1",
+      "0",
+      "1",
+      "3",
+      "[0,inf)"
+    ],
+    "withdrawal": "0"
+  },
+  "F42": {
+    "prediction": "-1",
+    "rows": [
+      "-1",
+      "-1",
+      "2",
+      "5"
+    ],
+    "withdrawal": "0"
+  },
+  "F43": {
+    "prediction": "23",
+    "rows": [
+      "12",
+      "16",
+      "18",
+      "23",
+      "26",
+      "[0,3)",
+      "[3,6]"
+    ],
+    "withdrawal": "23"
+  }
+})
 class GuidedBridges(unittest.TestCase):
     def test_exact_contracts_and_design_anchors(self):
         trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
         rows={f["objective_id"]:f for f in trace["families"]}
         self.assertEqual(set(FIXTURES),set(GROUPS))
-        self.assertEqual(35,len(GROUPS))
+        self.assertEqual(43,len(GROUPS))
         for f,g in GROUPS.items():
             with self.subTest(f=f):
                 k=FIXTURES[f]
@@ -417,6 +506,21 @@ class GuidedBridges(unittest.TestCase):
         self.assertEqual("3/2",answer_text(exact(["sqrt","9/4"])))
         for expr in (["sqrt",2],["sqrt",-1]):
             with self.assertRaises(ValueError):exact(expr)
+
+    def test_function_images_domains_and_boundaries(self):
+        self.assertEqual("1",answer_text(exact(["images",[[1,2],[1,2],[3,2]],1])))
+        self.assertEqual("0",answer_text(exact(["images",[[1,2]],0])))
+        self.assertFalse(check("1",GROUPS["F36"]["withdrawal"]["expr"]))
+        self.assertFalse(check("4",GROUPS["F37"]["rows"][3]["expr"]))
+        self.assertFalse(check("(-3,2) union (2,inf)",GROUPS["F38"]["rows"][2]["expr"]))
+        self.assertFalse(check("[-3,inf)",GROUPS["F38"]["rows"][2]["expr"]))
+        self.assertFalse(check("[-2,2]",GROUPS["F39"]["rows"][1]["expr"]))
+        self.assertTrue(check("[2,2] union [-2,-2]",GROUPS["F39"]["rows"][3]["expr"]))
+        self.assertFalse(check("1",GROUPS["F40"]["rows"][3]["expr"]))
+        self.assertFalse(check("(-inf,inf)",GROUPS["F41"]["rows"][5]["expr"]))
+        self.assertFalse(check("-7",GROUPS["F42"]["rows"][0]["expr"]))
+        self.assertFalse(check("20",GROUPS["F43"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[0,3]",GROUPS["F43"]["rows"][5]["expr"]))
 
     def test_all_phases_and_persistence(self):
         with tempfile.TemporaryDirectory() as tmp:

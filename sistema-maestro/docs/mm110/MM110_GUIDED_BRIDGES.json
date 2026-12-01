@@ -2757,6 +2757,836 @@
         "feedback": "La tasa es 3 L/min; V(0)=21−9=12."
       },
       "route": "/m5-f35"
+    },
+    {
+      "family": "F36",
+      "title": "Una imagen por cada entrada",
+      "objective": "mm110-f36",
+      "anchor": {
+        "line": 16,
+        "text": "| F36 Relación y función: justificar existencia y unicidad de imagen por entrada | Conjuntos, pares, variable y correspondencia | Flechas editables y barrido vertical | Contrastar función constante, muchos-a-uno, entrada sin salida y dos salidas | Clasificar relación finita con dominio declarado y testigo |"
+      },
+      "stimulus": "Dominio declarado D={-2,0,2,4}. La relación contiene (-2,3), (0,3), (2,1), (2,-1). Cuenta las imágenes distintas de cada entrada.",
+      "prediction": {
+        "prompt": "Predice cuántas imágenes tiene 2.",
+        "expr": [
+          "images",
+          [
+            [
+              -2,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              -1
+            ]
+          ],
+          2
+        ]
+      },
+      "organizer": "Construcción funcional y contraste",
+      "visual": "function",
+      "rows": [
+        {
+          "label": "Imágenes de -2",
+          "expr": [
+            "images",
+            [
+              [
+                -2,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            -2
+          ]
+        },
+        {
+          "label": "Imágenes de 0",
+          "expr": [
+            "images",
+            [
+              [
+                -2,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Imágenes de 2",
+          "expr": [
+            "images",
+            [
+              [
+                -2,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Imágenes de 4",
+          "expr": [
+            "images",
+            [
+              [
+                -2,
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            4
+          ]
+        }
+      ],
+      "choices": [
+        "Una función exige exactamente una imagen por entrada; se permite repetir salidas.",
+        "Una función exige salidas distintas para entradas distintas.",
+        "Una entrada sin imagen no afecta una función con dominio declarado."
+      ],
+      "explanation": "Las entradas -2 y 0 pueden compartir 3. En cambio 2 tiene dos imágenes y 4 ninguna; la relación no es función en D.",
+      "withdrawal": {
+        "prompt": "Sin diagrama: en D={1,2,3}, la relación (1,0),(2,0),(3,0),(3,4) tiene ¿cuántas imágenes distintas para 3?",
+        "expr": [
+          "images",
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          3
+        ],
+        "feedback": "3 tiene dos salidas, 0 y 4; una función no permite esta ambigüedad."
+      },
+      "route": "/m6-f36"
+    },
+    {
+      "family": "F37",
+      "title": "Evaluar no es resolver una preimagen",
+      "objective": "mm110-f37",
+      "anchor": {
+        "line": 17,
+        "text": "| F37 Evaluación y notación: distinguir f(a), f(a+h), preimagen y ecuación | Sustitución con paréntesis, signos, equivalencia | Entrada deslizante enlazada a tabla y punto | Refutar f(a+h)=f(a)+h en general; distinguir entrada/salida | Sustitución exacta y resolución acotada de preimágenes |"
+      },
+      "stimulus": "Sea f(x)=x²−2x. Compara entradas -2, 0 y 3; luego contrasta f(3+1) con f(3)+1.",
+      "prediction": {
+        "prompt": "Predice f(-2).",
+        "expr": [
+          "-",
+          [
+            "pow",
+            -2,
+            2
+          ],
+          [
+            "*",
+            2,
+            -2
+          ]
+        ]
+      },
+      "organizer": "Construcción funcional y contraste",
+      "visual": "function",
+      "rows": [
+        {
+          "label": "f(-2)",
+          "expr": [
+            "-",
+            [
+              "pow",
+              -2,
+              2
+            ],
+            [
+              "*",
+              2,
+              -2
+            ]
+          ]
+        },
+        {
+          "label": "f(0)",
+          "expr": 0
+        },
+        {
+          "label": "f(3)",
+          "expr": [
+            "-",
+            [
+              "pow",
+              3,
+              2
+            ],
+            [
+              "*",
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "label": "f(3+1)",
+          "expr": [
+            "-",
+            [
+              "pow",
+              [
+                "+",
+                3,
+                1
+              ],
+              2
+            ],
+            [
+              "*",
+              2,
+              [
+                "+",
+                3,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "f(3)+1",
+          "expr": [
+            "+",
+            [
+              "-",
+              [
+                "pow",
+                3,
+                2
+              ],
+              [
+                "*",
+                2,
+                3
+              ]
+            ],
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "Se sustituye la entrada completa antes de operar; f(a+h) no equivale en general a f(a)+h.",
+        "Siempre se añade h a la salida.",
+        "Evaluar f(3) significa buscar todas las entradas cuya imagen sea 3."
+      ],
+      "explanation": "f(4)=8 y f(3)+1=4; son operaciones distintas.",
+      "withdrawal": {
+        "prompt": "Sin tabla: si h(t)=2t²−3, calcula h(-3+1).",
+        "expr": [
+          "-",
+          [
+            "*",
+            2,
+            [
+              "pow",
+              [
+                "+",
+                -3,
+                1
+              ],
+              2
+            ]
+          ],
+          3
+        ],
+        "feedback": "La entrada es -2, cuyo cuadrado es 4; 2·4−3=5."
+      },
+      "route": "/m6-f37"
+    },
+    {
+      "family": "F38",
+      "title": "Dominio: raíz y denominador",
+      "objective": "mm110-f38",
+      "anchor": {
+        "line": 18,
+        "text": "| F38 Dominio algebraico y contextual | Denominador no nulo, raíz par, intersección de restricciones, intervalos | Recta de restricciones con extremos y exclusiones | Reparar cancelación que borra un hueco y confusión > / ≥ | Resolver e intersectar condiciones, justificar contexto |"
+      },
+      "stimulus": "Sea f(x)=√(x+3)/(x−2). Construye las restricciones antes de simplificar cualquier expresión.",
+      "prediction": {
+        "prompt": "Predice el menor valor permitido por la raíz.",
+        "expr": -3
+      },
+      "organizer": "Construcción funcional y contraste",
+      "visual": "function",
+      "rows": [
+        {
+          "label": "Condición de la raíz",
+          "expr": [
+            "affine",
+            1,
+            3,
+            ">="
+          ]
+        },
+        {
+          "label": "Condición del denominador",
+          "expr": [
+            "difference",
+            "(-inf,inf)",
+            [
+              "finite",
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Dominio combinado",
+          "expr": [
+            "intersection",
+            [
+              "affine",
+              1,
+              3,
+              ">="
+            ],
+            [
+              "difference",
+              "(-inf,inf)",
+              [
+                "finite",
+                2
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "La raíz par admite cero; el denominador nunca admite cero. Se intersectan ambas condiciones.",
+        "La raíz par siempre exige radicando estrictamente positivo.",
+        "Se unen las condiciones en lugar de exigir ambas."
+      ],
+      "explanation": "El punto -3 está permitido, pero 2 queda excluido; D=[-3,2)∪(2,∞).",
+      "withdrawal": {
+        "prompt": "Sin recta: dominio de √(5−x)/(x+1).",
+        "expr": [
+          "intersection",
+          [
+            "affine",
+            -1,
+            5,
+            ">="
+          ],
+          [
+            "difference",
+            "(-inf,inf)",
+            [
+              "finite",
+              -1
+            ]
+          ]
+        ],
+        "feedback": "La raíz exige x≤5, y x=-1 se excluye aunque satisfaga esa condición."
+      },
+      "route": "/m6-f38"
+    },
+    {
+      "family": "F39",
+      "title": "Proyectar una gráfica completa",
+      "objective": "mm110-f39",
+      "anchor": {
+        "line": 19,
+        "text": "| F39 Lectura de gráfica: dominio, rango, imágenes, ceros y cortes | Coordenadas, intervalos, punto abierto/cerrado | Proyección horizontal/vertical con tramos y tabla accesible | Contrastar proyección de curva completa vs solo extremos; huecos y valores repetidos | Leer descripción exacta de segmentos y puntos, reconstruir conjuntos |"
+      },
+      "stimulus": "Una gráfica es el segmento que va de A=(-4,2), abierto, a B=(0,-2), cerrado, seguido del segmento de B a C=(3,1), cerrado. Construye dominio, rango e imágenes.",
+      "prediction": {
+        "prompt": "Predice la menor ordenada alcanzada.",
+        "expr": -2
+      },
+      "organizer": "Construcción funcional y contraste",
+      "visual": "function",
+      "rows": [
+        {
+          "label": "Dominio total",
+          "expr": [
+            "union",
+            "(-4,0]",
+            "[0,3]"
+          ]
+        },
+        {
+          "label": "Rango total",
+          "expr": [
+            "union",
+            "[-2,2)",
+            "[-2,1]"
+          ]
+        },
+        {
+          "label": "f(0)",
+          "expr": -2
+        },
+        {
+          "label": "Ceros (conjunto de abscisas)",
+          "expr": [
+            "finite",
+            -2,
+            2
+          ]
+        }
+      ],
+      "choices": [
+        "El dominio proyecta sobre x y el rango sobre y; un extremo abierto solo excluye un valor si ningún otro punto lo alcanza.",
+        "El rango es el intervalo de abscisas.",
+        "Un extremo abierto siempre se incluye al proyectar."
+      ],
+      "explanation": "Se alcanza y=-2, pero no y=2. Los dos segmentos cruzan el eje x en -2 y 2.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: segmento de (-2,-1) cerrado a (4,5) abierto. Escribe su rango.",
+        "expr": [
+          "interval",
+          "[-1,5)"
+        ],
+        "feedback": "Se proyecta sobre y; -1 está incluido y 5 no se alcanza."
+      },
+      "route": "/m6-f39"
+    },
+    {
+      "family": "F40",
+      "title": "Variación y tasa promedio",
+      "objective": "mm110-f40",
+      "anchor": {
+        "line": 20,
+        "text": "| F40 Variación: intervalos crecientes/decrecientes/constantes, extremos locales y absolutos, tasa promedio | Orden, pendiente, diferencia de salidas, máximo alcanzado | Secante entre dos puntos, barrido por tramos | Distinguir altura, pendiente, máximo no alcanzado, valor y lugar | Calcular tasa y justificar monotonía/extremos a partir de tramos exactos |"
+      },
+      "stimulus": "Una función lineal por tramos une A=(-3,4), B=(1,-4) y C=(5,2), todos incluidos.",
+      "prediction": {
+        "prompt": "Predice la tasa promedio de A a B.",
+        "expr": [
+          "/",
+          [
+            "-",
+            -4,
+            4
+          ],
+          [
+            "-",
+            1,
+            -3
+          ]
+        ]
+      },
+      "organizer": "Construcción funcional y contraste",
+      "visual": "function",
+      "rows": [
+        {
+          "label": "Tasa de A a B",
+          "expr": [
+            "/",
+            -8,
+            4
+          ]
+        },
+        {
+          "label": "Tasa de B a C",
+          "expr": [
+            "/",
+            6,
+            4
+          ]
+        },
+        {
+          "label": "Abscisa del mínimo absoluto",
+          "expr": 1
+        },
+        {
+          "label": "Valor mínimo absoluto",
+          "expr": -4
+        },
+        {
+          "label": "Intervalo donde decrece (interior)",
+          "expr": [
+            "interval",
+            "(-3,1)"
+          ]
+        },
+        {
+          "label": "Intervalo donde crece (interior)",
+          "expr": [
+            "interval",
+            "(1,5)"
+          ]
+        }
+      ],
+      "choices": [
+        "El signo de la tasa indica variación y la altura del vértice determina el valor extremo.",
+        "Una altura negativa implica que la función decrece.",
+        "El mínimo absoluto es la menor abscisa."
+      ],
+      "explanation": "La función baja hasta x=1 y después sube; su mínimo es -4 y ocurre en x=1.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: entre (-4,7) y (2,-2), calcula la tasa promedio.",
+        "expr": [
+          "/",
+          [
+            "-",
+            -2,
+            7
+          ],
+          [
+            "-",
+            2,
+            -4
+          ]
+        ],
+        "feedback": "La tasa es (-2−7)/(2−(-4))=-9/6=-3/2."
+      },
+      "route": "/m6-f40"
+    },
+    {
+      "family": "F41",
+      "title": "Valor absoluto, simetría y rango",
+      "objective": "mm110-f41",
+      "anchor": {
+        "line": 21,
+        "text": "| F41 Generatrices: reconocer identidad, constante, valor absoluto, cuadrática, cúbica, raíz y recíproca; paridad | Potencias, raíz, restricciones, simetría | Tarjetas de gráfica/fórmula/tabla coordinadas | Diferenciar simetría axial/origen y dominio no simétrico | Clasificar y deducir dominio/rango de plantillas delimitadas |"
+      },
+      "stimulus": "Para f(x)=|x|, construye puntos con entradas -3, -1, 0, 1, 3 y deduce su rango.",
+      "prediction": {
+        "prompt": "Predice f(-3).",
+        "expr": [
+          "abs",
+          -3
+        ]
+      },
+      "organizer": "Construcción funcional y contraste",
+      "visual": "function",
+      "rows": [
+        {
+          "label": "f(-3)",
+          "expr": [
+            "abs",
+            -3
+          ]
+        },
+        {
+          "label": "f(-1)",
+          "expr": [
+            "abs",
+            -1
+          ]
+        },
+        {
+          "label": "f(0)",
+          "expr": [
+            "abs",
+            0
+          ]
+        },
+        {
+          "label": "f(1)",
+          "expr": [
+            "abs",
+            1
+          ]
+        },
+        {
+          "label": "f(3)",
+          "expr": [
+            "abs",
+            3
+          ]
+        },
+        {
+          "label": "Rango de f",
+          "expr": [
+            "interval",
+            "[0,inf)"
+          ]
+        }
+      ],
+      "choices": [
+        "La función es par: f(-x)=f(x); su rango contiene solo valores no negativos.",
+        "Es impar porque algunas entradas son negativas.",
+        "El rango incluye todos los reales porque el dominio los incluye."
+      ],
+      "explanation": "La gráfica forma una V con vértice en el origen. Las entradas opuestas comparten imagen.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: para g(x)=x³, calcula g(-2)+g(2).",
+        "expr": [
+          "+",
+          [
+            "pow",
+            -2,
+            3
+          ],
+          [
+            "pow",
+            2,
+            3
+          ]
+        ],
+        "feedback": "La cúbica es impar: las imágenes de entradas opuestas tienen signos opuestos."
+      },
+      "route": "/m6-f41"
+    },
+    {
+      "family": "F42",
+      "title": "Escala horizontal inversa y traslación",
+      "objective": "mm110-f42",
+      "anchor": {
+        "line": 22,
+        "text": "| F42 Transformaciones: traducir puntos, dominio y rango en g(x)=a f(b(x-h))+k | Escalas, traslaciones, sustitución, signos | Desplazamiento y escala de una gráfica base | Contrastar f(x-h) con f(x)+h; escala horizontal inversa | Transformar pares y conjuntos por mapas afines con a,b no nulos |"
+      },
+      "stimulus": "La gráfica de f contiene P=(-4,2) y Q=(2,-1). Construye sus imágenes en g(x)=−2f(2(x−1))+3.",
+      "prediction": {
+        "prompt": "Predice la nueva abscisa de P.",
+        "expr": [
+          "+",
+          [
+            "/",
+            -4,
+            2
+          ],
+          1
+        ]
+      },
+      "organizer": "Construcción funcional y contraste",
+      "visual": "function",
+      "rows": [
+        {
+          "label": "Nueva x de P",
+          "expr": [
+            "+",
+            [
+              "/",
+              -4,
+              2
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Nueva y de P",
+          "expr": [
+            "+",
+            [
+              "*",
+              -2,
+              2
+            ],
+            3
+          ]
+        },
+        {
+          "label": "Nueva x de Q",
+          "expr": [
+            "+",
+            [
+              "/",
+              2,
+              2
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Nueva y de Q",
+          "expr": [
+            "+",
+            [
+              "*",
+              -2,
+              -1
+            ],
+            3
+          ]
+        }
+      ],
+      "choices": [
+        "La abscisa se transforma como x_original/2+1 y la ordenada como −2y_original+3.",
+        "Se multiplica la abscisa original por 2 y luego se suma 1.",
+        "Se resta 1 a la ordenada original sin cambiar la abscisa."
+      ],
+      "explanation": "Se iguala 2(x−1)=x_original. La escala horizontal es inversa a 2; el signo exterior refleja las alturas.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: si f contiene (6,-2), ¿qué abscisa corresponde en h(x)=f(3(x+2))−4?",
+        "expr": [
+          "-",
+          [
+            "/",
+            6,
+            3
+          ],
+          2
+        ],
+        "feedback": "3(x+2)=6; por tanto x=0. La traslación vertical no afecta x."
+      },
+      "route": "/m6-f42"
+    },
+    {
+      "family": "F43",
+      "title": "Elegir el tramo correcto en la frontera",
+      "objective": "mm110-f43",
+      "anchor": {
+        "line": 23,
+        "text": "| F43 Tramos y transferencia: seleccionar regla, leer umbrales y modelar dentro del dominio | Inecuaciones, F35 unidades, F36 unicidad, F38/F39 intervalos | Dos o tres tramos con control de umbral y puntos abiertos/cerrados | Reparar solapamiento, hueco o regla mal elegida; distinguir continuo/discreto | Tabla de condiciones, cálculo en frontera y modelo contextual inédito |"
+      },
+      "stimulus": "Una tarifa T(t) vale 12+2t para 0≤t<3 y 20+t para 3≤t≤6. Construye valores de ambos tramos y sus dominios.",
+      "prediction": {
+        "prompt": "Predice T(3).",
+        "expr": [
+          "+",
+          20,
+          3
+        ]
+      },
+      "organizer": "Construcción funcional y contraste",
+      "visual": "function",
+      "rows": [
+        {
+          "label": "T(0)",
+          "expr": 12
+        },
+        {
+          "label": "T(2)",
+          "expr": [
+            "+",
+            12,
+            [
+              "*",
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Valor límite del primer tramo en 3 (no incluido)",
+          "expr": [
+            "+",
+            12,
+            [
+              "*",
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "label": "T(3)",
+          "expr": [
+            "+",
+            20,
+            3
+          ]
+        },
+        {
+          "label": "T(6)",
+          "expr": [
+            "+",
+            20,
+            6
+          ]
+        },
+        {
+          "label": "Dominio primer tramo",
+          "expr": [
+            "interval",
+            "[0,3)"
+          ]
+        },
+        {
+          "label": "Dominio segundo tramo",
+          "expr": [
+            "interval",
+            "[3,6]"
+          ]
+        }
+      ],
+      "choices": [
+        "La condición del tramo decide la fórmula; en t=3 solo se aplica el segundo.",
+        "En la frontera se promedian las dos fórmulas.",
+        "El primer tramo también incluye 3 porque su fórmula puede evaluarse allí."
+      ],
+      "explanation": "En 3, el primer tramo tiene extremo abierto en 18 y el segundo cerrado en 23; la función presenta un salto.",
+      "withdrawal": {
+        "prompt": "Sin organizador: C(n)=5n para 0≤n<4 y C(n)=15+2n para 4≤n≤10. ¿C(4)?",
+        "expr": [
+          "+",
+          15,
+          [
+            "*",
+            2,
+            4
+          ]
+        ],
+        "feedback": "Solo la segunda condición incluye 4; 15+2·4=23, no 20."
+      },
+      "route": "/m6-f43"
     }
   ]
 }
