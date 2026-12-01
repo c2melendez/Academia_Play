@@ -8061,6 +8061,20 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f29-e-3"
+        },
+        {
+          "variant_id": "m5-f29-c2-edge-1-variant",
+          "family": "rational-location",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c2-edge-1"
+        },
+        {
+          "variant_id": "m5-f29-c2-edge-2-variant",
+          "family": "rational-location",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f29-c2-edge-2"
         }
       ],
       "mode_item_ids": {
@@ -8076,7 +8090,9 @@
           "m5-f29-c2-3",
           "m5-f29-c2-4",
           "m5-f29-t-1",
-          "m5-f29-t-2"
+          "m5-f29-t-2",
+          "m5-f29-c2-edge-1",
+          "m5-f29-c2-edge-2"
         ],
         "practice_tutor": [
           "m5-f29-a",
@@ -8241,6 +8257,20 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f30-e-3"
+        },
+        {
+          "variant_id": "m5-f30-c2-edge-1-variant",
+          "family": "coincident",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c2-edge-1"
+        },
+        {
+          "variant_id": "m5-f30-c2-edge-2-variant",
+          "family": "coincident",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c2-edge-2"
         }
       ],
       "mode_item_ids": {
@@ -8256,7 +8286,9 @@
           "m5-f30-c2-3",
           "m5-f30-c2-4",
           "m5-f30-t-1",
-          "m5-f30-t-2"
+          "m5-f30-t-2",
+          "m5-f30-c2-edge-1",
+          "m5-f30-c2-edge-2"
         ],
         "practice_tutor": [
           "m5-f30-a",
@@ -8418,6 +8450,20 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f31-e-3"
+        },
+        {
+          "variant_id": "m5-f31-c2-edge-1-variant",
+          "family": "coincident-mid-end",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c2-edge-1"
+        },
+        {
+          "variant_id": "m5-f31-c2-edge-2-variant",
+          "family": "coincident-mid-end",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f31-c2-edge-2"
         }
       ],
       "mode_item_ids": {
@@ -8433,7 +8479,9 @@
           "m5-f31-c2-3",
           "m5-f31-c2-4",
           "m5-f31-t-1",
-          "m5-f31-t-2"
+          "m5-f31-t-2",
+          "m5-f31-c2-edge-1",
+          "m5-f31-c2-edge-2"
         ],
         "practice_tutor": [
           "m5-f31-a",
@@ -8599,6 +8647,20 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f32-e-3"
+        },
+        {
+          "variant_id": "m5-f32-c2-edge-1-variant",
+          "family": "coincident",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c2-edge-1"
+        },
+        {
+          "variant_id": "m5-f32-c2-edge-2-variant",
+          "family": "coincident",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c2-edge-2"
         }
       ],
       "mode_item_ids": {
@@ -8614,7 +8676,9 @@
           "m5-f32-c2-3",
           "m5-f32-c2-4",
           "m5-f32-t-1",
-          "m5-f32-t-2"
+          "m5-f32-t-2",
+          "m5-f32-c2-edge-1",
+          "m5-f32-c2-edge-2"
         ],
         "practice_tutor": [
           "m5-f32-a",
@@ -8782,6 +8846,20 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f33-e-3"
+        },
+        {
+          "variant_id": "m5-f33-c2-edge-1-variant",
+          "family": "axis-line",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c2-edge-1"
+        },
+        {
+          "variant_id": "m5-f33-c2-edge-2-variant",
+          "family": "axis-line",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c2-edge-2"
         }
       ],
       "mode_item_ids": {
@@ -8797,7 +8875,9 @@
           "m5-f33-c2-3",
           "m5-f33-c2-4",
           "m5-f33-t-1",
-          "m5-f33-t-2"
+          "m5-f33-t-2",
+          "m5-f33-c2-edge-1",
+          "m5-f33-c2-edge-2"
         ],
         "practice_tutor": [
           "m5-f33-a",
@@ -8961,6 +9041,20 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m5-f34-e-3"
+        },
+        {
+          "variant_id": "m5-f34-c2-edge-1-variant",
+          "family": "parallel-distinction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c2-edge-1"
+        },
+        {
+          "variant_id": "m5-f34-c2-edge-2-variant",
+          "family": "parallel-distinction",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c2-edge-2"
         }
       ],
       "mode_item_ids": {
@@ -8976,7 +9070,9 @@
           "m5-f34-c2-3",
           "m5-f34-c2-4",
           "m5-f34-t-1",
-          "m5-f34-t-2"
+          "m5-f34-t-2",
+          "m5-f34-c2-edge-1",
+          "m5-f34-c2-edge-2"
         ],
         "practice_tutor": [
           "m5-f34-a",
@@ -9139,6 +9235,20 @@
           "representation": "VERBAL",
           "role": "EXAM",
           "item_id": "m5-f35-e-3"
+        },
+        {
+          "variant_id": "m5-f35-c2-edge-1-variant",
+          "family": "constant-model",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c2-edge-1"
+        },
+        {
+          "variant_id": "m5-f35-c2-edge-2-variant",
+          "family": "constant-model",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m5-f35-c2-edge-2"
         }
       ],
       "mode_item_ids": {
@@ -9154,7 +9264,9 @@
           "m5-f35-c2-3",
           "m5-f35-c2-4",
           "m5-f35-t-1",
-          "m5-f35-t-2"
+          "m5-f35-t-2",
+          "m5-f35-c2-edge-1",
+          "m5-f35-c2-edge-2"
         ],
         "practice_tutor": [
           "m5-f35-a",

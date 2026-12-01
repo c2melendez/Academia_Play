@@ -426,6 +426,64 @@ FIXTURES={
     "fuera"
   ]
 }
+FIXTURES.update({
+  "m5-f29-c2-edge-1": [
+    "-3/2,5/2",
+    "II"
+  ],
+  "m5-f29-c2-edge-2": [
+    "7/3,0",
+    "eje x"
+  ],
+  "m5-f30-c2-edge-1": [
+    "0,0,0",
+    "0"
+  ],
+  "m5-f30-c2-edge-2": [
+    "0,0,0",
+    "0"
+  ],
+  "m5-f31-c2-edge-1": [
+    "0,0",
+    "1/3,-2"
+  ],
+  "m5-f31-c2-edge-2": [
+    "-5,6",
+    "-5/2,3"
+  ],
+  "m5-f32-c2-edge-1": [
+    "0,0",
+    "indeterminada"
+  ],
+  "m5-f32-c2-edge-2": [
+    "0,0",
+    "indeterminada"
+  ],
+  "m5-f33-c2-edge-1": [
+    "0,4",
+    "1,0,7"
+  ],
+  "m5-f33-c2-edge-2": [
+    "7,0",
+    "0,1,-3"
+  ],
+  "m5-f34-c2-edge-1": [
+    "0,-50",
+    "coincidentes"
+  ],
+  "m5-f34-c2-edge-2": [
+    "0,-50",
+    "paralelas"
+  ],
+  "m5-f35-c2-edge-1": [
+    "0,18|1,8|min|L",
+    "18"
+  ],
+  "m5-f35-c2-edge-2": [
+    "0,7|2,6|h|km",
+    "fuera"
+  ]
+})
 def values(a):
     p,q=FIXTURES[a["id"]];i=ALL_INDEX[a["id"]]
     return p,q,a["choices"].index(i["choices"][i["correct_reason"]])
@@ -440,6 +498,16 @@ class CartesianOracle(unittest.TestCase):
                 self.assertTrue(result.get("accepted"),result)
                 self.assertFalse(assess(i["id"],q,1,p).get("accepted",False))
                 self.assertFalse(assess(i["id"],"garbage",0,p).get("accepted",False))
+    def test_subskills_have_independent_autonomous_variants(self):
+        for f,pool in POOLS.items():
+            groups={}
+            for i in pool:
+                if i["stage"] in ("C1","C2") and i["subskill"]:
+                    groups.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
+            self.assertEqual(len(groups),5,f)
+            self.assertTrue(all(len(v)>=2 for v in groups.values()),(f,groups))
+            self.assertEqual(sum(i["stage"]=="E" for i in pool),3)
+            self.assertEqual(len({(i["operation"],i["stimulus"]) for i in pool}),len(pool))
     def test_limits_and_exactness(self):
         cases=[
           ("distance","0,0|1,1","1,1,2","sqrt(2)","VERIFIED"),
