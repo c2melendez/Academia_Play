@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "263d772087e632b6f8254177c056d01d4117d01b",
-  "last_observed_at": "2026-12-01T08:48:59Z",
+  "repo_head_sha": "f799fe239cb6f36f374d5f7ef0df902d852b2ddc",
+  "last_observed_at": "2026-12-01T08:56:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -71,11 +71,13 @@
     "CI b5ed435: contract 46605271247 job 142496345358 571 OK, Chromium 46605271243 job 142496345347 54 OK, F27 axe 24 passes/1 incomplete color-contrast/0 violations; PG 46605271335 SUCCESS provider. Contract/browser logs inspected.",
     "CI 1901a61: contract 46608421474 job 142507060802 577 OK incl. 6 F28 oracle tests; browser 46608420855 and PG 46608420946 SUCCESS provider. Checkout equivalence not independently matched; no curricular certification.",
     "CI 3d64cba contract 46608943721 job 142508869431 FAIL: 579 tests, 17 errors due to test fixture generator selecting connective AND/OR instead of independently solved feasible sets. F28 bank models and all 15 sets manually reconciled. Replaced fixture with independently solved literals and explicit status assertion; new CI required.",
-    "CI 263d772: contracts 46609909278 job 142512142931 580 OK; Chromium 46609909204 job 142512142231 55 OK, F28 axe 25/0/0; PostgreSQL 46609909145 job 142512141966 5 OK. Logs inspected; no fresh checkout tree comparison or curricular certification."
+    "CI 263d772: contracts 46609909278 job 142512142931 580 OK; Chromium 46609909204 job 142512142231 55 OK, F28 axe 25/0/0; PostgreSQL 46609909145 job 142512141966 5 OK. Logs inspected; no fresh checkout tree comparison or curricular certification.",
+    "CI cbede8a: contract 46611233850 job 142516716446 582 OK (real prerequisite HTTP, M4 shared exposure/recovery and inconclusive tests); Chromium 46611233914 job 142516716736 56 OK, M3 cumulative regression OK and M4_EXAM_AXE 21/0/0; PostgreSQL 46611233767 job 142516715825 5 OK. Logs inspected; checkout tree not independently reconciled. No curricular certification or deploy.",
+    "STEM-08 pace.py main blob 568cc57c69fc9bde6cc2f46fb83de2edcf45af4d verified via git hash-object, executed on local byte-identical copy with empty authentic reviewed-window projection: MEASURE, members=[], pairs=[]; no accepted-ID or rate fabricated."
   ],
-  "next_action": "Verify M4 cumulative exam integration CI; repair failures without weakening gates. Seven families, one fresh E item per family, shared exposure, atomic reservation, deferred review, local resumption, no mastery promotion. 28 families and 541 variants unchanged, up to three balanced exams if no individual exposure. M5–M9 require exact approved design or proposal; macro accepted UNKNOWN. No production/Supabase.",
+  "next_action": "M4 cumulative integration cbede8a CI SUCCESS, 7-family exam; 28 families and 541 variants nominal manifest unchanged. M5 proposal f799fe2, F29–F35, pending explicit APROBAR_DISEÑO b50c85191d685307aa2383399d085fb4ec4c3da1a22d8b24f8ddd5e12af8d563. Do not implement M5 without approval. Verify proposal/checkpoint CI and reconcile curricular acceptance; independently address M1 coverage, manual WCAG contrast, source and other local gates. M6–M9 design/implementation pending, macro accepted and rate UNKNOWN. No production/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "263d772087e632b6f8254177c056d01d4117d01b"
+  "qa_ci_verified_sha": "cbede8ac809322219a8e83287c3a7f8b248c2cf0"
 }
