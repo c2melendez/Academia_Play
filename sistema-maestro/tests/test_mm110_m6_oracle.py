@@ -1,0 +1,78 @@
+"""M6 independent exact fixtures, full initial-bank consistency and fault injection."""
+import sys,unittest,subprocess
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from mm110_m6_assess import POOLS,ALL_INDEX,assess
+from mm110_function_checks import verify
+from mm110_polynomial_worker import verify_isolated
+
+# Independently stated boundary expectations, not loaded from bank.
+CASES=[
+("relation","1,2|1,5;2,5","vacio","si","VERIFIED"),
+("relation","1,2|1,5;1,6","1,2","no","VERIFIED"),
+("relation","1,2|1,5;1,6","1","no","REJECTED"),
+("relation_graph","[0,3]#[0,1]|1|0;[1,3]|0|1","ninguno","si","VERIFIED"),
+("relation_graph","[0,3]#[0,1)|1|0;(1,3]|0|1","cobertura","no","VERIFIED"),
+("relation_graph","[0,3]#[0,2]|1|0;[1,3]|0|1","conflicto","no","VERIFIED"),
+("vertical","3,0,1","3","si","REJECTED"),
+("evaluate","1,-3,2|-2","1,6,8","15","VERIFIED"),
+("shift_evaluate","1,0,1|-1|2","1","2","VERIFIED"),
+("preimage","[0,2]|0|4;(2,5]|1|2#4","[0,5]","[0,2]","VERIFIED"),
+("restricted_domain","1|2|-2|R","[-2,inf)","(-2,inf)","VERIFIED"),
+("restricted_domain","1|2|-2|R","[-2,inf)","[-2,inf)","REJECTED"),
+("restricted_domain","0|-1|2|R","vacio","vacio","VERIFIED"),
+("discrete_domain","1|0|1|-1,0,1,2","0,1,2","0,2","VERIFIED"),
+("projection","(0,3]|0|2","(0,3]","[2,2]","VERIFIED"),
+("projection","(0,2)|1|0;[3,3]|0|2","(0,2) union [3,3]","(0,2]","VERIFIED"),
+("graph_read","[0,2)|0|0;[2,3]|1|0#0","[0,2)","0","VERIFIED"),
+("rate","[0,4]|1|0#1,1","0,0","0","INCONCLUSIVE"),
+("extrema","[0,3)|2|1","[0,0];vacio","1;ninguno","VERIFIED"),
+("extrema","[0,3)|2|1","[0,0];[3,3]","1;7","REJECTED"),
+("local_extremum","[-1,0)|1|0;[0,1]|0|2#0","2","maximo","VERIFIED"),
+("local_extremum","[-1,-1]|0|9;[0,1]|1|0#-1","9","ambos","VERIFIED"),
+("variation_segments","[0,1)|0|3;[1,2]|-1|2","[0,1);[1,2]","constante;decreciente","VERIFIED"),
+("generator_match","1/x","(-inf,0) union (0,inf);(-inf,0) union (0,inf)","reciproca|impar","VERIFIED"),
+("generator","raiz","[0,inf);[0,inf)","par","REJECTED"),
+("generator_restricted","cuadratica#(-2,1]","(-2,1];[0,4)","ninguna","VERIFIED"),
+("generator_restricted","cubica#[-2,2]","[-2,2];[-8,8]","impar","VERIFIED"),
+("transform_point","-2,2,1,5,4,3","3","3,-1","VERIFIED"),
+("transform_sets","-1,-2,1,3#(0,4]#[-2,1)","[-1,1)","(2,5]","VERIFIED"),
+("transform_point","1,0,0,0,1,2","1","1,2","INCONCLUSIVE"),
+("piecewise","[0,2]|0|4;(2,5]|3|-2#2#min#L","[0,5]|min|L","4","VERIFIED"),
+("piecewise","[0,2]|0|4;(2,5]|3|-2#2#min#L","[0,5]|h|L","4","REJECTED"),
+("piecewise","[0,2]|0|4;[2,5]|3|-1#2#min#L","[0,5]|min|L","4","INCONCLUSIVE"),
+("discrete_piecewise","[0,4]|2|0#0,2,4#1#piezas#L","0,2,4|piezas|L","fuera","VERIFIED"),
+("relation","1|1,2","1"*257,"si","INCONCLUSIVE"),
+("evaluate","1,2|3","invalid","7","REJECTED"),
+]
+class FunctionOracle(unittest.TestCase):
+    def test_independent_cases(self):
+        for op,stim,p,z,wanted in CASES:
+            with self.subTest(op=op,stim=stim,p=p):
+                self.assertEqual(verify(op,stim,p,z).status,wanted)
+                self.assertEqual(verify_isolated("function",op,stim,p,z).status,wanted)
+    def test_bank_review_keys_against_independent_oracle(self):
+        # Stored keys are review data, not oracle input beyond submitted answers.
+        self.assertEqual(len(POOLS),8)
+        self.assertEqual(len(ALL_INDEX),120)
+        for f,pool in POOLS.items():
+            skills={}
+            for i in pool:
+                p,z=i["expected"]
+                with self.subTest(id=i["id"]):
+                    v=assess(i["id"],z,0,p)
+                    self.assertTrue(v.get("accepted"),v)
+                    self.assertFalse(assess(i["id"],z,1,p).get("accepted",False))
+                    self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
+                if i["subskill"]:
+                    skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
+            self.assertTrue(all(len(s)>=2 for s in skills.values()))
+            self.assertEqual(3,sum(i["stage"]=="E" for i in pool))
+            self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
+    def test_timeout_and_invalid_worker(self):
+        with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):
+            self.assertEqual("INCONCLUSIVE",verify_isolated("function","relation","1|1,2","vacio","si").status)
+            self.assertEqual({"status":"RETRY"},assess("m6-f36-a-1","si",0,"vacio"))
+        with patch("mm110_polynomial_worker.subprocess.run",return_value=subprocess.CompletedProcess([],0,'["VERIFIED","BOGUS"]','')):
+            self.assertEqual("INCONCLUSIVE",verify_isolated("function","relation","1|1,2","vacio","si").status)
