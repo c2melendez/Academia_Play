@@ -1,0 +1,1232 @@
+{
+  "schema": "1",
+  "scope": "ADVISORY_PRE_ROUTE_ONLY",
+  "groups": [
+    {
+      "id": "F02",
+      "objective": "mm110-f02",
+      "design_anchor": {
+        "line": 13,
+        "text": "| F02 Estructura | Potencias enteras no negativas; identificar coeficiente | Tarjetas de términos y tabla exponente-coeficiente | Clasificar, reducir antes de determinar grado, distinguir polinomio cero de constante no nula | Inferir grado tras cancelación en un modelo |"
+      },
+      "components": [
+        {
+          "id": "exponent",
+          "title": "Exponentes enteros no negativos",
+          "items": [
+            {
+              "id": "probe-f02-exponent-1",
+              "prompt": "¿Puede x^0 ser un término de un polinomio? Responde sí o no.",
+              "operation": "nonnegative",
+              "args": [
+                0
+              ],
+              "choices": [
+                "El exponente de cada término debe ser un entero no negativo.",
+                "Los exponentes negativos siempre son válidos.",
+                "El coeficiente determina si el exponente es válido."
+              ],
+              "feedback": "En un polinomio los exponentes de la variable son enteros no negativos; x^0 representa el término constante."
+            },
+            {
+              "id": "probe-f02-exponent-2",
+              "prompt": "¿Puede x^(-3) ser un término de un polinomio? Responde sí o no.",
+              "operation": "nonnegative",
+              "args": [
+                -3
+              ],
+              "choices": [
+                "El exponente de cada término debe ser un entero no negativo.",
+                "Los exponentes negativos siempre son válidos.",
+                "El coeficiente determina si el exponente es válido."
+              ],
+              "feedback": "En un polinomio los exponentes de la variable son enteros no negativos; x^0 representa el término constante."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "objective": "mm110-f04",
+      "design_anchor": {
+        "line": 15,
+        "text": "| F04 Multiplicación | Distributividad F01 y ley de exponentes | Cuadrícula de productos parciales, tabla accesible | Monomio por polinomio, binomios, polinomios con signos y fracciones | Modelo de área con lados polinómicos y restricciones físicas explícitas |"
+      },
+      "components": [
+        {
+          "id": "product",
+          "title": "Producto de potencias de igual base",
+          "items": [
+            {
+              "id": "probe-f04-product-1",
+              "prompt": "Completa x^4·x^3 = x^n. Escribe n.",
+              "operation": "add",
+              "args": [
+                4,
+                3
+              ],
+              "choices": [
+                "Para una misma base, se suman los exponentes.",
+                "Se multiplican los exponentes.",
+                "Se resta el menor exponente."
+              ],
+              "feedback": "Multiplicar potencias de igual base suma el número de factores de esa base."
+            },
+            {
+              "id": "probe-f04-product-2",
+              "prompt": "Completa a^2·a^5 = a^n. Escribe n.",
+              "operation": "add",
+              "args": [
+                2,
+                5
+              ],
+              "choices": [
+                "Para una misma base, se suman los exponentes.",
+                "Se multiplican los exponentes.",
+                "Se resta el menor exponente."
+              ],
+              "feedback": "Multiplicar potencias de igual base suma el número de factores de esa base."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "objective": "mm110-f07",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F07 División | Operaciones F03/F04, divisor no nulo | Tabla de división larga y sintética con pasos escritos | Cociente y residuo, divisor lineal, teorema del residuo y factor | Reconstruir dividendo y detectar residuo incompatible |"
+      },
+      "components": [
+        {
+          "id": "divisor",
+          "title": "Divisor distinto de cero",
+          "items": [
+            {
+              "id": "probe-f07-divisor-1",
+              "prompt": "¿Está permitida la división de un polinomio por el polinomio cero? Sí o no.",
+              "operation": "nonzero",
+              "args": [
+                0
+              ],
+              "choices": [
+                "El divisor debe ser distinto de cero.",
+                "El divisor debe ser positivo.",
+                "El divisor debe tener una variable."
+              ],
+              "feedback": "Un polinomio no nulo, incluso constante negativo, puede ser divisor; el polinomio cero no."
+            },
+            {
+              "id": "probe-f07-divisor-2",
+              "prompt": "¿Es admisible el divisor constante -4? Sí o no.",
+              "operation": "nonzero",
+              "args": [
+                -4
+              ],
+              "choices": [
+                "El divisor debe ser distinto de cero.",
+                "El divisor debe ser positivo.",
+                "El divisor debe tener una variable."
+              ],
+              "feedback": "Un polinomio no nulo, incluso constante negativo, puede ser divisor; el polinomio cero no."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "objective": "mm110-f08",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F08 Dominio racional | Dividir por cero y raíces de factores | Recta con puntos excluidos y tabla textual | Determinar dominio original; distinguir identidad formal de igualdad de funciones | Detectar un punto perdido al simplificar un modelo |"
+      },
+      "components": [
+        {
+          "id": "zero",
+          "title": "División por cero",
+          "items": [
+            {
+              "id": "probe-f08-zero-1",
+              "prompt": "¿Está definido 7/(3-3) en los reales? Sí o no.",
+              "operation": "nonzero",
+              "args": [
+                0
+              ],
+              "choices": [
+                "Lo que debe ser distinto de cero es el denominador.",
+                "Un numerador cero nunca se permite.",
+                "Una fracción con signo negativo no está definida."
+              ],
+              "feedback": "Cero dividido por un número no nulo es cero; dividir por cero no está definido."
+            },
+            {
+              "id": "probe-f08-zero-2",
+              "prompt": "¿Está definido 0/(-5) en los reales? Sí o no.",
+              "operation": "nonzero",
+              "args": [
+                -5
+              ],
+              "choices": [
+                "Lo que debe ser distinto de cero es el denominador.",
+                "Un numerador cero nunca se permite.",
+                "Una fracción con signo negativo no está definida."
+              ],
+              "feedback": "Cero dividido por un número no nulo es cero; dividir por cero no está definido."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "objective": "mm110-f09",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F09 Reducción, producto y cociente | Factorización F06 y reciprocidad | Fichas de factores numerador/denominador, no cancelación de términos | Factorizar y cancelar factores no nulos, multiplicar y dividir; conservar exclusiones y ceros del divisor | Comparar dos expresiones simplificadas que difieren en dominio |"
+      },
+      "components": [
+        {
+          "id": "reciprocal",
+          "title": "Reciprocidad",
+          "items": [
+            {
+              "id": "probe-f09-reciprocal-1",
+              "prompt": "Escribe el recíproco de -3/5.",
+              "operation": "reciprocal",
+              "args": [
+                -3,
+                5
+              ],
+              "choices": [
+                "El producto de un número no nulo y su recíproco es 1.",
+                "Se cambia únicamente el signo.",
+                "Se conserva el numerador y se duplica el denominador."
+              ],
+              "feedback": "Para invertir una fracción no nula, intercambia numerador y denominador, conservando el signo."
+            },
+            {
+              "id": "probe-f09-reciprocal-2",
+              "prompt": "Escribe el recíproco de 7/2.",
+              "operation": "reciprocal",
+              "args": [
+                7,
+                2
+              ],
+              "choices": [
+                "El producto de un número no nulo y su recíproco es 1.",
+                "Se cambia únicamente el signo.",
+                "Se conserva el numerador y se duplica el denominador."
+              ],
+              "feedback": "Para invertir una fracción no nula, intercambia numerador y denominador, conservando el signo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "objective": "mm110-f12",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F12 Exponentes racionales y radicales | Potencias, paridad, valor absoluto y raíz principal | Tabla radicando/índice/signo, recta real | Convertir potencias y radicales; extraer factores, radicales semejantes; identificar casos no reales y restricciones | Refutar una simplificación incorrecta para x negativo |"
+      },
+      "components": [
+        {
+          "id": "power",
+          "title": "Potencia entera",
+          "items": [
+            {
+              "id": "probe-f12-power-1",
+              "prompt": "Calcula (-2)^3.",
+              "operation": "power",
+              "args": [
+                -2,
+                3
+              ],
+              "choices": [
+                "La potencia multiplica la base completa por sí misma.",
+                "Se multiplica la base por el exponente.",
+                "Una base negativa siempre produce resultado negativo."
+              ],
+              "feedback": "Los paréntesis incluyen el signo de la base; la paridad del exponente determina el signo."
+            },
+            {
+              "id": "probe-f12-power-2",
+              "prompt": "Calcula (-3)^2.",
+              "operation": "power",
+              "args": [
+                -3,
+                2
+              ],
+              "choices": [
+                "La potencia multiplica la base completa por sí misma.",
+                "Se multiplica la base por el exponente.",
+                "Una base negativa siempre produce resultado negativo."
+              ],
+              "feedback": "Los paréntesis incluyen el signo de la base; la paridad del exponente determina el signo."
+            }
+          ]
+        },
+        {
+          "id": "parity",
+          "title": "Paridad de índice y raíz real",
+          "items": [
+            {
+              "id": "probe-f12-parity-1",
+              "prompt": "¿Existe raíz real cuarta de -16? Sí o no.",
+              "operation": "realroot",
+              "args": [
+                -16,
+                4
+              ],
+              "choices": [
+                "Los índices pares requieren radicando no negativo; los impares admiten negativos.",
+                "Toda raíz de un negativo es no real.",
+                "Todo índice admite radicandos negativos."
+              ],
+              "feedback": "Una potencia par real no puede ser negativa; una potencia impar puede serlo."
+            },
+            {
+              "id": "probe-f12-parity-2",
+              "prompt": "¿Existe raíz real cúbica de -27? Sí o no.",
+              "operation": "realroot",
+              "args": [
+                -27,
+                3
+              ],
+              "choices": [
+                "Los índices pares requieren radicando no negativo; los impares admiten negativos.",
+                "Toda raíz de un negativo es no real.",
+                "Todo índice admite radicandos negativos."
+              ],
+              "feedback": "Una potencia par real no puede ser negativa; una potencia impar puede serlo."
+            }
+          ]
+        },
+        {
+          "id": "absolute",
+          "title": "Valor absoluto",
+          "items": [
+            {
+              "id": "probe-f12-absolute-1",
+              "prompt": "Calcula |-8|.",
+              "operation": "abs",
+              "args": [
+                -8
+              ],
+              "choices": [
+                "El valor absoluto mide distancia al cero.",
+                "Se conserva siempre el signo del argumento.",
+                "Se cambia siempre el signo del argumento."
+              ],
+              "feedback": "El valor absoluto es la magnitud no negativa del número."
+            },
+            {
+              "id": "probe-f12-absolute-2",
+              "prompt": "Calcula |3-10|.",
+              "operation": "abs",
+              "args": [
+                -7
+              ],
+              "choices": [
+                "El valor absoluto mide distancia al cero.",
+                "Se conserva siempre el signo del argumento.",
+                "Se cambia siempre el signo del argumento."
+              ],
+              "feedback": "El valor absoluto es la magnitud no negativa del número."
+            }
+          ]
+        },
+        {
+          "id": "principal",
+          "title": "Raíz cuadrada principal",
+          "items": [
+            {
+              "id": "probe-f12-principal-1",
+              "prompt": "Calcula la raíz cuadrada principal de 49.",
+              "operation": "sqrt",
+              "args": [
+                49
+              ],
+              "choices": [
+                "La raíz cuadrada principal es no negativa.",
+                "La raíz principal siempre tiene dos resultados.",
+                "La raíz principal de un cuadrado conserva el signo original."
+              ],
+              "feedback": "La raíz principal de x² es |x|, no necesariamente x."
+            },
+            {
+              "id": "probe-f12-principal-2",
+              "prompt": "Calcula la raíz cuadrada principal de (-9)^2.",
+              "operation": "sqrt",
+              "args": [
+                81
+              ],
+              "choices": [
+                "La raíz cuadrada principal es no negativa.",
+                "La raíz principal siempre tiene dos resultados.",
+                "La raíz principal de un cuadrado conserva el signo original."
+              ],
+              "feedback": "La raíz principal de x² es |x|, no necesariamente x."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "objective": "mm110-f14",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F14 Ecuaciones lineales y equivalencia | F01/F03; igualdad y operaciones reversibles | Balanza algebraica con ambos miembros | Detectar división nula y distinguir identidad, contradicción y solución única | Resolver y verificar ambos miembros |"
+      },
+      "components": [
+        {
+          "id": "reversible",
+          "title": "Operación reversible sobre igualdad",
+          "items": [
+            {
+              "id": "probe-f14-reversible-1",
+              "prompt": "¿Multiplicar ambos miembros de una ecuación por 0 conserva exactamente sus soluciones? Sí o no.",
+              "operation": "nonzero",
+              "args": [
+                0
+              ],
+              "choices": [
+                "Multiplicar por una constante no nula tiene operación inversa.",
+                "Toda multiplicación es reversible.",
+                "Solo las constantes positivas son reversibles."
+              ],
+              "feedback": "Multiplicar por cero pierde información; multiplicar por una constante no nula puede deshacerse dividiendo por ella."
+            },
+            {
+              "id": "probe-f14-reversible-2",
+              "prompt": "¿Multiplicar ambos miembros por -3 conserva exactamente sus soluciones? Sí o no.",
+              "operation": "nonzero",
+              "args": [
+                -3
+              ],
+              "choices": [
+                "Multiplicar por una constante no nula tiene operación inversa.",
+                "Toda multiplicación es reversible.",
+                "Solo las constantes positivas son reversibles."
+              ],
+              "feedback": "Multiplicar por cero pierde información; multiplicar por una constante no nula puede deshacerse dividiendo por ella."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "objective": "mm110-f15",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F15 Cuadráticas por factorización y raíz | F05/F06/F12; producto cero y dos signos | Tarjetas de factores y recta de raíces | Comparar extracción de raíz con pérdida del signo negativo | Resolver por factorización o extracción y sustituir |"
+      },
+      "components": [
+        {
+          "id": "zero-product",
+          "title": "Producto cero",
+          "items": [
+            {
+              "id": "probe-f15-zero-product-1",
+              "prompt": "Si 4·b=0, calcula b.",
+              "operation": "zero_product",
+              "args": [
+                4
+              ],
+              "choices": [
+                "Un producto cero con un factor no nulo obliga a que el otro sea cero.",
+                "Ambos factores deben ser cero.",
+                "Un factor negativo obliga a un resultado negativo."
+              ],
+              "feedback": "En los reales, ab=0 implica a=0 o b=0; si uno no es cero, el otro sí."
+            },
+            {
+              "id": "probe-f15-zero-product-2",
+              "prompt": "Si (-7)·c=0, calcula c.",
+              "operation": "zero_product",
+              "args": [
+                -7
+              ],
+              "choices": [
+                "Un producto cero con un factor no nulo obliga a que el otro sea cero.",
+                "Ambos factores deben ser cero.",
+                "Un factor negativo obliga a un resultado negativo."
+              ],
+              "feedback": "En los reales, ab=0 implica a=0 o b=0; si uno no es cero, el otro sí."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F20",
+      "objective": "mm110-f20",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F20 Ecuaciones de valor absoluto | F12; distancia no negativa | Recta de distancias al centro | Refutar rama omitida o distancia negativa | Resolver dos ramas, caso cero y caso imposible |"
+      },
+      "components": [
+        {
+          "id": "distance",
+          "title": "Distancia no negativa",
+          "items": [
+            {
+              "id": "probe-f20-distance-1",
+              "prompt": "Calcula la distancia entre -3 y 4 en la recta.",
+              "operation": "distance",
+              "args": [
+                -3,
+                4
+              ],
+              "choices": [
+                "La distancia es el valor absoluto de la diferencia.",
+                "La distancia es la diferencia con su signo.",
+                "La distancia es siempre estrictamente positiva."
+              ],
+              "feedback": "La distancia entre a y b es |a-b| y vale cero si coinciden."
+            },
+            {
+              "id": "probe-f20-distance-2",
+              "prompt": "Calcula la distancia entre 6 y 6.",
+              "operation": "distance",
+              "args": [
+                6,
+                6
+              ],
+              "choices": [
+                "La distancia es el valor absoluto de la diferencia.",
+                "La distancia es la diferencia con su signo.",
+                "La distancia es siempre estrictamente positiva."
+              ],
+              "feedback": "La distancia entre a y b es |a-b| y vale cero si coinciden."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F22",
+      "objective": "mm110-f22",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F22 Orden, intervalos y conjuntos | F01/F20; punto, extremo, unión e intersección | Recta con puntos abiertos/cerrados y dos intervalos | Detectar extremo mal incluido o unir en vez de intersectar | Traducir notaciones y calcular conjuntos |"
+      },
+      "components": [
+        {
+          "id": "endpoint",
+          "title": "Inclusión de extremos",
+          "items": [
+            {
+              "id": "probe-f22-endpoint-1",
+              "prompt": "¿Pertenece 2 al intervalo (2,5]? Sí o no.",
+              "operation": "interval",
+              "args": [
+                2,
+                2,
+                5,
+                false,
+                true
+              ],
+              "choices": [
+                "El corchete incluye el extremo y el paréntesis lo excluye.",
+                "Ambos símbolos incluyen el extremo.",
+                "Solo se incluye el extremo derecho."
+              ],
+              "feedback": "Comprueba el valor y si el extremo correspondiente está abierto o cerrado."
+            },
+            {
+              "id": "probe-f22-endpoint-2",
+              "prompt": "¿Pertenece -1 al intervalo [-1,3)? Sí o no.",
+              "operation": "interval",
+              "args": [
+                -1,
+                -1,
+                3,
+                true,
+                false
+              ],
+              "choices": [
+                "El corchete incluye el extremo y el paréntesis lo excluye.",
+                "Ambos símbolos incluyen el extremo.",
+                "Solo se incluye el extremo derecho."
+              ],
+              "feedback": "Comprueba el valor y si el extremo correspondiente está abierto o cerrado."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F25",
+      "objective": "mm110-f25",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F25 Polinómicas y análisis de signos | F15/F18; ceros, paridad de multiplicidades | Tabla de signos por factores y regiones | Refutar regla de producto cero aplicada a desigualdad | Factorizar, ordenar ceros, deducir signos y extremos |"
+      },
+      "components": [
+        {
+          "id": "sign",
+          "title": "Signo a ambos lados de una raíz",
+          "items": [
+            {
+              "id": "probe-f25-sign-1",
+              "prompt": "¿Cambia de signo (x-2)^4 al pasar por x=2? Sí o no.",
+              "operation": "signchange",
+              "args": [
+                4
+              ],
+              "choices": [
+                "Un factor de multiplicidad impar cambia de signo; uno par no.",
+                "Toda raíz cambia de signo.",
+                "Ninguna raíz cambia de signo."
+              ],
+              "feedback": "A ambos lados de la raíz, una potencia par es positiva y una impar conserva el signo del factor."
+            },
+            {
+              "id": "probe-f25-sign-2",
+              "prompt": "¿Cambia de signo (x+1)^3 al pasar por x=-1? Sí o no.",
+              "operation": "signchange",
+              "args": [
+                3
+              ],
+              "choices": [
+                "Un factor de multiplicidad impar cambia de signo; uno par no.",
+                "Toda raíz cambia de signo.",
+                "Ninguna raíz cambia de signo."
+              ],
+              "feedback": "A ambos lados de la raíz, una potencia par es positiva y una impar conserva el signo del factor."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F29",
+      "objective": "mm110-f29",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F29 Coordenadas y pertenencia: localizar y leer pares, distinguir ejes y cuadrantes, comprobar pertenencia y reflexión puntual | Recta numérica, signo, par ordenado, dos desplazamientos | Cuadrícula accesible con dos controles independientes y tabla de coordenadas | Detectar intercambio x/y, confusión de signo y punto sobre eje | Clasificar pares, aplicar reflexión y sustituir en una relación dada |"
+      },
+      "components": [
+        {
+          "id": "coordinates",
+          "title": "Par ordenado y desplazamientos",
+          "items": [
+            {
+              "id": "probe-f29-coordinates-1",
+              "prompt": "Desde el origen avanzas 4 a la izquierda y 3 arriba. Escribe la coordenada x.",
+              "operation": "coord",
+              "args": [
+                -4,
+                3,
+                0
+              ],
+              "choices": [
+                "La primera coordenada es horizontal; la segunda vertical.",
+                "La primera coordenada siempre es vertical.",
+                "Las coordenadas son distancias sin signo."
+              ],
+              "feedback": "Izquierda y abajo representan desplazamientos negativos; el orden es (x,y)."
+            },
+            {
+              "id": "probe-f29-coordinates-2",
+              "prompt": "Desde el origen avanzas 2 a la derecha y 5 abajo. Escribe la coordenada y.",
+              "operation": "coord",
+              "args": [
+                2,
+                -5,
+                1
+              ],
+              "choices": [
+                "La primera coordenada es horizontal; la segunda vertical.",
+                "La primera coordenada siempre es vertical.",
+                "Las coordenadas son distancias sin signo."
+              ],
+              "feedback": "Izquierda y abajo representan desplazamientos negativos; el orden es (x,y)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F30",
+      "objective": "mm110-f30",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F30 Distancia: deducir y calcular la longitud exacta entre dos puntos | Desplazamientos, Pitágoras, raíz principal | Triángulo de desplazamientos con catetos y distancia | Comparar distancia euclidiana con recorrido horizontal más vertical | Calcular diferencias, suma de cuadrados y raíz exacta |"
+      },
+      "components": [
+        {
+          "id": "pythagoras",
+          "title": "Teorema de Pitágoras",
+          "items": [
+            {
+              "id": "probe-f30-pythagoras-1",
+              "prompt": "Un triángulo rectángulo tiene catetos 3 y 4. Calcula la hipotenusa.",
+              "operation": "hypotenuse",
+              "args": [
+                3,
+                4
+              ],
+              "choices": [
+                "El cuadrado de la hipotenusa es la suma de los cuadrados de los catetos.",
+                "La hipotenusa es la suma de los catetos.",
+                "La hipotenusa es la diferencia de los catetos."
+              ],
+              "feedback": "Para los catetos a,b, la hipotenusa positiva es √(a²+b²)."
+            },
+            {
+              "id": "probe-f30-pythagoras-2",
+              "prompt": "Un triángulo rectángulo tiene catetos 5 y 12. Calcula la hipotenusa.",
+              "operation": "hypotenuse",
+              "args": [
+                5,
+                12
+              ],
+              "choices": [
+                "El cuadrado de la hipotenusa es la suma de los cuadrados de los catetos.",
+                "La hipotenusa es la suma de los catetos.",
+                "La hipotenusa es la diferencia de los catetos."
+              ],
+              "feedback": "Para los catetos a,b, la hipotenusa positiva es √(a²+b²)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F31",
+      "objective": "mm110-f31",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F31 Punto medio: hallar centro de segmento y reconstruir extremo desconocido | Promedio, fracciones, simetría central | Segmento y centro con coordenadas vinculadas | Distinguir promediar de dividir una sola coordenada | Resolver promedio por componente y verificar equidistancia colineal |"
+      },
+      "components": [
+        {
+          "id": "mean",
+          "title": "Promedio de dos valores",
+          "items": [
+            {
+              "id": "probe-f31-mean-1",
+              "prompt": "Calcula el promedio de -3 y 8.",
+              "operation": "mean",
+              "args": [
+                -3,
+                8
+              ],
+              "choices": [
+                "Se suman ambos valores y se divide entre dos.",
+                "Se divide solo el segundo valor entre dos.",
+                "Se resta el menor al mayor."
+              ],
+              "feedback": "El promedio de a y b es (a+b)/2."
+            },
+            {
+              "id": "probe-f31-mean-2",
+              "prompt": "Calcula el promedio de 1/2 y 5/2.",
+              "operation": "mean",
+              "args": [
+                "1/2",
+                "5/2"
+              ],
+              "choices": [
+                "Se suman ambos valores y se divide entre dos.",
+                "Se divide solo el segundo valor entre dos.",
+                "Se resta el menor al mayor."
+              ],
+              "feedback": "El promedio de a y b es (a+b)/2."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F32",
+      "objective": "mm110-f32",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F32 Pendiente: calcular razón, interpretar signo, horizontal, vertical e inversión del orden de puntos | Razón, cambio firmado, división no nula | Dos puntos móviles, tabla delta x/delta y y razón | Diferenciar razón, ángulo y altura; reparar inversión parcial del orden | Calcular razón y clasificar desde dos puntos |"
+      },
+      "components": [
+        {
+          "id": "ratio",
+          "title": "Razón de cambios firmados",
+          "items": [
+            {
+              "id": "probe-f32-ratio-1",
+              "prompt": "Calcula la razón Δy/Δx si Δy=-6 y Δx=4.",
+              "operation": "divide",
+              "args": [
+                -6,
+                4
+              ],
+              "choices": [
+                "Se divide el cambio vertical entre el horizontal, conservando signos.",
+                "Se invierte el orden de la razón.",
+                "Se ignoran ambos signos."
+              ],
+              "feedback": "La razón indicada es Δy/Δx y requiere Δx distinto de cero."
+            },
+            {
+              "id": "probe-f32-ratio-2",
+              "prompt": "Calcula Δy/Δx si Δy=3 y Δx=-2.",
+              "operation": "divide",
+              "args": [
+                3,
+                -2
+              ],
+              "choices": [
+                "Se divide el cambio vertical entre el horizontal, conservando signos.",
+                "Se invierte el orden de la razón.",
+                "Se ignoran ambos signos."
+              ],
+              "feedback": "La razón indicada es Δy/Δx y requiere Δx distinto de cero."
+            }
+          ]
+        },
+        {
+          "id": "nonzero",
+          "title": "Denominador de la razón",
+          "items": [
+            {
+              "id": "probe-f32-nonzero-1",
+              "prompt": "¿Está definida la razón 8/0? Sí o no.",
+              "operation": "nonzero",
+              "args": [
+                0
+              ],
+              "choices": [
+                "Solo un denominador cero impide la división.",
+                "El numerador debe ser distinto de cero.",
+                "Ambos números deben ser positivos."
+              ],
+              "feedback": "Con denominador no nulo, la razón puede ser cero o tener cualquier signo."
+            },
+            {
+              "id": "probe-f32-nonzero-2",
+              "prompt": "¿Está definida la razón 0/6? Sí o no.",
+              "operation": "nonzero",
+              "args": [
+                6
+              ],
+              "choices": [
+                "Solo un denominador cero impide la división.",
+                "El numerador debe ser distinto de cero.",
+                "Ambos números deben ser positivos."
+              ],
+              "feedback": "Con denominador no nulo, la razón puede ser cero o tener cualquier signo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F34",
+      "objective": "mm110-f34",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F34 Relaciones entre rectas: distinguir coincidentes, paralelas distintas, perpendiculares y otras secantes; construir una recta pedida | Vectores normales, proporcionalidad, producto escalar | Par de rectas con tabla de normales y relación | Refutar pendiente igual como prueba de paralelismo distinto, incluir ejes | Determinantes, producto escalar, proporcionalidad y punto dado |"
+      },
+      "components": [
+        {
+          "id": "proportional",
+          "title": "Proporcionalidad de vectores",
+          "items": [
+            {
+              "id": "probe-f34-proportional-1",
+              "prompt": "¿Son proporcionales los vectores (2,3) y (4,6)? Sí o no.",
+              "operation": "proportional",
+              "args": [
+                2,
+                3,
+                4,
+                6
+              ],
+              "choices": [
+                "Debe existir un mismo factor de escala para ambas componentes.",
+                "Basta que las primeras componentes sean positivas.",
+                "Basta que las sumas de las componentes sean diferentes."
+              ],
+              "feedback": "Para estos vectores no nulos, comprueba ad-bc=0; ambas componentes deben escalar por el mismo factor."
+            },
+            {
+              "id": "probe-f34-proportional-2",
+              "prompt": "¿Son proporcionales los vectores (1,2) y (3,5)? Sí o no.",
+              "operation": "proportional",
+              "args": [
+                1,
+                2,
+                3,
+                5
+              ],
+              "choices": [
+                "Debe existir un mismo factor de escala para ambas componentes.",
+                "Basta que las primeras componentes sean positivas.",
+                "Basta que las sumas de las componentes sean diferentes."
+              ],
+              "feedback": "Para estos vectores no nulos, comprueba ad-bc=0; ambas componentes deben escalar por el mismo factor."
+            }
+          ]
+        },
+        {
+          "id": "dot",
+          "title": "Producto escalar",
+          "items": [
+            {
+              "id": "probe-f34-dot-1",
+              "prompt": "Calcula (2,3)·(3,-2).",
+              "operation": "dot",
+              "args": [
+                2,
+                3,
+                3,
+                -2
+              ],
+              "choices": [
+                "Se multiplican componentes correspondientes y se suman los productos.",
+                "Se suman primero las componentes de cada vector.",
+                "Se multiplican solo las primeras componentes."
+              ],
+              "feedback": "El producto escalar (a,b)·(c,d)=ac+bd."
+            },
+            {
+              "id": "probe-f34-dot-2",
+              "prompt": "Calcula (-1,4)·(2,3).",
+              "operation": "dot",
+              "args": [
+                -1,
+                4,
+                2,
+                3
+              ],
+              "choices": [
+                "Se multiplican componentes correspondientes y se suman los productos.",
+                "Se suman primero las componentes de cada vector.",
+                "Se multiplican solo las primeras componentes."
+              ],
+              "feedback": "El producto escalar (a,b)·(c,d)=ac+bd."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F36",
+      "objective": "mm110-f36",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F36 Relación y función: justificar existencia y unicidad de imagen por entrada | Conjuntos, pares, variable y correspondencia | Flechas editables y barrido vertical | Contrastar función constante, muchos-a-uno, entrada sin salida y dos salidas | Clasificar relación finita con dominio declarado y testigo |"
+      },
+      "components": [
+        {
+          "id": "mapping",
+          "title": "Correspondencia entrada–salida",
+          "items": [
+            {
+              "id": "probe-f36-mapping-1",
+              "prompt": "Una relación contiene (1,4), (2,7), (3,9). ¿Cuál es la salida de 2?",
+              "operation": "lookup",
+              "args": [
+                [
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    7
+                  ],
+                  [
+                    3,
+                    9
+                  ]
+                ],
+                2
+              ],
+              "choices": [
+                "Busca la pareja cuya primera componente es la entrada pedida.",
+                "La entrada es siempre la segunda componente.",
+                "La salida debe ser igual a la entrada."
+              ],
+              "feedback": "En un par (entrada,salida), la segunda componente corresponde a la primera."
+            },
+            {
+              "id": "probe-f36-mapping-2",
+              "prompt": "Una relación contiene (-1,5), (0,8), (2,5). ¿Cuál es la salida de 0?",
+              "operation": "lookup",
+              "args": [
+                [
+                  [
+                    -1,
+                    5
+                  ],
+                  [
+                    0,
+                    8
+                  ],
+                  [
+                    2,
+                    5
+                  ]
+                ],
+                0
+              ],
+              "choices": [
+                "Busca la pareja cuya primera componente es la entrada pedida.",
+                "La entrada es siempre la segunda componente.",
+                "La salida debe ser igual a la entrada."
+              ],
+              "feedback": "En un par (entrada,salida), la segunda componente corresponde a la primera."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F41",
+      "objective": "mm110-f41",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F41 Generatrices: reconocer identidad, constante, valor absoluto, cuadrática, cúbica, raíz y recíproca; paridad | Potencias, raíz, restricciones, simetría | Tarjetas de gráfica/fórmula/tabla coordinadas | Diferenciar simetría axial/origen y dominio no simétrico | Clasificar y deducir dominio/rango de plantillas delimitadas |"
+      },
+      "components": [
+        {
+          "id": "function-parity",
+          "title": "Paridad de función potencia",
+          "items": [
+            {
+              "id": "probe-f41-function-parity-1",
+              "prompt": "Para f(x)=x^4 en R, responde par o impar.",
+              "operation": "parity",
+              "args": [
+                4
+              ],
+              "choices": [
+                "Compara f(-x) con f(x) y con -f(x) en el dominio simétrico.",
+                "El signo del coeficiente determina por sí solo la paridad.",
+                "Toda función definida en R es par."
+              ],
+              "feedback": "Una función par satisface f(-x)=f(x); una impar f(-x)=-f(x)."
+            },
+            {
+              "id": "probe-f41-function-parity-2",
+              "prompt": "Para f(x)=x^3 en R, responde par o impar.",
+              "operation": "parity",
+              "args": [
+                3
+              ],
+              "choices": [
+                "Compara f(-x) con f(x) y con -f(x) en el dominio simétrico.",
+                "El signo del coeficiente determina por sí solo la paridad.",
+                "Toda función definida en R es par."
+              ],
+              "feedback": "Una función par satisface f(-x)=f(x); una impar f(-x)=-f(x)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F55",
+      "objective": "mm110-f55",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F55 Inyectividad | Unicidad de imagen vs unicidad de preimagen → posibilidad de deshacer | Recta horizontal arrastrable y tabla de colisiones | Función muchos-a-uno sí es función, no invertible sobre toda imagen; una muestra no demuestra inyectividad | Exhibir colisión exacta o demostrar inyectividad por identidad de diferencias/monotonía estricta en clase acotada; restringir dominio |"
+      },
+      "components": [
+        {
+          "id": "preimage",
+          "title": "Unicidad de preimagen en un conjunto finito",
+          "items": [
+            {
+              "id": "probe-f55-preimage-1",
+              "prompt": "¿Es inyectiva la función con pares (1,4),(2,4),(3,5) en {1,2,3}? Sí o no.",
+              "operation": "injective",
+              "args": [
+                [
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              ],
+              "choices": [
+                "Entradas distintas deben tener salidas distintas.",
+                "Basta que cada entrada tenga una salida.",
+                "Una función con tres entradas siempre es inyectiva."
+              ],
+              "feedback": "En este dominio finito declarado, revisa todas las imágenes: dos entradas distintas con la misma salida refutan inyectividad."
+            },
+            {
+              "id": "probe-f55-preimage-2",
+              "prompt": "¿Es inyectiva la función con pares (1,7),(2,8),(3,9) en {1,2,3}? Sí o no.",
+              "operation": "injective",
+              "args": [
+                [
+                  [
+                    1,
+                    7
+                  ],
+                  [
+                    2,
+                    8
+                  ],
+                  [
+                    3,
+                    9
+                  ]
+                ]
+              ],
+              "choices": [
+                "Entradas distintas deben tener salidas distintas.",
+                "Basta que cada entrada tenga una salida.",
+                "Una función con tres entradas siempre es inyectiva."
+              ],
+              "feedback": "En este dominio finito declarado, revisa todas las imágenes: dos entradas distintas con la misma salida refutan inyectividad."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F60",
+      "objective": "mm110-f60",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F60 Potencias y cambio multiplicativo | Exponente entero/racional, raíz principal, fracciones → razón constante por intervalos iguales | Comparar sucesión aritmética y geométrica, cambiar factor y número de pasos, retroceder | Exponente negativo no implica resultado negativo; base negativa/0 no define exponencial real general; factor no es incremento | Evaluar potencias racionales de base positiva, reescribir por factores, identificar razón vs diferencia; casos 0 y 1 separados |"
+      },
+      "components": [
+        {
+          "id": "factor",
+          "title": "Razón multiplicativa constante",
+          "items": [
+            {
+              "id": "probe-f60-factor-1",
+              "prompt": "La sucesión 3,6,12,24 tiene razón multiplicativa constante. Calcula esa razón.",
+              "operation": "divide",
+              "args": [
+                6,
+                3
+              ],
+              "choices": [
+                "Se divide un término por el anterior; la razón se conserva.",
+                "Se resta un término del anterior.",
+                "Se divide el primer término por el último."
+              ],
+              "feedback": "Una progresión geométrica tiene cociente constante entre términos consecutivos no nulos."
+            },
+            {
+              "id": "probe-f60-factor-2",
+              "prompt": "La sucesión 81,27,9,3 tiene razón multiplicativa constante. Calcula esa razón.",
+              "operation": "divide",
+              "args": [
+                27,
+                81
+              ],
+              "choices": [
+                "Se divide un término por el anterior; la razón se conserva.",
+                "Se resta un término del anterior.",
+                "Se divide el primer término por el último."
+              ],
+              "feedback": "Una progresión geométrica tiene cociente constante entre términos consecutivos no nulos."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F64",
+      "objective": "mm110-f64",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F64 Propiedades y cambio de base | Leyes de potencias e inversas → producto, cociente y potencia | Construir equivalencias con bloques de factores y exponentes; cambiar base y comparar | log(u+v) no se separa; log(u²)=2log(u) solo u>0, usar 2log|u| si u≠0; cambio de base no invierte cociente | Expandir/condensar con condiciones originales, verificar igualdad algebraica y dominio, cambio de base exacto |"
+      },
+      "components": [
+        {
+          "id": "power-law",
+          "title": "Potencia de una potencia",
+          "items": [
+            {
+              "id": "probe-f64-power-law-1",
+              "prompt": "Completa (x^3)^4=x^n. Escribe n.",
+              "operation": "multiply",
+              "args": [
+                3,
+                4
+              ],
+              "choices": [
+                "En una potencia de potencia se multiplican exponentes.",
+                "Se suman los exponentes.",
+                "Se dividen los exponentes."
+              ],
+              "feedback": "Elevar x^m a n repite el bloque de m factores n veces."
+            },
+            {
+              "id": "probe-f64-power-law-2",
+              "prompt": "Completa (a^2)^5=a^n. Escribe n.",
+              "operation": "multiply",
+              "args": [
+                2,
+                5
+              ],
+              "choices": [
+                "En una potencia de potencia se multiplican exponentes.",
+                "Se suman los exponentes.",
+                "Se dividen los exponentes."
+              ],
+              "feedback": "Elevar x^m a n repite el bloque de m factores n veces."
+            }
+          ]
+        },
+        {
+          "id": "log-domain",
+          "title": "Argumento positivo del logaritmo",
+          "items": [
+            {
+              "id": "probe-f64-log-domain-1",
+              "prompt": "¿Está definido log₂(-3) en los reales? Sí o no.",
+              "operation": "positive",
+              "args": [
+                -3
+              ],
+              "choices": [
+                "Para base positiva distinta de 1, el argumento debe ser positivo.",
+                "El argumento puede ser cero.",
+                "Solo se permiten argumentos mayores que uno."
+              ],
+              "feedback": "Un logaritmo real admite argumentos positivos, incluso menores que uno, pero no cero ni negativos."
+            },
+            {
+              "id": "probe-f64-log-domain-2",
+              "prompt": "¿Está definido log₃(1/9) en los reales? Sí o no.",
+              "operation": "positive",
+              "args": [
+                "1/9"
+              ],
+              "choices": [
+                "Para base positiva distinta de 1, el argumento debe ser positivo.",
+                "El argumento puede ser cero.",
+                "Solo se permiten argumentos mayores que uno."
+              ],
+              "feedback": "Un logaritmo real admite argumentos positivos, incluso menores que uno, pero no cero ni negativos."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

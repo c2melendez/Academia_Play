@@ -46,7 +46,8 @@
         {
           "source": "F02",
           "skill": null,
-          "label": "Potencias enteras no negativas: falta diagnóstico directo"
+          "label": "Potencias enteras no negativas",
+          "probe_group": "F02"
         }
       ],
       "module_id": "M1",
@@ -110,7 +111,8 @@
         {
           "source": "F04",
           "skill": null,
-          "label": "Ley de exponentes: falta diagnóstico directo"
+          "label": "Ley de exponentes",
+          "probe_group": "F04"
         }
       ],
       "module_id": "M1",
@@ -181,7 +183,8 @@
         {
           "source": "F07",
           "skill": null,
-          "label": "Divisor no nulo: falta diagnóstico directo"
+          "label": "Divisor no nulo",
+          "probe_group": "F07"
         }
       ],
       "module_id": "M1",
@@ -213,7 +216,8 @@
         {
           "source": "F08",
           "skill": null,
-          "label": "División por cero: falta diagnóstico fundacional directo"
+          "label": "División por cero",
+          "probe_group": "F08"
         }
       ],
       "module_id": "M2",
@@ -245,7 +249,8 @@
         {
           "source": "F09",
           "skill": null,
-          "label": "Reciprocidad: falta diagnóstico directo"
+          "label": "Reciprocidad",
+          "probe_group": "F09"
         }
       ],
       "module_id": "M2",
@@ -326,7 +331,8 @@
         {
           "source": "F12",
           "skill": null,
-          "label": "Potencias, paridad, valor absoluto y raíz principal: falta diagnóstico previo independiente"
+          "label": "Potencias, paridad, valor absoluto y raíz principal",
+          "probe_group": "F12"
         }
       ],
       "module_id": "M2",
@@ -380,7 +386,8 @@
         {
           "source": "F14",
           "skill": null,
-          "label": "Operaciones reversibles sobre una igualdad"
+          "label": "Operaciones reversibles sobre una igualdad",
+          "probe_group": "F14"
         }
       ],
       "module_id": "M3",
@@ -407,7 +414,8 @@
         {
           "source": "F15",
           "skill": null,
-          "label": "Propiedad del producto cero"
+          "label": "Propiedad del producto cero",
+          "probe_group": "F15"
         }
       ],
       "module_id": "M3",
@@ -532,7 +540,8 @@
         {
           "source": "F20",
           "skill": null,
-          "label": "Distancia no negativa"
+          "label": "Distancia no negativa",
+          "probe_group": "F20"
         }
       ],
       "module_id": "M3",
@@ -586,7 +595,8 @@
         {
           "source": "F22",
           "skill": null,
-          "label": "Interpretar punto y extremo de intervalo"
+          "label": "Interpretar punto y extremo de intervalo",
+          "probe_group": "F22"
         }
       ],
       "module_id": "M4",
@@ -662,7 +672,8 @@
         {
           "source": "F25",
           "skill": null,
-          "label": "Paridad y cambios de signo"
+          "label": "Paridad y cambios de signo",
+          "probe_group": "F25"
         }
       ],
       "module_id": "M4",
@@ -765,7 +776,8 @@
         {
           "source": "F29",
           "skill": null,
-          "label": "Leer pares ordenados y desplazamientos"
+          "label": "Leer pares ordenados y desplazamientos",
+          "probe_group": "F29"
         }
       ],
       "module_id": "M5",
@@ -792,7 +804,8 @@
         {
           "source": "F30",
           "skill": null,
-          "label": "Pitágoras como fundamento explícito"
+          "label": "Pitágoras como fundamento explícito",
+          "probe_group": "F30"
         }
       ],
       "module_id": "M5",
@@ -819,7 +832,8 @@
         {
           "source": "F31",
           "skill": null,
-          "label": "Promedio de dos valores"
+          "label": "Promedio de dos valores",
+          "probe_group": "F31"
         }
       ],
       "module_id": "M5",
@@ -846,7 +860,8 @@
         {
           "source": "F32",
           "skill": null,
-          "label": "Razón y división no nula"
+          "label": "Razón y división no nula",
+          "probe_group": "F32"
         }
       ],
       "module_id": "M5",
@@ -900,7 +915,8 @@
         {
           "source": "F34",
           "skill": null,
-          "label": "Proporcionalidad de vectores y producto escalar"
+          "label": "Proporcionalidad de vectores y producto escalar",
+          "probe_group": "F34"
         }
       ],
       "module_id": "M5",
@@ -959,7 +975,8 @@
         {
           "source": "F36",
           "skill": null,
-          "label": "Correspondencia entrada–salida"
+          "label": "Correspondencia entrada–salida",
+          "probe_group": "F36"
         }
       ],
       "module_id": "M6",
@@ -1099,7 +1116,8 @@
         {
           "source": "F41",
           "skill": null,
-          "label": "Paridad de funciones"
+          "label": "Paridad de funciones",
+          "probe_group": "F41"
         }
       ],
       "module_id": "M6",
@@ -1492,7 +1510,8 @@
         {
           "source": "F55",
           "skill": null,
-          "label": "Unicidad de preimagen como criterio general"
+          "label": "Unicidad de preimagen como criterio general",
+          "probe_group": "F55"
         }
       ],
       "module_id": "M8",
@@ -1642,7 +1661,8 @@
         {
           "source": "F60",
           "skill": null,
-          "label": "Razón multiplicativa constante"
+          "label": "Razón multiplicativa constante",
+          "probe_group": "F60"
         }
       ],
       "module_id": "M9",
@@ -1750,7 +1770,8 @@
         {
           "source": "F64",
           "skill": null,
-          "label": "Leyes de potencias y restricciones logarítmicas"
+          "label": "Leyes de potencias y restricciones logarítmicas",
+          "probe_group": "F64"
         }
       ],
       "module_id": "M9",

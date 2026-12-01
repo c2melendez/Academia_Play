@@ -1,0 +1,137 @@
+"""Bounded direct foundation probes. No eval, no curricular credit.
+Oracle computes exact answers from typed stimuli, not stored answer keys.
+"""
+import json,re,math,secrets,unicodedata
+from fractions import Fraction
+from pathlib import Path
+from contextlib import closing
+from uuid import uuid4
+from mm110_m1_store import Store as SessionStore
+BANK=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
+GROUPS={g["id"]:g for g in BANK["groups"]}
+INDEX={i["id"]:i for g in GROUPS.values() for c in g["components"] for i in c["items"]}
+REVISION="mm110-direct-probes-r1"
+
+def exact(item):
+    a=item["args"];op=item["operation"]
+    yes=lambda v:"si" if v else "no"
+    if op=="nonnegative":return yes(a[0]>=0)
+    if op=="nonzero":return yes(a[0]!=0)
+    if op=="positive":return yes(Fraction(a[0])>0)
+    if op=="add":return Fraction(a[0]+a[1])
+    if op=="multiply":return Fraction(a[0]*a[1])
+    if op=="reciprocal":return Fraction(a[1],a[0])
+    if op=="power":return Fraction(a[0])**a[1]
+    if op=="realroot":return yes(a[0]>=0 or a[1]%2==1)
+    if op=="abs":return Fraction(abs(a[0]))
+    if op=="sqrt":
+        n=math.isqrt(a[0])
+        if n*n!=a[0]:raise ValueError("nonexact stimulus")
+        return Fraction(n)
+    if op=="zero_product":
+        if a[0]==0:raise ValueError("invalid stimulus")
+        return Fraction(0)
+    if op=="distance":return Fraction(abs(a[0]-a[1]))
+    if op=="interval":
+        x,l,h,left,right=a
+        return yes((x>l or x==l and left) and (x<h or x==h and right))
+    if op=="signchange":return yes(a[0]%2==1)
+    if op=="coord":return Fraction(a[a[2]])
+    if op=="hypotenuse":return exact({"operation":"sqrt","args":[a[0]**2+a[1]**2]})
+    if op=="mean":return (Fraction(a[0])+Fraction(a[1]))/2
+    if op=="divide":return Fraction(a[0])/Fraction(a[1])
+    if op=="proportional":return yes(a[0]*a[3]==a[1]*a[2])
+    if op=="dot":return Fraction(a[0]*a[2]+a[1]*a[3])
+    if op=="lookup":
+        values=[y for x,y in a[0] if x==a[1]]
+        if len(values)!=1:raise ValueError("ambiguous stimulus")
+        return Fraction(values[0])
+    if op=="parity":return "par" if a[0]%2==0 else "impar"
+    if op=="injective":return yes(len({y for x,y in a[0]})==len(a[0]))
+    raise ValueError("unknown operation")
+
+def grade(item,answer,reason):
+    if not isinstance(answer,str) or len(answer)>80 or type(reason) is not int or not 0<=reason<3:
+        raise ValueError("invalid input")
+    expected=exact(item)
+    value=answer.strip().lower()
+    if isinstance(expected,Fraction):
+        if not re.fullmatch(r"[+-]?\d{1,16}(?:/\d{1,16}|\.\d{1,16})?",value):
+            return {"status":"INVALID_INPUT"}
+        try:value=Fraction(value)
+        except (ValueError,ZeroDivisionError):return {"status":"INVALID_INPUT"}
+    else:
+        value="".join(c for c in unicodedata.normalize("NFD",value) if not unicodedata.combining(c))
+        if value not in (("si","no") if expected in ("si","no") else ("par","impar")):
+            return {"status":"INVALID_INPUT"}
+    accepted=value==expected and reason==0
+    return {"status":"ASSESSED","accepted":accepted,"oracle_status":"VERIFIED" if value==expected else "REJECTED",
+            "assisted":False,"eligible_evidence":False,"feedback":item["feedback"]}
+
+class Store(SessionStore):
+    def __init__(self,path):
+        super().__init__(path)
+        with closing(self.connect()) as db:
+            db.execute("CREATE TABLE IF NOT EXISTS mm110_direct_probe_sessions (learner TEXT PRIMARY KEY,payload TEXT NOT NULL)")
+    def _run(self,learner,fn):
+        if not isinstance(learner,str) or not learner or len(learner)>128:raise ValueError("learner")
+        with closing(self.connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                row=db.execute("SELECT payload FROM mm110_direct_probe_sessions WHERE learner=?",(learner,)).fetchone()
+                s=json.loads(row[0]) if row else {"revision":REVISION,"attempts":{}}
+                if s["revision"]!=REVISION:raise ValueError("revision")
+                result=fn(s)
+                db.execute("INSERT INTO mm110_direct_probe_sessions VALUES (?,?) ON CONFLICT(learner) DO UPDATE SET payload=excluded.payload",(learner,json.dumps(s,ensure_ascii=False)))
+                db.commit();return result
+            except BaseException:db.rollback();raise
+    @staticmethod
+    def _group(s,g):
+        records=s["attempts"]
+        components=[]
+        for c in GROUPS[g]["components"]:
+            ids={i["id"] for i in c["items"]}
+            tried=[a for a in records.values() if a["item"] in ids]
+            observed=any(a.get("result",{}).get("accepted") is True for a in tried)
+            used={a["item"] for a in tried if "result" in a}
+            pending=next((a for a in tried if "result" not in a),None)
+            remaining=len(ids-used)
+            state="OBSERVED" if observed else "EXHAUSTED" if not remaining else "REVIEW_AFTER_ATTEMPT" if used else "NOT_OBSERVED"
+            components.append({"id":c["id"],"title":c["title"],"state":state,"remaining":remaining})
+        states={c["state"] for c in components}
+        state="OBSERVED" if states=={"OBSERVED"} else "EXHAUSTED" if states<= {"OBSERVED","EXHAUSTED"} else "REVIEW_AFTER_ATTEMPT" if states & {"REVIEW_AFTER_ATTEMPT","EXHAUSTED"} else "NOT_OBSERVED"
+        return {"state":state,"components":components}
+    def report(self,learner):
+        return self._run(learner,lambda s:{g:self._group(s,g) for g in GROUPS})
+    @staticmethod
+    def _public(key,a):
+        i=INDEX[a["item"]]
+        return {"attempt_id":key,"id":i["id"],"group":a["group"],"component":a["component"],"prompt":i["prompt"],"choices":[i["choices"][n] for n in a["order"]]}
+    def start(self,learner,group):
+        if not isinstance(group,str) or group not in GROUPS:raise ValueError("unknown group")
+        def run(s):
+            for key,a in s["attempts"].items():
+                if a["group"]==group and "result" not in a:return self._public(key,a)
+            view=self._group(s,group)
+            used={a["item"] for a in s["attempts"].values()}
+            for c in GROUPS[group]["components"]:
+                if next(x for x in view["components"] if x["id"]==c["id"])["state"]=="OBSERVED":continue
+                i=next((i for i in c["items"] if i["id"] not in used),None)
+                if i:
+                    key=uuid4().hex;order=list(range(3));secrets.SystemRandom().shuffle(order)
+                    a={"group":group,"component":c["id"],"item":i["id"],"order":order}
+                    s["attempts"][key]=a;return self._public(key,a)
+            raise ValueError("no unseen probe")
+        return self._run(learner,run)
+    def submit(self,learner,attempt,answer,reason):
+        if not isinstance(attempt,str) or len(attempt)!=32 or type(reason) is not int or not 0<=reason<3:raise ValueError("attempt")
+        def run(s):
+            a=s["attempts"][attempt]
+            if "result" in a:
+                if a["submission"]!=[answer,reason]:raise ValueError("conflicting replay")
+                return dict(a["result"])
+            result=grade(INDEX[a["item"]],answer,a["order"][reason])
+            if result["status"]!="ASSESSED":return result
+            a.update(submission=[answer,reason],result=result)
+            return dict(result)
+        return self._run(learner,run)
