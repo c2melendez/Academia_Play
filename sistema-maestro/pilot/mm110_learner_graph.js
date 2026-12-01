@@ -2,6 +2,7 @@
 function createLearnerGraph(host, attempt) {
   host.replaceChildren();host.hidden=true;
   if(attempt.operation==="construct_piecewise"&&attempt.mode==="coverage"&&!attempt.recorded){createPiecewiseConstruction(host);return}
+  if(attempt.operation==="construct_quadratic"&&attempt.mode==="coverage"&&!attempt.recorded){createQuadraticConstruction(host);return}
   const configs={
     locate:{title:"Sitúa el punto en el plano",fields:[["x","Abscisa x"],["y","Ordenada y"]],target:"step",format:v=>v.join(","),marks:v=>[["point",v[0],v[1]]]},
     projection:{title:"Construye el segmento y sus extremos",fields:[["x1","Abscisa inicial"],["y1","Ordenada inicial"],["lc","Extremo inicial","endpoint"],["x2","Abscisa final"],["y2","Ordenada final"],["hc","Extremo final","endpoint"]],target:"both",
@@ -163,4 +164,49 @@ function createPiecewiseConstruction(host){
   count.addEventListener("change",rebuild);
   apply.addEventListener("click",()=>{const value=draw();if(value!==null){if(value.length>256){status.textContent="La representación excede el límite de 256 caracteres. Usa fracciones reducidas o menos tramos equivalentes.";return}target.value=value;target.focus()}});
   rebuild();
+}
+
+/* Parameterized full quadratic; exact parameters, approximate viewport only. */
+function createQuadraticConstruction(host){
+  host.hidden=false;
+  const make=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
+  host.append(make("legend","Construye tu parábola"));
+  host.append(make("p","Introduce a, h y k en y=a(x−h)²+k; a debe ser distinto de cero. La ventana gráfica es ilustrativa y la igualdad exacta se comprueba en el servidor. Escribe el dominio y rango por tu cuenta; no hay pistas ni corrección previa."));
+  const inputs=[["a","Factor de apertura a"],["h","Abscisa del vértice h"],["k","Ordenada del vértice k"]].map(([key,label])=>{
+    const l=make("label",label),e=make("input");e.id="quad-"+key;l.htmlFor=e.id;e.type="text";e.maxLength=20;e.autocomplete="off";e.style.width="100%";host.append(l,e);return e
+  });
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  function el(p,tag,attrs,txt){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(txt!==undefined)e.textContent=txt;p.append(e);return e}
+  svg.setAttribute("viewBox","0 0 320 270");svg.setAttribute("role","img");svg.setAttribute("aria-labelledby","quad-title quad-desc");
+  el(svg,"title",{id:"quad-title"},"Parábola construida por el estudiante");
+  const desc=el(svg,"desc",{id:"quad-desc"},"Sin curva.");
+  const defs=el(svg,"defs",{}),clip=el(defs,"clipPath",{id:"quad-clip"});el(clip,"rect",{x:60,y:30,width:200,height:200});
+  const g=el(svg,"g",{});host.append(svg);
+  const status=make("p");status.id="quad-status";status.setAttribute("role","status");host.append(status);
+  const apply=make("button","Usar mi parábola en la respuesta");apply.type="button";apply.id="quad-apply";host.append(apply);
+  const target=document.getElementById("solution");
+  function q(v){if(!/^[+-]?\d{1,6}(?:\/[1-9]\d{0,5})?$/.test(v))return NaN;const [a,b="1"]=v.split("/");const n=Number(a)/Number(b);return Math.abs(n)<=10000?n:NaN}
+  function draw(){
+    g.replaceChildren();const vals=inputs.map(e=>e.value.trim()),[a,h,k]=vals.map(q),valid=[a,h,k].every(Number.isFinite)&&a!==0;
+    const extent=valid?Math.max(6,Math.abs(h)+2,Math.abs(k)+2):6;
+    const X=x=>160+100*x/extent,Y=y=>130-100*y/extent;
+    el(g,"rect",{x:60,y:30,width:200,height:200,fill:"white",stroke:"#617389"});
+    el(g,"line",{x1:60,y1:130,x2:260,y2:130,stroke:"#142438"});el(g,"line",{x1:160,y1:30,x2:160,y2:230,stroke:"#142438"});
+    for(const s of [-1,1]){const t=Number((s*extent).toFixed(3));el(g,"text",{x:X(s*extent),y:246,"text-anchor":"middle","font-size":11,fill:"#142438"},String(t));el(g,"text",{x:54,y:Y(s*extent)+4,"text-anchor":"end","font-size":11,fill:"#142438"},String(t))}
+    el(g,"text",{x:274,y:134,fill:"#142438"},"x");el(g,"text",{x:166,y:19,fill:"#142438"},"y");
+    if(valid){
+      // Quadratic Bézier is exact in this affine screen projection. Clip to window.
+      const curve=el(g,"g",{"clip-path":"url(#quad-clip)"});
+      const x0=-extent,x2=extent,y0=a*(x0-h)**2+k,y2=a*(x2-h)**2+k;
+      const yc=y0+a*(x0-h)*(x2-x0);
+      el(curve,"path",{d:"M "+X(x0)+" "+Y(y0)+" Q "+X(0)+" "+Y(yc)+" "+X(x2)+" "+Y(y2),fill:"none",stroke:"#174c7c","stroke-width":2.5,"data-quad-curve":"true"});
+      el(curve,"circle",{cx:X(h),cy:Y(k),r:5,fill:"#17613b","data-quad-vertex":"true"});
+      el(curve,"line",{x1:X(h),y1:30,x2:X(h),y2:230,stroke:"#a14200","stroke-dasharray":"4 3"});
+    }
+    const msg=valid?"Parábola con a="+vals[0]+", h="+vals[1]+", k="+vals[2]+". Vista de la curva en una ventana finita.":"Introduce tres racionales válidos y a distinto de cero.";
+    desc.textContent=msg;status.textContent=msg;apply.dataset.learnerInvalid=String(!valid);apply.disabled=!valid;return valid?vals.join(","):null;
+  }
+  inputs.forEach(e=>e.addEventListener("input",()=>{target.value="";draw()}));
+  apply.addEventListener("click",()=>{const v=draw();if(v!==null){target.value=v;target.focus()}});
+  draw();
 }

@@ -7,6 +7,59 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m7_route import values
 class M7Browser(unittest.TestCase):
+    def test_autonomous_quadratic_mobile(self):
+        from test_mm110_m7_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(base)
+                    expect(page.locator("#m7-state")).to_contain_text("Ruta bloqueada")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M7","mm110-local-course-access-r1"))
+                    store=server.course.m7_stores["F44"]
+                    for _ in range(5):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    while True:
+                        a=store.start(u,"coverage")
+                        if a["operation"]=="construct_quadratic":break
+                        self.assertTrue(answer(store,u,a)["coverage_evidence"])
+                    page.goto(base+"/m7-f44")
+                    expect(page.locator("#stage")).to_contain_text("coverage")
+                    expect(page.locator("#lab")).to_be_hidden()
+                    expect(page.locator("#assessment-graph")).to_be_hidden()
+                    expect(page.locator("#quad-apply")).to_be_disabled()
+                    for key,val in (("a","0"),("h","2"),("k","3")):page.locator("#quad-"+key).fill(val)
+                    expect(page.locator("#quad-apply")).to_be_disabled()
+                    page.locator("#quad-a").fill("4")
+                    expect(page.locator("[data-quad-curve]")).to_have_count(1)
+                    page.locator("#quad-apply").click()
+                    expect(page.locator("#solution")).to_have_value("4,2,3")
+                    page.locator("#step").fill("R|[3,inf)")
+                    page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Revisa tu respuesta.")
+                    page.locator("#next").click()
+                    page.locator("#coverage-start").click()
+                    a=page.evaluate("async()=>await(await fetch('/api/f44/active')).json()")
+                    self.assertEqual("m7-f44-c2-graph-2",a["id"])
+                    expect(page.locator("#quad-a")).to_have_value("")
+                    for key,val in (("a","-1/2"),("h","-3"),("k","5")):page.locator("#quad-"+key).fill(val)
+                    expect(page.locator("[data-quad-curve]")).to_have_count(1)
+                    page.locator("#quad-apply").click()
+                    expect(page.locator("#solution")).to_have_value("-1/2,-3,5")
+                    page.locator("#step").fill("R|(-inf,5]")
+                    page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    self.assertIn("construccion_cuadratica",store.progress(u)["coverage"]["observed"])
+                    self.assertEqual(5,store.progress(u)["completed"])
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

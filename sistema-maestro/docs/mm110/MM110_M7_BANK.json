@@ -2184,6 +2184,50 @@
         "ninguno"
       ],
       "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."
+    },
+    {
+      "id": "m7-f44-c2-graph-1",
+      "stage": "C2",
+      "family": "vertice",
+      "subskill": "construccion_cuadratica",
+      "coverage_only": true,
+      "operation": "construct_quadratic",
+      "stimulus": "2*x^2-8*x+11",
+      "expression": "f(x)=2x²−8x+11, x∈R.",
+      "prompt": "Construye toda la parábola con tu elección de a,h,k en y=a(x−h)²+k. Escribe dominio|rango como procedimiento, y a,h,k separados por comas como resultado.",
+      "choices": [
+        "La igualdad de los tres coeficientes determina la misma parábola en todo R.",
+        "Compartir el vértice basta para determinar la curva.",
+        "Dos parábolas con la misma orientación siempre son iguales."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|[3,inf)",
+        "2,2,3"
+      ],
+      "feedback": "Completando el cuadrado resulta 2(x−2)²+3. El vértice es (2,3); a=2 fija la apertura y el rango es [3,inf)."
+    },
+    {
+      "id": "m7-f44-c2-graph-2",
+      "stage": "C2",
+      "family": "vertice",
+      "subskill": "construccion_cuadratica",
+      "coverage_only": true,
+      "operation": "construct_quadratic",
+      "stimulus": "-1/2*x^2-3*x+1/2",
+      "expression": "g(x)=−(1/2)x²−3x+1/2, x∈R.",
+      "prompt": "Construye la parábola completa en la forma a(x−h)²+k. Escribe dominio|rango como procedimiento; resultado: a,h,k exactos (enteros o fracciones).",
+      "choices": [
+        "La identidad al expandir comprueba todos los puntos; a negativo determina que el vértice es máximo.",
+        "El coeficiente lineal es la abscisa del vértice.",
+        "El rango es siempre R si el dominio es R."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|(-inf,5]",
+        "-1/2,-3,5"
+      ],
+      "feedback": "La forma es −(1/2)(x+3)²+5. La parábola abre hacia abajo y su valor máximo es 5."
     }
   ]
 }

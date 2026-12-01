@@ -134,6 +134,16 @@ def verify(op,stim,step,sol):
         if not all(isinstance(x,str) for x in (op,stim,step,sol)):raise Invalid("strings")
         if any(len(x)>256 for x in (op,stim,step,sol)):raise Budget("length")
         p,z=step.strip(),sol.strip()
+        if op=="construct_quadratic":
+            target=poly(stim)
+            vertex(target)  # reject nonquadratic target
+            a,h,k=vec(z,3)
+            if not a:return verdict(False)
+            # Exact coefficient identity of the student's entire quadratic,
+            # not just equality of a vertex or several sampled points.
+            claimed=clean({2:a,1:-2*a*h,0:a*h*h+k})
+            ds,rs=p.split("|")
+            return verdict(claimed==target and parse(ds)==R and parse(rs)==quad_range(target,R))
         if op=="vertex":
             f=poly(stim);a,h,k=vertex(f)
             v,axis,rng=z.split("|")
