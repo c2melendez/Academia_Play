@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from s19_recovery import PATTERNS,residual_plan,digest_ids,verify_dynamic_preflight,verify_dynamic_aggregate,observe_dynamic_campaign,verify_dynamic_shard,cancelled_observation,get_observation
+from s19_recovery import PATTERNS,residual_plan,digest_ids,verify_dynamic_preflight,verify_dynamic_aggregate,observe_dynamic_campaign,verify_dynamic_shard,cancelled_observation,get_observation,diagnostic_function_debt,verify_incomplete_dynamic_shard
 
 class RecoveryTests(unittest.TestCase):
     def fixture(self):
@@ -150,3 +150,41 @@ class RecoveryTests(unittest.TestCase):
                 self.assertEqual(result["status"],"REVIEW_REQUIRED")
                 self.assertEqual(result["run_id"],88)
             self.assertEqual(len(calls),3)
+
+    def test_function_debt_separates_verified_incomplete_and_unobserved(self):
+        p,raw=self.dynamic_fixture()
+        universe,parts=verify_dynamic_preflight(p,raw)
+        names=sorted(parts["parsing-01"])
+        r=diagnostic_function_debt(universe,{names[0]:"survived"},{names[1]:"survived"})
+        row=r["functions"][0]
+        self.assertEqual(row["total"],3)
+        self.assertEqual(row["verified"],{"survived":1})
+        self.assertEqual(row["incomplete"],{"survived":1})
+        self.assertEqual(row["unobserved"],1)
+        self.assertEqual(sum(x["total"] for x in r["functions"]),len(universe))
+        self.assertEqual(sum(x["unobserved"] for x in r["functions"]),len(universe)-2)
+        with self.assertRaises(ValueError):
+            diagnostic_function_debt(universe,{names[0]:"killed"},{names[0]:"survived"})
+
+    def test_failed_receipt_cannot_enter_successful_partition(self):
+        p,raw=self.dynamic_fixture()
+        universe,parts=verify_dynamic_preflight(p,raw)
+        name="parsing-01"; ids=sorted(parts[name])
+        row={"schema":2,"shard":name,"identity":p["identity"],"exit_code":137,
+             "preflight_inventory_sha256":p["inventory_sha256"],"patterns":p["partitions"][name],
+             "inventory":{k:"not checked" for k in universe}}
+        row["inventory"][ids[0]]="survived"
+        self.assertEqual(verify_incomplete_dynamic_shard(name,row,p,universe,parts[name]),
+                         {k:row["inventory"][k] for k in ids})
+        with self.assertRaises(ValueError):
+            verify_dynamic_shard(name,row,p,universe,parts[name])
+        from copy import deepcopy
+        for patch in ({"exit_code":0},{"exit_code":True},{"patterns":[]},
+                      {"preflight_inventory_sha256":"c"*64}):
+            altered={**row,**patch}
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                verify_incomplete_dynamic_shard(name,altered,p,universe,parts[name])
+        outside=next(k for k in universe if k not in parts[name])
+        altered=deepcopy(row);altered["inventory"][outside]="killed"
+        with self.assertRaises(ValueError):
+            verify_incomplete_dynamic_shard(name,altered,p,universe,parts[name])
