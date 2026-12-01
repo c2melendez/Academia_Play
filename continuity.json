@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "9abe78b847ba4d98de09d29057400c504532bc99",
+  "repo_head_sha": "6768d645842cabb3167bd3a2352ea74fb07a85c4",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -39,7 +39,8 @@
     "P04 candidate: whole-course exact stimulus screen integrated with existing crosscourse suite, unsupported IDs explicit. Independent JS M1 polynomial subset 188/199 normalized, one zero-degree group (3 distinct procedures). Two cross-module identical inputs repaired for future M1 reserved issuance: historical IDs retained, two new replacements; 1173 registered incl 2 retired / 1171 active, 232 exam. New CI pending. No general semantic or academic PASS.",
     "P04 second pass: F45 redundant elementary zero exam retired for future issuance; replacement e-4 tests cancellation to nonzero constant -5; historical index preserved for ongoing/reviewed attempts. F02 zero group retained as distinct monomial/binomial/identity procedures, review only. Expanded exact typed input contracts M3–M9 (domain, branch, units, proof order, factors), no general semantic PASS. New CI pending. 1174 registered / 1171 active; 233 registered E / 232 active E. Old F45 exposures may access distinct replacement; no mastery credit. M0 free text, M2 radicals, structural decomposition and other unsupported cases remain.",
     "P04 third pass candidate: explicit reviewed M0 input mapping for all 38 historical items plus new F01 context-c; M0 context-b retired from new issuance (same repeated-loss model as transfer-balance), history immutable. Radical exact keys M2, M6 generatrices, M8 decomposition with domain. 1175 registered/1171 active, 234 registered E/232 active E. CI required for all 1171 normalized; exact key equality is screen only, not full semantic originality. Cross-prompt comparison with diagnostic/bridges still needs typed stimulus extraction; literal-only negative result. No general academic PASS.",
-    "Corrective candidate after 9abe78b failures: corrected F01 retirement flag by item ID and stable order; 13 literal exact_expr targets now derived; no general academic PASS. Need fresh CI."
+    "Corrective candidate after 9abe78b failures: corrected F01 retirement flag by item ID and stable order; 13 literal exact_expr targets now derived; no general academic PASS. Need fresh CI.",
+    "P05 M1 candidate: 8 supplementary guided subskill paths with separate persistence keys, 37? learner cells (exact count in JSON), full phase tests and mobile cube case. Existing 67 base bridges untouched. Polynomial exact coefficient/count/long-division contracts, not academic evidence. CI pending. P04 F02 group: monomial cancellation exam vs subtracting equal binomials and expanding product identity in practice; same outcome, different procedure; retain review, no blanket uniqueness PASS. Need supplement vs exam typed stimulus review and deeper remaining families."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -171,11 +172,12 @@
     "CI ece206f9b9646e2e4b132f021979af8461d20057: contracts 691 run 46734343735/job 142954000745, Chromium 78 run 46734343788/job 142954001678, PG 5 run 46734343720/job 142954000440; logs inspected, 774 PASS. Diagnostic expansion and M1 previous tests verified. Academic acceptance unknown.",
     "P04 CI aeb566c: all three workflows SUCCESS; contract run 46738459214/job 142968698499, 694 tests, exact screen logs: 497 normalized, 674 unresolved, 2 cross-role candidate groups (F02 and F45 zero polynomial), 0 cross-module reuse after prior repair; browser run 46738459324 SUCCESS, PG 46738459057 SUCCESS. No academic acceptance.",
     "P04 CI 0c45c1d: all 3 SUCCESS, 696 contracts run 46745727337/job 142994800091, exact screen 1078/1171 active, 93 unresolved, 1 cross-role group F02; previous F45 replacement verified. Browser run 46745727255 PG 46745727324 SUCCESS provider. Diagnostic/bridge prompt literal screen independent JS 146+134=280, 0 normalized literal collisions; 63 probes have scalar literal args, not independently derived stimulus. No academic PASS.",
-    "P04 9abe78b CI: PG SUCCESS, contracts 699 tests 4 failures/2 errors (run 46749660661/job 143008922816), Chromium 78 tests 1 failure (46749660889/job 143008923575). Exact screen test passed all 1171 normalized, but wrong F01 retirement flag (transfer-balance, not exam-context-b), so inventory scope was wrong. Corrected by ID-scoped blocks; stable exam order restored. 13 true bare exact_expr probes identified (prior 63 scalar heuristic included valid typed operations); converted to LCD, bounds, zero, graph, vertex, multiplicity, inverse lookup; mutation tests and fail-closed bare scalar added. New CI pending. No academic acceptance."
+    "P04 9abe78b CI: PG SUCCESS, contracts 699 tests 4 failures/2 errors (run 46749660661/job 143008922816), Chromium 78 tests 1 failure (46749660889/job 143008923575). Exact screen test passed all 1171 normalized, but wrong F01 retirement flag (transfer-balance, not exam-context-b), so inventory scope was wrong. Corrected by ID-scoped blocks; stable exam order restored. 13 true bare exact_expr probes identified (prior 63 scalar heuristic included valid typed operations); converted to LCD, bounds, zero, graph, vertex, multiplicity, inverse lookup; mutation tests and fail-closed bare scalar added. New CI pending. No academic acceptance.",
+    "6768d64 verified all SUCCESS: contract 700 run 46754125836/job 143024927001, browser 78 run 46754125844/job 143024926464, PG 5 run 46754125916/job 143024926988; 783/783. Exact screen 1171/1171 correct active IDs; 0 unresolved, F02 zero group still review (three distinct procedures); 13 probes and F01 correction tests passed."
   ],
-  "next_action": "Verify corrective CI and exact screen after right retirement, adjudicate F02 candidate and any new groups, verify all 146 probe fixtures and mutants, then P05 expand real guided subskills and transfer. G-SOURCE/G-LAB/manual/teacher/empirical open. No deploy. STEM-08 reviewed ledger absent.",
+  "next_action": "Verify new P05 CI and supplemental phase/mobile paths; reconcile coverage by subskill, expand M2 and subsequent families, compare diagnostic/guided exposure to exam, resolve P04 semantic review. G-SOURCE/G-LAB/manual/teacher/empirical and pace reviewed ledger pending. No deploy.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "0c45c1d16150a88d805657f13730bad392b6d7aa"
+  "qa_ci_verified_sha": "6768d645842cabb3167bd3a2352ea74fb07a85c4"
 }

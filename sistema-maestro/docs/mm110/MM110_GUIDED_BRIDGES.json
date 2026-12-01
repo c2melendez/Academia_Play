@@ -5737,5 +5737,652 @@
       },
       "route": "/m9-f67"
     }
+  ],
+  "supplements": [
+    {
+      "family": "F02-cancelacion",
+      "parent_family": "F02",
+      "subskill": "cancelacion",
+      "title": "Distinguir el cero de una constante no nula",
+      "objective": "mm110-f02",
+      "anchor": {
+        "line": 13,
+        "text": "| F02 Estructura | Potencias enteras no negativas; identificar coeficiente | Tarjetas de términos y tabla exponente-coeficiente | Clasificar, reducir antes de determinar grado, distinguir polinomio cero de constante no nula | Inferir grado tras cancelación en un modelo |"
+      },
+      "stimulus": "A=(3x+5)(3x−5)−9x²+25. B=(2x−7)²−4x²+28x.",
+      "prediction": {
+        "prompt": "¿Cuántos coeficientes no nulos tiene A?",
+        "expr": [
+          "poly_count",
+          "(3x+5)(3x-5)-9x^2+25"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Coeficiente de x² en A",
+          "expr": [
+            "poly_coef",
+            "(3x+5)(3x-5)-9x^2+25",
+            2
+          ]
+        },
+        {
+          "label": "Constante en A",
+          "expr": [
+            "poly_coef",
+            "(3x+5)(3x-5)-9x^2+25",
+            0
+          ]
+        },
+        {
+          "label": "Coeficiente de x en B",
+          "expr": [
+            "poly_coef",
+            "(2x-7)^2-4x^2+28x",
+            1
+          ]
+        },
+        {
+          "label": "Constante en B",
+          "expr": [
+            "poly_coef",
+            "(2x-7)^2-4x^2+28x",
+            0
+          ]
+        },
+        {
+          "label": "Cantidad de coeficientes no nulos en B",
+          "expr": [
+            "poly_count",
+            "(2x-7)^2-4x^2+28x"
+          ]
+        }
+      ],
+      "choices": [
+        "El cero tiene todos sus coeficientes nulos; una constante no nula tiene grado 0.",
+        "Todo polinomio constante tiene grado indefinido.",
+        "El grado depende del mayor exponente escrito antes de reducir."
+      ],
+      "explanation": "A=0 (grado indefinido); B=49 (grado 0). La cantidad de términos no nulos permite distinguir ambos casos.",
+      "withdrawal": {
+        "prompt": "Sin tabla: ¿cuántos coeficientes no nulos tiene (4x−3)(4x+3)−16x²+9?",
+        "expr": [
+          "poly_count",
+          "(4x-3)(4x+3)-16x^2+9"
+        ],
+        "feedback": "El producto vale 16x²−9; todos los coeficientes se cancelan. No se asigna grado 0 al polinomio cero."
+      },
+      "route": "/m1#F02"
+    },
+    {
+      "family": "F03-resta-racional",
+      "parent_family": "F03",
+      "subskill": "resta-racional",
+      "title": "Restar coeficientes racionales y términos ausentes",
+      "objective": "mm110-f03",
+      "anchor": {
+        "line": 14,
+        "text": "| F03 Suma/resta | Signos y términos semejantes | Columnas por exponente con alternativa lineal | Sumas, resta con paréntesis, términos ausentes y cancelación | Diferencia de dos modelos polinómicos y justificación |"
+      },
+      "stimulus": "P=(3/5)x³−(7/4)x+2; Q=(−2/5)x³+(1/2)x²−3.",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x³ en P−Q.",
+        "expr": [
+          "poly_coef",
+          "(3/5)x^3-(7/4)x+2-((-2/5)x^3+(1/2)x^2-3)",
+          3
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Columna x³",
+          "expr": [
+            "poly_coef",
+            "(3/5)x^3-(7/4)x+2-((-2/5)x^3+(1/2)x^2-3)",
+            3
+          ]
+        },
+        {
+          "label": "Columna x² (ausente en P)",
+          "expr": [
+            "poly_coef",
+            "(3/5)x^3-(7/4)x+2-((-2/5)x^3+(1/2)x^2-3)",
+            2
+          ]
+        },
+        {
+          "label": "Columna x",
+          "expr": [
+            "poly_coef",
+            "(3/5)x^3-(7/4)x+2-((-2/5)x^3+(1/2)x^2-3)",
+            1
+          ]
+        },
+        {
+          "label": "Columna constante",
+          "expr": [
+            "poly_coef",
+            "(3/5)x^3-(7/4)x+2-((-2/5)x^3+(1/2)x^2-3)",
+            0
+          ]
+        }
+      ],
+      "choices": [
+        "Se resta cada coeficiente de Q, incluso si falta ese exponente en P.",
+        "Un término ausente se elimina de ambos polinomios.",
+        "Solo cambia el signo del término principal de Q."
+      ],
+      "explanation": "P−Q=x³−x²/2−7x/4+5.",
+      "withdrawal": {
+        "prompt": "Sin tabla: coeficiente de x² en (2x³−1/3)−(5x²/6−4x).",
+        "expr": [
+          "poly_coef",
+          "(2x^3-1/3)-(5x^2/6-4x)",
+          2
+        ],
+        "feedback": "La columna x² empieza en cero: 0−5/6=−5/6."
+      },
+      "route": "/m1#F03"
+    },
+    {
+      "family": "F04-producto-racional",
+      "parent_family": "F04",
+      "subskill": "producto-racional",
+      "title": "Multiplicar con fracciones y signos",
+      "objective": "mm110-f04",
+      "anchor": {
+        "line": 15,
+        "text": "| F04 Multiplicación | Distributividad F01 y ley de exponentes | Cuadrícula de productos parciales, tabla accesible | Monomio por polinomio, binomios, polinomios con signos y fracciones | Modelo de área con lados polinómicos y restricciones físicas explícitas |"
+      },
+      "stimulus": "Multiplica ((3/2)x−5/3)(2x+7/4).",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x².",
+        "expr": [
+          "poly_coef",
+          "((3/2)x-5/3)(2x+7/4)",
+          2
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Producto de los términos x",
+          "expr": [
+            "*",
+            "3/2",
+            2
+          ]
+        },
+        {
+          "label": "Primer producto mixto",
+          "expr": [
+            "*",
+            "3/2",
+            "7/4"
+          ]
+        },
+        {
+          "label": "Segundo producto mixto",
+          "expr": [
+            "*",
+            "-5/3",
+            2
+          ]
+        },
+        {
+          "label": "Producto constante",
+          "expr": [
+            "*",
+            "-5/3",
+            "7/4"
+          ]
+        },
+        {
+          "label": "Coeficiente de x reducido",
+          "expr": [
+            "poly_coef",
+            "((3/2)x-5/3)(2x+7/4)",
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "Se multiplican todos los pares y se suman los dos coeficientes mixtos.",
+        "Los denominadores de los productos se suman.",
+        "Los signos negativos desaparecen al multiplicar binomios."
+      ],
+      "explanation": "Los productos mixtos 21/8 y −10/3 suman −17/24; el producto es 3x²−17x/24−35/12.",
+      "withdrawal": {
+        "prompt": "Sin tabla: coeficiente de x en ((5/4)x−2)((3/5)x+1/2).",
+        "expr": [
+          "poly_coef",
+          "((5/4)x-2)((3/5)x+1/2)",
+          1
+        ],
+        "feedback": "5/8−6/5=−23/40."
+      },
+      "route": "/m1#F04"
+    },
+    {
+      "family": "F05-conjugados",
+      "parent_family": "F05",
+      "subskill": "conjugados",
+      "title": "Identificar productos conjugados",
+      "objective": "mm110-f05",
+      "anchor": {
+        "line": 16,
+        "text": "| F05 Productos notables | Multiplicar binomios | Descomposición de áreas positivas, tabla y derivación simbólica | Cuadrado, conjugados, cubo; reparación de fórmulas falsas | Seleccionar identidad para simplificar una expresión nueva |"
+      },
+      "stimulus": "Desarrolla (7x−6)(7x+6).",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x.",
+        "expr": [
+          "poly_coef",
+          "(7x-6)(7x+6)",
+          1
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Coeficiente de x²",
+          "expr": [
+            "pow",
+            7,
+            2
+          ]
+        },
+        {
+          "label": "Primer producto mixto",
+          "expr": [
+            "*",
+            7,
+            6
+          ]
+        },
+        {
+          "label": "Segundo producto mixto",
+          "expr": [
+            "*",
+            -6,
+            7
+          ]
+        },
+        {
+          "label": "Constante",
+          "expr": [
+            "*",
+            -6,
+            6
+          ]
+        },
+        {
+          "label": "Suma de coeficientes mixtos",
+          "expr": [
+            "poly_coef",
+            "(7x-6)(7x+6)",
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "En los conjugados los productos mixtos se cancelan y queda una diferencia de cuadrados.",
+        "Los conjugados producen una suma de cuadrados.",
+        "El término mixto es dos veces el producto de las bases."
+      ],
+      "explanation": "La expansión demuestra (7x−6)(7x+6)=49x²−36; no es el cuadrado de un binomio.",
+      "withdrawal": {
+        "prompt": "Sin tabla: constante de ((5/2)x−7/3)((5/2)x+7/3).",
+        "expr": [
+          "poly_coef",
+          "((5/2)x-7/3)((5/2)x+7/3)",
+          0
+        ],
+        "feedback": "La constante es −(7/3)²=−49/9."
+      },
+      "route": "/m1#F05"
+    },
+    {
+      "family": "F05-cubo",
+      "parent_family": "F05",
+      "subskill": "cubo",
+      "title": "Construir el cubo de un binomio",
+      "objective": "mm110-f05",
+      "anchor": {
+        "line": 16,
+        "text": "| F05 Productos notables | Multiplicar binomios | Descomposición de áreas positivas, tabla y derivación simbólica | Cuadrado, conjugados, cubo; reparación de fórmulas falsas | Seleccionar identidad para simplificar una expresión nueva |"
+      },
+      "stimulus": "Desarrolla (2x−7)³ mediante (2x−7)²(2x−7).",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x².",
+        "expr": [
+          "poly_coef",
+          "(2x-7)^3",
+          2
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Coeficiente de x³",
+          "expr": [
+            "poly_coef",
+            "(2x-7)^3",
+            3
+          ]
+        },
+        {
+          "label": "Coeficiente de x²",
+          "expr": [
+            "poly_coef",
+            "(2x-7)^3",
+            2
+          ]
+        },
+        {
+          "label": "Coeficiente de x",
+          "expr": [
+            "poly_coef",
+            "(2x-7)^3",
+            1
+          ]
+        },
+        {
+          "label": "Constante",
+          "expr": [
+            "poly_coef",
+            "(2x-7)^3",
+            0
+          ]
+        }
+      ],
+      "choices": [
+        "Los coeficientes de un cubo provienen de multiplicar tres factores, con multiplicidades 1,3,3,1.",
+        "Solo se elevan al cubo los dos términos.",
+        "El coeficiente de x² siempre es positivo."
+      ],
+      "explanation": "El cubo es 8x³−84x²+294x−343. El signo del segundo término alterna en el desarrollo.",
+      "withdrawal": {
+        "prompt": "Sin tabla: coeficiente de x en (6x−1)³.",
+        "expr": [
+          "poly_coef",
+          "(6x-1)^3",
+          1
+        ],
+        "feedback": "El término lineal es 3·6x·(−1)²=18x."
+      },
+      "route": "/m1#F05"
+    },
+    {
+      "family": "F06-agrupacion",
+      "parent_family": "F06",
+      "subskill": "agrupacion",
+      "title": "Factorizar por agrupación",
+      "objective": "mm110-f06",
+      "anchor": {
+        "line": 17,
+        "text": "| F06 Factorización | Factor común e inversión | Agrupar términos y construir rectángulos; alternativa algebraica | Factor común, agrupación, diferencia de cuadrados, trinomios sobre Q; distinguir equivalencia de forma factorizada | Recuperar dimensiones a partir de un área, cuando el contexto lo permita |"
+      },
+      "stimulus": "Agrupa 7x³+14x²−3x−6 como (7x³+14x²)+(−3x−6).",
+      "prediction": {
+        "prompt": "Predice la constante del factor común binomial x+k.",
+        "expr": [
+          "poly_coef",
+          "x+2",
+          0
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Primer grupo dividido formalmente por 7x²: constante",
+          "expr": [
+            "division_coef",
+            "7x^3+14x^2",
+            "7x^2",
+            "q",
+            0
+          ]
+        },
+        {
+          "label": "Segundo grupo dividido por −3: constante",
+          "expr": [
+            "division_coef",
+            "-3x-6",
+            "-3",
+            "q",
+            0
+          ]
+        },
+        {
+          "label": "Coeficiente principal del factor restante",
+          "expr": [
+            "division_coef",
+            "7x^3+14x^2-3x-6",
+            "x+2",
+            "q",
+            2
+          ]
+        },
+        {
+          "label": "Constante del factor restante",
+          "expr": [
+            "division_coef",
+            "7x^3+14x^2-3x-6",
+            "x+2",
+            "q",
+            0
+          ]
+        },
+        {
+          "label": "Residuo de dividir por x+2",
+          "expr": [
+            "division_coef",
+            "7x^3+14x^2-3x-6",
+            "x+2",
+            "r",
+            0
+          ]
+        }
+      ],
+      "choices": [
+        "La agrupación produce el mismo binomio en ambos grupos y luego se extrae ese factor.",
+        "Se extraen binomios diferentes y se suman sus raíces.",
+        "Se cambia el signo de un grupo sin compensarlo."
+      ],
+      "explanation": "7x³+14x²−3x−6=(x+2)(7x²−3). La expansión reconstruye el original.",
+      "withdrawal": {
+        "prompt": "Sin tabla: constante del cociente de 5x³−15x²+4x−12 entre x−3.",
+        "expr": [
+          "division_coef",
+          "5x^3-15x^2+4x-12",
+          "x-3",
+          "q",
+          0
+        ],
+        "feedback": "Agrupa 5x²(x−3)+4(x−3); queda 5x²+4."
+      },
+      "route": "/m1#F06"
+    },
+    {
+      "family": "F06-trinomio",
+      "parent_family": "F06",
+      "subskill": "trinomio",
+      "title": "Factorizar un trinomio no mónico",
+      "objective": "mm110-f06",
+      "anchor": {
+        "line": 17,
+        "text": "| F06 Factorización | Factor común e inversión | Agrupar términos y construir rectángulos; alternativa algebraica | Factor común, agrupación, diferencia de cuadrados, trinomios sobre Q; distinguir equivalencia de forma factorizada | Recuperar dimensiones a partir de un área, cuando el contexto lo permita |"
+      },
+      "stimulus": "Para 6x²−x−15, contrasta los factores (3x+?)(2x+?).",
+      "prediction": {
+        "prompt": "Predice el producto de las dos constantes.",
+        "expr": [
+          "poly_coef",
+          "6x^2-x-15",
+          0
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Producto a·c para descomponer el término medio",
+          "expr": [
+            "*",
+            6,
+            -15
+          ]
+        },
+        {
+          "label": "Suma de 9 y −10",
+          "expr": [
+            "+",
+            9,
+            -10
+          ]
+        },
+        {
+          "label": "Producto de 9 y −10",
+          "expr": [
+            "*",
+            9,
+            -10
+          ]
+        },
+        {
+          "label": "Constante del cociente por 3x−5",
+          "expr": [
+            "division_coef",
+            "6x^2-x-15",
+            "3x-5",
+            "q",
+            0
+          ]
+        },
+        {
+          "label": "Residuo",
+          "expr": [
+            "division_coef",
+            "6x^2-x-15",
+            "3x-5",
+            "r",
+            0
+          ]
+        }
+      ],
+      "choices": [
+        "El término medio se separa en dos sumandos cuyo producto es a·c y cuya suma es b.",
+        "El producto de los sumandos debe ser siempre c.",
+        "Todo trinomio se factoriza solo con enteros positivos."
+      ],
+      "explanation": "6x²+9x−10x−15=3x(2x+3)−5(2x+3)=(3x−5)(2x+3).",
+      "withdrawal": {
+        "prompt": "Sin tabla: constante del cociente de 10x²+19x−15 entre 5x−3.",
+        "expr": [
+          "division_coef",
+          "10x^2+19x-15",
+          "5x-3",
+          "q",
+          0
+        ],
+        "feedback": "El otro factor es 2x+5; su constante es 5."
+      },
+      "route": "/m1#F06"
+    },
+    {
+      "family": "F07-division-larga",
+      "parent_family": "F07",
+      "subskill": "division-larga",
+      "title": "Dividir por un polinomio de grado dos",
+      "objective": "mm110-f07",
+      "anchor": {
+        "line": 18,
+        "text": "| F07 División | Operaciones F03/F04, divisor no nulo | Tabla de división larga y sintética con pasos escritos | Cociente y residuo, divisor lineal, teorema del residuo y factor | Reconstruir dividendo y detectar residuo incompatible |"
+      },
+      "stimulus": "Divide 6x⁴−3x³+5x²−7x+8 entre 2x²−x+1.",
+      "prediction": {
+        "prompt": "Predice el coeficiente principal del cociente.",
+        "expr": [
+          "division_coef",
+          "6x^4-3x^3+5x^2-7x+8",
+          "2x^2-x+1",
+          "q",
+          2
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Coeficiente de x² del cociente",
+          "expr": [
+            "division_coef",
+            "6x^4-3x^3+5x^2-7x+8",
+            "2x^2-x+1",
+            "q",
+            2
+          ]
+        },
+        {
+          "label": "Coeficiente de x del cociente",
+          "expr": [
+            "division_coef",
+            "6x^4-3x^3+5x^2-7x+8",
+            "2x^2-x+1",
+            "q",
+            1
+          ]
+        },
+        {
+          "label": "Constante del cociente",
+          "expr": [
+            "division_coef",
+            "6x^4-3x^3+5x^2-7x+8",
+            "2x^2-x+1",
+            "q",
+            0
+          ]
+        },
+        {
+          "label": "Coeficiente de x del residuo",
+          "expr": [
+            "division_coef",
+            "6x^4-3x^3+5x^2-7x+8",
+            "2x^2-x+1",
+            "r",
+            1
+          ]
+        },
+        {
+          "label": "Constante del residuo",
+          "expr": [
+            "division_coef",
+            "6x^4-3x^3+5x^2-7x+8",
+            "2x^2-x+1",
+            "r",
+            0
+          ]
+        }
+      ],
+      "choices": [
+        "Se divide el término principal, se resta el producto y se repite hasta que el residuo tenga menor grado que el divisor.",
+        "Se usa división sintética ordinaria con cualquier divisor cuadrático.",
+        "El residuo puede tener grado igual al divisor."
+      ],
+      "explanation": "Q=3x²+1 y R=−6x+7. Verifica P=DQ+R y grado(R)<2.",
+      "withdrawal": {
+        "prompt": "Sin tabla: coeficiente de x del residuo al dividir 4x³+3x²−2x+9 entre 2x²+1.",
+        "expr": [
+          "division_coef",
+          "4x^3+3x^2-2x+9",
+          "2x^2+1",
+          "r",
+          1
+        ],
+        "feedback": "Q=2x+3/2; R=−4x+15/2. El coeficiente solicitado es −4."
+      },
+      "route": "/m1#F07"
+    }
   ]
 }

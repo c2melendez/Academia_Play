@@ -3,7 +3,7 @@ import json,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_guided_bridges import GROUPS,Store,exact,answer_text,check
+from mm110_guided_bridges import GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answer_text,check
 FIXTURES={
   "F01": {
     "prediction": "21",
@@ -732,7 +732,111 @@ FIXTURES.update({
     "withdrawal": "15"
   }
 })
+SUPPLEMENT_FIXTURES={
+  "F02-cancelacion": {
+    "prediction": "0",
+    "rows": [
+      "0",
+      "0",
+      "0",
+      "49",
+      "1"
+    ],
+    "withdrawal": "0"
+  },
+  "F03-resta-racional": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "-1/2",
+      "-7/4",
+      "5"
+    ],
+    "withdrawal": "-5/6"
+  },
+  "F04-producto-racional": {
+    "prediction": "3",
+    "rows": [
+      "3",
+      "21/8",
+      "-10/3",
+      "-35/12",
+      "-17/24"
+    ],
+    "withdrawal": "-23/40"
+  },
+  "F05-conjugados": {
+    "prediction": "0",
+    "rows": [
+      "49",
+      "42",
+      "-42",
+      "-36",
+      "0"
+    ],
+    "withdrawal": "-49/9"
+  },
+  "F05-cubo": {
+    "prediction": "-84",
+    "rows": [
+      "8",
+      "-84",
+      "294",
+      "-343"
+    ],
+    "withdrawal": "18"
+  },
+  "F06-agrupacion": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "2",
+      "7",
+      "-3",
+      "0"
+    ],
+    "withdrawal": "4"
+  },
+  "F06-trinomio": {
+    "prediction": "-15",
+    "rows": [
+      "-90",
+      "-1",
+      "-90",
+      "3",
+      "0"
+    ],
+    "withdrawal": "5"
+  },
+  "F07-division-larga": {
+    "prediction": "3",
+    "rows": [
+      "3",
+      "0",
+      "1",
+      "-6",
+      "7"
+    ],
+    "withdrawal": "-4"
+  }
+}
+
 class GuidedBridges(unittest.TestCase):
+    def test_supplement_exact_design_and_mutants(self):
+        self.assertEqual(8,len(SUPPLEMENTS))
+        self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
+        for f,g in SUPPLEMENTS.items():
+            self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
+            k=SUPPLEMENT_FIXTURES[f]
+            self.assertEqual(k['prediction'],answer_text(exact(g['prediction']['expr'])))
+            self.assertEqual(k['rows'],[answer_text(exact(r['expr'])) for r in g['rows']])
+            self.assertEqual(k['withdrawal'],answer_text(exact(g['withdrawal']['expr'])))
+        self.assertEqual(0,exact(['poly_count','x-x']))
+        self.assertEqual(1,exact(['poly_count','x-x+2']))
+        self.assertEqual(3,exact(['poly_coef','(x+1)^3',2]))
+        self.assertEqual(-1,exact(['division_coef','x^2+2*x+1','x^2+2','r',0]))
+        with self.assertRaises(ValueError):exact(['division_coef','x','x-x','q',0])
+
     def test_exact_contracts_and_design_anchors(self):
         trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
         rows={f["objective_id"]:f for f in trace["families"]}
@@ -829,9 +933,9 @@ class GuidedBridges(unittest.TestCase):
     def test_all_phases_and_persistence(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"bridge.sqlite"
-            for f,g in GROUPS.items():
+            for f,g in ALL_GROUPS.items():
                 with self.subTest(f=f):
-                    s=Store(path);k=FIXTURES[f]
+                    s=Store(path);k=(FIXTURES if f in GROUPS else SUPPLEMENT_FIXTURES)[f]
                     p=s.start("u",f)
                     self.assertEqual("PREDICT",p["phase"]);self.assertNotIn("rows",p)
                     self.assertNotIn("choices",p);self.assertNotIn("explanation",p)

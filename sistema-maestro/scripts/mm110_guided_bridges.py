@@ -7,9 +7,14 @@ from fractions import Fraction
 from contextlib import closing
 from mm110_m1_store import Store as SessionStore
 from mm110_interval_checks import Interval,canonical,intersection,complement,parse as parse_interval
+from mm110_f01_oracle import normalize,add,mul
+from mm110_rational_checks import _remainder
 
 SPEC=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
 GROUPS={g["family"]:g for g in SPEC["groups"]}
+SUPPLEMENTS={g["family"]:g for g in SPEC.get("supplements",[])}
+ALL_GROUPS={**GROUPS,**SUPPLEMENTS}
+if len(ALL_GROUPS)!=len(GROUPS)+len(SUPPLEMENTS):raise ValueError("bridge identity")
 REVISION="mm110-guided-bridges-r1"
 
 def exact(expr,depth=0):
@@ -17,6 +22,21 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op in ("poly_coef","poly_count"):
+        if len(expr)!=(3 if op=="poly_coef" else 2):raise ValueError("polynomial arity")
+        p=normalize(expr[1])
+        if op=="poly_count":return Fraction(len(p))
+        n=expr[2]
+        if type(n) is not int or not 0<=n<=16:raise ValueError("exponent")
+        return p.get(n,Fraction(0))
+    if op=="division_coef":
+        if len(expr)!=5 or expr[3] not in ("q","r") or type(expr[4]) is not int or not 0<=expr[4]<=16:raise ValueError("division contract")
+        p,d=normalize(expr[1]),normalize(expr[2]);q={}
+        if not d:raise ValueError("zero divisor")
+        while p and max(p)>=max(d):
+            n=max(p)-max(d);k=p[max(p)]/d[max(d)]
+            q[n]=k;p=add(p,mul(d,{n:k}),-1)
+        return (q if expr[3]=="q" else p).get(expr[4],Fraction(0))
     if op=="log_power":
         if len(expr)!=3:raise ValueError("log power arity")
         a,b=[exact(x,depth+1) for x in expr[1:]]
@@ -128,7 +148,7 @@ class Store(SessionStore):
             except BaseException:db.rollback();raise
     @staticmethod
     def _view(f,a):
-        g=GROUPS[f];phase=a["phase"]
+        g=ALL_GROUPS[f];phase=a["phase"]
         view={"family":f,"title":g["title"],"phase":phase,"training_only":True,"eligible_evidence":False}
         if phase=="PREDICT":view.update(stimulus=g["stimulus"],prompt=g["prediction"]["prompt"],answer_kind="interval" if isinstance(exact(g["prediction"]["expr"]),tuple) else "rational")
         elif phase=="BUILD":view.update(stimulus=g["stimulus"],organizer=g["organizer"],rows=[r["label"] for r in g["rows"]],prediction_accepted=a["prediction_accepted"])
@@ -142,9 +162,9 @@ class Store(SessionStore):
         if phase=="DONE" and g["withdrawal"].get("feedback"):view["withdrawal_feedback"]=g["withdrawal"]["feedback"]
         return view
     def report(self,u):
-        return self._run(u,lambda s:[{"family":f,"title":g["title"],"phase":s.get(f,{}).get("phase","NOT_STARTED")} for f,g in GROUPS.items()])
+        return self._run(u,lambda s:[{"family":f,"title":g["title"],"phase":s.get(f,{}).get("phase","NOT_STARTED")} for f,g in ALL_GROUPS.items()])
     def start(self,u,f):
-        if not isinstance(f,str) or f not in GROUPS:raise ValueError("family")
+        if not isinstance(f,str) or f not in ALL_GROUPS:raise ValueError("family")
         def run(s):
             if f not in s:
                 order=list(range(3));secrets.SystemRandom().shuffle(order)
@@ -152,9 +172,9 @@ class Store(SessionStore):
             return self._view(f,s[f])
         return self._run(u,run)
     def submit(self,u,f,phase,data):
-        if not isinstance(f,str) or f not in GROUPS or not isinstance(data,dict):raise ValueError("family/data")
+        if not isinstance(f,str) or f not in ALL_GROUPS or not isinstance(data,dict):raise ValueError("family/data")
         def run(s):
-            a=s[f];g=GROUPS[f]
+            a=s[f];g=ALL_GROUPS[f]
             if a["phase"]!=phase:raise ValueError("stale phase")
             if phase=="PREDICT" and set(data)=={"answer"}:
                 a["prediction_accepted"]=check(data["answer"],g["prediction"]["expr"])
