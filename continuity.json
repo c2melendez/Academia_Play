@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "cb890323acc1b56ca5db26a93e84c66ce58efc29",
-  "last_observed_at": "2026-12-01T07:56:50Z",
+  "repo_head_sha": "78ead4619f51f44bebe09226d1ad2e3888b83fcc",
+  "last_observed_at": "2026-12-01T08:08:48Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -66,11 +66,12 @@
     "CI f30facf: contracts 46595025163 job 142461866472 FAIL (558 tests, 1 error F23 test_local_progress; finish_exam omitted persisted step). Corrective commit 293bf33; verification pending. Chromium 46595025170 job 142461866099 49 OK, F22_AXE 25 passes, 1 incomplete color-contrast, 0 violations; PG 46595025054 SUCCESS provider. No new PASS for failed HEAD.",
     "CI 71d747b: contracts 46597611216 job 142470547036 558 OK (F23 repair test ok); browser 46597611426 job 142470547351 50 OK (F22 axe 25/1 color-contrast/0, F23 24/1 color-contrast/0); PG 46597611276 SUCCESS provider. Logs contract/browser inspected; checkout tree equivalence not checked.",
     "CI 32e26f3: contracts 46599758068 job 142477719674 561 OK, F24 local progress ok; Chromium 46599758087 job 142477720691 51 OK, F24 browser ok, axe 24 passes/1 incomplete color-contrast/0 violations; PG 46599758104 SUCCESS provider. Logs contract/browser inspected; checkout tree not independently matched.",
-    "CI b03bc88: contracts 46601908115 job 142484997689 565 OK, F25 local progress and rational original exclusions ok; Chromium 46601908130 job 142484997463 52 OK, F25 browser ok, axe 25 passes/1 incomplete color-contrast/0 violations; PG 46601908126 SUCCESS provider. Contract/browser logs inspected; checkout tree not independently matched."
+    "CI b03bc88: contracts 46601908115 job 142484997689 565 OK, F25 local progress and rational original exclusions ok; Chromium 46601908130 job 142484997463 52 OK, F25 browser ok, axe 25 passes/1 incomplete color-contrast/0 violations; PG 46601908126 SUCCESS provider. Contract/browser logs inspected; checkout tree not independently matched.",
+    "CI 387013b: contracts 46603749886 job 142491172510 568 OK, F26 local progress OK; Chromium 46603749889 job 142491172716 53 OK, F26 browser OK, axe 25 passes/1 incomplete color-contrast/0 violations; PG 46603750006 SUCCESS provider. Contract/browser logs inspected; checkout tree not independently matched."
   ],
-  "next_action": "Verify CI F26 integrated HEAD cb89032; repair any failures. F26 17 new activities, original exclusions and unreduced factor proof, pole/hole interactive table, persistence, HTTP and browser tests. Nominal inventory 509 (492+17), 26 nominal integrated families, M4 5/7 implementation; certified macro UNKNOWN. Continue F27 absolute inequalities and F28 contextual modeling; M4 cumulative exam, operational manifest reconciliation, manual contrast and M5–M9 remain. No production deployment or Supabase.",
+  "next_action": "Verify CI F27 integrated HEAD 78ead46; repair any failures. F27 17 new activities, exact branch proof, center/threshold interactive organizer, persistence, HTTP and browser tests. Nominal inventory 526 (509+17), 27 nominal integrated families, M4 6/7 implementation; certified macro UNKNOWN. Complete F28 contextual models with exact discrete/continuous domains and units, M4 cumulative exam, operational manifest, manual contrast, M5–M9. No production deployment or Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "b03bc88259eec0ed4357b67cf9c1615f6ba84b71"
+  "qa_ci_verified_sha": "387013b1197730a3c4ef2676f25a4cbc7aaa0988"
 }
