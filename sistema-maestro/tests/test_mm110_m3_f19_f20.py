@@ -8,6 +8,12 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_polynomial_worker import verify_isolated
 from mm110_m3_f14 import Store,POOLS,ALL_INDEX,assess
 FIXTURES={
+"m3-f19-c1-5":["x^2+5|vacio","vacio",1],
+"m3-f19-c1-6":["2x^2+2|vacio","vacio",2],
+"m3-f19-c2-5":["-x^2+4x-4|2","2",0],
+"m3-f19-c2-6":["-x^2+6x-9|3","3",1],
+"m3-f20-c1-5":["x/2-5;x/2-1","2;10",2],
+"m3-f20-c1-6":["(3x-9)/2;(3x+11)/2","3;-11/3",0],
 "m3-f19-a":["2x-24|12","12",0],
 "m3-f19-b":["-x^2+5x+6|-1;6","6",1],
 "m3-f19-c1-1":["3x-9|3","3",2],
@@ -46,9 +52,9 @@ class RadicalAbsoluteTests(unittest.TestCase):
     def test_all_variants(self):
         self.assertEqual(set(FIXTURES),{i["id"] for f in ("F19","F20") for i in POOLS[f]})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))
-        for f in ("F19","F20"):
+        for f,n in (("F19",7),("F20",6)):
             counts=Counter(i["subskill"] for i in POOLS[f] if i["subskill"])
-            self.assertEqual(len(counts),5)
+            self.assertEqual(len(counts),n)
             self.assertEqual(set(counts.values()),{2})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):

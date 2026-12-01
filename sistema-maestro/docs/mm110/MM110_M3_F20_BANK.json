@@ -243,6 +243,46 @@
       "feedback": "Las fronteras son −2±1/2."
     },
     {
+      "id": "m3-f20-c1-5",
+      "stage": "C1",
+      "family": "two-branches",
+      "subskill": "Coeficientes racionales",
+      "expression": "abs(x/2-3)=2",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "x/2-5;x/2-1",
+        "2;10"
+      ],
+      "choices": [
+        "Aceptar solo x=10",
+        "Dividir las soluciones entre dos",
+        "Resolver x/2−3=2 y x/2−3=−2"
+      ],
+      "correct_reason": 2,
+      "feedback": "Las ramas dan x/2=5 o 1, por lo tanto x=10 o 2."
+    },
+    {
+      "id": "m3-f20-c1-6",
+      "stage": "C1",
+      "family": "two-branches",
+      "subskill": "Coeficientes racionales",
+      "expression": "abs((3x+1)/2)=5",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "(3x-9)/2;(3x+11)/2",
+        "3;-11/3"
+      ],
+      "choices": [
+        "Multiplicar ambas ramas por 2 antes de despejar",
+        "Multiplicar por 2 solo el numerador",
+        "Aceptar únicamente x=3"
+      ],
+      "correct_reason": 0,
+      "feedback": "3x+1=10 o −10; x=3 o −11/3."
+    },
+    {
       "id": "m3-f20-e-1",
       "stage": "E",
       "family": "exam-independent",

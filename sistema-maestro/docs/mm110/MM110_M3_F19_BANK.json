@@ -243,6 +243,86 @@
       "feedback": "En x=3 ambos miembros valen 0; en x=5 valen 2."
     },
     {
+      "id": "m3-f19-c1-5",
+      "stage": "C1",
+      "family": "squaring",
+      "subskill": "Sin candidatos reales del cuadrado",
+      "expression": "sqrt(x^2+9)=2",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "x^2+5|vacio",
+        "vacio"
+      ],
+      "choices": [
+        "Aceptar ±sqrt(5)",
+        "El polinomio x²+5 no tiene ceros reales",
+        "La raíz principal es negativa"
+      ],
+      "correct_reason": 1,
+      "feedback": "x²+9=4 exige x²=−5, imposible en R."
+    },
+    {
+      "id": "m3-f19-c1-6",
+      "stage": "C1",
+      "family": "squaring",
+      "subskill": "Sin candidatos reales del cuadrado",
+      "expression": "sqrt(2x^2+3)=1",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "2x^2+2|vacio",
+        "vacio"
+      ],
+      "choices": [
+        "Descartar solo el candidato negativo",
+        "Aceptar ±1",
+        "La ecuación 2x²+2=0 no tiene candidatos reales"
+      ],
+      "correct_reason": 2,
+      "feedback": "El cuadrado de un real no puede ser −1."
+    },
+    {
+      "id": "m3-f19-c2-5",
+      "stage": "C2",
+      "family": "sign-filter",
+      "subskill": "Candidato doble válido",
+      "expression": "sqrt(4x-4)=x",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "-x^2+4x-4|2",
+        "2"
+      ],
+      "choices": [
+        "La raíz doble x=2 verifica el original",
+        "La raíz doble genera dos valores distintos",
+        "Rechazar x=2 por ser doble"
+      ],
+      "correct_reason": 0,
+      "feedback": "El polinomio es −(x−2)²; en x=2 ambos miembros valen 2."
+    },
+    {
+      "id": "m3-f19-c2-6",
+      "stage": "C2",
+      "family": "sign-filter",
+      "subskill": "Candidato doble válido",
+      "expression": "sqrt(6x-9)=x",
+      "method": "radical-equation",
+      "prompt": "Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ; o vacío. En solución escribe únicamente los candidatos que cumplen la ecuación original. Justifica.",
+      "expected": [
+        "-x^2+6x-9|3",
+        "3"
+      ],
+      "choices": [
+        "Aceptar −3 y 3",
+        "La multiplicidad no duplica el conjunto solución",
+        "La raíz doble se descarta automáticamente"
+      ],
+      "correct_reason": 1,
+      "feedback": "El polinomio es −(x−3)²; x=3 verifica el original."
+    },
+    {
       "id": "m3-f19-e-1",
       "stage": "E",
       "family": "exam-independent",
