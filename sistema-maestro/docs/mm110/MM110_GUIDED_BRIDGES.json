@@ -1,0 +1,883 @@
+{
+  "schema": "1.0",
+  "scope": "P2_M0_M2_GUIDED_BRIDGES",
+  "groups": [
+    {
+      "family": "F01",
+      "title": "De agrupaciones a distribución",
+      "objective": "mm110-f01",
+      "anchor": {
+        "line": 14,
+        "text": "M0 F01: diagnóstico, predicción, área positiva, distributividad formal, signos negativos, ayudas decrecientes, transferencia inversa y repaso. Oráculo independiente por coeficientes exactos sobre polinomios reales; entrada inválida REJECTED, fallo de cómputo INCONCLUSIVE. No usar muestreo como prueba de identidad. Ruta, Tutor y Examen con ítems separados. Acceso permanente y dominio variable; teclado y alternativa textual. Hipótesis: puente visual más práctica simbólica mejora transferencia; evaluar frente a ejemplo guiado. Evidencia disciplinar, comparación detallada, registry, pruebas y revisión exacta pendientes. No implementar M0 antes de APROBAR_DISEÑO y migración contractual."
+      },
+      "stimulus": "3 grupos, cada uno con 2 fichas azules y 5 rojas.",
+      "prediction": {
+        "prompt": "Predice el número total de fichas.",
+        "expr": [
+          "*",
+          3,
+          [
+            "+",
+            2,
+            5
+          ]
+        ]
+      },
+      "organizer": "Cuadrícula de agrupaciones",
+      "rows": [
+        {
+          "label": "Azules de los tres grupos",
+          "expr": [
+            "*",
+            3,
+            2
+          ]
+        },
+        {
+          "label": "Rojas de los tres grupos",
+          "expr": [
+            "*",
+            3,
+            5
+          ]
+        },
+        {
+          "label": "Total de ambas regiones",
+          "expr": [
+            "+",
+            [
+              "*",
+              3,
+              2
+            ],
+            [
+              "*",
+              3,
+              5
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "El factor exterior multiplica cada sumando.",
+        "El factor exterior multiplica solo el primero.",
+        "Se suma el factor exterior una sola vez."
+      ],
+      "explanation": "Cada región representa un producto: 3·2+3·5=21. Para expresiones con signo, la identidad se conserva algebraicamente; la figura solo representa áreas positivas.",
+      "withdrawal": {
+        "prompt": "Sin cuadrícula: calcula (-4)(3-8).",
+        "expr": [
+          "*",
+          -4,
+          [
+            "-",
+            3,
+            8
+          ]
+        ]
+      },
+      "route": "/f01"
+    },
+    {
+      "family": "F02",
+      "title": "Grado después de reducir",
+      "objective": "mm110-f02",
+      "anchor": {
+        "line": 13,
+        "text": "| F02 Estructura | Potencias enteras no negativas; identificar coeficiente | Tarjetas de términos y tabla exponente-coeficiente | Clasificar, reducir antes de determinar grado, distinguir polinomio cero de constante no nula | Inferir grado tras cancelación en un modelo |"
+      },
+      "stimulus": "2x³ - 2x³ + 4x² - 5.",
+      "prediction": {
+        "prompt": "Predice el grado del polinomio reducido.",
+        "expr": 2
+      },
+      "organizer": "Tabla exponente–coeficiente",
+      "rows": [
+        {
+          "label": "Coeficiente de x³",
+          "expr": [
+            "+",
+            2,
+            -2
+          ]
+        },
+        {
+          "label": "Coeficiente de x²",
+          "expr": 4
+        },
+        {
+          "label": "Coeficiente de x",
+          "expr": 0
+        },
+        {
+          "label": "Coeficiente constante",
+          "expr": -5
+        }
+      ],
+      "choices": [
+        "Solo cuentan exponentes con coeficiente no nulo después de reducir.",
+        "El mayor exponente escrito determina el grado aunque se cancele.",
+        "El término constante determina el grado."
+      ],
+      "explanation": "El término cúbico desaparece; el grado es 2. El cero no tiene grado convencional.",
+      "withdrawal": {
+        "prompt": "Sin tabla: ¿cuál es el grado de 7x⁴-7x⁴+3x-2?",
+        "expr": 1
+      },
+      "route": "/m1#F02"
+    },
+    {
+      "family": "F03",
+      "title": "Resta alineada por exponentes",
+      "objective": "mm110-f03",
+      "anchor": {
+        "line": 14,
+        "text": "| F03 Suma/resta | Signos y términos semejantes | Columnas por exponente con alternativa lineal | Sumas, resta con paréntesis, términos ausentes y cancelación | Diferencia de dos modelos polinómicos y justificación |"
+      },
+      "stimulus": "(4x²-3x+2) - (2x²+5x-7).",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x.",
+        "expr": [
+          "-",
+          -3,
+          5
+        ]
+      },
+      "organizer": "Columnas por exponente",
+      "rows": [
+        {
+          "label": "Columna x²",
+          "expr": [
+            "-",
+            4,
+            2
+          ]
+        },
+        {
+          "label": "Columna x",
+          "expr": [
+            "-",
+            -3,
+            5
+          ]
+        },
+        {
+          "label": "Columna constante",
+          "expr": [
+            "-",
+            2,
+            -7
+          ]
+        }
+      ],
+      "choices": [
+        "El signo menos exterior cambia cada término del segundo polinomio.",
+        "Solo cambia el primer término del segundo polinomio.",
+        "Los términos de distintos exponentes se suman entre sí."
+      ],
+      "explanation": "Se alinean exponentes; cada coeficiente del segundo polinomio se resta. Resultado: 2x²-8x+9.",
+      "withdrawal": {
+        "prompt": "Sin columnas: calcula el término constante de (x²-4)-(3x²-9).",
+        "expr": [
+          "-",
+          -4,
+          -9
+        ]
+      },
+      "route": "/m1#F03"
+    },
+    {
+      "family": "F04",
+      "title": "Construir productos parciales",
+      "objective": "mm110-f04",
+      "anchor": {
+        "line": 15,
+        "text": "| F04 Multiplicación | Distributividad F01 y ley de exponentes | Cuadrícula de productos parciales, tabla accesible | Monomio por polinomio, binomios, polinomios con signos y fracciones | Modelo de área con lados polinómicos y restricciones físicas explícitas |"
+      },
+      "stimulus": "(2x-3)(x+4).",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x en el producto.",
+        "expr": [
+          "+",
+          [
+            "*",
+            2,
+            4
+          ],
+          [
+            "*",
+            -3,
+            1
+          ]
+        ]
+      },
+      "organizer": "Cuadrícula 2 × 2 de productos",
+      "rows": [
+        {
+          "label": "2x · x: coeficiente de x²",
+          "expr": [
+            "*",
+            2,
+            1
+          ]
+        },
+        {
+          "label": "2x · 4: coeficiente de x",
+          "expr": [
+            "*",
+            2,
+            4
+          ]
+        },
+        {
+          "label": "(-3) · x: coeficiente de x",
+          "expr": [
+            "*",
+            -3,
+            1
+          ]
+        },
+        {
+          "label": "(-3) · 4: constante",
+          "expr": [
+            "*",
+            -3,
+            4
+          ]
+        }
+      ],
+      "choices": [
+        "Cada término de un factor multiplica cada término del otro.",
+        "Solo se multiplican los primeros y últimos términos.",
+        "Los productos mixtos siempre se cancelan."
+      ],
+      "explanation": "Los cuatro productos se combinan: 2x²+5x-12. La cuadrícula es simbólica; no representa áreas negativas.",
+      "withdrawal": {
+        "prompt": "Sin cuadrícula: coeficiente de x en (3x+2)(x-5).",
+        "expr": [
+          "+",
+          [
+            "*",
+            3,
+            -5
+          ],
+          2
+        ]
+      },
+      "route": "/m1#F04"
+    },
+    {
+      "family": "F05",
+      "title": "Cuadrado de un binomio",
+      "objective": "mm110-f05",
+      "anchor": {
+        "line": 16,
+        "text": "| F05 Productos notables | Multiplicar binomios | Descomposición de áreas positivas, tabla y derivación simbólica | Cuadrado, conjugados, cubo; reparación de fórmulas falsas | Seleccionar identidad para simplificar una expresión nueva |"
+      },
+      "stimulus": "(x+3)², con x positivo para el modelo de áreas.",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x.",
+        "expr": [
+          "*",
+          2,
+          3
+        ]
+      },
+      "organizer": "Cuadrícula de áreas positivas",
+      "rows": [
+        {
+          "label": "Región x por x: coeficiente de x²",
+          "expr": 1
+        },
+        {
+          "label": "Región x por 3: coeficiente de x",
+          "expr": 3
+        },
+        {
+          "label": "Región 3 por x: coeficiente de x",
+          "expr": 3
+        },
+        {
+          "label": "Región 3 por 3: área constante",
+          "expr": [
+            "pow",
+            3,
+            2
+          ]
+        }
+      ],
+      "choices": [
+        "Hay dos regiones mixtas iguales, además de los cuadrados.",
+        "Se elevan solo los dos términos al cuadrado.",
+        "El área mixta aparece una sola vez."
+      ],
+      "explanation": "(x+3)²=x²+6x+9. Las dos regiones mixtas explican el 2ab.",
+      "withdrawal": {
+        "prompt": "Sin modelo: coeficiente de x en (x-7)².",
+        "expr": [
+          "*",
+          2,
+          -7
+        ]
+      },
+      "route": "/m1#F05"
+    },
+    {
+      "family": "F06",
+      "title": "Invertir la distribución",
+      "objective": "mm110-f06",
+      "anchor": {
+        "line": 17,
+        "text": "| F06 Factorización | Factor común e inversión | Agrupar términos y construir rectángulos; alternativa algebraica | Factor común, agrupación, diferencia de cuadrados, trinomios sobre Q; distinguir equivalencia de forma factorizada | Recuperar dimensiones a partir de un área, cuando el contexto lo permita |"
+      },
+      "stimulus": "6x²+9x. Usa el factor común máximo 3x.",
+      "prediction": {
+        "prompt": "Predice el coeficiente del término x dentro del paréntesis.",
+        "expr": [
+          "/",
+          6,
+          3
+        ]
+      },
+      "organizer": "Tabla de factores y reconstrucción",
+      "rows": [
+        {
+          "label": "Cociente 6x²/(3x): coeficiente de x",
+          "expr": [
+            "/",
+            6,
+            3
+          ]
+        },
+        {
+          "label": "Cociente 9x/(3x): constante",
+          "expr": [
+            "/",
+            9,
+            3
+          ]
+        },
+        {
+          "label": "Reconstrucción: coeficiente de x²",
+          "expr": [
+            "*",
+            3,
+            [
+              "/",
+              6,
+              3
+            ]
+          ]
+        },
+        {
+          "label": "Reconstrucción: coeficiente de x",
+          "expr": [
+            "*",
+            3,
+            [
+              "/",
+              9,
+              3
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Cada término se divide por el mismo factor y se verifica expandiendo.",
+        "Solo el primer término se divide por el factor.",
+        "El factor común se resta de cada término."
+      ],
+      "explanation": "6x²+9x=3x(2x+3). La igualdad es polinómica incluso en x=0; los cocientes de monomios son pasos formales.",
+      "withdrawal": {
+        "prompt": "Sin tabla: si 10x²-15x=5x(2x+k), calcula k.",
+        "expr": [
+          "/",
+          -15,
+          5
+        ]
+      },
+      "route": "/m1#F06"
+    },
+    {
+      "family": "F07",
+      "title": "División sintética construida",
+      "objective": "mm110-f07",
+      "anchor": {
+        "line": 18,
+        "text": "| F07 División | Operaciones F03/F04, divisor no nulo | Tabla de división larga y sintética con pasos escritos | Cociente y residuo, divisor lineal, teorema del residuo y factor | Reconstruir dividendo y detectar residuo incompatible |"
+      },
+      "stimulus": "Divide 2x²+3x-5 por x-2.",
+      "prediction": {
+        "prompt": "Predice el residuo evaluando el dividendo en x=2.",
+        "expr": [
+          "+",
+          [
+            "+",
+            [
+              "*",
+              2,
+              [
+                "pow",
+                2,
+                2
+              ]
+            ],
+            [
+              "*",
+              3,
+              2
+            ]
+          ],
+          -5
+        ]
+      },
+      "organizer": "Tabla de división sintética",
+      "rows": [
+        {
+          "label": "Bajar coeficiente principal",
+          "expr": 2
+        },
+        {
+          "label": "Primer producto por 2",
+          "expr": [
+            "*",
+            2,
+            2
+          ]
+        },
+        {
+          "label": "Siguiente coeficiente del cociente",
+          "expr": [
+            "+",
+            3,
+            [
+              "*",
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Segundo producto por 2",
+          "expr": [
+            "*",
+            2,
+            [
+              "+",
+              3,
+              [
+                "*",
+                2,
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Residuo",
+          "expr": [
+            "+",
+            -5,
+            [
+              "*",
+              2,
+              [
+                "+",
+                3,
+                [
+                  "*",
+                  2,
+                  2
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "El residuo es P(2) y se reconstruye P(x)=(x-2)Q(x)+r.",
+        "El residuo debe ser cero en toda división.",
+        "El divisor x-2 obliga a usar -2 en la tabla."
+      ],
+      "explanation": "El cociente es 2x+7 y el residuo 9; expandir (x-2)(2x+7)+9 reconstruye el dividendo.",
+      "withdrawal": {
+        "prompt": "Sin tabla: residuo de x²+2x+3 al dividir por x+1.",
+        "expr": [
+          "+",
+          [
+            "+",
+            [
+              "pow",
+              -1,
+              2
+            ],
+            [
+              "*",
+              2,
+              -1
+            ]
+          ],
+          3
+        ]
+      },
+      "route": "/m1#F07"
+    },
+    {
+      "family": "F08",
+      "title": "Conservar las exclusiones",
+      "objective": "mm110-f08",
+      "anchor": {
+        "line": 18,
+        "text": "| F08 Dominio racional | Dividir por cero y raíces de factores | Recta con puntos excluidos y tabla textual | Determinar dominio original; distinguir identidad formal de igualdad de funciones | Detectar un punto perdido al simplificar un modelo |"
+      },
+      "stimulus": "(x-3)/[(x-3)(x+2)].",
+      "prediction": {
+        "prompt": "Predice cuántos valores quedan excluidos del dominio original.",
+        "expr": 2
+      },
+      "organizer": "Tabla de puntos excluidos",
+      "rows": [
+        {
+          "label": "Cero del factor x-3",
+          "expr": 3
+        },
+        {
+          "label": "Cero del factor x+2",
+          "expr": -2
+        },
+        {
+          "label": "Numerador tras cancelar el factor común",
+          "expr": 1
+        }
+      ],
+      "choices": [
+        "Los ceros del denominador original siguen excluidos aunque se cancele un factor.",
+        "Cancelar permite recuperar automáticamente todo punto excluido.",
+        "Solo se excluyen los ceros del numerador."
+      ],
+      "explanation": "La regla reducida es 1/(x+2), pero x=3 y x=-2 siguen excluidos del dominio original.",
+      "withdrawal": {
+        "prompt": "Sin recta: ¿qué valor sigue excluido tras reducir (x-7)/(x-7) a 1?",
+        "expr": 7
+      },
+      "route": "/m2-f08"
+    },
+    {
+      "family": "F09",
+      "title": "Cancelar factores, no términos",
+      "objective": "mm110-f09",
+      "anchor": {
+        "line": 19,
+        "text": "| F09 Reducción, producto y cociente | Factorización F06 y reciprocidad | Fichas de factores numerador/denominador, no cancelación de términos | Factorizar y cancelar factores no nulos, multiplicar y dividir; conservar exclusiones y ceros del divisor | Comparar dos expresiones simplificadas que difieren en dominio |"
+      },
+      "stimulus": "[(x-2)(x+3)]/[(x-2)(x+5)].",
+      "prediction": {
+        "prompt": "Predice cuántos factores completos comunes se cancelan.",
+        "expr": 1
+      },
+      "organizer": "Fichas de factores",
+      "rows": [
+        {
+          "label": "Cero del factor cancelado x-2",
+          "expr": 2
+        },
+        {
+          "label": "Cero del factor restante x+5",
+          "expr": -5
+        },
+        {
+          "label": "Constante del numerador reducido x+3",
+          "expr": 3
+        },
+        {
+          "label": "Constante del denominador reducido x+5",
+          "expr": 5
+        }
+      ],
+      "choices": [
+        "Se cancelan factores no nulos y se mantienen todas las exclusiones originales.",
+        "Se cancelan sumandos iguales dentro de cualquier suma.",
+        "El factor cancelado deja de imponer restricciones."
+      ],
+      "explanation": "El cociente reducido es (x+3)/(x+5), con x≠2,-5. No se cancelan sumandos.",
+      "withdrawal": {
+        "prompt": "Sin fichas: ¿qué valor distinto de -4 sigue excluido en (x-6)/[(x-6)(x+4)]?",
+        "expr": 6
+      },
+      "route": "/m2-f09"
+    },
+    {
+      "family": "F10",
+      "title": "Denominador común mínimo",
+      "objective": "mm110-f10",
+      "anchor": {
+        "line": 20,
+        "text": "| F10 Suma y resta | Fracciones y signos F03 | Tabla de factores y exponentes máximos para denominador común | MCD, numeradores equivalentes, resta distribuida y reducción | Combinar tasas racionales justificando restricciones |"
+      },
+      "stimulus": "1/[x²(x+1)] + 1/[x(x+1)³].",
+      "prediction": {
+        "prompt": "Predice el exponente de x en el mínimo común denominador.",
+        "expr": [
+          "max",
+          2,
+          1
+        ]
+      },
+      "organizer": "Tabla de multiplicidades",
+      "rows": [
+        {
+          "label": "Exponente máximo del factor x",
+          "expr": [
+            "max",
+            2,
+            1
+          ]
+        },
+        {
+          "label": "Exponente máximo del factor x+1",
+          "expr": [
+            "max",
+            1,
+            3
+          ]
+        },
+        {
+          "label": "Exponente faltante de x+1 en primer denominador",
+          "expr": [
+            "-",
+            [
+              "max",
+              1,
+              3
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Exponente faltante de x en segundo denominador",
+          "expr": [
+            "-",
+            [
+              "max",
+              2,
+              1
+            ],
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "El mínimo común denominador toma el máximo exponente de cada factor.",
+        "Se suman siempre los exponentes de ambos denominadores.",
+        "Se toma el menor exponente de cada factor."
+      ],
+      "explanation": "El MCD mónico es x²(x+1)³; se completa cada denominador con los factores faltantes, sin perder restricciones x≠0,-1.",
+      "withdrawal": {
+        "prompt": "Sin tabla: exponente de x-2 en el MCD de (x-2)^4 y x(x-2)^2.",
+        "expr": [
+          "max",
+          4,
+          2
+        ]
+      },
+      "route": "/m2-f10"
+    },
+    {
+      "family": "F11",
+      "title": "Árbol de cocientes",
+      "objective": "mm110-f11",
+      "anchor": {
+        "line": 21,
+        "text": "| F11 Fracciones complejas | Cociente de fracciones, F08–F10 | Árbol de subexpresiones y tabla de restricciones | Reducir numerador y denominador, invertir solo divisor no nulo; estrategia alternativa MCD | Simplificar un cociente compuesto y detectar exclusiones internas |"
+      },
+      "stimulus": "(1/2+1/3)/(1/4).",
+      "prediction": {
+        "prompt": "Predice el resultado exacto de todo el cociente.",
+        "expr": [
+          "/",
+          [
+            "+",
+            "1/2",
+            "1/3"
+          ],
+          "1/4"
+        ]
+      },
+      "organizer": "Árbol de subexpresiones",
+      "rows": [
+        {
+          "label": "Nodo numerador: 1/2+1/3",
+          "expr": [
+            "+",
+            "1/2",
+            "1/3"
+          ]
+        },
+        {
+          "label": "Nodo denominador: 1/4",
+          "expr": "1/4"
+        },
+        {
+          "label": "Recíproco del nodo denominador",
+          "expr": [
+            "/",
+            1,
+            "1/4"
+          ]
+        },
+        {
+          "label": "Raíz del árbol: producto final",
+          "expr": [
+            "*",
+            [
+              "+",
+              "1/2",
+              "1/3"
+            ],
+            4
+          ]
+        }
+      ],
+      "choices": [
+        "Se resuelve cada rama y se invierte solo el divisor no nulo.",
+        "Se invierten las dos ramas.",
+        "Se suman numerador y denominador del cociente."
+      ],
+      "explanation": "El numerador es 5/6; dividir por 1/4 equivale a multiplicar por 4. Las restricciones internas se conservan en expresiones variables.",
+      "withdrawal": {
+        "prompt": "Sin árbol: calcula (2/3)/(5/6).",
+        "expr": [
+          "/",
+          "2/3",
+          "5/6"
+        ]
+      },
+      "route": "/m2-f11"
+    },
+    {
+      "family": "F12",
+      "title": "Raíz principal y signo",
+      "objective": "mm110-f12",
+      "anchor": {
+        "line": 22,
+        "text": "| F12 Exponentes racionales y radicales | Potencias, paridad, valor absoluto y raíz principal | Tabla radicando/índice/signo, recta real | Convertir potencias y radicales; extraer factores, radicales semejantes; identificar casos no reales y restricciones | Refutar una simplificación incorrecta para x negativo |"
+      },
+      "stimulus": "√((-6)²).",
+      "prediction": {
+        "prompt": "Predice el valor real de la raíz principal.",
+        "expr": [
+          "abs",
+          -6
+        ]
+      },
+      "organizer": "Tabla radicando, índice y signo",
+      "rows": [
+        {
+          "label": "Base con signo",
+          "expr": -6
+        },
+        {
+          "label": "Cuadrado de la base",
+          "expr": [
+            "pow",
+            -6,
+            2
+          ]
+        },
+        {
+          "label": "Valor absoluto de la base",
+          "expr": [
+            "abs",
+            -6
+          ]
+        }
+      ],
+      "choices": [
+        "La raíz cuadrada principal de x² es |x|.",
+        "La raíz cuadrada principal siempre conserva el signo de x.",
+        "Toda raíz cuadrada tiene dos valores principales."
+      ],
+      "explanation": "Elevar al cuadrado elimina el signo; la raíz principal recupera la magnitud no negativa.",
+      "withdrawal": {
+        "prompt": "Sin tabla: calcula √((-11)²).",
+        "expr": [
+          "abs",
+          -11
+        ]
+      },
+      "route": "/m2-f12"
+    },
+    {
+      "family": "F13",
+      "title": "Conjugado y diferencia de cuadrados",
+      "objective": "mm110-f13",
+      "anchor": {
+        "line": 23,
+        "text": "| F13 Racionalización | Conjugados F05, radicales F12 | Productos cruzados y tabla de diferencia de cuadrados | Racionalizar denominador monomial o binomial con radicales numéricos exactos; conservar equivalencia | Elegir y justificar conjugado, verificar forma y valor sin aproximación |"
+      },
+      "stimulus": "Racionaliza 2/(√7+1) multiplicando por (√7-1)/(√7-1).",
+      "prediction": {
+        "prompt": "Predice el denominador resultante antes de reducir.",
+        "expr": [
+          "-",
+          7,
+          1
+        ]
+      },
+      "organizer": "Tabla de conjugados",
+      "rows": [
+        {
+          "label": "Producto √7·√7",
+          "expr": 7
+        },
+        {
+          "label": "Coeficiente de √7 del primer producto mixto",
+          "expr": -1
+        },
+        {
+          "label": "Coeficiente de √7 del segundo producto mixto",
+          "expr": 1
+        },
+        {
+          "label": "Suma de coeficientes mixtos",
+          "expr": [
+            "+",
+            -1,
+            1
+          ]
+        },
+        {
+          "label": "Constante del producto 1·(-1)",
+          "expr": -1
+        },
+        {
+          "label": "Denominador",
+          "expr": [
+            "-",
+            7,
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "El producto por el conjugado cancela los términos mixtos y conserva el cociente.",
+        "Se multiplica solo el denominador por el conjugado.",
+        "El producto de conjugados suma los cuadrados."
+      ],
+      "explanation": "(√7+1)(√7-1)=6; el conjugado es no nulo y se multiplica numerador y denominador. Resultado (√7-1)/3.",
+      "withdrawal": {
+        "prompt": "Sin tabla: denominador de 3/(√13+2) después de multiplicar por su conjugado, antes de reducir.",
+        "expr": [
+          "-",
+          13,
+          [
+            "pow",
+            2,
+            2
+          ]
+        ]
+      },
+      "route": "/m2-f13"
+    }
+  ]
+}
