@@ -57,3 +57,8 @@ class CumulativeTests(unittest.TestCase):
             self.assertEqual(stores["F15"].progress("u")["exam_available"],1)
             self.assertTrue(all(s.progress("u")["mastery"]=="MASTERED" for s in stores.values()))
             self.assertIsNone(c.active("other"))
+            with self.assertRaises(KeyError):c.finish("other",key)
+            # Failed balanced allocation has not consumed the residual E item.
+            a=stores["F15"].start("u","exam");self.assertNotIn(a["id"],used)
+            stores["F15"].submit("u",a["attempt_id"],*values(a))
+            self.assertTrue(stores["F15"].finish_exam("u",a["attempt_id"])["accepted"])

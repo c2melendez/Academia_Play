@@ -1,0 +1,18 @@
+{
+  "status": "DESIGN_PROPOSED",
+  "approval_status": "PENDING_HUMAN_APPROVAL",
+  "design_path": "sistema-maestro/docs/mm110/MM110_M4_DISENO_PROPUESTO.md",
+  "design_revision_id": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+  "canonicalization": "UTF-8, NFC, LF, exactly one final LF; SHA-256",
+  "scope": "M4 F22–F28, propuesta r1",
+  "prerequisite": "M0–M3; mantener revisiones aprobadas",
+  "source_status": "PARTIAL_TEXTBOOK_REVIEW_LARSON_SWOKOWSKI",
+  "approval": null,
+  "limitations": [
+    "Vigencia institucional no acreditada",
+    "Extremos irracionales generales fuera de primer corte",
+    "G-ACADEMIC/G-EMPIRICAL independientes",
+    "Supabase y publicación diferidos"
+  ],
+  "next_action": "APROBAR_DISEÑO 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752 requerido antes de implementar M4."
+}
