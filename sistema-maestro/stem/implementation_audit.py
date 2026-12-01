@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA
 from runner_evidence import observe_play
+from pilot import FROZEN_SOURCE, verify_source_lineage
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
        "AP":"c2melendez/Academia_Play","PLAY":"c2melendez/desafio-gramatical","SIM":"c2melendez/academia-paa-phuma"}
@@ -432,6 +433,14 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             errors[member+"_HEAD"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
             heads.pop(member);trees.pop(member,None);policies.pop(member,None);runs.pop(member,None);contracts.pop(member,None)
     runner=observe_play(heads['PLAY'],get) if 'PLAY' in heads else {'status':'UNKNOWN'}
+    pilot_lineage={"status":"UNKNOWN","authority":"IDENTITY_ONLY_NO_PASS_NO_REUSE_NO_REDISTRIBUTION"}
+    if "AP" in heads:
+        try:
+            fixture,_=read_text(get,REPOS["AP"],heads["AP"],ROOT+"arithmetic-pilot.json")
+            raw,_=read_text(get,FROZEN_SOURCE["repository"],FROZEN_SOURCE["commit"],FROZEN_SOURCE["path"])
+            pilot_lineage=verify_source_lineage(json.loads(fixture),raw.encode("utf-8"))
+        except Exception as exc:
+            pilot_lineage["reason"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
@@ -449,6 +458,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                     cell["next_action"]="Revalidar revisión y licencias al cambiar contratos; sin permiso de redistribución ni PASS"
                 elif review.get("reason"):
                     cell["next_action"]=review["reason"]+"; "+cell["next_action"]
+            if member=="AP" and index==2:
+                cell["evidence"]=pilot_lineage
             if member=="PLAY" and index==4:
                 cell["evidence"]=runner
                 if runner.get("status")=="PRIMARY_EXECUTION_VERIFIED" and runner.get("head")==heads.get("PLAY") and not cell["missing_paths"]:
