@@ -2,14 +2,14 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "351f92f72f6e24a28234190d98a88ac7d5f8d3bf",
-  "last_observed_at": "2026-12-01T13:10:17Z",
+  "repo_head_sha": "a987fc668fb9c68b55c2e110612ca41baa11ae44",
+  "last_observed_at": "2026-12-01T13:31:52Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
   "active_course_id": "unah-mm110",
   "approved_design_revision": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
-  "active_module_id": "M8",
+  "active_module_id": "M9",
   "module_states": {
     "M0": "IN_PROGRESS",
     "M1": "IN_PROGRESS",
@@ -19,7 +19,8 @@
     "M5": "IN_PROGRESS",
     "M6": "IN_PROGRESS",
     "M7": "IN_PROGRESS",
-    "M8": "IN_PROGRESS"
+    "M8": "IN_PROGRESS",
+    "M9": "IN_PROGRESS"
   },
   "active_blockers": [
     "G-DEPLOY: diferido por decisión explícita del propietario hasta completar y certificar MM-110 en alcance pedagógico/funcional local. Supabase provisionado, plan Render Free exe-dc47deeq1p3s73d56lg0 validado y autorizado; credenciales, TLS, smoke y reinicio pendientes. No bloquea nuevos contenidos ni DONE_LOCAL; sí bloquea DONE_TECHNICAL y publicación productiva.",
@@ -32,7 +33,8 @@
     "M5: G-A11Y-MANUAL plus color-contrast incomplete in each of seven organizers; no automatic violations. Human teacher/empirical review, lab ADR and full source/gate evidence not closed. No promotion to DONE_LOCAL or DONE_TECHNICAL.",
     "M6: CI a0d1e5e verified including F42/reset; semantic review, manual contrast, G-LAB decision, teacher and empirical review pending. Affine graph scope restricted.",
     "M7: corrective CI 37de2c4 verified (610 contracts, 61 browser, 5 PG); semantic review, full source review, manual contrast, G-LAB, teacher/empirical gates remain independent.",
-    "M8: CI at 8fdc360 verified (616 contracts,63 browser,5 F01 PG); F54 refinement regression 881e3a0 pending. Semantic diversity, manual WCAG, full source review, G-LAB, teacher/empirical gates remain separate; rational-endpoint scope limited."
+    "M8: corrective CI 134150f verified (616 contracts,63 Chromium,5 F01 PG), F54 regression passed; semantic review, full source review, manual contrast, G-LAB, teacher/empirical gates remain separate.",
+    "M9: independent 122-key check completed; Python isolated worker, HTTP/SQLite, browser and manifest CI pending. Scope limited; rounded transcendental evaluation and general irrational recovery not implemented. Semantic diversity, full source review, manual WCAG, G-LAB, teacher/empirical gates remain independent."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -125,9 +127,13 @@
     "M8 checkpoint 8fdc360 synthetic PR checkout 46567e9 merged into main 784db724: contract 46650382930 job 142652646801 616 OK; Chromium 46650382880 job 142652646061 63 OK; F01 PG 46650383007 job 142652647313 5 OK. Logs inspected. M8 114 bank keys and negatives, independent boundaries, fault injection, SQLite route coverage and HTTP prerequisites, eight organizers and cumulative exam passed. Axe all eight organizers zero violations, one incomplete color-contrast each; exam 21 passes, no violations/incomplete. No manual, teacher, empirical or production gate promotion.",
     "F54 pedagogical refinement 84d3106d44d7afdd5969ecbfafebae2f981cfb93: linked exact root and composite-domain number lines, open threshold or internal excluded point and no exclusion if exterior forbidden output is negative, input marker and arrows; equivalent interval table retained. Regression 881e3a0cc0148d6e73eaa98fb4e8235f6cc39eda tests all three cases. Provider runs [{\"id\":46653044639,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":46653044694,\"status\":\"completed\",\"conclusion\":\"success\"},{\"id\":46653044683,\"status\":\"completed\",\"conclusion\":\"failure\"}]. New browser/contract verification not yet complete.",
     "M9 proposed F60–F67 design 3f689f63aef21dbbdb5c4a286ed2487ec371e39d, receipt 351f92f72f6e24a28234190d98a88ac7d5f8d3bf; exact SHA256 b58fe6d2467013ea2aece28d4647daac7e29700f01dd4cacd9f018354ff28157, blob a041ff3594526af53a72430cca0134acbd25055d; source text selected Larson/Swokowski/Sullivan and 12 rendered-page thumbnails visually inspected, extraction limitations recorded. Research Kuper/Carlson 2020 ASU abstract, Schonger/Sele 2021 PMC discussion, EJ995569 timeout; no causal efficacy claim. No M9 implementation before approval.",
-    "Macro observer contract job 142652646801: proposed modules 10, registered 59 objectives/routes and 998 variants from manifest; dossier PENDING_HUMAN_APPROVAL; approved denominator, accepted, remaining, percent null; pace decision MEASURE. No new variants or competencies counted in this window, net accepted unknown. PR #23 draft/open; main divergence 20 commits at observed comparison; retain curriculum authority, no merge or deployment."
+    "Macro observer contract job 142652646801: proposed modules 10, registered 59 objectives/routes and 998 variants from manifest; dossier PENDING_HUMAN_APPROVAL; approved denominator, accepted, remaining, percent null; pace decision MEASURE. No new variants or competencies counted in this window, net accepted unknown. PR #23 draft/open; main divergence 20 commits at observed comparison; retain curriculum authority, no merge or deployment.",
+    "Previous F54 checkpoint dd7ce1f synthetic checkout 6219ba4: Chromium 46653645859 job 142664151861 failed on M7 randomized F47 IVT item without graph_spec; test incorrectly required graph by family. Corrected test to require graph by operation, retain graph assertions, commit 134150f. Corrective CI at 134150f actual synthetic merge checkout 6a444b6 into main 784db724: contract 46655232480 job 142669769642 616 OK, Chromium 46655232417 job 142669769347 63 OK incl M7 balanced exam and F54 linked-number-line checks, F01 PG 46655233228 job 142669769966 5 OK. Logs inspected. F54 axe 26 passes, color-contrast incomplete, no violations. No manual/academic/empirical gate promotion.",
+    "M9 exact revision b58fe6d2467013ea2aece28d4647daac7e29700f01dd4cacd9f018354ff28157 approved by explicit user command; receipt 441a922abfdf983ccb8061209e3c460399f534d1 design blob a041ff3594526af53a72430cca0134acbd25055d unchanged. Initial F60-F67 implementation: bounded exact exp/log kernel 1926d32/c73099f; isolated worker db24907, 122 original bank items (98 learning,24 E,33 subskills with two autonomous variants,16 T) bank 8d3679e; SQLite route/tutor/cumulative exam, course HTTP/hub, eight organizers and original-only graph stimuli. Manifest 2165c2f: 67 objectives/routes, 1120 variants, 10 modules. F61 zeros/F63 linked number-line/F67 recovery refinements fc6505a and regression 0451cd2. ADR a987fc6.",
+    "Independent JS key check on bank blob 27f7f4d3d500c63b3f32c7842d25d0d51f3b0114: 122/122 correct using BigInt rational arithmetic, exact power verification by raising both sides, symbolic prime valuation log identities, quadratic root completeness and interval partition checks. Not Python isolated worker or browser CI, not semantic diversity. Bounded grammar; unsupported irrationals and uncertified rounding excluded; no general CAS. New manifest CI be8df73 runs 46656750426 browser, 46656750273 contracts, 46656750343 PG were queued; current code regression 0451cd2 runs [{\"id\":46657246716,\"name\":\"Academia Play — MM110 browser QA\",\"status\":\"queued\",\"conclusion\":null},{\"id\":46657246637,\"name\":\"Academia Play — contract QA\",\"status\":\"queued\",\"conclusion\":null},{\"id\":46657246584,\"name\":\"Academia Play — F01 PostgreSQL QA\",\"status\":\"queued\",\"conclusion\":null}].",
+    "Macro: all ten proposed modules initiated, 67 objectives/routes, 1120 registered variants; approved curricular denominator, accepted/revoked/remaining and pace UNKNOWN. M9 implementation is not DONE_LOCAL or DONE_TECHNICAL. No deployments, no paid resources, SQLite retained."
   ],
-  "next_action": "Verify latest F54 linked-number-line regression 46653044683 and contracts 46653044639 or successor; repair defects. M9 exact design approval required: APROBAR_DISEÑO b58fe6d2467013ea2aece28d4647daac7e29700f01dd4cacd9f018354ff28157, then implement F60–F67. After M9, audit entire MM110 acceptance/coverage before database/deployment. Macro 59 families,998 variants,9/10 proposed modules initiated; approved denominator,accepted,rate UNKNOWN. SQLite and deployment deferral maintained.",
+  "next_action": "Verify latest M9 CI and repair actual failures, including 122 bank keys, isolated worker and boundaries, SQLite/HTTP M8 prerequisite, eight organizers, balanced exam and manifest; no gate promotion without evidence. Then perform whole-course MM110 M0-M9 audit: curricular coverage and gaps, every family/variant evidence and semantic diversity, prerequisite/recovery, exam exposure, manual accessibility, G-LAB applicability and independent gate decisions; pursue eligible local corrections before DB/deployment. Macro 67 registered objectives,1120 variants,10/10 proposed modules initiated; approved denominator/accepted count/rate UNKNOWN. Maintain SQLite and deployment deferral.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
