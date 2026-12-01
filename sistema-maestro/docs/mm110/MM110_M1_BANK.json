@@ -1559,18 +1559,18 @@
       "family": "F02",
       "operation": "classification",
       "arguments": [
-        "x^2+1/x"
+        "1/(x+5)"
       ],
       "expected": "no",
-      "prompt": "¿Es x²+1/x un polinomio en x sobre todos los reales? Responde sí o no.",
+      "prompt": "¿Es 1/(x+5) un polinomio en x sobre todos los reales? Responde sí o no.",
       "reasoning_prompt": "¿Qué impide clasificarlo como polinomio?",
       "choices": [
-        "La suma tiene dos términos.",
-        "El término 1/x exige x≠0 y equivale a x⁻¹.",
-        "El coeficiente de x² es uno."
+        "El numerador vale uno.",
+        "El denominador se anula en x=−5 y excluye ese valor.",
+        "El coeficiente de x es uno."
       ],
       "correct_reason": 1,
-      "explanation": "1/x tiene exponente −1 y excluye x=0; un polinomio solo admite exponentes enteros no negativos.",
+      "explanation": "El cociente no está definido en x=−5. Una función polinómica está definida para todos los reales.",
       "stage": "E"
     },
     {

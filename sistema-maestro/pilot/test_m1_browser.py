@@ -90,6 +90,40 @@ class BrowserM1(unittest.TestCase):
         self.assertGreater(len(result["passes"]),0)
         self.assertEqual([],violations)
 
+    def test_fourth_exam_form_classification_and_content(self):
+        from mm110_m1_activities import INDEX
+        token=next(c["value"] for c in self.context.cookies() if c["name"]=="m1")
+        learner=self.server.store.learner_for_token(token)
+        self.assertIsNotNone(learner)
+        for _ in range(3):
+            exam=self.server.store.start_exam(learner)
+            for item in exam["items"]:
+                raw=INDEX[item["id"]]
+                key=item["choices"].index(raw["choices"][raw["correct_reason"]])
+                self.assertEqual(self.server.store.submit(learner,item["attempt_id"],raw["expected"],key),{"status":"RECORDED"})
+            self.server.store.finish_exam(learner,exam["exam_id"])
+        self.page.locator("#start-exam").click()
+        expect(self.page.locator("#exam-prompt")).to_contain_text("1/(x+5)")
+        answers=[(["no"],"El denominador se anula en x=−5 y excluye ese valor."),
+                 (["-7x+13"],"Se cambia el signo de cada término del sustraendo."),
+                 (["x^3-7x+6"],"Los productos −2x² y 2x² son opuestos."),
+                 (["27x^3+54x^2+36x+8"],"De tres productos (3x)²·2."),
+                 (["6","-3x^4+5x^2-7"],"Se calcula el MCD de 18, 30 y 42; los cocientes no comparten divisor entero mayor que 1."),
+                 (["4x^2-12x","0"],"P(−3)=0, por lo que el residuo de dividir por x+3 es cero.")]
+        for n,(values,reason) in enumerate(answers,1):
+            if n==5:
+                expect(self.page.get_by_label("Factor numérico")).to_be_visible()
+                expect(self.page.get_by_label("Polinomio reducido")).to_be_visible()
+            for i,value in enumerate(values):
+                self.page.locator("#exam-ans"+str(i)).fill(value)
+            self.page.get_by_text(reason,exact=True).click()
+            self.page.locator("#exam-form button").click()
+            expect(self.page.locator("#exam-count")).to_contain_text(str(n)+" de 6")
+            expect(self.page.locator("#exam-review")).to_be_hidden()
+        self.page.locator("#finish-exam").click()
+        expect(self.page.locator("#exam-score")).to_contain_text("6 de 6")
+        self.audit("fourth-exam-finished")
+
     def test_six_families_end_to_end(self):
         for f,key,count,item,answers,reason in CASES:
             with self.subTest(family=f):
