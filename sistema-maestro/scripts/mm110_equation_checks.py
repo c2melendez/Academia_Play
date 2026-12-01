@@ -105,3 +105,98 @@ def verify_quadratic(original,method,proof,answer):
         else:raise Invalid("method")
         return Verdict("VERIFIED","EXACT_QUADRATIC_METHOD_AND_SET")
     return _guard(run)
+
+
+from mm110_rational_checks import rational_normalize,rational_roots,verify_lcd,_excluded
+
+def _difference(original,parser=normalize):
+    if original.count("=")!=1:raise Invalid("one equation required")
+    return tuple(map(parser,original.split("=")))
+
+def _poly_roots(p):
+    if not p:raise Invalid("zero polynomial has all roots")
+    n=max(p)
+    if n==0:return set()
+    if n==1:return {_key(_r(-p.get(0,Fraction(0))/p[1]))}
+    if n>2:return {_key(_r(x)) for x in rational_roots(p)}
+    a,b,c=p[2],p.get(1,Fraction(0)),p.get(0,Fraction(0))
+    delta=b*b-4*a*c
+    if delta<0:return set()
+    center=_r(-b/(2*a))
+    rad=_mul(_r(1/(2*a)),_power(_r(delta),Fraction(1,2)))
+    return {_key(_add(center,rad)),_key(_add(center,rad,-1))}
+
+def _quotient(a,b):
+    if not b:raise Invalid("zero divisor")
+    a=dict(a);q={}
+    while a and max(a)>=max(b):
+        k=max(a)-max(b);v=a[max(a)]/b[max(b)]
+        q[k]=v
+        a=add(a,mul(b,{k:v}),-1)
+    if a:raise Invalid("not divisible")
+    return clean(q)
+
+def verify_rational_equation(original,proof,answer):
+    """Proof: exclusions | monic LCD | cleared polynomial (equal to zero).
+    Identity solution R means R minus the explicitly declared exclusions.
+    """
+    def run():
+        a,b=_difference(original,rational_normalize)
+        fields=proof.split("|")
+        if len(fields)!=3:raise Invalid("exclusions | LCD | polynomial")
+        ex,lcd,cleared=map(str.strip,fields)
+        declared=_excluded([] if ex.lower() in ("ninguno","ninguna","vacio","vacío") else ex.split(";"))
+        actual=a.excluded|b.excluded
+        if declared!=actual:return Verdict("REJECTED","EQUATION_DOMAIN_MISMATCH")
+        m=normalize(lcd)
+        if not m or m[max(m)]!=1: return Verdict("REJECTED","EQUATION_LCD_MISMATCH")
+        # Verify monic LCM of the normalized denominators by exact divisibility
+        # and degree via polynomial Euclid. Preserve original holes separately.
+        from mm110_rational_checks import _remainder
+        u,v=a.denominator,b.denominator
+        while v:u,v=v,_remainder(u,v)
+        if (_remainder(m,a.denominator) or _remainder(m,b.denominator)
+            or max(m)!=max(a.denominator)+max(b.denominator)-max(u)
+            or not rational_roots(m).issubset(actual)):
+            return Verdict("REJECTED","EQUATION_LCD_MISMATCH")
+        d=add(mul(a.numerator,_quotient(m,a.denominator)),
+              mul(b.numerator,_quotient(m,b.denominator)),-1)
+        if normalize(cleared)!=d:return Verdict("REJECTED","EQUATION_CLEARED_MISMATCH")
+        identity=answer.strip().lower() in ("r","reales","todos","ℝ")
+        if not d:
+            return Verdict("VERIFIED","EXACT_RATIONAL_EQUATION") if identity else Verdict("REJECTED","EQUATION_ROOT_SET_MISMATCH")
+        if identity:return Verdict("REJECTED","EQUATION_ROOT_SET_MISMATCH")
+        target=_poly_roots(d)-{_key(_r(x)) for x in actual}
+        return Verdict("VERIFIED","EXACT_RATIONAL_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","EQUATION_ROOT_SET_MISMATCH")
+    return _guard(run)
+
+def verify_higher_equation(original,method,proof,answer):
+    def run():
+        a,b=_difference(original)
+        d=add(a,b,-1)
+        if not d or not 3<=max(d)<=8:raise Budget("degree 3 to 8")
+        if method=="poly-factor":
+            fields=proof.split(";")
+            if not 2<=len(fields)<=8:raise Invalid("complete factor list")
+            factors=[normalize(x) for x in fields]
+            if any(not f or not 1<=max(f)<=2 for f in factors):
+                return Verdict("REJECTED","HIGHER_FACTOR_MISMATCH")
+            product={0:Fraction(1)}
+            for f in factors:product=mul(product,f)
+            if product!=d:return Verdict("REJECTED","HIGHER_FACTOR_MISMATCH")
+            target=set()
+            for f in factors:target|=_poly_roots(f)
+        elif method=="substitution":
+            if max(d)!=4 or any(k%2 for k in d):raise Budget("biquadratic only")
+            u={k//2:v for k,v in d.items()}
+            if normalize(proof)!=u:return Verdict("REJECTED","HIGHER_SUBSTITUTION_MISMATCH")
+            # Complete rational split is required for u. Negative u has no
+            # real x, zero gives one, positive u gives both exact square roots.
+            target=set()
+            for r in rational_roots(u):
+                if r>=0:
+                    z=_power(_r(r),Fraction(1,2))
+                    target|={_key(z),_key(_mul(_r(-1),z))}
+        else:raise Invalid("method")
+        return Verdict("VERIFIED","EXACT_HIGHER_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","HIGHER_ROOT_SET_MISMATCH")
+    return _guard(run)

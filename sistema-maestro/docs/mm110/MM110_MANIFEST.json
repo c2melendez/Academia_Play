@@ -26,7 +26,7 @@
     {
       "source_id": "swokowski-13",
       "kind": "TEXTBOOK",
-      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44; 2.1 pp.56–61 físicas 75–80; 2.3 pp.75–83 físicas 94–102",
+      "edition": "13.ª edición, PDF páginas físicas; p. impresa 4; 1.2 pp. 21–25 físicas 40–44; 2.1 pp.56–61 físicas 75–80; 2.3 pp.75–83 físicas 94–102; 2.5 pp.94–100 físicas 113–119",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "fd7e66c407e92cf18ea05dbce53c8e51a0bf8b57520ca7353dd0842f8a2d4b1a",
       "inspected_pages": [
@@ -50,7 +50,14 @@
         99,
         100,
         101,
-        102
+        102,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
       ],
       "verification": "OPENED"
     },
@@ -75,7 +82,7 @@
     {
       "source_id": "larson-8",
       "kind": "TEXTBOOK",
-      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833; A49–A51 físicas 859–861; A52–A55 físicas 862–865",
+      "edition": "Precálculo 8.ª ed.; páginas físicas PDF 153–157 y 837–839 (impresas 150,151,153,154,A27–A29; solo páginas enumeradas); M2 físicas 849–851 (A39–A41); A42–A43 físicas 852–853; A18–A23 físicas 828–833; A49–A51 físicas 859–861; A52–A55 físicas 862–865; A51 y A56 físicas 861,866",
       "license_status": "STRUCTURE_ONLY",
       "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
       "inspected_pages": [
@@ -103,7 +110,8 @@
         862,
         863,
         864,
-        865
+        865,
+        866
       ],
       "verification": "OPENED"
     }
@@ -131,7 +139,9 @@
         "mm110-f13",
         "mm110-f14",
         "mm110-f15",
-        "mm110-f16"
+        "mm110-f16",
+        "mm110-f17",
+        "mm110-f18"
       ],
       "route_ids": [
         "mm110-f01-route",
@@ -149,7 +159,9 @@
         "mm110-f13-route",
         "mm110-f14-route",
         "mm110-f15-route",
-        "mm110-f16-route"
+        "mm110-f16-route",
+        "mm110-f17-route",
+        "mm110-f18-route"
       ],
       "review_status": "REVIEW_REQUIRED"
     }
@@ -576,6 +588,62 @@
       "misconception_ids": [
         "m3-f16-error"
       ]
+    },
+    {
+      "objective_id": "mm110-f17",
+      "course_id": "unah-mm110",
+      "description": "Resolver ecuaciones racionales, conservar exclusiones y distinguir identidad restringida.",
+      "prerequisite_ids": [
+        "mm110-f16",
+        "mm110-f08",
+        "mm110-f10",
+        "mm110-f11"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            861
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m3-f17-error"
+      ]
+    },
+    {
+      "objective_id": "mm110-f18",
+      "course_id": "unah-mm110",
+      "description": "Resolver polinomiales superiores por producto cero y sustitución bicuadrática.",
+      "prerequisite_ids": [
+        "mm110-f17",
+        "mm110-f06",
+        "mm110-f07",
+        "mm110-f15"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            866
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119
+          ]
+        }
+      ],
+      "misconception_ids": [
+        "m3-f18-error"
+      ]
     }
   ],
   "oracles": [
@@ -655,6 +723,30 @@
       "has_negative": true,
       "has_inconclusive": true,
       "domain_policy": "Q[x] grado 2 en R; raíces exactas en base radical cuadrada acotada; método por factores lineales, h;k de cuadrado normalizado, o a;b;c;D. Fuera de alcance INCONCLUSIVE.",
+      "tolerance_policy": "Exactitud racional y radical; sin aproximación.",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m3-rational-equation",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m3_f17_f18"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "Denominadores con factorización racional completa, MCD mónico de denominadores normalizados, raíces exactas del polinomio hasta grado 2 o descomposición racional completa; R significa dominio declarado.",
+      "tolerance_policy": "Exactitud racional y radical; sin aproximación.",
+      "runtime_isolation": "PROCESS_LIMITED"
+    },
+    {
+      "oracle_id": "mm110-m3-higher-equation",
+      "kind": "SYMBOLIC",
+      "fixture_ids": [
+        "test_mm110_m3_f17_f18"
+      ],
+      "has_negative": true,
+      "has_inconclusive": true,
+      "domain_policy": "Grados 3–8, producto exacto de factores de grado 1 o 2; bicuadrática con raíces racionales en u, retorno exacto por radicales. Fuera de alcance INCONCLUSIVE.",
       "tolerance_policy": "Exactitud racional y radical; sin aproximación.",
       "runtime_isolation": "PROCESS_LIMITED"
     }
@@ -857,6 +949,28 @@
       "diagnostic_question": "¿El método conserva todas las raíces reales?",
       "remediation_strategy": "Normalizar por a; mitad del coeficiente lineal; D=b²−4ac y conjunto completo de raíces.",
       "verification_test_id": "test_mm110_m3_f15_f16",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m3-f17-error",
+      "objective_ids": [
+        "mm110-f17"
+      ],
+      "hypothesis": "Aceptar un candidato excluido o recuperar un hueco.",
+      "diagnostic_question": "¿El conjunto final conserva dominio y todas las soluciones?",
+      "remediation_strategy": "Registrar dominio original, multiplicar por MCD mónico, resolver y filtrar candidatos.",
+      "verification_test_id": "test_mm110_m3_f17_f18",
+      "status": "HYPOTHESIS"
+    },
+    {
+      "misconception_id": "m3-f18-error",
+      "objective_ids": [
+        "mm110-f18"
+      ],
+      "hypothesis": "Perder cero al dividir por x, aceptar u negativo o perder un signo.",
+      "diagnostic_question": "¿El conjunto final conserva dominio y todas las soluciones?",
+      "remediation_strategy": "No perder el factor x; comprobar producto completo y regresar de u=x² con filtro u>=0.",
+      "verification_test_id": "test_mm110_m3_f17_f18",
       "status": "HYPOTHESIS"
     }
   ],
@@ -4545,6 +4659,366 @@
           "m3-f16-e-3"
         ]
       }
+    },
+    {
+      "activity_id": "m3-f17-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f17"
+      ],
+      "prerequisite_ids": [
+        "mm110-f16",
+        "mm110-f08",
+        "mm110-f10",
+        "mm110-f11"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            861
+          ]
+        }
+      ],
+      "cognitive_operation": "Resolver ecuaciones racionales, conservar exclusiones y distinguir identidad restringida.",
+      "scenario": "Tabla interactiva de exclusiones y filtro del candidato.",
+      "expected_reasoning": "Registrar dominio original, multiplicar por MCD mónico, resolver y filtrar candidatos.",
+      "oracle_id": "mm110-m3-rational-equation",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m3-f17-error",
+          "rule": "Registrar dominio original, multiplicar por MCD mónico, resolver y filtrar candidatos.",
+          "diagnostic_question": "¿El conjunto final conserva dominio y todas las soluciones?",
+          "remediation": "Registrar dominio original, multiplicar por MCD mónico, resolver y filtrar candidatos.",
+          "explanation": "Registrar dominio original, multiplicar por MCD mónico, resolver y filtrar candidatos."
+        }
+      ],
+      "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
+      "transfer_variant_id": "m3-f17-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m3-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m3-f17-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-a"
+        },
+        {
+          "variant_id": "m3-f17-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-b"
+        },
+        {
+          "variant_id": "m3-f17-c1-1-variant",
+          "family": "clear-denominator",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-c1-1"
+        },
+        {
+          "variant_id": "m3-f17-c1-2-variant",
+          "family": "clear-denominator",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-c1-2"
+        },
+        {
+          "variant_id": "m3-f17-c1-3-variant",
+          "family": "clear-denominator",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-c1-3"
+        },
+        {
+          "variant_id": "m3-f17-c1-4-variant",
+          "family": "clear-denominator",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-c1-4"
+        },
+        {
+          "variant_id": "m3-f17-c2-1-variant",
+          "family": "domain-filter",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-c2-1"
+        },
+        {
+          "variant_id": "m3-f17-c2-2-variant",
+          "family": "domain-filter",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-c2-2"
+        },
+        {
+          "variant_id": "m3-f17-c2-3-variant",
+          "family": "domain-filter",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-c2-3"
+        },
+        {
+          "variant_id": "m3-f17-c2-4-variant",
+          "family": "domain-filter",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f17-c2-4"
+        },
+        {
+          "variant_id": "m3-f17-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f17-t-1"
+        },
+        {
+          "variant_id": "m3-f17-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f17-t-2"
+        },
+        {
+          "variant_id": "m3-f17-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f17-e-1"
+        },
+        {
+          "variant_id": "m3-f17-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f17-e-2"
+        },
+        {
+          "variant_id": "m3-f17-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f17-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m3-f17-a",
+          "m3-f17-b",
+          "m3-f17-c1-1",
+          "m3-f17-c1-2",
+          "m3-f17-c1-3",
+          "m3-f17-c1-4",
+          "m3-f17-c2-1",
+          "m3-f17-c2-2",
+          "m3-f17-c2-3",
+          "m3-f17-c2-4",
+          "m3-f17-t-1",
+          "m3-f17-t-2"
+        ],
+        "practice_tutor": [
+          "m3-f17-a",
+          "m3-f17-b"
+        ],
+        "exam_preparation": [
+          "m3-f17-e-1",
+          "m3-f17-e-2",
+          "m3-f17-e-3"
+        ]
+      }
+    },
+    {
+      "activity_id": "m3-f18-pilot",
+      "course_id": "unah-mm110",
+      "course_version": "f01-r3",
+      "objective_ids": [
+        "mm110-f18"
+      ],
+      "prerequisite_ids": [
+        "mm110-f17",
+        "mm110-f06",
+        "mm110-f07",
+        "mm110-f15"
+      ],
+      "source_refs": [
+        {
+          "source_id": "larson-8",
+          "pages": [
+            866
+          ]
+        },
+        {
+          "source_id": "swokowski-13",
+          "pages": [
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119
+          ]
+        }
+      ],
+      "cognitive_operation": "Resolver polinomiales superiores por producto cero y sustitución bicuadrática.",
+      "scenario": "Árbol de sustitución y retorno a raíces reales.",
+      "expected_reasoning": "No perder el factor x; comprobar producto completo y regresar de u=x² con filtro u>=0.",
+      "oracle_id": "mm110-m3-higher-equation",
+      "feedback_by_error": [
+        {
+          "misconception_id": "m3-f18-error",
+          "rule": "No perder el factor x; comprobar producto completo y regresar de u=x² con filtro u>=0.",
+          "diagnostic_question": "¿El conjunto final conserva dominio y todas las soluciones?",
+          "remediation": "No perder el factor x; comprobar producto completo y regresar de u=x² con filtro u>=0.",
+          "explanation": "No perder el factor x; comprobar producto completo y regresar de u=x² con filtro u>=0."
+        }
+      ],
+      "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
+      "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
+      "transfer_variant_id": "m3-f18-t-1-variant",
+      "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
+      "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
+      "revision": "m3-r1-pilot",
+      "variants": [
+        {
+          "variant_id": "m3-f18-a-variant",
+          "family": "foundation",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-a"
+        },
+        {
+          "variant_id": "m3-f18-b-variant",
+          "family": "bridge",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-b"
+        },
+        {
+          "variant_id": "m3-f18-c1-1-variant",
+          "family": "factor-complete",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-c1-1"
+        },
+        {
+          "variant_id": "m3-f18-c1-2-variant",
+          "family": "factor-complete",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-c1-2"
+        },
+        {
+          "variant_id": "m3-f18-c1-3-variant",
+          "family": "factor-complete",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-c1-3"
+        },
+        {
+          "variant_id": "m3-f18-c1-4-variant",
+          "family": "factor-complete",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-c1-4"
+        },
+        {
+          "variant_id": "m3-f18-c2-1-variant",
+          "family": "biquadratic",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-c2-1"
+        },
+        {
+          "variant_id": "m3-f18-c2-2-variant",
+          "family": "biquadratic",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-c2-2"
+        },
+        {
+          "variant_id": "m3-f18-c2-3-variant",
+          "family": "biquadratic",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-c2-3"
+        },
+        {
+          "variant_id": "m3-f18-c2-4-variant",
+          "family": "biquadratic",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m3-f18-c2-4"
+        },
+        {
+          "variant_id": "m3-f18-t-1-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f18-t-1"
+        },
+        {
+          "variant_id": "m3-f18-t-2-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f18-t-2"
+        },
+        {
+          "variant_id": "m3-f18-e-1-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f18-e-1"
+        },
+        {
+          "variant_id": "m3-f18-e-2-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f18-e-2"
+        },
+        {
+          "variant_id": "m3-f18-e-3-variant",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f18-e-3"
+        }
+      ],
+      "mode_item_ids": {
+        "learning_path": [
+          "m3-f18-a",
+          "m3-f18-b",
+          "m3-f18-c1-1",
+          "m3-f18-c1-2",
+          "m3-f18-c1-3",
+          "m3-f18-c1-4",
+          "m3-f18-c2-1",
+          "m3-f18-c2-2",
+          "m3-f18-c2-3",
+          "m3-f18-c2-4",
+          "m3-f18-t-1",
+          "m3-f18-t-2"
+        ],
+        "practice_tutor": [
+          "m3-f18-a",
+          "m3-f18-b"
+        ],
+        "exam_preparation": [
+          "m3-f18-e-1",
+          "m3-f18-e-2",
+          "m3-f18-e-3"
+        ]
+      }
     }
   ],
   "labs": [],
@@ -4630,7 +5104,9 @@
       "objective_ids": [
         "mm110-f14",
         "mm110-f15",
-        "mm110-f16"
+        "mm110-f16",
+        "mm110-f17",
+        "mm110-f18"
       ],
       "depends_on": [
         "M0",
@@ -4641,7 +5117,9 @@
         "test_mm110_m3_f14",
         "test_m3_f14_browser",
         "test_mm110_m3_f15_f16",
-        "test_m3_f15_f16_browser"
+        "test_m3_f15_f16_browser",
+        "test_mm110_m3_f17_f18",
+        "test_m3_f17_f18_browser"
       ],
       "status": "IN_PROGRESS"
     }
@@ -4861,6 +5339,34 @@
       "route_id": "mm110-f16-route",
       "course_id": "unah-mm110",
       "objective_id": "mm110-f16",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f17-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f17",
+      "unlock_policy": "MASTERY",
+      "mastery_rule": {
+        "distinct_variant_families": 2,
+        "requires_transfer": true,
+        "unassisted_required": true
+      },
+      "diagnostic_oracle_id": "",
+      "diagnostic_evidence_required": false,
+      "repeat_access": true
+    },
+    {
+      "route_id": "mm110-f18-route",
+      "course_id": "unah-mm110",
+      "objective_id": "mm110-f18",
       "unlock_policy": "MASTERY",
       "mastery_rule": {
         "distinct_variant_families": 2,
