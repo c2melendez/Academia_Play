@@ -56,6 +56,8 @@ class RecoveryTests(unittest.TestCase):
             cancelled_observation(pr,{**run,"id":0},"a"*40)
         with self.assertRaises(ValueError):
             cancelled_observation({**pr,"base":{"repo":{"full_name":"other/repo"}}},run,"a"*40)
+        with self.assertRaises(ValueError):
+            cancelled_observation({**pr,"head":{**pr["head"],"sha":"b"*40}},run,"a"*40)
 
     def test_get_observation_short_circuits_cancelled_run_without_artifacts(self):
         head="a"*40
