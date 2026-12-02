@@ -96,6 +96,9 @@ def get_observation(get=get_json,fetch=get_bytes):
     need(runs,"no S19 run for current PR head")
     r=max(runs,key=lambda x:(x["created_at"],x["id"]));run=r["id"];attempt=r["run_attempt"]
     if r["status"]=="completed" and r["conclusion"]=="cancelled":
+        # A cancelled receipt stays attributable only while the observed PR head
+        # is still current. A later push must be observed again from scratch.
+        need(g(f"pulls/{PR}")["head"]["sha"]==head,"S19 PR moved during cancelled observation")
         return cancelled_observation(pr,r,head)
     need(r["status"]=="completed" and r["conclusion"]=="failure" and attempt>=2,"S19 is not a completed repeated failure")
     # Attempt 1 generated the retained evidence. The latest attempt proves the
