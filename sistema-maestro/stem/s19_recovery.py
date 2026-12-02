@@ -95,7 +95,12 @@ def get_observation(get=get_json,fetch=get_bytes):
     need(page["total_count"]==len(page["workflow_runs"]),"incomplete S19 runs page")
     runs=[r for r in page["workflow_runs"] if r.get("path","").split("@",1)[0]==WORKFLOW and r["head_sha"]==head and len(r.get("pull_requests",[]))==1 and r["pull_requests"][0].get("number")==PR]
     need(runs,"no S19 run for current PR head")
-    need(all(isinstance(candidate.get("created_at"),str) and candidate["created_at"].endswith("Z") for candidate in runs),"invalid S19 run timestamp")
+    def valid_timestamp(value):
+        try:
+            return isinstance(value,str) and datetime.fromisoformat(value.removesuffix("Z")+"+00:00").tzinfo is not None
+        except ValueError:
+            return False
+    need(all(valid_timestamp(candidate.get("created_at")) for candidate in runs),"invalid S19 run timestamp")
     r=max(runs,key=lambda x:(x["created_at"],x["id"]));run=r["id"];attempt=r["run_attempt"]
     if r["status"]=="completed" and r["conclusion"]=="cancelled":
         # A cancelled receipt stays attributable only while the observed PR head
