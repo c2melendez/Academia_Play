@@ -58,6 +58,41 @@ def logval(a,y,s):
     if y<=0:raise Invalid("log argument")
     if a=="e":return s=="0" if y==1 else s.replace(" ","")=="ln("+str(y)+")"
     return logclaim(logs(y),logs(a),s)
+def _ln_series(a):
+    # 1 <= a <= 2: ln(a)=2*atanh((a-1)/(a+1)).
+    u=(a-1)/(a+1);u2=u*u;term=u;total=Q(0)
+    for k in range(24):
+        total+=2*term/(2*k+1)
+        term*=u2
+    return total,total+2*term/(49*(1-u2))
+def ln_bounds(a):
+    if a<=0:raise Invalid("positive log argument")
+    if max(a.numerator.bit_length(),a.denominator.bit_length())>32:raise Budget("rounded log size")
+    k=0
+    while a<1:a*=2;k-=1
+    while a>=2:a/=2;k+=1
+    lo,hi=_ln_series(a);l2,h2=_ln_series(Q(2))
+    return lo+min(k*l2,k*h2),hi+max(k*l2,k*h2)
+def rounded_log(a,y,digits,z):
+    # Exact rational interval arithmetic; ties to even, never float tolerance.
+    import re
+    if digits not in ("2","3","4"):raise Invalid("decimal places")
+    n=int(digits)
+    if not re.fullmatch(r"-?[0-9]+[.,][0-9]{"+str(n)+r"}",z):raise Invalid("rounded decimal format")
+    if y<=0:raise Invalid("positive log argument")
+    if a=="e":lo,hi=ln_bounds(y)
+    else:
+        if max(a.numerator.bit_length(),a.denominator.bit_length(),y.numerator.bit_length(),y.denominator.bit_length())>32:raise Budget("rounded log size")
+        l,h=ln_bounds(y);d,e=ln_bounds(a)
+        if d<=0<=e:raise Budget("log denominator interval")
+        corners=(l/d,l/e,h/d,h/e);lo,hi=min(corners),max(corners)
+        # Recognize exact rational powers before resolving an exact half tie.
+        exact=ratio(logs(y),logs(a))
+        if exact is not None:lo=hi=exact
+    scale10=10**n
+    lower,upper=round(lo*scale10),round(hi*scale10)
+    if lower!=upper:raise Budget("rounding unresolved")
+    return Q(z.replace(",","."))==Q(lower,scale10)
 def increasing(a):return a=="e" or a>1
 def pos_domain(p):
     if not p:return ()
@@ -138,6 +173,9 @@ def verify(op,stim,step,sol):
             if t<=0:return verdict(z=="vacio")
             if a=="e":return verdict(z.replace(" ","")==str(h)+"+ln("+str(t)+")")
             return verdict(logclaim(plus(logs(t),logs(a),h),logs(a),z))
+        if op=="log_rounded":
+            a,y,digits=stim.split("|");a=base(a);y=q(y)
+            return verdict(logval(a,y,p) and rounded_log(a,y,digits,z))
         if op=="log_value":
             a,y=stim.split("|");a=base(a);y=q(y)
             # Step claims exponent for the equivalent power; same proof checked independently.
