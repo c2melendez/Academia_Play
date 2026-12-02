@@ -789,6 +789,16 @@ class ExactStimulusAudit(unittest.TestCase):
         def monic_key(p):
             return ("root-pattern",polynomial({k:v/p[max(p)] for k,v in p.items()})) if p else None
         def ratio(n,d):
+            # Bounded exact extension: an irreducible real quadratic denominator
+            # and a numerator of degree at most one cannot share a factor.
+            # The negative discriminant proves that the original domain is R.
+            # No sampling, approximate roots, or generic unsupported fallback.
+            np,dp=poly(n),poly(d)
+            if dp and max(dp)==2 and (not np or max(np)<=1):
+                a,b,c=dp[2],dp.get(1,Q(0)),dp.get(0,Q(0))
+                if b*b-4*a*c<0:
+                    return ("rational",(polynomial({k:v/a for k,v in np.items()}),
+                        polynomial({k:v/a for k,v in dp.items()}),()))
             return ("rational",rational_key("("+n+")/("+d+")"))
         def factor_expr(s):return "*".join("("+f+")" for f in s.split(";"))
         def keys(i):
@@ -798,7 +808,11 @@ class ExactStimulusAudit(unittest.TestCase):
             if op=="construct_rational":
                 a,z,p,h=map(Q,s.split(","))
                 return [ratio(f"({a})*(x-({z}))*(x-({h}))",f"(x-({p}))*(x-({h}))")]
-            if op=="cost":return []
+            if op=="cost":
+                fixed,variable,ds,ux,uy=s.split("|")
+                # Compare the model independently of the finite decision set;
+                # equal models under different constraints are review candidates.
+                return [("cost-model",Q(fixed),Q(variable))]
             if op=="construct_poly":
                 r,m,s,n,y=map(Q,s.split(","))
                 a=y/((-r)**int(m)*(-s)**int(n));p={0:a}
@@ -839,7 +853,28 @@ class ExactStimulusAudit(unittest.TestCase):
             ("x+2","x-2","F50:base"),("x-1","x+3","F50:withdrawal"),
             ("x^2+3*x+2","x^2-9","F50-cruce-asintota"),("x^2+2*x+3","x^2-1","F50-cruce-asintota:withdrawal"),
         ]:exposed[ratio(n,d)].add(source)
-        self.assertEqual(30,len({x for v in exposed.values() for x in v}))
+        # Explicitly reviewed F48 diagnostic originals and contextual F51 models.
+        # Units and requested action may differ; shared model alone is a screen,
+        # not a declaration of duplicate pedagogy.
+        for n,d,source in [
+            ("(x-3)*(x+2)","(x-3)*(x-1)","probe-f48-foundation-1"),
+            ("(x+4)*(x-2)","(x+4)*(x+1)","probe-f48-foundation-2"),
+            ("(x+7)*(x-2)","(x+7)*(x-5)","probe-f48-exclusion-original-1"),
+            ("(x-6)^2","(x-6)*(x+3)","probe-f48-exclusion-original-2"),
+        ]:exposed[ratio(n,d)].add(source)
+        for perimeter,source in [(24,"F51:base"),(40,"F51:withdrawal"),
+                (52,"probe-f51-foundation-1"),(36,"probe-f51-foundation-2")]:
+            put_poly(f"-2*x^2+{perimeter}*x",source)
+        for fixed,variable,source in [
+            (240,6,"F51-costo-medio"),(180,8,"F51-costo-medio:withdrawal"),
+            (175,9,"probe-f51-costo-por-unidad-1"),(132,7,"probe-f51-costo-por-unidad-2")
+        ]:exposed[("cost-model",Q(fixed),Q(variable))].add(source)
+        self.assertEqual(42,len({x for v in exposed.values() for x in v}))
+        self.assertEqual(ratio("x-5","x^2+1"),ratio("2*x-10","2*x^2+2"))
+        self.assertNotEqual(ratio("x-5","x^2+1"),ratio("x-5","x^2+4"))
+        # A removable factor changes the original domain even when the
+        # reduced expression is identical.
+        self.assertNotEqual(ratio("x-5","x-1"),ratio("(x-5)*(x-2)","(x-1)*(x-2)"))
         active=defaultdict(list);historical={};uncovered=[]
         for f,pool in M7.items():
             for i in pool:
@@ -851,6 +886,7 @@ class ExactStimulusAudit(unittest.TestCase):
                 for k in kk:
                     active[k].append(i)
                     if i["stage"] in ("A","B"):exposed[k].add(i["id"])
+        self.assertFalse(uncovered,uncovered)
         pairs=[["m7-f46-e-1","m7-f46-e-4"],["m7-f47-c2-graph-1","m7-f47-c2-graph-3"],["m7-f50-t-2","m7-f50-t-3"]]
         self.assertTrue(set(historical[pairs[0][0]])&set(historical[pairs[1][0]]))
         # P08 supersedes the P07 crossing item, without erasing either
