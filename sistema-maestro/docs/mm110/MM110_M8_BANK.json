@@ -1936,7 +1936,29 @@
         "2,0,0,2|2,0,0,2",
         "si"
       ],
-      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f58-a-2",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "verify_inverse",
+      "stimulus": "6,11,0,1|1,-11,0,6|R|R",
+      "expression": "f(x)=6x+11; g(x)=(x−11)/6, ambas con dominio R.",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6,0,0,6|6,0,0,6",
+        "si"
+      ],
+      "feedback": "Las dos composiciones tienen matriz proporcional a la identidad y ambas funciones tienen dominio e imagen R."
     },
     {
       "id": "m8-f58-b-1",
@@ -2443,7 +2465,29 @@
         "2*x+1|3,7,11|piezas|L",
         "3"
       ],
-      "feedback": "El conjunto discreto limita la recuperación; una salida intermedia no garantiza un lote válido."
+      "feedback": "El conjunto discreto limita la recuperación; una salida intermedia no garantiza un lote válido.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f59-c2-5",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "recover_discrete",
+      "stimulus": "7,2|1,3,5|23|piezas,L",
+      "expression": "L(n)=7n+2 L, n∈{1,3,5} piezas; lectura 23 L.",
+      "prompt": "Escribe expresión|lista de salidas|unidad entrada|unidad salida; luego entradas posibles separadas por comas o vacio.",
+      "choices": [
+        "El conjunto discreto limita la recuperación; una salida intermedia no garantiza un lote válido.",
+        "El dominio discreto se reemplaza por intervalo continuo.",
+        "Toda salida entre mínimo y máximo es alcanzable."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7*x+2|9,23,37|piezas|L",
+        "3"
+      ],
+      "feedback": "Las únicas salidas son 9, 23 y 37 L. La lectura 23 corresponde a 3 piezas."
     },
     {
       "id": "m8-f59-c2-4",

@@ -68,7 +68,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(137,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(143,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -131,6 +131,25 @@ class ExpLogOracle(unittest.TestCase):
             ["log_domain","2|(x-5)*(x+4)","(x-5)*(x+4)","(-inf,-4] union [5,inf)","REJECTED"],
             ["log_domain","2|(2*x-7)^2","(2*x-7)^2","(-inf,7/2) union (7/2,inf)","VERIFIED"],
             ["log_domain","2|(2*x-7)^2","(2*x-7)^2","(7/2,inf)","REJECTED"],
+        ]:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
+
+    def test_p07_residual_model_candidates(self):
+        for op,stim,p,z,want in [
+            ["log_laws","2|2:x-11;-1:x+13","(x-11)^2|x+13","(11,inf)","VERIFIED"],
+            ["log_laws","2|2:x-11;-1:x+13","(x-11)^2|x+13","(-13,inf)","REJECTED"],
+            ["log_eq","2|1|1:x+15;-1:x-10","(10,inf)|35-x|35","35","VERIFIED"],
+            ["log_eq","2|1|1:x+15;-1:x-10","(10,inf)|35-x|35","vacio","REJECTED"],
+            ["log_eq","3|0|1:x+16;-1:x+18","(-16,inf)|-2|vacio","vacio","VERIFIED"],
+            ["log_eq","3|0|1:x+16;-1:x+18","(-16,inf)|-2|vacio","0","REJECTED"],
+            ["log_eq","2|3|1:17-x","(-inf,17)|9-x|9","9","VERIFIED"],
+            ["log_eq","2|3|1:17-x","(-inf,17)|9-x|9","17","REJECTED"],
+            ["log_eq","3|1|1:x+14;-1:x-9","(9,inf)|41-2*x|41/2","41/2","VERIFIED"],
+            ["log_eq","3|1|1:x+14;-1:x-9","(9,inf)|41-2*x|41/2","9","REJECTED"],
+            ["log_eq","2|0|1:x+12;-1:8-x","(-12,8)|2*x+4|-2","-2","VERIFIED"],
+            ["log_eq","2|0|1:x+12;-1:8-x","(-12,8)|2*x+4|-2","2","REJECTED"],
         ]:
             with self.subTest(op=op,stim=stim,z=z):
                 self.assertEqual(want,verify(op,stim,p,z).status)

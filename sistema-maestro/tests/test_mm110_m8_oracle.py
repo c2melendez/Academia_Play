@@ -65,7 +65,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(124,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(126,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -122,6 +122,17 @@ class CompositionOracle(unittest.TestCase):
             ["verify_inverse","3,4,2,-5|-5,-4,-2,3|(-inf,5/2) union (5/2,inf)|(-inf,3/2) union (3/2,inf)","-23,0,0,-23|-23,0,0,-23","algebra","REJECTED"],
             ["verify_inverse","2,3,1,0|0,3,1,-2|[1,3]|(3,5]","3,0,0,3|3,0,0,3","dominio","VERIFIED"],
             ["verify_inverse","2,3,1,0|0,3,1,-2|[1,3]|(3,5]","3,0,0,3|3,0,0,3","si","REJECTED"],
+        ]:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("composition",op,stim,p,z).status)
+
+    def test_p07_residual_model_candidates(self):
+        for op,stim,p,z,want in [
+            ["verify_inverse","6,11,0,1|1,-11,0,6|R|R","6,0,0,6|6,0,0,6","si","VERIFIED"],
+            ["verify_inverse","6,11,0,1|1,-11,0,6|R|R","6,0,0,6|6,0,0,6","dominio","REJECTED"],
+            ["recover_discrete","7,2|1,3,5|23|piezas,L","7*x+2|9,23,37|piezas|L","3","VERIFIED"],
+            ["recover_discrete","7,2|1,3,5|23|piezas,L","7*x+2|9,23,37|piezas|L","2","REJECTED"],
         ]:
             with self.subTest(op=op,stim=stim,z=z):
                 self.assertEqual(want,verify(op,stim,p,z).status)

@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "18ade972a843f3de5311d86176598678ddc2492e",
+  "repo_head_sha": "a81d80d9c8c4ee553042dc0d6961a1e77abcde3c",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -61,7 +61,8 @@
     "P08 correction pending CI: shared learner graph previously gated all full constructions on coverage, including F42/F43. Scope fixed in common UI (route T and coverage only); explicit two successor chains in P07 crosscourse tests; all historical keys and active uniqueness checks retained. Branch reconciliation RECONCILE_REQUIRED (main one missing commit at observed cutoff), academic/empirical and remaining comparison gates pending.",
     "P07 M7 bounded exact extension: compare the sole denominator x^2+1 via negative discriminant, and all five cost models by fixed/variable coefficients; add twelve reviewed F48/F51 originals including guide and probes. Assert uncovered empty; no blanket unsupported fallback. M6 mandatory T mobile regression exercises F42 and F43 in shared constructor; prior M6 CI tested mathematical route but not T widget visibility. Both pending CI, no academic PASS.",
     "P07 M8/M9 candidate: six replacements across F55/F58/F63; cross-operation overlap in Mobius matrices, affine reflection and logarithmic arguments. 12 exact positive/negative fixture rows, bounded model/argument comparison across operations with explicit uncovered scope and candidate report; historical IDs preserved. 1253 registered/1183 active/70 historical/232 active E. CI pending; no academic PASS. Remaining M6 and broader M8/M9 coverage, branch reconciliation, teacher/empirical gates.",
-    "P07 M6 candidate: two actual duplicate complete affine graph stimuli retired and replaced (F37 preimage vs F40 guided rate, F40 exam extrema vs F39 graph reading). Four exact fixture rows; bounded across-family graph normalization with 19 reviewed guide/probe originals, exact endpoint and singleton preservation, candidate reporting and explicit outside-scope counts. 1255 registered/1183 active/72 historical/232 active E; CI pending, no academic PASS."
+    "P07 M6 candidate: two actual duplicate complete affine graph stimuli retired and replaced (F37 preimage vs F40 guided rate, F40 exam extrema vs F39 graph reading). Four exact fixture rows; bounded across-family graph normalization with 19 reviewed guide/probe originals, exact endpoint and singleton preservation, candidate reporting and explicit outside-scope counts. 1255 registered/1183 active/72 historical/232 active E; CI pending, no academic PASS.",
+    "P07 candidate: eight additional replacements in F58/F59/F64/F66 prompted by actual M8/M9 CI model candidate report. Sixteen exact positive/negative fixture rows; prior contrast now includes 14 successor pairs, historical grading and active uniqueness, explicitly allows only the shared denominator x-2 of two distinct F64 C2 condensation/expansion tasks (partial factor, not complete stimulus). 1263 registered/1183 active/80 historical/232 active E. No academic PASS; CI pending. Remaining M6 non-graph contrast and wider M8/M9, branch reconciliation, academic/empirical gates."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -233,11 +234,12 @@
     "e21df48d PR23 contract737 run46834969279/job143301050966 SUCCESS; Chromium82 run46834969730/job143301053848 SUCCESS; PG5 run46834969293/job143301050473 SUCCESS. 824 tests; F34 all 15 active compared, M5 remaining uncovered empty; F42/F43 P08 verified. No academic PASS.",
     "b3d2c19d PR23 contracts run46836359750/job143305679066 FAIL (741 run, two historical active-ID assertions); Chromium run46836359680/job143305678159 FAIL (six subtests of same mandatory-T constructor visibility test); PG run46836359851 SUCCESS. No PASS awarded. Corrective candidate enables unassisted route T construction for all seven existing construct operations; preserves coverage and hides recorded and tutor/other stages. P07 tests now verify explicit P08 supersession chain, historical grading and active terminal uniqueness without relaxing comparison.",
     "d9585ebb PR23 contracts741 run46838637628/job143313256681 SUCCESS; Chromium84 run46838637970/job143313257323 SUCCESS; PG5 run46838637474/job143313256388 SUCCESS. 830 tests. M7 review 110 active, zero uncovered/candidates; mandatory P08 mobile tests all 8 families passed. No academic PASS.",
-    "18ade972 contracts run46840419829/job143319317426 FAIL (744 tests, 4 failures all determinant key 23 vs actual 26); Chromium run46840419663/job143319316446 FAIL (84 tests, session cookie race StopIteration); PG run46840419755 SUCCESS. Corrected exact determinant and synchronized M6/M7 P08 browser session with actual hub readiness. No PASS awarded."
+    "18ade972 contracts run46840419829/job143319317426 FAIL (744 tests, 4 failures all determinant key 23 vs actual 26); Chromium run46840419663/job143319316446 FAIL (84 tests, session cookie race StopIteration); PG run46840419755 SUCCESS. Corrected exact determinant and synchronized M6/M7 P08 browser session with actual hub readiness. No PASS awarded.",
+    "a81d80d9 PR23 contracts746 run46845671142/job143337192655 SUCCESS; Chromium84 run46845671330/job143337192342 SUCCESS; PG5 run46845671256/job143337192691 SUCCESS. 835 tests. M6 graph review 61 compared, 63 outside graph scope; no guided/cross-role candidates. M8/M9 bounded review 38/46 compared, nine remaining groups. M7 110 compared zero candidates. No academic PASS."
   ],
-  "next_action": "Verify b437dca5 correction and M6 graph replacement CI; read M6 and M8/M9 reports, repair candidates, finish remaining non-graph comparisons and branch reconciliation. No deploy/Supabase.",
+  "next_action": "Verify residual model replacements and M6 non-graph screen CI; inspect remaining candidates, reconcile branch and gates. No deploy/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "d9585ebb9b6a4e003351a77e7e8f853ca6a481ad"
+  "qa_ci_verified_sha": "a81d80d9c8c4ee553042dc0d6961a1e77abcde3c"
 }

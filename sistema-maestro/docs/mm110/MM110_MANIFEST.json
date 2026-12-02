@@ -15882,6 +15882,13 @@
           "item_id": "m8-f58-a-1"
         },
         {
+          "variant_id": "m8-f58-a-2-variant",
+          "family": "guided",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m8-f58-a-2"
+        },
+        {
           "variant_id": "m8-f58-b-1-variant",
           "family": "repair",
           "representation": "ALGEBRAIC",
@@ -16004,6 +16011,7 @@
       "mode_item_ids": {
         "learning_path": [
           "m8-f58-a-1",
+          "m8-f58-a-2",
           "m8-f58-b-1",
           "m8-f58-c1-1",
           "m8-f58-c1-2",
@@ -16021,6 +16029,7 @@
         ],
         "practice_tutor": [
           "m8-f58-a-1",
+          "m8-f58-a-2",
           "m8-f58-b-1"
         ],
         "exam_preparation": [
@@ -16137,6 +16146,13 @@
           "item_id": "m8-f59-c2-3"
         },
         {
+          "variant_id": "m8-f59-c2-5-variant",
+          "family": "discreto",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m8-f59-c2-5"
+        },
+        {
           "variant_id": "m8-f59-c2-4-variant",
           "family": "discreto",
           "representation": "ALGEBRAIC",
@@ -16188,6 +16204,7 @@
           "m8-f59-c2-1",
           "m8-f59-c2-2",
           "m8-f59-c2-3",
+          "m8-f59-c2-5",
           "m8-f59-c2-4",
           "m8-f59-t-1",
           "m8-f59-t-2"
@@ -17171,6 +17188,13 @@
           "item_id": "m9-f64-e-1"
         },
         {
+          "variant_id": "m9-f64-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m9-f64-e-4"
+        },
+        {
           "variant_id": "m9-f64-e-2-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -17223,6 +17247,7 @@
         ],
         "exam_preparation": [
           "m9-f64-e-1",
+          "m9-f64-e-4",
           "m9-f64-e-2",
           "m9-f64-e-3"
         ]
@@ -17467,7 +17492,7 @@
       ],
       "hint_policy_id": "m9-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m9-f66-t-1-variant",
+      "transfer_variant_id": "m9-f66-t-3-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas ilustrativas, escalas declaradas; revisión manual pendiente.",
       "evidence_rationale": "M9 r1 aprobado; inventario inicial no certifica dominio.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -17530,11 +17555,25 @@
           "item_id": "m9-f66-c2-3"
         },
         {
+          "variant_id": "m9-f66-c2-8-variant",
+          "family": "cociente",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f66-c2-8"
+        },
+        {
           "variant_id": "m9-f66-c2-4-variant",
           "family": "cociente",
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m9-f66-c2-4"
+        },
+        {
+          "variant_id": "m9-f66-c2-9-variant",
+          "family": "cociente",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f66-c2-9"
         },
         {
           "variant_id": "m9-f66-c2-5-variant",
@@ -17558,11 +17597,25 @@
           "item_id": "m9-f66-t-1"
         },
         {
+          "variant_id": "m9-f66-t-3-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m9-f66-t-3"
+        },
+        {
           "variant_id": "m9-f66-t-2-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m9-f66-t-2"
+        },
+        {
+          "variant_id": "m9-f66-t-4-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m9-f66-t-4"
         },
         {
           "variant_id": "m9-f66-e-1-variant",
@@ -17584,6 +17637,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m9-f66-e-3"
+        },
+        {
+          "variant_id": "m9-f66-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m9-f66-e-4"
         }
       ],
       "mode_item_ids": {
@@ -17596,11 +17656,15 @@
           "m9-f66-c2-7",
           "m9-f66-c2-2",
           "m9-f66-c2-3",
+          "m9-f66-c2-8",
           "m9-f66-c2-4",
+          "m9-f66-c2-9",
           "m9-f66-c2-5",
           "m9-f66-c2-6",
           "m9-f66-t-1",
-          "m9-f66-t-2"
+          "m9-f66-t-3",
+          "m9-f66-t-2",
+          "m9-f66-t-4"
         ],
         "practice_tutor": [
           "m9-f66-a-1",
@@ -17609,7 +17673,8 @@
         "exam_preparation": [
           "m9-f66-e-1",
           "m9-f66-e-2",
-          "m9-f66-e-3"
+          "m9-f66-e-3",
+          "m9-f66-e-4"
         ]
       }
     },
