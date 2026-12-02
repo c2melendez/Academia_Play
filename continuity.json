@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "acebce0da29cc34275004807b74e8c230456a2ea",
+  "repo_head_sha": "713a32e93933c4ceced1f71f2f8bebd36f7cfb5f",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -211,7 +211,8 @@
     "dfe3b81e PR23 checkout d3910665fe0b40a470ccc6a99e1ec4b3d20a11ed against abd9c8fd7a4c6133e97fd07df0f45ebee42d7e1b: contracts 723 run 46812501092/job143225972367 OK, browser 82 run 46812501114/job143225972257 OK, PG 5 run 46812501049/job143225972190 OK. 810 tests; M3 105 active vs42 exposed distinct, F47/F50/F61/F63 UI recovered. No academic PASS.",
     "P07 M4 candidate: retire m4-f23-e-2 (same x<=3 as probe-f23-orden-negativo-1) and m4-f27-c1-3 (same center4 radius5 as probe-f27-distancia-exterior-2), replace with m4-f23-e-4 and m4-f27-c1-5; preserve historical IDs/grading, filter M4 base store and balanced pool. Bounded typed audit F22/F23/F25/F26/F27 of supported guided/probe ASTs and visible originals; no F24 compound or F28 contextual completeness. 1194 registered,1183 active,11 historical,232 active exam. CI pending.",
     "acebce0d PR23 checkout 5394cf7efa8f78578bcfaddd6c54d2f5014d4a29: contracts 724 run 46814526573/job143232717343 OK, Chromium 82 run 46814526340/job143232716348 OK, PG 5 run 46814526441/job143232716769 OK; 811 total. M4 typed audit 68 active vs40 exposed, two retired matches. No academic PASS.",
-    "P07 F24/F28 candidate: retire and replace 3 IDs preserving historical grading (F24 m4-f24-c1-2 same branch sets as guide, F28 m4-f28-c1-2 and m4-f28-e-1 strict budget boundaries 7 and 9 identical to guided tasks despite different original economic models; conservative transfer screen not identical context). Add regression preserving connective, branch endpoints, exact budget cutoff, tolerance center/radius; report unsupported context IDs. 1197 registered,1183 active,14 historical,232 active E. CI pending."
+    "P07 F24/F28 candidate: retire and replace 3 IDs preserving historical grading (F24 m4-f24-c1-2 same branch sets as guide, F28 m4-f28-c1-2 and m4-f28-e-1 strict budget boundaries 7 and 9 identical to guided tasks despite different original economic models; conservative transfer screen not identical context). Add regression preserving connective, branch endpoints, exact budget cutoff, tolerance center/radius; report unsupported context IDs. 1197 registered,1183 active,14 historical,232 active E. CI pending.",
+    "Pre-acceptance self-review: candidate m4-f28-c1-5 cutoff 12 also matches probe-f28-presupuesto-estricto-1 (93-9)/7. Adjust unaccepted, undeployed candidate to strict cutoff 14, max13, before certifying; retain existing historical IDs. No count change."
   ],
   "next_action": "Verify F24/F28 candidate CI and repair; continue P07 M5–M9 typed cross-layer independence, including contextual contracts not yet supported; P08 transfer and source/lab/manual/academic/empirical gates. No deploy/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",

@@ -93,8 +93,8 @@
       "family": "budget",
       "subskill": "budget",
       "operation": "context_inequality",
-      "expression": "Una excursión tiene cargo fijo L13 y L7 por boleto. Hay de 0 a 16 boletos enteros; se requiere pagar menos de L97. x cuenta boletos; unidad: boletos.",
-      "model": "{\"constraints\":[\"13+7x<97\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+      "expression": "Una excursión tiene cargo fijo L13 y L7 por boleto. Hay de 0 a 16 boletos enteros; se requiere pagar menos de L111. x cuenta boletos; unidad: boletos.",
+      "model": "{\"constraints\":[\"13+7x<111\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
       "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
       "choices": [
         "Se excluye la cantidad que iguala el presupuesto antes de proyectar a enteros.",
@@ -103,10 +103,10 @@
       ],
       "correct_reason": 0,
       "expected": [
-        "{\"constraints\":[\"13+7x<97\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
-        "0:11"
+        "{\"constraints\":[\"13+7x<111\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+        "0:13"
       ],
-      "feedback": "El límite real es 12; como el gasto es estrictamente menor, se permiten de 0 a 11 boletos."
+      "feedback": "El límite real es 14; el gasto debe ser estrictamente menor, de modo que se permiten de 0 a 13 boletos."
     },
     {
       "id": "m4-f28-c1-3",
