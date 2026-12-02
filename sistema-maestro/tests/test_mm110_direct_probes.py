@@ -207,6 +207,87 @@ FIXTURES.update({
   "probe-f67-factor-porcentual-2": "384"
 })
 
+FIXTURES.update({
+  "probe-f02-grado-reducido-1": "2",
+  "probe-f02-grado-reducido-2": "0",
+  "probe-f03-cancelacion-suma-1": "0",
+  "probe-f03-cancelacion-suma-2": "-5",
+  "probe-f04-productos-parciales-1": "23",
+  "probe-f04-productos-parciales-2": "19",
+  "probe-f05-conjugado-cubo-1": "0",
+  "probe-f05-conjugado-cubo-2": "-15",
+  "probe-f06-factor-verificado-1": "0",
+  "probe-f06-factor-verificado-2": "-6",
+  "probe-f07-residuo-cociente-1": "3",
+  "probe-f07-residuo-cociente-2": "5",
+  "probe-f08-dominio-factorizado-1": "(-inf,-9) union (-9,9) union (9,inf)",
+  "probe-f08-dominio-factorizado-2": "(-inf,-7) union (-7,0) union (0,inf)",
+  "probe-f09-divisor-racional-1": "[-1,-1] union [2,2] union [7,7]",
+  "probe-f09-divisor-racional-2": "[-8,-8] union [0,0] union [6,6]",
+  "probe-f10-lcd-grado-1": "5",
+  "probe-f10-lcd-grado-2": "5",
+  "probe-f11-restriccion-interna-1": "[-6,-6] union [4,4]",
+  "probe-f11-restriccion-interna-2": "[-2,-2] union [-1,-1]",
+  "probe-f13-racionalizacion-monomial-1": "4",
+  "probe-f13-racionalizacion-monomial-2": "3",
+  "probe-f14-identidad-contradiccion-1": "vacio",
+  "probe-f14-identidad-contradiccion-2": "(-inf,inf)",
+  "probe-f15-dos-raices-1": "[-7,-7] union [7,7]",
+  "probe-f15-dos-raices-2": "[4,4] union [8,8]",
+  "probe-f16-raiz-repetida-1": "[3,3]",
+  "probe-f16-raiz-repetida-2": "vacio",
+  "probe-f17-identidad-restringida-1": "(-inf,4) union (4,inf)",
+  "probe-f17-identidad-restringida-2": "(-inf,-5) union (-5,inf)",
+  "probe-f18-sustitucion-bicuadrada-1": "[-3,-3] union [-1,-1] union [1,1] union [3,3]",
+  "probe-f18-sustitucion-bicuadrada-2": "[-2,-2] union [2,2]",
+  "probe-f19-candidato-signo-1": "[3,3]",
+  "probe-f19-candidato-signo-2": "[4,4]",
+  "probe-f20-casos-distancia-1": "[3,3]",
+  "probe-f20-casos-distancia-2": "vacio",
+  "probe-f21-modelo-dimensiones-1": "11",
+  "probe-f21-modelo-dimensiones-2": "15",
+  "probe-f22-interseccion-extremos-1": "(-3,2)",
+  "probe-f22-interseccion-extremos-2": "[4,4]",
+  "probe-f23-orden-negativo-1": "(-inf,3]",
+  "probe-f23-orden-negativo-2": "(-4,inf)",
+  "probe-f24-logica-o-1": "(-inf,-6) union [2,inf)",
+  "probe-f24-logica-o-2": "(-inf,inf)",
+  "probe-f25-signo-cero-aislado-1": "(-inf,-3] union [7,7]",
+  "probe-f25-signo-cero-aislado-2": "(-inf,4]",
+  "probe-f26-hueco-en-solucion-1": "(-2,8) union (8,inf)",
+  "probe-f26-hueco-en-solucion-2": "(-inf,-6) union (-6,3]",
+  "probe-f27-distancia-exterior-1": "(-inf,-10) union (2,inf)",
+  "probe-f27-distancia-exterior-2": "(-inf,-1] union [9,inf)",
+  "probe-f28-presupuesto-estricto-1": "11",
+  "probe-f28-presupuesto-estricto-2": "10",
+  "probe-f29-reflexion-eje-1": "4",
+  "probe-f29-reflexion-eje-2": "8",
+  "probe-f30-distancia-coordenadas-1": "10",
+  "probe-f30-distancia-coordenadas-2": "13",
+  "probe-f31-reconstruir-extremo-1": "14",
+  "probe-f31-reconstruir-extremo-2": "5",
+  "probe-f33-pertenencia-recta-1": "0",
+  "probe-f33-pertenencia-recta-2": "-6",
+  "probe-f35-valor-inicial-1": "11",
+  "probe-f35-valor-inicial-2": "55",
+  "probe-f36-unicidad-declarada-1": "1",
+  "probe-f36-unicidad-declarada-2": "0",
+  "probe-f37-preimagen-completa-1": "[-9,-9] union [-1,-1]",
+  "probe-f37-preimagen-completa-2": "[-2,-2]",
+  "probe-f38-restricciones-conjuntas-1": "[-4,6) union (6,inf)",
+  "probe-f38-restricciones-conjuntas-2": "(-inf,-5) union (-5,7]",
+  "probe-f39-proyeccion-tramo-1": "[2,8)",
+  "probe-f39-proyeccion-tramo-2": "[-6,-6]",
+  "probe-f40-lugar-extremo-1": "[0,3]",
+  "probe-f40-lugar-extremo-2": "[-2,-2]",
+  "probe-f41-generatrices-dominio-1": "[0,inf)",
+  "probe-f41-generatrices-dominio-2": "(-inf,0) union (0,inf)",
+  "probe-f42-transformacion-rango-1": "(-3,13]",
+  "probe-f42-transformacion-rango-2": "(-5,10]",
+  "probe-f43-cobertura-frontera-1": "[-4,1) union (1,7]",
+  "probe-f43-cobertura-frontera-2": "(-6,4]"
+})
+
 class DirectProbes(unittest.TestCase):
     def test_exact_set_probe_contract(self):
         i=INDEX['probe-f48-exclusion-original-1']
@@ -239,7 +320,7 @@ class DirectProbes(unittest.TestCase):
         rows={f["objective_id"]:f for f in trace["families"]}
         refs={e["probe_group"]:t for t in support["targets"] for e in t["supports"] if e.get("probe_group")}
         self.assertEqual(set(GROUPS),set(refs))
-        self.assertEqual(98,sum(len(g["components"]) for g in GROUPS.values()))
+        self.assertEqual(137,sum(len(g["components"]) for g in GROUPS.values()))
         for g in GROUPS.values():
             self.assertEqual(g["objective"],refs[g["id"]]["design_objective"])
             self.assertIn(g["design_anchor"],rows[g["objective"]]["design_requirements"])
@@ -256,7 +337,7 @@ class DirectProbes(unittest.TestCase):
     def test_all_independent_answers_and_rationale(self):
         self.assertEqual(set(FIXTURES),set(INDEX))
         self.assertEqual(67,len(GROUPS))
-        self.assertEqual(196,len(INDEX))
+        self.assertEqual(274,len(INDEX))
         self.assertEqual(len(INDEX),len({i["prompt"] for i in INDEX.values()}))
         for key,answer in FIXTURES.items():
             with self.subTest(key=key):
@@ -278,7 +359,6 @@ class DirectProbes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             s=Store(Path(tmp)/"probes.sqlite")
             for f in GROUPS:
-                if GROUPS[f]["components"][0]["id"]!="foundation":continue
                 with self.subTest(f=f):
                     for component in GROUPS[f]["components"]:
                         a=s.start("u",f)
@@ -316,7 +396,7 @@ class DirectProbes(unittest.TestCase):
     def test_exhaustion_does_not_promote(self):
         with tempfile.TemporaryDirectory() as tmp:
             s=Store(Path(tmp)/"probes.sqlite")
-            for _ in range(2):
+            for _ in range(sum(len(c["items"]) for c in GROUPS["F02"]["components"])):
                 a=s.start("u","F02")
                 key=a["choices"].index(INDEX[a["id"]]["choices"][1])
                 self.assertFalse(s.submit("u",a["attempt_id"],FIXTURES[a["id"]],key)["accepted"])

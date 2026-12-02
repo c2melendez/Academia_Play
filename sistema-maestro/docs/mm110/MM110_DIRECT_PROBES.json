@@ -145,6 +145,48 @@
               "feedback": "En un polinomio los exponentes de la variable son enteros no negativos; x^0 representa el término constante."
             }
           ]
+        },
+        {
+          "id": "grado-reducido",
+          "title": "Grado después de cancelaciones",
+          "items": [
+            {
+              "id": "probe-f02-grado-reducido-1",
+              "prompt": "Grado de 8x⁴−8x⁴+6x²−1.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "polynomial_exact",
+                  "degree",
+                  "8*x^4-8*x^4+6*x^2-1"
+                ]
+              ],
+              "choices": [
+                "El grado se determina tras reducir términos semejantes; una constante no nula tiene grado cero.",
+                "Se usa siempre el exponente escrito mayor.",
+                "El grado equivale al número de sumandos."
+              ],
+              "feedback": "El grado se determina tras reducir términos semejantes; una constante no nula tiene grado cero."
+            },
+            {
+              "id": "probe-f02-grado-reducido-2",
+              "prompt": "Grado de (x+6)−x−2.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "polynomial_exact",
+                  "degree",
+                  "(x+6)-x-2"
+                ]
+              ],
+              "choices": [
+                "El grado se determina tras reducir términos semejantes; una constante no nula tiene grado cero.",
+                "Se usa siempre el exponente escrito mayor.",
+                "El grado equivale al número de sumandos."
+              ],
+              "feedback": "El grado se determina tras reducir términos semejantes; una constante no nula tiene grado cero."
+            }
+          ]
         }
       ]
     },
@@ -197,6 +239,48 @@
               "feedback": "Se resta el coeficiente del término del mismo exponente, incluido su signo."
             }
           ]
+        },
+        {
+          "id": "cancelacion-suma",
+          "title": "Suma y cancelación",
+          "items": [
+            {
+              "id": "probe-f03-cancelacion-suma-1",
+              "prompt": "Coeficiente de x² en (5x²−7x)+(−5x²+3x+9).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "poly_coef",
+                  "(5*x^2-7*x)+(-5*x^2+3*x+9)",
+                  2
+                ]
+              ],
+              "choices": [
+                "Solo se suman coeficientes de términos con el mismo exponente, conservando sus signos.",
+                "Se suman los exponentes.",
+                "Se suman todos los coeficientes sin distinguir términos."
+              ],
+              "feedback": "Solo se suman coeficientes de términos con el mismo exponente, conservando sus signos."
+            },
+            {
+              "id": "probe-f03-cancelacion-suma-2",
+              "prompt": "Coeficiente constante en (4x³−8)+(−2x³+3).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "poly_coef",
+                  "(4*x^3-8)+(-2*x^3+3)",
+                  0
+                ]
+              ],
+              "choices": [
+                "Solo se suman coeficientes de términos con el mismo exponente, conservando sus signos.",
+                "Se suman los exponentes.",
+                "Se suman todos los coeficientes sin distinguir términos."
+              ],
+              "feedback": "Solo se suman coeficientes de términos con el mismo exponente, conservando sus signos."
+            }
+          ]
         }
       ]
     },
@@ -241,6 +325,48 @@
                 "Se resta el menor exponente."
               ],
               "feedback": "Multiplicar potencias de igual base suma el número de factores de esa base."
+            }
+          ]
+        },
+        {
+          "id": "productos-parciales",
+          "title": "Productos parciales con signos",
+          "items": [
+            {
+              "id": "probe-f04-productos-parciales-1",
+              "prompt": "Coeficiente de x en (−2x+5)(3x−4).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "poly_coef",
+                  "(-2*x+5)*(3*x-4)",
+                  1
+                ]
+              ],
+              "choices": [
+                "Distribuye cada término del primer factor sobre todos los del segundo y combina semejantes.",
+                "Solo se multiplican los primeros términos.",
+                "Se suman coeficientes en cada producto."
+              ],
+              "feedback": "Distribuye cada término del primer factor sobre todos los del segundo y combina semejantes."
+            },
+            {
+              "id": "probe-f04-productos-parciales-2",
+              "prompt": "Coeficiente de x² en (3x²−x)(2x+7).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "poly_coef",
+                  "(3*x^2-x)*(2*x+7)",
+                  2
+                ]
+              ],
+              "choices": [
+                "Distribuye cada término del primer factor sobre todos los del segundo y combina semejantes.",
+                "Solo se multiplican los primeros términos.",
+                "Se suman coeficientes en cada producto."
+              ],
+              "feedback": "Distribuye cada término del primer factor sobre todos los del segundo y combina semejantes."
             }
           ]
         }
@@ -303,6 +429,48 @@
               "feedback": "El término lineal de (ax+b)² tiene coeficiente 2ab."
             }
           ]
+        },
+        {
+          "id": "conjugado-cubo",
+          "title": "Identidades de conjugados y cubos",
+          "items": [
+            {
+              "id": "probe-f05-conjugado-cubo-1",
+              "prompt": "Coeficiente de x en (4x−7)(4x+7).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "poly_coef",
+                  "(4*x-7)*(4*x+7)",
+                  1
+                ]
+              ],
+              "choices": [
+                "Comprueba la identidad expandiendo y sumando términos semejantes.",
+                "El cuadrado o cubo se distribuye sobre una suma.",
+                "Los términos cruzados siempre se eliminan."
+              ],
+              "feedback": "Comprueba la identidad expandiendo y sumando términos semejantes."
+            },
+            {
+              "id": "probe-f05-conjugado-cubo-2",
+              "prompt": "Coeficiente de x² en (x−5)³.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "poly_coef",
+                  "(x-5)^3",
+                  2
+                ]
+              ],
+              "choices": [
+                "Comprueba la identidad expandiendo y sumando términos semejantes.",
+                "El cuadrado o cubo se distribuye sobre una suma.",
+                "Los términos cruzados siempre se eliminan."
+              ],
+              "feedback": "Comprueba la identidad expandiendo y sumando términos semejantes."
+            }
+          ]
         }
       ]
     },
@@ -355,6 +523,50 @@
               "feedback": "El factor faltante se recupera dividiendo el coeficiente por el factor común no nulo."
             }
           ]
+        },
+        {
+          "id": "factor-verificado",
+          "title": "Comprobar factor mediante residuo",
+          "items": [
+            {
+              "id": "probe-f06-factor-verificado-1",
+              "prompt": "Evalúa 3x²−11x+6 en x=3 para verificar x−3.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "function_exact",
+                  "poly_value",
+                  "3*x^2-11*x+6",
+                  3
+                ]
+              ],
+              "choices": [
+                "x−c es factor si y solo si p(c)=0.",
+                "Todo entero que divide la constante es una raíz.",
+                "El residuo es el coeficiente principal."
+              ],
+              "feedback": "x−c es factor si y solo si p(c)=0."
+            },
+            {
+              "id": "probe-f06-factor-verificado-2",
+              "prompt": "Evalúa 2x²+5x−3 en x=−1 para verificar x+1.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "function_exact",
+                  "poly_value",
+                  "2*x^2+5*x-3",
+                  -1
+                ]
+              ],
+              "choices": [
+                "x−c es factor si y solo si p(c)=0.",
+                "Todo entero que divide la constante es una raíz.",
+                "El residuo es el coeficiente principal."
+              ],
+              "feedback": "x−c es factor si y solo si p(c)=0."
+            }
+          ]
         }
       ]
     },
@@ -399,6 +611,52 @@
               "feedback": "Un polinomio no nulo, incluso constante negativo, puede ser divisor; el polinomio cero no."
             }
           ]
+        },
+        {
+          "id": "residuo-cociente",
+          "title": "División polinómica",
+          "items": [
+            {
+              "id": "probe-f07-residuo-cociente-1",
+              "prompt": "Residuo al dividir x²+5x+9 entre x+2.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "division_coef",
+                  "x^2+5*x+9",
+                  "x+2",
+                  "r",
+                  0
+                ]
+              ],
+              "choices": [
+                "La identidad dividendo=divisor·cociente+residuo determina los coeficientes.",
+                "El residuo debe ser igual al cociente.",
+                "Se dividen solo los términos constantes."
+              ],
+              "feedback": "La identidad dividendo=divisor·cociente+residuo determina los coeficientes."
+            },
+            {
+              "id": "probe-f07-residuo-cociente-2",
+              "prompt": "Constante del cociente de 3x²−x+8 entre x−2.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "division_coef",
+                  "3*x^2-x+8",
+                  "x-2",
+                  "q",
+                  0
+                ]
+              ],
+              "choices": [
+                "La identidad dividendo=divisor·cociente+residuo determina los coeficientes.",
+                "El residuo debe ser igual al cociente.",
+                "Se dividen solo los términos constantes."
+              ],
+              "feedback": "La identidad dividendo=divisor·cociente+residuo determina los coeficientes."
+            }
+          ]
         }
       ]
     },
@@ -441,6 +699,54 @@
                 "Una fracción con signo negativo no está definida."
               ],
               "feedback": "Cero dividido por un número no nulo es cero; dividir por cero no está definido."
+            }
+          ]
+        },
+        {
+          "id": "dominio-factorizado",
+          "title": "Exclusiones de denominador factorizado",
+          "items": [
+            {
+              "id": "probe-f08-dominio-factorizado-1",
+              "prompt": "Dominio de (x−9)/(x²−81).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "difference",
+                  "R",
+                  [
+                    "rational_exclusions",
+                    "(x-9)/(x^2-81)"
+                  ]
+                ]
+              ],
+              "choices": [
+                "Excluye todos los ceros del denominador original incluso si un factor se cancela.",
+                "El numerador determina las exclusiones.",
+                "Una cancelación permite el valor excluido."
+              ],
+              "feedback": "Excluye todos los ceros del denominador original incluso si un factor se cancela."
+            },
+            {
+              "id": "probe-f08-dominio-factorizado-2",
+              "prompt": "Dominio de 5/(x(x+7)).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "difference",
+                  "R",
+                  [
+                    "rational_exclusions",
+                    "5/(x*(x+7))"
+                  ]
+                ]
+              ],
+              "choices": [
+                "Excluye todos los ceros del denominador original incluso si un factor se cancela.",
+                "El numerador determina las exclusiones.",
+                "Una cancelación permite el valor excluido."
+              ],
+              "feedback": "Excluye todos los ceros del denominador original incluso si un factor se cancela."
             }
           ]
         }
@@ -489,6 +795,46 @@
               "feedback": "Para invertir una fracción no nula, intercambia numerador y denominador, conservando el signo."
             }
           ]
+        },
+        {
+          "id": "divisor-racional",
+          "title": "Restricciones de división racional",
+          "items": [
+            {
+              "id": "probe-f09-divisor-racional-1",
+              "prompt": "Valores excluidos de (x+4)/(x−2) dividido por (x−7)/(x+1).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_exclusions",
+                  "((x+4)/(x-2))/((x-7)/(x+1))"
+                ]
+              ],
+              "choices": [
+                "Además de denominadores no nulos, el divisor completo debe ser distinto de cero.",
+                "Solo se excluye el denominador de la primera fracción.",
+                "El recíproco restaura entradas prohibidas."
+              ],
+              "feedback": "Además de denominadores no nulos, el divisor completo debe ser distinto de cero."
+            },
+            {
+              "id": "probe-f09-divisor-racional-2",
+              "prompt": "Valores excluidos de (x−3)/x dividido por (x+8)/(x−6).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_exclusions",
+                  "((x-3)/x)/((x+8)/(x-6))"
+                ]
+              ],
+              "choices": [
+                "Además de denominadores no nulos, el divisor completo debe ser distinto de cero.",
+                "Solo se excluye el denominador de la primera fracción.",
+                "El recíproco restaura entradas prohibidas."
+              ],
+              "feedback": "Además de denominadores no nulos, el divisor completo debe ser distinto de cero."
+            }
+          ]
         }
       ]
     },
@@ -533,6 +879,48 @@
                 "Se escoge el menor exponente."
               ],
               "feedback": "El denominador común mínimo usa el máximo exponente de cada factor común."
+            }
+          ]
+        },
+        {
+          "id": "lcd-grado",
+          "title": "Mínimo común denominador",
+          "items": [
+            {
+              "id": "probe-f10-lcd-grado-1",
+              "prompt": "Grado del MCDen de (x+2)^4 y (x+2)^2(x−7).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "lcd_degree",
+                  "(x+2)^4",
+                  "(x+2)^2*(x-7)"
+                ]
+              ],
+              "choices": [
+                "Cada factor del mínimo común denominador aparece con la mayor multiplicidad necesaria.",
+                "Se multiplican todos los factores aun si se repiten.",
+                "Se toma siempre el menor exponente."
+              ],
+              "feedback": "Cada factor del mínimo común denominador aparece con la mayor multiplicidad necesaria."
+            },
+            {
+              "id": "probe-f10-lcd-grado-2",
+              "prompt": "Grado del MCDen de x²(x−5) y x(x−5)^3.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "lcd_degree",
+                  "x^2*(x-5)",
+                  "x*(x-5)^3"
+                ]
+              ],
+              "choices": [
+                "Cada factor del mínimo común denominador aparece con la mayor multiplicidad necesaria.",
+                "Se multiplican todos los factores aun si se repiten.",
+                "Se toma siempre el menor exponente."
+              ],
+              "feedback": "Cada factor del mínimo común denominador aparece con la mayor multiplicidad necesaria."
             }
           ]
         }
@@ -585,6 +973,46 @@
                 "Se multiplican las fracciones sin invertir."
               ],
               "feedback": "Dividir por una fracción no nula equivale a multiplicar por su recíproco."
+            }
+          ]
+        },
+        {
+          "id": "restriccion-interna",
+          "title": "Exclusiones en fracciones complejas",
+          "items": [
+            {
+              "id": "probe-f11-restriccion-interna-1",
+              "prompt": "Exclusiones de (2/(x−4))/(3/(x+6)).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_exclusions",
+                  "(2/(x-4))/(3/(x+6))"
+                ]
+              ],
+              "choices": [
+                "Conserva denominadores internos y exige que el divisor de la fracción compleja no sea cero.",
+                "Solo importa el denominador final reducido.",
+                "El numerador de cualquier fracción nunca puede ser cero."
+              ],
+              "feedback": "Conserva denominadores internos y exige que el divisor de la fracción compleja no sea cero."
+            },
+            {
+              "id": "probe-f11-restriccion-interna-2",
+              "prompt": "Exclusiones de (1+1/(x+2))/(1−1/(x+2)).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_exclusions",
+                  "(1+1/(x+2))/(1-1/(x+2))"
+                ]
+              ],
+              "choices": [
+                "Conserva denominadores internos y exige que el divisor de la fracción compleja no sea cero.",
+                "Solo importa el denominador final reducido.",
+                "El numerador de cualquier fracción nunca puede ser cero."
+              ],
+              "feedback": "Conserva denominadores internos y exige que el divisor de la fracción compleja no sea cero."
             }
           ]
         }
@@ -797,6 +1225,48 @@
               "feedback": "(a+b)(a−b)=a²−b²; los términos cruzados se cancelan."
             }
           ]
+        },
+        {
+          "id": "racionalizacion-monomial",
+          "title": "Racionalizar radical monomial",
+          "items": [
+            {
+              "id": "probe-f13-racionalizacion-monomial-1",
+              "prompt": "Coeficiente de √3 al racionalizar 12/√3.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "radical_coef",
+                  "12/sqrt(3)",
+                  "sqrt(3)"
+                ]
+              ],
+              "choices": [
+                "Multiplicar por la raíz en numerador y denominador conserva el valor y elimina la raíz del denominador.",
+                "Se elimina la raíz solo del denominador.",
+                "Se sustituye la raíz por su radicando sin compensar."
+              ],
+              "feedback": "Multiplicar por la raíz en numerador y denominador conserva el valor y elimina la raíz del denominador."
+            },
+            {
+              "id": "probe-f13-racionalizacion-monomial-2",
+              "prompt": "Coeficiente de √5 al racionalizar 15/√5.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "radical_coef",
+                  "15/sqrt(5)",
+                  "sqrt(5)"
+                ]
+              ],
+              "choices": [
+                "Multiplicar por la raíz en numerador y denominador conserva el valor y elimina la raíz del denominador.",
+                "Se elimina la raíz solo del denominador.",
+                "Se sustituye la raíz por su radicando sin compensar."
+              ],
+              "feedback": "Multiplicar por la raíz en numerador y denominador conserva el valor y elimina la raíz del denominador."
+            }
+          ]
         }
       ]
     },
@@ -841,6 +1311,52 @@
               "feedback": "Multiplicar por cero pierde información; multiplicar por una constante no nula puede deshacerse dividiendo por ella."
             }
           ]
+        },
+        {
+          "id": "identidad-contradiccion",
+          "title": "Ecuaciones con coeficientes iguales",
+          "items": [
+            {
+              "id": "probe-f14-identidad-contradiccion-1",
+              "prompt": "Soluciones de 7x−4=7x+2.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "linear_solutions",
+                  7,
+                  -4,
+                  7,
+                  2
+                ]
+              ],
+              "choices": [
+                "Si se cancelan las incógnitas, una igualdad verdadera admite R y una falsa admite vacío.",
+                "Siempre queda una solución única.",
+                "Se divide por el coeficiente cero."
+              ],
+              "feedback": "Si se cancelan las incógnitas, una igualdad verdadera admite R y una falsa admite vacío."
+            },
+            {
+              "id": "probe-f14-identidad-contradiccion-2",
+              "prompt": "Soluciones de −3x+11=−3x+11.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "linear_solutions",
+                  -3,
+                  11,
+                  -3,
+                  11
+                ]
+              ],
+              "choices": [
+                "Si se cancelan las incógnitas, una igualdad verdadera admite R y una falsa admite vacío.",
+                "Siempre queda una solución única.",
+                "Se divide por el coeficiente cero."
+              ],
+              "feedback": "Si se cancelan las incógnitas, una igualdad verdadera admite R y una falsa admite vacío."
+            }
+          ]
         }
       ]
     },
@@ -883,6 +1399,50 @@
                 "Sí: la igualdad permite dividir entre el factor cero."
               ],
               "feedback": "El producto es cero si al menos un factor es cero. Si ya sabes que a=0, b puede ser cualquier número real."
+            }
+          ]
+        },
+        {
+          "id": "dos-raices",
+          "title": "Soluciones completas de cuadráticas",
+          "items": [
+            {
+              "id": "probe-f15-dos-raices-1",
+              "prompt": "Soluciones de x²−49=0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "quadratic",
+                  1,
+                  0,
+                  -49
+                ]
+              ],
+              "choices": [
+                "La extracción de raíz cuadrada en x²=k conserva ambos signos si k>0.",
+                "Solo se toma la raíz principal como solución de la ecuación.",
+                "Se añade cero como tercera raíz."
+              ],
+              "feedback": "La extracción de raíz cuadrada en x²=k conserva ambos signos si k>0."
+            },
+            {
+              "id": "probe-f15-dos-raices-2",
+              "prompt": "Soluciones de (x−6)²=4.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "quadratic",
+                  1,
+                  -12,
+                  32
+                ]
+              ],
+              "choices": [
+                "La extracción de raíz cuadrada en x²=k conserva ambos signos si k>0.",
+                "Solo se toma la raíz principal como solución de la ecuación.",
+                "Se añade cero como tercera raíz."
+              ],
+              "feedback": "La extracción de raíz cuadrada en x²=k conserva ambos signos si k>0."
             }
           ]
         }
@@ -961,6 +1521,50 @@
               "feedback": "El discriminante de ax²+bx+c es b²−4ac."
             }
           ]
+        },
+        {
+          "id": "raiz-repetida",
+          "title": "Discriminante y raíces reales",
+          "items": [
+            {
+              "id": "probe-f16-raiz-repetida-1",
+              "prompt": "Soluciones reales de 4x²−24x+36=0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "quadratic",
+                  4,
+                  -24,
+                  36
+                ]
+              ],
+              "choices": [
+                "Un discriminante nulo da una sola raíz real; uno negativo no da raíces reales.",
+                "Un discriminante negativo da dos raíces reales.",
+                "Un discriminante nulo implica ausencia de raíces."
+              ],
+              "feedback": "Un discriminante nulo da una sola raíz real; uno negativo no da raíces reales."
+            },
+            {
+              "id": "probe-f16-raiz-repetida-2",
+              "prompt": "Soluciones reales de x²+2x+9=0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "quadratic",
+                  1,
+                  2,
+                  9
+                ]
+              ],
+              "choices": [
+                "Un discriminante nulo da una sola raíz real; uno negativo no da raíces reales.",
+                "Un discriminante negativo da dos raíces reales.",
+                "Un discriminante nulo implica ausencia de raíces."
+              ],
+              "feedback": "Un discriminante nulo da una sola raíz real; uno negativo no da raíces reales."
+            }
+          ]
         }
       ]
     },
@@ -1008,6 +1612,48 @@
                 "Todo numerador distinto de cero garantiza dominio real completo."
               ],
               "feedback": "Se identifica el cero del denominador original antes de cancelar."
+            }
+          ]
+        },
+        {
+          "id": "identidad-restringida",
+          "title": "Resolver sin perder exclusiones",
+          "items": [
+            {
+              "id": "probe-f17-identidad-restringida-1",
+              "prompt": "Soluciones de (x²−16)/(x−4)=x+4.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_solutions",
+                  "(x^2-16)/(x-4)",
+                  "x+4"
+                ]
+              ],
+              "choices": [
+                "La igualdad racional se verifica sobre el dominio original; una identidad puede tener dominio restringido.",
+                "Una identidad racional siempre tiene dominio R.",
+                "Todo cero del denominador es solución."
+              ],
+              "feedback": "La igualdad racional se verifica sobre el dominio original; una identidad puede tener dominio restringido."
+            },
+            {
+              "id": "probe-f17-identidad-restringida-2",
+              "prompt": "Soluciones de (x²−25)/(x+5)=x−5.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_solutions",
+                  "(x^2-25)/(x+5)",
+                  "x-5"
+                ]
+              ],
+              "choices": [
+                "La igualdad racional se verifica sobre el dominio original; una identidad puede tener dominio restringido.",
+                "Una identidad racional siempre tiene dominio R.",
+                "Todo cero del denominador es solución."
+              ],
+              "feedback": "La igualdad racional se verifica sobre el dominio original; una identidad puede tener dominio restringido."
             }
           ]
         }
@@ -1082,6 +1728,50 @@
               "feedback": "Un producto es cero si al menos un factor es cero; dividir por un factor variable puede perder soluciones."
             }
           ]
+        },
+        {
+          "id": "sustitucion-bicuadrada",
+          "title": "Sustitución u=x²",
+          "items": [
+            {
+              "id": "probe-f18-sustitucion-bicuadrada-1",
+              "prompt": "Soluciones reales de x⁴−10x²+9=0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "biquadratic_solutions",
+                  1,
+                  -10,
+                  9
+                ]
+              ],
+              "choices": [
+                "Resuelve primero en u y conserva solo u≥0; para cada positivo incluye ambas raíces de x.",
+                "Cada u produce una sola raíz de x.",
+                "Los u negativos producen raíces reales."
+              ],
+              "feedback": "Resuelve primero en u y conserva solo u≥0; para cada positivo incluye ambas raíces de x."
+            },
+            {
+              "id": "probe-f18-sustitucion-bicuadrada-2",
+              "prompt": "Soluciones reales de x⁴−3x²−4=0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "biquadratic_solutions",
+                  1,
+                  -3,
+                  -4
+                ]
+              ],
+              "choices": [
+                "Resuelve primero en u y conserva solo u≥0; para cada positivo incluye ambas raíces de x.",
+                "Cada u produce una sola raíz de x.",
+                "Los u negativos producen raíces reales."
+              ],
+              "feedback": "Resuelve primero en u y conserva solo u≥0; para cada positivo incluye ambas raíces de x."
+            }
+          ]
         }
       ]
     },
@@ -1140,6 +1830,52 @@
               "feedback": "La raíz cuadrada principal es no negativa; se verifica la igualdad original."
             }
           ]
+        },
+        {
+          "id": "candidato-signo",
+          "title": "Filtrar ecuaciones radicales",
+          "items": [
+            {
+              "id": "probe-f19-candidato-signo-1",
+              "prompt": "Soluciones de √(x+6)=x.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "radical_solutions",
+                  1,
+                  6,
+                  1,
+                  0
+                ]
+              ],
+              "choices": [
+                "Tras elevar al cuadrado, conserva candidatos con radicando y segundo miembro admisibles.",
+                "Todos los candidatos del cuadrado son soluciones.",
+                "La raíz principal puede ser negativa."
+              ],
+              "feedback": "Tras elevar al cuadrado, conserva candidatos con radicando y segundo miembro admisibles."
+            },
+            {
+              "id": "probe-f19-candidato-signo-2",
+              "prompt": "Soluciones de √(2x+8)=x.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "radical_solutions",
+                  2,
+                  8,
+                  1,
+                  0
+                ]
+              ],
+              "choices": [
+                "Tras elevar al cuadrado, conserva candidatos con radicando y segundo miembro admisibles.",
+                "Todos los candidatos del cuadrado son soluciones.",
+                "La raíz principal puede ser negativa."
+              ],
+              "feedback": "Tras elevar al cuadrado, conserva candidatos con radicando y segundo miembro admisibles."
+            }
+          ]
         }
       ]
     },
@@ -1184,6 +1920,50 @@
                 "La distancia es siempre estrictamente positiva."
               ],
               "feedback": "La distancia entre a y b es |a-b| y vale cero si coinciden."
+            }
+          ]
+        },
+        {
+          "id": "casos-distancia",
+          "title": "Valor absoluto con umbral cero o negativo",
+          "items": [
+            {
+              "id": "probe-f20-casos-distancia-1",
+              "prompt": "Soluciones de |5x−15|=0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "absolute_solutions",
+                  5,
+                  -15,
+                  0
+                ]
+              ],
+              "choices": [
+                "El valor absoluto es no negativo; distancia cero implica que la expresión interior sea cero.",
+                "Un umbral negativo da dos soluciones.",
+                "Distancia cero admite toda entrada."
+              ],
+              "feedback": "El valor absoluto es no negativo; distancia cero implica que la expresión interior sea cero."
+            },
+            {
+              "id": "probe-f20-casos-distancia-2",
+              "prompt": "Soluciones de |2x+9|=−4.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "absolute_solutions",
+                  2,
+                  9,
+                  -4
+                ]
+              ],
+              "choices": [
+                "El valor absoluto es no negativo; distancia cero implica que la expresión interior sea cero.",
+                "Un umbral negativo da dos soluciones.",
+                "Distancia cero admite toda entrada."
+              ],
+              "feedback": "El valor absoluto es no negativo; distancia cero implica que la expresión interior sea cero."
             }
           ]
         }
@@ -1246,6 +2026,56 @@
               "feedback": "Se retira el costo fijo antes de dividir por la tarifa unitaria."
             }
           ]
+        },
+        {
+          "id": "modelo-dimensiones",
+          "title": "Modelar perímetros y cantidades",
+          "items": [
+            {
+              "id": "probe-f21-modelo-dimensiones-1",
+              "prompt": "Un rectángulo tiene largo x+5 y ancho x, perímetro 54 m. Ancho en m.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    54,
+                    10
+                  ],
+                  4
+                ]
+              ],
+              "choices": [
+                "Expresa el total en función de la incógnita y despeja respetando unidades.",
+                "Se suma una sola vez cada lado del rectángulo.",
+                "El perímetro es el producto de los lados."
+              ],
+              "feedback": "Expresa el total en función de la incógnita y despeja respetando unidades."
+            },
+            {
+              "id": "probe-f21-modelo-dimensiones-2",
+              "prompt": "Un rectángulo tiene largo x+8 y ancho x, perímetro 76 m. Ancho en m.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "/",
+                  [
+                    "-",
+                    76,
+                    16
+                  ],
+                  4
+                ]
+              ],
+              "choices": [
+                "Expresa el total en función de la incógnita y despeja respetando unidades.",
+                "Se suma una sola vez cada lado del rectángulo.",
+                "El perímetro es el producto de los lados."
+              ],
+              "feedback": "Expresa el total en función de la incógnita y despeja respetando unidades."
+            }
+          ]
         }
       ]
     },
@@ -1296,6 +2126,48 @@
                 "Solo se incluye el extremo derecho."
               ],
               "feedback": "Comprueba el valor y si el extremo correspondiente está abierto o cerrado."
+            }
+          ]
+        },
+        {
+          "id": "interseccion-extremos",
+          "title": "Intersección con extremos mixtos",
+          "items": [
+            {
+              "id": "probe-f22-interseccion-extremos-1",
+              "prompt": "Intersección de [−8,2) y (−3,6].",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "intersection",
+                  "[-8,2)",
+                  "(-3,6]"
+                ]
+              ],
+              "choices": [
+                "Un punto pertenece a la intersección solo si pertenece a ambos conjuntos.",
+                "Se conservan puntos de cualquiera de los conjuntos.",
+                "Los extremos siempre quedan cerrados."
+              ],
+              "feedback": "Un punto pertenece a la intersección solo si pertenece a ambos conjuntos."
+            },
+            {
+              "id": "probe-f22-interseccion-extremos-2",
+              "prompt": "Intersección de (−5,4] y [4,9).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "intersection",
+                  "(-5,4]",
+                  "[4,9)"
+                ]
+              ],
+              "choices": [
+                "Un punto pertenece a la intersección solo si pertenece a ambos conjuntos.",
+                "Se conservan puntos de cualquiera de los conjuntos.",
+                "Los extremos siempre quedan cerrados."
+              ],
+              "feedback": "Un punto pertenece a la intersección solo si pertenece a ambos conjuntos."
             }
           ]
         }
@@ -1350,6 +2222,50 @@
               "feedback": "Dividir por un negativo invierte el signo de la desigualdad; la frontera se calcula por división exacta."
             }
           ]
+        },
+        {
+          "id": "orden-negativo",
+          "title": "Inversión de desigualdad",
+          "items": [
+            {
+              "id": "probe-f23-orden-negativo-1",
+              "prompt": "Soluciones de −7x+21≥0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "affine",
+                  -7,
+                  21,
+                  ">="
+                ]
+              ],
+              "choices": [
+                "Al dividir por un número negativo se invierte el sentido de la desigualdad.",
+                "El sentido nunca cambia.",
+                "Se sustituye una desigualdad por una igualdad."
+              ],
+              "feedback": "Al dividir por un número negativo se invierte el sentido de la desigualdad."
+            },
+            {
+              "id": "probe-f23-orden-negativo-2",
+              "prompt": "Soluciones de −3x−12<0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "affine",
+                  -3,
+                  -12,
+                  "<"
+                ]
+              ],
+              "choices": [
+                "Al dividir por un número negativo se invierte el sentido de la desigualdad.",
+                "El sentido nunca cambia.",
+                "Se sustituye una desigualdad por una igualdad."
+              ],
+              "feedback": "Al dividir por un número negativo se invierte el sentido de la desigualdad."
+            }
+          ]
         }
       ]
     },
@@ -1398,6 +2314,68 @@
               "feedback": "Una intersección exige ambas condiciones; se conserva solo la zona común."
             }
           ]
+        },
+        {
+          "id": "logica-o",
+          "title": "Unión de condiciones alternativas",
+          "items": [
+            {
+              "id": "probe-f24-logica-o-1",
+              "prompt": "Soluciones de x<−6 o x≥2.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "union",
+                  [
+                    "affine",
+                    1,
+                    6,
+                    "<"
+                  ],
+                  [
+                    "affine",
+                    1,
+                    -2,
+                    ">="
+                  ]
+                ]
+              ],
+              "choices": [
+                "La condición o corresponde a la unión, no exige cumplir ambos intervalos.",
+                "La condición o es una intersección.",
+                "Solo se conserva el intervalo más corto."
+              ],
+              "feedback": "La condición o corresponde a la unión, no exige cumplir ambos intervalos."
+            },
+            {
+              "id": "probe-f24-logica-o-2",
+              "prompt": "Soluciones de x≤−1 o x>−4.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "union",
+                  [
+                    "affine",
+                    1,
+                    1,
+                    "<="
+                  ],
+                  [
+                    "affine",
+                    1,
+                    4,
+                    ">"
+                  ]
+                ]
+              ],
+              "choices": [
+                "La condición o corresponde a la unión, no exige cumplir ambos intervalos.",
+                "La condición o es una intersección.",
+                "Solo se conserva el intervalo más corto."
+              ],
+              "feedback": "La condición o corresponde a la unión, no exige cumplir ambos intervalos."
+            }
+          ]
         }
       ]
     },
@@ -1440,6 +2418,48 @@
                 "Ninguna raíz cambia de signo."
               ],
               "feedback": "A ambos lados de la raíz, una potencia par es positiva y una impar conserva el signo del factor."
+            }
+          ]
+        },
+        {
+          "id": "signo-cero-aislado",
+          "title": "Ceros aislados en inecuaciones",
+          "items": [
+            {
+              "id": "probe-f25-signo-cero-aislado-1",
+              "prompt": "Soluciones de (x−7)²(x+3)≤0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_inequality",
+                  "(x-7)^2*(x+3)",
+                  "<="
+                ]
+              ],
+              "choices": [
+                "Una raíz par conserva el signo; puede aportar un punto aislado a una desigualdad no estricta.",
+                "Toda raíz produce cambio de signo.",
+                "Los ceros se excluyen incluso con igualdad."
+              ],
+              "feedback": "Una raíz par conserva el signo; puede aportar un punto aislado a una desigualdad no estricta."
+            },
+            {
+              "id": "probe-f25-signo-cero-aislado-2",
+              "prompt": "Soluciones de −(x+5)²(x−4)≥0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_inequality",
+                  "-(x+5)^2*(x-4)",
+                  ">="
+                ]
+              ],
+              "choices": [
+                "Una raíz par conserva el signo; puede aportar un punto aislado a una desigualdad no estricta.",
+                "Toda raíz produce cambio de signo.",
+                "Los ceros se excluyen incluso con igualdad."
+              ],
+              "feedback": "Una raíz par conserva el signo; puede aportar un punto aislado a una desigualdad no estricta."
             }
           ]
         }
@@ -1500,6 +2520,48 @@
               "feedback": "El signo del cociente depende de los signos de numerador y denominador, que no puede ser cero."
             }
           ]
+        },
+        {
+          "id": "hueco-en-solucion",
+          "title": "Conservar huecos en inecuaciones",
+          "items": [
+            {
+              "id": "probe-f26-hueco-en-solucion-1",
+              "prompt": "Soluciones de (x−8)(x+2)/(x−8)>0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_inequality",
+                  "(x-8)*(x+2)/(x-8)",
+                  ">"
+                ]
+              ],
+              "choices": [
+                "Determina signos sobre el dominio original; un hueco permanece excluido.",
+                "Cancelar permite incluir el hueco.",
+                "Todos los ceros del denominador se incluyen con igualdad."
+              ],
+              "feedback": "Determina signos sobre el dominio original; un hueco permanece excluido."
+            },
+            {
+              "id": "probe-f26-hueco-en-solucion-2",
+              "prompt": "Soluciones de (x+6)(x−3)/(x+6)≤0.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_inequality",
+                  "(x+6)*(x-3)/(x+6)",
+                  "<="
+                ]
+              ],
+              "choices": [
+                "Determina signos sobre el dominio original; un hueco permanece excluido.",
+                "Cancelar permite incluir el hueco.",
+                "Todos los ceros del denominador se incluyen con igualdad."
+              ],
+              "feedback": "Determina signos sobre el dominio original; un hueco permanece excluido."
+            }
+          ]
         }
       ]
     },
@@ -1550,6 +2612,52 @@
                 "Ambas fronteras son positivas."
               ],
               "feedback": "Las fronteras de |x−c|<r son c−r y c+r."
+            }
+          ]
+        },
+        {
+          "id": "distancia-exterior",
+          "title": "Valor absoluto y regiones exteriores",
+          "items": [
+            {
+              "id": "probe-f27-distancia-exterior-1",
+              "prompt": "Soluciones de |x+4|>6.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "absolute_inequality",
+                  1,
+                  4,
+                  6,
+                  ">"
+                ]
+              ],
+              "choices": [
+                "Una distancia mayor que un radio positivo produce dos regiones exteriores; la igualdad incluye fronteras.",
+                "Una distancia mayor se expresa como intervalo interior.",
+                "Se conserva una sola región."
+              ],
+              "feedback": "Una distancia mayor que un radio positivo produce dos regiones exteriores; la igualdad incluye fronteras."
+            },
+            {
+              "id": "probe-f27-distancia-exterior-2",
+              "prompt": "Soluciones de |2x−8|≥10.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "absolute_inequality",
+                  2,
+                  -8,
+                  10,
+                  ">="
+                ]
+              ],
+              "choices": [
+                "Una distancia mayor que un radio positivo produce dos regiones exteriores; la igualdad incluye fronteras.",
+                "Una distancia mayor se expresa como intervalo interior.",
+                "Se conserva una sola región."
+              ],
+              "feedback": "Una distancia mayor que un radio positivo produce dos regiones exteriores; la igualdad incluye fronteras."
             }
           ]
         }
@@ -1618,6 +2726,52 @@
               "feedback": "La cantidad máxima entera es el piso del presupuesto variable dividido por el costo unitario."
             }
           ]
+        },
+        {
+          "id": "presupuesto-estricto",
+          "title": "Capacidad entera con límite estricto",
+          "items": [
+            {
+              "id": "probe-f28-presupuesto-estricto-1",
+              "prompt": "Gasto 9+7n debe ser menor que 93 lempiras. Máximo n entero no negativo.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "integer_capacity",
+                  93,
+                  9,
+                  7,
+                  true
+                ]
+              ],
+              "choices": [
+                "Con un límite estricto, un cociente entero exacto no es admisible; se toma el entero anterior.",
+                "Siempre se redondea al entero más cercano.",
+                "Se permite gastar exactamente el límite estricto."
+              ],
+              "feedback": "Con un límite estricto, un cociente entero exacto no es admisible; se toma el entero anterior."
+            },
+            {
+              "id": "probe-f28-presupuesto-estricto-2",
+              "prompt": "Gasto 13+8n debe ser menor que 100 lempiras. Máximo n entero no negativo.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "integer_capacity",
+                  100,
+                  13,
+                  8,
+                  true
+                ]
+              ],
+              "choices": [
+                "Con un límite estricto, un cociente entero exacto no es admisible; se toma el entero anterior.",
+                "Siempre se redondea al entero más cercano.",
+                "Se permite gastar exactamente el límite estricto."
+              ],
+              "feedback": "Con un límite estricto, un cociente entero exacto no es admisible; se toma el entero anterior."
+            }
+          ]
         }
       ]
     },
@@ -1666,6 +2820,58 @@
               "feedback": "Izquierda y abajo representan desplazamientos negativos; el orden es (x,y)."
             }
           ]
+        },
+        {
+          "id": "reflexion-eje",
+          "title": "Reflexión de coordenadas",
+          "items": [
+            {
+              "id": "probe-f29-reflexion-eje-1",
+              "prompt": "Ordenada de la reflexión de (7,−4) respecto del eje x.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "geometry",
+                  "reflection",
+                  [
+                    7,
+                    -4
+                  ],
+                  "x",
+                  1
+                ]
+              ],
+              "choices": [
+                "Reflejar respecto de un eje cambia el signo de la coordenada perpendicular a ese eje.",
+                "Se intercambian las dos coordenadas.",
+                "Se cambian ambos signos para cualquier eje."
+              ],
+              "feedback": "Reflejar respecto de un eje cambia el signo de la coordenada perpendicular a ese eje."
+            },
+            {
+              "id": "probe-f29-reflexion-eje-2",
+              "prompt": "Abscisa de la reflexión de (−8,3) respecto del eje y.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "geometry",
+                  "reflection",
+                  [
+                    -8,
+                    3
+                  ],
+                  "y",
+                  0
+                ]
+              ],
+              "choices": [
+                "Reflejar respecto de un eje cambia el signo de la coordenada perpendicular a ese eje.",
+                "Se intercambian las dos coordenadas.",
+                "Se cambian ambos signos para cualquier eje."
+              ],
+              "feedback": "Reflejar respecto de un eje cambia el signo de la coordenada perpendicular a ese eje."
+            }
+          ]
         }
       ]
     },
@@ -1712,6 +2918,68 @@
               "feedback": "Para los catetos a,b, la hipotenusa positiva es √(a²+b²)."
             }
           ]
+        },
+        {
+          "id": "distancia-coordenadas",
+          "title": "Distancia a partir de desplazamientos",
+          "items": [
+            {
+              "id": "probe-f30-distancia-coordenadas-1",
+              "prompt": "Distancia entre (−4,2) y (2,10).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "sqrt",
+                  [
+                    "geometry",
+                    "distance_squared",
+                    [
+                      -4,
+                      2
+                    ],
+                    [
+                      2,
+                      10
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "La distancia euclidiana es la raíz de la suma de cuadrados de diferencias de coordenadas.",
+                "Se suman las diferencias sin elevar al cuadrado.",
+                "Se usa solo la diferencia horizontal."
+              ],
+              "feedback": "La distancia euclidiana es la raíz de la suma de cuadrados de diferencias de coordenadas."
+            },
+            {
+              "id": "probe-f30-distancia-coordenadas-2",
+              "prompt": "Distancia entre (−7,5) y (5,10).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "sqrt",
+                  [
+                    "geometry",
+                    "distance_squared",
+                    [
+                      -7,
+                      5
+                    ],
+                    [
+                      5,
+                      10
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "La distancia euclidiana es la raíz de la suma de cuadrados de diferencias de coordenadas.",
+                "Se suman las diferencias sin elevar al cuadrado.",
+                "Se usa solo la diferencia horizontal."
+              ],
+              "feedback": "La distancia euclidiana es la raíz de la suma de cuadrados de diferencias de coordenadas."
+            }
+          ]
         }
       ]
     },
@@ -1756,6 +3024,64 @@
                 "Se resta el menor al mayor."
               ],
               "feedback": "El promedio de a y b es (a+b)/2."
+            }
+          ]
+        },
+        {
+          "id": "reconstruir-extremo",
+          "title": "Reconstruir extremo a partir del centro",
+          "items": [
+            {
+              "id": "probe-f31-reconstruir-extremo-1",
+              "prompt": "Abscisa del extremo B si A=(−8,4) y M=(3,1) es el punto medio.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "geometry",
+                  "endpoint",
+                  [
+                    -8,
+                    4
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  0
+                ]
+              ],
+              "choices": [
+                "La coordenada desconocida es dos veces la del punto medio menos la coordenada conocida.",
+                "Se promedian el centro y el extremo conocido.",
+                "Se duplica solo el extremo conocido."
+              ],
+              "feedback": "La coordenada desconocida es dos veces la del punto medio menos la coordenada conocida."
+            },
+            {
+              "id": "probe-f31-reconstruir-extremo-2",
+              "prompt": "Ordenada del extremo B si A=(2,−7) y M=(5,−1) es el punto medio.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "geometry",
+                  "endpoint",
+                  [
+                    2,
+                    -7
+                  ],
+                  [
+                    5,
+                    -1
+                  ],
+                  1
+                ]
+              ],
+              "choices": [
+                "La coordenada desconocida es dos veces la del punto medio menos la coordenada conocida.",
+                "Se promedian el centro y el extremo conocido.",
+                "Se duplica solo el extremo conocido."
+              ],
+              "feedback": "La coordenada desconocida es dos veces la del punto medio menos la coordenada conocida."
             }
           ]
         }
@@ -1888,6 +3214,64 @@
                 "Se igualan los coeficientes."
               ],
               "feedback": "En el corte con x se fija y=0; en el corte con y se fija x=0."
+            }
+          ]
+        },
+        {
+          "id": "pertenencia-recta",
+          "title": "Comprobar ecuación de recta",
+          "items": [
+            {
+              "id": "probe-f33-pertenencia-recta-1",
+              "prompt": "Residuo 3x−2y−9 en el punto (5,3).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "line_geometry",
+                  "residual",
+                  [
+                    3,
+                    -2,
+                    9
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ]
+              ],
+              "choices": [
+                "Sustituye ambas coordenadas en Ax+By y compara con C; el residuo cero verifica pertenencia.",
+                "Basta verificar la abscisa.",
+                "La pendiente sola verifica cualquier punto."
+              ],
+              "feedback": "Sustituye ambas coordenadas en Ax+By y compara con C; el residuo cero verifica pertenencia."
+            },
+            {
+              "id": "probe-f33-pertenencia-recta-2",
+              "prompt": "Residuo 4x+3y−10 en el punto (−2,4).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "line_geometry",
+                  "residual",
+                  [
+                    4,
+                    3,
+                    10
+                  ],
+                  [
+                    -2,
+                    4
+                  ]
+                ]
+              ],
+              "choices": [
+                "Sustituye ambas coordenadas en Ax+By y compara con C; el residuo cero verifica pertenencia.",
+                "Basta verificar la abscisa.",
+                "La pendiente sola verifica cualquier punto."
+              ],
+              "feedback": "Sustituye ambas coordenadas en Ax+By y compara con C; el residuo cero verifica pertenencia."
             }
           ]
         }
@@ -2048,6 +3432,62 @@
               "feedback": "Se obtiene la tasa a partir del cambio de salida dividido por el cambio de entrada."
             }
           ]
+        },
+        {
+          "id": "valor-inicial",
+          "title": "Interpretar valor inicial lineal",
+          "items": [
+            {
+              "id": "probe-f35-valor-inicial-1",
+              "prompt": "Volumen (L) sigue una recta por (2,19) y (5,31), tiempo en minutos. Volumen en t=0.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "geometry",
+                  "intercept",
+                  [
+                    2,
+                    19
+                  ],
+                  [
+                    5,
+                    31
+                  ]
+                ]
+              ],
+              "choices": [
+                "La ordenada inicial se obtiene restando m·t del valor observado, con unidades consistentes.",
+                "El valor inicial es siempre la pendiente.",
+                "El primer valor observado corresponde necesariamente a t=0."
+              ],
+              "feedback": "La ordenada inicial se obtiene restando m·t del valor observado, con unidades consistentes."
+            },
+            {
+              "id": "probe-f35-valor-inicial-2",
+              "prompt": "Volumen (L) sigue una recta por (3,43) y (7,27). Volumen en t=0.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "geometry",
+                  "intercept",
+                  [
+                    3,
+                    43
+                  ],
+                  [
+                    7,
+                    27
+                  ]
+                ]
+              ],
+              "choices": [
+                "La ordenada inicial se obtiene restando m·t del valor observado, con unidades consistentes.",
+                "El valor inicial es siempre la pendiente.",
+                "El primer valor observado corresponde necesariamente a t=0."
+              ],
+              "feedback": "La ordenada inicial se obtiene restando m·t del valor observado, con unidades consistentes."
+            }
+          ]
         }
       ]
     },
@@ -2120,6 +3560,78 @@
               "feedback": "En un par (entrada,salida), la segunda componente corresponde a la primera."
             }
           ]
+        },
+        {
+          "id": "unicidad-declarada",
+          "title": "Existencia y unicidad de imagen",
+          "items": [
+            {
+              "id": "probe-f36-unicidad-declarada-1",
+              "prompt": "¿Define una función sobre {−2,4} la relación {(−2,7),(4,7)}? Responde 1 si sí, 0 si no.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "function_exact",
+                  "is_function",
+                  [
+                    -2,
+                    4
+                  ],
+                  [
+                    [
+                      -2,
+                      7
+                    ],
+                    [
+                      4,
+                      7
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "Cada entrada del dominio declarado debe tener exactamente una imagen; las imágenes pueden repetirse.",
+                "Todas las imágenes deben ser distintas.",
+                "Una entrada puede tener dos imágenes distintas."
+              ],
+              "feedback": "Cada entrada del dominio declarado debe tener exactamente una imagen; las imágenes pueden repetirse."
+            },
+            {
+              "id": "probe-f36-unicidad-declarada-2",
+              "prompt": "¿Define una función sobre {1,3} la relación {(1,2),(1,5),(3,2)}? Responde 1 si sí, 0 si no.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "function_exact",
+                  "is_function",
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      3,
+                      2
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "Cada entrada del dominio declarado debe tener exactamente una imagen; las imágenes pueden repetirse.",
+                "Todas las imágenes deben ser distintas.",
+                "Una entrada puede tener dos imágenes distintas."
+              ],
+              "feedback": "Cada entrada del dominio declarado debe tener exactamente una imagen; las imágenes pueden repetirse."
+            }
+          ]
         }
       ]
     },
@@ -2188,6 +3700,50 @@
               "feedback": "Se sustituye toda la entrada entre paréntesis antes de aplicar las operaciones."
             }
           ]
+        },
+        {
+          "id": "preimagen-completa",
+          "title": "Preimagen frente a evaluación",
+          "items": [
+            {
+              "id": "probe-f37-preimagen-completa-1",
+              "prompt": "Preimágenes de 16 para f(x)=(x+5)².",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "preimage",
+                  "(x+5)^2",
+                  16
+                ]
+              ],
+              "choices": [
+                "Para hallar preimágenes, iguala la función a la salida y resuelve todas las entradas admisibles.",
+                "Se sustituye la salida como entrada.",
+                "Una salida nunca tiene dos preimágenes."
+              ],
+              "feedback": "Para hallar preimágenes, iguala la función a la salida y resuelve todas las entradas admisibles."
+            },
+            {
+              "id": "probe-f37-preimagen-completa-2",
+              "prompt": "Preimágenes de 11 para g(x)=−4x+3.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "preimage",
+                  "-4*x+3",
+                  11
+                ]
+              ],
+              "choices": [
+                "Para hallar preimágenes, iguala la función a la salida y resuelve todas las entradas admisibles.",
+                "Se sustituye la salida como entrada.",
+                "Una salida nunca tiene dos preimágenes."
+              ],
+              "feedback": "Para hallar preimágenes, iguala la función a la salida y resuelve todas las entradas admisibles."
+            }
+          ]
         }
       ]
     },
@@ -2238,6 +3794,64 @@
                 "Se permite denominador cero si el numerador no es cero."
               ],
               "feedback": "La raíz par exige radicando no negativo y el denominador no puede anularse."
+            }
+          ]
+        },
+        {
+          "id": "restricciones-conjuntas",
+          "title": "Dominio raíz y denominador",
+          "items": [
+            {
+              "id": "probe-f38-restricciones-conjuntas-1",
+              "prompt": "Dominio de √(3x+12)/(x−6).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "difference",
+                  [
+                    "affine",
+                    3,
+                    12,
+                    ">="
+                  ],
+                  [
+                    "finite",
+                    6
+                  ]
+                ]
+              ],
+              "choices": [
+                "El radicando debe ser no negativo y el denominador distinto de cero; intersecta ambas condiciones.",
+                "Se unen ambas restricciones.",
+                "El radicando debe ser estrictamente positivo siempre."
+              ],
+              "feedback": "El radicando debe ser no negativo y el denominador distinto de cero; intersecta ambas condiciones."
+            },
+            {
+              "id": "probe-f38-restricciones-conjuntas-2",
+              "prompt": "Dominio de √(14−2x)/(x+5).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "difference",
+                  [
+                    "affine",
+                    -2,
+                    14,
+                    ">="
+                  ],
+                  [
+                    "finite",
+                    -5
+                  ]
+                ]
+              ],
+              "choices": [
+                "El radicando debe ser no negativo y el denominador distinto de cero; intersecta ambas condiciones.",
+                "Se unen ambas restricciones.",
+                "El radicando debe ser estrictamente positivo siempre."
+              ],
+              "feedback": "El radicando debe ser no negativo y el denominador distinto de cero; intersecta ambas condiciones."
             }
           ]
         }
@@ -2294,6 +3908,68 @@
                 "La imagen es la suma de coordenadas."
               ],
               "feedback": "En un punto de la gráfica, la primera coordenada es entrada y la segunda es imagen."
+            }
+          ]
+        },
+        {
+          "id": "proyeccion-tramo",
+          "title": "Rango con extremos y segmento constante",
+          "items": [
+            {
+              "id": "probe-f39-proyeccion-tramo-1",
+              "prompt": "Rango del segmento desde (−4,8) abierto hasta (2,2) cerrado.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "projection",
+                  [
+                    [
+                      -4,
+                      8,
+                      2,
+                      2,
+                      false,
+                      true
+                    ]
+                  ],
+                  1
+                ]
+              ],
+              "choices": [
+                "Proyecta toda la gráfica sobre el eje vertical; un tramo constante aporta un único valor incluso con extremos abiertos.",
+                "Solo se conservan los puntos extremos incluidos.",
+                "El rango se obtiene proyectando sobre el eje horizontal."
+              ],
+              "feedback": "Proyecta toda la gráfica sobre el eje vertical; un tramo constante aporta un único valor incluso con extremos abiertos."
+            },
+            {
+              "id": "probe-f39-proyeccion-tramo-2",
+              "prompt": "Rango del segmento horizontal desde (1,−6) abierto hasta (5,−6) abierto.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "projection",
+                  [
+                    [
+                      1,
+                      -6,
+                      5,
+                      -6,
+                      false,
+                      false
+                    ]
+                  ],
+                  1
+                ]
+              ],
+              "choices": [
+                "Proyecta toda la gráfica sobre el eje vertical; un tramo constante aporta un único valor incluso con extremos abiertos.",
+                "Solo se conservan los puntos extremos incluidos.",
+                "El rango se obtiene proyectando sobre el eje horizontal."
+              ],
+              "feedback": "Proyecta toda la gráfica sobre el eje vertical; un tramo constante aporta un único valor incluso con extremos abiertos."
             }
           ]
         }
@@ -2364,6 +4040,92 @@
               "feedback": "La tasa media es el cambio de ordenada dividido por el cambio de abscisa."
             }
           ]
+        },
+        {
+          "id": "lugar-extremo",
+          "title": "Localizar máximo en una gráfica por tramos",
+          "items": [
+            {
+              "id": "probe-f40-lugar-extremo-1",
+              "prompt": "Entradas donde se alcanza el máximo de los segmentos unidos (−4,1),(0,7),(3,7),(6,2), todos cerrados.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "extrema_places",
+                  [
+                    [
+                      -4,
+                      1,
+                      0,
+                      7,
+                      true,
+                      true
+                    ],
+                    [
+                      0,
+                      7,
+                      3,
+                      7,
+                      true,
+                      true
+                    ],
+                    [
+                      3,
+                      7,
+                      6,
+                      2,
+                      true,
+                      true
+                    ]
+                  ],
+                  "max"
+                ]
+              ],
+              "choices": [
+                "Distingue la altura máxima de las entradas donde se alcanza; un tramo constante puede aportar un intervalo.",
+                "El lugar del máximo siempre es la altura.",
+                "Solo un punto puede alcanzar el máximo."
+              ],
+              "feedback": "Distingue la altura máxima de las entradas donde se alcanza; un tramo constante puede aportar un intervalo."
+            },
+            {
+              "id": "probe-f40-lugar-extremo-2",
+              "prompt": "Entradas donde se alcanza el máximo de los segmentos unidos (−5,0),(−2,6),(4,1), todos cerrados.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "extrema_places",
+                  [
+                    [
+                      -5,
+                      0,
+                      -2,
+                      6,
+                      true,
+                      true
+                    ],
+                    [
+                      -2,
+                      6,
+                      4,
+                      1,
+                      true,
+                      true
+                    ]
+                  ],
+                  "max"
+                ]
+              ],
+              "choices": [
+                "Distingue la altura máxima de las entradas donde se alcanza; un tramo constante puede aportar un intervalo.",
+                "El lugar del máximo siempre es la altura.",
+                "Solo un punto puede alcanzar el máximo."
+              ],
+              "feedback": "Distingue la altura máxima de las entradas donde se alcanza; un tramo constante puede aportar un intervalo."
+            }
+          ]
         }
       ]
     },
@@ -2406,6 +4168,50 @@
                 "Toda función definida en R es par."
               ],
               "feedback": "Una función par satisface f(-x)=f(x); una impar f(-x)=-f(x)."
+            }
+          ]
+        },
+        {
+          "id": "generatrices-dominio",
+          "title": "Dominios de funciones generatrices",
+          "items": [
+            {
+              "id": "probe-f41-generatrices-dominio-1",
+              "prompt": "Dominio de la generatriz f(x)=√x.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "generator_set",
+                  "sqrt",
+                  "domain"
+                ]
+              ],
+              "choices": [
+                "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero.",
+                "Ambas generatrices tienen dominio R.",
+                "Ambas excluyen todos los negativos."
+              ],
+              "feedback": "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero."
+            },
+            {
+              "id": "probe-f41-generatrices-dominio-2",
+              "prompt": "Dominio de la generatriz g(x)=1/x.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "generator_set",
+                  "reciprocal",
+                  "domain"
+                ]
+              ],
+              "choices": [
+                "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero.",
+                "Ambas generatrices tienen dominio R.",
+                "Ambas excluyen todos los negativos."
+              ],
+              "feedback": "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero."
             }
           ]
         }
@@ -2468,6 +4274,52 @@
               "feedback": "Para g(x)=f(b(x−h)), se iguala b(x−h) a la entrada original y se despeja x."
             }
           ]
+        },
+        {
+          "id": "transformacion-rango",
+          "title": "Escala y traslación del rango",
+          "items": [
+            {
+              "id": "probe-f42-transformacion-rango-1",
+              "prompt": "Si rango(f)=[−3,5), h=−2f+7, rango(h).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "affine_set",
+                  "[-3,5)",
+                  -2,
+                  7
+                ]
+              ],
+              "choices": [
+                "Transforma cada salida mediante a·y+k; una escala negativa invierte el orden y los extremos correspondientes.",
+                "Se transforma el rango con los parámetros horizontales.",
+                "La escala negativa no cambia el orden."
+              ],
+              "feedback": "Transforma cada salida mediante a·y+k; una escala negativa invierte el orden y los extremos correspondientes."
+            },
+            {
+              "id": "probe-f42-transformacion-rango-2",
+              "prompt": "Si rango(f)=(1,6], h=3f−8, rango(h).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "affine_set",
+                  "(1,6]",
+                  3,
+                  -8
+                ]
+              ],
+              "choices": [
+                "Transforma cada salida mediante a·y+k; una escala negativa invierte el orden y los extremos correspondientes.",
+                "Se transforma el rango con los parámetros horizontales.",
+                "La escala negativa no cambia el orden."
+              ],
+              "feedback": "Transforma cada salida mediante a·y+k; una escala negativa invierte el orden y los extremos correspondientes."
+            }
+          ]
         }
       ]
     },
@@ -2518,6 +4370,70 @@
                 "Se aplica siempre la primera regla."
               ],
               "feedback": "En la frontera se usa únicamente la regla cuyo intervalo incluye la entrada."
+            }
+          ]
+        },
+        {
+          "id": "cobertura-frontera",
+          "title": "Huecos entre tramos y dominio total",
+          "items": [
+            {
+              "id": "probe-f43-cobertura-frontera-1",
+              "prompt": "Dominio de h=x+2 si −4≤x<1 y h=3x si 1<x≤7.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "piecewise_domain",
+                  [
+                    [
+                      "[-4,1)",
+                      1,
+                      2
+                    ],
+                    [
+                      "(1,7]",
+                      3,
+                      0
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "El dominio total es la unión de las condiciones; una frontera no incluida por ningún tramo queda fuera.",
+                "La fórmula de un tramo siempre se extiende al siguiente.",
+                "Se rellenan automáticamente los huecos."
+              ],
+              "feedback": "El dominio total es la unión de las condiciones; una frontera no incluida por ningún tramo queda fuera."
+            },
+            {
+              "id": "probe-f43-cobertura-frontera-2",
+              "prompt": "Dominio de h=2x si −6<x≤−2 y h=x−3 si −2<x≤4.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "piecewise_domain",
+                  [
+                    [
+                      "(-6,-2]",
+                      2,
+                      0
+                    ],
+                    [
+                      "(-2,4]",
+                      1,
+                      -3
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "El dominio total es la unión de las condiciones; una frontera no incluida por ningún tramo queda fuera.",
+                "La fórmula de un tramo siempre se extiende al siguiente.",
+                "Se rellenan automáticamente los huecos."
+              ],
+              "feedback": "El dominio total es la unión de las condiciones; una frontera no incluida por ningún tramo queda fuera."
             }
           ]
         }
