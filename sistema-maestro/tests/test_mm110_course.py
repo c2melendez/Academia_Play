@@ -33,6 +33,91 @@ class CourseTests(unittest.TestCase):
         except HTTPError as exc:
             self.assertEqual(exc.code,expected)
             return json.loads(exc.read())
+    def test_legacy_exam_security_m0_m1_m2(self):
+        from test_mm110_f01_exam_bank import CASES as f01_cases
+        from test_mm110_m1_bank import CASES as m1_cases
+        from mm110_m1_activities import INDEX as m1_index
+        from test_mm110_m2_cumulative import complete as complete2, answer_for
+        course=self.server.course
+        forbidden={"expected","feedback","correct_reason","private_assessment","score","reviews","answer"}
+        def clean(obj):
+            if isinstance(obj,dict):
+                self.assertFalse(forbidden & set(obj),obj.keys())
+                for value in obj.values():clean(value)
+            elif isinstance(obj,list):
+                for value in obj:clean(value)
+        def identity():
+            jar=CookieJar()
+            opener=build_opener(HTTPCookieProcessor(jar))
+            self.req("/api/mm110/session",{},201,opener)
+            learner=course.m2.learner_for_token(next(c.value for c in jar if c.name=="mm110"))
+            return opener,learner
+        for module in ("M0","M1","M2"):
+            with self.subTest(module=module):
+                owner,u=identity();foreign,v=identity()
+                self.assertNotEqual(u,v)
+                if module=="M0":
+                    store=course.f01
+                    exam=store.start_exam_set(u)
+                    a=exam["items"][0]
+                    answer,reason={i:(a,r) for i,a,r,_ in f01_cases}[a["item_id"]]
+                    active=store.active_exam_set
+                    submit=store.submit
+                    finish=store.finish_exam_set
+                    submit_path="/api/f01/submit";finish_path="/api/f01/exam/set/finish"
+                    payload={"attempt_id":a["attempt_id"],"answer":answer,"reason_choice":reason}
+                    args=(a["attempt_id"],answer,reason)
+                    foreign_code=400
+                    active_path="/api/f01/exam/set/active"
+                elif module=="M1":
+                    store=course.m1
+                    exam=store.start_exam(u)
+                    a=exam["items"][0];ident=a.get("id",a.get("item_id"))
+                    answer=next(value for i,value,_ in m1_cases if i==ident)
+                    item=m1_index[ident]
+                    reason=a["choices"].index(item["choices"][item["correct_reason"]])
+                    active=store.active_exam
+                    submit=store.submit
+                    finish=store.finish_exam
+                    submit_path="/api/m1/submit";finish_path="/api/m1/exam/finish"
+                    payload={"attempt_id":a["attempt_id"],"answer":answer,"reason_choice":reason}
+                    args=(a["attempt_id"],answer,reason)
+                    foreign_code=403
+                    active_path="/api/m1/exam/active"
+                else:
+                    store=course.m2
+                    complete2(store,u)
+                    exam=store.cumulative_start(u);a=exam["question"]
+                    answer=answer_for(a)
+                    active=store.cumulative_active
+                    submit=store.cumulative_submit
+                    finish=store.cumulative_finish
+                    submit_path="/api/m2-exam/submit";finish_path="/api/m2-exam/finish"
+                    payload={"exam_id":exam["exam_id"],"attempt_id":a["attempt_id"],"answer":answer}
+                    args=(exam["exam_id"],a["attempt_id"],answer)
+                    foreign_code=403
+                    active_path="/api/m2-exam/status"
+                key=exam["exam_id"]
+                clean(exam)
+                self.assertEqual(exam,self.req(active_path,opener=owner))
+                foreign_view=self.req(active_path,opener=foreign)
+                self.assertNotIn(key,json.dumps(foreign_view))
+                with self.assertRaises((KeyError,ValueError)):submit(v,*args)
+                with self.assertRaises((KeyError,ValueError)):finish(v,key)
+                self.req(submit_path,payload,foreign_code,foreign)
+                self.req(finish_path,{"exam_id":key},foreign_code,foreign)
+                self.req(finish_path,{"exam_id":key},400,owner)
+                self.assertEqual(exam,active(u));self.assertIsNone(active(v))
+                result=self.req(submit_path,payload,opener=owner)
+                clean(result)
+                self.assertEqual(result,self.req(submit_path,payload,opener=owner))
+                after=active(u)
+                self.assertNotEqual(exam,after)
+                clean(after)
+                self.assertIsNone(active(v))
+                self.req("/api/mm110/probes",expected=403,opener=owner)
+                self.req("/api/mm110/bridges",expected=403,opener=owner)
+
     def test_cumulative_security_all_shared_modules(self):
         # Real routes and native grading establish the owner's eligibility.
         # The foreign learner has a separate opaque HTTP session and SQLite ledger.
