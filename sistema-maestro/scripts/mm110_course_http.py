@@ -189,7 +189,7 @@ class Course:
 
     def status(self,learner):
         active=self.active_module(learner)
-        if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else self.m4_resume(learner) if active=="M4" else self.m5_resume(learner) if active=="M5" else self.m6_resume(learner) if active=="M6" else self.m7_resume(learner) if active=="M7" else self.m8_resume(learner) if active=="M8" else self.m9_resume(learner) if active=="M9" else MODULE_PAGES[active]}
+        if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else self.m4_resume(learner) if active=="M4" else self.m5_resume(learner) if active=="M5" else self.m6_resume(learner) if active=="M6" else self.m7_resume(learner) if active=="M7" else self.m8_resume(learner) if active=="M8" else self.m9_resume(learner) if active=="M9" else "/m2-exam" if active=="M2" and self.m2.cumulative_active(learner) else MODULE_PAGES[active]}
         f01=self.f01.snapshot(learner)
         m0={"F01":{"subskill_coverage":self.f01.diagnostic_coverage(learner)}}
         m0_ready=bool(f01["access_grants"])
@@ -330,7 +330,8 @@ class Handler(M2Handler,F01Handler):
         if active=="M7" and self.path!=course.m7_resume(learner):return self._redirect(course.m7_resume(learner))
         if active=="M8" and self.path!=course.m8_resume(learner):return self._redirect(course.m8_resume(learner))
         if active=="M9" and self.path!=course.m9_resume(learner):return self._redirect(course.m9_resume(learner))
-        if active and active!=module:return self._redirect(MODULE_PAGES[active])
+        if active and active!=module:
+            return self._redirect("/m2-exam" if active=="M2" and course.m2.cumulative_active(learner) else MODULE_PAGES[active])
         if module=="M2" and learner and course.m2.cumulative_active(learner) and self.path!="/m2-exam":
             return self._redirect("/m2-exam")
         raw=render_pilot_page("mm110_m9_exam.html" if self.path=="/m9-exam" else "mm110_m9.html") if module=="M9" else render_pilot_page("mm110_m8_exam.html" if self.path=="/m8-exam" else "mm110_m8.html") if module=="M8" else render_pilot_page("mm110_m7_exam.html" if self.path=="/m7-exam" else "mm110_m7.html") if module=="M7" else render_pilot_page("mm110_m6_exam.html" if self.path=="/m6-exam" else "mm110_m6.html") if module=="M6" else (PAGE.with_name("mm110_m5_exam.html").read_bytes() if self.path=="/m5-exam" else render_pilot_page("mm110_m5.html")) if module=="M5" else PAGE.with_name("mm110_m4_exam.html" if self.path=="/m4-exam" else "mm110_m4_f22.html").read_bytes() if module=="M4" else render_pilot_page("mm110_f01.html") if module=="M0" else render_pilot_page("mm110_m1.html") if module=="M1" else PAGE.with_name("mm110_m3_exam.html" if self.path=="/m3-exam" else "mm110_m3_f14.html").read_bytes() if module=="M3" else (CUMULATIVE_PAGE if self.path=="/m2-exam" else PAGE).read_bytes()
@@ -417,6 +418,9 @@ class Handler(M2Handler,F01Handler):
             if len(raw)!=n or self._strict_json(raw)!={}:raise ValueError("body")
         except (ValueError,TypeError,OverflowError,RecursionError):
             return self.send_data(400,{"error":"invalid request"})
+        except TimeoutError:
+            self.close_connection=True
+            return self.send_data(408,{"error":"timeout"})
         if self.learner():return self.send_data(200,{"status":"session active"})
         token=self.server.course.m2.create_token()
         return self.send_data(201,{"status":"session active"},token=token) if token else self.send_data(503,{"error":"session limit"})
@@ -447,6 +451,9 @@ class Handler(M2Handler,F01Handler):
             else:raise ValueError("request")
         except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
             return self.send_data(400,{"error":"invalid or unavailable diagnostic request"})
+        except TimeoutError:
+            self.close_connection=True
+            return self.send_data(408,{"error":"timeout"})
         return self.send_data(200,result)
 
     def do_POST(self):

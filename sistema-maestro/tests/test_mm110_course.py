@@ -98,6 +98,8 @@ class CourseTests(unittest.TestCase):
                     foreign_code=403
                     active_path="/api/m2-exam/status"
                 key=exam["exam_id"]
+                if module=="M2":
+                    self.assertEqual("/m2-exam",self.req("/api/mm110/status",opener=owner)["resume"])
                 clean(exam)
                 self.assertEqual(exam,self.req(active_path,opener=owner))
                 foreign_view=self.req(active_path,opener=foreign)
@@ -218,6 +220,34 @@ class CourseTests(unittest.TestCase):
         self.req("/api/mm110/session",{},201,other)
         self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":"15","reason_choice":0},400,other)
         self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":"15","reason_choice":0})["accepted"])
+
+    def test_incomplete_http_body_timeout_recovers_without_mutation(self):
+        from http.client import HTTPConnection
+        from unittest.mock import patch
+        from mm110_course_http import Handler
+        self.req("/api/mm110/session",{},201)
+        token=next(c.value for c in self.jar if c.name=="mm110")
+        before=self.req("/api/mm110/status")
+        with patch.object(Handler,"timeout",0.2):
+            for path in ("/api/mm110/session","/api/mm110/probes/start",
+                         "/api/mm110/bridges/start","/api/f01/guided/start"):
+                with self.subTest(path=path):
+                    c=HTTPConnection("127.0.0.1",self.server.server_port,timeout=5)
+                    try:
+                        c.putrequest("POST",path)
+                        c.putheader("Cookie","mm110="+token)
+                        c.putheader("Origin",self.url)
+                        c.putheader("Content-Type","application/json")
+                        c.putheader("Content-Length","20")
+                        c.endheaders(b"{")
+                        response=c.getresponse()
+                        self.assertEqual(408,response.status)
+                        self.assertEqual({"error":"timeout"},json.loads(response.read()))
+                    finally:c.close()
+        self.assertEqual(before,self.req("/api/mm110/status"))
+        a=self.req("/api/f01/guided/start",{"item_id":"f01-a-sign-positive"})
+        self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],
+                             "answer":"15","reason_choice":0})["accepted"])
 
     def test_guided_bridge_before_route_and_no_mastery_credit(self):
         self.req("/api/mm110/bridges",expected=401)
