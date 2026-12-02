@@ -25,6 +25,8 @@ class ExamSetTests(unittest.TestCase):
     def test_recovery_and_aggregate_result(self):
         exam=self.store.start_exam_set(self.user)
         self.assertEqual(5,exam["maximum"])
+        self.assertEqual(exam,self.store.active_exam_set(self.user))
+        self.assertTrue(all(a["recorded"] is False for a in exam["items"]))
         self.assertEqual(set(ANSWERS),{i["item_id"] for i in exam["items"]})
         first=exam["items"][0]
         self.assertEqual({"status":"RECORDED"},self.store.submit(self.user,first["attempt_id"],*ANSWERS[first["item_id"]]))

@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "e5e82b0290931c2c9db89de15f86ca508595b6d5",
-  "last_observed_at": "2026-12-02T11:39:00Z",
+  "repo_head_sha": "05578b98509b4643eb7db941e357571c4cd374f5",
+  "last_observed_at": "2026-12-02T18:46:00Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -68,7 +68,8 @@
     "P07 final bounded residual candidate: replace three M9 C2 stimuli (one log expansion and two effective rate examples), exact six positive/negative fixtures, preserve historical grading and active counts. Require zero shared model candidates in both M8/M9 screens. Reconcile main as second parent with only the two verified unchanged-base ADM files imported byte-for-byte; no deployment or main mutation. 1268 registered/1183 active/85 historical/232 active E. CI pending, academic/empirical gates remain.",
     "F67 approved design r1 requires comparing additive/multiplicative and capitalization models. Existing organizer exposed separate models; EXTEND adds two matched-input comparisons with common horizon, discrete points vs continuous curve, equivalent table and no mastery. Mobile browser regression checks both modes, frequency change, no progress, axe. Pending CI/manual/teacher/empirical review; no gate promotion. Inventory unchanged 1268 registered/1183 active/85 historical/232 active E. Main reconciled at verified predecessor.",
     "F67 responsive correction: bound select/control width instead of hiding overflow, regression at 320 and 390 px. F59 design material gap addressed by three quadratic sensor modes (both/left/right), table and graph of original model, physically admissible inverse inputs and local uniqueness vs global injectivity. New browser test exercises zero/one/two inputs, no mastery, keyboard and axe; pending CI/manual/teacher/empirical. No inventory growth or gate promotion.",
-    "P10: verified P09 at e5e82b02; 1278 registered/1193 active/85 historical/232 active exam; 10 modules remain IN_PROGRESS. G-SOURCE institutional provenance, manual accessibility, security scope, applicable lab evidence, local closure evidence and academic/empirical review remain. Deploy/Supabase deferred by user."
+    "P10: verified P09 at e5e82b02; 1278 registered/1193 active/85 historical/232 active exam; 10 modules remain IN_PROGRESS. G-SOURCE institutional provenance, manual accessibility, security scope, applicable lab evidence, local closure evidence and academic/empirical review remain. Deploy/Supabase deferred by user.",
+    "P10.5 candidate: F01 aggregate start now returns recorded=false consistently with recovery; preserve private answers, grading and session boundaries. Guided bridge invalid cell focus and aria-describedby, diagnostic next/group focus; existing browser regression extended for keyboard and focus. Fresh CI required; manual WCAG and production review separate. Contract job 10-minute limit also reached in prior run; do not infer PASS from partial success."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -246,9 +247,10 @@
     "e9533309 PR23 contracts752 run46851263488/job143356283239 SUCCESS; Chromium84 run46851263592/job143356283765 SUCCESS; PG5 run46851263679/job143356283828 SUCCESS. 841 tests. Residual comparison M8 78/M9 80 all covered, zero assisted/cross-role, two rate-component groups. Earlier screen one F64 partial argument group. Main compare shows one missing ADM commit abd9c8fd; both modified files identical between common base f8a68892 and curriculum HEAD. No academic PASS.",
     "64c439de PR23 contracts753 run46853137667/job143362730100 SUCCESS; Chromium84 run46853137600/job143362729625 SUCCESS; PG5 run46853137967/job143362731182 SUCCESS. 842 tests. Both M8/M9 bounded screens zero remaining candidates; reconciliation main_commits_missing=0. P07/P08 bounded technical evidence, no academic PASS.",
     "e4b719cd browser run46858469252/job143381110985 FAIL (85 tests, two mobile width assertions; all preceding numerical assertions of new F67 scenario passed); contract run46858469673 CANCELLED; PG run46858469283 SUCCESS. Prior verified QA SHA 64c439de remains 842 tests. No new acceptance.",
-    "e5e82b02 PR23 contracts757 run46871693749/job143427240846 SUCCESS; Chromium86 run46871693434/job143427239365 SUCCESS; PG5 run46871693569/job143427239785 SUCCESS. 848 tests; P09 ten active supplemental numeric tasks across F61 F62 F64 F65 F67; M8/M9 residual 78/86 compared, zero uncovered or shared candidates. No academic/deploy PASS."
+    "e5e82b02 PR23 contracts757 run46871693749/job143427240846 SUCCESS; Chromium86 run46871693434/job143427239365 SUCCESS; PG5 run46871693569/job143427239785 SUCCESS. 848 tests; P09 ten active supplemental numeric tasks across F61 F62 F64 F65 F67; M8/M9 residual 78/86 compared, zero uncovered or shared candidates. No academic/deploy PASS.",
+    "CI P10.4 05578b98: contract run46941976279/job143678802432 logs 761 tests, one FAIL in M0 legacy exam start/recovery shape (missing recorded flag); timeout/body recovery test OK. Provider job cancelled after observers. Browser run46941976291/job143678802718 86 OK; PG run46941991201/job143678858114 5 OK. No complete gate acceptance."
   ],
-  "next_action": "P10: close remaining executable security/accessibility-auto/lab and local acceptance evidence per module; retain manual, source, academic/empirical and deploy gates without promotion. No deploy/Supabase.",
+  "next_action": "P10.5: inspect corrective CI exact SHA, fix remaining executable security/accessibility/regression failures, then verify laboratory applicability and per-module local evidence. Keep institutional provenance, teacher/empirical and deployment gates separate; no Supabase/deploy.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

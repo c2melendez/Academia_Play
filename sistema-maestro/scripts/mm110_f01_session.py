@@ -264,7 +264,7 @@ class Session:
         for item_id in ids:
             key = uuid4().hex
             self._attempts[key] = {"item":item_id,"assisted":False,"closed":False,"exam_set":group}
-            activities.append({"attempt_id":key,**public_item(item_id)})
+            activities.append({"attempt_id":key,**public_item(item_id),"recorded":False})
         return {"exam_id":group,"items":activities,"maximum":len(activities)}
 
     @locked
