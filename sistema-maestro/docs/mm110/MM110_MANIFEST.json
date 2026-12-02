@@ -18181,7 +18181,7 @@
         "test_mm110_m4_cumulative",
         "test_m4_cumulative_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     },
     {
       "module_id": "M5",
@@ -18205,7 +18205,7 @@
         "test_m5_organizers_browser",
         "test_m5_cumulative_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     },
     {
       "module_id": "M6",
@@ -18229,7 +18229,7 @@
         "test_mm110_m6_route",
         "test_m6_organizers_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     },
     {
       "module_id": "M7",
@@ -18254,7 +18254,7 @@
         "test_m7_organizers_browser",
         "test_m7_cumulative_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     },
     {
       "module_id": "M8",
@@ -18279,7 +18279,7 @@
         "test_m8_organizers_browser",
         "test_m8_cumulative_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     },
     {
       "module_id": "M9",
@@ -18304,7 +18304,7 @@
         "test_m9_organizers_browser",
         "test_m9_cumulative_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     }
   ],
   "routes": [

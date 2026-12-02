@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "1d97e8fd7638ebf90663286c4c676b45a54b7f0d",
-  "last_observed_at": "2026-12-02T19:41:36Z",
+  "repo_head_sha": "eff5bb4163ee4b8b32ebb718cd23610db034f5dc",
+  "last_observed_at": "2026-12-02T23:02:39Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -15,12 +15,12 @@
     "M1": "DONE_LOCAL",
     "M2": "DONE_LOCAL",
     "M3": "DONE_LOCAL",
-    "M4": "IN_PROGRESS",
-    "M5": "IN_PROGRESS",
-    "M6": "IN_PROGRESS",
-    "M7": "IN_PROGRESS",
-    "M8": "IN_PROGRESS",
-    "M9": "IN_PROGRESS"
+    "M4": "DONE_LOCAL",
+    "M5": "DONE_LOCAL",
+    "M6": "DONE_LOCAL",
+    "M7": "DONE_LOCAL",
+    "M8": "DONE_LOCAL",
+    "M9": "DONE_LOCAL"
   },
   "active_blockers": [
     "G-DEPLOY: diferido por decisión explícita del propietario hasta completar y certificar MM-110 en alcance pedagógico/funcional local. Supabase provisionado, plan Render Free exe-dc47deeq1p3s73d56lg0 validado y autorizado; credenciales, TLS, smoke y reinicio pendientes. No bloquea nuevos contenidos ni DONE_LOCAL; sí bloquea DONE_TECHNICAL y publicación productiva.",
@@ -74,7 +74,8 @@
     "P10.7: no exact-head CI runs/checks observed for P10.5/P10.6; Git clone DNS unavailable. Add curriculum push triggers preserving PR checks, raw per-test contract/browser receipts and conservative per-module projection (four F01 alias mappings, shared integration coverage). No acceptance promotion; provider provenance and manual/academic/production remain separate.",
     "P10.8: M0–M3 local pilot DONE_LOCAL at verified baseline cad89b40; applicable mapped suites executed and sampled axe states report no incomplete or violations. M4–M9 open for axe SVG contrast incomplete. M4 shared page candidate white outline preserving labels; F22 regression measures actual text/outline contrast. No gate promotion, no WCAG certification. Manual/academic/empirical/source/production review remains separate.",
     "P10.8 extension: candidate white text outline applied to six graphical module pages M4–M9; shared browser contrast helper invoked in F22–F27 and M5–M9 organizer tests. Contrast threshold 4.5:1 on visible label fill versus white stroke; does not establish full graphical accessibility or manual WCAG. New CI pending. Local pace copy executed MEASURE with no reviewed curriculum windows; copy blob differs from remote, not exact-checkout evidence.",
-    "P10.9 root cause: F25/F26 use semantic sign tables, not SVG. Replace erroneous SVG assertion with exact visible table/caption/header/cell checks, explicit dark text and white background, 4.5:1 ratio, two model states and white-on-white negative mutations; preserve existing math and axe assertions. M4–M9 remain IN_PROGRESS until complete clean CI under conservative receipt projection. Manual WCAG, source/academic/empirical, G-LAB and production gates separate."
+    "P10.9 root cause: F25/F26 use semantic sign tables, not SVG. Replace erroneous SVG assertion with exact visible table/caption/header/cell checks, explicit dark text and white background, 4.5:1 ratio, two model states and white-on-white negative mutations; preserve existing math and axe assertions. M4–M9 remain IN_PROGRESS until complete clean CI under conservative receipt projection. Manual WCAG, source/academic/empirical, G-LAB and production gates separate.",
+    "P10.10: resolved F25/F26 false failure, all applicable mapped functional test suites executed cleanly. M0–M9 DONE_LOCAL for current pilot inventory, verified baseline eff5bb4; 67 families in 10 implemented local modules. No gate PASS inferred, no competency certification, no official curricular denominator inferred. Axe still reports 46 color-contrast incomplete observations, complementary label/table checks cover only measured elements. G-SOURCE institutional provenance, scope/depth reconciliation, G-LAB review, manual accessibility, academic/empirical and production security/deploy remain open. Preserve SQLite; no Supabase or production. No runtime changes in closure checkpoint."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -255,11 +256,12 @@
     "e5e82b02 PR23 contracts757 run46871693749/job143427240846 SUCCESS; Chromium86 run46871693434/job143427239365 SUCCESS; PG5 run46871693569/job143427239785 SUCCESS. 848 tests; P09 ten active supplemental numeric tasks across F61 F62 F64 F65 F67; M8/M9 residual 78/86 compared, zero uncovered or shared candidates. No academic/deploy PASS.",
     "CI P10.4 05578b98: contract run46941976279/job143678802432 logs 761 tests, one FAIL in M0 legacy exam start/recovery shape (missing recorded flag); timeout/body recovery test OK. Provider job cancelled after observers. Browser run46941976291/job143678802718 86 OK; PG run46941991201/job143678858114 5 OK. No complete gate acceptance.",
     "P10.7 exact curriculum push cad89b40b61dea4484659a75a93cef350f63a7c9: contracts 765 OK run46948989895/job143704845326 (326.951s); browser 86 OK run46948990236/job143704846791 (226.622s); PG 5 OK run46948989982/job143704845584. Artifacts 15642543204/15641629863 metadata observed; log checkout confirmed. 131 mapped test-file relationships observed; 856 tests not competencies. M0 prior aggregate-exam and HTTP timeout regressions OK.",
-    "P10.9 exact 1d97e8fd: push contracts run46953613348/job143721568678 765 OK (362.300s), PG run46953613556/job143721569069 5 OK, Chromium run46953613168/job143721571809 84/86 (300.401s); PR Chromium run46953594242/job143721506961 84/86 (217.289s). Both browser logs reproduce F25/F26 empty SVG label assertion; each has 44 successful contrast checks, 608 label observations, minimum 6.373874569360572. M5–M9 organizer checks succeed; axe incomplete remains. No global QA promotion."
+    "P10.9 exact 1d97e8fd: push contracts run46953613348/job143721568678 765 OK (362.300s), PG run46953613556/job143721569069 5 OK, Chromium run46953613168/job143721571809 84/86 (300.401s); PR Chromium run46953594242/job143721506961 84/86 (217.289s). Both browser logs reproduce F25/F26 empty SVG label assertion; each has 44 successful contrast checks, 608 label observations, minimum 6.373874569360572. M5–M9 organizer checks succeed; axe incomplete remains. No global QA promotion.",
+    "P10.10 exact eff5bb4163ee4b8b32ebb718cd23610db034f5dc: push contracts 765 OK run46989718990/job143853066022 (437.282s), Chromium 86 OK run46989719227/job143853066928 (318.406s), PostgreSQL 5 OK run46989719040/job143853065928 (0.569s); PR checks also success. Exact checkout observed in logs. F25/F26 4 observations each of 17/19 table elements, 15.681006337565627 ratio; both negative mutations passed; 44 SVG checks, 608 label observations, min 6.373874569360572. All 131 module/test-file relationships observed, no missing refs. 856 tests total, not competencies."
   ],
-  "next_action": "P10.10: verify new exact-head CI, confirm F25/F26 both model states and negative contrast mutations, close M4–M9 locally only if all required evidence succeeds, then tackle curricular provenance, scope and pedagogy without deploy/Supabase.",
+  "next_action": "P11.1: reconcile institutional curriculum and design scope against exact attached reconstruction and verified source/edition anchors; identify discrepancies and review required, implement eligible pedagogy/accessibility gaps with E1 and retain local implementation status unless affected evidence invalidated. No automatic PASS, Supabase or production.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "cad89b40b61dea4484659a75a93cef350f63a7c9"
+  "qa_ci_verified_sha": "eff5bb4163ee4b8b32ebb718cd23610db034f5dc"
 }
