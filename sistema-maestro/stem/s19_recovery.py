@@ -93,7 +93,7 @@ def residual_plan(preflight,reports,chunk_size=400):
             "limits":"Only exact historical checkout/environment. No new run authorized. Failed parsing counter has no final per-ID receipt; all parsing IDs remain pending. Native acceptance and any reuse require separate contract review."}
 
 
-def verify_dynamic_preflight(report,raw_inventory):
+def verify_dynamic_preflight(report,raw_inventory,*,exact_required=False):
     identity=report["identity"]
     need(report.get("acceptance")=="PREFLIGHT_ONLY" and SHA.fullmatch(identity.get("checkout",""))
          and identity.get("mutmut")=="3.8.0" and isinstance(identity.get("python"),str)
@@ -126,7 +126,7 @@ def verify_dynamic_preflight(report,raw_inventory):
         for i in range(0,len(names),limit):
             exact[f"{group}-{i//limit+1:02d}"]=names[i:i+limit]
     plan=report["partitions"]
-    need(len(plan)<=256 and (plan==legacy or plan==exact),"dynamic plan drift")
+    need(len(plan)<=256 and (plan==exact or (not exact_required and plan==legacy)),"dynamic plan drift")
     memberships=({s:set(p) for s,p in exact.items()} if plan==exact else
                  {s:set(p) if s.startswith("parsing-") else {k for k in inventory if owner(k)==s}
                   for s,p in legacy.items()})
@@ -242,7 +242,7 @@ def observe_dynamic_campaign(r,pr,jobs,g,f,pr_number=PR):
         found=[x for x in z.infolist() if not x.is_dir() and x.filename.split("/")[-1]=="mutmut-results-all.txt"]
         need(len(found)==1,"missing or ambiguous native inventory")
         text=z.read(found[0]).decode()
-    inventory,memberships=verify_dynamic_preflight(preflight,text)
+    inventory,memberships=verify_dynamic_preflight(preflight,text,exact_required=pr_number!=PR)
     shard_jobs={}
     for name,j in jobs.items():
         m=re.fullmatch(r"plus-backend-mutmut-shard \(([^)]+)\)",name)
