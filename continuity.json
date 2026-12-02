@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "6953adf50e47909cb02f6ee6fdc80d0bef83149f",
+  "repo_head_sha": "722313c6d20935a1bb1abb822e5cda84571b5407",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -202,9 +202,11 @@
     "82d33711 PR23 checkout 5c153b8208d27a8d73fee869a223d3408f8a0a6d: 711 contracts run 46803141912/job143194372254, 78 Chromium run 46803141997/job143194372836, 5 PostgreSQL run 46803141953/job143194372478 all OK; 794 total; cross-layer retirement regression passed. STEM-08 MEASURE; no academic PASS.",
     "P08 F42 candidate: two new exact finite piecewise transformed-graph construction tasks, coverage-only; negative horizontal/vertical scales, rational scaling, isolated point, gaps and open/closed endpoints. Reuse existing builder, graph renderer, exact affine map and same_graph; public input only base graph. No mastery/route/exam changes. 1180 registered/1173 active (7 retired), 232 active E. New oracle, store, semantic screen and browser tests pending CI. Partial P07 audit remains open.",
     "6953adf5 PR23 synthetic checkout c1184df29f89ce9714ef90fc2a6500004aaa9537: contracts 713 run 46806525040/job143205838122, Chromium 79 run 46806524901/job143205837615, PostgreSQL 5 run 46806524938/job143205837803 all OK; 797 total, F42 exact and browser regressions passed. No academic PASS.",
-    "P08 candidate F56/F61/F63: six new autonomous coverage-only constructions: two inverse finite affine graph reflections, two canonical rational-base exponential reconstructions from horizontal asymptote and anchors, two canonical log reconstructions with fixed base and signed unit inner scale. Reuse exact graph equality and existing plot engines; no target graph sent, no mastery or exam grant. Three new skills; 1186 registered,1179 active,232 active exam. Six new specific contract/route/browser test methods pending CI. P07 partial remains open."
+    "P08 candidate F56/F61/F63: six new autonomous coverage-only constructions: two inverse finite affine graph reflections, two canonical rational-base exponential reconstructions from horizontal asymptote and anchors, two canonical log reconstructions with fixed base and signed unit inner scale. Reuse exact graph equality and existing plot engines; no target graph sent, no mastery or exam grant. Three new skills; 1186 registered,1179 active,232 active exam. Six new specific contract/route/browser test methods pending CI. P07 partial remains open.",
+    "722313c6 PR23 checkout 9b8ac586f40fefec25ce45ab87c43416a2589d98: contracts 717 run 46807983632/job143210711943 FAIL (3 failures,3 errors: local domain shadow in inverse, downstream coverage/fixtures, M9 coverage count 33->35); browser run 46807983343/job143210710566 FAIL (inverse and curve apply); PG 5 run 46807983450/job143210710126 OK. Previous verified SHA unchanged. No PASS transfer.",
+    "P08 corrective candidate: alias graph_domain to eliminate Python name shadow; adjust M9 required skill count; explicitly initialize curve apply disabled and update form status before plot. Browser root cause not fully reproduced (isolated DOM mock works); full CI required. Extend F47/F50 with four canonical polynomial/rational graph tasks including exact sign intervals, multiplicities, hole/pole and lateral behavior; existing M7 plotter, coverage-only. 1190 registered,1183 active,232 active E; contract and browser regressions added. No mastery change or academic PASS."
   ],
-  "next_action": "Verify F56/F61/F63 P08 CI and repair failures; extend P08 rational/polynomial graph reconstruction and independent transfer without relaxing gates; complete P07 typed cross-layer exposure audit and source/lab/manual/academic/empirical gates. No deployment or Supabase.",
+  "next_action": "Verify corrective CI (F56/F61/F63 and F47/F50); repair failures; finish P07 exposure audit and P08 independent transfer; then source/lab/manual/academic/empirical gates. No deployment or Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

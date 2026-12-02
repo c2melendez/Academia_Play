@@ -5,7 +5,7 @@ from mm110_f01_oracle import Verdict,Invalid,Budget,add,mul,clean
 from mm110_polygraph_checks import poly,degree,vertex,quad_range
 from mm110_sign_checks import at
 from mm110_cartesian_checks import q,vec,Limit
-from mm110_function_checks import R,affine,finite,singleton,includes,graph,domain,conflicts,same_graph,endpoint_graph
+from mm110_function_checks import R,affine,finite,singleton,includes,graph,domain as graph_domain,conflicts,same_graph,endpoint_graph
 from mm110_interval_checks import Interval,parse,canonical,intersection,complement
 def compose(f,g):
     result={}
@@ -177,7 +177,7 @@ def verify(op,stim,step,sol):
                     else:inverse.append((affine((i,),m,b),1/m,-b/m))
             if conflicts(inverse):raise Budget("noninjective graph")
             ds,rs=p.split("|")
-            return verdict(parse(ds)==domain(inverse) and parse(rs)==domain(source)
+            return verdict(parse(ds)==graph_domain(inverse) and parse(rs)==graph_domain(source)
                 and same_graph(inverse,endpoint_graph(z)))
         if op=="inverse_sets":
             ab,ds=stim.split("|");a,b=vec(ab,2);d=parse(ds)

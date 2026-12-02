@@ -31,6 +31,7 @@ class M9Browser(unittest.TestCase):
                         expect(page.locator("#assessment-graph")).to_be_hidden()
                         expect(page.locator("#lab")).to_be_hidden()
                         expect(page.locator("#curve-apply")).to_be_disabled()
+                        expect(page.locator("#curve-status")).to_contain_text("Completa parámetros")
                         for key,val in params.items():page.locator("#curve-"+key).fill(val)
                         expect(page.locator("#learner-graph svg path")).to_have_count(1)
                         page.locator("#curve-apply").click()

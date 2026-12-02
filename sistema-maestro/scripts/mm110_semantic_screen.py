@@ -96,7 +96,7 @@ SCHEMAS={
  "restricted_domain":("q","q","q","interval"),"hole_domain":("q","interval"),
  "discrete_domain":("q","q","q","qs"),"transform_point":("qs",)},
 "M7":{
- "quad_interval":("poly","interval"),"multiplicity":("poly","factors"),
+ "construct_poly":("qs",),"construct_rational":("qs",),"quad_interval":("poly","interval"),"multiplicity":("poly","factors"),
  "residue":("poly","q"),"ivt":("poly","qs"),"poly_sign":("factors",),
  "rational_structure":("factors","factors"),"asymptote":("factors","factors"),
  "rational_sign":("factors","factors"),"crossing":("factors","factors"),

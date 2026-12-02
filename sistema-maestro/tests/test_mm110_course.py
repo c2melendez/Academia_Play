@@ -499,7 +499,7 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(0,state["M0"]["completed"])
         self.assertEqual("LOCKED",state["M1"]["access"])
         initial=state["M9"]["subskill_coverage"]
-        self.assertEqual(33,initial["required"])
+        self.assertEqual(35,initial["required"])
         self.assertEqual(0,initial["observed"])
         self.assertEqual(0,initial["fully_observed_families"])
         self.assertEqual(40,state["M1"]["subskill_coverage"]["required"])

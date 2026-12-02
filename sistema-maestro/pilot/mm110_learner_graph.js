@@ -3,6 +3,7 @@ function createLearnerGraph(host, attempt) {
   host.replaceChildren();host.hidden=true;
   if(["construct_piecewise","construct_transform","construct_inverse"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createPiecewiseConstruction(host,attempt.operation==="construct_inverse");return}
   if(["construct_exp","construct_log"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createExpLogConstruction(host,attempt.operation==="construct_log");return}
+  if(["construct_poly","construct_rational"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createPolyRationalConstruction(host,attempt.operation==="construct_rational");return}
   if(attempt.operation==="construct_quadratic"&&attempt.mode==="coverage"&&!attempt.recorded){createQuadraticConstruction(host);return}
   const configs={
     locate:{title:"Sitúa el punto en el plano",fields:[["x","Abscisa x"],["y","Ordenada y"]],target:"step",format:v=>v.join(","),marks:v=>[["point",v[0],v[1]]]},
@@ -229,7 +230,7 @@ function createExpLogConstruction(host,isLog){
   el(svg,"title",{id:"curve-title"},"Curva construida por el estudiante");
   const desc=el(svg,"desc",{id:"curve-desc"},"Sin curva."),g=el(svg,"g",{});host.append(svg);
   const status=make("p");status.id="curve-status";status.setAttribute("role","status");host.append(status);
-  const apply=make("button","Usar mi curva en la respuesta");apply.type="button";apply.id="curve-apply";host.append(apply);
+  const apply=make("button","Usar mi curva en la respuesta");apply.type="button";apply.id="curve-apply";apply.disabled=true;host.append(apply);
   const target=document.getElementById("solution");
   function q(s){if(!/^[+-]?\d{1,6}(?:\/[1-9]\d{0,5})?$/.test(s))return NaN;const [a,b="1"]=s.split("/");const n=Number(a)/Number(b);return Math.abs(n)<=10000?n:NaN}
   function draw(){
@@ -240,9 +241,48 @@ function createExpLogConstruction(host,isLog){
       if(isLog){const [, ,B,h,k]=v;opts.curves=[{fn:x=>B*(x-h)>0?A*Math.log(B*(x-h))/Math.log(a)+k:NaN,lo:B>0?h:undefined,hi:B<0?h:undefined}];opts.span=Math.max(6,Math.abs(h)+2);opts.yrange=Math.max(8,Math.abs(k)+Math.abs(A)+2);opts.vertical=h;}
       else{const k=v[2];opts.curves=[{fn:x=>A*a**x+k}];opts.span=6;opts.yrange=Math.max(8,Math.abs(k)+Math.abs(A)+2);opts.horizontal=k;}
     }
-    plotM9(g,opts);
+    // Set the accessible control state before any optional visual work.
+    apply.disabled=!valid;
     const msg=valid?"Modelo introducido: "+fields.map((f,i)=>f[1]+": "+vals[i]).join("; ")+". Curva ilustrativa, no corregida.":"Completa parámetros racionales válidos, base positiva distinta de 1 y escala no nula.";
-    status.textContent=msg;desc.textContent=msg;apply.disabled=!valid;return valid?vals.join(","):null;
+    status.textContent=msg;desc.textContent=msg;
+    plotM9(g,opts);
+    return valid?vals.join(","):null;
+  }
+  inputs.forEach(e=>e.addEventListener("input",()=>{target.value="";draw()}));
+  apply.addEventListener("click",()=>{const v=draw();if(v!==null){target.value=v;target.focus()}});
+  draw();
+}
+
+/* Reuse the M7 plotter, but render only the learner's chosen canonical model. */
+function createPolyRationalConstruction(host,isRational){
+  host.hidden=false;
+  const make=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
+  host.append(make("legend",isRational?"Construye tu función racional":"Construye tu polinomio"));
+  host.append(make("p",isRational?"Elige A,z,p,h para A(x−z)(x−h)/[(x−p)(x−h)].":"Elige A,r,m,s,n para A(x−r)^m(x−s)^n, con r<s y multiplicidades enteras positivas."));
+  host.append(make("p","El dibujo solo representa los datos introducidos. Completa el procedimiento exacto por tu cuenta; no se comprueba por muestreo."));
+  const fields=isRational?[["a","Escala A"],["z","Cero z"],["p","Polo p"],["h","Hueco h"]]:[["a","Escala A"],["r","Primera raíz r"],["m","Multiplicidad m"],["s","Segunda raíz s"],["n","Multiplicidad n"]];
+  const inputs=fields.map(([key,label])=>{const l=make("label",label),e=make("input");e.id="polycurve-"+key;l.htmlFor=e.id;e.type="text";e.maxLength=20;e.autocomplete="off";e.style.width="100%";host.append(l,e);return e});
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  function el(parent,tag,attrs,txt){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(txt!==undefined)e.textContent=txt;parent.append(e);return e}
+  svg.setAttribute("viewBox","0 0 320 260");svg.setAttribute("role","img");svg.setAttribute("aria-labelledby","polycurve-title polycurve-desc");
+  el(svg,"title",{id:"polycurve-title"},"Gráfica construida por el estudiante");
+  const desc=el(svg,"desc",{id:"polycurve-desc"},"Sin curva."),g=el(svg,"g",{});host.append(svg);
+  const status=make("p");status.id="polycurve-status";status.setAttribute("role","status");host.append(status);
+  const apply=make("button","Usar mi curva en la respuesta");apply.type="button";apply.id="polycurve-apply";apply.disabled=true;host.append(apply);
+  const target=document.getElementById("solution");
+  function q(s){if(!/^[+-]?\d{1,6}(?:\/[1-9]\d{0,5})?$/.test(s))return NaN;const [a,b="1"]=s.split("/");const n=Number(a)/Number(b);return Math.abs(n)<=10000?n:NaN}
+  function draw(){
+    const vals=inputs.map(e=>e.value.trim()),v=vals.map(q),[A,r,m,s,n]=v;
+    const valid=v.every(Number.isFinite)&&A!==0&&(isRational?new Set(v.slice(1)).size===3:r<s&&Number.isInteger(m)&&Number.isInteger(n)&&m>0&&n>0&&m+n<=8);
+    apply.disabled=!valid;
+    const msg=valid?"Modelo introducido: "+fields.map((f,i)=>f[1]+": "+vals[i]).join("; ")+". Gráfica ilustrativa, no corregida.":"Completa parámetros racionales válidos y respeta las restricciones de la forma.";
+    status.textContent=msg;desc.textContent=msg;
+    if(!valid)plotM7(g,()=>NaN);
+    else if(isRational){
+      const [,z,p,h]=v,hy=A*(h-z)/(h-p),span=Math.max(5,Math.abs(z)+1,Math.abs(p)+1,Math.abs(h)+1),vertical=Math.max(8,Math.abs(A)+2,Math.abs(hy)+1);
+      plotM7(g,x=>A*(x-z)/(x-p),{excluded:[p,h],holes:[[h,hy]],asym:[0,A],span,vertical,marks:[[z,0]]});
+    }else plotM7(g,x=>A*(x-r)**m*(x-s)**n,{span:Math.max(5,Math.abs(r)+1,Math.abs(s)+1),marks:[[r,0],[s,0]]});
+    return valid?vals.join(","):null;
   }
   inputs.forEach(e=>e.addEventListener("input",()=>{target.value="";draw()}));
   apply.addEventListener("click",()=>{const v=draw();if(v!==null){target.value=v;target.focus()}});

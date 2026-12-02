@@ -134,6 +134,31 @@ def verify(op,stim,step,sol):
         if not all(isinstance(x,str) for x in (op,stim,step,sol)):raise Invalid("strings")
         if any(len(x)>256 for x in (op,stim,step,sol)):raise Budget("length")
         p,z=step.strip(),sol.strip()
+        if op=="construct_poly":
+            r,m,s,n,y0=vec(stim,5)
+            if not r<s or not r*s or not y0 or any(t.denominator!=1 or t<1 for t in (m,n)) or m+n>8:raise Budget("bounded factored model")
+            A=y0/((-r)**int(m)*(-s)**int(n))
+            ca,cr,cm,cs,cn=vec(z,5)
+            f={0:A}
+            for root,count in ((r,m),(s,n)):
+                for _ in range(int(count)):f=mul(f,{1:Q(1),0:-root})
+            end,pos,neg=p.split("|")
+            return verdict((ca,cr,cm,cs,cn)==(A,r,m,s,n) and end==end_behavior(f)
+                and parse(pos)==sign_regions(f,ONE,(r,s),(),">")
+                and parse(neg)==sign_regions(f,ONE,(r,s),(),"<"))
+        if op=="construct_rational":
+            A,zr,pole,h=vec(stim,4)
+            if not A or len({zr,pole,h})!=3:raise Budget("distinct zero pole hole")
+            claimed=vec(z,4)
+            # Original factors, including the removable exclusion, are kept.
+            num=mul({0:A},mul({1:Q(1),0:-zr},{1:Q(1),0:-h}))
+            den=mul({1:Q(1),0:-pole},{1:Q(1),0:-h})
+            nr={zr:1,h:1};dr={pole:1,h:1}
+            ds,hy,lateral,pos,neg=p.split("|")
+            return verdict(claimed==(A,zr,pole,h) and parse(ds)==exclusions(dr)
+                and q(hy)==holes(num,den,nr,dr)[h] and lateral==sides(num,den,nr,dr)[pole]
+                and parse(pos)==sign_regions(num,den,nr,dr,">")
+                and parse(neg)==sign_regions(num,den,nr,dr,"<"))
         if op=="construct_quadratic":
             target=poly(stim)
             vertex(target)  # reject nonquadratic target

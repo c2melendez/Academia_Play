@@ -2272,6 +2272,94 @@
         "-5"
       ],
       "feedback": "Al desarrollar (2x+3)², los términos de grado 2 y 1 se cancelan; queda 9−14=−5, constante no nula de grado 0."
+    },
+    {
+      "stage": "C2",
+      "family": "reconstruccion-polinomica",
+      "subskill": "construccion_polinomica",
+      "coverage_only": true,
+      "operation": "construct_poly",
+      "prompt": "Reconstruye P(x)=A(x−r)^m(x−s)^n con r<s. Escribe comportamiento de izquierda/derecha (+ o -)|intervalos positivos|intervalos negativos como procedimiento. Resultado: A,r,m,s,n separados por comas.",
+      "choices": [
+        "Las raíces y sus multiplicidades fijan los factores; P(0) fija la escala. La paridad y el signo principal determinan los extremos.",
+        "En cada raíz debe cambiar el signo, sin importar multiplicidad.",
+        "El valor de P(0) no influye en la escala."
+      ],
+      "correct_reason": 0,
+      "id": "m7-f47-c2-graph-1",
+      "stimulus": "-2,2,3,1,-24",
+      "expression": "Un polinomio de grado 3 tiene raíz −2 de multiplicidad 2, raíz 3 de multiplicidad 1 y P(0)=−24. Construye su gráfica completa.",
+      "expected": [
+        "-+|(3,inf)|(-inf,-2) union (-2,3)",
+        "2,-2,2,3,1"
+      ],
+      "feedback": "P=2(x+2)²(x−3). En −2 toca el eje sin cruzarlo; en 3 cambia de signo."
+    },
+    {
+      "stage": "C2",
+      "family": "reconstruccion-polinomica",
+      "subskill": "construccion_polinomica",
+      "coverage_only": true,
+      "operation": "construct_poly",
+      "prompt": "Reconstruye P(x)=A(x−r)^m(x−s)^n con r<s. Escribe comportamiento de izquierda/derecha (+ o -)|intervalos positivos|intervalos negativos como procedimiento. Resultado: A,r,m,s,n separados por comas.",
+      "choices": [
+        "Las raíces y sus multiplicidades fijan los factores; P(0) fija la escala. La paridad y el signo principal determinan los extremos.",
+        "En cada raíz debe cambiar el signo, sin importar multiplicidad.",
+        "El valor de P(0) no influye en la escala."
+      ],
+      "correct_reason": 0,
+      "id": "m7-f47-c2-graph-2",
+      "stimulus": "-3,1,2,3,12",
+      "expression": "Un polinomio de grado 4 tiene raíz −3 de multiplicidad 1, raíz 2 de multiplicidad 3 y P(0)=12. Construye la curva.",
+      "expected": [
+        "--|(-3,2)|(-inf,-3) union (2,inf)",
+        "-1/2,-3,1,2,3"
+      ],
+      "feedback": "P=−(1/2)(x+3)(x−2)³. Ambos ceros tienen multiplicidad impar; los dos extremos van hacia −∞."
+    },
+    {
+      "stage": "C2",
+      "family": "reconstruccion-racional",
+      "subskill": "construccion_racional",
+      "coverage_only": true,
+      "operation": "construct_rational",
+      "prompt": "Construye A(x−z)(x−h)/[(x−p)(x−h)]. Escribe dominio original|ordenada del hueco|signos laterales del polo (+ o -)|intervalos positivos|intervalos negativos como procedimiento. Resultado: A,z,p,h separados por comas.",
+      "choices": [
+        "El factor cancelado conserva una exclusión; el polo separa ramas y la asíntota horizontal fija A.",
+        "Cancelar un factor incluye su raíz en el dominio.",
+        "La asíntota horizontal no puede ser cruzada por ninguna racional."
+      ],
+      "correct_reason": 0,
+      "id": "m7-f50-c2-graph-1",
+      "stimulus": "3,4,2,-1",
+      "expression": "Una función racional tiene asíntota horizontal y=3, cero x=4, polo simple x=2 y hueco en x=−1. Construye la forma indicada, sin restaurar la exclusión.",
+      "expected": [
+        "(-inf,-1) union (-1,2) union (2,inf)|5|+-|(-inf,-1) union (-1,2) union (4,inf)|(2,4)",
+        "3,4,2,-1"
+      ],
+      "feedback": "La reducción es 3(x−4)/(x−2), pero x=−1 sigue excluido. El hueco es (−1,5); al acercarse a x=2 por izquierda, la función va a +∞ y por derecha a −∞."
+    },
+    {
+      "stage": "C2",
+      "family": "reconstruccion-racional",
+      "subskill": "construccion_racional",
+      "coverage_only": true,
+      "operation": "construct_rational",
+      "prompt": "Construye A(x−z)(x−h)/[(x−p)(x−h)]. Escribe dominio original|ordenada del hueco|signos laterales del polo (+ o -)|intervalos positivos|intervalos negativos como procedimiento. Resultado: A,z,p,h separados por comas.",
+      "choices": [
+        "El factor cancelado conserva una exclusión; el polo separa ramas y la asíntota horizontal fija A.",
+        "Cancelar un factor incluye su raíz en el dominio.",
+        "La asíntota horizontal no puede ser cruzada por ninguna racional."
+      ],
+      "correct_reason": 0,
+      "id": "m7-f50-c2-graph-2",
+      "stimulus": "-2,1,-2,3",
+      "expression": "Una función racional tiene asíntota horizontal y=−2, cero x=1, polo simple x=−2 y hueco en x=3. Construye la forma indicada.",
+      "expected": [
+        "(-inf,-2) union (-2,3) union (3,inf)|-4/5|-+|(-2,1)|(-inf,-2) union (1,3) union (3,inf)",
+        "-2,1,-2,3"
+      ],
+      "feedback": "La reducción es −2(x−1)/(x+2). El hueco (3,−4/5) permanece excluido; los signos laterales en x=−2 son − y +."
     }
   ]
 }

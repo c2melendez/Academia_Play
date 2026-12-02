@@ -60,6 +60,48 @@ class M7Browser(unittest.TestCase):
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
+    def test_poly_rational_graph_mobile(self):
+        from test_mm110_m7_route import answer,values
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#m7-state")).to_contain_text("Ruta bloqueada")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M7","mm110-local-course-access-r1"))
+                    for f in ("F46","F47","F49","F50"):
+                        store=server.course.m7_stores[f]
+                        for _ in range(5):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    for f,skill,params,proof in [
+                        ("F47","construccion_polinomica",{"a":"2","r":"-2","m":"2","s":"3","n":"1"},"-+|(3,inf)|(-inf,-2) union (-2,3)"),
+                        ("F50","construccion_racional",{"a":"3","z":"4","p":"2","h":"-1"},"(-inf,-1) union (-1,2) union (2,inf)|5|+-|(-inf,-1) union (-1,2) union (4,inf)|(2,4)")]:
+                        s=server.course.m7_stores[f];a=s.start(u,"coverage",skill=skill)
+                        page.goto(base+"/m7-"+f.lower())
+                        expect(page.locator("#stage")).to_contain_text("coverage")
+                        expect(page.locator("#assessment-graph")).to_be_hidden()
+                        expect(page.locator("#lab")).to_be_hidden()
+                        expect(page.locator("#polycurve-apply")).to_be_disabled()
+                        for key,val in params.items():page.locator("#polycurve-"+key).fill(val)
+                        self.assertGreater(page.locator("#learner-graph svg path").count(),0)
+                        if f=="F50":
+                            expect(page.locator('#learner-graph svg circle[fill="#fff"]')).to_have_count(1)
+                            self.assertGreaterEqual(page.locator("#learner-graph svg path").count(),2)
+                        page.locator("#polycurve-apply").click()
+                        expect(page.locator("#solution")).to_have_value(",".join(params.values()))
+                        page.locator("#step").fill(proof)
+                        page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                        page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                        result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                        self.assertEqual([],result["violations"])
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        self.assertIn(skill,s.progress(u)["coverage"]["observed"])
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
