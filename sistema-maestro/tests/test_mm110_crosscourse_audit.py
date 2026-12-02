@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1253,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1255,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(70,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(72,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -1103,3 +1103,94 @@ class ExactStimulusAudit(unittest.TestCase):
         print("MM110_P07_M8_M9_MODEL_ARGUMENT_REVIEW",json.dumps({"compared":compared,
             "outside_bounded_scope":uncovered,"remaining_model_candidates":collisions,
             "replacements":cases,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
+
+    def test_p07_m6_cross_family_graph_independence(self):
+        """Compare the complete affine stimulus, not the requested answer.
+        Preserve open endpoints; normalize reordering and adjacent identical
+        rules. Singleton rules are normalized to their actual value.
+        """
+        from fractions import Fraction as Q
+        from tempfile import TemporaryDirectory
+        from mm110_function_checks import rules,canonical,endpoint_graph
+        from mm110_m6_store import Store
+        from mm110_m6_assess import assess
+        from mm110_m6_cumulative import Cumulative
+        def key(rr):
+            grouped=defaultdict(list)
+            for d,m,b in rr:
+                for i in d:
+                    if i.lo is not None and i.lo==i.hi:
+                        grouped[(Q(0),m*i.lo+b)].append(i)
+                    else:grouped[(m,b)].append(i)
+            return frozenset((m,b,canonical(ds)) for (m,b),ds in grouped.items())
+        def graph_key(s):return key(rules(s))
+        def item_key(i):
+            op=i["operation"];p=i["stimulus"].split("#")
+            if op in ("relation_graph","construct_transform"):return graph_key(p[1])
+            if op in ("preimage","projection","graph_read","rate","variation","extrema",
+                      "local_extremum","variation_segments","piecewise","discrete_piecewise",
+                      "construct_piecewise"):return graph_key(p[0])
+            return None
+        self.assertEqual(graph_key("[0,2]|1|0;(2,4]|1|0"),graph_key("[0,4]|1|0"))
+        self.assertNotEqual(graph_key("[0,2)|1|0;(2,4]|1|0"),graph_key("[0,4]|1|0"))
+        self.assertEqual(graph_key("[2,2]|3|1"),graph_key("[2,2]|0|7"))
+        exposed=defaultdict(set)
+        # Exact complete graphs reconstructed from reviewed F39/F40 guides
+        # and diagnostic source prompts (explicit endpoint coordinates).
+        for segments,source in [
+            ("-4,2,0,-2,open,closed;0,-2,3,1,closed,closed","F39:base"),
+            ("-2,-1,4,5,closed,open","F39:withdrawal"),
+            ("-5,3,-1,3,open,closed;-1,3,2,-2,closed,open;3,1,5,4,closed,closed","F39-proyeccion-huecos"),
+            ("-2,6,4,6,open,closed","F39-proyeccion-huecos:withdrawal"),
+            ("-4,8,2,2,open,closed","probe-f39-proyeccion-tramo-1"),
+            ("1,-6,5,-6,open,open","probe-f39-proyeccion-tramo-2"),
+            ("-3,4,1,-4,closed,closed;1,-4,5,2,closed,closed","F40:base"),
+            ("-6,2,-2,6,closed,closed;-2,6,1,6,closed,closed;1,6,5,-2,closed,open","F40-meseta-extremo"),
+            ("-4,8,2,8,open,closed","F40-meseta-extremo:withdrawal"),
+            ("-4,1,0,7,closed,closed;0,7,3,7,closed,closed;3,7,6,2,closed,closed","probe-f40-lugar-extremo-1"),
+            ("-5,0,-2,6,closed,closed;-2,6,4,1,closed,closed","probe-f40-lugar-extremo-2"),
+        ]:exposed[key(endpoint_graph(segments))].add(source)
+        for rs,source in [
+            ("[0,3)|2|12;[3,6]|1|20","F43:base"),
+            ("[0,4)|5|0;[4,10]|2|15","F43:withdrawal"),
+            ("[0,4)|2|6;[4,9]|-1|22","F43-frontera-salto"),
+            ("[0,5)|3|2;[5,8]|-1|20","F43-frontera-salto:withdrawal"),
+            ("[-3,0)|1|2;(0,4]|2|-1","F43-huecos-solapamientos:A"),
+            ("[-2,2]|1|1;[1,4]|-1|5","F43-huecos-solapamientos:B"),
+            ("[-4,1)|1|2;(1,7]|3|0","probe-f43-cobertura-frontera-1"),
+            ("(-6,-2]|2|0;(-2,4]|1|-3","probe-f43-cobertura-frontera-2"),
+        ]:exposed[graph_key(rs)].add(source)
+        active=defaultdict(list);by_id={};compared=Counter();outside=Counter()
+        for f,pool in M6.items():
+            for i in pool:
+                by_id[i["id"]]=i
+                if i.get("retired_from_new_attempts"):continue
+                k=item_key(i)
+                if k is None:outside[f]+=1;continue
+                compared[f]+=1;active[k].append(i)
+                if i["stage"] in ("A","B"):exposed[k].add(i["id"])
+        pairs=[["m6-f37-c2-3","m6-f37-c2-5"],["m6-f40-e-2","m6-f40-e-4"]]
+        self.assertEqual(item_key(by_id[pairs[0][0]]),item_key(by_id["m6-f40-a-1"]))
+        self.assertEqual(item_key(by_id[pairs[1][0]]),item_key(by_id["m6-f39-c2-3"]))
+        with TemporaryDirectory() as tmp:
+            db=Path(tmp)/"m6-graph-independence.sqlite"
+            for old,new in pairs:
+                f=old.split("-")[1].upper();store=Store(db,f)
+                ids={i["id"] for i in store.bank}
+                self.assertNotIn(old,ids);self.assertIn(new,ids)
+                self.assertIn(old,Cumulative.index)
+                self.assertNotIn(old,{i["id"] for i in Cumulative.pools[f]})
+                nk=item_key(by_id[new])
+                self.assertNotEqual(item_key(by_id[old]),nk)
+                self.assertNotIn(nk,exposed)
+                self.assertEqual({new},{i["id"] for i in active[nk]})
+                for ident in (old,new):
+                    i=store.index[ident];p,z=i["expected"]
+                    self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"],ident)
+        assisted=[{"id":i["id"],"sources":sorted(exposed[k])} for k,rows in active.items()
+                  if k in exposed for i in rows if i["stage"] not in ("A","B")]
+        cross_role=[sorted({i["id"] for i in rows}) for rows in active.values()
+                    if any(i["stage"]=="E" for i in rows) and any(i["stage"]!="E" for i in rows)]
+        print("MM110_P07_M6_GRAPH_REVIEW",json.dumps({"compared":compared,"outside_graph_scope":outside,
+            "guided_or_assisted_candidates":assisted,"cross_role_candidates":cross_role,
+            "replacements":pairs,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)

@@ -503,7 +503,29 @@
         "[0,4]",
         "[2,2]"
       ],
-      "feedback": "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo."
+      "feedback": "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m6-f37-c2-5",
+      "stage": "C2",
+      "family": "preimagen",
+      "subskill": "preimagen",
+      "operation": "preimage",
+      "stimulus": "[-1,5]|3|-2#7",
+      "expression": "f(x)=3x−2 en [−1,5]; determina la preimagen de 7.",
+      "prompt": "Escribe el dominio como unión de intervalos (R, vacio, -inf, inf); luego el conjunto completo de preimágenes en igual formato.",
+      "choices": [
+        "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo.",
+        "Una imagen tiene siempre una sola preimagen.",
+        "Se ignoran las restricciones al resolver."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-1,5]",
+        "[3,3]"
+      ],
+      "feedback": "3x−2=7 implica x=3, que pertenece al dominio declarado."
     },
     {
       "id": "m6-f37-c2-4",
@@ -1553,7 +1575,29 @@
         "0",
         "ninguno"
       ],
-      "feedback": "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades."
+      "feedback": "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m6-f40-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "local_extremum",
+      "stimulus": "[-3,1)|-2|3;[1,4]|1|0#1",
+      "expression": "f(x)=3−2x si −3≤x<1, y f(x)=x si 1≤x≤4; clasifica x=1.",
+      "prompt": "Escribe el valor f(x); luego minimo, maximo, ambos o ninguno. Extremos no estrictos respecto al dominio.",
+      "choices": [
+        "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades.",
+        "Un mínimo local tiene que ser mínimo absoluto.",
+        "Todo punto donde cambia un tramo es un máximo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1",
+        "minimo"
+      ],
+      "feedback": "El valor f(1)=1 es inferior a las salidas cercanas de ambos tramos; es mínimo local."
     },
     {
       "id": "m6-f40-e-3",

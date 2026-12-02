@@ -11869,6 +11869,13 @@
           "item_id": "m6-f37-c2-3"
         },
         {
+          "variant_id": "m6-f37-c2-5-variant",
+          "family": "preimagen",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m6-f37-c2-5"
+        },
+        {
           "variant_id": "m6-f37-c2-4-variant",
           "family": "preimagen",
           "representation": "ALGEBRAIC",
@@ -11920,6 +11927,7 @@
           "m6-f37-c2-1",
           "m6-f37-c2-2",
           "m6-f37-c2-3",
+          "m6-f37-c2-5",
           "m6-f37-c2-4",
           "m6-f37-t-1",
           "m6-f37-t-2"
@@ -12446,6 +12454,13 @@
           "item_id": "m6-f40-e-2"
         },
         {
+          "variant_id": "m6-f40-e-4-variant",
+          "family": "exam",
+          "representation": "GRAPHICAL",
+          "role": "EXAM",
+          "item_id": "m6-f40-e-4"
+        },
+        {
           "variant_id": "m6-f40-e-3-variant",
           "family": "exam",
           "representation": "GRAPHICAL",
@@ -12491,6 +12506,7 @@
         "exam_preparation": [
           "m6-f40-e-1",
           "m6-f40-e-2",
+          "m6-f40-e-4",
           "m6-f40-e-3"
         ]
       }
