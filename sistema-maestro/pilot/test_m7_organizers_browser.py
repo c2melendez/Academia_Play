@@ -85,6 +85,13 @@ class M7Browser(unittest.TestCase):
                         expect(page.locator("#lab")).to_be_hidden()
                         expect(page.locator("#polycurve-apply")).to_be_disabled()
                         for key,val in params.items():page.locator("#polycurve-"+key).fill(val)
+                        expect(page.locator("#polycurve-apply")).to_be_enabled()
+                        expect(page.locator("#polycurve-apply")).to_have_attribute("data-learner-invalid","false")
+                        page.locator("#polycurve-a").fill("0")
+                        expect(page.locator("#polycurve-apply")).to_be_disabled()
+                        expect(page.locator("#polycurve-apply")).to_have_attribute("data-learner-invalid","true")
+                        page.locator("#polycurve-a").fill(params["a"])
+                        expect(page.locator("#polycurve-apply")).to_be_enabled()
                         self.assertGreater(page.locator("#learner-graph svg path").count(),0)
                         if f=="F50":
                             expect(page.locator('#learner-graph svg circle[fill="#fff"]')).to_have_count(1)

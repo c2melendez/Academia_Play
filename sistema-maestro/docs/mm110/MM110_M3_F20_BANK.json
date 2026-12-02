@@ -160,7 +160,28 @@
         "La distancia cero implica todo real"
       ],
       "correct_reason": 1,
-      "feedback": "5x+15=0."
+      "feedback": "5x+15=0.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m3-f20-c2-5",
+      "stage": "C2",
+      "family": "distance-cases",
+      "subskill": "Distancia cero",
+      "expression": "abs(11x+55)=0",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "11x+55;11x+55",
+        "-5"
+      ],
+      "choices": [
+        "El centro es 5",
+        "Solo el centro tiene distancia cero",
+        "La distancia cero implica todo real"
+      ],
+      "correct_reason": 1,
+      "feedback": "11x+55=0; ambas ramas coinciden y la única solución es x=−5."
     },
     {
       "id": "m3-f20-c2-3",

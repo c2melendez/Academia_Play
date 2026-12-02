@@ -37,6 +37,7 @@ FIXTURES={
 "m3-f20-c1-4":["-2x+2;-2x+14","1;7",2],
 "m3-f20-c2-1":["4x-12;4x-12","3",0],
 "m3-f20-c2-2":["5x+15;5x+15","-3",1],
+"m3-f20-c2-5":["11x+55;11x+55","-5",1],
 "m3-f20-c2-3":["imposible","vacio",2],
 "m3-f20-c2-4":["imposible","vacio",0],
 "m3-f20-t-1":["2x-13;2x-7","7/2;13/2",1],
@@ -54,7 +55,7 @@ class RadicalAbsoluteTests(unittest.TestCase):
         self.assertEqual(set(FIXTURES),{i["id"] for f in ("F19","F20") for i in POOLS[f]})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))
         for f,n in (("F19",7),("F20",6)):
-            counts=Counter(i["subskill"] for i in POOLS[f] if i["subskill"])
+            counts=Counter(i["subskill"] for i in POOLS[f] if i["subskill"] and not i.get("retired_from_new_attempts"))
             self.assertEqual(len(counts),n)
             self.assertEqual(set(counts.values()),{2})
         for ident,(p,q,k) in FIXTURES.items():

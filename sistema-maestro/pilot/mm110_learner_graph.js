@@ -230,7 +230,7 @@ function createExpLogConstruction(host,isLog){
   el(svg,"title",{id:"curve-title"},"Curva construida por el estudiante");
   const desc=el(svg,"desc",{id:"curve-desc"},"Sin curva."),g=el(svg,"g",{});host.append(svg);
   const status=make("p");status.id="curve-status";status.setAttribute("role","status");host.append(status);
-  const apply=make("button","Usar mi curva en la respuesta");apply.type="button";apply.id="curve-apply";apply.disabled=true;host.append(apply);
+  const apply=make("button","Usar mi curva en la respuesta");apply.type="button";apply.id="curve-apply";apply.dataset.learnerInvalid="true";apply.disabled=true;host.append(apply);
   const target=document.getElementById("solution");
   function q(s){if(!/^[+-]?\d{1,6}(?:\/[1-9]\d{0,5})?$/.test(s))return NaN;const [a,b="1"]=s.split("/");const n=Number(a)/Number(b);return Math.abs(n)<=10000?n:NaN}
   function draw(){
@@ -242,7 +242,7 @@ function createExpLogConstruction(host,isLog){
       else{const k=v[2];opts.curves=[{fn:x=>A*a**x+k}];opts.span=6;opts.yrange=Math.max(8,Math.abs(k)+Math.abs(A)+2);opts.horizontal=k;}
     }
     // Set the accessible control state before any optional visual work.
-    apply.disabled=!valid;
+    apply.dataset.learnerInvalid=String(!valid);apply.disabled=!valid;
     const msg=valid?"Modelo introducido: "+fields.map((f,i)=>f[1]+": "+vals[i]).join("; ")+". Curva ilustrativa, no corregida.":"Completa parámetros racionales válidos, base positiva distinta de 1 y escala no nula.";
     status.textContent=msg;desc.textContent=msg;
     plotM9(g,opts);
@@ -268,13 +268,13 @@ function createPolyRationalConstruction(host,isRational){
   el(svg,"title",{id:"polycurve-title"},"Gráfica construida por el estudiante");
   const desc=el(svg,"desc",{id:"polycurve-desc"},"Sin curva."),g=el(svg,"g",{});host.append(svg);
   const status=make("p");status.id="polycurve-status";status.setAttribute("role","status");host.append(status);
-  const apply=make("button","Usar mi curva en la respuesta");apply.type="button";apply.id="polycurve-apply";apply.disabled=true;host.append(apply);
+  const apply=make("button","Usar mi curva en la respuesta");apply.type="button";apply.id="polycurve-apply";apply.dataset.learnerInvalid="true";apply.disabled=true;host.append(apply);
   const target=document.getElementById("solution");
   function q(s){if(!/^[+-]?\d{1,6}(?:\/[1-9]\d{0,5})?$/.test(s))return NaN;const [a,b="1"]=s.split("/");const n=Number(a)/Number(b);return Math.abs(n)<=10000?n:NaN}
   function draw(){
     const vals=inputs.map(e=>e.value.trim()),v=vals.map(q),[A,r,m,s,n]=v;
     const valid=v.every(Number.isFinite)&&A!==0&&(isRational?new Set(v.slice(1)).size===3:r<s&&Number.isInteger(m)&&Number.isInteger(n)&&m>0&&n>0&&m+n<=8);
-    apply.disabled=!valid;
+    apply.dataset.learnerInvalid=String(!valid);apply.disabled=!valid;
     const msg=valid?"Modelo introducido: "+fields.map((f,i)=>f[1]+": "+vals[i]).join("; ")+". Gráfica ilustrativa, no corregida.":"Completa parámetros racionales válidos y respeta las restricciones de la forma.";
     status.textContent=msg;desc.textContent=msg;
     if(!valid)plotM7(g,()=>NaN);

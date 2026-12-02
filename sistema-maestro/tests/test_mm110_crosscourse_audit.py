@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1190,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1191,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(7,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(8,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -178,3 +178,41 @@ class ExactStimulusAudit(unittest.TestCase):
                 self.assertIn(new,active)
                 self.assertEqual(active,{i["id"] for i in cumulative.pools[family] if i["stage"]=="E"})
                 self.assertIn(old,cumulative.index)
+
+    def test_f20_independent_absolute_stimuli_and_preserved_history(self):
+        from mm110_semantic_screen import side
+        from mm110_m3_f14 import Store,assess
+        from tempfile import TemporaryDirectory
+        docs=ROOT/"docs/mm110"
+        guides=json.loads((docs/"MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+        probes=json.loads((docs/"MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
+        def key(eq):
+            return tuple(side(s) for s in eq.split("="))
+        exposed=set()
+        def walk(node):
+            if isinstance(node,list):
+                if len(node)==4 and node[0]=="absolute_solutions":
+                    _,a,b,c=node
+                    exposed.add(key(f"abs({a}*x+({b}))={c}"))
+                else:
+                    for child in node:walk(child)
+            elif isinstance(node,dict):
+                for child in node.values():walk(child)
+        for guide in guides["groups"]+guides["supplements"]:
+            if guide.get("parent_family",guide["family"])=="F20":walk(guide)
+        for group in probes["groups"]:
+            if group["id"]=="F20":walk(group)
+        # Base guide encodes its two roots with arithmetic rather than the
+        # absolute_solutions AST. Transcribe the two visible equations exactly.
+        exposed.update(map(key,("abs(x-3)=5","abs(x+2)=6")))
+        historical=next(i for i in M3["F20"] if i["id"]=="m3-f20-c2-2")
+        self.assertIn(key(historical["expression"]),exposed)
+        active=[i for i in M3["F20"] if not i.get("retired_from_new_attempts") and i["stage"] in ("C1","C2","T","E")]
+        self.assertFalse([(i["id"],i["expression"]) for i in active if key(i["expression"]) in exposed])
+        with TemporaryDirectory() as tmp:
+            s=Store(Path(tmp)/"f20.sqlite","F20")
+            self.assertIn(historical["id"],s.index)
+            self.assertNotIn(historical["id"],{i["id"] for i in s.bank})
+            self.assertTrue(assess(historical["id"],"5x+15;5x+15","-3",1)["accepted"])
+            self.assertTrue(assess("m3-f20-c2-5","11x+55;11x+55","-5",1)["accepted"])
+            self.assertEqual(2,sum(i["subskill"]=="Distancia cero" for i in s.bank))
