@@ -189,3 +189,28 @@ class ExpLogOracle(unittest.TestCase):
                 self.assertEqual(want,verify_isolated("exp_log","log_rounded",stim,p,z).status)
         # The legacy exact operation must still reject decimal approximations.
         self.assertEqual("REJECTED",verify("log_value","2|7","7|2","2.81").status)
+
+    def test_rounded_exponential_and_recovery(self):
+        cases=[
+            ("exp_rounded","e|1,0,0,1|4","1","2.7183","VERIFIED"),
+            ("exp_rounded","e|1,0,0,-1|4","-1","0.3679","VERIFIED"),
+            ("exp_rounded","2|1,0,0,1/2|3","1/2","1.414","VERIFIED"),
+            ("exp_rounded","2|-2,0,3,1/2|4","1/2","0.1716","VERIFIED"),
+            ("exp_rounded","2|1,0,0,1/2|3","1/2","1.415","REJECTED"),
+            ("exp_rounded","2|1,0,0,1/2|3","1","1.414","REJECTED"),
+            ("exp_rounded","2|1,0,0,1|2","1","2.00","VERIFIED"),
+            ("exp_rounded","2|1,0,0,0|2","0","1.00","VERIFIED"),
+            ("exp_rounded","e|1,0,0,17|2","17","0.00","INCONCLUSIVE"),
+            ("recover_rounded","100,2,3|[0,10]|300|h,g|3","100,2,3|[0,10]|h|g","4.755","VERIFIED"),
+            ("recover_rounded","100,2,3|[0,4]|300|h,g|3","100,2,3|[0,4]|h|g","fuera","VERIFIED"),
+            ("recover_rounded","100,2,3|[0,4]|300|h,g|3","100,2,3|[0,4]|h|g","4.755","REJECTED"),
+            ("recover_rounded","100,1/2,3|[0,10]|30|h,g|3","100,1/2,3|[0,10]|h|g","5.211","VERIFIED"),
+            ("recover_rounded","100,2,3|[0,3)|200|h,g|2","100,2,3|[0,3)|h|g","fuera","VERIFIED"),
+            ("recover_rounded","100,2,3|[0,3]|200|h,g|2","100,2,3|[0,3]|h|g","3.00","VERIFIED"),
+            ("recover_rounded","100,1,3|[0,3]|100|h,g|2","100,1,3|[0,3]|h|g","todo","VERIFIED"),
+            ("recover_rounded","100,2,3|[0,10]|300|h,g|3","100,2,3|[0,10]|min|g","4.755","REJECTED"),
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
