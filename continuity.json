@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "1b9c1082c1ee370be1fbf91feb90ee8b2f0111af",
+  "repo_head_sha": "56429a73b9e865d916ddc88d6b0e02815189fed8",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -195,9 +195,10 @@
     "80488e3 PR23: contract 46790585487, browser 46790585574, PG 46790585454 provider SUCCESS; logs not yet inspected in this window.",
     "6b111673 PR23 logs inspected: contract 46792853098/job143159404341 707 OK, Chromium 46792853097/job143159404337 78 OK, PostgreSQL 46792853102/job143159410566 5 OK. 790/790. No checkout-tree equivalence claimed.",
     "6fd353e browser 46795314456/job143167867443 FAIL 1/78: F60 transition double click before Contraste; PG 46795314397 provider SUCCESS; contract still in progress on observation. No PASS transfer.",
-    "6fd353e contracts 46795314472/job143167867494 logs inspected: 708 OK. Browser FAIL 1/78, PG success provider; corrective HEAD 1b9c1082 PG run 46796421839 provider success, other suites still in progress at observation."
+    "6fd353e contracts 46795314472/job143167867494 logs inspected: 708 OK. Browser FAIL 1/78, PG success provider; corrective HEAD 1b9c1082 PG run 46796421839 provider success, other suites still in progress at observation.",
+    "P07 direct exposure repair candidate based on 56429a73: typed comparison of 274 active probes vs 147 guided paths (684 rows + predictions/withdrawals) found six raw AST matches; F15 identical quadratic withdrawal and F41 two natural domains confirmed; other three raw arithmetic matches are different stimuli/operations, not adjudicated duplicates. Three replacement active probes, historical IDs and grading retained, archived attempts excluded from new advisory OBSERVED and start selection. Active count unchanged 274. Contract regressions pending. Provider reported all three workflows SUCCESS at base; logs not inspected in this operation. No academic PASS."
   ],
-  "next_action": "Verify CI of P06 full diagnostic-depth candidate and repair failures. All 67 families now have at least two diagnostic components. Next compare typed diagnostic/bridge and autonomous/exam inputs, correct concrete exposure conflicts, strengthen active graph construction and independent transfer, then source/lab/manual/academic/empirical gates. STEM-08 reviewed academic ledger pending. No deployment.",
+  "next_action": "Verify CI of P07 exposure repair, then extend cross-layer typed input comparison to autonomous/exam stimuli, repair concrete conflicts, strengthen active graph construction and independent transfer, then source/lab/manual/academic/empirical gates. No deployment or Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

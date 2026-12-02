@@ -2,7 +2,7 @@
 import sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from mm110_direct_probes import Store,INDEX,GROUPS,grade,exact,answer_text
+from mm110_direct_probes import Store,INDEX,HISTORICAL_INDEX,GROUPS,grade,exact,answer_text
 import json
 FIXTURES={
   "probe-f02-exponent-1": "si",
@@ -232,7 +232,7 @@ FIXTURES.update({
   "probe-f13-racionalizacion-monomial-2": "3",
   "probe-f14-identidad-contradiccion-1": "vacio",
   "probe-f14-identidad-contradiccion-2": "(-inf,inf)",
-  "probe-f15-dos-raices-1": "[-7,-7] union [7,7]",
+  "probe-f15-dos-raices-3": "[-11,-11] union [11,11]",
   "probe-f15-dos-raices-2": "[4,4] union [8,8]",
   "probe-f16-raiz-repetida-1": "[3,3]",
   "probe-f16-raiz-repetida-2": "vacio",
@@ -280,8 +280,8 @@ FIXTURES.update({
   "probe-f39-proyeccion-tramo-2": "[-6,-6]",
   "probe-f40-lugar-extremo-1": "[0,3]",
   "probe-f40-lugar-extremo-2": "[-2,-2]",
-  "probe-f41-generatrices-dominio-1": "[0,inf)",
-  "probe-f41-generatrices-dominio-2": "(-inf,0) union (0,inf)",
+  "probe-f41-generatrices-dominio-3": "[0,6]",
+  "probe-f41-generatrices-dominio-4": "[-3,0) union (0,5)",
   "probe-f42-transformacion-rango-1": "(-3,13]",
   "probe-f42-transformacion-rango-2": "(-5,10]",
   "probe-f43-cobertura-frontera-1": "[-4,1) union (1,7]",
@@ -289,6 +289,46 @@ FIXTURES.update({
 })
 
 class DirectProbes(unittest.TestCase):
+
+    def test_exposure_repair_preserves_history_without_current_observation(self):
+        from mm110_guided_bridges import GROUPS as BRIDGES, SUPPLEMENTS
+        old="probe-f15-dos-raices-1"
+        new="probe-f15-dos-raices-3"
+        self.assertEqual({old,"probe-f41-generatrices-dominio-1","probe-f41-generatrices-dominio-2"},set(HISTORICAL_INDEX))
+        self.assertFalse(set(INDEX)&set(HISTORICAL_INDEX))
+        self.assertEqual(HISTORICAL_INDEX[old]["args"][0],BRIDGES["F15"]["withdrawal"]["expr"])
+        self.assertNotEqual(INDEX[new]["args"][0],BRIDGES["F15"]["withdrawal"]["expr"])
+        self.assertFalse(grade(INDEX[new],"[-7,-7] union [7,7]",0)["accepted"])
+        self.assertFalse(grade(INDEX[new],"[11,11]",0)["accepted"])
+        for oldid,newid,wrong in [
+            ("probe-f41-generatrices-dominio-1","probe-f41-generatrices-dominio-3","[0,inf)"),
+            ("probe-f41-generatrices-dominio-2","probe-f41-generatrices-dominio-4","(-inf,0) union (0,inf)"),
+        ]:
+            self.assertTrue(any(HISTORICAL_INDEX[oldid]["args"][0]==row["expr"]
+                                for row in SUPPLEMENTS["F41-generatrices"]["rows"]))
+            self.assertFalse(grade(INDEX[newid],wrong,0)["accepted"])
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Store(Path(tmp)/"probes.sqlite")
+            # Simulate a persisted session from r1 before the replacement.
+            key="a"*32
+            def seed(state):
+                state["attempts"][key]={"group":"F15","component":"dos-raices","item":old,"order":[0,1,2]}
+            s._run("legacy",seed)
+            a=s.start("legacy","F15")
+            self.assertNotEqual(a["id"],old)
+            historical=s.submit("legacy",key,"[-7,-7] union [7,7]",0)
+            self.assertTrue(historical["accepted"])
+            self.assertFalse(historical["eligible_evidence"])
+            self.assertEqual(historical,s.submit("legacy",key,"[-7,-7] union [7,7]",0))
+            state=s.report("legacy")["F15"]["components"][1]
+            self.assertEqual("NOT_OBSERVED",state["state"])
+            self.assertEqual(2,state["remaining"])
+            self.assertTrue(s.submit("legacy",a["attempt_id"],FIXTURES[a["id"]],a["choices"].index(INDEX[a["id"]]["choices"][0]))["accepted"])
+            b=s.start("legacy","F15")
+            self.assertEqual(new,b["id"])
+            self.assertTrue(s.submit("legacy",b["attempt_id"],FIXTURES[new],b["choices"].index(INDEX[new]["choices"][0]))["accepted"])
+            self.assertEqual("OBSERVED",s.report("legacy")["F15"]["state"])
+
     def test_exact_set_probe_contract(self):
         i=INDEX['probe-f48-exclusion-original-1']
         self.assertTrue(grade(i,'(5,inf) union (-inf,-7) union (-7,5)',0)['accepted'])

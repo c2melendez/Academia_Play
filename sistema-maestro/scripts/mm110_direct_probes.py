@@ -14,6 +14,8 @@ from mm110_rational_checks import _synthetic
 BANK=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
 GROUPS={g["id"]:g for g in BANK["groups"]}
 INDEX={i["id"]:i for g in GROUPS.values() for c in g["components"] for i in c["items"]}
+HISTORICAL_INDEX={i["id"]:i for i in BANK.get("retired_items",[])}
+if set(INDEX)&set(HISTORICAL_INDEX):raise ValueError("probe identity collision")
 REVISION="mm110-direct-probes-r1"
 
 def exact(item):
@@ -155,7 +157,7 @@ class Store(SessionStore):
         if not isinstance(group,str) or group not in GROUPS:raise ValueError("unknown group")
         def run(s):
             for key,a in s["attempts"].items():
-                if a["group"]==group and "result" not in a:return self._public(key,a)
+                if a["group"]==group and a["item"] in INDEX and "result" not in a:return self._public(key,a)
             view=self._group(s,group)
             used={a["item"] for a in s["attempts"].values()}
             for c in GROUPS[group]["components"]:
@@ -174,7 +176,8 @@ class Store(SessionStore):
             if "result" in a:
                 if a["submission"]!=[answer,reason]:raise ValueError("conflicting replay")
                 return dict(a["result"])
-            result=grade(INDEX[a["item"]],answer,a["order"][reason])
+            item=INDEX.get(a["item"]) or HISTORICAL_INDEX[a["item"]]
+            result=grade(item,answer,a["order"][reason])
             if result["status"]!="ASSESSED":return result
             a.update(submission=[answer,reason],result=result)
             return dict(result)

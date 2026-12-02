@@ -1407,15 +1407,15 @@
           "title": "Soluciones completas de cuadráticas",
           "items": [
             {
-              "id": "probe-f15-dos-raices-1",
-              "prompt": "Soluciones de x²−49=0.",
+              "id": "probe-f15-dos-raices-3",
+              "prompt": "Soluciones de 4x²−484=0.",
               "operation": "exact_set",
               "args": [
                 [
                   "quadratic",
-                  1,
+                  4,
                   0,
-                  -49
+                  -484
                 ]
               ],
               "choices": [
@@ -4176,42 +4176,50 @@
           "title": "Dominios de funciones generatrices",
           "items": [
             {
-              "id": "probe-f41-generatrices-dominio-1",
-              "prompt": "Dominio de la generatriz f(x)=√x.",
+              "id": "probe-f41-generatrices-dominio-3",
+              "prompt": "Dominio de f(x)=√x si las entradas permitidas están en [−4,6].",
               "operation": "exact_set",
               "args": [
                 [
-                  "function_exact",
-                  "generator_set",
-                  "sqrt",
-                  "domain"
+                  "intersection",
+                  [
+                    "function_exact",
+                    "generator_set",
+                    "sqrt",
+                    "domain"
+                  ],
+                  "[-4,6]"
                 ]
               ],
               "choices": [
-                "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero.",
-                "Ambas generatrices tienen dominio R.",
-                "Ambas excluyen todos los negativos."
+                "Interseca el dominio natural con las entradas permitidas, conservando extremos y exclusiones.",
+                "Usa todas las entradas permitidas aunque la fórmula no esté definida.",
+                "Ignora la restricción del intervalo y usa todo el dominio natural."
               ],
-              "feedback": "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero."
+              "feedback": "Interseca el dominio natural con las entradas permitidas; la raíz incluye cero y la recíproca lo excluye cuando está dentro del intervalo."
             },
             {
-              "id": "probe-f41-generatrices-dominio-2",
-              "prompt": "Dominio de la generatriz g(x)=1/x.",
+              "id": "probe-f41-generatrices-dominio-4",
+              "prompt": "Dominio de g(x)=1/x si las entradas permitidas están en [−3,5).",
               "operation": "exact_set",
               "args": [
                 [
-                  "function_exact",
-                  "generator_set",
-                  "reciprocal",
-                  "domain"
+                  "intersection",
+                  [
+                    "function_exact",
+                    "generator_set",
+                    "reciprocal",
+                    "domain"
+                  ],
+                  "[-3,5)"
                 ]
               ],
               "choices": [
-                "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero.",
-                "Ambas generatrices tienen dominio R.",
-                "Ambas excluyen todos los negativos."
+                "Interseca el dominio natural con las entradas permitidas, conservando extremos y exclusiones.",
+                "Usa todas las entradas permitidas aunque la fórmula no esté definida.",
+                "Ignora la restricción del intervalo y usa todo el dominio natural."
               ],
-              "feedback": "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero."
+              "feedback": "Interseca el dominio natural con las entradas permitidas; la raíz incluye cero y la recíproca lo excluye cuando está dentro del intervalo."
             }
           ]
         }
@@ -7016,6 +7024,68 @@
           ]
         }
       ]
+    }
+  ],
+  "retired_items": [
+    {
+      "id": "probe-f15-dos-raices-1",
+      "prompt": "Soluciones de x²−49=0.",
+      "operation": "exact_set",
+      "args": [
+        [
+          "quadratic",
+          1,
+          0,
+          -49
+        ]
+      ],
+      "choices": [
+        "La extracción de raíz cuadrada en x²=k conserva ambos signos si k>0.",
+        "Solo se toma la raíz principal como solución de la ecuación.",
+        "Se añade cero como tercera raíz."
+      ],
+      "feedback": "La extracción de raíz cuadrada en x²=k conserva ambos signos si k>0.",
+      "retirement_reason": "Exact typed input previously exposed in guided bridge; excluded from new advisory observations."
+    },
+    {
+      "id": "probe-f41-generatrices-dominio-1",
+      "prompt": "Dominio de la generatriz f(x)=√x.",
+      "operation": "exact_set",
+      "args": [
+        [
+          "function_exact",
+          "generator_set",
+          "sqrt",
+          "domain"
+        ]
+      ],
+      "choices": [
+        "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero.",
+        "Ambas generatrices tienen dominio R.",
+        "Ambas excluyen todos los negativos."
+      ],
+      "feedback": "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero.",
+      "retirement_reason": "Exact typed input previously exposed in guided bridge; excluded from new advisory observations."
+    },
+    {
+      "id": "probe-f41-generatrices-dominio-2",
+      "prompt": "Dominio de la generatriz g(x)=1/x.",
+      "operation": "exact_set",
+      "args": [
+        [
+          "function_exact",
+          "generator_set",
+          "reciprocal",
+          "domain"
+        ]
+      ],
+      "choices": [
+        "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero.",
+        "Ambas generatrices tienen dominio R.",
+        "Ambas excluyen todos los negativos."
+      ],
+      "feedback": "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero.",
+      "retirement_reason": "Exact typed input previously exposed in guided bridge; excluded from new advisory observations."
     }
   ]
 }
