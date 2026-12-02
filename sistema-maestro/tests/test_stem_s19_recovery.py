@@ -63,6 +63,8 @@ class RecoveryTests(unittest.TestCase):
     def test_exact_successor_preflight_all_groups_and_slow_limit(self):
         p,raw=self.dynamic_fixture()
         _,legacy=verify_dynamic_preflight(p,raw)
+        with self.assertRaises(ValueError):
+            verify_dynamic_preflight(p,raw,exact_required=True)
         ids=set.union(*legacy.values())
         ids.update("app.services.solve_service.x__hyperbolic__mutmut_"+str(i) for i in range(1,202))
         ids.update("app.services.parsing.x_parse__mutmut_"+str(i) for i in range(1,402))
@@ -75,7 +77,7 @@ class RecoveryTests(unittest.TestCase):
                 plan[f"{group}-{i//limit+1:02d}"]=names[i:i+limit]
         p.update(total=len(ids),inventory_sha256=digest_ids(ids),partitions=plan)
         raw="\n".join(f"{k}: "+("killed" if k==p["witness"] else "not checked") for k in sorted(ids))
-        universe,parts=verify_dynamic_preflight(p,raw)
+        universe,parts=verify_dynamic_preflight(p,raw,exact_required=True)
         self.assertEqual(set(universe),ids)
         self.assertEqual(len(parts["parsing-01"]),400)
         self.assertEqual(len(parts["parsing-02"]),1)
