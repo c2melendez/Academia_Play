@@ -8639,6 +8639,1501 @@
       },
       "route": "/m4-f28",
       "visual": "interval-rows"
+    },
+    {
+      "family": "F29-ejes-pertenencia",
+      "parent_family": "F29",
+      "subskill": "ejes-pertenencia",
+      "title": "Pertenencia, ejes y reflexión central",
+      "objective": "mm110-f29",
+      "anchor": {
+        "line": 19,
+        "text": "| F29 Coordenadas y pertenencia: localizar y leer pares, distinguir ejes y cuadrantes, comprobar pertenencia y reflexión puntual | Recta numérica, signo, par ordenado, dos desplazamientos | Cuadrícula accesible con dos controles independientes y tabla de coordenadas | Detectar intercambio x/y, confusión de signo y punto sobre eje | Clasificar pares, aplicar reflexión y sustituir en una relación dada |"
+      },
+      "stimulus": "P=(−4,3) y Q=(0,−5). Comprueba P en 3x+4y=0 y refleja P respecto al origen.",
+      "prediction": {
+        "prompt": "Predice la abscisa reflejada.",
+        "expr": [
+          "geometry",
+          "reflection",
+          [
+            -4,
+            3
+          ],
+          "origin",
+          0
+        ]
+      },
+      "organizer": "Plano cartesiano y tabla de construcción",
+      "rows": [
+        {
+          "label": "Abscisa de P reflejado",
+          "expr": [
+            "geometry",
+            "reflection",
+            [
+              -4,
+              3
+            ],
+            "origin",
+            0
+          ]
+        },
+        {
+          "label": "Ordenada de P reflejado",
+          "expr": [
+            "geometry",
+            "reflection",
+            [
+              -4,
+              3
+            ],
+            "origin",
+            1
+          ]
+        },
+        {
+          "label": "Cuadrante de P (1–4; 0 si eje)",
+          "expr": [
+            "geometry",
+            "quadrant",
+            [
+              -4,
+              3
+            ]
+          ]
+        },
+        {
+          "label": "Cuadrante de Q (0 si eje)",
+          "expr": [
+            "geometry",
+            "quadrant",
+            [
+              0,
+              -5
+            ]
+          ]
+        },
+        {
+          "label": "Residual 3x+4y en P",
+          "expr": [
+            "line_geometry",
+            "residual",
+            [
+              3,
+              4,
+              0
+            ],
+            [
+              -4,
+              3
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Reflejar respecto al origen invierte ambas coordenadas; pertenecer exige residual cero.",
+        "Se intercambian coordenadas al reflejar respecto al origen.",
+        "Todo punto con abscisa cero está en un cuadrante."
+      ],
+      "explanation": "P′=(4,−3). P está en el cuadrante II y satisface la relación; Q está sobre el eje y.",
+      "withdrawal": {
+        "prompt": "Sin tabla: residual de 2x−3y=11 en (4,−1).",
+        "expr": [
+          "line_geometry",
+          "residual",
+          [
+            2,
+            -3,
+            11
+          ],
+          [
+            4,
+            -1
+          ]
+        ],
+        "feedback": "2·4−3·(−1)−11=0."
+      },
+      "route": "/m5-f29",
+      "visual": "cartesian-supplement",
+      "visual_spec": {
+        "points": [
+          {
+            "label": "P",
+            "xy": [
+              -4,
+              3
+            ]
+          },
+          {
+            "label": "Q",
+            "xy": [
+              0,
+              -5
+            ]
+          },
+          {
+            "label": "P′",
+            "rows": [
+              0,
+              1
+            ]
+          }
+        ],
+        "segments": [
+          [
+            "P",
+            "P′"
+          ]
+        ]
+      }
+    },
+    {
+      "family": "F30-distancia-irracional",
+      "parent_family": "F30",
+      "subskill": "distancia-irracional",
+      "title": "Distancia exacta con radical no entero",
+      "objective": "mm110-f30",
+      "anchor": {
+        "line": 20,
+        "text": "| F30 Distancia: deducir y calcular la longitud exacta entre dos puntos | Desplazamientos, Pitágoras, raíz principal | Triángulo de desplazamientos con catetos y distancia | Comparar distancia euclidiana con recorrido horizontal más vertical | Calcular diferencias, suma de cuadrados y raíz exacta |"
+      },
+      "stimulus": "A=(−3,−2), B=(2,5). Construye los catetos del desplazamiento y el radicando de la distancia.",
+      "prediction": {
+        "prompt": "Predice d².",
+        "expr": [
+          "geometry",
+          "distance_squared",
+          [
+            -3,
+            -2
+          ],
+          [
+            2,
+            5
+          ]
+        ]
+      },
+      "organizer": "Plano cartesiano y tabla de construcción",
+      "rows": [
+        {
+          "label": "Δx",
+          "expr": [
+            "geometry",
+            "delta",
+            [
+              -3,
+              -2
+            ],
+            [
+              2,
+              5
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Δy",
+          "expr": [
+            "geometry",
+            "delta",
+            [
+              -3,
+              -2
+            ],
+            [
+              2,
+              5
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Δx²",
+          "expr": [
+            "pow",
+            [
+              "geometry",
+              "delta",
+              [
+                -3,
+                -2
+              ],
+              [
+                2,
+                5
+              ],
+              0
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Δy²",
+          "expr": [
+            "pow",
+            [
+              "geometry",
+              "delta",
+              [
+                -3,
+                -2
+              ],
+              [
+                2,
+                5
+              ],
+              1
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Radicando d²",
+          "expr": [
+            "geometry",
+            "distance_squared",
+            [
+              -3,
+              -2
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "La distancia exacta es la raíz principal de la suma de cuadrados; no exige redondear.",
+        "Se suman los desplazamientos firmados.",
+        "Se suman los cuadrados y no se toma raíz."
+      ],
+      "explanation": "d=√74; el radicando no es un cuadrado perfecto y no debe confundirse con la distancia.",
+      "withdrawal": {
+        "prompt": "Sin tabla: radicando de la distancia entre (−2,4) y (4,−1).",
+        "expr": [
+          "geometry",
+          "distance_squared",
+          [
+            -2,
+            4
+          ],
+          [
+            4,
+            -1
+          ]
+        ],
+        "feedback": "6²+(−5)²=61; d=√61."
+      },
+      "route": "/m5-f30",
+      "visual": "cartesian-supplement",
+      "visual_spec": {
+        "points": [
+          {
+            "label": "A",
+            "xy": [
+              -3,
+              -2
+            ]
+          },
+          {
+            "label": "B",
+            "origin": [
+              -3,
+              -2
+            ],
+            "rows": [
+              0,
+              1
+            ]
+          },
+          {
+            "label": "H",
+            "origin": [
+              -3,
+              -2
+            ],
+            "rows": [
+              0,
+              null
+            ]
+          }
+        ],
+        "segments": [
+          [
+            "A",
+            "H"
+          ],
+          [
+            "H",
+            "B"
+          ],
+          [
+            "A",
+            "B"
+          ]
+        ]
+      }
+    },
+    {
+      "family": "F31-extremo",
+      "parent_family": "F31",
+      "subskill": "extremo",
+      "title": "Reconstruir el extremo desconocido",
+      "objective": "mm110-f31",
+      "anchor": {
+        "line": 21,
+        "text": "| F31 Punto medio: hallar centro de segmento y reconstruir extremo desconocido | Promedio, fracciones, simetría central | Segmento y centro con coordenadas vinculadas | Distinguir promediar de dividir una sola coordenada | Resolver promedio por componente y verificar equidistancia colineal |"
+      },
+      "stimulus": "A=(−3,7) y M=(2,1). M es punto medio de AB.",
+      "prediction": {
+        "prompt": "Predice la abscisa de B.",
+        "expr": [
+          "geometry",
+          "endpoint",
+          [
+            -3,
+            7
+          ],
+          [
+            2,
+            1
+          ],
+          0
+        ]
+      },
+      "organizer": "Plano cartesiano y tabla de construcción",
+      "rows": [
+        {
+          "label": "Abscisa de B",
+          "expr": [
+            "geometry",
+            "endpoint",
+            [
+              -3,
+              7
+            ],
+            [
+              2,
+              1
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Ordenada de B",
+          "expr": [
+            "geometry",
+            "endpoint",
+            [
+              -3,
+              7
+            ],
+            [
+              2,
+              1
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Distancia AM al cuadrado",
+          "expr": [
+            "geometry",
+            "distance_squared",
+            [
+              -3,
+              7
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "label": "Distancia MB al cuadrado",
+          "expr": [
+            "geometry",
+            "distance_squared",
+            [
+              2,
+              1
+            ],
+            [
+              7,
+              -5
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Cada coordenada del extremo se obtiene como dos veces la del centro menos la del extremo conocido.",
+        "Se promedian el centro y el extremo conocido.",
+        "Se resta el centro del extremo conocido."
+      ],
+      "explanation": "B=(7,−5); M divide el segmento en dos partes de igual longitud.",
+      "withdrawal": {
+        "prompt": "Sin tabla: ordenada de B si A=(6,−3) y M=(1,5/2).",
+        "expr": [
+          "geometry",
+          "endpoint",
+          [
+            6,
+            -3
+          ],
+          [
+            1,
+            "5/2"
+          ],
+          1
+        ],
+        "feedback": "2·(5/2)−(−3)=8."
+      },
+      "route": "/m5-f31",
+      "visual": "cartesian-supplement",
+      "visual_spec": {
+        "points": [
+          {
+            "label": "A",
+            "xy": [
+              -3,
+              7
+            ]
+          },
+          {
+            "label": "M",
+            "xy": [
+              2,
+              1
+            ]
+          },
+          {
+            "label": "B",
+            "rows": [
+              0,
+              1
+            ]
+          }
+        ],
+        "segments": [
+          [
+            "A",
+            "M"
+          ],
+          [
+            "M",
+            "B"
+          ]
+        ]
+      }
+    },
+    {
+      "family": "F32-vertical-horizontal",
+      "parent_family": "F32",
+      "subskill": "vertical-horizontal",
+      "title": "Pendiente vertical, horizontal y orden de puntos",
+      "objective": "mm110-f32",
+      "anchor": {
+        "line": 22,
+        "text": "| F32 Pendiente: calcular razón, interpretar signo, horizontal, vertical e inversión del orden de puntos | Razón, cambio firmado, división no nula | Dos puntos móviles, tabla delta x/delta y y razón | Diferenciar razón, ángulo y altura; reparar inversión parcial del orden | Calcular razón y clasificar desde dos puntos |"
+      },
+      "stimulus": "A=(3,−4), B=(3,6); C=(−5,2), D=(4,2). Clasifica: 0 horizontal, 1 vertical, 2 oblicua.",
+      "prediction": {
+        "prompt": "Predice la clase de AB.",
+        "expr": [
+          "geometry",
+          "slope_class",
+          [
+            3,
+            -4
+          ],
+          [
+            3,
+            6
+          ]
+        ]
+      },
+      "organizer": "Plano cartesiano y tabla de construcción",
+      "rows": [
+        {
+          "label": "Δx de AB",
+          "expr": [
+            "geometry",
+            "delta",
+            [
+              3,
+              -4
+            ],
+            [
+              3,
+              6
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Δy de AB",
+          "expr": [
+            "geometry",
+            "delta",
+            [
+              3,
+              -4
+            ],
+            [
+              3,
+              6
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Clase de AB",
+          "expr": [
+            "geometry",
+            "slope_class",
+            [
+              3,
+              -4
+            ],
+            [
+              3,
+              6
+            ]
+          ]
+        },
+        {
+          "label": "Pendiente de CD",
+          "expr": [
+            "geometry",
+            "slope",
+            [
+              -5,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Clase de CD",
+          "expr": [
+            "geometry",
+            "slope_class",
+            [
+              -5,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Una recta vertical tiene Δx=0 y pendiente indefinida; una horizontal tiene pendiente cero.",
+        "Ambas pendientes son cero.",
+        "Una división por cero produce pendiente cero."
+      ],
+      "explanation": "AB es vertical y CD horizontal. Invertir ambos desplazamientos no altera una pendiente definida.",
+      "withdrawal": {
+        "prompt": "Sin tabla: clase de la recta entre (−8,−1) y (−8,9).",
+        "expr": [
+          "geometry",
+          "slope_class",
+          [
+            -8,
+            -1
+          ],
+          [
+            -8,
+            9
+          ]
+        ],
+        "feedback": "Δx=0 y Δy≠0: clase 1, vertical."
+      },
+      "route": "/m5-f32",
+      "visual": "cartesian-supplement",
+      "visual_spec": {
+        "points": [
+          {
+            "label": "A",
+            "xy": [
+              3,
+              -4
+            ]
+          },
+          {
+            "label": "B",
+            "origin": [
+              3,
+              -4
+            ],
+            "rows": [
+              0,
+              1
+            ]
+          },
+          {
+            "label": "C",
+            "xy": [
+              -5,
+              2
+            ]
+          },
+          {
+            "label": "D",
+            "xy": [
+              4,
+              2
+            ]
+          }
+        ],
+        "segments": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C",
+            "D"
+          ]
+        ]
+      }
+    },
+    {
+      "family": "F33-formas",
+      "parent_family": "F33",
+      "subskill": "formas",
+      "title": "Forma general, punto-pendiente e interceptos",
+      "objective": "mm110-f33",
+      "anchor": {
+        "line": 23,
+        "text": "| F33 Ecuaciones de recta: construir y reconocer formas equivalentes, interceptos y casos vertical/horizontal | Pendiente, ecuación equivalente, par solución | Tabla y gráfica coordinadas con controles de pendiente/intercepto | Contrastar ecuación y puntos de una recta; detectar recta vertical tratada como función | Obtener Ax+By=C y comprobar pertenencia y cortes |"
+      },
+      "stimulus": "Recta por P=(−2,5), Q=(4,−1). Determina m, b y cortes.",
+      "prediction": {
+        "prompt": "Predice la pendiente.",
+        "expr": [
+          "geometry",
+          "slope",
+          [
+            -2,
+            5
+          ],
+          [
+            4,
+            -1
+          ]
+        ]
+      },
+      "organizer": "Plano cartesiano y tabla de construcción",
+      "rows": [
+        {
+          "label": "Pendiente m",
+          "expr": [
+            "geometry",
+            "slope",
+            [
+              -2,
+              5
+            ],
+            [
+              4,
+              -1
+            ]
+          ]
+        },
+        {
+          "label": "Ordenada al origen b",
+          "expr": [
+            "geometry",
+            "intercept",
+            [
+              -2,
+              5
+            ],
+            [
+              4,
+              -1
+            ]
+          ]
+        },
+        {
+          "label": "Abscisa del corte con x",
+          "expr": [
+            "line_geometry",
+            "intercept",
+            [
+              1,
+              1,
+              3
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Ordenada del corte con y",
+          "expr": [
+            "line_geometry",
+            "intercept",
+            [
+              1,
+              1,
+              3
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Residual de 2x+2y=6 en Q",
+          "expr": [
+            "line_geometry",
+            "residual",
+            [
+              2,
+              2,
+              6
+            ],
+            [
+              4,
+              -1
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "La forma y=mx+b y Ax+By=C describen la misma recta si se obtienen por equivalencias.",
+        "Multiplicar ambos lados cambia la recta.",
+        "El corte con x es siempre b."
+      ],
+      "explanation": "m=−1, b=3; y=−x+3 equivale a x+y=3 y a 2x+2y=6.",
+      "withdrawal": {
+        "prompt": "Sin tabla: corte con x de 5x−2y=15.",
+        "expr": [
+          "line_geometry",
+          "intercept",
+          [
+            5,
+            -2,
+            15
+          ],
+          0
+        ],
+        "feedback": "Con y=0 se obtiene x=3."
+      },
+      "route": "/m5-f33",
+      "visual": "cartesian-supplement",
+      "visual_spec": {
+        "points": [
+          {
+            "label": "P",
+            "xy": [
+              -2,
+              5
+            ]
+          },
+          {
+            "label": "Q",
+            "xy": [
+              4,
+              -1
+            ]
+          },
+          {
+            "label": "X",
+            "rows": [
+              2,
+              null
+            ]
+          },
+          {
+            "label": "Y",
+            "rows": [
+              null,
+              3
+            ]
+          }
+        ],
+        "segments": [
+          [
+            "P",
+            "Q"
+          ],
+          [
+            "X",
+            "Y"
+          ]
+        ]
+      }
+    },
+    {
+      "family": "F33-rectas-ejes",
+      "parent_family": "F33",
+      "subskill": "rectas-ejes",
+      "title": "Rectas verticales y horizontales sin forzar y=f(x)",
+      "objective": "mm110-f33",
+      "anchor": {
+        "line": 23,
+        "text": "| F33 Ecuaciones de recta: construir y reconocer formas equivalentes, interceptos y casos vertical/horizontal | Pendiente, ecuación equivalente, par solución | Tabla y gráfica coordinadas con controles de pendiente/intercepto | Contrastar ecuación y puntos de una recta; detectar recta vertical tratada como función | Obtener Ax+By=C y comprobar pertenencia y cortes |"
+      },
+      "stimulus": "r: 2x=−6; s: −3y=12. Identifica cortes y pertenencia.",
+      "prediction": {
+        "prompt": "Predice la abscisa fija de r.",
+        "expr": [
+          "line_geometry",
+          "intercept",
+          [
+            2,
+            0,
+            -6
+          ],
+          0
+        ]
+      },
+      "organizer": "Plano cartesiano y tabla de construcción",
+      "rows": [
+        {
+          "label": "Abscisa fija de r",
+          "expr": [
+            "line_geometry",
+            "intercept",
+            [
+              2,
+              0,
+              -6
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Ordenada fija de s",
+          "expr": [
+            "line_geometry",
+            "intercept",
+            [
+              0,
+              -3,
+              12
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Residual de r en (−3,7)",
+          "expr": [
+            "line_geometry",
+            "residual",
+            [
+              2,
+              0,
+              -6
+            ],
+            [
+              -3,
+              7
+            ]
+          ]
+        },
+        {
+          "label": "Residual de s en (8,−4)",
+          "expr": [
+            "line_geometry",
+            "residual",
+            [
+              0,
+              -3,
+              12
+            ],
+            [
+              8,
+              -4
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Una recta vertical fija x, una horizontal fija y; ambas admiten ecuación general.",
+        "Toda recta vertical se escribe y=mx+b con m finito.",
+        "La vertical fija y y la horizontal fija x."
+      ],
+      "explanation": "r es x=−3; s es y=−4. Se intersectan en (−3,−4).",
+      "withdrawal": {
+        "prompt": "Sin tabla: ordenada fija de 7y=−21.",
+        "expr": [
+          "line_geometry",
+          "intercept",
+          [
+            0,
+            7,
+            -21
+          ],
+          1
+        ],
+        "feedback": "y=−3; es horizontal."
+      },
+      "route": "/m5-f33",
+      "visual": "cartesian-supplement",
+      "visual_spec": {
+        "points": [
+          {
+            "label": "R1",
+            "rows": [
+              0,
+              null
+            ],
+            "offset": [
+              0,
+              -8
+            ]
+          },
+          {
+            "label": "R2",
+            "rows": [
+              0,
+              null
+            ],
+            "offset": [
+              0,
+              8
+            ]
+          },
+          {
+            "label": "S1",
+            "rows": [
+              null,
+              1
+            ],
+            "offset": [
+              -8,
+              0
+            ]
+          },
+          {
+            "label": "S2",
+            "rows": [
+              null,
+              1
+            ],
+            "offset": [
+              8,
+              0
+            ]
+          }
+        ],
+        "segments": [
+          [
+            "R1",
+            "R2"
+          ],
+          [
+            "S1",
+            "S2"
+          ]
+        ]
+      }
+    },
+    {
+      "family": "F34-relaciones",
+      "parent_family": "F34",
+      "subskill": "relaciones",
+      "title": "Distinguir coincidencia de paralelismo y perpendicularidad",
+      "objective": "mm110-f34",
+      "anchor": {
+        "line": 24,
+        "text": "| F34 Relaciones entre rectas: distinguir coincidentes, paralelas distintas, perpendiculares y otras secantes; construir una recta pedida | Vectores normales, proporcionalidad, producto escalar | Par de rectas con tabla de normales y relación | Refutar pendiente igual como prueba de paralelismo distinto, incluir ejes | Determinantes, producto escalar, proporcionalidad y punto dado |"
+      },
+      "stimulus": "r: 2x−3y=6; s: 4x−6y=12; t: 4x−6y=18; u: 3x+2y=4. Códigos: 0 coincidentes, 1 paralelas distintas, 2 perpendiculares, 3 otras secantes.",
+      "prediction": {
+        "prompt": "Predice la relación r,s.",
+        "expr": [
+          "line_geometry",
+          "relation",
+          [
+            2,
+            -3,
+            6
+          ],
+          [
+            4,
+            -6,
+            12
+          ]
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Determinante de normales r,s",
+          "expr": [
+            "line_geometry",
+            "det",
+            [
+              2,
+              -3,
+              6
+            ],
+            [
+              4,
+              -6,
+              12
+            ]
+          ]
+        },
+        {
+          "label": "Relación r,s",
+          "expr": [
+            "line_geometry",
+            "relation",
+            [
+              2,
+              -3,
+              6
+            ],
+            [
+              4,
+              -6,
+              12
+            ]
+          ]
+        },
+        {
+          "label": "Relación r,t",
+          "expr": [
+            "line_geometry",
+            "relation",
+            [
+              2,
+              -3,
+              6
+            ],
+            [
+              4,
+              -6,
+              18
+            ]
+          ]
+        },
+        {
+          "label": "Producto escalar de normales r,u",
+          "expr": [
+            "line_geometry",
+            "dot",
+            [
+              2,
+              -3,
+              6
+            ],
+            [
+              3,
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "label": "Relación r,u",
+          "expr": [
+            "line_geometry",
+            "relation",
+            [
+              2,
+              -3,
+              6
+            ],
+            [
+              3,
+              2,
+              4
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Normales proporcionales exigen comprobar también las constantes; normales ortogonales dan rectas perpendiculares.",
+        "La pendiente igual demuestra siempre paralelismo distinto.",
+        "El determinante cero implica perpendicularidad."
+      ],
+      "explanation": "r y s coinciden; r y t son paralelas distintas; r y u son perpendiculares.",
+      "withdrawal": {
+        "prompt": "Sin tabla: relación entre x=−4 y y=3 (códigos 0–3).",
+        "expr": [
+          "line_geometry",
+          "relation",
+          [
+            1,
+            0,
+            -4
+          ],
+          [
+            0,
+            1,
+            3
+          ]
+        ],
+        "feedback": "Las normales (1,0) y (0,1) son ortogonales: código 2."
+      },
+      "route": "/m5-f34"
+    },
+    {
+      "family": "F34-perpendicular",
+      "parent_family": "F34",
+      "subskill": "perpendicular",
+      "title": "Construir una perpendicular por un punto",
+      "objective": "mm110-f34",
+      "anchor": {
+        "line": 24,
+        "text": "| F34 Relaciones entre rectas: distinguir coincidentes, paralelas distintas, perpendiculares y otras secantes; construir una recta pedida | Vectores normales, proporcionalidad, producto escalar | Par de rectas con tabla de normales y relación | Refutar pendiente igual como prueba de paralelismo distinto, incluir ejes | Determinantes, producto escalar, proporcionalidad y punto dado |"
+      },
+      "stimulus": "r: 3x+4y=8. Construye s perpendicular por P=(2,−3) con normal (4,−3).",
+      "prediction": {
+        "prompt": "Predice la constante C de s: 4x−3y=C.",
+        "expr": [
+          "line_geometry",
+          "constant",
+          [
+            4,
+            -3
+          ],
+          [
+            2,
+            -3
+          ]
+        ]
+      },
+      "organizer": "Plano cartesiano y tabla de construcción",
+      "rows": [
+        {
+          "label": "Producto escalar de normales",
+          "expr": [
+            "line_geometry",
+            "dot",
+            [
+              3,
+              4,
+              8
+            ],
+            [
+              4,
+              -3,
+              17
+            ]
+          ]
+        },
+        {
+          "label": "Constante C",
+          "expr": [
+            "line_geometry",
+            "constant",
+            [
+              4,
+              -3
+            ],
+            [
+              2,
+              -3
+            ]
+          ]
+        },
+        {
+          "label": "Residual de s en P",
+          "expr": [
+            "line_geometry",
+            "residual",
+            [
+              4,
+              -3,
+              17
+            ],
+            [
+              2,
+              -3
+            ]
+          ]
+        },
+        {
+          "label": "Corte de s con x",
+          "expr": [
+            "line_geometry",
+            "intercept",
+            [
+              4,
+              -3,
+              17
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Corte de s con y",
+          "expr": [
+            "line_geometry",
+            "intercept",
+            [
+              4,
+              -3,
+              17
+            ],
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "La normal perpendicular se obtiene intercambiando componentes y cambiando un signo; la constante se determina con el punto.",
+        "Se mantiene la misma normal para obtener una perpendicular.",
+        "La constante original se conserva siempre."
+      ],
+      "explanation": "s: 4x−3y=17. El producto escalar de las normales es cero y P pertenece.",
+      "withdrawal": {
+        "prompt": "Sin tabla: constante de la perpendicular a 2x+5y=9 por (−1,4), con normal (5,−2).",
+        "expr": [
+          "line_geometry",
+          "constant",
+          [
+            5,
+            -2
+          ],
+          [
+            -1,
+            4
+          ]
+        ],
+        "feedback": "5·(−1)−2·4=−13."
+      },
+      "route": "/m5-f34",
+      "visual": "cartesian-supplement",
+      "visual_spec": {
+        "points": [
+          {
+            "label": "P",
+            "xy": [
+              2,
+              -3
+            ]
+          },
+          {
+            "label": "X",
+            "rows": [
+              3,
+              null
+            ]
+          },
+          {
+            "label": "Y",
+            "rows": [
+              null,
+              4
+            ]
+          },
+          {
+            "label": "R1",
+            "xy": [
+              0,
+              2
+            ]
+          },
+          {
+            "label": "R2",
+            "xy": [
+              4,
+              -1
+            ]
+          }
+        ],
+        "segments": [
+          [
+            "X",
+            "Y"
+          ],
+          [
+            "R1",
+            "R2"
+          ]
+        ]
+      }
+    },
+    {
+      "family": "F35-modelo-decreciente",
+      "parent_family": "F35",
+      "subskill": "modelo-decreciente",
+      "title": "Tasa negativa y dominio de un modelo lineal",
+      "objective": "mm110-f35",
+      "anchor": {
+        "line": 25,
+        "text": "| F35 Modelación lineal: identificar tasa y valor inicial, interpretar unidades y dominio, predecir sin extrapolar indebidamente | Proporción, ecuación lineal, intervalos, F32–F33 | Tabla de cantidades con escala/unidades y límite contextual | Contrastar modelos con pendiente/intercepto intercambiados | Construir modelo a partir de dos observaciones y comprobar dominio y predicción |"
+      },
+      "stimulus": "Un depósito contiene 38 L a los 2 min y 20 L a los 5 min. La tasa es constante desde t=0 hasta vaciarse.",
+      "prediction": {
+        "prompt": "Predice la tasa en L/min.",
+        "expr": [
+          "geometry",
+          "slope",
+          [
+            2,
+            38
+          ],
+          [
+            5,
+            20
+          ]
+        ]
+      },
+      "organizer": "Plano cartesiano y tabla de construcción",
+      "rows": [
+        {
+          "label": "Tasa",
+          "expr": [
+            "geometry",
+            "slope",
+            [
+              2,
+              38
+            ],
+            [
+              5,
+              20
+            ]
+          ]
+        },
+        {
+          "label": "Volumen inicial",
+          "expr": [
+            "geometry",
+            "intercept",
+            [
+              2,
+              38
+            ],
+            [
+              5,
+              20
+            ]
+          ]
+        },
+        {
+          "label": "Instante de vaciado",
+          "expr": [
+            "geometry",
+            "zero",
+            [
+              2,
+              38
+            ],
+            [
+              5,
+              20
+            ]
+          ]
+        },
+        {
+          "label": "Dominio físico (min)",
+          "expr": [
+            "geometry",
+            "model_domain",
+            [
+              2,
+              38
+            ],
+            [
+              5,
+              20
+            ]
+          ]
+        },
+        {
+          "label": "Volumen a los 6 min",
+          "expr": [
+            "geometry",
+            "line_value",
+            [
+              2,
+              38
+            ],
+            [
+              5,
+              20
+            ],
+            6
+          ]
+        }
+      ],
+      "choices": [
+        "La pendiente negativa indica pérdida por minuto; el modelo físico termina al llegar a cero.",
+        "Se prolonga el modelo hasta volúmenes negativos.",
+        "La tasa coincide con el volumen inicial."
+      ],
+      "explanation": "V(t)=50−6t; el dominio es [0,25/3] min y a los 6 min quedan 14 L.",
+      "withdrawal": {
+        "prompt": "Sin tabla: volumen inicial de un tanque con 33 L a los 3 min y 18 L a los 6 min.",
+        "expr": [
+          "geometry",
+          "intercept",
+          [
+            3,
+            33
+          ],
+          [
+            6,
+            18
+          ]
+        ],
+        "feedback": "m=−5 L/min, b=48 L."
+      },
+      "route": "/m5-f35",
+      "visual": "cartesian-supplement",
+      "visual_spec": {
+        "bounds": [
+          0,
+          10,
+          0,
+          60
+        ],
+        "axis_labels": [
+          "min",
+          "L"
+        ],
+        "points": [
+          {
+            "label": "A",
+            "xy": [
+              2,
+              38
+            ]
+          },
+          {
+            "label": "B",
+            "xy": [
+              5,
+              20
+            ]
+          },
+          {
+            "label": "Inicio",
+            "rows": [
+              null,
+              1
+            ]
+          },
+          {
+            "label": "Vaciado",
+            "rows": [
+              2,
+              null
+            ]
+          }
+        ],
+        "segments": [
+          [
+            "Inicio",
+            "Vaciado"
+          ]
+        ]
+      }
     }
   ]
 }

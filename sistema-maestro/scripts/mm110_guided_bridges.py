@@ -24,6 +24,59 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op=="geometry":
+        kind=expr[1]
+        p=tuple(map(Fraction,expr[2]))
+        if len(p)!=2:raise ValueError("point arity")
+        if kind=="quadrant":
+            x,y=p
+            return Fraction(0 if not x or not y else 1 if x>0 and y>0 else 2 if x<0 and y>0 else 3 if x<0 else 4)
+        if kind=="reflection":
+            axis,i=expr[3:]
+            if axis not in ("x","y","origin") or i not in (0,1):raise ValueError("reflection")
+            return -p[i] if axis=="origin" or (axis=="x" and i==1) or (axis=="y" and i==0) else p[i]
+        q=tuple(map(Fraction,expr[3]))
+        if len(q)!=2:raise ValueError("point arity")
+        dx,dy=q[0]-p[0],q[1]-p[1]
+        if kind=="delta":return (dx,dy)[expr[4]]
+        if kind=="distance_squared":return dx*dx+dy*dy
+        if kind=="endpoint":return 2*q[expr[4]]-p[expr[4]]
+        if kind=="slope_class":
+            if not dx and not dy:raise ValueError("coincident points")
+            return Fraction(1 if not dx else 0 if not dy else 2)
+        if not dx:raise ValueError("undefined slope")
+        m=dy/dx;b=p[1]-m*p[0]
+        if kind=="slope":return m
+        if kind=="intercept":return b
+        if kind=="line_value":return m*Fraction(expr[4])+b
+        if kind=="zero":
+            if not m:raise ValueError("constant line")
+            return -b/m
+        if kind=="model_domain":
+            if m>=0 or b<0:raise ValueError("depletion model required")
+            return (Interval(Fraction(0),-b/m,True,True),)
+        raise ValueError("geometry operation")
+    if op=="line_geometry":
+        kind=expr[1];a,b,*rest=map(Fraction,expr[2])
+        if not a and not b:raise ValueError("zero normal")
+        if kind=="constant":
+            x,y=map(Fraction,expr[3]);return a*x+b*y
+        (k,)=rest
+        if kind=="residual":
+            x,y=map(Fraction,expr[3]);return a*x+b*y-k
+        if kind=="intercept":
+            i=expr[3]
+            if i not in (0,1) or not (a,b)[i]:raise ValueError("nonunique or absent intercept")
+            return k/(a,b)[i]
+        d,e,f=map(Fraction,expr[3])
+        if not d and not e:raise ValueError("zero normal")
+        det=a*e-b*d;dot=a*d+b*e
+        if kind=="det":return det
+        if kind=="dot":return dot
+        if kind=="relation":
+            if not det:return Fraction(0 if a*f==d*k and b*f==e*k else 1)
+            return Fraction(2 if not dot else 3)
+        raise ValueError("line operation")
     if op=="integer_capacity":
         if len(expr)!=5 or type(expr[4]) is not bool:raise ValueError("capacity contract")
         budget,fixed,price=map(Fraction,expr[1:4])
@@ -281,6 +334,7 @@ class Store(SessionStore):
         if phase in ("BUILD","EXPLAIN"):
             view["row_kinds"]=["interval" if isinstance(exact(r["expr"]),tuple) else "rational" for r in g["rows"]]
             if g.get("visual"):view["visual"]=g["visual"]
+            if g.get("visual_spec"):view["visual_spec"]=g["visual_spec"]
         if phase=="DONE" and g["withdrawal"].get("feedback"):view["withdrawal_feedback"]=g["withdrawal"]["feedback"]
         return view
     def report(self,u):

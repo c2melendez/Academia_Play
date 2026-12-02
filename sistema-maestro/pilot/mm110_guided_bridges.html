@@ -173,6 +173,21 @@ function drawAlgebra(v,host){
     if(tariff){segment([0,z[0]],[3,z[2]]);segment([3,z[3]],[6,z[4]],"#9d3d22");point(0,z[0],"");point(2,z[1],"");point(3,z[2],"",false);point(3,z[3],"",true,"#9d3d22");point(6,z[4],"",true,"#9d3d22")}
     return;
   }
+  if(v.visual==="cartesian-supplement"){
+    const spec=v.visual_spec,z=a.map(num),[xmin,xmax,ymin,ymax]=spec.bounds||[-10,10,-10,10],labels=spec.axis_labels||["x","y"];
+    const left=47,top=25,w=320,h=190,scale=Math.min(w/(xmax-xmin),h/(ymax-ymin)),equal=!spec.bounds;
+    const X=x=>equal?left+w/2+(x-(xmin+xmax)/2)*scale:left+w*(x-xmin)/(xmax-xmin);
+    const Y=y=>equal?top+h/2-(y-(ymin+ymax)/2)*scale:top+h*(ymax-y)/(ymax-ymin);
+    const xstep=spec.bounds?2:2,ystep=spec.bounds?10:2;
+    for(let x=xmin;x<=xmax;x+=xstep){line(X(x),Y(ymin),X(x),Y(ymax),"#c1cbd5");txt(X(x),Y(ymin)+15,String(x),10)}
+    for(let y=ymin;y<=ymax;y+=ystep){line(X(xmin),Y(y),X(xmax),Y(y),"#c1cbd5");txt(X(xmin)-6,Y(y)+4,String(y),10,"end")}
+    line(X(0),Y(ymin),X(0),Y(ymax),"#142438",2);line(X(xmin),Y(0),X(xmax),Y(0),"#142438",2);txt(384,232,labels[0],11);txt(24,17,labels[1],11);
+    const pts={};
+    for(const p of spec.points){let xy=p.xy||p.rows.map((j,k)=>(j===null?0:z[j])+(p.origin?.[k]||0)+(p.offset?.[k]||0));if(xy.every(Number.isFinite)&&xy[0]>=xmin&&xy[0]<=xmax&&xy[1]>=ymin&&xy[1]<=ymax)pts[p.label]=xy}
+    for(const [u,v] of spec.segments||[])if(pts[u]&&pts[v])line(X(pts[u][0]),Y(pts[u][1]),X(pts[v][0]),Y(pts[v][1]),"#315c99",3);
+    for(const [label,[x,y]] of Object.entries(pts)){svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:"#174c7c","data-cartesian-point":label}));txt(X(x)+6,Y(y)-8,label,11,"start")}
+    return;
+  }
   if(v.visual==="cartesian"){
     const f=v.family, z=a.map(num), model=f==="F35";
     const xmin=model?0:-10,xmax=10,ymin=model?0:-10,ymax=model?50:10;

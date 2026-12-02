@@ -1121,7 +1121,121 @@ SUPPLEMENT_FIXTURES.update({
   }
 })
 
+SUPPLEMENT_FIXTURES.update({
+  "F29-ejes-pertenencia": {
+    "prediction": "4",
+    "rows": [
+      "4",
+      "-3",
+      "2",
+      "0",
+      "0"
+    ],
+    "withdrawal": "0"
+  },
+  "F30-distancia-irracional": {
+    "prediction": "74",
+    "rows": [
+      "5",
+      "7",
+      "25",
+      "49",
+      "74"
+    ],
+    "withdrawal": "61"
+  },
+  "F31-extremo": {
+    "prediction": "7",
+    "rows": [
+      "7",
+      "-5",
+      "61",
+      "61"
+    ],
+    "withdrawal": "8"
+  },
+  "F32-vertical-horizontal": {
+    "prediction": "1",
+    "rows": [
+      "0",
+      "10",
+      "1",
+      "0",
+      "0"
+    ],
+    "withdrawal": "1"
+  },
+  "F33-formas": {
+    "prediction": "-1",
+    "rows": [
+      "-1",
+      "3",
+      "3",
+      "3",
+      "0"
+    ],
+    "withdrawal": "3"
+  },
+  "F33-rectas-ejes": {
+    "prediction": "-3",
+    "rows": [
+      "-3",
+      "-4",
+      "0",
+      "0"
+    ],
+    "withdrawal": "-3"
+  },
+  "F34-relaciones": {
+    "prediction": "0",
+    "rows": [
+      "0",
+      "0",
+      "1",
+      "0",
+      "2"
+    ],
+    "withdrawal": "2"
+  },
+  "F34-perpendicular": {
+    "prediction": "17",
+    "rows": [
+      "0",
+      "17",
+      "0",
+      "17/4",
+      "-17/3"
+    ],
+    "withdrawal": "-13"
+  },
+  "F35-modelo-decreciente": {
+    "prediction": "-6",
+    "rows": [
+      "-6",
+      "50",
+      "25/3",
+      "[0,25/3]",
+      "14"
+    ],
+    "withdrawal": "48"
+  }
+})
+
 class GuidedBridges(unittest.TestCase):
+    def test_geometry_supplement_mutants(self):
+        self.assertEqual(0,exact(["geometry","quadrant",[0,2]]))
+        self.assertEqual(1,exact(["geometry","slope_class",[2,1],[2,3]]))
+        self.assertEqual(0,exact(["geometry","slope_class",[2,1],[5,1]]))
+        self.assertEqual(exact(["geometry","slope",[1,3],[5,-1]]),exact(["geometry","slope",[5,-1],[1,3]]))
+        with self.assertRaises(ValueError):exact(["geometry","slope",[2,1],[2,3]])
+        with self.assertRaises(ValueError):exact(["geometry","slope_class",[2,1],[2,1]])
+        self.assertEqual(0,exact(["line_geometry","relation",[1,2,3],[-2,-4,-6]]))
+        self.assertEqual(1,exact(["line_geometry","relation",[1,2,3],[-2,-4,-7]]))
+        self.assertEqual(2,exact(["line_geometry","relation",[1,0,3],[0,1,2]]))
+        self.assertEqual(3,exact(["line_geometry","relation",[1,0,3],[1,1,2]]))
+        self.assertFalse(check("[0,9]",["geometry","model_domain",[2,38],[5,20]]))
+        with self.assertRaises(ValueError):exact(["line_geometry","intercept",[0,1,2],0])
+
     def test_inequality_supplement_mutants(self):
         self.assertTrue(check("R",["affine",0,1,">"]))
         self.assertTrue(check("vacio",["affine",0,0,"<"]))
@@ -1163,7 +1277,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(36,len(SUPPLEMENTS))
+        self.assertEqual(45,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
