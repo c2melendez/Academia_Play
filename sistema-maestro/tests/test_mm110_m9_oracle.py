@@ -68,7 +68,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(143,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(146,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -150,6 +150,19 @@ class ExpLogOracle(unittest.TestCase):
             ["log_eq","3|1|1:x+14;-1:x-9","(9,inf)|41-2*x|41/2","9","REJECTED"],
             ["log_eq","2|0|1:x+12;-1:8-x","(-12,8)|2*x+4|-2","-2","VERIFIED"],
             ["log_eq","2|0|1:x+12;-1:8-x","(-12,8)|2*x+4|-2","2","REJECTED"],
+        ]:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
+
+    def test_p07_last_logarithmic_and_rate_components(self):
+        for op,stim,p,z,want in [
+            ["log_expand","2|(x+19)^2|x-21|(21,inf)","2:x+19;-1:x-21","(21,inf)","VERIFIED"],
+            ["log_expand","2|(x+19)^2|x-21|(21,inf)","2:x+19;-1:x-21","(-19,inf)","REJECTED"],
+            ["effective","2/5,2","6/5","11/25","VERIFIED"],
+            ["effective","2/5,2","6/5","2/5","REJECTED"],
+            ["effective","3/8,1","11/8","3/8","VERIFIED"],
+            ["effective","3/8,1","11/8","11/8","REJECTED"],
         ]:
             with self.subTest(op=op,stim=stim,z=z):
                 self.assertEqual(want,verify(op,stim,p,z).status)

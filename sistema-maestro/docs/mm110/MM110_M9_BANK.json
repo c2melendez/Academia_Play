@@ -1731,7 +1731,29 @@
         "2:x+1;-1:x-2",
         "(2,inf)"
       ],
-      "feedback": "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos."
+      "feedback": "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f64-c2-10",
+      "stage": "C2",
+      "family": "expansion",
+      "subskill": "expansion",
+      "operation": "log_expand",
+      "stimulus": "2|(x+19)^2|x-21|(21,inf)",
+      "expression": "Expande log₂((x+19)²/(x−21)) en el dominio original x>21.",
+      "prompt": "Escribe términos coeficiente:argumento separados por ; (ej. 2:x+1;-1:x−2); luego dominio común original. No omitas las restricciones.",
+      "choices": [
+        "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos.",
+        "Distribuye log sobre sumas.",
+        "Se puede olvidar el dominio al expandir."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2:x+19;-1:x-21",
+        "(21,inf)"
+      ],
+      "feedback": "La potencia aporta 2log₂(x+19) y el cociente resta log₂(x−21). Ambos argumentos son positivos si x>21."
     },
     {
       "id": "m9-f64-c2-8",
@@ -2745,7 +2767,29 @@
         "11/10",
         "21/100"
       ],
-      "feedback": "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales."
+      "feedback": "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f67-c2-11",
+      "stage": "C2",
+      "family": "efectiva",
+      "subskill": "efectiva",
+      "operation": "effective",
+      "stimulus": "2/5,2",
+      "expression": "Tasa nominal 2/5, dos capitalizaciones por año. Determina la tasa efectiva.",
+      "prompt": "Escribe factor por periodo; luego tasa efectiva exacta como fracción.",
+      "choices": [
+        "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+        "La tasa efectiva siempre coincide con la nominal.",
+        "La tasa efectiva es r/n."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6/5",
+        "11/25"
+      ],
+      "feedback": "El factor semestral es 1+(2/5)/2=6/5. La tasa efectiva es (6/5)²−1=11/25."
     },
     {
       "id": "m9-f67-c2-8",
@@ -2766,7 +2810,29 @@
         "5/4",
         "1/4"
       ],
-      "feedback": "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales."
+      "feedback": "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f67-c2-12",
+      "stage": "C2",
+      "family": "efectiva",
+      "subskill": "efectiva",
+      "operation": "effective",
+      "stimulus": "3/8,1",
+      "expression": "Tasa nominal 3/8, una capitalización por año. Determina la tasa efectiva.",
+      "prompt": "Escribe factor por periodo; luego tasa efectiva exacta como fracción.",
+      "choices": [
+        "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+        "La tasa efectiva siempre coincide con la nominal.",
+        "La tasa efectiva es r/n."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11/8",
+        "3/8"
+      ],
+      "feedback": "Con una capitalización anual, el factor es 11/8 y la tasa efectiva coincide con la nominal: 3/8."
     },
     {
       "id": "m9-f67-t-1",

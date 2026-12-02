@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1265,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1268,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(82,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(85,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -1064,7 +1064,7 @@ class ExactStimulusAudit(unittest.TestCase):
                             else:d=mul(d,p)
                     return [("argument",polynomial(n)),("argument",polynomial(d))]
             return []
-        cases=[[8,"m8-f55-c2-7","m8-f55-c2-9"],[8,"m8-f58-c2-2","m8-f58-c2-7"],[8,"m8-f58-c2-3","m8-f58-c2-8"],[8,"m8-f58-c2-4","m8-f58-c2-9"],[9,"m9-f63-c2-3","m9-f63-c2-5"],[9,"m9-f63-e-3","m9-f63-e-4"],[8,"m8-f58-a-1","m8-f58-a-2"],[8,"m8-f59-c2-3","m8-f59-c2-5"],[9,"m9-f64-e-1","m9-f64-e-4"],[9,"m9-f66-c2-3","m9-f66-c2-8"],[9,"m9-f66-c2-4","m9-f66-c2-9"],[9,"m9-f66-t-1","m9-f66-t-3"],[9,"m9-f66-t-2","m9-f66-t-4"],[9,"m9-f66-e-3","m9-f66-e-4"]]
+        cases=[[8,"m8-f55-c2-7","m8-f55-c2-9"],[8,"m8-f58-c2-2","m8-f58-c2-7"],[8,"m8-f58-c2-3","m8-f58-c2-8"],[8,"m8-f58-c2-4","m8-f58-c2-9"],[9,"m9-f63-c2-3","m9-f63-c2-5"],[9,"m9-f63-e-3","m9-f63-e-4"],[8,"m8-f58-a-1","m8-f58-a-2"],[8,"m8-f59-c2-3","m8-f59-c2-5"],[9,"m9-f64-e-1","m9-f64-e-4"],[9,"m9-f66-c2-3","m9-f66-c2-8"],[9,"m9-f66-c2-4","m9-f66-c2-9"],[9,"m9-f66-t-1","m9-f66-t-3"],[9,"m9-f66-t-2","m9-f66-t-4"],[9,"m9-f66-e-3","m9-f66-e-4"],[9,"m9-f64-c2-7","m9-f64-c2-10"]]
         pools={8:M8,9:M9};classes={8:(S8,a8),9:(S9,a9)}
         active=defaultdict(set);by_id={};uncovered=Counter();compared=Counter()
         for mod,pool in pools.items():
@@ -1106,9 +1106,8 @@ class ExactStimulusAudit(unittest.TestCase):
                     i=store.index[ident];p,z=i["expected"]
                     self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"],ident)
         collisions=[{"module":mod,"ids":sorted(ids)} for (mod,k),ids in active.items() if len(ids)>1]
-        # Remaining partial-factor overlap is explicitly adjudicated below;
-        # C2 condensation versus expansion have different complete stimuli.
-        self.assertTrue(all(x["module"]==9 and set(x["ids"])=={"m9-f64-c2-1","m9-f64-c2-7"} for x in collisions),collisions)
+        # Even the earlier permissible partial-factor overlap is now separated.
+        self.assertFalse(collisions,collisions)
         print("MM110_P07_M8_M9_MODEL_ARGUMENT_REVIEW",json.dumps({"compared":compared,
             "outside_bounded_scope":uncovered,"remaining_model_candidates":collisions,
             "replacements":cases,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
@@ -1497,7 +1496,27 @@ class ExactStimulusAudit(unittest.TestCase):
                     if any(i["stage"]=="E" for i in rows) and any(i["stage"]!="E" for i in rows)]
         candidates=[{"module":m,"kind":k[0],"ids":sorted({i["id"] for i in rows})}
                     for (m,k),rows in active.items() if len({i["id"] for i in rows})>1]
+        from mm110_m9_store import Store as S9
+        from mm110_m9_assess import assess as a9
+        from mm110_m9_cumulative import Cumulative as C9
+        pairs=[["m9-f67-c2-7","m9-f67-c2-11"],["m9-f67-c2-8","m9-f67-c2-12"]]
+        with TemporaryDirectory() as tmp:
+            store=S9(Path(tmp)/"rates.sqlite","F67")
+            ids={i["id"] for i in store.bank}
+            for historical,replacement in pairs:
+                self.assertNotIn(historical,ids);self.assertIn(replacement,ids)
+                self.assertIn(historical,C9.index)
+                self.assertNotIn(historical,{i["id"] for i in C9.pools["F67"]})
+                self.assertFalse(set(keys(9,by_id[historical]))&set(keys(9,by_id[replacement])))
+                for k in keys(9,by_id[replacement]):
+                    self.assertEqual({replacement},{i["id"] for i in active[(9,k)]})
+                for ident in (historical,replacement):
+                    i=store.index[ident];p,z=i["expected"]
+                    self.assertTrue(a9(ident,z,i["correct_reason"],p)["accepted"],ident)
+        self.assertFalse(assisted,assisted)
+        self.assertFalse(cross_role,cross_role)
+        self.assertFalse(candidates,candidates)
         print("MM110_P07_M8_M9_REMAINING_REVIEW",json.dumps({"compared":compared,"uncovered":uncovered,
             "guided_or_assisted_candidates":assisted,"cross_role_candidates":cross_role,
-            "shared_model_candidates":candidates,"replacements":[[old,new]],
+            "shared_model_candidates":candidates,"replacements":[[old,new]]+pairs,
             "authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)

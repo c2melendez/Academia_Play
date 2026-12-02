@@ -17232,6 +17232,13 @@
           "item_id": "m9-f64-c2-7"
         },
         {
+          "variant_id": "m9-f64-c2-10-variant",
+          "family": "expansion",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f64-c2-10"
+        },
+        {
           "variant_id": "m9-f64-c2-8-variant",
           "family": "expansion",
           "representation": "ALGEBRAIC",
@@ -17255,6 +17262,7 @@
           "m9-f64-t-1",
           "m9-f64-t-2",
           "m9-f64-c2-7",
+          "m9-f64-c2-10",
           "m9-f64-c2-8"
         ],
         "practice_tutor": [
@@ -17833,11 +17841,25 @@
           "item_id": "m9-f67-c2-7"
         },
         {
+          "variant_id": "m9-f67-c2-11-variant",
+          "family": "efectiva",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f67-c2-11"
+        },
+        {
           "variant_id": "m9-f67-c2-8-variant",
           "family": "efectiva",
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m9-f67-c2-8"
+        },
+        {
+          "variant_id": "m9-f67-c2-12-variant",
+          "family": "efectiva",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f67-c2-12"
         },
         {
           "variant_id": "m9-f67-t-1-variant",
@@ -17909,7 +17931,9 @@
           "m9-f67-c2-5",
           "m9-f67-c2-6",
           "m9-f67-c2-7",
+          "m9-f67-c2-11",
           "m9-f67-c2-8",
+          "m9-f67-c2-12",
           "m9-f67-t-1",
           "m9-f67-t-2",
           "m9-f67-c2-9",
