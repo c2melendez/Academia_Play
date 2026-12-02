@@ -7,7 +7,8 @@ from pathlib import Path
 from contextlib import closing
 from uuid import uuid4
 from mm110_m1_store import Store as SessionStore
-from mm110_guided_bridges import exact as exact_expression
+from mm110_guided_bridges import exact as exact_expression, answer_text
+from mm110_interval_checks import parse as parse_interval
 from mm110_f01_oracle import normalize, Invalid, Budget
 from mm110_rational_checks import _synthetic
 BANK=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
@@ -18,10 +19,11 @@ REVISION="mm110-direct-probes-r1"
 def exact(item):
     a=item["args"];op=item["operation"]
     yes=lambda v:"si" if v else "no"
-    if op=="exact_expr":
+    if op in ("exact_expr","exact_set"):
         if len(a)!=1 or not isinstance(a[0],list):raise ValueError("derived expression required")
         value=exact_expression(a[0])
-        if not isinstance(value,Fraction):raise ValueError("scalar probe contract")
+        if op=="exact_expr" and not isinstance(value,Fraction):raise ValueError("scalar probe contract")
+        if op=="exact_set" and not isinstance(value,tuple):raise ValueError("set probe contract")
         return value
     if op=="lcd_exponent":
         if len(a)!=2 or any(type(n) is not int or not 0<=n<=16 for n in a):raise ValueError("exponents")
@@ -99,6 +101,9 @@ def grade(item,answer,reason):
             return {"status":"INVALID_INPUT"}
         try:value=Fraction(value)
         except (ValueError,ZeroDivisionError):return {"status":"INVALID_INPUT"}
+    elif isinstance(expected,tuple):
+        try:value=parse_interval(value)
+        except (ValueError,TypeError,ZeroDivisionError):return {"status":"INVALID_INPUT"}
     else:
         value="".join(c for c in unicodedata.normalize("NFD",value) if not unicodedata.combining(c))
         if value not in (("si","no") if expected in ("si","no") else ("par","impar")):

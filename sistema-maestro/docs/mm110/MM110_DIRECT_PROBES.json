@@ -59,6 +59,48 @@
               "feedback": "Se distribuye el factor sobre cada sumando y se conservan los signos."
             }
           ]
+        },
+        {
+          "id": "fraccion-signo",
+          "title": "Producto de fracciones con signos",
+          "items": [
+            {
+              "id": "probe-f01-fraccion-signo-1",
+              "prompt": "Calcula (−5/9)(7/11).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  "-5/9",
+                  "7/11"
+                ]
+              ],
+              "choices": [
+                "Multiplica numeradores y denominadores; signos distintos dan un producto negativo.",
+                "Se suman los denominadores.",
+                "El producto siempre es positivo."
+              ],
+              "feedback": "Multiplica numeradores y denominadores; signos distintos dan un producto negativo."
+            },
+            {
+              "id": "probe-f01-fraccion-signo-2",
+              "prompt": "Calcula (8/15)(−9/14).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  "8/15",
+                  "-9/14"
+                ]
+              ],
+              "choices": [
+                "Multiplica numeradores y denominadores; signos distintos dan un producto negativo.",
+                "Se suman los denominadores.",
+                "El producto siempre es positivo."
+              ],
+              "feedback": "Multiplica numeradores y denominadores; signos distintos dan un producto negativo."
+            }
+          ]
         }
       ]
     },
@@ -2528,6 +2570,58 @@
               "feedback": "En a(x−h)²+k, el vértice es (h,k); el signo de a determina máximo o mínimo."
             }
           ]
+        },
+        {
+          "id": "extremo-acotado",
+          "title": "Extremos en un intervalo cerrado",
+          "items": [
+            {
+              "id": "probe-f44-extremo-acotado-1",
+              "prompt": "Mínimo de q(x)=x²−10x+27 en [7,9].",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "polynomial_exact",
+                  "extreme",
+                  1,
+                  -10,
+                  27,
+                  7,
+                  9,
+                  "min"
+                ]
+              ],
+              "choices": [
+                "Compara los valores de las fronteras y del vértice solo si pertenece al intervalo.",
+                "El vértice siempre es admisible.",
+                "Se compara solo la frontera izquierda."
+              ],
+              "feedback": "Compara los valores de las fronteras y del vértice solo si pertenece al intervalo."
+            },
+            {
+              "id": "probe-f44-extremo-acotado-2",
+              "prompt": "Máximo de q(x)=−2x²+16x−25 en [0,3].",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "polynomial_exact",
+                  "extreme",
+                  -2,
+                  16,
+                  -25,
+                  0,
+                  3,
+                  "max"
+                ]
+              ],
+              "choices": [
+                "Compara los valores de las fronteras y del vértice solo si pertenece al intervalo.",
+                "El vértice siempre es admisible.",
+                "Se compara solo la frontera izquierda."
+              ],
+              "feedback": "Compara los valores de las fronteras y del vértice solo si pertenece al intervalo."
+            }
+          ]
         }
       ]
     },
@@ -2580,6 +2674,48 @@
               "feedback": "Un polinomio de grado n tiene como máximo n−1 giros."
             }
           ]
+        },
+        {
+          "id": "grado-real",
+          "title": "Grado tras reducir términos",
+          "items": [
+            {
+              "id": "probe-f45-grado-real-1",
+              "prompt": "Grado de (x²+5)²−x⁴+3x.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "polynomial_exact",
+                  "degree",
+                  "(x^2+5)^2-x^4+3*x"
+                ]
+              ],
+              "choices": [
+                "El grado es el exponente mayor con coeficiente no nulo después de simplificar.",
+                "El grado siempre es la mayor potencia escrita.",
+                "El grado es el número de términos."
+              ],
+              "feedback": "El grado es el exponente mayor con coeficiente no nulo después de simplificar."
+            },
+            {
+              "id": "probe-f45-grado-real-2",
+              "prompt": "Grado de (x³−2)²−x⁶+x.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "polynomial_exact",
+                  "degree",
+                  "(x^3-2)^2-x^6+x"
+                ]
+              ],
+              "choices": [
+                "El grado es el exponente mayor con coeficiente no nulo después de simplificar.",
+                "El grado siempre es la mayor potencia escrita.",
+                "El grado es el número de términos."
+              ],
+              "feedback": "El grado es el exponente mayor con coeficiente no nulo después de simplificar."
+            }
+          ]
         }
       ]
     },
@@ -2624,6 +2760,50 @@
                 "Se suman los exponentes de todos los factores."
               ],
               "feedback": "La multiplicidad es el exponente del factor lineal correspondiente a la raíz."
+            }
+          ]
+        },
+        {
+          "id": "residuo-candidato",
+          "title": "Teorema del residuo",
+          "items": [
+            {
+              "id": "probe-f46-residuo-candidato-1",
+              "prompt": "Residuo de 2x³−x+4 al dividir por x−2.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "function_exact",
+                  "poly_value",
+                  "2*x^3-x+4",
+                  2
+                ]
+              ],
+              "choices": [
+                "El residuo al dividir por x−c es p(c); un candidato es raíz solo si vale cero.",
+                "Todo candidato racional es raíz.",
+                "El residuo es el grado del divisor."
+              ],
+              "feedback": "El residuo al dividir por x−c es p(c); un candidato es raíz solo si vale cero."
+            },
+            {
+              "id": "probe-f46-residuo-candidato-2",
+              "prompt": "Residuo de x³−4x²+7 al dividir por x+2.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "function_exact",
+                  "poly_value",
+                  "x^3-4*x^2+7",
+                  -2
+                ]
+              ],
+              "choices": [
+                "El residuo al dividir por x−c es p(c); un candidato es raíz solo si vale cero.",
+                "Todo candidato racional es raíz.",
+                "El residuo es el grado del divisor."
+              ],
+              "feedback": "El residuo al dividir por x−c es p(c); un candidato es raíz solo si vale cero."
             }
           ]
         }
@@ -2692,6 +2872,48 @@
               "feedback": "Se multiplican los signos de todos los factores evaluados en el punto."
             }
           ]
+        },
+        {
+          "id": "signo-estricto",
+          "title": "Signo global y multiplicidad",
+          "items": [
+            {
+              "id": "probe-f47-signo-estricto-1",
+              "prompt": "Resuelve (x−6)²(x+2)>0. Usa intervalos.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_inequality",
+                  "(x-6)^2*(x+2)",
+                  ">"
+                ]
+              ],
+              "choices": [
+                "Los ceros se incluyen solo en una desigualdad no estricta; los factores pares conservan signo.",
+                "Todas las raíces cambian el signo.",
+                "Un cero se incluye también en una desigualdad estricta."
+              ],
+              "feedback": "Los ceros se incluyen solo en una desigualdad no estricta; los factores pares conservan signo."
+            },
+            {
+              "id": "probe-f47-signo-estricto-2",
+              "prompt": "Resuelve −(x+4)²(x−5)≥0. Usa intervalos.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_inequality",
+                  "-(x+4)^2*(x-5)",
+                  ">="
+                ]
+              ],
+              "choices": [
+                "Los ceros se incluyen solo en una desigualdad no estricta; los factores pares conservan signo.",
+                "Todas las raíces cambian el signo.",
+                "Un cero se incluye también en una desigualdad estricta."
+              ],
+              "feedback": "Los ceros se incluyen solo en una desigualdad no estricta; los factores pares conservan signo."
+            }
+          ]
         }
       ]
     },
@@ -2742,6 +2964,54 @@
                 "Todo denominador nulo genera una asíntota vertical."
               ],
               "feedback": "La altura del hueco se obtiene evaluando la expresión reducida en el valor excluido, si es finita."
+            }
+          ]
+        },
+        {
+          "id": "exclusion-original",
+          "title": "Dominio con factores cancelados",
+          "items": [
+            {
+              "id": "probe-f48-exclusion-original-1",
+              "prompt": "Dominio de (x+7)(x−2)/[(x+7)(x−5)].",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "difference",
+                  "R",
+                  [
+                    "rational_exclusions",
+                    "((x+7)*(x-2))/((x+7)*(x-5))"
+                  ]
+                ]
+              ],
+              "choices": [
+                "Las raíces del denominador original permanecen excluidas aun cuando se cancelen.",
+                "Cancelar un factor restaura su entrada.",
+                "Solo se excluyen los ceros del numerador."
+              ],
+              "feedback": "Las raíces del denominador original permanecen excluidas aun cuando se cancelen."
+            },
+            {
+              "id": "probe-f48-exclusion-original-2",
+              "prompt": "Dominio de (x−6)²/[(x−6)(x+3)].",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "difference",
+                  "R",
+                  [
+                    "rational_exclusions",
+                    "(x-6)^2/((x-6)*(x+3))"
+                  ]
+                ]
+              ],
+              "choices": [
+                "Las raíces del denominador original permanecen excluidas aun cuando se cancelen.",
+                "Cancelar un factor restaura su entrada.",
+                "Solo se excluyen los ceros del numerador."
+              ],
+              "feedback": "Las raíces del denominador original permanecen excluidas aun cuando se cancelen."
             }
           ]
         }
@@ -2796,6 +3066,52 @@
               "feedback": "Con grados iguales, la asíntota horizontal es la razón de coeficientes dominantes."
             }
           ]
+        },
+        {
+          "id": "cociente-oblicuo",
+          "title": "Cociente de una asíntota oblicua",
+          "items": [
+            {
+              "id": "probe-f49-cociente-oblicuo-1",
+              "prompt": "Término constante del cociente de (x²+7x+3)/(x−2).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "division_coef",
+                  "x^2+7*x+3",
+                  "x-2",
+                  "q",
+                  0
+                ]
+              ],
+              "choices": [
+                "El cociente lineal de la división determina la asíntota oblicua.",
+                "El residuo determina la recta.",
+                "La asíntota siempre es horizontal."
+              ],
+              "feedback": "El cociente lineal de la división determina la asíntota oblicua."
+            },
+            {
+              "id": "probe-f49-cociente-oblicuo-2",
+              "prompt": "Término constante del cociente de (2x²−3x+8)/(x+4).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "division_coef",
+                  "2*x^2-3*x+8",
+                  "x+4",
+                  "q",
+                  0
+                ]
+              ],
+              "choices": [
+                "El cociente lineal de la división determina la asíntota oblicua.",
+                "El residuo determina la recta.",
+                "La asíntota siempre es horizontal."
+              ],
+              "feedback": "El cociente lineal de la división determina la asíntota oblicua."
+            }
+          ]
         }
       ]
     },
@@ -2846,6 +3162,48 @@
                 "El polo es un punto incluido."
               ],
               "feedback": "El cero no cancelado del denominador separa ramas; no se puede unir a través del polo."
+            }
+          ]
+        },
+        {
+          "id": "corte-admisible",
+          "title": "Cortes de gráficas racionales",
+          "items": [
+            {
+              "id": "probe-f50-corte-admisible-1",
+              "prompt": "Conjunto de ceros de (x−8)(x+2)/[(x−8)(x−1)].",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_solutions",
+                  "((x-8)*(x+2))/((x-8)*(x-1))",
+                  "0"
+                ]
+              ],
+              "choices": [
+                "Iguala el numerador a cero y filtra las exclusiones del denominador original.",
+                "Todo cero del numerador es un corte.",
+                "Se iguala el denominador a cero."
+              ],
+              "feedback": "Iguala el numerador a cero y filtra las exclusiones del denominador original."
+            },
+            {
+              "id": "probe-f50-corte-admisible-2",
+              "prompt": "Conjunto de ceros de (x+6)(x−4)/[(x+6)(x+1)].",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_solutions",
+                  "((x+6)*(x-4))/((x+6)*(x+1))",
+                  "0"
+                ]
+              ],
+              "choices": [
+                "Iguala el numerador a cero y filtra las exclusiones del denominador original.",
+                "Todo cero del numerador es un corte.",
+                "Se iguala el denominador a cero."
+              ],
+              "feedback": "Iguala el numerador a cero y filtra las exclusiones del denominador original."
             }
           ]
         }
@@ -2916,6 +3274,56 @@
               "feedback": "Con tres lados y cerca L, el área es x(L−2x); el ancho óptimo es L/4."
             }
           ]
+        },
+        {
+          "id": "costo-por-unidad",
+          "title": "Costo promedio y dominio físico",
+          "items": [
+            {
+              "id": "probe-f51-costo-por-unidad-1",
+              "prompt": "C(n)=175+9n lempiras. Costo medio para 25 unidades.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "+",
+                  9,
+                  [
+                    "/",
+                    175,
+                    25
+                  ]
+                ]
+              ],
+              "choices": [
+                "Divide el costo total entre una cantidad positiva de unidades.",
+                "Se divide solo el costo variable.",
+                "El costo promedio se define en cero unidades."
+              ],
+              "feedback": "Divide el costo total entre una cantidad positiva de unidades."
+            },
+            {
+              "id": "probe-f51-costo-por-unidad-2",
+              "prompt": "C(n)=132+7n lempiras. Costo medio para 12 unidades.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "+",
+                  7,
+                  [
+                    "/",
+                    132,
+                    12
+                  ]
+                ]
+              ],
+              "choices": [
+                "Divide el costo total entre una cantidad positiva de unidades.",
+                "Se divide solo el costo variable.",
+                "El costo promedio se define en cero unidades."
+              ],
+              "feedback": "Divide el costo total entre una cantidad positiva de unidades."
+            }
+          ]
         }
       ]
     },
@@ -2980,6 +3388,82 @@
               "feedback": "La salida de la función interior es la entrada de la exterior."
             }
           ]
+        },
+        {
+          "id": "cadena-definida",
+          "title": "Existencia de composición finita",
+          "items": [
+            {
+              "id": "probe-f52-cadena-definida-1",
+              "prompt": "Dominio de f∘g si f={(2,8),(5,1)}, g={(−3,2),(4,9)}.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "composition_exact",
+                  "finite_domain",
+                  [
+                    [
+                      2,
+                      8
+                    ],
+                    [
+                      5,
+                      1
+                    ]
+                  ],
+                  [
+                    [
+                      -3,
+                      2
+                    ],
+                    [
+                      4,
+                      9
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "La salida de g debe ser una entrada de f; conserva solo entradas válidas.",
+                "El dominio compuesto siempre es todo el de g.",
+                "Una salida ausente se sustituye por cero."
+              ],
+              "feedback": "La salida de g debe ser una entrada de f; conserva solo entradas válidas."
+            },
+            {
+              "id": "probe-f52-cadena-definida-2",
+              "prompt": "Dominio de f∘g si f={(7,0)}, g={(−1,3),(6,4)}.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "composition_exact",
+                  "finite_domain",
+                  [
+                    [
+                      7,
+                      0
+                    ]
+                  ],
+                  [
+                    [
+                      -1,
+                      3
+                    ],
+                    [
+                      6,
+                      4
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "La salida de g debe ser una entrada de f; conserva solo entradas válidas.",
+                "El dominio compuesto siempre es todo el de g.",
+                "Una salida ausente se sustituye por cero."
+              ],
+              "feedback": "La salida de g debe ser una entrada de f; conserva solo entradas válidas."
+            }
+          ]
         }
       ]
     },
@@ -3040,6 +3524,52 @@
               "feedback": "Se sustituye toda la expresión interior y se aplica el término doble del cuadrado."
             }
           ]
+        },
+        {
+          "id": "composicion-coef",
+          "title": "Sustitución algebraica completa",
+          "items": [
+            {
+              "id": "probe-f53-composicion-coef-1",
+              "prompt": "Coeficiente lineal de f(g(x)) con f(u)=2u²−u y g(x)=x−4.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "composition_exact",
+                  "coef",
+                  "2*x^2-x",
+                  "x-4",
+                  1
+                ]
+              ],
+              "choices": [
+                "Se sustituye la expresión interior en cada aparición de la variable exterior y se reducen términos.",
+                "Solo se sustituye el primer término.",
+                "La composición se obtiene multiplicando funciones."
+              ],
+              "feedback": "Se sustituye la expresión interior en cada aparición de la variable exterior y se reducen términos."
+            },
+            {
+              "id": "probe-f53-composicion-coef-2",
+              "prompt": "Constante de f(g(x)) con f(u)=u²+3u y g(x)=2x−5.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "composition_exact",
+                  "coef",
+                  "x^2+3*x",
+                  "2*x-5",
+                  0
+                ]
+              ],
+              "choices": [
+                "Se sustituye la expresión interior en cada aparición de la variable exterior y se reducen términos.",
+                "Solo se sustituye el primer término.",
+                "La composición se obtiene multiplicando funciones."
+              ],
+              "feedback": "Se sustituye la expresión interior en cada aparición de la variable exterior y se reducen términos."
+            }
+          ]
         }
       ]
     },
@@ -3098,6 +3628,65 @@
                 "La composición elimina todas las exclusiones."
               ],
               "feedback": "Una entrada se excluye cuando su imagen bajo g es un valor prohibido para f."
+            }
+          ]
+        },
+        {
+          "id": "dominio-interior",
+          "title": "Dominio compuesto con restricción interior",
+          "items": [
+            {
+              "id": "probe-f54-dominio-interior-1",
+              "prompt": "Dominio de √(9−x) con entrada original restringida a x≥4.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "intersection",
+                  "[4,inf)",
+                  [
+                    "affine",
+                    -1,
+                    9,
+                    ">="
+                  ]
+                ]
+              ],
+              "choices": [
+                "Intersecta el dominio interior con la preimagen de las restricciones exteriores.",
+                "Solo importa el dominio exterior.",
+                "Se unen las restricciones en vez de intersectarlas."
+              ],
+              "feedback": "Intersecta el dominio interior con la preimagen de las restricciones exteriores."
+            },
+            {
+              "id": "probe-f54-dominio-interior-2",
+              "prompt": "Dominio de √(x+5)/(x−1) con entrada original x≤3.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "intersection",
+                  "(-inf,3]",
+                  [
+                    "difference",
+                    [
+                      "affine",
+                      1,
+                      5,
+                      ">="
+                    ],
+                    [
+                      "finite",
+                      1
+                    ]
+                  ]
+                ]
+              ],
+              "choices": [
+                "Intersecta el dominio interior con la preimagen de las restricciones exteriores.",
+                "Solo importa el dominio exterior.",
+                "Se unen las restricciones en vez de intersectarlas."
+              ],
+              "feedback": "Intersecta el dominio interior con la preimagen de las restricciones exteriores."
             }
           ]
         }
@@ -3170,6 +3759,58 @@
               "feedback": "En este dominio finito declarado, revisa todas las imágenes: dos entradas distintas con la misma salida refutan inyectividad."
             }
           ]
+        },
+        {
+          "id": "rama-cuadratica",
+          "title": "Preimagen única en rama restringida",
+          "items": [
+            {
+              "id": "probe-f55-rama-cuadratica-1",
+              "prompt": "Preimagen de 25 para f(x)=(x−4)², x≤4.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "intersection",
+                  [
+                    "quadratic",
+                    1,
+                    -8,
+                    -9
+                  ],
+                  "(-inf,4]"
+                ]
+              ],
+              "choices": [
+                "Resuelve la cuadrática y conserva solo la raíz en la rama admitida.",
+                "La raíz positiva siempre es la correcta.",
+                "Ambas raíces se conservan sin revisar el dominio."
+              ],
+              "feedback": "Resuelve la cuadrática y conserva solo la raíz en la rama admitida."
+            },
+            {
+              "id": "probe-f55-rama-cuadratica-2",
+              "prompt": "Preimagen de 36 para f(x)=(x+3)², x≥−3.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "intersection",
+                  [
+                    "quadratic",
+                    1,
+                    6,
+                    -27
+                  ],
+                  "[-3,inf)"
+                ]
+              ],
+              "choices": [
+                "Resuelve la cuadrática y conserva solo la raíz en la rama admitida.",
+                "La raíz positiva siempre es la correcta.",
+                "Ambas raíces se conservan sin revisar el dominio."
+              ],
+              "feedback": "Resuelve la cuadrática y conserva solo la raíz en la rama admitida."
+            }
+          ]
         }
       ]
     },
@@ -3224,6 +3865,52 @@
                 "La inversa cambia el signo de ambas coordenadas."
               ],
               "feedback": "La inversa de una función inyectiva intercambia entrada e imagen."
+            }
+          ]
+        },
+        {
+          "id": "imagen-inversa",
+          "title": "Dominio de inversa y extremos",
+          "items": [
+            {
+              "id": "probe-f56-imagen-inversa-1",
+              "prompt": "Dominio de la inversa de f(x)=−3x+2 para x∈[1,5).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "affine_set",
+                  "[1,5)",
+                  -3,
+                  2
+                ]
+              ],
+              "choices": [
+                "El dominio de la inversa es la imagen original, respetando extremos abiertos y cerrados.",
+                "La inversa siempre tiene dominio R.",
+                "Se copian los extremos sin transformarlos."
+              ],
+              "feedback": "El dominio de la inversa es la imagen original, respetando extremos abiertos y cerrados."
+            },
+            {
+              "id": "probe-f56-imagen-inversa-2",
+              "prompt": "Dominio de la inversa de f(x)=4x−7 para x∈(−2,1].",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "affine_set",
+                  "(-2,1]",
+                  4,
+                  -7
+                ]
+              ],
+              "choices": [
+                "El dominio de la inversa es la imagen original, respetando extremos abiertos y cerrados.",
+                "La inversa siempre tiene dominio R.",
+                "Se copian los extremos sin transformarlos."
+              ],
+              "feedback": "El dominio de la inversa es la imagen original, respetando extremos abiertos y cerrados."
             }
           ]
         }
@@ -3284,6 +3971,56 @@
                 "Se toma el recíproco de la función."
               ],
               "feedback": "Se despeja la entrada original retirando primero la constante y después dividiendo por la pendiente."
+            }
+          ]
+        },
+        {
+          "id": "mobius-inversa",
+          "title": "Inversión fraccional lineal",
+          "items": [
+            {
+              "id": "probe-f57-mobius-inversa-1",
+              "prompt": "Si f(x)=(4x+3)/(x−2), calcula f⁻¹(7).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "composition_exact",
+                  "mobius_inverse_value",
+                  4,
+                  3,
+                  1,
+                  -2,
+                  7
+                ]
+              ],
+              "choices": [
+                "Despeja la entrada original; verifica que el denominador inverso no sea cero.",
+                "La inversa es el recíproco.",
+                "Se intercambian numerador y denominador sin despejar."
+              ],
+              "feedback": "Despeja la entrada original; verifica que el denominador inverso no sea cero."
+            },
+            {
+              "id": "probe-f57-mobius-inversa-2",
+              "prompt": "Si f(x)=(2x+5)/(x+4), calcula f⁻¹(−1).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "composition_exact",
+                  "mobius_inverse_value",
+                  2,
+                  5,
+                  1,
+                  4,
+                  -1
+                ]
+              ],
+              "choices": [
+                "Despeja la entrada original; verifica que el denominador inverso no sea cero.",
+                "La inversa es el recíproco.",
+                "Se intercambian numerador y denominador sin despejar."
+              ],
+              "feedback": "Despeja la entrada original; verifica que el denominador inverso no sea cero."
             }
           ]
         }
@@ -3362,6 +4099,54 @@
               "feedback": "Una composición de inversas devuelve la entrada original, no el número 1."
             }
           ]
+        },
+        {
+          "id": "identidad-rama",
+          "title": "Identidad y raíz principal",
+          "items": [
+            {
+              "id": "probe-f58-identidad-rama-1",
+              "prompt": "Calcula √((−11)²).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "sqrt",
+                  [
+                    "pow",
+                    -11,
+                    2
+                  ]
+                ]
+              ],
+              "choices": [
+                "La raíz principal de x² es |x|; para invertir la rama negativa se usa −√y.",
+                "√(x²)=x para cualquier real.",
+                "La raíz principal de un cuadrado negativo es negativa."
+              ],
+              "feedback": "La raíz principal de x² es |x|; para invertir la rama negativa se usa −√y."
+            },
+            {
+              "id": "probe-f58-identidad-rama-2",
+              "prompt": "Inversa de f(x)=x² en x≤0 evaluada en 121.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  -1,
+                  [
+                    "sqrt",
+                    121
+                  ]
+                ]
+              ],
+              "choices": [
+                "La raíz principal de x² es |x|; para invertir la rama negativa se usa −√y.",
+                "√(x²)=x para cualquier real.",
+                "La raíz principal de un cuadrado negativo es negativa."
+              ],
+              "feedback": "La raíz principal de x² es |x|; para invertir la rama negativa se usa −√y."
+            }
+          ]
         }
       ]
     },
@@ -3422,6 +4207,52 @@
               "feedback": "Para recuperar la entrada se deshacen las operaciones en orden inverso y se verifican unidades."
             }
           ]
+        },
+        {
+          "id": "calibracion-dominio",
+          "title": "Recuperación dentro del intervalo calibrado",
+          "items": [
+            {
+              "id": "probe-f59-calibracion-dominio-1",
+              "prompt": "R=7T+5, 3≤T≤9. Intervalo de lecturas calibradas.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "affine_set",
+                  "[3,9]",
+                  7,
+                  5
+                ]
+              ],
+              "choices": [
+                "Transforma el intervalo físico y comprueba si la lectura pertenece a él.",
+                "Toda lectura es físicamente válida.",
+                "Se comprueba solo que la lectura sea positiva."
+              ],
+              "feedback": "Transforma el intervalo físico y comprueba si la lectura pertenece a él."
+            },
+            {
+              "id": "probe-f59-calibracion-dominio-2",
+              "prompt": "R=−2T+14, 1<T≤6. Intervalo de lecturas calibradas.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "function_exact",
+                  "affine_set",
+                  "(1,6]",
+                  -2,
+                  14
+                ]
+              ],
+              "choices": [
+                "Transforma el intervalo físico y comprueba si la lectura pertenece a él.",
+                "Toda lectura es físicamente válida.",
+                "Se comprueba solo que la lectura sea positiva."
+              ],
+              "feedback": "Transforma el intervalo físico y comprueba si la lectura pertenece a él."
+            }
+          ]
         }
       ]
     },
@@ -3466,6 +4297,48 @@
                 "Se divide el primer término por el último."
               ],
               "feedback": "Una progresión geométrica tiene cociente constante entre términos consecutivos no nulos."
+            }
+          ]
+        },
+        {
+          "id": "potencia-fraccionaria",
+          "title": "Potencia racional exacta",
+          "items": [
+            {
+              "id": "probe-f60-potencia-fraccionaria-1",
+              "prompt": "Calcula 64^(−2/3).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "rational_power",
+                  64,
+                  "-2/3"
+                ]
+              ],
+              "choices": [
+                "El denominador del exponente indica la raíz; el signo negativo indica recíproco.",
+                "Se divide la base por el exponente.",
+                "Un exponente negativo produce un número negativo."
+              ],
+              "feedback": "El denominador del exponente indica la raíz; el signo negativo indica recíproco."
+            },
+            {
+              "id": "probe-f60-potencia-fraccionaria-2",
+              "prompt": "Calcula (9/16)^(−3/2).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "rational_power",
+                  "9/16",
+                  "-3/2"
+                ]
+              ],
+              "choices": [
+                "El denominador del exponente indica la raíz; el signo negativo indica recíproco.",
+                "Se divide la base por el exponente.",
+                "Un exponente negativo produce un número negativo."
+              ],
+              "feedback": "El denominador del exponente indica la raíz; el signo negativo indica recíproco."
             }
           ]
         }
@@ -3536,6 +4409,52 @@
               "feedback": "a^0=1 para base positiva; la escala y el desplazamiento se aplican después."
             }
           ]
+        },
+        {
+          "id": "rango-exponencial",
+          "title": "Rango y asíntota excluida",
+          "items": [
+            {
+              "id": "probe-f61-rango-exponencial-1",
+              "prompt": "Rango de 5·(1/3)^x+6.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "exp_log_shape",
+                  "exp_range",
+                  5,
+                  "1/3",
+                  6
+                ]
+              ],
+              "choices": [
+                "La potencia es positiva; la escala y traslación fijan el lado de la asíntota.",
+                "La altura de la asíntota pertenece al rango.",
+                "El rango siempre es R."
+              ],
+              "feedback": "La potencia es positiva; la escala y traslación fijan el lado de la asíntota."
+            },
+            {
+              "id": "probe-f61-rango-exponencial-2",
+              "prompt": "Rango de −7·2^x−4.",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "exp_log_shape",
+                  "exp_range",
+                  -7,
+                  2,
+                  -4
+                ]
+              ],
+              "choices": [
+                "La potencia es positiva; la escala y traslación fijan el lado de la asíntota.",
+                "La altura de la asíntota pertenece al rango.",
+                "El rango siempre es R."
+              ],
+              "feedback": "La potencia es positiva; la escala y traslación fijan el lado de la asíntota."
+            }
+          ]
         }
       ]
     },
@@ -3588,6 +4507,48 @@
               "feedback": "log_a(b) es el exponente k tal que a^k=b, con base válida."
             }
           ]
+        },
+        {
+          "id": "base-invertida",
+          "title": "Logaritmo con base menor que uno",
+          "items": [
+            {
+              "id": "probe-f62-base-invertida-1",
+              "prompt": "Calcula log₁/₃(81).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "log_power",
+                  "1/3",
+                  81
+                ]
+              ],
+              "choices": [
+                "Una base recíproca invierte el signo del exponente al representar el mismo argumento.",
+                "El logaritmo es siempre positivo.",
+                "Se divide el argumento por la base."
+              ],
+              "feedback": "Una base recíproca invierte el signo del exponente al representar el mismo argumento."
+            },
+            {
+              "id": "probe-f62-base-invertida-2",
+              "prompt": "Calcula log₁/₅(1/25).",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "log_power",
+                  "1/5",
+                  "1/25"
+                ]
+              ],
+              "choices": [
+                "Una base recíproca invierte el signo del exponente al representar el mismo argumento.",
+                "El logaritmo es siempre positivo.",
+                "Se divide el argumento por la base."
+              ],
+              "feedback": "Una base recíproca invierte el signo del exponente al representar el mismo argumento."
+            }
+          ]
         }
       ]
     },
@@ -3638,6 +4599,48 @@
                 "La base determina la frontera independientemente del argumento."
               ],
               "feedback": "La frontera se obtiene igualando el argumento a cero, pero queda excluida del dominio."
+            }
+          ]
+        },
+        {
+          "id": "argumento-positivo",
+          "title": "Dominio de logaritmo factorizado",
+          "items": [
+            {
+              "id": "probe-f63-argumento-positivo-1",
+              "prompt": "Dominio de log₅((x−7)(x+2)).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_inequality",
+                  "(x-7)*(x+2)",
+                  ">"
+                ]
+              ],
+              "choices": [
+                "El argumento debe ser estrictamente positivo; excluye sus ceros.",
+                "Basta que el argumento sea distinto de cero.",
+                "Se incluyen los ceros del argumento."
+              ],
+              "feedback": "El argumento debe ser estrictamente positivo; excluye sus ceros."
+            },
+            {
+              "id": "probe-f63-argumento-positivo-2",
+              "prompt": "Dominio de log₂((x+6)(4−x)).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_inequality",
+                  "(x+6)*(4-x)",
+                  ">"
+                ]
+              ],
+              "choices": [
+                "El argumento debe ser estrictamente positivo; excluye sus ceros.",
+                "Basta que el argumento sea distinto de cero.",
+                "Se incluyen los ceros del argumento."
+              ],
+              "feedback": "El argumento debe ser estrictamente positivo; excluye sus ceros."
             }
           ]
         }
@@ -3720,6 +4723,49 @@
               "feedback": "Un logaritmo real admite argumentos positivos, incluso menores que uno, pero no cero ni negativos."
             }
           ]
+        },
+        {
+          "id": "potencia-dominio",
+          "title": "Condiciones de identidad logarítmica",
+          "items": [
+            {
+              "id": "probe-f64-potencia-dominio-1",
+              "prompt": "Dominio de log₃((x−8)²).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "rational_inequality",
+                  "(x-8)^2",
+                  ">"
+                ]
+              ],
+              "choices": [
+                "log_a(u²) exige u≠0, mientras 2log_a(u) exige u>0.",
+                "Elevar al cuadrado elimina todas las restricciones.",
+                "Ambas expresiones admiten u=0."
+              ],
+              "feedback": "log_a(u²) exige u≠0, mientras 2log_a(u) exige u>0."
+            },
+            {
+              "id": "probe-f64-potencia-dominio-2",
+              "prompt": "Dominio de 2log₅(x+9).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "affine",
+                  1,
+                  9,
+                  ">"
+                ]
+              ],
+              "choices": [
+                "log_a(u²) exige u≠0, mientras 2log_a(u) exige u>0.",
+                "Elevar al cuadrado elimina todas las restricciones.",
+                "Ambas expresiones admiten u=0."
+              ],
+              "feedback": "log_a(u²) exige u≠0, mientras 2log_a(u) exige u>0."
+            }
+          ]
         }
       ]
     },
@@ -3788,6 +4834,52 @@
               "feedback": "Se aísla la potencia y se igualan exponentes de una misma base positiva distinta de 1."
             }
           ]
+        },
+        {
+          "id": "bases-relacionadas",
+          "title": "Ecuaciones exponenciales con bases relacionadas",
+          "items": [
+            {
+              "id": "probe-f65-bases-relacionadas-1",
+              "prompt": "Soluciones de 8^(x+2)=4^(2x−1).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "linear_solutions",
+                  3,
+                  6,
+                  4,
+                  -2
+                ]
+              ],
+              "choices": [
+                "Reescribe ambas bases como potencias de una base común válida e iguala exponentes.",
+                "Iguala exponentes sin convertir bases.",
+                "Multiplica ambas bases."
+              ],
+              "feedback": "Reescribe ambas bases como potencias de una base común válida e iguala exponentes."
+            },
+            {
+              "id": "probe-f65-bases-relacionadas-2",
+              "prompt": "Soluciones de 25^(x−1)=125^(x+1).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "linear_solutions",
+                  2,
+                  -2,
+                  3,
+                  3
+                ]
+              ],
+              "choices": [
+                "Reescribe ambas bases como potencias de una base común válida e iguala exponentes.",
+                "Iguala exponentes sin convertir bases.",
+                "Multiplica ambas bases."
+              ],
+              "feedback": "Reescribe ambas bases como potencias de una base común válida e iguala exponentes."
+            }
+          ]
         }
       ]
     },
@@ -3838,6 +4930,58 @@
                 "Se permite logaritmo de cero."
               ],
               "feedback": "Cada argumento debe ser positivo por separado, aunque su producto sea positivo."
+            }
+          ]
+        },
+        {
+          "id": "filtro-candidatos",
+          "title": "Restricciones originales de logaritmos",
+          "items": [
+            {
+              "id": "probe-f66-filtro-candidatos-1",
+              "prompt": "Resuelve log₂(x−2)+log₂(x+4)=log₂(16).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "intersection",
+                  [
+                    "quadratic",
+                    1,
+                    2,
+                    -24
+                  ],
+                  "(2,inf)"
+                ]
+              ],
+              "choices": [
+                "Condensar y resolver requiere intersectar con el dominio de cada argumento original.",
+                "Todo candidato algebraico se acepta.",
+                "Basta verificar el producto de los argumentos."
+              ],
+              "feedback": "Condensar y resolver requiere intersectar con el dominio de cada argumento original."
+            },
+            {
+              "id": "probe-f66-filtro-candidatos-2",
+              "prompt": "Resuelve log₃(x−5)+log₃(x+1)=log₃(7).",
+              "operation": "exact_set",
+              "args": [
+                [
+                  "intersection",
+                  [
+                    "quadratic",
+                    1,
+                    -4,
+                    -12
+                  ],
+                  "(5,inf)"
+                ]
+              ],
+              "choices": [
+                "Condensar y resolver requiere intersectar con el dominio de cada argumento original.",
+                "Todo candidato algebraico se acepta.",
+                "Basta verificar el producto de los argumentos."
+              ],
+              "feedback": "Condensar y resolver requiere intersectar con el dominio de cada argumento original."
             }
           ]
         }
@@ -3902,6 +5046,56 @@
                 "El número de semividas es siempre igual al tiempo en horas."
               ],
               "feedback": "Cada semivida multiplica por 1/2; el tiempo es el número de semividas por su duración."
+            }
+          ]
+        },
+        {
+          "id": "factor-porcentual",
+          "title": "Cambio porcentual acumulado",
+          "items": [
+            {
+              "id": "probe-f67-factor-porcentual-1",
+              "prompt": "480 unidades crecen 10 % por período. Valor tras dos períodos.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  480,
+                  [
+                    "pow",
+                    "11/10",
+                    2
+                  ]
+                ]
+              ],
+              "choices": [
+                "Cada período multiplica por 1+r; el cambio absoluto depende del valor previo.",
+                "Se suma el porcentaje como cantidad fija.",
+                "Se aplica el porcentaje una sola vez."
+              ],
+              "feedback": "Cada período multiplica por 1+r; el cambio absoluto depende del valor previo."
+            },
+            {
+              "id": "probe-f67-factor-porcentual-2",
+              "prompt": "750 unidades decrecen 20 % por período. Valor tras tres períodos.",
+              "operation": "exact_expr",
+              "args": [
+                [
+                  "*",
+                  750,
+                  [
+                    "pow",
+                    "4/5",
+                    3
+                  ]
+                ]
+              ],
+              "choices": [
+                "Cada período multiplica por 1+r; el cambio absoluto depende del valor previo.",
+                "Se suma el porcentaje como cantidad fija.",
+                "Se aplica el porcentaje una sola vez."
+              ],
+              "feedback": "Cada período multiplica por 1+r; el cambio absoluto depende del valor previo."
             }
           ]
         }

@@ -2,7 +2,7 @@
 import sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from mm110_direct_probes import Store,INDEX,GROUPS,grade,exact
+from mm110_direct_probes import Store,INDEX,GROUPS,grade,exact,answer_text
 import json
 FIXTURES={
   "probe-f02-exponent-1": "si",
@@ -154,7 +154,67 @@ FIXTURES.update({
   "probe-f67-foundation-1": "60",
   "probe-f67-foundation-2": "18"
 })
+FIXTURES.update({
+  "probe-f01-fraccion-signo-1": "-35/99",
+  "probe-f01-fraccion-signo-2": "-12/35",
+  "probe-f44-extremo-acotado-1": "6",
+  "probe-f44-extremo-acotado-2": "5",
+  "probe-f45-grado-real-1": "2",
+  "probe-f45-grado-real-2": "3",
+  "probe-f46-residuo-candidato-1": "18",
+  "probe-f46-residuo-candidato-2": "-17",
+  "probe-f47-signo-estricto-1": "(-2,6) union (6,inf)",
+  "probe-f47-signo-estricto-2": "(-inf,5]",
+  "probe-f48-exclusion-original-1": "(-inf,-7) union (-7,5) union (5,inf)",
+  "probe-f48-exclusion-original-2": "(-inf,-3) union (-3,6) union (6,inf)",
+  "probe-f49-cociente-oblicuo-1": "9",
+  "probe-f49-cociente-oblicuo-2": "-11",
+  "probe-f50-corte-admisible-1": "[-2,-2]",
+  "probe-f50-corte-admisible-2": "[4,4]",
+  "probe-f51-costo-por-unidad-1": "16",
+  "probe-f51-costo-por-unidad-2": "18",
+  "probe-f52-cadena-definida-1": "[-3,-3]",
+  "probe-f52-cadena-definida-2": "vacio",
+  "probe-f53-composicion-coef-1": "-17",
+  "probe-f53-composicion-coef-2": "10",
+  "probe-f54-dominio-interior-1": "[4,9]",
+  "probe-f54-dominio-interior-2": "[-5,1) union (1,3]",
+  "probe-f55-rama-cuadratica-1": "[-1,-1]",
+  "probe-f55-rama-cuadratica-2": "[3,3]",
+  "probe-f56-imagen-inversa-1": "(-13,-1]",
+  "probe-f56-imagen-inversa-2": "(-15,-3]",
+  "probe-f57-mobius-inversa-1": "17/3",
+  "probe-f57-mobius-inversa-2": "-3",
+  "probe-f58-identidad-rama-1": "11",
+  "probe-f58-identidad-rama-2": "-11",
+  "probe-f59-calibracion-dominio-1": "[26,68]",
+  "probe-f59-calibracion-dominio-2": "[2,12)",
+  "probe-f60-potencia-fraccionaria-1": "1/16",
+  "probe-f60-potencia-fraccionaria-2": "64/27",
+  "probe-f61-rango-exponencial-1": "(6,inf)",
+  "probe-f61-rango-exponencial-2": "(-inf,-4)",
+  "probe-f62-base-invertida-1": "-4",
+  "probe-f62-base-invertida-2": "2",
+  "probe-f63-argumento-positivo-1": "(-inf,-2) union (7,inf)",
+  "probe-f63-argumento-positivo-2": "(-6,4)",
+  "probe-f64-potencia-dominio-1": "(-inf,8) union (8,inf)",
+  "probe-f64-potencia-dominio-2": "(-9,inf)",
+  "probe-f65-bases-relacionadas-1": "[8,8]",
+  "probe-f65-bases-relacionadas-2": "[-5,-5]",
+  "probe-f66-filtro-candidatos-1": "[4,4]",
+  "probe-f66-filtro-candidatos-2": "[6,6]",
+  "probe-f67-factor-porcentual-1": "2904/5",
+  "probe-f67-factor-porcentual-2": "384"
+})
+
 class DirectProbes(unittest.TestCase):
+    def test_exact_set_probe_contract(self):
+        i=INDEX['probe-f48-exclusion-original-1']
+        self.assertTrue(grade(i,'(5,inf) union (-inf,-7) union (-7,5)',0)['accepted'])
+        self.assertFalse(grade(i,'(-inf,5) union (5,inf)',0)['accepted'])
+        self.assertEqual('INVALID_INPUT',grade(i,'999',0)['status'])
+        self.assertEqual('INCONCLUSIVE',grade({'operation':'exact_set','args':[['+',1,2]]},'R',0)['status'])
+
     def test_scalar_probes_require_derivation_and_mutants(self):
         self.assertFalse([i["id"] for i in INDEX.values() if i["operation"]=="exact_expr" and not isinstance(i["args"][0],list)])
         self.assertEqual("INCONCLUSIVE",grade({"operation":"exact_expr","args":[5]},"5",0)["status"])
@@ -179,7 +239,7 @@ class DirectProbes(unittest.TestCase):
         rows={f["objective_id"]:f for f in trace["families"]}
         refs={e["probe_group"]:t for t in support["targets"] for e in t["supports"] if e.get("probe_group")}
         self.assertEqual(set(GROUPS),set(refs))
-        self.assertEqual(73,sum(len(g["components"]) for g in GROUPS.values()))
+        self.assertEqual(98,sum(len(g["components"]) for g in GROUPS.values()))
         for g in GROUPS.values():
             self.assertEqual(g["objective"],refs[g["id"]]["design_objective"])
             self.assertIn(g["design_anchor"],rows[g["objective"]]["design_requirements"])
@@ -196,15 +256,15 @@ class DirectProbes(unittest.TestCase):
     def test_all_independent_answers_and_rationale(self):
         self.assertEqual(set(FIXTURES),set(INDEX))
         self.assertEqual(67,len(GROUPS))
-        self.assertEqual(146,len(INDEX))
+        self.assertEqual(196,len(INDEX))
         self.assertEqual(len(INDEX),len({i["prompt"] for i in INDEX.values()}))
         for key,answer in FIXTURES.items():
             with self.subTest(key=key):
                 i=INDEX[key]
-                self.assertEqual(answer,str(exact(i)))
+                self.assertEqual(answer,answer_text(exact(i)))
                 self.assertTrue(grade(i,answer,0)["accepted"])
                 self.assertFalse(grade(i,answer,1)["accepted"])
-                wrong={"si":"no","no":"si","par":"impar","impar":"par"}.get(answer,"999")
+                wrong=("[999,999]" if i["operation"]=="exact_set" else {"si":"no","no":"si","par":"impar","impar":"par"}.get(answer,"999"))
                 self.assertFalse(grade(i,wrong,0)["accepted"])
                 self.assertFalse(grade(i,answer,0)["eligible_evidence"])
                 self.assertEqual("INVALID_INPUT",grade(i,"__import__('os')",0)["status"])
@@ -220,12 +280,14 @@ class DirectProbes(unittest.TestCase):
             for f in GROUPS:
                 if GROUPS[f]["components"][0]["id"]!="foundation":continue
                 with self.subTest(f=f):
-                    a=s.start("u",f)
-                    self.assertFalse(s.submit("u",a["attempt_id"],FIXTURES[a["id"]],a["choices"].index(INDEX[a["id"]]["choices"][1]))["accepted"])
-                    self.assertEqual("REVIEW_AFTER_ATTEMPT",s.report("u")[f]["state"])
-                    b=s.start("u",f);self.assertNotEqual(a["id"],b["id"])
-                    result=s.submit("u",b["attempt_id"],FIXTURES[b["id"]],b["choices"].index(INDEX[b["id"]]["choices"][0]))
-                    self.assertTrue(result["accepted"]);self.assertFalse(result["eligible_evidence"])
+                    for component in GROUPS[f]["components"]:
+                        a=s.start("u",f)
+                        self.assertEqual(component["id"],a["component"])
+                        self.assertFalse(s.submit("u",a["attempt_id"],FIXTURES[a["id"]],a["choices"].index(INDEX[a["id"]]["choices"][1]))["accepted"])
+                        self.assertEqual("REVIEW_AFTER_ATTEMPT",s.report("u")[f]["state"])
+                        b=s.start("u",f);self.assertNotEqual(a["id"],b["id"])
+                        result=s.submit("u",b["attempt_id"],FIXTURES[b["id"]],b["choices"].index(INDEX[b["id"]]["choices"][0]))
+                        self.assertTrue(result["accepted"]);self.assertFalse(result["eligible_evidence"])
                     self.assertEqual("OBSERVED",s.report("u")[f]["state"])
                     self.assertEqual("NOT_OBSERVED",s.report("other")[f]["state"])
 

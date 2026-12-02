@@ -2821,8 +2821,8 @@
       ],
       "has_negative": true,
       "has_inconclusive": true,
-      "domain_policy": "Voluntary diagnostic, typed prevalidated stimuli: bounded exact rational expressions, supported categorical operations and recognized integer logarithms; invalid authored stimulus INCONCLUSIVE; no curricular credit or diagnostic equivalence.",
-      "tolerance_policy": "Exact rational equality and exact normalized categorical response; no sampling.",
+      "domain_policy": "Voluntary diagnostic, typed prevalidated stimuli: bounded exact rational expressions and sets with rational endpoints, supported categorical operations, recognized logarithms and rational powers within exact contract; invalid authored stimulus INCONCLUSIVE; no curricular credit or diagnostic equivalence.",
+      "tolerance_policy": "Exact rational equality, exact canonical interval-set equality and exact normalized categorical response; no sampling.",
       "runtime_isolation": "PREVALIDATED"
     }
   ],
