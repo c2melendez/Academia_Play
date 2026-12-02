@@ -1,5 +1,8 @@
 name: Academia Play — MM110 browser QA
 on:
+  push:
+    branches: [curriculum/mm110]
+  workflow_dispatch:
   pull_request:
     paths:
       - 'sistema-maestro/pilot/**'
@@ -29,4 +32,11 @@ jobs:
       - name: Run real browser pilot suite
         env:
           F01_AXE_PATH: ${{ runner.temp }}/f01-axe/node_modules/axe-core/axe.min.js
-        run: python -m unittest discover -s sistema-maestro/pilot -p 'test_*_browser.py' -v
+        run: python sistema-maestro/scripts/mm110_acceptance_receipts.py run --suite browser --output mm110-browser-receipt.json
+      - name: Preserve exact executed browser receipts
+        if: ${{ always() && hashFiles('mm110-browser-receipt.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mm110-browser-receipt
+          path: mm110-browser-receipt.json
+          retention-days: 30

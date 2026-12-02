@@ -1,7 +1,7 @@
 name: Academia Play — contract QA
 on:
   push:
-    branches: [main]
+    branches: [main, curriculum/mm110]
   pull_request:
     branches: [main, curriculum/mm110]
   workflow_dispatch:
@@ -26,7 +26,14 @@ jobs:
           python sistema-maestro/scripts/build_contracts.py
           git diff --exit-code -- sistema-maestro/schemas
       - name: Run positive and negative contract tests
-        run: python -m unittest discover -s sistema-maestro/tests -v
+        run: python sistema-maestro/scripts/mm110_acceptance_receipts.py run --suite contracts --output mm110-contract-receipt.json
+      - name: Preserve exact executed contract receipts
+        if: ${{ always() && hashFiles('mm110-contract-receipt.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mm110-contract-receipt
+          path: mm110-contract-receipt.json
+          retention-days: 30
       - name: Validate synthetic v4.3 reconstructed curriculum dossier
         run: python sistema-maestro/scripts/validate_reconstructed_curriculum.py sistema-maestro/examples/reconstructed_curriculum_synthetic.json
       - name: Validate example manifest
