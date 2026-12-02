@@ -167,3 +167,25 @@ class ExpLogOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,z=z):
                 self.assertEqual(want,verify(op,stim,p,z).status)
                 self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
+
+    def test_rounded_log_interval_contract(self):
+        cases=[
+            ("2|7|2","7|2","2.81","VERIFIED"),
+            ("2|7|2","7|2","2.80","REJECTED"),
+            ("1/2|7|3","7|1/2","-2,807","VERIFIED"),
+            ("e|2|4","ln(2)","0.6931","VERIFIED"),
+            ("e|1/2|4","ln(1/2)","-0.6931","VERIFIED"),
+            ("2|1|2","0","0.00","VERIFIED"),
+            ("2|7|2","2.81","2.81","REJECTED"),
+            ("2|7|2","7|2","2.807","REJECTED"),
+            ("1|7|2","7|1","0.00","REJECTED"),
+            ("2|0|2","0","0.00","REJECTED"),
+            ("2|7|5","7|2","2.80735","REJECTED"),
+            ("2|7|2","7|2","2.8","REJECTED"),
+        ]
+        for stim,p,z,want in cases:
+            with self.subTest(stim=stim,p=p,z=z):
+                self.assertEqual(want,verify("log_rounded",stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","log_rounded",stim,p,z).status)
+        # The legacy exact operation must still reject decimal approximations.
+        self.assertEqual("REJECTED",verify("log_value","2|7","7|2","2.81").status)
