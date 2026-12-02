@@ -853,18 +853,31 @@ class ExactStimulusAudit(unittest.TestCase):
                     if i["stage"] in ("A","B"):exposed[k].add(i["id"])
         pairs=[["m7-f46-e-1","m7-f46-e-4"],["m7-f47-c2-graph-1","m7-f47-c2-graph-3"],["m7-f50-t-2","m7-f50-t-3"]]
         self.assertTrue(set(historical[pairs[0][0]])&set(historical[pairs[1][0]]))
+        # P08 supersedes the P07 crossing item, without erasing either
+        # historical mathematical stimulus or its grade. Check the active
+        # successor independently rather than requiring the retired ID live.
+        successors={"m7-f50-t-3":"m7-f50-t-5"}
         for old,new in pairs:
             self.assertTrue(any(k in exposed for k in historical[old]),old)
             nk=keys(ALL_INDEX[new]);self.assertTrue(nk,new)
             self.assertFalse(set(nk)&set(exposed),new)
-            self.assertTrue(all({i["id"] for i in active[k]}=={new} for k in nk),new)
+            terminal=successors.get(new,new)
+            if terminal!=new:
+                self.assertIn(new,historical)
+                self.assertFalse(any(i["id"]==new for k in nk for i in active[k]))
+            tk=keys(ALL_INDEX[terminal]);self.assertTrue(tk,terminal)
+            self.assertFalse(set(tk)&set(exposed),terminal)
+            self.assertTrue(all({i["id"] for i in active[k]}=={terminal} for k in tk),terminal)
         with TemporaryDirectory() as tmp:
             path=Path(tmp)/"m7.sqlite"
             for old,new in pairs:
                 f=old.split("-")[1].upper();store=Store(path,f)
                 self.assertIn(old,store.index);self.assertNotIn(old,{i["id"] for i in store.bank})
-                self.assertIn(new,{i["id"] for i in store.bank})
-                for ident in (old,new):
+                terminal=successors.get(new,new)
+                self.assertIn(terminal,{i["id"] for i in store.bank})
+                if terminal!=new:
+                    self.assertIn(new,store.index);self.assertNotIn(new,{i["id"] for i in store.bank})
+                for ident in {old,new,terminal}:
                     i=store.index[ident];p,z=i["expected"]
                     self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"])
             self.assertIn(pairs[0][0],Cumulative.index)
@@ -892,6 +905,7 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_m9_assess import assess as a9
         cases=[[7,"m7-f47-t-2","m7-f47-t-3"],[7,"m7-f47-c2-4","m7-f47-c2-5"],[7,"m7-f48-e-1","m7-f48-e-4"],[7,"m7-f51-e-3","m7-f51-e-4"],[8,"m8-f52-c1-1","m8-f52-c1-3"],[8,"m8-f57-c1-1","m8-f57-c1-3"],[9,"m9-f60-c2-5","m9-f60-c2-7"],[9,"m9-f62-e-1","m9-f62-e-4"],[9,"m9-f64-c2-3","m9-f64-c2-9"],[9,"m9-f66-c2-1","m9-f66-c2-7"],[9,"m9-f67-e-1","m9-f67-e-4"]]
         modules={7:(S7,C7,a7,M7),8:(S8,C8,a8,M8),9:(S9,C9,a9,M9)}
+        successors={"m7-f47-t-3":"m7-f47-t-5"}
         with TemporaryDirectory() as tmp:
             db=Path(tmp)/"p07.sqlite"
             for mod,old,new in cases:
@@ -899,12 +913,17 @@ class ExactStimulusAudit(unittest.TestCase):
                 f=old.split("-")[1].upper();s=Store(db,f)
                 self.assertTrue(s.index[old]["retired_from_new_attempts"])
                 active={i["id"] for i in s.bank}
-                self.assertNotIn(old,active);self.assertIn(new,active)
+                terminal=successors.get(new,new)
+                self.assertNotIn(old,active);self.assertIn(terminal,active)
+                if terminal!=new:
+                    self.assertIn(new,s.index);self.assertNotIn(new,active)
+                    self.assertTrue(s.index[new]["retired_from_new_attempts"])
+                    self.assertNotEqual(signature("M"+str(mod),s.index[new]),signature("M"+str(mod),s.index[terminal]))
                 self.assertNotEqual(signature("M"+str(mod),s.index[old]),signature("M"+str(mod),s.index[new]))
                 self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools[f]))
                 self.assertIn(old,Cumulative.index)
                 self.assertNotIn(old,{i["id"] for i in Cumulative.pools[f]})
-                for ident in (old,new):
+                for ident in {old,new,terminal}:
                     i=s.index[ident];p,z=i["expected"]
                     self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"],ident)
         docs=ROOT/"docs/mm110"

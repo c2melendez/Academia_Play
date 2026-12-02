@@ -1,10 +1,12 @@
 /* Learner-authored Cartesian marks. Tutor only; no access or mastery authority. */
 function createLearnerGraph(host, attempt) {
   host.replaceChildren();host.hidden=true;
-  if(["construct_piecewise","construct_transform","construct_inverse"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createPiecewiseConstruction(host,attempt.operation==="construct_inverse");return}
-  if(["construct_exp","construct_log"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createExpLogConstruction(host,attempt.operation==="construct_log");return}
-  if(["construct_poly","construct_rational"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createPolyRationalConstruction(host,attempt.operation==="construct_rational");return}
-  if(attempt.operation==="construct_quadratic"&&attempt.mode==="coverage"&&!attempt.recorded){createQuadraticConstruction(host);return}
+  // Full construction is also the unassisted T assessment. Never reveal a solved graph.
+  const constructAllowed=!attempt.recorded&&(attempt.mode==="coverage"||(attempt.mode==="route"&&attempt.stage==="T"));
+  if(["construct_piecewise","construct_transform","construct_inverse"].includes(attempt.operation)&&constructAllowed){createPiecewiseConstruction(host,attempt.operation==="construct_inverse");return}
+  if(["construct_exp","construct_log"].includes(attempt.operation)&&constructAllowed){createExpLogConstruction(host,attempt.operation==="construct_log");return}
+  if(["construct_poly","construct_rational"].includes(attempt.operation)&&constructAllowed){createPolyRationalConstruction(host,attempt.operation==="construct_rational");return}
+  if(attempt.operation==="construct_quadratic"&&constructAllowed){createQuadraticConstruction(host);return}
   const configs={
     locate:{title:"Sitúa el punto en el plano",fields:[["x","Abscisa x"],["y","Ordenada y"]],target:"step",format:v=>v.join(","),marks:v=>[["point",v[0],v[1]]]},
     projection:{title:"Construye el segmento y sus extremos",fields:[["x1","Abscisa inicial"],["y1","Ordenada inicial"],["lc","Extremo inicial","endpoint"],["x2","Abscisa final"],["y2","Ordenada final"],["hc","Extremo final","endpoint"]],target:"both",
