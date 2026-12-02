@@ -89,7 +89,11 @@ class M9Browser(unittest.TestCase):
                     expect(page.locator("#marks circle")).to_have_count(37)
                     expect(page.locator("#representation-values tr").filter(has_text="Tasa efectiva periódica")).to_contain_text("10.337 %")
                     expect(page.locator("#progress")).to_have_attribute("value","0")
-                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                    for width in (390,320):
+                        page.set_viewport_size({"width":width,"height":844})
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width)
+                        self.assertTrue(page.evaluate("document.getElementById('case').getBoundingClientRect().right <= innerWidth"),width)
+                    page.set_viewport_size({"width":390,"height":844})
                     page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                     result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                     self.assertEqual([],result["violations"])

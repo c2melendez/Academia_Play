@@ -17,3 +17,5 @@ Macro: 10/10 módulos propuestos iniciados; 67 objetivos/rutas, 1120 variantes r
 ## Extensión F67 — comparación controlada de modelos
 
 EXTEND sobre el organizador existente, sin nuevo motor ni autoridad de dominio: mismo valor inicial, tasa y horizonte. Aditivo y multiplicativo en días enteros; capitalización periódica (solo fechas de saldo) frente a continua, con tabla equivalente y etiquetas textuales. Los números redondeados son exploración; el oráculo exacto existente sigue gobernando los reactivos independientes F67. Regresión móvil nueva verifica coincidencia inicial, divergencia posterior, frecuencia, tasas efectivas, teclado, tabla, ausencia de avance en dominio y axe. Pendiente CI del cambio y revisión manual/docente/empírica. No implica G-LAB PASS.
+
+Corrección de reflujo F67: el selector de modelos con opciones largas no puede exceder el ancho disponible. Se conserva la comprobación anterior y se añade la de 320 px, sin ocultar desbordamientos ni cambiar fórmulas. Pendiente CI.

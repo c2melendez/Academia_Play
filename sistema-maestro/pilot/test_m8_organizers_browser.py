@@ -48,6 +48,52 @@ class M8Browser(unittest.TestCase):
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
+    def test_f59_quadratic_sensor_recovery_mobile(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    page.goto("http://127.0.0.1:"+str(server.server_port)+"/m8-f59")
+                    expect(page.locator("#tutor-a")).to_be_visible()
+                    expect(page.locator("#start")).to_be_hidden()
+                    page.locator("#prediction").fill("Dos tiempos pueden dar la misma lectura.")
+                    page.locator("#predict").click()
+                    page.locator("#case").select_option("2")
+                    expect(page.locator("#lab-result")).to_have_text("Dos entradas admisibles: 4 y 8 s")
+                    expect(page.locator("#marks circle")).to_have_count(2)
+                    expect(page.locator("#representation-values tr").filter(has_text="Imagen")).to_contain_text("[4,22] m²")
+                    expect(page.locator("#representation-values tr").filter(has_text="¿Inyectiva en todo")).to_contain_text("no")
+                    page.locator("#case").select_option("3")
+                    expect(page.locator("#lab-result")).to_have_text("Una entrada admisible: 8 s")
+                    expect(page.locator("#marks circle")).to_have_count(1)
+                    expect(page.locator("#representation-values tr").filter(has_text="Candidatos algebraicos")).to_contain_text("4, 8 s")
+                    page.locator("#case").select_option("4")
+                    expect(page.locator("#lab-result")).to_have_text("Una entrada admisible: 4 s")
+                    page.locator("#case").select_option("2")
+                    page.locator("#reading").focus();page.keyboard.press("Home")
+                    expect(page.locator("#lab-result")).to_have_text("Ninguna entrada admisible")
+                    expect(page.locator("#marks circle")).to_have_count(0)
+                    for _ in range(4):page.keyboard.press("ArrowRight")
+                    expect(page.locator("#lab-result")).to_have_text("Una entrada admisible: 6 s")
+                    expect(page.locator("#representation-values tr").filter(has_text="¿Inyectiva en todo")).to_contain_text("no")
+                    page.keyboard.press("End")
+                    expect(page.locator("#lab-result")).to_have_text("Ninguna entrada admisible")
+                    expect(page.locator("#marks circle")).to_have_count(0)
+                    for width in (390,320):
+                        page.set_viewport_size({"width":width,"height":844})
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width)
+                    page.set_viewport_size({"width":390,"height":844})
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    self.assertEqual([],result["violations"])
+                    expect(page.locator("#progress")).to_have_attribute("value","0")
+                    page.locator("#reset-lab").click()
+                    expect(page.locator("#manipulation")).to_be_hidden()
+                    expect(page.locator("#case")).to_have_value("0")
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

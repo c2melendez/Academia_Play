@@ -11,3 +11,7 @@ CREATE acotado: ocho organizadores de predicción, máquinas de composición, pr
 Inventario: 114 ítems originales (90 aprendizaje, 24 E reservados), 29 subhabilidades con al menos dos autónomos, 16 transferencias. Validación de claves independiente no implica diversidad pedagógica ni competencia aceptada. G-LAB: revisar pertinencia de las experiencias integradas, sin auto-PASS o N/A. No hay laboratorio independiente certificado.
 
 Fuente: diseño M8 r1 exacto 935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765. Consulta selectiva tres libros y seis páginas visuales registrada; revisión completa y vigencia institucional pendientes. SQLite conservado; Supabase y Render diferidos, sin cambios de credenciales ni costos.
+
+## EXTEND F59 — recuperación cuadrática de una lectura
+
+El organizador antes solo exploraba recuperación afín continua/discreta. Se incorpora la comparación de ambas ramas frente a rama izquierda/derecha de un modelo cuadrático original, con nivel del sensor, candidatos algebraicos, dominio físico, imagen, preimágenes admitidas y distinción de unicidad local/inyectividad global. Tabla textual equivalente; aproximaciones formativas sin dominio. Los reactivos independientes y oráculos exactos no cambian. Regresión móvil con cero, una y dos entradas, teclado, 320/390 px y axe; pendiente CI y revisión humana. No concede G-LAB PASS.
