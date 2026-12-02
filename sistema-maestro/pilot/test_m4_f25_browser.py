@@ -1,7 +1,7 @@
 import os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
-from mm110_svg_contrast import assert_svg_label_contrast
+from mm110_svg_contrast import assert_sign_table_contrast
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 sys.path.insert(0,str(ROOT/"tests"))
@@ -23,10 +23,19 @@ class SignBrowser(unittest.TestCase):
                     page.locator("#tutor-b").click()
                     expect(page.locator("#poly-demo")).to_be_visible()
                     expect(page.locator("#prod-middle")).to_have_text("−")
+                    assert_sign_table_contrast(self,page,"#poly-demo table",17)
                     page.locator("#multiplicity").focus()
                     page.locator("#multiplicity").press("ArrowDown")
                     expect(page.locator("#prod-middle")).to_have_text("+")
                     expect(page.locator("#sign-result")).to_contain_text("no cambia")
+                    assert_sign_table_contrast(self,page,"#poly-demo table",17)
+                    # Negative check: white-on-white must be rejected, then restore.
+                    cell=page.locator("#poly-demo td").first
+                    cell.evaluate("(e)=>e.style.color='white'")
+                    with self.assertRaises(AssertionError):
+                        assert_sign_table_contrast(self,page,"#poly-demo table",17)
+                    cell.evaluate("(e)=>e.style.removeProperty('color')")
+                    assert_sign_table_contrast(self,page,"#poly-demo table",17)
                     page.goto(url+"/m4-f24")
                     expect(page).to_have_url(url+"/m4-f25")
                     a=page.evaluate("async()=>await(await fetch('/api/f25/active')).json()")
@@ -38,7 +47,7 @@ class SignBrowser(unittest.TestCase):
                     page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                     r=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                     print("F25_AXE",len(r["passes"]),[x["id"] for x in r["incomplete"]],[x["id"] for x in r["violations"]],flush=True)
-                    assert_svg_label_contrast(self,page)
+                    assert_sign_table_contrast(self,page,"#poly-demo table",17)
                     self.assertEqual([],r["violations"])
                     page.locator("#next").click()
                     expect(page.locator("#status")).to_contain_text("0 de 5")
