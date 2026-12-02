@@ -1679,7 +1679,8 @@
         "R;[0,inf)",
         "cuadratica|par"
       ],
-      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m6-f41-c1-2",
@@ -1700,7 +1701,8 @@
         "R;R",
         "cubica|impar"
       ],
-      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m6-f41-c2-1",
@@ -1721,7 +1723,8 @@
         "R;[0,inf)",
         "valor_absoluto|par"
       ],
-      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m6-f41-c2-2",
@@ -1763,7 +1766,8 @@
         "[0,inf);[0,inf)",
         "raiz|ninguna"
       ],
-      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m6-f41-c2-4",
@@ -1784,7 +1788,8 @@
         "(-inf,0) union (0,inf);(-inf,0) union (0,inf)",
         "reciproca|impar"
       ],
-      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m6-f41-c2-5",
@@ -1826,7 +1831,8 @@
         "R;R",
         "identidad|impar"
       ],
-      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia."
+      "feedback": "Relaciona la forma exacta con sus restricciones, rango y simetría; no solo con una apariencia.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m6-f41-t-1",
@@ -1910,7 +1916,8 @@
         "[-2,2];[-8,8]",
         "impar"
       ],
-      "feedback": "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad."
+      "feedback": "Calcula el rango sobre el dominio indicado y comprueba que este sea simétrico antes de decidir paridad.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m6-f41-e-3",
@@ -2608,6 +2615,153 @@
         "-3,4,-1,2,open,closed;0,-1/2,0,-1/2,closed,closed"
       ],
       "feedback": "Divide cada abscisa por 2 y resta 1; multiplica cada ordenada por 1/2 y suma 1. Conserva el extremo abierto y el punto aislado (0,−1/2)."
+    },
+    {
+      "id": "m6-f41-c1-3",
+      "stage": "C1",
+      "family": "potencias",
+      "subskill": "potencias",
+      "operation": "generator_match",
+      "stimulus": "x^2#[-3,2)",
+      "expression": "Determina la generatriz f(x)=x^2 restringida al dominio [-3,2).",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-3,2);[0,9]",
+        "cuadratica|ninguna"
+      ],
+      "feedback": "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad."
+    },
+    {
+      "id": "m6-f41-c1-4",
+      "stage": "C1",
+      "family": "potencias",
+      "subskill": "potencias",
+      "operation": "generator_match",
+      "stimulus": "x^3#(-3,3]",
+      "expression": "Determina la generatriz f(x)=x^3 restringida al dominio (-3,3].",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-3,3];(-27,27]",
+        "cubica|ninguna"
+      ],
+      "feedback": "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad."
+    },
+    {
+      "id": "m6-f41-c2-7",
+      "stage": "C2",
+      "family": "simetria",
+      "subskill": "simetria",
+      "operation": "generator_match",
+      "stimulus": "abs(x)#[-5,-2] union [2,5]",
+      "expression": "Determina la generatriz f(x)=abs(x) restringida al dominio [-5,-2] union [2,5].",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-5,-2] union [2,5];[2,5]",
+        "valor_absoluto|par"
+      ],
+      "feedback": "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad."
+    },
+    {
+      "id": "m6-f41-c2-8",
+      "stage": "C2",
+      "family": "restricciones",
+      "subskill": "restricciones",
+      "operation": "generator_match",
+      "stimulus": "sqrt(x)#(1,16]",
+      "expression": "Determina la generatriz f(x)=sqrt(x) restringida al dominio (1,16].",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1,16];(1,4]",
+        "raiz|ninguna"
+      ],
+      "feedback": "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad."
+    },
+    {
+      "id": "m6-f41-c2-9",
+      "stage": "C2",
+      "family": "restricciones",
+      "subskill": "restricciones",
+      "operation": "generator_match",
+      "stimulus": "1/x#[-4,-2] union [2,4]",
+      "expression": "Determina la generatriz f(x)=1/x restringida al dominio [-4,-2] union [2,4].",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-4,-2] union [2,4];[-1/2,-1/4] union [1/4,1/2]",
+        "reciproca|impar"
+      ],
+      "feedback": "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad."
+    },
+    {
+      "id": "m6-f41-c2-10",
+      "stage": "C2",
+      "family": "constante-identidad",
+      "subskill": "constante-identidad",
+      "operation": "generator_match",
+      "stimulus": "x#[-6,1)",
+      "expression": "Determina la generatriz f(x)=x restringida al dominio [-6,1).",
+      "prompt": "Escribe dominio;rango en intervalos. Luego familia|paridad (identidad, constante_no_nula, valor_absoluto, cuadratica, cubica, raiz, reciproca, cero; par, impar, ambas, ninguna).",
+      "choices": [
+        "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad.",
+        "Toda función tiene dominio y rango R.",
+        "El signo de f(0) determina la paridad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-6,1);[-6,1)",
+        "identidad|ninguna"
+      ],
+      "feedback": "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad."
+    },
+    {
+      "id": "m6-f41-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "generator_restricted",
+      "stimulus": "cubica#[-4,-1] union [1,4]",
+      "expression": "Determina la función cúbica f(x)=x^3 restringida al dominio [-4,-1] union [1,4].",
+      "prompt": "Escribe dominio;rango; separa ambos conjuntos con ;. Luego par, impar, ambas o ninguna.",
+      "choices": [
+        "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad.",
+        "La paridad depende solo del exponente, aunque el dominio no sea simétrico.",
+        "El rango siempre es R si la expresión es polinómica."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-4,-1] union [1,4];[-64,-1] union [1,64]",
+        "impar"
+      ],
+      "feedback": "Calcula el rango sobre el dominio indicado y verifica su simetría respecto de cero antes de decidir la paridad."
     }
   ]
 }

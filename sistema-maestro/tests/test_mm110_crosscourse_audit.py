@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1210,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1217,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(27,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(34,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -741,3 +741,27 @@ class ExactStimulusAudit(unittest.TestCase):
             self.assertIn("m5-f33-e-3",Cumulative.index)
             self.assertNotIn("m5-f33-e-3",{i["id"] for i in Cumulative.pools["F33"]})
         print("MM110_M5_LINE_EXPOSURE",json.dumps({"active_compared":compared,"exposed_keys":len(exposed),"retired_matches":historical,"uncovered":uncovered},ensure_ascii=False),flush=True)
+
+    def test_f41_generator_transfer_retirement(self):
+        from tempfile import TemporaryDirectory
+        from mm110_m6_store import Store
+        from mm110_m6_cumulative import Cumulative
+        from mm110_m6_assess import assess
+        from mm110_semantic_screen import signature
+        # Bare templates explicitly taught in F41 and the A/B route.
+        pairs=[["m6-f41-c1-1","m6-f41-c1-3"],["m6-f41-c1-2","m6-f41-c1-4"],["m6-f41-c2-1","m6-f41-c2-7"],["m6-f41-c2-3","m6-f41-c2-8"],["m6-f41-c2-4","m6-f41-c2-9"],["m6-f41-c2-6","m6-f41-c2-10"],["m6-f41-e-2","m6-f41-e-4"]]
+        with TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"f41.sqlite","F41")
+            active={i["id"] for i in store.bank}
+            for old,new in pairs:
+                self.assertNotIn(old,active)
+                self.assertIn(new,active)
+                self.assertTrue(store.index[old]["retired_from_new_attempts"])
+                self.assertNotEqual(signature("M6",store.index[old]),signature("M6",store.index[new]))
+                for ident in (old,new):
+                    i=store.index[ident];p,z=i["expected"]
+                    self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"])
+            self.assertIn("m6-f41-e-2",Cumulative.index)
+            self.assertNotIn("m6-f41-e-2",{i["id"] for i in Cumulative.pools["F41"]})
+            self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools["F41"]))
+        print("MM110_F41_RESTRICTED_TRANSFER",json.dumps({"historical":[p[0] for p in pairs],"replacements":[p[1] for p in pairs],"authority":"CANDIDATE_NOT_ACADEMIC_PASS"}),flush=True)

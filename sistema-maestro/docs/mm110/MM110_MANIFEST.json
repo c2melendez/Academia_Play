@@ -12651,6 +12651,55 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m6-f41-e-3"
+        },
+        {
+          "variant_id": "m6-f41-c1-3-variant",
+          "family": "potencias",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m6-f41-c1-3"
+        },
+        {
+          "variant_id": "m6-f41-c1-4-variant",
+          "family": "potencias",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m6-f41-c1-4"
+        },
+        {
+          "variant_id": "m6-f41-c2-7-variant",
+          "family": "simetria",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m6-f41-c2-7"
+        },
+        {
+          "variant_id": "m6-f41-c2-8-variant",
+          "family": "restricciones",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m6-f41-c2-8"
+        },
+        {
+          "variant_id": "m6-f41-c2-9-variant",
+          "family": "restricciones",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m6-f41-c2-9"
+        },
+        {
+          "variant_id": "m6-f41-c2-10-variant",
+          "family": "constante-identidad",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m6-f41-c2-10"
+        },
+        {
+          "variant_id": "m6-f41-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m6-f41-e-4"
         }
       ],
       "mode_item_ids": {
@@ -12666,7 +12715,13 @@
           "m6-f41-c2-5",
           "m6-f41-c2-6",
           "m6-f41-t-1",
-          "m6-f41-t-2"
+          "m6-f41-t-2",
+          "m6-f41-c1-3",
+          "m6-f41-c1-4",
+          "m6-f41-c2-7",
+          "m6-f41-c2-8",
+          "m6-f41-c2-9",
+          "m6-f41-c2-10"
         ],
         "practice_tutor": [
           "m6-f41-a-1",
@@ -12675,7 +12730,8 @@
         "exam_preparation": [
           "m6-f41-e-1",
           "m6-f41-e-2",
-          "m6-f41-e-3"
+          "m6-f41-e-3",
+          "m6-f41-e-4"
         ]
       }
     },

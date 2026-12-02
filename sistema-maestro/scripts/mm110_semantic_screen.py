@@ -232,6 +232,9 @@ def signature(module,i):
         labels={"identidad":"x","raiz":"sqrt(x)"}
         return ("generator",side(labels[i["stimulus"]]))
     if module=="M6" and i["operation"]=="generator_match":
+        if "#" in i["stimulus"]:
+            formula,ds=i["stimulus"].split("#")
+            return ("generator_match_restricted",side(formula),interval(ds))
         return ("generator_match",side(i["stimulus"]))
     if module=="M8" and i["operation"]=="decompose":
         return ("decompose",typed(i["stimulus"].split("|"),("poly","interval")))

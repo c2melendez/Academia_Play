@@ -94,7 +94,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),124)
+        self.assertEqual(len(ALL_INDEX),131)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -109,7 +109,7 @@ class FunctionOracle(unittest.TestCase):
                 if i["subskill"]:
                     skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
             self.assertTrue(all(len(s)>=2 for s in skills.values()))
-            self.assertEqual(3,sum(i["stage"]=="E" for i in pool))
+            self.assertEqual(3,sum(i["stage"]=="E" and not i.get("retired_from_new_attempts") for i in pool))
             self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
     def test_timeout_and_invalid_worker(self):
         with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):
@@ -117,3 +117,23 @@ class FunctionOracle(unittest.TestCase):
             self.assertEqual({"status":"RETRY"},assess("m6-f36-a-1","si",0,"vacio"))
         with patch("mm110_polynomial_worker.subprocess.run",return_value=subprocess.CompletedProcess([],0,'["VERIFIED","BOGUS"]','')):
             self.assertEqual("INCONCLUSIVE",verify_isolated("function","relation","1|1,2","vacio","si").status)
+
+    def test_f41_restricted_generator_independent_fixtures(self):
+        # Independent exact fixtures; endpoints, gaps, family and parity matter.
+        cases=[
+            ("x^2#[-3,2)","[-3,2);[0,9]","cuadratica|ninguna","VERIFIED"),
+            ("x^3#(-3,3]","(-3,3];(-27,27]","cubica|impar","REJECTED"),
+            ("abs(x)#[-5,-2] union [2,5]","[-5,-2] union [2,5];[0,5]","valor_absoluto|par","REJECTED"),
+            ("sqrt(x)#(1,16]","(1,16];(1,4]","raiz|ninguna","VERIFIED"),
+            ("sqrt(x)#(1,16]","(1,16];[1,4]","raiz|ninguna","REJECTED"),
+            ("sqrt(x)#[0,2]","[0,2];[0,1]","raiz|ninguna","INCONCLUSIVE"),
+            ("sqrt(x)#[-1,4]","[-1,4];[0,2]","raiz|ninguna","INCONCLUSIVE"),
+            ("1/x#[-4,-2] union [2,4]","[-4,-2] union [2,4];[-1/2,-1/4] union [1/4,1/2]","reciproca|impar","VERIFIED"),
+            ("1/x#[-4,-2] union [2,4]","[-4,-2] union [2,4];[-1/2,1/2]","reciproca|impar","REJECTED"),
+            ("1/x#[-2,2]","[-2,2];[-1,1]","reciproca|impar","INCONCLUSIVE"),
+            ("x#[-6,1)","[-6,1);[-6,1)","cuadratica|ninguna","REJECTED"),
+        ]
+        for stim,p,z,want in cases:
+            self.assertEqual(want,verify("generator_match",stim,p,z).status)
+            self.assertEqual(want,verify_isolated("function","generator_match",stim,p,z).status)
+        self.assertEqual("VERIFIED",verify("generator_restricted","cubica#[-4,-1] union [1,4]","[-4,-1] union [1,4];[-64,-1] union [1,64]","impar").status)

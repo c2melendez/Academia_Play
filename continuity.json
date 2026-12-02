@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "4ada3a152ed4a58b001f4d61ac2b58e968756ad1",
+  "repo_head_sha": "5839656929d4503a6998aab9eb4fcdc2ab0dcf90",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -51,7 +51,8 @@
     "P05 M7 candidate: 9 new supplements across F44–F51, 45 construction cells, 63 exact response checks; 130 paths/604 cells overall. Bounded quadratic extrema, normalized polynomial degree and multiplicity, removable holes versus poles, asymptote crossing and average-cost threshold. New CI not verified; no academic PASS.",
     "P05 M8/M9/M0 candidate: 17 original supplementary guided paths in F52–F67 and F01, 80 learner cells, 114 fixture checks, 147 total paths / 684 cells. All 67 families now have a complementary path, not all subskills or academic gates. Bounded composition, fractional-linear inverse, exact rational powers, exponential range, log-domain filters, signed distribution. New CI not verified. No deployment or academic PASS.",
     "P06 diagnostic depth candidate: 67/67 routes already mapped to direct-foundation-exact, 25 added components / 50 new typed probes across F01 and F44–F67; 98 components/196 probes, 28/67 multi-component families. Exact interval-set grading, old IDs/persistence preserved, no credit; browser F60 transition race repaired by awaiting Contraste. New CI pending. Remaining 39 single-component families; no academic PASS.",
-    "P06 second depth candidate: 39 new components/78 probes across remaining single-component families F02–F43 (excluding F12/F32/F34 already multi-component). 137 components/274 probes, 67/67 multi-component families. Existing diagnostic IDs unchanged; all groups exercised for failure/recovery, partial observation, learner isolation, and no credit. New CI not verified. Does not establish complete subskill coverage or semantic independence."
+    "P06 second depth candidate: 39 new components/78 probes across remaining single-component families F02–F43 (excluding F12/F32/F34 already multi-component). 137 components/274 probes, 67/67 multi-component families. Existing diagnostic IDs unchanged; all groups exercised for failure/recovery, partial observation, learner isolation, and no credit. New CI not verified. Does not establish complete subskill coverage or semantic independence.",
+    "P07 F41 candidate: retire six bare generatrix practice stimuli explicitly exposed in guides or A/B and replace one cubic exam with a disconnected symmetric domain as transfer hardening; seven distinct bounded-domain replacements, historical grading preserved. Extend exact generator_match and generator_restricted oracle to rational perfect-square root endpoints and reciprocal components away from zero; unsupported irrational endpoints/poles INCONCLUSIVE. Existing SQLite and cumulative active-only issuance, independent fixtures. 1217 registered/1183 active/34 historical/232 active E. CI pending; no academic PASS. M6 remaining exposure comparison pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -218,7 +219,7 @@
     "4ada3a15 PR23 checkout 50a4e50fef557b298cd116c3ba140d5be1e80f4d: contracts726 run46819105513/job143248068254 OK; browser82 run46819105516/job143248069424 OK; PG5 run46819105500/job143248068367 OK. 813 total; F30/F32 30 active vs11 exposed keys and 9 retired matches. No academic PASS.",
     "P07 M5 candidate: retire 4 exposed/risky IDs, F33 t-1 x=-3 and c2-edge-2 y=-3 taught in axis guide, F33 e-3 same line as A, F34 c1-1 same normal pair as direct probe. New independent line/normal tasks and fixtures; retain historical grade, active-only issuance/cumulative. Extend exact geometry screen to F29/F31/F33/F34/F35 (related_line unsupported, F35 projected model only, report scope). 1210 registered,1183 active,27 historical,232 active E. CI pending."
   ],
-  "next_action": "Verify remaining M5 candidate CI and repair; continue P07 M6–M9 and any uncovered geometric/context contracts, P08 transfer, source/lab/manual/academic/empirical gates. No deploy/Supabase.",
+  "next_action": "Verify F41 candidate CI, repair failures; extend M6 exposure comparisons F36–F40/F42–F43 and M7–M9, P08 autonomous graph transfer and remaining gates. No deploy/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

@@ -6,6 +6,7 @@ distinct y values is represented by the separate vertical relation operation.
 Unsupported non-affine graphs are not silently approximated.
 """
 from fractions import Fraction as Q
+from math import isqrt
 from mm110_f01_oracle import Verdict
 from mm110_cartesian_checks import q,vec,Limit
 from mm110_interval_checks import Interval,parse,canonical,intersection,complement
@@ -201,6 +202,13 @@ def verify(op,stim,step,sol):
             return verdict(q(p)==v and z==target)
         if op in ("generator","generator_match"):
             names={"x":"identidad","2":"constante_no_nula","abs(x)":"valor_absoluto","x^2":"cuadratica","x^3":"cubica","sqrt(x)":"raiz","1/x":"reciproca","0":"cero"}
+            if op=="generator_match" and "#" in stim:
+                formula,ds=stim.split("#")
+                name=names.get(formula)
+                if name is None:raise Limit("generator")
+                family,claim=z.split("|")
+                if family!=name:return verdict(False)
+                return verify("generator_restricted",name+"#"+ds,p,claim)
             name=stim if op=="generator" else names.get(stim)
             catalog={
                 "identidad":("r","r","impar"),
@@ -220,7 +228,7 @@ def verify(op,stim,step,sol):
         if op=="generator_restricted":
             name,ds=stim.split("#");d=parse(ds)
             if not d or any(i.lo is None or i.hi is None for i in d):raise Limit("bounded domain")
-            if name not in ("cuadratica","cubica","valor_absoluto","identidad","constante_no_nula","cero"):raise Limit("generator scope")
+            if name not in ("cuadratica","cubica","valor_absoluto","identidad","constante_no_nula","cero","raiz","reciproca"):raise Limit("generator scope")
             if name=="cuadratica" or name=="valor_absoluto":
                 left=intersection(d,(Interval(None,Q(0),False,True),))
                 right=intersection(d,(Interval(Q(0),None,True,False),))
@@ -229,10 +237,22 @@ def verify(op,stim,step,sol):
                                  [Interval(fn(i.lo),fn(i.hi),i.lc,i.hc) for i in right])
             elif name=="cubica":result=canonical([Interval(i.lo**3,i.hi**3,i.lc,i.hc) for i in d])
             elif name=="identidad":result=d
+            elif name=="raiz":
+                # Exact rational endpoints only; no approximation or rounding.
+                def root(x):
+                    if x<0:raise Limit("negative root domain")
+                    a,b=isqrt(x.numerator),isqrt(x.denominator)
+                    if a*a!=x.numerator or b*b!=x.denominator:raise Limit("irrational endpoint")
+                    return Q(a,b)
+                result=canonical([Interval(root(i.lo),root(i.hi),i.lc,i.hc) for i in d])
+            elif name=="reciproca":
+                # Each component must stay strictly on one side of zero.
+                if any(i.lo<=0<=i.hi for i in d):raise Limit("reciprocal endpoint or pole")
+                result=canonical([Interval(1/i.hi,1/i.lo,i.hc,i.lc) for i in d])
             else:result=(singleton(Q(0 if name=="cero" else 2)),)
             symmetric=d==affine(d,-1,0)
             only_zero=d==(singleton(Q(0)),)
-            parity="ninguna" if not symmetric else "ambas" if name=="cero" or only_zero and name!="constante_no_nula" else "impar" if name in ("cubica","identidad") else "par"
+            parity="ninguna" if not symmetric else "ambas" if name=="cero" or only_zero and name!="constante_no_nula" else "impar" if name in ("cubica","identidad","reciproca") else "par"
             ds_answer,rs_answer=p.split(";")
             return verdict(parse(ds_answer)==d and parse(rs_answer)==result and z==parity)
         if op=="transform_point":
