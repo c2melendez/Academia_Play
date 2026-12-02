@@ -55,6 +55,51 @@ class M9Browser(unittest.TestCase):
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
+    def test_f67_matched_model_comparisons_mobile(self):
+        # Independent numerical expectations at identical inputs. Exploration
+        # remains formative, including when course access is locked.
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(base+"/m9-f67")
+                    expect(page.locator("#tutor-a")).to_be_visible()
+                    expect(page.locator("#start")).to_be_hidden()
+                    page.locator("#prediction").fill("Coinciden al principio, después se separan.")
+                    page.locator("#predict").click()
+                    page.locator("#case").select_option("4")
+                    page.locator("#u").focus();page.keyboard.press("Home")
+                    expect(page.locator("#lab-result")).to_have_text("Aditivo 120; multiplicativo 120 unidades")
+                    page.keyboard.press("ArrowRight")
+                    expect(page.locator("#lab-result")).to_have_text("Aditivo 132; multiplicativo 132 unidades")
+                    page.keyboard.press("ArrowRight")
+                    expect(page.locator("#lab-result")).to_have_text("Aditivo 144; multiplicativo 145.2 unidades")
+                    expect(page.locator("#representation-values tr").filter(has_text="Diferencia M−A")).to_contain_text("1.2 unidades")
+                    expect(page.locator("#marks circle")).to_have_count(26)
+                    expect(page.locator("#graph-desc")).to_contain_text("no se supone interpolación")
+                    page.locator("#case").select_option("5")
+                    expect(page.locator("#lab-result")).to_have_text("Periódica 145.861 L; continua 146.568 L")
+                    expect(page.locator("#representation-values tr").filter(has_text="Tasa efectiva periódica")).to_contain_text("10.25 %")
+                    expect(page.locator("#representation-values tr").filter(has_text="Tasa efectiva continua")).to_contain_text("10.517 %")
+                    expect(page.locator("#marks circle")).to_have_count(25)
+                    expect(page.locator("#graph-desc")).to_contain_text("fechas intermedias no son saldos periódicos")
+                    page.locator("#periods").focus();page.keyboard.press("ArrowRight")
+                    expect(page.locator("#marks circle")).to_have_count(37)
+                    expect(page.locator("#representation-values tr").filter(has_text="Tasa efectiva periódica")).to_contain_text("10.337 %")
+                    expect(page.locator("#progress")).to_have_attribute("value","0")
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    self.assertEqual([],result["violations"])
+                    page.locator("#reset-lab").click()
+                    expect(page.locator("#manipulation")).to_be_hidden()
+                    expect(page.locator("#case")).to_have_value("0")
+                    expect(page.locator("#progress")).to_have_attribute("value","0")
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

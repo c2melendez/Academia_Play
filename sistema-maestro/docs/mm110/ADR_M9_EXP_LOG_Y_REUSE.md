@@ -13,3 +13,7 @@ Inventario: 122 ítems originales, 98 de aprendizaje, 24 E, 33 subhabilidades co
 Fuente: M9 r1 exacta b58fe6d2467013ea2aece28d4647daac7e29700f01dd4cacd9f018354ff28157. Consulta selectiva Larson/Swokowski/Sullivan y cotejo visual parcial documentados. Vigencia, cobertura definitiva y evaluación docente/empírica pendientes. SQLite conservado; sin cambios de BD remota, despliegue, credenciales ni costos.
 
 Macro: 10/10 módulos propuestos iniciados; 67 objetivos/rutas, 1120 variantes registradas. El denominador aprobado y las competencias aceptadas siguen UNKNOWN. Próxima unidad de trabajo: verificación correctiva M9 y auditoría integral M0–M9 por evidencia, no promoción automática por volumen.
+
+## Extensión F67 — comparación controlada de modelos
+
+EXTEND sobre el organizador existente, sin nuevo motor ni autoridad de dominio: mismo valor inicial, tasa y horizonte. Aditivo y multiplicativo en días enteros; capitalización periódica (solo fechas de saldo) frente a continua, con tabla equivalente y etiquetas textuales. Los números redondeados son exploración; el oráculo exacto existente sigue gobernando los reactivos independientes F67. Regresión móvil nueva verifica coincidencia inicial, divergencia posterior, frecuencia, tasas efectivas, teclado, tabla, ausencia de avance en dominio y axe. Pendiente CI del cambio y revisión manual/docente/empírica. No implica G-LAB PASS.
