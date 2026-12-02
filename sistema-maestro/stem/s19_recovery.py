@@ -96,9 +96,11 @@ def get_observation(get=get_json,fetch=get_bytes):
     runs=[r for r in page["workflow_runs"] if r.get("path","").split("@",1)[0]==WORKFLOW and r["head_sha"]==head and len(r.get("pull_requests",[]))==1 and r["pull_requests"][0].get("number")==PR]
     need(runs,"no S19 run for current PR head")
     def valid_timestamp(value):
+        if not isinstance(value,str):
+            return False
         try:
-            normalized=value[:-1]+"+00:00" if isinstance(value,str) and value.endswith("Z") else value
-            return isinstance(normalized,str) and datetime.fromisoformat(normalized).tzinfo is not None
+            normalized=value[:-1]+"+00:00" if value.endswith("Z") else value
+            return datetime.fromisoformat(normalized).tzinfo is not None
         except ValueError:
             return False
     need(all(valid_timestamp(candidate.get("created_at")) for candidate in runs),"invalid S19 run timestamp")
