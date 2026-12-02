@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from s19_recovery import PATTERNS,residual_plan,digest_ids
+from s19_recovery import PATTERNS,residual_plan,digest_ids,cancelled_observation,get_observation
 
 class RecoveryTests(unittest.TestCase):
     def fixture(self):
@@ -43,3 +43,36 @@ class RecoveryTests(unittest.TestCase):
                       lambda p,r:r[0]["inventory"].pop(next(iter(r[0]["inventory"])))):
             p,r=self.fixture();alter(p,r)
             with self.subTest(alter=alter),self.assertRaises(ValueError):residual_plan(p,r)
+
+    def test_cancelled_run_is_review_not_unknown_or_pass(self):
+        pr={"head":{"sha":"a"*40}}
+        run={"id":77,"status":"completed","conclusion":"cancelled","run_attempt":1}
+        result=cancelled_observation(pr,run,"a"*40)
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertEqual(result["failure_classification"],"CANCELLED_NO_FINAL_RECEIPT")
+        self.assertIsNone(result["baseline_comparable"])
+        self.assertIn("no hay recibo final",result["limits"])
+        with self.assertRaises(ValueError):
+            cancelled_observation(pr,{**run,"id":0},"a"*40)
+
+    def test_get_observation_short_circuits_cancelled_run_without_artifacts(self):
+        head="a"*40
+        calls=[]
+        def get(repo,path):
+            calls.append(path)
+            if path=="pulls/49":
+                return {"state":"open","head":{"sha":head,"repo":{"full_name":"c2melendez/precision-lab-plus"}},
+                        "base":{"repo":{"full_name":"c2melendez/precision-lab-plus"}}}
+            if path.startswith("actions/runs?"):
+                return {"total_count":1,"workflow_runs":[{
+                    "id":88,"run_attempt":2,"status":"completed","conclusion":"cancelled",
+                    "path":".github/workflows/s19-mutation.yml@main","head_sha":head,
+                    "created_at":"2026-11-30T00:00:00Z","pull_requests":[{"number":49}]
+                }]}
+            self.fail(f"unexpected API path: {path}")
+        def fetch(repo,path):
+            self.fail(f"cancelled observation must not fetch: {path}")
+        result=get_observation(get,fetch)
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertEqual(result["run_id"],88)
+        self.assertEqual(len(calls),2)
