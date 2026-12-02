@@ -11,7 +11,7 @@ permissions:
 jobs:
   contracts:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,6 +49,16 @@ jobs:
           test -f web/index.html
           test -f PROMPT_EJECUTOR_REPOSITORIO.md
           grep -q "Academia_Play" PROMPT_EJECUTOR_REPOSITORIO.md
+  observations:
+    needs: contracts
+    if: ${{ always() && !cancelled() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Observe branch continuity without changing gates
         if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:

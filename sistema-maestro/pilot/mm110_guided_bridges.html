@@ -2,7 +2,7 @@
 <html lang="es-HN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MM-110 · Descubrimiento guiado</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#142438;font:1rem/1.55 system-ui,sans-serif}main{max-width:45rem;margin:auto;padding:1rem}section{background:white;border:1px solid #bfcbd9;border-radius:.6rem;padding:1rem;margin:1rem 0}a{color:#174c7c}button,input,select{font:inherit}button{background:#174c7c;color:white;padding:.6rem;border:0;border-radius:.4rem}input[type=text],select{width:100%;max-width:100%;padding:.45rem}label{display:block;margin:.5rem 0}fieldset{min-width:0;border:1px solid #bfcbd9}.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.cell{background:#eef3f8;padding:.7rem;border:1px solid #bfcbd9;border-radius:.3rem;overflow-wrap:anywhere}.diagram{margin:.6rem 0;border:1px solid #bfcbd9;border-radius:.4rem;padding:.6rem}.diagram svg{display:block;width:100%;max-height:180px}.cell input[aria-invalid=true]{border:2px solid #963019}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8e4200;outline-offset:3px}[hidden]{display:none!important}@media(max-width:400px){.cells:not(.product-grid){grid-template-columns:1fr}}</style>
 </head><body><main><a href="/">Volver al curso MM-110</a><h1>Descubrimiento guiado</h1><p>Predice antes de construir. Completa las partes con tus propios resultados, justifica y resuelve un ejemplo nuevo sin el organizador. Esta ruta es formativa: no acredita dominio.</p><p id="status" role="status">Conectando…</p>
-<section id="selector" hidden><label for="family">Puente conceptual</label><select id="family"></select><button id="start" type="button">Iniciar o continuar</button></section>
+<section id="selector" hidden><label for="family">Puente conceptual</label><select id="family"></select><button id="start" type="button">Iniciar o continuar</button><label><input id="text-only" type="checkbox"> Trabajar sin representación gráfica (mantiene todos los campos y las comprobaciones)</label></section>
 <section id="activity" hidden aria-labelledby="title"><h2 id="title" tabindex="-1"></h2><p id="phase"></p><p id="stimulus"></p><p id="explanation" hidden></p><form id="form"><div id="fields"></div><button id="submit" type="submit">Comprobar</button></form><p id="feedback" role="status"></p><a id="route" hidden href="/">Ir a la ruta de la competencia</a></section>
 </main><script>
 const $=id=>document.getElementById(id);let current,busy=false;
@@ -251,6 +251,8 @@ function drawAlgebra(v,host){
  }
  if(v.phase==="BUILD")v.rows.forEach((_,i)=>$("cell-"+i).addEventListener("input",redraw));redraw();
 }
+function applyRepresentation(){document.querySelectorAll("#fields .diagram").forEach(el=>el.hidden=$("text-only").checked)}
+$("text-only").addEventListener("change",applyRepresentation);
 function render(v){const same=current&&v.family===current.family&&v.phase===current.phase;current=v;$("activity").hidden=false;$("title").textContent=v.family+" · "+v.title;$("phase").textContent=names[v.phase];$("stimulus").textContent=v.stimulus||"";$("explanation").hidden=true;$("explanation").textContent="";$("feedback").textContent=v.feedback||"";$("form").hidden=v.phase==="DONE";$("route").hidden=v.phase!=="DONE";
  if(same&&v.phase==="BUILD"&&v.row_correct){v.row_correct.forEach((ok,i)=>{$("cell-"+i).setAttribute("aria-invalid",String(!ok));$("row-status-"+i).textContent=ok?"Correcta":"Revisar";});const first=v.row_correct.indexOf(false);if(first>=0)$("cell-"+first).focus();return}
  if(same&&v.phase==="EXPLAIN"&&v.feedback)return;
@@ -261,6 +263,7 @@ function render(v){const same=current&&v.family===current.family&&v.phase===curr
  if(v.phase==="REFLECT"){fields.append(node("p",v.explanation),node("p","Cuando estés listo, continúa al caso nuevo."));}
  $("submit").textContent=v.phase==="REFLECT"?"Retirar organizador y continuar":"Comprobar";
  if(v.phase==="DONE"){$("feedback").textContent=(v.withdrawal_accepted?"Caso nuevo aceptado. ":"El caso nuevo no fue aceptado. ")+(v.withdrawal_feedback||v.explanation)+" Continúa en la ruta curricular para practicar y comprobar dominio."; $("route").href=v.route}
+ applyRepresentation();
  // No solved organizer or feedback explanation remains in the withdrawal DOM.
  $("title").focus();
 }

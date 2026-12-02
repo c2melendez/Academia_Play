@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "05578b98509b4643eb7db941e357571c4cd374f5",
+  "repo_head_sha": "83b7215897ce9cab068c2529292137b34f8959b5",
   "last_observed_at": "2026-12-02T18:46:00Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -69,7 +69,8 @@
     "F67 approved design r1 requires comparing additive/multiplicative and capitalization models. Existing organizer exposed separate models; EXTEND adds two matched-input comparisons with common horizon, discrete points vs continuous curve, equivalent table and no mastery. Mobile browser regression checks both modes, frequency change, no progress, axe. Pending CI/manual/teacher/empirical review; no gate promotion. Inventory unchanged 1268 registered/1183 active/85 historical/232 active E. Main reconciled at verified predecessor.",
     "F67 responsive correction: bound select/control width instead of hiding overflow, regression at 320 and 390 px. F59 design material gap addressed by three quadratic sensor modes (both/left/right), table and graph of original model, physically admissible inverse inputs and local uniqueness vs global injectivity. New browser test exercises zero/one/two inputs, no mastery, keyboard and axe; pending CI/manual/teacher/empirical. No inventory growth or gate promotion.",
     "P10: verified P09 at e5e82b02; 1278 registered/1193 active/85 historical/232 active exam; 10 modules remain IN_PROGRESS. G-SOURCE institutional provenance, manual accessibility, security scope, applicable lab evidence, local closure evidence and academic/empirical review remain. Deploy/Supabase deferred by user.",
-    "P10.5 candidate: F01 aggregate start now returns recorded=false consistently with recovery; preserve private answers, grading and session boundaries. Guided bridge invalid cell focus and aria-describedby, diagnostic next/group focus; existing browser regression extended for keyboard and focus. Fresh CI required; manual WCAG and production review separate. Contract job 10-minute limit also reached in prior run; do not infer PASS from partial success."
+    "P10.5 candidate: F01 aggregate start now returns recorded=false consistently with recovery; preserve private answers, grading and session boundaries. Guided bridge invalid cell focus and aria-describedby, diagnostic next/group focus; existing browser regression extended for keyboard and focus. Fresh CI required; manual WCAG and production review separate. Contract job 10-minute limit also reached in prior run; do not infer PASS from partial success.",
+    "P10.6 candidate: contract QA separated from advisory cross-project observers, bounded 15-minute core and 10-minute observation jobs; no test removed or skipped. 67/67 family and 147/147 scenario applicability candidate, REUSE integrated guides; explicit text-only display with same assessment, browser regression extended. G-LAB review and E1 remain open. P10.5 exact-head checks not yet visible at inspection; no PASS transferred."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -250,7 +251,7 @@
     "e5e82b02 PR23 contracts757 run46871693749/job143427240846 SUCCESS; Chromium86 run46871693434/job143427239365 SUCCESS; PG5 run46871693569/job143427239785 SUCCESS. 848 tests; P09 ten active supplemental numeric tasks across F61 F62 F64 F65 F67; M8/M9 residual 78/86 compared, zero uncovered or shared candidates. No academic/deploy PASS.",
     "CI P10.4 05578b98: contract run46941976279/job143678802432 logs 761 tests, one FAIL in M0 legacy exam start/recovery shape (missing recorded flag); timeout/body recovery test OK. Provider job cancelled after observers. Browser run46941976291/job143678802718 86 OK; PG run46941991201/job143678858114 5 OK. No complete gate acceptance."
   ],
-  "next_action": "P10.5: inspect corrective CI exact SHA, fix remaining executable security/accessibility/regression failures, then verify laboratory applicability and per-module local evidence. Keep institutional provenance, teacher/empirical and deployment gates separate; no Supabase/deploy.",
+  "next_action": "P10.6: inspect exact-head contracts, Chromium and PostgreSQL; resolve any failures; review lab scenario evidence and per-module local acceptance. Keep G-SOURCE/manual/academic/empirical and deploy separate. No Supabase or production.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
