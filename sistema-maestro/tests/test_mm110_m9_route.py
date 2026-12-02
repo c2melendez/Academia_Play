@@ -153,3 +153,19 @@ def complete(stores,u):
         for _ in range(5):
             a=s.start(u)
             assert answer(s,u,a)["accepted"]
+
+class NumericCoverage(unittest.TestCase):
+    def test_numeric_supplemental_route(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"numeric.sqlite"
+            for f in ("F61","F62","F64","F67"):
+                s=Store(db,f)
+                for _ in range(5):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                before=s.progress("u")
+                a=s.start("u","coverage",skill="aproximacion-controlada")
+                self.assertIn(a["operation"],("exp_rounded","log_rounded","recover_rounded"))
+                self.assertFalse({"expected","stimulus","correct_reason"}&set(a))
+                self.assertEqual(a,Store(db,f).start("u","coverage",skill="aproximacion-controlada"))
+                v=answer(s,"u",a);self.assertTrue(v["accepted"]);self.assertTrue(v["coverage_evidence"]);self.assertFalse(v["eligible_evidence"])
+                after=s.progress("u");self.assertIn("aproximacion-controlada",after["coverage"]["observed"])
+                for k in ("mastery","completed","exam_available"):self.assertEqual(before[k],after[k])

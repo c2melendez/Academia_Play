@@ -114,7 +114,7 @@ SCHEMAS={
  "recover_discrete":("qs","qs","q","label")},
 "M9":{
  "construct_exp":("qs",),"construct_log":("base","qs"),"exp_graph":("base","qs"),"exp_eval":("base","qs"),"exp_cut":("base","qs"),
- "log_value":("base","q"),"log_identity":("label","interval"),"log_graph":("base","qs"),
+ "log_value":("base","q"),"log_rounded":("base","q","q"),"exp_rounded":("base","qs","q"),"recover_rounded":("qs","interval","q","label","q"),"log_identity":("label","interval"),"log_graph":("base","qs"),
  "log_domain":("base","poly"),"log_laws":("base","logterms"),"log_square":("poly",),
  "change_base":("base","base","base"),"log_expand":("base","poly","poly","interval"),
  "exp_eq":("base","base","qs"),"exp_level":("base","qs"),"log_eq":("base","q","logterms"),

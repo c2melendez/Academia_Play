@@ -16620,6 +16620,20 @@
           "representation": "GRAPHICAL",
           "role": "PRACTICE",
           "item_id": "m9-f61-c2-graph-2"
+        },
+        {
+          "variant_id": "m9-f61-c2-num-1-variant",
+          "family": "aproximacion-controlada",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f61-c2-num-1"
+        },
+        {
+          "variant_id": "m9-f61-c2-num-2-variant",
+          "family": "aproximacion-controlada",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f61-c2-num-2"
         }
       ],
       "mode_item_ids": {
@@ -16639,7 +16653,9 @@
           "m9-f61-c2-5",
           "m9-f61-c2-6",
           "m9-f61-c2-graph-1",
-          "m9-f61-c2-graph-2"
+          "m9-f61-c2-graph-2",
+          "m9-f61-c2-num-1",
+          "m9-f61-c2-num-2"
         ],
         "practice_tutor": [
           "m9-f61-a-1",
@@ -16803,6 +16819,20 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m9-f62-e-3"
+        },
+        {
+          "variant_id": "m9-f62-c2-num-1-variant",
+          "family": "aproximacion-controlada",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f62-c2-num-1"
+        },
+        {
+          "variant_id": "m9-f62-c2-num-2-variant",
+          "family": "aproximacion-controlada",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f62-c2-num-2"
         }
       ],
       "mode_item_ids": {
@@ -16816,7 +16846,9 @@
           "m9-f62-c2-3",
           "m9-f62-c2-4",
           "m9-f62-t-1",
-          "m9-f62-t-2"
+          "m9-f62-t-2",
+          "m9-f62-c2-num-1",
+          "m9-f62-c2-num-2"
         ],
         "practice_tutor": [
           "m9-f62-a-1",
@@ -17244,6 +17276,20 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m9-f64-c2-8"
+        },
+        {
+          "variant_id": "m9-f64-c2-num-1-variant",
+          "family": "aproximacion-controlada",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f64-c2-num-1"
+        },
+        {
+          "variant_id": "m9-f64-c2-num-2-variant",
+          "family": "aproximacion-controlada",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f64-c2-num-2"
         }
       ],
       "mode_item_ids": {
@@ -17263,7 +17309,9 @@
           "m9-f64-t-2",
           "m9-f64-c2-7",
           "m9-f64-c2-10",
-          "m9-f64-c2-8"
+          "m9-f64-c2-8",
+          "m9-f64-c2-num-1",
+          "m9-f64-c2-num-2"
         ],
         "practice_tutor": [
           "m9-f64-a-1",
@@ -17916,6 +17964,20 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m9-f67-c2-10"
+        },
+        {
+          "variant_id": "m9-f67-c2-num-1-variant",
+          "family": "aproximacion-controlada",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f67-c2-num-1"
+        },
+        {
+          "variant_id": "m9-f67-c2-num-2-variant",
+          "family": "aproximacion-controlada",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f67-c2-num-2"
         }
       ],
       "mode_item_ids": {
@@ -17937,7 +17999,9 @@
           "m9-f67-t-1",
           "m9-f67-t-2",
           "m9-f67-c2-9",
-          "m9-f67-c2-10"
+          "m9-f67-c2-10",
+          "m9-f67-c2-num-1",
+          "m9-f67-c2-num-2"
         ],
         "practice_tutor": [
           "m9-f67-a-1",

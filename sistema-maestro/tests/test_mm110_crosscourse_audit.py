@@ -135,14 +135,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1268,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(1276,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1191,sum(x.get("active",0) for x in rows.values()))
         self.assertEqual(85,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1191,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
-        self.assertEqual(1183,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1191,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -1050,7 +1050,7 @@ class ExactStimulusAudit(unittest.TestCase):
                     a,b,c,d=map(Q,s[0].split(","))
                     return [matrix_key(f"{a*c},{c*b+d},0,1")]
             else:
-                if op in ("log_value","change_base"):
+                if op in ("log_value","change_base","log_rounded"):
                     return [("log-value",s[0],Q(s[1]))]
                 if op=="log_domain":return [arg_key(s[1])]
                 if op=="log_square":return [("argument",polynomial(mul(poly(s[0]),poly(s[0]))))]
@@ -1347,7 +1347,7 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_m8_cumulative import Cumulative
         prior8={"inject_mobius","inverse_matrix","verify_inverse","inject_affine","inverse_sets",
             "recover_discrete","inverse_point","calibrate"}
-        prior9={"log_value","change_base","log_domain","log_square","log_expand","log_laws","log_eq"}
+        prior9={"log_value","change_base","log_rounded","log_domain","log_square","log_expand","log_laws","log_eq"}
         def nums(s):return tuple(map(Q,s.split(",")))
         def pk(s):return polynomial(poly(s))
         def quadratic(a,h,k,ds):
@@ -1394,8 +1394,8 @@ class ExactStimulusAudit(unittest.TestCase):
                 if op=="power":return [("power",nums(s))]
                 if op=="base_valid":return [("base",Q(s))]
                 if op=="sequence":return [("sequence",nums(s))]
-                if op in ("exp_graph","exp_eval","exp_cut"):
-                    a,v=s.split("|");A,h,k=nums(v)[:3];return [exp_model(a,A,h,k)]
+                if op in ("exp_graph","exp_eval","exp_cut","exp_rounded"):
+                    a,v=s.split("|")[:2];A,h,k=nums(v)[:3];return [exp_model(a,A,h,k)]
                 if op=="construct_exp":
                     k,y0,y1=nums(s);A=y0-k;return [exp_model((y1-k)/A,A,0,k)]
                 if op=="log_identity":
@@ -1410,7 +1410,7 @@ class ExactStimulusAudit(unittest.TestCase):
                     return [("exponential-equation",frozenset(((base(a),m,n),(base(b),u,w))))]
                 if op=="exp_level":
                     a,v=s.split("|");return [("exponential-level",a if a=="e" else Q(a),nums(v))]
-                if op in ("model","recover","discrete_model","discrete_recover"):
+                if op in ("model","recover","discrete_model","discrete_recover","recover_rounded"):
                     v=s.split("|");discrete=op.startswith("discrete")
                     ds=("finite",frozenset(nums(v[1]))) if discrete else ("interval",parse(v[1]))
                     return [("growth-model",nums(v[0]),ds)]
@@ -1473,7 +1473,7 @@ class ExactStimulusAudit(unittest.TestCase):
                         active[(mod,k)].append(i)
                         if i["stage"] in ("A","B"):expose(mod,k,i["id"])
         self.assertFalse(uncovered,uncovered)
-        self.assertEqual({"M8":78,"M9":80},dict(compared))
+        self.assertEqual({"M8":78,"M9":84},dict(compared))
         old,new="m8-f59-c2-1","m8-f59-c2-6"
         self.assertEqual(keys(8,by_id[old]),keys(8,by_id["m8-f57-c2-3"]))
         nk=keys(8,by_id[new])[0]

@@ -3090,6 +3090,182 @@
         "1/3,3,1,-2,-4"
       ],
       "feedback": "h=−2, B=1, k=−4 y A=3 porque los argumentos en esos puntos son 1 y 1/3. No se incluye x=−2."
+    },
+    {
+      "id": "m9-f61-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "exp_rounded",
+      "stimulus": "e|2,1,-3,2|3",
+      "expression": "f(x)=2e^(x−1)−3. Evalúa f(2).",
+      "prompt": "Escribe el exponente x−h como racional y luego el valor redondeado a 3 decimales.",
+      "choices": [
+        "Calcula el exponente, aplica escala y traslación, y redondea al final.",
+        "Resta 3 del exponente.",
+        "Redondea e antes de multiplicar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1",
+        "2.437"
+      ],
+      "feedback": "Calcula el exponente, aplica escala y traslación, y redondea al final.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f61-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "exp_rounded",
+      "stimulus": "3|-2,0,7,1/2|4",
+      "expression": "f(x)=7−2·3^x. Evalúa f(1/2).",
+      "prompt": "Escribe el exponente x−h como racional y luego el valor redondeado a 4 decimales.",
+      "choices": [
+        "La escala negativa multiplica la potencia antes de sumar 7.",
+        "La base es −3.",
+        "La raíz de 3 es exactamente 1,7."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/2",
+        "3.5359"
+      ],
+      "feedback": "La escala negativa multiplica la potencia antes de sumar 7.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f62-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "log_rounded",
+      "stimulus": "5|13|3",
+      "expression": "Determina log_5(13) en forma exacta y aproximada.",
+      "prompt": "Escribe la forma exacta: n|d significa ln(n)/ln(d); para ln usa ln(argumento). Luego redondea a 3 decimales.",
+      "choices": [
+        "El exponente satisface 5^x=13; ln(13)/ln(5) es exacto.",
+        "El logaritmo es 13/5.",
+        "Invierte numerador y denominador."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "13|5",
+        "1.594"
+      ],
+      "feedback": "El exponente satisface 5^x=13; ln(13)/ln(5) es exacto.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f62-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "log_rounded",
+      "stimulus": "e|3/7|4",
+      "expression": "Determina ln(3/7) en forma exacta y aproximada.",
+      "prompt": "Escribe la forma exacta: n|d significa ln(n)/ln(d); para ln usa ln(argumento). Luego redondea a 4 decimales.",
+      "choices": [
+        "Un argumento entre cero y uno tiene logaritmo natural negativo.",
+        "Todo argumento positivo tiene logaritmo positivo.",
+        "Sustituye ln(3/7) por 3/7."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "ln(3/7)",
+        "-0.8473"
+      ],
+      "feedback": "Un argumento entre cero y uno tiene logaritmo natural negativo.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f64-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "log_rounded",
+      "stimulus": "7|20|2",
+      "expression": "Usa cambio de base natural para calcular log_7(20).",
+      "prompt": "Escribe la forma exacta: n|d significa ln(n)/ln(d); para ln usa ln(argumento). Luego redondea a 2 decimales.",
+      "choices": [
+        "El cambio de base conserva el exponente mediante ln(20)/ln(7).",
+        "Usa ln(7)/ln(20).",
+        "Divide 20 entre 7."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "20|7",
+        "1.54"
+      ],
+      "feedback": "El cambio de base conserva el exponente mediante ln(20)/ln(7).",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f64-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "log_rounded",
+      "stimulus": "1/5|11|3",
+      "expression": "Usa cambio de base natural para calcular log_(1/5)(11).",
+      "prompt": "Escribe la forma exacta: n|d significa ln(n)/ln(d); para ln usa ln(argumento). Luego redondea a 3 decimales.",
+      "choices": [
+        "ln(1/5) es negativo; el exponente también.",
+        "ln(1/5) es positivo.",
+        "Cambiar la base por 5 conserva el signo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11|1/5",
+        "-1.490"
+      ],
+      "feedback": "ln(1/5) es negativo; el exponente también.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f67-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "recover_rounded",
+      "stimulus": "60,3,2|[0,6]|140|h,g|3",
+      "expression": "Un cultivo tiene masa M(t)=60·3^(t/2) g, con 0≤t≤6 h. ¿Cuándo alcanza 140 g?",
+      "prompt": "Escribe parámetros A,b,T|dominio|unidad de tiempo|unidad de masa. Luego escribe el tiempo redondeado a 3 decimales, o fuera si no pertenece al dominio.",
+      "choices": [
+        "Despeja el tiempo con logaritmos, comprueba el horizonte y redondea.",
+        "El tiempo es 140/60 horas.",
+        "Ignora el horizonte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "60,3,2|[0,6]|h|g",
+        "1.542"
+      ],
+      "feedback": "Despeja el tiempo con logaritmos, comprueba el horizonte y redondea.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f67-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "recover_rounded",
+      "stimulus": "90,1/3,4|[0,3]|25|h,g|2",
+      "expression": "Una muestra tiene masa M(t)=90·(1/3)^(t/4) g, con 0≤t≤3 h. ¿Alcanza 25 g en ese horizonte?",
+      "prompt": "Escribe parámetros A,b,T|dominio|unidad de tiempo|unidad de masa. Luego escribe el tiempo redondeado a 2 decimales, o fuera si no pertenece al dominio.",
+      "choices": [
+        "El tiempo algebraico supera 3 horas; la meta queda fuera de la imagen del dominio.",
+        "Toda solución algebraica es admisible.",
+        "El factor 1/3 describe crecimiento."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "90,1/3,4|[0,3]|h|g",
+        "fuera"
+      ],
+      "feedback": "El tiempo algebraico supera 3 horas; la meta queda fuera de la imagen del dominio.",
+      "coverage_only": true
     }
   ]
 }
