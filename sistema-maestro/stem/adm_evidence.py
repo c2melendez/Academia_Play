@@ -21,7 +21,7 @@ SCOPE="MAT-ARIT-01"
 IDENTITY="d85040f0457a6411b3e1e9e44b42ed78d11ad4b6"
 WORKFLOWS={PLAY:419377167,SIM:420101178}
 JOBS={PLAY:("verificar",("STEM-05 - conservar cola incremental por ID y hash","STEM PHUMA Pair - exportar huellas MAT-ARIT-01","Conservar índice PHUMA Pair sin claves")),SIM:("validate",("Measure PHUMA pair baseline without granting semantic PASS",))}
-FILES={PLAY:{"phuma-rdg-incremental-work-queue":["qa-rdg-work-queue.json"],"phuma-pair-operations-index":["phuma-pair-operations-index.json"]},SIM:{"m0-verification":["phuma-certification-continuity.json","phuma-pair-operations-index.json"]}}
+FILES={PLAY:{"phuma-rdg-incremental-work-queue":["qa-rdg-work-queue.json"],"phuma-pair-operations-index":["phuma-pair-operations-index.json"]},SIM:{"m0-verification":["phuma-certification-continuity.json","phuma-pair-operations-index.json","phuma-pair-baseline.json"]}}
 SHA=re.compile(r"[0-9a-f]{40}")
 HEX=re.compile(r"[0-9a-f]{64}")
 MAX_BYTES=24*1024*1024
@@ -32,8 +32,10 @@ def need(ok,message):
 def hash_json(x):
     return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
 
+SCI_REPOS=("c2melendez/precision-lab-lite","c2melendez/precision-lab-plus")
+
 def get_bytes(repo,path):
-    need(repo in WORKFLOWS,"unknown repository")
+    need(repo in WORKFLOWS or repo in SCI_REPOS or repo=="c2melendez/Academia_Play","unknown repository")
     request=urllib.request.Request("https://api.github.com/repos/"+repo+("/"+path if path else ""),headers={"Accept":"application/vnd.github+json","User-Agent":"stem-adm-observer","X-GitHub-Api-Version":"2022-11-28"})
     token=os.environ.get("GITHUB_TOKEN")
     if token:
@@ -76,6 +78,203 @@ def identity_index(data,repo,sha):
         need(all(isinstance(r.get(k),str) and HEX.fullmatch(r[k]) for k in ("prompt_sha256","stimulus_sha256")),"invalid identity hash")
     return {i:{k:r[k] for k in ("id","prompt_sha256","stimulus_sha256")} for i,r in records.items()}
 
+
+def play_macro(queue,accepted,checkout=None):
+    """Project current producer coverage; a legacy local observation is only a lower bound."""
+    raw=queue.get("macro")
+    if raw is None:
+        return {"status":"UNKNOWN","denominator":40500,"certified":None,
+                "confirmed_minimum":len(accepted),"percentage":None,
+                "remaining":None,"remaining_upper_bound":40500-len(accepted),
+                "reason":"macro producer not available; MAT-ARIT-01 only"}
+    need(raw.get("schema")==1 and raw.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+         and raw.get("denominator")==40500 and raw.get("subtopic_target")==90,"invalid macro producer contract")
+    scopes=set();blocks=set();minimum=0;observed=0;technical_positions=0
+    quotas={"principiante":30,"intermedio":50,"avanzado":70}
+    expected={(mode,level) for mode in ("clasificar","quiz","construir") for level in quotas}
+    fronts={};ids=set()
+    for f in queue["fronts"]:
+        block=f["block_id"];need(block not in fronts,"duplicate macro producer front")
+        rows=unique(f["entries"]);need(not ids.intersection(rows),"duplicate macro producer ID");ids.update(rows)
+        valid=[]
+        for item in rows.values():
+            need(item["queue"] in ("EVIDENCIA_VIGENTE","REVALIDACION","REVISION_SEMANTICA"),"unknown macro queue state")
+            if item["queue"]=="EVIDENCIA_VIGENTE":
+                need(isinstance(item["content_sha256"],str) and HEX.fullmatch(item["content_sha256"])
+                     and item["content_sha256"]==item["live_content_sha256"] and item["reasons"]==[] and item["ledger"],
+                     "invalid macro current evidence")
+                valid.append(item["id"])
+        need(f["counts"]["selected"]==len(rows) and f["counts"]["reusable"]==len(valid)
+             and f["counts"]["new_pass"]==0,"macro producer count mismatch")
+        fronts[block]=(len(rows),len(valid))
+    need(isinstance(raw.get("subtopics"),list) and len(raw["subtopics"])==90,"macro inventory not 90 subtopics")
+    for s in raw["subtopics"]:
+        scope=tuple(s.get(k) for k in ("area","topic","subtopic"))
+        need(all(isinstance(k,str) and k.strip() for k in scope) and scope not in scopes
+             and s.get("target")==450,"invalid or duplicate macro scope")
+        scopes.add(scope);block=s.get("block_id")
+        if block is not None:
+            need(isinstance(block,str) and block not in blocks,"duplicate macro scope block");blocks.add(block)
+        cells=set();confirmed=0;selected=0;complete=True
+        need(isinstance(s["cells"],list),"invalid macro cells")
+        for cell in s["cells"]:
+            key=(cell["mode"],cell["level"]);need(key in expected and key not in cells,"invalid or duplicate macro cell")
+            cells.add(key);target=quotas[key[1]];n=cell["confirmed_minimum"];count=cell["selected"]
+            need(cell["target"]==target and type(n) is int and type(count) is int and 0<=n<=count<=target
+                 and type(cell["technical_records"]) is int and cell["technical_records"]>=count,"invalid macro cell count")
+            technical_positions+=cell["technical_records"]
+            seen=cell["status"]=="OBSERVED"
+            need(cell["status"] in ("OBSERVED","UNKNOWN") and (not seen or count==target),"invalid macro cell status")
+            complete=complete and seen;confirmed+=n;selected+=count
+        need(cells==expected and s["confirmed_minimum"]==confirmed,"macro stratum count mismatch")
+        need(s["status"]==("OBSERVED" if complete else "UNKNOWN")
+             and s["certified"]==(confirmed if complete else None),"macro subtopic status mismatch")
+        if block in fronts:
+            total,current=fronts[block]
+            need(selected<=total and confirmed==current and s["phase"]=="P2" and s["rdg_status"]=="RDG_READY","macro front evidence mismatch")
+            if complete:need(selected==total,"macro complete cohort mismatch")
+        else:
+            need(selected==confirmed==0 and not complete,"macro acceptance outside indexed front")
+        minimum+=confirmed;observed+=int(complete)
+    need(set(fronts)<=blocks and fronts.get(SCOPE,(0,-1))[1]==len(accepted),"macro local projection mismatch")
+    known=observed==90
+    need(raw["confirmed_minimum"]==minimum and raw["subtopics_observed"]==observed
+         and raw["status"]==("OBSERVED" if known else "UNKNOWN")
+         and raw["certified"]==(minimum if known else None)
+         and raw["remaining"]==(40500-minimum if known else None)
+         and raw["remaining_upper_bound"]==40500-minimum,"macro aggregate mismatch")
+    # The current producer supplies global ownership metadata from its native
+    # inventory. Check arithmetic and bind it to the observed checkout; this
+    # is not an independent reconstruction of all native IDs.
+    inventory_fields={"checkout","inventory_positions","unique_inventory_ids","shared_inventory_ids"}
+    present=inventory_fields.intersection(raw)
+    technical={"status":"UNKNOWN","reason":"legacy macro without global inventory receipt"}
+    if present:
+        need(present==inventory_fields and isinstance(checkout,str) and SHA.fullmatch(checkout)
+             and raw["checkout"]==checkout,"macro inventory checkout/receipt mismatch")
+        positions,distinct,shared=(raw[k] for k in ("inventory_positions","unique_inventory_ids","shared_inventory_ids"))
+        need(all(type(n) is int and n>=0 for n in (positions,distinct,shared))
+             and positions==technical_positions and shared<=distinct<=positions
+             and shared<=positions-distinct<=809*shared
+             and minimum<=distinct-shared,"macro global inventory counts disagree")
+        technical={"status":"PRODUCER_COUNTS_RECONCILED","checkout":checkout,
+                   "inventory_positions":positions,"unique_inventory_ids":distinct,
+                   "shared_inventory_ids":shared,"duplicate_positions":positions-distinct,
+                   "independent_id_ownership_verified":False}
+    for field,expected_value in (("minimum_percentage",minimum/40500*100),
+                                 ("percentage",minimum/40500*100 if known else None)):
+        if field in raw:
+            value=raw[field]
+            need((expected_value is None and value is None) or
+                 (expected_value is not None and type(value) in (int,float)
+                  and abs(value-expected_value)<1e-9),"macro percentage mismatch")
+    # Return only the reconciled producer summary and safe stratification, not any keys.
+    return {"status":"OBSERVED" if known else "UNKNOWN","denominator":40500,
+            "technical_inventory":technical,"minimum_percentage":minimum/40500*100,
+            "certified":minimum if known else None,"confirmed_minimum":minimum,
+            "percentage":minimum/40500*100 if known else None,
+            "remaining":40500-minimum if known else None,"remaining_upper_bound":40500-minimum,
+            "subtopics_observed":observed,
+            "subtopics":[{k:s[k] for k in ("area","topic","subtopic","block_id","phase","rdg_status","target","status","confirmed_minimum","certified")}
+                         | {"cells":[{k:c[k] for k in ("mode","level","target","technical_records","selected","confirmed_minimum","status")} for c in s["cells"]]}
+                         for s in raw["subtopics"]],
+            "reason":"Observation only; C09, teacher, empirical and publication closure separate."}
+
+def sim_macro(queue,all_rows,baseline,checkout):
+    """Reconcile native strata and candidate capacity; no independent exam replay."""
+    base={"status":"UNKNOWN","denominator":None,"inventory_observed":len(all_rows),
+          "certified_in_observed_inventory":0,"review_in_observed_inventory":len(all_rows),
+          "reason":"No approved total bank size; observed legacy inventory is not the goal."}
+    raw=queue.get("macro")
+    if raw is None:
+        return base | {"native_macro_status":"UNKNOWN","candidate_capacity":None}
+    need(raw.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+         and all(k in raw and raw[k] is None for k in ("approved_bank_target","global_completion","remaining_to_target"))
+         and raw.get("official_form")=={"questions":120,"minutes":170},"unsupported Sim macro contract")
+    need(baseline.get("schema")==1 and baseline.get("checkout")==checkout
+         and baseline.get("status")=="BASELINE_REVIEW" and baseline.get("certificationTransfer") is False
+         and type(baseline.get("semanticPass")) is int and baseline["semanticPass"]==0
+         and baseline.get("records")==len(all_rows) and baseline.get("duplicateIds")==[],
+         "Sim baseline identity/authority mismatch")
+    need(all(type(raw.get(k)) is int and raw[k]==v for k,v in
+             (("inventory",len(all_rows)),("review",len(all_rows)),("semantic_pass",0))),
+         "Sim macro totals mismatch")
+    keys=("area","topic","subtopic","level")
+    signals={"collision_ids":"STIMULUS_COLLISION","structural_ids":"STRUCTURAL_REVIEW",
+             "cosmetic_ids":"COSMETIC_REFRAME"}
+    strata={};unmapped=0
+    for item in all_rows.values():
+        scope=tuple(item.get(k) for k in keys)
+        need(all(k is None or isinstance(k,str) for k in scope),"invalid Sim scope")
+        unmapped+=int(any(not isinstance(k,str) or not k.strip() for k in scope))
+        reasons=item.get("reasons")
+        need(isinstance(reasons,list) and all(isinstance(r,str) for r in reasons),"invalid Sim reason list")
+        row=strata.setdefault(scope,dict(zip(keys,scope)) |
+            {"inventory":0,"review":0,"semantic_pass":0,"collision_ids":0,
+             "structural_ids":0,"cosmetic_ids":0,"numeric_reuse":0})
+        row["inventory"]+=1;row["review"]+=1
+        for k,signal in signals.items():row[k]+=int(signal in reasons)
+        row["numeric_reuse"]+=int(item["technical_check"]=="REUSE_VERIFIED_CHECK")
+    need(type(raw.get("unmapped_ids")) is int and raw["unmapped_ids"]==unmapped,
+         "Sim macro unmapped mismatch")
+    native=raw["strata"];need(isinstance(native,list) and len(native)==len(strata),"Sim strata count mismatch")
+    seen=set()
+    for row in native:
+        scope=tuple(row[k] for k in keys)
+        need(scope in strata and scope not in seen and row==strata[scope]
+             and all(type(row[k]) is int for k in row if k not in keys),"Sim stratum mismatch")
+        seen.add(scope)
+    need(seen==set(strata),"Sim strata incomplete")
+    def groups(field,signal):
+        source=baseline[field];need(isinstance(source,list),"invalid Sim identity groups")
+        members=set()
+        for group in source:
+            ids=group["ids"]
+            need(isinstance(ids,list) and len(ids)>=2 and all(isinstance(i,str) for i in ids)
+                 and len(set(ids))==len(ids) and set(ids)<=set(all_rows)
+                 and not members.intersection(ids),"invalid or overlapping Sim identity group")
+            members.update(ids)
+        need(members=={i for i,r in all_rows.items() if signal in r["reasons"]},"Sim identity reason mismatch")
+        return len(source),len(members)
+    collisions,collision_ids=groups("stimulusCollisions","STIMULUS_COLLISION")
+    structural,structural_ids=groups("structuralReview","STRUCTURAL_REVIEW")
+    distinct=baseline["distinctStimuli"]
+    need(type(distinct) is int and distinct==len(all_rows)-collision_ids+collisions,
+         "Sim distinct stimulus count mismatch")
+    counts=queue["counts"]
+    need(counts.get("collision_ids")==collision_ids and counts.get("structural_ids")==structural_ids
+         and counts.get("reuse_checks")==sum(r["numeric_reuse"] for r in strata.values()),
+         "Sim diagnostic totals mismatch")
+    capacity=raw["candidate_capacity"]
+    quotas={"espanol":30,"matematicas":30,"naturales":20,"sociales":20,"blandas":20}
+    levels={"basico","intermedio","avanzado"}
+    need(isinstance(capacity,list) and capacity==baseline["capacity"] and len(capacity)==len(levels),
+         "Sim native capacity mismatch")
+    seen=set();safe=[]
+    for row in capacity:
+        level=row["level"];forms=row["forms"];n=row["distinctQuestions"];block=row["block"]
+        need(level in levels and level not in seen and type(forms) is int and 0<=forms<=20
+             and type(n) is int and n==120*forms and n<=distinct,"invalid Sim capacity record")
+        seen.add(level)
+        for area,quota in quotas.items():
+            need(forms*quota<=sum(r["inventory"] for r in strata.values() if r["area"]==area and r["level"]==level),
+                 "Sim candidate capacity exceeds available area")
+        need((forms==20 and block is None) or
+             (forms<20 and isinstance(block,dict) and block.get("area") in set(quotas)|{"historial"}
+              and isinstance(block.get("reason"),str) and bool(block["reason"].strip())),
+             "Sim capacity stop reason missing")
+        safe.append({"level":level,"forms":forms,"distinctQuestions":n,
+                     "block":None if block is None else {"area":block["area"],"reason":block["reason"]}})
+    return base | {"native_macro_status":"PRODUCER_STRATA_RECONCILED",
+            "strata_count":len(strata),"unmapped_ids":unmapped,
+            "distinct_stimuli":distinct,"stimulus_collision_groups":collisions,
+            "collision_ids":collision_ids,"structural_review_groups":structural,"structural_ids":structural_ids,
+            "numeric_reuse":sum(r["numeric_reuse"] for r in strata.values()),
+            "candidate_capacity":safe,"official_form":{"questions":120,"minutes":170},
+            "capacity_authority":"SEEDED_NATIVE_CANDIDATE_NOT_CERTIFIED_NOT_MAXIMUM",
+            "independent_exam_replay_verified":False,"cross_level_originality_verified":False}
+
+
 def project(repo,sha,files,provenance):
     identity=identity_index(files["phuma-pair-operations-index.json"],repo,sha)
     if repo==PLAY:
@@ -94,6 +293,7 @@ def project(repo,sha,files,provenance):
                 accepted.append(i)
         need(c["reusable"]==len(accepted) and c["registered_pass"]>=len(accepted) and c["review"]+c["revalidation"]+c["reusable"]==len(rows),"Play count mismatch")
         extra={"registered_pass":c["registered_pass"],"revalidation":c["revalidation"],"review":c["review"]}
+        macro=play_macro(queue,accepted,sha)
     else:
         queue=files["phuma-certification-continuity.json"]
         need(queue.get("checkout")==sha and queue.get("schema")==1 and queue.get("semanticPromotionAuthorized") is False,"Sim queue checkout/schema mismatch")
@@ -103,10 +303,43 @@ def project(repo,sha,files,provenance):
         need(set(rows)==set(identity),"Sim identity/queue cohort mismatch")
         accepted=[]
         extra={"registered_pass":0,"review":len(rows),"numeric_checks_reusable":sum(r["technical_check"]=="REUSE_VERIFIED_CHECK" for r in rows.values()),"numeric_checks_not_semantic":True}
+        macro=sim_macro(queue,all_rows,files["phuma-pair-baseline.json"],sha)
     return {"repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC","checkout":sha,
             "cohort_sha256":hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":repo,"ids":sorted(rows)}),
             "denominator":len(rows),"accepted_ids":sorted(accepted),"counts":extra,
-            "identity_revision":IDENTITY,"identity":list(identity.values()),"provenance":provenance}
+            "identity_revision":IDENTITY,"identity":list(identity.values()),"provenance":provenance,"macro":macro}
+
+def ci_step_profile(job, checkout, run_id):
+    """Advisory timing of the authenticated producer job, never agent active time."""
+    base={"authority":"CI_TIME_OBSERVATION_ONLY","checkout":checkout,"run_id":run_id,
+          "job_id":job["id"],"job_name":job["name"],"active_hours":None,
+          "status":"UNKNOWN","job_seconds":None,"measured_step_seconds":None,
+          "unattributed_seconds":None,"steps":[]}
+    try:
+        start,end=when(job["started_at"]),when(job["completed_at"])
+        need(start<=end,"invalid job time")
+        intervals=[];numbers=set()
+        for step in job["steps"]:
+            if step.get("conclusion")=="skipped" and not step.get("started_at") and not step.get("completed_at"):
+                continue
+            n=step["number"]
+            need(type(n) is int and n>0 and n not in numbers,"invalid step number")
+            numbers.add(n)
+            a,b=when(step["started_at"]),when(step["completed_at"])
+            need(start<=a<=b<=end,"invalid step time")
+            need(isinstance(step["name"],str) and bool(step["name"].strip()),"invalid step name")
+            intervals.append((a,b,n,step["name"],step.get("conclusion")))
+        intervals.sort()
+        need(bool(intervals) and all(a[1]<=b[0] for a,b in zip(intervals,intervals[1:])),"missing/overlapping step times")
+        seconds=(end-start).total_seconds()
+        steps=[{"number":n,"name":name,"seconds":(b-a).total_seconds(),"conclusion":conclusion}
+               for a,b,n,name,conclusion in intervals]
+        measured=sum(s["seconds"] for s in steps)
+        return base | {"status":"OBSERVED_PRODUCER_JOB","job_seconds":seconds,
+                       "measured_step_seconds":measured,"unattributed_seconds":seconds-measured,
+                       "steps":steps,"longest_steps":sorted(steps,key=lambda s:(-s["seconds"],s["number"]))[:10]}
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        return base | {"reason":"Missing or inconsistent provider timestamps; not zero duration."}
 
 def observe_member(repo,get=get_json,fetch=get_bytes):
     # Resolve current main through provider, not a cached event SHA.
@@ -142,7 +375,9 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted))
         artifacts.append({"id":artifact_id,"name":artifact_name,"digest":a["digest"]})
     need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during observation")
-    return project(repo,sha,merged,{"run_id":run_id,"attempt":attempt,"job_id":job["id"],"artifacts":artifacts,"event":"push"})
+    row=project(repo,sha,merged,{"run_id":run_id,"attempt":attempt,"job_id":job["id"],"artifacts":artifacts,"event":"push"})
+    row["ci_profile"]=ci_step_profile(job,sha,run_id)
+    return row
 
 def screen(a,b):
     need(a["identity_revision"]==b["identity_revision"],"identity revisions differ")
@@ -155,13 +390,26 @@ def screen(a,b):
     return {"status":"EXACT_SCREEN_ONLY","matches":result,"semantic_originality_verified":False,"limitations":"Play game models only, not RDG or exam; Sim legacy bank; no structural or semantic clearance"}
 
 def capture(observe=observe_member):
-    members={};errors={}
-    for repo in (PLAY,SIM):
-        try: members[repo]=observe(repo)
-        except Exception as exc:
-            errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
+    # Independent read-only member observations; no shared ledger writers.
+    from concurrent.futures import ThreadPoolExecutor
+    from time import monotonic
+    def observe_timed(repo):
+        start=monotonic()
+        return dict(observe(repo)), round(monotonic()-start, 6)
+    members={};errors={};ci_profiles={};observation_seconds={}
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures={repo:executor.submit(observe_timed,repo) for repo in (PLAY,SIM)}
+        for repo in (PLAY,SIM):
+            try:
+                row,seconds=futures[repo].result()
+                observation_seconds[repo]=seconds
+                # Timing remains outside immutable ledger projections and cannot change pace history.
+                if "ci_profile" in row: ci_profiles[repo]=row.pop("ci_profile")
+                members[repo]=row
+            except Exception as exc:
+                errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
     if len(members)==2 and any(members[r]["repository"]!=r for r in members): raise ValueError("member identity mismatch")
-    return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,
+    return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,"observation_seconds":observation_seconds,
             "pair_screen":screen(members[PLAY],members[SIM]) if len(members)==2 else None}
 
 def checked_projection(repo,row):
@@ -232,11 +480,94 @@ def history_windows(captures):
         chains={repo:chains.get(repo,[])+[row] for repo,row in rows.items()}
     return [w for repo in WORKFLOWS for w in chains.get(repo,[])]
 
+COORDINATOR="c2melendez/Academia_Play"
+COORDINATOR_WORKFLOW=425123083
+
+def prior_captures(get=get_json,fetch=get_bytes,limit=7):
+    """Read only bounded, authenticated prior coordinator push artifacts.
+    A missing/expired artifact breaks history rather than inventing a window.
+    """
+    need(type(limit) is int and 1<=limit<=7,"invalid history limit")
+    data=get(COORDINATOR,"actions/runs?"+urlencode({"branch":"main","event":"push","per_page":30}))
+    runs=[r for r in data["workflow_runs"] if r.get("workflow_id")==COORDINATOR_WORKFLOW and r.get("head_branch")=="main" and r.get("event")=="push" and (r.get("repository") or {}).get("full_name")==COORDINATOR and r.get("status")=="completed"]
+    runs=sorted(runs,key=lambda r:(r["created_at"],r["id"]),reverse=True)[:limit]
+    repo_id=get(COORDINATOR,"")["id"]
+    captures=[]; errors=[]
+    for run in runs:
+        try:
+            need(run.get("conclusion")=="success" and run.get("run_attempt")==1,"coordinator run not eligible")
+            run_id=run["id"]; sha=run["head_sha"]
+            need(type(run_id) is int and run_id>0 and isinstance(sha,str) and SHA.fullmatch(sha),"invalid history checkout")
+            data=get(COORDINATOR,f"actions/runs/{run_id}/artifacts?"+urlencode({"name":"stem-adm-observation","per_page":100}))
+            need(data["total_count"]==len(data["artifacts"])==1,"missing history artifact")
+            a=data["artifacts"][0]; w=a["workflow_run"]
+            need(a["name"]=="stem-adm-observation" and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha and w.get("repository_id")==repo_id,"history provenance mismatch")
+            aid=a["id"]; need(type(aid) is int and aid>0,"invalid history artifact ID")
+            capture=read_archive(fetch(COORDINATOR,f"actions/artifacts/{aid}/zip"),a["digest"],["stem-adm-observation.json"])["stem-adm-observation.json"]
+            observed=checked_capture(capture)
+            need(when(run["created_at"])<=observed<=when(run["updated_at"]),"capture outside producer run")
+            captures.append(capture)
+        except Exception as exc:
+            errors.append({"run_id":run.get("id"),"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "provider or artifact unavailable"})
+            break
+    return list(reversed(captures)),errors
+
+def distinct_publication_windows(captures):
+    """Distinct observed producer checkouts, not agent execution time.
+    Identical SHA observations cannot fabricate additional productivity windows.
+    """
+    chains={repo:[] for repo in WORKFLOWS}
+    previous_time=None
+    for snapshot in captures:
+        now=checked_capture(snapshot)
+        need(previous_time is None or previous_time<now,"capture times must strictly increase")
+        previous_time=now
+        for repo in WORKFLOWS:
+            if repo not in snapshot["members"]:
+                chains[repo]=[]
+                continue
+            chain=chains[repo]
+            current=snapshot["members"][repo]
+            if chain:
+                prior=chain[-1]["members"][repo]
+                if prior["cohort_sha256"]!=current["cohort_sha256"] or prior["denominator"]!=current["denominator"]:
+                    chain=[]
+                elif prior["checkout"]==current["checkout"]:
+                    # Compare stable ledger/identity only: observer versions
+                    # can add diagnostic fields without changing the producer.
+                    for key in ("accepted_ids","identity","cohort_sha256","denominator","provenance"):
+                        need(prior[key]==current[key],"contradictory unchanged producer")
+                    continue
+            chain.append(snapshot)
+            chains[repo]=chain
+    result=[]
+    for repo,chain in chains.items():
+        for before,after in zip(chain,chain[1:]):
+            result.extend(w for w in windows(before,after) if w["repository"]==repo)
+    return result
+
+def automatic_pace(result,get=get_json,fetch=get_bytes):
+    try:
+        earlier,errors=prior_captures(get,fetch)
+        data=distinct_publication_windows(earlier+[result])
+        report=summarize({"windows":data})
+        report["history_errors"]=errors
+        report["authenticated_prior_captures"]=len(earlier)
+        report["distinct_publication_windows"]={repo:sum(w["repository"]==repo for w in data) for repo in WORKFLOWS}
+        report["measurement_limit"]="Observed publication windows only; not active academic time or causal proof. Same checkout never counts as a new window."
+        return report
+    except Exception as exc:
+        return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE","decision":"MEASURE","members":[],"pairs":[],"reason":str(exc) if isinstance(exc,ValueError) else "history unavailable","measurement_limit":"No authenticated comparable history; active time UNKNOWN."}
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--previous",type=Path,action="append",help="Independently verified capture; repeat in chronological order for comparable execution windows")
+    parser.add_argument("--history",action="store_true",help="Authenticate bounded prior coordinator observations and compare distinct producer checkouts")
     args=parser.parse_args()
+    need(not (args.history and args.previous),"select one history source")
     result=capture()
+    if args.history:
+        result["pace"]=automatic_pace(result)
     if args.previous:
         captures=[json.loads(path.read_text(encoding="utf-8")) for path in args.previous]+[result]
         data=history_windows(captures)

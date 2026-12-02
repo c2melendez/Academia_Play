@@ -7,7 +7,7 @@ import unittest
 import zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows,history_windows
+from adm_evidence import PLAY,SIM,SCOPE,IDENTITY,WORKFLOWS,JOBS,FILES,project,screen,read_archive,observe_member,capture,windows,history_windows,play_macro,sim_macro,ci_step_profile
 from pace import summarize
 
 SHA="1"*40
@@ -23,7 +23,7 @@ def payload(repo):
         return {"phuma-pair-operations-index.json":identity(repo,ids),
                 "qa-rdg-work-queue.json":{"fronts":[{"block_id":SCOPE,"entries":entries,"counts":{"selected":450,"registered_pass":1,"new_pass":0,"reusable":1,"review":449,"revalidation":0}}]}}
     ids=["s0","s1"]
-    return {"phuma-pair-operations-index.json":identity(repo,ids),"phuma-certification-continuity.json":{"schema":1,"checkout":SHA,
+    return {"phuma-pair-baseline.json":{},"phuma-pair-operations-index.json":identity(repo,ids),"phuma-certification-continuity.json":{"schema":1,"checkout":SHA,
         "semanticPromotionAuthorized":False,"counts":{"selected":2,"semantic_pass":0},"entries":[{"id":i,"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones",
         "semantic_status":"REVIEW","technical_check":"REUSE_VERIFIED_CHECK"} for i in ids]}}
 
@@ -97,6 +97,20 @@ class AdmEvidenceTest(unittest.TestCase):
         r=capture(observe)
         self.assertEqual(set(r["members"]),{PLAY})
         self.assertIsNone(r["pair_screen"]);self.assertEqual(r["errors"][SIM]["status"],"UNKNOWN")
+    def test_concurrent_observation_preserves_sibling_and_separate_timing(self):
+        from threading import Barrier
+        barrier=Barrier(2)
+        def observe(repo):
+            barrier.wait(timeout=5)
+            if repo==SIM:raise ValueError("member blocked")
+            return project(repo,SHA,payload(repo),{})
+        result=capture(observe)
+        self.assertEqual(set(result["members"]),{PLAY})
+        self.assertEqual(result["errors"][SIM]["reason"],"member blocked")
+        self.assertGreaterEqual(result["observation_seconds"][PLAY],0)
+        self.assertNotIn("observation_seconds",result["members"][PLAY])
+        self.assertIsNone(result["pair_screen"])
+
     def calendar_capture(self,hour):
         def observe(repo):
             get,fetch=provider(repo)
@@ -104,6 +118,44 @@ class AdmEvidenceTest(unittest.TestCase):
         row=capture(observe)
         row["observed_at"]=f"2026-11-28T{hour:02d}:00:00Z"
         return row
+
+    def test_distinct_publication_windows_does_not_count_same_sha_or_bridge_missing(self):
+        from adm_evidence import distinct_publication_windows
+        a,b,c,d=[self.calendar_capture(h) for h in range(4)]
+        for n,row in enumerate((c,d),2):
+            row["members"][PLAY]["checkout"]=str(n)*40
+            row["members"][PLAY]["provenance"]["run_id"]=10+n
+        result=distinct_publication_windows([a,b,c,d])
+        self.assertEqual(len(result),2)
+        self.assertTrue(all(w["repository"]==PLAY and w["before_sha"]!=w["after_sha"] for w in result))
+        self.assertTrue(all("active_hours" not in w for w in result))
+        del c["members"][PLAY]
+        c["errors"][PLAY]={"status":"UNKNOWN"}
+        self.assertFalse(distinct_publication_windows([a,b,c,d]))
+
+    def test_automatic_pace_reads_bound_historical_artifact(self):
+        from adm_evidence import COORDINATOR, COORDINATOR_WORKFLOW, automatic_pace, prior_captures
+        old=self.calendar_capture(0);new=self.calendar_capture(1)
+        new["members"][PLAY]["checkout"]="2"*40
+        new["members"][PLAY]["provenance"]["run_id"]=11
+        new["members"][PLAY]["accepted_ids"]=["p0","p1"]
+        raw=archive({"stem-adm-observation.json":old})
+        run={"id":9,"head_sha":"3"*40,"head_branch":"main","event":"push","status":"completed","conclusion":"success","run_attempt":1,"workflow_id":COORDINATOR_WORKFLOW,"repository":{"full_name":COORDINATOR},"created_at":"2026-11-27T23:59:00Z","updated_at":"2026-11-28T00:01:00Z"}
+        artifact={"id":5,"name":"stem-adm-observation","expired":False,"digest":"sha256:"+hashlib.sha256(raw).hexdigest(),"workflow_run":{"id":9,"head_sha":"3"*40,"repository_id":99}}
+        def get(repo,path):
+            self.assertEqual(repo,COORDINATOR)
+            if path=="":return {"id":99}
+            if path.startswith("actions/runs?"):return {"workflow_runs":[run]}
+            if "/artifacts?" in path:return {"total_count":1,"artifacts":[artifact]}
+            raise AssertionError(path)
+        def fetch(repo,path):return raw
+        report=automatic_pace(new,get,fetch)
+        self.assertEqual(report["authenticated_prior_captures"],1)
+        self.assertEqual(report["distinct_publication_windows"][PLAY],1)
+        self.assertEqual(next(x for x in report["members"] if x["repository"]==PLAY)["net"],1)
+        artifact["digest"]="sha256:"+"0"*64
+        captures,errors=prior_captures(get,fetch)
+        self.assertEqual(captures,[]);self.assertEqual(len(errors),1)
 
     def test_same_checkout_calendar_stall_and_no_active_time(self):
         a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
@@ -165,5 +217,169 @@ class AdmEvidenceTest(unittest.TestCase):
         data=history_windows([a,b,c])
         self.assertEqual(sum(w["repository"]==SIM for w in data),1)
         self.assertEqual(sum(w["repository"]==PLAY for w in data),2)
+
+
+    def test_macro_legacy_is_lower_bound_not_global_zero(self):
+        row=project(PLAY,SHA,payload(PLAY),{})
+        self.assertEqual(row["macro"]["confirmed_minimum"],1)
+        self.assertIsNone(row["macro"]["certified"])
+        self.assertEqual(row["macro"]["denominator"],40500)
+        sim=project(SIM,SHA,payload(SIM),{})
+        self.assertIsNone(sim["macro"]["denominator"])
+        self.assertEqual(sim["macro"]["inventory_observed"],2)
+
+    def macro_fixture(self):
+        queue=payload(PLAY)["qa-rdg-work-queue.json"]
+        subs=[]
+        for n in range(90):
+            cells=[]
+            for mode in ("clasificar","quiz","construir"):
+                for level,target in (("principiante",30),("intermedio",50),("avanzado",70)):
+                    cells.append({"mode":mode,"level":level,"target":target,"technical_records":target,
+                                  "selected":target if n==0 else 0,"confirmed_minimum":int(n==0 and not cells),
+                                  "status":"OBSERVED" if n==0 else "UNKNOWN"})
+            subs.append({"area":"fixture","topic":"fixture","subtopic":str(n),"block_id":SCOPE if n==0 else None,
+                         "phase":"P2" if n==0 else "UNKNOWN","rdg_status":"RDG_READY" if n==0 else "UNKNOWN",
+                         "target":450,"status":"OBSERVED" if n==0 else "UNKNOWN","confirmed_minimum":int(n==0),
+                         "certified":1 if n==0 else None,"cells":cells})
+        queue["macro"]={"schema":1,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","denominator":40500,
+                        "subtopic_target":90,"subtopics_observed":1,"status":"UNKNOWN","certified":None,
+                        "confirmed_minimum":1,"remaining":None,"remaining_upper_bound":40499,"subtopics":subs}
+        return queue
+
+    def test_macro_real_shape_reconciles_local_index(self):
+        queue=self.macro_fixture()
+        result=play_macro(queue,["p0"])
+        self.assertEqual(result["confirmed_minimum"],1)
+        self.assertEqual(result["subtopics_observed"],1)
+        self.assertIsNone(result["percentage"])
+
+    def test_macro_rejects_inflation_shortened_denominator_and_unobserved_pass(self):
+        for alter in (lambda q:q["macro"].update(denominator=450),
+                      lambda q:q["macro"]["subtopics"].pop(),
+                      lambda q:q["macro"].update(confirmed_minimum=2),
+                      lambda q:q["macro"]["subtopics"][1]["cells"][0].update(confirmed_minimum=1),
+                      lambda q:q["macro"]["subtopics"][0]["cells"][0].update(confirmed_minimum=2),
+                      lambda q:q["macro"]["subtopics"][1].update(subtopic="0")):
+            queue=self.macro_fixture();alter(queue)
+            with self.subTest(alter=alter),self.assertRaises(ValueError):play_macro(queue,["p0"])
+
+    def test_macro_inventory_receipt_binds_checkout_and_deduplicates_counts(self):
+        queue=self.macro_fixture()
+        raw=queue["macro"]
+        raw.update(checkout=SHA,inventory_positions=40500,unique_inventory_ids=40498,
+                   shared_inventory_ids=1,minimum_percentage=100/40500,percentage=None)
+        result=play_macro(queue,["p0"],SHA)
+        inv=result["technical_inventory"]
+        self.assertEqual(inv["status"],"PRODUCER_COUNTS_RECONCILED")
+        self.assertEqual(inv["duplicate_positions"],2)
+        self.assertEqual(inv["unique_inventory_ids"],40498)
+        self.assertFalse(inv["independent_id_ownership_verified"])
+        self.assertEqual(result["confirmed_minimum"],1)
+        self.assertIsNone(result["certified"])
+        self.assertAlmostEqual(result["minimum_percentage"],100/40500)
+
+    def test_macro_inventory_receipt_rejects_bad_identity_counts_and_percentage(self):
+        from copy import deepcopy
+        queue=self.macro_fixture()
+        queue["macro"].update(checkout=SHA,inventory_positions=40500,unique_inventory_ids=40498,
+                              shared_inventory_ids=1,minimum_percentage=100/40500,percentage=None)
+        for patch in ({"checkout":"2"*40},{"inventory_positions":40501},
+                      {"unique_inventory_ids":40501},{"shared_inventory_ids":0},
+                      {"shared_inventory_ids":3},{"unique_inventory_ids":1,"shared_inventory_ids":1},
+                      {"shared_inventory_ids":True},{"minimum_percentage":100},{"percentage":0}):
+            altered=deepcopy(queue);altered["macro"].update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                play_macro(altered,["p0"],SHA)
+        altered=deepcopy(queue);del altered["macro"]["unique_inventory_ids"]
+        with self.assertRaises(ValueError):play_macro(altered,["p0"],SHA)
+        with self.assertRaises(ValueError):play_macro(queue,["p0"],"2"*40)
+        legacy=play_macro(self.macro_fixture(),["p0"],SHA)
+        self.assertEqual(legacy["technical_inventory"]["status"],"UNKNOWN")
+        self.assertEqual(legacy["confirmed_minimum"],1)
+
+    def sim_macro_fixture(self):
+        data=payload(SIM)
+        q=data["phuma-certification-continuity.json"]
+        for i,r in enumerate(q["entries"]):
+            r.update(level="basico",reasons=["A_H_NOT_ADJUDICATED","STIMULUS_COLLISION"])
+        q["counts"].update(collision_ids=2,structural_ids=0,reuse_checks=2)
+        capacity=[{"level":l,"forms":0,"distinctQuestions":0,
+                   "block":{"area":"espanol","reason":"cantidad bruta"}}
+                  for l in ("basico","intermedio","avanzado")]
+        data["phuma-pair-baseline.json"]={"schema":1,"checkout":SHA,"status":"BASELINE_REVIEW",
+            "certificationTransfer":False,"semanticPass":0,"records":2,"duplicateIds":[],
+            "stimulusCollisions":[{"key":"DO_NOT_EXPORT","ids":["s0","s1"]}],
+            "structuralReview":[],"distinctStimuli":1,"capacity":capacity}
+        q["macro"]={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","approved_bank_target":None,
+            "global_completion":None,"remaining_to_target":None,"inventory":2,"review":2,"semantic_pass":0,
+            "official_form":{"questions":120,"minutes":170},"candidate_capacity":capacity,
+            "unmapped_ids":0,"strata":[{"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones",
+            "level":"basico","inventory":2,"review":2,"semantic_pass":0,"collision_ids":2,
+            "structural_ids":0,"cosmetic_ids":0,"numeric_reuse":2}]}
+        return data
+
+    def test_sim_macro_reconciles_native_strata_without_exporting_keys(self):
+        row=project(SIM,SHA,self.sim_macro_fixture(),{})
+        m=row["macro"]
+        self.assertEqual(m["native_macro_status"],"PRODUCER_STRATA_RECONCILED")
+        self.assertEqual((m["strata_count"],m["distinct_stimuli"],m["collision_ids"]),(1,1,2))
+        self.assertEqual(m["candidate_capacity"][0]["forms"],0)
+        self.assertNotIn("DO_NOT_EXPORT",json.dumps(row))
+        self.assertFalse(m["independent_exam_replay_verified"])
+        self.assertFalse(m["cross_level_originality_verified"])
+        self.assertIsNone(m["denominator"])
+
+    def test_sim_macro_rejects_drift_counts_and_capacity_inflation(self):
+        from copy import deepcopy
+        for alter in (
+            lambda q,b:q["macro"].update(approved_bank_target=2),
+            lambda q,b:q["macro"]["strata"][0].update(inventory=3),
+            lambda q,b:q["macro"]["strata"][0].update(semantic_pass=1),
+            lambda q,b:q["macro"]["strata"].append(deepcopy(q["macro"]["strata"][0])),
+            lambda q,b:b.update(checkout="2"*40),
+            lambda q,b:b.update(distinctStimuli=2),
+            lambda q,b:b["stimulusCollisions"][0].update(ids=["s0","outside"]),
+            lambda q,b:q["macro"]["candidate_capacity"][0].update(forms=1,distinctQuestions=120),
+            lambda q,b:q["macro"]["candidate_capacity"][0].update(block=None),
+            lambda q,b:q["macro"]["candidate_capacity"][0].update(level="intermedio"),
+        ):
+            data=self.sim_macro_fixture();q=data["phuma-certification-continuity.json"];b=data["phuma-pair-baseline.json"]
+            alter(q,b)
+            with self.subTest(alter=alter),self.assertRaises(ValueError):project(SIM,SHA,data,{})
+        # A current native receipt cannot be replaced by an unrelated baseline.
+        data=self.sim_macro_fixture();data["phuma-pair-baseline.json"]={}
+        with self.assertRaises(ValueError):project(SIM,SHA,data,{})
+        self.assertIsNone(project(SIM,SHA,payload(SIM),{})["macro"]["candidate_capacity"])
+
+
+    def test_ci_stage_profile_measures_only_producer_job_not_active_time(self):
+        job={"id":20,"name":"validate","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:05:00Z",
+             "steps":[{"number":1,"name":"compile","started_at":"2026-12-01T01:00:10Z","completed_at":"2026-12-01T01:01:00Z","conclusion":"success"},
+                      {"number":2,"name":"audit","started_at":"2026-12-01T01:01:10Z","completed_at":"2026-12-01T01:04:00Z","conclusion":"success"},
+                      {"number":3,"name":"not needed","conclusion":"skipped"}]}
+        r=ci_step_profile(job,SHA,10)
+        self.assertEqual(r["status"],"OBSERVED_PRODUCER_JOB")
+        self.assertEqual((r["job_seconds"],r["measured_step_seconds"],r["unattributed_seconds"]),(300,220,80))
+        self.assertEqual(r["longest_steps"][0]["name"],"audit")
+        self.assertIsNone(r["active_hours"])
+        self.assertEqual(r["checkout"],SHA)
+
+    def test_ci_profile_unknown_on_missing_or_inconsistent_timestamps(self):
+        job={"id":20,"name":"validate","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:05:00Z",
+             "steps":[{"number":1,"name":"a","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:03:00Z","conclusion":"success"},
+                      {"number":2,"name":"b","started_at":"2026-12-01T01:02:00Z","completed_at":"2026-12-01T01:04:00Z","conclusion":"success"}]}
+        for bad in (job,{"id":20,"name":"validate"},{**job,"completed_at":None}):
+            r=ci_step_profile(bad,SHA,10)
+            self.assertEqual(r["status"],"UNKNOWN")
+            self.assertIsNone(r["job_seconds"])
+            self.assertIsNone(r["active_hours"])
+
+    def test_ci_profile_does_not_modify_immutable_ledger_projection(self):
+        a,b=self.calendar_capture(0),self.calendar_capture(1)
+        self.assertEqual(set(a["ci_profiles"]),{PLAY,SIM})
+        self.assertNotIn("ci_profile",a["members"][PLAY])
+        del a["ci_profiles"]  # legacy capture
+        self.assertEqual(len(windows(a,b)),2)
 
 if __name__=="__main__":unittest.main()

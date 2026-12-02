@@ -1,0 +1,173 @@
+import base64
+import hashlib
+from unittest.mock import patch
+import sys
+import unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
+from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT,verify_supplementary_pin,DIRECTIVE,HISTORICAL_WITNESSES,CONTRACT_PATHS,REVIEWED_PIN_BASES,reviewed_entry,PAIR_SOURCES
+
+A="a"*40
+B="b"*40
+def blob(s):
+    raw=s.encode()
+    return {"sha":hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest(),
+            "encoding":"base64","content":base64.b64encode(raw).decode()}
+
+class ImplementationAuditTests(unittest.TestCase):
+    def test_complete_matrix_and_no_closure_by_filename(self):
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        self.assertEqual(sum(summarize_cells(rows).values()),40)
+        self.assertEqual(summarize_cells(rows)["IMPLEMENTADO"],0)
+        with self.assertRaises(ValueError):summarize_cells(rows[:-1])
+        with self.assertRaises(ValueError):summarize_cells(rows[:-1]+[rows[0]])
+
+    def test_missing_pilot_vs_unverified_consolidation_and_active_campaign(self):
+        p=derive_cell("PLUS",2,(),{"PLUS":{}},None,None,{},A)
+        self.assertEqual(p["state"],"PENDIENTE")
+        q=derive_cell("AP",4,(),{"AP":{}},None,None,{},A)
+        self.assertEqual(q["state"],"NO_VERIFICADO")
+        r=derive_cell("PLUS",2,(),{"PLUS":{}},None,None,{"status":"CURRENT_CAMPAIGN_PENDING","current_base":A},A)
+        self.assertEqual(r["state"],"EN_VALIDACION")
+        self.assertFalse(r["closure_authorized"])
+
+    def test_policy_content_drift_not_silently_accepted(self):
+        url="https://github.com/c2melendez/Academia_Play/blob/"+B+"/"
+        entry="Enmienda STEM-08 v1.2\n"+url+MASTER+"\n"+url+PACE
+        canonical={MASTER:blob("v1.2")["sha"],PACE:blob("pace")["sha"]}
+        def get(repo,path):
+            if path.startswith("contents/qa/certification/CONTINUATION_PROMPT.md"):return blob(entry)
+            if path.startswith("contents/"+MASTER):return blob("v1.1")
+            if path.startswith("contents/"+PACE):return blob("pace")
+            if path.startswith("compare/"):return {"merge_base_commit":{"sha":B}}
+            raise AssertionError(path)
+        result=policy_check(get,"LITE",REPOS["LITE"],A,A,canonical)
+        self.assertFalse(result["content_compatible"])
+        self.assertEqual(result["links"][MASTER]["status"],"STALE_OR_DIFFERENT_CONTENT")
+        self.assertEqual(result["links"][PACE]["status"],"COMPATIBLE_CONTENT")
+
+    def test_tampered_blob_and_truncated_tree_rejected(self):
+        with self.assertRaises(ValueError):read_text(lambda *args:dict(blob("x"),sha=A),REPOS["AP"],A,MASTER)
+        def get(repo,path):
+            if path.startswith("git/commits/"):return {"sha":A,"tree":{"sha":B}}
+            return {"sha":B,"truncated":True,"tree":[]}
+        with self.assertRaises(ValueError):tree_at(get,REPOS["AP"],A)
+
+    def test_license_absence_is_restriction_not_permission(self):
+        r=license_scope({"vendor/lib/LICENSE":A},{})
+        self.assertEqual(r["status"],"UNDECLARED_RESTRICTED")
+        self.assertFalse(r["redistribution_authorized"])
+        self.assertEqual(r["license_paths"],["vendor/lib/LICENSE"])
+        self.assertEqual(license_scope({"LICENSE":A},{"license":{"spdx_id":"MIT"}})["status"],"REVIEW_DECLARATION")
+
+    def test_contract_changed_entry_or_canonical_fails_closed(self):
+        policy={"entry_blob":REVIEWED_ENTRIES["LITE"],"entry":SCI_PROMPT,"content_compatible":True,"links":{}}
+        for canon,entry in ((dict(REVIEWED_CANONICAL,**{MASTER:A}),policy),
+                            (REVIEWED_CANONICAL,dict(policy,entry_blob=A)),
+                            (REVIEWED_CANONICAL,dict(policy,content_compatible=False))):
+            result=contract_review(lambda *args:self.fail("must reject before fetching"),"LITE",A,B,{},canon,entry,{})
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+            self.assertFalse(result["license"]["redistribution_authorized"])
+
+    def test_ap_contract_requires_real_curriculum_authority_and_exact_blob(self):
+        policy={"entry_blob":REVIEWED_ENTRIES["UNI"],"entry":PROMPT,"content_compatible":True,"links":{}}
+        result=contract_review(lambda *args:blob("changed"),"UNI",A,B,{},REVIEWED_CANONICAL,policy,{})
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertEqual(result["reason"],"local policy identity drift")
+
+    def test_unreviewed_license_does_not_grant_contract_closure(self):
+        policy={"entry_blob":REVIEWED_ENTRIES["PLAY"],"entry":PROMPT,"content_compatible":True,"links":{}}
+        result=contract_review(lambda *args:self.fail("must reject before fetching"),"PLAY",A,B,{"LICENSE":A},REVIEWED_CANONICAL,policy,{"license":{"spdx_id":"MIT"}})
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertFalse(result["license"]["redistribution_authorized"])
+
+    def test_exact_historical_witness_is_required_for_divergent_pin(self):
+        member,dest,ref=next(iter(HISTORICAL_WITNESSES))
+        witness=HISTORICAL_WITNESSES[(member,dest,ref)]
+        expected=blob("reviewed historical directive")["sha"]
+        def get(repo,path):
+            if path.startswith("contents/"):return blob("reviewed historical directive")
+            if path.startswith("compare/"+ref+"..."):return {"merge_base_commit":{"sha":A}}
+            if path.startswith("compare/"+witness+"..."):return {"merge_base_commit":{"sha":witness}}
+            raise AssertionError(path)
+        row=verify_supplementary_pin(get,member,dest,ref,expected,B)
+        self.assertEqual(row["integrated_witness"],witness)
+        with self.assertRaises(ValueError):verify_supplementary_pin(get,"SIM",dest,ref,expected,B)
+        def changed(repo,path):
+            if path.startswith("contents/") and ("ref="+witness) in path:return blob("changed")
+            return get(repo,path)
+        with self.assertRaises(ValueError):verify_supplementary_pin(changed,member,dest,ref,expected,B)
+
+    def test_scoped_contract_drift(self):
+        canonical=dict(REVIEWED_CANONICAL,**{PAIR:A})
+        for member in CONTRACT_PATHS:
+            result=contract_review(lambda *args:self.fail("must reject incompatible pins before fetch"),member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertEqual(result["changed_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+
+    def test_shared_pace_change_invalidates_every_member(self):
+        canonical=dict(REVIEWED_CANONICAL,**{PACE:A})
+        for member in CONTRACT_PATHS:
+            result=contract_review(lambda *args:self.fail("must stop at changed contract"),member,A,B,{},canonical,{}, {})
+            self.assertEqual(result["changed_dependencies"],[PACE])
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+
+    def test_pin_refresh_only_preserves_exact_reviewed_prose_and_integrated_content(self):
+        member="LITE"
+        bases=REVIEWED_PIN_BASES[member]
+        prefix="https://github.com/c2melendez/Academia_Play/blob/"
+        old="Preserve all local gates\n"+"\n".join(prefix+r+"/"+d for d,r in bases.items())
+        new="Preserve all local gates\n"+"\n".join(prefix+B+"/"+d for d in bases)
+        policy={"links":{d:{"revision":B,"blob":REVIEWED_CANONICAL[d],"same_content_as_main":True,"revision_ancestor_of_main":True} for d in bases}}
+        with patch.dict(REVIEWED_ENTRIES,{member:blob(old)["sha"]}):
+            self.assertEqual(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL),"VERIFIED_PIN_REFRESH")
+            changed=new.replace("Preserve","Skip")
+            self.assertIsNone(reviewed_entry(member,changed,blob(changed)["sha"],policy,REVIEWED_CANONICAL))
+            policy["links"][PACE]["revision_ancestor_of_main"]=False
+            self.assertIsNone(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL))
+            policy["links"][PACE]["revision_ancestor_of_main"]=True
+            policy["links"][PACE]["blob"]=A
+            self.assertIsNone(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL))
+
+    def test_audit_rechecks_coordinator_last_and_invalidates_dependent_reviews(self):
+        import implementation_audit as audit_module
+        for changed in ("AP","LITE",None):
+            with self.subTest(changed=changed):
+                calls={}; order=[]
+                def key(repo,branch):
+                    if branch=="curriculum/mm110":return "UNI"
+                    return next(m for m,r in REPOS.items() if r==repo)
+                def fake_head(get,repo,branch):
+                    m=key(repo,branch);calls[m]=calls.get(m,0)+1;order.append(m)
+                    return B if m==changed and calls[m]>1 else A
+                def fake_get(repo,path):
+                    if not path:return {"full_name":repo,"default_branch":"main"}
+                    if path.startswith("actions/runs?"):return {"total_count":0,"workflow_runs":[]}
+                    raise AssertionError(path)
+                tree={**REVIEWED_CANONICAL,SCI_PROMPT:A,PROMPT:A}
+                def fake_read(get,repo,sha,path):
+                    if path in REVIEWED_CANONICAL:return "",REVIEWED_CANONICAL[path]
+                    raise ValueError("no pilot in synthetic fixture")
+                with patch.object(audit_module,"head",side_effect=fake_head), \
+                     patch.object(audit_module,"resolve_science",return_value="science"), \
+                     patch.object(audit_module,"tree_at",return_value=tree), \
+                     patch.object(audit_module,"read_text",side_effect=fake_read), \
+                     patch.object(audit_module,"policy_check",return_value={"content_compatible":True}), \
+                     patch.object(audit_module,"contract_review",return_value={"status":"INTEROPERABILITY_VERIFIED"}), \
+                     patch.object(audit_module,"observe_play",return_value={"status":"UNKNOWN"}):
+                    result=audit_module.audit(get=fake_get)
+                self.assertEqual(order[-1],"AP")
+                cells={x["repository"]:x for x in result["cells"] if x["stem"]=="STEM-01"}
+                if changed=="AP":
+                    self.assertNotIn("AP",result["heads"])
+                    self.assertEqual(result["contract_reviews"],{})
+                    self.assertEqual(result["policy_checks"],{})
+                    self.assertTrue(all(not x["closure_authorized"] for x in cells.values()))
+                    self.assertIn("PLAY_CANONICAL_SNAPSHOT",result["errors"])
+                elif changed=="LITE":
+                    self.assertNotIn("LITE",result["contract_reviews"])
+                    self.assertFalse(cells[REPOS["LITE"]]["closure_authorized"])
+                    self.assertTrue(cells[REPOS["PLAY"]]["closure_authorized"])
+                else:
+                    self.assertTrue(cells[REPOS["LITE"]]["closure_authorized"])
+                    self.assertTrue(cells[REPOS["PLAY"]]["closure_authorized"])

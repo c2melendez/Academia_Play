@@ -53,17 +53,17 @@ jobs:
         if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python sistema-maestro/scripts/branch_continuity.py
+        run: python sistema-maestro/scripts/branch_continuity.py | tee stem-branch-observation.json
       - name: Observe ADM artifact evidence without repeating certification
         if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python sistema-maestro/stem/adm_evidence.py > stem-adm-observation.json
+          python sistema-maestro/stem/adm_evidence.py --history > stem-adm-observation.json
           python - <<'PY'
           import json
           r=json.load(open("stem-adm-observation.json"))
-          print("STEM_ADM_OBSERVATION "+json.dumps({"observed_at":r["observed_at"],"members":{k:{"checkout":v["checkout"],"denominator":v["denominator"],"accepted":len(v["accepted_ids"]),"counts":v["counts"],"provenance":v["provenance"]} for k,v in r["members"].items()},"errors":r["errors"],"exact_matches":None if r["pair_screen"] is None else {k:len(v) for k,v in r["pair_screen"]["matches"].items()}},ensure_ascii=False))
+          print("STEM_ADM_OBSERVATION "+json.dumps({"observed_at":r["observed_at"],"members":{k:{"checkout":v["checkout"],"denominator":v["denominator"],"accepted":len(v["accepted_ids"]),"counts":v["counts"],"macro":{k:x for k,x in v["macro"].items() if k!="subtopics"},"provenance":v["provenance"]} for k,v in r["members"].items()},"errors":r["errors"],"pace":r.get("pace"),"exact_matches":None if r["pair_screen"] is None else {k:len(v) for k,v in r["pair_screen"]["matches"].items()}},ensure_ascii=False))
           PY
       - name: Preserve advisory ADM observation
         if: ${{ always() && hashFiles('stem-adm-observation.json') != '' }}
@@ -71,4 +71,88 @@ jobs:
         with:
           name: stem-adm-observation
           path: stem-adm-observation.json
+          retention-days: 30
+      - name: Observe SCI native artifacts without repeating certification
+        if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/sci_evidence.py > stem-sci-observation.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-sci-observation.json"))
+          for v in r["members"].values():
+              v.get("native_diagnostic",{}).pop("per_id",None)
+              v.get("current_head_observation",{}).get("native_diagnostic",{}).pop("per_id",None)
+              inv=v.get("matrix_inventory",{})
+              if inv:
+                  inv["matrices"]={k:{a:b for a,b in row.items() if a!="rows"} for k,row in inv["matrices"].items()}
+                  collisions=inv.pop("cross_matrix_id_collisions")
+                  inv["cross_matrix_collision_count"]=len(collisions)
+                  inv["cross_matrix_collision_examples"]=dict(list(collisions.items())[:12])
+          print("STEM_SCI_OBSERVATION "+json.dumps(r,ensure_ascii=False))
+          PY
+      - name: Preserve advisory SCI observation
+        if: ${{ always() && hashFiles('stem-sci-observation.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-sci-observation
+          path: stem-sci-observation.json
+          retention-days: 30
+      - name: Observe S19 residual without dispatch or promotion
+        if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/s19_recovery.py > stem-s19-recovery.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-s19-recovery.json"))
+          for chunk in r.get("residual_chunks",[]):
+              chunk.pop("exact_mutant_ids")
+          print("STEM_S19_RECOVERY "+json.dumps(r,ensure_ascii=False))
+          PY
+      - name: Preserve advisory S19 recovery inventory
+        if: ${{ always() && hashFiles('stem-s19-recovery.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-s19-recovery
+          path: stem-s19-recovery.json
+          retention-days: 30
+      - name: Reconcile transversal STEM implementation without granting PASS
+        if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/implementation_audit.py > stem-implementation-audit.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-implementation-audit.json"))
+          print("STEM_IMPLEMENTATION_AUDIT "+json.dumps({"heads":r["heads"],"counts":r["counts"],"runner_evidence":r["runner_evidence"],"pilot_lineage":r["pilot_lineage"],"pilot_copies":r["pilot_copies"],"errors":r["errors"],"policy_checks":r["policy_checks"],"contract_reviews":r["contract_reviews"],"cells":[{k:c[k] for k in ("repository","stem","state","missing_paths","next_action")} for c in r["cells"]]},ensure_ascii=False))
+          PY
+      - name: Preserve transversal audit
+        if: ${{ always() && hashFiles('stem-implementation-audit.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-implementation-audit
+          path: stem-implementation-audit.json
+          retention-days: 30
+
+      - name: Observe ADM and UNI runner flow including failures
+        if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/adm_flow.py > stem-adm-flow.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-adm-flow.json"))
+          print("ADM_RE_FLOW "+json.dumps({"summary":r["summary"],"overlap_seconds":r["adm_cross_member_runner_overlap_seconds"],"errors":r["errors"],"limits":r["limits"]},ensure_ascii=False))
+          PY
+      - name: Preserve measured runner flow
+        if: ${{ always() && hashFiles('stem-adm-flow.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-adm-flow
+          path: stem-adm-flow.json
           retention-days: 30

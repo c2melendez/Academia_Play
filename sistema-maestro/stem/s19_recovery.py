@@ -1,0 +1,369 @@
+"""Read-only recovery plan for the active S19 sharded PR.
+Historical evidence only. No native execution, acceptance, REUSE or gate changes.
+"""
+import fnmatch
+import hashlib
+import io
+import zipfile
+import json
+import re
+from collections import Counter
+from datetime import datetime, timezone
+from urllib.parse import urlencode
+from adm_evidence import get_json, get_bytes, read_archive, need, SHA, HEX, MAX_BYTES
+
+REPO="c2melendez/precision-lab-plus"
+WORKFLOW=".github/workflows/s19-mutation.yml"
+PR=49
+MODULES=("app.services.parsing","app.services.ast_validator","app.services.solve_service","app.routers.evaluate","app.schemas.responses")
+SOLVE=MODULES[2]+"."
+PATTERNS={
+    "parsing":(MODULES[0]+"*",),
+    "ast-responses":(MODULES[1]+"*",MODULES[4]+"*"),
+    "evaluate":(MODULES[3]+"*",),
+    "solve-a-g":(SOLVE+"x__[a-g]*",),
+    "solve-h":(SOLVE+"x__h*",),
+    "solve-other-private":(SOLVE+"x__[!a-h]*",),
+    "solve-public":(SOLVE+"x_[!_]*",SOLVE+"[!x]*",SOLVE+"x[!_]*"),
+}
+TERMINAL={"killed","survived","no tests","timeout","caught by type check"}
+def owner(name):
+    names=[s for s,p in PATTERNS.items() if any(fnmatch.fnmatchcase(name,x) for x in p)]
+    need(len(names)==1,"mutation partition gap or overlap")
+    return names[0]
+def digest_ids(ids):
+    return hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()
+
+def cancelled_observation(run,head):
+    """A provider cancellation is not a successful execution or an artifact audit."""
+    need(run.get("status")=="completed" and run.get("conclusion")=="cancelled",
+         "invalid cancelled S19 run")
+    attempt=run.get("run_attempt")
+    need(SHA.fullmatch(head) and run.get("head_sha")==head
+         and type(run.get("id")) is int and run["id"]>0
+         and type(attempt) is int and attempt>=1,"invalid cancelled S19 identity")
+    return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+            "repository":REPO,"pr":PR,"pr_head":head,"run_id":run["id"],
+            "attempt":attempt,"provider_status":"completed","provider_conclusion":"cancelled",
+            "status":"REVIEW_REQUIRED","decision":"REVIEW","acceptance":"REVIEW_REQUIRED",
+            "failure_classification":"CANCELLED_NO_FINAL_RECEIPT",
+            "historical_reuse_authorized":False,"baseline_comparable":None,
+            "verified_completed_mutants":None,"aggregate_verified":False,
+            "observed_at":datetime.now(timezone.utc).isoformat(),
+            "limits":"Provider cancellation only; final and partial receipts not inspected in this path. "
+                     "Previously verified historical receipts remain historical; no residual dispatch, PASS or REUSE."}
+
+
+def residual_plan(preflight,reports,chunk_size=400):
+    need(type(chunk_size) is int and 1<=chunk_size<=400,"invalid bounded plan size")
+    need(preflight.get("acceptance")=="PREFLIGHT_ONLY","invalid preflight authority")
+    identity=preflight["identity"]
+    need(SHA.fullmatch(identity.get("checkout","")) and identity.get("mutmut")=="3.8.0"
+         and isinstance(identity.get("python"),str)
+         and all(HEX.fullmatch(identity.get(k,"")) for k in ("config_sha256","requirements_sha256","qa_requirements_sha256","environment_sha256")),
+         "invalid execution identity")
+    by_shard={r["shard"]:r for r in reports}
+    need(len(reports)==len(by_shard)==6 and set(by_shard)==set(PATTERNS)-{"parsing"},"missing or duplicate successful shard")
+    universe=set(reports[0]["inventory"])
+    need(len(universe)==preflight["total"] and digest_ids(universe)==preflight["inventory_sha256"],"preflight inventory drift")
+    need(preflight["witness"] in universe and preflight["status"] in TERMINAL,"invalid preflight witness")
+    ownership={name:owner(name) for name in universe}
+    combined={};partitions={}
+    for shard,r in sorted(by_shard.items()):
+        need(r.get("schema")==1 and r.get("identity")==identity and r.get("exit_code")==0
+             and r.get("patterns")==list(PATTERNS[shard]) and set(r["inventory"])==universe,"shard identity or universe drift")
+        own={k:v for k,v in r["inventory"].items() if ownership[k]==shard}
+        need(own and set(own.values())<=TERMINAL,"incomplete shard")
+        need(all(v=="not checked" for k,v in r["inventory"].items() if k not in own),"out-of-shard execution")
+        need(not set(combined)&set(own),"overlapping shard")
+        combined.update(own)
+        partitions[shard]={"selected":len(own),"counts":dict(Counter(own.values())),"ids_sha256":digest_ids(own)}
+    residual=sorted(k for k in universe if ownership[k]=="parsing")
+    need(residual and not set(combined)&set(residual) and set(combined)|set(residual)==universe,"residual coverage mismatch")
+    chunks=[{"id":f"parsing-{i//chunk_size+1:02d}","selected":len(residual[i:i+chunk_size]),
+             "ids_sha256":digest_ids(residual[i:i+chunk_size]),"exact_mutant_ids":residual[i:i+chunk_size]}
+            for i in range(0,len(residual),chunk_size)]
+    return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","identity":identity,
+            "total":len(universe),"inventory_sha256":digest_ids(universe),"completed_report_ids":len(combined),
+            "completed_report_counts":dict(Counter(combined.values())),"completed_partitions":partitions,
+            "residual_ids":len(residual),"residual_ids_sha256":digest_ids(residual),"residual_chunks":chunks,
+            "acceptance":"REVIEW_REQUIRED","baseline_comparable":None,
+            "limits":"Only exact historical checkout/environment. No new run authorized. Failed parsing counter has no final per-ID receipt; all parsing IDs remain pending. Native acceptance and any reuse require separate contract review."}
+
+
+def verify_dynamic_preflight(report,raw_inventory):
+    identity=report["identity"]
+    need(report.get("acceptance")=="PREFLIGHT_ONLY" and SHA.fullmatch(identity.get("checkout",""))
+         and identity.get("mutmut")=="3.8.0" and isinstance(identity.get("python"),str)
+         and all(HEX.fullmatch(identity.get(k,"")) for k in ("config_sha256","requirements_sha256","qa_requirements_sha256","environment_sha256")),"invalid current preflight identity")
+    inventory={}
+    for line in raw_inventory.splitlines():
+        if not line.strip():continue
+        m=re.fullmatch(r"\s*(\S+): ([a-z ]+)\s*",line)
+        need(m is not None,"invalid current preflight inventory line")
+        name,status=m.groups()
+        need(name not in inventory,"duplicate current mutant")
+        owner(name);inventory[name]=status
+    need(inventory and len(inventory)==report["total"] and digest_ids(inventory)==report["inventory_sha256"],"current inventory mismatch")
+    witness=report["witness"]
+    need(inventory.get(witness)==report["status"] and report["status"] in TERMINAL
+         and all(v=="not checked" for k,v in inventory.items() if k!=witness),"current witness mismatch")
+    parsing=sorted(k for k in inventory if owner(k)=="parsing")
+    need(parsing and all(not any(c in k for c in "*?[]") for k in parsing),"invalid exact parsing IDs")
+    plan={f"parsing-{i//400+1:02d}":parsing[i:i+400] for i in range(0,len(parsing),400)}
+    plan.update({s:list(p) for s,p in PATTERNS.items() if s!="parsing"})
+    need(report["partitions"]==plan and len(plan)<=256,"dynamic plan drift")
+    memberships={s:set(p) if s.startswith("parsing-") else {k for k in inventory if owner(k)==s} for s,p in plan.items()}
+    need(all(memberships.values()) and sum(map(len,memberships.values()))==len(inventory) and set.union(*memberships.values())==set(inventory),"dynamic partition coverage mismatch")
+    return inventory,memberships
+
+def diagnostic_function_debt(inventory, verified, incomplete):
+    """Partition by native instrumented function, never infer mutation equivalence."""
+    need(set(verified)<=set(inventory) and set(incomplete)<=set(inventory)
+         and not set(verified)&set(incomplete),"diagnostic scope mismatch")
+    need(set(verified.values())<=TERMINAL,"invalid verified diagnostic status")
+    groups={}
+    for mutant in sorted(inventory):
+        match=re.fullmatch(r"(.+)__mutmut_[0-9]+",mutant)
+        # Keep unknown naming shapes distinct rather than guessing a function.
+        key=match.group(1) if match else "UNRESOLVED:"+mutant
+        row=groups.setdefault(key,{"function":key,"total":0,"verified":Counter(),
+                                   "incomplete":Counter(),"unobserved":0})
+        row["total"]+=1
+        if mutant in verified:row["verified"][verified[mutant]]+=1
+        elif mutant in incomplete:row["incomplete"][incomplete[mutant]]+=1
+        else:row["unobserved"]+=1
+    rows=list(groups.values())
+    rows.sort(key=lambda r:(-r["verified"]["survived"],-r["incomplete"]["survived"],
+                            -r["verified"]["no tests"],-r["unobserved"],r["function"]))
+    return {"authority":"DIAGNOSTIC_ONLY_NO_CAUSE_OR_ACCEPTANCE",
+            "function_count":len(rows),"functions":rows,
+            "limits":"Native function labels, not established root causes. Incomplete statuses never count as verified completion or reuse."}
+
+
+def verify_incomplete_dynamic_shard(name,report,preflight,inventory,members):
+    """Read failed-job receipt separately; do not promote its terminal-looking entries."""
+    rc=report.get("exit_code")
+    need(report.get("schema")==2 and report.get("shard")==name
+         and report.get("identity")==preflight["identity"]
+         and type(rc) is int and rc!=0
+         and report.get("preflight_inventory_sha256")==preflight["inventory_sha256"]
+         and report.get("patterns")==preflight["partitions"][name],"incomplete shard identity mismatch")
+    rows=report["inventory"]
+    need(set(rows)==set(inventory) and members and members<=set(rows),"incomplete shard inventory mismatch")
+    own={k:rows[k] for k in members}
+    statuses=TERMINAL|{"not checked","skipped","suspicious","check was interrupted by user","segfault"}
+    need(set(own.values())<=statuses,"unknown incomplete shard status")
+    need(all(v=="not checked" for k,v in rows.items() if k not in members),"incomplete shard out-of-scope execution")
+    return own
+
+
+def verify_dynamic_shard(name, report, preflight, inventory, members):
+    """Verify a successful native partition, not its acceptance or reuse."""
+    need(report.get("schema")==2 and report.get("shard")==name
+         and report.get("identity")==preflight["identity"]
+         and type(report.get("exit_code")) is int and report["exit_code"]==0
+         and report.get("preflight_inventory_sha256")==preflight["inventory_sha256"]
+         and report.get("patterns")==preflight["partitions"][name], "dynamic shard identity mismatch")
+    rows=report["inventory"]
+    need(set(rows)==set(inventory) and members and members<=set(rows),"dynamic shard inventory mismatch")
+    own={k:rows[k] for k in members}
+    need(set(own.values())<=TERMINAL,"dynamic shard incomplete")
+    need(all(v=="not checked" for k,v in rows.items() if k not in members),"dynamic shard out-of-scope execution")
+    return own
+
+
+def verify_dynamic_aggregate(report,preflight,inventory,memberships):
+    need(report.get("schema")==2 and report.get("status")=="EXECUTION_COMPLETE_NOT_ACCEPTANCE"
+         and report.get("acceptance")=="REVIEW_REQUIRED" and report.get("baseline_comparable") is None
+         and report.get("identity")==preflight["identity"] and report.get("preflight_inventory_sha256")==preflight["inventory_sha256"]
+         and set(report["partitions"])==set(memberships) and len(report["partitions"])==len(memberships),"invalid native aggregate identity")
+    mutants=report["mutants"]
+    need(set(mutants)==set(inventory) and set(mutants.values())<=TERMINAL and report["total"]==len(inventory),"native aggregate incomplete")
+    counts=dict(Counter(mutants.values()))
+    need(all(type(v) is int and v>=0 and (k in TERMINAL or v==0) for k,v in report["counts"].items())
+         and {k:v for k,v in report["counts"].items() if v}==counts,"native aggregate counts mismatch")
+    need(abs(report["score_killed_percent"]-100*counts.get("killed",0)/len(inventory))<1e-9,"native aggregate score mismatch")
+    return {"status":"EXECUTION_COMPLETE_NOT_ACCEPTANCE","mutants_with_terminal_report":len(mutants),"counts":counts,
+            "score_killed_percent":report["score_killed_percent"],"acceptance":"REVIEW_REQUIRED","baseline_comparable":None}
+
+def observe_dynamic_campaign(r,pr,jobs,g,f):
+    run=r["id"];head=pr["head"]["sha"];attempt=r["run_attempt"]
+    result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","repository":REPO,"pr":PR,
+            "pr_head":head,"run_id":run,"attempt":attempt,"provider_status":r["status"],"provider_conclusion":r["conclusion"],
+            "status":"CURRENT_CAMPAIGN_PENDING" if r["status"]!="completed" else "CURRENT_CAMPAIGN_REVIEW_REQUIRED",
+            "decision":"WAIT" if r["status"]!="completed" else "REVIEW","acceptance":"REVIEW_REQUIRED",
+            "observed_at":datetime.now(timezone.utc).isoformat(),"historical_reuse_authorized":False}
+    source_pr=[p for p in r["pull_requests"] if p["number"]==PR][0]
+    base=g("git/ref/heads/"+pr["base"]["ref"])["object"]["sha"]
+    result.update(execution_base=source_pr["base"]["sha"],current_base=base,current_base_matches_execution=base==source_pr["base"]["sha"])
+    pre=jobs.get("plus-backend-mutmut-preflight")
+    result["preflight_job"]=None if pre is None else {"id":pre["id"],"status":pre["status"],"conclusion":pre["conclusion"]}
+    if not pre or pre["conclusion"]!="success":
+        need(g(f"pulls/{PR}")["head"]["sha"]==head,"S19 PR moved during observation")
+        return result
+    # Do not imply an attempt-2 inherited job was newly executed; this
+    # monitoring path currently verifies only a first-attempt dynamic run.
+    need(attempt==1,"dynamic rerun requires attempt-specific reconciliation")
+    page=g(f"actions/runs/{run}/artifacts?per_page=100")
+    arts={a["name"]:a for a in page["artifacts"]}
+    need(page["total_count"]==len(page["artifacts"])==len(arts),"incomplete or ambiguous current artifacts")
+    def retrieve(name,job,file,conclusion="success"):
+        a=arts[name];ar=a["workflow_run"]
+        need(job["conclusion"]==conclusion and not a["expired"] and ar["id"]==run and ar["head_sha"]==head,"current artifact provenance mismatch")
+        log=f(f"actions/jobs/{job['id']}/logs").decode()
+        need(f"Artifact ID {a['id']}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,"current artifact upload mismatch")
+        raw=f(f"actions/artifacts/{a['id']}/zip")
+        data=read_archive(raw,a["digest"],[file])[file]
+        lines=log.splitlines()
+        checkouts=[lines[i+1].split()[-1] for i,x in enumerate(lines[:-1]) if "git log -1 --format=%H" in x]
+        need(checkouts==[data["identity"]["checkout"]],"current artifact checkout mismatch")
+        return data,raw,{"artifact_id":a["id"],"artifact_digest":a["digest"],"job_id":job["id"]}
+    preflight,raw,receipt=retrieve("s19-backend-preflight",pre,"preflight.json")
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        need(sum(x.file_size for x in z.infolist())<=MAX_BYTES,"current preflight archive too large")
+        found=[x for x in z.infolist() if not x.is_dir() and x.filename.split("/")[-1]=="mutmut-results-all.txt"]
+        need(len(found)==1,"missing or ambiguous native inventory")
+        text=z.read(found[0]).decode()
+    inventory,memberships=verify_dynamic_preflight(preflight,text)
+    shard_jobs={}
+    for name,j in jobs.items():
+        m=re.fullmatch(r"plus-backend-mutmut-shard \(([^)]+)\)",name)
+        if m:
+            s=m.group(1);need(s in memberships and s not in shard_jobs,"unexpected dynamic shard job")
+            shard_jobs[s]=j
+    result.update(preflight_receipt=receipt,execution_checkout=preflight["identity"]["checkout"],
+                  inventory_sha256=preflight["inventory_sha256"],total=len(inventory),
+                  planned_partitions={s:{"selected":len(ids),"ids_sha256":digest_ids(ids),
+                                         "provider_job":None if s not in shard_jobs else {k:shard_jobs[s][k] for k in ("id","status","conclusion")}}
+                                      for s,ids in memberships.items()},
+                  provider_successful_shards=sum(j["conclusion"]=="success" for j in shard_jobs.values()),
+                  verified_completed_mutants=None,aggregate_verified=False)
+    # A failed aggregate does not erase authentic successful partition receipts.
+    # Verify each separately; unavailable or contradictory evidence stays pending.
+    verified={}; receipts={}; errors={}
+    for name,members in sorted(memberships.items()):
+        job=shard_jobs.get(name)
+        if not job or job["conclusion"]!="success":
+            continue
+        try:
+            data,_,receipt=retrieve("s19-backend-shard-"+name,job,"shard.json")
+            own=verify_dynamic_shard(name,data,preflight,inventory,members)
+            need(not set(verified)&set(own),"overlapping verified shards")
+            verified.update(own)
+            receipts[name]={**receipt,"selected":len(own),"counts":dict(Counter(own.values())),
+                            "ids_sha256":digest_ids(own)}
+        except Exception as exc:
+            errors[name]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+    result.update(verified_shards=receipts,shard_receipt_errors=errors,
+                  verified_completed_mutants=len(verified),
+                  verified_terminal_counts=dict(Counter(verified.values())),
+                  unverified_mutants=len(inventory)-len(verified),
+                  pending_partitions=sorted(set(memberships)-set(receipts)))
+    incomplete={}; incomplete_receipts={}; incomplete_errors={}
+    for name,members in sorted(memberships.items()):
+        job=shard_jobs.get(name)
+        if not job or job["conclusion"]!="failure":
+            continue
+        artifact_name="s19-backend-shard-"+name
+        if artifact_name not in arts:
+            incomplete_errors[name]="NO_ARTIFACT"
+            continue
+        try:
+            data,_,receipt=retrieve(artifact_name,job,"shard.json",conclusion="failure")
+            own=verify_incomplete_dynamic_shard(name,data,preflight,inventory,members)
+            need(not (set(verified)|set(incomplete))&set(own),"overlapping incomplete shard")
+            incomplete.update(own)
+            incomplete_receipts[name]={**receipt,"selected":len(own),"counts":dict(Counter(own.values())),
+                                       "exit_code":data["exit_code"],"ids_sha256":digest_ids(own)}
+        except Exception as exc:
+            incomplete_errors[name]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+    result.update(incomplete_shard_receipts=incomplete_receipts,incomplete_receipt_errors=incomplete_errors,
+                  incomplete_observed_mutants=len(incomplete),
+                  function_debt=diagnostic_function_debt(inventory,verified,incomplete))
+    aggregate=jobs.get("plus-backend-mutmut")
+    if aggregate and aggregate["conclusion"]=="success":
+        need(set(receipts)==set(memberships) and set(verified)==set(inventory),
+             "aggregate lacks independently verified shard receipts")
+        data,_,receipt=retrieve("s19-plus-backend-mutmut",aggregate,"aggregate.json")
+        need(data["mutants"]==verified,"aggregate disagrees with shard receipts")
+        result.update(verify_dynamic_aggregate(data,preflight,inventory,memberships),aggregate_verified=True,aggregate_receipt=receipt,
+                      verified_completed_mutants=len(inventory),decision="REVIEW")
+    need(g(f"pulls/{PR}")["head"]["sha"]==head,"S19 PR moved during observation")
+    return result
+
+def get_observation(get=get_json,fetch=get_bytes):
+    def g(path):return get(REPO,path)
+    def f(path):return fetch(REPO,path)
+    pr=g(f"pulls/{PR}")
+    need(pr.get("state")=="open" and pr["head"]["repo"]["full_name"]==REPO and pr["base"]["repo"]["full_name"]==REPO,"no active S19 PR")
+    head=pr["head"]["sha"];need(SHA.fullmatch(head),"invalid PR head")
+    page=g("actions/runs?"+urlencode({"head_sha":head,"event":"pull_request","per_page":100}))
+    need(page["total_count"]==len(page["workflow_runs"]),"incomplete S19 runs page")
+    runs=[r for r in page["workflow_runs"] if r.get("path","").split("@",1)[0]==WORKFLOW and r["head_sha"]==head and any(p["number"]==PR for p in r.get("pull_requests",[]))]
+    need(runs,"no S19 run for current PR head")
+    r=max(runs,key=lambda x:(x["created_at"],x["id"]));run=r["id"];attempt=r["run_attempt"]
+    if r["status"]=="completed" and r["conclusion"]=="cancelled":
+        result=cancelled_observation(r,head)
+        current=g(f"pulls/{PR}")
+        need(current.get("state")=="open" and current["head"]["sha"]==head,
+             "S19 PR moved during cancellation observation")
+        return result
+    # Attempt 1 generated the retained evidence. The latest attempt proves the
+    # parsing failure still persists; it is not a new six-shard execution.
+    def jobs(a):
+        page=g(f"actions/runs/{run}/attempts/{a}/jobs?per_page=100")
+        need(page["total_count"]==len(page["jobs"]),"incomplete S19 jobs")
+        result={j["name"]:j for j in page["jobs"]}
+        need(len(result)==len(page["jobs"]),"ambiguous S19 job names")
+        return result
+    latest=jobs(attempt)
+    if not (r["status"]=="completed" and r["conclusion"]=="failure" and attempt>=2 and "plus-backend-mutmut-shard (parsing)" in latest):
+        return observe_dynamic_campaign(r,pr,latest,g,f)
+    original=jobs(1)
+    failure=latest["plus-backend-mutmut-shard (parsing)"]
+    need(failure["conclusion"]=="failure" and latest["plus-backend-mutmut"]["conclusion"]=="failure","unexpected failure scope")
+    failure_log=f(f"actions/jobs/{failure['id']}/logs").decode()
+    need("runner has received a shutdown signal" in failure_log,"unclassified parsing failure")
+    artifacts=g(f"actions/runs/{run}/artifacts?per_page=100")
+    need(artifacts["total_count"]==len(artifacts["artifacts"]),"incomplete S19 artifacts")
+    by_name={a["name"]:a for a in artifacts["artifacts"]}
+    need(len(by_name)==len(artifacts["artifacts"]),"ambiguous artifact names")
+    need("s19-backend-shard-parsing" not in by_name,"parsing evidence needs independent review")
+    receipts=[]
+    def retrieve(name,job_name,file):
+        j=original[job_name]
+        need(j["conclusion"]=="success","historical S19 job unsuccessful")
+        a=by_name[name]
+        need(not a["expired"] and a["workflow_run"]["id"]==run and a["workflow_run"]["head_sha"]==head,
+             "artifact provenance mismatch")
+        log=f(f"actions/jobs/{j['id']}/logs").decode()
+        need(f"Artifact ID {a['id']}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,
+             "artifact not linked to original attempt job")
+        raw=f(f"actions/artifacts/{a['id']}/zip")
+        data=read_archive(raw,a["digest"],[file])[file]
+        lines=log.splitlines()
+        checkouts=[lines[i+1].split()[-1] for i,x in enumerate(lines[:-1]) if "git log -1 --format=%H" in x]
+        need(checkouts==[data["identity"]["checkout"]],"actual historical checkout mismatch")
+        receipts.append({"name":name,"artifact_id":a["id"],"digest":a["digest"],"job_id":j["id"],"attempt":1})
+        return data
+    preflight=retrieve("s19-backend-preflight","plus-backend-mutmut-preflight","preflight.json")
+    reports=[retrieve("s19-backend-shard-"+s,"plus-backend-mutmut-shard ("+s+")","shard.json") for s in PATTERNS if s!="parsing"]
+    result=residual_plan(preflight,reports)
+    # Keep this strictly historical if the target branch has moved.
+    base=g("git/ref/heads/"+pr["base"]["ref"])["object"]["sha"]
+    source_pr=[p for p in r["pull_requests"] if p["number"]==PR][0]
+    if g(f"pulls/{PR}")["head"]["sha"]!=head:
+        raise ValueError("S19 PR moved during observation")
+    return {**result,"repository":REPO,"pr":PR,"run_id":run,"latest_attempt":attempt,
+            "failed_job_id":failure["id"],"failure_classification":"INFRA_SHUTDOWN_NO_FINAL_REPORT",
+            "pr_head":head,"execution_base":source_pr["base"]["sha"],"current_base":base,
+            "current_base_matches_execution":base==source_pr["base"]["sha"],"receipts":receipts,
+            "observed_at":datetime.now(timezone.utc).isoformat()}
+
+if __name__=="__main__":
+    try:result=get_observation()
+    except Exception as exc:
+        result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","status":"UNKNOWN",
+                "reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+    print(json.dumps(result,ensure_ascii=False,indent=2))
