@@ -102,6 +102,18 @@ class RecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"PR moved"):
             get_observation(moved,fetch)
 
+    def test_get_observation_orders_timestamp_offsets_by_instant(self):
+        head="a"*40
+        def get(repo,path):
+            if path=="pulls/49": return {"state":"open","head":{"sha":head,"repo":{"full_name":"c2melendez/precision-lab-plus"}},"base":{"repo":{"full_name":"c2melendez/precision-lab-plus"}}}
+            if path.startswith("actions/runs?"):
+                rows=[]
+                for ident,created in ((87,"2026-11-30T01:00:00+02:00"),(88,"2026-11-30T00:30:00Z")):
+                    rows.append({"id":ident,"run_attempt":1,"status":"completed","conclusion":"cancelled","event":"pull_request","path":".github/workflows/s19-mutation.yml@main","head_sha":head,"created_at":created,"pull_requests":[{"number":49}]})
+                return {"total_count":2,"workflow_runs":rows}
+            self.fail(f"unexpected API path: {path}")
+        self.assertEqual(get_observation(get,lambda *_: self.fail("no artifact fetch expected"))["run_id"],88)
+
     def test_get_observation_rejects_non_string_created_at_as_invalid_evidence(self):
         head="a"*40
         def get(repo,path):
