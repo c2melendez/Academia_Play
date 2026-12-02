@@ -104,7 +104,10 @@ def get_observation(get=get_json,fetch=get_bytes):
         except ValueError:
             return False
     need(all(valid_timestamp(candidate.get("created_at")) for candidate in runs),"invalid S19 run timestamp")
-    r=max(runs,key=lambda x:(x["created_at"],x["id"]));run=r["id"];attempt=r["run_attempt"]
+    def timestamp_key(value):
+        normalized=value[:-1]+"+00:00" if value.endswith("Z") else value
+        return datetime.fromisoformat(normalized).timestamp()
+    r=max(runs,key=lambda x:(timestamp_key(x["created_at"]),x["id"]));run=r["id"];attempt=r["run_attempt"]
     if r["status"]=="completed" and r["conclusion"]=="cancelled":
         # A cancelled receipt stays attributable only while the observed PR head
         # is still current. A later push must be observed again from scratch.
