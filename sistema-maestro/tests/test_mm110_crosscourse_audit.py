@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1264,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1265,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(81,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(82,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -1093,8 +1093,14 @@ class ExactStimulusAudit(unittest.TestCase):
                 ids={i["id"] for i in store.bank}
                 self.assertNotIn(old,ids);self.assertIn(new,ids)
                 self.assertTrue(store.index[old]["retired_from_new_attempts"])
-                self.assertFalse(set(keys(mod,by_id[old]))&set(keys(mod,by_id[new])))
-                for k in set(keys(mod,by_id[new])):
+                # The unit denominator was already excluded from the active
+                # index: apply the same rule to replacement comparisons.
+                # Nontrivial arguments still require strict disjointness.
+                old_keys=set(keys(mod,by_id[old]))-{arg_key("1")}
+                new_keys=set(keys(mod,by_id[new]))-{arg_key("1")}
+                self.assertTrue(old_keys and new_keys,(old,new))
+                self.assertFalse(old_keys&new_keys,(old,new))
+                for k in new_keys:
                     self.assertEqual({new},active[(mod,k)],(new,k))
                 for ident in (old,new):
                     i=store.index[ident];p,z=i["expected"]
@@ -1325,3 +1331,173 @@ class ExactStimulusAudit(unittest.TestCase):
             "guided_or_assisted_candidates":assisted,"cross_role_candidates":cross_role,
             "references":len({source for sources in exposed.values() for source in sources if not source.startswith("m6-")}),
             "replacements":[[old,new]],"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
+
+    def test_p07_m8_m9_remaining_operation_input_review(self):
+        """Complement 38 M8 and 46 M9 earlier reviewed inputs.
+        Compare exact complete models/domains or explicitly bounded components.
+        Report shared components without equating distinct tasks.
+        """
+        from fractions import Fraction as Q
+        from tempfile import TemporaryDirectory
+        from mm110_semantic_screen import polynomial
+        from mm110_composition_checks import poly
+        from mm110_interval_checks import parse
+        from mm110_function_checks import rules,canonical
+        from mm110_m8_store import Store
+        from mm110_m8_assess import assess
+        from mm110_m8_cumulative import Cumulative
+        prior8={"inject_mobius","inverse_matrix","verify_inverse","inject_affine","inverse_sets",
+            "recover_discrete","inverse_point","calibrate"}
+        prior9={"log_value","change_base","log_domain","log_square","log_expand","log_laws","log_eq"}
+        def nums(s):return tuple(map(Q,s.split(",")))
+        def pk(s):return polynomial(poly(s))
+        def quadratic(a,h,k,ds):
+            a,h,k=map(Q,(a,h,k))
+            return ("quadratic-domain",(a,-2*a*h,a*h*h+k),parse(ds))
+        def table(s):return frozenset(nums(t) for t in s.split(";"))
+        def graph(s):
+            groups=defaultdict(list)
+            for ds,m,b in rules(s):
+                for i in ds:
+                    p=(Q(0),m*i.lo+b) if i.lo is not None and i.lo==i.hi else (m,b)
+                    groups[p].append(i)
+            return ("graph",frozenset((m,b,canonical(d)) for (m,b),d in groups.items()))
+        def exp_model(base,A,h,k):
+            a=base if base=="e" else Q(base)
+            A,h,k=map(Q,(A,h,k))
+            # For rational bases and bounded integral shift, normalize
+            # A*a^(x-h)+k to C*a^x+k exactly; keep other cases symbolic.
+            if a!="e" and h.denominator==1 and abs(h)<=16:
+                return ("exponential",a,A*a**(-int(h)),Q(0),k)
+            return ("exponential",a,A,h,k)
+        def log_model(a,A,B,h,k):
+            return ("log-graph",a if a=="e" else Q(a),Q(A),Q(B),Q(h),Q(k))
+        def keys(mod,i):
+            op,s=i["operation"],i["stimulus"]
+            if mod==8:
+                if op in ("chain","compose"):
+                    v=s.split("|");return [("composition",pk(v[0]),pk(v[1]))]
+                if op in ("table_chain","table_domain"):
+                    v=s.split("|");return [("table-composition",table(v[0]),table(v[1]))]
+                if op=="decompose":
+                    expr,ds=s.split("|");return [("polynomial-domain",pk(expr),parse(ds))]
+                if op=="affine_domain":
+                    ab,gd,fd=s.split("|");return [("affine-preimage",nums(ab),parse(gd),parse(fd))]
+                if op=="sqrt_domain":
+                    ab,c,ds=s.split("|");return [("radical-preimage",nums(ab),Q(c),parse(ds))]
+                if op=="reciprocal_domain":
+                    c,gd,fd=s.split("|");return [("reciprocal-preimage",Q(c),parse(gd),parse(fd))]
+                if op in ("quad_domain","inject_quad","inverse_quad","verify_branch","recover_quad"):
+                    v=s.split("|");return [quadratic(*nums(v[0]),v[1])]
+                if op in ("inject_table","inverse_pairs"):return [("finite-function",table(s))]
+                if op=="construct_inverse":return [graph(s)]
+            else:
+                if op=="power":return [("power",nums(s))]
+                if op=="base_valid":return [("base",Q(s))]
+                if op=="sequence":return [("sequence",nums(s))]
+                if op in ("exp_graph","exp_eval","exp_cut"):
+                    a,v=s.split("|");A,h,k=nums(v)[:3];return [exp_model(a,A,h,k)]
+                if op=="construct_exp":
+                    k,y0,y1=nums(s);A=y0-k;return [exp_model((y1-k)/A,A,0,k)]
+                if op=="log_identity":
+                    name,ds=s.split("|");return [("log-identity",name,parse(ds))]
+                if op=="log_graph":
+                    a,v=s.split("|");return [log_model(a,*nums(v))]
+                if op=="construct_log":
+                    a,v=s.split("|");h,B,y1,ya=nums(v);return [log_model(a,ya-y1,B,h,y1)]
+                if op=="exp_eq":
+                    a,b,v=s.split("|");m,n,u,w=nums(v)
+                    base=lambda x:x if x=="e" else Q(x)
+                    return [("exponential-equation",frozenset(((base(a),m,n),(base(b),u,w))))]
+                if op=="exp_level":
+                    a,v=s.split("|");return [("exponential-level",a if a=="e" else Q(a),nums(v))]
+                if op in ("model","recover","discrete_model","discrete_recover"):
+                    v=s.split("|");discrete=op.startswith("discrete")
+                    ds=("finite",frozenset(nums(v[1]))) if discrete else ("interval",parse(v[1]))
+                    return [("growth-model",nums(v[0]),ds)]
+                if op=="compound":
+                    P,r,n,t=nums(s);return [("compound-model",P,r,n,t),("rate-component",r,n)]
+                if op=="continuous":return [("continuous-model",nums(s))]
+                if op=="effective":return [("rate-component",*nums(s))]
+            return []
+        self.assertEqual(quadratic(2,1,3,"[1,4]"),quadratic(Q(2),Q(1),Q(3),"[1,4]"))
+        self.assertNotEqual(quadratic(2,1,3,"[1,4]"),quadratic(2,1,3,"[1,4)"))
+        self.assertEqual(exp_model("2",4,2,3),exp_model("2",1,0,3))
+        self.assertNotEqual(exp_model("2",4,2,3),exp_model("2",4,2,4))
+        self.assertEqual(table("1,2;3,4"),table("3,4;1,2"))
+        self.assertEqual(graph("[0,1]|2|1;(1,2]|2|1"),graph("[0,2]|2|1"))
+        exposed=defaultdict(set)
+        def expose(mod,k,source):exposed[(mod,k)].add(source)
+        # Reviewed visible examples and probes, with their actual original
+        # model/domain. Where only a component is shared, report a candidate.
+        for f,g,source in [
+            ("2*x-1","x+4","F52:base"),("x^2","x-2","F52:withdrawal"),
+            ("3*x+2","x-4","probe-f52-foundation-1"),("x^2","x+3","probe-f52-foundation-2"),
+            ("x^2+1","3*x-2","F53:base"),("x^2-7","x-3","F53-descomposicion:withdrawal"),
+            ("2*x^2-x","x-4","probe-f53-composicion-coef-1"),
+            ("x^2+3*x","2*x-5","probe-f53-composicion-coef-2")
+        ]:expose(8,("composition",pk(f),pk(g)),source)
+        for a,h,k,ds,source in [
+            (1,1,0,"R","F55:base"),(1,0,0,"[0,inf)","F55:withdrawal"),
+            (1,-2,0,"R","F55-rama-inyectiva"),(1,1,0,"(-inf,1]","F55-rama-inyectiva:withdrawal"),
+            (1,4,0,"(-inf,4]","probe-f55-rama-cuadratica-1"),(1,-3,0,"[-3,inf)","probe-f55-rama-cuadratica-2"),
+            (1,0,0,"[0,inf)","F58-identidad-restringida"),(1,0,0,"(-inf,0]","F58-identidad-restringida:withdrawal"),
+            (1,0,0,"(-inf,0]","probe-f58-identidad-rama-2")
+        ]:expose(8,quadratic(a,h,k,ds),source)
+        for a,A,h,k,source in [
+            ("3",-2,0,5,"F61:base"),("1/2",4,0,-7,"F61:withdrawal"),
+            ("1/2",-3,1,4,"F61-orientacion-doble"),("5",-2,0,1,"F61-orientacion-doble:withdrawal"),
+            ("2",3,0,-8,"probe-f61-foundation-1"),("5",-4,0,9,"probe-f61-foundation-2"),
+            ("1/3",5,0,6,"probe-f61-rango-exponencial-1"),("2",-7,0,-4,"probe-f61-rango-exponencial-2")
+        ]:expose(9,exp_model(a,A,h,k),source)
+        for a,A,B,h,k,source in [
+            ("2",1,-2,3,0,"F63:base"),("5",1,3,-3,0,"F63:withdrawal"),
+            ("2",1,5,4,0,"probe-f63-foundation-1"),("3",1,-4,3,0,"probe-f63-foundation-2")
+        ]:expose(9,log_model(a,A,B,h,k),source)
+        for seq,source in [
+            ("3,6,12,24","probe-f60-factor-1"),("81,27,9,3","probe-f60-factor-2")
+        ]:expose(9,("sequence",nums(seq)),source)
+        for coeff,source in [
+            ("25/4,-3/2","F60-exponente-racional:withdrawal"),("64,-2/3","probe-f60-potencia-fraccionaria-1"),
+            ("9/16,-3/2","probe-f60-potencia-fraccionaria-2")
+        ]:expose(9,("power",nums(coeff)),source)
+        active=defaultdict(list);by_id={};compared=Counter();uncovered=[]
+        for mod,pools,prior in [(8,M8,prior8),(9,M9,prior9)]:
+            for pool in pools.values():
+                for i in pool:
+                    by_id[i["id"]]=i
+                    if i.get("retired_from_new_attempts") or i["operation"] in prior:continue
+                    kk=keys(mod,i)
+                    if not kk:uncovered.append(i["id"]);continue
+                    compared["M"+str(mod)]+=1
+                    for k in kk:
+                        active[(mod,k)].append(i)
+                        if i["stage"] in ("A","B"):expose(mod,k,i["id"])
+        self.assertFalse(uncovered,uncovered)
+        self.assertEqual({"M8":78,"M9":80},dict(compared))
+        old,new="m8-f59-c2-1","m8-f59-c2-6"
+        self.assertEqual(keys(8,by_id[old]),keys(8,by_id["m8-f57-c2-3"]))
+        nk=keys(8,by_id[new])[0]
+        self.assertNotIn((8,nk),exposed)
+        self.assertEqual({new},{i["id"] for i in active[(8,nk)]})
+        with TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"remaining.sqlite","F59")
+            ids={i["id"] for i in store.bank}
+            self.assertNotIn(old,ids);self.assertIn(new,ids)
+            self.assertIn(old,Cumulative.index)
+            self.assertNotIn(old,{i["id"] for i in Cumulative.pools["F59"]})
+            for ident in (old,new):
+                i=store.index[ident];p,z=i["expected"]
+                self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"],ident)
+        assisted=[{"module":m,"id":i["id"],"sources":sorted(exposed[(m,k)])}
+                  for (m,k),rows in active.items() if (m,k) in exposed
+                  for i in rows if i["stage"] not in ("A","B")]
+        cross_role=[{"module":m,"ids":sorted({i["id"] for i in rows})}
+                    for (m,k),rows in active.items()
+                    if any(i["stage"]=="E" for i in rows) and any(i["stage"]!="E" for i in rows)]
+        candidates=[{"module":m,"kind":k[0],"ids":sorted({i["id"] for i in rows})}
+                    for (m,k),rows in active.items() if len({i["id"] for i in rows})>1]
+        print("MM110_P07_M8_M9_REMAINING_REVIEW",json.dumps({"compared":compared,"uncovered":uncovered,
+            "guided_or_assisted_candidates":assisted,"cross_role_candidates":cross_role,
+            "shared_model_candidates":candidates,"replacements":[[old,new]],
+            "authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)

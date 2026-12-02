@@ -16140,6 +16140,13 @@
           "item_id": "m8-f59-c2-1"
         },
         {
+          "variant_id": "m8-f59-c2-6-variant",
+          "family": "recuperacion",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m8-f59-c2-6"
+        },
+        {
           "variant_id": "m8-f59-c2-2-variant",
           "family": "recuperacion",
           "representation": "ALGEBRAIC",
@@ -16210,6 +16217,7 @@
           "m8-f59-c1-1",
           "m8-f59-c1-2",
           "m8-f59-c2-1",
+          "m8-f59-c2-6",
           "m8-f59-c2-2",
           "m8-f59-c2-3",
           "m8-f59-c2-5",

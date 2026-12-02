@@ -2423,7 +2423,29 @@
         "2*(x-1)^2+3|[3,21]|s|m",
         "[3,3]"
       ],
-      "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico."
+      "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f59-c2-6",
+      "stage": "C2",
+      "family": "recuperacion",
+      "subskill": "recuperacion",
+      "operation": "recover_quad",
+      "stimulus": "3,5,2|[3,7]|5|s,m",
+      "expression": "Distancia 3(t−5)²+2 m, t∈[3,7] s, lectura 5 m.",
+      "prompt": "Escribe expresión|rango|unidad entrada|unidad salida; luego todas las preimágenes como intervalos de un punto o vacio.",
+      "choices": [
+        "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico.",
+        "La recuperación cuadrática siempre da una entrada.",
+        "Se descarta arbitrariamente la rama negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3*(x-5)^2+2|[2,14]|s|m",
+        "[4,4] union [6,6]"
+      ],
+      "feedback": "El rango es [2,14]. Resolver 3(t−5)²+2=5 da t=4 y t=6; ambas entradas pertenecen a [3,7]."
     },
     {
       "id": "m8-f59-c2-2",

@@ -65,7 +65,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(126,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(127,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -137,3 +137,10 @@ class CompositionOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,z=z):
                 self.assertEqual(want,verify(op,stim,p,z).status)
                 self.assertEqual(want,verify_isolated("composition",op,stim,p,z).status)
+
+    def test_p07_quadratic_recovery_independent_model(self):
+        for z,want in [("[4,4] union [6,6]","VERIFIED"),("[6,6]","REJECTED"),("[4,6]","REJECTED")]:
+            with self.subTest(z=z):
+                p="3*(x-5)^2+2|[2,14]|s|m"
+                self.assertEqual(want,verify("recover_quad","3,5,2|[3,7]|5|s,m",p,z).status)
+                self.assertEqual(want,verify_isolated("composition","recover_quad","3,5,2|[3,7]|5|s,m",p,z).status)
