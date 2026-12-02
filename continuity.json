@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "feff43e4995a001a41f0cee84a225eafe214732d",
+  "repo_head_sha": "b2772ad5201f576c21435ba0189d34bab29bee6a",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -46,7 +46,8 @@
     "P05 M3 candidate: 9 new supplemental paths F14-F21, 40 cells, 58 response checks, total 94 paths. Exact linear identities/contradictions, discriminants, original-domain rational equations, biquadratic and radical filters, absolute cases and contextual dimensions. CI pending, no new curricular/exam certification. Branch continuity observed main missing 25; no automatic merge.",
     "P05 M4 candidate: 9 additional paths F22-F28, 39 cells, 57 checks; total 103 paths. Exact constant affine, original-domain rational sign partition, absolute inequality and strict capacity. Responsive number-line visual for 8 paths, text fallback. CI pending; no academic PASS.",
     "P05 M5 candidate: 9 new paths F29-F35, 43 cells, 61 checks; 112 total paths, seven base families expanded; geometry exact point/line contracts and 8 reactive graphs. Tests and mobile case added; CI not verified. No academic PASS.",
-    "Reconciliation candidate: merge main f8a688921f50d8e427d4a7ca02a085403bc5ca65 into curriculum only; preserves all curricular assets and current head as first parent, latest main policy and matching tests, curriculum PR branch trigger. Fresh QA required; do not merge PR to main."
+    "Reconciliation candidate: merge main f8a688921f50d8e427d4a7ca02a085403bc5ca65 into curriculum only; preserves all curricular assets and current head as first parent, latest main policy and matching tests, curriculum PR branch trigger. Fresh QA required; do not merge PR to main.",
+    "P05 M6 candidate: 9 new paths F36-F43, 41 cells, 59 checks; total 121 paths. Exact finite relations, preimages, projections, extrema, generator sets, affine set transforms and piecewise conditions. 6 visual paths. CI pending; no academic acceptance."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -185,11 +186,12 @@
     "54ceaad CI: contracts run 46765168373/job 143063836135, 702 tests, five interval-prediction subtest errors from scalar wrong-format fixture; Chromium 46765168449 SUCCESS, PG 46765168448 SUCCESS. Test now preserves rejection of malformed input and uses well-formed wrong interval for prediction.",
     "98d8721 all SUCCESS: 703 contract run 46767531591/job 143072123590, Chromium 78 run 46767531529/job 143072123794, PG 5 run 46767531601/job 143072123948; 786/786. M2 correction and M3 phases, exact mutants and mobile verified.",
     "M4 2bf16e7 confirmed HEAD and 103 paths, 475 cells; no workflow runs returned after repeat provider queries, CI UNKNOWN. Last verified 98d8721 unchanged.",
-    "M4 2bf16e7 raw Actions API all events: push PG 46782386225 success; PR suites absent because PR23 mergeable=false. M5 feff43e candidate integrated; PG push 46784223010 observed in progress. Three-way blob comparison main f8a6889, common 7d51182, curriculum feff43e: 21 main changes, 16 main-only, 2 already identical, 3 both; canonical ADM v1.4 supersedes v1.3 exclusively ADM, retain curriculum PR trigger and import main workflow + code/tests together. No cross-repository PASS transfer."
+    "M4 2bf16e7 raw Actions API all events: push PG 46782386225 success; PR suites absent because PR23 mergeable=false. M5 feff43e candidate integrated; PG push 46784223010 observed in progress. Three-way blob comparison main f8a6889, common 7d51182, curriculum feff43e: 21 main changes, 16 main-only, 2 already identical, 3 both; canonical ADM v1.4 supersedes v1.3 exclusively ADM, retain curriculum PR trigger and import main workflow + code/tests together. No cross-repository PASS transfer.",
+    "b2772ad all SUCCESS: contracts 705 run 46784542371/job 143131015525, browser 78 run 46784542407/job 143131015539, PG 5 run 46784542151/job 143131013856; 788/788, M4/M5 all phases and mutants approved, main missing 0."
   ],
-  "next_action": "Check PR23 mergeability and CI for reconciled SHA, fix M4/M5 regressions if any; continue M6, source/lab/manual/teacher/empirical and cross-role review. STEM-08 valid reviewed academic windows absent.",
+  "next_action": "Verify M6 candidate CI and fix failures; continue M7 polynomial/rational functions and M8/M9, then M0 complementary coverage, cross-role independence and source/lab/manual/teacher/empirical. STEM-08 academic ledger pending. No deployment.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "98d872176c316b77b6661fc251647bb54a557027"
+  "qa_ci_verified_sha": "b2772ad5201f576c21435ba0189d34bab29bee6a"
 }

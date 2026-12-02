@@ -135,6 +135,19 @@ function drawAlgebra(v,host){
     if(model){curve(x=>x*(24-2*x),0,12);point(z[0],z[2],"Máx.");point(4,z[3],"");}
     return;
   }
+  if(v.visual==="function-segments"){
+    const spec=v.visual_spec,ss=spec.segments,xs=ss.flatMap(s=>[s[0],s[2]]),ys=ss.flatMap(s=>[s[1],s[3]]);
+    const xmin=Math.min(0,...xs)-1,xmax=Math.max(0,...xs)+1,ymin=Math.min(0,...ys)-1,ymax=Math.max(0,...ys)+1;
+    const X=x=>45+315*(x-xmin)/(xmax-xmin),Y=y=>205-170*(y-ymin)/(ymax-ymin);
+    const mark=(x,y,closed)=>svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:closed?"#174c7c":"white",stroke:"#174c7c","stroke-width":2,"data-segment-end":closed?"closed":"open"}));
+    for(let x=Math.ceil(xmin);x<=xmax;x++){line(X(x),35,X(x),205,"#c1cbd5");txt(X(x),223,String(x),10)}
+    for(let y=Math.ceil(ymin);y<=ymax;y+=Math.max(1,Math.ceil((ymax-ymin)/12))){line(45,Y(y),360,Y(y),"#c1cbd5");txt(39,Y(y)+3,String(y),10,"end")}
+    line(X(0),35,X(0),205,"#142438",2);line(45,Y(0),360,Y(0),"#142438",2);
+    ss.forEach(([x,y,z,w,lc,hc])=>{line(X(x),Y(y),X(z),Y(w),"#315c99",3);mark(x,y,lc);mark(z,w,hc)});
+    const projections=[[spec.domain_row,xmin,xmax,X,Y(0)+9,true],[spec.range_row,ymin,ymax,Y,X(0)-9,false]];
+    for(const [i,lo,hi,coord,axis,horizontal] of projections){if(i===undefined)continue;for(const p of pieces(a[i])){const l=Math.max(lo,p.lo),h=Math.min(hi,p.hi);if(l>h)continue;const u=coord(l),w=coord(h);if(horizontal)line(u,axis,w,axis,"#17613b",5);else line(axis,u,axis,w,"#9d3d22",5);for(const [x,closed] of [[p.lo,p.lc],[p.hi,p.hc]])if(Number.isFinite(x)&&x>=lo&&x<=hi)svg.append(el("circle",{cx:horizontal?coord(x):axis,cy:horizontal?axis:coord(x),r:4,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2,"data-projection-end":closed?"closed":"open"}));}}
+    return;
+  }
   if(v.visual==="function"){
     const f=v.family,z=a.map(num);
     if(f==="F36"){

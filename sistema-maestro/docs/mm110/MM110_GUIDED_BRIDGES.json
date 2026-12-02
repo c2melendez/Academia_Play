@@ -10134,6 +10134,1382 @@
           ]
         ]
       }
+    },
+    {
+      "family": "F36-unicidad",
+      "parent_family": "F36",
+      "subskill": "unicidad",
+      "title": "Distinguir muchos-a-uno de entrada sin imagen",
+      "objective": "mm110-f36",
+      "anchor": {
+        "line": 16,
+        "text": "| F36 Relación y función: justificar existencia y unicidad de imagen por entrada | Conjuntos, pares, variable y correspondencia | Flechas editables y barrido vertical | Contrastar función constante, muchos-a-uno, entrada sin salida y dos salidas | Clasificar relación finita con dominio declarado y testigo |"
+      },
+      "stimulus": "Dominio D={1,2,3}. A={(1,7),(2,7),(3,7)}; B={(1,7),(2,7),(2,9)}. Codifica 1 si es función y 0 si no.",
+      "prediction": {
+        "prompt": "Predice si A es función.",
+        "expr": [
+          "function_exact",
+          "is_function",
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              3,
+              7
+            ]
+          ]
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Imágenes distintas de 2 en A",
+          "expr": [
+            "images",
+            [
+              [
+                1,
+                7
+              ],
+              [
+                2,
+                7
+              ],
+              [
+                3,
+                7
+              ]
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Imágenes distintas de 2 en B",
+          "expr": [
+            "images",
+            [
+              [
+                1,
+                7
+              ],
+              [
+                2,
+                7
+              ],
+              [
+                2,
+                9
+              ]
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Imágenes distintas de 3 en B",
+          "expr": [
+            "images",
+            [
+              [
+                1,
+                7
+              ],
+              [
+                2,
+                7
+              ],
+              [
+                2,
+                9
+              ]
+            ],
+            3
+          ]
+        },
+        {
+          "label": "A es función (1/0)",
+          "expr": [
+            "function_exact",
+            "is_function",
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              [
+                1,
+                7
+              ],
+              [
+                2,
+                7
+              ],
+              [
+                3,
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "B es función (1/0)",
+          "expr": [
+            "function_exact",
+            "is_function",
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              [
+                1,
+                7
+              ],
+              [
+                2,
+                7
+              ],
+              [
+                2,
+                9
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Cada entrada del dominio requiere exactamente una imagen; varias entradas pueden compartir imagen.",
+        "Una función no puede repetir valores de salida.",
+        "B es función porque tiene tres pares."
+      ],
+      "explanation": "A es función constante; B falla por dos imágenes de 2 y ninguna de 3.",
+      "withdrawal": {
+        "prompt": "Sin tabla: D={−1,0,1}, relación {(−1,2),(0,4),(1,2),(1,2)}. ¿Es función (1/0)?",
+        "expr": [
+          "function_exact",
+          "is_function",
+          [
+            -1,
+            0,
+            1
+          ],
+          [
+            [
+              -1,
+              2
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "feedback": "Sí: repetir el mismo par no crea una imagen distinta."
+      },
+      "route": "/m6-f36"
+    },
+    {
+      "family": "F37-preimagen",
+      "parent_family": "F37",
+      "subskill": "preimagen",
+      "title": "Calcular preimágenes sin confundir entrada y salida",
+      "objective": "mm110-f37",
+      "anchor": {
+        "line": 17,
+        "text": "| F37 Evaluación y notación: distinguir f(a), f(a+h), preimagen y ecuación | Sustitución con paréntesis, signos, equivalencia | Entrada deslizante enlazada a tabla y punto | Refutar f(a+h)=f(a)+h en general; distinguir entrada/salida | Sustitución exacta y resolución acotada de preimágenes |"
+      },
+      "stimulus": "f(x)=2x²−8. Determina las entradas que producen 10.",
+      "prediction": {
+        "prompt": "Predice el conjunto de preimágenes de 10.",
+        "expr": [
+          "function_exact",
+          "preimage",
+          "2x^2-8",
+          10
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "f(−3)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "2x^2-8",
+            -3
+          ]
+        },
+        {
+          "label": "f(3)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "2x^2-8",
+            3
+          ]
+        },
+        {
+          "label": "Preimágenes de 10",
+          "expr": [
+            "function_exact",
+            "preimage",
+            "2x^2-8",
+            10
+          ]
+        },
+        {
+          "label": "Preimágenes de −9",
+          "expr": [
+            "function_exact",
+            "preimage",
+            "2x^2-8",
+            -9
+          ]
+        }
+      ],
+      "choices": [
+        "Para una preimagen se iguala f(x) al valor de salida y se resuelve la ecuación.",
+        "Una función siempre tiene una sola preimagen para cada salida.",
+        "Se sustituye el valor de salida directamente como entrada."
+      ],
+      "explanation": "2x²−8=10 da x=±3; −9 queda por debajo del mínimo −8.",
+      "withdrawal": {
+        "prompt": "Sin tabla: preimágenes de 21 en g(x)=3x²−6.",
+        "expr": [
+          "function_exact",
+          "preimage",
+          "3x^2-6",
+          21
+        ],
+        "feedback": "3x²=27, por tanto x=−3 o 3."
+      },
+      "route": "/m6-f37"
+    },
+    {
+      "family": "F38-raiz-denominador",
+      "parent_family": "F38",
+      "subskill": "raiz-denominador",
+      "title": "Raíz en denominador: desigualdad estricta",
+      "objective": "mm110-f38",
+      "anchor": {
+        "line": 18,
+        "text": "| F38 Dominio algebraico y contextual | Denominador no nulo, raíz par, intersección de restricciones, intervalos | Recta de restricciones con extremos y exclusiones | Reparar cancelación que borra un hueco y confusión > / ≥ | Resolver e intersectar condiciones, justificar contexto |"
+      },
+      "stimulus": "f(x)=1/√(12−3x). Contrasta con g(x)=√(12−3x).",
+      "prediction": {
+        "prompt": "Predice dominio de f.",
+        "expr": [
+          "affine",
+          -3,
+          12,
+          ">"
+        ]
+      },
+      "organizer": "Representación gráfica y tabla de construcción",
+      "rows": [
+        {
+          "label": "Dominio de g",
+          "expr": [
+            "affine",
+            -3,
+            12,
+            ">="
+          ]
+        },
+        {
+          "label": "Dominio de f",
+          "expr": [
+            "affine",
+            -3,
+            12,
+            ">"
+          ]
+        },
+        {
+          "label": "Frontera",
+          "expr": [
+            "/",
+            12,
+            3
+          ]
+        },
+        {
+          "label": "Dominio de f si además x≥1",
+          "expr": [
+            "intersection",
+            [
+              "affine",
+              -3,
+              12,
+              ">"
+            ],
+            "[1,inf)"
+          ]
+        }
+      ],
+      "choices": [
+        "Una raíz par en un denominador requiere radicando estrictamente positivo.",
+        "Ambas funciones incluyen el extremo donde la raíz vale cero.",
+        "Toda raíz par exige radicando estrictamente positivo."
+      ],
+      "explanation": "g admite x=4, pero f no puede dividir por cero. Si x≥1, el dominio es [1,4).",
+      "withdrawal": {
+        "prompt": "Sin recta: dominio de 1/√(5x+20).",
+        "expr": [
+          "affine",
+          5,
+          20,
+          ">"
+        ],
+        "feedback": "5x+20>0 equivale a x>−4."
+      },
+      "route": "/m6-f38",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F39-proyeccion-huecos",
+      "parent_family": "F39",
+      "subskill": "proyeccion-huecos",
+      "title": "Proyectar segmentos disjuntos y tramo constante",
+      "objective": "mm110-f39",
+      "anchor": {
+        "line": 19,
+        "text": "| F39 Lectura de gráfica: dominio, rango, imágenes, ceros y cortes | Coordenadas, intervalos, punto abierto/cerrado | Proyección horizontal/vertical con tramos y tabla accesible | Contrastar proyección de curva completa vs solo extremos; huecos y valores repetidos | Leer descripción exacta de segmentos y puntos, reconstruir conjuntos |"
+      },
+      "stimulus": "Gráfica formada por A(−5,3) abierto a B(−1,3) cerrado; B a C(2,−2) abierto; D(3,1) a E(5,4), ambos cerrados.",
+      "prediction": {
+        "prompt": "Predice el dominio total.",
+        "expr": [
+          "function_exact",
+          "projection",
+          [
+            [
+              -5,
+              3,
+              -1,
+              3,
+              false,
+              true
+            ],
+            [
+              -1,
+              3,
+              2,
+              -2,
+              true,
+              false
+            ],
+            [
+              3,
+              1,
+              5,
+              4,
+              true,
+              true
+            ]
+          ],
+          0
+        ]
+      },
+      "organizer": "Representación gráfica y tabla de construcción",
+      "rows": [
+        {
+          "label": "Dominio total",
+          "expr": [
+            "function_exact",
+            "projection",
+            [
+              [
+                -5,
+                3,
+                -1,
+                3,
+                false,
+                true
+              ],
+              [
+                -1,
+                3,
+                2,
+                -2,
+                true,
+                false
+              ],
+              [
+                3,
+                1,
+                5,
+                4,
+                true,
+                true
+              ]
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Rango total",
+          "expr": [
+            "function_exact",
+            "projection",
+            [
+              [
+                -5,
+                3,
+                -1,
+                3,
+                false,
+                true
+              ],
+              [
+                -1,
+                3,
+                2,
+                -2,
+                true,
+                false
+              ],
+              [
+                3,
+                1,
+                5,
+                4,
+                true,
+                true
+              ]
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Imagen de −3",
+          "expr": [
+            "function_exact",
+            "segment_value",
+            [
+              [
+                -5,
+                3,
+                -1,
+                3,
+                false,
+                true
+              ],
+              [
+                -1,
+                3,
+                2,
+                -2,
+                true,
+                false
+              ],
+              [
+                3,
+                1,
+                5,
+                4,
+                true,
+                true
+              ]
+            ],
+            -3
+          ]
+        },
+        {
+          "label": "Imagen de 4",
+          "expr": [
+            "function_exact",
+            "segment_value",
+            [
+              [
+                -5,
+                3,
+                -1,
+                3,
+                false,
+                true
+              ],
+              [
+                -1,
+                3,
+                2,
+                -2,
+                true,
+                false
+              ],
+              [
+                3,
+                1,
+                5,
+                4,
+                true,
+                true
+              ]
+            ],
+            4
+          ]
+        }
+      ],
+      "choices": [
+        "El rango reúne todas las ordenadas alcanzadas; un tramo constante aporta un punto aunque su dominio sea un intervalo.",
+        "El rango se obtiene copiando los extremos del dominio.",
+        "El tramo constante no aporta valores al rango."
+      ],
+      "explanation": "Dominio (−5,2)∪[3,5]; rango (−2,4]. En la parte constante f(−3)=3.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: rango del segmento (−2,6) abierto a (4,6) cerrado.",
+        "expr": [
+          "function_exact",
+          "projection",
+          [
+            [
+              -2,
+              6,
+              4,
+              6,
+              false,
+              true
+            ]
+          ],
+          1
+        ],
+        "feedback": "Un tramo horizontal no vacío tiene rango {6}."
+      },
+      "route": "/m6-f39",
+      "visual": "function-segments",
+      "visual_spec": {
+        "segments": [
+          [
+            -5,
+            3,
+            -1,
+            3,
+            false,
+            true
+          ],
+          [
+            -1,
+            3,
+            2,
+            -2,
+            true,
+            false
+          ],
+          [
+            3,
+            1,
+            5,
+            4,
+            true,
+            true
+          ]
+        ],
+        "domain_row": 0,
+        "range_row": 1
+      }
+    },
+    {
+      "family": "F40-meseta-extremo",
+      "parent_family": "F40",
+      "subskill": "meseta-extremo",
+      "title": "Meseta máxima y mínimo no alcanzado",
+      "objective": "mm110-f40",
+      "anchor": {
+        "line": 20,
+        "text": "| F40 Variación: intervalos crecientes/decrecientes/constantes, extremos locales y absolutos, tasa promedio | Orden, pendiente, diferencia de salidas, máximo alcanzado | Secante entre dos puntos, barrido por tramos | Distinguir altura, pendiente, máximo no alcanzado, valor y lugar | Calcular tasa y justificar monotonía/extremos a partir de tramos exactos |"
+      },
+      "stimulus": "Segmentos consecutivos A(−6,2), B(−2,6), C(1,6) cerrados y D(5,−2) abierto.",
+      "prediction": {
+        "prompt": "Predice los lugares donde se alcanza el máximo absoluto.",
+        "expr": [
+          "function_exact",
+          "extrema_places",
+          [
+            [
+              -6,
+              2,
+              -2,
+              6,
+              true,
+              true
+            ],
+            [
+              -2,
+              6,
+              1,
+              6,
+              true,
+              true
+            ],
+            [
+              1,
+              6,
+              5,
+              -2,
+              true,
+              false
+            ]
+          ],
+          "max"
+        ]
+      },
+      "organizer": "Representación gráfica y tabla de construcción",
+      "rows": [
+        {
+          "label": "Tasa de A a B",
+          "expr": [
+            "function_exact",
+            "segment_rate",
+            [
+              [
+                -6,
+                2,
+                -2,
+                6,
+                true,
+                true
+              ],
+              [
+                -2,
+                6,
+                1,
+                6,
+                true,
+                true
+              ],
+              [
+                1,
+                6,
+                5,
+                -2,
+                true,
+                false
+              ]
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Tasa de B a C",
+          "expr": [
+            "function_exact",
+            "segment_rate",
+            [
+              [
+                -6,
+                2,
+                -2,
+                6,
+                true,
+                true
+              ],
+              [
+                -2,
+                6,
+                1,
+                6,
+                true,
+                true
+              ],
+              [
+                1,
+                6,
+                5,
+                -2,
+                true,
+                false
+              ]
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Tasa de C a D",
+          "expr": [
+            "function_exact",
+            "segment_rate",
+            [
+              [
+                -6,
+                2,
+                -2,
+                6,
+                true,
+                true
+              ],
+              [
+                -2,
+                6,
+                1,
+                6,
+                true,
+                true
+              ],
+              [
+                1,
+                6,
+                5,
+                -2,
+                true,
+                false
+              ]
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Lugares del máximo",
+          "expr": [
+            "function_exact",
+            "extrema_places",
+            [
+              [
+                -6,
+                2,
+                -2,
+                6,
+                true,
+                true
+              ],
+              [
+                -2,
+                6,
+                1,
+                6,
+                true,
+                true
+              ],
+              [
+                1,
+                6,
+                5,
+                -2,
+                true,
+                false
+              ]
+            ],
+            "max"
+          ]
+        },
+        {
+          "label": "Lugares del mínimo (vacío si no se alcanza)",
+          "expr": [
+            "function_exact",
+            "extrema_places",
+            [
+              [
+                -6,
+                2,
+                -2,
+                6,
+                true,
+                true
+              ],
+              [
+                -2,
+                6,
+                1,
+                6,
+                true,
+                true
+              ],
+              [
+                1,
+                6,
+                5,
+                -2,
+                true,
+                false
+              ]
+            ],
+            "min"
+          ]
+        }
+      ],
+      "choices": [
+        "El máximo puede alcanzarse en un intervalo; el ínfimo abierto no tiene por qué ser mínimo.",
+        "El máximo siempre se alcanza en un solo punto.",
+        "Un extremo abierto siempre cuenta como mínimo."
+      ],
+      "explanation": "Las tasas son 1,0,−2. El máximo 6 se alcanza en [−2,1]; el ínfimo −2 no se alcanza.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: lugares del máximo de un segmento horizontal de (−4,8) abierto a (2,8) cerrado.",
+        "expr": [
+          "function_exact",
+          "extrema_places",
+          [
+            [
+              -4,
+              8,
+              2,
+              8,
+              false,
+              true
+            ]
+          ],
+          "max"
+        ],
+        "feedback": "Todos los puntos del dominio (−4,2] alcanzan 8."
+      },
+      "route": "/m6-f40",
+      "visual": "function-segments",
+      "visual_spec": {
+        "segments": [
+          [
+            -6,
+            2,
+            -2,
+            6,
+            true,
+            true
+          ],
+          [
+            -2,
+            6,
+            1,
+            6,
+            true,
+            true
+          ],
+          [
+            1,
+            6,
+            5,
+            -2,
+            true,
+            false
+          ]
+        ],
+        "domain_row": 3
+      }
+    },
+    {
+      "family": "F41-generatrices",
+      "parent_family": "F41",
+      "subskill": "generatrices",
+      "title": "Comparar raíz, recíproca y paridad",
+      "objective": "mm110-f41",
+      "anchor": {
+        "line": 21,
+        "text": "| F41 Generatrices: reconocer identidad, constante, valor absoluto, cuadrática, cúbica, raíz y recíproca; paridad | Potencias, raíz, restricciones, simetría | Tarjetas de gráfica/fórmula/tabla coordinadas | Diferenciar simetría axial/origen y dominio no simétrico | Clasificar y deducir dominio/rango de plantillas delimitadas |"
+      },
+      "stimulus": "A: √x; B: 1/x; C: x²; D: x³. Paridad: 0 ninguna, 1 par, 2 impar.",
+      "prediction": {
+        "prompt": "Predice el dominio de B.",
+        "expr": [
+          "function_exact",
+          "generator_set",
+          "reciprocal",
+          "domain"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Dominio de A",
+          "expr": [
+            "function_exact",
+            "generator_set",
+            "sqrt",
+            "domain"
+          ]
+        },
+        {
+          "label": "Rango de A",
+          "expr": [
+            "function_exact",
+            "generator_set",
+            "sqrt",
+            "range"
+          ]
+        },
+        {
+          "label": "Dominio de B",
+          "expr": [
+            "function_exact",
+            "generator_set",
+            "reciprocal",
+            "domain"
+          ]
+        },
+        {
+          "label": "Rango de B",
+          "expr": [
+            "function_exact",
+            "generator_set",
+            "reciprocal",
+            "range"
+          ]
+        },
+        {
+          "label": "Paridad de C",
+          "expr": [
+            "function_exact",
+            "generator_parity",
+            "square"
+          ]
+        },
+        {
+          "label": "Paridad de D",
+          "expr": [
+            "function_exact",
+            "generator_parity",
+            "cube"
+          ]
+        }
+      ],
+      "choices": [
+        "La paridad requiere dominio simétrico; la recíproca excluye cero tanto en dominio como rango.",
+        "Toda función con potencias es par.",
+        "La raíz principal tiene dominio simétrico."
+      ],
+      "explanation": "√x tiene dominio y rango [0,∞); 1/x excluye 0 en ambos; x² es par y x³ impar.",
+      "withdrawal": {
+        "prompt": "Sin tabla: paridad de 1/x (0,1,2).",
+        "expr": [
+          "function_exact",
+          "generator_parity",
+          "reciprocal"
+        ],
+        "feedback": "Es impar: f(−x)=−f(x) y el dominio es simétrico."
+      },
+      "route": "/m6-f41"
+    },
+    {
+      "family": "F42-escala-reflexion",
+      "parent_family": "F42",
+      "subskill": "escala-reflexion",
+      "title": "Transformar dominio y rango con escala negativa",
+      "objective": "mm110-f42",
+      "anchor": {
+        "line": 22,
+        "text": "| F42 Transformaciones: traducir puntos, dominio y rango en g(x)=a f(b(x-h))+k | Escalas, traslaciones, sustitución, signos | Desplazamiento y escala de una gráfica base | Contrastar f(x-h) con f(x)+h; escala horizontal inversa | Transformar pares y conjuntos por mapas afines con a,b no nulos |"
+      },
+      "stimulus": "f tiene dominio [−4,2) y rango (−1,5]. g(x)=−3f(−2(x−1))+4.",
+      "prediction": {
+        "prompt": "Predice dominio de g.",
+        "expr": [
+          "function_exact",
+          "affine_set",
+          "[-4,2)",
+          "-1/2",
+          1
+        ]
+      },
+      "organizer": "Representación gráfica y tabla de construcción",
+      "rows": [
+        {
+          "label": "Imagen de la abscisa −4",
+          "expr": [
+            "+",
+            [
+              "*",
+              "-1/2",
+              -4
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Imagen de la abscisa 2",
+          "expr": [
+            "+",
+            [
+              "*",
+              "-1/2",
+              2
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Dominio de g",
+          "expr": [
+            "function_exact",
+            "affine_set",
+            "[-4,2)",
+            "-1/2",
+            1
+          ]
+        },
+        {
+          "label": "Rango de g",
+          "expr": [
+            "function_exact",
+            "affine_set",
+            "(-1,5]",
+            -3,
+            4
+          ]
+        }
+      ],
+      "choices": [
+        "Una escala negativa invierte el orden y traslada con cada extremo su condición de inclusión.",
+        "El factor horizontal se multiplica directamente por x de f.",
+        "Los extremos abiertos se conservan siempre a la derecha."
+      ],
+      "explanation": "x nueva=1−x anterior/2; dominio (0,3]. y nueva=−3y+4; rango [−11,7).",
+      "withdrawal": {
+        "prompt": "Sin tabla: dominio de h(x)=f(−4(x+2)) si Df=[−8,4).",
+        "expr": [
+          "function_exact",
+          "affine_set",
+          "[-8,4)",
+          "-1/4",
+          -2
+        ],
+        "feedback": "x nueva=−x anterior/4−2; dominio (−3,0]."
+      },
+      "route": "/m6-f42",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F43-frontera-salto",
+      "parent_family": "F43",
+      "subskill": "frontera-salto",
+      "title": "Evaluar fronteras y reconocer salto entre tramos",
+      "objective": "mm110-f43",
+      "anchor": {
+        "line": 23,
+        "text": "| F43 Tramos y transferencia: seleccionar regla, leer umbrales y modelar dentro del dominio | Inecuaciones, F35 unidades, F36 unicidad, F38/F39 intervalos | Dos o tres tramos con control de umbral y puntos abiertos/cerrados | Reparar solapamiento, hueco o regla mal elegida; distinguir continuo/discreto | Tabla de condiciones, cálculo en frontera y modelo contextual inédito |"
+      },
+      "stimulus": "T(t)=2t+6 si 0≤t<4; T(t)=22−t si 4≤t≤9.",
+      "prediction": {
+        "prompt": "Predice T(4).",
+        "expr": [
+          "function_exact",
+          "piecewise_value",
+          [
+            [
+              "[0,4)",
+              2,
+              6
+            ],
+            [
+              "[4,9]",
+              -1,
+              22
+            ]
+          ],
+          4
+        ]
+      },
+      "organizer": "Representación gráfica y tabla de construcción",
+      "rows": [
+        {
+          "label": "Valor del primer tramo extendido en 4",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "2x+6",
+            4
+          ]
+        },
+        {
+          "label": "T(4) según la regla aplicable",
+          "expr": [
+            "function_exact",
+            "piecewise_value",
+            [
+              [
+                "[0,4)",
+                2,
+                6
+              ],
+              [
+                "[4,9]",
+                -1,
+                22
+              ]
+            ],
+            4
+          ]
+        },
+        {
+          "label": "T(9)",
+          "expr": [
+            "function_exact",
+            "piecewise_value",
+            [
+              [
+                "[0,4)",
+                2,
+                6
+              ],
+              [
+                "[4,9]",
+                -1,
+                22
+              ]
+            ],
+            9
+          ]
+        },
+        {
+          "label": "Dominio total",
+          "expr": [
+            "function_exact",
+            "piecewise_domain",
+            [
+              [
+                "[0,4)",
+                2,
+                6
+              ],
+              [
+                "[4,9]",
+                -1,
+                22
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Diferencia entre T(4) y el límite izquierdo",
+          "expr": [
+            "-",
+            [
+              "function_exact",
+              "piecewise_value",
+              [
+                [
+                  "[0,4)",
+                  2,
+                  6
+                ],
+                [
+                  "[4,9]",
+                  -1,
+                  22
+                ]
+              ],
+              4
+            ],
+            [
+              "function_exact",
+              "poly_value",
+              "2x+6",
+              4
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "La condición del tramo decide el valor en la frontera; un límite no incluido no es el valor de la función.",
+        "Se promedian las reglas en toda frontera.",
+        "La regla anterior siempre se aplica en el extremo."
+      ],
+      "explanation": "El límite izquierdo es 14; T(4)=18; el salto es 4. Dominio [0,9].",
+      "withdrawal": {
+        "prompt": "Sin tabla: C(n)=3n+2 si 0≤n<5 y 20−n si 5≤n≤8. Calcula C(5).",
+        "expr": [
+          "function_exact",
+          "piecewise_value",
+          [
+            [
+              "[0,5)",
+              3,
+              2
+            ],
+            [
+              "[5,8]",
+              -1,
+              20
+            ]
+          ],
+          5
+        ],
+        "feedback": "n=5 pertenece al segundo tramo: 20−5=15."
+      },
+      "route": "/m6-f43",
+      "visual": "function-segments",
+      "visual_spec": {
+        "segments": [
+          [
+            0,
+            6,
+            4,
+            14,
+            true,
+            false
+          ],
+          [
+            4,
+            18,
+            9,
+            13,
+            true,
+            true
+          ]
+        ],
+        "domain_row": 3
+      }
+    },
+    {
+      "family": "F43-huecos-solapamientos",
+      "parent_family": "F43",
+      "subskill": "huecos-solapamientos",
+      "title": "Detectar huecos y solapamientos de reglas",
+      "objective": "mm110-f43",
+      "anchor": {
+        "line": 23,
+        "text": "| F43 Tramos y transferencia: seleccionar regla, leer umbrales y modelar dentro del dominio | Inecuaciones, F35 unidades, F36 unicidad, F38/F39 intervalos | Dos o tres tramos con control de umbral y puntos abiertos/cerrados | Reparar solapamiento, hueco o regla mal elegida; distinguir continuo/discreto | Tabla de condiciones, cálculo en frontera y modelo contextual inédito |"
+      },
+      "stimulus": "A: x+2 en [−3,0), 2x−1 en (0,4]. B: x+1 en [−2,2], −x+5 en [1,4].",
+      "prediction": {
+        "prompt": "Predice el dominio de A.",
+        "expr": [
+          "function_exact",
+          "piecewise_domain",
+          [
+            [
+              "[-3,0)",
+              1,
+              2
+            ],
+            [
+              "(0,4]",
+              2,
+              -1
+            ]
+          ]
+        ]
+      },
+      "organizer": "Representación gráfica y tabla de construcción",
+      "rows": [
+        {
+          "label": "Dominio de A",
+          "expr": [
+            "function_exact",
+            "piecewise_domain",
+            [
+              [
+                "[-3,0)",
+                1,
+                2
+              ],
+              [
+                "(0,4]",
+                2,
+                -1
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Reglas aplicables en x=0 para A",
+          "expr": [
+            "function_exact",
+            "piecewise_count",
+            [
+              [
+                "[-3,0)",
+                1,
+                2
+              ],
+              [
+                "(0,4]",
+                2,
+                -1
+              ]
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Reglas aplicables en x=1 para B",
+          "expr": [
+            "function_exact",
+            "piecewise_count",
+            [
+              [
+                "[-2,2]",
+                1,
+                1
+              ],
+              [
+                "[1,4]",
+                -1,
+                5
+              ]
+            ],
+            1
+          ]
+        },
+        {
+          "label": "¿Coinciden las dos salidas de B en x=1? (1/0)",
+          "expr": [
+            "function_exact",
+            "piecewise_agreement",
+            [
+              [
+                "[-2,2]",
+                1,
+                1
+              ],
+              [
+                "[1,4]",
+                -1,
+                5
+              ]
+            ],
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "Un hueco deja entradas sin imagen; un solapamiento con salidas distintas impide definir una función.",
+        "Cualquier solapamiento constituye una función válida.",
+        "Una regla siempre completa automáticamente los huecos."
+      ],
+      "explanation": "A tiene un hueco en 0. B asigna 2 y 4 en x=1, por lo que no define función en todo su dominio declarado.",
+      "withdrawal": {
+        "prompt": "Sin tabla: ¿cuántas reglas aplican en x=2 si los tramos son [−2,2) y [2,5]?",
+        "expr": [
+          "function_exact",
+          "piecewise_count",
+          [
+            [
+              "[-2,2)",
+              1,
+              0
+            ],
+            [
+              "[2,5]",
+              2,
+              0
+            ]
+          ],
+          2
+        ],
+        "feedback": "Solo el segundo tramo contiene 2."
+      },
+      "route": "/m6-f43",
+      "visual": "interval-rows",
+      "visual_spec": {}
     }
   ]
 }

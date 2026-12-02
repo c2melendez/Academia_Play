@@ -24,6 +24,85 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op=="function_exact":
+        kind=expr[1];args=expr[2:]
+        def points(values):return canonical([Interval(x,x,True,True) for x in values])
+        def contains(i,x):return (i.lo is None or x>i.lo or x==i.lo and i.lc) and (i.hi is None or x<i.hi or x==i.hi and i.hc)
+        def ev(p,x):return sum(v*x**i for i,v in p.items())
+        def segs(raw):
+            if not isinstance(raw,list) or not 1<=len(raw)<=16:raise ValueError("segment count")
+            out=[]
+            for x,y,z,w,lc,hc in raw:
+                x,y,z,w=map(Fraction,(x,y,z,w))
+                if x>=z or type(lc) is not bool or type(hc) is not bool:raise ValueError("segment contract")
+                out.append((x,y,z,w,lc,hc))
+            return out
+        def project(ss,axis):
+            out=[]
+            for x,y,z,w,lc,hc in ss:
+                if axis==0:out.append(Interval(x,z,lc,hc))
+                elif axis==1:out.append(Interval(y,w,lc,hc) if y<w else Interval(w,y,hc,lc) if y>w else Interval(y,y,True,True))
+                else:raise ValueError("projection axis")
+            return canonical(out)
+        if kind=="is_function":
+            domain,pairs=args;D=set(map(Fraction,domain));images={x:set() for x in D}
+            for x,y in pairs:
+                x,y=map(Fraction,(x,y))
+                if x not in D:return Fraction(0)
+                images[x].add(y)
+            return Fraction(all(len(v)==1 for v in images.values()))
+        if kind=="poly_value":return ev(normalize(args[0]),Fraction(args[1]))
+        if kind=="preimage":
+            p=add(normalize(args[0]),{0:Fraction(args[1])},-1)
+            if not p:return parse_interval("R")
+            if max(p)==2:return exact(["quadratic",str(p[2]),str(p.get(1,0)),str(p.get(0,0))],depth+1)
+            return points(rational_roots(p))
+        if kind in ("projection","segment_rate","segment_value","extrema_places"):
+            ss=segs(args[0])
+            if kind=="projection":return project(ss,args[1])
+            if kind=="segment_rate":
+                x,y,z,w,_,_=ss[args[1]];return (w-y)/(z-x)
+            if kind=="segment_value":
+                t=Fraction(args[1]);values={y+(w-y)*(t-x)/(z-x) for x,y,z,w,lc,hc in ss if contains(Interval(x,z,lc,hc),t)}
+                if len(values)!=1:raise ValueError("undefined or ambiguous image")
+                return values.pop()
+            mode=args[1]
+            if mode not in ("min","max"):raise ValueError("extremum")
+            target=(min if mode=="min" else max)(v for x,y,z,w,lc,hc in ss for v in (y,w))
+            result=[]
+            for x,y,z,w,lc,hc in ss:
+                if y==w==target:result.append(Interval(x,z,lc,hc))
+                elif y==target and lc:result.append(Interval(x,x,True,True))
+                elif w==target and hc:result.append(Interval(z,z,True,True))
+            return canonical(result)
+        if kind=="affine_set":
+            source,a,b=args;a,b=map(Fraction,(a,b))
+            if not a:raise ValueError("nonzero scale required")
+            result=[]
+            for i in parse_interval(source):
+                lo=None if i.lo is None else a*i.lo+b;hi=None if i.hi is None else a*i.hi+b
+                result.append(Interval(lo,hi,i.lc,i.hc) if a>0 else Interval(hi,lo,i.hc,i.lc))
+            return canonical(result)
+        if kind in ("generator_set","generator_parity"):
+            name=args[0]
+            generators={"identity":("R","R",2),"constant":("R","[1,1]",1),"absolute":("R","[0,inf)",1),"square":("R","[0,inf)",1),"cube":("R","R",2),"sqrt":("[0,inf)","[0,inf)",0),"reciprocal":("(-inf,0) union (0,inf)","(-inf,0) union (0,inf)",2)}
+            if name not in generators:raise ValueError("generator")
+            dom,rng,parity=generators[name]
+            if kind=="generator_parity":return Fraction(parity)
+            if args[1] not in ("domain","range"):raise ValueError("set kind")
+            return parse_interval(dom if args[1]=="domain" else rng)
+        if kind.startswith("piecewise_"):
+            raw=args[0]
+            if not 1<=len(raw)<=16:raise ValueError("piece count")
+            pieces=[(parse_interval(domain),Fraction(m),Fraction(b)) for domain,m,b in raw]
+            if kind=="piecewise_domain":return canonical([i for domain,m,b in pieces for i in domain])
+            t=Fraction(args[1]);values=[m*t+b for domain,m,b in pieces if any(contains(i,t) for i in domain)]
+            if kind=="piecewise_count":return Fraction(len(values))
+            if kind=="piecewise_agreement":return Fraction(bool(values) and len(set(values))==1)
+            if kind=="piecewise_value":
+                if len(set(values))!=1:raise ValueError("undefined or ambiguous image")
+                return values[0]
+        raise ValueError("function operation")
     if op=="geometry":
         kind=expr[1]
         p=tuple(map(Fraction,expr[2]))

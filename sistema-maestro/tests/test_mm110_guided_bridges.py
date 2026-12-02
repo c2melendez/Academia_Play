@@ -1221,7 +1221,118 @@ SUPPLEMENT_FIXTURES.update({
   }
 })
 
+SUPPLEMENT_FIXTURES.update({
+  "F36-unicidad": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "2",
+      "0",
+      "1",
+      "0"
+    ],
+    "withdrawal": "1"
+  },
+  "F37-preimagen": {
+    "prediction": "[-3,-3] union [3,3]",
+    "rows": [
+      "10",
+      "10",
+      "[-3,-3] union [3,3]",
+      "vacio"
+    ],
+    "withdrawal": "[-3,-3] union [3,3]"
+  },
+  "F38-raiz-denominador": {
+    "prediction": "(-inf,4)",
+    "rows": [
+      "(-inf,4]",
+      "(-inf,4)",
+      "4",
+      "[1,4)"
+    ],
+    "withdrawal": "(-4,inf)"
+  },
+  "F39-proyeccion-huecos": {
+    "prediction": "(-5,2) union [3,5]",
+    "rows": [
+      "(-5,2) union [3,5]",
+      "(-2,4]",
+      "3",
+      "5/2"
+    ],
+    "withdrawal": "[6,6]"
+  },
+  "F40-meseta-extremo": {
+    "prediction": "[-2,1]",
+    "rows": [
+      "1",
+      "0",
+      "-2",
+      "[-2,1]",
+      "vacio"
+    ],
+    "withdrawal": "(-4,2]"
+  },
+  "F41-generatrices": {
+    "prediction": "(-inf,0) union (0,inf)",
+    "rows": [
+      "[0,inf)",
+      "[0,inf)",
+      "(-inf,0) union (0,inf)",
+      "(-inf,0) union (0,inf)",
+      "1",
+      "2"
+    ],
+    "withdrawal": "2"
+  },
+  "F42-escala-reflexion": {
+    "prediction": "(0,3]",
+    "rows": [
+      "3",
+      "0",
+      "(0,3]",
+      "[-11,7)"
+    ],
+    "withdrawal": "(-3,0]"
+  },
+  "F43-frontera-salto": {
+    "prediction": "18",
+    "rows": [
+      "14",
+      "18",
+      "13",
+      "[0,9]",
+      "4"
+    ],
+    "withdrawal": "15"
+  },
+  "F43-huecos-solapamientos": {
+    "prediction": "[-3,0) union (0,4]",
+    "rows": [
+      "[-3,0) union (0,4]",
+      "0",
+      "2",
+      "0"
+    ],
+    "withdrawal": "1"
+  }
+})
+
 class GuidedBridges(unittest.TestCase):
+    def test_function_supplement_mutants(self):
+        self.assertEqual(1,exact(["function_exact","is_function",[1,2],[[1,7],[2,7],[2,7]]]))
+        self.assertEqual(0,exact(["function_exact","is_function",[1,2],[[1,7],[1,8]]]))
+        self.assertEqual(0,exact(["function_exact","is_function",[1],[[1,7],[2,7]]]))
+        self.assertFalse(check("[3,3]",["function_exact","preimage","x^2",9]))
+        self.assertTrue(check("[-3,-3] union [3,3]",["function_exact","preimage","x^2",9]))
+        self.assertTrue(check("[6,6]",["function_exact","projection",[[0,6,3,6,False,False]],1]))
+        self.assertTrue(check("vacio",["function_exact","extrema_places",[[0,1,3,5,True,False]],"max"]))
+        self.assertTrue(check("(-inf,2]",["function_exact","affine_set","[0,inf)",-2,2]))
+        self.assertFalse(check("[0,3)",["function_exact","affine_set","[-4,2)","-1/2",1]))
+        with self.assertRaises(ValueError):exact(["function_exact","piecewise_value",[["[-2,2]",1,1],["[1,4]",-1,5]],1])
+        with self.assertRaises(ValueError):exact(["function_exact","piecewise_value",[["[-2,0)",1,1],["(0,4]",-1,5]],0])
+
     def test_geometry_supplement_mutants(self):
         self.assertEqual(0,exact(["geometry","quadrant",[0,2]]))
         self.assertEqual(1,exact(["geometry","slope_class",[2,1],[2,3]]))
@@ -1277,7 +1388,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(45,len(SUPPLEMENTS))
+        self.assertEqual(54,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
