@@ -35,6 +35,8 @@ def digest_ids(ids):
 def cancelled_observation(pr, run, head):
     """Preserve a cancelled S19 attempt as incomplete evidence, never UNKNOWN/PASS."""
     need(run.get("status")=="completed" and run.get("conclusion")=="cancelled","invalid cancelled S19 run")
+    need(pr.get("head",{}).get("repo",{}).get("full_name")==REPO and pr.get("base",{}).get("repo",{}).get("full_name")==REPO,
+         "cancelled run repository provenance mismatch")
     attempt=run.get("run_attempt")
     need(SHA.fullmatch(head) and type(run.get("id")) is int and run["id"]>0
          and type(attempt) is int and attempt>=1,"invalid cancelled S19 identity")
