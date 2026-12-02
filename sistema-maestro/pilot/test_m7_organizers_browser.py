@@ -76,7 +76,7 @@ class M7Browser(unittest.TestCase):
                         store=server.course.m7_stores[f]
                         for _ in range(5):self.assertTrue(answer(store,u,store.start(u))["accepted"])
                     for f,skill,params,proof in [
-                        ("F47","construccion_polinomica",{"a":"2","r":"-2","m":"2","s":"3","n":"1"},"-+|(3,inf)|(-inf,-2) union (-2,3)"),
+                        ("F47","construccion_polinomica",{"a":"-2","r":"-4","m":"1","s":"2","n":"2"},"+-|(-inf,-4)|(-4,2) union (2,inf)"),
                         ("F50","construccion_racional",{"a":"3","z":"4","p":"2","h":"-1"},"(-inf,-1) union (-1,2) union (2,inf)|5|+-|(-inf,-1) union (-1,2) union (4,inf)|(2,4)")]:
                         s=server.course.m7_stores[f];a=s.start(u,"coverage",skill=skill)
                         page.goto(base+"/m7-"+f.lower())

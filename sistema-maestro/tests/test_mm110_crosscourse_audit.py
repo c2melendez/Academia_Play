@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1217,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1220,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(34,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(37,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -765,3 +765,109 @@ class ExactStimulusAudit(unittest.TestCase):
             self.assertNotIn("m6-f41-e-2",{i["id"] for i in Cumulative.pools["F41"]})
             self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools["F41"]))
         print("MM110_F41_RESTRICTED_TRANSFER",json.dumps({"historical":[p[0] for p in pairs],"replacements":[p[1] for p in pairs],"authority":"CANDIDATE_NOT_ACADEMIC_PASS"}),flush=True)
+
+    def test_m7_cross_operation_exposure_and_history(self):
+        """Compare input mathematics across operations, not stored answers.
+        Equal polynomials or original-domain rational functions are review
+        candidates; distinct operations can legitimately reuse an input.
+        """
+        from fractions import Fraction as Q
+        from tempfile import TemporaryDirectory
+        from mm110_m7_store import Store
+        from mm110_m7_cumulative import Cumulative
+        from mm110_m7_assess import ALL_INDEX,assess
+        from mm110_semantic_screen import rational_key,polynomial
+        from mm110_polygraph_checks import poly,factors
+        from mm110_f01_oracle import Invalid,Budget,mul
+        def poly_key(p):return ("polynomial",polynomial(p))
+        def monic_key(p):
+            return ("root-pattern",polynomial({k:v/p[max(p)] for k,v in p.items()})) if p else None
+        def ratio(n,d):
+            return ("rational",rational_key("("+n+")/("+d+")"))
+        def factor_expr(s):return "*".join("("+f+")" for f in s.split(";"))
+        def keys(i):
+            op,s=i["operation"],i["stimulus"]
+            if op in ("rational_structure","asymptote","rational_sign","crossing"):
+                n,d=s.split("|");return [ratio(factor_expr(n),factor_expr(d))]
+            if op=="construct_rational":
+                a,z,p,h=map(Q,s.split(","))
+                return [ratio(f"({a})*(x-({z}))*(x-({h}))",f"(x-({p}))*(x-({h}))")]
+            if op=="cost":return []
+            if op=="construct_poly":
+                r,m,s,n,y=map(Q,s.split(","))
+                a=y/((-r)**int(m)*(-s)**int(n));p={0:a}
+                for root,count in ((r,m),(s,n)):
+                    for _ in range(int(count)):p=mul(p,{1:Q(1),0:-root})
+            elif op=="poly_sign":p=factors(s)[0]
+            elif op in ("vertex","quad_zeros","end","constant","candidates","construct_quadratic"):p=poly(s)
+            elif op in ("quad_interval","multiplicity","residue","ivt","area"):p=poly(s.split("|")[0])
+            else:return []
+            out=[poly_key(p)]
+            if op in ("multiplicity","quad_zeros","poly_sign","construct_poly"):out.append(monic_key(p))
+            return [k for k in out if k is not None]
+        exposed=defaultdict(set)
+        def put_poly(expr,source,root_pattern=False):
+            p=poly(expr);exposed[poly_key(p)].add(source)
+            if root_pattern and p:exposed[monic_key(p)].add(source)
+        # Reviewed visible guided originals; this list is deliberately bounded.
+        for expr,source,roots in [
+            ("-2*(x-1)^2+8","F44:base",False),("(x+2)^2+3","F44:withdrawal",False),
+            ("2*x^2-12*x+13","F44-extremo-frontera",False),
+            ("-x^2+8*x-9","F44-extremo-frontera:withdrawal",False),
+            ("3*x^2+18*x+27","F44-raiz-doble",True),("2*x^2-20*x+50","F44-raiz-doble:withdrawal",True),
+            ("-3*x^5+2*x^2+1","F45:base",False),("4*x^8-x+2","F45:withdrawal",False),
+            ("(x^3+2*x)^2-x^6-5*x^4+7","F45-grado-cancelado",False),
+            ("(x^2-3)^2-x^4+4*x^2","F45-grado-cancelado:withdrawal",False),
+            ("(x+2)^2*(x-3)","F46:base",True),("(x-4)^3*(x+1)^2","F46:withdrawal",True),
+            ("(2*x-1)^3*(x+4)","F46-multiplicidad-residuo",True),("(x+2)^4*(x-5)","F46-multiplicidad-residuo:withdrawal",True),
+            ("(x+3)*(x-1)*(x-4)","F47:base",True),("(x+1)^2*(x-2)","F47:withdrawal",True),
+            ("-(x+2)^2*(x-1)*(x-3)","F47-signo-contacto",True),("(x-4)^2*(x+1)","F47-signo-contacto:withdrawal",True),
+        ]:put_poly(expr,source,roots)
+        for n,d,source in [
+            ("(x-2)*(x+1)","(x-2)*(x-4)","F48:base"),
+            ("(x+3)*(x-5)","(x+3)*(x-1)","F48:withdrawal"),
+            ("(x-1)^2*(x+3)","(x-1)*(x+3)^2","F48-hueco-cero-excluido"),
+            ("(x-2)^2","(x-2)*(x+1)","F48-hueco-cero-excluido:withdrawal"),
+            ("2*x+5","x-1","F49:base"),("3*x-7","2*x+4","F49:withdrawal"),
+            ("x^2+2*x+5","x-1","F49-asintota-oblicua"),("x^2+1","x+2","F49-asintota-oblicua:withdrawal"),
+            ("x+2","x-2","F50:base"),("x-1","x+3","F50:withdrawal"),
+            ("x^2+3*x+2","x^2-9","F50-cruce-asintota"),("x^2+2*x+3","x^2-1","F50-cruce-asintota:withdrawal"),
+        ]:exposed[ratio(n,d)].add(source)
+        self.assertEqual(30,len({x for v in exposed.values() for x in v}))
+        active=defaultdict(list);historical={};uncovered=[]
+        for f,pool in M7.items():
+            for i in pool:
+                try:kk=keys(i)
+                except (Invalid,Budget,ValueError,ArithmeticError,TypeError,IndexError,KeyError):kk=[]
+                if i.get("retired_from_new_attempts"):
+                    historical[i["id"]]=kk;continue
+                if not kk:uncovered.append(i["id"])
+                for k in kk:
+                    active[k].append(i)
+                    if i["stage"] in ("A","B"):exposed[k].add(i["id"])
+        pairs=[["m7-f46-e-1","m7-f46-e-4"],["m7-f47-c2-graph-1","m7-f47-c2-graph-3"],["m7-f50-t-2","m7-f50-t-3"]]
+        self.assertTrue(set(historical[pairs[0][0]])&set(historical[pairs[1][0]]))
+        for old,new in pairs:
+            self.assertTrue(any(k in exposed for k in historical[old]),old)
+            nk=keys(ALL_INDEX[new]);self.assertTrue(nk,new)
+            self.assertFalse(set(nk)&set(exposed),new)
+            self.assertTrue(all({i["id"] for i in active[k]}=={new} for k in nk),new)
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"m7.sqlite"
+            for old,new in pairs:
+                f=old.split("-")[1].upper();store=Store(path,f)
+                self.assertIn(old,store.index);self.assertNotIn(old,{i["id"] for i in store.bank})
+                self.assertIn(new,{i["id"] for i in store.bank})
+                for ident in (old,new):
+                    i=store.index[ident];p,z=i["expected"]
+                    self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"])
+            self.assertIn(pairs[0][0],Cumulative.index)
+            self.assertNotIn(pairs[0][0],{i["id"] for i in Cumulative.pools["F46"]})
+            self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools["F46"]))
+        candidates=[{"id":i["id"],"sources":sorted(exposed[k])} for k,rows in active.items()
+                    if k in exposed for i in rows if i["stage"] in ("C1","C2","T","E")]
+        cross_role=[sorted({i["id"] for i in rows}) for rows in active.values()
+                    if any(i["stage"]=="E" for i in rows) and any(i["stage"]!="E" for i in rows)]
+        print("MM110_M7_INPUT_REVIEW",json.dumps({"active_count":sum(not i.get("retired_from_new_attempts") for p in M7.values() for i in p),
+            "uncovered":uncovered,"guided_or_assisted_candidates":candidates,"cross_role_candidates":cross_role,
+            "replacements":pairs,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)

@@ -13608,6 +13608,13 @@
           "item_id": "m7-f46-e-1"
         },
         {
+          "variant_id": "m7-f46-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f46-e-4"
+        },
+        {
           "variant_id": "m7-f46-e-2-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -13641,6 +13648,7 @@
         ],
         "exam_preparation": [
           "m7-f46-e-1",
+          "m7-f46-e-4",
           "m7-f46-e-2",
           "m7-f46-e-3"
         ]
@@ -13794,6 +13802,13 @@
           "item_id": "m7-f47-c2-graph-1"
         },
         {
+          "variant_id": "m7-f47-c2-graph-3-variant",
+          "family": "reconstruccion-polinomica",
+          "representation": "GRAPHICAL",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-c2-graph-3"
+        },
+        {
           "variant_id": "m7-f47-c2-graph-2-variant",
           "family": "reconstruccion-polinomica",
           "representation": "GRAPHICAL",
@@ -13814,6 +13829,7 @@
           "m7-f47-t-1",
           "m7-f47-t-2",
           "m7-f47-c2-graph-1",
+          "m7-f47-c2-graph-3",
           "m7-f47-c2-graph-2"
         ],
         "practice_tutor": [
@@ -14294,6 +14310,13 @@
           "item_id": "m7-f50-t-2"
         },
         {
+          "variant_id": "m7-f50-t-3-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m7-f50-t-3"
+        },
+        {
           "variant_id": "m7-f50-e-1-variant",
           "family": "exam",
           "representation": "GRAPHICAL",
@@ -14341,6 +14364,7 @@
           "m7-f50-c2-4",
           "m7-f50-t-1",
           "m7-f50-t-2",
+          "m7-f50-t-3",
           "m7-f50-c2-graph-1",
           "m7-f50-c2-graph-2"
         ],

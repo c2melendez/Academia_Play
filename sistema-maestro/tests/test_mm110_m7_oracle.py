@@ -74,7 +74,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(112,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(115,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -96,3 +96,19 @@ class PolyGraphOracle(unittest.TestCase):
             self.assertEqual({"status":"RETRY"},assess("m7-f44-a-1","2,-3|2|[-3,inf)",0,"(x-2)^2-3"))
         with patch("mm110_polynomial_worker.subprocess.run",return_value=subprocess.CompletedProcess([],0,'["VERIFIED","BOGUS"]','')):
             self.assertEqual("INCONCLUSIVE",verify_isolated("polygraph","end","x^2","2,1","++|1").status)
+
+    def test_independent_cross_family_replacement_fixtures(self):
+        cases=[
+            ("multiplicity","-3*(x+6)^3*(x-2)^2|-3;x+6;x+6;x+6;x-2;x-2","-3*(x+6)^3*(x-2)^2","-6:3;2:2","VERIFIED"),
+            ("multiplicity","-3*(x+6)^3*(x-2)^2|-3;x+6;x+6;x+6;x-2;x-2","-3*(x+6)^3*(x-2)^2","-6:2;2:3","REJECTED"),
+            ("construct_poly","-4,1,2,2,-32","+-|(-inf,-4)|(-4,2) union (2,inf)","-2,-4,1,2,2","VERIFIED"),
+            ("construct_poly","-4,1,2,2,-32","+-|(-inf,-4)|(-4,2) union (2,inf)","-1,-4,1,2,2","REJECTED"),
+            ("construct_poly","-4,1,2,2,-32","+-|(-inf,-4)|(-4,inf)","-2,-4,1,2,2","REJECTED"),
+            ("crossing","x-5;x+2;x-1|x-5;x-3;x+1","1|3*x^2-14*x-5","[-1/3,-1/3]","VERIFIED"),
+            ("crossing","x-5;x+2;x-1|x-5;x-3;x+1","1|3*x^2-14*x-5","[-1/3,-1/3] union [5,5]","REJECTED"),
+            ("crossing","x-5;x+2;x-1|x-5;x-3;x+1","1|3*x^2-14*x-5","vacio","REJECTED"),
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("polygraph",op,stim,p,z).status)
