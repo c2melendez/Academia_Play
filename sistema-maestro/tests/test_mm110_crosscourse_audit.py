@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1220,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1231,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(37,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(48,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -871,3 +871,49 @@ class ExactStimulusAudit(unittest.TestCase):
         print("MM110_M7_INPUT_REVIEW",json.dumps({"active_count":sum(not i.get("retired_from_new_attempts") for p in M7.values() for i in p),
             "uncovered":uncovered,"guided_or_assisted_candidates":candidates,"cross_role_candidates":cross_role,
             "replacements":pairs,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
+
+    def test_p07_residual_m7_m8_m9_transfer_and_history(self):
+        from tempfile import TemporaryDirectory
+        from mm110_m7_store import Store as S7
+        from mm110_m8_store import Store as S8
+        from mm110_m9_store import Store as S9
+        from mm110_m7_cumulative import Cumulative as C7
+        from mm110_m8_cumulative import Cumulative as C8
+        from mm110_m9_cumulative import Cumulative as C9
+        from mm110_semantic_screen import signature,rational_key
+        from mm110_m7_assess import assess as a7
+        from mm110_m8_assess import assess as a8
+        from mm110_m9_assess import assess as a9
+        cases=[[7,"m7-f47-t-2","m7-f47-t-3"],[7,"m7-f47-c2-4","m7-f47-c2-5"],[7,"m7-f48-e-1","m7-f48-e-4"],[7,"m7-f51-e-3","m7-f51-e-4"],[8,"m8-f52-c1-1","m8-f52-c1-3"],[8,"m8-f57-c1-1","m8-f57-c1-3"],[9,"m9-f60-c2-5","m9-f60-c2-7"],[9,"m9-f62-e-1","m9-f62-e-4"],[9,"m9-f64-c2-3","m9-f64-c2-9"],[9,"m9-f66-c2-1","m9-f66-c2-7"],[9,"m9-f67-e-1","m9-f67-e-4"]]
+        modules={7:(S7,C7,a7,M7),8:(S8,C8,a8,M8),9:(S9,C9,a9,M9)}
+        with TemporaryDirectory() as tmp:
+            db=Path(tmp)/"p07.sqlite"
+            for mod,old,new in cases:
+                Store,Cumulative,assess,pools=modules[mod]
+                f=old.split("-")[1].upper();s=Store(db,f)
+                self.assertTrue(s.index[old]["retired_from_new_attempts"])
+                active={i["id"] for i in s.bank}
+                self.assertNotIn(old,active);self.assertIn(new,active)
+                self.assertNotEqual(signature("M"+str(mod),s.index[old]),signature("M"+str(mod),s.index[new]))
+                self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools[f]))
+                self.assertIn(old,Cumulative.index)
+                self.assertNotIn(old,{i["id"] for i in Cumulative.pools[f]})
+                for ident in (old,new):
+                    i=s.index[ident];p,z=i["expected"]
+                    self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"],ident)
+        docs=ROOT/"docs/mm110"
+        guides=json.loads((docs/"MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+        probes=json.loads((docs/"MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
+        gi={g["family"]:g for g in guides["groups"]+guides["supplements"]}
+        pi={i["id"]:i for g in probes["groups"] for c in g["components"] for i in c["items"]}
+        self.assertIn("x+4",gi["F52"]["stimulus"])
+        self.assertIn("2u",gi["F52"]["stimulus"])
+        self.assertIn("3,6,12,24",pi["probe-f60-factor-1"]["prompt"])
+        self.assertEqual(["log_power","1/3",81],pi["probe-f62-base-invertida-1"]["args"][0])
+        self.assertIn("log₄(8)",gi["F62-log-racional"]["stimulus"])
+        self.assertIn("96",gi["F67"]["withdrawal"]["prompt"])
+        self.assertEqual(rational_key("(x-1)^2/((x-1)*(x+3))"),
+                         rational_key("((x-1)^2*(x+3))/((x-1)*(x+3)^2)"))
+        self.assertNotEqual(rational_key("(x+4)^2/((x+4)*(x-6))"),
+                            rational_key("(x-1)^2/((x-1)*(x+3))"))
+        print("MM110_P07_RESIDUAL_TRANSFER",json.dumps({"replacements":cases,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)

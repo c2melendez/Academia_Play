@@ -74,7 +74,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(115,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(119,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -107,6 +107,22 @@ class PolyGraphOracle(unittest.TestCase):
             ("crossing","x-5;x+2;x-1|x-5;x-3;x+1","1|3*x^2-14*x-5","[-1/3,-1/3]","VERIFIED"),
             ("crossing","x-5;x+2;x-1|x-5;x-3;x+1","1|3*x^2-14*x-5","[-1/3,-1/3] union [5,5]","REJECTED"),
             ("crossing","x-5;x+2;x-1|x-5;x-3;x+1","1|3*x^2-14*x-5","vacio","REJECTED"),
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("polygraph",op,stim,p,z).status)
+
+    def test_p07_residual_independent_transfer_fixtures(self):
+        cases=[
+            ["poly_sign","-1;x+5;x+5;x-2","-5:2;2:1","(-inf,-5) union (-5,2)|(2,inf)","VERIFIED"],
+            ["poly_sign","-1;x+5;x+5;x-2","-5:2;2:1","(-inf,2)|(2,inf)","REJECTED"],
+            ["ivt","x^2-9|-4,4","7,7","no","VERIFIED"],
+            ["ivt","x^2-9|-4,4","7,7","si","REJECTED"],
+            ["rational_structure","x+4;x+4|x+4;x-6","(-inf,-4) union (-4,6) union (6,inf)","-4,0|6|vacio|-2/3","VERIFIED"],
+            ["rational_structure","x+4;x+4|x+4;x-6","(-inf,6) union (6,inf)","-4,0|6|vacio|-2/3","REJECTED"],
+            ["area","-x^2+18*x|(9,12]|m|m2","-x^2+18*x|(9,12]|m|m2","ninguno","VERIFIED"],
+            ["area","-x^2+18*x|(9,12]|m|m2","-x^2+18*x|(9,12]|m|m2","9,81","REJECTED"],
         ]
         for op,stim,p,z,want in cases:
             with self.subTest(op=op,stim=stim,z=z):

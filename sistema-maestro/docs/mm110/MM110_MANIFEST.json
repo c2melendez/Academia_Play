@@ -13760,6 +13760,13 @@
           "item_id": "m7-f47-c2-4"
         },
         {
+          "variant_id": "m7-f47-c2-5-variant",
+          "family": "valor-intermedio",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m7-f47-c2-5"
+        },
+        {
           "variant_id": "m7-f47-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -13772,6 +13779,13 @@
           "representation": "GRAPHICAL",
           "role": "TRANSFER",
           "item_id": "m7-f47-t-2"
+        },
+        {
+          "variant_id": "m7-f47-t-3-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m7-f47-t-3"
         },
         {
           "variant_id": "m7-f47-e-1-variant",
@@ -13826,8 +13840,10 @@
           "m7-f47-c2-2",
           "m7-f47-c2-3",
           "m7-f47-c2-4",
+          "m7-f47-c2-5",
           "m7-f47-t-1",
           "m7-f47-t-2",
+          "m7-f47-t-3",
           "m7-f47-c2-graph-1",
           "m7-f47-c2-graph-3",
           "m7-f47-c2-graph-2"
@@ -13973,6 +13989,13 @@
           "item_id": "m7-f48-e-1"
         },
         {
+          "variant_id": "m7-f48-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f48-e-4"
+        },
+        {
           "variant_id": "m7-f48-e-2-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -14006,6 +14029,7 @@
         ],
         "exam_preparation": [
           "m7-f48-e-1",
+          "m7-f48-e-4",
           "m7-f48-e-2",
           "m7-f48-e-3"
         ]
@@ -14519,6 +14543,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m7-f51-e-3"
+        },
+        {
+          "variant_id": "m7-f51-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f51-e-4"
         }
       ],
       "mode_item_ids": {
@@ -14541,7 +14572,8 @@
         "exam_preparation": [
           "m7-f51-e-1",
           "m7-f51-e-2",
-          "m7-f51-e-3"
+          "m7-f51-e-3",
+          "m7-f51-e-4"
         ]
       }
     },
@@ -14621,6 +14653,13 @@
           "item_id": "m8-f52-c1-1"
         },
         {
+          "variant_id": "m8-f52-c1-3-variant",
+          "family": "orden",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m8-f52-c1-3"
+        },
+        {
           "variant_id": "m8-f52-c1-2-variant",
           "family": "orden",
           "representation": "ALGEBRAIC",
@@ -14696,6 +14735,7 @@
           "m8-f52-a-1",
           "m8-f52-b-1",
           "m8-f52-c1-1",
+          "m8-f52-c1-3",
           "m8-f52-c1-2",
           "m8-f52-c2-1",
           "m8-f52-c2-2",
@@ -15555,6 +15595,13 @@
           "item_id": "m8-f57-c1-1"
         },
         {
+          "variant_id": "m8-f57-c1-3-variant",
+          "family": "afin",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m8-f57-c1-3"
+        },
+        {
           "variant_id": "m8-f57-c1-2-variant",
           "family": "afin",
           "representation": "ALGEBRAIC",
@@ -15630,6 +15677,7 @@
           "m8-f57-a-1",
           "m8-f57-b-1",
           "m8-f57-c1-1",
+          "m8-f57-c1-3",
           "m8-f57-c1-2",
           "m8-f57-c2-1",
           "m8-f57-c2-2",
@@ -16130,6 +16178,13 @@
           "item_id": "m9-f60-c2-5"
         },
         {
+          "variant_id": "m9-f60-c2-7-variant",
+          "family": "patron",
+          "representation": "TABULAR",
+          "role": "PRACTICE",
+          "item_id": "m9-f60-c2-7"
+        },
+        {
           "variant_id": "m9-f60-c2-6-variant",
           "family": "patron",
           "representation": "TABULAR",
@@ -16183,6 +16238,7 @@
           "m9-f60-c2-3",
           "m9-f60-c2-4",
           "m9-f60-c2-5",
+          "m9-f60-c2-7",
           "m9-f60-c2-6",
           "m9-f60-t-1",
           "m9-f60-t-2"
@@ -16535,6 +16591,13 @@
           "item_id": "m9-f62-e-1"
         },
         {
+          "variant_id": "m9-f62-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m9-f62-e-4"
+        },
+        {
           "variant_id": "m9-f62-e-2-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -16568,6 +16631,7 @@
         ],
         "exam_preparation": [
           "m9-f62-e-1",
+          "m9-f62-e-4",
           "m9-f62-e-2",
           "m9-f62-e-3"
         ]
@@ -16866,6 +16930,13 @@
           "item_id": "m9-f64-c2-3"
         },
         {
+          "variant_id": "m9-f64-c2-9-variant",
+          "family": "cambio-base",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f64-c2-9"
+        },
+        {
           "variant_id": "m9-f64-c2-4-variant",
           "family": "cambio-base",
           "representation": "ALGEBRAIC",
@@ -16945,6 +17016,7 @@
           "m9-f64-c2-1",
           "m9-f64-c2-2",
           "m9-f64-c2-3",
+          "m9-f64-c2-9",
           "m9-f64-c2-4",
           "m9-f64-c2-5",
           "m9-f64-c2-6",
@@ -17245,6 +17317,13 @@
           "item_id": "m9-f66-c2-1"
         },
         {
+          "variant_id": "m9-f66-c2-7-variant",
+          "family": "producto",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f66-c2-7"
+        },
+        {
           "variant_id": "m9-f66-c2-2-variant",
           "family": "producto",
           "representation": "ALGEBRAIC",
@@ -17322,6 +17401,7 @@
           "m9-f66-c1-1",
           "m9-f66-c1-2",
           "m9-f66-c2-1",
+          "m9-f66-c2-7",
           "m9-f66-c2-2",
           "m9-f66-c2-3",
           "m9-f66-c2-4",
@@ -17508,6 +17588,13 @@
           "item_id": "m9-f67-e-1"
         },
         {
+          "variant_id": "m9-f67-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m9-f67-e-4"
+        },
+        {
           "variant_id": "m9-f67-e-2-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -17561,6 +17648,7 @@
         ],
         "exam_preparation": [
           "m9-f67-e-1",
+          "m9-f67-e-4",
           "m9-f67-e-2",
           "m9-f67-e-3"
         ]

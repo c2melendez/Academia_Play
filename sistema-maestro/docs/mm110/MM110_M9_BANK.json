@@ -188,6 +188,28 @@
         "2|3",
         "geometrica|48"
       ],
+      "feedback": "Compara todas las razones y diferencias consecutivas, no solo las primeras.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f60-c2-7",
+      "stage": "C2",
+      "family": "patron",
+      "subskill": "patron",
+      "operation": "sequence",
+      "stimulus": "5,15,45,135",
+      "expression": "Sucesión 5,15,45,135.",
+      "prompt": "Escribe primera razón|primera diferencia; luego geometrica, aritmetica, ambas o ninguna|siguiente término (fuera si no hay patrón de esos tipos).",
+      "choices": [
+        "Compara todas las razones y diferencias consecutivas, no solo las primeras.",
+        "Toda sucesión creciente es geométrica.",
+        "La primera diferencia basta para decidir el patrón."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3|10",
+        "geometrica|405"
+      ],
       "feedback": "Compara todas las razones y diferencias consecutivas, no solo las primeras."
     },
     {
@@ -860,6 +882,28 @@
         "-4",
         "-4"
       ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f62-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "1/4|64",
+      "expression": "log_(1/4)(64).",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3",
+        "-3"
+      ],
       "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
     },
     {
@@ -1321,6 +1365,28 @@
       "expected": [
         "8|4|2",
         "3/2"
+      ],
+      "feedback": "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f64-c2-9",
+      "stage": "C2",
+      "family": "cambio-base",
+      "subskill": "cambio-base",
+      "operation": "change_base",
+      "stimulus": "16|8|2",
+      "expression": "log₁₆(8), cambia a base 2.",
+      "prompt": "Escribe argumento|base original|base elegida para el cambio; luego valor exacto (racional o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas.",
+        "Se invierte el cociente de cambio de base.",
+        "Puede usarse base 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8|16|2",
+        "3/4"
       ],
       "feedback": "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas."
     },
@@ -1952,6 +2018,28 @@
         "(0,inf)|x^2+2*x-8|-4,2",
         "2"
       ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f66-c2-7",
+      "stage": "C2",
+      "family": "producto",
+      "subskill": "producto",
+      "operation": "log_eq",
+      "stimulus": "2|5|1:x+1;1:x-3",
+      "expression": "log₂(x+1)+log₂(x−3)=5.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(3,inf)|x^2-2*x-35|-5,7",
+        "7"
+      ],
       "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
     },
     {
@@ -2476,6 +2564,28 @@
       "expected": [
         "96,1/2,2|[0,10]|h|g",
         "6"
+      ],
+      "feedback": "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f67-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "recover",
+      "stimulus": "128,1/2,3|[0,10]|8|h,g",
+      "expression": "128 g con semivida 3 h; determina si se alcanzan 8 g durante las primeras 10 h.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego tiempo recuperado, fuera o todo si constante.",
+      "choices": [
+        "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+        "Se divide el valor final por el tiempo de duplicación.",
+        "Toda salida positiva es alcanzable en cualquier horizonte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "128,1/2,3|[0,10]|h|g",
+        "fuera"
       ],
       "feedback": "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única."
     },

@@ -1009,6 +1009,28 @@
         "3,3",
         "no"
       ],
+      "feedback": "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f47-c2-5",
+      "stage": "C2",
+      "family": "valor-intermedio",
+      "subskill": "valor-intermedio",
+      "operation": "ivt",
+      "stimulus": "x^2-9|-4,4",
+      "expression": "P=x²−9 en [−4,4].",
+      "prompt": "Escribe f(a),f(b); luego si/no según exista garantía por signos opuestos de al menos un cero estrictamente interior.",
+      "choices": [
+        "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad.",
+        "Signos iguales garantizan que no hay raíces.",
+        "Signos opuestos garantizan exactamente una raíz."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7,7",
+        "no"
+      ],
       "feedback": "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad."
     },
     {
@@ -1050,6 +1072,28 @@
       "expected": [
         "-3:1;1:2",
         "(-inf,-3)|(-3,1) union (1,inf)"
+      ],
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f47-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "poly_sign",
+      "stimulus": "-1;x+5;x+5;x-2",
+      "expression": "Modelo −(x+5)²(x−2); regiones.",
+      "prompt": "Escribe raíz:multiplicidad separadas por ; (vacio si ninguna); luego conjunto positivo|conjunto negativo en intervalos.",
+      "choices": [
+        "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+        "La gráfica cruza en cada raíz.",
+        "Los signos cambian en todos los extremos de los intervalos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-5:2;2:1",
+        "(-inf,-5) union (-5,2)|(2,inf)"
       ],
       "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
     },
@@ -1344,6 +1388,28 @@
       "expected": [
         "(-inf,-3) union (-3,1) union (1,inf)",
         "1,0|-3|vacio|-1/3"
+      ],
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f48-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "rational_structure",
+      "stimulus": "x+4;x+4|x+4;x-6",
+      "expression": "(x+4)²/[(x+4)(x−6)].",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+        "Toda raíz del denominador es polo.",
+        "Cancelar un factor recupera la entrada excluida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-4) union (-4,6) union (6,inf)",
+        "-4,0|6|vacio|-2/3"
       ],
       "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
     },
@@ -2248,6 +2314,28 @@
       "correct_reason": 0,
       "expected": [
         "-x^2+4*x|(2,4]|m|m2",
+        "ninguno"
+      ],
+      "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f51-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "area",
+      "stimulus": "-x^2+18*x|(9,12]|m|m2",
+      "expression": "Área x(18−x), x∈(9,12] m.",
+      "prompt": "Escribe expresión|dominio|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo.",
+        "El máximo siempre es el vértice sin importar el dominio.",
+        "Una frontera excluida puede maximizar la función."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-x^2+18*x|(9,12]|m|m2",
         "ninguno"
       ],
       "feedback": "Compara vértice y fronteras dentro del dominio permitido; una cota no alcanzada no es máximo."

@@ -68,7 +68,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(126,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(131,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -81,7 +81,7 @@ class ExpLogOracle(unittest.TestCase):
                     self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
                 if i["subskill"]:skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
             self.assertTrue(all(len(x)>=2 for x in skills.values()))
-            self.assertEqual(3,sum(i["stage"]=="E" for i in pool))
+            self.assertEqual(3,sum(i["stage"]=="E" and not i.get("retired_from_new_attempts") for i in pool))
             self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
         self.assertEqual(35,len({(f,i["subskill"]) for f,pool in POOLS.items() for i in pool if i["subskill"]}))
     def test_fault_injection(self):
@@ -90,3 +90,21 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual({"status":"RETRY"},assess("m9-f60-a-1","8",0,"64"))
         with patch("mm110_polynomial_worker.subprocess.run",return_value=subprocess.CompletedProcess([],0,'["VERIFIED","BOGUS"]','')):
             self.assertEqual("INCONCLUSIVE",verify_isolated("exp_log","power","4,3/2","64","8").status)
+
+    def test_p07_residual_independent_transfer_fixtures(self):
+        cases=[
+            ["sequence","5,15,45,135","3|10","geometrica|405","VERIFIED"],
+            ["sequence","5,15,45,135","3|10","aritmetica|145","REJECTED"],
+            ["log_value","1/4|64","-3","-3","VERIFIED"],
+            ["log_value","1/4|64","-3","3","REJECTED"],
+            ["change_base","16|8|2","8|16|2","3/4","VERIFIED"],
+            ["change_base","16|8|2","8|16|2","4/3","REJECTED"],
+            ["log_eq","2|5|1:x+1;1:x-3","(3,inf)|x^2-2*x-35|-5,7","7","VERIFIED"],
+            ["log_eq","2|5|1:x+1;1:x-3","(3,inf)|x^2-2*x-35|-5,7","-5,7","REJECTED"],
+            ["recover","128,1/2,3|[0,10]|8|h,g","128,1/2,3|[0,10]|h|g","fuera","VERIFIED"],
+            ["recover","128,1/2,3|[0,10]|8|h,g","128,1/2,3|[0,10]|h|g","12","REJECTED"],
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)

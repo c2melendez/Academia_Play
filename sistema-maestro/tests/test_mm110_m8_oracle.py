@@ -65,7 +65,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(116,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(118,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -78,7 +78,7 @@ class CompositionOracle(unittest.TestCase):
                     self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
                 if i["subskill"]:skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
             self.assertTrue(all(len(x)>=2 for x in skills.values()))
-            self.assertEqual(3,sum(i["stage"]=="E" for i in pool))
+            self.assertEqual(3,sum(i["stage"]=="E" and not i.get("retired_from_new_attempts") for i in pool))
             self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
         self.assertEqual(30,len({(f,i["subskill"]) for f,pool in POOLS.items() for i in pool if i["subskill"]}))
     def test_fault_injection(self):
@@ -87,3 +87,15 @@ class CompositionOracle(unittest.TestCase):
             self.assertEqual({"status":"RETRY"},assess("m8-f52-a-1","9,25",0,"4,5"))
         with patch("mm110_polynomial_worker.subprocess.run",return_value=subprocess.CompletedProcess([],0,'["VERIFIED","BOGUS"]','')):
             self.assertEqual("INCONCLUSIVE",verify_isolated("composition","chain","x+1|x^2|2","4,3","5,9").status)
+
+    def test_p07_residual_independent_transfer_fixtures(self):
+        cases=[
+            ["chain","3*x+1|x-5|4","-1,13","-2,8","VERIFIED"],
+            ["chain","3*x+1|x-5|4","-1,13","8,-2","REJECTED"],
+            ["inverse_matrix","-4,9,0,1|[1,3]","1,-9,0,-4","1,-9,0,-4|[-3,5]","VERIFIED"],
+            ["inverse_matrix","-4,9,0,1|[1,3]","1,-9,0,-4","1,-9,0,-4|[1,3]","REJECTED"],
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("composition",op,stim,p,z).status)
