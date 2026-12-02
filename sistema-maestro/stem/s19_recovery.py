@@ -44,7 +44,7 @@ def cancelled_observation(pr, run, head):
          and type(attempt) is int and attempt>=1,"invalid cancelled S19 identity")
     return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
             "status":"REVIEW_REQUIRED","repository":REPO,"pr":PR,
-            "run_id":run["id"],"latest_attempt":attempt,"pr_head":head,
+            "run_id":run["id"],"latest_attempt":attempt,"pr_head":head,"workflow_path":WORKFLOW,
             "failure_classification":"CANCELLED_NO_FINAL_RECEIPT",
             "acceptance":"REVIEW_REQUIRED","baseline_comparable":None,
             "limits":"La ejecución fue cancelada; no hay recibo final por mutante, artefacto backend ni base válida para PASS, REUSE o planificación residual."}
@@ -97,7 +97,8 @@ def get_observation(get=get_json,fetch=get_bytes):
     need(runs,"no S19 run for current PR head")
     def valid_timestamp(value):
         try:
-            return isinstance(value,str) and datetime.fromisoformat(value.removesuffix("Z")+"+00:00").tzinfo is not None
+            normalized=value[:-1]+"+00:00" if isinstance(value,str) and value.endswith("Z") else value
+            return isinstance(normalized,str) and datetime.fromisoformat(normalized).tzinfo is not None
         except ValueError:
             return False
     need(all(valid_timestamp(candidate.get("created_at")) for candidate in runs),"invalid S19 run timestamp")
