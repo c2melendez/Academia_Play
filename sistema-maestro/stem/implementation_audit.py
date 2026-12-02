@@ -156,22 +156,26 @@ PAIR_SOURCES=ROOT+"phuma-pair-sources.json"
 OVERLAP=ROOT+"STEM-03.md"
 ADM_ADAPTER=ROOT+"adm_evidence.py"
 REVIEWED_CANONICAL={
-    MASTER:"d305e075f8d3c0306495adafc52a8f2e0d79c6fe",
+    MASTER:"68b6c181168a49d398a3cf6589bddc011025ec83",
     PACE:"db64066301cec60c86ee3c2f7491994e821357d7",
-    PAIR:"d3176b010cac2e81462302f6f554e5a780780d7a",
+    PAIR:"fcd7e6c5db7bb5ae73042fed7065e58eaa697c72",
     DIRECTIVE:"2febdafec6d3988d66997a341399711656bad6e0",
     PAIR_SOURCES:"b240a4174df23a991b254b31ef9781cc32fa582b",
     OVERLAP:"9803d68cece1ef5591d285083d493641bd1f40b2",
 }
 REVIEWED_ENTRIES={
-    "LITE":"6c1bdfec74877ed9b11c158448901c4d56bddc3f",
-    "PLUS":"0ce9415a74b5a24d1216ab90afd06a3f03686916",
+    "LITE":"ed039bedf19f91d523dad170d9cea78e22b2eca7",
+    "PLUS":"6e1926385a90d993ef1c08b076a207cb4976eb04",
     "AP":"c5cb7af746717efcd1494a42ef1374c08667b6af",
     "UNI":"f92b8b0528e0b3b6e17ebbe626e825d59943653d",
-    "PLAY":"b514791e2ab33000e4eac41160f2a1df562cc8d2",
-    "SIM":"10f49c057d9951e6daf3916bf9df4484739be6e0",
+    "PLAY":"b583e96b136bb2c147ee8b7b12c9efa5fd6b7cea",
+    "SIM":"96ad62da497afb55b6a613a4927379e11f775ade",
 }
-# Reviewed ADM v1.3 addition and contiguous-window pace repair.
+# Reviewed ADM v1.4/v1.5 transition: coordinator main 2e2668c4.
+# Consumer blobs refer to candidates LITE #98, PLUS #66, PLAY #274, SIM #94.
+# A candidate receipt is not integration: audit still reads the operative HEAD,
+# verifies exact blobs, mandatory integrated pins, authority and license scope.
+# UNI remains subject to its own exact branch and compatibility checks.
 # Scope is explicit; the coordinator still checks the complete contract.
 CONTRACT_PATHS={
     "LITE":(MASTER,PACE,DIRECTIVE,OVERLAP),
@@ -182,12 +186,11 @@ CONTRACT_PATHS={
     "SIM":(MASTER,PACE,PAIR,DIRECTIVE,PAIR_SOURCES),
 }
 REVIEWED_PIN_BASES={
-    "LITE":{MASTER:"13e01b09e91405c1df84751d42c996e51d02772e",PACE:"13e01b09e91405c1df84751d42c996e51d02772e"},
-    "PLUS":{MASTER:"779c9991a56bb157dde91756901b06d236090bc2",PACE:"779c9991a56bb157dde91756901b06d236090bc2"},
-    "PLAY":{MASTER:"38d2972c06c32c09594f82c93481f5f7dd8d3e46",PACE:"38d2972c06c32c09594f82c93481f5f7dd8d3e46",PAIR:"13e01b09e91405c1df84751d42c996e51d02772e"},
-    "SIM":{MASTER:"13e01b09e91405c1df84751d42c996e51d02772e",PACE:"13e01b09e91405c1df84751d42c996e51d02772e",PAIR:"13e01b09e91405c1df84751d42c996e51d02772e"},
+    "LITE":{MASTER:"2e2668c4fe6c8d596aad16bebcdc201a5ef474c9",PACE:"254ec29153b6e9c13b8d7721eaec8d95557464f3"},
+    "PLUS":{MASTER:"2e2668c4fe6c8d596aad16bebcdc201a5ef474c9",PACE:"254ec29153b6e9c13b8d7721eaec8d95557464f3"},
+    "PLAY":{MASTER:"2e2668c4fe6c8d596aad16bebcdc201a5ef474c9",PACE:"254ec29153b6e9c13b8d7721eaec8d95557464f3",PAIR:"2e2668c4fe6c8d596aad16bebcdc201a5ef474c9"},
+    "SIM":{MASTER:"2e2668c4fe6c8d596aad16bebcdc201a5ef474c9",PACE:"254ec29153b6e9c13b8d7721eaec8d95557464f3",PAIR:"2e2668c4fe6c8d596aad16bebcdc201a5ef474c9"},
 }
-
 def reviewed_entry(member,text,blob,policy,canonical):
     if blob==REVIEWED_ENTRIES[member]:
         return "EXACT_REVIEWED_ENTRY"
