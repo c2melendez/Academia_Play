@@ -1,7 +1,7 @@
 /* Learner-authored Cartesian marks. Tutor only; no access or mastery authority. */
 function createLearnerGraph(host, attempt) {
   host.replaceChildren();host.hidden=true;
-  if(attempt.operation==="construct_piecewise"&&attempt.mode==="coverage"&&!attempt.recorded){createPiecewiseConstruction(host);return}
+  if(["construct_piecewise","construct_transform"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createPiecewiseConstruction(host);return}
   if(attempt.operation==="construct_quadratic"&&attempt.mode==="coverage"&&!attempt.recorded){createQuadraticConstruction(host);return}
   const configs={
     locate:{title:"Sitúa el punto en el plano",fields:[["x","Abscisa x"],["y","Ordenada y"]],target:"step",format:v=>v.join(","),marks:v=>[["point",v[0],v[1]]]},

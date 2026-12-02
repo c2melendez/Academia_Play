@@ -124,7 +124,7 @@ SCHEMAS={
 GRAPH_SCHEMA={
  "relation_graph":("interval","rules"),"preimage":("rules","q"),
  "graph_read":("rules","q"),"rate":("rules","qs"),"local_extremum":("rules","q"),
- "generator_restricted":("label","interval"),"transform_sets":("qs","interval","interval"),
+ "generator_restricted":("label","interval"),"transform_sets":("qs","interval","interval"),"construct_transform":("qs","rules"),
  "piecewise":("rules","q","label","label"),"discrete_piecewise":("rules","qs","q","label","label")}
 GRAPH_ONLY={"projection","extrema","variation","variation_segments","construct_piecewise"}
 

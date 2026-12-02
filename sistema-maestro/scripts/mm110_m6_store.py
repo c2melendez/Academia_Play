@@ -14,8 +14,9 @@ class Store(RouteStore):
         # Graph endpoints are stimulus data only, never answer keys or scores.
         public=super()._public(k,a)
         item=self.index[a["item"]]
-        if self.family in ("F39","F40"):
-            rs=item["stimulus"].split("#",1)[0]
+        if self.family in ("F39","F40") or item["operation"]=="construct_transform":
+            # In F42 show the given base graph, never the transformed target.
+            rs=item["stimulus"].split("#",1)[1] if item["operation"]=="construct_transform" else item["stimulus"].split("#",1)[0]
             pieces=[]
             for d,m,b in rules(rs):
                 for i in d:

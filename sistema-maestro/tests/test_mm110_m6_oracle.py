@@ -77,10 +77,24 @@ class FunctionOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify("construct_piecewise","[0,2]|1|0","[0,2]","0,0,2,2,closed,closed;1,3,1,3,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_piecewise",stim,p,";".join(["0,0,1,1,closed,closed"]*13)).status)
 
+    def test_transform_full_graph_exact_and_negative_scales(self):
+        stim="-2,-1,2,3#[-2,1)|2|1;[1,3]|0|4"
+        p="[-1,4]"
+        z="-1,-5,1,-5,closed,closed;1,-3,4,9,open,closed"
+        for answer,want in [(z,"VERIFIED"),("1,-3,4,9,open,closed;-1,-5,1,-5,closed,closed","VERIFIED"),("-1,-5,1,-5,closed,closed;1,-3,2,1,open,closed;2,1,4,9,closed,closed","VERIFIED"),("-1,-5,1,-5,closed,closed;1,9,4,-3,open,closed","REJECTED"),("-1,-5,1,-5,closed,open;1,-3,4,9,closed,closed","REJECTED")]:
+            self.assertEqual(want,verify("construct_transform",stim,p,answer).status)
+            self.assertEqual(want,verify_isolated("function","construct_transform",stim,p,answer).status)
+        stim="1/2,2,-1,1#(-4,0]|-1|2;[2,2]|0|-3"
+        p="(-3,-1] union [0,0]"
+        z="-3,4,-1,2,open,closed;0,-1/2,0,-1/2,closed,closed"
+        self.assertEqual("VERIFIED",verify("construct_transform",stim,p,z).status)
+        self.assertEqual("REJECTED",verify("construct_transform",stim,p,"-3,4,-1,2,open,closed").status)
+        self.assertEqual("INCONCLUSIVE",verify("construct_transform","1,0,0,0#[0,1]|1|0","[0,1]","0,0,1,1,closed,closed").status)
+
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),122)
+        self.assertEqual(len(ALL_INDEX),124)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:

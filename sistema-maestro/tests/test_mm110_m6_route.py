@@ -102,6 +102,29 @@ class M6Routes(unittest.TestCase):
             self.assertEqual(before["exam_available"],after["exam_available"])
             self.assertNotIn("construccion_grafica",s.progress("other")["coverage"]["observed"])
 
+    def test_transform_graph_coverage_preserves_route_and_exam(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"transform.sqlite";s=Store(db,"F42")
+            for _ in range(5):
+                a=s.start("u")
+                self.assertFalse(ALL_INDEX[a["id"]].get("coverage_only",False))
+                self.assertTrue(answer(s,"u",a)["accepted"])
+            before=s.progress("u")
+            a=s.start("u","coverage",skill="transformacion_grafica")
+            self.assertEqual("m6-f42-c2-graph-1",a["id"])
+            self.assertEqual({"x1":"-2","y1":"-3","x2":"1","y2":"3","lc":True,"hc":False},a["graph_segments"][0])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            p,z,k=values(a)
+            bad=s.submit("u",a["attempt_id"],"-1,-5,1,-5,closed,open;1,-3,4,9,closed,closed",k,p)
+            self.assertFalse(bad["accepted"]);self.assertFalse(bad["coverage_evidence"])
+            s=Store(db,"F42");a=s.start("u","coverage",skill="transformacion_grafica")
+            self.assertEqual("m6-f42-c2-graph-2",a["id"])
+            ok=answer(s,"u",a)
+            self.assertTrue(ok["coverage_evidence"]);self.assertFalse(ok["eligible_evidence"])
+            after=s.progress("u")
+            self.assertIn("transformacion_grafica",after["coverage"]["observed"])
+            for field in ("mastery","completed","exam_available"):self.assertEqual(before[field],after[field])
+
     def test_http_prerequisite_tutor_and_active_boundary(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"local.sqlite") as server:
             t=threading.Thread(target=server.serve_forever,daemon=True);t.start()

@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "e5114756ba1a99f072063394a86ce659606a38c4",
+  "repo_head_sha": "82d337113081773b4a14cb26c54b7ac79646295a",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -198,11 +198,13 @@
     "6fd353e contracts 46795314472/job143167867494 logs inspected: 708 OK. Browser FAIL 1/78, PG success provider; corrective HEAD 1b9c1082 PG run 46796421839 provider success, other suites still in progress at observation.",
     "P07 direct exposure repair candidate based on 56429a73: typed comparison of 274 active probes vs 147 guided paths (684 rows + predictions/withdrawals) found six raw AST matches; F15 identical quadratic withdrawal and F41 two natural domains confirmed; other three raw arithmetic matches are different stimuli/operations, not adjudicated duplicates. Three replacement active probes, historical IDs and grading retained, archived attempts excluded from new advisory OBSERVED and start selection. Active count unchanged 274. Contract regressions pending. Provider reported all three workflows SUCCESS at base; logs not inspected in this operation. No academic PASS.",
     "e5114756 PR23 verified checkout 7b795f6554efe252408a9b6fe3904ed39b1713e0: contracts 710 run 46798429029/job143178296607; Chromium 78 run 46798429175/job143178297049; PG 5 run 46798428997/job143178296454. All 793 OK; exposure history test passed; STEM-08 MEASURE. No new curricular academic acceptance.",
-    "P07 second candidate: retire exposed exam IDs m3-f18-e-2, m3-f20-e-3 and m7-f49-e-2 from both individual/cumulative issuance, preserve historical grading and manifest IDs, add three distinct replacements. Retire one F19 probe sharing guided withdrawal; preserve history, add new active probe. Runtime candidate 1178 registered (7 retired),1171 active; 237 registered E/232 active E; 274 probes active/4 archived. New oracle and issuance regressions pending. Cross-layer comparison remains partial, not academic PASS."
+    "P07 second candidate: retire exposed exam IDs m3-f18-e-2, m3-f20-e-3 and m7-f49-e-2 from both individual/cumulative issuance, preserve historical grading and manifest IDs, add three distinct replacements. Retire one F19 probe sharing guided withdrawal; preserve history, add new active probe. Runtime candidate 1178 registered (7 retired),1171 active; 237 registered E/232 active E; 274 probes active/4 archived. New oracle and issuance regressions pending. Cross-layer comparison remains partial, not academic PASS.",
+    "82d33711 PR23 checkout 5c153b8208d27a8d73fee869a223d3408f8a0a6d: 711 contracts run 46803141912/job143194372254, 78 Chromium run 46803141997/job143194372836, 5 PostgreSQL run 46803141953/job143194372478 all OK; 794 total; cross-layer retirement regression passed. STEM-08 MEASURE; no academic PASS.",
+    "P08 F42 candidate: two new exact finite piecewise transformed-graph construction tasks, coverage-only; negative horizontal/vertical scales, rational scaling, isolated point, gaps and open/closed endpoints. Reuse existing builder, graph renderer, exact affine map and same_graph; public input only base graph. No mastery/route/exam changes. 1180 registered/1173 active (7 retired), 232 active E. New oracle, store, semantic screen and browser tests pending CI. Partial P07 audit remains open."
   ],
-  "next_action": "Verify new P07 CI and repair failures. Continue typed cross-layer exposure audit across remaining modules, resolve training/transfer collisions, then P08 active graph construction and independent transfer; G-SOURCE/lab/manual/academic/empirical gates remain. No deployment or Supabase.",
+  "next_action": "Verify P08 F42 CI and repair failures; extend graph construction to eligible families under approved designs; complete typed cross-layer P07 exposure audit and independent transfer; source/lab/manual/academic/empirical gates remain. No deployment or Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "e5114756ba1a99f072063394a86ce659606a38c4"
+  "qa_ci_verified_sha": "82d337113081773b4a14cb26c54b7ac79646295a"
 }
