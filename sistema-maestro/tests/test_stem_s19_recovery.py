@@ -87,4 +87,14 @@ class RecoveryTests(unittest.TestCase):
         result=get_observation(get,fetch)
         self.assertEqual(result["status"],"REVIEW_REQUIRED")
         self.assertEqual(result["run_id"],88)
-        self.assertEqual(len(calls),2)
+        self.assertEqual(len(calls),3)
+        def moved(repo,path):
+            if path=="pulls/49":
+                return {"state":"open","head":{"sha":head if not hasattr(moved,"seen") else "b"*40,"repo":{"full_name":"c2melendez/precision-lab-plus"}},
+                        "base":{"repo":{"full_name":"c2melendez/precision-lab-plus"}}}
+            if path.startswith("actions/runs?"):
+                moved.seen=True
+                return {"total_count":1,"workflow_runs":[{"id":88,"run_attempt":2,"status":"completed","conclusion":"cancelled","event":"pull_request","path":".github/workflows/s19-mutation.yml@main","head_sha":head,"created_at":"2026-11-30T00:00:00Z","pull_requests":[{"number":49}]}]}
+            self.fail(f"unexpected API path: {path}")
+        with self.assertRaisesRegex(ValueError,"PR moved"):
+            get_observation(moved,fetch)
