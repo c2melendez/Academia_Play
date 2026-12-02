@@ -2127,7 +2127,29 @@
         "[3,6]",
         "[1,4]"
       ],
-      "feedback": "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión."
+      "feedback": "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_transform",
+      "prompt": "Construye la gráfica completa de g. Escribe su dominio total como procedimiento y los extremos de cada segmento como x1,y1,x2,y2,open/closed,open/closed, separados por ;. Para un punto aislado repite el par y cierra ambos extremos. Ordena cada tramo de izquierda a derecha. No unas huecos ni saltos.",
+      "choices": [
+        "Cada punto (u,v) de f se transforma en (u/b+h,a·v+k); si b es negativo se invierte el orden de los extremos.",
+        "Cada abscisa se transforma multiplicando por b y restando h.",
+        "Basta con transformar el rango, sin comprobar coordenadas ni extremos."
+      ],
+      "correct_reason": 0,
+      "id": "m6-f42-t-3",
+      "stimulus": "2,-2,1,-1#[-4,-2)|1|0;[0,2]|0|3",
+      "expression": "Registro f(u)=u en [−4,−2); f(u)=3 en [0,2]. Construye g(x)=2f(−2(x−1))−1, sin unir los huecos.",
+      "expected": [
+        "[0,1] union (2,3]",
+        "0,5,1,5,closed,closed;2,-5,3,-9,open,closed"
+      ],
+      "feedback": "Comprueba cada segmento, sus coordenadas, los extremos abiertos y cerrados y los puntos aislados; no interpoles huecos ni saltos."
     },
     {
       "id": "m6-f42-t-2",
@@ -2148,7 +2170,29 @@
         "2",
         "2,6"
       ],
-      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k."
+      "feedback": "De g(x)=a f(b(x-h))+k se obtiene x=u/b+h y y=a v+k.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_transform",
+      "prompt": "Construye la gráfica completa de g. Escribe su dominio total como procedimiento y los extremos de cada segmento como x1,y1,x2,y2,open/closed,open/closed, separados por ;. Para un punto aislado repite el par y cierra ambos extremos. Ordena cada tramo de izquierda a derecha. No unas huecos ni saltos.",
+      "choices": [
+        "Cada punto (u,v) de f se transforma en (u/b+h,a·v+k); si b es negativo se invierte el orden de los extremos.",
+        "Cada abscisa se transforma multiplicando por b y restando h.",
+        "Basta con transformar el rango, sin comprobar coordenadas ni extremos."
+      ],
+      "correct_reason": 0,
+      "id": "m6-f42-t-4",
+      "stimulus": "-1,2,-2,4#[0,4)|-1|2;[6,6]|0|1",
+      "expression": "Registro f(u)=2−u en [0,4); f(6)=1. Construye g(x)=−f(2(x+2))+4, conservando el punto aislado.",
+      "expected": [
+        "[-2,0) union [1,1]",
+        "-2,2,0,6,closed,open;1,3,1,3,closed,closed"
+      ],
+      "feedback": "Comprueba cada segmento, sus coordenadas, los extremos abiertos y cerrados y los puntos aislados; no interpoles huecos ni saltos."
     },
     {
       "id": "m6-f42-e-1",
@@ -2400,7 +2444,29 @@
         "[0,4]|h|L",
         "30"
       ],
-      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo."
+      "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m6-f43-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_piecewise",
+      "stimulus": "[-4,-1)|2|1;[-1,2]|0|4;[4,4]|0|-2",
+      "expression": "Un registro está dado por y=2x+1 si −4≤x<−1; y=4 si −1≤x≤2; y=−2 en x=4. Construye la gráfica sin interpolar entre registros.",
+      "prompt": "Construye la gráfica completa mediante segmentos. Escribe el dominio total como procedimiento y los extremos de cada segmento como x1,y1,x2,y2,open/closed,open/closed, separados por ;. No unas los saltos.",
+      "choices": [
+        "Cada regla debe conservar sus coordenadas y la inclusión de sus extremos; en x=1 solo se incluye la segunda.",
+        "Basta que el dominio y el rango coincidan.",
+        "Un salto exige unir ambos valores con una recta vertical."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-4,2] union [4,4]",
+        "-4,-7,-1,-1,closed,open;-1,4,2,4,closed,closed;4,-2,4,-2,closed,closed"
+      ],
+      "feedback": "Comprueba cada segmento, sus coordenadas, los extremos abiertos y cerrados y los puntos aislados; no interpoles huecos ni saltos."
     },
     {
       "id": "m6-f43-t-2",
@@ -2421,7 +2487,29 @@
         "cobertura_y_conflicto",
         "no"
       ],
-      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir."
+      "feedback": "La unión de dominios debe coincidir con el declarado y las salidas en intersecciones deben coincidir.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m6-f43-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_piecewise",
+      "stimulus": "[-3,0)|-1|2;(0,3]|1|-2;[0,0]|0|6",
+      "expression": "Un instrumento registra y=2−x para −3≤x<0, y=x−2 para 0<x≤3 y y=6 exactamente en x=0. Construye la gráfica completa.",
+      "prompt": "Construye la gráfica completa mediante segmentos. Escribe el dominio total como procedimiento y los extremos de cada segmento como x1,y1,x2,y2,open/closed,open/closed, separados por ;. No unas los saltos.",
+      "choices": [
+        "Cada regla debe conservar sus coordenadas y la inclusión de sus extremos; en x=1 solo se incluye la segunda.",
+        "Basta que el dominio y el rango coincidan.",
+        "Un salto exige unir ambos valores con una recta vertical."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-3,3]",
+        "-3,5,0,2,closed,open;0,-2,3,1,open,closed;0,6,0,6,closed,closed"
+      ],
+      "feedback": "Comprueba cada segmento, sus coordenadas, los extremos abiertos y cerrados y los puntos aislados; no interpoles huecos ni saltos."
     },
     {
       "id": "m6-f43-e-1",

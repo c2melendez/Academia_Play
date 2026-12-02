@@ -165,3 +165,28 @@ class M6Routes(unittest.TestCase):
                 self.assertTrue(req("/api/mm110/status")["modules"]["M6"]["family_ready"]["F37"])
                 self.assertEqual("F37",req("/api/f37/start",{})["id"].split("-")[1].upper())
             finally:server.shutdown();t.join(timeout=5)
+
+    def test_p08_graph_transfer_is_required_for_new_route_completion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"transfer.sqlite"
+            for f,op,first,second in [("F42","construct_transform","m6-f42-t-3","m6-f42-t-4"),("F43","construct_piecewise","m6-f43-t-3","m6-f43-t-4")]:
+                s=Store(db,f)
+                for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                a=s.start("u");self.assertEqual(first,a["id"]);self.assertEqual(op,a["operation"])
+                self.assertFalse({"expected","feedback","stimulus","correct_reason"}&set(a))
+                if f=="F43":self.assertNotIn("graph_segments",a)
+                else:self.assertIn("graph_segments",a)
+                p,z,k=values(a)
+                bad=s.submit("u",a["attempt_id"],"0,0,0,0,closed,closed",k,p)
+                self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                s=Store(db,f);a=s.start("u");self.assertEqual(second,a["id"])
+                good=answer(s,"u",a);self.assertTrue(good["accepted"]);self.assertTrue(good["eligible_evidence"])
+                self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                self.assertEqual("COMPLETE",s.progress("u")["status"])
+                self.assertEqual("A",s.progress("other")["stage"])
+                for old in (f"m6-{f.lower()}-t-1",f"m6-{f.lower()}-t-2"):
+                    self.assertIn(old,s.index);self.assertNotIn(old,{i["id"] for i in s.bank})
+                    i=s.index[old];p,z=i["expected"]
+                    self.assertTrue(s.grade(i["id"],z,i["correct_reason"],p)["accepted"])

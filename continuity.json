@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "5ba9bde769c286ed2d74eaa339c4bc34de80166e",
+  "repo_head_sha": "ab549cbc34db73d24059f240485c43841920a76e",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -54,7 +54,8 @@
     "P06 second depth candidate: 39 new components/78 probes across remaining single-component families F02–F43 (excluding F12/F32/F34 already multi-component). 137 components/274 probes, 67/67 multi-component families. Existing diagnostic IDs unchanged; all groups exercised for failure/recovery, partial observation, learner isolation, and no credit. New CI not verified. Does not establish complete subskill coverage or semantic independence.",
     "P07 F41 candidate: retire six bare generatrix practice stimuli explicitly exposed in guides or A/B and replace one cubic exam with a disconnected symmetric domain as transfer hardening; seven distinct bounded-domain replacements, historical grading preserved. Extend exact generator_match and generator_restricted oracle to rational perfect-square root endpoints and reciprocal components away from zero; unsupported irrational endpoints/poles INCONCLUSIVE. Existing SQLite and cumulative active-only issuance, independent fixtures. 1217 registered/1183 active/34 historical/232 active E. CI pending; no academic PASS. M6 remaining exposure comparison pending.",
     "P07 M7 candidate: retire F46 e-1 and F47 graph-1 sharing roots/multiplicities taught in F46, and F50 t-2 repeating rational F48 A. Replace with distinct multiplicities, curve construction and crossing including excluded root. Preserve all historical IDs/keys, SQLite and cumulative issuance. Eight independent positive/negative fixture rows, mobile browser updated, exact cross-operation input review bounded to M7 polynomial/rational and 30 reviewed guided originals; candidates and unsupported context explicitly reported. 1220 registered/1183 active/37 historical/232 active E; new CI pending, no academic PASS.",
-    "P07 M7/M8/M9 candidate: 11 historical replacements (M7 4 residual review candidates; M8 2 composition/affine inverse exposures; M9 5 sequence/log/model exposures and related cross-operation reuse). New rational-hole, nonattained extremum, composition order, inverse domain, log candidate filtering and calibrated-horizon tasks; 22 positive/negative independent fixture rows, active-only M8/M9 cumulative issuance; history retained. 1231 registered/1183 active/48 historical/232 active E. CI pending. Remaining M6, M8/M9 full cross-operation audit, M7 six unsupported/context IDs, P08 and other gates pending. No academic PASS."
+    "P07 M7/M8/M9 candidate: 11 historical replacements (M7 4 residual review candidates; M8 2 composition/affine inverse exposures; M9 5 sequence/log/model exposures and related cross-operation reuse). New rational-hole, nonattained extremum, composition order, inverse domain, log candidate filtering and calibrated-horizon tasks; 22 positive/negative independent fixture rows, active-only M8/M9 cumulative issuance; history retained. 1231 registered/1183 active/48 historical/232 active E. CI pending. Remaining M6, M8/M9 full cross-operation audit, M7 six unsupported/context IDs, P08 and other gates pending. No academic PASS.",
+    "P08 candidate: replace both T items in F42 and F43 with four full graph construction tasks; exact endpoints, gaps, isolated points and negative scales; no coverage_only, no answer keys, existing route and oracle, historical items preserved. Eight independent positive/negative fixtures and route failure/recovery test. F34 exact related_line stimulus includes normalized given line, point and relation; four formerly uncovered items now compared against two reviewed construction examples. 1235 registered/1183 active/52 historical/232 active E. CI pending, no academic PASS."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -221,11 +222,12 @@
     "4ada3a15 PR23 checkout 50a4e50fef557b298cd116c3ba140d5be1e80f4d: contracts726 run46819105513/job143248068254 OK; browser82 run46819105516/job143248069424 OK; PG5 run46819105500/job143248068367 OK. 813 total; F30/F32 30 active vs11 exposed keys and 9 retired matches. No academic PASS.",
     "P07 M5 candidate: retire 4 exposed/risky IDs, F33 t-1 x=-3 and c2-edge-2 y=-3 taught in axis guide, F33 e-3 same line as A, F34 c1-1 same normal pair as direct probe. New independent line/normal tasks and fixtures; retain historical grade, active-only issuance/cumulative. Extend exact geometry screen to F29/F31/F33/F34/F35 (related_line unsupported, F35 projected model only, report scope). 1210 registered,1183 active,27 historical,232 active E. CI pending.",
     "cff6338f PR23 contracts 729 run46823972756/job143264339185 SUCCESS; browser 82 run46823972664/job143264339586 SUCCESS; PG 5 run46823972777/job143264338758 SUCCESS; logs inspected, 816 total. F41 seven historical replacements verified. No academic PASS.",
-    "5ba9bde7 PR23 contract 731 run46825902999/job143270778324 SUCCESS; Chromium 82 run46825902990/job143270777937 SUCCESS; PG 5 run46825902887/job143270777476 SUCCESS; logs inspected, 818 tests. M7 review reports four remaining candidates and six uncovered IDs. No academic PASS."
+    "5ba9bde7 PR23 contract 731 run46825902999/job143270778324 SUCCESS; Chromium 82 run46825902990/job143270777937 SUCCESS; PG 5 run46825902887/job143270777476 SUCCESS; logs inspected, 818 tests. M7 review reports four remaining candidates and six uncovered IDs. No academic PASS.",
+    "ab549cbc PR23 contracts735 run46828878297/job143280699239 SUCCESS; Chromium82 run46828878338/job143280699402 SUCCESS; PG5 run46828878475/job143280700220 SUCCESS. 822 tests, M7 input review zero guided/cross-role candidates, six uncovered IDs; eleven replacements verified. No academic PASS."
   ],
-  "next_action": "Verify M7–M9 replacement CI and repair; complete remaining M6/F34 and contextual M7 contracts; expand M8/M9 cross-operation comparison beyond reviewed exposures, then P08. No deploy/Supabase.",
+  "next_action": "Verify P08 graph transfer CI; extend to M7–M9 where warranted, complete M6 and M8/M9 independence comparisons plus M7 six uncovered/context IDs and remaining gates. No deploy/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "5ba9bde769c286ed2d74eaa339c4bc34de80166e"
+  "qa_ci_verified_sha": "ab549cbc34db73d24059f240485c43841920a76e"
 }

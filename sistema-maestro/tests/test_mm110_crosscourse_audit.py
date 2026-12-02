@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1231,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1235,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(48,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(52,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -684,6 +684,9 @@ class ExactStimulusAudit(unittest.TestCase):
         record("F31","endpoint",(v((2,5)),v((6,1))),"F31:base")
         for a in [(2,3,12),(4,-2,10),(3,5,21),(4,-6,30)]:record("F33","line",line(a),"F33:visible")
         for a,b in [((1,2,4),(2,-1,3)),((3,1,5),(1,-3,8))]:record("F34","pair",frozenset((line(a),line(b))),"F34:base")
+        # Visible construction inputs: the entire given line, point and requested relation.
+        for a,p,rel in [((3,4,8),(2,-3),"perpendiculares"),((2,5,9),(-1,4),"perpendiculares")]:
+            record("F34","construct",(line(a),v(p),rel),"F34-perpendicular")
         for a,b in [((2,18),(5,30)),((3,21),(7,33)),((2,14),(7,34)),((1,45),(4,27))]:record("F35","model",model(a,b),"F35:visible")
         def keys(f,i):
             op=i["operation"];s=i["stimulus"].split("|")
@@ -703,6 +706,8 @@ class ExactStimulusAudit(unittest.TestCase):
             if f=="F34" and op in ("relation","intersection"):
                 a,b=(v(x.split(",")) for x in s)
                 return [("pair",frozenset((line(a),line(b)))),("normal_pair",frozenset((a[:2],b[:2])))]
+            if f=="F34" and op=="related_line":
+                return [("construct",(line(s[0].split(",")),v(s[1].split(",")),s[2]))]
             if f=="F35":return [("model",model(*(x.split(",") for x in s[:2])))]
             return []
         # F33 exam also may not repeat a line from any current non-exam item,
@@ -725,8 +730,9 @@ class ExactStimulusAudit(unittest.TestCase):
                     sources.update(exposed.get((f,op,k),()))
                     if f=="F33" and i["stage"]=="E":sources.update(practice_lines.get(k,()))
                 if sources:(historical if retired else active).append((i["id"],sorted(sources)))
-        self.assertEqual({"F29":15,"F31":15,"F33":15,"F34":11,"F35":15},dict(compared))
+        self.assertEqual({"F29":15,"F31":15,"F33":15,"F34":15,"F35":15},dict(compared))
         self.assertFalse(active,active)
+        self.assertFalse(uncovered,uncovered)
         self.assertEqual(set(["m5-f33-t-1","m5-f33-c2-edge-2","m5-f33-e-3","m5-f34-c1-1"]),{i for i,_ in historical},historical)
         with TemporaryDirectory() as tmp:
             path=Path(tmp)/"m5-lines.sqlite"

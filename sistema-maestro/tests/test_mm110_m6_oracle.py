@@ -94,7 +94,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),131)
+        self.assertEqual(len(ALL_INDEX),135)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -137,3 +137,18 @@ class FunctionOracle(unittest.TestCase):
             self.assertEqual(want,verify("generator_match",stim,p,z).status)
             self.assertEqual(want,verify_isolated("function","generator_match",stim,p,z).status)
         self.assertEqual("VERIFIED",verify("generator_restricted","cubica#[-4,-1] union [1,4]","[-4,-1] union [1,4];[-64,-1] union [1,64]","impar").status)
+
+    def test_p08_full_graph_transfer_exact_fixtures(self):
+        cases=[
+            ["construct_transform","2,-2,1,-1#[-4,-2)|1|0;[0,2]|0|3","[0,1] union (2,3]","0,5,1,5,closed,closed;2,-5,3,-9,open,closed","VERIFIED"],
+            ["construct_transform","2,-2,1,-1#[-4,-2)|1|0;[0,2]|0|3","[0,1] union (2,3]","0,5,1,5,closed,closed;2,-5,3,-9,closed,closed","REJECTED"],
+            ["construct_transform","-1,2,-2,4#[0,4)|-1|2;[6,6]|0|1","[-2,0) union [1,1]","-2,2,0,6,closed,open;1,3,1,3,closed,closed","VERIFIED"],
+            ["construct_transform","-1,2,-2,4#[0,4)|-1|2;[6,6]|0|1","[-2,0) union [1,1]","-2,2,0,6,closed,open","REJECTED"],
+            ["construct_piecewise","[-4,-1)|2|1;[-1,2]|0|4;[4,4]|0|-2","[-4,2] union [4,4]","-4,-7,-1,-1,closed,open;-1,4,2,4,closed,closed;4,-2,4,-2,closed,closed","VERIFIED"],
+            ["construct_piecewise","[-4,-1)|2|1;[-1,2]|0|4;[4,4]|0|-2","[-4,2] union [4,4]","-4,-7,-1,-1,closed,closed;-1,4,2,4,closed,closed;4,-2,4,-2,closed,closed","REJECTED"],
+            ["construct_piecewise","[-3,0)|-1|2;(0,3]|1|-2;[0,0]|0|6","[-3,3]","-3,5,0,2,closed,open;0,-2,3,1,open,closed;0,6,0,6,closed,closed","VERIFIED"],
+            ["construct_piecewise","[-3,0)|-1|2;(0,3]|1|-2;[0,0]|0|6","[-3,3]","-3,5,0,2,closed,open;0,-2,3,1,closed,closed","REJECTED"],
+        ]
+        for op,stim,p,z,want in cases:
+            self.assertEqual(want,verify(op,stim,p,z).status)
+            self.assertEqual(want,verify_isolated("function",op,stim,p,z).status)
