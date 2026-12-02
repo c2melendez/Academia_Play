@@ -68,7 +68,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(154,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(156,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -83,7 +83,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertTrue(all(len(x)>=2 for x in skills.values()))
             self.assertEqual(3,sum(i["stage"]=="E" and not i.get("retired_from_new_attempts") for i in pool))
             self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
-        self.assertEqual(39,len({(f,i["subskill"]) for f,pool in POOLS.items() for i in pool if i["subskill"]}))
+        self.assertEqual(40,len({(f,i["subskill"]) for f,pool in POOLS.items() for i in pool if i["subskill"]}))
     def test_fault_injection(self):
         with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):
             self.assertEqual("INCONCLUSIVE",verify_isolated("exp_log","power","4,3/2","64","8").status)
@@ -214,3 +214,10 @@ class ExpLogOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,z=z):
                 self.assertEqual(want,verify(op,stim,p,z).status)
                 self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
+
+    def test_rounded_level_cases(self):
+        cases=[("5|3,2,-1,33|3","11","1.245","VERIFIED"),("5|3,2,-1,33|3","11","1.244","REJECTED"),("e|-4,-3,2,-28|4","7","0.0180","VERIFIED"),("e|-4,-3,2,-28|4","7","-0.0180","REJECTED"),("2|3,1,0,-6|2","-2","vacio","VERIFIED"),("2|3,1,0,0|2","0","vacio","VERIFIED"),("2|3,0,0,6|2","2","1.00","INCONCLUSIVE"),("1|3,1,0,6|2","2","1.00","REJECTED"),("2|3,1,0,6|5","2","1.00000","REJECTED"),("2|3,1,0,6|2","3","1.00","REJECTED")]
+        for stim,p,z,want in cases:
+            with self.subTest(stim=stim,p=p,z=z):
+                self.assertEqual(want,verify("exp_level_rounded",stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","exp_level_rounded",stim,p,z).status)

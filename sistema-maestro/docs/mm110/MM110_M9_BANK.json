@@ -3266,6 +3266,50 @@
       ],
       "feedback": "El tiempo algebraico supera 3 horas; la meta queda fuera de la imagen del dominio.",
       "coverage_only": true
+    },
+    {
+      "id": "m9-f65-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "exp_level_rounded",
+      "stimulus": "5|3,2,-1,33|3",
+      "expression": "Resuelve 3·5^(2x−1)=33.",
+      "prompt": "Escribe primero c/A como racional. Luego resuelve el exponente y escribe x redondeado a 3 decimales, o vacio si no existe solución real.",
+      "choices": [
+        "Divide por 3, aplica logaritmo en base 5, despeja x y redondea al final.",
+        "Divide 33 por el exponente.",
+        "Redondea el logaritmo antes de despejar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11",
+        "1.245"
+      ],
+      "feedback": "Divide por 3, aplica logaritmo en base 5, despeja x y redondea al final.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f65-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "exp_level_rounded",
+      "stimulus": "e|-4,-3,2,-28|4",
+      "expression": "Resuelve −4e^(−3x+2)=−28.",
+      "prompt": "Escribe primero c/A como racional. Luego resuelve el exponente y escribe x redondeado a 4 decimales, o vacio si no existe solución real.",
+      "choices": [
+        "El cociente de dos cantidades negativas es positivo; aplica ln y divide por −3.",
+        "Una amplitud negativa impide toda solución.",
+        "Omite el signo negativo al despejar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7",
+        "0.0180"
+      ],
+      "feedback": "El cociente de dos cantidades negativas es positivo; aplica ln y divide por −3.",
+      "coverage_only": true
     }
   ]
 }

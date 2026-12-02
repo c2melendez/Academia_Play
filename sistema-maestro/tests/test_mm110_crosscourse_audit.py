@@ -135,14 +135,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1276,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1191,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(1278,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1193,sum(x.get("active",0) for x in rows.values()))
         self.assertEqual(85,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1191,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1193,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
-        self.assertEqual(1191,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1193,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -1408,8 +1408,8 @@ class ExactStimulusAudit(unittest.TestCase):
                     a,b,v=s.split("|");m,n,u,w=nums(v)
                     base=lambda x:x if x=="e" else Q(x)
                     return [("exponential-equation",frozenset(((base(a),m,n),(base(b),u,w))))]
-                if op=="exp_level":
-                    a,v=s.split("|");return [("exponential-level",a if a=="e" else Q(a),nums(v))]
+                if op in ("exp_level","exp_level_rounded"):
+                    a,v=s.split("|")[:2];return [("exponential-level",a if a=="e" else Q(a),nums(v))]
                 if op in ("model","recover","discrete_model","discrete_recover","recover_rounded"):
                     v=s.split("|");discrete=op.startswith("discrete")
                     ds=("finite",frozenset(nums(v[1]))) if discrete else ("interval",parse(v[1]))
@@ -1473,7 +1473,7 @@ class ExactStimulusAudit(unittest.TestCase):
                         active[(mod,k)].append(i)
                         if i["stage"] in ("A","B"):expose(mod,k,i["id"])
         self.assertFalse(uncovered,uncovered)
-        self.assertEqual({"M8":78,"M9":84},dict(compared))
+        self.assertEqual({"M8":78,"M9":86},dict(compared))
         old,new="m8-f59-c2-1","m8-f59-c2-6"
         self.assertEqual(keys(8,by_id[old]),keys(8,by_id["m8-f57-c2-3"]))
         nk=keys(8,by_id[new])[0]

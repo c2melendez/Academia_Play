@@ -273,6 +273,16 @@ def verify(op,stim,step,sol):
             if vec(p,4)!=(m,n,u,v):return verdict(False)
             if not D:return verdict(z==("R" if not N else "vacio"))
             return verdict(logclaim(N,D,z))
+        if op=="exp_level_rounded":
+            a,coef,digits=stim.split("|");a=base(a);A,m,n,c=vec(coef,4)
+            if not A or not m:raise Budget("nonconstant level contract")
+            if digits not in ("2","3","4"):raise Invalid("decimal places")
+            t=c/A
+            if q(p)!=t:return verdict(False)
+            if t<=0:return verdict(z=="vacio")
+            lo,hi=log_bounds(a,t)
+            lo,hi=sorted(((lo-n)/m,(hi-n)/m))
+            return verdict(rounded_interval(lo,hi,digits,z))
         if op=="exp_level":
             a,coef=stim.split("|");a=base(a);A,m,n,c=vec(coef,4)
             if not A:raise Budget("nonzero amplitude")
