@@ -5,10 +5,11 @@ browser identities. HTTPServer serializes requests; run this server alone
 against its local database. No public binding, institutional auth or deployment.
 """
 import argparse
+import io
 import json
 import re
 from contextlib import closing
-from http.cookies import SimpleCookie
+from http.cookies import SimpleCookie, CookieError
 from http.server import HTTPServer
 from pathlib import Path
 from mm110_f01_http import Handler as F01Handler
@@ -280,8 +281,15 @@ class Handler(M2Handler,F01Handler):
     session_cookie="mm110"
 
     def learner(self):
+        # A session credential must be unambiguous across all header fields.
+        fields=self.headers.get_all("Cookie",[])
+        if len(fields)!=1 or len(fields[0])>8192:return None
+        raw=fields[0]
+        names=[part.split("=",1)[0].strip() for part in raw.split(";") if "=" in part]
+        if names.count(self.session_cookie)!=1:return None
         cookie=SimpleCookie()
-        cookie.load(self.headers.get("Cookie",""))
+        try:cookie.load(raw)
+        except CookieError:return None
         token=cookie.get(self.session_cookie)
         return self.server.course.m2.learner_for_token(token.value) if token else None
 
@@ -381,6 +389,23 @@ class Handler(M2Handler,F01Handler):
         if active=="M9" and self.server.course.m9_active(learner)!=self.path.split("/")[2].upper():return self.send_data(403,{"error":"active family boundary"})
         return self._delegate(module,"do_GET")
 
+    def _strict_json(self,raw):
+        def unique(pairs):
+            out={}
+            for key,value in pairs:
+                if key in out:raise ValueError("duplicate JSON key")
+                out[key]=value
+            return out
+        def invalid_constant(value):raise ValueError("nonfinite JSON constant")
+        def finite_float(value):
+            import math
+            number=float(value)
+            if not math.isfinite(number):raise ValueError("nonfinite JSON number")
+            return number
+        data=json.loads(raw,object_pairs_hook=unique,parse_constant=invalid_constant,parse_float=finite_float)
+        if not isinstance(data,dict):raise ValueError("object")
+        return data
+
     def _session(self):
         if self.headers.get_content_type()!="application/json":return self.send_data(415,{"error":"JSON required"})
         try:
@@ -389,7 +414,7 @@ class Handler(M2Handler,F01Handler):
             n=int(lengths[0])
             if not 0<n<=4096:raise ValueError("length")
             raw=self.rfile.read(n)
-            if len(raw)!=n or json.loads(raw)!={}:raise ValueError("body")
+            if len(raw)!=n or self._strict_json(raw)!={}:raise ValueError("body")
         except (ValueError,TypeError,OverflowError,RecursionError):
             return self.send_data(400,{"error":"invalid request"})
         if self.learner():return self.send_data(200,{"status":"session active"})
@@ -409,7 +434,7 @@ class Handler(M2Handler,F01Handler):
             if not 0<n<=4096:raise ValueError("length")
             raw=self.rfile.read(n)
             if len(raw)!=n:raise ValueError("body")
-            data=json.loads(raw)
+            data=self._strict_json(raw)
             if not isinstance(data,dict):raise ValueError("object")
             if self.path=="/api/mm110/bridges/start" and set(data)=={"family"}:
                 result=course.bridges.start(learner,data["family"])
@@ -449,7 +474,25 @@ class Handler(M2Handler,F01Handler):
         # With no active item, the existing native store also rejects bogus IDs.
         if not course.permitted(learner,module,self.path):
             return self.send_data(403,{"error":"module prerequisite"})
-        return self._delegate(module,"do_POST")
+        if self.headers.get_content_type()!="application/json":
+            return self.send_data(415,{"error":"JSON required"})
+        try:
+            lengths=self.headers.get_all("Content-Length",[])
+            if len(lengths)!=1 or self.headers.get("Transfer-Encoding") is not None:raise ValueError("framing")
+            n=int(lengths[0])
+            if not 0<n<=4096:raise ValueError("length")
+            raw=self.rfile.read(n)
+            if len(raw)!=n:raise ValueError("body")
+            self._strict_json(raw)
+        except (ValueError,TypeError,OverflowError,RecursionError):
+            return self.send_data(400,{"error":"invalid request"})
+        except TimeoutError:
+            self.close_connection=True
+            return self.send_data(408,{"error":"timeout"})
+        original=self.rfile
+        self.rfile=io.BytesIO(raw)
+        try:return self._delegate(module,"do_POST")
+        finally:self.rfile=original
 
 class Server(HTTPServer):
     def __init__(self,address,path):

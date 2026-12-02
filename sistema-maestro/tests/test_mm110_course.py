@@ -33,6 +33,42 @@ class CourseTests(unittest.TestCase):
         except HTTPError as exc:
             self.assertEqual(exc.code,expected)
             return json.loads(exc.read())
+    def test_strict_transport_and_unambiguous_session(self):
+        from http.client import HTTPConnection
+        self.req("/api/mm110/session",{},201)
+        token=next(c.value for c in self.jar if c.name=="mm110")
+        before=self.req("/api/mm110/status")
+        def raw(path,body=None,cookies=None,expected=400):
+            c=HTTPConnection("127.0.0.1",self.server.server_port,timeout=10)
+            try:
+                c.putrequest("GET" if body is None else "POST",path)
+                for value in (cookies if cookies is not None else ["mm110="+token]):
+                    c.putheader("Cookie",value)
+                if body is not None:
+                    c.putheader("Origin",self.url)
+                    c.putheader("Content-Type","application/json")
+                    c.putheader("Content-Length",str(len(body)))
+                c.endheaders(body)
+                response=c.getresponse()
+                self.assertEqual(expected,response.status,(path,body))
+                response.read()
+            finally:c.close()
+        raw("/api/mm110/status",cookies=["mm110="+token+"; mm110="+token],expected=401)
+        raw("/api/mm110/status",cookies=["mm110="+token,"mm110="+token],expected=401)
+        raw("/api/mm110/probes/start",b'{"group":"F30","group":"F31"}')
+        raw("/api/mm110/bridges/start",b'{"family":NaN}')
+        raw("/api/f01/guided/start",b'{"item_id":"f01-a-sign-positive","item_id":"f01-a-fraction-negative"}')
+        raw("/api/f01/guided/start",b'{"item_id":1e999}')
+        raw("/api/f01/guided/start",b'[]')
+        raw("/api/mm110/session",b'{"x":Infinity}')
+        raw("/api/mm110/bridges/submit",b'{"family":"F04","phase":"PREDICT","data":{"answer":"1","answer":"2"}}')
+        self.assertEqual(before,self.req("/api/mm110/status"))
+        a=self.req("/api/f01/guided/start",{"item_id":"f01-a-sign-positive"})
+        other=build_opener(HTTPCookieProcessor(CookieJar()))
+        self.req("/api/mm110/session",{},201,other)
+        self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":"15","reason_choice":0},400,other)
+        self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":"15","reason_choice":0})["accepted"])
+
     def test_guided_bridge_before_route_and_no_mastery_credit(self):
         self.req("/api/mm110/bridges",expected=401)
         self.req("/api/mm110/session",{},201)
