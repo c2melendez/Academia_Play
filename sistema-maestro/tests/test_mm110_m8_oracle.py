@@ -114,8 +114,8 @@ class CompositionOracle(unittest.TestCase):
 
     def test_p07_cross_family_input_replacement_fixtures(self):
         for op,stim,p,z,want in [
-            ["inject_mobius","4,-3,2,5|(-inf,-5/2) union (-5/2,inf)","23","si","VERIFIED"],
-            ["inject_mobius","4,-3,2,5|(-inf,-5/2) union (-5/2,inf)","23","no","REJECTED"],
+            ["inject_mobius","4,-3,2,5|(-inf,-5/2) union (-5/2,inf)","26","si","VERIFIED"],
+            ["inject_mobius","4,-3,2,5|(-inf,-5/2) union (-5/2,inf)","26","no","REJECTED"],
             ["verify_inverse","-1,9,0,1|-1,9,0,1|[1,4)|(5,8]","1,0,0,1|1,0,0,1","si","VERIFIED"],
             ["verify_inverse","-1,9,0,1|-1,9,0,1|[1,4)|(5,8]","1,0,0,1|1,0,0,1","dominio","REJECTED"],
             ["verify_inverse","3,4,2,-5|-5,-4,-2,3|(-inf,5/2) union (5/2,inf)|(-inf,3/2) union (3/2,inf)","-23,0,0,-23|-23,0,0,-23","si","VERIFIED"],

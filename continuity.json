@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "d9585ebb9b6a4e003351a77e7e8f853ca6a481ad",
+  "repo_head_sha": "18ade972a843f3de5311d86176598678ddc2492e",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -231,9 +231,10 @@
     "ab549cbc PR23 contracts735 run46828878297/job143280699239 SUCCESS; Chromium82 run46828878338/job143280699402 SUCCESS; PG5 run46828878475/job143280700220 SUCCESS. 822 tests, M7 input review zero guided/cross-role candidates, six uncovered IDs; eleven replacements verified. No academic PASS.",
     "e21df48d PR23 contract737 run46834969279/job143301050966 SUCCESS; Chromium82 run46834969730/job143301053848 SUCCESS; PG5 run46834969293/job143301050473 SUCCESS. 824 tests; F34 all 15 active compared, M5 remaining uncovered empty; F42/F43 P08 verified. No academic PASS.",
     "b3d2c19d PR23 contracts run46836359750/job143305679066 FAIL (741 run, two historical active-ID assertions); Chromium run46836359680/job143305678159 FAIL (six subtests of same mandatory-T constructor visibility test); PG run46836359851 SUCCESS. No PASS awarded. Corrective candidate enables unassisted route T construction for all seven existing construct operations; preserves coverage and hides recorded and tutor/other stages. P07 tests now verify explicit P08 supersession chain, historical grading and active terminal uniqueness without relaxing comparison.",
-    "d9585ebb PR23 contracts741 run46838637628/job143313256681 SUCCESS; Chromium84 run46838637970/job143313257323 SUCCESS; PG5 run46838637474/job143313256388 SUCCESS. 830 tests. M7 review 110 active, zero uncovered/candidates; mandatory P08 mobile tests all 8 families passed. No academic PASS."
+    "d9585ebb PR23 contracts741 run46838637628/job143313256681 SUCCESS; Chromium84 run46838637970/job143313257323 SUCCESS; PG5 run46838637474/job143313256388 SUCCESS. 830 tests. M7 review 110 active, zero uncovered/candidates; mandatory P08 mobile tests all 8 families passed. No academic PASS.",
+    "18ade972 contracts run46840419829/job143319317426 FAIL (744 tests, 4 failures all determinant key 23 vs actual 26); Chromium run46840419663/job143319316446 FAIL (84 tests, session cookie race StopIteration); PG run46840419755 SUCCESS. Corrected exact determinant and synchronized M6/M7 P08 browser session with actual hub readiness. No PASS awarded."
   ],
-  "next_action": "Verify M8/M9 replacement CI and inspect bounded model review; resolve reported candidates and extend remaining scope; M6 comparison, branch reconciliation and gates. No deploy/Supabase.",
+  "next_action": "Verify corrected CI; inspect M8/M9 model/argument candidates; finish M6 comparison and remaining gates. No deploy/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

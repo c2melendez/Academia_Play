@@ -119,6 +119,7 @@ class M7Browser(unittest.TestCase):
                 with sync_playwright() as pw:
                     browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
                     base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
                     token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
                     u=server.course.m2.learner_for_token(token)
                     with server.course.m1.connect() as db:

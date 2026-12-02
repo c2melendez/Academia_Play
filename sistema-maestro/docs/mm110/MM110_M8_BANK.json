@@ -1279,10 +1279,10 @@
       ],
       "correct_reason": 0,
       "expected": [
-        "23",
+        "26",
         "si"
       ],
-      "feedback": "El determinante 4·5−(−3)·2=23 no es cero; la entrada se recupera de manera única."
+      "feedback": "El determinante 4·5−(−3)·2=26 no es cero; la entrada se recupera de manera única."
     },
     {
       "id": "m8-f55-c2-8",
