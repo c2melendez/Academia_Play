@@ -2457,16 +2457,16 @@
       "expression": "Un registro está dado por y=2x+1 si −4≤x<−1; y=4 si −1≤x≤2; y=−2 en x=4. Construye la gráfica sin interpolar entre registros.",
       "prompt": "Construye la gráfica completa mediante segmentos. Escribe el dominio total como procedimiento y los extremos de cada segmento como x1,y1,x2,y2,open/closed,open/closed, separados por ;. No unas los saltos.",
       "choices": [
-        "Cada regla debe conservar sus coordenadas y la inclusión de sus extremos; en x=1 solo se incluye la segunda.",
+        "La gráfica debe representar cada regla exclusivamente en su dominio; se conservan los extremos y los puntos aislados.",
         "Basta que el dominio y el rango coincidan.",
-        "Un salto exige unir ambos valores con una recta vertical."
+        "Los saltos y los huecos se rellenan con segmentos adicionales."
       ],
       "correct_reason": 0,
       "expected": [
         "[-4,2] union [4,4]",
         "-4,-7,-1,-1,closed,open;-1,4,2,4,closed,closed;4,-2,4,-2,closed,closed"
       ],
-      "feedback": "Comprueba cada segmento, sus coordenadas, los extremos abiertos y cerrados y los puntos aislados; no interpoles huecos ni saltos."
+      "feedback": "En x=−1 solo está incluido el valor 4. El punto (4,−2) está aislado; no se conecta con el tramo anterior."
     },
     {
       "id": "m6-f43-t-2",
@@ -2500,16 +2500,16 @@
       "expression": "Un instrumento registra y=2−x para −3≤x<0, y=x−2 para 0<x≤3 y y=6 exactamente en x=0. Construye la gráfica completa.",
       "prompt": "Construye la gráfica completa mediante segmentos. Escribe el dominio total como procedimiento y los extremos de cada segmento como x1,y1,x2,y2,open/closed,open/closed, separados por ;. No unas los saltos.",
       "choices": [
-        "Cada regla debe conservar sus coordenadas y la inclusión de sus extremos; en x=1 solo se incluye la segunda.",
+        "La gráfica debe representar cada regla exclusivamente en su dominio; se conservan los extremos y los puntos aislados.",
         "Basta que el dominio y el rango coincidan.",
-        "Un salto exige unir ambos valores con una recta vertical."
+        "Los saltos y los huecos se rellenan con segmentos adicionales."
       ],
       "correct_reason": 0,
       "expected": [
         "[-3,3]",
         "-3,5,0,2,closed,open;0,-2,3,1,open,closed;0,6,0,6,closed,closed"
       ],
-      "feedback": "Comprueba cada segmento, sus coordenadas, los extremos abiertos y cerrados y los puntos aislados; no interpoles huecos ni saltos."
+      "feedback": "En x=0 solo está incluido el punto (0,6); los extremos (0,2) y (0,−2) permanecen abiertos."
     },
     {
       "id": "m6-f43-e-1",
