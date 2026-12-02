@@ -522,6 +522,24 @@ FIXTURES.update({
     "-11/7"
   ]
 })
+FIXTURES.update({
+  "m5-f33-t-3": [
+    "0,-9",
+    "1,0,-5"
+  ],
+  "m5-f33-c2-edge-3": [
+    "7,0",
+    "0,1,-6"
+  ],
+  "m5-f33-e-4": [
+    "2,-6",
+    "3,1,7"
+  ],
+  "m5-f34-c1-5": [
+    "0,68",
+    "paralelas"
+  ]
+})
 def values(a):
     p,q=FIXTURES[a["id"]];i=ALL_INDEX[a["id"]]
     return p,q,a["choices"].index(i["choices"][i["correct_reason"]])

@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1206,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1210,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(23,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(27,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -619,3 +619,125 @@ class ExactStimulusAudit(unittest.TestCase):
                 self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools[f]))
                 self.assertFalse(set(expected)&{i["id"] for i in Cumulative.pools[f]})
         print("MM110_M5_DISPLACEMENT_EXPOSURE",json.dumps({"active_compared":compared,"exposed_keys":len(exposed),"retired_matches":historical},ensure_ascii=False),flush=True)
+
+    def test_m5_remaining_geometry_exposure(self):
+        """Exact geometric input checks. Line equality ignores nonzero scale;
+        normal-vector probe checks retain the actual dot/determinant inputs.
+        Model projection compares m,b as an intentionally conservative screen;
+        it does not certify equivalence of units or physical domains.
+        """
+        from fractions import Fraction as Q
+        from mm110_m5_store import Store
+        from mm110_m5_assess import assess
+        from mm110_m5_cumulative import Cumulative
+        from tempfile import TemporaryDirectory
+        docs=ROOT/"docs/mm110"
+        guides=json.loads((docs/"MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+        probes=json.loads((docs/"MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
+        def v(a):return tuple(map(Q,a))
+        def line(a):
+            a=v(a);k=next(x for x in a[:2] if x)
+            return tuple(x/k for x in a)
+        def from_points(a,b):
+            x,y=v(a);u,w=v(b);A=w-y;B=x-u
+            return line((A,B,A*x+B*y))
+        def model(a,b):
+            x,y=v(a);u,w=v(b);m=(w-y)/(u-x)
+            return (m,y-m*x)
+        def axis(a):return "origen" if a=="origin" else a
+        exposed=defaultdict(set)
+        def record(f,op,k,source):exposed[(f,op,k)].add(source)
+        def walk(e,f,source):
+            if isinstance(e,list):
+                if len(e)>=3 and e[0]=="geometry":
+                    op=e[1]
+                    if f=="F29" and op=="quadrant":record(f,"locate",v(e[2]),source)
+                    if f=="F29" and op=="reflection":record(f,"reflect",(v(e[2]),axis(e[3])),source)
+                    if f=="F31" and op=="endpoint":record(f,"endpoint",(v(e[2]),v(e[3])),source)
+                    if f=="F33" and op in ("slope","intercept"):record(f,"line",from_points(e[2],e[3]),source)
+                    if f=="F35" and op in ("slope","intercept","zero","model_domain","line_value"):record(f,"model",model(e[2],e[3]),source)
+                if len(e)>=3 and e[0]=="line_geometry":
+                    op=e[1]
+                    if f=="F29" and op=="residual":record(f,"member",(v(e[3]),line(e[2])),source)
+                    if f=="F33" and op in ("intercept","residual"):record(f,"line",line(e[2]),source)
+                    if f=="F34" and op in ("relation","det","dot"):record(f,"pair",frozenset((line(e[2]),line(e[3]))),source)
+                for child in e:walk(child,f,source)
+            elif isinstance(e,dict):
+                for child in e.values():walk(child,f,source)
+        families=("F29","F31","F33","F34","F35")
+        for g in guides["groups"]+guides["supplements"]:
+            f=g.get("parent_family",g["family"])
+            if f in families:walk(g,f,g["family"])
+        for g in probes["groups"]:
+            f=g["id"]
+            if f not in families:continue
+            for c in g["components"]:
+                for i in c["items"]:
+                    args=i["args"];source=i["id"];walk(args,f,source)
+                    if source.startswith("probe-f29-coordinates-"):record(f,"locate",v(args[:2]),source)
+                    if source.startswith(("probe-f34-proportional-","probe-f34-dot-")):
+                        record(f,"normal_pair",frozenset((v(args[:2]),v(args[2:]))),source)
+        # Reviewed visible originals with arithmetic-only ASTs; preserve the
+        # actual inputs rather than deriving them from a final answer.
+        for p,ax in [((-3,2),"y"),((4,-7),"x")]:record("F29","reflect",(v(p),ax),"F29:base")
+        record("F31","midpoint",frozenset((v((-5,4)),v((3,-2)))),"F31:base")
+        record("F31","endpoint",(v((2,5)),v((6,1))),"F31:base")
+        for a in [(2,3,12),(4,-2,10),(3,5,21),(4,-6,30)]:record("F33","line",line(a),"F33:visible")
+        for a,b in [((1,2,4),(2,-1,3)),((3,1,5),(1,-3,8))]:record("F34","pair",frozenset((line(a),line(b))),"F34:base")
+        for a,b in [((2,18),(5,30)),((3,21),(7,33)),((2,14),(7,34)),((1,45),(4,27))]:record("F35","model",model(a,b),"F35:visible")
+        def keys(f,i):
+            op=i["operation"];s=i["stimulus"].split("|")
+            if f=="F29":
+                if op=="locate":return [(op,v(s[0].split(",")))]
+                if op=="reflect":return [(op,(v(s[0].split(",")),axis(s[1])))]
+                if op=="member":return [(op,(v(s[0].split(",")),line(s[1].split(","))))]
+            if f=="F31":
+                a,b=(v(x.split(",")) for x in s)
+                return [(op,frozenset((a,b)) if op=="midpoint" else (a,b))]
+            if f=="F33":
+                if op=="line_points":k=from_points(*(x.split(",") for x in s))
+                elif op=="line_slope":
+                    x,y=v(s[0].split(","));m=Q(s[1]);k=line((m,-1,m*x-y))
+                else:k=line(s[0].split(","))
+                return [("line",k)]
+            if f=="F34" and op in ("relation","intersection"):
+                a,b=(v(x.split(",")) for x in s)
+                return [("pair",frozenset((line(a),line(b)))),("normal_pair",frozenset((a[:2],b[:2])))]
+            if f=="F35":return [("model",model(*(x.split(",") for x in s[:2])))]
+            return []
+        # F33 exam also may not repeat a line from any current non-exam item,
+        # even when the given coordinates and signed displacement differ.
+        practice_lines=defaultdict(set)
+        for i in M5["F33"]:
+            if i["stage"]!="E" and not i.get("retired_from_new_attempts"):
+                for op,k in keys("F33",i):practice_lines[k].add(i["id"])
+        active=[];historical=[];compared=Counter();uncovered=[]
+        for f in families:
+            for i in M5[f]:
+                if i["stage"] not in ("C1","C2","T","E"):continue
+                kk=keys(f,i);retired=i.get("retired_from_new_attempts",False)
+                if not kk:
+                    if not retired:uncovered.append(i["id"])
+                    continue
+                compared[f]+=not retired
+                sources=set()
+                for op,k in kk:
+                    sources.update(exposed.get((f,op,k),()))
+                    if f=="F33" and i["stage"]=="E":sources.update(practice_lines.get(k,()))
+                if sources:(historical if retired else active).append((i["id"],sorted(sources)))
+        self.assertEqual({"F29":15,"F31":15,"F33":15,"F34":11,"F35":15},dict(compared))
+        self.assertFalse(active,active)
+        self.assertEqual(set(["m5-f33-t-1","m5-f33-c2-edge-2","m5-f33-e-3","m5-f34-c1-1"]),{i for i,_ in historical},historical)
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"m5-lines.sqlite"
+            for f,old,new in [["F33","m5-f33-t-1","m5-f33-t-3"],["F33","m5-f33-c2-edge-2","m5-f33-c2-edge-3"],["F33","m5-f33-e-3","m5-f33-e-4"],["F34","m5-f34-c1-1","m5-f34-c1-5"]]:
+                s=Store(path,f)
+                self.assertIn(old,s.index);self.assertNotIn(old,{i["id"] for i in s.bank})
+                self.assertIn(new,{i["id"] for i in s.bank})
+                for ident in (old,new):
+                    i=s.index[ident];p,z=i["expected"]
+                    self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"])
+            self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools["F33"]))
+            self.assertIn("m5-f33-e-3",Cumulative.index)
+            self.assertNotIn("m5-f33-e-3",{i["id"] for i in Cumulative.pools["F33"]})
+        print("MM110_M5_LINE_EXPOSURE",json.dumps({"active_compared":compared,"exposed_keys":len(exposed),"retired_matches":historical,"uncovered":uncovered},ensure_ascii=False),flush=True)

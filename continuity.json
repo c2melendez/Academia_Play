@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "a3f19a95b068fe410bd510184638340d108fcecc",
+  "repo_head_sha": "4ada3a152ed4a58b001f4d61ac2b58e968756ad1",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -214,11 +214,13 @@
     "P07 F24/F28 candidate: retire and replace 3 IDs preserving historical grading (F24 m4-f24-c1-2 same branch sets as guide, F28 m4-f28-c1-2 and m4-f28-e-1 strict budget boundaries 7 and 9 identical to guided tasks despite different original economic models; conservative transfer screen not identical context). Add regression preserving connective, branch endpoints, exact budget cutoff, tolerance center/radius; report unsupported context IDs. 1197 registered,1183 active,14 historical,232 active E. CI pending.",
     "Pre-acceptance self-review: candidate m4-f28-c1-5 cutoff 12 also matches probe-f28-presupuesto-estricto-1 (93-9)/7. Adjust unaccepted, undeployed candidate to strict cutoff 14, max13, before certifying; retain existing historical IDs. No count change.",
     "a3f19a95 PR23 checkout a1e5b9fb2986b2a63c4a418825c905f1a2511930: contracts725 run46817774267/job143243614166 OK; browser82 run46817774169/job143243613896 OK; PG5 run46817774245/job143243613720 OK. 812 tests, F24 15 and F28 6 active compared; seven contextual IDs outside scope. No academic PASS.",
-    "P07 M5 candidate: retire 9 transfer-risk IDs (five F30 repeated Pythagorean legs; four F32 repeated signed displacement up to reversal). Replace with independent exact displacement stimuli, preserve historical grading and IDs. Use inherited M4 Store active filter; add active-only M5 cumulative exam filter and independent fixtures. Canonical displacement screen F30/F32, not whole M5. 1206 registered,1183 active,23 historical,232 active exam. CI pending."
+    "P07 M5 candidate: retire 9 transfer-risk IDs (five F30 repeated Pythagorean legs; four F32 repeated signed displacement up to reversal). Replace with independent exact displacement stimuli, preserve historical grading and IDs. Use inherited M4 Store active filter; add active-only M5 cumulative exam filter and independent fixtures. Canonical displacement screen F30/F32, not whole M5. 1206 registered,1183 active,23 historical,232 active exam. CI pending.",
+    "4ada3a15 PR23 checkout 50a4e50fef557b298cd116c3ba140d5be1e80f4d: contracts726 run46819105513/job143248068254 OK; browser82 run46819105516/job143248069424 OK; PG5 run46819105500/job143248068367 OK. 813 total; F30/F32 30 active vs11 exposed keys and 9 retired matches. No academic PASS.",
+    "P07 M5 candidate: retire 4 exposed/risky IDs, F33 t-1 x=-3 and c2-edge-2 y=-3 taught in axis guide, F33 e-3 same line as A, F34 c1-1 same normal pair as direct probe. New independent line/normal tasks and fixtures; retain historical grade, active-only issuance/cumulative. Extend exact geometry screen to F29/F31/F33/F34/F35 (related_line unsupported, F35 projected model only, report scope). 1210 registered,1183 active,27 historical,232 active E. CI pending."
   ],
-  "next_action": "Verify M5 candidate CI and repair; extend typed geometry to F29/F31/F33–F35, then M6–M9, P08 transfer and source/lab/manual/academic/empirical gates. No deploy/Supabase.",
+  "next_action": "Verify remaining M5 candidate CI and repair; continue P07 M6–M9 and any uncovered geometric/context contracts, P08 transfer, source/lab/manual/academic/empirical gates. No deploy/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "a3f19a95b068fe410bd510184638340d108fcecc"
+  "qa_ci_verified_sha": "4ada3a152ed4a58b001f4d61ac2b58e968756ad1"
 }

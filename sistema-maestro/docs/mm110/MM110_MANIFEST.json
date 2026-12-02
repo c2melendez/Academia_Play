@@ -11121,6 +11121,27 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f33-c2-edge-2"
+        },
+        {
+          "variant_id": "m5-f33-t-3-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f33-t-3"
+        },
+        {
+          "variant_id": "m5-f33-c2-edge-3-variant",
+          "family": "axis-line",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f33-c2-edge-3"
+        },
+        {
+          "variant_id": "m5-f33-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m5-f33-e-4"
         }
       ],
       "mode_item_ids": {
@@ -11138,7 +11159,9 @@
           "m5-f33-t-1",
           "m5-f33-t-2",
           "m5-f33-c2-edge-1",
-          "m5-f33-c2-edge-2"
+          "m5-f33-c2-edge-2",
+          "m5-f33-t-3",
+          "m5-f33-c2-edge-3"
         ],
         "practice_tutor": [
           "m5-f33-a",
@@ -11147,7 +11170,8 @@
         "exam_preparation": [
           "m5-f33-e-1",
           "m5-f33-e-2",
-          "m5-f33-e-3"
+          "m5-f33-e-3",
+          "m5-f33-e-4"
         ]
       }
     },
@@ -11316,6 +11340,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c2-edge-2"
+        },
+        {
+          "variant_id": "m5-f34-c1-5-variant",
+          "family": "parallel",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f34-c1-5"
         }
       ],
       "mode_item_ids": {
@@ -11333,7 +11364,8 @@
           "m5-f34-t-1",
           "m5-f34-t-2",
           "m5-f34-c2-edge-1",
-          "m5-f34-c2-edge-2"
+          "m5-f34-c2-edge-2",
+          "m5-f34-c1-5"
         ],
         "practice_tutor": [
           "m5-f34-a",
