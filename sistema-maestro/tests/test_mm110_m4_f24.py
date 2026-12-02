@@ -11,6 +11,7 @@ FIXTURES={
 "b":("(-inf,-1);[3,inf)","(-inf,-1) union [3,inf)"),
 "c1-1":("(-2,inf);(-inf,3]","(-2,3]"),
 "c1-2":("(-inf,3];(-1,inf)","(-1,3]"),
+"c1-5":("(-inf,1];(-3,inf)","(-3,1]"),
 "c1-3":("[4,inf);(-inf,8]","[4,8]"),
 "c1-4":("(-inf,4);[2,inf)","[2,4)"),
 "c2-1":("(-inf,-2);[3,inf)","(-inf,-2) union [3,inf)"),
@@ -35,7 +36,7 @@ def respond(s,a):
 class CompoundTests(unittest.TestCase):
     def test_bank(self):
         self.assertEqual({"m4-f24-"+k for k in FIXTURES},{i["id"] for i in POOLS["F24"]})
-        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F24"] if i["subskill"]).values()),{2})
+        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F24"] if i["subskill"] and not i.get("retired_from_new_attempts")).values()),{2})
         for i in POOLS["F24"]:
             ident=i["id"];p,q=FIXTURES[ident.removeprefix("m4-f24-")];k=i["correct_reason"]
             with self.subTest(ident=ident):

@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "dfe3b81e2dc21226a8c27ea87e85f7e0a23f4b38",
+  "repo_head_sha": "acebce0da29cc34275004807b74e8c230456a2ea",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -209,11 +209,13 @@
     "P08 corrective: all learner curve constructors now honor existing data-learner-invalid action contract; browser regressions check valid-invalid-valid, M9 hub count 35. P07 F20 candidate: retire m3-f20-c2-2 from issuance (exact guided withdrawal), keep history and grade, add m3-f20-c2-5 with independent zero-distance stimulus; bounded exact AST + reviewed base stimulus regression for active C1/C2/T/E F20; 1191 registered,1183 active,8 historical,232 active exams. No full semantic or academic PASS; CI pending.",
     "Concurrent correction 6360a6a8 adopted without overwriting it (PG run 46812263306 provider success, contracts/browser in progress at observation). New P07 candidate: F20 C2 m3-f20-c2-1 is mathematically equivalent under nonzero rescaling to active probe-f20-casos-distancia-1 (center 3, radius 0); retire from issuance, preserve grading and history, replace with rational center 11/6 m3-f20-c2-6; exact active count unchanged. Add bounded F14-F20 original typed equation exposure test and F20 canonical center/radius regression. 1192 registered,1183 active,9 historical,232 active E. No general semantic PASS or new CI acceptance.",
     "dfe3b81e PR23 checkout d3910665fe0b40a470ccc6a99e1ec4b3d20a11ed against abd9c8fd7a4c6133e97fd07df0f45ebee42d7e1b: contracts 723 run 46812501092/job143225972367 OK, browser 82 run 46812501114/job143225972257 OK, PG 5 run 46812501049/job143225972190 OK. 810 tests; M3 105 active vs42 exposed distinct, F47/F50/F61/F63 UI recovered. No academic PASS.",
-    "P07 M4 candidate: retire m4-f23-e-2 (same x<=3 as probe-f23-orden-negativo-1) and m4-f27-c1-3 (same center4 radius5 as probe-f27-distancia-exterior-2), replace with m4-f23-e-4 and m4-f27-c1-5; preserve historical IDs/grading, filter M4 base store and balanced pool. Bounded typed audit F22/F23/F25/F26/F27 of supported guided/probe ASTs and visible originals; no F24 compound or F28 contextual completeness. 1194 registered,1183 active,11 historical,232 active exam. CI pending."
+    "P07 M4 candidate: retire m4-f23-e-2 (same x<=3 as probe-f23-orden-negativo-1) and m4-f27-c1-3 (same center4 radius5 as probe-f27-distancia-exterior-2), replace with m4-f23-e-4 and m4-f27-c1-5; preserve historical IDs/grading, filter M4 base store and balanced pool. Bounded typed audit F22/F23/F25/F26/F27 of supported guided/probe ASTs and visible originals; no F24 compound or F28 contextual completeness. 1194 registered,1183 active,11 historical,232 active exam. CI pending.",
+    "acebce0d PR23 checkout 5394cf7efa8f78578bcfaddd6c54d2f5014d4a29: contracts 724 run 46814526573/job143232717343 OK, Chromium 82 run 46814526340/job143232716348 OK, PG 5 run 46814526441/job143232716769 OK; 811 total. M4 typed audit 68 active vs40 exposed, two retired matches. No academic PASS.",
+    "P07 F24/F28 candidate: retire and replace 3 IDs preserving historical grading (F24 m4-f24-c1-2 same branch sets as guide, F28 m4-f28-c1-2 and m4-f28-e-1 strict budget boundaries 7 and 9 identical to guided tasks despite different original economic models; conservative transfer screen not identical context). Add regression preserving connective, branch endpoints, exact budget cutoff, tolerance center/radius; report unsupported context IDs. 1197 registered,1183 active,14 historical,232 active E. CI pending."
   ],
-  "next_action": "Verify M4 retirement and typed exposure CI, correct remaining collisions; continue P07 F24/F28 and M5–M9, P08 transfer, source/lab/manual/academic/empirical. No deploy/Supabase.",
+  "next_action": "Verify F24/F28 candidate CI and repair; continue P07 M5–M9 typed cross-layer independence, including contextual contracts not yet supported; P08 transfer and source/lab/manual/academic/empirical gates. No deploy/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "dfe3b81e2dc21226a8c27ea87e85f7e0a23f4b38"
+  "qa_ci_verified_sha": "acebce0da29cc34275004807b74e8c230456a2ea"
 }

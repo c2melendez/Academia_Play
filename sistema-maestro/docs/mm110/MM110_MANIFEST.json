@@ -9275,6 +9275,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m4-f24-e-3"
+        },
+        {
+          "variant_id": "m4-f24-c1-5-variant",
+          "family": "double",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m4-f24-c1-5"
         }
       ],
       "mode_item_ids": {
@@ -9292,7 +9299,8 @@
           "m4-f24-c2-5",
           "m4-f24-c2-6",
           "m4-f24-t-1",
-          "m4-f24-t-2"
+          "m4-f24-t-2",
+          "m4-f24-c1-5"
         ],
         "practice_tutor": [
           "m4-f24-a",
@@ -10043,6 +10051,20 @@
           "representation": "VERBAL",
           "role": "EXAM",
           "item_id": "m4-f28-e-3"
+        },
+        {
+          "variant_id": "m4-f28-c1-5-variant",
+          "family": "budget",
+          "representation": "VERBAL",
+          "role": "PRACTICE",
+          "item_id": "m4-f28-c1-5"
+        },
+        {
+          "variant_id": "m4-f28-e-4-variant",
+          "family": "exam",
+          "representation": "VERBAL",
+          "role": "EXAM",
+          "item_id": "m4-f28-e-4"
         }
       ],
       "mode_item_ids": {
@@ -10058,7 +10080,8 @@
           "m4-f28-c2-3",
           "m4-f28-c2-4",
           "m4-f28-t-1",
-          "m4-f28-t-2"
+          "m4-f28-t-2",
+          "m4-f28-c1-5"
         ],
         "practice_tutor": [
           "m4-f28-a",
@@ -10067,7 +10090,8 @@
         "exam_preparation": [
           "m4-f28-e-1",
           "m4-f28-e-2",
-          "m4-f28-e-3"
+          "m4-f28-e-3",
+          "m4-f28-e-4"
         ]
       }
     },

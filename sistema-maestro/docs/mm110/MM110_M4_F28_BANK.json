@@ -84,7 +84,29 @@
         "{\"constraints\":[\"11+8x<67\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
         "0:6"
       ],
-      "feedback": "El límite real es 7, pero la desigualdad estricta lo excluye."
+      "feedback": "El límite real es 7, pero la desigualdad estricta lo excluye.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m4-f28-c1-5",
+      "stage": "C1",
+      "family": "budget",
+      "subskill": "budget",
+      "operation": "context_inequality",
+      "expression": "Una excursión tiene cargo fijo L13 y L7 por boleto. Hay de 0 a 16 boletos enteros; se requiere pagar menos de L97. x cuenta boletos; unidad: boletos.",
+      "model": "{\"constraints\":[\"13+7x<97\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se excluye la cantidad que iguala el presupuesto antes de proyectar a enteros.",
+        "Un gasto igual al límite también cumple un requisito estricto.",
+        "Se acepta el límite entero sin revisar la comparación."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"13+7x<97\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+        "0:11"
+      ],
+      "feedback": "El límite real es 12; como el gasto es estrictamente menor, se permiten de 0 a 11 boletos."
     },
     {
       "id": "m4-f28-c1-3",
@@ -273,7 +295,29 @@
         "{\"constraints\":[\"12+4x<48\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
         "0:8"
       ],
-      "feedback": "El límite 9 agota exactamente L48 y no cumple el requisito estricto."
+      "feedback": "El límite 9 agota exactamente L48 y no cumple el requisito estricto.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m4-f28-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Una impresora cobra L13 de preparación y L6 por póster. Admite de 0 a 25 pósteres enteros y el cliente quiere gastar estrictamente menos de L78. x cuenta pósteres; unidad: pósteres.",
+      "model": "{\"constraints\":[\"13+6x<78\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se descuenta el cargo fijo y se excluye la igualdad antes de filtrar a enteros.",
+        "La igualdad satisface el límite estricto.",
+        "Las cantidades indivisibles pueden ser fraccionarias."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"13+6x<78\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
+        "0:10"
+      ],
+      "feedback": "La cota continua es 65/6; 10 pósteres cuestan L73 y 11 cuestan L79."
     },
     {
       "id": "m4-f28-e-2",

@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1194,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1197,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(11,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(14,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -436,3 +436,110 @@ class ExactStimulusAudit(unittest.TestCase):
             self.assertNotIn("m4-f23-e-2",{i["id"] for i in Cumulative.pools["F23"]})
             self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools["F23"]))
         print("MM110_M4_TYPED_EXPOSURE",json.dumps({"active_compared":compared,"exposed_keys":len(exposed),"retired_matches":historical},ensure_ascii=False),flush=True)
+
+    def test_m4_compound_and_contextual_exposure(self):
+        """Preserve both branches and connective; compare budget thresholds
+        conservatively, even where the full economic models differ.
+        This is a transfer-risk screen, not an assertion of identical texts.
+        """
+        import re
+        from fractions import Fraction as Q
+        from mm110_f01_oracle import normalize,add
+        from mm110_interval_checks import parse,Interval
+        from mm110_m4_f22 import Store,assess
+        from mm110_m4_cumulative import Cumulative
+        from tempfile import TemporaryDirectory
+        docs=ROOT/"docs/mm110"
+        guides=json.loads((docs/"MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+        probes=json.loads((docs/"MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
+        flip={">":"<","<":">",">=":"<=","<=":">="}
+        def branch(a,b,rel):
+            a,b=Q(a),Q(b)
+            if not a:return ("constant",b,rel)
+            x=-b/a
+            if a<0:rel=flip[rel]
+            return ("set",(Interval(x,None,rel==">=",False),)) if rel.startswith(">") else ("set",(Interval(None,x,False,rel=="<="),))
+        def affine(expr):
+            l,rel,r=re.split(r"(<=|>=|<|>)",expr)
+            p=add(normalize(l),normalize(r),-1)
+            return branch(p.get(1,0),p.get(0,0),rel)
+        def ast_branch(e):
+            if isinstance(e,str):return ("set",parse(e))
+            if isinstance(e,list) and len(e)==4 and e[0]=="affine":return branch(*e[1:])
+            return None
+        def composite(op,l,r):
+            return (op,frozenset((l,r)))
+        exposed_compound=defaultdict(set);exposed_budget=defaultdict(set);exposed_tolerance=defaultdict(set)
+        def exact(e):
+            if isinstance(e,(int,str)):return Q(e)
+            op,a,b=e
+            if op=="-":return exact(a)-exact(b)
+            if op=="/":return exact(a)/exact(b)
+            raise ValueError("unsupported budget arithmetic")
+        def walk(e,f,source):
+            if isinstance(e,list):
+                if e and f=="F24" and e[0] in ("intersection","union") and len(e)==3:
+                    a,b=map(ast_branch,e[1:])
+                    if a is not None and b is not None:exposed_compound[composite(e[0],a,b)].add(source)
+                if e and f=="F28":
+                    if e[0]=="integer_capacity" and len(e)==5:
+                        _,budget,fixed,rate,strict=e
+                        exposed_budget[((Q(budget)-Q(fixed))/Q(rate),"<" if strict else "<=")].add(source)
+                    elif e[0]=="floor" and len(e)==2:
+                        exposed_budget[(exact(e[1]),"<=")].add(source)
+                    elif e[0]=="absolute_inequality" and len(e)==5:
+                        _,a,b,c,rel=e
+                        exposed_tolerance[(-Q(b)/Q(a),Q(c)/abs(Q(a)),rel)].add(source)
+                for child in e:walk(child,f,source)
+            elif isinstance(e,dict):
+                for child in e.values():walk(child,f,source)
+        for g in guides["groups"]+guides["supplements"]:
+            f=g.get("parent_family",g["family"])
+            if f in ("F24","F28"):walk(g,f,g["family"])
+        for g in probes["groups"]:
+            if g["id"] in ("F24","F28"):
+                for c in g["components"]:
+                    for i in c["items"]:walk(i["args"],g["id"],i["id"])
+        def context(i):
+            model=json.loads(i["model"])
+            if len(model["constraints"])!=1:return None,None
+            exp=model["constraints"][0];left,rel,right=re.split(r"(<=|>=|<|>)",exp)
+            if left.startswith("abs(") and model["kind"]=="real":
+                p=normalize(left[4:-1]);c=normalize(right)
+                return exposed_tolerance,(-p.get(0,0)/p[1],c.get(0,0)/abs(p[1]),rel)
+            if model["kind"]=="integer":
+                p=add(normalize(left),normalize(right),-1)
+                if p.get(1,0)>0 and rel in ("<","<="):
+                    return exposed_budget,(-p.get(0,0)/p[1],rel)
+            return None,None
+        active=[];historical=[];compared=Counter();uncovered=[]
+        for f in ("F24","F28"):
+            for i in M4[f]:
+                if i["stage"] not in ("C1","C2","T","E"):continue
+                if f=="F24":
+                    source=exposed_compound;k=composite("intersection" if i["connective"]=="AND" else "union",affine(i["left"]),affine(i["right"]))
+                else:source,k=context(i)
+                if source is None:
+                    if not i.get("retired_from_new_attempts"):uncovered.append(i["id"])
+                    continue
+                compared[f]+=not i.get("retired_from_new_attempts",False)
+                if k in source:
+                    rec=(i["id"],sorted(source[k]))
+                    (historical if i.get("retired_from_new_attempts") else active).append(rec)
+        self.assertEqual(15,compared["F24"])
+        self.assertGreater(compared["F28"],4)
+        self.assertFalse(active,active)
+        self.assertEqual({"m4-f24-c1-2","m4-f28-c1-2","m4-f28-e-1"},{i for i,_ in historical},historical)
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"m4-transfer.sqlite"
+            for f,old,new in (("F24","m4-f24-c1-2","m4-f24-c1-5"),("F28","m4-f28-c1-2","m4-f28-c1-5"),("F28","m4-f28-e-1","m4-f28-e-4")):
+                s=Store(path,f)
+                self.assertIn(old,s.index);self.assertNotIn(old,{i["id"] for i in s.bank})
+                self.assertIn(new,{i["id"] for i in s.bank})
+                for ident in (old,new):
+                    i=s.index[ident];p,z=i["expected"]
+                    self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"])
+            self.assertIn("m4-f28-e-1",Cumulative.index)
+            self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools["F28"]))
+            self.assertNotIn("m4-f28-e-1",{i["id"] for i in Cumulative.pools["F28"]})
+        print("MM110_M4_COMPOUND_CONTEXT_EXPOSURE",json.dumps({"active_compared":compared,"exposed_compound":len(exposed_compound),"budget_boundaries":len(exposed_budget),"tolerance_models":len(exposed_tolerance),"historical_matches":historical,"uncovered_contexts":uncovered},ensure_ascii=False),flush=True)
