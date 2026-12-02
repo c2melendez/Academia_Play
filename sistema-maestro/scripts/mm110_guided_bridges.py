@@ -24,6 +24,60 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op=="polynomial_exact":
+        kind=expr[1];args=expr[2:]
+        if kind in ("vertex","extreme","range"):
+            a,b,c=map(Fraction,args[:3])
+            if not a:raise ValueError("quadratic required")
+            h=-b/(2*a)
+            if kind=="vertex":
+                if len(args)!=3:raise ValueError("vertex arity")
+                return h
+            lo,hi=map(Fraction,args[3:5])
+            if lo>hi:raise ValueError("ordered closed domain")
+            xs=[lo,hi]+([h] if lo<=h<=hi else [])
+            ys=[a*x*x+b*x+c for x in xs]
+            if kind=="range":
+                if len(args)!=5:raise ValueError("range arity")
+                return (Interval(min(ys),max(ys),True,True),)
+            if len(args)!=6 or args[5] not in ("min","max"):raise ValueError("extreme contract")
+            return (min if args[5]=="min" else max)(ys)
+        p=normalize(args[0])
+        if not p:raise ValueError("zero polynomial has no degree or finite multiplicity")
+        n=max(p)
+        if kind=="degree" and len(args)==1:return Fraction(n)
+        if kind=="leading" and len(args)==1:return p[n]
+        if kind=="end" and len(args)==2 and args[1] in (-1,1):
+            if n==0:raise ValueError("nonconstant polynomial required")
+            v=p[n]*args[1]**n
+            return Fraction((v>0)-(v<0))
+        if kind=="multiplicity" and len(args)==2:
+            x=Fraction(args[1]);count=0
+            while max(p)>0:
+                q,rem=_synthetic(p,x)
+                if rem:break
+                p=q;count+=1
+            return Fraction(count)
+        raise ValueError("polynomial operation")
+    if op=="rational_point":
+        if len(expr)!=5 or expr[1] not in ("kind","hole"):raise ValueError("rational point contract")
+        kind,n,d,raw=expr[1:];x=Fraction(raw)
+        p,q=normalize(n),normalize(d)
+        if not p or not q:raise ValueError("nonzero polynomial operands required")
+        def strip(t):
+            count=0
+            while max(t)>0:
+                z,rem=_synthetic(t,x)
+                if rem:break
+                t=z;count+=1
+            return count,t
+        a,p=strip(p);b,q=strip(q)
+        if not b:raise ValueError("point is not excluded")
+        if kind=="kind":return Fraction(1 if a>=b else 2)
+        if a<b:raise ValueError("pole has no finite hole height")
+        if a>b:return Fraction(0)
+        def ev(t):return sum(v*x**i for i,v in t.items())
+        return ev(p)/ev(q)
     if op=="function_exact":
         kind=expr[1];args=expr[2:]
         def points(values):return canonical([Interval(x,x,True,True) for x in values])

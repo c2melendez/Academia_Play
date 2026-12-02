@@ -16,7 +16,7 @@ class CourseBrowser(unittest.TestCase):
                     url="http://127.0.0.1:"+str(server.server_port)
                     page.goto(url)
                     page.get_by_role("link",name="Explorar puentes conceptuales").click()
-                    expect(page.locator("#family option")).to_have_count(121)
+                    expect(page.locator("#family option")).to_have_count(130)
                     expect(page.locator('#family option[value="F05-cubo"]')).to_have_count(1)
                     page.locator("#family").select_option("F04")
                     page.locator("#start").click()

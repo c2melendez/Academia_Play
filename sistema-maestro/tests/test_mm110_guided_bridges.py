@@ -1319,7 +1319,119 @@ SUPPLEMENT_FIXTURES.update({
   }
 })
 
+SUPPLEMENT_FIXTURES.update({
+  "F44-extremo-frontera": {
+    "prediction": "3",
+    "rows": [
+      "3",
+      "-3",
+      "27",
+      "-3",
+      "[-3,27]"
+    ],
+    "withdrawal": "3"
+  },
+  "F44-raiz-doble": {
+    "prediction": "0",
+    "rows": [
+      "-3",
+      "0",
+      "[-3,-3]",
+      "3",
+      "3"
+    ],
+    "withdrawal": "[5,5]"
+  },
+  "F45-grado-cancelado": {
+    "prediction": "4",
+    "rows": [
+      "0",
+      "4",
+      "-1",
+      "-1",
+      "-1"
+    ],
+    "withdrawal": "2"
+  },
+  "F46-multiplicidad-residuo": {
+    "prediction": "3",
+    "rows": [
+      "5",
+      "3",
+      "1",
+      "0",
+      "[-4,-4] union [1/2,1/2]"
+    ],
+    "withdrawal": "4"
+  },
+  "F47-signo-contacto": {
+    "prediction": "-1",
+    "rows": [
+      "-1",
+      "-1",
+      "1",
+      "-1",
+      "[-2,-2] union [1,3]"
+    ],
+    "withdrawal": "(-inf,-1] union [4,4]"
+  },
+  "F48-hueco-cero-excluido": {
+    "prediction": "1",
+    "rows": [
+      "2",
+      "1",
+      "0",
+      "2",
+      "(-inf,-3) union (-3,1) union (1,inf)"
+    ],
+    "withdrawal": "0"
+  },
+  "F49-asintota-oblicua": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "3",
+      "8",
+      "-1",
+      "1"
+    ],
+    "withdrawal": "-2"
+  },
+  "F50-cruce-asintota": {
+    "prediction": "[-11/3,-11/3]",
+    "rows": [
+      "[-3,-3] union [3,3]",
+      "[-2,-2] union [-1,-1]",
+      "[-11/3,-11/3]",
+      "-1",
+      "(-inf,-3) union (-2,-1) union (3,inf)"
+    ],
+    "withdrawal": "[-2,-2]"
+  },
+  "F51-costo-medio": {
+    "prediction": "26",
+    "rows": [
+      "312",
+      "26",
+      "[24,inf)",
+      "24",
+      "6"
+    ],
+    "withdrawal": "15"
+  }
+})
+
 class GuidedBridges(unittest.TestCase):
+    def test_polynomial_supplement_mutants(self):
+        self.assertEqual(-3,exact(['polynomial_exact','extreme',2,-12,13,4,7,'min']))
+        self.assertFalse(check('-5',['polynomial_exact','extreme',2,-12,13,4,7,'min']))
+        with self.assertRaises(ValueError):exact(['polynomial_exact','degree','x-x'])
+        self.assertEqual(0,exact(['polynomial_exact','multiplicity','x^2+1',2]))
+        self.assertEqual(2,exact(['rational_point','kind','x-1','(x-1)^2',1]))
+        with self.assertRaises(ValueError):exact(['rational_point','hole','x-1','(x-1)^2',1])
+        self.assertFalse(check('(-inf,-3) union (-3,inf)',['difference','R',['rational_exclusions','((x-1)^2*(x+3))/((x-1)*(x+3)^2)']]))
+        self.assertFalse(check('[1,3]',['rational_inequality','-(x+2)^2*(x-1)*(x-3)','>=']))
+
     def test_function_supplement_mutants(self):
         self.assertEqual(1,exact(["function_exact","is_function",[1,2],[[1,7],[2,7],[2,7]]]))
         self.assertEqual(0,exact(["function_exact","is_function",[1,2],[[1,7],[1,8]]]))
@@ -1388,7 +1500,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(54,len(SUPPLEMENTS))
+        self.assertEqual(63,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])

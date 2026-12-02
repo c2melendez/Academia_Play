@@ -11510,6 +11510,804 @@
       "route": "/m6-f43",
       "visual": "interval-rows",
       "visual_spec": {}
+    },
+    {
+      "family": "F44-extremo-frontera",
+      "parent_family": "F44",
+      "subskill": "extremo-frontera",
+      "title": "Contrastar vértice y fronteras de un intervalo",
+      "objective": "mm110-f44",
+      "anchor": {
+        "line": 16,
+        "text": "| F44 Cuadráticas: vértice, eje, rango, ceros y optimización acotada | Completar cuadrado M1/M3 → coordenadas y transformaciones M6 | Variar a,h,k con vértice y puntos enlazados | Confundir abscisa del vértice con extremo, discriminante cero con dos ceros | Hallar vértice, rango y máximos/mínimos en intervalo, evaluar fronteras |"
+      },
+      "stimulus": "q(x)=2x²−12x+13 en [4,7]. No supongas que el vértice pertenece al dominio.",
+      "prediction": {
+        "prompt": "Abscisa del vértice",
+        "expr": [
+          "polynomial_exact",
+          "vertex",
+          2,
+          -12,
+          13
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Abscisa del vértice",
+          "expr": [
+            "polynomial_exact",
+            "vertex",
+            2,
+            -12,
+            13
+          ]
+        },
+        {
+          "label": "q(4)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "2*x^2-12*x+13",
+            4
+          ]
+        },
+        {
+          "label": "q(7)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "2*x^2-12*x+13",
+            7
+          ]
+        },
+        {
+          "label": "Mínimo restringido",
+          "expr": [
+            "polynomial_exact",
+            "extreme",
+            2,
+            -12,
+            13,
+            4,
+            7,
+            "min"
+          ]
+        },
+        {
+          "label": "Rango restringido",
+          "expr": [
+            "polynomial_exact",
+            "range",
+            2,
+            -12,
+            13,
+            4,
+            7
+          ]
+        }
+      ],
+      "choices": [
+        "El vértice queda fuera del intervalo; los extremos se determinan entre candidatos admisibles.",
+        "El vértice siempre es el mínimo restringido.",
+        "El mínimo es la abscisa del vértice."
+      ],
+      "explanation": "El vértice x=3 no es admisible. La función crece en [4,7], y su rango es [-3,27].",
+      "withdrawal": {
+        "prompt": "Sin tabla: máximo de −x²+8x−9 en [0,2].",
+        "expr": [
+          "polynomial_exact",
+          "extreme",
+          -1,
+          8,
+          -9,
+          0,
+          2,
+          "max"
+        ],
+        "feedback": "El vértice x=4 queda fuera; el máximo admisible es q(2)=3."
+      },
+      "route": "/m7-f44",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F44-raiz-doble",
+      "parent_family": "F44",
+      "subskill": "raiz-doble",
+      "title": "Reconstruir una cuadrática con contacto",
+      "objective": "mm110-f44",
+      "anchor": {
+        "line": 16,
+        "text": "| F44 Cuadráticas: vértice, eje, rango, ceros y optimización acotada | Completar cuadrado M1/M3 → coordenadas y transformaciones M6 | Variar a,h,k con vértice y puntos enlazados | Confundir abscisa del vértice con extremo, discriminante cero con dos ceros | Hallar vértice, rango y máximos/mínimos en intervalo, evaluar fronteras |"
+      },
+      "stimulus": "q(x)=3x²+18x+27. Relaciona discriminante, vértice y raíces.",
+      "prediction": {
+        "prompt": "Discriminante",
+        "expr": [
+          "discriminant",
+          3,
+          18,
+          27
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Abscisa del vértice",
+          "expr": [
+            "polynomial_exact",
+            "vertex",
+            3,
+            18,
+            27
+          ]
+        },
+        {
+          "label": "Ordenada del vértice",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "3*x^2+18*x+27",
+            -3
+          ]
+        },
+        {
+          "label": "Conjunto de ceros",
+          "expr": [
+            "quadratic",
+            3,
+            18,
+            27
+          ]
+        },
+        {
+          "label": "q(-4)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "3*x^2+18*x+27",
+            -4
+          ]
+        },
+        {
+          "label": "q(-2)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "3*x^2+18*x+27",
+            -2
+          ]
+        }
+      ],
+      "choices": [
+        "Discriminante cero significa una raíz real doble; no hay cambio de signo a través de ella.",
+        "Discriminante cero significa que no existen raíces.",
+        "Dos puntos de igual altura implican dos ceros."
+      ],
+      "explanation": "q(x)=3(x+3)²: toca el eje en −3 y mantiene signo positivo a ambos lados.",
+      "withdrawal": {
+        "prompt": "Sin tabla: conjunto de ceros de 2x²−20x+50.",
+        "expr": [
+          "quadratic",
+          2,
+          -20,
+          50
+        ],
+        "feedback": "Es 2(x−5)²: una raíz real doble."
+      },
+      "route": "/m7-f44",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F45-grado-cancelado",
+      "parent_family": "F45",
+      "subskill": "grado-cancelado",
+      "title": "Determinar el grado después de cancelar",
+      "objective": "mm110-f45",
+      "anchor": {
+        "line": 17,
+        "text": "| F45 Grado y conducta final | Potencias y signo → término dominante | Variar grado/paridad y signo, ampliar ventana | No inferir asíntota de ventana ni grado exacto de número de giros | Deducir dirección de extremos y cota de giros n−1, no igualdad |"
+      },
+      "stimulus": "p(x)=(x³+2x)²−x⁶−5x⁴+7. Expande antes de inferir comportamiento.",
+      "prediction": {
+        "prompt": "Grado real",
+        "expr": [
+          "polynomial_exact",
+          "degree",
+          "(x^3+2*x)^2-x^6-5*x^4+7"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Coeficiente de x⁶",
+          "expr": [
+            "poly_coef",
+            "(x^3+2*x)^2-x^6-5*x^4+7",
+            6
+          ]
+        },
+        {
+          "label": "Grado",
+          "expr": [
+            "polynomial_exact",
+            "degree",
+            "(x^3+2*x)^2-x^6-5*x^4+7"
+          ]
+        },
+        {
+          "label": "Coeficiente dominante",
+          "expr": [
+            "polynomial_exact",
+            "leading",
+            "(x^3+2*x)^2-x^6-5*x^4+7"
+          ]
+        },
+        {
+          "label": "Signo extremo izquierdo",
+          "expr": [
+            "polynomial_exact",
+            "end",
+            "(x^3+2*x)^2-x^6-5*x^4+7",
+            -1
+          ]
+        },
+        {
+          "label": "Signo extremo derecho",
+          "expr": [
+            "polynomial_exact",
+            "end",
+            "(x^3+2*x)^2-x^6-5*x^4+7",
+            1
+          ]
+        }
+      ],
+      "choices": [
+        "Solo los términos no nulos de la expresión normalizada determinan el grado y la conducta final.",
+        "La potencia visible más grande determina siempre el grado.",
+        "Todo grado par tiene extremos positivos."
+      ],
+      "explanation": "La expansión se reduce a −x⁴+4x²+7; ambos extremos tienden a −∞.",
+      "withdrawal": {
+        "prompt": "Sin esquema: grado de (x²−3)²−x⁴+4x².",
+        "expr": [
+          "polynomial_exact",
+          "degree",
+          "(x^2-3)^2-x^4+4*x^2"
+        ],
+        "feedback": "Se reduce a −2x²+9."
+      },
+      "route": "/m7-f45"
+    },
+    {
+      "family": "F46-multiplicidad-residuo",
+      "parent_family": "F46",
+      "subskill": "multiplicidad-residuo",
+      "title": "Distinguir candidato, raíz y multiplicidad",
+      "objective": "mm110-f46",
+      "anchor": {
+        "line": 18,
+        "text": "| F46 Ceros, multiplicidad y candidatos racionales | Producto nulo/división → raíz-factor | Editar factores y observar cruce/contacto | Candidato racional no es raíz; duplicar factor cambia multiplicidad | Verificar residuo, lista completa de candidatos y ceros reales en clase admitida |"
+      },
+      "stimulus": "p(x)=(2x−1)³(x+4). Contrasta x=1/2, −4 y 1.",
+      "prediction": {
+        "prompt": "Multiplicidad de 1/2",
+        "expr": [
+          "polynomial_exact",
+          "multiplicity",
+          "(2*x-1)^3*(x+4)",
+          "1/2"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Residuo en x=1",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "(2*x-1)^3*(x+4)",
+            1
+          ]
+        },
+        {
+          "label": "Multiplicidad de 1/2",
+          "expr": [
+            "polynomial_exact",
+            "multiplicity",
+            "(2*x-1)^3*(x+4)",
+            "1/2"
+          ]
+        },
+        {
+          "label": "Multiplicidad de −4",
+          "expr": [
+            "polynomial_exact",
+            "multiplicity",
+            "(2*x-1)^3*(x+4)",
+            -4
+          ]
+        },
+        {
+          "label": "Multiplicidad de 1",
+          "expr": [
+            "polynomial_exact",
+            "multiplicity",
+            "(2*x-1)^3*(x+4)",
+            1
+          ]
+        },
+        {
+          "label": "Ceros reales",
+          "expr": [
+            "finite",
+            "1/2",
+            -4
+          ]
+        }
+      ],
+      "choices": [
+        "Un candidato solo es raíz si el residuo es cero; la multiplicidad se obtiene dividiendo repetidamente.",
+        "Todo candidato racional es raíz.",
+        "Multiplicidad es el valor del residuo."
+      ],
+      "explanation": "El residuo en 1 es 5; los otros dos factores dan ceros de multiplicidad impar.",
+      "withdrawal": {
+        "prompt": "Sin tabla: multiplicidad de −2 en (x+2)⁴(x−5).",
+        "expr": [
+          "polynomial_exact",
+          "multiplicity",
+          "(x+2)^4*(x-5)",
+          -2
+        ],
+        "feedback": "Se puede extraer x+2 cuatro veces."
+      },
+      "route": "/m7-f46",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F47-signo-contacto",
+      "parent_family": "F47",
+      "subskill": "signo-contacto",
+      "title": "Construir signo con multiplicidades pares e impares",
+      "objective": "mm110-f47",
+      "anchor": {
+        "line": 19,
+        "text": "| F47 Bosquejo polinómico | Ceros, signos M4, conducta final → restricciones de forma | Construir gráfica a partir de factores y tabla de signos | Distinguir restricciones necesarias de forma única; cambio de signo implica al menos un cero | Justificar signos por intervalos, cortes, comportamiento y localización de raíz sin inventar giros |"
+      },
+      "stimulus": "p(x)=−(x+2)²(x−1)(x−3). Distingue contacto y cruce.",
+      "prediction": {
+        "prompt": "Signo en x=0",
+        "expr": [
+          "rational_sign",
+          "-(x+2)^2*(x-1)*(x-3)",
+          0
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Signo en x=−3",
+          "expr": [
+            "rational_sign",
+            "-(x+2)^2*(x-1)*(x-3)",
+            -3
+          ]
+        },
+        {
+          "label": "Signo en x=0",
+          "expr": [
+            "rational_sign",
+            "-(x+2)^2*(x-1)*(x-3)",
+            0
+          ]
+        },
+        {
+          "label": "Signo en x=2",
+          "expr": [
+            "rational_sign",
+            "-(x+2)^2*(x-1)*(x-3)",
+            2
+          ]
+        },
+        {
+          "label": "Signo en x=4",
+          "expr": [
+            "rational_sign",
+            "-(x+2)^2*(x-1)*(x-3)",
+            4
+          ]
+        },
+        {
+          "label": "Solución p(x)≥0",
+          "expr": [
+            "rational_inequality",
+            "-(x+2)^2*(x-1)*(x-3)",
+            ">="
+          ]
+        }
+      ],
+      "choices": [
+        "Una raíz de multiplicidad par conserva signo y puede aportar un punto aislado a una inecuación no estricta.",
+        "Todos los ceros cambian de signo.",
+        "El punto aislado debe eliminarse aun con ≥."
+      ],
+      "explanation": "En −2 el signo no cambia, pero p(−2)=0. En [1,3] la función es no negativa.",
+      "withdrawal": {
+        "prompt": "Sin esquema: dónde (x−4)²(x+1)≤0.",
+        "expr": [
+          "rational_inequality",
+          "(x-4)^2*(x+1)",
+          "<="
+        ],
+        "feedback": "El cuadrado aporta el punto aislado 4; el factor lineal es no positivo hasta −1."
+      },
+      "route": "/m7-f47",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F48-hueco-cero-excluido",
+      "parent_family": "F48",
+      "subskill": "hueco-cero-excluido",
+      "title": "Clasificar huecos con altura cero y polos",
+      "objective": "mm110-f48",
+      "anchor": {
+        "line": 20,
+        "text": "| F48 Racionales: dominio, huecos, polos y ceros | Restricciones originales M2 → simplificación preservando dominio | Cancelar factores conservando marcas de exclusión | Denominador cero no siempre polo ni hueco; cero del numerador excluido no es corte | Comparar multiplicidades, clasificar exclusiones, calcular altura de hueco y cortes |"
+      },
+      "stimulus": "r(x)=(x−1)²(x+3)/[(x−1)(x+3)²]. Usa el dominio original.",
+      "prediction": {
+        "prompt": "Tipo en x=1 (1=hueco, 2=polo)",
+        "expr": [
+          "rational_point",
+          "kind",
+          "(x-1)^2*(x+3)",
+          "(x-1)*(x+3)^2",
+          1
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Multiplicidad numerador en 1",
+          "expr": [
+            "polynomial_exact",
+            "multiplicity",
+            "(x-1)^2*(x+3)",
+            1
+          ]
+        },
+        {
+          "label": "Multiplicidad denominador en 1",
+          "expr": [
+            "polynomial_exact",
+            "multiplicity",
+            "(x-1)*(x+3)^2",
+            1
+          ]
+        },
+        {
+          "label": "Altura del hueco en 1",
+          "expr": [
+            "rational_point",
+            "hole",
+            "(x-1)^2*(x+3)",
+            "(x-1)*(x+3)^2",
+            1
+          ]
+        },
+        {
+          "label": "Tipo en −3 (1=hueco, 2=polo)",
+          "expr": [
+            "rational_point",
+            "kind",
+            "(x-1)^2*(x+3)",
+            "(x-1)*(x+3)^2",
+            -3
+          ]
+        },
+        {
+          "label": "Dominio",
+          "expr": [
+            "difference",
+            "R",
+            [
+              "rational_exclusions",
+              "((x-1)^2*(x+3))/((x-1)*(x+3)^2)"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Una altura de hueco igual a cero no es un corte: la entrada sigue excluida.",
+        "Toda raíz del numerador produce un corte.",
+        "Cancelar restaura el dominio original."
+      ],
+      "explanation": "La expresión reducida es (x−1)/(x+3) pero 1 y −3 siguen excluidos; no existe corte en 1.",
+      "withdrawal": {
+        "prompt": "Sin dibujo: altura del hueco de (x−2)²/[(x−2)(x+1)] en x=2.",
+        "expr": [
+          "rational_point",
+          "hole",
+          "(x-2)^2",
+          "(x-2)*(x+1)",
+          2
+        ],
+        "feedback": "El límite es cero, pero x=2 permanece excluido."
+      },
+      "route": "/m7-f48",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F49-asintota-oblicua",
+      "parent_family": "F49",
+      "subskill": "asintota-oblicua",
+      "title": "Derivar asíntota oblicua mediante división",
+      "objective": "mm110-f49",
+      "anchor": {
+        "line": 21,
+        "text": "| F49 Asíntotas y conducta lateral | División M1, signos M4, recíproca M6 → cociente y resto | Explorar una vecindad a cada lado y ventana lejana | Asíntota horizontal/oblicua sí puede cruzarse, vertical no pertenece al dominio; sin muestreo como prueba | Determinar verticales, signos laterales y horizontal/oblicua por identidad de división |"
+      },
+      "stimulus": "r(x)=(x²+2x+5)/(x−1). Construye cociente y resto.",
+      "prediction": {
+        "prompt": "Coeficiente de x del cociente",
+        "expr": [
+          "division_coef",
+          "x^2+2*x+5",
+          "x-1",
+          "q",
+          1
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Coeficiente de x",
+          "expr": [
+            "division_coef",
+            "x^2+2*x+5",
+            "x-1",
+            "q",
+            1
+          ]
+        },
+        {
+          "label": "Término constante",
+          "expr": [
+            "division_coef",
+            "x^2+2*x+5",
+            "x-1",
+            "q",
+            0
+          ]
+        },
+        {
+          "label": "Residuo",
+          "expr": [
+            "division_coef",
+            "x^2+2*x+5",
+            "x-1",
+            "r",
+            0
+          ]
+        },
+        {
+          "label": "Signo de r(x)−(x+3) en x=0",
+          "expr": [
+            "rational_sign",
+            "8/(x-1)",
+            0
+          ]
+        },
+        {
+          "label": "Signo de r(x)−(x+3) en x=2",
+          "expr": [
+            "rational_sign",
+            "8/(x-1)",
+            2
+          ]
+        }
+      ],
+      "choices": [
+        "El cociente lineal da la asíntota; el resto dividido por el divisor tiende a cero.",
+        "La asíntota oblicua es el residuo constante.",
+        "La diferencia siempre es positiva."
+      ],
+      "explanation": "r=x+3+8/(x−1). Se aproxima a y=x+3 por lados distintos.",
+      "withdrawal": {
+        "prompt": "Sin tabla: término constante de la asíntota oblicua de (x²+1)/(x+2).",
+        "expr": [
+          "division_coef",
+          "x^2+1",
+          "x+2",
+          "q",
+          0
+        ],
+        "feedback": "La división da x−2+5/(x+2)."
+      },
+      "route": "/m7-f49"
+    },
+    {
+      "family": "F50-cruce-asintota",
+      "parent_family": "F50",
+      "subskill": "cruce-asintota",
+      "title": "Comprobar cuándo una rama cruza su asíntota",
+      "objective": "mm110-f50",
+      "anchor": {
+        "line": 22,
+        "text": "| F50 Reconstrucción gráfica racional | F48/F49 → cortes, signos y asíntotas | Armar ramas separadas, huecos y asíntotas con escala | Reparar rama que atraviesa polo o une hueco; descartar boceto incompatible | Demostrar signos por intervalos y cruce de asíntota con ecuación y dominio |"
+      },
+      "stimulus": "r(x)=(x²+3x+2)/(x²−9). La asíntota horizontal candidata es y=1.",
+      "prediction": {
+        "prompt": "Corte con y=1 (conjunto de abscisas)",
+        "expr": [
+          "rational_solutions",
+          "(x^2+3*x+2)/(x^2-9)",
+          "1"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Exclusiones",
+          "expr": [
+            "rational_exclusions",
+            "(x^2+3*x+2)/(x^2-9)"
+          ]
+        },
+        {
+          "label": "Ceros permitidos",
+          "expr": [
+            "rational_solutions",
+            "(x^2+3*x+2)/(x^2-9)",
+            "0"
+          ]
+        },
+        {
+          "label": "Corte con y=1",
+          "expr": [
+            "rational_solutions",
+            "(x^2+3*x+2)/(x^2-9)",
+            "1"
+          ]
+        },
+        {
+          "label": "Signo de r(x) en x=0",
+          "expr": [
+            "rational_sign",
+            "(x^2+3*x+2)/(x^2-9)",
+            0
+          ]
+        },
+        {
+          "label": "Solución r(x)>0",
+          "expr": [
+            "rational_inequality",
+            "(x^2+3*x+2)/(x^2-9)",
+            ">"
+          ]
+        }
+      ],
+      "choices": [
+        "Una asíntota horizontal describe la conducta final; sí puede ser cruzada en una entrada admisible.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Los polos deben incluirse al resolver el cruce."
+      ],
+      "explanation": "La ecuación r(x)=1 se reduce a 3x+11=0; −11/3 es admisible. Los polos no se incluyen.",
+      "withdrawal": {
+        "prompt": "Sin gráfica: abscisas donde (x²+2x+3)/(x²−1)=1.",
+        "expr": [
+          "rational_solutions",
+          "(x^2+2*x+3)/(x^2-1)",
+          "1"
+        ],
+        "feedback": "2x+4=0 da −2, fuera de las exclusiones ±1."
+      },
+      "route": "/m7-f50",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F51-costo-medio",
+      "parent_family": "F51",
+      "subskill": "costo-medio",
+      "title": "Elegir cantidades enteras mediante un modelo racional",
+      "objective": "mm110-f51",
+      "anchor": {
+        "line": 23,
+        "text": "| F51 Transferencia y selección de modelo | F44–F50 → unidades, restricciones y decisiones | Comparar modelos cuadrático/racional y dominio físico | Refutar extrapolación o confundir asíntota con máximo | Resolver modelo acotado de área o costo medio y justificar supuesto, unidades y validez |"
+      },
+      "stimulus": "Una producción de n unidades tiene costo C(n)=240+6n lempiras. A(n)=C(n)/n para n entero positivo. Busca A(n)≤16.",
+      "prediction": {
+        "prompt": "Costo medio para n=12",
+        "expr": [
+          "+",
+          6,
+          [
+            "/",
+            240,
+            12
+          ]
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Costo total para n=12",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "240+6*x",
+            12
+          ]
+        },
+        {
+          "label": "Costo medio para n=12",
+          "expr": [
+            "+",
+            6,
+            [
+              "/",
+              240,
+              12
+            ]
+          ]
+        },
+        {
+          "label": "Umbral real para n positivo",
+          "expr": [
+            "intersection",
+            [
+              "affine",
+              1,
+              0,
+              ">"
+            ],
+            [
+              "affine",
+              10,
+              -240,
+              ">="
+            ]
+          ]
+        },
+        {
+          "label": "Cantidad entera mínima",
+          "expr": [
+            "/",
+            240,
+            10
+          ]
+        },
+        {
+          "label": "Límite de costo medio (L/unidad)",
+          "expr": 6
+        }
+      ],
+      "choices": [
+        "El costo fijo por unidad disminuye; la asíntota de 6 es un límite, no un valor alcanzado en cantidad finita.",
+        "El costo medio es igual al costo total.",
+        "Se puede producir cero unidades y evaluar el promedio."
+      ],
+      "explanation": "Para n>0, 240/n≤10 equivale a n≥24; la cantidad mínima entera es 24.",
+      "withdrawal": {
+        "prompt": "Sin esquema: costo fijo 180 y variable 8 por unidad. ¿Cantidad entera mínima para promedio ≤20?",
+        "expr": [
+          "/",
+          180,
+          12
+        ],
+        "feedback": "180/n≤12, luego n≥15."
+      },
+      "route": "/m7-f51",
+      "visual": "interval-rows",
+      "visual_spec": {}
     }
   ]
 }
