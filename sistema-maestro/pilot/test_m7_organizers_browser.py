@@ -109,6 +109,67 @@ class M7Browser(unittest.TestCase):
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
+    def test_p08_mandatory_graph_transfer_across_m7_m9_mobile(self):
+        from test_mm110_m7_route import answer as a7
+        from test_mm110_m8_route import answer as a8,values as v8
+        from test_mm110_m9_route import answer as a9,values as v9
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        for mod in ("M7","M8","M9"):
+                            db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,mod,"mm110-local-course-access-r1"))
+                    modules={7:(server.course.m7_stores,a7,values),8:(server.course.m8_stores,a8,v8),9:(server.course.m9_stores,a9,v9)}
+                    for mod,f in ((7,"F46"),(7,"F49"),(8,"F55"),(9,"F60"),(9,"F62")):
+                        stores,answer,_=modules[mod];store=stores[f]
+                        for _ in range(5):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    cases=[
+                        (7,"F44","quad",{"a":"3","h":"-3","k":"-7"},"R|[-7,inf)","m7-f44-t-3"),
+                        (7,"F47","polycurve",{"a":"3","r":"-6","m":"2","s":"1","n":"1"},"-+|(1,inf)|(-inf,-6) union (-6,1)","m7-f47-t-4"),
+                        (7,"F50","polycurve",{"a":"2","z":"-3","p":"5","h":"1"},"(-inf,1) union (1,5) union (5,inf)|-2|-+|(-inf,-3) union (5,inf)|(-3,1) union (1,5)","m7-f50-t-4"),
+                        (8,"F56","piece",[("-3","1","-1","3","closed","closed"),("5","-2","11","-5","open","closed")],"[-3,-1] union (5,11]|[-5,-2) union [1,3]","m8-f56-t-3"),
+                        (9,"F61","curve",{"base":"2/5","scale":"-5","k":"7"},"R|(-inf,7)","m9-f61-t-3"),
+                        (9,"F63","curve",{"base":"3","scale":"-8","side":"1","h":"-4","k":"2"},"(-4,inf)|R","m9-f63-t-3"),
+                    ]
+                    for mod,f,prefix,params,proof,ident in cases:
+                        with self.subTest(family=f):
+                            stores,answer,read_values=modules[mod];store=stores[f]
+                            for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                            a=store.start(u);self.assertEqual(ident,a["id"])
+                            page.goto(base+"/m"+str(mod)+"-"+f.lower())
+                            expect(page.locator("#stage")).to_have_text("route · T")
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            expect(page.locator("#"+prefix+"-apply")).to_be_disabled()
+                            if prefix=="piece":
+                                expect(page.locator("#assessment-graph")).to_be_visible()
+                                page.locator("#piece-count").select_option("2")
+                                for i,row in enumerate(params):
+                                    for key,val in zip(("x1","y1","x2","y2","lc","hc"),row):
+                                        control=page.locator("#piece-"+str(i)+"-"+key)
+                                        if key in ("lc","hc"):control.select_option(val)
+                                        else:control.fill(val)
+                            else:
+                                expect(page.locator("#assessment-graph")).to_be_hidden()
+                                for key,val in params.items():page.locator("#"+prefix+"-"+key).fill(val)
+                            expect(page.locator("#"+prefix+"-apply")).to_be_enabled()
+                            page.locator("#"+prefix+"-apply").click()
+                            _,z,reason=read_values(a)
+                            expect(page.locator("#solution")).to_have_value(z)
+                            page.locator("#step").fill(proof)
+                            page.get_by_label(a["choices"][reason],exact=True).check()
+                            page.get_by_role("button",name="Registrar respuesta").click()
+                            expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                            self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                            self.assertEqual("COMPLETE",store.progress(u)["status"])
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
