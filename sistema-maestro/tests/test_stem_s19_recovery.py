@@ -66,6 +66,8 @@ class RecoveryTests(unittest.TestCase):
             cancelled_observation(pr,{**run,"path":".github/workflows/other.yml@main"},"a"*40)
         with self.assertRaises(ValueError):
             cancelled_observation(pr,{**run,"pull_requests":[]},"a"*40)
+        with self.assertRaises(ValueError):
+            cancelled_observation(pr,{**run,"pull_requests":[{"number":49},{"number":50}]},"a"*40)
 
     def test_get_observation_short_circuits_cancelled_run_without_artifacts(self):
         head="a"*40
