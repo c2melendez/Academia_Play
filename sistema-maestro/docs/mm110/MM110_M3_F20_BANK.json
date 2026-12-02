@@ -140,7 +140,28 @@
         "Hay dos valores distintos"
       ],
       "correct_reason": 0,
-      "feedback": "4x−12=0 y x=3."
+      "feedback": "4x−12=0 y x=3.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m3-f20-c2-6",
+      "stage": "C2",
+      "family": "distance-cases",
+      "subskill": "Distancia cero",
+      "expression": "abs(6x-11)=0",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "6x-11;6x-11",
+        "11/6"
+      ],
+      "choices": [
+        "Ambas ramas coinciden cuando la distancia es cero",
+        "Cero no tiene solución",
+        "Hay dos valores distintos"
+      ],
+      "correct_reason": 0,
+      "feedback": "6x−11=0; la única solución es 11/6."
     },
     {
       "id": "m3-f20-c2-2",

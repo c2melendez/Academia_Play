@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1191,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1192,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(8,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(9,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -215,4 +215,115 @@ class ExactStimulusAudit(unittest.TestCase):
             self.assertNotIn(historical["id"],{i["id"] for i in s.bank})
             self.assertTrue(assess(historical["id"],"5x+15;5x+15","-3",1)["accepted"])
             self.assertTrue(assess("m3-f20-c2-5","11x+55;11x+55","-5",1)["accepted"])
+            self.assertEqual(2,sum(i["subskill"]=="Distancia cero" for i in s.bank))
+
+    def test_m3_typed_equation_independence_from_guided_and_probes(self):
+        # Compare original equation inputs, not merely coincident solution sets.
+        # Keep domain restrictions and radical/absolute wrappers, and both sides
+        # of linear equations (identities are not all the same exercise).
+        from mm110_semantic_screen import side,polynomial
+        from mm110_f01_oracle import normalize,add
+        folder=Path(__file__).resolve().parents[1]/"docs/mm110"
+        bridges=json.loads((folder/"MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+        probes=json.loads((folder/"MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
+        def key(op,left,right):
+            if op in ("quadratic","biquadratic_solutions"):
+                return (op,polynomial(add(normalize(left),normalize(right),-1)))
+            return (op,side(left),side(right))
+        def linear(a,b):return str(a)+"*x+("+str(b)+")"
+        def typed(e):
+            if not isinstance(e,list) or not e:return None
+            op,*v=e
+            if op=="linear_solutions":return key(op,linear(*v[:2]),linear(*v[2:]))
+            if op=="quadratic":return key(op,str(v[0])+"*x^2+"+linear(*v[1:]),"0")
+            if op=="biquadratic_solutions":return key(op,str(v[0])+"*x^4+"+str(v[1])+"*x^2+("+str(v[2])+")","0")
+            if op=="rational_solutions":return key(op,*v)
+            if op=="radical_solutions":return key(op,"sqrt("+linear(*v[:2])+")",linear(*v[2:]))
+            if op=="absolute_solutions":return key(op,"abs("+linear(*v[:2])+")",str(v[2]))
+            return None
+        supported={"F14":"linear_solutions","F15":"quadratic","F16":"quadratic",
+                   "F17":"rational_solutions","F18":"biquadratic_solutions",
+                   "F19":"radical_solutions","F20":"absolute_solutions"}
+        exposed=defaultdict(set)
+        for g in bridges["groups"]+bridges["supplements"]:
+            if g["family"].split("-")[0] not in supported:continue
+            for e in [g["prediction"],g["withdrawal"],*g["rows"]]:
+                k=typed(e["expr"])
+                if k is not None:exposed[k].add(g["family"])
+            if g["family"]=="F19":
+                # The base withdrawal uses nonnegative_roots to encode this
+                # explicitly displayed radical equation, not an arbitrary square.
+                self.assertEqual(["nonnegative_roots",1,-1,-6],g["withdrawal"]["expr"])
+                exposed[key("radical_solutions","sqrt(x+6)","x")].add("F19")
+        for g in probes["groups"]:
+            if g["id"] not in supported:continue
+            for c in g["components"]:
+                for i in c["items"]:
+                    if not i["args"]:continue
+                    k=typed(i["args"][0])
+                    if k is not None:exposed[k].add(i["id"])
+        collisions=[];historical=[];compared=0
+        for f,op in supported.items():
+            for i in M3[f]:
+                left,right=i["expression"].split("=")
+                # Other higher-degree factorization problems are not a
+                # bicuadratic contract; keep only even degree 4 here.
+                if f=="F18":
+                    powers=set(normalize(left))|set(normalize(right))
+                    if max(powers,default=0)!=4 or powers-{0,2,4}:continue
+                k=key(op,left,right);compared+=not i.get("retired_from_new_attempts",False)
+                if k in exposed:
+                    record=(i["id"],sorted(exposed[k]))
+                    (historical if i.get("retired_from_new_attempts") else collisions).append(record)
+        self.assertGreater(compared,90)
+        self.assertFalse(collisions,collisions)
+        self.assertTrue({"m3-f18-e-2","m3-f20-e-3","m3-f20-c2-2"} <= {i for i,_ in historical},historical)
+        print("MM110_M3_TYPED_EXPOSURE",json.dumps({"active_compared":compared,"distinct_exposed_equations":len(exposed),"retired_matches":historical},ensure_ascii=False),flush=True)
+
+
+    def test_f20_scaled_distance_equivalence(self):
+        from mm110_f01_oracle import normalize
+        from fractions import Fraction
+        from mm110_m3_f14 import Store,assess
+        from tempfile import TemporaryDirectory
+        import re
+        docs=ROOT/"docs/mm110"
+        guides=json.loads((docs/"MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+        probes=json.loads((docs/"MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
+        # Nonzero affine coefficient: divide distance equation by its
+        # absolute scale. Negative radius retains its signed model rather
+        # than collapsing every impossible question into one answer.
+        def key(a,b,c):
+            a,b,c=map(Fraction,(a,b,c))
+            return (-b/a,c/abs(a))
+        def equation(eq):
+            inner,rhs=re.fullmatch(r"abs\((.*)\)=(.*)",eq).groups()
+            co=normalize(inner);c=normalize(rhs)
+            self.assertLessEqual(set(co),{0,1})
+            self.assertLessEqual(set(c),{0})
+            return key(co[1],co.get(0,0),c.get(0,0))
+        exposed={key(1,-3,5),key(1,2,6)}
+        def walk(node):
+            if isinstance(node,list):
+                if len(node)==4 and node[0]=="absolute_solutions":
+                    exposed.add(key(*node[1:]))
+                else:
+                    for child in node:walk(child)
+            elif isinstance(node,dict):
+                for child in node.values():walk(child)
+        for g in guides["groups"]+guides["supplements"]:
+            if g.get("parent_family",g["family"])=="F20":walk(g)
+        for g in probes["groups"]:
+            if g["id"]=="F20":walk(g)
+        historical=next(i for i in M3["F20"] if i["id"]=="m3-f20-c2-1")
+        self.assertEqual(equation(historical["expression"]),key(5,-15,0))
+        self.assertIn(equation(historical["expression"]),exposed)
+        active=[i for i in M3["F20"] if not i.get("retired_from_new_attempts") and i["stage"] in ("C1","C2","T","E")]
+        self.assertFalse([(i["id"],i["expression"]) for i in active if equation(i["expression"]) in exposed])
+        with TemporaryDirectory() as tmp:
+            s=Store(Path(tmp)/"f20-scaled.sqlite","F20")
+            self.assertIn(historical["id"],s.index)
+            self.assertNotIn(historical["id"],{i["id"] for i in s.bank})
+            self.assertTrue(assess(historical["id"],"4x-12;4x-12","3",0)["accepted"])
+            self.assertTrue(assess("m3-f20-c2-6","6x-11;6x-11","11/6",0)["accepted"])
             self.assertEqual(2,sum(i["subskill"]=="Distancia cero" for i in s.bank))
