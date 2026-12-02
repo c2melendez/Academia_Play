@@ -24,6 +24,72 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op=="composition_exact":
+        kind=expr[1];args=expr[2:]
+        def points(xs):return canonical([Interval(x,x,True,True) for x in xs])
+        def contains(intervals,x):
+            return any((i.lo is None or x>i.lo or x==i.lo and i.lc) and
+                       (i.hi is None or x<i.hi or x==i.hi and i.hc) for i in intervals)
+        def table(raw):
+            if not isinstance(raw,list) or len(raw)>32:raise ValueError("finite relation bound")
+            t={}
+            for x,y in raw:
+                x,y=Fraction(x),Fraction(y)
+                if x in t and t[x]!=y:raise ValueError("not a function")
+                t[x]=y
+            return t
+        def compose(f,g):
+            f,g=normalize(f),normalize(g)
+            result={}
+            for k in range(max(f,default=0),-1,-1):
+                result=add(mul(result,g),{0:f[k]} if k in f else {})
+            return result
+        if kind=="contains" and len(args)==2:return Fraction(contains(parse_interval(args[0]),Fraction(args[1])))
+        if kind in ("finite_domain","finite_value","finite_defined"):
+            if len(args)!=(2 if kind=="finite_domain" else 3):raise ValueError("finite composition arity")
+            f,g=table(args[0]),table(args[1])
+            h={x:f[y] for x,y in g.items() if y in f}
+            if kind=="finite_domain":return points(h)
+            x=Fraction(args[2])
+            if kind=="finite_defined":return Fraction(x in h)
+            if x not in h:raise ValueError("undefined composition")
+            return h[x]
+        if kind=="coef" and len(args)==3:
+            if type(args[2]) is not int or not 0<=args[2]<=16:raise ValueError("coefficient index")
+            return compose(*args[:2]).get(args[2],Fraction(0))
+        if kind=="equal" and len(args)==4:return Fraction(compose(*args[:2])==compose(*args[2:]))
+        if kind in ("mobius_det","mobius_excluded","mobius_image_excluded","mobius_inverse_value"):
+            if len(args)!=(5 if kind=="mobius_inverse_value" else 4):raise ValueError("mobius arity")
+            a,b,c,d=map(Fraction,args[:4]);det=a*d-b*c
+            if not c or not det:raise ValueError("nondegenerate fractional linear map required")
+            if kind=="mobius_det":return det
+            if kind=="mobius_excluded":return -d/c
+            if kind=="mobius_image_excluded":return a/c
+            y=Fraction(args[4])
+            if c*y==a:raise ValueError("excluded inverse input")
+            return (b-d*y)/(c*y-a)
+        raise ValueError("composition operation")
+    if op=="rational_power":
+        if len(expr)!=3:raise ValueError("power arity")
+        b,e=map(Fraction,expr[1:])
+        if b<=0 or b.numerator.bit_length()>128 or b.denominator.bit_length()>128 or not 1<=e.denominator<=12 or abs(e.numerator)>12:raise ValueError("exact power bounds")
+        def root(n,k):
+            lo,hi=0,1<<((n.bit_length()+k-1)//k)
+            while lo<=hi:
+                m=(lo+hi)//2;v=m**k
+                if v==n:return m
+                if v<n:lo=m+1
+                else:hi=m-1
+            raise ValueError("irrational root outside exact contract")
+        return Fraction(root(b.numerator,e.denominator),root(b.denominator,e.denominator))**e.numerator
+    if op=="exp_log_shape":
+        if len(expr)!=5:raise ValueError("shape arity")
+        kind=expr[1];a,b,k=map(Fraction,expr[2:])
+        if not a or b<=0 or b==1:raise ValueError("nonconstant real exponential required")
+        if kind=="exp_range":
+            return (Interval(k,None,False,False),) if a>0 else (Interval(None,k,False,False),)
+        if kind=="exp_direction":return Fraction(1 if a*(b-1)>0 else -1)
+        raise ValueError("shape operation")
     if op=="polynomial_exact":
         kind=expr[1];args=expr[2:]
         if kind in ("vertex","extreme","range"):

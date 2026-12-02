@@ -1421,7 +1421,206 @@ SUPPLEMENT_FIXTURES.update({
   }
 })
 
+SUPPLEMENT_FIXTURES.update({
+  "F52-cadena-finita": {
+    "prediction": "1",
+    "rows": [
+      "2",
+      "1",
+      "6",
+      "0",
+      "[0,0] union [1,1]"
+    ],
+    "withdrawal": "[2,2]"
+  },
+  "F53-descomposicion-doble": {
+    "prediction": "8",
+    "rows": [
+      "1",
+      "8",
+      "12",
+      "12",
+      "1"
+    ],
+    "withdrawal": "2"
+  },
+  "F54-preimagen-rama": {
+    "prediction": "[0,inf)",
+    "rows": [
+      "(-inf,4]",
+      "[2,2]",
+      "[0,inf)",
+      "[0,2) union (2,4]"
+    ],
+    "withdrawal": "[1,3) union (3,5]"
+  },
+  "F55-rama-inyectiva": {
+    "prediction": "[-5,-5] union [1,1]",
+    "rows": [
+      "9",
+      "9",
+      "[-5,-5] union [1,1]",
+      "[-5,-5]"
+    ],
+    "withdrawal": "[-3,-3]"
+  },
+  "F56-inversa-extremos": {
+    "prediction": "-1",
+    "rows": [
+      "7",
+      "-1",
+      "[-1,7)",
+      "[-1,7)",
+      "(-1,3]"
+    ],
+    "withdrawal": "[-2,4)"
+  },
+  "F57-inversa-fraccional": {
+    "prediction": "4",
+    "rows": [
+      "-14",
+      "4",
+      "3",
+      "11",
+      "(-inf,3) union (3,inf)"
+    ],
+    "withdrawal": "-13/2"
+  },
+  "F58-identidad-restringida": {
+    "prediction": "3",
+    "rows": [
+      "16",
+      "5",
+      "3",
+      "[0,inf)"
+    ],
+    "withdrawal": "-7"
+  },
+  "F59-calibracion-invalida": {
+    "prediction": "19",
+    "rows": [
+      "79",
+      "[19,79]",
+      "8",
+      "0"
+    ],
+    "withdrawal": "0"
+  },
+  "F60-exponente-racional": {
+    "prediction": "3",
+    "rows": [
+      "9",
+      "27",
+      "1/3",
+      "27/8"
+    ],
+    "withdrawal": "8/125"
+  },
+  "F61-orientacion-doble": {
+    "prediction": "1",
+    "rows": [
+      "-2",
+      "5/2",
+      "4",
+      "(-inf,4)",
+      "1"
+    ],
+    "withdrawal": "-1"
+  },
+  "F62-log-racional": {
+    "prediction": "3/2",
+    "rows": [
+      "2",
+      "3",
+      "3/2",
+      "-3/2",
+      "8"
+    ],
+    "withdrawal": "3/2"
+  },
+  "F63-argumento-factorizado": {
+    "prediction": "(-inf,-1) union (3,inf)",
+    "rows": [
+      "-3",
+      "5",
+      "5",
+      "(-inf,-1) union (3,inf)"
+    ],
+    "withdrawal": "(-inf,-4) union (2,inf)"
+  },
+  "F64-dominio-identidad": {
+    "prediction": "(-inf,2) union (2,inf)",
+    "rows": [
+      "(-inf,2) union (2,inf)",
+      "(2,inf)",
+      "2",
+      "0",
+      "(2,inf)"
+    ],
+    "withdrawal": "(-inf,-3) union (-3,inf)"
+  },
+  "F65-bases-comunes-casos": {
+    "prediction": "2",
+    "rows": [
+      "-2",
+      "6",
+      "3",
+      "[-5/4,-5/4]",
+      "(-inf,inf)",
+      "vacio"
+    ],
+    "withdrawal": "[5,5]"
+  },
+  "F66-cociente-filtro": {
+    "prediction": "(1,inf)",
+    "rows": [
+      "(-inf,-1) union (1,inf)",
+      "(1,inf)",
+      "[3,3]",
+      "[3,3]",
+      "vacio"
+    ],
+    "withdrawal": "vacio"
+  },
+  "F67-comparacion-modelos": {
+    "prediction": "625/2",
+    "rows": [
+      "300",
+      "625/2",
+      "5/4",
+      "25/2",
+      "625/8"
+    ],
+    "withdrawal": "180"
+  },
+  "F01-distributividad-inversa": {
+    "prediction": "-2",
+    "rows": [
+      "-6",
+      "15",
+      "-2",
+      "2",
+      "19"
+    ],
+    "withdrawal": "23"
+  }
+})
+
 class GuidedBridges(unittest.TestCase):
+    def test_composition_exponential_supplement_mutants(self):
+        self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
+        with self.assertRaises(ValueError):exact(['composition_exact','finite_value',[[1,4]],[[0,2]],0])
+        with self.assertRaises(ValueError):exact(['composition_exact','finite_domain',[[1,4],[1,5]],[[0,1]]])
+        self.assertEqual(1,exact(['composition_exact','equal','x^2+4*x','x+2','x^2-4','x+4']))
+        self.assertEqual(0,exact(['composition_exact','equal','x^2+4*x','x+2','x^2-5','x+4']))
+        with self.assertRaises(ValueError):exact(['composition_exact','mobius_inverse_value',3,2,1,-4,3])
+        with self.assertRaises(ValueError):exact(['composition_exact','mobius_det',2,4,1,2])
+        self.assertEqual('8/125',answer_text(exact(['rational_power','25/4','-3/2'])))
+        for b,e in [(2,'1/2'),(-8,'1/3'),(0,-1),(4,'1/13')]:
+            with self.assertRaises(ValueError):exact(['rational_power',b,e])
+        self.assertFalse(check('[-7,inf)',['exp_log_shape','exp_range',4,'1/2',-7]))
+        self.assertEqual(1,exact(['exp_log_shape','exp_direction',-3,'1/2',4]))
+
     def test_polynomial_supplement_mutants(self):
         self.assertEqual(-3,exact(['polynomial_exact','extreme',2,-12,13,4,7,'min']))
         self.assertFalse(check('-5',['polynomial_exact','extreme',2,-12,13,4,7,'min']))
@@ -1500,7 +1699,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(63,len(SUPPLEMENTS))
+        self.assertEqual(80,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])

@@ -38,9 +38,11 @@ class CourseTests(unittest.TestCase):
         self.req("/api/mm110/session",{},201)
         before=self.req("/api/mm110/status")["modules"]
         bridges=self.req("/api/mm110/bridges")
-        self.assertEqual(130,len(bridges))
+        self.assertEqual(147,len(bridges))
         self.assertIn("F43-frontera-salto",{b["family"] for b in bridges})
         self.assertIn("F50-cruce-asintota",{b["family"] for b in bridges})
+        for family in ("F01-distributividad-inversa","F54-preimagen-rama","F66-cociente-filtro","F67-comparacion-modelos"):
+            self.assertIn(family,{b["family"] for b in bridges})
         self.assertIn("F34-perpendicular",{b["family"] for b in bridges})
         self.assertIn("F26-diferencia-racional",{b["family"] for b in bridges})
         self.assertIn("F19-filtro-signo",{b["family"] for b in bridges})

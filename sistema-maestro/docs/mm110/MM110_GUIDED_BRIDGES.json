@@ -12308,6 +12308,1749 @@
       "route": "/m7-f51",
       "visual": "interval-rows",
       "visual_spec": {}
+    },
+    {
+      "family": "F52-cadena-finita",
+      "parent_family": "F52",
+      "subskill": "cadena-finita",
+      "title": "Encadenar relaciones con salidas faltantes",
+      "objective": "mm110-f52",
+      "anchor": {
+        "line": 17,
+        "text": "| F52 Composición como proceso | Evaluación F37, correspondencias F36 → salida intermedia se vuelve entrada | Dos máquinas encadenadas con entradas válidas e inválidas; conmutar orden | No confundir composición con producto ni invertir el orden | Obtener g(x), f(g(x)) y comparar f∘g con g∘f en entradas declaradas; tablas finitas con salidas faltantes |"
+      },
+      "stimulus": "f={(1,4),(2,1),(4,6)} y g={(0,2),(1,4),(3,7)}. Construye f∘g y comprueba si cada paso existe.",
+      "prediction": {
+        "prompt": "f(g(0))",
+        "expr": [
+          "composition_exact",
+          "finite_value",
+          [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              7
+            ]
+          ],
+          0
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "g(0)",
+          "expr": 2
+        },
+        {
+          "label": "f(g(0))",
+          "expr": [
+            "composition_exact",
+            "finite_value",
+            [
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                6
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                7
+              ]
+            ],
+            0
+          ]
+        },
+        {
+          "label": "f(g(1))",
+          "expr": [
+            "composition_exact",
+            "finite_value",
+            [
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                6
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                7
+              ]
+            ],
+            1
+          ]
+        },
+        {
+          "label": "¿Existe f(g(3))? (1/0)",
+          "expr": [
+            "composition_exact",
+            "finite_defined",
+            [
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                6
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                7
+              ]
+            ],
+            3
+          ]
+        },
+        {
+          "label": "Dominio f∘g",
+          "expr": [
+            "composition_exact",
+            "finite_domain",
+            [
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                6
+              ]
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                7
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "La salida intermedia debe pertenecer al dominio de la segunda máquina.",
+        "Una entrada válida para g siempre permite f∘g.",
+        "Si falta una salida se sustituye por cero."
+      ],
+      "explanation": "g(3)=7 no pertenece al dominio de f. El dominio compuesto es {0,1}, no todo [0,1].",
+      "withdrawal": {
+        "prompt": "Sin tabla: dominio de f∘g si f={(5,9)}, g={(2,5),(4,8)}.",
+        "expr": [
+          "composition_exact",
+          "finite_domain",
+          [
+            [
+              5,
+              9
+            ]
+          ],
+          [
+            [
+              2,
+              5
+            ],
+            [
+              4,
+              8
+            ]
+          ]
+        ],
+        "feedback": "Solo 2 produce la salida intermedia 5."
+      },
+      "route": "/m8-f52",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F53-descomposicion-doble",
+      "parent_family": "F53",
+      "subskill": "descomposicion-doble",
+      "title": "Contrastar dos descomposiciones de una misma función",
+      "objective": "mm110-f53",
+      "anchor": {
+        "line": 18,
+        "text": "| F53 Composición algebraica y descomposición | Sustitución completa, identidad polinómica → función interior/exterior | Variar affine/quad y construir expresión; escoger dos descomposiciones | No exigir una única descomposición; comprobar identidad, no apariencia | Normalizar composiciones polinómicas y verificar descomposición con dominio completo |"
+      },
+      "stimulus": "h(x)=(x+2)²+4(x+2). Compara A: f(u)=u²+4u, g(x)=x+2; B: p(u)=u²−4, q(x)=x+4.",
+      "prediction": {
+        "prompt": "Coeficiente lineal de f∘g",
+        "expr": [
+          "composition_exact",
+          "coef",
+          "x^2+4*x",
+          "x+2",
+          1
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Coeficiente cuadrático de f∘g",
+          "expr": [
+            "composition_exact",
+            "coef",
+            "x^2+4*x",
+            "x+2",
+            2
+          ]
+        },
+        {
+          "label": "Coeficiente lineal de f∘g",
+          "expr": [
+            "composition_exact",
+            "coef",
+            "x^2+4*x",
+            "x+2",
+            1
+          ]
+        },
+        {
+          "label": "Constante de f∘g",
+          "expr": [
+            "composition_exact",
+            "coef",
+            "x^2+4*x",
+            "x+2",
+            0
+          ]
+        },
+        {
+          "label": "Constante de p∘q",
+          "expr": [
+            "composition_exact",
+            "coef",
+            "x^2-4",
+            "x+4",
+            0
+          ]
+        },
+        {
+          "label": "¿Son idénticas ambas composiciones? (1/0)",
+          "expr": [
+            "composition_exact",
+            "equal",
+            "x^2+4*x",
+            "x+2",
+            "x^2-4",
+            "x+4"
+          ]
+        }
+      ],
+      "choices": [
+        "Distintas descomposiciones pueden producir la misma función si coinciden identidad y dominio.",
+        "Solo existe una descomposición válida.",
+        "Coincidir en un punto prueba igualdad."
+      ],
+      "explanation": "Ambas composiciones son x²+8x+12 sobre R.",
+      "withdrawal": {
+        "prompt": "Sin tabla: constante de (f∘g)(x) con f(u)=u²−7 y g(x)=x−3.",
+        "expr": [
+          "composition_exact",
+          "coef",
+          "x^2-7",
+          "x-3",
+          0
+        ],
+        "feedback": "La constante es (-3)²−7=2."
+      },
+      "route": "/m8-f53"
+    },
+    {
+      "family": "F54-preimagen-rama",
+      "parent_family": "F54",
+      "subskill": "preimagen-rama",
+      "title": "Componer una raíz con dominio interior restringido",
+      "objective": "mm110-f54",
+      "anchor": {
+        "line": 19,
+        "text": "| F54 Dominio compuesto | Restricciones originales F38/F48 y preimagen F37 → D_g ∩ g^{-1}(D_f) | Mover umbral y exclusión en recta de entrada/intermedia; mostrar entradas bloqueadas | Cancelación o cuadrado de radical no restaura dominio; verificar orden | Resolver preimagen de dominio para g afín, cuadrática de rama delimitada o finita; incluir desigualdades, exclusiones, extremos y vacío |"
+      },
+      "stimulus": "g(x)=4−x en x≥0; f(u)=√u/(u−2). Determina el dominio de f∘g.",
+      "prediction": {
+        "prompt": "Dominio interior",
+        "expr": [
+          "interval",
+          "[0,inf)"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Preimagen de u≥0",
+          "expr": [
+            "affine",
+            -1,
+            4,
+            ">="
+          ]
+        },
+        {
+          "label": "Preimagen del valor prohibido u=2",
+          "expr": [
+            "finite",
+            2
+          ]
+        },
+        {
+          "label": "Dominio original de g",
+          "expr": [
+            "interval",
+            "[0,inf)"
+          ]
+        },
+        {
+          "label": "Dominio compuesto",
+          "expr": [
+            "intersection",
+            [
+              "interval",
+              "[0,inf)"
+            ],
+            [
+              "difference",
+              [
+                "affine",
+                -1,
+                4,
+                ">="
+              ],
+              "[2,2]"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "El dominio compuesto exige las restricciones de ambas funciones, incluida la rama interior.",
+        "Solo importa la restricción de la raíz exterior.",
+        "La cancelación permite x=2."
+      ],
+      "explanation": "x≥0, x≤4, x≠2. Se conservan ambos extremos admisibles y se excluye 2.",
+      "withdrawal": {
+        "prompt": "Sin recta: dominio de √(5−x)/(3−x), restringiendo x≥1.",
+        "expr": [
+          "intersection",
+          [
+            "interval",
+            "[1,inf)"
+          ],
+          [
+            "difference",
+            [
+              "affine",
+              -1,
+              5,
+              ">="
+            ],
+            "[3,3]"
+          ]
+        ],
+        "feedback": "Intersecta x≥1 con x≤5 y excluye 3."
+      },
+      "route": "/m8-f54",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F55-rama-inyectiva",
+      "parent_family": "F55",
+      "subskill": "rama-inyectiva",
+      "title": "Eliminar una colisión mediante una rama",
+      "objective": "mm110-f55",
+      "anchor": {
+        "line": 20,
+        "text": "| F55 Inyectividad | Unicidad de imagen vs unicidad de preimagen → posibilidad de deshacer | Recta horizontal arrastrable y tabla de colisiones | Función muchos-a-uno sí es función, no invertible sobre toda imagen; una muestra no demuestra inyectividad | Exhibir colisión exacta o demostrar inyectividad por identidad de diferencias/monotonía estricta en clase acotada; restringir dominio |"
+      },
+      "stimulus": "f(x)=(x+2)². Compara la recta completa con la rama x≤−2.",
+      "prediction": {
+        "prompt": "Preimágenes de 9 en R",
+        "expr": [
+          "quadratic",
+          1,
+          4,
+          -5
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "f(−5)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "(x+2)^2",
+            -5
+          ]
+        },
+        {
+          "label": "f(1)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "(x+2)^2",
+            1
+          ]
+        },
+        {
+          "label": "Preimágenes de 9 en R",
+          "expr": [
+            "quadratic",
+            1,
+            4,
+            -5
+          ]
+        },
+        {
+          "label": "Preimagen en x≤−2",
+          "expr": [
+            "intersection",
+            [
+              "quadratic",
+              1,
+              4,
+              -5
+            ],
+            "(-inf,-2]"
+          ]
+        }
+      ],
+      "choices": [
+        "Restringir a una rama estrictamente monótona elimina colisiones sin cambiar la regla.",
+        "La función cuadrática deja de ser función cuando dos entradas coinciden en salida.",
+        "Se elige siempre la raíz positiva."
+      ],
+      "explanation": "En la rama izquierda, x+2≤0; para una altura positiva solo se admite la raíz con signo negativo.",
+      "withdrawal": {
+        "prompt": "Sin dibujo: preimagen de 16 para (x−1)² en x≤1.",
+        "expr": [
+          "intersection",
+          [
+            "quadratic",
+            1,
+            -2,
+            -15
+          ],
+          "(-inf,1]"
+        ],
+        "feedback": "Las entradas son 5 y −3; solo −3 pertenece a la rama."
+      },
+      "route": "/m8-f55",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F56-inversa-extremos",
+      "parent_family": "F56",
+      "subskill": "inversa-extremos",
+      "title": "Intercambiar dominio e imagen con extremos abiertos",
+      "objective": "mm110-f56",
+      "anchor": {
+        "line": 21,
+        "text": "| F56 Inversa como correspondencia y reflexión | Pares, dominio/rango F39 → intercambiar entrada/salida | Reflejar puntos y curva en y=x con escalas iguales; enlazar tablas | Distinguir inversa de recíproco y reflejo en eje; reflejar relación no siempre función | Invertir pares exactos, extremos abiertos/cerrados y dominio/rango; identificar casos no inyectivos |"
+      },
+      "stimulus": "f(x)=−2x+5, x∈(−1,3]. Construye su imagen y el dominio de su inversa.",
+      "prediction": {
+        "prompt": "f(3)",
+        "expr": [
+          "function_exact",
+          "poly_value",
+          "-2*x+5",
+          3
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "f(−1), valor de frontera excluido",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "-2*x+5",
+            -1
+          ]
+        },
+        {
+          "label": "f(3)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "-2*x+5",
+            3
+          ]
+        },
+        {
+          "label": "Imagen de f",
+          "expr": [
+            "function_exact",
+            "affine_set",
+            "(-1,3]",
+            -2,
+            5
+          ]
+        },
+        {
+          "label": "Dominio de f⁻¹",
+          "expr": [
+            "function_exact",
+            "affine_set",
+            "(-1,3]",
+            -2,
+            5
+          ]
+        },
+        {
+          "label": "Imagen de f⁻¹",
+          "expr": [
+            "interval",
+            "(-1,3]"
+          ]
+        }
+      ],
+      "choices": [
+        "Al invertir se intercambian dominio e imagen, con pertenencia de extremos intacta.",
+        "La inversa conserva el dominio original.",
+        "Todo extremo de la inversa es cerrado."
+      ],
+      "explanation": "Como f es decreciente, el extremo incluido 3 produce −1 incluido; −1 excluido produce 7 excluido.",
+      "withdrawal": {
+        "prompt": "Sin tabla: dominio de la inversa de f(x)=3x−2 para x∈[0,2).",
+        "expr": [
+          "function_exact",
+          "affine_set",
+          "[0,2)",
+          3,
+          -2
+        ],
+        "feedback": "La imagen de f es [-2,4), que es el dominio inverso."
+      },
+      "route": "/m8-f56",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F57-inversa-fraccional",
+      "parent_family": "F57",
+      "subskill": "inversa-fraccional",
+      "title": "Despejar una inversa fraccional lineal",
+      "objective": "mm110-f57",
+      "anchor": {
+        "line": 22,
+        "text": "| F57 Hallar inversa algebraica | Ecuaciones equivalentes M3 → despejar variable original y declarar rama | Variar coeficientes de afín, Möbius o cuadrática restringida; seleccionar rama | No admitir ± como función ni omitir exclusiones | Hallar inversa afín y fraccional lineal con determinante no nulo, o cuadrática restringida con signo de rama y radical exacto |"
+      },
+      "stimulus": "f(x)=(3x+2)/(x−4). Despeja x de y(x−4)=3x+2.",
+      "prediction": {
+        "prompt": "Entrada prohibida de f",
+        "expr": [
+          "composition_exact",
+          "mobius_excluded",
+          3,
+          2,
+          1,
+          -4
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Determinante ad−bc",
+          "expr": [
+            "composition_exact",
+            "mobius_det",
+            3,
+            2,
+            1,
+            -4
+          ]
+        },
+        {
+          "label": "Entrada prohibida de f",
+          "expr": [
+            "composition_exact",
+            "mobius_excluded",
+            3,
+            2,
+            1,
+            -4
+          ]
+        },
+        {
+          "label": "Entrada prohibida de f⁻¹",
+          "expr": [
+            "composition_exact",
+            "mobius_image_excluded",
+            3,
+            2,
+            1,
+            -4
+          ]
+        },
+        {
+          "label": "f⁻¹(5)",
+          "expr": [
+            "composition_exact",
+            "mobius_inverse_value",
+            3,
+            2,
+            1,
+            -4,
+            5
+          ]
+        },
+        {
+          "label": "Dominio de f⁻¹",
+          "expr": [
+            "difference",
+            "R",
+            [
+              "finite",
+              3
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Despejar da x=(4y+2)/(y−3); el valor y=3 queda excluido.",
+        "Invertir significa tomar 1/f.",
+        "Se conserva x≠4 como restricción de entrada de la inversa."
+      ],
+      "explanation": "El determinante no nulo garantiza la inversión en los dominios indicados; el valor 3 no aparece como imagen.",
+      "withdrawal": {
+        "prompt": "Sin tabla: f(x)=(2x−1)/(x+3). Calcula f⁻¹(4).",
+        "expr": [
+          "composition_exact",
+          "mobius_inverse_value",
+          2,
+          -1,
+          1,
+          3,
+          4
+        ],
+        "feedback": "4x+12=2x−1; x=−13/2."
+      },
+      "route": "/m8-f57",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F58-identidad-restringida",
+      "parent_family": "F58",
+      "subskill": "identidad-restringida",
+      "title": "Verificar las dos identidades sin perder el dominio",
+      "objective": "mm110-f58",
+      "anchor": {
+        "line": 23,
+        "text": "| F58 Verificar las dos identidades | Composición y dominio F53–54 → deshacer en ambos sentidos | Recorrido ida y vuelta con entradas de ambos dominios | Identidad es x, no 1; una composición o unos puntos no bastan | Probar f∘g=id en D_g y g∘f=id en D_f y comprobar dominios/imágenes; rechazar candidato que coincide solo en subconjunto |"
+      },
+      "stimulus": "f(x)=x² en x≥0, g(y)=√y en y≥0. Compara con la rama x≤0.",
+      "prediction": {
+        "prompt": "g(f(−3)) como expresión algebraica",
+        "expr": [
+          "sqrt",
+          [
+            "pow",
+            -3,
+            2
+          ]
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "f(g(16))",
+          "expr": [
+            "pow",
+            [
+              "sqrt",
+              16
+            ],
+            2
+          ]
+        },
+        {
+          "label": "g(f(5))",
+          "expr": [
+            "sqrt",
+            [
+              "pow",
+              5,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "√((-3)²)",
+          "expr": [
+            "sqrt",
+            [
+              "pow",
+              -3,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Dominio admisible de g∘f como inversa original",
+          "expr": [
+            "interval",
+            "[0,inf)"
+          ]
+        }
+      ],
+      "choices": [
+        "√(x²)=|x|; la identidad inversa solo vale en la rama correcta.",
+        "√(x²)=x para todo real.",
+        "Una composición comprobada en un punto basta."
+      ],
+      "explanation": "La función original no admite −3. Si se cambia a la rama negativa, la inversa debe ser −√y.",
+      "withdrawal": {
+        "prompt": "Sin tabla: inversa de x² en x≤0 evaluada en 49.",
+        "expr": [
+          "*",
+          -1,
+          [
+            "sqrt",
+            49
+          ]
+        ],
+        "feedback": "La rama izquierda obliga a escoger −7."
+      },
+      "route": "/m8-f58",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F59-calibracion-invalida",
+      "parent_family": "F59",
+      "subskill": "calibracion-invalida",
+      "title": "Recuperar una magnitud y rechazar extrapolaciones",
+      "objective": "mm110-f59",
+      "anchor": {
+        "line": 24,
+        "text": "| F59 Transferencia y modelación | Unidades, restricciones y cadenas M6–7 → calibrar, convertir y recuperar datos | Cadena de calibración, área cuadrática restringida y lectura de sensor | Deshacer transformación no significa dividir; no extrapolar fuera del intervalo de calibración | Componer y recuperar magnitudes con unidades, límites, entradas discretas y ausencia de inversa cuando hay ambigüedad |"
+      },
+      "stimulus": "Una cámara mide presión P en kPa: V=3P+4, R=2V−1. Solo se calibró para 2≤P≤12.",
+      "prediction": {
+        "prompt": "R cuando P=2",
+        "expr": [
+          "function_exact",
+          "poly_value",
+          "6*x+7",
+          2
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "R cuando P=12",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "6*x+7",
+            12
+          ]
+        },
+        {
+          "label": "Rango de lecturas",
+          "expr": [
+            "function_exact",
+            "affine_set",
+            "[2,12]",
+            6,
+            7
+          ]
+        },
+        {
+          "label": "Presión candidata para R=55",
+          "expr": [
+            "/",
+            [
+              "-",
+              55,
+              7
+            ],
+            6
+          ]
+        },
+        {
+          "label": "¿R=85 pertenece al intervalo calibrado? (1/0)",
+          "expr": [
+            "composition_exact",
+            "contains",
+            "[19,79]",
+            85
+          ]
+        }
+      ],
+      "choices": [
+        "La inversión algebraica no garantiza validez física fuera del intervalo calibrado.",
+        "Toda lectura numérica admite una presión calibrada.",
+        "Se invierte el orden multiplicando por ambos factores."
+      ],
+      "explanation": "R=6P+7; 85 produce 13 kPa, fuera del intervalo. No se reporta como medición calibrada.",
+      "withdrawal": {
+        "prompt": "Sin tabla: si R=4P+9 y 1≤P≤6, ¿es válida R=37? (1/0)",
+        "expr": [
+          "composition_exact",
+          "contains",
+          "[13,33]",
+          37
+        ],
+        "feedback": "La lectura máxima calibrada es 33."
+      },
+      "route": "/m8-f59",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F60-exponente-racional",
+      "parent_family": "F60",
+      "subskill": "exponente-racional",
+      "title": "Interpretar exponentes racionales y negativos",
+      "objective": "mm110-f60",
+      "anchor": {
+        "line": 17,
+        "text": "| F60 Potencias y cambio multiplicativo | Exponente entero/racional, raíz principal, fracciones → razón constante por intervalos iguales | Comparar sucesión aritmética y geométrica, cambiar factor y número de pasos, retroceder | Exponente negativo no implica resultado negativo; base negativa/0 no define exponencial real general; factor no es incremento | Evaluar potencias racionales de base positiva, reescribir por factores, identificar razón vs diferencia; casos 0 y 1 separados |"
+      },
+      "stimulus": "Evalúa potencias de base positiva 81 mediante raíces y recíprocos.",
+      "prediction": {
+        "prompt": "81^(1/4)",
+        "expr": [
+          "rational_power",
+          81,
+          "1/4"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "81^(1/2)",
+          "expr": [
+            "rational_power",
+            81,
+            "1/2"
+          ]
+        },
+        {
+          "label": "81^(3/4)",
+          "expr": [
+            "rational_power",
+            81,
+            "3/4"
+          ]
+        },
+        {
+          "label": "81^(−1/4)",
+          "expr": [
+            "rational_power",
+            81,
+            "-1/4"
+          ]
+        },
+        {
+          "label": "(16/81)^(−3/4)",
+          "expr": [
+            "rational_power",
+            "16/81",
+            "-3/4"
+          ]
+        }
+      ],
+      "choices": [
+        "El denominador del exponente indica raíz; el signo negativo indica recíproco.",
+        "El exponente negativo vuelve negativo el resultado.",
+        "Se divide la base entre el exponente."
+      ],
+      "explanation": "La raíz cuarta de 16/81 es 2/3; elevar el recíproco al cubo produce 27/8.",
+      "withdrawal": {
+        "prompt": "Sin tabla: (25/4)^(−3/2).",
+        "expr": [
+          "rational_power",
+          "25/4",
+          "-3/2"
+        ],
+        "feedback": "La raíz es 5/2 y el cubo del recíproco es 8/125."
+      },
+      "route": "/m9-f60"
+    },
+    {
+      "family": "F61-orientacion-doble",
+      "parent_family": "F61",
+      "subskill": "orientacion-doble",
+      "title": "Distinguir decrecimiento de la base y signo de escala",
+      "objective": "mm110-f61",
+      "anchor": {
+        "line": 18,
+        "text": "| F61 Funciones exponenciales y gráficas | F60, transformaciones M6 y asíntotas M7 → dominio, imagen, orientación y tasa | Variar base a, escala A, traslaciones h,k; comparar 0<a<1 y a>1; modelo discreto frente continuo | Asíntota no es punto alcanzado; a^0=1, no 0; crecimiento depende del signo de A también | Determinar dominio e imagen, corte, asíntota y monotonía de A·a^(x-h)+k (A≠0), incluir e como base exacta |"
+      },
+      "stimulus": "f(x)=−3(1/2)^(x−1)+4. Construye la gráfica mediante valores exactos y sus restricciones.",
+      "prediction": {
+        "prompt": "f(1)",
+        "expr": [
+          "+",
+          [
+            "*",
+            -3,
+            [
+              "pow",
+              "1/2",
+              0
+            ]
+          ],
+          4
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "f(0)",
+          "expr": [
+            "+",
+            [
+              "*",
+              -3,
+              [
+                "pow",
+                "1/2",
+                -1
+              ]
+            ],
+            4
+          ]
+        },
+        {
+          "label": "f(2)",
+          "expr": [
+            "+",
+            [
+              "*",
+              -3,
+              [
+                "pow",
+                "1/2",
+                1
+              ]
+            ],
+            4
+          ]
+        },
+        {
+          "label": "Asíntota horizontal",
+          "expr": 4
+        },
+        {
+          "label": "Rango",
+          "expr": [
+            "exp_log_shape",
+            "exp_range",
+            -3,
+            "1/2",
+            4
+          ]
+        },
+        {
+          "label": "Monotonía (1 creciente, −1 decreciente)",
+          "expr": [
+            "exp_log_shape",
+            "exp_direction",
+            -3,
+            "1/2",
+            4
+          ]
+        }
+      ],
+      "choices": [
+        "La base decreciente y la escala negativa invierten el orden dos veces.",
+        "Toda base menor que uno produce una función decreciente.",
+        "La asíntota es un valor incluido."
+      ],
+      "explanation": "La potencia decrece, pero multiplicar por −3 invierte el orden. f crece y se acerca a 4 por debajo.",
+      "withdrawal": {
+        "prompt": "Sin dibujo: monotonía de −2·5ˣ+1 (1/−1).",
+        "expr": [
+          "exp_log_shape",
+          "exp_direction",
+          -2,
+          5,
+          1
+        ],
+        "feedback": "La base crece y la escala negativa invierte el orden."
+      },
+      "route": "/m9-f61",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F62-log-racional",
+      "parent_family": "F62",
+      "subskill": "log-racional",
+      "title": "Recuperar exponentes fraccionarios por una base común",
+      "objective": "mm110-f62",
+      "anchor": {
+        "line": 19,
+        "text": "| F62 Logaritmo como exponente e inversa | F60/F61 y M8 → deshacer multiplicación repetida y recuperar tiempo/exponente | Escala de pasos de duplicación y reducción, reflejar y=a^x en y=x, con razón/tiempo enlazados | log_a(x) no es recíproco ni división; base válida y argumento positivo; 0<a<1 invierte orden | Convertir entre formas, evaluar potencias reconocibles y verificar las identidades en dominios correctos |"
+      },
+      "stimulus": "Expresa 4 y 8 como potencias de 2 para calcular log₄(8).",
+      "prediction": {
+        "prompt": "log₄(8)",
+        "expr": [
+          "/",
+          [
+            "log_power",
+            2,
+            8
+          ],
+          [
+            "log_power",
+            2,
+            4
+          ]
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "log₂(4)",
+          "expr": [
+            "log_power",
+            2,
+            4
+          ]
+        },
+        {
+          "label": "log₂(8)",
+          "expr": [
+            "log_power",
+            2,
+            8
+          ]
+        },
+        {
+          "label": "log₄(8)",
+          "expr": [
+            "/",
+            [
+              "log_power",
+              2,
+              8
+            ],
+            [
+              "log_power",
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "label": "log₁/₄(8)",
+          "expr": [
+            "/",
+            [
+              "log_power",
+              2,
+              8
+            ],
+            [
+              "log_power",
+              2,
+              "1/4"
+            ]
+          ]
+        },
+        {
+          "label": "4^(3/2)",
+          "expr": [
+            "rational_power",
+            4,
+            "3/2"
+          ]
+        }
+      ],
+      "choices": [
+        "El logaritmo es el exponente que reconstruye el argumento, incluso si es fraccionario.",
+        "Se calcula dividiendo argumento entre base.",
+        "Con base menor que uno el logaritmo siempre es positivo."
+      ],
+      "explanation": "4^(3/2)=8; al invertir la base el exponente cambia de signo.",
+      "withdrawal": {
+        "prompt": "Sin tabla: log₉(27).",
+        "expr": [
+          "/",
+          [
+            "log_power",
+            3,
+            27
+          ],
+          [
+            "log_power",
+            3,
+            9
+          ]
+        ],
+        "feedback": "9=3² y 27=3³, por tanto 2x=3."
+      },
+      "route": "/m9-f62"
+    },
+    {
+      "family": "F63-argumento-factorizado",
+      "parent_family": "F63",
+      "subskill": "argumento-factorizado",
+      "title": "Determinar dominio logarítmico con dos ramas",
+      "objective": "mm110-f63",
+      "anchor": {
+        "line": 20,
+        "text": "| F63 Funciones logarítmicas y dominio | F62, preimágenes M8 y desigualdades M4 → argumento positivo | Mover umbral y signo interior en recta numérica; observar gráfica reflejada/trasladada | log de 0/negativo no real, restricción estricta; confundir dominio y rango | Determinar dominio, asíntota vertical, corte y monotonía para A log_a(B(x-h))+k, A,B≠0; argumento polinómico factorizado en dominio |"
+      },
+      "stimulus": "f(x)=log₂((x−3)(x+1)). Construye el signo del argumento antes de evaluar.",
+      "prediction": {
+        "prompt": "Dominio",
+        "expr": [
+          "rational_inequality",
+          "(x-3)*(x+1)",
+          ">"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Argumento en x=0",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "(x-3)*(x+1)",
+            0
+          ]
+        },
+        {
+          "label": "Argumento en x=−2",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "(x-3)*(x+1)",
+            -2
+          ]
+        },
+        {
+          "label": "Argumento en x=4",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "(x-3)*(x+1)",
+            4
+          ]
+        },
+        {
+          "label": "Dominio",
+          "expr": [
+            "rational_inequality",
+            "(x-3)*(x+1)",
+            ">"
+          ]
+        }
+      ],
+      "choices": [
+        "El argumento debe ser estrictamente positivo, no simplemente distinto de cero.",
+        "Los ceros del argumento pertenecen al dominio.",
+        "El producto es positivo solo si ambos factores son positivos."
+      ],
+      "explanation": "Dos factores negativos también producen un argumento positivo. Los extremos −1 y 3 se excluyen.",
+      "withdrawal": {
+        "prompt": "Sin recta: dominio de log₃((x−2)(x+4)).",
+        "expr": [
+          "rational_inequality",
+          "(x-2)*(x+4)",
+          ">"
+        ],
+        "feedback": "Los factores tienen igual signo fuera de las raíces."
+      },
+      "route": "/m9-f63",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F64-dominio-identidad",
+      "parent_family": "F64",
+      "subskill": "dominio-identidad",
+      "title": "Preservar el dominio al expandir logaritmos",
+      "objective": "mm110-f64",
+      "anchor": {
+        "line": 21,
+        "text": "| F64 Propiedades y cambio de base | Leyes de potencias e inversas → producto, cociente y potencia | Construir equivalencias con bloques de factores y exponentes; cambiar base y comparar | log(u+v) no se separa; log(u²)=2log(u) solo u>0, usar 2log|u| si u≠0; cambio de base no invierte cociente | Expandir/condensar con condiciones originales, verificar igualdad algebraica y dominio, cambio de base exacto |"
+      },
+      "stimulus": "Compara A(x)=log₂((x−2)²) y B(x)=2log₂(x−2).",
+      "prediction": {
+        "prompt": "Dominio de A",
+        "expr": [
+          "difference",
+          "R",
+          [
+            "finite",
+            2
+          ]
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Dominio de A",
+          "expr": [
+            "rational_inequality",
+            "(x-2)^2",
+            ">"
+          ]
+        },
+        {
+          "label": "Dominio de B",
+          "expr": [
+            "affine",
+            1,
+            -2,
+            ">"
+          ]
+        },
+        {
+          "label": "A(0)",
+          "expr": [
+            "log_power",
+            2,
+            [
+              "pow",
+              -2,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "¿B(0) está definida? (1/0)",
+          "expr": [
+            "composition_exact",
+            "contains",
+            "(2,inf)",
+            0
+          ]
+        },
+        {
+          "label": "Dominio común",
+          "expr": [
+            "intersection",
+            [
+              "difference",
+              "R",
+              [
+                "finite",
+                2
+              ]
+            ],
+            "(2,inf)"
+          ]
+        }
+      ],
+      "choices": [
+        "La expansión correcta en todo el dominio de A usa 2log₂|x−2|.",
+        "La propiedad de potencia conserva el dominio sin condiciones.",
+        "A y B son idénticas sobre R."
+      ],
+      "explanation": "A está definida para x≠2; B solo para x>2. La identidad con valor absoluto preserva A.",
+      "withdrawal": {
+        "prompt": "Sin tabla: dominio de log₅((x+3)²).",
+        "expr": [
+          "rational_inequality",
+          "(x+3)^2",
+          ">"
+        ],
+        "feedback": "Se excluye únicamente el argumento cero."
+      },
+      "route": "/m9-f64",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F65-bases-comunes-casos",
+      "parent_family": "F65",
+      "subskill": "bases-comunes-casos",
+      "title": "Resolver bases relacionadas y distinguir identidad de contradicción",
+      "objective": "mm110-f65",
+      "anchor": {
+        "line": 22,
+        "text": "| F65 Ecuaciones exponenciales | Identidad, despeje y monotonía → raíz única o inexistente | Mover niveles, comparar bases, buscar intersección con tabla acotada | Igualar exponentes solo si bases válidas iguales; no tomar log de cantidad no positiva | Resolver base común y A·a^(mx+n)=c, bases distintas con exponentes afines (con casos identidad/contradicción), solución exacta logarítmica |"
+      },
+      "stimulus": "Resuelve 4^(x−1)=8^(2x+1), y compara con dos ecuaciones de base común.",
+      "prediction": {
+        "prompt": "Coeficiente de x en el exponente izquierdo de base 2",
+        "expr": 2
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Constante del exponente izquierdo",
+          "expr": [
+            "*",
+            2,
+            -1
+          ]
+        },
+        {
+          "label": "Coeficiente de x del exponente derecho",
+          "expr": [
+            "*",
+            3,
+            2
+          ]
+        },
+        {
+          "label": "Constante derecha",
+          "expr": 3
+        },
+        {
+          "label": "Solución de 2x−2=6x+3",
+          "expr": [
+            "linear_solutions",
+            2,
+            -2,
+            6,
+            3
+          ]
+        },
+        {
+          "label": "Soluciones de 2^(x+1)=2^(x+1)",
+          "expr": [
+            "linear_solutions",
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "label": "Soluciones de 2^(x+1)=2^(x+2)",
+          "expr": [
+            "linear_solutions",
+            1,
+            1,
+            1,
+            2
+          ]
+        }
+      ],
+      "choices": [
+        "Una base positiva distinta de 1 es inyectiva; tras igualar bases se comparan exponentes.",
+        "Igualar exponentes sirve aunque las bases sean distintas.",
+        "Una ecuación exponencial tiene siempre una única solución."
+      ],
+      "explanation": "2x−2=6x+3 da −5/4. En base común, exponentes idénticos dan R y exponentes separados por una constante no nula dan vacío.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones de 9^(x+1)=27^(x−1).",
+        "expr": [
+          "linear_solutions",
+          2,
+          2,
+          3,
+          -3
+        ],
+        "feedback": "En base 3 queda 2x+2=3x−3."
+      },
+      "route": "/m9-f65",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F66-cociente-filtro",
+      "parent_family": "F66",
+      "subskill": "cociente-filtro",
+      "title": "Filtrar una ecuación de logaritmos con cociente",
+      "objective": "mm110-f66",
+      "anchor": {
+        "line": 23,
+        "text": "| F66 Ecuaciones logarítmicas | F63–64 y M3 → equivalencias condicionadas | Desplazar argumentos, superponer dominio y candidatos algebraicos | Condensar puede introducir raíces extrañas; verificar todos los argumentos originales | Resolver log_a(L(x))=r, suma/diferencia de logs de argumentos lineales con base común; lista completa y filtro de dominio; cero/una/dos soluciones |"
+      },
+      "stimulus": "Resuelve log₂(x²−1)−log₂(x−1)=log₂(4). Ambos argumentos originales deben ser positivos.",
+      "prediction": {
+        "prompt": "Dominio original",
+        "expr": [
+          "intersection",
+          [
+            "rational_inequality",
+            "x^2-1",
+            ">"
+          ],
+          [
+            "affine",
+            1,
+            -1,
+            ">"
+          ]
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Dominio del numerador logarítmico",
+          "expr": [
+            "rational_inequality",
+            "x^2-1",
+            ">"
+          ]
+        },
+        {
+          "label": "Dominio del segundo logaritmo",
+          "expr": [
+            "affine",
+            1,
+            -1,
+            ">"
+          ]
+        },
+        {
+          "label": "Candidato tras simplificar x+1=4",
+          "expr": [
+            "linear_solutions",
+            1,
+            1,
+            0,
+            4
+          ]
+        },
+        {
+          "label": "Solución filtrada",
+          "expr": [
+            "intersection",
+            [
+              "linear_solutions",
+              1,
+              1,
+              0,
+              4
+            ],
+            "(1,inf)"
+          ]
+        },
+        {
+          "label": "Soluciones si el lado derecho es log₂(1)",
+          "expr": [
+            "intersection",
+            [
+              "linear_solutions",
+              1,
+              1,
+              0,
+              1
+            ],
+            "(1,inf)"
+          ]
+        }
+      ],
+      "choices": [
+        "La condensación solo es equivalente en el dominio común de los argumentos originales.",
+        "Solo importa que el cociente final sea positivo.",
+        "Cancelar factores elimina restricciones originales."
+      ],
+      "explanation": "La identidad del cociente da x+1 solo para x>1 en la ecuación original. Si el candidato es 0, se rechaza.",
+      "withdrawal": {
+        "prompt": "Sin tabla: soluciones de log₃(x²−4)−log₃(x−2)=log₃(3).",
+        "expr": [
+          "intersection",
+          [
+            "linear_solutions",
+            1,
+            2,
+            0,
+            3
+          ],
+          "(2,inf)"
+        ],
+        "feedback": "El candidato x=1 no satisface x>2."
+      },
+      "route": "/m9-f66",
+      "visual": "interval-rows",
+      "visual_spec": {}
+    },
+    {
+      "family": "F67-comparacion-modelos",
+      "parent_family": "F67",
+      "subskill": "comparacion-modelos",
+      "title": "Comparar cambio aditivo y crecimiento porcentual",
+      "objective": "mm110-f67",
+      "anchor": {
+        "line": 24,
+        "text": "| F67 Modelación y transferencia acumulativa | F60–66 y M8 → distinguir aditivo/multiplicativo, estimar y recuperar magnitudes | Cambiar tasa, duplicación/semivida y capitalización; comparar curvas y tiempos; límites físicos | Tasa porcentual no es factor; duplicación no es incremento constante; tiempo discreto no se interpola sin supuesto | Modelar A0 b^t o A0 e^(kt), semivida, crecimiento y capitalización discreta/continua; unidades, horizonte, recuperación y contraste de modelos |"
+      },
+      "stimulus": "Dos cultivos empiezan con 200 unidades. A aumenta 50 por día y B crece 25 % por día (días enteros).",
+      "prediction": {
+        "prompt": "B(2)",
+        "expr": [
+          "*",
+          200,
+          [
+            "pow",
+            "5/4",
+            2
+          ]
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "A(2)",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "200+50*x",
+            2
+          ]
+        },
+        {
+          "label": "B(2)",
+          "expr": [
+            "*",
+            200,
+            [
+              "pow",
+              "5/4",
+              2
+            ]
+          ]
+        },
+        {
+          "label": "B(3)/B(2)",
+          "expr": [
+            "/",
+            [
+              "*",
+              200,
+              [
+                "pow",
+                "5/4",
+                3
+              ]
+            ],
+            [
+              "*",
+              200,
+              [
+                "pow",
+                "5/4",
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "B(2)−A(2)",
+          "expr": [
+            "-",
+            [
+              "*",
+              200,
+              [
+                "pow",
+                "5/4",
+                2
+              ]
+            ],
+            300
+          ]
+        },
+        {
+          "label": "B(3)−B(2)",
+          "expr": [
+            "-",
+            [
+              "*",
+              200,
+              [
+                "pow",
+                "5/4",
+                3
+              ]
+            ],
+            [
+              "*",
+              200,
+              [
+                "pow",
+                "5/4",
+                2
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "En el modelo multiplicativo el incremento depende del valor previo; el factor permanece constante.",
+        "25 % significa añadir 25 unidades.",
+        "Coincidir el primer día implica modelos iguales."
+      ],
+      "explanation": "Ambos llegan a 250 el día 1, pero el crecimiento porcentual añade 62,5 el día 2 y 78,125 el día 3.",
+      "withdrawal": {
+        "prompt": "Sin tabla: 320 unidades caen 25 % cada día. ¿Cuántas quedan tras 2 días?",
+        "expr": [
+          "*",
+          320,
+          [
+            "pow",
+            "3/4",
+            2
+          ]
+        ],
+        "feedback": "Cada día multiplica por 3/4; 320·9/16=180."
+      },
+      "route": "/m9-f67"
+    },
+    {
+      "family": "F01-distributividad-inversa",
+      "parent_family": "F01",
+      "subskill": "distributividad-inversa",
+      "title": "Reconstruir el factor y controlar signos",
+      "objective": "mm110-f01",
+      "anchor": {
+        "line": 14,
+        "text": "M0 F01: diagnóstico, predicción, área positiva, distributividad formal, signos negativos, ayudas decrecientes, transferencia inversa y repaso. Oráculo independiente por coeficientes exactos sobre polinomios reales; entrada inválida REJECTED, fallo de cómputo INCONCLUSIVE. No usar muestreo como prueba de identidad. Ruta, Tutor y Examen con ítems separados. Acceso permanente y dominio variable; teclado y alternativa textual. Hipótesis: puente visual más práctica simbólica mejora transferencia; evaluar frente a ejemplo guiado. Evidencia disciplinar, comparación detallada, registry, pruebas y revisión exacta pendientes. No implementar M0 antes de APROBAR_DISEÑO y migración contractual."
+      },
+      "stimulus": "Compara −3(2x−5)+4x con −6x+15+4x. Usa coeficientes, no coincidencia en un punto.",
+      "prediction": {
+        "prompt": "Coeficiente de x de la expresión simplificada",
+        "expr": [
+          "poly_coef",
+          "-3*(2*x-5)+4*x",
+          1
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste de representaciones",
+      "rows": [
+        {
+          "label": "Coeficiente lineal al distribuir −3",
+          "expr": [
+            "poly_coef",
+            "-3*(2*x-5)",
+            1
+          ]
+        },
+        {
+          "label": "Constante al distribuir −3",
+          "expr": [
+            "poly_coef",
+            "-3*(2*x-5)",
+            0
+          ]
+        },
+        {
+          "label": "Coeficiente lineal combinado",
+          "expr": [
+            "poly_coef",
+            "-3*(2*x-5)+4*x",
+            1
+          ]
+        },
+        {
+          "label": "Número de términos no nulos",
+          "expr": [
+            "poly_count",
+            "-3*(2*x-5)+4*x"
+          ]
+        },
+        {
+          "label": "Valor en x=−2",
+          "expr": [
+            "function_exact",
+            "poly_value",
+            "-3*(2*x-5)+4*x",
+            -2
+          ]
+        }
+      ],
+      "choices": [
+        "El factor exterior multiplica a todos los términos con su signo; después se combinan solo términos semejantes.",
+        "El signo menos afecta solo al primer sumando.",
+        "Una igualdad numérica aislada demuestra identidad."
+      ],
+      "explanation": "−3(2x−5)=−6x+15; luego −6x+4x=−2x. La igualdad es polinómica, no una coincidencia puntual.",
+      "withdrawal": {
+        "prompt": "Sin organizador: constante de −4(3x−7)−5.",
+        "expr": [
+          "poly_coef",
+          "-4*(3*x-7)-5",
+          0
+        ],
+        "feedback": "La constante es (−4)(−7)−5=23."
+      },
+      "route": "/f01"
     }
   ]
 }
