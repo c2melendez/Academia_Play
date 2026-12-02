@@ -68,7 +68,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(131,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(135,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -103,6 +103,22 @@ class ExpLogOracle(unittest.TestCase):
             ["log_eq","2|5|1:x+1;1:x-3","(3,inf)|x^2-2*x-35|-5,7","-5,7","REJECTED"],
             ["recover","128,1/2,3|[0,10]|8|h,g","128,1/2,3|[0,10]|h|g","fuera","VERIFIED"],
             ["recover","128,1/2,3|[0,10]|8|h,g","128,1/2,3|[0,10]|h|g","12","REJECTED"],
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
+
+    def test_p08_full_curve_transfer_exact_fixtures(self):
+        cases=[
+            ["construct_exp","7,2,5","R|(-inf,7)","2/5,-5,7","VERIFIED"],
+            ["construct_exp","7,2,5","R|(-inf,7)","2/5,5,7","REJECTED"],
+            ["construct_exp","-6,-2,10","R|(-6,inf)","4,4,-6","VERIFIED"],
+            ["construct_exp","-6,-2,10","R|(-6,inf)","1/4,4,-6","REJECTED"],
+            ["construct_log","3|-4,1,2,-6","(-4,inf)|R","3,-8,1,-4,2","VERIFIED"],
+            ["construct_log","3|-4,1,2,-6","(-4,inf)|R","3,8,1,-4,2","REJECTED"],
+            ["construct_log","1/2|5,-1,-3,1","(-inf,5)|R","1/2,4,-1,5,-3","VERIFIED"],
+            ["construct_log","1/2|5,-1,-3,1","(-inf,5)|R","1/2,4,1,5,-3","REJECTED"],
         ]
         for op,stim,p,z,want in cases:
             with self.subTest(op=op,stim=stim,z=z):

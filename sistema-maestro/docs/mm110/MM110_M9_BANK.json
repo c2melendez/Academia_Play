@@ -525,7 +525,29 @@
         "3",
         "2"
       ],
-      "feedback": "Sustituye toda la entrada desplazada antes de multiplicar y trasladar."
+      "feedback": "Sustituye toda la entrada desplazada antes de multiplicar y trasladar.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_exp",
+      "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
+      "choices": [
+        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
+        "El rango contiene el valor de la asíntota."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f61-t-3",
+      "stimulus": "7,2,5",
+      "expression": "Reconstruye A·a^x+k con asíntota y=7 y puntos (0,2), (1,5).",
+      "expected": [
+        "R|(-inf,7)",
+        "2/5,-5,7"
+      ],
+      "feedback": "k=7, A=−5, a=(5−7)/(−5)=2/5. La función queda por debajo de 7."
     },
     {
       "id": "m9-f61-t-2",
@@ -546,7 +568,29 @@
         "R|(-3,inf)",
         "crece|-3|-1"
       ],
-      "feedback": "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada."
+      "feedback": "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_exp",
+      "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
+      "choices": [
+        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
+        "El rango contiene el valor de la asíntota."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f61-t-4",
+      "stimulus": "-6,-2,10",
+      "expression": "Reconstruye A·a^x+k con asíntota y=−6 y puntos (0,−2), (1,10).",
+      "expected": [
+        "R|(-6,inf)",
+        "4,4,-6"
+      ],
+      "feedback": "k=−6, A=4 y a=16/4=4; la asíntota no pertenece al rango."
     },
     {
       "id": "m9-f61-e-1",
@@ -1135,7 +1179,29 @@
         "4-x^2",
         "(-2,2)"
       ],
-      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros."
+      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_log",
+      "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
+      "choices": [
+        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "El argumento puede ser cero en el extremo del dominio.",
+        "Cambiar la base o reflejar el dominio no afecta la función."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f63-t-3",
+      "stimulus": "3|-4,1,2,-6",
+      "expression": "Reconstruye una logarítmica de base 3 con B∈{−1,1}, asíntota x=−4, dominio a la derecha y puntos (−3,2), (−1,−6).",
+      "expected": [
+        "(-4,inf)|R",
+        "3,-8,1,-4,2"
+      ],
+      "feedback": "h=−4, B=1, k=2 y A=−8. Los argumentos son 1 y 3."
     },
     {
       "id": "m9-f63-t-2",
@@ -1156,7 +1222,29 @@
         "(-3,inf)|R",
         "crece|-3|-5/2"
       ],
-      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior."
+      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_log",
+      "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
+      "choices": [
+        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "El argumento puede ser cero en el extremo del dominio.",
+        "Cambiar la base o reflejar el dominio no afecta la función."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f63-t-4",
+      "stimulus": "1/2|5,-1,-3,1",
+      "expression": "Reconstruye una logarítmica de base 1/2 con B∈{−1,1}, asíntota x=5, dominio a la izquierda y puntos (4,−3), (9/2,1).",
+      "expected": [
+        "(-inf,5)|R",
+        "1/2,4,-1,5,-3"
+      ],
+      "feedback": "h=5, B=−1, k=−3, A=4. La abscisa 5 queda excluida."
     },
     {
       "id": "m9-f63-e-1",

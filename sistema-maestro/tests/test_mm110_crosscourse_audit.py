@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1235,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1247,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(52,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(64,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -923,3 +923,44 @@ class ExactStimulusAudit(unittest.TestCase):
         self.assertNotEqual(rational_key("(x+4)^2/((x+4)*(x-6))"),
                             rational_key("(x-1)^2/((x-1)*(x+3))"))
         print("MM110_P07_RESIDUAL_TRANSFER",json.dumps({"replacements":cases,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
+
+    def test_p08_m7_m9_full_curve_required_transfer(self):
+        from tempfile import TemporaryDirectory
+        from mm110_m7_store import Store as S7
+        from mm110_m8_store import Store as S8
+        from mm110_m9_store import Store as S9
+        from mm110_m7_assess import assess as a7
+        from mm110_m8_assess import assess as a8
+        from mm110_m9_assess import assess as a9
+        specs=[[7,"m7-f44-t-1","m7-f44-t-3","construct_quadratic","6,-3,-7"],[7,"m7-f44-t-2","m7-f44-t-4","construct_quadratic","2,5,7"],[7,"m7-f47-t-1","m7-f47-t-4","construct_poly","3,-6,1,1,2"],[7,"m7-f47-t-3","m7-f47-t-5","construct_poly","2,-1,3,4,1"],[7,"m7-f50-t-1","m7-f50-t-4","construct_rational","2,-3,1,5"],[7,"m7-f50-t-3","m7-f50-t-5","construct_rational","3,6,-4,-1"],[8,"m8-f56-t-1","m8-f56-t-3","construct_inverse","-3,1,-1,3,closed,closed;5,-2,11,-5,closed,closed"],[8,"m8-f56-t-2","m8-f56-t-4","construct_inverse","1,-3,9,1,open,closed"],[9,"m9-f61-t-1","m9-f61-t-3","construct_exp","2/5,5,7"],[9,"m9-f61-t-2","m9-f61-t-4","construct_exp","1/4,4,-6"],[9,"m9-f63-t-1","m9-f63-t-3","construct_log","3,8,1,-4,2"],[9,"m9-f63-t-2","m9-f63-t-4","construct_log","1/2,4,1,5,-3"]]
+        by_family=defaultdict(list)
+        for mod,old,new,op,wrong in specs:by_family[(mod,old.split("-")[1].upper())].append((old,new,op,wrong))
+        classes={7:(S7,a7),8:(S8,a8),9:(S9,a9)}
+        with TemporaryDirectory() as tmp:
+            db=Path(tmp)/"full-curve.sqlite"
+            for (mod,f),pairs in by_family.items():
+                Store,assess=classes[mod];s=Store(db,f)
+                def submit(a,z=None):
+                    i=s.index[a["id"]];p,correct=i["expected"]
+                    reason=a["choices"].index(i["choices"][i["correct_reason"]])
+                    return s.submit("u",a["attempt_id"],correct if z is None else z,reason,p)
+                for _ in range(4):self.assertTrue(submit(s.start("u"))["accepted"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                old,new,op,wrong=pairs[0]
+                a=s.start("u");self.assertEqual(new,a["id"]);self.assertEqual(op,a["operation"])
+                self.assertFalse({"expected","feedback","stimulus","correct_reason"}&set(a))
+                self.assertFalse(s.index[new].get("coverage_only"))
+                bad=submit(a,wrong);self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                s=Store(db,f);a=s.start("u");self.assertEqual(pairs[1][1],a["id"])
+                good=submit(a);self.assertTrue(good["accepted"]);self.assertTrue(good["eligible_evidence"])
+                self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                self.assertEqual("COMPLETE",s.progress("u")["status"])
+                self.assertEqual("A",s.progress("other")["stage"])
+                active={i["id"] for i in s.bank}
+                for old,new,op,wrong in pairs:
+                    self.assertIn(old,s.index);self.assertNotIn(old,active);self.assertIn(new,active)
+                    i=s.index[old];p,z=i["expected"]
+                    self.assertTrue(assess(old,z,i["correct_reason"],p)["accepted"])
+                self.assertEqual(2,sum(i["stage"]=="T" for i in s.bank))
+        print("MM110_P08_FULL_CURVE_TRANSFER",json.dumps({"families":len(by_family),"replacements":len(specs),"authority":"TECHNICAL_CANDIDATE_NO_ACADEMIC_PASS"}),flush=True)

@@ -188,7 +188,29 @@
         "3,9",
         "[5,8]"
       ],
-      "feedback": "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados."
+      "feedback": "Compara el vértice y las fronteras accesibles, conservando la inclusión de los valores alcanzados.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f44-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_quadratic",
+      "stimulus": "3*x^2+18*x+20",
+      "expression": "Construye la parábola P(x)=3x²+18x+20 para x∈R.",
+      "prompt": "Construye toda la parábola con tu elección de a,h,k en y=a(x−h)²+k. Escribe dominio|rango como procedimiento, y a,h,k separados por comas como resultado.",
+      "choices": [
+        "La igualdad de los tres coeficientes determina la misma parábola en todo R.",
+        "Compartir el vértice basta para determinar la curva.",
+        "Dos parábolas con la misma orientación siempre son iguales."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|[-7,inf)",
+        "3,-3,-7"
+      ],
+      "feedback": "P(x)=3(x+3)²−7. La apertura y el mínimo −7 determinan la curva."
     },
     {
       "id": "m7-f44-t-2",
@@ -209,7 +231,29 @@
         "4",
         "2;3"
       ],
-      "feedback": "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez."
+      "feedback": "El discriminante determina las raíces reales; la raíz doble cuenta una sola vez.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f44-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_quadratic",
+      "stimulus": "-2*x^2+20*x-43",
+      "expression": "Construye la parábola Q(x)=−2x²+20x−43 para x∈R.",
+      "prompt": "Construye toda la parábola con tu elección de a,h,k en y=a(x−h)²+k. Escribe dominio|rango como procedimiento, y a,h,k separados por comas como resultado.",
+      "choices": [
+        "La igualdad de los tres coeficientes determina la misma parábola en todo R.",
+        "Compartir el vértice basta para determinar la curva.",
+        "Dos parábolas con la misma orientación siempre son iguales."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|(-inf,7]",
+        "-2,5,7"
+      ],
+      "feedback": "Q(x)=−2(x−5)²+7; el máximo es 7 y la apertura es negativa."
     },
     {
       "id": "m7-f44-e-1",
@@ -1052,7 +1096,29 @@
         "-4,22",
         "si"
       ],
-      "feedback": "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad."
+      "feedback": "Para un polinomio, valores estrictamente opuestos garantizan al menos un cero intermedio, no unicidad.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_poly",
+      "prompt": "Reconstruye P(x)=A(x−r)^m(x−s)^n con r<s. Escribe comportamiento de izquierda/derecha (+ o -)|intervalos positivos|intervalos negativos como procedimiento. Resultado: A,r,m,s,n separados por comas.",
+      "choices": [
+        "Las raíces y sus multiplicidades fijan los factores; P(0) fija la escala. La paridad y el signo principal determinan los extremos.",
+        "En cada raíz debe cambiar el signo, sin importar multiplicidad.",
+        "El valor de P(0) no influye en la escala."
+      ],
+      "correct_reason": 0,
+      "id": "m7-f47-t-4",
+      "stimulus": "-6,2,1,1,-108",
+      "expression": "Reconstruye el polinomio cúbico con raíz −6 de multiplicidad 2, raíz 1 de multiplicidad 1 y P(0)=−108.",
+      "expected": [
+        "-+|(1,inf)|(-inf,-6) union (-6,1)",
+        "3,-6,2,1,1"
+      ],
+      "feedback": "P(x)=3(x+6)²(x−1). En −6 toca; en 1 cruza. Su escala es 3."
     },
     {
       "id": "m7-f47-t-2",
@@ -1095,7 +1161,29 @@
         "-5:2;2:1",
         "(-inf,-5) union (-5,2)|(2,inf)"
       ],
-      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no."
+      "feedback": "Los factores completos determinan los signos entre ceros; multiplicidad impar cambia signo y par no.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_poly",
+      "prompt": "Reconstruye P(x)=A(x−r)^m(x−s)^n con r<s. Escribe comportamiento de izquierda/derecha (+ o -)|intervalos positivos|intervalos negativos como procedimiento. Resultado: A,r,m,s,n separados por comas.",
+      "choices": [
+        "Las raíces y sus multiplicidades fijan los factores; P(0) fija la escala. La paridad y el signo principal determinan los extremos.",
+        "En cada raíz debe cambiar el signo, sin importar multiplicidad.",
+        "El valor de P(0) no influye en la escala."
+      ],
+      "correct_reason": 0,
+      "id": "m7-f47-t-5",
+      "stimulus": "-1,3,4,1,8",
+      "expression": "Reconstruye el polinomio de grado 4 con raíz −1 de multiplicidad 3, raíz 4 de multiplicidad 1 y P(0)=8.",
+      "expected": [
+        "--|(-1,4)|(-inf,-1) union (4,inf)",
+        "-2,-1,3,4,1"
+      ],
+      "feedback": "P(x)=−2(x+1)³(x−4). Las dos raíces cruzan y los dos extremos descienden."
     },
     {
       "id": "m7-f47-e-1",
@@ -1937,7 +2025,29 @@
         "(-inf,-1) union (-1,1) union (1,inf)",
         "(-inf,-1) union (0,1)|(-1,0) union (1,inf)"
       ],
-      "feedback": "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región."
+      "feedback": "Con todos los ceros y exclusiones identificados, la continuidad determina el signo dentro de cada región.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_rational",
+      "prompt": "Construye A(x−z)(x−h)/[(x−p)(x−h)]. Escribe dominio original|ordenada del hueco|signos laterales del polo (+ o -)|intervalos positivos|intervalos negativos como procedimiento. Resultado: A,z,p,h separados por comas.",
+      "choices": [
+        "El factor cancelado conserva una exclusión; el polo separa ramas y la asíntota horizontal fija A.",
+        "Cancelar un factor incluye su raíz en el dominio.",
+        "La asíntota horizontal no puede ser cruzada por ninguna racional."
+      ],
+      "correct_reason": 0,
+      "id": "m7-f50-t-4",
+      "stimulus": "2,-3,5,1",
+      "expression": "Reconstruye una racional con asíntota horizontal y=2, cero x=−3, polo simple x=5 y hueco en x=1.",
+      "expected": [
+        "(-inf,1) union (1,5) union (5,inf)|-2|-+|(-inf,-3) union (5,inf)|(-3,1) union (1,5)",
+        "2,-3,5,1"
+      ],
+      "feedback": "R(x)=2(x+3)(x−1)/[(x−5)(x−1)]. El hueco (1,−2) conserva la exclusión."
     },
     {
       "id": "m7-f50-t-2",
@@ -1980,7 +2090,29 @@
         "1|3*x^2-14*x-5",
         "[-1/3,-1/3]"
       ],
-      "feedback": "El cociente es 1; el resto (x−5)(3x+1) se anula en 5 y −1/3. El 5 es un hueco excluido; solo −1/3 pertenece al dominio."
+      "feedback": "El cociente es 1; el resto (x−5)(3x+1) se anula en 5 y −1/3. El 5 es un hueco excluido; solo −1/3 pertenece al dominio.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_rational",
+      "prompt": "Construye A(x−z)(x−h)/[(x−p)(x−h)]. Escribe dominio original|ordenada del hueco|signos laterales del polo (+ o -)|intervalos positivos|intervalos negativos como procedimiento. Resultado: A,z,p,h separados por comas.",
+      "choices": [
+        "El factor cancelado conserva una exclusión; el polo separa ramas y la asíntota horizontal fija A.",
+        "Cancelar un factor incluye su raíz en el dominio.",
+        "La asíntota horizontal no puede ser cruzada por ninguna racional."
+      ],
+      "correct_reason": 0,
+      "id": "m7-f50-t-5",
+      "stimulus": "-3,6,-4,-1",
+      "expression": "Reconstruye una racional con asíntota horizontal y=−3, cero x=6, polo simple x=−4 y hueco en x=−1.",
+      "expected": [
+        "(-inf,-4) union (-4,-1) union (-1,inf)|7|-+|(-4,-1) union (-1,6)|(-inf,-4) union (6,inf)",
+        "-3,6,-4,-1"
+      ],
+      "feedback": "R(x)=−3(x−6)(x+1)/[(x+4)(x+1)]. El hueco es (−1,7)."
     },
     {
       "id": "m7-f50-e-1",

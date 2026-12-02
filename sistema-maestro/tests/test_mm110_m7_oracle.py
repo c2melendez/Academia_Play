@@ -74,7 +74,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(119,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(125,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -123,6 +123,26 @@ class PolyGraphOracle(unittest.TestCase):
             ["rational_structure","x+4;x+4|x+4;x-6","(-inf,6) union (6,inf)","-4,0|6|vacio|-2/3","REJECTED"],
             ["area","-x^2+18*x|(9,12]|m|m2","-x^2+18*x|(9,12]|m|m2","ninguno","VERIFIED"],
             ["area","-x^2+18*x|(9,12]|m|m2","-x^2+18*x|(9,12]|m|m2","9,81","REJECTED"],
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("polygraph",op,stim,p,z).status)
+
+    def test_p08_full_curve_transfer_exact_fixtures(self):
+        cases=[
+            ["construct_quadratic","3*x^2+18*x+20","R|[-7,inf)","3,-3,-7","VERIFIED"],
+            ["construct_quadratic","3*x^2+18*x+20","R|[-7,inf)","6,-3,-7","REJECTED"],
+            ["construct_quadratic","-2*x^2+20*x-43","R|(-inf,7]","-2,5,7","VERIFIED"],
+            ["construct_quadratic","-2*x^2+20*x-43","R|(-inf,7]","2,5,7","REJECTED"],
+            ["construct_poly","-6,2,1,1,-108","-+|(1,inf)|(-inf,-6) union (-6,1)","3,-6,2,1,1","VERIFIED"],
+            ["construct_poly","-6,2,1,1,-108","-+|(1,inf)|(-inf,-6) union (-6,1)","3,-6,1,1,2","REJECTED"],
+            ["construct_poly","-1,3,4,1,8","--|(-1,4)|(-inf,-1) union (4,inf)","-2,-1,3,4,1","VERIFIED"],
+            ["construct_poly","-1,3,4,1,8","--|(-1,4)|(-inf,-1) union (4,inf)","2,-1,3,4,1","REJECTED"],
+            ["construct_rational","2,-3,5,1","(-inf,1) union (1,5) union (5,inf)|-2|-+|(-inf,-3) union (5,inf)|(-3,1) union (1,5)","2,-3,5,1","VERIFIED"],
+            ["construct_rational","2,-3,5,1","(-inf,1) union (1,5) union (5,inf)|-2|-+|(-inf,-3) union (5,inf)|(-3,1) union (1,5)","2,-3,1,5","REJECTED"],
+            ["construct_rational","-3,6,-4,-1","(-inf,-4) union (-4,-1) union (-1,inf)|7|-+|(-4,-1) union (-1,6)|(-inf,-4) union (6,inf)","-3,6,-4,-1","VERIFIED"],
+            ["construct_rational","-3,6,-4,-1","(-inf,-4) union (-4,-1) union (-1,inf)|7|-+|(-4,-1) union (-1,6)|(-inf,-4) union (6,inf)","3,6,-4,-1","REJECTED"],
         ]
         for op,stim,p,z,want in cases:
             with self.subTest(op=op,stim=stim,z=z):

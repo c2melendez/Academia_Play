@@ -65,7 +65,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(118,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(120,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -94,6 +94,18 @@ class CompositionOracle(unittest.TestCase):
             ["chain","3*x+1|x-5|4","-1,13","8,-2","REJECTED"],
             ["inverse_matrix","-4,9,0,1|[1,3]","1,-9,0,-4","1,-9,0,-4|[-3,5]","VERIFIED"],
             ["inverse_matrix","-4,9,0,1|[1,3]","1,-9,0,-4","1,-9,0,-4|[1,3]","REJECTED"],
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("composition",op,stim,p,z).status)
+
+    def test_p08_full_curve_transfer_exact_fixtures(self):
+        cases=[
+            ["construct_inverse","[-5,-2)|-2|1;[1,3]|1|-4","[-3,-1] union (5,11]|[-5,-2) union [1,3]","-3,1,-1,3,closed,closed;5,-2,11,-5,open,closed","VERIFIED"],
+            ["construct_inverse","[-5,-2)|-2|1;[1,3]|1|-4","[-3,-1] union (5,11]|[-5,-2) union [1,3]","-3,1,-1,3,closed,closed;5,-2,11,-5,closed,closed","REJECTED"],
+            ["construct_inverse","(-3,1]|2|7;[5,5]|0|-4","[-4,-4] union (1,9]|(-3,1] union [5,5]","-4,5,-4,5,closed,closed;1,-3,9,1,open,closed","VERIFIED"],
+            ["construct_inverse","(-3,1]|2|7;[5,5]|0|-4","[-4,-4] union (1,9]|(-3,1] union [5,5]","1,-3,9,1,open,closed","REJECTED"],
         ]
         for op,stim,p,z,want in cases:
             with self.subTest(op=op,stim=stim,z=z):

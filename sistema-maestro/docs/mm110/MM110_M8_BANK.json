@@ -1470,7 +1470,29 @@
         "[2,6)",
         "[0,8)"
       ],
-      "feedback": "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas."
+      "feedback": "El dominio de la inversa es el rango original y su rango el dominio original, con inclusiones exactas.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_inverse",
+      "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
+      "choices": [
+        "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa.",
+        "Cambiar el signo de las ordenadas produce la inversa.",
+        "Basta intercambiar dominio y rango sin comprobar cada segmento."
+      ],
+      "correct_reason": 0,
+      "id": "m8-f56-t-3",
+      "stimulus": "[-5,-2)|-2|1;[1,3]|1|-4",
+      "expression": "Un registro inyectivo tiene f(x)=1−2x en [−5,−2) y f(x)=x−4 en [1,3]. Construye la inversa de todo el registro.",
+      "expected": [
+        "[-3,-1] union (5,11]|[-5,-2) union [1,3]",
+        "-3,1,-1,3,closed,closed;5,-2,11,-5,open,closed"
+      ],
+      "feedback": "Intercambia los pares y conserva los extremos: (5,−2) queda abierto, (11,−5) cerrado."
     },
     {
       "id": "m8-f56-t-2",
@@ -1491,7 +1513,29 @@
         "1,10;2,20;2,30",
         "no"
       ],
-      "feedback": "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes."
+      "feedback": "Intercambia cada entrada y salida; comprueba si una entrada invertida tiene múltiples imágenes.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_inverse",
+      "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
+      "choices": [
+        "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa.",
+        "Cambiar el signo de las ordenadas produce la inversa.",
+        "Basta intercambiar dominio y rango sin comprobar cada segmento."
+      ],
+      "correct_reason": 0,
+      "id": "m8-f56-t-4",
+      "stimulus": "(-3,1]|2|7;[5,5]|0|-4",
+      "expression": "Un registro inyectivo tiene f(x)=2x+7 en (−3,1] y f(5)=−4. Construye toda la inversa, incluido el punto aislado.",
+      "expected": [
+        "[-4,-4] union (1,9]|(-3,1] union [5,5]",
+        "-4,5,-4,5,closed,closed;1,-3,9,1,open,closed"
+      ],
+      "feedback": "El punto aislado se refleja en (−4,5) y el tramo conserva abierto (1,−3)."
     },
     {
       "id": "m8-f56-e-1",
