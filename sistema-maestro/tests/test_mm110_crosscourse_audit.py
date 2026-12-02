@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1247,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1253,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(64,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(70,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -1019,3 +1019,87 @@ class ExactStimulusAudit(unittest.TestCase):
                     self.assertTrue(assess(old,z,i["correct_reason"],p)["accepted"])
                 self.assertEqual(2,sum(i["stage"]=="T" for i in s.bank))
         print("MM110_P08_FULL_CURVE_TRANSFER",json.dumps({"families":len(by_family),"replacements":len(specs),"authority":"TECHNICAL_CANDIDATE_NO_ACADEMIC_PASS"}),flush=True)
+
+    def test_p07_m8_m9_cross_family_model_and_argument_independence(self):
+        """Bounded cross-operation review: original models, not answer equivalence.
+        Model-only collisions are conservative candidates; distinct domains
+        and tasks are retained in the underlying contracts.
+        """
+        from fractions import Fraction as Q
+        from tempfile import TemporaryDirectory
+        from mm110_semantic_screen import polynomial
+        from mm110_composition_checks import poly
+        from mm110_f01_oracle import mul
+        from mm110_m8_store import Store as S8
+        from mm110_m9_store import Store as S9
+        from mm110_m8_assess import assess as a8
+        from mm110_m9_assess import assess as a9
+        def matrix_key(s):
+            v=tuple(map(Q,s.split(",")));k=next(x for x in v if x)
+            return ("matrix",tuple(x/k for x in v))
+        def arg_key(s):return ("argument",polynomial(poly(s)))
+        def keys(mod,i):
+            op,s=i["operation"],i["stimulus"].split("|")
+            if mod==8:
+                if op in ("inject_mobius","inverse_matrix"):return [matrix_key(s[0])]
+                if op=="verify_inverse":return [matrix_key(s[0]),matrix_key(s[1])]
+                if op in ("inject_affine","inverse_sets","recover_discrete"):
+                    return [matrix_key(s[0]+",0,1")]
+                if op=="inverse_point":return [matrix_key(s[1]+",0,1")]
+                if op=="calibrate":
+                    a,b,c,d=map(Q,s[0].split(","))
+                    return [matrix_key(f"{a*c},{c*b+d},0,1")]
+            else:
+                if op in ("log_value","change_base"):
+                    return [("log-value",s[0],Q(s[1]))]
+                if op=="log_domain":return [arg_key(s[1])]
+                if op=="log_square":return [("argument",polynomial(mul(poly(s[0]),poly(s[0]))))]
+                if op=="log_expand":return [arg_key(s[1]),arg_key(s[2])]
+                if op in ("log_laws","log_eq"):
+                    terms=s[-1].split(";");n={0:Q(1)};d={0:Q(1)}
+                    for term in terms:
+                        exponent,expr=term.split(":",1);e=int(exponent);p=poly(expr)
+                        for _ in range(abs(e)):
+                            if e>0:n=mul(n,p)
+                            else:d=mul(d,p)
+                    return [("argument",polynomial(n)),("argument",polynomial(d))]
+            return []
+        cases=[[8,"m8-f55-c2-7","m8-f55-c2-9"],[8,"m8-f58-c2-2","m8-f58-c2-7"],[8,"m8-f58-c2-3","m8-f58-c2-8"],[8,"m8-f58-c2-4","m8-f58-c2-9"],[9,"m9-f63-c2-3","m9-f63-c2-5"],[9,"m9-f63-e-3","m9-f63-e-4"]]
+        pools={8:M8,9:M9};classes={8:(S8,a8),9:(S9,a9)}
+        active=defaultdict(set);by_id={};uncovered=Counter();compared=Counter()
+        for mod,pool in pools.items():
+            for rows in pool.values():
+                for i in rows:
+                    by_id[i["id"]]=i
+                    if i.get("retired_from_new_attempts"):continue
+                    kk=keys(mod,i)
+                    if not kk:uncovered["M"+str(mod)]+=1;continue
+                    compared["M"+str(mod)]+=1
+                    for k in set(kk):
+                        # Constant 1 is the trivial denominator, not a stimulus leak.
+                        if k==arg_key("1"):continue
+                        active[(mod,k)].add(i["id"])
+        self.assertEqual(matrix_key("2,1,1,-3"),matrix_key("-4,-2,-2,6"))
+        self.assertNotEqual(matrix_key("2,1,1,-3"),matrix_key("2,1,1,-4"))
+        self.assertEqual(arg_key("(x-1)*(x+2)"),arg_key("x^2+x-2"))
+        self.assertNotEqual(arg_key("(x-1)*(x+2)"),arg_key("(x-1)^2"))
+        # Visible guided F54 model and reviewed M9 logarithmic argument originals.
+        self.assertEqual(matrix_key("-1,4,0,1"),keys(8,by_id["m8-f58-c2-2"])[0])
+        self.assertIn(arg_key("(x+1)^2"),keys(9,by_id["m9-f64-c2-7"]))
+        with TemporaryDirectory() as tmp:
+            db=Path(tmp)/"model-independence.sqlite"
+            for mod,old,new in cases:
+                Store,assess=classes[mod];f=old.split("-")[1].upper();store=Store(db,f)
+                ids={i["id"] for i in store.bank}
+                self.assertNotIn(old,ids);self.assertIn(new,ids)
+                self.assertTrue(store.index[old]["retired_from_new_attempts"])
+                self.assertFalse(set(keys(mod,by_id[old]))&set(keys(mod,by_id[new])))
+                for k in set(keys(mod,by_id[new])):
+                    self.assertEqual({new},active[(mod,k)],(new,k))
+                for ident in (old,new):
+                    i=store.index[ident];p,z=i["expected"]
+                    self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"],ident)
+        collisions=[{"module":mod,"ids":sorted(ids)} for (mod,k),ids in active.items() if len(ids)>1]
+        print("MM110_P07_M8_M9_MODEL_ARGUMENT_REVIEW",json.dumps({"compared":compared,
+            "outside_bounded_scope":uncovered,"remaining_model_candidates":collisions,
+            "replacements":cases,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)

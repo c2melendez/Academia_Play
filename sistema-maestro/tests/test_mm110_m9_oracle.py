@@ -68,7 +68,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(135,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(137,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -121,6 +121,17 @@ class ExpLogOracle(unittest.TestCase):
             ["construct_log","1/2|5,-1,-3,1","(-inf,5)|R","1/2,4,1,5,-3","REJECTED"],
         ]
         for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
+
+    def test_p07_cross_family_input_replacement_fixtures(self):
+        for op,stim,p,z,want in [
+            ["log_domain","2|(x-5)*(x+4)","(x-5)*(x+4)","(-inf,-4) union (5,inf)","VERIFIED"],
+            ["log_domain","2|(x-5)*(x+4)","(x-5)*(x+4)","(-inf,-4] union [5,inf)","REJECTED"],
+            ["log_domain","2|(2*x-7)^2","(2*x-7)^2","(-inf,7/2) union (7/2,inf)","VERIFIED"],
+            ["log_domain","2|(2*x-7)^2","(2*x-7)^2","(7/2,inf)","REJECTED"],
+        ]:
             with self.subTest(op=op,stim=stim,z=z):
                 self.assertEqual(want,verify(op,stim,p,z).status)
                 self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)

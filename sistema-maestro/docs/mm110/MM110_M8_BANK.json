@@ -1260,7 +1260,29 @@
         "-7",
         "si"
       ],
-      "feedback": "El determinante no nulo permite despejar una única entrada; con determinante cero la función es constante sobre su dominio."
+      "feedback": "El determinante no nulo permite despejar una única entrada; con determinante cero la función es constante sobre su dominio.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f55-c2-9",
+      "stage": "C2",
+      "family": "determinante",
+      "subskill": "determinante",
+      "operation": "inject_mobius",
+      "stimulus": "4,-3,2,5|(-inf,-5/2) union (-5/2,inf)",
+      "expression": "f(x)=(4x−3)/(2x+5), D=R sin −5/2.",
+      "prompt": "Escribe ad−bc; luego si/no (inyectiva en el dominio declarado).",
+      "choices": [
+        "El determinante no nulo permite despejar una única entrada; con determinante cero la función es constante sobre su dominio.",
+        "La exclusión del polo garantiza por sí sola inyectividad.",
+        "Todo cociente de polinomios es inyectivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "23",
+        "si"
+      ],
+      "feedback": "El determinante 4·5−(−3)·2=23 no es cero; la entrada se recupera de manera única."
     },
     {
       "id": "m8-f55-c2-8",
@@ -2019,7 +2041,29 @@
         "1,0,0,1|1,0,0,1",
         "si"
       ],
-      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f58-c2-7",
+      "stage": "C2",
+      "family": "dominios",
+      "subskill": "dominios",
+      "operation": "verify_inverse",
+      "stimulus": "-1,9,0,1|-1,9,0,1|[1,4)|(5,8]",
+      "expression": "f(x)=9−x en [1,4); g(x)=9−x en (5,8].",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0,0,1|1,0,0,1",
+        "si"
+      ],
+      "feedback": "La reflexión x↦9−x intercambia exactamente [1,4) y (5,8]; las dos composiciones son identidad."
     },
     {
       "id": "m8-f58-c2-3",
@@ -2040,7 +2084,29 @@
         "-7,0,0,-7|-7,0,0,-7",
         "si"
       ],
-      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f58-c2-8",
+      "stage": "C2",
+      "family": "racional",
+      "subskill": "racional",
+      "operation": "verify_inverse",
+      "stimulus": "3,4,2,-5|-5,-4,-2,3|(-inf,5/2) union (5/2,inf)|(-inf,3/2) union (3/2,inf)",
+      "expression": "f(x)=(3x+4)/(2x−5), D=R sin 5/2; g(x)=(−5x−4)/(−2x+3), D=R sin 3/2.",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-23,0,0,-23|-23,0,0,-23",
+        "si"
+      ],
+      "feedback": "El determinante es −23. Ambas composiciones son identidad y los dominios intercambian exactamente los polos excluidos."
     },
     {
       "id": "m8-f58-c2-4",
@@ -2061,7 +2127,29 @@
         "-2,0,0,-2|-2,0,0,-2",
         "dominio"
       ],
-      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes."
+      "feedback": "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f58-c2-9",
+      "stage": "C2",
+      "family": "racional",
+      "subskill": "racional",
+      "operation": "verify_inverse",
+      "stimulus": "2,3,1,0|0,3,1,-2|[1,3]|(3,5]",
+      "expression": "f(x)=(2x+3)/x, D=[1,3]; g(x)=3/(x−2), D=(3,5].",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,0,0,3|3,0,0,3",
+        "dominio"
+      ],
+      "feedback": "Aunque las composiciones algebraicas son identidad, f([1,3])=[3,5] y g omite 3. La inversa propuesta no tiene el dominio completo."
     },
     {
       "id": "m8-f58-c2-5",

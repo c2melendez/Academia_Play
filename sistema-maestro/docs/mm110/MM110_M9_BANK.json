@@ -1137,7 +1137,29 @@
         "(x-1)*(x+2)",
         "(-inf,-2) union (1,inf)"
       ],
-      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros."
+      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f63-c2-5",
+      "stage": "C2",
+      "family": "argumento",
+      "subskill": "argumento",
+      "operation": "log_domain",
+      "stimulus": "2|(x-5)*(x+4)",
+      "expression": "log₂((x−5)(x+4)).",
+      "prompt": "Escribe el polinomio argumento; luego conjunto donde es estrictamente positivo.",
+      "choices": [
+        "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+        "Basta con que el argumento sea no negativo.",
+        "Se elimina toda entrada negativa aunque el argumento sea positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-5)*(x+4)",
+        "(-inf,-4) union (5,inf)"
+      ],
+      "feedback": "El producto es positivo fuera de las raíces −4 y 5; ambas se excluyen porque log(0) no existe."
     },
     {
       "id": "m9-f63-c2-4",
@@ -1307,7 +1329,29 @@
         "(x+1)^2",
         "(-inf,-1) union (-1,inf)"
       ],
-      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros."
+      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f63-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_domain",
+      "stimulus": "2|(2*x-7)^2",
+      "expression": "log₂((2x−7)²).",
+      "prompt": "Escribe el polinomio argumento; luego conjunto donde es estrictamente positivo.",
+      "choices": [
+        "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+        "Basta con que el argumento sea no negativo.",
+        "Se elimina toda entrada negativa aunque el argumento sea positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(2*x-7)^2",
+        "(-inf,7/2) union (7/2,inf)"
+      ],
+      "feedback": "Un cuadrado es positivo a ambos lados de su único cero, 7/2; solo esa entrada está excluida."
     },
     {
       "id": "m9-f64-a-1",

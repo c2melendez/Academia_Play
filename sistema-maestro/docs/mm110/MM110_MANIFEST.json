@@ -15376,6 +15376,13 @@
           "item_id": "m8-f55-c2-7"
         },
         {
+          "variant_id": "m8-f55-c2-9-variant",
+          "family": "determinante",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m8-f55-c2-9"
+        },
+        {
           "variant_id": "m8-f55-c2-8-variant",
           "family": "determinante",
           "representation": "ALGEBRAIC",
@@ -15398,6 +15405,7 @@
           "m8-f55-t-1",
           "m8-f55-t-2",
           "m8-f55-c2-7",
+          "m8-f55-c2-9",
           "m8-f55-c2-8"
         ],
         "practice_tutor": [
@@ -15893,6 +15901,13 @@
           "item_id": "m8-f58-c2-2"
         },
         {
+          "variant_id": "m8-f58-c2-7-variant",
+          "family": "dominios",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m8-f58-c2-7"
+        },
+        {
           "variant_id": "m8-f58-c2-3-variant",
           "family": "racional",
           "representation": "ALGEBRAIC",
@@ -15900,11 +15915,25 @@
           "item_id": "m8-f58-c2-3"
         },
         {
+          "variant_id": "m8-f58-c2-8-variant",
+          "family": "racional",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m8-f58-c2-8"
+        },
+        {
           "variant_id": "m8-f58-c2-4-variant",
           "family": "racional",
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m8-f58-c2-4"
+        },
+        {
+          "variant_id": "m8-f58-c2-9-variant",
+          "family": "racional",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m8-f58-c2-9"
         },
         {
           "variant_id": "m8-f58-c2-5-variant",
@@ -15964,8 +15993,11 @@
           "m8-f58-c1-2",
           "m8-f58-c2-1",
           "m8-f58-c2-2",
+          "m8-f58-c2-7",
           "m8-f58-c2-3",
+          "m8-f58-c2-8",
           "m8-f58-c2-4",
+          "m8-f58-c2-9",
           "m8-f58-c2-5",
           "m8-f58-c2-6",
           "m8-f58-t-1",
@@ -16856,6 +16888,13 @@
           "item_id": "m9-f63-c2-3"
         },
         {
+          "variant_id": "m9-f63-c2-5-variant",
+          "family": "argumento",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m9-f63-c2-5"
+        },
+        {
           "variant_id": "m9-f63-c2-4-variant",
           "family": "argumento",
           "representation": "ALGEBRAIC",
@@ -16912,6 +16951,13 @@
           "item_id": "m9-f63-e-3"
         },
         {
+          "variant_id": "m9-f63-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m9-f63-e-4"
+        },
+        {
           "variant_id": "m9-f63-c2-graph-1-variant",
           "family": "reconstruccion-logaritmica",
           "representation": "GRAPHICAL",
@@ -16935,6 +16981,7 @@
           "m9-f63-c2-1",
           "m9-f63-c2-2",
           "m9-f63-c2-3",
+          "m9-f63-c2-5",
           "m9-f63-c2-4",
           "m9-f63-t-1",
           "m9-f63-t-3",
@@ -16950,7 +16997,8 @@
         "exam_preparation": [
           "m9-f63-e-1",
           "m9-f63-e-2",
-          "m9-f63-e-3"
+          "m9-f63-e-3",
+          "m9-f63-e-4"
         ]
       }
     },
