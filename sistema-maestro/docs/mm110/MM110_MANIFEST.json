@@ -8033,6 +8033,13 @@
           "item_id": "m3-f18-e-2"
         },
         {
+          "variant_id": "m3-f18-e-2-variant-replacement",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f18-e-4"
+        },
+        {
           "variant_id": "m3-f18-e-3-variant",
           "family": "exam-independent",
           "representation": "ALGEBRAIC",
@@ -8078,6 +8085,7 @@
         "exam_preparation": [
           "m3-f18-e-1",
           "m3-f18-e-2",
+          "m3-f18-e-4",
           "m3-f18-e-3"
         ]
       }
@@ -8447,6 +8455,13 @@
           "item_id": "m3-f20-e-3"
         },
         {
+          "variant_id": "m3-f20-e-3-variant-replacement",
+          "family": "exam-independent",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m3-f20-e-4"
+        },
+        {
           "variant_id": "m3-f20-c1-5-variant",
           "family": "two-branches",
           "representation": "ALGEBRAIC",
@@ -8485,7 +8500,8 @@
         "exam_preparation": [
           "m3-f20-e-1",
           "m3-f20-e-2",
-          "m3-f20-e-3"
+          "m3-f20-e-3",
+          "m3-f20-e-4"
         ]
       }
     },
@@ -13868,6 +13884,13 @@
           "item_id": "m7-f49-e-2"
         },
         {
+          "variant_id": "m7-f49-e-2-variant-replacement",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m7-f49-e-4"
+        },
+        {
           "variant_id": "m7-f49-e-3-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -13895,6 +13918,7 @@
         "exam_preparation": [
           "m7-f49-e-1",
           "m7-f49-e-2",
+          "m7-f49-e-4",
           "m7-f49-e-3"
         ]
       }

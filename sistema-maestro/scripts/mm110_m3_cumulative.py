@@ -6,7 +6,7 @@ from mm110_m3_f14 import Store,POOLS,REVISION,ALL_INDEX,assess
 
 class Cumulative:
     table="m3_cumulative"
-    pools=POOLS
+    pools={f:tuple(i for i in p if not i.get("retired_from_new_attempts")) for f,p in POOLS.items()}
     revision=REVISION
     index=ALL_INDEX
     @staticmethod

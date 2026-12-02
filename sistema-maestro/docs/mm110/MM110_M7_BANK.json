@@ -1617,6 +1617,28 @@
         "x-2|5",
         "x-2|-2:-+"
       ],
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f49-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "asymptote",
+      "stimulus": "2x^2+3x+7|x-5",
+      "expression": "(2x²+3x+7)/(x−5).",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+        "Una asíntota horizontal nunca puede cruzarse.",
+        "Todos los polos tienen signos laterales opuestos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2x+13|72",
+        "2x+13|5:-+"
+      ],
       "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
     },
     {

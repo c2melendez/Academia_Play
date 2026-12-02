@@ -320,7 +320,28 @@
         "Solo raíz positiva"
       ],
       "correct_reason": 1,
-      "feedback": "(u−1)(u−9)=0."
+      "feedback": "(u−1)(u−9)=0.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m3-f18-e-4",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "x^4-53x^2+196=0",
+      "method": "substitution",
+      "prompt": "Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2-53x+196",
+        "-7;-2;2;7"
+      ],
+      "choices": [
+        "Las raíces son 4 y 49",
+        "Resolver u=4 y 49 y tomar ambos signos",
+        "Solo raíz positiva"
+      ],
+      "correct_reason": 1,
+      "feedback": "(u−4)(u−49)=0; conserva ambos signos."
     },
     {
       "id": "m3-f18-e-3",

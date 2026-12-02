@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1175,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1178,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1171,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(4,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(7,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1171,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -154,3 +154,27 @@ class ExactStimulusAudit(unittest.TestCase):
         self.assertTrue(any(zero <= {i["id"] for i in g} for g in result["cross_role_candidates"]))
         self.assertFalse(any("m7-f45-e-3" in {i["id"] for i in g} for g in result["cross_role_candidates"]))
         print("MM110_EXACT_STIMULUS_SCREEN",json.dumps(result,ensure_ascii=False),flush=True)
+
+    def test_cross_layer_exam_retirement(self):
+        from mm110_m3_f14 import Store as M3Store
+        from mm110_m3_cumulative import Cumulative as M3Cumulative
+        from mm110_m7_store import Store as M7Store
+        from mm110_m7_cumulative import Cumulative as M7Cumulative
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"retirement.sqlite"
+            for store, cumulative, family, old, new in (
+                (M3Store,M3Cumulative,"F18","m3-f18-e-2","m3-f18-e-4"),
+                (M3Store,M3Cumulative,"F20","m3-f20-e-3","m3-f20-e-4"),
+                (M7Store,M7Cumulative,"F49","m7-f49-e-2","m7-f49-e-4"),
+            ):
+                s=store(path,family)
+                self.assertIn(old,s.index)
+                self.assertTrue(s.index[old]["retired_from_new_attempts"])
+                active={i["id"] for i in s.bank if i["stage"]=="E"}
+                self.assertEqual(3,len(active))
+                self.assertNotIn(old,active)
+                self.assertIn(new,active)
+                self.assertEqual(active,{i["id"] for i in cumulative.pools[family] if i["stage"]=="E"})
+                self.assertIn(old,cumulative.index)

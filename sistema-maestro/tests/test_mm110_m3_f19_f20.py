@@ -43,7 +43,8 @@ FIXTURES={
 "m3-f20-t-2":["4x+6;4x+10","-5/2;-3/2",2],
 "m3-f20-e-1":["5x-25;5x+5","-1;5",0],
 "m3-f20-e-2":["7x+14;7x+14","-2",1],
-"m3-f20-e-3":["imposible","vacio",2]
+"m3-f20-e-3":["imposible","vacio",2],
+"m3-f20-e-4":["imposible","vacio",2]
 }
 def respond(s,u,a):
     p,q,k=FIXTURES[a["id"]]

@@ -340,7 +340,28 @@
         "El valor absoluto es no negativo"
       ],
       "correct_reason": 2,
-      "feedback": "Ninguna distancia puede ser −4."
+      "feedback": "Ninguna distancia puede ser −4.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m3-f20-e-4",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "abs(7x-13)=-11",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "imposible",
+        "vacio"
+      ],
+      "choices": [
+        "Aceptar x=13/7",
+        "Aceptar dos raíces",
+        "El valor absoluto es no negativo"
+      ],
+      "correct_reason": 2,
+      "feedback": "Ninguna distancia puede ser −11."
     }
   ]
 }

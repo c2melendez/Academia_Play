@@ -1836,14 +1836,14 @@
           "title": "Filtrar ecuaciones radicales",
           "items": [
             {
-              "id": "probe-f19-candidato-signo-1",
-              "prompt": "Soluciones de √(x+6)=x.",
+              "id": "probe-f19-candidato-signo-3",
+              "prompt": "Soluciones de √(x+12)=x.",
               "operation": "exact_set",
               "args": [
                 [
                   "radical_solutions",
                   1,
-                  6,
+                  12,
                   1,
                   0
                 ]
@@ -7086,6 +7086,27 @@
       ],
       "feedback": "La raíz cuadrada exige radicando no negativo y la recíproca excluye cero.",
       "retirement_reason": "Exact typed input previously exposed in guided bridge; excluded from new advisory observations."
+    },
+    {
+      "id": "probe-f19-candidato-signo-1",
+      "prompt": "Soluciones de √(x+6)=x.",
+      "operation": "exact_set",
+      "args": [
+        [
+          "radical_solutions",
+          1,
+          6,
+          1,
+          0
+        ]
+      ],
+      "choices": [
+        "Tras elevar al cuadrado, conserva candidatos con radicando y segundo miembro admisibles.",
+        "Todos los candidatos del cuadrado son soluciones.",
+        "La raíz principal puede ser negativa."
+      ],
+      "feedback": "Tras elevar al cuadrado, conserva candidatos con radicando y segundo miembro admisibles.",
+      "retirement_reason": "Same radical equation as F19 guided withdrawal."
     }
   ]
 }

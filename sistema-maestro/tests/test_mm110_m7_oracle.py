@@ -28,6 +28,8 @@ CASES=[
 ("rational_structure","x-1;x-1|x-1;x+2","(-inf,-2) union (-2,1) union (1,inf)","1,0|-2|vacio|-1/2","VERIFIED"),
 ("rational_structure","x-1;x-1|x-1;x+2","(-inf,-2) union (-2,inf)","1,0|-2|vacio|-1/2","REJECTED"),
 ("asymptote","x^2+1|x-1","x+1|2","x+1|1:-+","VERIFIED"),
+("asymptote","2x^2+3x+7|x-5","2x+13|72","2x+13|5:-+","VERIFIED"),
+("asymptote","2x^2+3x+7|x-5","2x+13|72","2x+13|5:+-","REJECTED"),
 ("asymptote","1|x;x","0|1","0|0:-+","REJECTED"),
 ("asymptote","x;x;x|x-1","x^2+x+1|1","ninguna|1:-+","VERIFIED"),
 ("rational_sign","x-2|x-2;x+1","(-inf,-1) union (-1,2) union (2,inf)","(-1,2) union (2,inf)|(-inf,-1)","VERIFIED"),
@@ -62,7 +64,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("VERIFIED",verify("construct_quadratic","-1/2*x^2+x+5/2","R|(-inf,3]","-1/2,1,3").status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(107,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(108,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:

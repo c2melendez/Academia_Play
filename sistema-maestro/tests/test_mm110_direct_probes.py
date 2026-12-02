@@ -240,7 +240,7 @@ FIXTURES.update({
   "probe-f17-identidad-restringida-2": "(-inf,-5) union (-5,inf)",
   "probe-f18-sustitucion-bicuadrada-1": "[-3,-3] union [-1,-1] union [1,1] union [3,3]",
   "probe-f18-sustitucion-bicuadrada-2": "[-2,-2] union [2,2]",
-  "probe-f19-candidato-signo-1": "[3,3]",
+  "probe-f19-candidato-signo-3": "[4,4]",
   "probe-f19-candidato-signo-2": "[4,4]",
   "probe-f20-casos-distancia-1": "[3,3]",
   "probe-f20-casos-distancia-2": "vacio",
@@ -294,7 +294,7 @@ class DirectProbes(unittest.TestCase):
         from mm110_guided_bridges import GROUPS as BRIDGES, SUPPLEMENTS
         old="probe-f15-dos-raices-1"
         new="probe-f15-dos-raices-3"
-        self.assertEqual({old,"probe-f41-generatrices-dominio-1","probe-f41-generatrices-dominio-2"},set(HISTORICAL_INDEX))
+        self.assertEqual({old,"probe-f41-generatrices-dominio-1","probe-f41-generatrices-dominio-2","probe-f19-candidato-signo-1"},set(HISTORICAL_INDEX))
         self.assertFalse(set(INDEX)&set(HISTORICAL_INDEX))
         self.assertEqual(HISTORICAL_INDEX[old]["args"][0],BRIDGES["F15"]["withdrawal"]["expr"])
         self.assertNotEqual(INDEX[new]["args"][0],BRIDGES["F15"]["withdrawal"]["expr"])

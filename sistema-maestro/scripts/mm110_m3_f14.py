@@ -44,7 +44,8 @@ def assess(item_id,step,solution,reason):
 class Store(SessionStore):
     def __init__(self,path,family="F14"):
         if family not in POOLS:raise ValueError("family")
-        self.family=family;self.bank=POOLS[family];self.index={i["id"]:i for i in self.bank}
+        self.family=family;self.index={i["id"]:i for i in POOLS[family]}
+        self.bank=tuple(i for i in POOLS[family] if not i.get("retired_from_new_attempts"))
         self.table="m3_"+family.lower()+"_sessions"
         super().__init__(path)
         with closing(self.connect()) as db:
