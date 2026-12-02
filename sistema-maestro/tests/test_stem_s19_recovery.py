@@ -46,7 +46,7 @@ class RecoveryTests(unittest.TestCase):
 
     def test_cancelled_run_is_review_not_unknown_or_pass(self):
         pr={"head":{"sha":"a"*40,"repo":{"full_name":"c2melendez/precision-lab-plus"}},"base":{"repo":{"full_name":"c2melendez/precision-lab-plus"}}}
-        run={"id":77,"status":"completed","conclusion":"cancelled","run_attempt":1}
+        run={"id":77,"status":"completed","conclusion":"cancelled","run_attempt":1,"head_sha":"a"*40}
         result=cancelled_observation(pr,run,"a"*40)
         self.assertEqual(result["status"],"REVIEW_REQUIRED")
         self.assertEqual(result["failure_classification"],"CANCELLED_NO_FINAL_RECEIPT")
@@ -58,6 +58,8 @@ class RecoveryTests(unittest.TestCase):
             cancelled_observation({**pr,"base":{"repo":{"full_name":"other/repo"}}},run,"a"*40)
         with self.assertRaises(ValueError):
             cancelled_observation({**pr,"head":{**pr["head"],"sha":"b"*40}},run,"a"*40)
+        with self.assertRaises(ValueError):
+            cancelled_observation(pr,{**run,"head_sha":"b"*40},"a"*40)
 
     def test_get_observation_short_circuits_cancelled_run_without_artifacts(self):
         head="a"*40
