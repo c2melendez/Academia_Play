@@ -9072,6 +9072,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m4-f23-e-3"
+        },
+        {
+          "variant_id": "m4-f23-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m4-f23-e-4"
         }
       ],
       "mode_item_ids": {
@@ -9098,7 +9105,8 @@
         "exam_preparation": [
           "m4-f23-e-1",
           "m4-f23-e-2",
-          "m4-f23-e-3"
+          "m4-f23-e-3",
+          "m4-f23-e-4"
         ]
       }
     },
@@ -9844,6 +9852,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m4-f27-e-3"
+        },
+        {
+          "variant_id": "m4-f27-c1-5-variant",
+          "family": "exterior",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m4-f27-c1-5"
         }
       ],
       "mode_item_ids": {
@@ -9861,7 +9876,8 @@
           "m4-f27-c2-5",
           "m4-f27-c2-6",
           "m4-f27-t-1",
-          "m4-f27-t-2"
+          "m4-f27-t-2",
+          "m4-f27-c1-5"
         ],
         "practice_tutor": [
           "m4-f27-a",

@@ -320,7 +320,28 @@
         "5x<=15",
         "(-inf,3]"
       ],
-      "feedback": "El extremo de una desigualdad no estricta se incluye."
+      "feedback": "El extremo de una desigualdad no estricta se incluye.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m4-f23-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "affine_inequality",
+      "expression": "7x-6<=13",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Sumar 6 a ambos miembros conserva el sentido.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7x<=19",
+        "(-inf,19/7]"
+      ],
+      "feedback": "7x≤19 y el coeficiente 7 es positivo; x≤19/7."
     },
     {
       "id": "m4-f23-e-3",

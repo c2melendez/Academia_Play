@@ -6,7 +6,7 @@ LABELS={"union":"Unión","intersection":"Intersección","complement":"Complement
 
 class Cumulative(Balanced):
     table="m4_cumulative"
-    pools=POOLS
+    pools={f:tuple(i for i in p if not i.get("retired_from_new_attempts")) for f,p in POOLS.items()}
     revision=REVISION
     index=ALL_INDEX
 

@@ -63,7 +63,7 @@ class Store(SessionStore):
     def needs_step(self):return self.family!="F22"
     def __init__(self,path,family="F22"):
         if family not in self.pools:raise ValueError("family")
-        self.family=family;self.bank=self.pools[family];self.index={i["id"]:i for i in self.bank}
+        self.family=family;self.index={i["id"]:i for i in self.pools[family]};self.bank=tuple(i for i in self.pools[family] if not i.get("retired_from_new_attempts"))
         self.table=self.module_prefix+"_"+family.lower()+"_sessions"
         super().__init__(path)
         with closing(self.connect()) as db:

@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1192,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1194,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(9,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(11,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -327,3 +327,112 @@ class ExactStimulusAudit(unittest.TestCase):
             self.assertTrue(assess(historical["id"],"4x-12;4x-12","3",0)["accepted"])
             self.assertTrue(assess("m3-f20-c2-6","6x-11;6x-11","11/6",0)["accepted"])
             self.assertEqual(2,sum(i["subskill"]=="Distancia cero" for i in s.bank))
+
+    def test_m4_typed_inequality_exposure(self):
+        """Compare exact mathematical inputs, not only answer sets.
+        Affine comparisons normalize nonconstant scale and orientation;
+        degenerate propositions retain their operands. Rational sign keys
+        retain exclusions, and absolute values retain center/radius.
+        """
+        import re
+        from fractions import Fraction as Q
+        from mm110_f01_oracle import normalize,add
+        from mm110_semantic_screen import rational_key,polynomial
+        from mm110_interval_checks import parse
+        from mm110_m4_f22 import Store,assess
+        from mm110_m4_cumulative import Cumulative
+        from tempfile import TemporaryDirectory
+        docs=ROOT/"docs/mm110"
+        guides=json.loads((docs/"MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+        probes=json.loads((docs/"MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
+        flip={">":"<","<":">",">=":"<=","<=":">="}
+        def affine(a,b,rel):
+            a,b=Q(a),Q(b)
+            if not a:return ("affine_constant",b,rel)
+            return ("affine",-b/a,rel if a>0 else flip[rel])
+        def absolute(a,b,c,rel):
+            a,b,c=Q(a),Q(b),Q(c)
+            return ("absolute",-b/a,c/abs(a),rel)
+        def rational(expr,rel):
+            # Canonical positive scaling preserves signs, roots and holes.
+            n,d,ex=rational_key(expr)
+            scale=abs(n[-1][1]) if n else Q(1)
+            return ("sign",tuple((k,v/scale) for k,v in n),d,ex,rel)
+        def relkey(expr,kind):
+            left,rel,right=re.split(r"(<=|>=|<|>)",expr)
+            if kind=="absolute_inequality":
+                p=normalize(left.removeprefix("abs(").removesuffix(")"))
+                c=normalize(right)
+                return absolute(p[1],p.get(0,0),c.get(0,0),rel)
+            if kind=="affine_inequality":
+                p=add(normalize(left),normalize(right),-1)
+                return affine(p.get(1,0),p.get(0,0),rel)
+            return rational("("+left+")-("+right+")",rel)
+        def setkey(op,x,y=None):
+            if op in ("intersection","union"):return (op,frozenset((parse(x),parse(y))))
+            return (op,parse(x))
+        def typed(e):
+            if not isinstance(e,list) or not e:return None
+            op,*v=e
+            if op=="affine":return affine(*v)
+            if op=="absolute_inequality":return absolute(*v)
+            if op=="rational_inequality":return rational(*v)
+            if op in ("intersection","union") and len(v)==2 and all(isinstance(x,str) for x in v):
+                return setkey(op,*v)
+            if op=="sign_regions":
+                roots,scale,rel=v
+                n=[str(scale)];d=["1"]
+                for x,i,j in roots:
+                    n += ["(x-("+str(x)+"))"]*i
+                    d += ["(x-("+str(x)+"))"]*j
+                return rational("("+"*".join(n)+")/("+"*".join(d)+")",rel)
+            return None
+        exposed=defaultdict(set)
+        def remember(f,e,source):
+            k=typed(e)
+            if k is not None:exposed[(f,k)].add(source)
+        for g in guides["groups"]+guides["supplements"]:
+            f=g.get("parent_family",g["family"])
+            if f not in ("F22","F23","F25","F26","F27"):continue
+            for e in [g["prediction"],g["withdrawal"],*g["rows"]]:
+                remember(f,e["expr"],g["family"])
+        for g in probes["groups"]:
+            if g["id"] not in ("F22","F23","F25","F26","F27"):continue
+            for c in g["components"]:
+                for i in c["items"]:
+                    if i["args"]:remember(g["id"],i["args"][0],i["id"])
+        # Visible originals whose guided AST encodes only a partial calculation.
+        for f,op,expr in [("F23","affine_inequality","-3x+6<=0"),
+                          ("F27","absolute_inequality","abs(x-2)<3"),
+                          ("F27","absolute_inequality","abs(x+1)>=4")]:
+            exposed[(f,relkey(expr,op))].add(f+":visible")
+        active=[];historical=[];compared=0
+        for f in ("F22","F23","F25","F26","F27"):
+            for i in M4[f]:
+                if i["stage"] not in ("C1","C2","T","E"):continue
+                op=i["operation"]
+                k=setkey(op,i["left"],i.get("right")) if f=="F22" else relkey(i["expression"],op)
+                # Constant affine propositions are not collapsed to R/vacio:
+                # they can exercise distinct cancellation mechanisms.
+                if k[0]=="affine_constant":continue
+                compared+=not i.get("retired_from_new_attempts",False)
+                if (f,k) in exposed:
+                    rec=(i["id"],sorted(exposed[(f,k)]))
+                    (historical if i.get("retired_from_new_attempts") else active).append(rec)
+        self.assertGreater(compared,55)
+        self.assertFalse(active,active)
+        self.assertTrue({"m4-f23-e-2","m4-f27-c1-3"} <= {i for i,_ in historical},historical)
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"m4.sqlite"
+            for f,old,new in [("F23","m4-f23-e-2","m4-f23-e-4"),("F27","m4-f27-c1-3","m4-f27-c1-5")]:
+                s=Store(path,f)
+                self.assertIn(old,s.index)
+                self.assertNotIn(old,{i["id"] for i in s.bank})
+                self.assertIn(new,{i["id"] for i in s.bank})
+                for ident in (old,new):
+                    i=s.index[ident];p,z=i["expected"]
+                    self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"])
+            self.assertIn("m4-f23-e-2",Cumulative.index)
+            self.assertNotIn("m4-f23-e-2",{i["id"] for i in Cumulative.pools["F23"]})
+            self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools["F23"]))
+        print("MM110_M4_TYPED_EXPOSURE",json.dumps({"active_compared":compared,"exposed_keys":len(exposed),"retired_matches":historical},ensure_ascii=False),flush=True)
