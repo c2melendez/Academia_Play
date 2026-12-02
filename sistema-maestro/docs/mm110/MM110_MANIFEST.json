@@ -18049,7 +18049,7 @@
         "test_mm110_course",
         "test_mm110_course_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     },
     {
       "module_id": "M1",
@@ -18074,7 +18074,7 @@
         "test_mm110_course",
         "test_mm110_course_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     },
     {
       "module_id": "M2",
@@ -18107,7 +18107,7 @@
         "test_mm110_m2_coverage",
         "test_m2_coverage_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     },
     {
       "module_id": "M3",
@@ -18141,7 +18141,7 @@
         "test_mm110_m3_cumulative",
         "test_m3_cumulative_browser"
       ],
-      "status": "IN_PROGRESS"
+      "status": "DONE_LOCAL"
     },
     {
       "module_id": "M4",
