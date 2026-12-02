@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "54ceaadbc1d6a788f7b19144b04e405fbf0e0d99",
+  "repo_head_sha": "98d872176c316b77b6661fc251647bb54a557027",
   "last_observed_at": "2026-12-01T17:13:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -43,7 +43,8 @@
     "P05 M1 candidate: 8 supplementary guided subskill paths with separate persistence keys, 38 learner cells, full phase tests and mobile cube case. Existing 67 base bridges untouched. Polynomial exact coefficient/count/long-division contracts, not academic evidence. CI pending. P04 F02 group: monomial cancellation exam vs subtracting equal binomials and expanding product identity in practice; same outcome, different procedure; retain review, no blanket uniqueness PASS. Need supplement vs exam typed stimulus review and deeper remaining families.",
     "P05 M2 candidate: 10 new supplemental paths F08-F13, 44 learner cells, 64 response checks. Total 85 paths; no new curricular/exam items. Exact rational exclusions, rational coefficients, LCD degree, radical basis coefficients and real-root flag. CI pending; no claim of academic acceptance, no deployment.",
     "P05 M2 follow-up: rational-valued radical responses require entire expression rational; derive divisor zero and conjugate products from original operands, not stored denominator constants. New CI pending.",
-    "P05 M3 candidate: 9 new supplemental paths F14-F21, 40 cells, 58 response checks, total 94 paths. Exact linear identities/contradictions, discriminants, original-domain rational equations, biquadratic and radical filters, absolute cases and contextual dimensions. CI pending, no new curricular/exam certification. Branch continuity observed main missing 25; no automatic merge."
+    "P05 M3 candidate: 9 new supplemental paths F14-F21, 40 cells, 58 response checks, total 94 paths. Exact linear identities/contradictions, discriminants, original-domain rational equations, biquadratic and radical filters, absolute cases and contextual dimensions. CI pending, no new curricular/exam certification. Branch continuity observed main missing 25; no automatic merge.",
+    "P05 M4 candidate: 9 additional paths F22-F28, 39 cells, 57 checks; total 103 paths. Exact constant affine, original-domain rational sign partition, absolute inequality and strict capacity. Responsive number-line visual for 8 paths, text fallback. CI pending; no academic PASS."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -179,11 +180,12 @@
     "6768d64 verified all SUCCESS: contract 700 run 46754125836/job 143024927001, browser 78 run 46754125844/job 143024926464, PG 5 run 46754125916/job 143024926988; 783/783. Exact screen 1171/1171 correct active IDs; 0 unresolved, F02 zero group still review (three distinct procedures); 13 probes and F01 correction tests passed.",
     "P05 independent local SymPy: 13 exact expansion/quotient-remainder checks passed on new M1 stimuli; no claim of CI execution. HTTP selector contract updated to 75 (67 base + 8 supplemental); 38 learner cells, 16 prediction/withdrawal responses; 54 new response checks. Corrected F06 prediction derives quotient from original group.",
     "75a5834 all SUCCESS: 701 contract run 46756819719/job 143034540460; 78 Chromium run 46756819590/job 143034540342; 5 PG run 46756819618/job 143034540147; 784 total. Eight M1 supplemental guided phases/persistence and mobile cube verified.",
-    "54ceaad CI: contracts run 46765168373/job 143063836135, 702 tests, five interval-prediction subtest errors from scalar wrong-format fixture; Chromium 46765168449 SUCCESS, PG 46765168448 SUCCESS. Test now preserves rejection of malformed input and uses well-formed wrong interval for prediction."
+    "54ceaad CI: contracts run 46765168373/job 143063836135, 702 tests, five interval-prediction subtest errors from scalar wrong-format fixture; Chromium 46765168449 SUCCESS, PG 46765168448 SUCCESS. Test now preserves rejection of malformed input and uses well-formed wrong interval for prediction.",
+    "98d8721 all SUCCESS: 703 contract run 46767531591/job 143072123590, Chromium 78 run 46767531529/job 143072123794, PG 5 run 46767531601/job 143072123948; 786/786. M2 correction and M3 phases, exact mutants and mobile verified."
   ],
-  "next_action": "Verify corrective CI and M3 paths including all phase tests and mobile radical filter. Extend M4 and subsequent modules; resolve cross-role review, branch reconciliation and G-SOURCE/G-LAB/manual/teacher/empirical. Pace reviewed academic ledger absent. No deploy.",
+  "next_action": "Verify M4 candidate CI, then M5 geometry analytic and subsequent modules; reconcile cross-role independence, branch main missing 25, teacher/empirical/manual/source/lab and STEM-08 reviewed ledger. No deployment.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "75a583434af921d95c13437eb46ccc9e0eaf84f0"
+  "qa_ci_verified_sha": "98d872176c316b77b6661fc251647bb54a557027"
 }

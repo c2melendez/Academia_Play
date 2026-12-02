@@ -7876,6 +7876,769 @@
         "feedback": "Las raíces son −15 y 6; el ancho es 6 m."
       },
       "route": "/m3-f21"
+    },
+    {
+      "family": "F22-diferencia-complemento",
+      "parent_family": "F22",
+      "subskill": "diferencia-complemento",
+      "title": "Diferencia y complemento con extremos",
+      "objective": "mm110-f22",
+      "anchor": {
+        "line": 16,
+        "text": "| F22 Orden, intervalos y conjuntos | F01/F20; punto, extremo, unión e intersección | Recta con puntos abiertos/cerrados y dos intervalos | Detectar extremo mal incluido o unir en vez de intersectar | Traducir notaciones y calcular conjuntos |"
+      },
+      "stimulus": "A=[−6,3] y B=(−2,8). Universo R.",
+      "prediction": {
+        "prompt": "Predice A\\B.",
+        "expr": [
+          "difference",
+          "[-6,3]",
+          "(-2,8)"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "A∩B",
+          "expr": [
+            "intersection",
+            "[-6,3]",
+            "(-2,8)"
+          ]
+        },
+        {
+          "label": "A∪B",
+          "expr": [
+            "union",
+            "[-6,3]",
+            "(-2,8)"
+          ]
+        },
+        {
+          "label": "A\\B",
+          "expr": [
+            "difference",
+            "[-6,3]",
+            "(-2,8)"
+          ]
+        },
+        {
+          "label": "Complemento de A",
+          "expr": [
+            "difference",
+            "R",
+            "[-6,3]"
+          ]
+        }
+      ],
+      "choices": [
+        "Un extremo permanece en A\\B si pertenece a A pero no a B.",
+        "La diferencia equivale siempre a la unión.",
+        "El complemento conserva los extremos cerrados del conjunto original."
+      ],
+      "explanation": "A\\B=[−6,−2], porque B no incluye −2. El complemento de A excluye −6 y 3.",
+      "withdrawal": {
+        "prompt": "Sin tabla: diferencia de [−9,4) menos [−3,7].",
+        "expr": [
+          "difference",
+          "[-9,4)",
+          "[-3,7]"
+        ],
+        "feedback": "−3 pertenece al conjunto que se resta y queda fuera: [−9,−3)."
+      },
+      "route": "/m4-f22",
+      "visual": "interval-rows"
+    },
+    {
+      "family": "F23-degeneradas",
+      "parent_family": "F23",
+      "subskill": "degeneradas",
+      "title": "Desigualdades constantes e inversión del orden",
+      "objective": "mm110-f23",
+      "anchor": {
+        "line": 17,
+        "text": "| F23 Inecuaciones afines | F14; operación equivalente con orden | Balanza de orden: escalar por valor positivo/negativo | Reparar signo no invertido, identidad y contradicción | Resolver ax+b rel 0 y verificar intervalo |"
+      },
+      "stimulus": "A: 0x+7≥0; B: 0x−4≥0; C: −5x+15>0.",
+      "prediction": {
+        "prompt": "Predice la solución de A.",
+        "expr": [
+          "affine",
+          0,
+          7,
+          ">="
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Conjunto solución de A",
+          "expr": [
+            "affine",
+            0,
+            7,
+            ">="
+          ]
+        },
+        {
+          "label": "Conjunto solución de B",
+          "expr": [
+            "affine",
+            0,
+            -4,
+            ">="
+          ]
+        },
+        {
+          "label": "Frontera de C",
+          "expr": [
+            "/",
+            15,
+            5
+          ]
+        },
+        {
+          "label": "Conjunto solución de C",
+          "expr": [
+            "affine",
+            -5,
+            15,
+            ">"
+          ]
+        }
+      ],
+      "choices": [
+        "Si el coeficiente es cero se evalúa la proposición constante; si es negativo se invierte el orden.",
+        "Siempre hay que dividir por el coeficiente, incluso cero.",
+        "El signo de la desigualdad nunca cambia."
+      ],
+      "explanation": "A es verdadera en R; B es falsa; C equivale a x<3.",
+      "withdrawal": {
+        "prompt": "Sin tabla: solución de 0x+2<0.",
+        "expr": [
+          "affine",
+          0,
+          2,
+          "<"
+        ],
+        "feedback": "La proposición 2<0 es falsa, por tanto no hay soluciones."
+      },
+      "route": "/m4-f23",
+      "visual": "interval-rows"
+    },
+    {
+      "family": "F24-doble",
+      "parent_family": "F24",
+      "subskill": "doble",
+      "title": "Desigualdad doble y condiciones incompatibles",
+      "objective": "mm110-f24",
+      "anchor": {
+        "line": 18,
+        "text": "| F24 Inecuaciones compuestas | F22/F23; y/o, desigualdad doble | Dos rectas y superposición, elegir unión/intersección | Detectar desigualdad incompatible o lógica mal aplicada | Resolver cada parte y combinar exactamente |"
+      },
+      "stimulus": "Resuelve −8<3x+1≤16. Contrasta con x≥4 y x<4.",
+      "prediction": {
+        "prompt": "Predice la solución de la condición doble.",
+        "expr": [
+          "intersection",
+          [
+            "affine",
+            3,
+            9,
+            ">"
+          ],
+          [
+            "affine",
+            3,
+            -15,
+            "<="
+          ]
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Primera condición: −8<3x+1",
+          "expr": [
+            "affine",
+            3,
+            9,
+            ">"
+          ]
+        },
+        {
+          "label": "Segunda condición: 3x+1≤16",
+          "expr": [
+            "affine",
+            3,
+            -15,
+            "<="
+          ]
+        },
+        {
+          "label": "Intersección de ambas",
+          "expr": [
+            "intersection",
+            [
+              "affine",
+              3,
+              9,
+              ">"
+            ],
+            [
+              "affine",
+              3,
+              -15,
+              "<="
+            ]
+          ]
+        },
+        {
+          "label": "Intersección incompatible x≥4 y x<4",
+          "expr": [
+            "intersection",
+            "[4,inf)",
+            "(-inf,4)"
+          ]
+        }
+      ],
+      "choices": [
+        "Una desigualdad doble exige ambas condiciones simultáneamente.",
+        "Se utiliza la unión para toda desigualdad doble.",
+        "Dos condiciones con la misma frontera siempre tienen una solución."
+      ],
+      "explanation": "La solución de la doble desigualdad es (−3,5]. Las condiciones x≥4 y x<4 son incompatibles.",
+      "withdrawal": {
+        "prompt": "Sin tabla: −7≤2x+3<9.",
+        "expr": [
+          "intersection",
+          [
+            "affine",
+            2,
+            10,
+            ">="
+          ],
+          [
+            "affine",
+            2,
+            -6,
+            "<"
+          ]
+        ],
+        "feedback": "Se obtiene x≥−5 y x<3: [−5,3)."
+      },
+      "route": "/m4-f24",
+      "visual": "interval-rows"
+    },
+    {
+      "family": "F25-multiplicidades",
+      "parent_family": "F25",
+      "subskill": "multiplicidades",
+      "title": "Signos de factores de multiplicidad par e impar",
+      "objective": "mm110-f25",
+      "anchor": {
+        "line": 19,
+        "text": "| F25 Polinómicas y análisis de signos | F15/F18; ceros, paridad de multiplicidades | Tabla de signos por factores y regiones | Refutar regla de producto cero aplicada a desigualdad | Factorizar, ordenar ceros, deducir signos y extremos |"
+      },
+      "stimulus": "P(x)=−(x+4)²(x−6)³. Resuelve P(x)>0.",
+      "prediction": {
+        "prompt": "Predice el conjunto solución.",
+        "expr": [
+          "rational_inequality",
+          "-(x+4)^2*(x-6)^3",
+          ">"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Signo en x=−5 (−1,0,1)",
+          "expr": [
+            "rational_sign",
+            "-(x+4)^2*(x-6)^3",
+            -5
+          ]
+        },
+        {
+          "label": "Signo en x=0",
+          "expr": [
+            "rational_sign",
+            "-(x+4)^2*(x-6)^3",
+            0
+          ]
+        },
+        {
+          "label": "Signo en x=7",
+          "expr": [
+            "rational_sign",
+            "-(x+4)^2*(x-6)^3",
+            7
+          ]
+        },
+        {
+          "label": "Solución estricta",
+          "expr": [
+            "rational_inequality",
+            "-(x+4)^2*(x-6)^3",
+            ">"
+          ]
+        },
+        {
+          "label": "Solución no estricta",
+          "expr": [
+            "rational_inequality",
+            "-(x+4)^2*(x-6)^3",
+            ">="
+          ]
+        }
+      ],
+      "choices": [
+        "En una raíz de multiplicidad par no cambia el signo; una desigualdad estricta excluye todos los ceros.",
+        "El signo cambia en toda raíz.",
+        "Una desigualdad estricta incluye las raíces pares."
+      ],
+      "explanation": "P es positiva a ambos lados de −4 hasta 6; −4 queda excluido si la desigualdad es estricta.",
+      "withdrawal": {
+        "prompt": "Sin tabla: (x+5)²(x−8)≤0.",
+        "expr": [
+          "rational_inequality",
+          "(x+5)^2*(x-8)",
+          "<="
+        ],
+        "feedback": "El signo es no positivo hasta 8, y los ceros se incluyen."
+      },
+      "route": "/m4-f25",
+      "visual": "interval-rows"
+    },
+    {
+      "family": "F26-diferencia-racional",
+      "parent_family": "F26",
+      "subskill": "diferencia-racional",
+      "title": "Resolver una diferencia racional sin perder el dominio",
+      "objective": "mm110-f26",
+      "anchor": {
+        "line": 20,
+        "text": "| F26 Racionales y dominio | F17/F25; ceros vs polos, huecos | Tabla de signos con marcadores diferentes para polos y ceros | Detectar cancelación que recupera hueco o multiplicación por signo desconocido | Reducir diferencia, conservar dominio y resolver signos |"
+      },
+      "stimulus": "Resuelve 3/(x−7) ≥ 1/(x+4).",
+      "prediction": {
+        "prompt": "Predice las exclusiones originales.",
+        "expr": [
+          "rational_exclusions",
+          "3/(x-7)-1/(x+4)"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Exclusiones originales",
+          "expr": [
+            "rational_exclusions",
+            "3/(x-7)-1/(x+4)"
+          ]
+        },
+        {
+          "label": "Coeficiente de x del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "3/(x-7)-1/(x+4)",
+            "n",
+            1
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "3/(x-7)-1/(x+4)",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Cero del numerador",
+          "expr": [
+            "rational_solutions",
+            "3/(x-7)",
+            "1/(x+4)"
+          ]
+        },
+        {
+          "label": "Conjunto solución",
+          "expr": [
+            "rational_inequality",
+            "3/(x-7)-1/(x+4)",
+            ">="
+          ]
+        }
+      ],
+      "choices": [
+        "Se lleva todo a un miembro y se analiza el signo del cociente en su dominio original.",
+        "Se multiplican los denominadores sin considerar su signo.",
+        "Se incluyen los polos porque la desigualdad admite igualdad."
+      ],
+      "explanation": "La diferencia es (2x+19)/[(x−7)(x+4)]. El cero −19/2 se incluye; −4 y 7 se excluyen.",
+      "withdrawal": {
+        "prompt": "Sin tabla: 2/(x−5)>1/(x+6).",
+        "expr": [
+          "rational_inequality",
+          "2/(x-5)-1/(x+6)",
+          ">"
+        ],
+        "feedback": "La diferencia tiene numerador x+17; los intervalos válidos son (−17,−6) y (5,∞)."
+      },
+      "route": "/m4-f26",
+      "visual": "interval-rows"
+    },
+    {
+      "family": "F26-hueco-identidad",
+      "parent_family": "F26",
+      "subskill": "hueco-identidad",
+      "title": "Distinguir hueco, cero y desigualdad constante",
+      "objective": "mm110-f26",
+      "anchor": {
+        "line": 20,
+        "text": "| F26 Racionales y dominio | F17/F25; ceros vs polos, huecos | Tabla de signos con marcadores diferentes para polos y ceros | Detectar cancelación que recupera hueco o multiplicación por signo desconocido | Reducir diferencia, conservar dominio y resolver signos |"
+      },
+      "stimulus": "A: (x−9)/(x−9)≥1; B: (x−9)/(x−9)>1.",
+      "prediction": {
+        "prompt": "Predice la solución de A.",
+        "expr": [
+          "rational_inequality",
+          "(x-9)/(x-9)-1",
+          ">="
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Exclusiones originales",
+          "expr": [
+            "rational_exclusions",
+            "(x-9)/(x-9)-1"
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "(x-9)/(x-9)-1",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Solución de A",
+          "expr": [
+            "rational_inequality",
+            "(x-9)/(x-9)-1",
+            ">="
+          ]
+        },
+        {
+          "label": "Solución de B",
+          "expr": [
+            "rational_inequality",
+            "(x-9)/(x-9)-1",
+            ">"
+          ]
+        }
+      ],
+      "choices": [
+        "Una identidad restringida satisface la desigualdad no estricta solo en su dominio; la estricta es falsa.",
+        "Cancelar recupera el hueco.",
+        "Ambas desigualdades son verdaderas para todos los reales."
+      ],
+      "explanation": "A es válida salvo x=9; B no tiene solución.",
+      "withdrawal": {
+        "prompt": "Sin tabla: (x²−49)/(x+7)≤x−7.",
+        "expr": [
+          "rational_inequality",
+          "(x^2-49)/(x+7)-(x-7)",
+          "<="
+        ],
+        "feedback": "La diferencia vale cero salvo en −7, que sigue excluido."
+      },
+      "route": "/m4-f26",
+      "visual": "interval-rows"
+    },
+    {
+      "family": "F27-umbrales",
+      "parent_family": "F27",
+      "subskill": "umbrales",
+      "title": "Valor absoluto con umbral cero o negativo",
+      "objective": "mm110-f27",
+      "anchor": {
+        "line": 21,
+        "text": "| F27 Valor absoluto e inecuaciones | F20/F22–F24; distancia, interior/exterior | Recta de radio y centro, elegir regiones y extremos | Comparar menor/mayor, cero/umbral negativo | Resolver por ramas equivalentes y combinar |"
+      },
+      "stimulus": "Compara A: |2x−10|≤0; B: |2x−10|<0; C: |2x−10|>−3; D: |2x−10|≥6.",
+      "prediction": {
+        "prompt": "Predice las soluciones de C.",
+        "expr": [
+          "absolute_inequality",
+          2,
+          -10,
+          -3,
+          ">"
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Solución de A",
+          "expr": [
+            "absolute_inequality",
+            2,
+            -10,
+            0,
+            "<="
+          ]
+        },
+        {
+          "label": "Solución de B",
+          "expr": [
+            "absolute_inequality",
+            2,
+            -10,
+            0,
+            "<"
+          ]
+        },
+        {
+          "label": "Solución de C",
+          "expr": [
+            "absolute_inequality",
+            2,
+            -10,
+            -3,
+            ">"
+          ]
+        },
+        {
+          "label": "Solución de D",
+          "expr": [
+            "absolute_inequality",
+            2,
+            -10,
+            6,
+            ">="
+          ]
+        }
+      ],
+      "choices": [
+        "La distancia nunca es negativa; el sentido y el umbral determinan si la región es interior, exterior, un punto o vacía.",
+        "Siempre se construyen dos ramas no vacías.",
+        "El valor absoluto puede ser negativo."
+      ],
+      "explanation": "A={5}; B es vacío; C es R; D corresponde a x≤2 o x≥8.",
+      "withdrawal": {
+        "prompt": "Sin tabla: |3x+12|>0.",
+        "expr": [
+          "absolute_inequality",
+          3,
+          12,
+          0,
+          ">"
+        ],
+        "feedback": "La distancia es positiva excepto en el centro x=−4."
+      },
+      "route": "/m4-f27",
+      "visual": "interval-rows"
+    },
+    {
+      "family": "F28-presupuesto-estricto",
+      "parent_family": "F28",
+      "subskill": "presupuesto-estricto",
+      "title": "Capacidad entera con presupuesto estricto",
+      "objective": "mm110-f28",
+      "anchor": {
+        "line": 22,
+        "text": "| F28 Modelación y restricciones | F21/F23/F24; unidades, presupuesto, tolerancia | Tabla de cantidades y límite ajustable | Reparar modelo dimensional, redondeo indebido o límite estricto | Plantear modelo, resolver, filtrar dominio discreto/continuo e interpretar |"
+      },
+      "stimulus": "Una actividad cuesta L 23 de inscripción y L 11 por material. El gasto debe ser estrictamente menor que L 100. n es entero no negativo.",
+      "prediction": {
+        "prompt": "Predice el máximo n.",
+        "expr": [
+          "integer_capacity",
+          100,
+          23,
+          11,
+          true
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Saldo disponible antes de materiales",
+          "expr": [
+            "-",
+            100,
+            23
+          ]
+        },
+        {
+          "label": "Frontera continua",
+          "expr": [
+            "/",
+            [
+              "-",
+              100,
+              23
+            ],
+            11
+          ]
+        },
+        {
+          "label": "Mayor cantidad entera permitida",
+          "expr": [
+            "integer_capacity",
+            100,
+            23,
+            11,
+            true
+          ]
+        },
+        {
+          "label": "Gasto con la cantidad máxima",
+          "expr": [
+            "+",
+            23,
+            [
+              "*",
+              11,
+              [
+                "integer_capacity",
+                100,
+                23,
+                11,
+                true
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Gasto con un material adicional",
+          "expr": [
+            "+",
+            23,
+            [
+              "*",
+              11,
+              [
+                "+",
+                [
+                  "integer_capacity",
+                  100,
+                  23,
+                  11,
+                  true
+                ],
+                1
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Si la frontera es entera y el límite estricto, se resta una unidad; se verifica el gasto original.",
+        "Siempre se redondea al entero más cercano.",
+        "El límite estricto permite gastar exactamente L 100."
+      ],
+      "explanation": "n<7; máximo 6. Se gastan L 89; con 7 se alcanzaría L 100, que no está permitido.",
+      "withdrawal": {
+        "prompt": "Sin tabla: máximo entero con costo fijo L 18, L 7 por unidad y gasto estrictamente menor que L 81.",
+        "expr": [
+          "integer_capacity",
+          81,
+          18,
+          7,
+          true
+        ],
+        "feedback": "n<9; máximo 8."
+      },
+      "route": "/m4-f28"
+    },
+    {
+      "family": "F28-tolerancia",
+      "parent_family": "F28",
+      "subskill": "tolerancia",
+      "title": "Tolerancia continua y límites inclusivos",
+      "objective": "mm110-f28",
+      "anchor": {
+        "line": 22,
+        "text": "| F28 Modelación y restricciones | F21/F23/F24; unidades, presupuesto, tolerancia | Tabla de cantidades y límite ajustable | Reparar modelo dimensional, redondeo indebido o límite estricto | Plantear modelo, resolver, filtrar dominio discreto/continuo e interpretar |"
+      },
+      "stimulus": "Una pieza mide x mm; la medida nominal es 42 mm y la desviación admisible es como máximo 3/2 mm.",
+      "prediction": {
+        "prompt": "Predice el intervalo de medidas admisibles.",
+        "expr": [
+          "absolute_inequality",
+          1,
+          -42,
+          "3/2",
+          "<="
+        ]
+      },
+      "organizer": "Tabla de construcción y contraste",
+      "rows": [
+        {
+          "label": "Límite inferior",
+          "expr": [
+            "-",
+            42,
+            "3/2"
+          ]
+        },
+        {
+          "label": "Límite superior",
+          "expr": [
+            "+",
+            42,
+            "3/2"
+          ]
+        },
+        {
+          "label": "Intervalo admisible",
+          "expr": [
+            "absolute_inequality",
+            1,
+            -42,
+            "3/2",
+            "<="
+          ]
+        },
+        {
+          "label": "Desviación de una pieza de 44 mm",
+          "expr": [
+            "abs",
+            [
+              "-",
+              44,
+              42
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "La tolerancia máxima incluye ambos extremos y se expresa en las mismas unidades que la medida.",
+        "Se excluyen los extremos aunque se diga como máximo.",
+        "Se redondean las medidas continuas a enteros."
+      ],
+      "explanation": "El intervalo es [40,5;43,5] mm. Una medida de 44 mm excede la tolerancia.",
+      "withdrawal": {
+        "prompt": "Sin tabla: nominal 28 mm y desviación estrictamente menor que 5/4 mm.",
+        "expr": [
+          "absolute_inequality",
+          1,
+          -28,
+          "5/4",
+          "<"
+        ],
+        "feedback": "Los extremos 107/4 y 117/4 se excluyen."
+      },
+      "route": "/m4-f28",
+      "visual": "interval-rows"
     }
   ]
 }

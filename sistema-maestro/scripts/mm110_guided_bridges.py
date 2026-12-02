@@ -8,7 +8,7 @@ from contextlib import closing
 from mm110_m1_store import Store as SessionStore
 from mm110_interval_checks import Interval,canonical,intersection,complement,parse as parse_interval
 from mm110_f01_oracle import normalize,add,mul
-from mm110_rational_checks import rational_normalize,_remainder,rational_roots
+from mm110_rational_checks import rational_normalize,_remainder,rational_roots,_synthetic
 from mm110_semantic_screen import rational_key
 from mm110_radical_checks import parse as parse_radical,NonReal
 
@@ -24,6 +24,52 @@ def exact(expr,depth=0):
     if type(expr) in (str,int):return Fraction(expr)
     if not isinstance(expr,list) or not expr:raise ValueError("expression")
     op=expr[0]
+    if op=="integer_capacity":
+        if len(expr)!=5 or type(expr[4]) is not bool:raise ValueError("capacity contract")
+        budget,fixed,price=map(Fraction,expr[1:4])
+        if fixed<0 or price<=0 or budget<fixed or (expr[4] and budget==fixed):raise ValueError("no feasible nonnegative capacity")
+        upper=(budget-fixed)/price
+        return Fraction(math.ceil(upper)-1 if expr[4] else math.floor(upper))
+    if op=="absolute_inequality":
+        if len(expr)!=5:raise ValueError("absolute inequality arity")
+        a,b,k=map(Fraction,expr[1:4]);rel=expr[4]
+        if not a or rel not in ("<","<=",">",">="):raise ValueError("absolute inequality")
+        if k<0:return parse_interval("R") if rel.startswith(">") else ()
+        center=-b/a;radius=k/abs(a)
+        if not radius:
+            point=(Interval(center,center,True,True),)
+            return {"<":(),"<=":point,">":complement(point),">=":parse_interval("R")}[rel]
+        closed="=" in rel
+        inside=(Interval(center-radius,center+radius,closed,closed),)
+        if rel.startswith("<"):return inside
+        return complement((Interval(center-radius,center+radius,not closed,not closed),))
+    if op=="rational_sign":
+        if len(expr)!=3:raise ValueError("sign arity")
+        r=rational_normalize(expr[1]);x=Fraction(expr[2])
+        if x in r.excluded:raise ValueError("excluded evaluation")
+        def ev(p):return sum(v*x**i for i,v in p.items())
+        value=ev(r.numerator)/ev(r.denominator)
+        return Fraction((value>0)-(value<0))
+    if op=="rational_inequality":
+        if len(expr)!=3 or expr[2] not in ("<","<=",">",">="):raise ValueError("rational inequality")
+        r=rational_normalize(expr[1]);rel=expr[2]
+        excluded=canonical([Interval(x,x,True,True) for x in r.excluded])
+        if not r.numerator:return complement(excluded) if "=" in rel else ()
+        def multiplicities(p):
+            result={}
+            for root in rational_roots(p):
+                q=p;count=0
+                while max(q,default=0)>0:
+                    nxt,rem=_synthetic(q,root)
+                    if rem:break
+                    q=nxt;count+=1
+                result[root]=count
+            return result
+        n,d=multiplicities(r.numerator),multiplicities(r.denominator)
+        factors=[[str(x),n.get(x,0),d.get(x,0)] for x in sorted(set(n)|set(d))]
+        leading=1 if r.numerator[max(r.numerator)]/r.denominator[max(r.denominator)]>0 else -1
+        signs=exact(["sign_regions",factors,leading,rel],depth+1)
+        return intersection(signs,complement(excluded))
     if op=="linear_solutions":
         if len(expr)!=5:raise ValueError("linear arity")
         a,b,c,d=map(Fraction,expr[1:])
@@ -143,7 +189,10 @@ def exact(expr,depth=0):
         return canonical([Interval(x,x,True,True) for x in roots])
     if op=="affine":
         a,b=map(Fraction,expr[1:3]);rel=expr[3]
-        if not a or rel not in ("<","<=",">",">="):raise ValueError("affine contract")
+        if rel not in ("<","<=",">",">="):raise ValueError("affine contract")
+        if not a:
+            truth={"<":b<0,"<=":b<=0,">":b>0,">=":b>=0}[rel]
+            return parse_interval("R") if truth else ()
         if a<0:rel={"<":">","<=":">=",">":"<",">=":"<="}[rel]
         x=-b/a;closed="=" in rel
         return (Interval(None,x,False,closed),) if rel.startswith("<") else (Interval(x,None,closed,False),)

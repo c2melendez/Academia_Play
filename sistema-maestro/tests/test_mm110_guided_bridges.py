@@ -1025,7 +1025,119 @@ SUPPLEMENT_FIXTURES.update({
   }
 })
 
+SUPPLEMENT_FIXTURES.update({
+  "F22-diferencia-complemento": {
+    "prediction": "[-6,-2]",
+    "rows": [
+      "(-2,3]",
+      "[-6,8)",
+      "[-6,-2]",
+      "(-inf,-6) union (3,inf)"
+    ],
+    "withdrawal": "[-9,-3)"
+  },
+  "F23-degeneradas": {
+    "prediction": "(-inf,inf)",
+    "rows": [
+      "(-inf,inf)",
+      "vacio",
+      "3",
+      "(-inf,3)"
+    ],
+    "withdrawal": "vacio"
+  },
+  "F24-doble": {
+    "prediction": "(-3,5]",
+    "rows": [
+      "(-3,inf)",
+      "(-inf,5]",
+      "(-3,5]",
+      "vacio"
+    ],
+    "withdrawal": "[-5,3)"
+  },
+  "F25-multiplicidades": {
+    "prediction": "(-inf,-4) union (-4,6)",
+    "rows": [
+      "1",
+      "1",
+      "-1",
+      "(-inf,-4) union (-4,6)",
+      "(-inf,6]"
+    ],
+    "withdrawal": "(-inf,8]"
+  },
+  "F26-diferencia-racional": {
+    "prediction": "[-4,-4] union [7,7]",
+    "rows": [
+      "[-4,-4] union [7,7]",
+      "2",
+      "19",
+      "[-19/2,-19/2]",
+      "[-19/2,-4) union (7,inf)"
+    ],
+    "withdrawal": "(-17,-6) union (5,inf)"
+  },
+  "F26-hueco-identidad": {
+    "prediction": "(-inf,9) union (9,inf)",
+    "rows": [
+      "[9,9]",
+      "0",
+      "(-inf,9) union (9,inf)",
+      "vacio"
+    ],
+    "withdrawal": "(-inf,-7) union (-7,inf)"
+  },
+  "F27-umbrales": {
+    "prediction": "(-inf,inf)",
+    "rows": [
+      "[5,5]",
+      "vacio",
+      "(-inf,inf)",
+      "(-inf,2] union [8,inf)"
+    ],
+    "withdrawal": "(-inf,-4) union (-4,inf)"
+  },
+  "F28-presupuesto-estricto": {
+    "prediction": "6",
+    "rows": [
+      "77",
+      "7",
+      "6",
+      "89",
+      "100"
+    ],
+    "withdrawal": "8"
+  },
+  "F28-tolerancia": {
+    "prediction": "[81/2,87/2]",
+    "rows": [
+      "81/2",
+      "87/2",
+      "[81/2,87/2]",
+      "2"
+    ],
+    "withdrawal": "(107/4,117/4)"
+  }
+})
+
 class GuidedBridges(unittest.TestCase):
+    def test_inequality_supplement_mutants(self):
+        self.assertTrue(check("R",["affine",0,1,">"]))
+        self.assertTrue(check("vacio",["affine",0,0,"<"]))
+        self.assertTrue(check("(-inf,4) union (4,inf)",["rational_inequality","(x-4)/(x-4)-1",">="]))
+        self.assertFalse(check("R",["rational_inequality","(x-4)/(x-4)-1",">="]))
+        self.assertTrue(check("vacio",["rational_inequality","(x-4)/(x-4)-1",">"]))
+        self.assertTrue(check("(-inf,0) union (0,3)",["rational_inequality","-x^2*(x-3)",">"]))
+        self.assertTrue(check("(-inf,3]",["rational_inequality","-x^2*(x-3)",">="]))
+        self.assertTrue(check("(-inf,2) union (2,inf)",["absolute_inequality",1,-2,0,">"]))
+        self.assertTrue(check("[2,2]",["absolute_inequality",1,-2,0,"<="]))
+        self.assertTrue(check("R",["absolute_inequality",1,-2,-1,">"]))
+        self.assertTrue(check("vacio",["absolute_inequality",1,-2,-1,"<="]))
+        self.assertEqual(6,exact(["integer_capacity",100,23,11,True]))
+        self.assertEqual(7,exact(["integer_capacity",100,23,11,False]))
+        with self.assertRaises(ValueError):exact(["rational_sign","(x-4)/(x-4)",4])
+
     def test_equation_supplement_mutants(self):
         self.assertTrue(check("R",["linear_solutions",2,3,2,3]))
         self.assertTrue(check("vacio",["linear_solutions",2,3,2,4]))
@@ -1051,7 +1163,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(27,len(SUPPLEMENTS))
+        self.assertEqual(36,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])

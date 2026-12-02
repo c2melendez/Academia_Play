@@ -198,6 +198,12 @@ function drawAlgebra(v,host){
   function axis(y){line(22,y,378,y);txt(10,y+4,"−∞",10,"start");txt(390,y+4,"+∞",10,"end");line(X(0),y-5,X(0),y+5);txt(X(0),y+17,"0",10)}
   function dot(x,y,closed,color="#174c7c",label="",role="point"){if(!Number.isFinite(x)||Math.abs(x)>extent)return;svg.append(el("circle",{cx:X(x),cy:y,r:5,fill:closed?color:"white",stroke:color,"stroke-width":2,"data-mark":role}));if(label)txt(X(x),y-11,label,11)}
   function segment(p,y,color){const l=Number.isFinite(p.lo)?X(p.lo):22,h=Number.isFinite(p.hi)?X(p.hi):378;if(!Number.isFinite(l)||!Number.isFinite(h)||l<22||h>378||l>h)return;line(l,y,h,y,color,5);dot(p.lo,y,p.lc,color,"","interval-end");dot(p.hi,y,p.hc,color,"","interval-end")}
+  if(v.visual==="interval-rows"){
+    const ids=v.row_kinds.map((k,i)=>k==="interval"?i:-1).filter(i=>i>=0);
+    if(!ids.length)return;
+    ids.forEach((id,i)=>{const y=36+i*(ids.length>1?190/(ids.length-1):0);txt(20,y-15,v.rows[id],11,"start");axis(y);ranges[id].forEach(p=>segment(p,y,"#17613b"));if(a[id].trim().toLowerCase()==="vacio"||a[id].trim()==="∅")txt(200,y-2,"∅",13)});
+    return;
+  }
   if(v.visual==="intervals"){
     const entries=v.family==="F22"?[[{lo:num(a[0]),hi:num(a[1]),lc:true,hc:false}],[{lo:num(a[2]),hi:num(a[3]),lc:false,hc:true}],ranges[4]]:v.family==="F24"?ranges:[ranges[3]];
     entries.forEach((ps,i)=>{const y=55+i*75;txt(20,y-19,entries.length===3?["Primera","Segunda","Combinación"][i]:"Solución que propusiste",12,"start");axis(y);ps.filter(p=>!Number.isNaN(p.lo)&&!Number.isNaN(p.hi)).forEach(p=>segment(p,y,["#315c99","#9d3d22","#17613b"][i]))});return;
