@@ -38,7 +38,7 @@ def cancelled_observation(pr, run, head):
     need(pr.get("head",{}).get("repo",{}).get("full_name")==REPO and pr.get("base",{}).get("repo",{}).get("full_name")==REPO,
          "cancelled run repository provenance mismatch")
     attempt=run.get("run_attempt")
-    need(pr.get("head",{}).get("sha")==head,"cancelled run head mismatch")
+    need(pr.get("head",{}).get("sha")==head and run.get("head_sha")==head,"cancelled run head mismatch")
     need(SHA.fullmatch(head) and type(run.get("id")) is int and run["id"]>0
          and type(attempt) is int and attempt>=1,"invalid cancelled S19 identity")
     return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
