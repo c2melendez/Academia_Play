@@ -60,6 +60,55 @@ class RecoveryTests(unittest.TestCase):
         p["partitions"]["parsing-01"].pop()
         with self.assertRaises(ValueError):verify_dynamic_preflight(p,raw)
 
+    def test_exact_successor_preflight_all_groups_and_slow_limit(self):
+        p,raw=self.dynamic_fixture()
+        _,legacy=verify_dynamic_preflight(p,raw)
+        ids=set.union(*legacy.values())
+        ids.update("app.services.solve_service.x__hyperbolic__mutmut_"+str(i) for i in range(1,202))
+        ids.update("app.services.parsing.x_parse__mutmut_"+str(i) for i in range(1,402))
+        from s19_recovery import owner
+        plan={}
+        for group in PATTERNS:
+            names=sorted(k for k in ids if owner(k)==group)
+            limit=200 if group=="solve-h" else 400
+            for i in range(0,len(names),limit):
+                plan[f"{group}-{i//limit+1:02d}"]=names[i:i+limit]
+        p.update(total=len(ids),inventory_sha256=digest_ids(ids),partitions=plan)
+        raw="\n".join(f"{k}: "+("killed" if k==p["witness"] else "not checked") for k in sorted(ids))
+        universe,parts=verify_dynamic_preflight(p,raw)
+        self.assertEqual(set(universe),ids)
+        self.assertEqual(len(parts["parsing-01"]),400)
+        self.assertEqual(len(parts["parsing-02"]),1)
+        self.assertEqual(len(parts["solve-h-01"]),200)
+        self.assertEqual(len(parts["solve-h-02"]),1)
+        from copy import deepcopy
+        for alter in (lambda x:x["partitions"]["solve-h-01"].append(x["partitions"]["solve-h-02"][0]),
+                      lambda x:x["partitions"]["solve-h-02"].clear(),
+                      lambda x:x["partitions"]["solve-h-01"].reverse(),
+                      lambda x:x["partitions"].update({"solve-h":list(PATTERNS["solve-h"])})):
+            damaged=deepcopy(p);alter(damaged)
+            with self.subTest(alter=alter),self.assertRaises(ValueError):
+                verify_dynamic_preflight(damaged,raw)
+
+    def test_explicit_successor_without_run_is_unknown_not_historical_pass(self):
+        repo="c2melendez/precision-lab-plus"; head="a"*40
+        calls=[]
+        def get(repository,path):
+            self.assertEqual(repository,repo)
+            calls.append(path)
+            if path=="pulls/65":
+                return {"state":"open","head":{"sha":head,"repo":{"full_name":repo}},
+                        "base":{"repo":{"full_name":repo}}}
+            if path.startswith("actions/runs?"):
+                return {"total_count":0,"workflow_runs":[]}
+            self.fail("unexpected API path: "+path)
+        r=get_observation(get,lambda *a:self.fail("no artifacts"),pr_number=65)
+        self.assertEqual(r["pr"],65)
+        self.assertEqual(r["status"],"UNKNOWN")
+        self.assertIsNone(r["verified_completed_mutants"])
+        self.assertFalse(r["historical_reuse_authorized"])
+        self.assertEqual(calls.count("pulls/65"),2)
+
     def test_dynamic_aggregate_never_accepts_and_rejects_missing_ids(self):
         p,raw=self.dynamic_fixture()
         universe,parts=verify_dynamic_preflight(p,raw)
