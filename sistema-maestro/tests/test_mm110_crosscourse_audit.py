@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1263,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1264,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(80,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(81,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -1197,3 +1197,131 @@ class ExactStimulusAudit(unittest.TestCase):
         print("MM110_P07_M6_GRAPH_REVIEW",json.dumps({"compared":compared,"outside_graph_scope":outside,
             "guided_or_assisted_candidates":assisted,"cross_role_candidates":cross_role,
             "replacements":pairs,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
+
+    def test_p07_m6_non_graph_model_review(self):
+        """Complement the 61 complete affine graphs with exact non-graph keys.
+        A shared model, restriction, or transformation component is a review
+        candidate, not mathematical task equivalence or academic acceptance.
+        """
+        from fractions import Fraction as Q
+        from tempfile import TemporaryDirectory
+        from mm110_interval_checks import parse
+        from mm110_m6_store import Store
+        from mm110_m6_assess import assess
+        from mm110_m6_cumulative import Cumulative
+        graph_ops={"relation_graph","construct_transform","preimage","projection","graph_read","rate",
+            "variation","extrema","local_extremum","variation_segments","piecewise","discrete_piecewise",
+            "construct_piecewise"}
+        names={"x":"identidad","2":"constante_no_nula","0":"cero","abs(x)":"valor_absoluto",
+            "x^2":"cuadratica","x^3":"cubica","sqrt(x)":"raiz","1/x":"reciproca"}
+        def numbers(s):return tuple(map(Q,s.split(",")))
+        def polynomial(s):
+            c=list(numbers(s))
+            while len(c)>1 and not c[-1]:c.pop()
+            return ("polynomial-model",tuple(c))
+        def relation(d,rows):
+            return ("finite-relation",frozenset(d),frozenset(tuple(x) for x in rows))
+        def radical(a,b,c):return ("radical-quotient",Q(a),Q(b),Q(c))
+        def generator(name,ds="R"):return ("generator",names.get(name,name),parse(ds))
+        def point_horizontal(b,h,u):return ("point-horizontal",Q(b),Q(h),Q(u))
+        def set_horizontal(b,h,ds):return ("set-horizontal",Q(b),Q(h),parse(ds))
+        def set_vertical(a,k,rs):return ("set-vertical",Q(a),Q(k),parse(rs))
+        def keys(i):
+            op,s=i["operation"],i["stimulus"]
+            if op=="relation":
+                d,rows=s.split("|")
+                return [relation(numbers(d),[numbers(x) for x in rows.split(";")])]
+            if op=="vertical":
+                x,y,z=numbers(s);return [("vertical",x,frozenset((y,z)))]
+            if op in ("evaluate","shift_evaluate"):return [polynomial(s.split("|")[0])]
+            if op in ("restricted_domain","discrete_domain"):return [radical(*s.split("|")[:3])]
+            if op=="hole_domain":
+                x,ds=s.split("|");return [("hole-restriction",Q(x),parse(ds))]
+            if op in ("generator","generator_match","generator_restricted"):
+                parts=s.split("#");return [generator(*parts)]
+            if op=="transform_point":
+                a,b,h,k,u,v=numbers(s)
+                return [("point-transform",a,b,h,k,u,v),point_horizontal(b,h,u)]
+            if op=="transform_sets":
+                coeff,ds,rs=s.split("#");a,b,h,k=numbers(coeff)
+                return [set_horizontal(b,h,ds),set_vertical(a,k,rs)]
+            return []
+        exposed=defaultdict(set)
+        def add(k,source):exposed[k].add(source)
+        for d,rows,source in [
+            ([-2,0,2,4],[[-2,3],[0,3],[2,1],[2,-1]],"F36:base"),
+            ([1,2,3],[[1,0],[2,0],[3,0],[3,4]],"F36:withdrawal"),
+            ([1,2,3],[[1,7],[2,7],[3,7]],"F36-unicidad:A"),
+            ([1,2,3],[[1,7],[2,7],[2,9]],"F36-unicidad:B"),
+            ([-1,0,1],[[-1,2],[0,4],[1,2],[1,2]],"F36-unicidad:withdrawal"),
+            ([-2,4],[[-2,7],[4,7]],"probe-f36-unicidad-declarada-1"),
+            ([1,3],[[1,2],[1,5],[3,2]],"probe-f36-unicidad-declarada-2")
+        ]:add(relation(d,rows),source)
+        for coeff,source in [
+            ("0,-2,1","F37:base"),("-3,0,2","F37:withdrawal"),
+            ("-8,0,2","F37-preimagen"),("-6,0,3","F37-preimagen:withdrawal"),
+            ("0,3,1","probe-f37-foundation-1"),("0,-1,2","probe-f37-foundation-2"),
+            ("25,10,1","probe-f37-preimagen-completa-1"),("3,-4","probe-f37-preimagen-completa-2")
+        ]:add(polynomial(coeff),source)
+        for a,b,c,source in [
+            (1,3,2,"F38:base"),(-1,5,-1,"F38:withdrawal"),
+            (3,12,6,"probe-f38-restricciones-conjuntas-1"),
+            (-2,14,-5,"probe-f38-restricciones-conjuntas-2")
+        ]:add(radical(a,b,c),source)
+        # Pure radicals / reciprocal radicals are not quotient models.
+        # A shared boundary alone is not an identical complete restriction.
+        for name,ds,source in [
+            ("abs(x)","R","F41:base"),("x^3","R","F41:withdrawal"),
+            ("sqrt(x)","R","F41-generatrices:A"),("1/x","R","F41-generatrices:B"),
+            ("x^2","R","F41-generatrices:C"),("x^3","R","F41-generatrices:D"),
+            ("1/x","R","F41-generatrices:withdrawal"),("x^3","R","probe-f41-function-parity-2"),
+            ("sqrt(x)","[-4,6]","probe-f41-generatrices-dominio-3"),
+            ("1/x","[-3,5)","probe-f41-generatrices-dominio-4")
+        ]:add(generator(name,ds),source)
+        for b,h,u,source in [
+            (2,1,-4,"F42:base:P"),(2,1,2,"F42:base:Q"),(3,-2,6,"F42:withdrawal"),
+            (4,3,8,"probe-f42-foundation-1"),(3,-4,-6,"probe-f42-foundation-2")
+        ]:add(point_horizontal(b,h,u),source)
+        add(set_horizontal(-2,1,"[-4,2)"),"F42-escala-reflexion")
+        add(set_vertical(-3,4,"(-1,5]"),"F42-escala-reflexion")
+        add(set_horizontal(-4,-2,"[-8,4)"),"F42-escala-reflexion:withdrawal")
+        add(set_vertical(-2,7,"[-3,5)"),"probe-f42-transformacion-rango-1")
+        add(set_vertical(3,-8,"(1,6]"),"probe-f42-transformacion-rango-2")
+        self.assertEqual(polynomial("1,2,0"),polynomial("1,2"))
+        self.assertNotEqual(generator("x^2","[-2,2]"),generator("x^2","[-2,2)"))
+        self.assertNotEqual(radical(3,6,2),radical(3,6,-2))
+        active=defaultdict(list);by_id={};compared=Counter();uncovered=[]
+        for f,pool in M6.items():
+            for i in pool:
+                by_id[i["id"]]=i
+                if i.get("retired_from_new_attempts") or i["operation"] in graph_ops:continue
+                kk=keys(i)
+                if not kk:uncovered.append(i["id"]);continue
+                compared[f]+=1
+                for k in kk:
+                    active[k].append(i)
+                    if i["stage"] in ("A","B"):exposed[k].add(i["id"])
+        self.assertFalse(uncovered,uncovered)
+        self.assertEqual(63,sum(compared.values()))
+        old,new="m6-f38-c2-6","m6-f38-c2-7"
+        self.assertEqual(keys(by_id[old]),keys(by_id["m6-f38-c2-4"]))
+        nk=keys(by_id[new])[0]
+        self.assertNotIn(nk,exposed)
+        self.assertEqual({new},{i["id"] for i in active[nk]})
+        with TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"non-graph.sqlite","F38")
+            ids={i["id"] for i in store.bank}
+            self.assertNotIn(old,ids);self.assertIn(new,ids)
+            self.assertIn(old,Cumulative.index)
+            self.assertNotIn(old,{i["id"] for i in Cumulative.pools["F38"]})
+            for ident in (old,new):
+                i=store.index[ident];p,z=i["expected"]
+                self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"],ident)
+        assisted=[{"id":i["id"],"sources":sorted(exposed[k])} for k,rows in active.items()
+                  if k in exposed for i in rows if i["stage"] not in ("A","B")]
+        cross_role=[sorted({i["id"] for i in rows}) for rows in active.values()
+                    if any(i["stage"]=="E" for i in rows) and any(i["stage"]!="E" for i in rows)]
+        print("MM110_P07_M6_NON_GRAPH_REVIEW",json.dumps({"compared":compared,"uncovered":uncovered,
+            "guided_or_assisted_candidates":assisted,"cross_role_candidates":cross_role,
+            "references":len({source for sources in exposed.values() for source in sources if not source.startswith("m6-")}),
+            "replacements":[[old,new]],"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)

@@ -94,7 +94,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),137)
+        self.assertEqual(len(ALL_INDEX),138)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -163,3 +163,9 @@ class FunctionOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,z=z):
                 self.assertEqual(want,verify(op,stim,p,z).status)
                 self.assertEqual(want,verify_isolated("function",op,stim,p,z).status)
+
+    def test_p07_discrete_domain_model_independence(self):
+        for z,want in [("-2,0,5","VERIFIED"),("-2,0,2,5","REJECTED"),("0,5","REJECTED")]:
+            with self.subTest(z=z):
+                self.assertEqual(want,verify("discrete_domain","3|6|2|-3,-2,0,2,5","-2,0,2,5",z).status)
+                self.assertEqual(want,verify_isolated("function","discrete_domain","3|6|2|-3,-2,0,2,5","-2,0,2,5",z).status)

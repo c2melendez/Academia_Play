@@ -966,7 +966,29 @@
         "-2,0,2",
         "-2,2"
       ],
-      "feedback": "Filtra las entradas del conjunto declarado; conserva las restricciones del radical y denominador."
+      "feedback": "Filtra las entradas del conjunto declarado; conserva las restricciones del radical y denominador.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m6-f38-c2-7",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "discrete_domain",
+      "stimulus": "3|6|2|-3,-2,0,2,5",
+      "expression": "sqrt(3x+6)/(x−2), con x∈{−3,−2,0,2,5}.",
+      "prompt": "Escribe las entradas admisibles por el radical, luego el dominio final; usa listas separadas por comas o vacio.",
+      "choices": [
+        "Filtra las entradas del conjunto declarado; conserva las restricciones del radical y denominador.",
+        "El dominio discreto se convierte en un intervalo continuo.",
+        "El denominador puede valer cero si el radical también vale cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2,0,2,5",
+        "-2,0,5"
+      ],
+      "feedback": "El radical exige x≥−2. De las cuatro entradas que lo satisfacen, se elimina x=2 por el denominador."
     },
     {
       "id": "m6-f39-a-1",

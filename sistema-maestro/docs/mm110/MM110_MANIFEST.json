@@ -12097,6 +12097,13 @@
           "representation": "TABULAR",
           "role": "PRACTICE",
           "item_id": "m6-f38-c2-6"
+        },
+        {
+          "variant_id": "m6-f38-c2-7-variant",
+          "family": "discreto",
+          "representation": "TABULAR",
+          "role": "PRACTICE",
+          "item_id": "m6-f38-c2-7"
         }
       ],
       "mode_item_ids": {
@@ -12112,7 +12119,8 @@
           "m6-f38-t-1",
           "m6-f38-t-2",
           "m6-f38-c2-5",
-          "m6-f38-c2-6"
+          "m6-f38-c2-6",
+          "m6-f38-c2-7"
         ],
         "practice_tutor": [
           "m6-f38-a-1",
