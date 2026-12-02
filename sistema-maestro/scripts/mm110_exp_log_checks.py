@@ -73,26 +73,70 @@ def ln_bounds(a):
     while a>=2:a/=2;k+=1
     lo,hi=_ln_series(a);l2,h2=_ln_series(Q(2))
     return lo+min(k*l2,k*h2),hi+max(k*l2,k*h2)
-def rounded_log(a,y,digits,z):
-    # Exact rational interval arithmetic; ties to even, never float tolerance.
+def rounded_interval(lo,hi,digits,z):
     import re
     if digits not in ("2","3","4"):raise Invalid("decimal places")
     n=int(digits)
     if not re.fullmatch(r"-?[0-9]+[.,][0-9]{"+str(n)+r"}",z):raise Invalid("rounded decimal format")
-    if y<=0:raise Invalid("positive log argument")
-    if a=="e":lo,hi=ln_bounds(y)
-    else:
-        if max(a.numerator.bit_length(),a.denominator.bit_length(),y.numerator.bit_length(),y.denominator.bit_length())>32:raise Budget("rounded log size")
-        l,h=ln_bounds(y);d,e=ln_bounds(a)
-        if d<=0<=e:raise Budget("log denominator interval")
-        corners=(l/d,l/e,h/d,h/e);lo,hi=min(corners),max(corners)
-        # Recognize exact rational powers before resolving an exact half tie.
-        exact=ratio(logs(y),logs(a))
-        if exact is not None:lo=hi=exact
     scale10=10**n
     lower,upper=round(lo*scale10),round(hi*scale10)
     if lower!=upper:raise Budget("rounding unresolved")
     return Q(z.replace(",","."))==Q(lower,scale10)
+def log_bounds(a,y):
+    if y<=0:raise Invalid("positive log argument")
+    if a=="e":return ln_bounds(y)
+    l,h=ln_bounds(y);d,e=ln_bounds(a)
+    if d<=0<=e:raise Budget("log denominator interval")
+    exact=ratio(logs(y),logs(a))
+    if exact is not None:return exact,exact
+    corners=(l/d,l/e,h/d,h/e)
+    return min(corners),max(corners)
+def rounded_log(a,y,digits,z):
+    return rounded_interval(*log_bounds(a,y),digits,z)
+def exp_bounds(x):
+    # Taylor positive series on [0,1], then exact interval squaring.
+    if abs(x)>16:raise Budget("rounded exponential range")
+    # Cap denominator growth before series arithmetic.
+    scale2=2**48
+    low=Q(x*scale2//1,scale2)
+    high=low if low==x else low+Q(1,scale2)
+    def positive(t):
+        k=0
+        while t>1:t/=2;k+=1
+        total=term=Q(1)
+        for n in range(1,25):
+            term=term*t/n;total+=term
+        tail=term*t/25
+        lo,hi=total,total+tail/(1-t/26)
+        for _ in range(k):
+            lo,hi=lo*lo,hi*hi
+        return lo,hi
+    def point(t):
+        if t>=0:return positive(t)
+        lo,hi=positive(-t)
+        return 1/hi,1/lo
+    return point(low)[0],point(high)[1]
+def power_bounds(a,r):
+    if r==0:return Q(1),Q(1)
+    if a!="e" and r.denominator==1:
+        v=power(a,int(r));return v,v
+    if a=="e":lo=hi=r
+    else:
+        l,h=ln_bounds(a);lo,hi=sorted((r*l,r*h))
+    return exp_bounds(lo)[0],exp_bounds(hi)[1]
+def rounded_recovery(A,b,T,d,y,digits,z):
+    if A<=0 or b<=0 or T<=0:raise Budget("valid model")
+    if y<=0:return z=="fuera"
+    if b==1:return z==("todo" if y==A and d else "fuera")
+    lo,hi=log_bounds(b,y/A);lo*=T;hi*=T
+    if lo==hi:
+        if not includes(d,lo):return z=="fuera"
+    else:
+        enclosed=(Interval(lo,hi,True,True),)
+        overlap=intersection(d,enclosed)
+        if not overlap:return z=="fuera"
+        if overlap!=enclosed:raise Budget("recovery domain unresolved")
+    return rounded_interval(lo,hi,digits,z)
 def increasing(a):return a=="e" or a>1
 def pos_domain(p):
     if not p:return ()
@@ -159,6 +203,12 @@ def verify(op,stim,step,sol):
             dom,rg=p.split("|");direction,asym,anchor=z.split("|")
             target=(Interval(k,None),) if A>0 else (Interval(None,k),)
             return verdict(parse(dom)==R and parse(rg)==target and direction==("crece" if (A>0)==increasing(a) else "decrece") and q(asym)==k and q(anchor)==A+k)
+        if op=="exp_rounded":
+            a,params,digits=stim.split("|");a=base(a);A,h,k,x=vec(params,4)
+            if q(p)!=x-h:return verdict(False)
+            lo,hi=power_bounds(a,x-h)
+            lo,hi=sorted((A*lo+k,A*hi+k))
+            return verdict(rounded_interval(lo,hi,digits,z))
         if op=="exp_eval":
             a,params=stim.split("|");a=base(a);A,h,k,x=vec(params,4)
             if a=="e":
@@ -249,6 +299,12 @@ def verify(op,stim,step,sol):
             if A<=0 or b<=0 or T<=0:raise Budget("valid model")
             model,dom,ux,uy=p.split("|")
             return verdict(vec(model,3)==(A,b,T) and parse(dom)==d and ux+","+uy==units and (radical(z)==radical(str(A)+"*"+valpow(b,t/T)) if includes(d,t) else z=="fuera"))
+        if op=="recover_rounded":
+            params,ds,y,units,digits=stim.split("|");A,b,T=vec(params,3);d=parse(ds);y=q(y)
+            model,dom,ux,uy=p.split("|")
+            if vec(model,3)!=(A,b,T) or parse(dom)!=d or ux+","+uy!=units:return verdict(False)
+            if digits not in ("2","3","4"):raise Invalid("decimal places")
+            return verdict(rounded_recovery(A,b,T,d,y,digits,z))
         if op=="recover":
             params,ds,y,units=stim.split("|");A,b,T=vec(params,3);d=parse(ds);y=q(y)
             if A<=0 or b<=0 or T<=0:raise Budget("valid model")
