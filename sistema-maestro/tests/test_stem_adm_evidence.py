@@ -353,6 +353,33 @@ class AdmEvidenceTest(unittest.TestCase):
         self.assertIsNone(project(SIM,SHA,payload(SIM),{})["macro"]["candidate_capacity"])
 
 
+
+    def test_native_published_admission_reconciles_hashes_and_preserves_legacy_scope(self):
+        d=self.sim_macro_fixture();q=d["phuma-certification-continuity.json"]
+        original=len(q["entries"]);i="native-fixture";reviewed="e"*64;live="f"*64
+        rubric={k:{"status":"ASSESSED_SUFFICIENT","score":3,"reason":"fixture reviewed","evidence":[{"source":"fixture"}]} for k in "ABCDEFGH"}
+        rubric["B"]["oracle_status"]="VERIFIED"
+        q["published_native_admissions"]={"authority":"NATIVE_PUBLISHED_SEMANTIC_ADMISSION","inventory":original+1,"activated":1,"semantic_pass":1,"records":[{"id":i,"content_hash":live,"reviewed_content_hash":reviewed,"criteria_revision":"7.10","criteria":rubric,"oracle_status":"VERIFIED","semantic_status":"PASS_SEMANTIC","teacher_status":"PENDING","empirical_status":"NOT_RUN","publication":{"checkout":"2"*40,"run":12,"job":23,"deploy":"dep-fixture"}}]}
+        q["macro"].update(active_inventory=original+1,published_semantic_pass=1,published_pending_admission=0)
+        d["adm-r146-live-projection.json"]={"authority":"REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS","source_inventory":original,"live_inventory":original+1,"new_pass":0,"ids":[{"id":i,"reviewed_content_hash":reviewed,"live_content_hash":live}]}
+        result=project(SIM,SHA,d,{})
+        self.assertEqual(result["macro"]["inventory_observed"],original+1)
+        self.assertEqual(result["macro"]["certified_in_observed_inventory"],1)
+        self.assertEqual(result["macro"]["review_in_observed_inventory"],original)
+        self.assertEqual(result["accepted_ids"],[]) # do not forge bilateral identity or comparable pace
+        self.assertEqual(result["macro"]["native_published"]["records"][0]["id"],i)
+        for mutation in ("hash","B","duplicate","missing"):
+            import copy
+            changed=copy.deepcopy(d)
+            p=changed["phuma-certification-continuity.json"]["published_native_admissions"]
+            if mutation=="hash":p["records"][0]["content_hash"]="0"*64
+            if mutation=="B":p["records"][0]["criteria"]["B"]["oracle_status"]="INCONCLUSIVE"
+            if mutation=="duplicate":p["records"].append(p["records"][0])
+            if mutation=="missing":del changed["adm-r146-live-projection.json"]
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):project(SIM,SHA,changed,{})
+        raw=archive(d);digest="sha256:"+hashlib.sha256(raw).hexdigest()
+        self.assertIn("adm-r146-live-projection.json",read_archive(raw,digest,["phuma-certification-continuity.json"]))
+
     def test_ci_stage_profile_measures_only_producer_job_not_active_time(self):
         job={"id":20,"name":"validate","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:05:00Z",
              "steps":[{"number":1,"name":"compile","started_at":"2026-12-01T01:00:10Z","completed_at":"2026-12-01T01:01:00Z","conclusion":"success"},
