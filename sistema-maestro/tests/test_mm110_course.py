@@ -33,6 +33,71 @@ class CourseTests(unittest.TestCase):
         except HTTPError as exc:
             self.assertEqual(exc.code,expected)
             return json.loads(exc.read())
+    def test_cumulative_security_all_shared_modules(self):
+        # Real routes and native grading establish the owner's eligibility.
+        # The foreign learner has a separate opaque HTTP session and SQLite ledger.
+        from test_mm110_m3_cumulative import complete as complete3, values as values3
+        from test_mm110_m4_cumulative import complete as complete4, values as values4
+        from test_mm110_m5_oracle import values as values5
+        from test_mm110_m6_route import values as values6
+        from test_mm110_m7_route import values as values7
+        from test_mm110_m8_route import values as values8
+        from test_mm110_m9_route import values as values9
+        course=self.server.course
+        secret={"expected","feedback","correct_reason","stimulus","reviews","score","verified_correct"}
+        def clean(obj):
+            if isinstance(obj,dict):
+                self.assertFalse(secret & set(obj),obj.keys())
+                for v in obj.values():clean(v)
+            elif isinstance(obj,list):
+                for v in obj:clean(v)
+        for n,get_values in enumerate((values3,values4,values5,values6,values7,values8,values9),3):
+            with self.subTest(module=n):
+                owner_jar=CookieJar();foreign_jar=CookieJar()
+                owner=build_opener(HTTPCookieProcessor(owner_jar))
+                foreign=build_opener(HTTPCookieProcessor(foreign_jar))
+                self.req("/api/mm110/session",{},201,owner)
+                self.req("/api/mm110/session",{},201,foreign)
+                u=course.m2.learner_for_token(next(c.value for c in owner_jar if c.name=="mm110"))
+                v=course.m2.learner_for_token(next(c.value for c in foreign_jar if c.name=="mm110"))
+                self.assertNotEqual(u,v)
+                stores=getattr(course,f"m{n}_stores")
+                exam=getattr(course,f"m{n}_exam")
+                if n==3:complete3(stores,u)
+                elif n==4:complete4(stores,u)
+                else:
+                    for store in stores.values():
+                        for _ in range(5):
+                            a=store.start(u);p,z,k=get_values(a)
+                            self.assertTrue(store.submit(u,a["attempt_id"],z,k,p)["accepted"])
+                initial=exam.start(u)
+                prefix=f"/api/m{n}-exam"
+                self.assertEqual(initial,self.req(prefix+"/active",opener=owner))
+                clean(initial)
+                self.assertIsNone(self.req(prefix+"/active",opener=foreign))
+                a=initial["current"];p,z,k=get_values(a)
+                payload={"exam_id":initial["exam_id"],"attempt_id":a["attempt_id"],"step":p,"solution":z,"reason":k}
+                # Exercise the real store as well as the HTTP prerequisite barrier.
+                with self.assertRaises((KeyError,ValueError)):
+                    exam.submit(v,initial["exam_id"],a["attempt_id"],p,z,k)
+                with self.assertRaises((KeyError,ValueError)):
+                    exam.finish(v,initial["exam_id"])
+                self.req(prefix+"/submit",payload,403,foreign)
+                self.req(prefix+"/finish",{"exam_id":initial["exam_id"]},403,foreign)
+                self.req(prefix+"/finish",{"exam_id":initial["exam_id"]},400,owner)
+                self.assertEqual(initial,exam.active(u))
+                self.assertIsNone(exam.active(v))
+                # No oracle result is exposed even for a valid owner submission.
+                result=self.req(prefix+"/submit",payload,opener=owner)
+                self.assertEqual("RECORDED",result["status"])
+                self.assertEqual(1,result["exam"]["recorded"])
+                clean(result)
+                self.assertEqual(result,self.req(prefix+"/submit",payload,opener=owner))
+                conflict={**payload,"solution":"conflicting"}
+                self.req(prefix+"/submit",conflict,400,owner)
+                self.assertEqual(result["exam"],exam.active(u))
+                self.assertIsNone(exam.active(v))
+
     def test_strict_transport_and_unambiguous_session(self):
         from http.client import HTTPConnection
         self.req("/api/mm110/session",{},201)
