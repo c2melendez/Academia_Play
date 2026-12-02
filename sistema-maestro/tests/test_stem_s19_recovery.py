@@ -45,7 +45,7 @@ class RecoveryTests(unittest.TestCase):
             with self.subTest(alter=alter),self.assertRaises(ValueError):residual_plan(p,r)
 
     def test_cancelled_run_is_review_not_unknown_or_pass(self):
-        pr={"head":{"sha":"a"*40}}
+        pr={"head":{"sha":"a"*40,"repo":{"full_name":"c2melendez/precision-lab-plus"}},"base":{"repo":{"full_name":"c2melendez/precision-lab-plus"}}}
         run={"id":77,"status":"completed","conclusion":"cancelled","run_attempt":1}
         result=cancelled_observation(pr,run,"a"*40)
         self.assertEqual(result["status"],"REVIEW_REQUIRED")
@@ -54,6 +54,8 @@ class RecoveryTests(unittest.TestCase):
         self.assertIn("no hay recibo final",result["limits"])
         with self.assertRaises(ValueError):
             cancelled_observation(pr,{**run,"id":0},"a"*40)
+        with self.assertRaises(ValueError):
+            cancelled_observation({**pr,"base":{"repo":{"full_name":"other/repo"}}},run,"a"*40)
 
     def test_get_observation_short_circuits_cancelled_run_without_artifacts(self):
         head="a"*40
