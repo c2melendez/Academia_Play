@@ -103,6 +103,21 @@ def verify(op,stim,step,sol):
             else:kind="ninguna"
             rat,diff=p.split("|");k,v=z.split("|")
             return verdict((q(rat)==b/a if a else rat=="fuera") and q(diff)==b-a and k==kind and (v=="fuera" if kind=="ninguna" else q(v)==(d*b/a if geo else d+b-a)))
+        if op=="construct_exp":
+            k,y0,y1=vec(stim,3);A=y0-k
+            if not A:raise Budget("nonconstant exponential")
+            a=(y1-k)/A
+            if a<=0 or a==1:raise Budget("invalid construction stimulus")
+            claimed_a,claimed_A,claimed_k=vec(z,3)
+            ds,rs=p.split("|");target=(Interval(k,None),) if A>0 else (Interval(None,k),)
+            return verdict(parse(ds)==R and parse(rs)==target and (claimed_a,claimed_A,claimed_k)==(a,A,k))
+        if op=="construct_log":
+            bs,landmarks=stim.split("|");a=base(bs);h,B,y1,ya=vec(landmarks,4)
+            if B not in (-1,1) or y1==ya or a=="e":raise Budget("bounded canonical log construction")
+            A=ya-y1;k=y1
+            ca,cA,cB,ch,ck=vec(z,5)
+            ds,rs=p.split("|");target=(Interval(h,None),) if B>0 else (Interval(None,h),)
+            return verdict(parse(ds)==target and parse(rs)==R and (ca,cA,cB,ch,ck)==(a,A,B,h,k))
         if op=="exp_graph":
             a,params=stim.split("|");a=base(a);A,h,k=vec(params,3)
             if not A:raise Budget("nonconstant")

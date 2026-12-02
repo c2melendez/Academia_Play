@@ -7,6 +7,47 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m8_route import values
 class M8Browser(unittest.TestCase):
+    def test_inverse_full_graph_mobile(self):
+        from test_mm110_m8_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#m8-state")).to_contain_text("Ruta bloqueada")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M8","mm110-local-course-access-r1"))
+                    store=server.course.m8_stores["F56"]
+                    for _ in range(5):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    a=store.start(u,"coverage",skill="inversa_grafica")
+                    page.goto(base+"/m8-f56")
+                    expect(page.locator("#stage")).to_contain_text("coverage")
+                    expect(page.locator("#assessment-graph")).to_be_visible()
+                    expect(page.locator("#learner-graph")).to_be_visible()
+                    expect(page.locator("#piece-apply")).to_be_disabled()
+                    expect(page.locator("#lab")).to_be_hidden()
+                    page.locator("#piece-count").select_option("2")
+                    for i,row in enumerate([("-5","-3","-1","-1","closed","open"),("2","2","4","0","closed","closed")]):
+                        for key,val in zip(("x1","y1","x2","y2","lc","hc"),row):
+                            control=page.locator("#piece-"+str(i)+"-"+key)
+                            if key in ("lc","hc"):control.select_option(val)
+                            else:control.fill(val)
+                    expect(page.locator("[data-piece-segment]")).to_have_count(2)
+                    page.locator("#piece-apply").click()
+                    page.locator("#step").fill("[-5,-1) union [2,4]|[-3,-1) union [0,2]")
+                    page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    self.assertEqual([],result["violations"])
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    self.assertIn("inversa_grafica",store.progress(u)["coverage"]["observed"])
+                    self.assertEqual(5,store.progress(u)["completed"])
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

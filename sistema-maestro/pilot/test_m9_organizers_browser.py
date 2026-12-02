@@ -7,6 +7,46 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m9_route import values
 class M9Browser(unittest.TestCase):
+    def test_autonomous_exp_log_construction_mobile(self):
+        from test_mm110_m9_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#m9-state")).to_contain_text("Ruta bloqueada")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M9","mm110-local-course-access-r1"))
+                    for f in ("F60","F61","F62","F63"):
+                        s=server.course.m9_stores[f]
+                        for _ in range(5):self.assertTrue(answer(s,u,s.start(u))["accepted"])
+                    for f,skill,params,domain in [
+                        ("F61","construccion_exponencial",{"base":"3","scale":"-3","k":"4"},"R|(-inf,4)"),
+                        ("F63","construccion_logaritmica",{"base":"2","scale":"-3","side":"-1","h":"3","k":"5"},"(-inf,3)|R")]:
+                        s=server.course.m9_stores[f];a=s.start(u,"coverage",skill=skill)
+                        page.goto(base+"/m9-"+f.lower())
+                        expect(page.locator("#stage")).to_contain_text("coverage")
+                        expect(page.locator("#assessment-graph")).to_be_hidden()
+                        expect(page.locator("#lab")).to_be_hidden()
+                        expect(page.locator("#curve-apply")).to_be_disabled()
+                        for key,val in params.items():page.locator("#curve-"+key).fill(val)
+                        expect(page.locator("#learner-graph svg path")).to_have_count(1)
+                        page.locator("#curve-apply").click()
+                        expect(page.locator("#solution")).to_have_value(",".join(params.values()))
+                        page.locator("#step").fill(domain)
+                        page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                        page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                        result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                        self.assertEqual([],result["violations"])
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        self.assertIn(skill,s.progress(u)["coverage"]["observed"])
+                        self.assertEqual(5,s.progress(u)["completed"])
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

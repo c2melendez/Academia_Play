@@ -113,7 +113,7 @@ SCHEMAS={
  "calibrate":("qs","interval","q","label"),"recover_quad":("qs","interval","q","label"),
  "recover_discrete":("qs","qs","q","label")},
 "M9":{
- "exp_graph":("base","qs"),"exp_eval":("base","qs"),"exp_cut":("base","qs"),
+ "construct_exp":("qs",),"construct_log":("base","qs"),"exp_graph":("base","qs"),"exp_eval":("base","qs"),"exp_cut":("base","qs"),
  "log_value":("base","q"),"log_identity":("label","interval"),"log_graph":("base","qs"),
  "log_domain":("base","poly"),"log_laws":("base","logterms"),"log_square":("poly",),
  "change_base":("base","base","base"),"log_expand":("base","poly","poly","interval"),
@@ -250,6 +250,8 @@ def signature(module,i):
     op=i.get("operation")
     if module=="M6" and op in GRAPH_SCHEMA:
         return (op,typed(i["stimulus"].split("#"),GRAPH_SCHEMA[op]))
+    if module=="M8" and op=="construct_inverse":
+        return (op,typed([i["stimulus"]],("rules",)))
     if module=="M6" and op in GRAPH_ONLY:
         return (op,typed([i["stimulus"]],("rules",)))
     if op in SCHEMAS.get(module,{}):

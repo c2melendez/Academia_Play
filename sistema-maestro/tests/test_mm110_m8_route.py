@@ -71,6 +71,24 @@ class M8Routes(unittest.TestCase):
                 self.assertTrue(all(not i["eligible_evidence"] for i in review["reviews"]))
             self.assertEqual(0,c.status("u")["balanced_remaining"])
             self.assertIsNone(c.active("other"))
+    def test_inverse_graph_coverage_and_no_answer_exposure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"inverse.sqlite";s=Store(db,"F56")
+            for _ in range(5):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            before=s.progress("u")
+            a=s.start("u","coverage",skill="inversa_grafica")
+            self.assertEqual("m8-f56-c2-graph-1",a["id"])
+            self.assertEqual({"x1":"-3","y1":"-5","x2":"-1","y2":"-1","lc":True,"hc":False},a["source_segments"][0])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            p,z,k=values(a)
+            bad=s.submit("u",a["attempt_id"],"-5,-1,-1,-3,closed,open;2,2,4,0,closed,closed",k,p)
+            self.assertFalse(bad["accepted"]);self.assertFalse(bad["coverage_evidence"])
+            a=Store(db,"F56").start("u","coverage",skill="inversa_grafica")
+            self.assertEqual("m8-f56-c2-graph-2",a["id"])
+            ok=answer(s,"u",a);self.assertTrue(ok["coverage_evidence"]);self.assertFalse(ok["eligible_evidence"])
+            after=s.progress("u");self.assertIn("inversa_grafica",after["coverage"]["observed"])
+            for field in ("mastery","completed","exam_available"):self.assertEqual(before[field],after[field])
+
     def test_http_prerequisite_tutor_and_active_boundary(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"local.sqlite") as server:
             t=threading.Thread(target=server.serve_forever,daemon=True);t.start()

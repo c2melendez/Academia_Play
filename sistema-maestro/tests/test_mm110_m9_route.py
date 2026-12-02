@@ -72,6 +72,26 @@ class M9Routes(unittest.TestCase):
                 self.assertTrue(all(not i["eligible_evidence"] for i in review["reviews"]))
             self.assertEqual(0,c.status("u")["balanced_remaining"])
             self.assertIsNone(c.active("other"))
+    def test_curve_construction_coverage_is_not_mastery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"curve.sqlite"
+            for f,skill,op in (("F61","construccion_exponencial","construct_exp"),("F63","construccion_logaritmica","construct_log")):
+                s=Store(db,f)
+                for _ in range(5):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                before=s.progress("u")
+                a=s.start("u","coverage",skill=skill)
+                self.assertEqual(op,a["operation"])
+                self.assertFalse({"expected","stimulus","feedback","correct_reason","exp_log_spec"}&set(a))
+                p,z,k=values(a)
+                wrong="2,-3,4" if f=="F61" else "2,3,-1,3,5"
+                bad=s.submit("u",a["attempt_id"],wrong,k,p)
+                self.assertFalse(bad["accepted"]);self.assertFalse(bad["coverage_evidence"])
+                a=Store(db,f).start("u","coverage",skill=skill)
+                self.assertTrue(a["id"].endswith("-2"))
+                ok=answer(s,"u",a);self.assertTrue(ok["coverage_evidence"]);self.assertFalse(ok["eligible_evidence"])
+                after=s.progress("u");self.assertIn(skill,after["coverage"]["observed"])
+                for field in ("mastery","completed","exam_available"):self.assertEqual(before[field],after[field])
+
     def test_http_prerequisite_tutor_and_active_boundary(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"local.sqlite") as server:
             t=threading.Thread(target=server.serve_forever,daemon=True);t.start()

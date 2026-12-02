@@ -54,8 +54,21 @@ class ExpLogOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,p=p,z=z):
                 self.assertEqual(wanted,verify(op,stim,p,z).status)
                 self.assertEqual(wanted,verify_isolated("exp_log",op,stim,p,z).status)
+    def test_construct_curves_exact_and_landmarks(self):
+        cases=[
+            ("construct_exp","4,1,-5","R|(-inf,4)","3,-3,4","VERIFIED"),
+            ("construct_exp","4,1,-5","R|(-inf,4)","2,-3,4","REJECTED"),
+            ("construct_exp","4,1,-5","R|(-inf,4]","3,-3,4","REJECTED"),
+            ("construct_exp","-2,6,2","R|(-2,inf)","1/2,8,-2","VERIFIED"),
+            ("construct_log","2|3,-1,5,2","(-inf,3)|R","2,-3,-1,3,5","VERIFIED"),
+            ("construct_log","2|3,-1,5,2","(3,inf)|R","2,-3,1,3,5","REJECTED"),
+            ("construct_log","2|3,-1,5,2","(-inf,3)|R","2,3,-1,3,5","REJECTED"),
+            ("construct_log","1/3|-2,1,-4,-1","(-2,inf)|R","1/3,3,1,-2,-4","VERIFIED")]
+        for op,stim,p,z,want in cases:
+            self.assertEqual(want,verify(op,stim,p,z).status)
+            self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(122,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(126,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -63,13 +76,14 @@ class ExpLogOracle(unittest.TestCase):
                 with self.subTest(id=i["id"]):
                     v=assess(i["id"],z,0,p)
                     self.assertTrue(v.get("accepted"),v)
+                    if i.get("coverage_only"):self.assertFalse(v["eligible_evidence"])
                     self.assertFalse(assess(i["id"],z,1,p).get("accepted",False))
                     self.assertFalse(assess(i["id"],"invalid",0,p).get("accepted",False))
                 if i["subskill"]:skills.setdefault(i["subskill"],set()).add((i["operation"],i["stimulus"]))
             self.assertTrue(all(len(x)>=2 for x in skills.values()))
             self.assertEqual(3,sum(i["stage"]=="E" for i in pool))
             self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
-        self.assertEqual(33,len({(f,i["subskill"]) for f,pool in POOLS.items() for i in pool if i["subskill"]}))
+        self.assertEqual(35,len({(f,i["subskill"]) for f,pool in POOLS.items() for i in pool if i["subskill"]}))
     def test_fault_injection(self):
         with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):
             self.assertEqual("INCONCLUSIVE",verify_isolated("exp_log","power","4,3/2","64","8").status)

@@ -2394,6 +2394,50 @@
         "[-2,-2] union [0,0]"
       ],
       "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico."
+    },
+    {
+      "stage": "C2",
+      "family": "reflexion-grafica",
+      "subskill": "inversa_grafica",
+      "coverage_only": true,
+      "operation": "construct_inverse",
+      "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
+      "choices": [
+        "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa.",
+        "Cambiar el signo de las ordenadas produce la inversa.",
+        "Basta intercambiar dominio y rango sin comprobar cada segmento."
+      ],
+      "correct_reason": 0,
+      "id": "m8-f56-c2-graph-1",
+      "stimulus": "[-3,-1)|2|1;[0,2]|-1|4",
+      "expression": "f(x)=2x+1 en [−3,−1); f(x)=4−x en [0,2]. Construye f⁻¹ sobre la imagen completa de f.",
+      "expected": [
+        "[-5,-1) union [2,4]|[-3,-1) union [0,2]",
+        "-5,-3,-1,-1,closed,open;2,2,4,0,closed,closed"
+      ],
+      "feedback": "Refleja (−3,−5) y (−1,−1), conservando el segundo abierto. En el tramo decreciente se invierte el orden al intercambiar las coordenadas."
+    },
+    {
+      "stage": "C2",
+      "family": "reflexion-grafica",
+      "subskill": "inversa_grafica",
+      "coverage_only": true,
+      "operation": "construct_inverse",
+      "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
+      "choices": [
+        "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa.",
+        "Cambiar el signo de las ordenadas produce la inversa.",
+        "Basta intercambiar dominio y rango sin comprobar cada segmento."
+      ],
+      "correct_reason": 0,
+      "id": "m8-f56-c2-graph-2",
+      "stimulus": "(0,2]|-3|8;[-2,-2]|0|-1",
+      "expression": "f(x)=8−3x en (0,2]; f(−2)=−1. No está definida fuera de estos conjuntos. Construye su inversa completa.",
+      "expected": [
+        "[-1,-1] union [2,8)|[-2,-2] union (0,2]",
+        "-1,-2,-1,-2,closed,closed;2,2,8,0,closed,open"
+      ],
+      "feedback": "El punto aislado se refleja en (−1,−2). El segmento de la inversa empieza en (2,2) cerrado y termina en (8,0) abierto."
     }
   ]
 }

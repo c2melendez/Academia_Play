@@ -2,6 +2,7 @@
 from mm110_m4_f22 import Store as RouteStore
 from mm110_m8_assess import POOLS,REVISION,assess
 from mm110_composition_checks import rows
+from mm110_function_checks import graph
 class Store(RouteStore):
     pools=POOLS
     revision=REVISION
@@ -16,4 +17,8 @@ class Store(RouteStore):
         if i["operation"]=="inverse_pairs":
             # Original points only. Student must construct the reflection.
             public["point_spec"]=[[str(x),str(y)] for x,y in sorted(rows(i["stimulus"]).items())]
+        if i["operation"]=="construct_inverse":
+            # Only the source, not its reflection, is public.
+            public["source_segments"]=[{"x1":str(v.lo),"y1":str(m*v.lo+b),"x2":str(v.hi),"y2":str(m*v.hi+b),"lc":v.lc,"hc":v.hc}
+                for d,m,b in graph(i["stimulus"]) for v in d]
         return public

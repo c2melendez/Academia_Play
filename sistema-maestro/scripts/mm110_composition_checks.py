@@ -5,7 +5,7 @@ from mm110_f01_oracle import Verdict,Invalid,Budget,add,mul,clean
 from mm110_polygraph_checks import poly,degree,vertex,quad_range
 from mm110_sign_checks import at
 from mm110_cartesian_checks import q,vec,Limit
-from mm110_function_checks import R,affine,finite,singleton,includes
+from mm110_function_checks import R,affine,finite,singleton,includes,graph,domain,conflicts,same_graph,endpoint_graph
 from mm110_interval_checks import Interval,parse,canonical,intersection,complement
 def compose(f,g):
     result={}
@@ -166,6 +166,19 @@ def verify(op,stim,step,sol):
             t=rows(stim);rev={(y,x) for x,y in t.items()}
             ok=len(set(t.values()))==len(t)
             return verdict(pairs(p)==rev and z==("si" if ok else "no"))
+        if op=="construct_inverse":
+            source=graph(stim);inverse=[]
+            for d,m,b in source:
+                for i in d:
+                    if i.lo is None or i.hi is None:raise Budget("finite reflection")
+                    if i.lo==i.hi:
+                        inverse.append(((singleton(m*i.lo+b),),Q(0),i.lo))
+                    elif not m:raise Budget("noninjective constant segment")
+                    else:inverse.append((affine((i,),m,b),1/m,-b/m))
+            if conflicts(inverse):raise Budget("noninjective graph")
+            ds,rs=p.split("|")
+            return verdict(parse(ds)==domain(inverse) and parse(rs)==domain(source)
+                and same_graph(inverse,endpoint_graph(z)))
         if op=="inverse_sets":
             ab,ds=stim.split("|");a,b=vec(ab,2);d=parse(ds)
             if not a:raise Budget("nonconstant")

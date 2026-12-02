@@ -1,7 +1,8 @@
 /* Learner-authored Cartesian marks. Tutor only; no access or mastery authority. */
 function createLearnerGraph(host, attempt) {
   host.replaceChildren();host.hidden=true;
-  if(["construct_piecewise","construct_transform"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createPiecewiseConstruction(host);return}
+  if(["construct_piecewise","construct_transform","construct_inverse"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createPiecewiseConstruction(host,attempt.operation==="construct_inverse");return}
+  if(["construct_exp","construct_log"].includes(attempt.operation)&&attempt.mode==="coverage"&&!attempt.recorded){createExpLogConstruction(host,attempt.operation==="construct_log");return}
   if(attempt.operation==="construct_quadratic"&&attempt.mode==="coverage"&&!attempt.recorded){createQuadraticConstruction(host);return}
   const configs={
     locate:{title:"Sitúa el punto en el plano",fields:[["x","Abscisa x"],["y","Ordenada y"]],target:"step",format:v=>v.join(","),marks:v=>[["point",v[0],v[1]]]},
@@ -103,7 +104,7 @@ function createLearnerGraph(host, attempt) {
 
 /* Coverage-only: serialize the student's geometry, never derive a mathematical answer
    from the stimulus or offer a solution check on the client. */
-function createPiecewiseConstruction(host){
+function createPiecewiseConstruction(host,reflection=false){
   host.hidden=false;
   const make=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
   host.append(make("legend","Construye la gráfica completa por tramos"));
@@ -134,6 +135,7 @@ function createPiecewiseConstruction(host){
     el(g,"line",{x1:60,y1:130,x2:260,y2:130,stroke:"#142438"});el(g,"line",{x1:160,y1:30,x2:160,y2:230,stroke:"#142438"});
     for(const k of [-1,1]){const t=Number((k*extent).toFixed(3));el(g,"text",{x:X(k*extent),y:246,"text-anchor":"middle","font-size":11,fill:"#142438"},String(t));el(g,"text",{x:54,y:Y(k*extent)+4,"text-anchor":"end","font-size":11,fill:"#142438"},String(t))}
     el(g,"text",{x:274,y:134,fill:"#142438"},"x");el(g,"text",{x:166,y:19,fill:"#142438"},"y");
+    if(reflection)el(g,"line",{x1:60,y1:230,x2:260,y2:30,stroke:"#64748b","stroke-dasharray":"5 4","data-piece-reflection":"true"});
     const endpoints=[];
     for(const row of pieces){const [x,y,z,w]=row.slice(0,4).map(rational);
       if(x!==z||y!==w)el(g,"line",{x1:X(x),y1:Y(y),x2:X(z),y2:Y(w),stroke:"#174c7c","stroke-width":2.5,"data-piece-segment":"true"});
@@ -205,6 +207,42 @@ function createQuadraticConstruction(host){
     }
     const msg=valid?"Parábola con a="+vals[0]+", h="+vals[1]+", k="+vals[2]+". Vista de la curva en una ventana finita.":"Introduce tres racionales válidos y a distinto de cero.";
     desc.textContent=msg;status.textContent=msg;apply.dataset.learnerInvalid=String(!valid);apply.disabled=!valid;return valid?vals.join(","):null;
+  }
+  inputs.forEach(e=>e.addEventListener("input",()=>{target.value="";draw()}));
+  apply.addEventListener("click",()=>{const v=draw();if(v!==null){target.value=v;target.focus()}});
+  draw();
+}
+
+/* The student chooses all canonical parameters. Rendering is illustrative;
+   no server answer or mathematical acceptance is computed in this widget. */
+function createExpLogConstruction(host,isLog){
+  host.hidden=false;
+  const make=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
+  host.append(make("legend",isLog?"Construye tu curva logarítmica":"Construye tu curva exponencial"));
+  host.append(make("p",isLog?"Elige a,A,B,h,k en A·log_a(B(x−h))+k. B debe ser 1 o −1.":"Elige a,A,k en A·a^x+k. Puedes escribir enteros o fracciones."));
+  host.append(make("p","Solo se dibuja tu modelo en una ventana finita. Escribe dominio y rango por tu cuenta. La corrección exacta se realiza en el servidor."));
+  const fields=isLog?[["base","Base a"],["scale","Escala A"],["side","Signo B (1 o −1)"],["h","Traslación horizontal h"],["k","Traslación vertical k"]]:[["base","Base a"],["scale","Escala A"],["k","Traslación vertical k"]];
+  const inputs=fields.map(([key,label])=>{const l=make("label",label),e=make("input");e.id="curve-"+key;l.htmlFor=e.id;e.type="text";e.maxLength=20;e.autocomplete="off";e.style.width="100%";host.append(l,e);return e});
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  function el(parent,tag,attrs,txt){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(txt!==undefined)e.textContent=txt;parent.append(e);return e}
+  svg.setAttribute("viewBox","0 0 320 260");svg.setAttribute("role","img");svg.setAttribute("aria-labelledby","curve-title curve-desc");
+  el(svg,"title",{id:"curve-title"},"Curva construida por el estudiante");
+  const desc=el(svg,"desc",{id:"curve-desc"},"Sin curva."),g=el(svg,"g",{});host.append(svg);
+  const status=make("p");status.id="curve-status";status.setAttribute("role","status");host.append(status);
+  const apply=make("button","Usar mi curva en la respuesta");apply.type="button";apply.id="curve-apply";host.append(apply);
+  const target=document.getElementById("solution");
+  function q(s){if(!/^[+-]?\d{1,6}(?:\/[1-9]\d{0,5})?$/.test(s))return NaN;const [a,b="1"]=s.split("/");const n=Number(a)/Number(b);return Math.abs(n)<=10000?n:NaN}
+  function draw(){
+    const vals=inputs.map(e=>e.value.trim()),v=vals.map(q),[a,A]=v;
+    const valid=v.every(Number.isFinite)&&a>0&&a!==1&&A!==0&&(!isLog||[1,-1].includes(v[2]));
+    const opts={};
+    if(valid){
+      if(isLog){const [, ,B,h,k]=v;opts.curves=[{fn:x=>B*(x-h)>0?A*Math.log(B*(x-h))/Math.log(a)+k:NaN,lo:B>0?h:undefined,hi:B<0?h:undefined}];opts.span=Math.max(6,Math.abs(h)+2);opts.yrange=Math.max(8,Math.abs(k)+Math.abs(A)+2);opts.vertical=h;}
+      else{const k=v[2];opts.curves=[{fn:x=>A*a**x+k}];opts.span=6;opts.yrange=Math.max(8,Math.abs(k)+Math.abs(A)+2);opts.horizontal=k;}
+    }
+    plotM9(g,opts);
+    const msg=valid?"Modelo introducido: "+fields.map((f,i)=>f[1]+": "+vals[i]).join("; ")+". Curva ilustrativa, no corregida.":"Completa parámetros racionales válidos, base positiva distinta de 1 y escala no nula.";
+    status.textContent=msg;desc.textContent=msg;apply.disabled=!valid;return valid?vals.join(","):null;
   }
   inputs.forEach(e=>e.addEventListener("input",()=>{target.value="";draw()}));
   apply.addEventListener("click",()=>{const v=draw();if(v!==null){target.value=v;target.focus()}});
