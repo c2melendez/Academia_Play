@@ -377,6 +377,28 @@
         "8,6,100",
         "10"
       ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f30-c1-5",
+      "stage": "C1",
+      "family": "integer",
+      "subskill": "integer",
+      "operation": "distance",
+      "stimulus": "-4,-5|5,7",
+      "expression": "A=(-4,-5); B=(5,7)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9,12,225",
+        "15"
+      ],
       "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
     },
     {
@@ -397,6 +419,28 @@
       "expected": [
         "-5,12,169",
         "13"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f30-c1-6",
+      "stage": "C1",
+      "family": "integer",
+      "subskill": "integer",
+      "operation": "distance",
+      "stimulus": "-5,-7|3,8",
+      "expression": "A=(-5,-7); B=(3,8)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8,15,289",
+        "17"
       ],
       "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
     },
@@ -419,6 +463,28 @@
         "-4,-3,25",
         "5"
       ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f30-c1-7",
+      "stage": "C1",
+      "family": "signed",
+      "subskill": "signed",
+      "operation": "distance",
+      "stimulus": "4,11|-3,-13",
+      "expression": "A=(4,11); B=(-3,-13)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-7,-24,625",
+        "25"
+      ],
       "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
     },
     {
@@ -439,6 +505,28 @@
       "expected": [
         "-12,5,169",
         "13"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f30-c1-8",
+      "stage": "C1",
+      "family": "signed",
+      "subskill": "signed",
+      "operation": "distance",
+      "stimulus": "6,-8|-6,8",
+      "expression": "A=(6,-8); B=(-6,8)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-12,16,400",
+        "20"
       ],
       "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
     },
@@ -586,6 +674,28 @@
       "expected": [
         "-6,8,100",
         "10"
+      ],
+      "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f30-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "distance",
+      "stimulus": "5,-12|-5,12",
+      "expression": "A=(5,-12); B=(-5,12)",
+      "prompt": "Escribe dx,dy,d² (B−A); solución exacta racional o sqrt(n).",
+      "choices": [
+        "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados.",
+        "La distancia es la suma de desplazamientos firmados.",
+        "La distancia puede ser negativa si se invierten los puntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-10,24,676",
+        "26"
       ],
       "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
     },
@@ -1049,6 +1159,28 @@
         "4,-8",
         "-2"
       ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f32-c1-5",
+      "stage": "C1",
+      "family": "negative",
+      "subskill": "negative",
+      "operation": "slope",
+      "stimulus": "-2,4|3,-3",
+      "expression": "A=(-2,4); B=(3,-3)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5,-7",
+        "-7/5"
+      ],
       "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
     },
     {
@@ -1069,6 +1201,28 @@
       "expected": [
         "-4,6",
         "-3/2"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f32-c1-6",
+      "stage": "C1",
+      "family": "negative",
+      "subskill": "negative",
+      "operation": "slope",
+      "stimulus": "3,-4|-3,3",
+      "expression": "A=(3,-4); B=(-3,3)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-6,7",
+        "-7/6"
       ],
       "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
     },
@@ -1154,6 +1308,28 @@
         "0,10",
         "vertical"
       ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f32-c2-5",
+      "stage": "C2",
+      "family": "vertical",
+      "subskill": "vertical",
+      "operation": "slope",
+      "stimulus": "2,-6|2,7",
+      "expression": "A=(2,-6); B=(2,7)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,13",
+        "vertical"
+      ],
       "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
     },
     {
@@ -1216,6 +1392,28 @@
       "expected": [
         "4,-6",
         "-3/2"
+      ],
+      "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f32-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "slope",
+      "stimulus": "-4,6|3,-5",
+      "expression": "A=(-4,6); B=(3,-5)",
+      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "choices": [
+        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Pendiente es la altura de B.",
+        "Una recta vertical tiene pendiente cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7,-11",
+        "-11/7"
       ],
       "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
     },

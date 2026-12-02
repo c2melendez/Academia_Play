@@ -10460,6 +10460,41 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c2-edge-2"
+        },
+        {
+          "variant_id": "m5-f30-c1-5-variant",
+          "family": "integer",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c1-5"
+        },
+        {
+          "variant_id": "m5-f30-c1-6-variant",
+          "family": "integer",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c1-6"
+        },
+        {
+          "variant_id": "m5-f30-c1-7-variant",
+          "family": "signed",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c1-7"
+        },
+        {
+          "variant_id": "m5-f30-c1-8-variant",
+          "family": "signed",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f30-c1-8"
+        },
+        {
+          "variant_id": "m5-f30-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m5-f30-e-4"
         }
       ],
       "mode_item_ids": {
@@ -10477,7 +10512,11 @@
           "m5-f30-t-1",
           "m5-f30-t-2",
           "m5-f30-c2-edge-1",
-          "m5-f30-c2-edge-2"
+          "m5-f30-c2-edge-2",
+          "m5-f30-c1-5",
+          "m5-f30-c1-6",
+          "m5-f30-c1-7",
+          "m5-f30-c1-8"
         ],
         "practice_tutor": [
           "m5-f30-a",
@@ -10486,7 +10525,8 @@
         "exam_preparation": [
           "m5-f30-e-1",
           "m5-f30-e-2",
-          "m5-f30-e-3"
+          "m5-f30-e-3",
+          "m5-f30-e-4"
         ]
       }
     },
@@ -10850,6 +10890,34 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f32-c2-edge-2"
+        },
+        {
+          "variant_id": "m5-f32-c1-5-variant",
+          "family": "negative",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c1-5"
+        },
+        {
+          "variant_id": "m5-f32-c1-6-variant",
+          "family": "negative",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c1-6"
+        },
+        {
+          "variant_id": "m5-f32-c2-5-variant",
+          "family": "vertical",
+          "representation": "ALGEBRAIC",
+          "role": "PRACTICE",
+          "item_id": "m5-f32-c2-5"
+        },
+        {
+          "variant_id": "m5-f32-e-4-variant",
+          "family": "exam",
+          "representation": "ALGEBRAIC",
+          "role": "EXAM",
+          "item_id": "m5-f32-e-4"
         }
       ],
       "mode_item_ids": {
@@ -10867,7 +10935,10 @@
           "m5-f32-t-1",
           "m5-f32-t-2",
           "m5-f32-c2-edge-1",
-          "m5-f32-c2-edge-2"
+          "m5-f32-c2-edge-2",
+          "m5-f32-c1-5",
+          "m5-f32-c1-6",
+          "m5-f32-c2-5"
         ],
         "practice_tutor": [
           "m5-f32-a",
@@ -10876,7 +10947,8 @@
         "exam_preparation": [
           "m5-f32-e-1",
           "m5-f32-e-2",
-          "m5-f32-e-3"
+          "m5-f32-e-3",
+          "m5-f32-e-4"
         ]
       }
     },

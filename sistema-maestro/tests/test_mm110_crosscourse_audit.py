@@ -135,9 +135,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1197,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1206,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1183,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(14,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(23,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1183,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
@@ -543,3 +543,79 @@ class ExactStimulusAudit(unittest.TestCase):
             self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools["F28"]))
             self.assertNotIn("m4-f28-e-1",{i["id"] for i in Cumulative.pools["F28"]})
         print("MM110_M4_COMPOUND_CONTEXT_EXPOSURE",json.dumps({"active_compared":compared,"exposed_compound":len(exposed_compound),"budget_boundaries":len(exposed_budget),"tolerance_models":len(exposed_tolerance),"historical_matches":historical,"uncovered_contexts":uncovered},ensure_ascii=False),flush=True)
+
+    def test_m5_geometric_displacement_exposure(self):
+        """A translated or reflected triangle may repeat the same
+        Pythagorean computation. Slopes preserve both signed components up
+        to simultaneous reversal, not just the quotient.
+        """
+        from fractions import Fraction as Q
+        from mm110_m5_store import Store
+        from mm110_m5_assess import assess
+        from mm110_m5_cumulative import Cumulative
+        from tempfile import TemporaryDirectory
+        docs=ROOT/"docs/mm110"
+        guides=json.loads((docs/"MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+        probes=json.loads((docs/"MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
+        def pair(v):return tuple(map(Q,v))
+        def displacement(a,b):
+            return tuple(y-x for x,y in zip(pair(a),pair(b)))
+        def key(f,d):
+            d=pair(d)
+            if f=="F30":return tuple(sorted(map(abs,d)))
+            return min(d,tuple(-x for x in d))
+        exposed=defaultdict(set)
+        def remember(f,d,source):exposed[(f,key(f,d))].add(source)
+        def walk(node,f,source):
+            if isinstance(node,list):
+                if len(node)>=4 and node[0]=="geometry" and node[1] in ("delta","distance_squared","slope","slope_class"):
+                    remember(f,displacement(node[2],node[3]),source)
+                for child in node:walk(child,f,source)
+            elif isinstance(node,dict):
+                for child in node.values():walk(child,f,source)
+        for g in guides["groups"]+guides["supplements"]:
+            f=g.get("parent_family",g["family"])
+            if f in ("F30","F32"):walk(g,f,g["family"])
+        for g in probes["groups"]:
+            f=g["id"]
+            if f not in ("F30","F32"):continue
+            for c in g["components"]:
+                for i in c["items"]:
+                    walk(i["args"],f,i["id"])
+                    if i["id"].startswith("probe-f30-pythagoras-"):
+                        remember(f,i["args"],i["id"])
+                    if i["id"].startswith("probe-f32-ratio-"):
+                        dy,dx=i["args"];remember(f,(dx,dy),i["id"])
+        # Base guides have arithmetic ASTs instead of explicit geometry.
+        # Bind the reviewed visible inputs, not their final numerical answers.
+        for f,a,b in [
+            ("F30",(-2,1),(4,9)),("F30",(1,-2),(6,10)),
+            ("F32",(-1,5),(3,-3)),("F32",(2,-1),(-4,2)),
+        ]:remember(f,displacement(a,b),f+":base")
+        active=[];historical=[];compared=Counter()
+        for f in ("F30","F32"):
+            for i in M5[f]:
+                if i["stage"] not in ("C1","C2","T","E"):continue
+                a,b=(x.split(",") for x in i["stimulus"].split("|"))
+                k=(f,key(f,displacement(a,b)))
+                retired=i.get("retired_from_new_attempts",False)
+                compared[f]+=not retired
+                if k in exposed:
+                    (historical if retired else active).append((i["id"],sorted(exposed[k])))
+        expected=["m5-f30-c1-1","m5-f30-c1-2","m5-f30-c1-3","m5-f30-c1-4","m5-f30-e-1","m5-f32-c1-3","m5-f32-c1-4","m5-f32-c2-4","m5-f32-e-1"]
+        self.assertEqual({"F30":15,"F32":15},dict(compared))
+        self.assertFalse(active,active)
+        self.assertEqual(set(expected),{i for i,_ in historical},historical)
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"m5.sqlite"
+            for f,old,new in [["F30","m5-f30-c1-1","m5-f30-c1-5"],["F30","m5-f30-c1-2","m5-f30-c1-6"],["F30","m5-f30-c1-3","m5-f30-c1-7"],["F30","m5-f30-c1-4","m5-f30-c1-8"],["F30","m5-f30-e-1","m5-f30-e-4"],["F32","m5-f32-c1-3","m5-f32-c1-5"],["F32","m5-f32-c1-4","m5-f32-c1-6"],["F32","m5-f32-c2-4","m5-f32-c2-5"],["F32","m5-f32-e-1","m5-f32-e-4"]]:
+                s=Store(path,f)
+                self.assertIn(old,s.index);self.assertNotIn(old,{i["id"] for i in s.bank})
+                self.assertIn(new,{i["id"] for i in s.bank})
+                for ident in (old,new):
+                    i=s.index[ident];p,z=i["expected"]
+                    self.assertTrue(assess(ident,z,i["correct_reason"],p)["accepted"])
+            for f in ("F30","F32"):
+                self.assertEqual(3,sum(i["stage"]=="E" for i in Cumulative.pools[f]))
+                self.assertFalse(set(expected)&{i["id"] for i in Cumulative.pools[f]})
+        print("MM110_M5_DISPLACEMENT_EXPOSURE",json.dumps({"active_compared":compared,"exposed_keys":len(exposed),"retired_matches":historical},ensure_ascii=False),flush=True)

@@ -484,6 +484,44 @@ FIXTURES.update({
     "fuera"
   ]
 })
+FIXTURES.update({
+  "m5-f30-c1-5": [
+    "9,12,225",
+    "15"
+  ],
+  "m5-f30-c1-6": [
+    "8,15,289",
+    "17"
+  ],
+  "m5-f30-c1-7": [
+    "-7,-24,625",
+    "25"
+  ],
+  "m5-f30-c1-8": [
+    "-12,16,400",
+    "20"
+  ],
+  "m5-f30-e-4": [
+    "-10,24,676",
+    "26"
+  ],
+  "m5-f32-c1-5": [
+    "5,-7",
+    "-7/5"
+  ],
+  "m5-f32-c1-6": [
+    "-6,7",
+    "-7/6"
+  ],
+  "m5-f32-c2-5": [
+    "0,13",
+    "vertical"
+  ],
+  "m5-f32-e-4": [
+    "7,-11",
+    "-11/7"
+  ]
+})
 def values(a):
     p,q=FIXTURES[a["id"]];i=ALL_INDEX[a["id"]]
     return p,q,a["choices"].index(i["choices"][i["correct_reason"]])
@@ -500,6 +538,7 @@ class CartesianOracle(unittest.TestCase):
                 self.assertFalse(assess(i["id"],"garbage",0,p).get("accepted",False))
     def test_subskills_have_independent_autonomous_variants(self):
         for f,pool in POOLS.items():
+            pool=tuple(i for i in pool if not i.get("retired_from_new_attempts"))
             groups={}
             for i in pool:
                 if i["stage"] in ("C1","C2") and i["subskill"]:
