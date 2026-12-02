@@ -46,7 +46,7 @@ class RecoveryTests(unittest.TestCase):
 
     def test_cancelled_run_is_review_not_unknown_or_pass(self):
         pr={"head":{"sha":"a"*40,"repo":{"full_name":"c2melendez/precision-lab-plus"}},"base":{"repo":{"full_name":"c2melendez/precision-lab-plus"}}}
-        run={"id":77,"status":"completed","conclusion":"cancelled","run_attempt":1,"head_sha":"a"*40}
+        run={"id":77,"status":"completed","conclusion":"cancelled","run_attempt":1,"head_sha":"a"*40,"event":"pull_request"}
         result=cancelled_observation(pr,run,"a"*40)
         self.assertEqual(result["status"],"REVIEW_REQUIRED")
         self.assertEqual(result["failure_classification"],"CANCELLED_NO_FINAL_RECEIPT")
@@ -60,6 +60,8 @@ class RecoveryTests(unittest.TestCase):
             cancelled_observation({**pr,"head":{**pr["head"],"sha":"b"*40}},run,"a"*40)
         with self.assertRaises(ValueError):
             cancelled_observation(pr,{**run,"head_sha":"b"*40},"a"*40)
+        with self.assertRaises(ValueError):
+            cancelled_observation(pr,{**run,"event":"push"},"a"*40)
 
     def test_get_observation_short_circuits_cancelled_run_without_artifacts(self):
         head="a"*40
@@ -71,7 +73,7 @@ class RecoveryTests(unittest.TestCase):
                         "base":{"repo":{"full_name":"c2melendez/precision-lab-plus"}}}
             if path.startswith("actions/runs?"):
                 return {"total_count":1,"workflow_runs":[{
-                    "id":88,"run_attempt":2,"status":"completed","conclusion":"cancelled",
+                    "id":88,"run_attempt":2,"status":"completed","conclusion":"cancelled","event":"pull_request",
                     "path":".github/workflows/s19-mutation.yml@main","head_sha":head,
                     "created_at":"2026-11-30T00:00:00Z","pull_requests":[{"number":49}]
                 }]}
