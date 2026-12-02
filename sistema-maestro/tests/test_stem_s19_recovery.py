@@ -50,6 +50,7 @@ class RecoveryTests(unittest.TestCase):
         result=cancelled_observation(pr,run,"a"*40)
         self.assertEqual(result["status"],"REVIEW_REQUIRED")
         self.assertEqual(result["failure_classification"],"CANCELLED_NO_FINAL_RECEIPT")
+        self.assertEqual(result["workflow_path"],".github/workflows/s19-mutation.yml")
         self.assertIsNone(result["baseline_comparable"])
         self.assertIn("no hay recibo final",result["limits"])
         with self.assertRaises(ValueError):
@@ -100,3 +101,16 @@ class RecoveryTests(unittest.TestCase):
             self.fail(f"unexpected API path: {path}")
         with self.assertRaisesRegex(ValueError,"PR moved"):
             get_observation(moved,fetch)
+
+    def test_get_observation_rejects_non_string_created_at_as_invalid_evidence(self):
+        head="a"*40
+        def get(repo,path):
+            if path=="pulls/49":
+                return {"state":"open","head":{"sha":head,"repo":{"full_name":"c2melendez/precision-lab-plus"}},
+                        "base":{"repo":{"full_name":"c2melendez/precision-lab-plus"}}}
+            if path.startswith("actions/runs?"):
+                return {"total_count":1,"workflow_runs":[{"id":88,"run_attempt":2,"status":"completed","conclusion":"cancelled","event":"pull_request",
+                    "path":".github/workflows/s19-mutation.yml@main","head_sha":head,"created_at":None,"pull_requests":[{"number":49}]}]}
+            self.fail(f"unexpected API path: {path}")
+        with self.assertRaisesRegex(ValueError,"invalid S19 run timestamp"):
+            get_observation(get,lambda *_: self.fail("no artifact fetch expected"))
