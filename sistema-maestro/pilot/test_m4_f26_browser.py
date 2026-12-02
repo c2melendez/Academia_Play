@@ -1,6 +1,7 @@
 import os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
+from mm110_svg_contrast import assert_svg_label_contrast
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 sys.path.insert(0,str(ROOT/"tests"))
@@ -37,6 +38,7 @@ class RationalSignBrowser(unittest.TestCase):
                     page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                     r=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                     print("F26_AXE",len(r["passes"]),[x["id"] for x in r["incomplete"]],[x["id"] for x in r["violations"]],flush=True)
+                    assert_svg_label_contrast(self,page)
                     self.assertEqual([],r["violations"])
                     page.locator("#next").click()
                     expect(page.locator("#status")).to_contain_text("0 de 5")

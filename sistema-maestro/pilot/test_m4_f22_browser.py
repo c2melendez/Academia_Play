@@ -1,6 +1,7 @@
 import os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
+from mm110_svg_contrast import assert_svg_label_contrast
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 sys.path.insert(0,str(ROOT/"tests"))
@@ -39,17 +40,7 @@ class IntervalBrowser(unittest.TestCase):
                     page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                     r=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                     print("F22_AXE",len(r["passes"]),[x["id"] for x in r["incomplete"]],[x["id"] for x in r["violations"]],flush=True)
-                    labels=page.evaluate(r"""() => [...document.querySelectorAll('svg text')].filter(t=>t.getBoundingClientRect().width>0&&t.getBoundingClientRect().height>0).map(t=>{
-                        const s=getComputedStyle(t),f=s.fill.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-                        const lum=f?f.slice(1).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0):null;
-                        return {text:t.textContent,ratio:lum===null?null:1.05/(lum+.05),halo:s.stroke==='rgb(255, 255, 255)'&&parseFloat(s.strokeWidth)>=3&&s.paintOrder.startsWith('stroke')};
-                    })""")
-                    self.assertTrue(labels)
-                    for label in labels:
-                        self.assertTrue(label["halo"],label)
-                        self.assertIsNotNone(label["ratio"],label)
-                        self.assertGreaterEqual(label["ratio"],4.5,label)
-                    print("F22_SVG_LABEL_CONTRAST",len(labels),min(t["ratio"] for t in labels),flush=True)
+                    assert_svg_label_contrast(self,page)
                     self.assertEqual([],r["violations"])
                     page.locator("#next").click()
                     expect(page.locator("#status")).to_contain_text("0 de 5")

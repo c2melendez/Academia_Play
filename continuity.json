@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "cad89b40b61dea4484659a75a93cef350f63a7c9",
+  "repo_head_sha": "59ee0cb4189f9fc889688cc5cb5775e9acd2cab3",
   "last_observed_at": "2026-12-02T19:19:47Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -72,7 +72,8 @@
     "P10.5 candidate: F01 aggregate start now returns recorded=false consistently with recovery; preserve private answers, grading and session boundaries. Guided bridge invalid cell focus and aria-describedby, diagnostic next/group focus; existing browser regression extended for keyboard and focus. Fresh CI required; manual WCAG and production review separate. Contract job 10-minute limit also reached in prior run; do not infer PASS from partial success.",
     "P10.6 candidate: contract QA separated from advisory cross-project observers, bounded 15-minute core and 10-minute observation jobs; no test removed or skipped. 67/67 family and 147/147 scenario applicability candidate, REUSE integrated guides; explicit text-only display with same assessment, browser regression extended. G-LAB review and E1 remain open. P10.5 exact-head checks not yet visible at inspection; no PASS transferred.",
     "P10.7: no exact-head CI runs/checks observed for P10.5/P10.6; Git clone DNS unavailable. Add curriculum push triggers preserving PR checks, raw per-test contract/browser receipts and conservative per-module projection (four F01 alias mappings, shared integration coverage). No acceptance promotion; provider provenance and manual/academic/production remain separate.",
-    "P10.8: M0–M3 local pilot DONE_LOCAL at verified baseline cad89b40; applicable mapped suites executed and sampled axe states report no incomplete or violations. M4–M9 open for axe SVG contrast incomplete. M4 shared page candidate white outline preserving labels; F22 regression measures actual text/outline contrast. No gate promotion, no WCAG certification. Manual/academic/empirical/source/production review remains separate."
+    "P10.8: M0–M3 local pilot DONE_LOCAL at verified baseline cad89b40; applicable mapped suites executed and sampled axe states report no incomplete or violations. M4–M9 open for axe SVG contrast incomplete. M4 shared page candidate white outline preserving labels; F22 regression measures actual text/outline contrast. No gate promotion, no WCAG certification. Manual/academic/empirical/source/production review remains separate.",
+    "P10.8 extension: candidate white text outline applied to six graphical module pages M4–M9; shared browser contrast helper invoked in F22–F27 and M5–M9 organizer tests. Contrast threshold 4.5:1 on visible label fill versus white stroke; does not establish full graphical accessibility or manual WCAG. New CI pending. Local pace copy executed MEASURE with no reviewed curriculum windows; copy blob differs from remote, not exact-checkout evidence."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -254,7 +255,7 @@
     "CI P10.4 05578b98: contract run46941976279/job143678802432 logs 761 tests, one FAIL in M0 legacy exam start/recovery shape (missing recorded flag); timeout/body recovery test OK. Provider job cancelled after observers. Browser run46941976291/job143678802718 86 OK; PG run46941991201/job143678858114 5 OK. No complete gate acceptance.",
     "P10.7 exact curriculum push cad89b40b61dea4484659a75a93cef350f63a7c9: contracts 765 OK run46948989895/job143704845326 (326.951s); browser 86 OK run46948990236/job143704846791 (226.622s); PG 5 OK run46948989982/job143704845584. Artifacts 15642543204/15641629863 metadata observed; log checkout confirmed. 131 mapped test-file relationships observed; 856 tests not competencies. M0 prior aggregate-exam and HTTP timeout regressions OK."
   ],
-  "next_action": "P10.8: verify M4 corrective browser CI; extend contrast check to F23–F27 and M5–M9; assess remaining six local modules. Keep manual, source, academic, empirical and production barriers; no deploy/Supabase.",
+  "next_action": "P10.9: verify browser contrast regression on exact new SHA across M4–M9; repair any false positives or actual contrast failures; assess remaining six local modules and unresolved curriculum/security/human gates separately. No deploy or Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
