@@ -1,7 +1,7 @@
 """Per-family browser observations of the integrated guided laboratory.
 
-One identity per core family; existing contract fixtures cover all 147
-scenarios. This suite checks actual browser phases, alternative text, exact
+One identity per registered scenario (67 core, 80 supplementary).
+Existing independent contract fixtures cover the same 147 scenarios. This suite checks actual browser phases, alternative text, exact
 submission and withdrawal, not academic or empirical acceptance.
 """
 import sys,tempfile,threading,unittest
@@ -12,8 +12,9 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
-from mm110_guided_bridges import GROUPS
-from test_mm110_guided_bridges import FIXTURES
+from mm110_guided_bridges import GROUPS,ALL_GROUPS
+from test_mm110_guided_bridges import FIXTURES,SUPPLEMENT_FIXTURES
+from mm110_acceptance_receipts import lab_test_method
 
 class FamilyLabBrowser(unittest.TestCase):
     @classmethod
@@ -33,7 +34,7 @@ class FamilyLabBrowser(unittest.TestCase):
         cls.url="http://127.0.0.1:"+str(cls.server.server_port)
 
     def exercise(self,family):
-        g=GROUPS[family];fixture=FIXTURES[family]
+        g=ALL_GROUPS[family];fixture=(FIXTURES if family in GROUPS else SUPPLEMENT_FIXTURES)[family]
         page=self.browser.new_page(viewport={"width":320,"height":844})
         self.addCleanup(page.close)
         errors=[]
@@ -87,14 +88,17 @@ class FamilyLabBrowser(unittest.TestCase):
         expect(page.locator("#feedback")).to_contain_text("Caso nuevo aceptado")
         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),family)
         self.assertEqual([],errors,family)
-        print("MM110_LAB_FAMILY_BROWSER "+family+" core phases, alternative, withdrawal; no gate credit",flush=True)
+        print("MM110_LAB_FAMILY_BROWSER "+family+(" core" if family in GROUPS else " supplement")+" phases, alternative, withdrawal; no gate credit",flush=True)
 
 def family_test(family):
     def run(self):
         self.exercise(family)
-    run.__name__="test_lab_"+family
+    run.__name__=lab_test_method(family)
     return run
 
-# Stable independent identities in the existing raw unittest receipt.
-for _family in sorted(GROUPS):
-    setattr(FamilyLabBrowser,"test_lab_"+_family,family_test(_family))
+# Preserve core identities; supplement IDs are normalized without collisions.
+_names=[lab_test_method(f) for f in ALL_GROUPS]
+if len(set(_names))!=len(ALL_GROUPS):
+    raise ValueError("duplicate scenario test identity")
+for _family in sorted(ALL_GROUPS):
+    setattr(FamilyLabBrowser,lab_test_method(_family),family_test(_family))

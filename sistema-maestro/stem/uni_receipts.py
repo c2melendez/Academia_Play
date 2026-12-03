@@ -7,13 +7,14 @@ from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from mm110_acceptance_receipts import project, SHA
+from mm110_acceptance_receipts import project, project_lab, SHA
 from branch_continuity import read_pinned_json
 from adm_evidence import get_json, get_bytes, read_archive, need
 
 REPO = "c2melendez/Academia_Play"
 BRANCH = "curriculum/mm110"
 MANIFEST = "sistema-maestro/docs/mm110/MM110_MANIFEST.json"
+LAB = "sistema-maestro/docs/mm110/MM110_LAB_APPLICABILITY.json"
 SPECS = {
     "contracts": (".github/workflows/academia-play-contracts.yml", "contracts",
                   "Run positive and negative contract tests", "Preserve exact executed contract receipts",
@@ -77,6 +78,9 @@ def observe(sha, contracts, browser, get=get_json, fetch=get_bytes):
         receipts.append(receipt)
         provenance[suite] = meta
     result = project(manifest, receipts, sha)
+    lab, lab_blob = read_pinned_json(lambda path: get(REPO,path),sha,LAB)
+    result["lab"] = project_lab(lab,receipts,sha)
+    result["lab"]["inventory_blob"] = lab_blob
     result["manifest_blob"] = blob
     result["provenance"] = provenance
     result["registered_modules_observed"] = sum(m["observation"] == "ALL_REQUIRED_OBSERVED" for m in result["modules"])

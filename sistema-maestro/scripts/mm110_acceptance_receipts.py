@@ -101,6 +101,58 @@ def validate_receipt(receipt, checkout):
                 and all(result == "OK" for result in tests.values()))
     return complete
 
+def lab_test_method(scenario):
+    if not isinstance(scenario,str) or not re.fullmatch(r"F(?:0[1-9]|[1-5][0-9]|6[0-7])(?:-[a-z0-9]+(?:-[a-z0-9]+)*)?",scenario):
+        raise ValueError("invalid scenario identity")
+    return "test_lab_"+scenario.replace("-","_")
+
+def project_lab(applicability, receipts, checkout):
+    """Read-only scenario observations; no academic or G-LAB authority."""
+    if applicability.get("authority")!="APPLICABILITY_CANDIDATE_NO_GATE_PROMOTION":
+        raise ValueError("wrong applicability authority")
+    families=applicability["families"]
+    if len(families)!=67 or {f["family"] for f in families}!={f"F{i:02d}" for i in range(1,68)}:
+        raise ValueError("incomplete family inventory")
+    by_suite={}
+    for receipt in receipts:
+        complete=validate_receipt(receipt,checkout)
+        suite=receipt["suite"]
+        if suite in by_suite:raise ValueError("duplicate suite")
+        by_suite[suite]=(receipt,complete)
+    browser,complete=by_suite.get("browser",({},False))
+    planned=set(browser.get("planned_tests",[]))
+    observed=browser.get("tests",{})
+    prefix="test_mm110_family_lab_browser.FamilyLabBrowser."
+    seen=set()
+    rows=[]
+    for f in families:
+        ids=f["scenario_ids"]
+        if (not ids or ids[0]!=f["family"] or f["status"]!="REVIEW_REQUIRED"
+            or f["certification_transfer"] is not False):
+            raise ValueError("invalid family scope or authority")
+        scenarios=[]
+        for scenario in ids:
+            if scenario!=f["family"] and not scenario.startswith(f["family"]+"-"):
+                raise ValueError("scenario outside family")
+            ident=prefix+lab_test_method(scenario)
+            if ident in seen:raise ValueError("duplicate scenario identity")
+            seen.add(ident)
+            result=observed.get(ident,"NOT_EXECUTED") if ident in planned else "NOT_PLANNED"
+            scenarios.append({"scenario_id":scenario,"test_id":ident,"result":result})
+        rows.append({"family":f["family"],"objective_id":f["objective_id"],
+                     "module_id":f["module_id"],"scenarios":scenarios,
+                     "observed_ok":sum(s["result"]=="OK" for s in scenarios),
+                     "required":len(scenarios),"gate_authority":"NONE",
+                     "review_status":"REVIEW_REQUIRED"})
+    if len(seen)!=147:raise ValueError("incomplete scenario inventory")
+    if any(ident.startswith(prefix) and ident not in seen for ident in planned):
+        raise ValueError("unexpected scenario test identity")
+    return {"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":checkout,
+            "browser_receipt_complete":complete,"families":rows,
+            "families_total":67,"scenarios_total":147,
+            "scenarios_observed_ok":sum(f["observed_ok"] for f in rows),
+            "families_all_scenarios_observed_ok":sum(f["observed_ok"]==f["required"] for f in rows)}
+
 def project(manifest, receipts, checkout):
     """Structural projection only. Receipt contents require provider provenance."""
     by_module = {}
@@ -146,11 +198,13 @@ def main():
     projection.add_argument("--manifest", type=Path, required=True)
     projection.add_argument("--checkout", required=True)
     projection.add_argument("--receipt", type=Path, action="append", required=True)
+    projection.add_argument("--lab", type=Path, help="Pinned lab applicability inventory for advisory scenario projection")
     args = parser.parse_args()
     if args.command == "project":
-        report = project(json.loads(args.manifest.read_text(encoding="utf8")),
-                         [json.loads(p.read_text(encoding="utf8")) for p in args.receipt],
-                         args.checkout)
+        receipts=[json.loads(p.read_text(encoding="utf8")) for p in args.receipt]
+        report = project(json.loads(args.manifest.read_text(encoding="utf8")),receipts,args.checkout)
+        if args.lab:
+            report["lab"]=project_lab(json.loads(args.lab.read_text(encoding="utf8")),receipts,args.checkout)
         print(json.dumps(report, indent=2, sort_keys=True))
         return 0
     checkout = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()

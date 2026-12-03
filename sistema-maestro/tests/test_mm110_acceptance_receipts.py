@@ -3,7 +3,7 @@ import copy,io,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_acceptance_receipts import ReceiptResult,required_modules,project,SUITES,planned_ids
+from mm110_acceptance_receipts import ReceiptResult,required_modules,project,project_lab,lab_test_method,SUITES,planned_ids
 
 class ReceiptTests(unittest.TestCase):
     def setUp(self):
@@ -74,3 +74,31 @@ class ReceiptTests(unittest.TestCase):
         result=unittest.TextTestRunner(stream=io.StringIO(),resultclass=ReceiptResult).run(Fixture())
         self.assertFalse(result.wasSuccessful())
         self.assertEqual(["FAIL"],list(result.rows.values()))
+
+    def test_lab_projection_core_and_supplement_observations(self):
+        lab=json.loads((ROOT/"docs/mm110/MM110_LAB_APPLICABILITY.json").read_text(encoding="utf8"))
+        prefix="test_mm110_family_lab_browser.FamilyLabBrowser."
+        all_ids=[prefix+lab_test_method(s) for f in lab["families"] for s in f["scenario_ids"]]
+        self.assertEqual(147,len(set(all_ids)))
+        def browser(ids):
+            return {"checkout":self.sha,"suite":"browser","authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
+                    "suite_success":True,"planned_tests":ids,"tests_run":len(ids),"tests":dict.fromkeys(ids,"OK")}
+        core=[prefix+lab_test_method(f["family"]) for f in lab["families"]]
+        partial=project_lab(lab,[browser(core)],self.sha)
+        self.assertEqual(67,partial["scenarios_observed_ok"])
+        full=project_lab(lab,[browser(all_ids)],self.sha)
+        self.assertEqual(147,full["scenarios_observed_ok"])
+        self.assertEqual(67,full["families_all_scenarios_observed_ok"])
+        self.assertTrue(all(f["gate_authority"]=="NONE" and f["review_status"]=="REVIEW_REQUIRED" for f in full["families"]))
+        failed=browser(all_ids)
+        failed["tests"][all_ids[-1]]="FAIL"
+        failed["suite_success"]=False
+        open_result=project_lab(lab,[failed],self.sha)
+        self.assertFalse(open_result["browser_receipt_complete"])
+        self.assertEqual(146,open_result["scenarios_observed_ok"])
+        self.assertEqual(66,open_result["families_all_scenarios_observed_ok"])
+        with self.assertRaises(ValueError):project_lab(lab,[browser(all_ids)],"b"*40)
+        duplicate=copy.deepcopy(lab)
+        duplicate["families"][0]["scenario_ids"].append(duplicate["families"][0]["scenario_ids"][0])
+        with self.assertRaises(ValueError):project_lab(duplicate,[browser(all_ids)],self.sha)
+        with self.assertRaises(ValueError):project_lab(lab,[browser(all_ids+[prefix+"test_lab_F01_unknown"])],self.sha)
