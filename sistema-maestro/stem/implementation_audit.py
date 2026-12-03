@@ -594,7 +594,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             errors[member+"_CANONICAL_SNAPSHOT"]="canonical coordinator HEAD not verified"
         policies.clear()
         contracts.clear()
-    runner=observe_play(heads['PLAY'],get) if 'PLAY' in heads else {'status':'UNKNOWN'}
+    runner=observe_play(heads['PLAY'],get,tree=trees['PLAY']) if 'PLAY' in heads else {'status':'UNKNOWN'}
     pilot_lineage={"status":"UNKNOWN","authority":"IDENTITY_ONLY_NO_PASS_NO_REUSE_NO_REDISTRIBUTION"}
     if "AP" in heads:
         try:
@@ -619,6 +619,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                              "authority":"IDENTITY_ONLY_NO_PASS_NO_REUSE"}
     pilot_execution={"SIM":observe_sim_pilot(heads["SIM"],branches["SIM"],trees["SIM"],runs.get("SIM"),
         pilot_lineage,pilot_copies["SIM"],get,get_bytes) if "SIM" in heads else {"status":"UNKNOWN"}}
+    pilot_execution["PLAY"]=(runner.get("pilot_execution",{"status":runner.get("status","UNKNOWN")})
+        if pilot_lineage.get("status")=="HISTORICAL_LINEAGE_VERIFIED" and pilot_copies["PLAY"].get("status")=="IDENTICAL_BYTES"
+        else {"status":"SOURCE_UNVERIFIED"})
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None

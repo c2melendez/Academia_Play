@@ -40,7 +40,35 @@ def compare_primary(before,after):
             "before_vitest_seconds":before["vitest_seconds"],"after_vitest_seconds":after["vitest_seconds"],
             "causal_saved_seconds":None,"scope":"M0_INTERNAL_VITEST_ONLY","reuse_authorized":False}
 
-def receipt(run,checkout,shared,get,fetch):
+# Exact reviewed native M0 successor; no general acceptance of renamed steps.
+PLAY_PILOT_FILES={
+    ".github/workflows/ci.yml":"560fc52b97d4c1534f47456b4e020c801e8ce6ef",
+    "scripts/qa_m0.py":"7b79e1523fb7e516d31381d8fb56a86a02848a82",
+    "scripts/verify_m0_report.py":"87ba08349f84753ffe833e5bf501279cb6fd9218",
+    "src/test/stem-rational-pilot.test.ts":"c4b80452bc6b64c8545f3389fe0b5d7daf5cd385",
+    "qa/stem/arithmetic-pilot.json":"fcea552a7aee4431261d195bf81a3423fc1bf544",
+}
+CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
+               "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
+               "Guardar evidencia M0","Aplicar puerta de cierre M0")
+
+def inspect_play_pilot_log(log):
+    """File-level result, not an assertion trace or product acceptance."""
+    import hashlib
+    from pilot import FROZEN_IDS
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",l)).strip() for l in log.splitlines()]
+    rows=[l for l in lines if "src/test/stem-rational-pilot.test.ts" in l]
+    need(len(rows)==1 and re.fullmatch(r"✓\s+src/test/stem-rational-pilot\.test\.ts\s+\(16 tests\)\s+\d+(?:\.\d+)?\s*ms",rows[0]) is not None,
+         "pilot file execution missing, ambiguous or incomplete")
+    need(any(re.fullmatch(r"Test Files\s+\d+ passed\s+\(\d+\)",l) for l in lines),"missing Vitest suite summary")
+    return {"status":"NATIVE_PILOT_EXECUTION_VERIFIED","reviewed_frozen_ids":sorted(FROZEN_IDS),
+            "file_tests":16,"synthetic_positive_witnesses":5,"synthetic_negative_witnesses":8,
+            "job_log_sha256":hashlib.sha256(log.encode("utf-8")).hexdigest(),
+            "execution_granularity":"REVIEWED_FILE_AND_VITEST_FILE_RESULT_NOT_PER_ID_LOG",
+            "authority":"STEM_02_OBSERVATION_ONLY_NO_PRODUCT_PASS_NO_REUSE",
+            "closure_authorized":False,"certification_transfer":False}
+
+def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False):
     r=get(PLAY,f"actions/runs/{run}")
     need(r["id"]==run and r["workflow_id"]==WORKFLOWS[PLAY] and r["status"]=="completed" and r["conclusion"]=="success" and r["run_attempt"]==1 and r["repository"]["full_name"]==PLAY,"run provenance mismatch")
     if shared:need(r["head_sha"]==checkout and r["event"]=="push" and r["head_branch"]=="main","not current main push")
@@ -50,7 +78,8 @@ def receipt(run,checkout,shared,get,fetch):
     jobs=[x for x in page["jobs"] if x["name"]=="verificar"]
     need(len(jobs)==1 and jobs[0]["conclusion"]=="success","missing native M0 job")
     j=jobs[0]
-    for name in ("Obtener código","Validar inventario y grafo de módulos","Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0","Guardar evidencia M0","Aplicar puerta de cierre M0"):
+    steps=CURRENT_STEPS if reviewed_successor else ("Obtener código","Validar inventario y grafo de módulos","Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0","Guardar evidencia M0","Aplicar puerta de cierre M0")
+    for name in steps:
         need(len([s for s in j["steps"] if s["name"]==name and s["conclusion"]=="success"])==1,"missing successful M0 step: "+name)
     log=fetch(PLAY,f"actions/jobs/{j['id']}/logs").decode()
     ls=log.splitlines()
@@ -65,9 +94,16 @@ def receipt(run,checkout,shared,get,fetch):
     raw=fetch(PLAY,f"actions/artifacts/{a['id']}/zip")
     files=read_archive(raw,a["digest"],["m0-evidence.json","m0-verification.json"])
     primary=inspect_primary(files["m0-evidence.json"],files["m0-verification.json"],checkout,shared)
-    return primary,{"run_id":run,"job_id":j["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
+    provenance={"run_id":run,"job_id":j["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
+    if reviewed_successor:
+        try:
+            primary["pilot_execution"]=inspect_play_pilot_log(log)|provenance
+        except ValueError as exc:
+            primary["pilot_execution"]={"status":"UNKNOWN","reason":str(exc),"head":checkout}
+    return primary,provenance
 
-def observe_play(head,get=get_json,fetch=get_bytes):
+def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
+    reviewed_successor=tree is not None and all(tree.get(p)==b for p,b in PLAY_PILOT_FILES.items())
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
         need(page["total_count"]==len(page["workflow_runs"]),"incomplete native runs")
@@ -75,11 +111,18 @@ def observe_play(head,get=get_json,fetch=get_bytes):
         if not rows:return {"status":"NO_EXACT_HEAD_RUN","head":head}
         run=max(rows,key=lambda x:(x["created_at"],x["id"]))
         if run["status"]!="completed":return {"status":"CURRENT_RUN_PENDING","head":head,"run_id":run["id"]}
-        before,b=receipt(BEFORE,BEFORE_CHECKOUT,False,get,fetch)
-        after,a=receipt(run["id"],head,True,get,fetch)
-        report=compare_primary(before,after)
+        # Current receipt first. Its verified pilot need not depend on the
+        # availability or comparability of the historical efficiency baseline.
+        after,a=receipt(run["id"],head,True,get,fetch,reviewed_successor=reviewed_successor)
+        pilot=after.get("pilot_execution",{"status":"NOT_ADAPTED"})
+        try:
+            before,b=receipt(BEFORE,BEFORE_CHECKOUT,False,get,fetch)
+            report=compare_primary(before,after)
+            result={"status":"PRIMARY_EXECUTION_VERIFIED","before":b,"after":a,**report,
+                    "authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS"}
+        except Exception as exc:
+            result={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,"after":a}
         need(get(PLAY,"git/ref/heads/main")["object"]["sha"]==head,"PLAY HEAD moved during M0 observation")
-        return {"status":"PRIMARY_EXECUTION_VERIFIED","head":head,"before":b,"after":a,**report,
-                "authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS","observed_at":datetime.now(timezone.utc).isoformat()}
+        return result|{"head":head,"pilot_execution":pilot,"observed_at":datetime.now(timezone.utc).isoformat()}
     except Exception as exc:
         return {"status":"UNKNOWN","head":head,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
