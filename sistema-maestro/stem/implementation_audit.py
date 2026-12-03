@@ -548,17 +548,18 @@ def adm_pilot_scope(member,native,contract,publication,missing):
 # after #105. The external connector independently confirmed both deployments
 # live at review; this is a frozen review, not a live Render assertion in CI.
 # Never infer a review for a successor, or change any local certification.
-ADM_PILOT_REVIEW_CAPTURE="eba9022b457278980cacada569cda822abd862d2"
+ADM_PILOT_REVIEW_CAPTURE="d05a52d7c5309ce87373891b9f055ddbe7d9e17f"
 ADM_PILOT_REVIEW_CONTRACTS={
     MASTER:"4d8bb5ec942f6408257c8894f026d5bca0e9d3ce",
     PAIR:"cbff28b4d9f61a68e6383ae7f8ebc490ea72ee4c",
     ROOT+"DIRECTIVA.md":"2febdafec6d3988d66997a341399711656bad6e0",
 }
 ADM_PILOT_REVIEW={
-    "PLAY":{"checkout":"b642c413353af57a8b928036cef21cefe082cbbc",
-            "run_id":47078641678,"job_id":144156417811,
-            "job_log_sha256":"683179b7b98da6e4668317fa988492e623a93b37e21b8f2d4f6033bc6b81641f",
-            "deploy":"dep-dc8jishsrm7s73cnkbh0"},
+    "PLAY":{"checkout":"14ece4c77f1634f5fc248b96552416a673746b49",
+            "run_id":47110972178,"job_id":144269346359,
+            "job_log_sha256":"35d97f0c370e072f4483daa71595cdd6d7f216b480914f3876814a80f0aa2541",
+            "deploy":"dep-dc8mf397lnhs73et71dg","reference_audit_run":None,
+            "profile_reference_run":47110196498},
     "SIM":{"checkout":"a6d7236f11b915180d91a8dc89192106bf8bb2df",
            "run_id":47103009518,"job_id":144241362913,
            "job_log_sha256":"8b35de9ef64fff6bb5ac68df35051ee5977096f8b177cc375b6bcb4e02bc2c89",
