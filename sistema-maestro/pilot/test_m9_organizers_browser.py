@@ -165,6 +165,30 @@ class M9Browser(unittest.TestCase):
                             expect(page.locator("#representation-values tr").filter(has_text="Tiempo recuperado")).to_contain_text("fuera del dominio")
                             page.locator("#case").select_option("3")
                             expect(page.locator("#representation-values")).to_contain_text("e^")
+                        if n in (64,66):
+                            expect(page.locator("#m9-depth")).to_be_visible()
+                            fixtures = {
+                                64:[("excluded","no","positive","yes"),("both","no","right","yes")],
+                                66:[("both","two","closed","one"),("both","none","outside","two")],
+                            }
+                            for i,(first,second,wrong_first,wrong_second) in enumerate(fixtures[n]):
+                                page.locator("#m9-depth-case").select_option(str(i))
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_have_text("Completa las dos decisiones.")
+                                page.locator("#m9-depth-first").select_option(wrong_first)
+                                page.locator("#m9-depth-second").select_option(second)
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_have_attribute("data-correct","false")
+                                page.locator("#m9-depth-first").select_option(first)
+                                page.locator("#m9-depth-second").select_option(wrong_second)
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_have_attribute("data-correct","false")
+                                page.locator("#m9-depth-second").select_option(second)
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_have_attribute("data-correct","true")
+                                expect(page.locator("#m9-depth-result")).to_contain_text("Correcto.")
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_M9_DEPTH",n,len(fixtures[n]),"paired decisions; negative checks",flush=True)
                         expect(page.locator("#lab-result")).not_to_have_text(before)
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
@@ -177,6 +201,9 @@ class M9Browser(unittest.TestCase):
                         page.locator("#prediction").fill("Nueva predicción")
                         page.locator("#predict").click()
                         expect(page.locator("#lab-result")).to_have_text(before)
+                        if n in (64,66):
+                            expect(page.locator("#m9-depth-case")).to_have_value("0")
+                            expect(page.locator("#m9-depth-result")).to_have_text("")
                         page.locator("#tutor-a").click()
                         expect(page.locator("#stage")).to_contain_text("tutor")
                         a=page.evaluate("async()=>await(await fetch('/api/f"+str(n)+"/active')).json()")
