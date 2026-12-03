@@ -55,6 +55,28 @@ class HTTPResilienceTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_response_disconnect_does_not_mask_unexpected_errors(self):
+        h=Handler.__new__(Handler)
+        for failure in (BrokenPipeError("closed"),ConnectionResetError("reset")):
+            with self.subTest(error=type(failure).__name__):
+                h.close_connection=False
+                with patch.object(h,"end_headers",side_effect=failure) as end:
+                    h._finish_response(b"test")
+                    end.assert_called_once()
+                self.assertTrue(h.close_connection)
+        h.close_connection=False
+        with patch.object(h,"end_headers",side_effect=RuntimeError("unexpected")):
+            with self.assertRaises(RuntimeError):
+                h._finish_response()
+        self.assertFalse(h.close_connection)
+
+    def test_duplicate_origin_never_creates_session(self):
+        for origin in (f"http://127.0.0.1:{self.port}","https://untrusted.invalid"):
+            status,_=self.post(f"Origin: {origin}\r\nContent-Length: 2\r\n",b"{}")
+            self.assertEqual(403,status)
+        self.assertEqual(0,self.server.store.token_count())
+        self.assertEqual(200,self.health())
+
     def test_duplicate_content_length(self):
         status,body=self.post("Content-Length: 2\r\nContent-Length: 2\r\n",b"{}")
         self.assertEqual(400,status)

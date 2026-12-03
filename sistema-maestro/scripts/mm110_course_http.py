@@ -9,10 +9,9 @@ import io
 import json
 import re
 from contextlib import closing
-from http.cookies import SimpleCookie, CookieError
 from http.server import HTTPServer
 from pathlib import Path
-from mm110_f01_http import Handler as F01Handler
+from mm110_f01_http import Handler as F01Handler, unambiguous_cookie
 from mm110_f01_store import Store as F01Store
 from mm110_m1_http import Handler as M1Handler
 from mm110_m1_store import Store as M1Store
@@ -290,17 +289,8 @@ class Handler(M2Handler,F01Handler):
             self.close_connection=True
 
     def learner(self):
-        # A session credential must be unambiguous across all header fields.
-        fields=self.headers.get_all("Cookie",[])
-        if len(fields)!=1 or len(fields[0])>8192:return None
-        raw=fields[0]
-        names=[part.split("=",1)[0].strip() for part in raw.split(";") if "=" in part]
-        if names.count(self.session_cookie)!=1:return None
-        cookie=SimpleCookie()
-        try:cookie.load(raw)
-        except CookieError:return None
-        token=cookie.get(self.session_cookie)
-        return self.server.course.m2.learner_for_token(token.value) if token else None
+        token=unambiguous_cookie(self.headers,self.session_cookie)
+        return self.server.course.m2.learner_for_token(token) if token else None
 
     def _learner(self):
         return self.learner()

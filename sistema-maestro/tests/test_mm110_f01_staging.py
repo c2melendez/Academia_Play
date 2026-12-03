@@ -61,6 +61,31 @@ class StagingTests(unittest.TestCase):
         cookie=h["Set-Cookie"].split(";")[0]
         self.assertEqual(401,self.request("/api/f01/progress",auth=False,headers={"Cookie":cookie})[0])
         self.assertEqual(200,self.request("/api/f01/progress",headers={"Cookie":cookie})[0])
+    def test_ambiguous_review_and_session_credentials_rejected(self):
+        def raw(path,headers):
+            c=http.client.HTTPConnection("127.0.0.1",self.server.server_port,timeout=5)
+            try:
+                c.putrequest("GET",path,skip_host=True)
+                c.putheader("Host","review.example.invalid")
+                for name,value in headers:
+                    c.putheader(name,value)
+                c.endheaders()
+                response=c.getresponse()
+                status=response.status
+                response.read()
+                return status
+            finally:c.close()
+        for other in (self.auth,"Basic invalid"):
+            self.assertEqual(401,raw("/",[("Authorization",self.auth),("Authorization",other)]))
+        status,_,h=self.request("/api/f01/session",{})
+        self.assertEqual(201,status)
+        cookie=h["Set-Cookie"].split(";")[0]
+        for values in ([cookie,cookie],[cookie+"; "+cookie],[cookie+"; f01=invalid"]):
+            headers=[("Authorization",self.auth)]+[("Cookie",value) for value in values]
+            self.assertEqual(401,raw("/api/f01/progress",headers))
+        self.assertEqual(200,raw("/api/f01/progress",[("Authorization",self.auth),("Cookie",cookie)]))
+        self.assertEqual(1,self.store.token_count())
+
     def test_host_and_origin_rejection(self):
         self.assertEqual(403,self.request("/",headers={"Host":"evil.invalid","X-Forwarded-Host":"review.example.invalid"})[0])
         self.assertEqual(403,self.request("/api/f01/session",{},headers={"Origin":"http://review.example.invalid"})[0])
