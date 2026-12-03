@@ -392,6 +392,15 @@ class AdmEvidenceTest(unittest.TestCase):
                 "semantic_status":"PASS_SEMANTIC","teacher_status":"PENDING","empirical_status":"NOT_RUN",
                 "publication":{"checkout":"2"*40,"run":12,"job":23,"deploy":"dep-fixture"}}
         a=receipt("native-operation","e"*64,"f"*64);b=receipt("native-proportion","a"*64,"b"*64)
+        for k in "ADF":del b["criteria"][k]["evidence"]
+        b["criteria"]["G"]["evidence"]={k:[] for k in
+            ("local_exact","local_compound","bilateral_exact","bilateral_compound","bilateral_near")}
+        b["criteria"]["G"]["evidence"]["distribution"]={"level":"basico","forms":5,
+            "distinct":50,"families":5,"per_session_family":2}
+        d["proportions_individual_receipt"]={"authority":"OBSERVED_INDIVIDUAL_PROPORTIONS_AG_H_NO_PASS",
+            "repository":SIM,"scope":"Proporciones","criteria_revision":"7.10","new_pass":0,
+            "records":[{"id":b["id"],"content_hash":b["reviewed_content_hash"],
+                "criteria":deepcopy({k:b["criteria"][k] for k in "ABCDEFG"})}]}
         q["published_native_admissions"]={"authority":"NATIVE_PUBLISHED_SEMANTIC_ADMISSION",
             "inventory":original+2,"activated":2,"semantic_pass":2,"records":[a,b],
             "by_scope":{"Operaciones":1,"Proporciones":1}}
@@ -412,7 +421,8 @@ class AdmEvidenceTest(unittest.TestCase):
         self.assertIsNone(result["macro"]["denominator"])
         raw=archive(d);digest="sha256:"+hashlib.sha256(raw).hexdigest()
         self.assertIn(second,read_archive(raw,digest,["phuma-certification-continuity.json"]))
-        for mutation in ("missing","overlap","hash","scope","count","source","authority","legacy"):
+        for mutation in ("missing","overlap","hash","scope","count","source","authority","legacy",
+                         "missing_receipt","changed_reason","changed_source_hash","G","B","missing_H"):
             changed=deepcopy(d)
             pub=changed["phuma-certification-continuity.json"]["published_native_admissions"]
             if mutation=="missing":del changed[second]
@@ -422,6 +432,14 @@ class AdmEvidenceTest(unittest.TestCase):
             if mutation=="count":pub["by_scope"]={"Operaciones":2,"Proporciones":0}
             if mutation=="source":changed[first]["live_inventory"]=original+2
             if mutation=="authority":changed[second]["new_pass"]=1
+            if mutation=="missing_receipt":del changed["proportions_individual_receipt"]
+            if mutation=="changed_reason":pub["records"][1]["criteria"]["A"]["reason"]="unbound reason"
+            if mutation=="changed_source_hash":changed["proportions_individual_receipt"]["records"][0]["content_hash"]="0"*64
+            if mutation=="G":
+                pub["records"][1]["criteria"]["G"]["evidence"]["local_exact"]=["collision"]
+                changed["proportions_individual_receipt"]["records"][0]["criteria"]["G"]=deepcopy(pub["records"][1]["criteria"]["G"])
+            if mutation=="B":pub["records"][1]["criteria"]["B"]["oracle_status"]="INCONCLUSIVE"
+            if mutation=="missing_H":pub["records"][1]["criteria"]["H"]["evidence"]=[]
             if mutation=="legacy":
                 changed[second]["ids"][0]["id"]="s0";pub["records"][1]["id"]="s0"
             with self.subTest(mutation=mutation),self.assertRaises(ValueError):
