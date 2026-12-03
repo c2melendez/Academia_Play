@@ -259,6 +259,23 @@ SCI_SUCCESSOR_REVIEWS={
                          "qa/certification/EXECUTION_PROTOCOL.md":"2eda7a502a9b9a6b5ae735b4a4061e5c49f9671c"}},
 }
 
+# Exact ADM/UNI successor receipts. No changes to native gates or product PASS.
+ADM_UNI_SUCCESSOR_REF="7b02e8afcde76d96065a36299b2739af9bac194d"
+ADM_SUCCESSOR_PAIR="cbff28b4d9f61a68e6383ae7f8ebc490ea72ee4c"
+UNI_AUTHORITY={"sistema-maestro/CONSTITUCION.md":"5f5f6352b97dc269071190424a623dcb92c7342c",
+               "sistema-maestro/RUNBOOK.md":"c576ec23824d22d7450e94200ee3c6041045ae64",
+               "sistema-maestro/GATES.md":"f246e41afddc9461d0887150cdb4db2a74262519"}
+ADM_UNI_SUCCESSOR_REVIEWS={
+    "PLAY":{"entry":"7ff6d56d3423caadd455e449ab3cc7b7cbd2aad0",
+            "authority":{"docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md":"722197c1df8fbb55dfc20fff6d0d073d057fb888",
+                         "qa/certification/rdg/README.md":"e476bb1cb5815f510796e7e6a43f816a47c5bb16"}},
+    "SIM":{"entry":"6d8e429b7fdfb48b477e6656fec7047158fef889",
+           "authority":{"scripts/qa-module.mjs":"76daeef5f831e0277ab8da598374db9a1655a458",
+                        "qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json":"b26b3e523c7f1bae63496100a7c8799870192a21"}},
+    "UNI":{"entry":"cd49bd4978ed156ad80f39b3f8ee4445d0061930","authority":UNI_AUTHORITY},
+    "AP":{"entry":"c5cb7af746717efcd1494a42ef1374c08667b6af","authority":UNI_AUTHORITY},
+}
+
 def reviewed_entry(member,text,blob,policy,canonical):
     if blob==REVIEWED_ENTRIES[member]:
         return "EXACT_REVIEWED_ENTRY"
@@ -354,12 +371,16 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
     try:
         scoped=CONTRACT_PATHS[member]
-        successor=SCI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
+        sci=SCI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
+        adm_uni=ADM_UNI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
+        successor=sci or adm_uni
         reviewed=dict(REVIEWED_CANONICAL)
         if successor:
             reviewed[MASTER]=SCI_SUCCESSOR_MASTER
+            if adm_uni and PAIR in scoped:
+                reviewed[PAIR]=ADM_SUCCESSOR_PAIR
             result["reviewed_entry_blob"]=successor["entry"]
-            result["review_profile"]="SCI_PREVENTION_EXACT_SUCCESSOR"
+            result["review_profile"]="SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR"
             result["reviewed_authority_blobs"]=successor["authority"]
         result["reviewed_dependency_blobs"]={k:reviewed[k] for k in scoped}
         # Dependency identity is narrower than full interoperability. Preserve
@@ -384,9 +405,10 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         need(not changed,"canonical contract changed; review compatibility")
         need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
         if successor:
-            need(policy.get("entry_blob")==successor["entry"],"SCI successor consumer entry not integrated or changed")
+            prefix="SCI" if sci else "ADM/UNI"
+            need(policy.get("entry_blob")==successor["entry"],prefix+" successor consumer entry not integrated or changed")
             need(all(tree.get(p)==b for p,b in successor["authority"].items()),
-                 "SCI successor native authority changed; review compatibility")
+                 prefix+" successor native authority changed; review compatibility")
         else:
             need(policy.get("entry_blob")==REVIEWED_ENTRIES[member] or
                  (member in REVIEWED_PIN_BASES and set(policy.get("links",{}))==set(REVIEWED_PIN_BASES[member])),
@@ -395,7 +417,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         repo=REPOS["AP" if member=="UNI" else member]
         text,blob=read_text(get,repo,sha,policy["entry"])
         need(blob==policy["entry_blob"]==tree.get(policy["entry"]),"local policy identity drift")
-        mode=("EXACT_SCI_SUCCESSOR_ENTRY" if blob==successor["entry"] else None) if successor else reviewed_entry(member,text,blob,policy,canonical)
+        mode=(("EXACT_SCI_SUCCESSOR_ENTRY" if sci else "EXACT_ADM_UNI_SUCCESSOR_ENTRY") if blob==successor["entry"] else None) if successor else reviewed_entry(member,text,blob,policy,canonical)
         need(mode is not None,"local entry changed; review compatibility")
         result["entry_review_mode"]=mode
         need(all(p in tree for p in LOCAL_AUTHORITY[member]),"missing local authority or continuity")
@@ -406,13 +428,16 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             need(row.get("same_content_as_main") is True,"incompatible mandatory policy")
             if member not in ("AP","UNI"):need(row.get("revision_ancestor_of_main") is True,"unintegrated mandatory pin")
             if successor:
-                need(row.get("blob")==reviewed[dest],"SCI successor pin identity mismatch")
-                if dest==MASTER:
+                prefix="SCI" if sci else "ADM/UNI"
+                need(row.get("blob")==reviewed[dest],prefix+" successor pin identity mismatch")
+                if sci and dest==MASTER:
                     need(row.get("revision")==SCI_SUCCESSOR_REF,"SCI successor revision mismatch")
+                if adm_uni and member in ("PLAY","SIM") and dest in (MASTER,PAIR):
+                    need(row.get("revision")==ADM_UNI_SUCCESSOR_REF,"ADM/UNI successor revision mismatch")
         extras={}
         if member in ("AP","UNI"):
             for dest in scoped:
-                expected=REVIEWED_CANONICAL[dest]
+                expected=reviewed[dest]
                 _,actual=read_text(get,repo,sha,dest)
                 need(actual==expected==tree.get(dest),"local coordinator contract diverges")
                 extras[dest]={"blob":actual,"revision":sha}
