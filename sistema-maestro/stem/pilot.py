@@ -13,6 +13,8 @@ FROZEN_SOURCE = {
     "path":"qa/certification/rdg/evidence/MAT-ARIT-01-v79-OP04-pass.json",
 }
 FROZEN_SOURCE_BLOB = "d810d1f2f1151aa25f4f2a3b22a253b2a57c5873"
+FROZEN_SCOPE = "principal-real-root-rational-sum"
+FROZEN_IDS = frozenset("math-m3-aritmetica-operaciones-clasificar-intermedio-"+n for n in ("12","13","14"))
 PATTERN = re.compile(r"Calcula √\((\d{1,6})/(\d{1,6})\) \+ (\d{1,6})/(\d{1,6}) − (\d{1,6})/(\d{1,6})\.", re.ASCII)
 def reference(stimulus):
     match = PATTERN.fullmatch(stimulus)
@@ -40,6 +42,8 @@ def canonical_fingerprint(inputs):
 def validate(data):
     if type(data["schema_version"]) is not int or data["schema_version"] != 1 or not data["cases"]:
         raise ValueError("unsupported or empty pilot")
+    if data.get("scope") != FROZEN_SCOPE:
+        raise ValueError("unexpected frozen pilot scope")
     seen=set()
     for case in data["cases"]:
         if case["id"] in seen or not re.fullmatch(r"[0-9a-f]{64}",case["content_hash"]):
@@ -53,6 +57,8 @@ def validate(data):
             raise ValueError("expression does not preserve stimulus")
         if str(reference(case["stimulus"])) != case["expected"]:
             raise ValueError("incorrect expected result: "+case["id"])
+    if seen != FROZEN_IDS:
+        raise ValueError("frozen pilot cohort mismatch")
     return sorted(seen)
 
 def verify_source_lineage(data, raw):
