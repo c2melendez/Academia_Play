@@ -89,16 +89,65 @@ def observe(sha, contracts, browser, get=get_json, fetch=get_bytes):
     result["approved_competency_denominator"] = None
     return result
 
+def checkpoint_sha(checkpoint):
+    need(checkpoint.get("repository_full_name")==REPO and checkpoint.get("active_branch")==BRANCH
+         and checkpoint.get("active_course_id")=="unah-mm110","wrong UNI checkpoint identity")
+    sha=checkpoint.get("qa_ci_verified_sha")
+    need(isinstance(sha,str) and SHA.fullmatch(sha),"missing verified checkpoint")
+    return sha
+
+def select_push_runs(sha,get=get_json):
+    """Resolve the pinned checkpoint only; never use a newer or PR checkout."""
+    need(isinstance(sha,str) and SHA.fullmatch(sha),"invalid checkout")
+    query=urlencode({"head_sha":sha,"event":"push","branch":BRANCH,"per_page":100})
+    runs=complete_page(get(REPO,"actions/runs?"+query),"workflow_runs")
+    ids={}
+    for suite,(path,*_) in SPECS.items():
+        candidates=[r for r in runs if r.get("head_sha")==sha and r.get("head_branch")==BRANCH
+                    and r.get("event")=="push" and r.get("path","").split("@",1)[0]==path
+                    and (r.get("repository") or {}).get("full_name")==REPO
+                    and (r.get("head_repository") or {}).get("full_name")==REPO]
+        need(len(candidates)==1,"missing or ambiguous pinned push: "+suite)
+        run=candidates[0]
+        need(run.get("status")=="completed" and run.get("conclusion")=="success",
+             "pinned push not successful: "+suite)
+        run_id=run.get("id")
+        need(type(run_id) is int and run_id>0,"invalid run id")
+        ids[suite]=run_id
+    need(len(set(ids.values()))==len(SPECS),"duplicate run identity")
+    return ids
+
+def observe_checkpoint(checkpoint,get=get_json,fetch=get_bytes):
+    sha=checkpoint_sha(checkpoint)
+    runs=select_push_runs(sha,get)
+    result=observe(sha,runs["contracts"],runs["browser"],get,fetch)
+    result["selection"]="PINNED_PRIOR_VERIFIED_CHECKPOINT"
+    result["status"]="OBSERVED"
+    return result
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--checkout", required=True)
-    p.add_argument("--contracts", type=int, required=True)
-    p.add_argument("--browser", type=int, required=True)
+    group=p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--checkout")
+    group.add_argument("--checkpoint",type=Path)
+    p.add_argument("--contracts", type=int)
+    p.add_argument("--browser", type=int)
     a = p.parse_args()
+    if a.checkpoint and (a.contracts is not None or a.browser is not None):
+        p.error("--checkpoint resolves run IDs from the provider")
+    if a.checkout and (a.contracts is None or a.browser is None):
+        p.error("--checkout requires both run IDs")
+    sha=a.checkout
     try:
-        result = observe(a.checkout, a.contracts, a.browser)
+        if a.checkpoint:
+            checkpoint=json.loads(a.checkpoint.read_text(encoding="utf8"))
+            sha=checkpoint_sha(checkpoint)
+            result=observe_checkpoint(checkpoint)
+        else:
+            result=observe(sha,a.contracts,a.browser)
+            result["status"]="OBSERVED"
     except Exception as exc:
-        result = {"checkout": a.checkout, "authority": "DIAGNOSTIC_ONLY_NO_PASS",
+        result = {"checkout": sha, "authority": "DIAGNOSTIC_ONLY_NO_PASS",
                   "status": "INCONCLUSIVE", "reason": str(exc) if isinstance(exc, ValueError) else type(exc).__name__}
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0

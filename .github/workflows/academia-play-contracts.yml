@@ -82,6 +82,25 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python sistema-maestro/scripts/branch_continuity.py | tee stem-branch-observation.json
+      - name: Observe pinned UNI receipts without repeating certification
+        if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/curriculum/mm110' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/uni_receipts.py --checkpoint continuity.json > stem-uni-receipts.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-uni-receipts.json"))
+          lab=r.get("lab",{})
+          print("STEM_UNI_RECEIPTS "+json.dumps({"checkout":r.get("checkout"),"status":r.get("status"),"authority":r.get("authority"),"reason":r.get("reason"),"modules":r.get("registered_modules_observed"),"families":lab.get("families_all_scenarios_observed_ok"),"scenarios":lab.get("scenarios_observed_ok"),"required":lab.get("scenarios_total"),"provenance":r.get("provenance")},ensure_ascii=False))
+          PY
+      - name: Preserve advisory UNI receipt projection
+        if: ${{ always() && hashFiles('stem-uni-receipts.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-uni-receipts
+          path: stem-uni-receipts.json
+          retention-days: 30
       - name: Observe ADM artifact evidence without repeating certification
         if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
