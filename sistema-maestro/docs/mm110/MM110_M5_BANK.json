@@ -2051,6 +2051,27 @@
       "feedback": "La relación entre normales y la pertenencia al punto deben cumplirse simultáneamente."
     },
     {
+      "id": "m5-f34-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "intersection",
+      "stimulus": "4,-1,5|-3,-1,-6",
+      "expression": "En un plano de coordenadas en kilómetros se proyectan dos recorridos rectos. El primero corta el eje vertical en −5 y sube 4 km por cada kilómetro hacia la derecha. El segundo corta ese eje en 6 y baja 3 km por cada kilómetro hacia la derecha. Encuentra su único punto de cruce.",
+      "prompt": "Deduce las dos ecuaciones en el orden descrito y escríbelas en la forma A x − y = C. Registra el determinante de las normales en ese orden y el par (x,y) de intersección, en kilómetros, como fracciones exactas si es necesario.",
+      "choices": [
+        "El punto de cruce debe satisfacer ambas ecuaciones; el determinante no nulo garantiza que es único.",
+        "Las dos alturas iniciales bastan para fijar el punto de cruce.",
+        "Es suficiente que el punto pertenezca al primer recorrido."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-7",
+        "11/7,9/7"
+      ],
+      "feedback": "Los recorridos corresponden a y=4x−5 y y=−3x+6. Al igualarlos, 7x=11 y resulta y=9/7. Las ecuaciones 4x−y=5 y −3x−y=−6 tienen determinante −7; verifica el punto en ambas."
+    },
+    {
       "id": "m5-f34-t-1",
       "stage": "T",
       "family": "transfer",

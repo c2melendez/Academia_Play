@@ -57,3 +57,17 @@ class ScopeReconciliationTests(unittest.TestCase):
         self.assertIs(p["scope_change_requires_existing_approval"],True)
         self.assertIs(p["depth_ambiguity_alone_requires_approval"],False)
         self.assertEqual("UNKNOWN",d["official_denominator"])
+
+    def test_p14_scope_sources_do_not_promote_authority(self):
+        d=json.loads((ROOT/"MM110_P11_SCOPE_RECONCILIATION.json").read_text(encoding="utf-8"))
+        by_id={o["id"]:o for o in d["source_observations"]}
+        self.assertEqual(len(by_id),len(d["source_observations"]))
+        self.assertEqual("THIRD_PARTY_COURSE_COPY",by_id["P14-S2026-VS"]["provenance"])
+        self.assertEqual("INSTITUTIONAL_CATALOG_IDENTITY_ONLY",by_id["P14-UNAH-IDENTITY"]["provenance"])
+        for q in d["scope_questions"]:
+            self.assertIn("P14-S2026-VS",q["evidence"])
+            self.assertTrue(set(q["evidence"])<=set(by_id)|{b["id"] for b in d["books"]})
+            self.assertEqual("UNKNOWN",q["official_scope"])
+            self.assertEqual("REVIEW_REQUIRED",q["status"])
+        self.assertEqual("UNKNOWN",d["official_denominator"])
+        self.assertEqual("PENDING_HUMAN_APPROVAL",d["adoption_status"])

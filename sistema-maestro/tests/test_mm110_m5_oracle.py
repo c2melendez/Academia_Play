@@ -540,6 +540,8 @@ FIXTURES.update({
     "paralelas"
   ]
 })
+# Independently solved: 4x-5=-3x+6 -> x=11/7; y=9/7.
+FIXTURES["m5-f34-t-3"]=["-7","11/7,9/7"]
 def values(a):
     p,q=FIXTURES[a["id"]];i=ALL_INDEX[a["id"]]
     return p,q,a["choices"].index(i["choices"][i["correct_reason"]])
@@ -585,3 +587,18 @@ class CartesianOracle(unittest.TestCase):
         for op,stim,p,q,wanted in cases:
             with self.subTest(op=op,stim=stim,q=q):
                 self.assertEqual(verify_isolated("cartesian",op,stim,p,q).status,wanted)
+
+    def test_f34_contextual_crossing_exact(self):
+        from fractions import Fraction as Q
+        x=Q(11,7);y=Q(9,7)
+        self.assertEqual((4*x-y,-3*x-y),(5,-6))
+        for p,z,want in [
+            ("-7","11/7,9/7","VERIFIED"),
+            ("-7","22/14,18/14","VERIFIED"),
+            ("7","11/7,9/7","REJECTED"),
+            ("-7","1,-1","REJECTED"),
+            ("-7","9/7,11/7","REJECTED"),
+            ("-7","11/7,1","REJECTED"),
+        ]:
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify_isolated("cartesian","intersection","4,-1,5|-3,-1,-6",p,z).status)

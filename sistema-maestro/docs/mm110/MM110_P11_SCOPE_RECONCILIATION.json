@@ -149,6 +149,22 @@
       "provenance": "THIRD_PARTY_COURSE_COPY",
       "locator": "referencias bibliográficas, vista previa línea 254",
       "finding": "Sullivan Álgebra y Trigonometría 9.ª, 2013, texto principal; Swokowski/Cole 13.ª, apoyo. La misma asignación bibliográfica se observa en III PAC 2025, líneas 394–406."
+    },
+    {
+      "id": "P14-S2026-VS",
+      "url": "https://www.studocu.com/latam/document/universidad-nacional-autonoma-de-honduras/matematica-1/mm-110-matematicas-i-iii-pac2026-presencial-ijbc/177652288",
+      "period": "III PAC 2026",
+      "provenance": "THIRD_PARTY_COURSE_COPY",
+      "locator": "Texto de vista previa, identificación líneas 185–260; unidad I 268–379 y 422–426; unidad II 469–811; bibliografía 1074–1080. Consulta 2026-12-03.",
+      "finding": "Programación atribuida a UNAH-VS: fundamentos aritméticos explícitos, polinomios, ecuaciones y desigualdades de una variable, relaciones y rectas. Sullivan 9.ª y Swokowski 13.ª como texto y apoyo. No aparece una mención explícita de números complejos o sistemas de ecuaciones en el texto accesible; ausencia no prueba exclusión. Metadatos del cargador (2019/2020) divergen del período interno 2026; autenticidad institucional no acreditada."
+    },
+    {
+      "id": "P14-UNAH-IDENTITY",
+      "url": "https://ie.unah.edu.hn/estudiantes/plan-de-estudios/",
+      "period": "Sin período de edición indicado; consulta 2026-12-03",
+      "provenance": "INSTITUTIONAL_CATALOG_IDENTITY_ONLY",
+      "locator": "Primer período, tabla inicial, fila MM110, línea 6",
+      "finding": "Confirma denominación Matemática I, 5 UV, sin requisito; no enumera competencias ni determina el contenido oficial vigente."
     }
   ],
   "scope_questions": [
@@ -163,7 +179,8 @@
       "evidence": [
         "P11-S2025",
         "SW13",
-        "ST16"
+        "ST16",
+        "P14-S2026-VS"
       ],
       "official_scope": "UNKNOWN"
     },
@@ -178,7 +195,8 @@
         "P11-S2026",
         "P11-HIST",
         "SW13",
-        "ST16"
+        "ST16",
+        "P14-S2026-VS"
       ],
       "official_scope": "UNKNOWN"
     },
@@ -190,7 +208,9 @@
       "evidence": [
         "P11-S2025",
         "P11-S2026",
-        "P11-HIST"
+        "P11-HIST",
+        "P14-S2026-VS",
+        "P14-UNAH-IDENTITY"
       ],
       "official_scope": "UNKNOWN"
     }
@@ -1287,7 +1307,8 @@
       "edition_relationship": "COMPARATIVE_PROXY_NOT_VERIFIED_EQUIVALENT",
       "evidence_ids": [
         "P11-S2025",
-        "P11-S2024-TEXT"
+        "P11-S2024-TEXT",
+        "P14-S2026-VS"
       ]
     },
     "support_text": {
@@ -1295,7 +1316,8 @@
       "edition": 13,
       "evidence_ids": [
         "P11-S2025",
-        "P11-S2024-TEXT"
+        "P11-S2024-TEXT",
+        "P14-S2026-VS"
       ]
     },
     "classification": [
