@@ -13,7 +13,7 @@ def validate(data):
     for s in data["sources"]:
         if s["id"] in refs or s["repository"] not in REPOS or any(not re.fullmatch(r"[0-9a-f]{40}",s[k]) for k in ("commit","blob")):
             raise ValueError("invalid or duplicate pinned source")
-        if not s["path"] or s["path"].startswith("/") or ".." in s["path"].split("/"):
+        if any(part in ("", ".", "..") for part in s["path"].split("/")):
             raise ValueError("invalid source path")
         # A different label for the same immutable object would make a reuse
         # inventory look broader without adding an independent input.
