@@ -424,6 +424,64 @@ class CourseBrowser(unittest.TestCase):
             finally:
                 server.shutdown();thread.join(timeout=5)
 
+    def test_guided_physical_boundary_and_preimage_level(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":320,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url+"/puentes#F51")
+                    expect(page.locator("#family")).to_have_value("F51")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("6");page.locator("#submit").click()
+                    expect(page.locator("[data-algebra-model=poly-rational]")).to_be_visible()
+                    for i,v in enumerate(("6","12","72","64","[0,12]")):
+                        page.locator("#cell-"+str(i)).fill(v)
+                    endpoints=page.locator("[data-poly-end=open]")
+                    expect(endpoints).to_have_count(2)
+                    self.assertEqual(["45","360"],endpoints.evaluate_all("(els)=>els.map(e=>e.getAttribute('cx'))"))
+                    expect(page.locator("[data-poly-point='Máx.']")).to_have_count(1)
+                    page.locator("#submit").click()
+                    expect(page.locator("#cell-4")).to_have_attribute("aria-invalid","true")
+                    page.locator("#cell-4").fill("(0,12)");page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Justificación")
+                    expect(endpoints).to_have_count(2)
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    page.locator("#family").select_option("F55")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("4");page.locator("#submit").click()
+                    expect(page.locator("[data-algebra-model=composition]")).to_be_visible()
+                    level=page.locator("[data-preimage-level='4']")
+                    expect(level).to_have_count(1)
+                    y=level.get_attribute("y1")
+                    for i,v in enumerate(("3","0","4","1","[3,3]")):
+                        page.locator("#cell-"+str(i)).fill(v)
+                    self.assertEqual(y,level.get_attribute("y1"))
+                    expect(page.locator("[data-preimage-count]")).to_have_text("Cantidad propuesta: 1")
+                    expect(page.locator("[data-preimage-set]")).to_have_text("Conjunto propuesto: [3,3]")
+                    page.locator("#submit").click()
+                    expect(page.locator("#cell-0")).to_have_attribute("aria-invalid","true")
+                    expect(page.locator("#cell-3")).to_have_attribute("aria-invalid","true")
+                    expect(page.locator("#cell-4")).to_have_attribute("aria-invalid","true")
+                    page.locator("#cell-0").fill("4")
+                    page.locator("#cell-3").fill("2")
+                    page.locator("#cell-4").fill("[-1,-1] union [3,3]")
+                    expect(page.locator("[data-preimage-count]")).to_have_text("Cantidad propuesta: 2")
+                    expect(page.locator("[data-preimage-set]")).to_have_text("Conjunto propuesto: [-1,-1] union [3,3]")
+                    page.locator("#text-only").check()
+                    expect(page.locator(".diagram")).to_be_hidden()
+                    expect(page.locator("#cell-4")).to_be_visible()
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Justificación")
+                    expect(page.locator(".diagram")).to_be_hidden()
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    print("MM110_LAB_VISUAL_BOUNDARIES F51 open endpoints; F55 fixed level and distinct count/set; text alternative",flush=True)
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_guided_composed_domain_mobile(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
