@@ -1,0 +1,100 @@
+"""Per-family browser observations of the integrated guided laboratory.
+
+One identity per core family; existing contract fixtures cover all 147
+scenarios. This suite checks actual browser phases, alternative text, exact
+submission and withdrawal, not academic or empirical acceptance.
+"""
+import sys,tempfile,threading,unittest
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+sys.path.insert(0,str(ROOT/"tests"))
+from mm110_course_http import Server
+from mm110_guided_bridges import GROUPS
+from test_mm110_guided_bridges import FIXTURES
+
+class FamilyLabBrowser(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp=tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.server=Server(("127.0.0.1",0),Path(cls.tmp.name)/"course.sqlite")
+        cls.addClassCleanup(cls.server.server_close)
+        cls.thread=threading.Thread(target=cls.server.serve_forever,daemon=True)
+        cls.thread.start()
+        cls.addClassCleanup(cls.thread.join,5)
+        cls.addClassCleanup(cls.server.shutdown)
+        cls.pw=sync_playwright().start()
+        cls.addClassCleanup(cls.pw.stop)
+        cls.browser=cls.pw.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+        cls.url="http://127.0.0.1:"+str(cls.server.server_port)
+
+    def exercise(self,family):
+        g=GROUPS[family];fixture=FIXTURES[family]
+        page=self.browser.new_page(viewport={"width":320,"height":844})
+        self.addCleanup(page.close)
+        errors=[]
+        page.on("pageerror",lambda exc:errors.append(str(exc)))
+        page.goto(self.url+"/puentes#"+family)
+        expect(page.locator("#family")).to_have_value(family)
+        expect(page.locator("#start")).to_be_enabled()
+        page.locator("#start").click()
+        expect(page.locator("#phase")).to_contain_text("Predicción")
+        expect(page.locator("#title")).to_contain_text(family)
+        def submit():
+            with page.expect_response(lambda r:r.url.endswith("/bridges/submit") and r.request.method=="POST") as observed:
+                page.locator("#submit").click()
+            reply=observed.value
+            self.assertEqual(200,reply.status,family)
+            data=reply.json()
+            self.assertIs(data["training_only"],True)
+            self.assertIs(data["eligible_evidence"],False)
+            return data
+        page.locator("#answer").fill(fixture["prediction"])
+        self.assertEqual("BUILD",submit()["phase"])
+        expect(page.locator("#phase")).to_contain_text("Construcción")
+        for i,(row,value) in enumerate(zip(g["rows"],fixture["rows"])):
+            expect(page.locator("label[for=cell-"+str(i)+"]")).to_have_text(row["label"])
+            page.locator("#cell-"+str(i)).fill(value)
+        diagram=page.locator("#fields .diagram")
+        has_diagram=bool(g.get("visual")) or family in ("F01","F04","F05","F08","F09","F11")
+        expect(diagram).to_have_count(int(has_diagram))
+        if has_diagram:
+            expect(diagram.locator("svg")).to_be_visible()
+        page.locator("#text-only").check()
+        if has_diagram:expect(diagram).to_be_hidden()
+        for i,value in enumerate(fixture["rows"]):
+            expect(page.locator("#cell-"+str(i))).to_have_value(value)
+        page.locator("#text-only").uncheck()
+        self.assertEqual("EXPLAIN",submit()["phase"])
+        expect(page.locator("#phase")).to_contain_text("Justificación")
+        expect(page.locator("#reason-group")).to_be_visible()
+        page.get_by_label(g["choices"][0],exact=True).check()
+        self.assertEqual("REFLECT",submit()["phase"])
+        expect(page.locator("#phase")).to_contain_text("Contraste")
+        self.assertEqual("WITHDRAW",submit()["phase"])
+        expect(page.locator("#phase")).to_contain_text("Retiro")
+        expect(page.locator("#fields .diagram")).to_have_count(0)
+        expect(page.locator("#fields .cells")).to_have_count(0)
+        page.locator("#answer").fill(fixture["withdrawal"])
+        done=submit()
+        self.assertEqual("DONE",done["phase"])
+        self.assertIs(done["withdrawal_accepted"],True)
+        expect(page.locator("#route")).to_have_attribute("href",g["route"])
+        expect(page.locator("#feedback")).to_contain_text("Caso nuevo aceptado")
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),family)
+        self.assertEqual([],errors,family)
+        print("MM110_LAB_FAMILY_BROWSER "+family+" core phases, alternative, withdrawal; no gate credit",flush=True)
+
+def family_test(family):
+    def run(self):
+        self.exercise(family)
+    run.__name__="test_lab_"+family
+    return run
+
+# Stable independent identities in the existing raw unittest receipt.
+for _family in sorted(GROUPS):
+    setattr(FamilyLabBrowser,"test_lab_"+_family,family_test(_family))
