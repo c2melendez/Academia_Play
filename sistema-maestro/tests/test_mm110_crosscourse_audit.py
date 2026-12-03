@@ -34,6 +34,121 @@ def banks():
     yield "M1",list(M1)+list(RESERVED)
     for n,pools in enumerate((M2,M3,M4,M5,M6,M7,M8,M9),2):
         yield "M"+str(n),[i for p in pools.values() for i in p]
+# Macro receipt from native cross-course QA, not an acceptance ledger.
+def macro_inventory(manifest, trace, support, probes, bridges, labs, runtime):
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+    def unique(rows, key):
+        result={row[key]:row for row in rows}
+        require(len(result)==len(rows),"duplicate "+key)
+        return result
+    objectives=unique(manifest["objectives"],"objective_id")
+    course=unique(manifest["courses"],"course_id")["unah-mm110"]
+    require(len(course["objective_ids"])==len(objectives) and set(course["objective_ids"])==set(objectives),"course objective coverage")
+    modules=unique(manifest["modules"],"module_id")
+    owner={}
+    for mod,row in modules.items():
+        for obj in row["objective_ids"]:
+            require(obj in objectives and obj not in owner,"ambiguous module ownership")
+            owner[obj]=mod
+    require(set(owner)==set(objectives),"missing module ownership")
+    maps=[unique(trace["families"],"objective_id"),unique(support["targets"],"design_objective"),
+          unique(probes["groups"],"objective"),unique(bridges["groups"],"objective"),
+          unique(labs["families"],"objective_id"),unique(manifest["routes"],"objective_id")]
+    require(all(set(x)==set(objectives) for x in maps),"macro objective join gap")
+    traced,supported,diagnosed,guided,lab,route=maps
+    require(len(course["route_ids"])==len(route) and set(course["route_ids"])=={x["route_id"] for x in route.values()},"course route coverage")
+    oracles=unique(manifest["oracles"],"oracle_id")
+    scenario=unique(bridges["groups"]+bridges["supplements"],"family")
+    grouped={x["family"]:{x["family"]} for x in guided.values()}
+    for x in bridges["supplements"]:
+        parent=x["parent_family"]
+        require(parent in grouped,"orphan guided supplement")
+        grouped[parent].add(x["family"])
+    rows={mod:{"module":mod,"declared_state":m["status"],"objectives":0,"guided_scenarios":0,
+               "support_links":0,"direct_probe_items":0,"lab_review_records":0,
+               "diagnostic_oracle_links":0,"registered":Counter(),"active":Counter(),"retired":Counter()}
+          for mod,m in modules.items()}
+    for obj,mod in owner.items():
+        row=rows[mod]; family=guided[obj]["family"]
+        require(lab[obj]["family"]==family and lab[obj]["module_id"]==mod and
+                traced[obj]["module_id"]==mod and supported[obj]["module_id"]==mod and
+                diagnosed[obj]["id"]==family and supported[obj]["target"]==family,"objective/family/module drift")
+        require(len(lab[obj]["scenario_ids"])==len(grouped[family]) and set(lab[obj]["scenario_ids"])==grouped[family],"lab scenario coverage drift")
+        row["objectives"]+=1
+        row["guided_scenarios"]+=len(grouped[family])
+        row["support_links"]+=len(supported[obj]["supports"])
+        row["direct_probe_items"]+=sum(len(c["items"]) for c in diagnosed[obj]["components"])
+        row["lab_review_records"]+=lab[obj]["status"]=="REVIEW_REQUIRED"
+        diagnostic=route[obj].get("diagnostic_oracle_id")
+        if diagnostic:
+            require(diagnostic in oracles,"unknown diagnostic oracle")
+            row["diagnostic_oracle_links"]+=1
+    registered={}
+    for activity in manifest["activities"]:
+        owners={owner[x] for x in activity["objective_ids"]}
+        require(len(owners)==1,"ambiguous activity module")
+        mod=next(iter(owners))
+        for v in activity["variants"]:
+            item=v["item_id"];role=v["role"]
+            require(item not in registered and role in {"PRACTICE","TRANSFER","EXAM"},"duplicate/unknown bank role")
+            registered[item]=(mod,role)
+            rows[mod]["registered"][role]+=1
+    seen=set()
+    for mod,pool in runtime:
+        for item in pool:
+            key=item["id"]
+            require(key in registered and key not in seen and registered[key][0]==mod,"runtime bank identity drift")
+            role=registered[key][1]
+            require((item["stage"]=="E")==(role=="EXAM"),"runtime exam role drift")
+            retired=item.get("retired_from_new_attempts",False)
+            require(type(retired) is bool,"invalid retirement flag")
+            rows[mod]["retired" if retired else "active"][role]+=1
+            seen.add(key)
+    require(seen==set(registered),"missing runtime item")
+    for row in rows.values():
+        require(row["registered"]==row["active"]+row["retired"],"bank conservation mismatch")
+    return {"authority":"OBSERVATION_ONLY_NO_GATE_PROMOTION","course":"unah-mm110",
+            "course_review_status":course["review_status"],"scope":"CURRENT_DESIGN_INVENTORY_NOT_OFFICIAL_SYLLABUS",
+            "contractual_course_denominator":None,"accepted_curricular_units":None,"portfolio_denominator":None,
+            "modules":list(rows.values()),"objectives_inventoried":len(objectives),"scenarios_inventoried":len(scenario),
+            "registered":len(registered),"active":sum(sum(x["active"].values()) for x in rows.values()),
+            "retired":sum(sum(x["retired"].values()) for x in rows.values()),
+            "active_exam":sum(x["active"]["EXAM"] for x in rows.values()),
+            "diagnostic_oracle_links":sum(x["diagnostic_oracle_links"] for x in rows.values()),
+            "limitations":"No semantic originality, local gate, teacher, empirical or deployment acceptance inferred."}
+
+def macro_inputs():
+    directory=ROOT/"docs/mm110"
+    names=("MANIFEST","DESIGN_TRACE","PREREQUISITE_SUPPORT","DIRECT_PROBES","GUIDED_BRIDGES","LAB_APPLICABILITY")
+    return [json.loads((directory/("MM110_"+n+".json")).read_text(encoding="utf8")) for n in names]
+
+class MacroInventoryAudit(unittest.TestCase):
+    def test_current_course_macro_inventory(self):
+        import subprocess
+        r=macro_inventory(*macro_inputs(),list(banks()))
+        self.assertEqual(r["registered"],r["active"]+r["retired"])
+        self.assertEqual(r["objectives_inventoried"],sum(x["objectives"] for x in r["modules"]))
+        self.assertIsNone(r["accepted_curricular_units"])
+        self.assertIsNone(r["contractual_course_denominator"])
+        r["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        print("STEM_UNI_MACRO "+json.dumps(r,ensure_ascii=False),flush=True)
+
+    def test_macro_rejects_missing_and_duplicate_evidence(self):
+        from copy import deepcopy
+        original=macro_inputs();runtime=list(banks())
+        for mutate in (lambda x:x[1]["families"].pop(),
+                       lambda x:x[2]["targets"].append(x[2]["targets"][0]),
+                       lambda x:x[4]["supplements"][0].update(parent_family="UNKNOWN"),
+                       lambda x:x[5]["families"][0]["scenario_ids"].clear(),
+                       lambda x:x[0]["modules"][1]["objective_ids"].append(x[0]["modules"][0]["objective_ids"][0])):
+            docs=deepcopy(original);mutate(docs)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
+                macro_inventory(*docs,runtime)
+        with self.assertRaisesRegex(ValueError,"missing runtime item"):
+            macro_inventory(*original,[(m,p[1:] if m=="M0" else p) for m,p in runtime])
+
 class CrossCourseAudit(unittest.TestCase):
     def test_runtime_global_ids_and_reservation(self):
         m=json.loads((ROOT/"docs/mm110/MM110_MANIFEST.json").read_text(encoding="utf8"))
