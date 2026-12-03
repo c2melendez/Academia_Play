@@ -27,6 +27,15 @@ jobs:
           git diff --exit-code -- sistema-maestro/schemas
       - name: Run positive and negative contract tests
         run: python -m unittest discover -s sistema-maestro/tests -v
+      - name: Observe policy drift without adding a gate
+        run: python sistema-maestro/stem/policy_sentinel.py --github-warnings --output stem-policy-drift.json
+      - name: Preserve policy drift alerts
+        if: ${{ always() && hashFiles('stem-policy-drift.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-policy-drift
+          path: stem-policy-drift.json
+          retention-days: 30
       - name: Validate synthetic v4.3 reconstructed curriculum dossier
         run: python sistema-maestro/scripts/validate_reconstructed_curriculum.py sistema-maestro/examples/reconstructed_curriculum_synthetic.json
       - name: Validate example manifest
