@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "7a5cc0c8f2dcec6c93dcb4be4ae8f678585abdb7",
+  "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
+  "module_batch": [
+    "M7"
+  ],
+  "families": [
+    {
+      "family": "F48",
+      "anchors": "SW13 §4.5 pp.265–267 (PDF284–286)",
+      "finding": "Original domain and common factors; existing slider and exact bank cover holes/poles; add original prediction-and-construction cases with net multiplicity and height, including excluded would-be zero.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F49",
+      "anchors": "SW13 §4.5 pp.267–275 (PDF286–294)",
+      "finding": "Asymptotic behavior and leading coefficients; approved M7 design also specifies quotient division and oblique line. Add four original two-decision cases; distinguish higher-degree quotient from a straight asymptote.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    }
+  ],
+  "limitations": [
+    "Text extraction of SW13 section body; exact prescribed Sullivan9 not available.",
+    "Partial M7 review only; F46 previously reviewed, remaining five families still due.",
+    "Not a semantic originality or academic certification; no assessed variants, credits, or oracle changes."
+  ]
+}
