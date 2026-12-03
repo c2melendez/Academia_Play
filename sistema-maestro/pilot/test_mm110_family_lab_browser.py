@@ -4,7 +4,7 @@ One identity per registered scenario (67 core, 80 supplementary).
 Existing independent contract fixtures cover the same 147 scenarios. This suite checks actual browser phases, alternative text, exact
 submission and withdrawal, not academic or empirical acceptance.
 """
-import sys,tempfile,threading,unittest
+import os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 
@@ -32,6 +32,21 @@ class FamilyLabBrowser(unittest.TestCase):
         cls.browser=cls.pw.chromium.launch()
         cls.addClassCleanup(cls.browser.close)
         cls.url="http://127.0.0.1:"+str(cls.server.server_port)
+        cls.axe=Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8")
+        # One representative in each M0–M9, complementary to structural
+        # and keyboard observations on all 147 scenarios.
+        cls.axe_families={"F01","F04","F12","F19","F26","F32","F39","F48","F54","F66"}
+
+    def observe_accessibility(self,page,family,phase):
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(family,phase))
+        # Every visible editor has an explicit label; all describedby tokens resolve.
+        issues=page.evaluate("""() => [...document.querySelectorAll('#fields input')].filter(e=>!e.closest('[hidden]')).filter(e=>!e.labels?.length || (e.getAttribute('aria-describedby')||'').split(/\\s+/).filter(Boolean).some(id=>!document.getElementById(id))).map(e=>e.id||e.name)""")
+        self.assertEqual([],issues,(family,phase))
+        if family in self.axe_families and phase in ("BUILD","WITHDRAW"):
+            page.evaluate(self.axe)
+            result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+            print("MM110_LAB_AXE "+family+" "+phase+" passes="+str(len(result["passes"]))+" incomplete="+str([x["id"] for x in result["incomplete"]])+" violations="+str([x["id"] for x in result["violations"]]),flush=True)
+            self.assertEqual([],result["violations"],(family,phase))
 
     def exercise(self,family):
         g=ALL_GROUPS[family];fixture=(FIXTURES if family in GROUPS else SUPPLEMENT_FIXTURES)[family]
@@ -57,6 +72,10 @@ class FamilyLabBrowser(unittest.TestCase):
         expect(page.locator("label[for=answer]")).to_have_text(g["prediction"]["prompt"])
         expect(page.locator("#answer")).to_have_attribute("aria-describedby","answer-format")
         expect(page.locator("#answer-format")).to_contain_text("Formato:")
+        self.observe_accessibility(page,family,"PREDICT")
+        page.locator("#title").focus()
+        page.keyboard.press("Tab")
+        expect(page.locator("#answer")).to_be_focused()
         page.locator("#answer").fill(fixture["prediction"])
         self.assertEqual("BUILD",submit()["phase"])
         expect(page.locator("#phase")).to_contain_text("Construcción")
@@ -68,6 +87,16 @@ class FamilyLabBrowser(unittest.TestCase):
         expect(diagram).to_have_count(int(has_diagram))
         if has_diagram:
             expect(diagram.locator("svg")).to_be_visible()
+            expect(diagram.locator("svg")).to_have_attribute("role","img")
+            self.assertTrue(diagram.locator("svg").get_attribute("aria-label"))
+        if family=="F01":
+            expect(diagram.locator('circle[data-token="blue"]')).to_have_count(6)
+            expect(diagram.locator('rect[data-token="red"]')).to_have_count(15)
+            expect(diagram.locator("svg")).to_have_attribute("aria-label","Tres grupos de fichas: los círculos representan las azules y los cuadrados las rojas. Los campos de texto contienen la alternativa equivalente.")
+        self.observe_accessibility(page,family,"BUILD")
+        page.locator("#title").focus()
+        page.keyboard.press("Tab")
+        expect(page.locator("#cell-0")).to_be_focused()
         page.locator("#text-only").check()
         if has_diagram:expect(diagram).to_be_hidden()
         for i,value in enumerate(fixture["rows"]):
@@ -115,9 +144,11 @@ class FamilyLabBrowser(unittest.TestCase):
         expect(page.locator("#feedback")).not_to_contain_text(build_review_hint(family))
         expect(page.locator("#phase")).to_contain_text("Justificación")
         expect(page.locator("#reason-group")).to_be_visible()
+        self.observe_accessibility(page,family,"EXPLAIN")
         page.get_by_label(g["choices"][0],exact=True).check()
         self.assertEqual("REFLECT",submit()["phase"])
         expect(page.locator("#phase")).to_contain_text("Contraste")
+        self.observe_accessibility(page,family,"REFLECT")
         withdrawn=submit()
         self.assertEqual("WITHDRAW",withdrawn["phase"])
         self.assertNotIn("withdrawal_feedback",withdrawn)
@@ -132,6 +163,10 @@ class FamilyLabBrowser(unittest.TestCase):
             expect(page.locator("#answer-format")).to_contain_text("denominador debe ser distinto de cero")
         else:
             expect(page.locator("#answer-format")).to_contain_text("punto [a,a]")
+        self.observe_accessibility(page,family,"WITHDRAW")
+        page.locator("#title").focus()
+        page.keyboard.press("Tab")
+        expect(page.locator("#answer")).to_be_focused()
         page.locator("#answer").fill(fixture["withdrawal"])
         done=submit()
         self.assertEqual("DONE",done["phase"])
@@ -149,7 +184,7 @@ class FamilyLabBrowser(unittest.TestCase):
         else:
             self.assertNotIn("recovery_observation",done)
             expect(page.locator("#recovery-result")).to_be_hidden()
-        self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),family)
+        self.observe_accessibility(page,family,"DONE")
         self.assertEqual([],errors,family)
         print("MM110_LAB_FAMILY_BROWSER "+family+(" core" if family in GROUPS else " supplement")+" phases, alternative, withdrawal; no gate credit",flush=True)
 
