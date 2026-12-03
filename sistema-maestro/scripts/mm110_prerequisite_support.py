@@ -52,7 +52,41 @@ def recommendation(edge,views,foundation_options,probes=None):
                 href+=("/" if int(source[1:])<8 else "#")+quote(skill,safe="")
     return {**edge,"state":state,"action":action,"href":href if action!="NONE" else None}
 
+def dependency_map(targets):
+    """Project the approved advisory support links, not access requirements.
+    Self-support and local direct probes are not inter-family dependencies.
+    Multiple subskills between the same families form one graph edge.
+    """
+    ids={t["target"] for t in targets}
+    if len(ids)!=len(targets):raise ValueError("duplicate family")
+    incoming={f:set() for f in ids}
+    outgoing={f:set() for f in ids}
+    for t in targets:
+        family=t["target"]
+        for e in t["supports"]:
+            source=e["source"]
+            if source not in ids:raise ValueError("unknown support family")
+            if source==family or e.get("probe_group"):continue
+            incoming[family].add(source)
+            outgoing[source].add(family)
+    def reach(start,graph):
+        seen=set();pending=list(graph[start])
+        while pending:
+            node=pending.pop()
+            if node==start:raise ValueError("circular advisory dependency")
+            if node not in seen:
+                seen.add(node);pending.extend(graph[node])
+        return sorted(seen)
+    return {"authority":"ADVISORY_ONLY","families":len(ids),
+            "unique_links":sum(len(v) for v in outgoing.values()),
+            "by_family":{f:{"direct_foundations":sorted(incoming[f]),
+                            "direct_dependents":sorted(outgoing[f]),
+                            "reachable_foundations":reach(f,incoming),
+                            "reachable_dependents":reach(f,outgoing)}
+                         for f in sorted(ids)}}
+
 def recovery_plan(views,foundation_options,probes=None):
     return {"scope":SPEC["scope"],"authority":"ADVISORY_ONLY",
+            "dependency_map":dependency_map(TARGETS),
             "targets":[{"target":t["target"],"module_id":t["module_id"],"title":t["title"],"supports":[recommendation(e,views,foundation_options,probes)
                        for e in t["supports"]]} for t in TARGETS]}

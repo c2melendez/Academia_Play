@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_course_http import Course
-from mm110_prerequisite_support import TARGETS,recovery_plan
+from mm110_prerequisite_support import TARGETS,recovery_plan,dependency_map
 class PrerequisiteSupport(unittest.TestCase):
     def test_registered_links_and_scope(self):
         manifest=json.loads((ROOT/"docs/mm110/MM110_MANIFEST.json").read_text(encoding="utf8"))
@@ -52,3 +52,27 @@ class PrerequisiteSupport(unittest.TestCase):
         edge=next(e for e in t["supports"] if e["source"]=="F54")
         self.assertEqual("TARGETED_COVERAGE",edge["action"])
         self.assertEqual("/m8-f54#afin",edge["href"])
+
+    def test_dependency_graph_transitive_scope_and_no_access_authority(self):
+        graph=dependency_map(TARGETS)
+        self.assertEqual("ADVISORY_ONLY",graph["authority"])
+        self.assertEqual(67,graph["families"])
+        self.assertEqual(168,graph["unique_links"])
+        families=graph["by_family"]
+        self.assertEqual(set(t["target"] for t in TARGETS),set(families))
+        self.assertEqual(66,len(families["F01"]["reachable_dependents"]))
+        self.assertEqual(["F02","F03","F04","F06","F10","F12","F14","F22","F29","F31","F32","F42","F45","F60"],families["F01"]["direct_dependents"])
+        self.assertEqual([],families["F01"]["direct_foundations"])
+        self.assertEqual(["F17","F63","F64"],families["F66"]["direct_foundations"])
+        self.assertEqual([],families["F66"]["direct_dependents"])
+        for f,d in families.items():
+            self.assertNotIn(f,d["reachable_foundations"])
+            self.assertNotIn(f,d["reachable_dependents"])
+            self.assertTrue(set(d["direct_foundations"])<=set(d["reachable_foundations"]))
+            for other in d["reachable_dependents"]:
+                self.assertIn(f,families[other]["reachable_foundations"])
+        self.assertEqual(graph,recovery_plan({}, {})["dependency_map"])
+        bad=[{"target":"A","supports":[{"source":"B"}]},
+             {"target":"B","supports":[{"source":"A"}]}]
+        with self.assertRaises(ValueError):dependency_map(bad)
+        with self.assertRaises(ValueError):dependency_map([{"target":"A","supports":[{"source":"X"}]}])
