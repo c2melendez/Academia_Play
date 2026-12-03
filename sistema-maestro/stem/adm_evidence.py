@@ -3,6 +3,7 @@ Requires read access to public GitHub Actions artifacts. Never substitutes a PR
 merge checkout for the current main push. Output contains only IDs and hashes.
 """
 import argparse
+import base64
 import hashlib
 import io
 import json
@@ -25,6 +26,8 @@ FILES={PLAY:{"phuma-rdg-incremental-work-queue":["qa-rdg-work-queue.json"],"phum
 SHA=re.compile(r"[0-9a-f]{40}")
 HEX=re.compile(r"[0-9a-f]{64}")
 MAX_BYTES=24*1024*1024
+PROPORTIONS_RECEIPT_PATH="qa/certification/evidence/ADM-R183-proportions-AGH-observed.json"
+PROPORTIONS_RECEIPT_BLOB="9825a203b5a63031e8af2465a412bef1caf32c6e"
 
 def need(ok,message):
     if not ok: raise ValueError(message)
@@ -188,7 +191,19 @@ def play_macro(queue,accepted,checkout=None):
             "reason":"Observation only; C09, teacher, empirical and publication closure separate."}
 
 
-def native_sim_publication(queue,all_rows,projection,proportions_projection=None):
+def proportions_source(repo,checkout,get):
+    """Read the exact, producer-pinned individual A-G receipt at the observed checkout."""
+    need(repo==SIM and SHA.fullmatch(checkout),"invalid proportions source checkout")
+    meta=get(repo,"contents/"+PROPORTIONS_RECEIPT_PATH+"?"+urlencode({"ref":checkout}))
+    need(meta.get("sha")==PROPORTIONS_RECEIPT_BLOB and meta.get("encoding")=="base64",
+         "unrecognized proportions source receipt")
+    raw=base64.b64decode("".join(meta["content"].split()),validate=True)
+    need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+"\0").encode()+raw).hexdigest()==PROPORTIONS_RECEIPT_BLOB,
+         "proportions source blob mismatch")
+    return json.loads(raw)
+
+
+def native_sim_publication(queue,all_rows,projection,proportions_projection=None,proportions_receipt=None):
     """Reconcile producer-native published IDs with the exact build projection.
     Advisory: trusts authenticated successful producer CI, does not grant PASS.
     Preserve source-bank identity scope for bilateral screen and pace history.
@@ -211,6 +226,15 @@ def native_sim_publication(queue,all_rows,projection,proportions_projection=None
              "invalid second native build projection")
         proportions=unique(proportions_projection["ids"])
         need(not set(operations).intersection(proportions),"overlapping native build cohorts")
+    source={}
+    if proportions:
+        need(isinstance(proportions_receipt,dict) and
+             proportions_receipt.get("authority")=="OBSERVED_INDIVIDUAL_PROPORTIONS_AG_H_NO_PASS" and
+             proportions_receipt.get("repository")==SIM and proportions_receipt.get("scope")=="Proporciones" and
+             proportions_receipt.get("criteria_revision")=="7.10" and proportions_receipt.get("new_pass")==0,
+             "missing or incompatible proportions individual receipt")
+        source=unique(proportions_receipt["records"])
+        need(set(source)==set(proportions),"proportions source cohort mismatch")
     build=operations | proportions
     records=unique(p["records"])
     need(set(build)==set(records) and not set(records).intersection(all_rows),"native publication ID mismatch")
@@ -226,7 +250,26 @@ def native_sim_publication(queue,all_rows,projection,proportions_projection=None
             continue
         need(p["authority"]=="NATIVE_PUBLISHED_SEMANTIC_ADMISSION" and r.get("reviewed_content_hash")==b["reviewed_content_hash"] and r.get("criteria_revision")=="7.10" and r.get("oracle_status")=="VERIFIED" and r.get("teacher_status")=="PENDING" and r.get("empirical_status")=="NOT_RUN","native admission status mismatch")
         criteria=r.get("criteria",{})
-        need(set(criteria)==set("ABCDEFGH") and all(x.get("status")=="ASSESSED_SUFFICIENT" and type(x.get("score")) is int and 3<=x["score"]<=4 and isinstance(x.get("reason"),str) and x["reason"].strip() and x.get("evidence") for x in criteria.values()) and criteria["B"].get("oracle_status")=="VERIFIED","native admission criteria incomplete")
+        need(set(criteria)==set("ABCDEFGH") and all(x.get("status")=="ASSESSED_SUFFICIENT" and type(x.get("score")) is int and 3<=x["score"]<=4 and isinstance(x.get("reason"),str) and x["reason"].strip() for x in criteria.values()) and criteria["B"].get("oracle_status")=="VERIFIED","native admission criteria incomplete")
+        if i in proportions:
+            # Native R183 stores A/D/F as individual reasoned adjudications in the
+            # pinned receipt (not embedded evidence arrays); G is a structured map.
+            original=source[i]
+            need(original.get("content_hash")==b["reviewed_content_hash"] and
+                 original.get("criteria")=={k:criteria[k] for k in "ABCDEFG"},
+                 "proportions individual criteria/source mismatch")
+            need(all(isinstance(criteria[k].get("evidence"),list) and criteria[k]["evidence"] for k in "BCEH"),
+                 "proportions criterion evidence incomplete")
+            g=criteria["G"].get("evidence")
+            need(isinstance(g,dict) and all(g.get(k)==[] for k in
+                 ("local_exact","local_compound","bilateral_exact","bilateral_compound","bilateral_near")),
+                 "proportions G evidence incomplete")
+            d=g.get("distribution",{})
+            need(d.get("level") in ("basico","intermedio","avanzado") and
+                 all(d.get(k)==v for k,v in (("forms",5),("distinct",50),("families",5),("per_session_family",2))),
+                 "proportions G distribution mismatch")
+        else:
+            need(all(x.get("evidence") for x in criteria.values()),"native admission criterion evidence incomplete")
         pub=r.get("publication",{})
         need(SHA.fullmatch(pub.get("checkout","")) and all(type(pub.get(k)) is int and pub[k]>0 for k in ("run","job")) and re.fullmatch(r"dep-[a-z0-9]+",pub.get("deploy","")),"native publication provenance missing")
         accepted.append({"id":i,"content_hash":b["live_content_hash"],"publication":pub})
@@ -245,7 +288,7 @@ def native_sim_publication(queue,all_rows,projection,proportions_projection=None
     need(n_pass==p.get("semantic_pass")==macro.get("published_semantic_pass") and macro.get("active_inventory")==active and macro.get("published_pending_admission")==n-n_pass,"native admission totals mismatch")
     return {"authority":"PRODUCER_NATIVE_PUBLICATION_RECONCILED","source_inventory":len(all_rows),"active_inventory":active,"activated":n,"semantic_pass":n_pass,"review":active-n_pass,"records":sorted(accepted,key=lambda r:r["id"]),"identity_scope":"PUBLISHED_NATIVE_ADMISSIONS_ONLY; LEGACY_BILATERAL_SCREEN_UNCHANGED"}
 
-def sim_macro(queue,all_rows,baseline,checkout,projection=None,proportions_projection=None):
+def sim_macro(queue,all_rows,baseline,checkout,projection=None,proportions_projection=None,proportions_receipt=None):
     """Reconcile native strata and candidate capacity; no independent exam replay."""
     base={"status":"UNKNOWN","denominator":None,"inventory_observed":len(all_rows),
           "certified_in_observed_inventory":0,"review_in_observed_inventory":len(all_rows),
@@ -330,7 +373,7 @@ def sim_macro(queue,all_rows,baseline,checkout,projection=None,proportions_proje
              "Sim capacity stop reason missing")
         safe.append({"level":level,"forms":forms,"distinctQuestions":n,
                      "block":None if block is None else {"area":block["area"],"reason":block["reason"]}})
-    published=native_sim_publication(queue,all_rows,projection,proportions_projection)
+    published=native_sim_publication(queue,all_rows,projection,proportions_projection,proportions_receipt)
     if published is not None:
         base.update(inventory_observed=published["active_inventory"],certified_in_observed_inventory=published["semantic_pass"],review_in_observed_inventory=published["review"],native_published=published)
     return base | {"native_macro_status":"PRODUCER_STRATA_RECONCILED",
@@ -371,7 +414,7 @@ def project(repo,sha,files,provenance):
         need(set(rows)==set(identity),"Sim identity/queue cohort mismatch")
         accepted=[]
         extra={"registered_pass":0,"review":len(rows),"numeric_checks_reusable":sum(r["technical_check"]=="REUSE_VERIFIED_CHECK" for r in rows.values()),"numeric_checks_not_semantic":True}
-        macro=sim_macro(queue,all_rows,files["phuma-pair-baseline.json"],sha,files.get("adm-r146-live-projection.json"),files.get("adm-r184-live-projection.json"))
+        macro=sim_macro(queue,all_rows,files["phuma-pair-baseline.json"],sha,files.get("adm-r146-live-projection.json"),files.get("adm-r184-live-projection.json"),files.get("proportions_individual_receipt"))
     return {"repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC","checkout":sha,
             "cohort_sha256":hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":repo,"ids":sorted(rows)}),
             "denominator":len(rows),"accepted_ids":sorted(accepted),"counts":extra,
@@ -442,6 +485,8 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         artifact_id=a["id"]; need(type(artifact_id) is int and artifact_id>0,"invalid artifact ID")
         merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted))
         artifacts.append({"id":artifact_id,"name":artifact_name,"digest":a["digest"]})
+    if repo==SIM and "adm-r184-live-projection.json" in merged:
+        merged["proportions_individual_receipt"]=proportions_source(repo,sha,get)
     need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during observation")
     row=project(repo,sha,merged,{"run_id":run_id,"attempt":attempt,"job_id":job["id"],"artifacts":artifacts,"event":"push"})
     row["ci_profile"]=ci_step_profile(job,sha,run_id)
