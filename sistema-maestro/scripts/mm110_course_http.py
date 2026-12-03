@@ -442,7 +442,9 @@ class Handler(M2Handler,F01Handler):
             if self.path=="/api/mm110/bridges/start" and set(data)=={"family"}:
                 result=course.bridges.start(learner,data["family"])
             elif self.path=="/api/mm110/bridges/submit" and set(data)=={"family","phase","data"}:
-                result=course.bridges.submit(learner,data["family"],data["phase"],data["data"])
+                family,phase=data["family"],data["phase"]
+                count=course.direct_probes.accepted_count(learner,family[:3]) if phase=="BUILD" and isinstance(family,str) else None
+                result=course.bridges.submit(learner,family,phase,data["data"],probe_accepted_count=count)
             elif self.path=="/api/mm110/probes/start" and set(data)=={"group"}:
                 result=course.direct_probes.start(learner,data["group"])
             elif self.path=="/api/mm110/probes/submit" and set(data)=={"attempt_id","answer","reason"}:

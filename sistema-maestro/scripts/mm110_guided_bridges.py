@@ -619,7 +619,12 @@ class Store(SessionStore):
             view["row_kinds"]=["interval" if isinstance(exact(r["expr"]),tuple) else "rational" for r in g["rows"]]
             if g.get("visual"):view["visual"]=g["visual"]
             if g.get("visual_spec"):view["visual_spec"]=g["visual_spec"]
-        if phase=="DONE" and g["withdrawal"].get("feedback"):view["withdrawal_feedback"]=g["withdrawal"]["feedback"]
+        if phase=="DONE":
+            if g["withdrawal"].get("feedback"):view["withdrawal_feedback"]=g["withdrawal"]["feedback"]
+            if a.get("recovery_probe_observation") in ("NEW_ACCEPTED_PROBE","NO_NEW_ACCEPTED_PROBE"):
+                view["recovery_observation"]={"authority":"FORMATIVE_ONLY",
+                    "probe":a["recovery_probe_observation"],"construction_corrected":True,
+                    "transfer":"ACCEPTED" if a["withdrawal_accepted"] else "NOT_ACCEPTED"}
         return view
     def report(self,u):
         return self._run(u,lambda s:[{"family":f,"title":g["title"],"phase":s.get(f,{}).get("phase","NOT_STARTED")} for f,g in ALL_GROUPS.items()])
@@ -631,8 +636,10 @@ class Store(SessionStore):
                 s[f]={"phase":"PREDICT","order":order,"tries":0}
             return self._view(f,s[f])
         return self._run(u,run)
-    def submit(self,u,f,phase,data):
+    def submit(self,u,f,phase,data,*,probe_accepted_count=None):
         if not isinstance(f,str) or f not in ALL_GROUPS or not isinstance(data,dict):raise ValueError("family/data")
+        if probe_accepted_count is not None and (phase!="BUILD" or type(probe_accepted_count) is not int or probe_accepted_count<0):
+            raise ValueError("probe observation")
         def run(s):
             a=s[f];g=ALL_GROUPS[f]
             if a["phase"]!=phase:raise ValueError("stale phase")
@@ -672,10 +679,15 @@ class Store(SessionStore):
                     response={**self._view(f,a),"row_correct":correct,"row_status":statuses,
                             "feedback":"Revisa las celdas marcadas. Corrige primero el formato, después comprueba cada operación." if format_error else "Revisa las celdas marcadas. Pista: "+build_review_hint(f)}
                     if repeated:
+                        if probe_accepted_count is not None and "recovery_probe_baseline" not in a:
+                            a["recovery_probe_baseline"]=probe_accepted_count
                         response["recovery"]={"authority":"ADVISORY_ONLY","kind":"REPEATED_VALID_MISMATCH",
                                               "cells":repeated,"probe_group":f[:3]}
                     return response
                 a.pop("previous_wrong_cells",None)
+                baseline=a.pop("recovery_probe_baseline",None)
+                if baseline is not None and probe_accepted_count is not None and probe_accepted_count>=baseline:
+                    a["recovery_probe_observation"]="NEW_ACCEPTED_PROBE" if probe_accepted_count>baseline else "NO_NEW_ACCEPTED_PROBE"
                 a["values"]=[answer_text(v) for v in entered];a["phase"]="EXPLAIN"
             elif phase=="EXPLAIN" and set(data)=={"reason"}:
                 n=data["reason"]

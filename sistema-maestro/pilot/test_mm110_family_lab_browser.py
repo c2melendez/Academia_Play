@@ -98,6 +98,12 @@ class FamilyLabBrowser(unittest.TestCase):
                 try:
                     expect(diagnostic.locator("#group")).to_have_value("F26")
                     expect(diagnostic.locator("#controls")).to_be_visible()
+                    diagnostic.locator("#start").click()
+                    expect(diagnostic.locator("#prompt")).to_contain_text("(x−5)/(x+2)")
+                    diagnostic.locator("#answer").fill("-1")
+                    diagnostic.get_by_label("El signo del cociente depende de los signos de numerador y denominador, que no puede ser cero.",exact=True).check()
+                    diagnostic.locator("button[type=submit]").click()
+                    expect(diagnostic.locator("#feedback")).to_contain_text("Respuesta aceptada")
                     expect(page.locator("#phase")).to_contain_text("Construcción")
                     expect(cell).to_have_value("[998,998]" if wrong.startswith("[") else "998")
                 finally:
@@ -118,6 +124,7 @@ class FamilyLabBrowser(unittest.TestCase):
         expect(page.locator("#phase")).to_contain_text("Retiro")
         expect(page.locator("#fields .diagram")).to_have_count(0)
         expect(page.locator("#fields .cells")).to_have_count(0)
+        expect(page.locator("#recovery-result")).to_be_hidden()
         expect(page.locator("label[for=answer]")).to_have_text(g["withdrawal"]["prompt"])
         expect(page.locator("#answer")).to_have_attribute("aria-describedby","answer-format")
         expect(page.locator("#answer-format")).to_contain_text("Formato:")
@@ -133,6 +140,15 @@ class FamilyLabBrowser(unittest.TestCase):
         expect(page.locator("#feedback")).to_contain_text("Caso nuevo aceptado")
         self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
         expect(page.locator("#feedback")).to_contain_text(g["withdrawal"]["feedback"])
+        if family=="F26":
+            self.assertEqual("NEW_ACCEPTED_PROBE",done["recovery_observation"]["probe"])
+            self.assertEqual("ACCEPTED",done["recovery_observation"]["transfer"])
+            expect(page.locator("#recovery-result")).to_contain_text("El caso independiente fue aceptado")
+        elif family in ("F01","F19","F40","F54","F66","F51-costo-medio"):
+            self.assertEqual("NO_NEW_ACCEPTED_PROBE",done["recovery_observation"]["probe"])
+        else:
+            self.assertNotIn("recovery_observation",done)
+            expect(page.locator("#recovery-result")).to_be_hidden()
         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),family)
         self.assertEqual([],errors,family)
         print("MM110_LAB_FAMILY_BROWSER "+family+(" core" if family in GROUPS else " supplement")+" phases, alternative, withdrawal; no gate credit",flush=True)

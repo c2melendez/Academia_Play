@@ -780,7 +780,19 @@ def contractual_macro(members,errors,contractual,observed_at):
             roles["simulacro"]["candidate_review"]=receipt["simulacro"].get("candidate_review")
             roles["simulacro"]["contract_verified"]=True
             if "native_publication" in receipt["simulacro"]:
-                roles["simulacro"]["native_publication"]=receipt["simulacro"]["native_publication"]
+                publication=receipt["simulacro"]["native_publication"]
+                roles["simulacro"]["native_publication"]=publication
+                # Like Play, report a native lower bound, not a certified
+                # bilateral union. The historical candidate review is not
+                # another cohort and must never be added to this count.
+                minimum=publication.get("observed_native_admissions")
+                if (publication.get("authority")=="NATIVE_EXCLUSIVE_ADMISSIONS_OBSERVED_NOT_UNION_CERTIFIED"
+                    and publication.get("checkout")==members[SIM]["checkout"]
+                    and type(minimum) is int and 0<minimum<=ADM_TARGETS["simulacro"]
+                    and type(publication.get("new_pass")) is int and publication["new_pass"]==0
+                    and publication.get("full_exam_enabled") is False):
+                    roles["simulacro"]["confirmed_minimum"]=minimum
+                    roles["simulacro"]["minimum_authority"]="NATIVE_SIM_OBSERVED_NOT_BILATERAL_EXCLUSIVITY"
         else:
             roles["simulacro"]["contract_verified"]=False
             roles["simulacro"]["contract_observation_reason"]=receipt.get("reason","No current contractual receipt")

@@ -795,3 +795,31 @@ class NativePublicationIsolationTests(unittest.TestCase):
         self.assertEqual(r["roles"]["estudio"]["native_publication_status"]["reason"],"HTTP 403: FORBIDDEN_UNCLASSIFIED")
         self.assertIsNone(r["combined_certified"])
         self.assertFalse(r["exclusive_identity_verified"])
+
+    def test_dep08_macro_native_sim_lower_bound_never_certifies_union(self):
+        from adm_evidence import contractual_macro
+        native={"authority":"NATIVE_EXCLUSIVE_ADMISSIONS_OBSERVED_NOT_UNION_CERTIFIED",
+                "checkout":SHA,"observed_native_admissions":24,"new_pass":0,
+                "full_exam_enabled":False}
+        member={"checkout":SHA,"macro":{"certified_in_observed_inventory":300}}
+        def observe(publication):
+            receipt={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY",
+                     "simulacro":{"candidate_review":{"inventory":24},
+                                  "native_publication":publication}}
+            return contractual_macro({SIM:member},{},{SIM:receipt},"2026-12-03T12:00:00Z")
+        r=observe(native)
+        self.assertEqual(r["roles"]["simulacro"]["confirmed_minimum"],24)
+        self.assertEqual(r["roles"]["simulacro"]["minimum_authority"],"NATIVE_SIM_OBSERVED_NOT_BILATERAL_EXCLUSIVITY")
+        self.assertIsNone(r["roles"]["simulacro"]["certified"])
+        self.assertIsNone(r["roles"]["estudio"]["confirmed_minimum"])
+        self.assertEqual(r["roles"]["estudio"]["historical_native_admissions_unallocated"],300)
+        self.assertIsNone(r["combined_certified"])
+        self.assertFalse(r["exclusive_identity_verified"])
+        for changes in ({"checkout":"2"*40},{"authority":"UNVERIFIED"},
+                        {"observed_native_admissions":True},{"observed_native_admissions":1801},
+                        {"observed_native_admissions":-1},{"new_pass":1},{"new_pass":False},
+                        {"full_exam_enabled":True}):
+            with self.subTest(changes=changes):
+                bad=observe(native|changes)
+                self.assertIsNone(bad["roles"]["simulacro"]["confirmed_minimum"])
+                self.assertIsNone(bad["combined_certified"])

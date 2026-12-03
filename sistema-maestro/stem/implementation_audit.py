@@ -548,7 +548,7 @@ def adm_pilot_scope(member,native,contract,publication,missing):
 # after #105. The external connector independently confirmed both deployments
 # live at review; this is a frozen review, not a live Render assertion in CI.
 # Never infer a review for a successor, or change any local certification.
-ADM_PILOT_REVIEW_CAPTURE="db61fc28417a1f6df0c91942770ad8a94cf60dae"
+ADM_PILOT_REVIEW_CAPTURE="eba9022b457278980cacada569cda822abd862d2"
 ADM_PILOT_REVIEW_CONTRACTS={
     MASTER:"4d8bb5ec942f6408257c8894f026d5bca0e9d3ce",
     PAIR:"cbff28b4d9f61a68e6383ae7f8ebc490ea72ee4c",
@@ -559,10 +559,10 @@ ADM_PILOT_REVIEW={
             "run_id":47078641678,"job_id":144156417811,
             "job_log_sha256":"683179b7b98da6e4668317fa988492e623a93b37e21b8f2d4f6033bc6b81641f",
             "deploy":"dep-dc8jishsrm7s73cnkbh0"},
-    "SIM":{"checkout":"fcf740814cf8f83678a2c08a5c87071db4475730",
-           "run_id":47080944343,"job_id":144164399542,
-           "job_log_sha256":"1fa976007e29043deff81e991eb7679da779c74ac6ad49d183c0956332e5b2d4",
-           "deploy":"dep-dc8jpac9v7es73dvf0d0"},
+    "SIM":{"checkout":"a6d7236f11b915180d91a8dc89192106bf8bb2df",
+           "run_id":47103009518,"job_id":144241362913,
+           "job_log_sha256":"8b35de9ef64fff6bb5ac68df35051ee5977096f8b177cc375b6bcb4e02bc2c89",
+           "deploy":"dep-dc8locivcj2c7397g8j0","reference_audit_run":47105965078},
 }
 
 def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canonical):
@@ -603,7 +603,7 @@ def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canoni
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
                      "reviewed_provenance":dict(review),"reviewed_capture_blob":capture_blob,
                      "reviewed_contracts":dict(ADM_PILOT_REVIEW_CONTRACTS),
-                     "reference_audit_run":47091687139,
+                     "reference_audit_run":review.get("reference_audit_run",47091687139),
                      "limits":"No certification of the bank, whole engine, general domain, learning, teacher or empirical acceptance. Publication observed externally at review; fresh Render read not performed by this audit."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}

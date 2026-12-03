@@ -2020,3 +2020,49 @@ class GuidedBridges(unittest.TestCase):
             self.assertEqual("EXPLAIN",done["phase"])
             self.assertNotIn("recovery",done)
             self.assertNotIn("recovery",Store(path).start("u","F01"))
+
+    def test_recovery_transfer_observations_are_ordered_and_not_credit(self):
+        from mm110_direct_probes import Store as ProbeStore, INDEX, exact as probe_exact
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            s=Store(path); probes=ProbeStore(path)
+            g=GROUPS["F01"]; k=FIXTURES["F01"]
+            def build(learner,values):
+                return s.submit(learner,"F01","BUILD",{"values":values},
+                                probe_accepted_count=probes.accepted_count(learner,"F01"))
+            def accept_probe(learner):
+                p=probes.start(learner,"F01")
+                item=INDEX[p["id"]]
+                value=probe_exact(item)
+                answer=answer_text(value) if not isinstance(value,str) else value
+                reason=p["choices"].index(item["choices"][0])
+                result=probes.submit(learner,p["attempt_id"],answer,reason)
+                self.assertTrue(result["accepted"])
+                self.assertEqual(result,probes.submit(learner,p["attempt_id"],answer,reason))
+            for learner,new_probe,prior_probe,transfer in (
+                    ("after_ok",True,False,True),("after_wrong",True,False,False),
+                    ("prior_only",False,True,True),("no_probe",False,False,True)):
+                with self.subTest(learner=learner):
+                    if prior_probe:accept_probe(learner)
+                    s.start(learner,"F01")
+                    s.submit(learner,"F01","PREDICT",{"answer":k["prediction"]})
+                    wrong=["999"]+k["rows"][1:]
+                    self.assertNotIn("recovery",build(learner,wrong))
+                    self.assertIn("recovery",build(learner,wrong))
+                    if new_probe:accept_probe(learner)
+                    self.assertEqual(int(prior_probe or new_probe),probes.accepted_count(learner,"F01"))
+                    e=build(learner,k["rows"])
+                    self.assertEqual("EXPLAIN",e["phase"])
+                    self.assertNotIn("recovery_observation",e)
+                    s.submit(learner,"F01","EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=s.submit(learner,"F01","REFLECT",{})
+                    self.assertNotIn("recovery_observation",w)
+                    done=s.submit(learner,"F01","WITHDRAW",{"answer":k["withdrawal"] if transfer else "999"})
+                    self.assertEqual({"authority":"FORMATIVE_ONLY",
+                        "probe":"NEW_ACCEPTED_PROBE" if new_probe else "NO_NEW_ACCEPTED_PROBE",
+                        "construction_corrected":True,"transfer":"ACCEPTED" if transfer else "NOT_ACCEPTED"},
+                        done["recovery_observation"])
+                    self.assertFalse(done["eligible_evidence"])
+                    self.assertEqual(done,Store(path).start(learner,"F01"))
+            self.assertEqual(0,probes.accepted_count("another","F01"))
+            self.assertEqual(0,probes.accepted_count("after_ok","F02"))
