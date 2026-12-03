@@ -23,3 +23,7 @@ Se extiende la representación existente, no el oráculo: el lector gráfico de 
 ### P11.3 — organizadores nativos F34/F67
 
 En M5 se corrige el recorte de rectas por la ventana, evitando que las intersecciones duplicadas en esquinas reduzcan una diagonal a un punto. El mismo trazador se reutiliza en F29/F32/F33/F34. En M9 F67, el dominio de capitalización periódica explicita las fechas t=j/n con j entero en el horizonte, frente al intervalo continuo; se conserva la evaluación exacta y la distinción de puntos/curvas. Se amplían las pruebas existentes para las diagonales coincidentes/perpendiculares y las 25/49 fechas de capitalización. Las hipótesis de fallo F48/F57 no se confirman: los controles de F48 impiden coincidencia y F57 varía el punto de consulta, no el dominio de la rama. No se modifican estos casos. Candidato pendiente de CI, no promoción G-LAB.
+
+### P11.3 — F20/F27 nativos y reparación de la prueba F67
+
+F20 distingue el centro de referencia de los candidatos: una única marca para distancia cero, ninguna para distancia negativa y dos marcas etiquetadas para distancia positiva. F27 señala explícitamente rayos no acotados y distingue vacío, punto, intervalo y exterior; se verifican los 16 pares de comparación y umbral con los controles vigentes. Se repara el selector ambiguo de la prueba F67 mediante el encabezado de fila exacto, conservando los controles de 25/49 fechas y curva continua. CI exacto del candidato pendiente; sin promoción G-LAB.
