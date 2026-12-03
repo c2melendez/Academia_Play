@@ -329,23 +329,37 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     cp,cpblob=pinned_json(repo,CHECKPOINT,head,get)
     need(cp.get("repository")==repo and cp.get("canonical_branch")==BRANCH and cp.get("global_certification")=="OPEN",
          "unsupported SCI continuity")
-    receipt=cp["pending_tr324_v2"]["tr324_observations"]
-    sha=receipt["sha"];run=receipt["run_id"];aid=receipt["artifact_id"]
-    need(SHA.fullmatch(sha) and type(run) is int and run>0 and type(aid) is int and aid>0,"invalid native receipt")
+    # Source inventory and native diagnostic receipts have independent scopes.
+    # A missing, expired or obsolete TR324 receipt must not erase verified sources.
     manifest,mb=pinned_json(repo,MANIFEST,head,get)
     index=manifest_index(manifest)
     current=source_blobs(repo,head,index,get)
-    need(current["MANIFEST.json"]==mb and current==source_blobs(repo,sha,index,get),"source identity changed since native verification")
-    historical=read_native_report(repo,sha,run,receipt,index,meta,get,fetch)
+    need(current["MANIFEST.json"]==mb,"current source manifest identity mismatch")
     inventory=read_matrix_inventory(repo,head,index,current,get)
-    latest=current_head_observation(repo,head,historical,index,inventory,meta,get,fetch)
+    historical={}
+    same_sources=None
+    diagnostic_status={"status":"UNKNOWN","certification_transfer":False}
+    latest={"status":"UNKNOWN","reason":"No verified historical TR324 comparator","certification_transfer":False}
+    try:
+        receipt=cp["pending_tr324_v2"]["tr324_observations"]
+        sha=receipt["sha"];run=receipt["run_id"];aid=receipt["artifact_id"]
+        need(isinstance(sha,str) and SHA.fullmatch(sha) and type(run) is int and run>0 and type(aid) is int and aid>0,"invalid native receipt")
+        same_sources=current==source_blobs(repo,sha,index,get)
+        need(same_sources,"source identity changed since native verification")
+        historical=read_native_report(repo,sha,run,receipt,index,meta,get,fetch)
+        diagnostic_status={"status":"OBSERVED_HISTORICAL_TR324","certification_transfer":False}
+        latest=current_head_observation(repo,head,historical,index,inventory,meta,get,fetch)
+    except Exception as exc:
+        diagnostic_status["reason"]=str(exc) if isinstance(exc,ValueError) else ("HTTP "+str(exc.code) if hasattr(exc,"code") else type(exc).__name__)
     need(get(repo,ref)["object"]["sha"]==head,"canonical HEAD moved during observation")
-    return {"repository":repo,"current_head":head,"execution_checkout":sha,"source_manifest_blob":mb,"checkpoint_blob":cpblob,
-            "source_families_verified":len(index),"sources":index,"source_blobs":current,"source_identity_unchanged":True,
+    action=cp.get("next_action")
+    return {"repository":repo,"current_head":head,"execution_checkout":None,"source_manifest_blob":mb,"checkpoint_blob":cpblob,
+            "source_families_verified":len(index),"sources":index,"source_blobs":current,"source_identity_unchanged":same_sources,
             "global_certification":cp["global_certification"],"global_denominator":None,"global_accepted":None,
-            "matrix_inventory":inventory,**historical,"current_head_observation":latest,"blockers":[{"id":b["id"],"status":b["status"]} for b in cp["blockers"]],
-            "next_action":cp["next_action"]["id"],"decision":"MEASURE",
-            "limits":"Source identity and historical TR324 diagnosis only; current motor equivalence, all unique IDs, required layers and integral PASS not established."}
+            "matrix_inventory":inventory,**historical,"native_diagnostic_status":diagnostic_status,
+            "current_head_observation":latest,"blockers":[{"id":b["id"],"status":b["status"]} for b in cp["blockers"]],
+            "next_action":action.get("id") if isinstance(action,dict) else None,"decision":"MEASURE",
+            "limits":"Verified current source inventory and separate historical TR324 diagnosis when available; current motor equivalence, required layers and integral PASS not established."}
 
 def capture(observe=observe_member):
     members={};errors={}
