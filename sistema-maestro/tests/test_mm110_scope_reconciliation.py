@@ -34,3 +34,26 @@ class ScopeReconciliationTests(unittest.TestCase):
             self.assertEqual("UNKNOWN",q["official_scope"])
             self.assertTrue(set(q["related_objectives"])<=set(expected))
         self.assertEqual("REVIEW_REQUIRED",m["courses"][0]["review_status"])
+
+    def test_depth_policy_preserves_reference_roles_and_scope(self):
+        d=json.loads((ROOT/"MM110_P11_SCOPE_RECONCILIATION.json").read_text(encoding="utf-8"))
+        p=d["depth_policy"]
+        books={b["id"]:b for b in d["books"]}
+        source_ids={x["id"] for x in d["source_observations"]}
+        self.assertEqual("OWNER_PEDAGOGICAL_POLICY_NO_GATE_PROMOTION",p["authority"])
+        self.assertEqual("UNVERIFIED_THIRD_PARTY_COURSE_COPIES",p["official_authority"])
+        self.assertEqual(9,p["primary_text"]["assigned_edition"])
+        self.assertEqual(11,p["primary_text"]["available_edition"])
+        self.assertEqual("SULAT11",p["primary_text"]["available_book_id"])
+        self.assertIn(p["primary_text"]["available_book_id"],books)
+        self.assertEqual("COMPARATIVE_PROXY_NOT_VERIFIED_EQUIVALENT",p["primary_text"]["edition_relationship"])
+        self.assertEqual("SW13",p["support_text"]["book_id"])
+        self.assertIn(p["support_text"]["book_id"],books)
+        self.assertEqual(13,p["support_text"]["edition"])
+        for role in ("primary_text","support_text"):
+            self.assertTrue(set(p[role]["evidence_ids"])<=source_ids)
+        self.assertEqual(["NUCLEO","ENRIQUECIMIENTO","NUEVO_ALCANCE"],p["classification"])
+        self.assertIs(p["section_body_review_required"],True)
+        self.assertIs(p["scope_change_requires_existing_approval"],True)
+        self.assertIs(p["depth_ambiguity_alone_requires_approval"],False)
+        self.assertEqual("UNKNOWN",d["official_denominator"])

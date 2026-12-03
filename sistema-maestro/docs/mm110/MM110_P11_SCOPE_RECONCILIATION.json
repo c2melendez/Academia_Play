@@ -141,13 +141,21 @@
       "provenance": "INSTITUTIONAL_REPOSITORY_ACADEMIC_DOCUMENT",
       "locator": "página PDF 143, texto extraído; captura remota no disponible",
       "finding": "Tres bloques: expresiones, ecuaciones/inecuaciones en una variable real y funciones reales; no sílabo vigente."
+    },
+    {
+      "id": "P11-S2024-TEXT",
+      "url": "https://www.studocu.com/latam/document/universidad-nacional-autonoma-de-honduras/matematica-1/silabo-de-matematica-i-mm-110-i-pac-2024-1-07b017bc8b25215-f0d3183637530201-a/84177969",
+      "period": "I PAC 2024",
+      "provenance": "THIRD_PARTY_COURSE_COPY",
+      "locator": "referencias bibliográficas, vista previa línea 254",
+      "finding": "Sullivan Álgebra y Trigonometría 9.ª, 2013, texto principal; Swokowski/Cole 13.ª, apoyo. La misma asignación bibliográfica se observa en III PAC 2025, líneas 394–406."
     }
   ],
   "scope_questions": [
     {
       "id": "C5-COMPLEX",
       "status": "REVIEW_REQUIRED",
-      "proposal": "Evaluar ampliación acotada de F16 a raíces conjugadas y aritmética compleja rectangular; no activar, no cambiar dominio real del oráculo.",
+      "proposal": "Auditar profundidad del tema cuadráticas usando el texto principal comparativo y apoyo. La copia 2025 enumera cuadráticas complejas: candidato prioritario, distinguir extensión pedagógica de cambio del dominio real adoptado, diseñar y aprobar cambio contractual cuando corresponda. No modificar oráculo real sin revisión.",
       "related_objectives": [
         "mm110-f16",
         "mm110-f46"
@@ -162,7 +170,7 @@
     {
       "id": "C5-SYSTEMS",
       "status": "REVIEW_REQUIRED",
-      "proposal": "No añadir módulo de sistemas por presencia bibliográfica; distinguir intersección de rectas ya cubierta de resolución sistemática multivariable.",
+      "proposal": "Profundizar intersección de rectas y métodos pertinentes al objetivo F34 según las secciones del texto de clase; sistemas multivariable como posible enriquecimiento o nuevo alcance, no obligatorio por índice. Revisar cambios contractuales por mecanismo vigente.",
       "related_objectives": [
         "mm110-f34"
       ],
@@ -1266,5 +1274,48 @@
     "Once archivos inspeccionados; SW11 índice página PDF 7 visualmente, sistemas no localizado en esta inspección.",
     "No se copian ejercicios ni se acreditan derechos de reutilización.",
     "No se modifica expediente original, hash aprobado, manifiesto, oráculos ni estados DONE_LOCAL."
-  ]
+  ],
+  "depth_policy": {
+    "authority": "OWNER_PEDAGOGICAL_POLICY_NO_GATE_PROMOTION",
+    "rule": "El sílabo delimita contenidos; el texto de referencia utilizado en clase establece profundidad si el sílabo es ambiguo.",
+    "motto": "Nunca está de más aprender un poco más",
+    "primary_text": {
+      "title": "Sullivan, Álgebra y Trigonometría",
+      "assigned_edition": 9,
+      "available_book_id": "SULAT11",
+      "available_edition": 11,
+      "edition_relationship": "COMPARATIVE_PROXY_NOT_VERIFIED_EQUIVALENT",
+      "evidence_ids": [
+        "P11-S2025",
+        "P11-S2024-TEXT"
+      ]
+    },
+    "support_text": {
+      "book_id": "SW13",
+      "edition": 13,
+      "evidence_ids": [
+        "P11-S2025",
+        "P11-S2024-TEXT"
+      ]
+    },
+    "classification": [
+      "NUCLEO",
+      "ENRIQUECIMIENTO",
+      "NUEVO_ALCANCE"
+    ],
+    "section_body_review_required": true,
+    "scope_change_requires_existing_approval": true,
+    "depth_ambiguity_alone_requires_approval": false,
+    "official_authority": "UNVERIFIED_THIRD_PARTY_COURSE_COPIES",
+    "audit_fields": [
+      "conceptos_definiciones",
+      "condiciones_propiedades",
+      "metodos_justificaciones",
+      "casos_limite",
+      "representaciones",
+      "aplicacion_transferencia",
+      "ruta_tutor_practica_examen_oraculo",
+      "brecha_evidencia_revision"
+    ]
+  }
 }
