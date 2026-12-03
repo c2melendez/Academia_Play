@@ -41,8 +41,8 @@
     {
       "family": "F34",
       "anchors": "Sullivan §2.3 pp177–179 (PDF215–217); SW13 §3.3 pp155–157 (PDF174–176)",
-      "finding": "Parallel distinct vs coincident, perpendicular slope relation and mediatrix. Prior vector construction verified; mediatrix transfer remains eligible candidate, not automatic new assessment.",
-      "status": "PRIOR_INTERACTION_CI_VERIFIED"
+      "finding": "Parallel distinct vs coincident, perpendicular slope relation and mediatrix. Prior vector construction verified; mediatrix transfer remains eligible candidate, not automatic new assessment. P12.1 reopens Sullivan 11 §2.3 pp.177–179 PDF215–217 and SW13 §3.3 pp.155–157 PDF174–176; SW13 p.157 Example 9 combines midpoint, perpendicular slope and general equation. Original four-case formative construction now covers oblique, horizontal, vertical and coincident endpoints, exact rational midpoint/line and equidistance from squared distances. Distinct from existing reserved bank; no new scored items or expanded domain.",
+      "status": "NEW_INTERACTION_PENDING_CI"
     },
     {
       "family": "F35",
@@ -54,6 +54,7 @@
   "limitations": [
     "Initial section-body and representative bank/organizer comparison only; not exhaustive variant or transfer certification.",
     "F31/F35 formative only; no new assessed variants. Exact-head CI pending.",
-    "Sullivan assigned edition 9 unavailable; official curricular denominator UNKNOWN."
+    "Sullivan assigned edition 9 unavailable; official curricular denominator UNKNOWN.",
+    "P12.1: four new local unscored examples in F34 organizer, existing guided scenario IDs preserved; client formative arithmetic only, not assessment oracle or empirical efficacy. Primary Sullivan 9 remains unavailable."
   ]
 }

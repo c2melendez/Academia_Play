@@ -79,6 +79,60 @@ class M5Organizers(unittest.TestCase):
                                         expect(page.locator("#perp-result")).to_contain_text("producto escalar="+str(dot)+".")
                                         expect(page.locator("#perp-result")).to_contain_text("Correcto" if dot==0 else "Revisa")
                             print("MM110_F34_PERPENDICULAR_BUILD 5 directions 15 checks",flush=True)
+                            expect(page.locator("#bisector-build")).to_be_visible()
+                            for case,mx,my,kind,coeff,dist in (
+                                    ("0","-1/2","1","line",("10","8","3"),("13","10","no")),
+                                    ("1","-1","2","line",("1","0","-1"),("20","20","yes")),
+                                    ("2","1","-1/2","line",("0","1","-1/2"),("13","8","no")),
+                                    ("3","2","1","plane",None,("20","20","yes"))):
+                                page.locator("#bisector-case").select_option(case)
+                                page.locator("#bisector-mx").fill("99")
+                                page.locator("#bisector-my").fill(my)
+                                page.locator("#bisector-kind").select_option(kind)
+                                page.locator("#bisector-mid-check").click()
+                                expect(page.locator("#bisector-mid-status")).to_contain_text("Revisa")
+                                expect(page.locator("#bisector-query")).to_be_hidden()
+                                page.locator("#bisector-mx").fill(mx)
+                                page.locator("#bisector-kind").select_option("plane" if kind=="line" else "line")
+                                page.locator("#bisector-mid-check").click()
+                                expect(page.locator("#bisector-mid-status")).to_contain_text("Revisa")
+                                page.locator("#bisector-kind").select_option(kind)
+                                page.locator("#bisector-mid-check").click()
+                                expect(page.locator("#bisector-mid-status")).to_contain_text("Correcto")
+                                if coeff:
+                                    expect(page.locator("#bisector-line")).to_be_visible()
+                                    a,b,c=coeff
+                                    for field,value in (("a","0"),("b","0"),("c",c)):
+                                        page.locator("#bisector-"+field).fill(value)
+                                    page.locator("#bisector-line-check").click()
+                                    expect(page.locator("#bisector-line-status")).to_contain_text("no ambos cero")
+                                    page.locator("#bisector-a").fill(b)
+                                    page.locator("#bisector-b").fill(str(-int(a)))
+                                    page.locator("#bisector-line-check").click()
+                                    expect(page.locator("#bisector-line-status")).to_contain_text("orientación")
+                                    page.locator("#bisector-a").fill(a)
+                                    page.locator("#bisector-b").fill(b)
+                                    page.locator("#bisector-c").fill("999")
+                                    page.locator("#bisector-line-check").click()
+                                    expect(page.locator("#bisector-line-status")).to_contain_text("constante")
+                                    page.locator("#bisector-c").fill(c)
+                                    page.locator("#bisector-line-check").click()
+                                    expect(page.locator("#bisector-line-status")).to_contain_text("Correcto")
+                                else:
+                                    expect(page.locator("#bisector-line")).to_be_hidden()
+                                expect(page.locator("#bisector-query")).to_be_visible()
+                                da,db,membership=dist
+                                page.locator("#bisector-da").fill("999")
+                                page.locator("#bisector-db").fill(db)
+                                page.locator("#bisector-membership").select_option(membership)
+                                page.locator("#bisector-query-check").click()
+                                expect(page.locator("#bisector-result")).to_contain_text("Revisa")
+                                page.locator("#bisector-da").fill(da)
+                                page.locator("#bisector-query-check").click()
+                                expect(page.locator("#bisector-result")).to_contain_text("Correcto")
+                                page.locator("#bisector-mx").fill("")
+                                expect(page.locator("#bisector-query")).to_be_hidden()
+                            print("MM110_F34_BISECTOR_DEPTH 4 segment cases, exact construction and equidistance",flush=True)
                         if n==35:
                             expect(page.locator('[data-axis-title="x"]')).to_have_text("t (min)")
                             expect(page.locator('[data-axis-title="y"]')).to_have_text("V (L)")
