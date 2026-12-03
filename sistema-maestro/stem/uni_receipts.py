@@ -1,0 +1,103 @@
+"""Read authentic existing UNI push receipts; never rerun tests or grant gates."""
+import argparse
+import json
+import sys
+from pathlib import Path
+from urllib.parse import urlencode
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from mm110_acceptance_receipts import project, SHA
+from branch_continuity import read_pinned_json
+from adm_evidence import get_json, get_bytes, read_archive, need
+
+REPO = "c2melendez/Academia_Play"
+BRANCH = "curriculum/mm110"
+MANIFEST = "sistema-maestro/docs/mm110/MM110_MANIFEST.json"
+SPECS = {
+    "contracts": (".github/workflows/academia-play-contracts.yml", "contracts",
+                  "Run positive and negative contract tests", "Preserve exact executed contract receipts",
+                  "mm110-contract-receipt"),
+    "browser": (".github/workflows/f01-browser.yml", "chromium",
+                "Run real browser pilot suite", "Preserve exact executed browser receipts",
+                "mm110-browser-receipt"),
+}
+
+def complete_page(payload, key):
+    rows = payload[key]
+    need(isinstance(rows, list) and payload["total_count"] == len(rows), "incomplete provider page")
+    return rows
+
+def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes):
+    path, job_name, test_step, upload_step, artifact_name = SPECS[suite]
+    need(type(run_id) is int and run_id > 0, "invalid run id")
+    run = get(REPO, f"actions/runs/{run_id}")
+    need(run.get("id") == run_id and run.get("head_sha") == sha
+         and run.get("head_branch") == BRANCH and run.get("event") == "push"
+         and run.get("path", "").split("@", 1)[0] == path
+         and (run.get("repository") or {}).get("full_name") == REPO
+         and (run.get("head_repository") or {}).get("full_name") == REPO
+         and run.get("status") == "completed" and run.get("conclusion") == "success",
+         "run identity or conclusion mismatch")
+    attempt = run.get("run_attempt")
+    need(type(attempt) is int and attempt > 0, "invalid run attempt")
+    jobs = complete_page(get(REPO, f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"), "jobs")
+    matches = [j for j in jobs if j.get("name") == job_name]
+    need(len(matches) == 1, "missing or ambiguous job")
+    job = matches[0]
+    need(job.get("status") == "completed" and job.get("conclusion") == "success", "job not successful")
+    for name in (test_step, upload_step):
+        steps = [s for s in job.get("steps", []) if s.get("name") == name]
+        need(len(steps) == 1 and steps[0].get("conclusion") == "success", "required step not successful")
+    artifacts = complete_page(get(REPO, f"actions/runs/{run_id}/artifacts?per_page=100"), "artifacts")
+    matches = [a for a in artifacts if a.get("name") == artifact_name and a.get("expired") is False]
+    need(len(matches) == 1, "missing or ambiguous receipt artifact")
+    a = matches[0]
+    aid, jid, digest = a.get("id"), job.get("id"), a.get("digest")
+    need(type(aid) is int and aid > 0 and type(jid) is int and jid > 0
+         and isinstance(digest, str) and len(digest) == 71 and digest.startswith("sha256:"), "invalid artifact metadata")
+    arun = a.get("workflow_run") or {}
+    need(arun.get("id") == run_id and arun.get("head_sha") == sha and arun.get("head_branch") == BRANCH,
+         "artifact run binding mismatch")
+    log = fetch(REPO, f"actions/jobs/{jid}/logs").decode("utf-8")
+    need(f"Artifact {artifact_name}.zip successfully finalized. Artifact ID {aid}" in log
+         and "SHA256 digest of uploaded artifact zip is " + digest[7:] in log, "upload log mismatch")
+    filename = artifact_name + ".json"
+    receipt = read_archive(fetch(REPO, f"actions/artifacts/{aid}/zip"), digest, [filename])[filename]
+    need(receipt.get("checkout") == sha and receipt.get("suite") == suite, "receipt checkout or suite mismatch")
+    return receipt, {"run_id": run_id, "attempt": attempt, "job_id": jid, "artifact_id": aid,
+                     "digest": digest, "tests_run": receipt.get("tests_run")}
+
+def observe(sha, contracts, browser, get=get_json, fetch=get_bytes):
+    need(isinstance(sha, str) and SHA.fullmatch(sha), "invalid checkout")
+    manifest, blob = read_pinned_json(lambda path: get(REPO, path), sha, MANIFEST)
+    receipts, provenance = [], {}
+    for suite, run_id in (("contracts", contracts), ("browser", browser)):
+        receipt, meta = observe_receipt(suite, sha, run_id, get, fetch)
+        receipts.append(receipt)
+        provenance[suite] = meta
+    result = project(manifest, receipts, sha)
+    result["manifest_blob"] = blob
+    result["provenance"] = provenance
+    result["registered_modules_observed"] = sum(m["observation"] == "ALL_REQUIRED_OBSERVED" for m in result["modules"])
+    result["registered_modules_total"] = len(result["modules"])
+    result["accepted_curricular_units"] = None
+    result["approved_competency_denominator"] = None
+    return result
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--checkout", required=True)
+    p.add_argument("--contracts", type=int, required=True)
+    p.add_argument("--browser", type=int, required=True)
+    a = p.parse_args()
+    try:
+        result = observe(a.checkout, a.contracts, a.browser)
+    except Exception as exc:
+        result = {"checkout": a.checkout, "authority": "DIAGNOSTIC_ONLY_NO_PASS",
+                  "status": "INCONCLUSIVE", "reason": str(exc) if isinstance(exc, ValueError) else type(exc).__name__}
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
