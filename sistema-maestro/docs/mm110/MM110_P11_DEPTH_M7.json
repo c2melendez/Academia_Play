@@ -8,20 +8,6 @@
   ],
   "families": [
     {
-      "family": "F48",
-      "anchors": "SW13 §4.5 pp.265–267 (PDF284–286)",
-      "finding": "Original domain and common factors; existing slider and exact bank cover holes/poles; add original prediction-and-construction cases with net multiplicity and height, including excluded would-be zero.",
-      "status": "FORMATIVE_INTERACTION_CI_VERIFIED",
-      "verified_sha": "6055f0bc5e37a69873b4042b726e00674b1dfcac"
-    },
-    {
-      "family": "F49",
-      "anchors": "SW13 §4.5 pp.267–275 (PDF286–294)",
-      "finding": "Asymptotic behavior and leading coefficients; approved M7 design also specifies quotient division and oblique line. Add four original two-decision cases; distinguish higher-degree quotient from a straight asymptote.",
-      "status": "FORMATIVE_INTERACTION_CI_VERIFIED",
-      "verified_sha": "6055f0bc5e37a69873b4042b726e00674b1dfcac"
-    },
-    {
       "family": "F44",
       "anchors": "SW13 §3.6 pp.195–206 (PDF214–225)",
       "finding": "Quadratic vertex and extrema; existing slider and bank cover identities and interval restriction. Added explicit boundary inclusion and excluded-vertex contrasts.",
@@ -34,10 +20,30 @@
       "status": "NEW_INTERACTION_PENDING_CI"
     },
     {
+      "family": "F46",
+      "anchors": "SW13 §4.3 pp.246–254 (PDF265–273), §4.4 pp.257–263 (PDF276–282)",
+      "finding": "P13.0 reinspection of section bodies: factor and remainder theorems, multiplicity and crossing/contact, rational candidates and division verification. Existing M7 F46 organizer varies roots and multiplicity (including coincidence); bank has 14 registered variants, one retired, with residue, multiplicity and candidates operations. Candidate list is not a verified zero set; completeness requires factorization or justified remaining factors. Current real-domain contract unchanged; complex/conjugate-zero extensions remain C5-COMPLEX review. Further semantic novelty and completeness review required.",
+      "status": "EXISTING_CORE"
+    },
+    {
       "family": "F47",
       "anchors": "SW13 §4.1 pp.229–234 (PDF248–253)",
       "finding": "Intermediate value guarantees existence, not uniqueness; same signs do not imply no roots. Added two cases with exact factorization.",
       "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F48",
+      "anchors": "SW13 §4.5 pp.265–267 (PDF284–286)",
+      "finding": "Original domain and common factors; existing slider and exact bank cover holes/poles; add original prediction-and-construction cases with net multiplicity and height, including excluded would-be zero.",
+      "status": "FORMATIVE_INTERACTION_CI_VERIFIED",
+      "verified_sha": "6055f0bc5e37a69873b4042b726e00674b1dfcac"
+    },
+    {
+      "family": "F49",
+      "anchors": "SW13 §4.5 pp.267–275 (PDF286–294)",
+      "finding": "Asymptotic behavior and leading coefficients; approved M7 design also specifies quotient division and oblique line. Add four original two-decision cases; distinguish higher-degree quotient from a straight asymptote.",
+      "status": "FORMATIVE_INTERACTION_CI_VERIFIED",
+      "verified_sha": "6055f0bc5e37a69873b4042b726e00674b1dfcac"
     },
     {
       "family": "F50",
@@ -55,6 +61,7 @@
   "limitations": [
     "Text extraction of selected SW13 section bodies; prescribed Sullivan9 unavailable.",
     "F46 previously reviewed in earlier checkpoint; this file records seven other M7 families; initial review complete, not depth certification.",
-    "Original bounded formative examples, no assessed variants, credits or oracle changes. Full semantic independence, manual accessibility, academic and empirical review remain."
+    "Original bounded formative examples, no assessed variants, credits or oracle changes. Full semantic independence, manual accessibility, academic and empirical review remain.",
+    "P13.0: F46 earlier separate review explicitly reconciled here after reading SW13 section bodies and inspecting bank/organizer; this completes the record join, not bibliographic or academic certification."
   ]
 }
