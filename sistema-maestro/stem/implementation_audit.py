@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play
-from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history
+from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history, observe_lite_current
 from adm_evidence import get_bytes
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
@@ -741,6 +741,12 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         else {"status":"SOURCE_UNVERIFIED"})
     pilot_execution["LITE"]=observe_lite_history(heads["LITE"],branches["LITE"],trees["LITE"],runs.get("LITE"),
         pilot_lineage,pilot_copies["LITE"],get,get_bytes,tree_at) if "LITE" in heads else {"status":"UNKNOWN"}
+    if "LITE" in heads:
+        native=observe_lite_current(heads["LITE"],branches["LITE"],trees["LITE"],runs.get("LITE"),
+            pilot_lineage,pilot_copies["LITE"],get,get_bytes)
+        if native["status"]=="NATIVE_PILOT_EXECUTION_VERIFIED":
+            pilot_execution["LITE"]=native|{"historical_observation":pilot_execution["LITE"]}
+        else:pilot_execution["LITE"]["current_observation"]=native
     # A verified numeric suite is not a current contractual review or publication.
     scoring=pilot_execution["SIM"].get("scoring_evidence")
     if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
