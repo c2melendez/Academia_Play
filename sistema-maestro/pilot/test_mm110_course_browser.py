@@ -580,6 +580,69 @@ class CourseBrowser(unittest.TestCase):
             finally:
                 server.shutdown();thread.join(timeout=5)
 
+    def test_guided_interval_syntax_and_logarithm_reflection(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":320,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url+"/puentes#F24")
+                    expect(page.locator("#family")).to_have_value("F24")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("3");page.locator("#submit").click()
+                    expect(page.locator("[data-algebra-model=intervals]")).to_be_visible()
+                    for i,v in enumerate(("(-1,inf)","(-inf,3]","(-1,3]")):
+                        page.locator("#cell-"+str(i)).fill(v)
+                    marks=page.locator("[data-mark=interval-end]")
+                    expect(marks).to_have_count(4)
+                    for bad in ("(-1,3] union basura","(-1,1/0)","(-1,3.5]","(999999999999/999999999998,1]"):
+                        page.locator("#cell-2").fill(bad)
+                        expect(marks).to_have_count(2)
+                        page.locator("#submit").click()
+                        expect(page.locator("#row-status-2")).to_contain_text("Formato inválido")
+                    page.locator("#cell-2").fill("(-1,3]");page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Justificación")
+                    expect(marks).to_have_count(4)
+                    page.locator("#family").select_option("F62")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("-3");page.locator("#submit").click()
+                    expect(page.locator("[data-log-reflection=true]")).to_be_visible()
+                    expect(page.locator("[data-log-reference]")).to_have_count(0)
+                    for i,v in enumerate(("-2","0","2","4","-3")):
+                        page.locator("#cell-"+str(i)).fill(v)
+                    expect(page.locator("[data-log-pair]")).to_have_count(10)
+                    p=page.locator("[data-log-pair='0-exp']")
+                    q=page.locator("[data-log-pair='0-log']")
+                    def xy(loc):
+                        return loc.evaluate("e=>[Number(e.getAttribute('cx')),Number(e.getAttribute('cy'))]")
+                    x,y=xy(p);u,w=xy(q)
+                    self.assertAlmostEqual(x+w,324,places=7)
+                    self.assertAlmostEqual(u+y,324,places=7)
+                    page.locator("#submit").click()
+                    expect(page.locator("#cell-0")).to_have_attribute("aria-invalid","true")
+                    expect(page.locator("[data-log-reference]")).to_have_count(0)
+                    page.locator("#cell-0").fill("-3");page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Justificación")
+                    expect(page.locator("[data-log-reference]")).to_have_count(4)
+                    expect(page.locator("[data-log-pair]")).to_have_count(10)
+                    page.locator("#text-only").check()
+                    expect(page.locator(".diagram")).to_be_hidden()
+                    page.get_by_label("El logaritmo recupera el exponente: aʸ=x, con base positiva distinta de 1 y argumento positivo.",exact=True).check()
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Contraste")
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Retiro")
+                    expect(page.locator("[data-log-pair]")).to_have_count(0)
+                    page.locator("#answer").fill("-4");page.locator("#submit").click()
+                    expect(page.locator("#feedback")).to_contain_text("Caso nuevo aceptado")
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    print("MM110_LAB_INTERVAL_INVERSE strict visual syntax; F62 reflection and delayed reference curves",flush=True)
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_guided_log_domain_filter_mobile(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

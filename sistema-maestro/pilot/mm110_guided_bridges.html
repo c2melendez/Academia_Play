@@ -31,8 +31,39 @@ function drawAlgebra(v,host){
  function el(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,x])=>e.setAttribute(k,x));if(text!==undefined)e.textContent=text;return e}
  const wrap=node("div");wrap.className="diagram";const svg=el("svg",{viewBox:"0 0 400 245",role:"img","aria-label":"Organizador de "+v.organizer+". La tabla editable contiene la alternativa textual.","data-algebra-model":v.visual});wrap.append(svg);host.append(wrap);
  const raw=()=>v.phase==="BUILD"?v.rows.map((_,i)=>$("cell-"+i).value.trim()):v.values;
- const num=s=>{if(typeof s!=="string"||!/^[+-]?\d{1,12}(?:\/\d{1,12}|\.\d{1,12})?$/.test(s))return NaN;const p=s.split("/").map(Number);return p.length===2?p[0]/p[1]:p[0]};
- function pieces(s){if(typeof s!=="string")return [];if(s.toLowerCase()==="r"||s==="ℝ")return [{lo:-Infinity,hi:Infinity,lc:false,hc:false}];return s.split(/\s*(?:union|unión|∪)\s*/i).flatMap(t=>{const m=t.trim().match(/^([\[(])([^,]+),([^,]+)([\])])$/);if(!m)return [];const lo=m[2].trim()==="-inf"?-Infinity:num(m[2].trim()),hi=m[3].trim()==="inf"?Infinity:num(m[3].trim()),lc=m[1]==="[",hc=m[4]==="]";return Number.isNaN(lo)||Number.isNaN(hi)||lo>hi||lo===hi&&!(lc&&hc)||!Number.isFinite(lo)&&lc||!Number.isFinite(hi)&&hc?[]:[{lo,hi,lc,hc}]})}
+ const num=s=>{if(typeof s!=="string"||!/^[+-]?[0-9]{1,12}(?:\/[0-9]{1,12}|\.[0-9]{1,12})?$/.test(s))return NaN;const p=s.split("/").map(Number);return p.length===2?(p[1]===0?NaN:p[0]/p[1]):p[0]};
+ // The renderer is illustrative, never an acceptance oracle. Reject the
+ // entire malformed set instead of drawing just its well-formed fragments.
+ // Compare endpoints exactly before converting to drawing coordinates.
+ function pieces(s){
+   if(typeof s!=="string"||s.length>1024)return [];
+   const text=s.trim().toLowerCase();
+   if(text==="r"||text==="ℝ")return [{lo:-Infinity,hi:Infinity,lc:false,hc:false}];
+   if(["vacio","vacío","∅"].includes(text))return [];
+   const parts=text.split(/\s*(?:union|unión|∪)\s*/);
+   if(parts.length>16)return [];
+   function endpoint(s,infinity){
+     s=s.trim();
+     if(s===infinity)return {inf:true,value:infinity==="-inf"?-Infinity:Infinity};
+     if(!/^[+-]?[0-9]{1,12}(?:\/[0-9]{1,12})?$/.test(s))return null;
+     const [n,d="1"]=s.split("/"),den=BigInt(d);
+     if(den===0n)return null;
+     return {n:BigInt(n),d:den,value:Number(n)/Number(d)};
+   }
+   const out=[];
+   for(const part of parts){
+     const m=part.trim().match(/^([\[(])([^,]+),([^,]+)([\])])$/);
+     if(!m)return [];
+     const l=endpoint(m[2],"-inf"),r=endpoint(m[3],"inf"),lc=m[1]==="[",hc=m[4]==="]";
+     if(!l||!r||l.inf&&lc||r.inf&&hc)return [];
+     if(!l.inf&&!r.inf){
+       const difference=l.n*r.d-r.n*l.d;
+       if(difference>0n||difference===0n&&!(lc&&hc))return [];
+     }
+     out.push({lo:l.value,hi:r.value,lc,hc});
+   }
+   return out;
+ }
  function redraw(){
   svg.replaceChildren();const a=raw(),txt=(x,y,t,size=13,anchor="middle")=>svg.append(el("text",{x,y,"font-size":size,"text-anchor":anchor,fill:"#142438"},t)),line=(x1,y1,x2,y2,color="#52677b",width=1)=>svg.append(el("line",{x1,y1,x2,y2,stroke:color,"stroke-width":width})),rect=(x,y,w,h,color="#dce8f6")=>svg.append(el("rect",{x,y,width:w,height:h,rx:4,fill:color,stroke:"#52677b"}));
   const val=i=>a[i]||"?";
@@ -64,8 +95,50 @@ function drawAlgebra(v,host){
           for(const [x,closed] of [[p.lo,p.lc],[p.hi,p.hc]])if(Number.isFinite(x)&&x>=-6&&x<=6)svg.append(el("circle",{cx:X(x),cy:y,r:5,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2,"data-log-candidate":String(i)}));}
       }return;
     }
-    if(f==="F62"||f==="F64"||f==="F65"){
-      const labels=f==="F62"?["2ʸ=1/8","2ʸ=1","2ʸ=4","2ʸ=16","(1/2)ʸ=8"]:f==="F64"?["u","v","u·v","u/v","u²"]:["Potencia","Exponente","3x","x","Verificación"];
+    if(f==="F62"){
+      // Equal scales preserve the reflection (e,x) <-> (x,e).
+      // During BUILD the paired marks follow the learner's proposal, not
+      // the answer key. Reference curves appear only after validation.
+      const inside=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=-4&&x<=16&&y>=-4&&y<=16;
+      txt(200,14,"Exponente ↔ potencia · reflexión en y=x",12);
+      // The axes are centered at a common origin; use a 200x200 viewport.
+      const U=x=>100+10*(x+4),V=y=>224-10*(y+4);
+      for(const k of [-4,0,4,8,12,16]){
+        line(U(k),V(16),U(k),V(-4),"#c1cbd5");line(U(-4),V(k),U(16),V(k),"#c1cbd5");
+        txt(U(k),238,String(k),10);txt(U(-4)-8,V(k)+3,String(k),10,"end");
+      }
+      line(U(0),V(16),U(0),V(-4),"#142438",2);line(U(-4),V(0),U(16),V(0),"#142438",2);
+      svg.append(el("line",{x1:U(-4),y1:V(-4),x2:U(16),y2:V(16),stroke:"#52677b","stroke-dasharray":"4 3","data-log-reflection":"true"}));
+      function curve(fn,lo,hi,color,id){
+        let path="",active=false;
+        for(let i=0;i<=240;i++){
+          const x=lo+(hi-lo)*i/240,y=fn(x);
+          if(!inside(x,y)){active=false;continue;}
+          path+=(active?" L ":" M ")+U(x)+" "+V(y);active=true;
+        }
+        svg.append(el("path",{d:path,fill:"none",stroke:color,"stroke-width":2,"data-log-reference":id}));
+      }
+      if(v.phase==="EXPLAIN"){
+        curve(x=>2**x,-4,4,"#315c99","exp2");
+        curve(x=>Math.log2(x),1/16,16,"#315c99","log2");
+        curve(x=>.5**x,-4,4,"#9d3d22","expHalf");
+        curve(x=>-Math.log2(x),1/16,16,"#9d3d22","logHalf");
+      }
+      [1/8,1,4,16,8].forEach((power,i)=>{
+        const exponent=z[i],color=i===4?"#9d3d22":"#315c99";
+        if(!inside(exponent,power)||!inside(power,exponent))return;
+        line(U(exponent),V(power),U(power),V(exponent),color,1);
+        for(const [kind,x,y] of [["exp",exponent,power],["log",power,exponent]]){
+          svg.append(el("circle",{cx:U(x),cy:V(y),r:4,fill:kind==="exp"?color:"white",stroke:color,"stroke-width":2,"data-log-pair":i+"-"+kind}));
+        }
+      });
+      svg.append(el("text",{x:310,y:48,fill:"#315c99","font-size":11},"Base 2"));
+      svg.append(el("text",{x:310,y:66,fill:"#9d3d22","font-size":11},"Base 1/2"));
+      txt(310,95,"● potencia",10,"start");txt(310,110,"○ logaritmo",10,"start");
+      return;
+    }
+    if(f==="F64"||f==="F65"){
+      const labels=f==="F64"?["u","v","u·v","u/v","u²"]:["Potencia","Exponente","3x","x","Verificación"];
       a.forEach((_,i)=>{const y=33+i*40;rect(16,y,368,32,i%2?"#dceee7":"#dce8f6");txt(30,y+21,labels[i],12,"start");txt(370,y+21,val(i),12,"end")});return;
     }
     const model=f==="F67",mult=f==="F60",xmin=model?0:mult?-1:-3,xmax=model?12:mult?3:4,ymin=model||mult?0:-8,ymax=model?180:mult?36:8;

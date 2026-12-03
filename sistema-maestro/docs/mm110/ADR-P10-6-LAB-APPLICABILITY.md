@@ -15,3 +15,7 @@ Se conserva REUSE del motor integrado y se extienden dos vistas concretas, sin s
 ### P11.3 — rectas y generatrices F33/F34/F41
 
 La recta propuesta por dos cortes se prolonga hasta la frontera de la ventana; en F33/F34 ambas escalas tienen 9,1 unidades SVG por unidad matemática para que la comparación angular sea fiel. F41 distingue puntos de muestra, rango propuesto (incluyendo continuidad al infinito) y forma validada, sin entregar la curva durante construcción. La alternativa textual y el evaluador exacto se conservan. Prueba Chromium dirigida con mutantes de pertenencia, normales y rango truncado; CI pendiente. No es evidencia de G-LAB PASS ni de aprendizaje empírico.
+
+### P11.3 — sintaxis de intervalos y reflexión F62
+
+Se extiende la representación existente, no el oráculo: el lector gráfico de intervalos rechaza uniones mal formadas completas, denominadores nulos, extremos decimales no admitidos y límites invertidos mediante comparación racional exacta previa a la proyección aproximada. F62 incorpora pares potencia/exponente reflejados con escalas iguales; las curvas de referencia de bases 2 y 1/2 aparecen tras validar la construcción. La tabla accesible permanece como alternativa, el retiro elimina las gráficas. La prueba Chromium verifica mutantes, reflexión y transferencia. Pendiente CI exacto y revisión humana, sin promoción G-LAB.
