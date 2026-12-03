@@ -3,6 +3,7 @@ Requires read access to public GitHub Actions artifacts. Never substitutes a PR
 merge checkout for the current main push. Output contains only IDs and hashes.
 """
 import argparse
+import base64
 import hashlib
 import io
 import json
@@ -25,6 +26,12 @@ FILES={PLAY:{"phuma-rdg-incremental-work-queue":["qa-rdg-work-queue.json"],"phum
 SHA=re.compile(r"[0-9a-f]{40}")
 HEX=re.compile(r"[0-9a-f]{64}")
 MAX_BYTES=24*1024*1024
+PROPORTIONS_RECEIPT_PATH="qa/certification/evidence/ADM-R183-proportions-AGH-observed.json"
+PROPORTIONS_RECEIPT_BLOB="9825a203b5a63031e8af2465a412bef1caf32c6e"
+ADM_CONTRACT_PATH="qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json"
+ADM_CONTRACT_SHA256="e6b1e22a5329cd21c1c2bdf74db6ed9bbbb68ab7682fb51b0ed6f874d7db3d3e"
+ADM_TARGETS={"play":40500,"estudio":13500,"simulacro":1800,"repaso":90}
+ADM_LEVELS=("basico","intermedio","avanzado")
 
 def need(ok,message):
     if not ok: raise ValueError(message)
@@ -62,9 +69,10 @@ def read_archive(raw,digest,wanted):
         # R152 adds a native build projection to the same authenticated archive.
         # Older archives remain readable; native admissions require the member.
         if "phuma-certification-continuity.json" in wanted:
-            matches=[f for f in files if not f.is_dir() and f.filename.split("/")[-1]=="adm-r146-live-projection.json"]
-            need(len(matches)<=1,"ambiguous native build projection")
-            if matches:result["adm-r146-live-projection.json"]=json.loads(z.read(matches[0]))
+            for name in ("adm-r146-live-projection.json","adm-r184-live-projection.json"):
+                matches=[f for f in files if not f.is_dir() and f.filename.split("/")[-1]==name]
+                need(len(matches)<=1,"ambiguous native build projection")
+                if matches:result[name]=json.loads(z.read(matches[0]))
     return result
 
 def unique(rows):
@@ -187,7 +195,113 @@ def play_macro(queue,accepted,checkout=None):
             "reason":"Observation only; C09, teacher, empirical and publication closure separate."}
 
 
-def native_sim_publication(queue,all_rows,projection):
+def adm_contract_source(checkout,get):
+    need(isinstance(checkout,str) and SHA.fullmatch(checkout),"invalid ADM contract checkout")
+    meta=get(SIM,"contents/"+ADM_CONTRACT_PATH+"?"+urlencode({"ref":checkout}))
+    need(meta.get("encoding")=="base64","missing ADM contract bytes")
+    raw=base64.b64decode("".join(meta["content"].split()),validate=True)
+    need(hashlib.sha256(raw).hexdigest()==ADM_CONTRACT_SHA256,"ADM contract SHA256 mismatch")
+    return json.loads(raw)
+
+
+def adm_contract_strata(contract):
+    """Read canonical quotas, never synthesize a production quota table."""
+    fixed={"contract_id":"ADM-SIM-EXAM-001","version":"1.0","bank_role":"simulacro",
+           "subtopic_count":90,"per_level":600,"total":1800,"study_total":13500,
+           "play_total":40500,"combined_unique_target":55800,"forms_per_level":5,
+           "questions_per_form":120,"duration_minutes":170,"alternatives":4,"correct_answers":1}
+    need(all(contract.get(k)==v and type(contract.get(k)) is type(v) for k,v in fixed.items())
+         and contract.get("levels")==list(ADM_LEVELS) and
+         set(contract.get("excluded_roles",[]))=={"play","estudio","repaso"},
+         "ADM contract dimensions mismatch")
+    expected={"matematicas":(22,30),"espanol":(21,30),"naturales":(19,20),
+              "sociales":(20,20),"blandas":(8,20)}
+    scopes={};seen=set()
+    for area in contract["areas"]:
+        aid=area["id"]
+        need(aid in expected and aid not in seen,"unknown or repeated contract area")
+        seen.add(aid);count,per_form=expected[aid]
+        need(len(area["subtopics"])==count and area["per_form"]==per_form and
+             area["per_level"]==5*per_form and area["total"]==15*per_form,
+             "ADM area totals mismatch")
+        witness=[0]*5;total=0
+        for sub in area["subtopics"]:
+            key=(aid,sub["topic"],sub["subtopic"]);quota=sub["per_level"];forms=sub["reference_forms"]
+            need(key not in scopes and all(isinstance(k,str) and k.strip() for k in key)
+                 and type(quota) is int and quota>0 and sub["total"]==3*quota and
+                 isinstance(forms,list) and len(forms)==5 and all(type(x) is int and x>=0 for x in forms)
+                 and sum(forms)==quota,"ADM stratum or witness mismatch")
+            scopes[key]=quota;total+=quota
+            witness=[a+b for a,b in zip(witness,forms)]
+        need(total==5*per_form and witness==[per_form]*5,"ADM witness area sum mismatch")
+    need(seen==set(expected) and len(scopes)==90 and sum(scopes.values())==600,"ADM catalog mismatch")
+    return {scope+(level,):quota for scope,quota in scopes.items() for level in ADM_LEVELS}
+
+
+def adm_contract_observation(contract,queue):
+    """Separate contractual roles from shared legacy evidence. No new admissions."""
+    quotas=adm_contract_strata(contract)
+    result={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","contract":"ADM-SIM-EXAM-001@1.0",
+            "contract_sha256":ADM_CONTRACT_SHA256,"strata":len(quotas),
+            "targets":dict(ADM_TARGETS),"combined_target":55800,
+            "estudio":{"target":13500,"certified":None,"confirmed_minimum":None},
+            "simulacro":{"target":1800,"certified":None,"confirmed_minimum":None,
+                         "forms_per_level":5,"questions_per_form":120,"duration_minutes":170,
+                         "published_forms_verified":False},
+            "combined_certified":None,"combined_percentage":None,"exclusive_identity_verified":False,
+            "legacy_admissions_not_counted":queue.get("macro",{}).get("published_semantic_pass"),
+            "limitations":"Shared historical publication is not an exclusive contractual bank. No transfer of PASS."}
+    candidate=queue.get("exclusive_exam")
+    if candidate is None:return result
+    need(candidate.get("authority")=="NATIVE_EXCLUSIVE_DOSSIERS_NO_PASS" and
+         candidate.get("repository")==SIM and candidate.get("new_pass")==0 and
+         candidate.get("activation_authorized") is False,"unsupported exclusive exam evidence")
+    rows=unique(candidate["records"])
+    need(candidate.get("inventory")==candidate.get("review")==len(rows),"exclusive review inventory mismatch")
+    counts={};seen=set()
+    for i,row in rows.items():
+        scope=row["scope"];key=tuple(scope.get(k) for k in ("area","topic","subtopic","level"))
+        need(key in quotas and row.get("bank_role")=="simulacro" and
+             row.get("semantic_status")=="REVIEW" and HEX.fullmatch(row.get("content_hash","")),
+             "invalid exclusive candidate identity or status")
+        c=row["criteria"]
+        need(set(c)==set("ABCDEFGH") and c["B"].get("oracle_status")=="VERIFIED"
+             and all(c[k].get("status")=="ASSESSED_SUFFICIENT" and type(c[k].get("score")) is int
+                     and 3<=c[k]["score"]<=4 for k in "ABCDEFG")
+             and c["H"].get("status")=="PARTIAL" and row.get("pending")==["H"],
+             "exclusive candidate criteria mismatch")
+        counts[key]=counts.get(key,0)+1
+    need(candidate.get("verified_B")==candidate.get("criteria_A_G")==candidate.get("partial_H")==len(rows),
+         "exclusive candidate aggregate mismatch")
+    for d in candidate["distributions"]:
+        level=d["level"];forms=d["forms"]
+        need(level in ADM_LEVELS and isinstance(forms,list) and len(forms)==5,"invalid candidate reservations")
+        ids=[i for form in forms for i in form]
+        need(len(ids)==len(set(ids))==d["distinct"] and not seen.intersection(ids)
+             and all(i in rows and rows[i]["scope"]["level"]==level for i in ids),"candidate reservation mismatch")
+        seen.update(ids)
+    need(seen==set(rows),"unreserved exclusive candidate")
+    need(all(n<=quotas[key] for key,n in counts.items()),"candidate stratum over contract")
+    result["simulacro"]["candidate_review"]={"inventory":len(rows),"verified_B":len(rows),"partial_H":len(rows),
+        "reserved_candidate_positions":len(seen),"scope":"CANDIDATE_ONLY_NOT_COMPLETE_FORMS",
+        "strata":[dict(zip(("area","topic","subtopic","level"),k))|{"target":quotas[k],"review":n}
+                  for k,n in sorted(counts.items())]}
+    return result
+
+
+def proportions_source(repo,checkout,get):
+    """Read the exact, producer-pinned individual A-G receipt at the observed checkout."""
+    need(repo==SIM and SHA.fullmatch(checkout),"invalid proportions source checkout")
+    meta=get(repo,"contents/"+PROPORTIONS_RECEIPT_PATH+"?"+urlencode({"ref":checkout}))
+    need(meta.get("sha")==PROPORTIONS_RECEIPT_BLOB and meta.get("encoding")=="base64",
+         "unrecognized proportions source receipt")
+    raw=base64.b64decode("".join(meta["content"].split()),validate=True)
+    need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+"\0").encode()+raw).hexdigest()==PROPORTIONS_RECEIPT_BLOB,
+         "proportions source blob mismatch")
+    return json.loads(raw)
+
+
+def native_sim_publication(queue,all_rows,projection,proportions_projection=None,proportions_receipt=None):
     """Reconcile producer-native published IDs with the exact build projection.
     Advisory: trusts authenticated successful producer CI, does not grant PASS.
     Preserve source-bank identity scope for bilateral screen and pace history.
@@ -197,10 +311,33 @@ def native_sim_publication(queue,all_rows,projection):
         return None
     need(isinstance(p,dict) and p.get("authority") in ("NATIVE_PUBLICATION_PENDING","NATIVE_PUBLISHED_SEMANTIC_ADMISSION"),"unsupported native publication authority")
     need(isinstance(projection,dict) and projection.get("authority")=="REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS" and projection.get("new_pass")==0,"missing exact native build projection")
-    build=unique(projection["ids"]);records=unique(p["records"])
+    operations=unique(projection["ids"])
+    need(projection.get("source_inventory")==len(all_rows) and
+         projection.get("live_inventory")==len(all_rows)+len(operations),
+         "native first projection inventory mismatch")
+    proportions={}
+    if proportions_projection is not None:
+        need(isinstance(proportions_projection,dict) and
+             proportions_projection.get("authority")=="REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS" and
+             proportions_projection.get("scope")=="Proporciones" and
+             proportions_projection.get("new_pass")==0,
+             "invalid second native build projection")
+        proportions=unique(proportions_projection["ids"])
+        need(not set(operations).intersection(proportions),"overlapping native build cohorts")
+    source={}
+    if proportions:
+        need(isinstance(proportions_receipt,dict) and
+             proportions_receipt.get("authority")=="OBSERVED_INDIVIDUAL_PROPORTIONS_AG_H_NO_PASS" and
+             proportions_receipt.get("repository")==SIM and proportions_receipt.get("scope")=="Proporciones" and
+             proportions_receipt.get("criteria_revision")=="7.10" and proportions_receipt.get("new_pass")==0,
+             "missing or incompatible proportions individual receipt")
+        source=unique(proportions_receipt["records"])
+        need(set(source)==set(proportions),"proportions source cohort mismatch")
+    build=operations | proportions
+    records=unique(p["records"])
     need(set(build)==set(records) and not set(records).intersection(all_rows),"native publication ID mismatch")
     n=len(build);active=len(all_rows)+n
-    need(projection.get("source_inventory")==len(all_rows) and projection.get("live_inventory")==active and p.get("inventory")==active and p.get("activated")==n,"native publication inventory mismatch")
+    need(p.get("inventory")==active and p.get("activated")==n,"native publication inventory mismatch")
     macro=queue["macro"];accepted=[]
     for i,r in records.items():
         b=build[i]
@@ -211,15 +348,45 @@ def native_sim_publication(queue,all_rows,projection):
             continue
         need(p["authority"]=="NATIVE_PUBLISHED_SEMANTIC_ADMISSION" and r.get("reviewed_content_hash")==b["reviewed_content_hash"] and r.get("criteria_revision")=="7.10" and r.get("oracle_status")=="VERIFIED" and r.get("teacher_status")=="PENDING" and r.get("empirical_status")=="NOT_RUN","native admission status mismatch")
         criteria=r.get("criteria",{})
-        need(set(criteria)==set("ABCDEFGH") and all(x.get("status")=="ASSESSED_SUFFICIENT" and type(x.get("score")) is int and 3<=x["score"]<=4 and isinstance(x.get("reason"),str) and x["reason"].strip() and x.get("evidence") for x in criteria.values()) and criteria["B"].get("oracle_status")=="VERIFIED","native admission criteria incomplete")
+        need(set(criteria)==set("ABCDEFGH") and all(x.get("status")=="ASSESSED_SUFFICIENT" and type(x.get("score")) is int and 3<=x["score"]<=4 and isinstance(x.get("reason"),str) and x["reason"].strip() for x in criteria.values()) and criteria["B"].get("oracle_status")=="VERIFIED","native admission criteria incomplete")
+        if i in proportions:
+            # Native R183 stores A/D/F as individual reasoned adjudications in the
+            # pinned receipt (not embedded evidence arrays); G is a structured map.
+            original=source[i]
+            need(original.get("content_hash")==b["reviewed_content_hash"] and
+                 original.get("criteria")=={k:criteria[k] for k in "ABCDEFG"},
+                 "proportions individual criteria/source mismatch")
+            need(all(isinstance(criteria[k].get("evidence"),list) and criteria[k]["evidence"] for k in "BCEH"),
+                 "proportions criterion evidence incomplete")
+            g=criteria["G"].get("evidence")
+            need(isinstance(g,dict) and all(g.get(k)==[] for k in
+                 ("local_exact","local_compound","bilateral_exact","bilateral_compound","bilateral_near")),
+                 "proportions G evidence incomplete")
+            d=g.get("distribution",{})
+            need(d.get("level") in ("basico","intermedio","avanzado") and
+                 all(d.get(k)==v for k,v in (("forms",5),("distinct",50),("families",5),("per_session_family",2))),
+                 "proportions G distribution mismatch")
+        else:
+            need(all(x.get("evidence") for x in criteria.values()),"native admission criterion evidence incomplete")
         pub=r.get("publication",{})
         need(SHA.fullmatch(pub.get("checkout","")) and all(type(pub.get(k)) is int and pub[k]>0 for k in ("run","job")) and re.fullmatch(r"dep-[a-z0-9]+",pub.get("deploy","")),"native publication provenance missing")
         accepted.append({"id":i,"content_hash":b["live_content_hash"],"publication":pub})
     n_pass=len(accepted)
+    if proportions_projection is not None:
+        ids={r["id"] for r in accepted}
+        by_scope=p.get("by_scope")
+        need(isinstance(by_scope,dict) and set(by_scope)=={"Operaciones","Proporciones"} and
+             all(type(v) is int for v in by_scope.values()) and
+             by_scope=={"Operaciones":len(ids.intersection(operations)),
+                        "Proporciones":len(ids.intersection(proportions))},
+             "native publication scope totals mismatch")
+    else:
+        need("by_scope" not in p or p["by_scope"]=={"Operaciones":n_pass},
+             "native publication scopes require their build projections")
     need(n_pass==p.get("semantic_pass")==macro.get("published_semantic_pass") and macro.get("active_inventory")==active and macro.get("published_pending_admission")==n-n_pass,"native admission totals mismatch")
     return {"authority":"PRODUCER_NATIVE_PUBLICATION_RECONCILED","source_inventory":len(all_rows),"active_inventory":active,"activated":n,"semantic_pass":n_pass,"review":active-n_pass,"records":sorted(accepted,key=lambda r:r["id"]),"identity_scope":"PUBLISHED_NATIVE_ADMISSIONS_ONLY; LEGACY_BILATERAL_SCREEN_UNCHANGED"}
 
-def sim_macro(queue,all_rows,baseline,checkout,projection=None):
+def sim_macro(queue,all_rows,baseline,checkout,projection=None,proportions_projection=None,proportions_receipt=None):
     """Reconcile native strata and candidate capacity; no independent exam replay."""
     base={"status":"UNKNOWN","denominator":None,"inventory_observed":len(all_rows),
           "certified_in_observed_inventory":0,"review_in_observed_inventory":len(all_rows),
@@ -304,7 +471,7 @@ def sim_macro(queue,all_rows,baseline,checkout,projection=None):
              "Sim capacity stop reason missing")
         safe.append({"level":level,"forms":forms,"distinctQuestions":n,
                      "block":None if block is None else {"area":block["area"],"reason":block["reason"]}})
-    published=native_sim_publication(queue,all_rows,projection)
+    published=native_sim_publication(queue,all_rows,projection,proportions_projection,proportions_receipt)
     if published is not None:
         base.update(inventory_observed=published["active_inventory"],certified_in_observed_inventory=published["semantic_pass"],review_in_observed_inventory=published["review"],native_published=published)
     return base | {"native_macro_status":"PRODUCER_STRATA_RECONCILED",
@@ -345,7 +512,7 @@ def project(repo,sha,files,provenance):
         need(set(rows)==set(identity),"Sim identity/queue cohort mismatch")
         accepted=[]
         extra={"registered_pass":0,"review":len(rows),"numeric_checks_reusable":sum(r["technical_check"]=="REUSE_VERIFIED_CHECK" for r in rows.values()),"numeric_checks_not_semantic":True}
-        macro=sim_macro(queue,all_rows,files["phuma-pair-baseline.json"],sha,files.get("adm-r146-live-projection.json"))
+        macro=sim_macro(queue,all_rows,files["phuma-pair-baseline.json"],sha,files.get("adm-r146-live-projection.json"),files.get("adm-r184-live-projection.json"),files.get("proportions_individual_receipt"))
     return {"repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC","checkout":sha,
             "cohort_sha256":hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":repo,"ids":sorted(rows)}),
             "denominator":len(rows),"accepted_ids":sorted(accepted),"counts":extra,
@@ -416,9 +583,19 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         artifact_id=a["id"]; need(type(artifact_id) is int and artifact_id>0,"invalid artifact ID")
         merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted))
         artifacts.append({"id":artifact_id,"name":artifact_name,"digest":a["digest"]})
+    if repo==SIM and "adm-r184-live-projection.json" in merged:
+        merged["proportions_individual_receipt"]=proportions_source(repo,sha,get)
     need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during observation")
     row=project(repo,sha,merged,{"run_id":run_id,"attempt":attempt,"job_id":job["id"],"artifacts":artifacts,"event":"push"})
     row["ci_profile"]=ci_step_profile(job,sha,run_id)
+    if repo==SIM and "exclusive_exam" in merged["phuma-certification-continuity.json"]:
+        try:
+            row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),
+                       merged["phuma-certification-continuity.json"])
+        except (ValueError,KeyError,TypeError,AttributeError) as exc:
+            row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc),
+                "targets":dict(ADM_TARGETS),"combined_target":55800}
+        need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during contract observation")
     return row
 
 def screen(a,b):
@@ -438,7 +615,8 @@ def capture(observe=observe_member):
     def observe_timed(repo):
         start=monotonic()
         return dict(observe(repo)), round(monotonic()-start, 6)
-    members={};errors={};ci_profiles={};observation_seconds={}
+    members={};errors={};ci_profiles={};observation_seconds={};contractual={}
+    
     with ThreadPoolExecutor(max_workers=2) as executor:
         futures={repo:executor.submit(observe_timed,repo) for repo in (PLAY,SIM)}
         for repo in (PLAY,SIM):
@@ -447,11 +625,14 @@ def capture(observe=observe_member):
                 observation_seconds[repo]=seconds
                 # Timing remains outside immutable ledger projections and cannot change pace history.
                 if "ci_profile" in row: ci_profiles[repo]=row.pop("ci_profile")
+                if "contractual_adm" in row:contractual[repo]=row.pop("contractual_adm")
                 members[repo]=row
             except Exception as exc:
                 errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
     if len(members)==2 and any(members[r]["repository"]!=r for r in members): raise ValueError("member identity mismatch")
     return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,"observation_seconds":observation_seconds,
+            "contractual_adm":{"targets":dict(ADM_TARGETS),"combined_target":55800,"combined_certified":None,
+                               "exclusive_identity_verified":False,"member_observations":contractual},
             "pair_screen":screen(members[PLAY],members[SIM]) if len(members)==2 else None}
 
 def checked_projection(repo,row):
