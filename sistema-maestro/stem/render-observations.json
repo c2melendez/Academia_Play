@@ -19,11 +19,11 @@
       "repository": "c2melendez/academia-paa-phuma",
       "branch": "main",
       "service": "srv-dbthiauc6qcc73987gng",
-      "deploy": "dep-dc8jpac9v7es73dvf0d0",
-      "checkout": "fcf740814cf8f83678a2c08a5c87071db4475730",
+      "deploy": "dep-dc8locivcj2c7397g8j0",
+      "checkout": "a6d7236f11b915180d91a8dc89192106bf8bb2df",
       "status": "live",
-      "finished_at": "2026-12-03T09:56:23.949934Z",
-      "provider_updated_at": "2026-12-03T09:56:23.950347Z"
+      "finished_at": "2026-12-03T12:11:02.934294Z",
+      "provider_updated_at": "2026-12-03T12:11:02.934619Z"
     }
   ]
 }
