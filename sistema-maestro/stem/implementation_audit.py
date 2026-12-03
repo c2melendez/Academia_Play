@@ -123,7 +123,9 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
         if member=="AP":
             # AP resolves the canonical relative files on its own exact branch.
             ref=sha
-            need((dest in text) or (dest==PACE and "pace.py" in text),"missing local coordinator reference")
+            if not ((dest in text) or (dest==PACE and "pace.py" in text)):
+                result["links"][dest]={"status":"MISSING_LOCAL_REFERENCE","revision":ref}
+                continue
         else:
             refs=set(re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([0-9a-f]{40})/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])",text))
             if len(refs)!=1:
@@ -132,6 +134,10 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
             ref=next(iter(refs))
         try:
             _,linked_blob=read_text(get,REPOS["AP"],ref,dest)
+            if not isinstance(canonical.get(dest),str) or not SHA.fullmatch(canonical[dest]):
+                result["links"][dest]={"revision":ref,"blob":linked_blob,"status":"UNVERIFIED_CANONICAL_DEPENDENCY",
+                                       "same_content_as_main":None,"revision_ancestor_of_main":None}
+                continue
             same=linked_blob==canonical[dest]
             if ref==master_sha:integrated=True
             else:
@@ -143,7 +149,7 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
                                    "revision_ancestor_of_main":integrated,
                                    "status":"COMPATIBLE_CONTENT" if same else "STALE_OR_DIFFERENT_CONTENT"}
         except Exception as exc:
-            result["links"][dest]={"revision":ref,"status":"UNVERIFIED","reason":type(exc).__name__}
+            result["links"][dest]={"revision":ref,"status":"UNVERIFIED","reason":provider_error_reason(exc)}
     result["content_compatible"]=local_macro and all(v["status"]=="COMPATIBLE_CONTENT" for v in result["links"].values())
     return result
 
@@ -287,8 +293,25 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     try:
         scoped=CONTRACT_PATHS[member]
         result["reviewed_dependency_blobs"]={k:REVIEWED_CANONICAL[k] for k in scoped}
-        changed=[k for k in scoped if canonical.get(k)!=REVIEWED_CANONICAL[k]]
+        # Dependency identity is narrower than full interoperability. Preserve
+        # each verified unchanged blob even when a different contract changes.
+        # Missing evidence is UNKNOWN, never unchanged or proof of REUSE.
+        checks={}
+        for k in scoped:
+            actual=canonical.get(k)
+            valid=isinstance(actual,str) and bool(SHA.fullmatch(actual))
+            status=("UNVERIFIED" if not valid else "UNCHANGED_REVIEWED_BLOB"
+                    if actual==REVIEWED_CANONICAL[k] else "CHANGED_REVIEW_REQUIRED")
+            checks[k]={"reviewed_blob":REVIEWED_CANONICAL[k],
+                       "observed_blob":actual if valid else None,"status":status}
+        result["dependency_checks"]=checks
+        result["dependency_authority"]="IDENTITY_ONLY_NO_PASS_NO_REUSE"
+        changed=[k for k in scoped if checks[k]["status"]=="CHANGED_REVIEW_REQUIRED"]
+        unknown=[k for k in scoped if checks[k]["status"]=="UNVERIFIED"]
         result["changed_dependencies"]=changed
+        result["unverified_dependencies"]=unknown
+        result["unchanged_dependencies"]=[k for k in scoped if checks[k]["status"]=="UNCHANGED_REVIEWED_BLOB"]
+        need(not unknown,"canonical dependency unavailable; review compatibility")
         need(not changed,"canonical contract changed; review compatibility")
         need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
         need(policy.get("entry_blob")==REVIEWED_ENTRIES[member] or
@@ -435,15 +458,21 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             # Unknown executions are not an empty run list.
             errors[member+"_RUNS"]=provider_error_reason(exc)
     if "AP" in heads:
-        try:
-            canonical={dest:read_text(get,REPOS["AP"],heads["AP"],dest)[1] for dest in REVIEWED_CANONICAL}
-            need(all(trees["AP"].get(dest)==blob for dest,blob in canonical.items()),"canonical contract tree identity drift")
-            for member,h in heads.items():
-                try:
-                    policies[member]=policy_check(get,"AP" if member=="UNI" else member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
-                    contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
-                except Exception as exc:errors[member+"_POLICY"]=provider_error_reason(exc)
-        except Exception as exc:errors["CANONICAL_POLICY"]=provider_error_reason(exc)
+        canonical={}
+        for dest in REVIEWED_CANONICAL:
+            try:
+                _,blob=read_text(get,REPOS["AP"],heads["AP"],dest)
+                need(trees["AP"].get(dest)==blob,"canonical contract tree identity drift")
+                canonical[dest]=blob
+            except Exception as exc:
+                errors["CANONICAL_POLICY:"+dest]=provider_error_reason(exc)
+        # Do not erase independent contracts when one canonical file is
+        # unavailable. Each member still requires its complete scoped set.
+        for member,h in heads.items():
+            try:
+                policies[member]=policy_check(get,"AP" if member=="UNI" else member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
+                contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
+            except Exception as exc:errors[member+"_POLICY"]=provider_error_reason(exc)
     # Recheck the coordinator last: every consumer review depends on its
     # observed canonical revision, not just on the consumer head.
     for member in sorted(heads,key=lambda m:m=="AP"):

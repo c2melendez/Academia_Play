@@ -247,3 +247,83 @@ class ScopedObservationTests(unittest.TestCase):
         self.assertEqual(r["current_runs_reported"],{})
         self.assertEqual(r["errors"]["LITE_RUNS"],"HTTP 403: RATE_LIMIT_EXHAUSTED")
         self.assertEqual(r["counts"]["IMPLEMENTADO"],0)
+
+
+class DependencyIsolationTests(unittest.TestCase):
+    def test_changed_master_preserves_unchanged_pace_without_closure(self):
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:A})
+        for member in CONTRACT_PATHS:
+            r=contract_review(lambda *args:self.fail("review required before full verification"),
+                              member,A,B,{},canonical,{}, {})
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+            self.assertEqual(r["changed_dependencies"],[MASTER])
+            self.assertIn(PACE,r["unchanged_dependencies"])
+            self.assertEqual(r["dependency_checks"][PACE]["status"],"UNCHANGED_REVIEWED_BLOB")
+            self.assertEqual(r["dependency_authority"],"IDENTITY_ONLY_NO_PASS_NO_REUSE")
+
+    def test_missing_pair_is_unknown_only_for_consumers(self):
+        canonical={k:v for k,v in REVIEWED_CANONICAL.items() if k!=PAIR}
+        for member in CONTRACT_PATHS:
+            r=contract_review(lambda *args:self.fail("must stop before fetch"),member,A,B,{},canonical,{}, {})
+            relevant=member in ("AP","PLAY","SIM")
+            self.assertEqual(r["unverified_dependencies"],[PAIR] if relevant else [])
+            self.assertEqual(r["changed_dependencies"],[])
+            self.assertIn(PACE,r["unchanged_dependencies"])
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+            if relevant:
+                self.assertIsNone(r["dependency_checks"][PAIR]["observed_blob"])
+                self.assertEqual(r["reason"],"canonical dependency unavailable; review compatibility")
+
+    def test_missing_local_master_does_not_erase_pace_link(self):
+        def get(repo,path):
+            if path.startswith("contents/"+PROMPT):return blob("Enmienda STEM-08 v1.2\npace.py")
+            if path.startswith("contents/"+PACE):return blob("pace")
+            raise AssertionError(path)
+        r=policy_check(get,"AP",REPOS["AP"],A,A,{PACE:blob("pace")["sha"]})
+        self.assertFalse(r["content_compatible"])
+        self.assertEqual(r["links"][MASTER]["status"],"MISSING_LOCAL_REFERENCE")
+        self.assertEqual(r["links"][PACE]["status"],"COMPATIBLE_CONTENT")
+
+    def test_missing_canonical_identity_preserves_pinned_identity_only(self):
+        prefix="https://github.com/c2melendez/Academia_Play/blob/"+B+"/"
+        def get(repo,path):
+            if path.startswith("contents/"+SCI_PROMPT):return blob("Enmienda STEM-08 v1.2\n"+prefix+MASTER+"\n"+prefix+PACE)
+            if path.startswith("contents/"+MASTER):return blob("historical")
+            if path.startswith("contents/"+PACE):return blob("pace")
+            if path.startswith("compare/"):return {"merge_base_commit":{"sha":B}}
+            raise AssertionError(path)
+        r=policy_check(get,"LITE",REPOS["LITE"],A,A,{PACE:blob("pace")["sha"]})
+        self.assertFalse(r["content_compatible"])
+        self.assertEqual(r["links"][MASTER]["status"],"UNVERIFIED_CANONICAL_DEPENDENCY")
+        self.assertIsNone(r["links"][MASTER]["same_content_as_main"])
+        self.assertEqual(r["links"][MASTER]["blob"],blob("historical")["sha"])
+        self.assertEqual(r["links"][PACE]["status"],"COMPATIBLE_CONTENT")
+
+    def test_audit_isolates_missing_canonical_file_and_rejects_tree_mismatch(self):
+        import implementation_audit as module
+        for mode in ("missing","mismatch"):
+            with self.subTest(mode=mode):
+                def get(repo,path):
+                    if not path:return {"full_name":repo,"default_branch":"main"}
+                    if path.startswith("actions/runs?"):return {"total_count":0,"workflow_runs":[]}
+                    raise AssertionError(path)
+                tree={**REVIEWED_CANONICAL,SCI_PROMPT:A,PROMPT:A}
+                def read(get,repo,sha,path):
+                    if path==PAIR:
+                        if mode=="missing":raise ValueError("not available")
+                        return "",A
+                    if path in REVIEWED_CANONICAL:return "",REVIEWED_CANONICAL[path]
+                    raise ValueError("no pilot in fixture")
+                with patch.object(module,"head",return_value=A), \
+                     patch.object(module,"resolve_science",return_value="science"), \
+                     patch.object(module,"tree_at",return_value=tree), \
+                     patch.object(module,"read_text",side_effect=read), \
+                     patch.object(module,"policy_check",return_value={"content_compatible":False}), \
+                     patch.object(module,"observe_play",return_value={"status":"UNKNOWN"}):
+                    result=module.audit(get=get)
+                self.assertIn("CANONICAL_POLICY:"+PAIR,result["errors"])
+                self.assertEqual(len(result["contract_reviews"]),6)
+                for member,review in result["contract_reviews"].items():
+                    self.assertEqual(review["unverified_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
+                    self.assertIn(PACE,review["unchanged_dependencies"])
+                self.assertEqual(result["counts"]["IMPLEMENTADO"],0)
