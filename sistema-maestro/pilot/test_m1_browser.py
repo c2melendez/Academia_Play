@@ -131,6 +131,8 @@ class BrowserM1(unittest.TestCase):
                 self.predict(key,count)
                 self.submit(item,answers,reason)
                 expect(self.page.locator("#result")).to_contain_text("Correcto.")
+                expect(self.page.locator("#result")).to_be_focused()
+                print("MM110_FOCUS_RETURN "+f,flush=True)
                 self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 self.audit(f+"-worked-and-assessed")
 

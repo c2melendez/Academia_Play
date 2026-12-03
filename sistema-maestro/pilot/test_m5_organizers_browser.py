@@ -228,7 +228,12 @@ class M5Organizers(unittest.TestCase):
                             page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
                             page.get_by_role("button",name="Registrar respuesta").click()
                             expect(page.locator("#feedback")).to_contain_text("Correcto.")
-                            page.locator("#next").click()
+                            expect(page.locator("#feedback")).to_be_focused()
+                            page.keyboard.press("Tab")
+                            expect(page.locator("#next")).to_be_focused()
+                            page.keyboard.press("Enter")
+                            expect(page.locator("#status")).to_be_focused()
+                            print("MM110_FOCUS_RETURN F33",flush=True)
                             expect(page.locator("#tutor-a")).to_be_visible()
                             continue
                         p,q,k=values(a)

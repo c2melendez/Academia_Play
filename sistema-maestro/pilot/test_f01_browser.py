@@ -127,6 +127,8 @@ class BrowserF01(unittest.TestCase):
             self.choose(item)
             self.answer(expression,reason)
             expect(self.page.locator("#feedback")).to_contain_text("Respuesta aceptada")
+            expect(self.page.locator("#feedback")).to_be_focused()
+            print("MM110_FOCUS_RETURN F01",flush=True)
             expect(self.page.locator("#guided-status")).to_contain_text("Ruta completada" if stage=="COMPLETE" else "Etapa "+stage)
             if stage!="COMPLETE":
                 expect(self.page.locator("#start")).to_be_enabled()
