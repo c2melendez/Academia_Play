@@ -12852,7 +12852,7 @@
       "organizer": "Tabla de construcción y contraste de representaciones",
       "rows": [
         {
-          "label": "f(−1), valor de frontera excluido",
+          "label": "Valor de la fórmula −2x+5 en x=−1 (frontera excluida, no valor de f)",
           "expr": [
             "function_exact",
             "poly_value",
@@ -12902,7 +12902,7 @@
         "La inversa conserva el dominio original.",
         "Todo extremo de la inversa es cerrado."
       ],
-      "explanation": "Como f es decreciente, el extremo incluido 3 produce −1 incluido; −1 excluido produce 7 excluido.",
+      "explanation": "Como f es decreciente, f(3)=−1 es una salida incluida. En la frontera x=−1 la fórmula extendida da 7, pero x=−1 no pertenece al dominio: 7 queda excluido de la imagen.",
       "withdrawal": {
         "prompt": "Sin tabla: dominio de la inversa de f(x)=3x−2 para x∈[0,2).",
         "expr": [
@@ -13034,7 +13034,7 @@
       },
       "stimulus": "f(x)=x² en x≥0, g(y)=√y en y≥0. Compara con la rama x≤0.",
       "prediction": {
-        "prompt": "g(f(−3)) como expresión algebraica",
+        "prompt": "Evalúa √((−3)²) como expresión algebraica, sin componer las funciones restringidas.",
         "expr": [
           "sqrt",
           [

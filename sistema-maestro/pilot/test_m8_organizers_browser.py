@@ -163,6 +163,44 @@ class M8Browser(unittest.TestCase):
                             page.locator("#case").select_option("1")
                             expect(page.locator("#lab-result")).to_contain_text("Falla dominio")
                             expect(page.locator("#representation-values")).to_contain_text("fuera")
+                            expect(page.locator("#inverse-depth")).to_be_visible()
+                            for case,rg,gf,fg,boundary,decision,why in (
+                                ("0","[2,18]","-2","11","indefinida","yes","both"),
+                                ("1","[2,18]","4","indefinida","indefinida","no","branch"),
+                                ("2","[1,10]","indefinida","7","indefinida","no","cut"),
+                                ("3","[1,9)","3","1","indefinida","yes","both")):
+                                page.locator("#inverse-case").select_option(case)
+                                page.locator("#inverse-range").fill("[-99,99]")
+                                page.locator("#inverse-range-check").click()
+                                expect(page.locator("#inverse-range-status")).to_contain_text("Revisa")
+                                expect(page.locator("#inverse-roundtrip")).to_be_hidden()
+                                page.locator("#inverse-range").fill(rg)
+                                page.locator("#inverse-range-check").click()
+                                expect(page.locator("#inverse-roundtrip")).to_be_visible()
+                                for field,value in (("gf",gf),("fg",fg),("boundary",boundary)):
+                                    page.locator("#inverse-"+field).fill(value)
+                                for field,value in (("gf",gf),("fg",fg),("boundary",boundary)):
+                                    page.locator("#inverse-"+field).fill("999")
+                                    page.locator("#inverse-roundtrip-check").click()
+                                    expect(page.locator("#inverse-roundtrip-status")).to_contain_text("Revisa")
+                                    expect(page.locator("#inverse-proof")).to_be_hidden()
+                                    page.locator("#inverse-"+field).fill(value)
+                                page.locator("#inverse-roundtrip-check").click()
+                                expect(page.locator("#inverse-proof")).to_be_visible()
+                                page.locator("#inverse-decision").select_option(decision)
+                                page.locator("#inverse-why").select_option("sample")
+                                page.locator("#inverse-proof-check").click()
+                                expect(page.locator("#inverse-result")).to_contain_text("Revisa")
+                                page.locator("#inverse-why").select_option(why)
+                                page.locator("#inverse-proof-check").click()
+                                expect(page.locator("#inverse-result")).to_contain_text("Correcto")
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(case,width))
+                                page.locator("#inverse-range").fill("")
+                                expect(page.locator("#inverse-proof")).to_be_hidden()
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_F58_DEPTH 4 exact inverse-domain cases; 20 negative checks; no credit",flush=True)
                         elif n==59:
                             page.locator("#u").focus();page.keyboard.press("ArrowRight")
                             page.locator("#case").select_option("1")
@@ -214,6 +252,10 @@ class M8Browser(unittest.TestCase):
                         if n in (54,55):
                             expect(page.locator("#m8-depth-case")).to_have_value("0")
                             expect(page.locator("#m8-depth-result")).to_have_text("")
+                        if n==58:
+                            expect(page.locator("#inverse-case")).to_have_value("0")
+                            expect(page.locator("#inverse-range")).to_have_value("")
+                            expect(page.locator("#inverse-roundtrip")).to_be_hidden()
                         page.locator("#tutor-a").click()
                         expect(page.locator("#stage")).to_contain_text("tutor")
                         a=page.evaluate("async()=>await(await fetch('/api/f"+str(n)+"/active')).json()")

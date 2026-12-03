@@ -46,8 +46,8 @@
     {
       "family": "F58",
       "anchors": "SW13 §5.1 PDF313–323",
-      "finding": "Two identities over full corresponding domains; existing independent inputs, incomplete domain and algebra-error cases.",
-      "status": "EXISTING_CORE"
+      "finding": "Two identities over full corresponding domains; existing independent inputs, incomplete domain and algebra-error cases. P12.4 body reviewed Sullivan11 §6.2 pp.423–432 (PDF461–470), especially p.427, SW13 §5.1 pp.294–304 (PDF313–323), especially pp.296–300: domain/range exchange and both identities, principal-root branch. Four original unscored organizer cases require complete image, domain-first round trips and general justification (correct/incorrect branch, cropped inverse domain, decreasing open endpoint). Correct misleading algebraic evaluation at excluded argument in F58 and extended formula at excluded endpoint in F56; preserve all exact answer expressions and IDs.",
+      "status": "NEW_INTERACTION_PENDING_CI"
     },
     {
       "family": "F59",
