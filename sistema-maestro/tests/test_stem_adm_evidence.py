@@ -445,6 +445,54 @@ class AdmEvidenceTest(unittest.TestCase):
             with self.subTest(mutation=mutation),self.assertRaises(ValueError):
                 project(SIM,SHA,changed,{})
 
+    def test_adm_v16_contract_targets_and_exclusive_candidates(self):
+        from copy import deepcopy
+        from adm_evidence import adm_contract_strata,adm_contract_observation,ADM_LEVELS
+        # Synthetic quotas exercise the aggregate contract without copying the actual table.
+        contract={"contract_id":"ADM-SIM-EXAM-001","version":"1.0","bank_role":"simulacro",
+            "excluded_roles":["play","estudio","repaso"],"subtopic_count":90,"per_level":600,
+            "total":1800,"study_total":13500,"play_total":40500,"combined_unique_target":55800,
+            "forms_per_level":5,"questions_per_form":120,"duration_minutes":170,
+            "alternatives":4,"correct_answers":1,"levels":list(ADM_LEVELS),"areas":[]}
+        for area,count,per_form in (("matematicas",22,30),("espanol",21,30),("naturales",19,20),
+                                    ("sociales",20,20),("blandas",8,20)):
+            subs=[]
+            # Distribute each column independently, ensuring every synthetic stratum is positive.
+            for i in range(count):
+                forms=[per_form//count+int(i<per_form%count)]*5
+                subs.append({"topic":"fixture","subtopic":str(i),"per_level":sum(forms),
+                    "total":3*sum(forms),"reference_forms":forms})
+            contract["areas"].append({"id":area,"per_form":per_form,"per_level":5*per_form,
+                "total":15*per_form,"subtopics":subs})
+        self.assertEqual(len(adm_contract_strata(contract)),270)
+        q={"macro":{"published_semantic_pass":300}}
+        result=adm_contract_observation(contract,q)
+        self.assertEqual(result["combined_target"],55800)
+        self.assertEqual(result["legacy_admissions_not_counted"],300)
+        self.assertIsNone(result["estudio"]["certified"])
+        self.assertIsNone(result["simulacro"]["certified"])
+        self.assertIsNone(result["combined_certified"])
+        rubric={k:{"status":"ASSESSED_SUFFICIENT","score":3} for k in "ABCDEFG"}
+        rubric["B"]["oracle_status"]="VERIFIED";rubric["H"]={"status":"PARTIAL"}
+        q["exclusive_exam"]={"authority":"NATIVE_EXCLUSIVE_DOSSIERS_NO_PASS","repository":SIM,
+            "inventory":1,"review":1,"verified_B":1,"criteria_A_G":1,"partial_H":1,
+            "activation_authorized":False,"new_pass":0,"records":[{"id":"ex","bank_role":"simulacro",
+            "semantic_status":"REVIEW","content_hash":"a"*64,"pending":["H"],"criteria":rubric,
+            "scope":{"area":"matematicas","topic":"fixture","subtopic":"0","level":"basico"}}],
+            "distributions":[{"level":"basico","forms":[["ex"],[],[],[],[]],"distinct":1}]}
+        self.assertEqual(adm_contract_observation(contract,q)["simulacro"]["candidate_review"]["inventory"],1)
+        for mutate in (lambda x:x["areas"][0]["subtopics"][0].update(per_level=999),
+                       lambda x:x.update(total=1799),lambda x:x.update(excluded_roles=["repaso"]),
+                       lambda x:x["areas"][0]["subtopics"][0].update(reference_forms=[0,0,0,0,0])):
+            c=deepcopy(contract);mutate(c)
+            with self.assertRaises(ValueError):adm_contract_strata(c)
+        for mutate in (lambda x:x.update(new_pass=1),lambda x:x["records"][0].update(bank_role="estudio"),
+                       lambda x:x["records"][0].update(semantic_status="PASS_SEMANTIC"),
+                       lambda x:x["distributions"][0]["forms"][1].append("ex"),
+                       lambda x:x["records"][0]["criteria"]["B"].update(oracle_status="INCONCLUSIVE")):
+            z=deepcopy(q);mutate(z["exclusive_exam"])
+            with self.assertRaises(ValueError):adm_contract_observation(contract,z)
+
     def test_ci_stage_profile_measures_only_producer_job_not_active_time(self):
         job={"id":20,"name":"validate","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:05:00Z",
              "steps":[{"number":1,"name":"compile","started_at":"2026-12-01T01:00:10Z","completed_at":"2026-12-01T01:01:00Z","conclusion":"success"},
