@@ -44,6 +44,20 @@ class BrowserF10F11(unittest.TestCase):
                                 if family=="F10":
                                     page.locator("#lcd-reveal").click()
                                     expect(page.locator("#lcd-result")).to_be_visible()
+                                    for case,pow1,pow2,m1,m2 in (("0",2,3,"(x+2)^2","(x−3)"),("1",3,2,"(x+2)^2","(x−3)^3"),("2",2,2,"(x−3)","(x+2)")):
+                                        page.locator("#lcd-case").select_option(case)
+                                        for x,y,msg in ((pow1-1,pow2,"Falta"),(pow1+1,pow2,"no mínimo"),(pow1,pow2,"Correcto")):
+                                            page.locator("#lcd-p").fill(str(x))
+                                            page.locator("#lcd-q").fill(str(y))
+                                            page.locator("#lcd-check-depth").click()
+                                            expect(page.locator("#lcd-depth-status")).to_contain_text(msg)
+                                            if msg=="Correcto":
+                                                expect(page.locator("#lcd-proof")).to_be_visible()
+                                                expect(page.locator("#lcd-mult1")).to_have_text(m1)
+                                                expect(page.locator("#lcd-mult2")).to_have_text(m2)
+                                            else:expect(page.locator("#lcd-proof")).to_be_hidden()
+                                    expect(page.locator("#status")).to_contain_text("2 de 5")
+                                    print("MM110_F10_DEPTH 3 minimal denominator constructions 6 negative cases",flush=True)
                                 else:
                                     page.locator("#complex-combine").click()
                                     expect(page.locator("#complex-result")).to_contain_text("exclusiones 0 y 4")
