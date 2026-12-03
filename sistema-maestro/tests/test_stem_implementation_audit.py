@@ -522,6 +522,59 @@ class AdmUniSuccessorCompatibilityTests(unittest.TestCase):
                 self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
 
 
+class PaceSuccessorCompatibilityTests(unittest.TestCase):
+    def test_reviewed_current_pace_is_not_unreviewed_global_drift(self):
+        import implementation_audit as module
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,
+                       PAIR:module.ADM_SUCCESSOR_PAIR,PACE:module.PACE_SUCCESSOR_BLOB})
+        for member in CONTRACT_PATHS:
+            result=contract_review(lambda *args:self.fail("stale pins must stop"),
+                                   member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertNotIn(PACE,result["changed_dependencies"])
+            self.assertEqual(result["pace_successor"]["predecessor_blob"],REVIEWED_CANONICAL[PACE])
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        canonical[PACE]=A
+        result=contract_review(None,"LITE",A,B,{},canonical,{}, {})
+        self.assertIn(PACE,result["changed_dependencies"])
+        self.assertNotIn("pace_successor",result)
+
+    def test_current_uni_pace_and_native_authority_still_required(self):
+        import implementation_audit as module
+        member="UNI";receipt=module.ADM_UNI_SUCCESSOR_REVIEWS[member]
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,
+                       PAIR:module.ADM_SUCCESSOR_PAIR,PACE:module.PACE_SUCCESSOR_BLOB})
+        tree={PROMPT:receipt["entry"],**receipt["authority"],"continuity.json":A,
+              **{k:canonical[k] for k in CONTRACT_PATHS[member]}}
+        policy={"entry":PROMPT,"entry_blob":receipt["entry"],"content_compatible":True,
+                "links":{d:{"revision":A,"blob":canonical[d],"same_content_as_main":True,
+                            "revision_ancestor_of_main":False} for d in (MASTER,PACE)}}
+        with patch.object(module,"read_text",side_effect=lambda get,repo,sha,path:("reviewed",tree[path])):
+            self.assertEqual(contract_review(None,member,A,B,tree,canonical,policy,{})["status"],
+                             "INTEROPERABILITY_VERIFIED")
+            tree[PACE]=REVIEWED_CANONICAL[PACE]
+            self.assertEqual(contract_review(None,member,A,B,tree,canonical,policy,{})["status"],
+                             "REVIEW_REQUIRED")
+
+    def test_only_exact_integrated_pace_pin_refresh_preserves_entry(self):
+        import implementation_audit as module
+        from copy import deepcopy
+        member="LITE"
+        prefix="https://github.com/c2melendez/Academia_Play/blob/"
+        old=prefix+REVIEWED_PIN_BASES[member][PACE]+"/"+PACE+"\\nPreserve S19 and S25"
+        new=old.replace(REVIEWED_PIN_BASES[member][PACE],module.PACE_SUCCESSOR_REF)
+        expected=blob(old)["sha"]
+        policy={"links":{PACE:{"revision":module.PACE_SUCCESSOR_REF,
+                 "blob":module.PACE_SUCCESSOR_BLOB,"same_content_as_main":True,
+                 "revision_ancestor_of_main":True}}}
+        self.assertTrue(module.pace_refreshed_entry(member,new,expected,policy))
+        self.assertFalse(module.pace_refreshed_entry(member,new.replace("Preserve","Skip"),expected,policy))
+        self.assertFalse(module.pace_refreshed_entry(member,new+"\\n"+new,expected,policy))
+        for key,value in (("revision",A),("blob",A),("same_content_as_main",False),
+                          ("revision_ancestor_of_main",False)):
+            bad=deepcopy(policy);bad["links"][PACE][key]=value
+            self.assertFalse(module.pace_refreshed_entry(member,new,expected,bad))
+
+
 class AdmPilotPublicationTests(unittest.TestCase):
     def capture(self):
         from implementation_audit import RENDER_SERVICES
