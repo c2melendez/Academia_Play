@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "6511592cbe36dd84850afb2cc0598d6609280e09",
-  "last_observed_at": "2026-12-03T01:44:25Z",
+  "repo_head_sha": "bb79a006b6534cb26e67b924bcafd004135fa186",
+  "last_observed_at": "2026-12-03T01:58:23Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -77,7 +77,8 @@
     "P10.9 root cause: F25/F26 use semantic sign tables, not SVG. Replace erroneous SVG assertion with exact visible table/caption/header/cell checks, explicit dark text and white background, 4.5:1 ratio, two model states and white-on-white negative mutations; preserve existing math and axe assertions. M4–M9 remain IN_PROGRESS until complete clean CI under conservative receipt projection. Manual WCAG, source/academic/empirical, G-LAB and production gates separate.",
     "P10.10: resolved F25/F26 false failure, all applicable mapped functional test suites executed cleanly. M0–M9 DONE_LOCAL for current pilot inventory, verified baseline eff5bb4; 67 families in 10 implemented local modules. No gate PASS inferred, no competency certification, no official curricular denominator inferred. Axe still reports 46 color-contrast incomplete observations, complementary label/table checks cover only measured elements. G-SOURCE institutional provenance, scope/depth reconciliation, G-LAB review, manual accessibility, academic/empirical and production security/deploy remain open. Preserve SQLite; no Supabase or production. No runtime changes in closure checkpoint.",
     "P11.1: 2025 course copy explicitly lists complex quadratic equations; 2026 copy supports existing real-algebra core but is partial and ambiguous on complex/systems. C5-COMPLEX, C5-SYSTEMS, C5-CURRENT remain REVIEW_REQUIRED; no institutional authentication/adoption or expansion. 11 bibliographic file hashes and 134 candidate anchors; validate new test in CI. Manual WCAG, lab, academic/empirical and production gates remain open.",
-    "P11.2 policy: textbook determines depth of ambiguous covered topics. Do not block eligible same-contract deepening for ambiguity alone. Exact Sullivan 9th unavailable among attachments; supplied 11th is comparative, SW13 support. No blanket new-scope/design/oracle/academic approval. Section-body depth audit and applicable improvements pending."
+    "P11.2 policy: textbook determines depth of ambiguous covered topics. Do not block eligible same-contract deepening for ambiguity alone. Exact Sullivan 9th unavailable among attachments; supplied 11th is comparative, SW13 support. No blanket new-scope/design/oracle/academic approval. Section-body depth audit and applicable improvements pending.",
+    "P11.2 depth audit partial 3/67 selected families. F16 graphical discriminant candidate implemented, pending browser proof; current real-domain functional baseline retained. F46 complex/real distinction and systematic root-search depth, F34 geometric slope justification remain candidates for implementation. Exact Sullivan 9th not supplied; no institutional scope or new domain approval. No deploy/Supabase."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -261,11 +262,12 @@
     "P10.9 exact 1d97e8fd: push contracts run46953613348/job143721568678 765 OK (362.300s), PG run46953613556/job143721569069 5 OK, Chromium run46953613168/job143721571809 84/86 (300.401s); PR Chromium run46953594242/job143721506961 84/86 (217.289s). Both browser logs reproduce F25/F26 empty SVG label assertion; each has 44 successful contrast checks, 608 label observations, minimum 6.373874569360572. M5–M9 organizer checks succeed; axe incomplete remains. No global QA promotion.",
     "P10.10 exact eff5bb4163ee4b8b32ebb718cd23610db034f5dc: push contracts 765 OK run46989718990/job143853066022 (437.282s), Chromium 86 OK run46989719227/job143853066928 (318.406s), PostgreSQL 5 OK run46989719040/job143853065928 (0.569s); PR checks also success. Exact checkout observed in logs. F25/F26 4 observations each of 17/19 table elements, 15.681006337565627 ratio; both negative mutations passed; 44 SVG checks, 608 label observations, min 6.373874569360572. All 131 module/test-file relationships observed, no missing refs. 856 tests total, not competencies.",
     "P10.10 checkpoint 6b3b59d exact CI logs: contracts765 run46995519921/job143873721418 (493.846s), Chromium86 run46995519768/job143873720707 (222.880s), PG5 run46995519969/job143873721350 (0.673s), all OK; PR clean, ten DONE_LOCAL. P11.1 inspected attached reconstruction/syllabus, 11 book indexes and Swokowski13 §2.4 body, 2025 and 2026 public third-party course copies, historical repository text. Candidate 67/67 section alignment; not depth or certification.",
-    "P11.1 6511592 exact-head CI: contracts 769 OK run47012978296/job143935275103 (456.829s), browser 86 OK run47012978211/job143935275246, PG 5 OK run47012978316/job143935275474. Scope reconciliation test observed OK. P11.2 owner depth rule; reopened third-party 2024 and 2025 course copies: Sullivan A&T 9th principal, SW13 support; supplied SULAT11 comparative proxy."
+    "P11.1 6511592 exact-head CI: contracts 769 OK run47012978296/job143935275103 (456.829s), browser 86 OK run47012978211/job143935275246, PG 5 OK run47012978316/job143935275474. Scope reconciliation test observed OK. P11.2 owner depth rule; reopened third-party 2024 and 2025 course copies: Sullivan A&T 9th principal, SW13 support; supplied SULAT11 comparative proxy.",
+    "P11.2 exact bb79a00 CI: contracts777 OK run47014916872/job143941863004 (439.428s), Chromium86 OK run47014917210/job143941864415 (304.376s), PostgreSQL5 OK run47014917024/job143941864056; owner policy regression OK. 868 total tests, not accepted competencies. Read supplied Sullivan A&T 11 PDF pages130–149,207–222,425–447 and SW13 PDF94–112,167–179,276–285. F16 15 variants real-only, F34 18, F46 14; distinguish real vs complex. Candidate F16 formative prediction/graph of a(x−2)^2+k, six cases, no credit, no oracle scope change. Browser regression extended, pending CI."
   ],
-  "next_action": "P11.2: apply owner textbook-depth rule to all 67 families; read relevant section bodies in SULAT11 and SW13, compare exact-edition evidence when accessible, prioritize F16/F46/F34; distinguish core depth/enrichment/new scope, implement eligible gaps with original exercises, independent oracle, interactive routes and E1. No deploy/Supabase or gate promotion.",
+  "next_action": "P11.2 continuation: verify exact-head F16 discriminant lab browser regression; repair if necessary. Then deepen F46 candidate filtering and F34 slope geometry in eligible scope, and audit remaining 64 families with section-body anchors. Preserve gates and no deploy/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "6511592cbe36dd84850afb2cc0598d6609280e09"
+  "qa_ci_verified_sha": "bb79a006b6534cb26e67b924bcafd004135fa186"
 }

@@ -39,6 +39,28 @@ class QuadraticBrowser(unittest.TestCase):
                             expect(page.locator("#square-panel")).to_be_visible()
                             page.locator("#area").click()
                             expect(page.locator("#area-result")).to_be_visible()
+                            # Independent predictions for all six a/k cases;
+                            # check geometry, text and reset on each parameter change.
+                            for acoef,kval,count,D in ((1,-4,2,16),(1,0,1,0),(1,4,0,-16),(-1,-4,0,-16),(-1,0,1,0),(-1,4,2,16)):
+                                page.locator("#disc-a").select_option(str(acoef))
+                                page.locator("#disc-k").select_option(str(kval))
+                                expect(page.locator("#disc-explanation")).to_be_hidden()
+                                expect(page.locator("#disc-check")).to_be_disabled()
+                                page.locator("#disc-predict").select_option(str((count+1)%3))
+                                page.locator("#disc-check").click()
+                                expect(page.locator("#disc-feedback")).to_contain_text("Revisa tu predicción")
+                                expect(page.locator("#disc-result")).to_contain_text("D="+str(D)+";")
+                                expect(page.locator("#disc-roots circle")).to_have_count(count)
+                                expect(page.locator("#disc-vertex")).to_have_attribute("cy",str(100-6*kval))
+                                if count==2:
+                                    expect(page.locator("#disc-roots circle").nth(0)).to_have_attribute("cx","74")
+                                    expect(page.locator("#disc-roots circle").nth(1)).to_have_attribute("cx","242")
+                                if count==1:
+                                    expect(page.locator("#disc-roots circle")).to_have_attribute("cx","158")
+                                page.locator("#disc-predict").select_option(str(count))
+                                page.locator("#disc-check").click()
+                                expect(page.locator("#disc-feedback")).to_contain_text("Predicción correcta")
+
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                         r=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                         print(f.upper()+"_AXE",len(r["passes"]),[x["id"] for x in r["incomplete"]],[x["id"] for x in r["violations"]],flush=True)
