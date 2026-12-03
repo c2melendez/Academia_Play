@@ -62,9 +62,10 @@ def read_archive(raw,digest,wanted):
         # R152 adds a native build projection to the same authenticated archive.
         # Older archives remain readable; native admissions require the member.
         if "phuma-certification-continuity.json" in wanted:
-            matches=[f for f in files if not f.is_dir() and f.filename.split("/")[-1]=="adm-r146-live-projection.json"]
-            need(len(matches)<=1,"ambiguous native build projection")
-            if matches:result["adm-r146-live-projection.json"]=json.loads(z.read(matches[0]))
+            for name in ("adm-r146-live-projection.json","adm-r184-live-projection.json"):
+                matches=[f for f in files if not f.is_dir() and f.filename.split("/")[-1]==name]
+                need(len(matches)<=1,"ambiguous native build projection")
+                if matches:result[name]=json.loads(z.read(matches[0]))
     return result
 
 def unique(rows):
@@ -187,7 +188,7 @@ def play_macro(queue,accepted,checkout=None):
             "reason":"Observation only; C09, teacher, empirical and publication closure separate."}
 
 
-def native_sim_publication(queue,all_rows,projection):
+def native_sim_publication(queue,all_rows,projection,proportions_projection=None):
     """Reconcile producer-native published IDs with the exact build projection.
     Advisory: trusts authenticated successful producer CI, does not grant PASS.
     Preserve source-bank identity scope for bilateral screen and pace history.
@@ -197,10 +198,24 @@ def native_sim_publication(queue,all_rows,projection):
         return None
     need(isinstance(p,dict) and p.get("authority") in ("NATIVE_PUBLICATION_PENDING","NATIVE_PUBLISHED_SEMANTIC_ADMISSION"),"unsupported native publication authority")
     need(isinstance(projection,dict) and projection.get("authority")=="REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS" and projection.get("new_pass")==0,"missing exact native build projection")
-    build=unique(projection["ids"]);records=unique(p["records"])
+    operations=unique(projection["ids"])
+    need(projection.get("source_inventory")==len(all_rows) and
+         projection.get("live_inventory")==len(all_rows)+len(operations),
+         "native first projection inventory mismatch")
+    proportions={}
+    if proportions_projection is not None:
+        need(isinstance(proportions_projection,dict) and
+             proportions_projection.get("authority")=="REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS" and
+             proportions_projection.get("scope")=="Proporciones" and
+             proportions_projection.get("new_pass")==0,
+             "invalid second native build projection")
+        proportions=unique(proportions_projection["ids"])
+        need(not set(operations).intersection(proportions),"overlapping native build cohorts")
+    build=operations | proportions
+    records=unique(p["records"])
     need(set(build)==set(records) and not set(records).intersection(all_rows),"native publication ID mismatch")
     n=len(build);active=len(all_rows)+n
-    need(projection.get("source_inventory")==len(all_rows) and projection.get("live_inventory")==active and p.get("inventory")==active and p.get("activated")==n,"native publication inventory mismatch")
+    need(p.get("inventory")==active and p.get("activated")==n,"native publication inventory mismatch")
     macro=queue["macro"];accepted=[]
     for i,r in records.items():
         b=build[i]
@@ -216,10 +231,21 @@ def native_sim_publication(queue,all_rows,projection):
         need(SHA.fullmatch(pub.get("checkout","")) and all(type(pub.get(k)) is int and pub[k]>0 for k in ("run","job")) and re.fullmatch(r"dep-[a-z0-9]+",pub.get("deploy","")),"native publication provenance missing")
         accepted.append({"id":i,"content_hash":b["live_content_hash"],"publication":pub})
     n_pass=len(accepted)
+    if proportions_projection is not None:
+        ids={r["id"] for r in accepted}
+        by_scope=p.get("by_scope")
+        need(isinstance(by_scope,dict) and set(by_scope)=={"Operaciones","Proporciones"} and
+             all(type(v) is int for v in by_scope.values()) and
+             by_scope=={"Operaciones":len(ids.intersection(operations)),
+                        "Proporciones":len(ids.intersection(proportions))},
+             "native publication scope totals mismatch")
+    else:
+        need("by_scope" not in p or p["by_scope"]=={"Operaciones":n_pass},
+             "native publication scopes require their build projections")
     need(n_pass==p.get("semantic_pass")==macro.get("published_semantic_pass") and macro.get("active_inventory")==active and macro.get("published_pending_admission")==n-n_pass,"native admission totals mismatch")
     return {"authority":"PRODUCER_NATIVE_PUBLICATION_RECONCILED","source_inventory":len(all_rows),"active_inventory":active,"activated":n,"semantic_pass":n_pass,"review":active-n_pass,"records":sorted(accepted,key=lambda r:r["id"]),"identity_scope":"PUBLISHED_NATIVE_ADMISSIONS_ONLY; LEGACY_BILATERAL_SCREEN_UNCHANGED"}
 
-def sim_macro(queue,all_rows,baseline,checkout,projection=None):
+def sim_macro(queue,all_rows,baseline,checkout,projection=None,proportions_projection=None):
     """Reconcile native strata and candidate capacity; no independent exam replay."""
     base={"status":"UNKNOWN","denominator":None,"inventory_observed":len(all_rows),
           "certified_in_observed_inventory":0,"review_in_observed_inventory":len(all_rows),
@@ -304,7 +330,7 @@ def sim_macro(queue,all_rows,baseline,checkout,projection=None):
              "Sim capacity stop reason missing")
         safe.append({"level":level,"forms":forms,"distinctQuestions":n,
                      "block":None if block is None else {"area":block["area"],"reason":block["reason"]}})
-    published=native_sim_publication(queue,all_rows,projection)
+    published=native_sim_publication(queue,all_rows,projection,proportions_projection)
     if published is not None:
         base.update(inventory_observed=published["active_inventory"],certified_in_observed_inventory=published["semantic_pass"],review_in_observed_inventory=published["review"],native_published=published)
     return base | {"native_macro_status":"PRODUCER_STRATA_RECONCILED",
@@ -345,7 +371,7 @@ def project(repo,sha,files,provenance):
         need(set(rows)==set(identity),"Sim identity/queue cohort mismatch")
         accepted=[]
         extra={"registered_pass":0,"review":len(rows),"numeric_checks_reusable":sum(r["technical_check"]=="REUSE_VERIFIED_CHECK" for r in rows.values()),"numeric_checks_not_semantic":True}
-        macro=sim_macro(queue,all_rows,files["phuma-pair-baseline.json"],sha,files.get("adm-r146-live-projection.json"))
+        macro=sim_macro(queue,all_rows,files["phuma-pair-baseline.json"],sha,files.get("adm-r146-live-projection.json"),files.get("adm-r184-live-projection.json"))
     return {"repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC","checkout":sha,
             "cohort_sha256":hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":repo,"ids":sorted(rows)}),
             "denominator":len(rows),"accepted_ids":sorted(accepted),"counts":extra,
