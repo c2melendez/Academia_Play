@@ -16,6 +16,8 @@ class RationalSignBrowser(unittest.TestCase):
                 with sync_playwright() as pw:
                     browser=pw.chromium.launch()
                     page=browser.new_page(viewport={"width":390,"height":844})
+                    errors=[]
+                    page.on("pageerror",lambda error:errors.append(str(error)))
                     url="http://127.0.0.1:"+str(server.server_port)
                     page.goto(url+"/m4-f26")
                     expect(page.locator("#tutor-b")).to_be_visible()
@@ -75,5 +77,6 @@ class RationalSignBrowser(unittest.TestCase):
                     self.assertEqual([],r["violations"])
                     page.locator("#next").click()
                     expect(page.locator("#status")).to_contain_text("0 de 5")
+                    self.assertEqual([],errors)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
