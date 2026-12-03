@@ -327,3 +327,83 @@ class DependencyIsolationTests(unittest.TestCase):
                     self.assertEqual(review["unverified_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
                     self.assertIn(PACE,review["unchanged_dependencies"])
                 self.assertEqual(result["counts"]["IMPLEMENTADO"],0)
+
+
+class ImmutableAuditReadTests(unittest.TestCase):
+    def test_pinned_reads_deduplicated_and_mutation_isolated(self):
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(repo,path):
+            calls.append((repo,path))
+            if path.startswith("compare/"):return {"merge_base_commit":{"sha":A}}
+            return blob("verified")
+        reader=AuditReads(get)
+        repo=REPOS["AP"]
+        path="contents/"+MASTER+"?ref="+A
+        first=reader(repo,path)
+        first["content"]="corrupt caller mutation"
+        self.assertEqual(reader(repo,path),blob("verified"))
+        compare="compare/"+A+"..."+B
+        reader(repo,compare)
+        reader(repo,compare)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],2)
+        self.assertEqual(reader.metrics()["hits_by_kind"],{"pinned_contents":1,"pinned_compare":1})
+        self.assertIsNone(reader.metrics()["causal_saved_seconds"])
+
+    def test_live_refs_and_run_metadata_are_never_cached(self):
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(repo,path):
+            calls.append(path)
+            return {"object":{"sha":A if len(calls)==1 else B}}
+        reader=AuditReads(get)
+        repo=REPOS["AP"]
+        self.assertNotEqual(reader(repo,"git/ref/heads/main"),reader(repo,"git/ref/heads/main"))
+        for path in ("", "actions/runs?head_sha="+A, "contents/file?ref=main", "compare/main..."+B):
+            reader(repo,path)
+            reader(repo,path)
+        self.assertEqual(reader.metrics()["logical_requests"],10)
+        self.assertEqual(reader.metrics()["provider_requests"],10)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],0)
+
+    def test_bad_payload_or_provider_exception_never_cached(self):
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(repo,path):
+            calls.append(path)
+            if len(calls)==1:raise OSError("temporary")
+            if len(calls)==2:return dict(blob("wrong"),sha=A)
+            return blob("valid")
+        reader=AuditReads(get)
+        with self.assertRaises(OSError):read_text(reader,REPOS["AP"],A,MASTER)
+        with self.assertRaises(ValueError):read_text(reader,REPOS["AP"],A,MASTER)
+        self.assertEqual(read_text(reader,REPOS["AP"],A,MASTER)[0],"valid")
+        self.assertEqual(read_text(reader,REPOS["AP"],A,MASTER)[0],"valid")
+        self.assertEqual(len(calls),3)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],1)
+
+    def test_cache_bound_to_repo_sha_and_single_audit(self):
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(repo,path):
+            calls.append((repo,path))
+            return blob(repo+path)
+        reader=AuditReads(get)
+        for repo,sha in ((REPOS["AP"],A),(REPOS["AP"],B),(REPOS["PLAY"],A)):
+            read_text(reader,repo,sha,MASTER)
+            read_text(reader,repo,sha,MASTER)
+        self.assertEqual(len(calls),3)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],3)
+        read_text(AuditReads(get),REPOS["AP"],A,MASTER)
+        self.assertEqual(len(calls),4)
+
+    def test_invalid_compare_is_not_cached(self):
+        from implementation_audit import AuditReads
+        replies=iter([{"merge_base_commit":{"sha":"bad"}},{"merge_base_commit":{"sha":A}}])
+        reader=AuditReads(lambda *args:next(replies))
+        path="compare/"+A+"..."+B
+        self.assertEqual(reader(REPOS["AP"],path)["merge_base_commit"]["sha"],"bad")
+        self.assertEqual(reader(REPOS["AP"],path)["merge_base_commit"]["sha"],A)
+        self.assertEqual(reader(REPOS["AP"],path)["merge_base_commit"]["sha"],A)
+        self.assertEqual(reader.metrics()["provider_requests"],2)

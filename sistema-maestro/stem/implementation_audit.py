@@ -3,6 +3,7 @@ Reuse native captures; resolve exact repository trees and pinned policy content.
 A cell is never closed by a filename, historical PR, or green workflow alone.
 """
 import base64
+from copy import deepcopy
 import hashlib
 import json
 import re
@@ -84,13 +85,60 @@ PRS={"LITE":[[68],[64],[65],[65],[66],[66],[64],[67]],
      "PLAY":[[126,129,131],[114],[122,128],[123],[116,132],[116,128],[115,126],[132]],
      "SIM":[[2,7,10],[5],[5,6,8],[],[4],[4],[2,8],[4,10]]}
 
-def read_text(get,repo,sha,path):
-    item=get(repo,"contents/"+path+"?"+urlencode({"ref":sha}))
+def decode_pinned_text(item):
     need(item.get("encoding")=="base64","unsupported pinned text")
     raw=base64.b64decode("".join(item["content"].split()),validate=True)
     blob=hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()
     need(blob==item.get("sha"),"pinned text blob mismatch")
     return raw.decode("utf-8"),blob
+
+
+class AuditReads:
+    """Deduplicate only immutable, validated reads within one audit.
+
+    Branch refs, run status, artifacts and metadata always reach the provider.
+    No disk cache, no cross-run receipt, no product REUSE or gate suppression.
+    """
+    def __init__(self,get):
+        self.get=get
+        self.cache={}
+        self.logical_requests=0
+        self.provider_requests=0
+        self.hits=Counter()
+
+    def __call__(self,repo,path):
+        self.logical_requests+=1
+        kind=("pinned_contents" if re.fullmatch(r"contents/[^?#]+\?ref=[0-9a-f]{40}",path)
+              else "pinned_compare" if re.fullmatch(r"compare/[0-9a-f]{40}\.\.\.[0-9a-f]{40}",path)
+              else None)
+        key=(repo,path)
+        if kind and key in self.cache:
+            self.hits[kind]+=1
+            return deepcopy(self.cache[key])
+        self.provider_requests+=1
+        result=self.get(repo,path)
+        if kind:
+            # Bad payloads and exceptions must not poison the next read.
+            try:
+                if kind=="pinned_contents":
+                    decode_pinned_text(result)
+                else:
+                    need(SHA.fullmatch(result["merge_base_commit"]["sha"]),"invalid merge base")
+            except (ValueError,TypeError,KeyError,AttributeError):
+                return result
+            self.cache[key]=deepcopy(result)
+        return result
+
+    def metrics(self):
+        return {"logical_requests":self.logical_requests,"provider_requests":self.provider_requests,
+                "avoided_provider_requests":sum(self.hits.values()),"hits_by_kind":dict(self.hits),
+                "scope":"ONE_AUDIT_IMMUTABLE_VALIDATED_READS_ONLY",
+                "certification_transfer":False,"reuse_authorized":False,
+                "causal_saved_seconds":None}
+
+
+def read_text(get,repo,sha,path):
+    return decode_pinned_text(get(repo,"contents/"+path+"?"+urlencode({"ref":sha})))
 
 def head(get,repo,branch):
     sha=get(repo,"git/ref/heads/"+branch)["object"]["sha"]
@@ -424,6 +472,7 @@ def summarize_cells(cells):
     return {k:counts[k] for k in STATES}
 
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
+    get=AuditReads(get)
     adm=adm or {};sci=sci or {};uni=uni or {};s19=s19 or {}
     heads={};branches={};trees={};policies={};errors={};runs={};metadata={};contracts={}
     # Resolve provider defaults and the bilateral scientific pointer, rather
@@ -542,6 +591,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             cells.append(cell)
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
+            "provider_reads":get.metrics(),
             "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
