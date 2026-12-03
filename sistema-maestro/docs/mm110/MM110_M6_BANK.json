@@ -2514,6 +2514,27 @@
       "retired_from_new_attempts": true
     },
     {
+      "id": "m6-f43-t-5",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_piecewise",
+      "stimulus": "[0,2]|3|1;(2,4]|0|7;(4,7]|-2|15",
+      "expression": "Un carro de inspección parte a 1 m de una marca de referencia. Desde el minuto 0 hasta el minuto 2 inclusive avanza 3 m por minuto; después permanece detenido hasta el minuto 4 inclusive. Luego retrocede 2 m por minuto hasta el minuto 7 inclusive. No hay registro fuera de ese periodo. Sea x el tiempo en minutos y y la posición en metros respecto de la marca. Construye el modelo gráfico completo a partir de estas condiciones.",
+      "prompt": "Deduce las tres reglas a partir de las tasas y de la posición al cambiar de tramo. Escribe el dominio total como procedimiento y construye cada segmento con x1,y1,x2,y2,open/closed,open/closed; asigna cada frontera a la condición que la incluye.",
+      "choices": [
+        "La posición de partida del siguiente tramo se obtiene de la posición al terminar el anterior; cada tasa es una pendiente con su signo.",
+        "Cada cambio de velocidad reinicia la posición en cero.",
+        "Una velocidad negativa implica que la posición siempre es negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,7]",
+        "0,1,2,7,closed,closed;2,7,4,7,open,closed;4,7,7,1,open,closed"
+      ],
+      "feedback": "La posición vale 1+3x hasta x=2, por tanto es 7 m al detenerse. Se conserva en 7 m hasta x=4; después es 7−2(x−4)=15−2x. A los 7 min vuelve a 1 m. Conserva las fronteras y no extrapoles."
+    },
+    {
       "id": "m6-f43-t-3",
       "stage": "T",
       "family": "transfer",

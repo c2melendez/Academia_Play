@@ -115,7 +115,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),138)
+        self.assertEqual(len(ALL_INDEX),139)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -132,6 +132,27 @@ class FunctionOracle(unittest.TestCase):
             self.assertTrue(all(len(s)>=2 for s in skills.values()))
             self.assertEqual(3,sum(i["stage"]=="E" and not i.get("retired_from_new_attempts") for i in pool))
             self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
+
+    def test_f43_contextual_transfer_exact_independent(self):
+        # Position by accumulated movement, not the bank's expected field.
+        from fractions import Fraction
+        start=Fraction(1)
+        stop=start+3*2
+        end=stop-2*3
+        self.assertEqual((stop,end),(7,1))
+        model="[0,2]|3|1;(2,4]|0|7;(4,7]|-2|15"
+        good=f"0,{start},2,{stop},closed,closed;2,{stop},4,{stop},open,closed;4,{stop},7,{end},open,closed"
+        for domain,submission,wanted in [
+            ("[0,7]",good,"VERIFIED"),
+            ("[0,7]",good.replace("7,1,open,closed","7,13,open,closed"),"REJECTED"),
+            ("[0,7]",good.replace("4,7,7,1","4,0,7,-6"),"REJECTED"),
+            ("[0,7)",good,"REJECTED"),
+            ("[0,7]",good.replace(";2,7,4,7,open,closed",""),"REJECTED"),
+        ]:
+            with self.subTest(domain=domain,submission=submission):
+                self.assertEqual(wanted,verify("construct_piecewise",model,domain,submission).status)
+                self.assertEqual(wanted,verify_isolated("function","construct_piecewise",model,domain,submission).status)
+
     def test_timeout_and_invalid_worker(self):
         with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):
             self.assertEqual("INCONCLUSIVE",verify_isolated("function","relation","1|1,2","vacio","si").status)

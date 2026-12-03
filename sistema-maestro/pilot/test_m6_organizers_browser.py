@@ -25,7 +25,7 @@ class M6Browser(unittest.TestCase):
                     for _ in range(5):self.assertTrue(answer(predecessor,u,predecessor.start(u))["accepted"])
                     cases=[
                         ("F42","m6-f42-t-3","[0,1] union (2,3]",[("0","5","1","5","closed","closed"),("2","-5","3","-9","open","closed")]),
-                        ("F43","m6-f43-t-3","[-4,2] union [4,4]",[("-4","-7","-1","-1","closed","open"),("-1","4","2","4","closed","closed"),("4","-2","4","-2","closed","closed")]),
+                        ("F43","m6-f43-t-5","[0,7]",[("0","1","2","7","closed","closed"),("2","7","4","7","open","closed"),("4","7","7","1","open","closed")]),
                     ]
                     for f,ident,proof,rows in cases:
                         with self.subTest(family=f):
