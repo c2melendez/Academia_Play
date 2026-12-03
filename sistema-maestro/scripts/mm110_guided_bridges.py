@@ -19,6 +19,91 @@ ALL_GROUPS={**GROUPS,**SUPPLEMENTS}
 if len(ALL_GROUPS)!=len(GROUPS)+len(SUPPLEMENTS):raise ValueError("bridge identity")
 REVISION="mm110-guided-bridges-r1"
 
+# Method prompts, not diagnoses or expected values. The family-level rule is
+# applicable to the related supplementary routes; distinct emphases override it.
+BUILD_REVIEW_HINTS={
+    "F01": "Comprueba qué partes se repiten en cada grupo; el factor exterior actúa sobre cada sumando, también cuando hay signos.",
+    "F02": "Combina términos con igual exponente antes de contar coeficientes no nulos o determinar el grado; distingue el polinomio cero de una constante.",
+    "F03": "Organiza por exponentes y distribuye el signo de la resta a cada término del segundo polinomio, incluso si ya es negativo.",
+    "F04": "Forma todos los productos de un término de cada factor; después reúne solo los que tienen el mismo exponente.",
+    "F05": "Expande por distribución antes de combinar; distingue productos conjugados, cuadrados y cubos y comprueba los términos mixtos.",
+    "F06": "Identifica el factor completo común o agrupa términos; al volver a multiplicar debes reconstruir cada coeficiente original.",
+    "F07": "Comprueba la identidad dividendo = divisor por cociente más residuo; el grado del residuo debe ser menor que el del divisor.",
+    "F08": "Localiza los ceros del denominador original antes de simplificar y conserva esas exclusiones al comparar las expresiones.",
+    "F09": "Separa factores de sumandos; para dividir, exige también que el divisor exista y no sea cero antes de invertirlo.",
+    "F10": "Factoriza los denominadores, toma el mayor exponente de cada factor y multiplica cada numerador por lo que falta.",
+    "F11": "Resuelve las ramas de la fracción por separado; invierte únicamente el divisor no nulo y conserva todas las restricciones originales.",
+    "F12": "Distingue raíz principal, potencia y valor absoluto; para índices pares exige radicando no negativo en los reales.",
+    "F13": "Multiplica numerador y denominador por el mismo factor no nulo; en productos conjugados revisa la cancelación de términos mixtos.",
+    "F14": "Aplica operaciones equivalentes a ambos miembros; al cancelar la variable distingue una identidad de una contradicción.",
+    "F15": "Separa las posibilidades del producto cero o de la raíz cuadrada; una raíz principal positiva no descarta la otra solución de la ecuación.",
+    "F16": "Completa el cuadrado en ambos miembros o usa el discriminante; verifica si existen dos, una o ninguna raíz real.",
+    "F17": "Escribe primero las restricciones de los denominadores; al simplificar verifica cada candidato contra la ecuación original.",
+    "F18": "Al sustituir una potencia par por una variable auxiliar exige que esta sea no negativa; no dividas por un factor que pueda ser cero.",
+    "F19": "Antes de elevar al cuadrado identifica las condiciones de signo y dominio; comprueba los candidatos en la igualdad original.",
+    "F20": "Interpreta el valor absoluto como distancia a un centro; considera por separado radio positivo, cero o negativo.",
+    "F21": "Escribe una igualdad con magnitudes compatibles; descarta soluciones que no representen dimensiones o recorridos admisibles.",
+    "F22": "Comprueba pertenencia de cada extremo a los conjuntos originales; distingue intersección, unión, diferencia y complemento.",
+    "F23": "Al dividir por un número negativo invierte la relación; si el coeficiente de la variable es cero, decide si la proposición es verdadera.",
+    "F24": "Traduce cada condición por separado y combina sus conjuntos según el conector lógico; conserva la inclusión de fronteras.",
+    "F25": "Ordena los ceros y comprueba el signo entre ellos; una raíz de multiplicidad par no invierte el signo, pero puede ser frontera.",
+    "F26": "Localiza ceros y exclusiones originales antes de hacer la tabla de signos; nunca incorpores un polo o un hueco por admitir igualdad.",
+    "F27": "Compara distancias con el umbral; distingue interior, exterior y los casos límite de radio cero o negativo.",
+    "F28": "Separa el modelo continuo de la cantidad entera o dimensión física; verifica si se permite alcanzar el límite del presupuesto o tolerancia.",
+    "F29": "Identifica abscisa y ordenada; la reflexión depende del eje o centro indicado, y un punto en un eje no está en un cuadrante.",
+    "F30": "Calcula primero los desplazamientos por coordenada; sus cuadrados se suman antes de extraer la raíz de la distancia.",
+    "F31": "Usa el promedio por cada coordenada; si falta un extremo, despeja esa coordenada y comprueba el punto medio.",
+    "F32": "Conserva el mismo orden de resta en ambos desplazamientos; distingue pendiente nula de pendiente indefinida.",
+    "F33": "Para un corte anula la otra coordenada; comprueba la ecuación general sin dividir por un coeficiente que pueda ser cero.",
+    "F34": "Compara las normales y, si son proporcionales, también las constantes; el producto escalar distingue ortogonalidad.",
+    "F35": "Divide el cambio de magnitud por el cambio de tiempo; reconstruye el valor inicial y respeta el intervalo físico.",
+    "F36": "Cuenta imágenes distintas por cada entrada del dominio declarado; repetir un par no equivale a tener dos imágenes distintas.",
+    "F37": "Sustituye la entrada completa entre paréntesis; para buscar preimágenes iguala la salida y conserva todas las soluciones admisibles.",
+    "F38": "Revisa cada restricción por separado: raíz par, denominador y otras condiciones del dominio; después intersecta los conjuntos.",
+    "F39": "Proyecta sobre el eje correcto; un extremo abierto solo elimina una salida si ningún otro punto de la gráfica la alcanza.",
+    "F40": "Distingue la pendiente de la altura y el valor extremo de los lugares donde se alcanza; comprueba extremos abiertos y tramos constantes.",
+    "F41": "Compara dominio, rango y simetría de la regla; para paridad comprueba también si el dominio es simétrico.",
+    "F42": "Iguala la entrada transformada con la abscisa original; transforma las alturas aparte y traslada la inclusión de cada extremo.",
+    "F43": "Determina qué condiciones contienen la entrada; un hueco no da imagen y un solapamiento exige que las salidas coincidan.",
+    "F44": "Localiza el vértice y comprueba que pertenezca al dominio; compara únicamente candidatos admisibles, incluidas fronteras cerradas.",
+    "F45": "Normaliza el polinomio antes de usar su término dominante; la cota de giros no determina el número exacto.",
+    "F46": "Evalúa el candidato o divide por su factor lineal; cuenta cuántas divisiones exactas admite antes de decidir contacto o cruce.",
+    "F47": "Ordena los ceros con sus multiplicidades y analiza los signos; si la relación admite igualdad, comprueba también los ceros aislados.",
+    "F48": "Conserva el dominio original al cancelar; distingue el límite finito de un hueco del comportamiento de un polo.",
+    "F49": "Divide numerador entre denominador y separa cociente de resto; distingue el comportamiento al infinito de la divergencia cerca del polo.",
+    "F50": "Separa ceros, polos y asíntotas; para comprobar un cruce iguala la función a la altura indicada y verifica el dominio original.",
+    "F51": "Expresa la magnitud que se optimiza o compara en función de la variable; impón las restricciones físicas antes de decidir el resultado.",
+    "F52": "Respeta el orden de composición; la salida interior debe estar en el dominio de la función exterior.",
+    "F53": "Sustituye la expresión interior completa y desarrolla; compara todos los coeficientes y no solo coincidencias en un punto.",
+    "F54": "Intersecta el dominio de la función interior con las preimágenes de cada condición de la exterior.",
+    "F55": "Cuenta todas las preimágenes y después aplica la restricción de rama; una salida repetida puede impedir la inyectividad.",
+    "F56": "Intercambia las coordenadas y los conjuntos de entrada y salida; conserva las condiciones de inclusión de cada extremo.",
+    "F57": "Despeja la entrada de la igualdad que define la función; comprueba qué valores hacen imposible esa inversión.",
+    "F58": "Comprueba ambas composiciones como identidades en sus propios dominios; la raíz principal de un cuadrado recupera el valor absoluto.",
+    "F59": "Deshaz las operaciones en orden inverso y verifica que la magnitud recuperada pertenezca al intervalo calibrado.",
+    "F60": "Distingue diferencia constante de razón constante; un exponente negativo indica recíproco y uno fraccionario indica raíz.",
+    "F61": "Considera por separado la base y el signo de la escala; la potencia positiva no alcanza la altura de la traslación vertical.",
+    "F62": "Reescribe el logaritmo como ecuación exponencial con base válida y argumento positivo; compara potencias de una base común.",
+    "F63": "Exige argumento estrictamente positivo; determina los signos por intervalos y excluye los ceros del argumento.",
+    "F64": "Usa las leyes de producto, cociente y potencia solo en sus dominios; una igualdad formal puede perder argumentos válidos.",
+    "F65": "Aísla la potencia antes de recuperar el exponente; compara exponentes solo con bases comunes válidas y comprueba la igualdad.",
+    "F66": "Conserva las condiciones de positividad de todos los argumentos antes de condensar; filtra los candidatos después de resolver.",
+    "F67": "Identifica si el cambio es aditivo o multiplicativo; comprueba las unidades del tiempo y si el modelo admite instantes intermedios.",
+}
+BUILD_REVIEW_OVERRIDES={
+    "F12-potencias-racionales": "Reduce el exponente racional antes de interpretar su denominador; un índice impar permite base negativa y un exponente negativo exige recíproco.",
+    "F26-hueco-identidad": "Simplifica solo en el dominio original; compara allí una identidad con una desigualdad estricta y conserva el hueco.",
+    "F41-generatrices": "Compara las reglas generatrices por dominio y rango; la paridad exige dominio simétrico y comprobar f(−x) frente a f(x) o −f(x).",
+    "F51-costo-medio": "Divide el costo total entre una cantidad positiva; despeja la restricción del promedio y verifica la cantidad entera factible.",
+    "F58-identidad-restringida": "Distingue evaluar una expresión algebraica de componer funciones restringidas; la entrada debe pertenecer a la rama antes de aplicar la inversa.",
+}
+if set(BUILD_REVIEW_HINTS)!=set(GROUPS) or not set(BUILD_REVIEW_OVERRIDES)<=set(SUPPLEMENTS):
+    raise ValueError("bridge review hint coverage")
+
+def build_review_hint(family):
+    return BUILD_REVIEW_OVERRIDES.get(family,BUILD_REVIEW_HINTS[family[:3]])
+
+
 def exact(expr,depth=0):
     if depth>8:raise ValueError("expression depth")
     if type(expr) in (str,int):return Fraction(expr)
@@ -577,7 +662,7 @@ class Store(SessionStore):
                     # values until every cell is exact.
                     a["tries"]=min(1000,a["tries"]+1)
                     return {**self._view(f,a),"row_correct":correct,"row_status":statuses,
-                            "feedback":"Revisa las celdas marcadas. Corrige primero el formato, después comprueba cada operación." if "FORMAT" in statuses else "Revisa las celdas marcadas. Conserva los signos y opera cada parte."}
+                            "feedback":"Revisa las celdas marcadas. Corrige primero el formato, después comprueba cada operación." if "FORMAT" in statuses else "Revisa las celdas marcadas. Pista: "+build_review_hint(f)}
                 a["values"]=[answer_text(v) for v in entered];a["phase"]="EXPLAIN"
             elif phase=="EXPLAIN" and set(data)=={"reason"}:
                 n=data["reason"]

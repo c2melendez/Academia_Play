@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
-from mm110_guided_bridges import GROUPS,ALL_GROUPS
+from mm110_guided_bridges import GROUPS,ALL_GROUPS,build_review_hint
 from test_mm110_guided_bridges import FIXTURES,SUPPLEMENT_FIXTURES
 from mm110_acceptance_receipts import lab_test_method
 
@@ -73,7 +73,21 @@ class FamilyLabBrowser(unittest.TestCase):
         for i,value in enumerate(fixture["rows"]):
             expect(page.locator("#cell-"+str(i))).to_have_value(value)
         page.locator("#text-only").uncheck()
+        if family in ("F01","F19","F26","F40","F54","F66","F51-costo-medio"):
+            cell=page.locator("#cell-0")
+            target=fixture["rows"][0]
+            wrong="[999,999]" if page.locator("#row-format-0").count() else "999"
+            cell.fill(wrong)
+            rejected=submit()
+            self.assertEqual("BUILD",rejected["phase"])
+            self.assertEqual("REVISE",rejected["row_status"][0])
+            self.assertNotIn("values",rejected)
+            expect(page.locator("#feedback")).to_contain_text(build_review_hint(family))
+            expect(cell).to_have_attribute("aria-invalid","true")
+            cell.fill(target)
+            expect(cell).not_to_have_attribute("aria-invalid","true")
         self.assertEqual("EXPLAIN",submit()["phase"])
+        expect(page.locator("#feedback")).not_to_contain_text(build_review_hint(family))
         expect(page.locator("#phase")).to_contain_text("Justificación")
         expect(page.locator("#reason-group")).to_be_visible()
         page.get_by_label(g["choices"][0],exact=True).check()

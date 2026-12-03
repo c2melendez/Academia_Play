@@ -3,7 +3,8 @@ import json,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_guided_bridges import GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answer_text,check
+from mm110_guided_bridges import (GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answer_text,check,
+    BUILD_REVIEW_HINTS,BUILD_REVIEW_OVERRIDES,build_review_hint)
 FIXTURES={
   "F01": {
     "prediction": "21",
@@ -1825,12 +1826,19 @@ class GuidedBridges(unittest.TestCase):
                     self.assertEqual("BUILD",bad["phase"]);self.assertFalse(any(bad["row_correct"]))
                     self.assertNotIn("values",bad)
                     self.assertEqual(["REVISE"]*len(k["rows"]),bad["row_status"])
+                    self.assertEqual("Revisa las celdas marcadas. Pista: "+build_review_hint(f),bad["feedback"])
+                    for private in ("values","choices","explanation","expected","withdrawal_feedback"):
+                        self.assertNotIn(private,bad)
+                    self.assertFalse(bad["eligible_evidence"])
+                    self.assertNotIn("feedback",Store(path).start("u",f))
                     # Exercise the format correction path for every registered
                     # scenario without constructing a second suite or revealing keys.
                     malformed=list(k["rows"]);malformed[0]="1/0"
                     invalid=s.submit("u",f,"BUILD",{"values":malformed})
                     self.assertEqual("BUILD",invalid["phase"])
                     self.assertEqual(["FORMAT"]+["CORRECT"]*(len(malformed)-1),invalid["row_status"])
+                    self.assertIn("Corrige primero el formato",invalid["feedback"])
+                    self.assertNotIn(build_review_hint(f),invalid["feedback"])
                     self.assertEqual([False]+[True]*(len(malformed)-1),invalid["row_correct"])
                     for private in ("values","choices","explanation","expected"):
                         self.assertNotIn(private,invalid)
@@ -1841,6 +1849,7 @@ class GuidedBridges(unittest.TestCase):
                         s.submit("u",f,"BUILD",{"values":["9"*1025]+malformed[1:]})
                     e=s.submit("u",f,"BUILD",{"values":k["rows"]})
                     self.assertEqual("EXPLAIN",e["phase"]);self.assertNotIn("explanation",e)
+                    self.assertNotIn("feedback",e)
                     self.assertEqual("EXPLAIN",s.submit("u",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][1])})["phase"])
                     reflection=s.submit("u",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
                     self.assertEqual("REFLECT",reflection["phase"]);self.assertTrue(reflection["explanation"])
@@ -1953,3 +1962,21 @@ class GuidedBridges(unittest.TestCase):
                     self.assertFalse(done["withdrawal_accepted"])
                     self.assertFalse(done["eligible_evidence"])
                     self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+
+    def test_review_hints_cover_families_without_fixture_literals(self):
+        self.assertEqual(set(GROUPS),set(BUILD_REVIEW_HINTS))
+        self.assertEqual(67,len(set(BUILD_REVIEW_HINTS.values())))
+        self.assertTrue(set(BUILD_REVIEW_OVERRIDES)<=set(SUPPLEMENTS))
+        for family,g in ALL_GROUPS.items():
+            with self.subTest(family=family):
+                hint=build_review_hint(family)
+                self.assertTrue(hint.strip())
+                self.assertNotEqual(g["explanation"],hint)
+                self.assertNotEqual(g["choices"][0],hint)
+                self.assertNotEqual(g["withdrawal"]["feedback"],hint)
+        # Independent semantic anchors for common failure mechanisms.
+        for family,fragment in (("F01","cada sumando"),("F19","signo y dominio"),
+                ("F26","exclusiones originales"),("F40","lugares donde se alcanza"),
+                ("F54","preimágenes"),("F66","positividad"),
+                ("F58-identidad-restringida","rama"),("F51-costo-medio","cantidad entera")):
+            self.assertIn(fragment,build_review_hint(family))
