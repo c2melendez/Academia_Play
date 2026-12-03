@@ -661,8 +661,21 @@ class Store(SessionStore):
                     # Do not expose targets, parsed answers, or completed
                     # values until every cell is exact.
                     a["tries"]=min(1000,a["tries"]+1)
-                    return {**self._view(f,a),"row_correct":correct,"row_status":statuses,
-                            "feedback":"Revisa las celdas marcadas. Corrige primero el formato, después comprueba cada operación." if "FORMAT" in statuses else "Revisa las celdas marcadas. Pista: "+build_review_hint(f)}
+                    # Observe repeated valid mismatches at the same cell, not
+                    # a presumed misconception. Persist only cell indices.
+                    # A format error breaks the comparison; legacy sessions
+                    # without indices do not infer a history from tries.
+                    format_error="FORMAT" in statuses
+                    wrong=[] if format_error else [i for i,status in enumerate(statuses) if status=="REVISE"]
+                    repeated=sorted(set(wrong)&set(a.get("previous_wrong_cells",[])))
+                    a["previous_wrong_cells"]=wrong
+                    response={**self._view(f,a),"row_correct":correct,"row_status":statuses,
+                            "feedback":"Revisa las celdas marcadas. Corrige primero el formato, después comprueba cada operación." if format_error else "Revisa las celdas marcadas. Pista: "+build_review_hint(f)}
+                    if repeated:
+                        response["recovery"]={"authority":"ADVISORY_ONLY","kind":"REPEATED_VALID_MISMATCH",
+                                              "cells":repeated,"probe_group":f[:3]}
+                    return response
+                a.pop("previous_wrong_cells",None)
                 a["values"]=[answer_text(v) for v in entered];a["phase"]="EXPLAIN"
             elif phase=="EXPLAIN" and set(data)=={"reason"}:
                 n=data["reason"]

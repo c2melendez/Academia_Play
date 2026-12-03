@@ -1830,7 +1830,14 @@ class GuidedBridges(unittest.TestCase):
                     for private in ("values","choices","explanation","expected","withdrawal_feedback"):
                         self.assertNotIn(private,bad)
                     self.assertFalse(bad["eligible_evidence"])
+                    self.assertNotIn("recovery",bad)
                     self.assertNotIn("feedback",Store(path).start("u",f))
+                    repeated=s.submit("u",f,"BUILD",{"values":["[998,998]" if isinstance(exact(r["expr"]),tuple) else "998" for r in g["rows"]]})
+                    self.assertEqual({"authority":"ADVISORY_ONLY","kind":"REPEATED_VALID_MISMATCH",
+                                      "cells":list(range(len(k["rows"]))),"probe_group":f[:3]},repeated["recovery"])
+                    self.assertFalse(repeated["eligible_evidence"])
+                    self.assertNotIn("values",repeated)
+                    self.assertNotIn("recovery",Store(path).start("u",f))
                     # Exercise the format correction path for every registered
                     # scenario without constructing a second suite or revealing keys.
                     malformed=list(k["rows"]);malformed[0]="1/0"
@@ -1839,6 +1846,7 @@ class GuidedBridges(unittest.TestCase):
                     self.assertEqual(["FORMAT"]+["CORRECT"]*(len(malformed)-1),invalid["row_status"])
                     self.assertIn("Corrige primero el formato",invalid["feedback"])
                     self.assertNotIn(build_review_hint(f),invalid["feedback"])
+                    self.assertNotIn("recovery",invalid)
                     self.assertEqual([False]+[True]*(len(malformed)-1),invalid["row_correct"])
                     for private in ("values","choices","explanation","expected"):
                         self.assertNotIn(private,invalid)
@@ -1850,6 +1858,7 @@ class GuidedBridges(unittest.TestCase):
                     e=s.submit("u",f,"BUILD",{"values":k["rows"]})
                     self.assertEqual("EXPLAIN",e["phase"]);self.assertNotIn("explanation",e)
                     self.assertNotIn("feedback",e)
+                    self.assertNotIn("recovery",e)
                     self.assertEqual("EXPLAIN",s.submit("u",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][1])})["phase"])
                     reflection=s.submit("u",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
                     self.assertEqual("REFLECT",reflection["phase"]);self.assertTrue(reflection["explanation"])
@@ -1980,3 +1989,34 @@ class GuidedBridges(unittest.TestCase):
                 ("F54","preimágenes"),("F66","positividad"),
                 ("F58-identidad-restringida","rama"),("F51-costo-medio","cantidad entera")):
             self.assertIn(fragment,build_review_hint(family))
+
+    def test_repeated_mismatches_are_observations_not_diagnoses(self):
+        from mm110_direct_probes import GROUPS as PROBE_GROUPS
+        self.assertEqual(set(GROUPS),set(PROBE_GROUPS))
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            s=Store(path)
+            def begin(learner):
+                s.start(learner,"F01")
+                s.submit(learner,"F01","PREDICT",{"answer":"21"})
+            def submit(learner,values):
+                return Store(path).submit(learner,"F01","BUILD",{"values":values})
+            begin("u")
+            self.assertNotIn("recovery",submit("u",["999","15","21"]))
+            # A different cell does not establish recurrence.
+            self.assertNotIn("recovery",submit("u",["6","999","21"]))
+            # The same cell remains incorrect after reopening the database.
+            again=submit("u",["6","998","21"])
+            self.assertEqual([1],again["recovery"]["cells"])
+            self.assertEqual("F01",again["recovery"]["probe_group"])
+            self.assertFalse(again["eligible_evidence"])
+            # Format errors, including mixed format/math errors, break history.
+            self.assertNotIn("recovery",submit("u",["1/0","999","21"]))
+            self.assertNotIn("recovery",submit("u",["6","999","21"]))
+            begin("other")
+            self.assertNotIn("recovery",submit("other",["6","999","21"]))
+            self.assertIn("recovery",submit("u",["6","998","21"]))
+            done=submit("u",["6","15","21"])
+            self.assertEqual("EXPLAIN",done["phase"])
+            self.assertNotIn("recovery",done)
+            self.assertNotIn("recovery",Store(path).start("u","F01"))

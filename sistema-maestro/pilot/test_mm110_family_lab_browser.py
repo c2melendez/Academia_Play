@@ -84,7 +84,26 @@ class FamilyLabBrowser(unittest.TestCase):
             self.assertNotIn("values",rejected)
             expect(page.locator("#feedback")).to_contain_text(build_review_hint(family))
             expect(cell).to_have_attribute("aria-invalid","true")
+            expect(page.locator("#recovery-offer")).to_be_hidden()
+            cell.fill("[998,998]" if wrong.startswith("[") else "998")
+            repeated=submit()
+            self.assertEqual([0],repeated["recovery"]["cells"])
+            self.assertEqual(family[:3],repeated["recovery"]["probe_group"])
+            expect(page.locator("#recovery-offer")).to_be_visible()
+            expect(page.locator("#recovery-link")).to_have_attribute("href","/diagnostico#"+family[:3])
+            if family=="F26":
+                with page.expect_popup() as popup:
+                    page.locator("#recovery-link").click()
+                diagnostic=popup.value
+                try:
+                    expect(diagnostic.locator("#group")).to_have_value("F26")
+                    expect(diagnostic.locator("#controls")).to_be_visible()
+                    expect(page.locator("#phase")).to_contain_text("Construcción")
+                    expect(cell).to_have_value("[998,998]" if wrong.startswith("[") else "998")
+                finally:
+                    diagnostic.close()
             cell.fill(target)
+            expect(page.locator("#recovery-offer")).to_be_hidden()
             expect(cell).not_to_have_attribute("aria-invalid","true")
         self.assertEqual("EXPLAIN",submit()["phase"])
         expect(page.locator("#feedback")).not_to_contain_text(build_review_hint(family))
