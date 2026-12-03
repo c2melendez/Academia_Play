@@ -22,8 +22,8 @@
     {
       "family": "F46",
       "anchors": "SW13 §4.3 pp.246–254 (PDF265–273), §4.4 pp.257–263 (PDF276–282)",
-      "finding": "P13.0 reinspection of section bodies: factor and remainder theorems, multiplicity and crossing/contact, rational candidates and division verification. Existing M7 F46 organizer varies roots and multiplicity (including coincidence); bank has 14 registered variants, one retired, with residue, multiplicity and candidates operations. Candidate list is not a verified zero set; completeness requires factorization or justified remaining factors. Current real-domain contract unchanged; complex/conjugate-zero extensions remain C5-COMPLEX review. Further semantic novelty and completeness review required.",
-      "status": "EXISTING_CORE"
+      "finding": "P13.0 reinspection of section bodies: factor and remainder theorems, multiplicity and crossing/contact, rational candidates and division verification. Existing M7 F46 organizer varies roots and multiplicity (including coincidence); bank has 14 registered variants, one retired, with residue, multiplicity and candidates operations. Candidate list is not a verified zero set; completeness requires factorization or justified remaining factors. Current real-domain contract unchanged; complex/conjugate-zero extensions remain C5-COMPLEX review. Further semantic novelty and completeness review required. P13.1: SW13 §4.4 printed 258–261 (PDF277–280) rational zero theorem and candidate verification. Existing 12-residue search preselects candidate list. Add four original unscored constructions with rational normalization, zero extraction, repeated rational root, irrational roots and no real roots; independent oracle regressions for complete lists, common coefficient scaling and monomials. No change in real domain or assessed bank; academic and transfer review still required.",
+      "status": "NEW_INTERACTION_PENDING_CI"
     },
     {
       "family": "F47",

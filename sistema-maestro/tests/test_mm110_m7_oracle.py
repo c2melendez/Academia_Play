@@ -47,6 +47,22 @@ class PolyGraphOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,p=p,z=z):
                 self.assertEqual(wanted,verify(op,stim,p,z).status)
                 self.assertEqual(wanted,verify_isolated("polygraph",op,stim,p,z).status)
+    def test_f46_exhaustive_candidates_and_real_distinction(self):
+        cases=[
+            ("4*x^3-x","0,-1,1,-1/2,1/2,-1/4,1/4","0,-1/2,1/2"),
+            ("9*x^2-6*x+1","-1,1,-1/3,1/3,-1/9,1/9","1/3"),
+            ("3*x^2-7","-1,1,-7,7,-1/3,1/3,-7/3,7/3","vacio"),
+            ("2*x^2+5","-1,1,-5,5,-1/2,1/2,-5/2,5/2","vacio"),
+            # Rational coefficient normalization and nonzero common factor.
+            ("3/2*x^2-3/2","-1,1","-1,1"),
+            ("6*x^2","0","0"),
+        ]
+        for stim,p,z in cases:
+            with self.subTest(stim=stim):
+                for step,sol,want in ((p,z,"VERIFIED"),(p+",99",z,"REJECTED"),(p,"99","REJECTED")):
+                    self.assertEqual(want,verify("candidates",stim,step,sol).status)
+                    self.assertEqual(want,verify_isolated("polygraph","candidates",stim,step,sol).status)
+
     def test_construct_quadratic_rejects_same_vertex_wrong_width(self):
         stim="3*x^2+12*x+7"
         for p,z,want in [

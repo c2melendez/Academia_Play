@@ -220,6 +220,36 @@ class M7Browser(unittest.TestCase):
                             page.locator("#candidate-reset").click()
                             expect(page.locator("#candidate-rows tr")).to_have_count(0)
                             print("MM110_F46_RATIONAL_SEARCH 12 exact residues 3 roots",flush=True)
+                            expect(page.locator("#candidate-build")).to_be_visible()
+                            for case,candidates,roots,proof in (
+                                ("0","0,-1,1,-1/2,2/4,-1/4,1/4","0,1/2,-1/2","all"),
+                                ("1","-1,1,-1/3,1/3,-1/9,1/9","1/3","repeat"),
+                                ("2","-1,1,-7,7,-1/3,1/3,-7/3,7/3","vacío","irrational"),
+                                ("3","-1,1,-5,5,-1/2,1/2,-5/2,5/2","vacío","none")):
+                                page.locator("#candidate-case").select_option(case)
+                                page.locator("#candidate-list").fill("1")
+                                page.locator("#candidate-list-check").click()
+                                expect(page.locator("#candidate-list-status")).to_contain_text("Revisa")
+                                expect(page.locator("#candidate-root-panel")).to_be_hidden()
+                                page.locator("#candidate-list").fill(candidates)
+                                page.locator("#candidate-list-check").click()
+                                expect(page.locator("#candidate-root-panel")).to_be_visible()
+                                page.locator("#candidate-roots").fill("999")
+                                page.locator("#candidate-roots-check").click()
+                                expect(page.locator("#candidate-proof-panel")).to_be_hidden()
+                                page.locator("#candidate-roots").fill(roots)
+                                page.locator("#candidate-roots-check").click()
+                                expect(page.locator("#candidate-proof-panel")).to_be_visible()
+                                page.locator("#candidate-proof").select_option("none" if proof!="none" else "irrational")
+                                page.locator("#candidate-proof-check").click()
+                                expect(page.locator("#candidate-proof-status")).to_contain_text("Revisa")
+                                page.locator("#candidate-proof").select_option(proof)
+                                page.locator("#candidate-proof-check").click()
+                                expect(page.locator("#candidate-proof-status")).to_contain_text("Correcto")
+                                page.locator("#candidate-list").fill("")
+                                expect(page.locator("#candidate-proof-panel")).to_be_hidden()
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_F46_COMPLETE_SEARCH 4 constructed candidate sets, 12 negative checks, no credit",flush=True)
                         elif n==47:
                             page.locator("#k").select_option("-1")
                         elif n==48:
