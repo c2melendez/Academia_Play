@@ -492,6 +492,57 @@ def observation(member,sha,adm,sci,uni,s19):
         if b:return {"kind":"BRANCH_OBSERVER","checkpoint":b.get("checkpoint_state"),"uni_macro":{k:v for k,v in (uni.get("uni_macro") or {}).items() if k not in ("modules","unresolved_questions")}}
     return None
 
+
+RENDER_SERVICES={"PLAY":"srv-dbt0rilg1s2s738eku8g","SIM":"srv-dbthiauc6qcc73987gng"}
+RENDER_CAPTURE=ROOT+"render-observations.json"
+
+def publication_match(data,member,checkout,native):
+    """A recorded direct provider observation, not a new live provider read.
+    Repository content is not cryptographic authentication by Render.
+    """
+    base={"authority":"RECORDED_EXTERNAL_OBSERVATION_ONLY","current_live_verified":False,
+          "certification_transfer":False,"closure_authorized":False}
+    try:
+        need(member in RENDER_SERVICES and isinstance(data,dict) and type(data.get("schema")) is int and data["schema"]==1
+             and data.get("source")=="DIRECT_RENDER_CONNECTOR_OBSERVATION" and data.get("scope")=="HISTORICAL_PUBLICATION_ONLY","unsupported publication capture")
+        rows=[r for r in data["observations"] if r.get("member")==member]
+        need(len(rows)==1,"missing or duplicate publication observation")
+        r=rows[0]
+        need(r["repository"]==REPOS[member] and r["branch"]=="main" and r["service"]==RENDER_SERVICES[member]
+             and re.fullmatch(r"dep-[a-z0-9]+",r["deploy"]) and SHA.fullmatch(r["checkout"]),"publication identity mismatch")
+        finished=datetime.fromisoformat(r["finished_at"].replace("Z","+00:00"))
+        updated=datetime.fromisoformat(r["provider_updated_at"].replace("Z","+00:00"))
+        need(finished.tzinfo is not None and updated.tzinfo is not None and finished<=updated,"publication timestamp mismatch")
+        if r["checkout"]!=checkout:return base|{"status":"HISTORICAL_DIFFERENT_CHECKOUT","observed_checkout":r["checkout"]}
+        if r["status"]!="live":return base|{"status":"NOT_LIVE_AT_CAPTURE"}
+        native_checkout=native.get("checkout",native.get("head"))
+        if native.get("status")!="NATIVE_PILOT_EXECUTION_VERIFIED" or native_checkout!=checkout:
+            return base|{"status":"NATIVE_CI_NOT_VERIFIED","observed_checkout":checkout}
+        return base|{"status":"RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH","checkout":checkout,"run_id":native["run_id"],
+                     "service":r["service"],"deploy":r["deploy"],"finished_at":r["finished_at"],
+                     "provider_updated_at":r["provider_updated_at"],"limitation":"Provider snapshot recorded externally; not a fresh Render query."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"UNKNOWN","reason":str(exc)}
+
+def adm_pilot_scope(member,native,contract,publication,missing):
+    """Adjudicate only the frozen QA pilot, not product certification or licensing."""
+    base={"scope":"FROZEN_QA_PILOT_AND_SIM_SCORING_WHERE_APPLICABLE","certification_transfer":False,
+          "reuse_authorized":False,"closure_authorized":False}
+    gaps=[]
+    if missing:gaps.append("required paths missing")
+    if contract.get("status")!="INTEROPERABILITY_VERIFIED":gaps.append("contract review")
+    if native.get("status")!="NATIVE_PILOT_EXECUTION_VERIFIED" or native.get("individual_evidence",{}).get("status")!="INDIVIDUAL_RECEIPTS_VERIFIED":
+        gaps.append("exact native per-ID evidence")
+    if member=="SIM":
+        scoring=native.get("scoring_evidence",{})
+        if scoring.get("status")!="NATIVE_SCORING_ORACLE_VERIFIED" or scoring.get("contract_status")!="REVIEWED_PAIR_BLOB_MATCHES":
+            gaps.append("independent scoring and contract")
+    if publication.get("status")!="RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH":gaps.append("matching recorded publication")
+    return base|{"status":"QA_SCOPE_EVIDENCE_RECONCILED" if not gaps else "REVIEW_REQUIRED",
+                 "gaps":gaps,"publication":publication,
+                 "remaining_authority":"External publication record is not independently authenticated by this CI; no automatic cell closure."}
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     scope,required,gap=SCOPE[member][index-1]
     files={};missing=[]
@@ -631,6 +682,16 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             contracts.get("SIM",{}).get("status")=="INTEROPERABILITY_VERIFIED" and
             trees.get("AP",{}).get(PAIR)==scoring["pair_contract_blob"] else "REVIEW_REQUIRED")
         scoring["publication_status"]="NOT_VERIFIED_BY_THIS_OBSERVER"
+    publication_data={}
+    if "AP" in heads and RENDER_CAPTURE in trees["AP"]:
+        try:
+            raw,capture_blob=read_text(get,REPOS["AP"],heads["AP"],RENDER_CAPTURE)
+            need(capture_blob==trees["AP"][RENDER_CAPTURE],"publication capture tree mismatch")
+            publication_data=json.loads(raw)
+        except Exception as exc:errors["RENDER_CAPTURE"]=provider_error_reason(exc)
+    publication={m:publication_match(publication_data,m,heads.get(m),pilot_execution.get(m,{})) for m in ("PLAY","SIM")}
+    if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
+        scoring["publication_status"]=publication["SIM"]["status"]
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
@@ -652,6 +713,11 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                 cell["evidence"]=pilot_lineage
             if member in pilot_copies and index==2:
                 cell["evidence"]=pilot_copies[member] | {"native_execution":pilot_execution.get(member,{"status":"NOT_ADAPTED"})}
+                if member in ("PLAY","SIM"):
+                    scoped=adm_pilot_scope(member,pilot_execution.get(member,{}),contracts.get(member,{}),publication[member],cell["missing_paths"])
+                    cell["evidence"]["scope_adjudication"]=scoped
+                    if scoped["status"]=="QA_SCOPE_EVIDENCE_RECONCILED":
+                        cell["next_action"]="Evidence of frozen QA scope reconciled; independent publication authority and final local review pending"
             if member=="PLAY" and index==4:
                 cell["evidence"]=runner
                 if runner.get("status")=="PRIMARY_EXECUTION_VERIFIED" and runner.get("head")==heads.get("PLAY") and not cell["missing_paths"]:

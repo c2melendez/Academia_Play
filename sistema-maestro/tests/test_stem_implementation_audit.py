@@ -520,3 +520,34 @@ class AdmUniSuccessorCompatibilityTests(unittest.TestCase):
             for field,value in (("revision",A),("blob",A),("revision_ancestor_of_main",False)):
                 bad=deepcopy(policy);bad["links"][PAIR][field]=value
                 self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+
+
+class AdmPilotPublicationTests(unittest.TestCase):
+    def capture(self):
+        from implementation_audit import RENDER_SERVICES
+        return {"schema":1,"source":"DIRECT_RENDER_CONNECTOR_OBSERVATION","scope":"HISTORICAL_PUBLICATION_ONLY",
+                "observations":[{"member":"PLAY","repository":REPOS["PLAY"],"branch":"main","service":RENDER_SERVICES["PLAY"],
+                    "deploy":"dep-abc","checkout":A,"status":"live","finished_at":"2026-12-03T09:00:00Z",
+                    "provider_updated_at":"2026-12-03T09:01:00Z"}]}
+    def test_matching_snapshot_is_not_fresh_provider_or_closure(self):
+        from implementation_audit import publication_match,adm_pilot_scope
+        native={"status":"NATIVE_PILOT_EXECUTION_VERIFIED","checkout":A,"run_id":1,
+                "individual_evidence":{"status":"INDIVIDUAL_RECEIPTS_VERIFIED"}}
+        p=publication_match(self.capture(),"PLAY",A,native)
+        self.assertEqual(p["status"],"RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH")
+        self.assertFalse(p["current_live_verified"])
+        self.assertFalse(p["closure_authorized"])
+        s=adm_pilot_scope("PLAY",native,{"status":"INTEROPERABILITY_VERIFIED"},p,[])
+        self.assertEqual(s["status"],"QA_SCOPE_EVIDENCE_RECONCILED")
+        self.assertFalse(s["closure_authorized"])
+        self.assertEqual(adm_pilot_scope("SIM",native,{"status":"INTEROPERABILITY_VERIFIED"},p,[])["status"],"REVIEW_REQUIRED")
+    def test_snapshot_rejects_mismatches_and_cannot_replace_ci(self):
+        from implementation_audit import publication_match
+        native={"status":"NATIVE_PILOT_EXECUTION_VERIFIED","checkout":A,"run_id":1}
+        self.assertEqual(publication_match(self.capture(),"PLAY",B,native)["status"],"HISTORICAL_DIFFERENT_CHECKOUT")
+        self.assertEqual(publication_match(self.capture(),"PLAY",A,{})["status"],"NATIVE_CI_NOT_VERIFIED")
+        for key,value in (("service","srv-other"),("repository",REPOS["SIM"]),("branch","other"),("deploy","bad"),("finished_at","2027-01-01T00:00:00Z")):
+            data=self.capture();data["observations"][0][key]=value
+            self.assertEqual(publication_match(data,"PLAY",A,native)["status"],"UNKNOWN")
+        data=self.capture();data["observations"]*=2
+        self.assertEqual(publication_match(data,"PLAY",A,native)["status"],"UNKNOWN")
