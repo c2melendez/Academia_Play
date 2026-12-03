@@ -31,3 +31,7 @@ F20 distingue el centro de referencia de los candidatos: una única marca para d
 ### P11.3 — F20 accesibilidad y consistencia del inventario STEM
 
 El candidato 135abf0 conservó la semántica de F20, F27 y F67 pero Chromium registró contraste SVG indeterminado en F20. Se reemplazan solo las etiquetas SVG por etiquetas HTML sobre fondo blanco explícito, alineadas con las coordenadas de los puntos. Se conservan las marcas, los casos de cero/una/dos soluciones y la condición estricta de axe, con comprobaciones geométricas y de color en 320/390 px. Además se incorpora el validador compartido de `main` contra alias de una misma ubicación inmutable, con su prueba negativa. El inventario vigente no tiene ubicaciones duplicadas. Ninguna de estas intervenciones concede G-LAB PASS.
+
+### P11.3 — bloqueo explícito de solicitudes y vigencia de retroalimentación
+
+El CI de 6869dfc confirmó F20 (24 comprobaciones axe, sin incompletas ni violaciones), pero el caso repetido de F24 no pasó de construcción a justificación. El cliente ignoraba acciones durante una solicitud sin indicar indisponibilidad y mantenía la retroalimentación de la entrada anterior. Se bloquean temporalmente botones, selector y edición durante la petición, con aria-busy; al editar se invalida la marca de esa celda. Se exige respuesta HTTP nueva para cada caso y se agrega una prueba con solicitudes interceptadas para comprobar estados y transición. Causa de carrera plausible, no demostrada en la ejecución histórica. CI pendiente, sin modificar oráculos o gates.

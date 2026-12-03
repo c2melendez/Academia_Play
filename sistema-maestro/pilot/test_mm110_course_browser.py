@@ -580,6 +580,57 @@ class CourseBrowser(unittest.TestCase):
             finally:
                 server.shutdown();thread.join(timeout=5)
 
+    def test_guided_request_lock_and_feedback_freshness(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":320,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url+"/puentes#F24")
+                    expect(page.locator("#family")).to_have_value("F24")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("3")
+                    page.locator("#submit").click()
+                    expect(page.locator("#cell-2")).to_be_visible()
+                    for i,v in enumerate(("(-1,inf)","(-inf,3]","(-1,3] union basura")):
+                        page.locator("#cell-"+str(i)).fill(v)
+                    snapshots=[]
+                    def observe(route):
+                        # While the request is intercepted the server has not
+                        # received it. Record the actual DOM, then release it.
+                        snapshots.append(page.evaluate("""() => ({
+                            busy:document.querySelector('#form').getAttribute('aria-busy'),
+                            submit:document.querySelector('#submit').disabled,
+                            start:document.querySelector('#start').disabled,
+                            family:document.querySelector('#family').disabled,
+                            editor:document.querySelector('#cell-2').readOnly
+                        })"""))
+                        route.continue_()
+                    page.route("**/api/mm110/bridges/submit",observe)
+                    for proposed in ("(-1,3] union basura","(-1,1/0)","(-1,3]"):
+                        page.locator("#cell-2").fill(proposed)
+                        expect(page.locator("#row-status-2")).to_have_text("")
+                        with page.expect_response(lambda response: response.url.endswith("/bridges/submit") and response.request.method=="POST") as pending:
+                            page.locator("#submit").click()
+                        reply=pending.value.json()
+                        if proposed!="(-1,3]":
+                            self.assertEqual("BUILD",reply["phase"])
+                            self.assertEqual("FORMAT",reply["row_status"][2])
+                            expect(page.locator("#row-status-2")).to_contain_text("Formato inválido")
+                            expect(page.locator("#cell-2")).to_be_editable()
+                        else:
+                            self.assertEqual("EXPLAIN",reply["phase"])
+                            expect(page.locator("#phase")).to_contain_text("Justificación")
+                        expect(page.locator("#submit")).to_be_enabled()
+                        expect(page.locator("#form")).to_have_attribute("aria-busy","false")
+                    self.assertEqual([{"busy":"true","submit":True,"start":True,"family":True,"editor":True}]*3,snapshots)
+                    print("MM110_BRIDGE_REQUEST_LOCK 3 intercepted requests, fresh feedback and no lost transition",flush=True)
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_guided_interval_syntax_and_logarithm_reflection(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -600,9 +651,18 @@ class CourseBrowser(unittest.TestCase):
                     for bad in ("(-1,3] union basura","(-1,1/0)","(-1,3.5]","(999999999999/999999999998,1]"):
                         page.locator("#cell-2").fill(bad)
                         expect(marks).to_have_count(2)
-                        page.locator("#submit").click()
+                        expect(page.locator("#row-status-2")).to_have_text("")
+                        with page.expect_response(lambda response: response.url.endswith("/bridges/submit") and response.request.method=="POST") as response:
+                            page.locator("#submit").click()
+                        reply=response.value
+                        self.assertEqual(200,reply.status)
+                        self.assertEqual(["CORRECT","CORRECT","FORMAT"],reply.json()["row_status"])
                         expect(page.locator("#row-status-2")).to_contain_text("Formato inválido")
-                    page.locator("#cell-2").fill("(-1,3]");page.locator("#submit").click()
+                        expect(page.locator("#submit")).to_be_enabled()
+                    page.locator("#cell-2").fill("(-1,3]")
+                    with page.expect_response(lambda response: response.url.endswith("/bridges/submit") and response.request.method=="POST") as response:
+                        page.locator("#submit").click()
+                    self.assertEqual("EXPLAIN",response.value.json()["phase"])
                     expect(page.locator("#phase")).to_contain_text("Justificación")
                     expect(marks).to_have_count(4)
                     page.locator("#family").select_option("F62")

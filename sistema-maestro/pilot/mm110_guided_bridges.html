@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-HN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MM-110 · Descubrimiento guiado</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#142438;font:1rem/1.55 system-ui,sans-serif}main{max-width:45rem;margin:auto;padding:1rem}section{background:white;border:1px solid #bfcbd9;border-radius:.6rem;padding:1rem;margin:1rem 0}a{color:#174c7c}button,input,select{font:inherit}button{background:#174c7c;color:white;padding:.6rem;border:0;border-radius:.4rem}input[type=text],select{width:100%;max-width:100%;padding:.45rem}label{display:block;margin:.5rem 0}fieldset{min-width:0;border:1px solid #bfcbd9}.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.cell{background:#eef3f8;padding:.7rem;border:1px solid #bfcbd9;border-radius:.3rem;overflow-wrap:anywhere}.diagram{margin:.6rem 0;border:1px solid #bfcbd9;border-radius:.4rem;padding:.6rem}.diagram svg{display:block;width:100%;max-height:180px}.cell input[aria-invalid=true]{border:2px solid #963019}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8e4200;outline-offset:3px}[hidden]{display:none!important}@media(max-width:400px){.cells:not(.product-grid){grid-template-columns:1fr}}.cell{min-width:0}.cell input{min-width:0}#family{min-width:0}#activity p,#activity label,#activity legend{overflow-wrap:anywhere}#activity fieldset{max-width:100%}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#142438;font:1rem/1.55 system-ui,sans-serif}main{max-width:45rem;margin:auto;padding:1rem}section{background:white;border:1px solid #bfcbd9;border-radius:.6rem;padding:1rem;margin:1rem 0}a{color:#174c7c}button,input,select{font:inherit}button{background:#174c7c;color:white;padding:.6rem;border:0;border-radius:.4rem}button:disabled{background:#52677b;color:white;cursor:wait}input[type=text],select{width:100%;max-width:100%;padding:.45rem}label{display:block;margin:.5rem 0}fieldset{min-width:0;border:1px solid #bfcbd9}.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.cell{background:#eef3f8;padding:.7rem;border:1px solid #bfcbd9;border-radius:.3rem;overflow-wrap:anywhere}.diagram{margin:.6rem 0;border:1px solid #bfcbd9;border-radius:.4rem;padding:.6rem}.diagram svg{display:block;width:100%;max-height:180px}.cell input[aria-invalid=true]{border:2px solid #963019}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8e4200;outline-offset:3px}[hidden]{display:none!important}@media(max-width:400px){.cells:not(.product-grid){grid-template-columns:1fr}}.cell{min-width:0}.cell input{min-width:0}#family{min-width:0}#activity p,#activity label,#activity legend{overflow-wrap:anywhere}#activity fieldset{max-width:100%}</style>
 </head><body><main><a href="/">Volver al curso MM-110</a><h1>Descubrimiento guiado</h1><p>Predice antes de construir. Completa las partes con tus propios resultados, justifica y resuelve un ejemplo nuevo sin el organizador. Esta ruta es formativa: no acredita dominio.</p><p id="status" role="status">Conectando…</p>
 <section id="selector" hidden><p id="bridge-progress" role="status"></p><label for="family">Puente conceptual</label><select id="family" aria-describedby="bridge-selection"></select><p id="bridge-selection"></p><button id="start" type="button">Iniciar o continuar</button><label><input id="text-only" type="checkbox"> Trabajar sin representación gráfica (mantiene todos los campos y las comprobaciones)</label></section>
 <section id="activity" hidden aria-labelledby="title"><h2 id="title" tabindex="-1" aria-describedby="phase stimulus"></h2><p id="phase"></p><p id="stimulus"></p><p id="explanation" hidden></p><form id="form"><div id="fields"></div><button id="submit" type="submit">Comprobar</button></form><p id="feedback" role="status"></p><p id="request-error" role="alert"></p><a id="route" hidden href="/">Ir a la ruta de la competencia</a></section>
@@ -421,7 +421,29 @@ function render(v){updateBridgeProgress(v);const same=current&&v.family===curren
  // No solved organizer or feedback explanation remains in the withdrawal DOM.
  $("title").focus();
 }
-async function action(fn){if(busy)return;busy=true;$("request-error").textContent="";try{await fn()}catch(e){if(!$("activity").hidden){$("request-error").textContent=e.message+" Para recuperar la fase guardada, usa Iniciar o continuar.";}else $("status").textContent=e.message;}finally{busy=false}}
+// A pending request must not look actionable. Do not clear input values
+// or disable the focused editor: only lock the actions and selection.
+async function action(fn){
+ if(busy)return;
+ busy=true;
+ for(const id of ["start","submit","family"])$(id).disabled=true;
+ $("form").setAttribute("aria-busy","true");
+ for(const input of $("fields").querySelectorAll("input")){if(input.type==="text")input.readOnly=true;else if(input.type==="radio")input.disabled=true;}
+ $("request-error").textContent="";
+ try{await fn()}catch(e){if(!$("activity").hidden){$("request-error").textContent=e.message+" Para recuperar la fase guardada, usa Iniciar o continuar.";}else $("status").textContent=e.message;}
+ finally{
+   busy=false;
+   $("form").setAttribute("aria-busy","false");
+   for(const id of ["start","submit","family"])$(id).disabled=false;
+   for(const input of $("fields").querySelectorAll("input")){if(input.type==="text")input.readOnly=false;else if(input.type==="radio")input.disabled=false;}
+ }
+}
+$("fields").addEventListener("input",e=>{
+ if(!current||current.phase!=="BUILD"||!/^cell-[0-9]+$/.test(e.target.id))return;
+ // Feedback belongs to the submitted value, not the edited proposal.
+ const id=e.target.id.slice(5),status=$("row-status-"+id);
+ if(status){status.textContent="";e.target.removeAttribute("aria-invalid");}
+});
 $("start").onclick=()=>action(async()=>render(await api("bridges/start",{family:$("family").value})));
 $("form").onsubmit=e=>{e.preventDefault();action(async()=>{const phase=current.phase,data=phase==="BUILD"?{values:current.rows.map((_,i)=>$("cell-"+i).value)}:phase==="EXPLAIN"?{reason:Number(document.querySelector('input[name="reason"]:checked').value)}:phase==="REFLECT"?{}:{answer:$("answer").value};render(await api("bridges/submit",{family:current.family,phase,data}));})};
 action(async()=>{await api("session",{});const list=await api("bridges");for(const v of list)bridgeProgress.set(v.family,{...v});for(const [module,lo,hi] of [["M0",1,1],["M1",2,7],["M2",8,13],["M3",14,21],["M4",22,28],["M5",29,35],["M6",36,43],["M7",44,51],["M8",52,59],["M9",60,67]]){const group=node("optgroup");group.label=module;for(const v of list.filter(v=>Number(v.family.slice(1,3))>=lo&&Number(v.family.slice(1,3))<=hi)){const o=node("option",bridgeLabel(v));o.value=v.family;group.append(o)}$("family").append(group)}const target=location.hash.slice(1);const resume=list.find(v=>v.phase!=="NOT_STARTED"&&v.phase!=="DONE")||list.find(v=>v.phase==="NOT_STARTED");if(bridgeProgress.has(target))$("family").value=target;else if(resume)$("family").value=resume.family;refreshBridgeProgress();$("selector").hidden=false;$("status").textContent="Elige un puente. Tu fase se conserva entre sesiones."});
