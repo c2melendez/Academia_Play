@@ -416,7 +416,7 @@ class SciSuccessorCompatibilityTests(unittest.TestCase):
         for member in CONTRACT_PATHS:
             r=contract_review(lambda *args:self.fail("stale consumer must not fetch"),
                               member,A,B,{},canonical,{"content_compatible":False},{})
-            self.assertEqual(r["changed_dependencies"],[] if member in ("LITE","PLUS") else [MASTER])
+            self.assertEqual(r["changed_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
             self.assertEqual(r["status"],"REVIEW_REQUIRED")
 
     def test_successor_requires_exact_entry_and_native_authority(self):
@@ -463,3 +463,60 @@ class SciSuccessorCompatibilityTests(unittest.TestCase):
                     self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
                 badtree=dict(tree,**{"qa/certification/SYSTEM_V2.md":A})
                 self.assertEqual(contract_review(None,member,A,B,badtree,canonical,policy,{})["status"],"REVIEW_REQUIRED")
+
+
+class AdmUniSuccessorCompatibilityTests(unittest.TestCase):
+    def test_exact_pair_required_only_for_consumers(self):
+        import implementation_audit as module
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,PAIR:A})
+        for member in CONTRACT_PATHS:
+            r=contract_review(lambda *args:self.fail("missing pins"),member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertEqual(r["changed_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+
+    def test_exact_adm_entry_and_native_authority_required(self):
+        import implementation_audit as module
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,PAIR:module.ADM_SUCCESSOR_PAIR})
+        for member,receipt in module.ADM_UNI_SUCCESSOR_REVIEWS.items():
+            r=contract_review(lambda *args:self.fail("invalid authority"),member,A,B,{},canonical,
+                              {"content_compatible":True,"entry_blob":receipt["entry"]},{})
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+            self.assertEqual(r["reason"],"ADM/UNI successor native authority changed; review compatibility")
+            r=contract_review(lambda *args:self.fail("invalid entry"),member,A,B,receipt["authority"],canonical,
+                              {"content_compatible":True,"entry_blob":A},{})
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+
+    def test_uni_exact_local_contract_and_independent_authority(self):
+        import implementation_audit as module
+        from copy import deepcopy
+        member="UNI";receipt=module.ADM_UNI_SUCCESSOR_REVIEWS[member]
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,PAIR:A})
+        tree={PROMPT:receipt["entry"],**receipt["authority"],"continuity.json":A,
+              **{k:canonical[k] for k in CONTRACT_PATHS[member]}}
+        policy={"entry":PROMPT,"entry_blob":receipt["entry"],"content_compatible":True,
+                "links":{d:{"revision":A,"blob":canonical[d],"same_content_as_main":True,
+                            "revision_ancestor_of_main":False} for d in (MASTER,PACE)}}
+        def read(get,repo,sha,path):return ("reviewed",tree[path])
+        with patch.object(module,"read_text",side_effect=read):
+            r=contract_review(None,member,A,B,tree,canonical,policy,{})
+            self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED")
+            self.assertFalse(r["license"]["redistribution_authorized"])
+            bad=deepcopy(tree);bad[MASTER]=A
+            self.assertEqual(contract_review(None,member,A,B,bad,canonical,policy,{})["status"],"REVIEW_REQUIRED")
+
+    def test_adm_mandatory_pin_must_be_integrated_exact_review(self):
+        import implementation_audit as module
+        from copy import deepcopy
+        member="PLAY";receipt=module.ADM_UNI_SUCCESSOR_REVIEWS[member]
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,PAIR:module.ADM_SUCCESSOR_PAIR})
+        tree={PROMPT:receipt["entry"],**receipt["authority"],"qa/certification/rdg/continuity-v80.json":A}
+        policy={"entry":PROMPT,"entry_blob":receipt["entry"],"content_compatible":True,
+                "links":{d:{"revision":module.ADM_UNI_SUCCESSOR_REF,"blob":canonical[d],"same_content_as_main":True,
+                            "revision_ancestor_of_main":True} for d in (MASTER,PACE,PAIR)}}
+        text="https://github.com/c2melendez/Academia_Play/blob/"+B+"/"+DIRECTIVE
+        with patch.object(module,"read_text",return_value=(text,receipt["entry"])), \
+             patch.object(module,"verify_supplementary_pin",return_value={"status":"fixture"}):
+            self.assertEqual(contract_review(None,member,A,B,tree,canonical,policy,{})["status"],"INTEROPERABILITY_VERIFIED")
+            for field,value in (("revision",A),("blob",A),("revision_ancestor_of_main",False)):
+                bad=deepcopy(policy);bad["links"][PAIR][field]=value
+                self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
