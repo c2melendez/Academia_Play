@@ -238,7 +238,16 @@ def verify_report(report,repo,sha,run,receipt,manifest,raw,digest):
     failures=sorted(i for i,r in rows.items() if r["observation"]=="FAIL_OBSERVED")
     need(report["counts"]==counts,"diagnostic count mismatch")
     if receipt is not None:
-        need(counts==receipt["counts"] and sorted(receipt["fail_ids"])==failures,"ledger diagnostic count mismatch")
+        need(counts==receipt["counts"],"ledger diagnostic count mismatch")
+        # The historical Lite receipt omits fail_ids when FAIL_OBSERVED is
+        # absent. Only accept omission when the verified native rows contain
+        # no failures; explicit lists must be complete, unique and exact.
+        if "fail_ids" not in receipt:
+            need(not failures,"missing nonempty ledger failure list")
+        else:
+            ids=receipt["fail_ids"]
+            need(isinstance(ids,list) and all(isinstance(i,str) for i in ids)
+                 and sorted(ids)==failures,"ledger diagnostic failure ID mismatch")
     need(type(report["test_exit_code"]) is int and report["test_exit_code"]>=0,"invalid test exit code")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         members=z.infolist()

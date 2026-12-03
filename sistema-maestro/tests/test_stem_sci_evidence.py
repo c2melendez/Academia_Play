@@ -243,3 +243,32 @@ class IndependentInventoryTests(unittest.TestCase):
         for kwargs in ({"moving_head":True},{"bad_manifest":True}):
             with self.subTest(kwargs=kwargs),self.assertRaises(ValueError):
                 self.observe(**kwargs)
+
+
+class LegacyZeroFailureReceiptTests(unittest.TestCase):
+    fixture=SciEvidenceTests.fixture
+    def zero_failure_fixture(self):
+        args=self.fixture()
+        args[0]["rows"][0]["observation"]="REVIEW_CAPABILITY_NEGATIVE"
+        args[0]["counts"]={"REVIEW_CAPABILITY_NEGATIVE":1,"REVIEW_TEST_OK":323}
+        args[0]["test_exit_code"]=0
+        args[4]["counts"]=dict(args[0]["counts"])
+        args[4].pop("fail_ids")
+        return args
+
+    def test_legacy_zero_failure_receipt_can_omit_fail_ids(self):
+        row=verify_report(*self.zero_failure_fixture())
+        self.assertEqual(row["fail_ids"],[])
+        self.assertEqual(row["counts"]["REVIEW_CAPABILITY_NEGATIVE"],1)
+        self.assertEqual(row["certification_pass_count"],0)
+
+    def test_missing_failure_ids_rejected_when_native_rows_fail(self):
+        args=self.fixture()
+        args[4].pop("fail_ids")
+        with self.assertRaises(ValueError):verify_report(*args)
+
+    def test_explicit_invalid_failure_ids_are_not_treated_as_omission(self):
+        for ids in (None,["case-0"],""):
+            args=self.zero_failure_fixture()
+            args[4]["fail_ids"]=ids
+            with self.subTest(ids=ids),self.assertRaises(ValueError):verify_report(*args)
