@@ -29,8 +29,8 @@
     {
       "family": "F17",
       "anchors": "Sullivan §1.1 pp.86–87 (PDF124–125); SW13 §2.1 pp.59–60 (PDF78–79), §2.3 p.81 (PDF100)",
-      "finding": "Original restrictions, clear denominators, check candidates; bank and filter bridge cover excluded root and restricted identity. More active restriction construction remains eligible.",
-      "status": "EXISTING_CORE"
+      "finding": "Original restrictions, clear denominators, check candidates; bank and filter bridge cover excluded root and restricted identity. More active restriction construction remains eligible. P12.3 re-read Sullivan11 §1.1 pp.86–87 (PDF124–125), SW13 §2.1 pp.59–60 (PDF78–79), including rules for LCD zeros, multiplying every term and filtering extraneous roots. Four original formative constructions in existing post-B organizer: distinct and repeated denominator factors, restricted identity and excluded candidate; require exact monic LCD coefficients, cleared polynomial, candidate set and final set. No new assessed variants or changed mathematical domain.",
+      "status": "NEW_INTERACTION_PENDING_CI"
     },
     {
       "family": "F18",

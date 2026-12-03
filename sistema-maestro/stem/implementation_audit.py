@@ -277,6 +277,16 @@ ADM_UNI_SUCCESSOR_REVIEWS={
     "AP":{"entry":"c5cb7af746717efcd1494a42ef1374c08667b6af","authority":UNI_AUTHORITY},
 }
 
+# ADM v1.8 #109 is integrated and push-tested. Only AP/PLAY/SIM consume
+# PAIR; UNI and SCI retain independent scope. Consumer blobs are candidates
+# until the live operative tree and the mandatory references are verified.
+ADM_V18_REF="2f718fac600eb3c4a5bcf79af7fcaf941c68bfd9"
+ADM_V18_PAIR="64c71247c1128cc282561ad7ee38a73949507d18"
+ADM_V18_ENTRIES={
+    "PLAY":"41c8b52d8fe82239e544a9d8184b2a0a02e89937",
+    "SIM":"7f3fa4c9507d389a9d5362083c7e6b8927899705",
+}
+
 # PR #113, integrated and push-tested: a scoped diagnostic successor.
 # Historical evidence retains its original tool revision; this receipt only
 # recognizes the exact reviewed code, never a product PASS or REUSE.
@@ -398,13 +408,16 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         sci=SCI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
         adm_uni=ADM_UNI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
         successor=sci or adm_uni
+        adm_v18=bool(adm_uni and PAIR in scoped and canonical.get(PAIR)==ADM_V18_PAIR)
+        if adm_v18 and member in ADM_V18_ENTRIES:
+            successor=dict(adm_uni,entry=ADM_V18_ENTRIES[member])
         reviewed=dict(REVIEWED_CANONICAL)
         if successor:
             reviewed[MASTER]=SCI_SUCCESSOR_MASTER
             if adm_uni and PAIR in scoped:
-                reviewed[PAIR]=ADM_SUCCESSOR_PAIR
+                reviewed[PAIR]=ADM_V18_PAIR if adm_v18 else ADM_SUCCESSOR_PAIR
             result["reviewed_entry_blob"]=successor["entry"]
-            result["review_profile"]="SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR"
+            result["review_profile"]="ADM_V18_EXACT_SUCCESSOR" if adm_v18 else ("SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR")
             result["reviewed_authority_blobs"]=successor["authority"]
         pace_successor=bool(successor and canonical.get(PACE)==PACE_SUCCESSOR_BLOB)
         if pace_successor:
@@ -439,7 +452,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             # A reviewed successor may change exactly the diagnostic pin;
             # compare the complete restored entry after reading its real blob.
             need(policy.get("entry_blob")==successor["entry"] or
-                 (pace_successor and member in REVIEWED_PIN_BASES),
+                 (pace_successor and not adm_v18 and member in REVIEWED_PIN_BASES),
                  prefix+" successor consumer entry not integrated or changed")
             need(all(tree.get(p)==b for p,b in successor["authority"].items()),
                  prefix+" successor native authority changed; review compatibility")
@@ -452,7 +465,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         text,blob=read_text(get,repo,sha,policy["entry"])
         need(blob==policy["entry_blob"]==tree.get(policy["entry"]),"local policy identity drift")
         mode=(("EXACT_SCI_SUCCESSOR_ENTRY" if sci else "EXACT_ADM_UNI_SUCCESSOR_ENTRY") if blob==successor["entry"] else None) if successor else reviewed_entry(member,text,blob,policy,canonical)
-        if successor and pace_successor and mode is None and pace_refreshed_entry(member,text,successor["entry"],policy):
+        if successor and pace_successor and not adm_v18 and mode is None and pace_refreshed_entry(member,text,successor["entry"],policy):
             mode="EXACT_REVIEWED_PACE_PIN_REFRESH"
         need(mode is not None,"local entry changed; review compatibility")
         result["entry_review_mode"]=mode
@@ -469,7 +482,10 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
                 if sci and dest==MASTER:
                     need(row.get("revision")==SCI_SUCCESSOR_REF,"SCI successor revision mismatch")
                 if adm_uni and member in ("PLAY","SIM") and dest in (MASTER,PAIR):
-                    need(row.get("revision")==ADM_UNI_SUCCESSOR_REF,"ADM/UNI successor revision mismatch")
+                    expected_ref=ADM_V18_REF if adm_v18 and dest==PAIR else ADM_UNI_SUCCESSOR_REF
+                    need(row.get("revision")==expected_ref,"ADM/UNI successor revision mismatch")
+                if adm_v18 and member in ADM_V18_ENTRIES and dest==PACE:
+                    need(pace_successor and row.get("revision")==PACE_SUCCESSOR_REF,"ADM v1.8 diagnostic revision mismatch")
         extras={}
         if member in ("AP","UNI"):
             for dest in scoped:
