@@ -83,3 +83,18 @@ class PlayPilotReceiptTests(unittest.TestCase):
             result=observe_play(SHA,lambda *args:{"total_count":1,"workflow_runs":[run]},tree=tree)
             self.assertEqual(result["status"],"UNKNOWN")
             self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+
+
+    def test_individual_play_stdout_headers_are_not_file_results(self):
+        import json,hashlib
+        from pilot import PILOT,ADM_ID_CHECKS
+        from runner_evidence import inspect_play_pilot_log
+        rows=json.loads(PILOT.read_text(encoding="utf-8"))["cases"]
+        log="\n".join("stdout | src/test/stem-rational-pilot.test.ts > "+c["id"]+"\nSTEM_PILOT_ID "+
+            json.dumps(dict(schema=1,id=c["id"],content_hash=c["content_hash"],
+                            stimulus_sha256=hashlib.sha256(c["stimulus"].encode()).hexdigest(),
+                            oracle="PLAY_BIGINT_RATIONAL_V1",checks=list(ADM_ID_CHECKS["PLAY"]),
+                            certification_transfer=False)) for c in rows)
+        log+="\n✓ src/test/stem-rational-pilot.test.ts (16 tests) 11ms\nTest Files 246 passed (246)"
+        self.assertEqual(inspect_play_pilot_log(log,individual=True)["individual_evidence"]["status"],"INDIVIDUAL_RECEIPTS_VERIFIED")
+        with self.assertRaises(ValueError):inspect_play_pilot_log(log.replace("STEM_PILOT_ID ","missing ",1),individual=True)

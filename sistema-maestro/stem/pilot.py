@@ -108,6 +108,56 @@ SIM_TAP_NAMES=(
     "STEM-02: reject unsupported syntax, nonrational roots and every zero denominator",
 )
 
+
+# Successor emitters reviewed independently. Their presence is not an
+# integration receipt: exact current native CI remains mandatory.
+ADM_ID_TEST_BLOBS={"PLAY":"52ec94133d3eb0b6955a6548199a3d35d8c4b679",
+                   "SIM":"5d90a57c498b085e696dc4fe7bd7785ba4dd6f37"}
+ADM_ID_CHECKS={
+    "PLAY":("bank_identity","exact_oracle","wrong_operator_rejected"),
+    "SIM":("exact_oracle","wrong_operator_rejected","wrong_answer_rejected","excluded_from_bank"),
+}
+
+def inspect_adm_id_receipts(log,member):
+    """Return only validated IDs/hashes, never keys or stimulus text."""
+    from adm_evidence import need
+    need(member in ADM_ID_CHECKS,"unsupported pilot consumer")
+    raw=PILOT.read_bytes()
+    need(hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()==PILOT_BLOB,
+         "local frozen fixture identity mismatch")
+    fixture=json.loads(raw)
+    validate(fixture)
+    expected={c["id"]:c for c in fixture["cases"]}
+    def unique_pairs(pairs):
+        d={}
+        for k,v in pairs:
+            need(k not in d,"duplicate receipt field")
+            d[k]=v
+        return d
+    seen={}
+    for line in log.splitlines():
+        line=re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",line)).strip()
+        if member=="SIM" and line.startswith("# "):line=line[2:]
+        if not line.startswith("STEM_PILOT_ID "):continue
+        try:
+            row=json.loads(line[len("STEM_PILOT_ID "):],object_pairs_hook=unique_pairs)
+        except (ValueError,TypeError):
+            raise ValueError("invalid pilot receipt JSON") from None
+        need(isinstance(row,dict) and set(row)=={"schema","id","content_hash","stimulus_sha256","oracle","checks","certification_transfer"} and
+             type(row["schema"]) is int and row["schema"]==1 and row["certification_transfer"] is False,"invalid pilot receipt shape or authority")
+        i=row["id"]
+        need(isinstance(i,str) and i in expected and i not in seen,"missing, foreign or duplicate pilot ID")
+        c=expected[i]
+        need(row["content_hash"]==c["content_hash"] and row["stimulus_sha256"]==hashlib.sha256(c["stimulus"].encode()).hexdigest(),
+             "pilot receipt identity mismatch")
+        need(row["oracle"]==member+"_BIGINT_RATIONAL_V1" and row["checks"]==list(ADM_ID_CHECKS[member]),"pilot receipt checks or oracle mismatch")
+        seen[i]=row
+    need(set(seen)==FROZEN_IDS,"incomplete individual pilot evidence")
+    return {"status":"INDIVIDUAL_RECEIPTS_VERIFIED","records":[seen[i] for i in sorted(seen)],
+            "content_hash_semantics":"NATIVE_BANK_IDENTITY" if member=="PLAY" else "HISTORICAL_FIXTURE_IDENTITY_NOT_NATIVE_BANK",
+            "scope":"FROZEN_QA_PILOT_ONLY","certification_transfer":False,"reuse_authorized":False}
+
+
 def inspect_sim_pilot_log(log,checkout):
     """Require a complete successful TAP run and exact checkout, not a green job alone."""
     from adm_evidence import need
@@ -146,8 +196,9 @@ def observe_sim_pilot(checkout,branch,tree,run_rows,lineage,copy_status,get,fetc
         if lineage.get("status")!="HISTORICAL_LINEAGE_VERIFIED" or copy_status.get("status")!="IDENTICAL_BYTES":
             return base|{"status":"SOURCE_UNVERIFIED"}
         need(branch=="main","unsupported SIM branch")
+        test_blob=tree.get(SIM_PILOT_TEST)
         need(tree.get("qa/stem/arithmetic-pilot.json")==PILOT_BLOB and
-             tree.get(SIM_PILOT_TEST)==SIM_PILOT_TEST_BLOB and
+             test_blob in (SIM_PILOT_TEST_BLOB,ADM_ID_TEST_BLOBS["SIM"]) and
              tree.get(SIM_PILOT_WORKFLOW)==SIM_PILOT_WORKFLOW_BLOB,"native pilot source changed; review")
         if run_rows is None:return base|{"status":"UNKNOWN","reason":"native run inventory unavailable"}
         rows=[r for r in run_rows if r.get("path")==SIM_PILOT_WORKFLOW and r.get("event")=="push"]
@@ -170,9 +221,14 @@ def observe_sim_pilot(checkout,branch,tree,run_rows,lineage,copy_status,get,fetc
                  "native pilot step missing or unsuccessful")
         log=fetch(SIM,f"actions/jobs/{job['id']}/logs").decode("utf-8")
         detail=inspect_sim_pilot_log(log,checkout)
+        if test_blob==ADM_ID_TEST_BLOBS["SIM"]:
+            # Do not promote an individual receipt if its enclosing TAP run failed.
+            detail["individual_evidence"]=inspect_adm_id_receipts(log,"SIM")
+            detail["execution_granularity"]="REVIEWED_FILE_TAP_BLOCKS_AND_INDIVIDUAL_RECEIPTS"
+        else:detail["individual_evidence"]={"status":"NOT_EMITTED_BY_REVIEWED_REVISION"}
         need(get(SIM,"git/ref/heads/"+branch)["object"]["sha"]==checkout,"SIM HEAD moved during pilot observation")
         return base|{"status":"NATIVE_PILOT_EXECUTION_VERIFIED","run_id":r["id"],"job_id":job["id"],
-                     "run_attempt":1,"fixture_blob":PILOT_BLOB,"test_blob":SIM_PILOT_TEST_BLOB,
+                     "run_attempt":1,"fixture_blob":PILOT_BLOB,"test_blob":test_blob,
                      "workflow_blob":SIM_PILOT_WORKFLOW_BLOB,
                      "job_log_sha256":hashlib.sha256(log.encode("utf-8")).hexdigest(),**detail}
     except Exception as exc:

@@ -52,23 +52,30 @@ CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecució
                "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
                "Guardar evidencia M0","Aplicar puerta de cierre M0")
 
-def inspect_play_pilot_log(log):
+def inspect_play_pilot_log(log,*,individual=False):
     """File-level result, not an assertion trace or product acceptance."""
     import hashlib
     from pilot import FROZEN_IDS
     lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",l)).strip() for l in log.splitlines()]
-    rows=[l for l in lines if "src/test/stem-rational-pilot.test.ts" in l]
+    # Vitest also prints stdout headers with this path for per-ID receipts.
+    rows=[l for l in lines if "src/test/stem-rational-pilot.test.ts" in l and not l.startswith("stdout |")]
     need(len(rows)==1 and re.fullmatch(r"✓\s+src/test/stem-rational-pilot\.test\.ts\s+\(16 tests\)\s+\d+(?:\.\d+)?\s*ms",rows[0]) is not None,
          "pilot file execution missing, ambiguous or incomplete")
     need(any(re.fullmatch(r"Test Files\s+\d+ passed\s+\(\d+\)",l) for l in lines),"missing Vitest suite summary")
-    return {"status":"NATIVE_PILOT_EXECUTION_VERIFIED","reviewed_frozen_ids":sorted(FROZEN_IDS),
+    result={"status":"NATIVE_PILOT_EXECUTION_VERIFIED","reviewed_frozen_ids":sorted(FROZEN_IDS),
             "file_tests":16,"synthetic_positive_witnesses":5,"synthetic_negative_witnesses":8,
             "job_log_sha256":hashlib.sha256(log.encode("utf-8")).hexdigest(),
             "execution_granularity":"REVIEWED_FILE_AND_VITEST_FILE_RESULT_NOT_PER_ID_LOG",
             "authority":"STEM_02_OBSERVATION_ONLY_NO_PRODUCT_PASS_NO_REUSE",
             "closure_authorized":False,"certification_transfer":False}
+    if individual:
+        from pilot import inspect_adm_id_receipts
+        result["individual_evidence"]=inspect_adm_id_receipts(log,"PLAY")
+        result["execution_granularity"]="REVIEWED_FILE_VITEST_RESULT_AND_INDIVIDUAL_RECEIPTS"
+    else:result["individual_evidence"]={"status":"NOT_EMITTED_BY_REVIEWED_REVISION"}
+    return result
 
-def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False):
+def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=False):
     r=get(PLAY,f"actions/runs/{run}")
     need(r["id"]==run and r["workflow_id"]==WORKFLOWS[PLAY] and r["status"]=="completed" and r["conclusion"]=="success" and r["run_attempt"]==1 and r["repository"]["full_name"]==PLAY,"run provenance mismatch")
     if shared:need(r["head_sha"]==checkout and r["event"]=="push" and r["head_branch"]=="main","not current main push")
@@ -97,13 +104,16 @@ def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False):
     provenance={"run_id":run,"job_id":j["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
     if reviewed_successor:
         try:
-            primary["pilot_execution"]=inspect_play_pilot_log(log)|provenance
+            primary["pilot_execution"]=inspect_play_pilot_log(log,individual=individual)|provenance
         except ValueError as exc:
             primary["pilot_execution"]={"status":"UNKNOWN","reason":str(exc),"head":checkout}
     return primary,provenance
 
 def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
-    reviewed_successor=tree is not None and all(tree.get(p)==b for p,b in PLAY_PILOT_FILES.items())
+    from pilot import ADM_ID_TEST_BLOBS
+    individual=tree is not None and tree.get("src/test/stem-rational-pilot.test.ts")==ADM_ID_TEST_BLOBS["PLAY"]
+    reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
+    reviewed_successor=tree is not None and all(tree.get(p)==b for p,b in reviewed.items())
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
         need(page["total_count"]==len(page["workflow_runs"]),"incomplete native runs")
@@ -113,7 +123,7 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
         if run["status"]!="completed":return {"status":"CURRENT_RUN_PENDING","head":head,"run_id":run["id"]}
         # Current receipt first. Its verified pilot need not depend on the
         # availability or comparability of the historical efficiency baseline.
-        after,a=receipt(run["id"],head,True,get,fetch,reviewed_successor=reviewed_successor)
+        after,a=receipt(run["id"],head,True,get,fetch,reviewed_successor=reviewed_successor,individual=individual and reviewed_successor)
         pilot=after.get("pilot_execution",{"status":"NOT_ADAPTED"})
         try:
             before,b=receipt(BEFORE,BEFORE_CHECKOUT,False,get,fetch)
