@@ -21,6 +21,92 @@ WORKFLOW=".github/workflows/certification-tr324-v2.yml"
 KEYS={"IN625","IN309","AS114","AS229","TR324","LER","MV153","EDCX","GR519"}
 STATES={"REVIEW_TEST_OK","REVIEW_CONTEXT_ONLY","REVIEW_NO_MAPPED_TEST","REVIEW_CAPABILITY_NEGATIVE","REVIEW_SKIPPED","FAIL_OBSERVED"}
 
+# Reviewed historical PR pairs. Never project these observations onto current HEAD.
+FRONTEND_PAIRS={
+ "c2melendez/precision-lab-lite":{
+  "head":"c84eb5ccc5d95308cb1f3640f1197353be69a123","checkout":"318f1f3908641d59fe1db86f5faf4400ee731812",
+  "runs":(46948172223,46948172851),"jobs":("frontend","cumulative"),"typecheck":"tsc -b --noEmit","build":"tsc -b && vite build"},
+ "c2melendez/precision-lab-plus":{
+  "head":"46e20a8ee00219e9b7ba67a467101f530442d39c","checkout":"6ec12a677fc81822305303de1ed47d41900a7644",
+  "runs":(46940336841,46940336913),"jobs":("frontend","frontend"),"typecheck":"tsc --noEmit","build":"tsc --noEmit && vite build"},
+}
+FRONTEND_PHASES=("install","typecheck","test","build")
+
+def frontend_log_receipt(log,checkout,typecheck,build):
+    """Parse exact native phase evidence; aggregate results are not test-ID equivalence."""
+    lines=re.sub(r"\x1b\[[0-9;]*m","",log).splitlines()
+    hits=[lines[i+1].split()[-1] for i,l in enumerate(lines[:-1])
+          if "git log -1 --format=%H" in l and lines[i+1].split()]
+    need(hits==[checkout],"frontend checkout mismatch")
+    phases=[]
+    for i,line in enumerate(lines):
+        if "STEM frontend phase=" not in line:continue
+        # Workflow command echo is not a native phase receipt.
+        m=re.fullmatch(r"(\S+) STEM frontend phase=(\w+) checkout=([a-f0-9]{40}) node=(\S+) npm=(\S+)",line)
+        need(m is not None and i+1<len(lines),"invalid frontend phase receipt")
+        stamp,phase,sha,node,npm=m.groups()
+        lock=re.fullmatch(r"\S+ Lockfile SHA256: ([a-f0-9]{64})  package-lock\.json",lines[i+1])
+        need(sha==checkout and lock is not None,"frontend identity drift")
+        phases.append({"phase":phase,"checkout":sha,"node":node,"npm":npm,
+                       "lockfile_sha256":lock.group(1),"timestamp":stamp,"line":i})
+    need(tuple(x["phase"] for x in phases)==FRONTEND_PHASES,"missing or repeated frontend phases")
+    need(len({(x["node"],x["npm"],x["lockfile_sha256"]) for x in phases})==1,"inconsistent frontend runtime")
+    for idx,command in ((1,typecheck),(2,"vitest run"),(3,build)):
+        end=phases[idx+1]["line"] if idx<3 else len(lines)
+        need(sum(line.endswith(" > "+command) for line in lines[phases[idx]["line"]:end])==1,
+             "frontend command missing or repeated")
+    test_lines=lines[phases[2]["line"]:phases[3]["line"]]
+    files=[m.group(1) for l in test_lines if (m:=re.fullmatch(r"\S+\s+Test Files\s+(\d+ passed \(\d+\))",l))]
+    tests=[m.group(1) for l in test_lines if (m:=re.fullmatch(r"\S+\s+Tests\s+(.+ \(\d+\))",l))]
+    need(len(files)==len(tests)==1,"missing or ambiguous test totals")
+    need(len([l for l in lines[phases[3]["line"]:] if re.search(r"✓ built in [0-9.]+s$",l)])==1,"missing build completion")
+    start=datetime.fromisoformat(phases[2]["timestamp"])
+    end=datetime.fromisoformat(phases[3]["timestamp"])
+    need(end>start,"invalid frontend elapsed interval")
+    return {"checkout":checkout,"node":phases[0]["node"],"npm":phases[0]["npm"],
+            "lockfile_sha256":phases[0]["lockfile_sha256"],"phases":list(FRONTEND_PHASES),
+            "commands":[typecheck,"vitest run",build],"test_files":files[0],"test_totals":tests[0],
+            "test_to_build_seconds":(end-start).total_seconds()}
+
+def compare_frontend_receipts(a,b):
+    fields=("checkout","node","npm","lockfile_sha256","phases","commands","test_files","test_totals")
+    matched=all(a[k]==b[k] for k in fields)
+    return {"status":"OBSERVED_OVERLAP" if matched else "CONTEXT_MISMATCH",
+            "matching_fields":[k for k in fields if a[k]==b[k]],
+            "observed_phase_invocations":len(a["phases"])+len(b["phases"]),
+            "potential_duplicate_phases":len(FRONTEND_PHASES) if matched else None,
+            "reuse_authorized":False,"saved_seconds":None,
+            "limits":"Independent jobs; full environment, test-ID equivalence and gate-specific obligations not established."}
+
+def observe_frontend_pair(repo,get=get_json,fetch=get_bytes):
+    cfg=FRONTEND_PAIRS[repo];receipts=[]
+    for idx,(run,name) in enumerate(zip(cfg["runs"],cfg["jobs"])):
+        r=get(repo,f"actions/runs/{run}")
+        workflow=(".github/workflows/ci.yml",".github/workflows/in625-cumulative-certification.yml")[idx]
+        need(r.get("id")==run and r.get("head_sha")==cfg["head"] and r.get("event")=="pull_request"
+             and r.get("path","").split("@",1)[0]==workflow and r.get("run_attempt")==1
+             and r.get("status")=="completed" and r.get("conclusion")=="success"
+             and (r.get("repository") or {}).get("full_name")==repo,"frontend run identity mismatch")
+        page=get(repo,f"actions/runs/{run}/attempts/1/jobs?per_page=100")
+        need(page["total_count"]==len(page["jobs"]),"incomplete frontend jobs")
+        jobs=[j for j in page["jobs"] if j["name"]==name]
+        need(len(jobs)==1 and jobs[0]["conclusion"]=="success","frontend job unavailable")
+        j=jobs[0]
+        for step in ("Install dependencies","Typecheck","Unit and parity tests" if idx==0 else "Unit and parity regression","Production build"):
+            need(len([s for s in j["steps"] if s["name"]==step and s["conclusion"]=="success"])==1,
+                 "missing successful frontend step: "+step)
+        log=fetch(repo,f"actions/jobs/{j['id']}/logs").decode("utf-8")
+        receipts.append({"run_id":run,"job_id":j["id"],**frontend_log_receipt(log,cfg["checkout"],cfg["typecheck"],cfg["build"])})
+    return {"scope":"HISTORICAL_PR_CHECKOUT_ONLY","head":cfg["head"],"receipts":receipts,
+            **compare_frontend_receipts(*receipts)}
+
+def frontend_overlap_snapshot(get=get_json,fetch=get_bytes):
+    members={}
+    for repo in FRONTEND_PAIRS:
+        try:members[repo]=observe_frontend_pair(repo,get,fetch)
+        except Exception as exc:members[repo]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,"reuse_authorized":False}
+    return members
+
 def pinned_json(repo,path,sha,get):
     item=get(repo,"contents/"+path+"?"+urlencode({"ref":sha}))
     need(item.get("encoding")=="base64","unsupported pinned content")
@@ -276,4 +362,6 @@ def capture(observe=observe_member):
             "members":members,"errors":errors,"pair":pair}
 
 if __name__=="__main__":
-    print(json.dumps(capture(),ensure_ascii=False,indent=2))
+    report=capture()
+    report["frontend_overlap"]=frontend_overlap_snapshot()
+    print(json.dumps(report,ensure_ascii=False,indent=2))
