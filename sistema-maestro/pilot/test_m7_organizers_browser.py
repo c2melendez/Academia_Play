@@ -203,6 +203,23 @@ class M7Browser(unittest.TestCase):
                         elif n==46:
                             page.locator("#v").focus();page.keyboard.press("Home")
                             expect(page.locator("#lab-result")).to_contain_text("cruza")
+                            expect(page.locator("#rational-search")).to_be_visible()
+                            page.locator("#candidate-check").click()
+                            expect(page.locator("#candidate-status")).to_contain_text("Elige un candidato")
+                            expected={"-6":"-468","-3":"-42","-2":"0","-3/2":"9","-1":"12","-1/2":"21/2","1/2":"0","1":"-6","3/2":"-21/2","2":"-12","3":"0","6":"264"}
+                            for candidate,residue in expected.items():
+                                page.locator("#candidate").select_option(candidate)
+                                page.locator("#candidate-check").click()
+                                row=page.locator('#candidate-rows tr[data-candidate="'+candidate+'"]')
+                                expect(row.locator("td").nth(1)).to_have_text(residue)
+                                expect(row).to_have_attribute("data-root","true" if residue=="0" else "false")
+                            expect(page.locator("#candidate-summary")).to_have_attribute("data-complete","true")
+                            expect(page.locator("#candidate-rows tr[data-root=true]")).to_have_count(3)
+                            page.locator("#candidate-check").click()
+                            expect(page.locator("#candidate-rows tr")).to_have_count(12)
+                            page.locator("#candidate-reset").click()
+                            expect(page.locator("#candidate-rows tr")).to_have_count(0)
+                            print("MM110_F46_RATIONAL_SEARCH 12 exact residues 3 roots",flush=True)
                         elif n==47:
                             page.locator("#k").select_option("-1")
                         elif n==48:

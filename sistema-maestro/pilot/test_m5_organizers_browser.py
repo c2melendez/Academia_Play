@@ -36,6 +36,20 @@ class M5Organizers(unittest.TestCase):
                             page.locator("#case").select_option("4");expect(page.locator("#lab-result")).to_contain_text("pertenece")
                         if n==34:
                             page.locator("#case").select_option("4");expect(page.locator("#lab-result")).to_contain_text("perpendiculares; intersección")
+                            expect(page.locator("#perpendicular-build")).to_be_visible()
+                            for direction,u,v in (("2,1",-1,2),("1,2",-2,1),("2,-1",1,2),("3,0",0,2),("0,3",2,0)):
+                                page.locator("#direction-case").select_option(direction)
+                                for x,y in ((0,0),(1,1),(u,v)):
+                                    page.locator("#perp-u").fill(str(x))
+                                    page.locator("#perp-v").fill(str(y))
+                                    page.locator("#perp-check").click()
+                                    p,q=map(int,direction.split(","))
+                                    if not x and not y:expect(page.locator("#perp-result")).to_contain_text("no ambos cero")
+                                    else:
+                                        dot=p*x+q*y
+                                        expect(page.locator("#perp-result")).to_contain_text("producto escalar="+str(dot)+".")
+                                        expect(page.locator("#perp-result")).to_contain_text("Correcto" if dot==0 else "Revisa")
+                            print("MM110_F34_PERPENDICULAR_BUILD 5 directions 15 checks",flush=True)
                         if n==35:
                             expect(page.locator('[data-axis-title="x"]')).to_have_text("t (min)")
                             expect(page.locator('[data-axis-title="y"]')).to_have_text("V (L)")
