@@ -245,6 +245,20 @@ REVIEWED_PIN_BASES={
     "PLAY":{MASTER:"65447952ca4ab74fad75a24c9788fea19c29443e",PACE:"65447952ca4ab74fad75a24c9788fea19c29443e",PAIR:"65447952ca4ab74fad75a24c9788fea19c29443e"},
     "SIM":{MASTER:"65447952ca4ab74fad75a24c9788fea19c29443e",PACE:"65447952ca4ab74fad75a24c9788fea19c29443e",PAIR:"65447952ca4ab74fad75a24c9788fea19c29443e"},
 }
+# Scoped successor review: exact integrated MASTER, unchanged native authority
+# and exact candidate consumer entry. No acceptance of future prose or
+# extension of ADM/UNI rules to SCI. Candidate receipts are not integration.
+SCI_SUCCESSOR_MASTER="4d8bb5ec942f6408257c8894f026d5bca0e9d3ce"
+SCI_SUCCESSOR_REF="5e45f1bad7779c492eebe5354d1c9b594e60ae79"
+SCI_SUCCESSOR_REVIEWS={
+    "LITE":{"entry":"a1e0a7df4226459416a061a3a1fe6189275caac0",
+            "authority":{"qa/certification/SYSTEM_V2.md":"90a6a240f35417e0a241e30600c3ebeee4b8382f",
+                         "qa/certification/EXECUTION_PROTOCOL.md":"2158b8191e30141e8a18c6cad710938aced44e72"}},
+    "PLUS":{"entry":"460f851502b23ec5863579d75d5eeb743d322719",
+            "authority":{"qa/certification/SYSTEM_V2.md":"90a6a240f35417e0a241e30600c3ebeee4b8382f",
+                         "qa/certification/EXECUTION_PROTOCOL.md":"2eda7a502a9b9a6b5ae735b4a4061e5c49f9671c"}},
+}
+
 def reviewed_entry(member,text,blob,policy,canonical):
     if blob==REVIEWED_ENTRIES[member]:
         return "EXACT_REVIEWED_ENTRY"
@@ -340,7 +354,14 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
     try:
         scoped=CONTRACT_PATHS[member]
-        result["reviewed_dependency_blobs"]={k:REVIEWED_CANONICAL[k] for k in scoped}
+        successor=SCI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
+        reviewed=dict(REVIEWED_CANONICAL)
+        if successor:
+            reviewed[MASTER]=SCI_SUCCESSOR_MASTER
+            result["reviewed_entry_blob"]=successor["entry"]
+            result["review_profile"]="SCI_PREVENTION_EXACT_SUCCESSOR"
+            result["reviewed_authority_blobs"]=successor["authority"]
+        result["reviewed_dependency_blobs"]={k:reviewed[k] for k in scoped}
         # Dependency identity is narrower than full interoperability. Preserve
         # each verified unchanged blob even when a different contract changes.
         # Missing evidence is UNKNOWN, never unchanged or proof of REUSE.
@@ -349,8 +370,8 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             actual=canonical.get(k)
             valid=isinstance(actual,str) and bool(SHA.fullmatch(actual))
             status=("UNVERIFIED" if not valid else "UNCHANGED_REVIEWED_BLOB"
-                    if actual==REVIEWED_CANONICAL[k] else "CHANGED_REVIEW_REQUIRED")
-            checks[k]={"reviewed_blob":REVIEWED_CANONICAL[k],
+                    if actual==reviewed[k] else "CHANGED_REVIEW_REQUIRED")
+            checks[k]={"reviewed_blob":reviewed[k],
                        "observed_blob":actual if valid else None,"status":status}
         result["dependency_checks"]=checks
         result["dependency_authority"]="IDENTITY_ONLY_NO_PASS_NO_REUSE"
@@ -362,14 +383,19 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         need(not unknown,"canonical dependency unavailable; review compatibility")
         need(not changed,"canonical contract changed; review compatibility")
         need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
-        need(policy.get("entry_blob")==REVIEWED_ENTRIES[member] or
-             (member in REVIEWED_PIN_BASES and set(policy.get("links",{}))==set(REVIEWED_PIN_BASES[member])),
-             "local entry changed; review compatibility")
+        if successor:
+            need(policy.get("entry_blob")==successor["entry"],"SCI successor consumer entry not integrated or changed")
+            need(all(tree.get(p)==b for p,b in successor["authority"].items()),
+                 "SCI successor native authority changed; review compatibility")
+        else:
+            need(policy.get("entry_blob")==REVIEWED_ENTRIES[member] or
+                 (member in REVIEWED_PIN_BASES and set(policy.get("links",{}))==set(REVIEWED_PIN_BASES[member])),
+                 "local entry changed; review compatibility")
         need(result["license"]["status"]=="UNDECLARED_RESTRICTED","license declaration requires scope review")
         repo=REPOS["AP" if member=="UNI" else member]
         text,blob=read_text(get,repo,sha,policy["entry"])
         need(blob==policy["entry_blob"]==tree.get(policy["entry"]),"local policy identity drift")
-        mode=reviewed_entry(member,text,blob,policy,canonical)
+        mode=("EXACT_SCI_SUCCESSOR_ENTRY" if blob==successor["entry"] else None) if successor else reviewed_entry(member,text,blob,policy,canonical)
         need(mode is not None,"local entry changed; review compatibility")
         result["entry_review_mode"]=mode
         need(all(p in tree for p in LOCAL_AUTHORITY[member]),"missing local authority or continuity")
@@ -379,6 +405,10 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         for dest,row in policy["links"].items():
             need(row.get("same_content_as_main") is True,"incompatible mandatory policy")
             if member not in ("AP","UNI"):need(row.get("revision_ancestor_of_main") is True,"unintegrated mandatory pin")
+            if successor:
+                need(row.get("blob")==reviewed[dest],"SCI successor pin identity mismatch")
+                if dest==MASTER:
+                    need(row.get("revision")==SCI_SUCCESSOR_REF,"SCI successor revision mismatch")
         extras={}
         if member in ("AP","UNI"):
             for dest in scoped:
