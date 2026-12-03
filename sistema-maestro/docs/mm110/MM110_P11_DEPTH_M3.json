@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "a7fb49ca2ab1cb419b8882b3ac033b952bbfccee",
+  "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
+  "source_roles": "Sullivan A&T11 comparative proxy, Swokowski13 support; exact Sullivan9 unavailable",
+  "module_batch": [
+    "M3"
+  ],
+  "families": [
+    {
+      "family": "F14",
+      "anchors": "Sullivan §1.1 pp.82–87 (PDF120–125); SW13 §2.1 pp.56–61 (PDF75–80)",
+      "finding": "Conditional equation, identity, equivalence, reversible operations, clearing constant denominators. Existing balance bridge and 13-item bank distinguish identities/contradictions; retain core.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F15",
+      "anchors": "Sullivan §1.2 pp.93–95 (PDF131–133); SW13 §2.3 pp.76–77 (PDF95–96)",
+      "finding": "Zero-product law, normalize to zero, square-root method with two signs; existing bridge and exact root sets cover both methods.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F16",
+      "anchors": "Sullivan §1.2 pp.95–98 (PDF133–136); SW13 §2.3 pp.78–81 (PDF97–100)",
+      "finding": "Complete square, derive and apply formula and discriminate real solutions; prior F16 graphical enhancement verified. Complex roots remain separate review as current oracle real.",
+      "status": "PRIOR_INTERACTION_CI_VERIFIED"
+    },
+    {
+      "family": "F17",
+      "anchors": "Sullivan §1.1 pp.86–87 (PDF124–125); SW13 §2.1 pp.59–60 (PDF78–79), §2.3 p.81 (PDF100)",
+      "finding": "Original restrictions, clear denominators, check candidates; bank and filter bridge cover excluded root and restricted identity. More active restriction construction remains eligible.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F18",
+      "anchors": "Sullivan §1.4 pp.114–116 (PDF152–154); SW13 §2.5 pp.95,98–99 (PDF114,117–118)",
+      "finding": "Zero product, avoid dividing by variable factor, substitution u=x², return to original domain; current positive-only bridge. Add four learner-constructed sets including zero, negative u, empty real set and repeated root.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F19",
+      "anchors": "Sullivan §1.4 pp.113–114 (PDF151–152); SW13 §2.5 pp.96–98 (PDF115–117)",
+      "finding": "Isolate radical, even powers can introduce extraneous candidates, check original. Existing example has one valid and one extraneous candidate. Add four original equations, 7 candidates including none, one repeated and two valid. Multiple-radical equations in text are not automatically adopted under isolated-radical objective.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F20",
+      "anchors": "Sullivan §1.6 p.130 (PDF168); SW13 §2.5 p.95 (PDF114)",
+      "finding": "Absolute value as distance, isolate, distinguish positive/zero/negative right side; existing slider and branch equations cover cases.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F21",
+      "anchors": "Sullivan §1.1 pp.88–89 (PDF126–127), §1.2 pp.99–100 (PDF137–138), §1.7 pp.135–140 (PDF173–178); SW13 §2.2 pp.64–66 (PDF83–85), §2.3 pp.82–83 (PDF101–102)",
+      "finding": "Define variable, compatible quantities, model, check physical context. Existing area/linear cost models; broader mixture/motion/rate contexts need subsequent depth audit, no new scope adopted.",
+      "status": "EXISTING_CORE_WITH_TRANSFER_GAPS"
+    }
+  ],
+  "limitations": [
+    "Initial review of section bodies, bank and bridge; not exhaustive variant certification.",
+    "Two examples adjusted before commit to avoid overlap with assessed bank.",
+    "No new assessed credits or oracle scope changes; official denominator UNKNOWN."
+  ]
+}
