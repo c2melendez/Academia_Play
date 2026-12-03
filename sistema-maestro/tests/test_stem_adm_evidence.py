@@ -551,6 +551,51 @@ class AdmEvidenceTest(unittest.TestCase):
             self.assertIsNone(r["job_seconds"])
             self.assertIsNone(r["active_hours"])
 
+    def test_dep10_distinct_job_timings_and_step_signature(self):
+        from adm_evidence import ci_timing_history
+        from copy import deepcopy
+        rows=[]
+        for i,seconds in enumerate((60,120,180)):
+            r=self.calendar_capture(i)
+            member=r["members"][PLAY];member["checkout"]=str(i+1)*40
+            member["provenance"].update(run_id=10+i,job_id=20+i)
+            job={"id":20+i,"name":JOBS[PLAY][0],"started_at":"2026-11-28T00:00:00Z",
+                 "completed_at":f"2026-11-28T00:0{seconds//60}:00Z",
+                 "steps":[{"number":1,"name":"audit","conclusion":"success",
+                           "started_at":"2026-11-28T00:00:00Z",
+                           "completed_at":f"2026-11-28T00:0{seconds//60}:00Z"}]}
+            r["ci_profiles"][PLAY]=ci_step_profile(job,member["checkout"],10+i)
+            rows.append(r)
+        duplicate=deepcopy(rows[-1]);duplicate["observed_at"]="2026-11-28T03:00:00Z"
+        report=ci_timing_history(rows+[duplicate])["members"]
+        self.assertEqual(report[PLAY]["samples"],3)
+        self.assertEqual((report[PLAY]["p50_seconds"],report[PLAY]["p95_seconds"]),(120,180))
+        self.assertIsNone(report[PLAY]["queue_seconds"])
+        self.assertIsNone(report[PLAY]["active_hours"])
+        self.assertEqual(report[SIM]["status"],"UNKNOWN")
+        self.assertEqual(ci_timing_history(rows[:2])["members"][PLAY]["status"],"MEASURE")
+        changed=deepcopy(rows);changed[-1]["ci_profiles"][PLAY]["steps"][0]["name"]="different audit"
+        p=ci_timing_history(changed)["members"][PLAY]
+        self.assertEqual((p["samples"],p["history_boundary"]),(1,"STEP_SIGNATURE_CHANGED"))
+        missing=deepcopy(rows);del missing[1]["ci_profiles"][PLAY]
+        self.assertEqual(ci_timing_history(missing)["members"][PLAY]["samples"],1)
+
+    def test_dep10_rejects_unbound_and_inconsistent_timing(self):
+        from adm_evidence import ci_timing_history
+        from copy import deepcopy
+        r=self.calendar_capture(0)
+        job={"id":20,"name":JOBS[PLAY][0],"started_at":"2026-11-28T00:00:00Z",
+             "completed_at":"2026-11-28T00:01:00Z","steps":[{"number":1,"name":"audit",
+             "started_at":"2026-11-28T00:00:00Z","completed_at":"2026-11-28T00:01:00Z","conclusion":"success"}]}
+        r["ci_profiles"][PLAY]=ci_step_profile(job,SHA,10)
+        for change in (lambda p:p.update(run_id=99),lambda p:p.update(job_seconds=0),
+                       lambda p:p.update(active_hours=1),lambda p:p["steps"][0].update(seconds=-1)):
+            bad=deepcopy(r);change(bad["ci_profiles"][PLAY])
+            self.assertEqual(ci_timing_history([bad])["members"][PLAY]["status"],"UNKNOWN")
+        duplicate=deepcopy(r);duplicate["observed_at"]="2026-11-28T01:00:00Z"
+        p=duplicate["ci_profiles"][PLAY];p["job_seconds"]=120;p["unattributed_seconds"]=60
+        self.assertEqual(ci_timing_history([r,duplicate])["members"][PLAY]["status"],"UNKNOWN")
+
     def test_ci_profile_does_not_modify_immutable_ledger_projection(self):
         a,b=self.calendar_capture(0),self.calendar_capture(1)
         self.assertEqual(set(a["ci_profiles"]),{PLAY,SIM})
