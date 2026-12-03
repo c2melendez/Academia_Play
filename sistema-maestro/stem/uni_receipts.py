@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from mm110_acceptance_receipts import project, project_lab, SHA
+from mm110_closure_inventory import DEPTH_NAMES, project_depth_receipts
 from branch_continuity import read_pinned_json
 from adm_evidence import get_json, get_bytes, read_archive, need
 
@@ -29,7 +30,7 @@ def complete_page(payload, key):
     need(isinstance(rows, list) and payload["total_count"] == len(rows), "incomplete provider page")
     return rows
 
-def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes):
+def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes, logs=None):
     path, job_name, test_step, upload_step, artifact_name = SPECS[suite]
     need(type(run_id) is int and run_id > 0, "invalid run id")
     run = get(REPO, f"actions/runs/{run_id}")
@@ -66,21 +67,37 @@ def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes):
     filename = artifact_name + ".json"
     receipt = read_archive(fetch(REPO, f"actions/artifacts/{aid}/zip"), digest, [filename])[filename]
     need(receipt.get("checkout") == sha and receipt.get("suite") == suite, "receipt checkout or suite mismatch")
+    if logs is not None:
+        logs[suite]=log
     return receipt, {"run_id": run_id, "attempt": attempt, "job_id": jid, "artifact_id": aid,
                      "digest": digest, "tests_run": receipt.get("tests_run")}
 
 def observe(sha, contracts, browser, get=get_json, fetch=get_bytes):
     need(isinstance(sha, str) and SHA.fullmatch(sha), "invalid checkout")
     manifest, blob = read_pinned_json(lambda path: get(REPO, path), sha, MANIFEST)
-    receipts, provenance = [], {}
+    receipts, provenance, logs = [], {}, {}
     for suite, run_id in (("contracts", contracts), ("browser", browser)):
-        receipt, meta = observe_receipt(suite, sha, run_id, get, fetch)
+        receipt, meta = observe_receipt(suite, sha, run_id, get, fetch, logs)
         receipts.append(receipt)
         provenance[suite] = meta
     result = project(manifest, receipts, sha)
     lab, lab_blob = read_pinned_json(lambda path: get(REPO,path),sha,LAB)
     result["lab"] = project_lab(lab,receipts,sha)
     result["lab"]["inventory_blob"] = lab_blob
+    # Reuse authenticated browser log, do not dispatch a test or fetch it again.
+    # A missing/older depth inventory must not erase the original module/lab observations.
+    try:
+        depths, depth_blobs = [], {}
+        for n in DEPTH_NAMES:
+            data, digest = read_pinned_json(lambda path: get(REPO,path),sha,
+                "sistema-maestro/docs/mm110/MM110_P11_DEPTH_"+n+".json")
+            depths.append(data);depth_blobs[n]=digest
+        result["depth"] = project_depth_receipts(depths, next(r for r in receipts if r["suite"]=="browser"), sha, logs["browser"])
+        result["depth"]["inventory_blobs"]=depth_blobs
+    except Exception as exc:
+        result["depth"]={"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":sha,"status":"INCONCLUSIVE",
+                         "reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,
+                         "accepted_curricular_units":None}
     result["manifest_blob"] = blob
     result["provenance"] = provenance
     result["registered_modules_observed"] = sum(m["observation"] == "ALL_REQUIRED_OBSERVED" for m in result["modules"])

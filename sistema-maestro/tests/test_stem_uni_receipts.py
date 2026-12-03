@@ -39,6 +39,9 @@ class UniReceiptTests(unittest.TestCase):
         self.assertEqual(sha, receipt["checkout"])
         self.assertEqual(2, meta["attempt"])
         self.assertEqual(30, meta["artifact_id"])
+        logs={}
+        observe_receipt("browser",sha,10,lambda r,p:data[p],lambda r,p:binary[p],logs)
+        self.assertEqual(binary["actions/jobs/20/logs"].decode("utf-8"),logs["browser"])
 
     def test_reject_wrong_run_step_artifact_and_digest(self):
         for mutate in (

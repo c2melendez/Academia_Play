@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_closure_inventory import closure_inventory,inputs
+from mm110_closure_inventory import closure_inventory,inputs,project_depth_receipts,DEPTH_BROWSER_SPECS
 
 class ClosureInventoryTests(unittest.TestCase):
     def test_current_closure_inventory(self):
@@ -43,3 +43,37 @@ class ClosureInventoryTests(unittest.TestCase):
             docs=inputs();mutate(docs)
             with self.subTest(mutate=mutate),self.assertRaises(ValueError):
                 closure_inventory(*docs)
+
+    def test_depth_requires_exact_marker_and_successful_method(self):
+        docs=inputs()
+        sha="a"*40
+        ident,marker=DEPTH_BROWSER_SPECS["F43"]
+        end=ident.rsplit(".",1)[1]+" ("+ident+") ... ok"
+        receipt={"checkout":sha,"suite":"browser","authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
+                 "planned_tests":[ident],"tests":{ident:"OK"},"tests_run":1,"suite_success":True}
+        def row(log,receipt=receipt):
+            result=project_depth_receipts(docs[4],receipt,sha,log)
+            self.assertIsNone(result["accepted_curricular_units"])
+            self.assertEqual("NONE",result["families"][42]["gate_authority"])
+            return result["families"][42]["observation"]
+        self.assertEqual("EXACT_MARKER_AND_TEST_OBSERVED",row("2026-12-03T17:17:40.7211521Z "+marker+"\n"+end))
+        for log in (end,marker+"\n"+marker+"\n"+end,end+"\n"+marker,
+                    marker+"\ntest_other (test_other_browser.Other.test_other) ... ok\n"+end,
+                    marker+" suffix\n"+end):
+            self.assertEqual("OPEN",row(log))
+        self.assertEqual("OPEN",row(marker+"\n"+end,{**receipt,"tests":{ident:"FAIL"},"suite_success":False}))
+        with self.assertRaises(ValueError):row(marker+"\n"+end,{**receipt,"checkout":"b"*40})
+
+    def test_depth_shared_marker_and_no_inference_from_suite(self):
+        docs=inputs()
+        sha="a"*40
+        ident,marker=DEPTH_BROWSER_SPECS["F06"]
+        self.assertEqual((ident,marker),DEPTH_BROWSER_SPECS["F07"])
+        receipt={"checkout":sha,"suite":"browser","authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
+                 "planned_tests":[ident],"tests":{ident:"OK"},"tests_run":1,"suite_success":True}
+        result=project_depth_receipts(docs[4],receipt,sha,marker+"\n"+ident.rsplit(".",1)[1]+" ("+ident+") ... ok")
+        self.assertEqual(2,result["observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
+        self.assertEqual(2,result["historical_pending_observed"])
+        self.assertEqual("NOT_CLAIMED",result["families"][0]["observation"])
+        self.assertEqual("OPEN",result["families"][42]["observation"])
+        self.assertEqual(len(DEPTH_BROWSER_SPECS),result["claims_total"])

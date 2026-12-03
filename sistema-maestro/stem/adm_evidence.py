@@ -142,6 +142,15 @@ def play_macro(queue,accepted,checkout=None):
              and f["counts"]["new_pass"]==0,"macro producer count mismatch")
         fronts[block]=(len(rows),len(valid))
     need(isinstance(raw.get("subtopics"),list) and len(raw["subtopics"])==90,"macro inventory not 90 subtopics")
+    # The live producer distinguishes frozen selection from current positions.
+    # Older unbound receipts may lack this field; they retain their historical
+    # lower bound, never proof of complete current coverage.
+    all_cells=[cell for sub in raw["subtopics"] for cell in sub["cells"]]
+    position_fields=sum("current_positions" in cell for cell in all_cells)
+    need(position_fields in (0,len(all_cells)),"incomplete macro position inventory")
+    positions_verified=bool(position_fields)
+    if "checkout" in raw:
+        need(positions_verified,"missing current positions in checkout-bound macro")
     for s in raw["subtopics"]:
         scope=tuple(s.get(k) for k in ("area","topic","subtopic"))
         need(all(isinstance(k,str) and k.strip() for k in scope) and scope not in scopes
@@ -159,6 +168,14 @@ def play_macro(queue,accepted,checkout=None):
             technical_positions+=cell["technical_records"]
             seen=cell["status"]=="OBSERVED"
             need(cell["status"] in ("OBSERVED","UNKNOWN") and (not seen or count==target),"invalid macro cell status")
+            if positions_verified:
+                live=cell["current_positions"]
+                need(type(live) is int and n<=live<=count,"invalid current macro positions")
+                need(seen==(count==live==cell["technical_records"]==target),
+                     "macro cell status contradicts current coverage")
+            else:
+                need(not seen or cell["technical_records"]==target,
+                     "legacy observed cell has incompatible technical count")
             complete=complete and seen;confirmed+=n;selected+=count
         need(cells==expected and s["confirmed_minimum"]==confirmed,"macro stratum count mismatch")
         need(s["status"]==("OBSERVED" if complete else "UNKNOWN")
@@ -203,14 +220,20 @@ def play_macro(queue,accepted,checkout=None):
                  (expected_value is not None and type(value) in (int,float)
                   and abs(value-expected_value)<1e-9),"macro percentage mismatch")
     # Return only the reconciled producer summary and safe stratification, not any keys.
-    return {"status":"OBSERVED" if known else "UNKNOWN","denominator":40500,
+    current_known=known and positions_verified
+    return {"status":"OBSERVED" if current_known else "UNKNOWN","denominator":40500,
             "technical_inventory":technical,"minimum_percentage":minimum/40500*100,
-            "certified":minimum if known else None,"confirmed_minimum":minimum,
-            "percentage":minimum/40500*100 if known else None,
-            "remaining":40500-minimum if known else None,"remaining_upper_bound":40500-minimum,
-            "subtopics_observed":observed,
+            "current_position_coverage":"VERIFIED_PRODUCER_COUNTS" if positions_verified else "LEGACY_UNVERIFIED",
+            "certified":minimum if current_known else None,"confirmed_minimum":minimum,
+            "percentage":minimum/40500*100 if current_known else None,
+            "remaining":40500-minimum if current_known else None,"remaining_upper_bound":40500-minimum,
+            "subtopics_observed":observed if positions_verified else 0,
+            "producer_reported_subtopics_observed":observed,
             "subtopics":[{k:s[k] for k in ("area","topic","subtopic","block_id","phase","rdg_status","target","status","confirmed_minimum","certified")}
-                         | {"cells":[{k:c[k] for k in ("mode","level","target","technical_records","selected","confirmed_minimum","status")} for c in s["cells"]]}
+                         | ({} if positions_verified else {"status":"UNKNOWN","certified":None})
+                         | {"cells":[{k:c[k] for k in ("mode","level","target","technical_records","selected","confirmed_minimum","status")}
+                                     | ({"current_positions":c["current_positions"]} if positions_verified else {"status":"UNKNOWN"})
+                                     for c in s["cells"]]}
                          for s in raw["subtopics"]],
             "reason":"Observation only; C09, teacher, empirical and publication closure separate."}
 
