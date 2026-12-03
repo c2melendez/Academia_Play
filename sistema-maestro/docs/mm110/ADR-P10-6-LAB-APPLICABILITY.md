@@ -27,3 +27,7 @@ En M5 se corrige el recorte de rectas por la ventana, evitando que las intersecc
 ### P11.3 — F20/F27 nativos y reparación de la prueba F67
 
 F20 distingue el centro de referencia de los candidatos: una única marca para distancia cero, ninguna para distancia negativa y dos marcas etiquetadas para distancia positiva. F27 señala explícitamente rayos no acotados y distingue vacío, punto, intervalo y exterior; se verifican los 16 pares de comparación y umbral con los controles vigentes. Se repara el selector ambiguo de la prueba F67 mediante el encabezado de fila exacto, conservando los controles de 25/49 fechas y curva continua. CI exacto del candidato pendiente; sin promoción G-LAB.
+
+### P11.3 — F20 accesibilidad y consistencia del inventario STEM
+
+El candidato 135abf0 conservó la semántica de F20, F27 y F67 pero Chromium registró contraste SVG indeterminado en F20. Se reemplazan solo las etiquetas SVG por etiquetas HTML sobre fondo blanco explícito, alineadas con las coordenadas de los puntos. Se conservan las marcas, los casos de cero/una/dos soluciones y la condición estricta de axe, con comprobaciones geométricas y de color en 320/390 px. Además se incorpora el validador compartido de `main` contra alias de una misma ubicación inmutable, con su prueba negativa. El inventario vigente no tiene ubicaciones duplicadas. Ninguna de estas intervenciones concede G-LAB PASS.

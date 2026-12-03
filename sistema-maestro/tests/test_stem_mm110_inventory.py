@@ -16,6 +16,11 @@ class MM110ReuseInventoryTests(unittest.TestCase):
     def test_unknown_source(self):
         self.data["entries"][0]["source_ids"].append("missing")
         with self.assertRaises(ValueError): validate(self.data)
+    def test_duplicate_pinned_location_under_an_alias(self):
+        clone=dict(self.data["sources"][0])
+        clone["id"]="design-alias"
+        self.data["sources"].append(clone)
+        with self.assertRaises(ValueError): validate(self.data)
     def test_external_pass_transfer(self):
         self.data["entries"][0]["certification_transfer"]=True
         with self.assertRaises(ValueError): validate(self.data)

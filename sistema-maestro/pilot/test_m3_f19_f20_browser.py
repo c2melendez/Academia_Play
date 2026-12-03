@@ -75,6 +75,36 @@ class RadicalAbsoluteBrowser(unittest.TestCase):
                                 expect(page.locator("#distance-right")).to_have_attribute("cx",str(150+20*distance))
                             page.locator("#distance").fill("4")
                             expect(page.locator("#distance-result")).to_contain_text("x=-1 o x=7")
+                            # Use real HTML labels against a known opaque
+                            # background; keep the existing strict axe gate.
+                            for width in (320,390):
+                                page.set_viewport_size({"width":width,"height":844})
+                                for dist in (0,1,5):
+                                    page.locator("#distance").fill(str(dist))
+                                    metrics=page.locator(".distance-labels").evaluate("""e => {
+                                        const bounds=e.getBoundingClientRect();
+                                        const svg=e.parentElement.querySelector('svg');
+                                        const matrix=svg.getScreenCTM();
+                                        return [...e.querySelectorAll('span:not([hidden])')].map(label=>{
+                                            const style=getComputedStyle(label), box=label.getBoundingClientRect();
+                                            const mark=document.getElementById(label.id.replace('-label',''));
+                                            const p=new DOMPoint(Number(mark.getAttribute('cx')),25).matrixTransform(matrix);
+                                            return {text:label.textContent,color:style.color,background:style.backgroundColor,
+                                                delta:Math.abs(box.left+box.width/2-p.x),inside:box.left>=bounds.left-1&&box.right<=bounds.right+1};
+                                        });
+                                    }""")
+                                    self.assertEqual(1 if dist==0 else 2,len(metrics))
+                                    for mark in metrics:
+                                        self.assertEqual("rgb(20, 36, 56)",mark["color"])
+                                        self.assertEqual("rgb(255, 255, 255)",mark["background"])
+                                        self.assertLessEqual(mark["delta"],1)
+                                        self.assertTrue(mark["inside"],mark)
+                                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                            page.locator("#distance").fill("-1")
+                            expect(page.locator("#distance-left-label")).to_be_hidden()
+                            expect(page.locator("#distance-right-label")).to_be_hidden()
+                            page.locator("#distance").fill("4")
+                            print("MM110_F20_HTML_LABELS aligned and opaque at 320/390px",flush=True)
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                         r=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                         print(f.upper()+"_AXE",len(r["passes"]),[x["id"] for x in r["incomplete"]],[x["id"] for x in r["violations"]],flush=True)
