@@ -85,8 +85,42 @@ def dependency_map(targets):
                             "reachable_dependents":reach(f,outgoing)}
                          for f in sorted(ids)}}
 
+def review_priorities(targets,graph):
+    """Deduplicate the same observed support across target families.
+    Separate actual review-after-attempt from unobserved checks and review-only
+    options. Reach is structural context, not evidence of downstream deficits.
+    """
+    groups={"REVIEW_AFTER_ATTEMPT":[],"CHECK_NOT_OBSERVED":[],"REVIEW_ONLY":[]}
+    unique={}
+    for t in targets:
+        for e in t["supports"]:
+            if e["state"]=="OBSERVED" or not e["href"]:continue
+            key=(e["source"],e["skill"],e.get("probe_group"))
+            candidate={"source":e["source"],"skill":e["skill"],"probe_group":e.get("probe_group"),
+                       "state":e["state"],"action":e["action"],"href":e["href"]}
+            if key not in unique:unique[key]=(candidate,set())
+            entry,related=unique[key]
+            if entry!=candidate:raise ValueError("inconsistent support observation")
+            related.add(t["target"])
+    for entry,related in unique.values():
+        state=entry["state"]
+        if entry["action"]=="REVIEW_ONLY":bucket="REVIEW_ONLY"
+        elif state=="REVIEW_AFTER_ATTEMPT":bucket="REVIEW_AFTER_ATTEMPT"
+        elif state=="NOT_OBSERVED":bucket="CHECK_NOT_OBSERVED"
+        else:continue
+        entry={**entry,"targets":sorted(related),"target_count":len(related),
+               "family_reach":len(graph["by_family"][entry["source"]]["reachable_dependents"])}
+        groups[bucket].append(entry)
+    for rows in groups.values():
+        rows.sort(key=lambda e:(-e["target_count"],-e["family_reach"],e["source"],
+                                e["skill"] or "",e["probe_group"] or ""))
+    return {"authority":"ADVISORY_ONLY","groups":groups}
+
 def recovery_plan(views,foundation_options,probes=None):
+    graph=dependency_map(TARGETS)
+    targets=[{"target":t["target"],"module_id":t["module_id"],"title":t["title"],
+              "supports":[recommendation(e,views,foundation_options,probes)
+                          for e in t["supports"]]} for t in TARGETS]
     return {"scope":SPEC["scope"],"authority":"ADVISORY_ONLY",
-            "dependency_map":dependency_map(TARGETS),
-            "targets":[{"target":t["target"],"module_id":t["module_id"],"title":t["title"],"supports":[recommendation(e,views,foundation_options,probes)
-                       for e in t["supports"]]} for t in TARGETS]}
+            "dependency_map":graph,"targets":targets,
+            "review_priorities":review_priorities(targets,graph)}

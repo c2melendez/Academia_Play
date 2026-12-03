@@ -47,6 +47,41 @@ class RunnerEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):compare_primary(before,wrong)
 
 
+    def test_v3_two_explicit_references_preserve_obligations(self):
+        from runner_evidence import MUT_ORIGIN,MUT_ALIAS,MUT_CMD
+        r,v=self.fixture(False)
+        for row in r["stages"]:
+            if row["name"] in (MUT_ORIGIN,MUT_ALIAS):row["command"]=MUT_CMD
+        before=inspect_primary(r,v,SHA,False)
+        import copy
+        r=copy.deepcopy(r);r["version"]=3
+        rows={row["name"]:row for row in r["stages"]}
+        r["stages"]=[row for row in r["stages"] if row["name"] not in (MUT_ORIGIN,MUT_ALIAS)]
+        position=next(i for i,row in enumerate(r["stages"]) if row["name"]==ALIAS)+1
+        r["stages"][position:position]=[rows[MUT_ORIGIN],rows[MUT_ALIAS]]
+        for origin,alias in ((ORIGIN,ALIAS),(MUT_ORIGIN,MUT_ALIAS)):
+            rows[alias].update(seconds=0,shared_execution_from=origin)
+            del rows[alias]["stdout"],rows[alias]["stderr"]
+        v.update(shared_obligations=2,executed_pass=29)
+        after=inspect_primary(r,v,SHA,True)
+        self.assertEqual(compare_primary(before,after)["removed_invocations"],2)
+        self.assertEqual(after["actual_executions"],29)
+        for field,value in (("shared_execution_from","lint"),("stdout","fake"),("seconds",1),("exit_code",1)):
+            bad=copy.deepcopy(r)
+            next(x for x in bad["stages"] if x["name"]==MUT_ALIAS)[field]=value
+            with self.assertRaises(ValueError):inspect_primary(bad,v,SHA,True)
+        with self.assertRaises(ValueError):inspect_primary(r,v|{"executed_pass":30},SHA,True)
+
+    def test_reviewed_v3_selects_current_profile(self):
+        from runner_evidence import PLAY_M0_V3_FILES
+        from unittest.mock import patch
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-03T12:00:00Z"}
+        with patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+            observe_play(SHA,lambda *args:{"total_count":1,"workflow_runs":[run]},tree=PLAY_M0_V3_FILES)
+            self.assertTrue(read.call_args.kwargs["reviewed_successor"])
+
+
 class PlayPilotReceiptTests(unittest.TestCase):
     def test_reviewed_file_result_and_scope(self):
         from runner_evidence import inspect_play_pilot_log

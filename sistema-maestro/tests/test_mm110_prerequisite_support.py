@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_course_http import Course
-from mm110_prerequisite_support import TARGETS,recovery_plan,dependency_map
+from mm110_prerequisite_support import TARGETS,recovery_plan,dependency_map,review_priorities
 class PrerequisiteSupport(unittest.TestCase):
     def test_registered_links_and_scope(self):
         manifest=json.loads((ROOT/"docs/mm110/MM110_MANIFEST.json").read_text(encoding="utf8"))
@@ -76,3 +76,39 @@ class PrerequisiteSupport(unittest.TestCase):
              {"target":"B","supports":[{"source":"A"}]}]
         with self.assertRaises(ValueError):dependency_map(bad)
         with self.assertRaises(ValueError):dependency_map([{"target":"A","supports":[{"source":"X"}]}])
+
+    def test_priorities_deduplicate_and_separate_observed_states(self):
+        def groups(plan):return plan["review_priorities"]["groups"]
+        def sign(rows):return [e for e in rows if e["source"]=="F01" and e["skill"]=="foundation-sign"]
+        def v(state):
+            return {"F01":{"status":"COMPLETE","coverage":{"required":["foundation-sign"],
+                     "observed":["foundation-sign"] if state=="OBSERVED" else [],
+                     "review_after_attempt":["foundation-sign"] if state=="REVIEW_AFTER_ATTEMPT" else [],
+                     "exhausted":["foundation-sign"] if state=="EXHAUSTED" else []}}}
+        options={"foundation-sign":"f01-a-sign-recovery"}
+        for state,bucket in (("NOT_OBSERVED","CHECK_NOT_OBSERVED"),
+                             ("REVIEW_AFTER_ATTEMPT","REVIEW_AFTER_ATTEMPT"),
+                             ("EXHAUSTED","REVIEW_ONLY")):
+            p=recovery_plan(v(state),options)
+            g=groups(p)
+            item,=sign(g[bucket])
+            expected=sorted(t["target"] for t in TARGETS
+                            if any(e["source"]=="F01" and e["skill"]=="foundation-sign" for e in t["supports"]))
+            self.assertEqual(expected,item["targets"])
+            self.assertEqual(len(expected),item["target_count"])
+            self.assertEqual(66,item["family_reach"])
+            self.assertEqual(state,item["state"])
+            self.assertEqual("ADVISORY_ONLY",p["review_priorities"]["authority"])
+            keys=[(e["source"],e["skill"],e["probe_group"]) for rows in g.values() for e in rows]
+            self.assertEqual(len(keys),len(set(keys)))
+            for rows in g.values():
+                self.assertEqual(rows,sorted(rows,key=lambda e:(-e["target_count"],-e["family_reach"],
+                                e["source"],e["skill"] or "",e["probe_group"] or "")))
+        self.assertFalse(any(sign(rows) for rows in groups(recovery_plan(v("OBSERVED"),options)).values()))
+        missing=groups(recovery_plan({},options))
+        self.assertEqual("DIRECT_EVIDENCE_UNAVAILABLE",sign(missing["REVIEW_ONLY"])[0]["state"])
+        self.assertEqual([],missing["REVIEW_AFTER_ATTEMPT"])
+        p=recovery_plan(v("OBSERVED"),options,{"F01":{"state":"REVIEW_AFTER_ATTEMPT","components":[]}})
+        probe=next(e for e in groups(p)["REVIEW_AFTER_ATTEMPT"] if e["probe_group"]=="F01")
+        self.assertEqual("/diagnostico#F01",probe["href"])
+        self.assertEqual(["F01"],probe["targets"])
