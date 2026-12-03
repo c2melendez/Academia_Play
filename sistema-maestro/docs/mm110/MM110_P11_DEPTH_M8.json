@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "379ff26614018eba68ca2e196f87978f01f3c809",
+  "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
+  "module_batch": [
+    "M8"
+  ],
+  "families": [
+    {
+      "family": "F52",
+      "anchors": "SW13 §3.7 PDF228–237",
+      "finding": "Composition order, input and intermediate output; existing machine and finite table bank distinguish undefined outputs.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F53",
+      "anchors": "SW13 §3.7 PDF228–237",
+      "finding": "Substitute entire expression; existing composition polynomial and alternate decomposition organizer; bank checks domains.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F54",
+      "anchors": "SW13 §3.7 PDF228–237",
+      "finding": "Original restrictions and preimage of outer domain. Existing radical threshold organizer; added decreasing affine and quadratic preimage with disjoint intervals and exact boundary checks.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F55",
+      "anchors": "SW13 §5.1 PDF313–323",
+      "finding": "General injectivity proof vs collision; horizontal line test. Existing connected-domain graph and bank cover collisions/disconnected cases. Added exact branch-image comparison over disconnected domains.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F56",
+      "anchors": "SW13 §5.1 PDF313–323",
+      "finding": "Inverse reflects points and interchanges domain and image; existing graph reconstruction includes endpoints and finite pairs.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F57",
+      "anchors": "SW13 §5.1 PDF313–323",
+      "finding": "Solve for input, select branch, preserve rational exclusions; existing three-type organizer and bank.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F58",
+      "anchors": "SW13 §5.1 PDF313–323",
+      "finding": "Two identities over full corresponding domains; existing independent inputs, incomplete domain and algebra-error cases.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F59",
+      "anchors": "SW13 §5.1 PDF313–323; M8 proposed design transfer",
+      "finding": "Inverse recovers input only over valid range and unique preimage; existing calibration and quadratic sensor cases. Context application is proposed pedagogical transfer, not explicit official syllabus.",
+      "status": "EXISTING_CORE"
+    }
+  ],
+  "limitations": [
+    "Selected SW13 body text, not complete variant certification; exact Sullivan9 unavailable.",
+    "Formative examples do not grant mastery or assessed credits; CI pending.",
+    "No official scope or gate promotion."
+  ]
+}

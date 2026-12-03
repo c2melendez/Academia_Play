@@ -167,6 +167,30 @@ class M8Browser(unittest.TestCase):
                             page.locator("#u").focus();page.keyboard.press("ArrowRight")
                             page.locator("#case").select_option("1")
                             expect(page.locator("#lab-result")).to_contain_text("fuera")
+                        if n in (54,55):
+                            expect(page.locator("#m8-depth")).to_be_visible()
+                            fixtures = {
+                                54:[("correct","no","swapped"),("correct","no","closed")],
+                                55:[("disjoint","yes","overlap"),("overlap","no","disjoint")],
+                            }
+                            for i,(first,second,wrong) in enumerate(fixtures[n]):
+                                page.locator("#m8-depth-case").select_option(str(i))
+                                page.locator("#m8-depth-check").click()
+                                expect(page.locator("#m8-depth-result")).to_have_text("Completa las dos decisiones.")
+                                page.locator("#m8-depth-first").select_option(wrong)
+                                page.locator("#m8-depth-second").select_option(second)
+                                page.locator("#m8-depth-check").click()
+                                expect(page.locator("#m8-depth-result")).to_have_attribute("data-correct","false")
+                                page.locator("#m8-depth-first").select_option(first)
+                                page.locator("#m8-depth-second").select_option("yes" if second=="no" else "no")
+                                page.locator("#m8-depth-check").click()
+                                expect(page.locator("#m8-depth-result")).to_have_attribute("data-correct","false")
+                                page.locator("#m8-depth-second").select_option(second)
+                                page.locator("#m8-depth-check").click()
+                                expect(page.locator("#m8-depth-result")).to_have_attribute("data-correct","true")
+                                expect(page.locator("#m8-depth-result")).to_contain_text("Correcto.")
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_M8_DEPTH",n,len(fixtures[n]),"paired decisions; negative checks",flush=True)
                         expect(page.locator("#lab-result")).not_to_have_text(before)
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
@@ -179,6 +203,9 @@ class M8Browser(unittest.TestCase):
                         page.locator("#prediction").fill("Nueva predicción")
                         page.locator("#predict").click()
                         expect(page.locator("#lab-result")).to_have_text(before)
+                        if n in (54,55):
+                            expect(page.locator("#m8-depth-case")).to_have_value("0")
+                            expect(page.locator("#m8-depth-result")).to_have_text("")
                         page.locator("#tutor-a").click()
                         expect(page.locator("#stage")).to_contain_text("tutor")
                         a=page.evaluate("async()=>await(await fetch('/api/f"+str(n)+"/active')).json()")
