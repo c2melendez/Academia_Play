@@ -493,6 +493,45 @@ class AdmEvidenceTest(unittest.TestCase):
             z=deepcopy(q);mutate(z["exclusive_exam"])
             with self.assertRaises(ValueError):adm_contract_observation(contract,z)
 
+    def test_dep11_exclusive_native_publication_does_not_certify_union(self):
+        from copy import deepcopy
+        from adm_evidence import exclusive_publication_observation
+        scope={"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones","level":"basico"}
+        quotas={tuple(scope[k] for k in ("area","topic","subtopic","level")):24}
+        origin="2"*40;pub={"checkout":origin,"ci_run":10,"render_deploy":"dep-fixture"}
+        records=[];candidates={};decisions=[];proof=[]
+        for i in range(24):
+            id=f"ex{i}";reviewed=f"{i+1:064x}";digest=f"{i+100:064x}"
+            candidates[id]={"id":id,"scope":scope,"content_hash":reviewed}
+            records.append({"id":id,"scope":scope,"reviewed_content_hash":reviewed,"content_hash":digest,
+                "bank_role":"simulacro","criteria_revision":"7.10","semantic_status":"PASS_SEMANTIC",
+                "oracle_status":"VERIFIED","teacher_status":"PENDING","empirical_status":"NOT_RUN",
+                "scores":{k:3 for k in "ABCDEFGH"},"publication":pub})
+            decisions.append({"id":id,"bank_role":"simulacro","decision":"ACTIVATION_APPROVED_PENDING_PUBLICATION","oracle_status":"VERIFIED"})
+            proof.append({"id":id,"content_hash":digest,"level":"basico","bank_role":"simulacro"})
+        receipt={"schema":1,"authority":"NATIVE_EXCLUSIVE_ACTIVATION_PENDING_PUBLICATION","repository":SIM,
+            "scope":"MAT-ARIT-01","criteria_revision":"7.10","new_pass":0,"records":decisions,
+            "publication":{"authority":"E1_NATIVE_EXCLUSIVE_PARTIAL_PUBLICATION","repository":SIM,
+                "checkout":origin,"ci":{"checkout":origin,"event":"push","conclusion":"success",
+                "run":10,"validate_job":20,"browser_job":21},"render":{"checkout":origin,"status":"live","id":"dep-fixture"},"records":proof}}
+        q={"exclusive_publication":{"schema":1,"authority":"NATIVE_EXCLUSIVE_BUILD_OBSERVATION_NO_NEW_PASS",
+            "repository":SIM,"checkout":SHA,"scope":"MAT-ARIT-01","new_pass":0,
+            "full_exam_enabled":False,"inventory":24,"semantic_pass":24,"records":records}}
+        r=exclusive_publication_observation(q,quotas,candidates,SHA,receipt)
+        self.assertEqual(r["observed_native_admissions"],24);self.assertEqual(r["new_pass"],0)
+        self.assertFalse(r["full_exam_enabled"])
+        for mutate in (lambda x:x.update(checkout="3"*40),lambda x:x.update(full_exam_enabled=True),
+                       lambda x:x["records"][0].update(content_hash="0"*64),
+                       lambda x:x["records"][0]["scores"].update(H=2),
+                       lambda x:x["records"][0].update(bank_role="estudio"),
+                       lambda x:x["records"].pop()):
+            bad=deepcopy(q);mutate(bad["exclusive_publication"])
+            with self.assertRaises(ValueError):exclusive_publication_observation(bad,quotas,candidates,SHA,receipt)
+        bad=deepcopy(q);bad["entries"]=[{"id":"ex0"}]
+        with self.assertRaises(ValueError):exclusive_publication_observation(bad,quotas,candidates,SHA,receipt)
+        bad=deepcopy(receipt);bad["publication"]["render"]["checkout"]="4"*40
+        with self.assertRaises(ValueError):exclusive_publication_observation(q,quotas,candidates,SHA,bad)
+
     def test_dep08_contractual_summary_preserves_targets_and_unknown_on_producer_failure(self):
         from adm_evidence import observation_summary
         def observe(repo):
