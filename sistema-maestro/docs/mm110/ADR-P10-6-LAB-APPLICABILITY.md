@@ -11,3 +11,7 @@ El registro es de aplicabilidad y trazabilidad, no un manifiesto de laboratorios
 ### P11.3 — correcciones de representaciones F51/F55
 
 Se conserva REUSE del motor integrado y se extienden dos vistas concretas, sin sustituir los oráculos. F51: los límites físicos x=0 y x=12 se muestran como puntos abiertos y no como rectángulos factibles. F55: la altura y=4 proviene del enunciado; no cambia con una propuesta incorrecta de f(-1). Cantidad y conjunto de preimágenes se muestran separados. Se añade un recorrido Chromium que verifica estímulo, marcas, mutantes de dominio/imagen/conjunto, alternativa textual y ancho 320px. La evidencia del candidato depende del CI exacto; no es firma docente ni G-LAB PASS.
+
+### P11.3 — rectas y generatrices F33/F34/F41
+
+La recta propuesta por dos cortes se prolonga hasta la frontera de la ventana; en F33/F34 ambas escalas tienen 9,1 unidades SVG por unidad matemática para que la comparación angular sea fiel. F41 distingue puntos de muestra, rango propuesto (incluyendo continuidad al infinito) y forma validada, sin entregar la curva durante construcción. La alternativa textual y el evaluador exacto se conservan. Prueba Chromium dirigida con mutantes de pertenencia, normales y rango truncado; CI pendiente. No es evidencia de G-LAB PASS ni de aprendizaje empírico.

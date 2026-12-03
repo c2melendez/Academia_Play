@@ -349,6 +349,70 @@ class CourseBrowser(unittest.TestCase):
             finally:
                 server.shutdown();thread.join(timeout=5)
 
+    def test_guided_equal_scale_lines_and_unbounded_generator(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":320,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url+"/puentes#F33")
+                    expect(page.locator("#family")).to_have_value("F33")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("6");page.locator("#submit").click()
+                    expect(page.locator("[data-equal-units=true]")).to_be_visible()
+                    for i,v in enumerate(("6","4","-2/3","2")):
+                        page.locator("#cell-"+str(i)).fill(v)
+                    line=page.locator("[data-cartesian-line=r]")
+                    expect(line).to_have_count(1)
+                    endpoints=lambda loc:loc.evaluate("e=>['x1','y1','x2','y2'].map(k=>Number(e.getAttribute(k)))")
+                    x1,y1,x2,y2=endpoints(line)
+                    self.assertAlmostEqual(2/3,(y2-y1)/(x2-x1),places=8)
+                    self.assertTrue(any(abs(x-b)<1e-7 for x in (x1,x2) for b in (116,298)))
+                    self.assertGreater(abs(x2-x1),6*9.1)
+                    page.locator("#cell-3").fill("1");page.locator("#submit").click()
+                    expect(page.locator("#cell-3")).to_have_attribute("aria-invalid","true")
+                    page.locator("#cell-3").fill("2");page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Justificación")
+                    page.locator("#family").select_option("F34")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("0");page.locator("#submit").click()
+                    for i,v in enumerate(("4","2","3/2","-3","0")):
+                        page.locator("#cell-"+str(i)).fill(v)
+                    r=endpoints(page.locator("[data-cartesian-line=r]"))
+                    s=endpoints(page.locator("[data-cartesian-line=s]"))
+                    dot=(r[2]-r[0])*(s[2]-s[0])+(r[3]-r[1])*(s[3]-s[1])
+                    self.assertAlmostEqual(0,dot,places=7)
+                    page.locator("#cell-4").fill("1");page.locator("#submit").click()
+                    expect(page.locator("#cell-4")).to_have_attribute("aria-invalid","true")
+                    page.locator("#cell-4").fill("0");page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Justificación")
+                    page.locator("#family").select_option("F41")
+                    page.locator("#start").click()
+                    page.locator("#answer").fill("3");page.locator("#submit").click()
+                    for i,v in enumerate(("3","1","0","1","3","[0,3]")):
+                        page.locator("#cell-"+str(i)).fill(v)
+                    expect(page.locator("[data-generator-ray]")).to_have_count(0)
+                    expect(page.locator("[data-generator-range-infinity]")).to_have_count(0)
+                    expect(page.locator("[data-generator-range-end=closed]")).to_have_count(2)
+                    page.locator("#submit").click()
+                    expect(page.locator("#cell-5")).to_have_attribute("aria-invalid","true")
+                    page.locator("#cell-5").fill("[0,inf)")
+                    expect(page.locator("[data-generator-range-infinity=positive]")).to_have_count(1)
+                    page.locator("#submit").click()
+                    expect(page.locator("#phase")).to_contain_text("Justificación")
+                    expect(page.locator("[data-generator-ray]")).to_have_count(2)
+                    expect(page.locator("[data-generator-range-end=closed]")).to_have_count(1)
+                    page.locator("#text-only").check()
+                    expect(page.locator(".diagram")).to_be_hidden()
+                    expect(page.locator("#reason-group")).to_be_visible()
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    print("MM110_LAB_LINES_GENERATOR F33/F34 infinite equal-scale lines; F41 sample vs unbounded range",flush=True)
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_guided_function_domain_mobile(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

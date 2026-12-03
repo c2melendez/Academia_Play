@@ -197,7 +197,30 @@ function drawAlgebra(v,host){
       for(const p of pieces(a[3]))if(p.lo===p.hi)point(p.lo,0,"",true,"#17613b");
     }
     if(f==="F40"){segment([-3,4],[1,-4]);segment([1,-4],[5,2]);point(-3,4,"A");point(1,-4,"B");point(5,2,"C");point(z[2],z[3],"M",true,"#9d3d22");txt(200,18,"Tasas: "+val(0)+" y "+val(1),13)}
-    if(f==="F41"){const xs=[-3,-1,0,1,3];xs.forEach((x,i)=>{point(x,z[i],"");if(i)segment([xs[i-1],z[i-1]],[x,z[i]])})}
+    if(f==="F41"){
+      // The construction sample is not the domain of the generator.
+      // Only after exact validation show the full shape inside the window.
+      txt(200,16,v.phase==="BUILD"?"Muestra propuesta · no limita el dominio":"Valor absoluto · ambas ramas continúan",12);
+      if(v.phase==="EXPLAIN"){
+        segment([-6,6],[0,0]);segment([0,0],[6,6]);
+        for(const x of [-6,6]){
+          const px=X(x),py=Y(6),dx=x<0?8:-8;
+          svg.append(el("path",{d:"M "+(px+dx)+" "+(py-2)+" L "+px+" "+py+" L "+(px+2)+" "+(py+8),fill:"none",stroke:"#315c99","stroke-width":2,"data-generator-ray":x<0?"left":"right"}));
+        }
+      }
+      [-3,-1,0,1,3].forEach((x,i)=>point(x,z[i],""));
+      const axis=X(0)-9;
+      for(const p of pieces(a[5])){
+        const lo=Math.max(ymin,p.lo),hi=Math.min(ymax,p.hi);
+        if(lo>hi)continue;
+        svg.append(el("line",{x1:axis,y1:Y(lo),x2:axis,y2:Y(hi),stroke:"#17613b","stroke-width":4,"data-generator-range":"proposal"}));
+        for(const [y,closed] of [[p.lo,p.lc],[p.hi,p.hc]])if(Number.isFinite(y)&&y>=ymin&&y<=ymax)svg.append(el("circle",{cx:axis,cy:Y(y),r:4,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2,"data-generator-range-end":closed?"closed":"open"}));
+        for(const [unbounded,edge,dy] of [[p.lo===-Infinity,ymin,-7],[p.hi===Infinity,ymax,7]])if(unbounded){
+          const y=Y(edge);
+          svg.append(el("path",{d:"M "+(axis-5)+" "+(y+dy)+" L "+axis+" "+y+" L "+(axis+5)+" "+(y+dy),fill:"none",stroke:"#17613b","stroke-width":2,"data-generator-range-infinity":edge===ymax?"positive":"negative"}));
+        }
+      }
+    }
     if(f==="F42"){point(-4,2,"P");point(2,-1,"Q");point(z[0],z[1],"P′",true,"#9d3d22");point(z[2],z[3],"Q′",true,"#9d3d22");}
     if(tariff){segment([0,z[0]],[3,z[2]]);segment([3,z[3]],[6,z[4]],"#9d3d22");point(0,z[0],"");point(2,z[1],"");point(3,z[2],"",false);point(3,z[3],"",true,"#9d3d22");point(6,z[4],"",true,"#9d3d22")}
     return;
@@ -218,20 +241,46 @@ function drawAlgebra(v,host){
     return;
   }
   if(v.visual==="cartesian"){
-    const f=v.family, z=a.map(num), model=f==="F35";
+    const f=v.family, z=a.map(num), model=f==="F35",rectas=f==="F33"||f==="F34";
     const xmin=model?0:-10,xmax=10,ymin=model?0:-10,ymax=model?50:10;
-    const X=x=>42+330*(x-xmin)/(xmax-xmin),Y=y=>211-182*(y-ymin)/(ymax-ymin);
+    // Geometric angle comparisons require equal physical units on both axes.
+    const left=rectas?116:42,right=rectas?298:372;
+    const X=x=>left+(right-left)*(x-xmin)/(xmax-xmin),Y=y=>211-182*(y-ymin)/(ymax-ymin);
     const finite=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
-    for(let k=xmin;k<=xmax;k+=model?2:2){line(X(k),29,X(k),211,"#c1cbd5");txt(X(k),228,String(k),10)}
-    for(let k=ymin;k<=ymax;k+=model?10:2){line(42,Y(k),372,Y(k),"#c1cbd5");txt(36,Y(k)+4,String(k),10,"end")}
-    line(X(0),29,X(0),211,"#142438",2);line(42,Y(0),372,Y(0),"#142438",2);
-    txt(385,228,model?"min":"x",11);txt(24,20,model?"L":"y",11);
+    for(let k=xmin;k<=xmax;k+=2){line(X(k),29,X(k),211,"#c1cbd5");txt(X(k),228,String(k),10)}
+    for(let k=ymin;k<=ymax;k+=model?10:2){line(left,Y(k),right,Y(k),"#c1cbd5");txt(left-6,Y(k)+4,String(k),10,"end")}
+    line(X(0),29,X(0),211,"#142438",2);line(left,Y(0),right,Y(0),"#142438",2);
+    txt(right+13,228,model?"min":"x",11);txt(left-18,20,model?"L":"y",11);
+    if(rectas)svg.setAttribute("data-equal-units","true");
+    // Clip the infinite line through the proposed intercepts to the viewport,
+    // not to the finite segment joining the intercepts.
+    function proposedLine(u,w,id,color){
+      if(!Number.isFinite(u)||!Number.isFinite(w)||u===0&&w===0)return;
+      const p=[u,0],direction=[-u,w],bounds=[[xmin,xmax],[ymin,ymax]];
+      let lo=-Infinity,hi=Infinity;
+      for(let i=0;i<2;i++){
+        if(direction[i]===0){if(p[i]<bounds[i][0]||p[i]>bounds[i][1])return;continue;}
+        const t=bounds[i].map(b=>(b-p[i])/direction[i]);
+        lo=Math.max(lo,Math.min(...t));hi=Math.min(hi,Math.max(...t));
+      }
+      if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo>=hi)return;
+      const at=t=>p.map((x,i)=>Math.max(bounds[i][0],Math.min(bounds[i][1],x+t*direction[i])));
+      const [a,b]=[at(lo),at(hi)];
+      svg.append(el("line",{x1:X(a[0]),y1:Y(a[1]),x2:X(b[0]),y2:Y(b[1]),stroke:color,"stroke-width":3,"data-cartesian-line":id}));
+    }
     const point=(x,y,label,color="#174c7c")=>{if(!finite(x,y))return;svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:color,"data-cartesian-point":label}));txt(X(x)+7,Y(y)-9,label,11,"start")};
     const segment=(p,q,color="#315c99")=>{if(finite(...p)&&finite(...q))line(X(p[0]),Y(p[1]),X(q[0]),Y(q[1]),color,3)};
     if(f==="F29"){point(z[0],z[1],"P");point(z[2],z[3],"Q","#9d3d22");segment([z[0],z[1]],[z[2],z[3]])}
     if(f==="F30"||f==="F32"){const p=f==="F30"?[-2,1]:[-1,5],q=[p[0]+z[0],p[1]+z[1]],h=[q[0],p[1]];segment(p,h);segment(h,q,"#9d3d22");segment(p,q,"#17613b");point(...p,"A");point(...q,"B")}
     if(f==="F31"){segment([-5,4],[3,-2]);point(-5,4,"A");point(3,-2,"B");point(z[0],z[1],"M","#9d3d22")}
-    if(f==="F33"||f==="F34"){segment([z[0],0],[0,z[1]]);point(z[0],0,"X");point(0,z[1],"Y");if(f==="F33")point(3,z[3],"P","#9d3d22");else{segment([z[2],0],[0,z[3]],"#9d3d22");point(z[2],0,"Xs","#9d3d22");point(0,z[3],"Ys","#9d3d22")}}
+    if(rectas){
+      txt(200,16,"Rectas por cortes propuestos · misma escala",11);
+      proposedLine(z[0],z[1],"r","#315c99");
+      if(f==="F34")proposedLine(z[2],z[3],"s","#9d3d22");
+      point(z[0],0,"X");point(0,z[1],"Y");
+      if(f==="F33")point(3,z[3],"P","#9d3d22");
+      else{point(z[2],0,"Xs","#9d3d22");point(0,z[3],"Ys","#9d3d22")}
+    }
     if(model){point(2,18,"Obs. 1");point(5,30,"Obs. 2");segment([0,z[1]],[8,z[1]+8*z[0]],"#17613b");point(8,z[2],"V(8)","#9d3d22")}
     return;
   }
