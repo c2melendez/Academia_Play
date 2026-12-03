@@ -129,6 +129,41 @@ class ImplementationAuditTests(unittest.TestCase):
             policy["links"][PACE]["blob"]=A
             self.assertIsNone(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL))
 
+    def test_refreshed_candidate_receipt_never_bypasses_stale_policy(self):
+        for member in ("LITE", "PLUS", "PLAY", "SIM"):
+            with self.subTest(member=member):
+                policy={"entry_blob":REVIEWED_ENTRIES[member],
+                        "content_compatible":False,"links":{}}
+                result=contract_review(lambda *args:self.fail("must reject stale pin before fetching"),
+                                       member,A,B,{},REVIEWED_CANONICAL,policy,{})
+                self.assertEqual(result["status"],"REVIEW_REQUIRED")
+                self.assertEqual(result["reason"],"mandatory policy pin incompatible")
+
+    def test_mixed_pin_receipts_preserve_full_entry_and_reject_stale_contract(self):
+        prefix="https://github.com/c2melendez/Academia_Play/blob/"
+        for member in ("LITE","PLUS","PLAY","SIM"):
+            with self.subTest(member=member):
+                bases=dict(REVIEWED_PIN_BASES[member], **{PACE:A})
+                self.assertNotEqual(bases[MASTER],bases[PACE])
+                old="Local authority preserved\n"+"\n".join(prefix+r+"/"+d for d,r in bases.items())
+                new="Local authority preserved\n"+"\n".join(prefix+B+"/"+d for d in bases)
+                policy={"links":{d:{"revision":B,"blob":REVIEWED_CANONICAL[d],
+                                    "same_content_as_main":True,"revision_ancestor_of_main":True} for d in bases}}
+                with patch.dict(REVIEWED_ENTRIES,{member:blob(old)["sha"]}), patch.dict(REVIEWED_PIN_BASES,{member:bases}):
+                    self.assertEqual(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL),
+                                     "VERIFIED_PIN_REFRESH")
+                    policy["links"][MASTER]["same_content_as_main"]=False
+                    self.assertIsNone(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL))
+
+    def test_integrated_pace_receipt_rejects_old_pace_even_with_exact_entry(self):
+        for member in ("LITE","PLUS","PLAY","SIM"):
+            with self.subTest(member=member):
+                canonical=dict(REVIEWED_CANONICAL, **{PACE:"db64066301cec60c86ee3c2f7491994e821357d7"})
+                policy={"entry_blob":REVIEWED_ENTRIES[member],"content_compatible":True,"links":{}}
+                result=contract_review(lambda *args:self.fail("must reject changed pace before fetching"),
+                                       member,A,B,{},canonical,policy,{})
+                self.assertEqual(result["status"],"REVIEW_REQUIRED")
+
     def test_audit_rechecks_coordinator_last_and_invalidates_dependent_reviews(self):
         import implementation_audit as audit_module
         for changed in ("AP","LITE",None):
