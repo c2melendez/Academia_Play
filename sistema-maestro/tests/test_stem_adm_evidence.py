@@ -726,3 +726,72 @@ class IndependentPublicationHistoryTests(unittest.TestCase):
         self.assertEqual(states[SIM]["status"],"UNKNOWN")
         self.assertEqual(states[SIM]["distinct_windows"],0)
         self.assertEqual(states[PLAY]["status"],"MEASURE")
+
+
+class NativePublicationIsolationTests(unittest.TestCase):
+    sim_macro_fixture=AdmEvidenceTest.sim_macro_fixture
+
+    def native_fixture(self):
+        data=self.sim_macro_fixture()
+        q=data["phuma-certification-continuity.json"]
+        rubric={k:{"status":"ASSESSED_SUFFICIENT","score":3,"reason":"fixture reviewed","evidence":[{"source":"fixture"}]} for k in "ABCDEFGH"}
+        rubric["B"]["oracle_status"]="VERIFIED"
+        q["published_native_admissions"]={"authority":"NATIVE_PUBLISHED_SEMANTIC_ADMISSION",
+            "inventory":3,"activated":1,"semantic_pass":1,"records":[{"id":"native-fixture",
+                "content_hash":"f"*64,"reviewed_content_hash":"e"*64,"criteria_revision":"7.10",
+                "criteria":rubric,"oracle_status":"VERIFIED","semantic_status":"PASS_SEMANTIC",
+                "teacher_status":"PENDING","empirical_status":"NOT_RUN",
+                "publication":{"checkout":"2"*40,"run":12,"job":23,"deploy":"dep-fixture"}}]}
+        q["macro"].update(active_inventory=3,published_semantic_pass=1,published_pending_admission=0)
+        data["adm-r146-live-projection.json"]={"authority":"REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS",
+            "source_inventory":2,"live_inventory":3,"new_pass":0,
+            "ids":[{"id":"native-fixture","reviewed_content_hash":"e"*64,"live_content_hash":"f"*64}]}
+        return data
+
+    def test_missing_native_projection_preserves_only_legacy_diagnostic(self):
+        data=self.native_fixture()
+        del data["adm-r146-live-projection.json"]
+        with self.assertRaises(ValueError):project(SIM,SHA,data,{})
+        row=project(SIM,SHA,data,{},isolate_native=True)
+        m=row["macro"]
+        self.assertEqual(row["denominator"],2)
+        self.assertEqual(row["accepted_ids"],[])
+        self.assertEqual(m["legacy_inventory_observed"],2)
+        self.assertEqual(m["legacy_semantic_pass_observed"],0)
+        self.assertEqual(m["native_publication_status"]["status"],"UNKNOWN")
+        for key in ("inventory_observed","certified_in_observed_inventory","review_in_observed_inventory"):
+            self.assertIsNone(m[key])
+        self.assertNotIn("native_published",m)
+
+    def test_valid_native_receipt_unchanged_in_advisory_mode(self):
+        data=self.native_fixture()
+        strict=project(SIM,SHA,data,{})
+        advisory=project(SIM,SHA,data,{},isolate_native=True)
+        self.assertEqual(strict,advisory)
+        self.assertEqual(advisory["macro"]["certified_in_observed_inventory"],1)
+        self.assertEqual(advisory["macro"]["native_publication_status"]["status"],"RECONCILED")
+        self.assertEqual(advisory["accepted_ids"],[])
+
+    def test_advisory_never_accepts_invalid_oracle_or_hash(self):
+        for field,value in (("oracle_status","INCONCLUSIVE"),("content_hash","0"*64)):
+            data=self.native_fixture()
+            data["phuma-certification-continuity.json"]["published_native_admissions"]["records"][0][field]=value
+            row=project(SIM,SHA,data,{},isolate_native=True)
+            self.assertIsNone(row["macro"]["certified_in_observed_inventory"])
+            self.assertNotIn("native_published",row["macro"])
+            self.assertEqual(row["macro"]["native_publication_status"]["status"],"UNKNOWN")
+
+    def test_legacy_identity_drift_still_fails_closed(self):
+        data=self.native_fixture()
+        data["phuma-pair-baseline.json"]["checkout"]="2"*40
+        with self.assertRaises(ValueError):project(SIM,SHA,data,{},isolate_native=True)
+
+    def test_source_unavailable_does_not_count_native_admissions_or_union(self):
+        from adm_evidence import contractual_macro
+        data=self.native_fixture()
+        row=project(SIM,SHA,data,{},isolate_native=True,native_source_error="HTTP 403: FORBIDDEN_UNCLASSIFIED")
+        r=contractual_macro({SIM:row},{},{},"2026-12-03T07:00:00Z")
+        self.assertIsNone(r["roles"]["estudio"]["historical_native_admissions_unallocated"])
+        self.assertEqual(r["roles"]["estudio"]["native_publication_status"]["reason"],"HTTP 403: FORBIDDEN_UNCLASSIFIED")
+        self.assertIsNone(r["combined_certified"])
+        self.assertFalse(r["exclusive_identity_verified"])
