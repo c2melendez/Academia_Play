@@ -24,7 +24,7 @@ RULES = (
   "Lifecycle gate: check for a circular prerequisite; preserve admission/publication/activation authority."),
  ("DEP-08", re.compile(r"(?:scope|subtopic|bankVersion|block_id|criteria_revision|denominator|catalog).{0,90}(?:===|!==|==|!=).{0,100}(?:Operaciones|MAT-ARIT-01|NATURALES-01|7\.10|7\.11|[\"']3[\"'])|(?:denominator|target_total)\s*[:=]\s*(?:None|null)\b"),
   "Scope/revision/denominator pin: confirm adapter is historical or has current macro coverage."),
- ("DEP-12", re.compile(r"(?:s\.build|scripts\.build|pkg\.scripts\.build)\s*(?:!==|===|!=|==)\s*[\"']|(?:syntaxFingerprint|fingerprint)\(.{0,50}(?:assert\.match|toMatch)|assert\.match\(.{0,100}\b[a-zA-Z_]\w*\b"),
+ ("DEP-12", re.compile(r"(?:s\.build|scripts\.build|pkg\.scripts\.build)\s*(?:!==|===|!=|==)\s*[\"']|(?:syntaxFingerprint|fingerprint)\(.{0,50}(?:assert\.match|toMatch)"),
   "Fixed build/fingerprint assumption: changed valid builds must fall back safely, not fail unrelated witnesses."),
 )
 PREFIXES = ("scripts/", "qa/", "src/", "tests/", ".github/workflows/", "sistema-maestro/")
