@@ -28,6 +28,10 @@ HEX=re.compile(r"[0-9a-f]{64}")
 MAX_BYTES=24*1024*1024
 PROPORTIONS_RECEIPT_PATH="qa/certification/evidence/ADM-R183-proportions-AGH-observed.json"
 PROPORTIONS_RECEIPT_BLOB="9825a203b5a63031e8af2465a412bef1caf32c6e"
+ADM_CONTRACT_PATH="qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json"
+ADM_CONTRACT_SHA256="e6b1e22a5329cd21c1c2bdf74db6ed9bbbb68ab7682fb51b0ed6f874d7db3d3e"
+ADM_TARGETS={"play":40500,"estudio":13500,"simulacro":1800,"repaso":90}
+ADM_LEVELS=("basico","intermedio","avanzado")
 
 def need(ok,message):
     if not ok: raise ValueError(message)
@@ -189,6 +193,100 @@ def play_macro(queue,accepted,checkout=None):
                          | {"cells":[{k:c[k] for k in ("mode","level","target","technical_records","selected","confirmed_minimum","status")} for c in s["cells"]]}
                          for s in raw["subtopics"]],
             "reason":"Observation only; C09, teacher, empirical and publication closure separate."}
+
+
+def adm_contract_source(checkout,get):
+    need(isinstance(checkout,str) and SHA.fullmatch(checkout),"invalid ADM contract checkout")
+    meta=get(SIM,"contents/"+ADM_CONTRACT_PATH+"?"+urlencode({"ref":checkout}))
+    need(meta.get("encoding")=="base64","missing ADM contract bytes")
+    raw=base64.b64decode("".join(meta["content"].split()),validate=True)
+    need(hashlib.sha256(raw).hexdigest()==ADM_CONTRACT_SHA256,"ADM contract SHA256 mismatch")
+    return json.loads(raw)
+
+
+def adm_contract_strata(contract):
+    """Read canonical quotas, never synthesize a production quota table."""
+    fixed={"contract_id":"ADM-SIM-EXAM-001","version":"1.0","bank_role":"simulacro",
+           "subtopic_count":90,"per_level":600,"total":1800,"study_total":13500,
+           "play_total":40500,"combined_unique_target":55800,"forms_per_level":5,
+           "questions_per_form":120,"duration_minutes":170,"alternatives":4,"correct_answers":1}
+    need(all(contract.get(k)==v and type(contract.get(k)) is type(v) for k,v in fixed.items())
+         and contract.get("levels")==list(ADM_LEVELS) and
+         set(contract.get("excluded_roles",[]))=={"play","estudio","repaso"},
+         "ADM contract dimensions mismatch")
+    expected={"matematicas":(22,30),"espanol":(21,30),"naturales":(19,20),
+              "sociales":(20,20),"blandas":(8,20)}
+    scopes={};seen=set()
+    for area in contract["areas"]:
+        aid=area["id"]
+        need(aid in expected and aid not in seen,"unknown or repeated contract area")
+        seen.add(aid);count,per_form=expected[aid]
+        need(len(area["subtopics"])==count and area["per_form"]==per_form and
+             area["per_level"]==5*per_form and area["total"]==15*per_form,
+             "ADM area totals mismatch")
+        witness=[0]*5;total=0
+        for sub in area["subtopics"]:
+            key=(aid,sub["topic"],sub["subtopic"]);quota=sub["per_level"];forms=sub["reference_forms"]
+            need(key not in scopes and all(isinstance(k,str) and k.strip() for k in key)
+                 and type(quota) is int and quota>0 and sub["total"]==3*quota and
+                 isinstance(forms,list) and len(forms)==5 and all(type(x) is int and x>=0 for x in forms)
+                 and sum(forms)==quota,"ADM stratum or witness mismatch")
+            scopes[key]=quota;total+=quota
+            witness=[a+b for a,b in zip(witness,forms)]
+        need(total==5*per_form and witness==[per_form]*5,"ADM witness area sum mismatch")
+    need(seen==set(expected) and len(scopes)==90 and sum(scopes.values())==600,"ADM catalog mismatch")
+    return {scope+(level,):quota for scope,quota in scopes.items() for level in ADM_LEVELS}
+
+
+def adm_contract_observation(contract,queue):
+    """Separate contractual roles from shared legacy evidence. No new admissions."""
+    quotas=adm_contract_strata(contract)
+    result={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","contract":"ADM-SIM-EXAM-001@1.0",
+            "contract_sha256":ADM_CONTRACT_SHA256,"strata":len(quotas),
+            "targets":dict(ADM_TARGETS),"combined_target":55800,
+            "estudio":{"target":13500,"certified":None,"confirmed_minimum":None},
+            "simulacro":{"target":1800,"certified":None,"confirmed_minimum":None,
+                         "forms_per_level":5,"questions_per_form":120,"duration_minutes":170,
+                         "published_forms_verified":False},
+            "combined_certified":None,"combined_percentage":None,"exclusive_identity_verified":False,
+            "legacy_admissions_not_counted":queue.get("macro",{}).get("published_semantic_pass"),
+            "limitations":"Shared historical publication is not an exclusive contractual bank. No transfer of PASS."}
+    candidate=queue.get("exclusive_exam")
+    if candidate is None:return result
+    need(candidate.get("authority")=="NATIVE_EXCLUSIVE_DOSSIERS_NO_PASS" and
+         candidate.get("repository")==SIM and candidate.get("new_pass")==0 and
+         candidate.get("activation_authorized") is False,"unsupported exclusive exam evidence")
+    rows=unique(candidate["records"])
+    need(candidate.get("inventory")==candidate.get("review")==len(rows),"exclusive review inventory mismatch")
+    counts={};seen=set()
+    for i,row in rows.items():
+        scope=row["scope"];key=tuple(scope.get(k) for k in ("area","topic","subtopic","level"))
+        need(key in quotas and row.get("bank_role")=="simulacro" and
+             row.get("semantic_status")=="REVIEW" and HEX.fullmatch(row.get("content_hash","")),
+             "invalid exclusive candidate identity or status")
+        c=row["criteria"]
+        need(set(c)==set("ABCDEFGH") and c["B"].get("oracle_status")=="VERIFIED"
+             and all(c[k].get("status")=="ASSESSED_SUFFICIENT" and type(c[k].get("score")) is int
+                     and 3<=c[k]["score"]<=4 for k in "ABCDEFG")
+             and c["H"].get("status")=="PARTIAL" and row.get("pending")==["H"],
+             "exclusive candidate criteria mismatch")
+        counts[key]=counts.get(key,0)+1
+    need(candidate.get("verified_B")==candidate.get("criteria_A_G")==candidate.get("partial_H")==len(rows),
+         "exclusive candidate aggregate mismatch")
+    for d in candidate["distributions"]:
+        level=d["level"];forms=d["forms"]
+        need(level in ADM_LEVELS and isinstance(forms,list) and len(forms)==5,"invalid candidate reservations")
+        ids=[i for form in forms for i in form]
+        need(len(ids)==len(set(ids))==d["distinct"] and not seen.intersection(ids)
+             and all(i in rows and rows[i]["scope"]["level"]==level for i in ids),"candidate reservation mismatch")
+        seen.update(ids)
+    need(seen==set(rows),"unreserved exclusive candidate")
+    need(all(n<=quotas[key] for key,n in counts.items()),"candidate stratum over contract")
+    result["simulacro"]["candidate_review"]={"inventory":len(rows),"verified_B":len(rows),"partial_H":len(rows),
+        "reserved_candidate_positions":len(seen),"scope":"CANDIDATE_ONLY_NOT_COMPLETE_FORMS",
+        "strata":[dict(zip(("area","topic","subtopic","level"),k))|{"target":quotas[k],"review":n}
+                  for k,n in sorted(counts.items())]}
+    return result
 
 
 def proportions_source(repo,checkout,get):
@@ -490,6 +588,14 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during observation")
     row=project(repo,sha,merged,{"run_id":run_id,"attempt":attempt,"job_id":job["id"],"artifacts":artifacts,"event":"push"})
     row["ci_profile"]=ci_step_profile(job,sha,run_id)
+    if repo==SIM and "exclusive_exam" in merged["phuma-certification-continuity.json"]:
+        try:
+            row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),
+                       merged["phuma-certification-continuity.json"])
+        except (ValueError,KeyError,TypeError,AttributeError) as exc:
+            row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc),
+                "targets":dict(ADM_TARGETS),"combined_target":55800}
+        need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during contract observation")
     return row
 
 def screen(a,b):
@@ -509,7 +615,8 @@ def capture(observe=observe_member):
     def observe_timed(repo):
         start=monotonic()
         return dict(observe(repo)), round(monotonic()-start, 6)
-    members={};errors={};ci_profiles={};observation_seconds={}
+    members={};errors={};ci_profiles={};observation_seconds={};contractual={}
+    
     with ThreadPoolExecutor(max_workers=2) as executor:
         futures={repo:executor.submit(observe_timed,repo) for repo in (PLAY,SIM)}
         for repo in (PLAY,SIM):
@@ -518,11 +625,14 @@ def capture(observe=observe_member):
                 observation_seconds[repo]=seconds
                 # Timing remains outside immutable ledger projections and cannot change pace history.
                 if "ci_profile" in row: ci_profiles[repo]=row.pop("ci_profile")
+                if "contractual_adm" in row:contractual[repo]=row.pop("contractual_adm")
                 members[repo]=row
             except Exception as exc:
                 errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
     if len(members)==2 and any(members[r]["repository"]!=r for r in members): raise ValueError("member identity mismatch")
     return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,"observation_seconds":observation_seconds,
+            "contractual_adm":{"targets":dict(ADM_TARGETS),"combined_target":55800,"combined_certified":None,
+                               "exclusive_identity_verified":False,"member_observations":contractual},
             "pair_screen":screen(members[PLAY],members[SIM]) if len(members)==2 else None}
 
 def checked_projection(repo,row):
