@@ -63,6 +63,15 @@ def summarize(data):
     reports, latest = [], {}
     for (line, scope, repo, criterion), rows in sorted(groups.items()):
         rows.sort(key=lambda w: w["_start"])
+        # Fixed cohort identity must remain consistent across observation gaps.
+        cohort_members = {}
+        for row in rows:
+            digest = row["cohort_sha256"]
+            denominator, members = cohort_members.setdefault(
+                digest, (row["denominator"], set()))
+            require(denominator == row["denominator"], "contradictory fixed cohort denominator")
+            members.update(row["_before"] | row["_after"])
+            require(len(members) <= denominator, "observed IDs exceed fixed cohort across windows")
         for a, b in zip(rows, rows[1:]):
             require(a["_end"] <= b["_start"], "overlapping windows")
             if (a["cohort_sha256"], a["denominator"]) == (b["cohort_sha256"], b["denominator"]) and a["_end"] == b["_start"]:
