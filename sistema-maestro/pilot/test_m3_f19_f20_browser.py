@@ -30,6 +30,8 @@ class RadicalAbsoluteBrowser(unittest.TestCase):
                         page.locator("#step").fill(p);page.locator("#solution").fill(q)
                         page.get_by_label(ALL_INDEX[a["id"]]["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_be_focused()
+                        print("MM110_FOCUS_RETURN "+f.upper(),flush=True)
                         if f=="f19":
                             expect(page.locator("#radical-panel")).to_be_visible()
                             page.locator("#radical-neg").click();page.locator("#radical-pos").click()
@@ -111,6 +113,7 @@ class RadicalAbsoluteBrowser(unittest.TestCase):
                         self.assertEqual([],r["violations"])
                         if f=="f20":self.assertNotIn("color-contrast",[x["id"] for x in r["incomplete"]])
                         page.locator("#next").click()
+                        expect(page.locator("#status")).to_be_focused()
                         expect(page.locator("#status")).to_contain_text("0 de 5")
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)

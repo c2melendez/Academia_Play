@@ -41,6 +41,8 @@ class BrowserF12F13(unittest.TestCase):
                             if f=="F13":page.locator("#denominator").fill(q)
                             page.get_by_label(ALL_INDEX[a["id"]]["choices"][key],exact=True).check()
                             page.locator("#answer button").click()
+                            expect(page.locator("#feedback")).to_be_focused()
+                            print("MM110_FOCUS_RETURN "+f,flush=True)
                             expect(page.locator("#status")).to_contain_text(str(n)+" de 5")
                             if n==2:
                                 if f=="F12":

@@ -39,6 +39,8 @@ class BrowserF10F11(unittest.TestCase):
                             if lcd:page.locator("#lcd").fill(lcd)
                             page.get_by_label(ALL_INDEX[a["id"]]["choices"][key],exact=True).check()
                             page.locator("#answer button").click()
+                            expect(page.locator("#feedback")).to_be_focused()
+                            print("MM110_FOCUS_RETURN "+family,flush=True)
                             expect(page.locator("#status")).to_contain_text(str(n)+" de 5")
                             if n==2:
                                 if family=="F10":

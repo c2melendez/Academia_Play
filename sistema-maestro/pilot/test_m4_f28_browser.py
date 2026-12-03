@@ -82,6 +82,8 @@ class ContextBrowser(unittest.TestCase):
                     page.locator("#solution").fill(q)
                     page.locator("input[name=reason]").nth(k).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_be_focused()
+                    print("MM110_FOCUS_RETURN "+"F28",flush=True)
                     expect(page.locator("#feedback")).to_contain_text("Correcto")
                     page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                     r=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")

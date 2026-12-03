@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "f56f9111ccda8e35246f38a8212c5c8237d688c7",
+  "repo_head_sha": "0259841a683422a5c15d71951989b245113bda86",
   "last_observed_at": "2026-12-03T05:09:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -134,7 +134,8 @@
     "P14.0 candidate: existing closure inventory derives review navigation for all 67 objectives, linking design references, recorded source pages, route/oracle, diagnostics, support, 147 scenarios and registered role IDs without keys or learner data. Independent JS cross-source join on 14dbb7a: 67/67, 1279 registered, 274 probes, 255 links, 147 scenarios, zero mismatches on tested identities/pages. Added native positive and 8 negative contract cases, CLI --review-packet. P13.7 contract/browser still pending at observation, PG success. No authority promotion, no new ledger or curricular units.",
     "P14.1 candidate: source reassessment newly opens UNAH-VS III PAC 2026 third-party programming and institutional IE identity page; exact locators, contradictory uploader metadata and incomplete institutional provenance recorded in existing scope dossier. C5 questions remain REVIEW_REQUIRED/UNKNOWN. F34 original verbal contextual crossing t-3 derives two lines and unique rational point; existing exact Cartesian intersection oracle and approved F34 scope, no general systems expansion. Prior T variants retained for recovery, independent exact fractions and negative route tests, macro/semantic screens extended; candidate CI pending. No new accepted objectives, no gate or publication promotion.",
     "P14.2 candidate: M5–M9 shared family templates (39 families) explicitly manage keyboard focus on feedback, retry fields, error, exam recorded/review and return to options; associate response fields with prompt and feedback; hide editable learner construction after exam recording including reload. Existing all-family browser loops extended to assert focused feedback, Tab to next, Enter, focused status. Automated CI required; manual assistive-technology review still open. No scoring, curriculum or persistence change.",
-    "P14.3 candidate: M0–M4 shared pilot templates restore focus after evaluation and errors, resumed recorded exam feedback, M3/M4 return to options; M1 formative and reserved feedback, M2 stage transitions retained. Representative browser tests extended for F01–F08/F14/F22 and missing F33 assertion. Remaining F09–F13/F15–F21/F23–F28 exact markers still needed. No scoring or persistence change. Exact CI and marker reconciliation required; manual assistive review remains open."
+    "P14.3 candidate: M0–M4 shared pilot templates restore focus after evaluation and errors, resumed recorded exam feedback, M3/M4 return to options; M1 formative and reserved feedback, M2 stage transitions retained. Representative browser tests extended for F01–F08/F14/F22 and missing F33 assertion. Remaining F09–F13/F15–F21/F23–F28 exact markers still needed. No scoring or persistence change. Exact CI and marker reconciliation required; manual assistive review remains open.",
+    "P14.3 follow-up candidate: add per-family focus observation assertions to existing browser suites for F09–F13/F15–F21/F23–F28. Combined with first P14.3 commit and P14.2 tests, all 67 family identifiers targeted for observation on exact new checkout; no inferred PASS or manual certification."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -375,7 +376,7 @@
     "P14.1 exact 8a42f7d contract job 144677158127 911 OK incl F34 independent and route recovery, source authority test, reviewer navigation 1280 variants; browser 144677158333 238 OK; PG 144677158177 5 OK. Observations job 144682246205 pending at initial check; not claiming entire contract workflow completion.",
     "P14.2 exact f56f911 push 47227028209/47227028189/47227028570 all SUCCESS: contracts 144683924549 911 OK, browser 144683925316 238 OK, PG 144683925224 5 OK; 38 distinct focus return markers F29-F67 except F33 (special branch lacked assertion)."
   ],
-  "next_action": "Verify exact P14.3 CI and focus observations; repair regressions; extend markers F09–F13/F15–F21/F23–F28, then review cumulative exam focus and transfer sufficiency. No acceptance promotion.",
+  "next_action": "Verify exact latest P14.3 CI, reconcile distinct F01–F67 focus markers, repair regressions; audit cumulative exam focus and transfer sufficiency. Keep official scope and manual/academic/empirical acceptance open.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
