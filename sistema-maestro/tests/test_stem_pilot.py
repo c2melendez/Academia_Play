@@ -248,3 +248,46 @@ class LiteHistoricalPilotTests(unittest.TestCase):
         self.assertEqual(observe(lambda repo,path:{"object":{"sha":"b"*40}} if path.startswith("git/ref/") else get(repo,path))["status"],"UNKNOWN")
         run["run_attempt"]=2
         self.assertEqual(observe()["status"],"UNKNOWN")
+
+
+class AdmIndividualReceiptTests(unittest.TestCase):
+    def rows(self,member):
+        from pilot import ADM_ID_CHECKS
+        data=json.loads(PILOT.read_text(encoding="utf-8"))
+        return [dict(schema=1,id=c["id"],content_hash=c["content_hash"],
+                     stimulus_sha256=hashlib.sha256(c["stimulus"].encode()).hexdigest(),
+                     oracle=member+"_BIGINT_RATIONAL_V1",checks=list(ADM_ID_CHECKS[member]),
+                     certification_transfer=False) for c in data["cases"]]
+
+    def log(self,rows,member):
+        return "\n".join(("2026-12-03T09:00:00.000Z # " if member=="SIM" else "")+
+                         "STEM_PILOT_ID "+json.dumps(row) for row in rows)
+
+    def test_exact_individual_records_and_distinct_bank_authority(self):
+        from pilot import inspect_adm_id_receipts
+        for member in ("PLAY","SIM"):
+            rows=self.rows(member)
+            result=inspect_adm_id_receipts(self.log(rows[::-1],member),member)
+            self.assertEqual(result["status"],"INDIVIDUAL_RECEIPTS_VERIFIED")
+            self.assertEqual(len(result["records"]),3)
+            self.assertFalse(result["reuse_authorized"])
+            self.assertEqual(result["content_hash_semantics"],"NATIVE_BANK_IDENTITY" if member=="PLAY" else "HISTORICAL_FIXTURE_IDENTITY_NOT_NATIVE_BANK")
+            self.assertTrue(all("expected" not in r and "stimulus" not in r for r in result["records"]))
+
+    def test_reject_missing_duplicate_foreign_hash_or_claim(self):
+        from pilot import inspect_adm_id_receipts
+        for member in ("PLAY","SIM"):
+            rows=self.rows(member)
+            bad=[rows[:-1],rows+[rows[0]]]
+            for field,value in (("id","foreign"),("content_hash","0"*64),("stimulus_sha256","0"*64),
+                                ("oracle","wrong"),("checks",[]),("certification_transfer",True),("schema",True),("answer","x")):
+                bad.append([rows[0]|{field:value},*rows[1:]])
+            for candidate in bad:
+                with self.subTest(member=member,rows=candidate),self.assertRaises(ValueError):
+                    inspect_adm_id_receipts(self.log(candidate,member),member)
+
+    def test_duplicate_json_fields_and_malformed_receipt_rejected(self):
+        from pilot import inspect_adm_id_receipts
+        log=self.log(self.rows("PLAY"),"PLAY")
+        for bad in (log.replace('"schema": 1','"schema": 1, "schema": 1',1),log+"\nSTEM_PILOT_ID not-json"):
+            with self.assertRaises(ValueError):inspect_adm_id_receipts(bad,"PLAY")
