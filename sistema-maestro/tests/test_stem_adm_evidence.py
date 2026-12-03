@@ -670,3 +670,59 @@ class ProviderFailureClassificationTests(unittest.TestCase):
             with self.subTest(code=code,headers=headers):
                 exc=HTTPError("https://api.github.com",code,"sensitive message not emitted",headers,None)
                 self.assertEqual(provider_error_reason(exc),expected)
+
+
+class IndependentPublicationHistoryTests(unittest.TestCase):
+    calendar_capture=AdmEvidenceTest.calendar_capture
+
+    def test_other_member_diagnostic_addition_does_not_erase_distinct_window(self):
+        from adm_evidence import publication_history
+        a,b=[self.calendar_capture(h) for h in (0,1)]
+        b["members"][PLAY]["checkout"]="2"*40
+        b["members"][PLAY]["provenance"]["run_id"]=11
+        b["members"][SIM]["macro"]["new_diagnostic"]="not a ledger change"
+        rows,states=publication_history([a,b])
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["repository"],PLAY)
+        self.assertEqual(states[SIM]["status"],"MEASURE")
+        self.assertIsNone(states[SIM]["current_net"])
+
+    def test_missing_member_reports_unknown_not_zero_and_does_not_bridge(self):
+        from adm_evidence import publication_history
+        a,b,c,d=[self.calendar_capture(h) for h in range(4)]
+        for index,snapshot in enumerate((b,c,d),2):
+            snapshot["members"][PLAY]["checkout"]=str(index)*40
+            snapshot["members"][PLAY]["provenance"]["run_id"]=10+index
+        del b["members"][SIM]
+        b["errors"][SIM]={"status":"UNKNOWN"}
+        del d["members"][SIM]
+        d["errors"][SIM]={"status":"UNKNOWN"}
+        rows,states=publication_history([a,b,c,d])
+        self.assertEqual(len(rows),3)
+        self.assertEqual(states[SIM]["status"],"UNKNOWN")
+        self.assertEqual(states[SIM]["history_boundary"],"MISSING_MEMBER")
+        self.assertIsNone(states[SIM]["current_checkout"])
+        self.assertEqual(states[SIM]["last_observed_checkout"],SHA)
+        self.assertIsNone(states[SIM]["current_net"])
+        self.assertFalse(states[SIM]["native_admissions_included"])
+
+    def test_contradictory_same_checkout_isolated_to_its_producer(self):
+        from adm_evidence import publication_history
+        a,b=[self.calendar_capture(h) for h in (0,1)]
+        b["members"][PLAY]["checkout"]="2"*40
+        b["members"][PLAY]["provenance"]["run_id"]=11
+        b["members"][SIM]["accepted_ids"]=["s0"]
+        rows,states=publication_history([a,b])
+        self.assertEqual([r["repository"] for r in rows],[PLAY])
+        self.assertEqual(states[SIM]["status"],"UNKNOWN")
+        self.assertEqual(states[SIM]["history_boundary"],"CONTRADICTORY_MEMBER_HISTORY")
+
+    def test_reused_run_across_checkouts_is_not_a_productivity_window(self):
+        from adm_evidence import publication_history
+        a,b=[self.calendar_capture(h) for h in (0,1)]
+        b["members"][SIM]["checkout"]="2"*40
+        rows,states=publication_history([a,b])
+        self.assertFalse(rows)
+        self.assertEqual(states[SIM]["status"],"UNKNOWN")
+        self.assertEqual(states[SIM]["distinct_windows"],0)
+        self.assertEqual(states[PLAY]["status"],"MEASURE")
