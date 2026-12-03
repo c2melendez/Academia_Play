@@ -129,3 +129,63 @@ class StemPilotTests(unittest.TestCase):
         data["scope"]="all-rational-expressions"
         with self.assertRaisesRegex(ValueError,"pilot scope"):
             validate(data)
+
+
+class NativeSimPilotTests(unittest.TestCase):
+    def fixture(self):
+        from pilot import SIM_TAP_NAMES
+        sha="a"*40
+        lines=["[command]/usr/bin/git log -1 --format=%H",sha,"> node --test tests/*.test.js"]
+        for i,n in enumerate(SIM_TAP_NAMES,196):
+            lines.extend(["# Subtest: "+n,f"ok {i} - {n}"])
+        lines.extend(["# tests 198","# pass 198","# fail 0","# skipped 0","# todo 0"])
+        return sha,"\n".join(lines)
+
+    def test_reviewed_tap_blocks_and_totals(self):
+        from pilot import inspect_sim_pilot_log
+        sha,log=self.fixture()
+        row=inspect_sim_pilot_log(log,sha)
+        self.assertEqual(row["tap_ordinals"],[196,197,198])
+        self.assertEqual(len(row["reviewed_frozen_ids"]),3)
+        self.assertEqual(row["synthetic_negative_witnesses"],8)
+
+    def test_missing_duplicate_skipped_failed_or_other_checkout_rejected(self):
+        from pilot import inspect_sim_pilot_log,SIM_TAP_NAMES
+        sha,log=self.fixture()
+        for bad in (log.replace(sha,"b"*40),log.replace("ok 196","not ok 196"),
+                    log.replace("ok 196 - "+SIM_TAP_NAMES[0],"ok 196 - "+SIM_TAP_NAMES[0]+" # SKIP"),
+                    log.replace("# skipped 0","# skipped 1"),log.replace("# pass 198","# pass 197"),
+                    log.replace("# Subtest: "+SIM_TAP_NAMES[1],"# missing"),
+                    log+"\n# pass 198",log.replace("> node --test tests/*.test.js","> echo tests")):
+            with self.subTest(log=bad),self.assertRaises(ValueError):
+                inspect_sim_pilot_log(bad,sha)
+
+    def test_provider_identity_and_pending_fail_closed(self):
+        from pilot import observe_sim_pilot,SIM_PILOT_TEST,SIM_PILOT_TEST_BLOB,SIM_PILOT_WORKFLOW,SIM_PILOT_WORKFLOW_BLOB,PILOT_BLOB
+        from adm_evidence import SIM,WORKFLOWS
+        sha,log=self.fixture()
+        tree={"qa/stem/arithmetic-pilot.json":PILOT_BLOB,SIM_PILOT_TEST:SIM_PILOT_TEST_BLOB,SIM_PILOT_WORKFLOW:SIM_PILOT_WORKFLOW_BLOB}
+        lineage={"status":"HISTORICAL_LINEAGE_VERIFIED"};copy_status={"status":"IDENTICAL_BYTES"}
+        row={"id":42,"path":SIM_PILOT_WORKFLOW,"event":"push","status":"completed","run_attempt":1}
+        run=row|{"workflow_id":WORKFLOWS[SIM],"repository":{"full_name":SIM},"head_sha":sha,"head_branch":"main","conclusion":"success"}
+        job={"id":43,"name":"validate","status":"completed","conclusion":"success","steps":[
+            {"name":x,"conclusion":"success"} for x in ("Run actions/checkout@v4","Exercise fail-closed M0 QA runner")]}
+        def get(repo,path):
+            self.assertEqual(repo,SIM)
+            if path=="actions/runs/42":return run
+            if path.startswith("actions/runs/42/attempts/1/jobs"):return {"total_count":1,"jobs":[job]}
+            if path=="git/ref/heads/main":return {"object":{"sha":sha}}
+            self.fail(path)
+        def observe(rows,source=tree,reader=get):
+            return observe_sim_pilot(sha,"main",source,rows,lineage,copy_status,reader,lambda *args:log.encode())
+        valid=observe([row])
+        self.assertEqual(valid["status"],"NATIVE_PILOT_EXECUTION_VERIFIED")
+        self.assertFalse(valid["closure_authorized"])
+        self.assertFalse(valid["certification_transfer"])
+        self.assertEqual(observe([row|{"status":"in_progress"}])["status"],"CURRENT_RUN_PENDING")
+        self.assertEqual(observe([row|{"event":"pull_request"}])["status"],"NO_EXACT_HEAD_RUN")
+        self.assertEqual(observe([row],tree|{SIM_PILOT_TEST:"b"*40})["status"],"UNKNOWN")
+        run["run_attempt"]=2
+        self.assertEqual(observe([row])["status"],"UNKNOWN")
+        run["run_attempt"]=1
+        self.assertEqual(observe([row],reader=lambda repo,path:{"object":{"sha":"b"*40}} if path.startswith("git/ref") else get(repo,path))["status"],"UNKNOWN")
