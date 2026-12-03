@@ -189,3 +189,62 @@ class NativeSimPilotTests(unittest.TestCase):
         self.assertEqual(observe([row])["status"],"UNKNOWN")
         run["run_attempt"]=1
         self.assertEqual(observe([row],reader=lambda repo,path:{"object":{"sha":"b"*40}} if path.startswith("git/ref") else get(repo,path))["status"],"UNKNOWN")
+
+
+class LiteHistoricalPilotTests(unittest.TestCase):
+    def log(self):
+        from pilot import LITE_HISTORY
+        sha=LITE_HISTORY["checkout"]
+        return "\n".join(["[command]/usr/bin/git log -1 --format=%H",sha,
+            "STEM frontend phase=test checkout="+sha+" node=v22 npm=10",
+            "Lockfile SHA256: "+"a"*64+"  package-lock.json",
+            "✓ tests/stemRationalPilot.test.ts (6 tests) 51ms",
+            "Tests 3346 passed | 10 expected fail | 34 todo (3390)"])
+
+    def test_lite_log_uses_actual_merge_checkout_and_exact_file(self):
+        from pilot import inspect_lite_pilot_log,LITE_HISTORY
+        log=self.log()
+        r=inspect_lite_pilot_log(log,LITE_HISTORY["checkout"])
+        self.assertEqual(r["file_tests"],6)
+        for bad in (log.replace("6 tests","5 tests"),log.replace(LITE_HISTORY["checkout"],LITE_HISTORY["pr_head"]),
+                    log.replace("Lockfile SHA256:","missing"),log.replace("✓","×")):
+            with self.subTest(log=bad),self.assertRaises(ValueError):
+                inspect_lite_pilot_log(bad,LITE_HISTORY["checkout"])
+
+    def test_blob_comparison_catches_added_deleted_and_changed_outside_reviewed_scope(self):
+        from pilot import pilot_blob_comparison,LITE_REVIEWED_FILES
+        old=LITE_REVIEWED_FILES|{"deleted":"a"*40,"changed":"b"*40}
+        new=LITE_REVIEWED_FILES|{"added":"c"*40,"changed":"d"*40}
+        r=pilot_blob_comparison(old,new,LITE_REVIEWED_FILES)
+        self.assertEqual(r["changed_paths"],["added","changed","deleted"])
+        self.assertEqual(r["reviewed_changed_paths"],[])
+        self.assertFalse(r["reuse_authorized"])
+        self.assertEqual(r["decision"],"REVIEW")
+        self.assertEqual(pilot_blob_comparison(old,old,LITE_REVIEWED_FILES)["decision"],"REVIEW")
+        with self.assertRaises(ValueError):pilot_blob_comparison({},new,LITE_REVIEWED_FILES)
+
+    def test_history_is_not_current_and_head_movement_invalidates_observation(self):
+        from pilot import observe_lite_history,LITE_HISTORY,LITE_REVIEWED_FILES
+        h=LITE_HISTORY;head="a"*40
+        run={"id":h["run_id"],"workflow_id":363082362,"path":".github/workflows/ci.yml",
+             "repository":{"full_name":"c2melendez/precision-lab-lite"},"head_sha":h["pr_head"],"event":"pull_request",
+             "run_attempt":1,"status":"completed","conclusion":"success"}
+        job={"id":h["job_id"],"name":"frontend","status":"completed","conclusion":"success",
+             "steps":[{"name":n,"conclusion":"success"} for n in ("Run actions/checkout@v7","Unit and parity tests")]}
+        def get(repo,path):
+            if path.startswith("actions/runs/") and "/jobs?" in path:return {"total_count":1,"jobs":[job]}
+            if path.startswith("actions/runs/"):return run
+            if path.startswith("git/ref/"):return {"object":{"sha":head}}
+            self.fail(path)
+        def observe(reader=get):
+            return observe_lite_history(head,"qa/syntax-audit-in625-a1",LITE_REVIEWED_FILES,[],
+                {"status":"HISTORICAL_LINEAGE_VERIFIED"},{"status":"IDENTICAL_BYTES"},reader,
+                lambda *args:self.log().encode(),lambda *args:LITE_REVIEWED_FILES)
+        r=observe()
+        self.assertEqual(r["status"],"HISTORICAL_PILOT_EXECUTION_VERIFIED")
+        self.assertEqual(r["current_execution_status"],"NO_EXACT_HEAD_CI_RUN")
+        self.assertFalse(r["closure_authorized"])
+        self.assertFalse(r["reuse_authorized"])
+        self.assertEqual(observe(lambda repo,path:{"object":{"sha":"b"*40}} if path.startswith("git/ref/") else get(repo,path))["status"],"UNKNOWN")
+        run["run_attempt"]=2
+        self.assertEqual(observe()["status"],"UNKNOWN")
