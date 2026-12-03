@@ -1734,3 +1734,102 @@ class TransferInventoryAudit(unittest.TestCase):
                 transfer_inventory(broken,runtime,set(ALL_TRANSFER),reserved)
         with self.assertRaisesRegex(ValueError,"transfer role/stage mismatch"):
             transfer_inventory(manifest,runtime,set(ALL_TRANSFER)-{"f01-route-transfer"},reserved)
+
+
+class RecentFormativeExposureAudit(unittest.TestCase):
+    """Bounded exact checks against P13.1–3 source cases, not semantic certification."""
+
+    def test_context_signature_is_order_independent_not_scope_independent(self):
+        from mm110_semantic_screen import signature
+        def key(constraints,kind="real",unit="s",connective="AND",domain="[0,9]"):
+            return signature("M4",{"id":"m4-f28-test","operation":"context_inequality",
+                "model":json.dumps(dict(constraints=constraints,kind=kind,unit=unit,connective=connective,domain=domain))})
+        a=["2x+1>=6","2x+1<14"]
+        self.assertEqual(key(a),key(a[::-1]))
+        self.assertNotEqual(key(a),key(a,connective="OR"))
+        self.assertNotEqual(key(a),key(a,kind="integer"))
+        self.assertNotEqual(key(a),key(a,unit="min"))
+        self.assertNotEqual(key(a),key(a,domain="(0,9]"))
+        self.assertNotEqual(key(a),key(["2x+1>6","2x+1<14"]))
+
+    def test_p13_formative_cases_against_active_transfer_and_exam(self):
+        from fractions import Fraction as Q
+        from mm110_interval_checks import parse
+        from mm110_f01_oracle import normalize,add
+        from mm110_function_checks import rules,canonical
+        from mm110_polygraph_checks import poly
+        import re
+        # Pin the transcribed cases to the actual visible source. Changed
+        # coefficients, restrictions or cases require renewed review.
+        h4=(ROOT/"pilot/mm110_m4_f22.html").read_text(encoding="utf8").split("const feasibleCases=[",1)[1].split("];",1)[0]
+        h6=(ROOT/"pilot/mm110_m6.html").read_text(encoding="utf8").split("const pieceContexts=[",1)[1].split("];",1)[0]
+        h7=(ROOT/"pilot/mm110_m7.html").read_text(encoding="utf8").split("const candidateCases=[",1)[1].split("];",1)[0]
+        def key28(kind,conn,ds,branches):
+            return (kind,conn,parse(ds),frozenset(branches))
+        def affine(s):
+            l,rel,r=re.split(r"(<=|>=|<|>)",s)
+            p=add(normalize(l),normalize(r),-1)
+            if set(p)-{0,1} or not p.get(1):raise ValueError("not nonconstant affine")
+            a=p[1];b=p.get(0,Q(0))
+            if a<0:rel={">":"<","<":">",">=":"<=","<=":">="}[rel]
+            return (rel,-b/a)
+        exposed28=set()
+        # The JS arrays are JSON-compatible despite the enclosing JS object.
+        # Derive the exact boundary pairs directly, not from stored answers.
+        for kind,conn,rs,ds in re.findall(r'kind:"(real|integer)",conn:"(AND|OR)",rels:(\[\[.*?\]\]),domain:"([^"]+)"',h4):
+            exposed28.add(key28(kind,conn,ds,[(rel,Q(n,d)) for rel,n,d in json.loads(rs)]))
+        self.assertEqual(4,len(exposed28))
+        self.assertIn(key28("real","OR","[0,10]",[("<",Q(5,2)),(">=",Q(8))]),exposed28)
+        def graph_key(rs):
+            grouped=defaultdict(list)
+            for d,m,b in rules(rs):
+                for it in d:
+                    if it.lo is not None and it.lo==it.hi:
+                        grouped[(Q(0),m*it.lo+b)].append(it)
+                    else:grouped[(m,b)].append(it)
+            return frozenset((m,b,canonical(ds)) for (m,b),ds in grouped.items())
+        # Conservative screen: also compare the underlying rules of a
+        # discrete example, even though its physical domain is smaller.
+        exposed43={graph_key(";".join(f"{ds}|{m}|{b}" for ds,m,b in json.loads(rs)))
+                   for rs in re.findall(r'rules:(\[\[.*?\]\]),domain:',h6)}
+        self.assertEqual(4,len(exposed43))
+        self.assertNotEqual(graph_key("[0,2)|1|0;(2,4]|1|0"),graph_key("[0,4]|1|0"))
+        def monic(s):
+            p=poly(s)
+            if not p:raise ValueError("zero polynomial")
+            return tuple(sorted((k,v/p[max(p)]) for k,v in p.items()))
+        # Exact visible polynomial text and independently transcribed formulas.
+        cases46=[("4x³−x","4*x^3-x"),("9x²−6x+1","9*x^2-6*x+1"),
+                 ("3x²−7","3*x^2-7"),("2x²+5","2*x^2+5")]
+        self.assertEqual(4,h7.count('text:"P(x)='))
+        for visible,_ in cases46:self.assertIn('text:"P(x)='+visible,h7)
+        exposed46={monic(s) for _,s in cases46}
+        self.assertEqual(monic("8*x^3-2*x"),monic("4*x^3-x"))
+        self.assertNotEqual(monic("4*x^3-x"),monic("4*x^3+x"))
+        counts=Counter();other=[];collisions=[]
+        for f,pool in (("F28",M4["F28"]),("F43",M6["F43"]),("F46",M7["F46"])):
+            for i in pool:
+                if i.get("retired_from_new_attempts") or i["stage"] not in ("T","E"):continue
+                if f=="F28":
+                    model=json.loads(i["model"])
+                    if any("abs(" in s for s in model["constraints"]):
+                        # No absolute model in these four affine-only labs.
+                        other.append(i["id"]);continue
+                    k=key28(model["kind"],model["connective"],model["domain"],map(affine,model["constraints"]))
+                    matched=k in exposed28
+                elif f=="F43":
+                    op=i["operation"];p=i["stimulus"].split("#")
+                    if op=="relation_graph":rs=p[1]
+                    elif op in ("piecewise","discrete_piecewise","construct_piecewise"):rs=p[0]
+                    else:raise ValueError("unmapped F43 task")
+                    matched=graph_key(rs) in exposed43
+                else:
+                    if i["operation"] not in ("candidates","residue","multiplicity"):raise ValueError("unmapped F46 task")
+                    matched=monic(i["stimulus"].split("|")[0]) in exposed46
+                counts[f]+=1
+                if matched:collisions.append(i["id"])
+        self.assertEqual({"F28":4,"F43":5,"F46":5},dict(counts))
+        self.assertEqual(["m4-f28-e-2"],other)
+        self.assertFalse(collisions,collisions)
+        print("STEM_UNI_P13_EXPOSURE "+json.dumps({"formative_cases":12,"compared":counts,
+            "outside_affine_scope":other,"collisions":collisions,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
