@@ -277,6 +277,29 @@ ADM_UNI_SUCCESSOR_REVIEWS={
     "AP":{"entry":"c5cb7af746717efcd1494a42ef1374c08667b6af","authority":UNI_AUTHORITY},
 }
 
+# PR #113, integrated and push-tested: a scoped diagnostic successor.
+# Historical evidence retains its original tool revision; this receipt only
+# recognizes the exact reviewed code, never a product PASS or REUSE.
+PACE_SUCCESSOR_REF="fb2394218348b127d01141a2c2a7230cea6218fb"
+PACE_SUCCESSOR_BLOB="8b478becb00e559c14966b3f3873b2869bae1b52"
+
+def pace_refreshed_entry(member,text,expected_blob,policy):
+    """Accept only an exact pace-pin replacement, not changed authority."""
+    old_ref=REVIEWED_PIN_BASES.get(member,{}).get(PACE)
+    row=policy.get("links",{}).get(PACE,{})
+    if not (old_ref and row.get("revision")==PACE_SUCCESSOR_REF
+            and row.get("blob")==PACE_SUCCESSOR_BLOB
+            and row.get("same_content_as_main") is True
+            and row.get("revision_ancestor_of_main") is True):
+        return False
+    prefix="https://github.com/c2melendez/Academia_Play/blob/"
+    restored,n=re.subn(re.escape(prefix+PACE_SUCCESSOR_REF+"/"+PACE)+r"(?![A-Za-z0-9_.-])",
+                       prefix+old_ref+"/"+PACE,text)
+    if n!=1:
+        return False
+    raw=restored.encode("utf-8")
+    return hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()==expected_blob
+
 def reviewed_entry(member,text,blob,policy,canonical):
     if blob==REVIEWED_ENTRIES[member]:
         return "EXACT_REVIEWED_ENTRY"
@@ -383,6 +406,12 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             result["reviewed_entry_blob"]=successor["entry"]
             result["review_profile"]="SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR"
             result["reviewed_authority_blobs"]=successor["authority"]
+        pace_successor=bool(successor and canonical.get(PACE)==PACE_SUCCESSOR_BLOB)
+        if pace_successor:
+            reviewed[PACE]=PACE_SUCCESSOR_BLOB
+            result["pace_successor"]={"predecessor_blob":REVIEWED_CANONICAL[PACE],
+                "reviewed_blob":PACE_SUCCESSOR_BLOB,"integrated_revision":PACE_SUCCESSOR_REF,
+                "review_scope":"DIAGNOSTIC_ONLY_NO_PRODUCT_PASS_NO_REUSE"}
         result["reviewed_dependency_blobs"]={k:reviewed[k] for k in scoped}
         # Dependency identity is narrower than full interoperability. Preserve
         # each verified unchanged blob even when a different contract changes.
@@ -407,7 +436,11 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
         if successor:
             prefix="SCI" if sci else "ADM/UNI"
-            need(policy.get("entry_blob")==successor["entry"],prefix+" successor consumer entry not integrated or changed")
+            # A reviewed successor may change exactly the diagnostic pin;
+            # compare the complete restored entry after reading its real blob.
+            need(policy.get("entry_blob")==successor["entry"] or
+                 (pace_successor and member in REVIEWED_PIN_BASES),
+                 prefix+" successor consumer entry not integrated or changed")
             need(all(tree.get(p)==b for p,b in successor["authority"].items()),
                  prefix+" successor native authority changed; review compatibility")
         else:
@@ -419,6 +452,8 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         text,blob=read_text(get,repo,sha,policy["entry"])
         need(blob==policy["entry_blob"]==tree.get(policy["entry"]),"local policy identity drift")
         mode=(("EXACT_SCI_SUCCESSOR_ENTRY" if sci else "EXACT_ADM_UNI_SUCCESSOR_ENTRY") if blob==successor["entry"] else None) if successor else reviewed_entry(member,text,blob,policy,canonical)
+        if successor and pace_successor and mode is None and pace_refreshed_entry(member,text,successor["entry"],policy):
+            mode="EXACT_REVIEWED_PACE_PIN_REFRESH"
         need(mode is not None,"local entry changed; review compatibility")
         result["entry_review_mode"]=mode
         need(all(p in tree for p in LOCAL_AUTHORITY[member]),"missing local authority or continuity")
@@ -548,7 +583,7 @@ def adm_pilot_scope(member,native,contract,publication,missing):
 # after #105. The external connector independently confirmed both deployments
 # live at review; this is a frozen review, not a live Render assertion in CI.
 # Never infer a review for a successor, or change any local certification.
-ADM_PILOT_REVIEW_CAPTURE="db61fc28417a1f6df0c91942770ad8a94cf60dae"
+ADM_PILOT_REVIEW_CAPTURE="eba9022b457278980cacada569cda822abd862d2"
 ADM_PILOT_REVIEW_CONTRACTS={
     MASTER:"4d8bb5ec942f6408257c8894f026d5bca0e9d3ce",
     PAIR:"cbff28b4d9f61a68e6383ae7f8ebc490ea72ee4c",
@@ -559,10 +594,10 @@ ADM_PILOT_REVIEW={
             "run_id":47078641678,"job_id":144156417811,
             "job_log_sha256":"683179b7b98da6e4668317fa988492e623a93b37e21b8f2d4f6033bc6b81641f",
             "deploy":"dep-dc8jishsrm7s73cnkbh0"},
-    "SIM":{"checkout":"fcf740814cf8f83678a2c08a5c87071db4475730",
-           "run_id":47080944343,"job_id":144164399542,
-           "job_log_sha256":"1fa976007e29043deff81e991eb7679da779c74ac6ad49d183c0956332e5b2d4",
-           "deploy":"dep-dc8jpac9v7es73dvf0d0"},
+    "SIM":{"checkout":"a6d7236f11b915180d91a8dc89192106bf8bb2df",
+           "run_id":47103009518,"job_id":144241362913,
+           "job_log_sha256":"8b35de9ef64fff6bb5ac68df35051ee5977096f8b177cc375b6bcb4e02bc2c89",
+           "deploy":"dep-dc8locivcj2c7397g8j0","reference_audit_run":47105965078},
 }
 
 def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canonical):
@@ -603,7 +638,7 @@ def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canoni
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
                      "reviewed_provenance":dict(review),"reviewed_capture_blob":capture_blob,
                      "reviewed_contracts":dict(ADM_PILOT_REVIEW_CONTRACTS),
-                     "reference_audit_run":47091687139,
+                     "reference_audit_run":review.get("reference_audit_run",47091687139),
                      "limits":"No certification of the bank, whole engine, general domain, learning, teacher or empirical acceptance. Publication observed externally at review; fresh Render read not performed by this audit."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}

@@ -29,6 +29,22 @@ class PaceTest(unittest.TestCase):
         self.assertIn("BELOW_BASELINE",r["signals"])
         r=summarize({"windows":[window(1,[],[]),window(2,[],[])]})["members"][0]
         self.assertEqual(r["signals"],["STALLED"])
+    def test_positive_baseline_survives_intervening_zero_window(self):
+        rows = [window(1, [], ["a", "b"]),
+                window(2, ["a", "b"], ["a", "b", "c", "d"]),
+                window(3, ["a", "b", "c", "d"], ["a", "b", "c", "d", "e", "f"]),
+                window(4, ["a", "b", "c", "d", "e", "f"], ["a", "b", "c", "d", "e", "f"]),
+                window(5, ["a", "b", "c", "d", "e", "f"], ["a", "b", "c", "d", "e", "f", "g"])]
+        report = summarize({"windows": rows})["members"][0]
+        self.assertEqual(report["baseline"], 2)
+        self.assertEqual(report["signals"], ["BELOW_BASELINE"])
+        self.assertEqual(report["decision"], "DIAGNOSE")
+        # Excluding an observation creates a gap, so old positives cannot
+        # establish a current baseline even when their cohort hash matches.
+        report = summarize({"windows": rows[:3] + rows[4:]})["members"][0]
+        self.assertIsNone(report["baseline"])
+        self.assertEqual(report["decision"], "MEASURE")
+
     def test_revocation_and_no_double_count(self):
         r=summarize({"windows":[window(1,["a","b"],["b","c"])]})["members"][0]
         self.assertEqual((r["added"],r["revoked"],r["net"]),(1,1,0))
