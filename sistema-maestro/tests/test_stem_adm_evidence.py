@@ -493,6 +493,42 @@ class AdmEvidenceTest(unittest.TestCase):
             z=deepcopy(q);mutate(z["exclusive_exam"])
             with self.assertRaises(ValueError):adm_contract_observation(contract,z)
 
+    def test_dep08_contractual_summary_preserves_targets_and_unknown_on_producer_failure(self):
+        from adm_evidence import observation_summary
+        def observe(repo):
+            if repo==PLAY:raise ValueError("current run not successful")
+            row=project(SIM,SHA,payload(SIM),{})
+            row["macro"]["certified_in_observed_inventory"]=300
+            row["macro"]["native_published"]={"records":[{"id":"historical"}],"semantic_pass":300}
+            row["contractual_adm"]={"status":"UNKNOWN","reason":"contract source unavailable"}
+            return row
+        r=capture(observe);summary=observation_summary(r);m=summary["contractual_adm"]
+        self.assertEqual(m["targets"],{"play":40500,"estudio":13500,"simulacro":1800,"repaso":90})
+        self.assertEqual(m["combined_target"],55800)
+        self.assertEqual(m["roles"]["estudio"]["historical_native_admissions_unallocated"],300)
+        self.assertEqual(m["roles"]["play"]["reason"],"current run not successful")
+        self.assertEqual(m["roles"]["simulacro"]["contract_observation_reason"],"contract source unavailable")
+        self.assertEqual(m["roles"]["estudio"]["checkout"],SHA)
+        for role in m["roles"].values():
+            for field in ("certified","percentage","remaining"):self.assertIsNone(role[field])
+        self.assertIsNone(m["combined_certified"])
+        self.assertIsNone(m["combined_percentage"])
+        self.assertNotIn("records",summary["members"][SIM]["macro"]["native_published"])
+        self.assertEqual(r["members"][SIM]["macro"]["native_published"]["records"],[{"id":"historical"}])
+        self.assertNotIn("No approved total bank size",json.dumps(summary))
+
+    def test_dep08_both_missing_producers_do_not_erase_contract(self):
+        from adm_evidence import observation_summary
+        def observe(repo):raise ValueError("missing artifact")
+        m=observation_summary(capture(observe))["contractual_adm"]
+        self.assertEqual(m["combined_target"],55800)
+        self.assertFalse(m["exclusive_identity_verified"])
+        for role in m["roles"].values():
+            self.assertEqual(role["status"],"UNKNOWN")
+            self.assertIsNone(role["checkout"])
+            self.assertIsNone(role["confirmed_minimum"])
+            self.assertEqual(role["reason"],"missing artifact")
+
     def test_ci_stage_profile_measures_only_producer_job_not_active_time(self):
         job={"id":20,"name":"validate","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:05:00Z",
              "steps":[{"number":1,"name":"compile","started_at":"2026-12-01T01:00:10Z","completed_at":"2026-12-01T01:01:00Z","conclusion":"success"},

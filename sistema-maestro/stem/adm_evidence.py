@@ -390,7 +390,8 @@ def sim_macro(queue,all_rows,baseline,checkout,projection=None,proportions_proje
     """Reconcile native strata and candidate capacity; no independent exam replay."""
     base={"status":"UNKNOWN","denominator":None,"inventory_observed":len(all_rows),
           "certified_in_observed_inventory":0,"review_in_observed_inventory":len(all_rows),
-          "reason":"No approved total bank size; observed legacy inventory is not the goal."}
+          "scope":"LEGACY_SHARED_INVENTORY_NOT_CONTRACTUAL_BANK",
+          "reason":"Legacy inventory has no single contractual denominator; Estudio and Simulacro targets are reported separately."}
     raw=queue.get("macro")
     if raw is None:
         return base | {"native_macro_status":"UNKNOWN","candidate_capacity":None}
@@ -588,12 +589,13 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during observation")
     row=project(repo,sha,merged,{"run_id":run_id,"attempt":attempt,"job_id":job["id"],"artifacts":artifacts,"event":"push"})
     row["ci_profile"]=ci_step_profile(job,sha,run_id)
-    if repo==SIM and "exclusive_exam" in merged["phuma-certification-continuity.json"]:
+    if repo==SIM and ("macro" in merged["phuma-certification-continuity.json"] or
+                      "exclusive_exam" in merged["phuma-certification-continuity.json"]):
         try:
             row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),
                        merged["phuma-certification-continuity.json"])
-        except (ValueError,KeyError,TypeError,AttributeError) as exc:
-            row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc),
+        except Exception as exc:
+            row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "Contract evidence unavailable or unsupported: "+type(exc).__name__,
                 "targets":dict(ADM_TARGETS),"combined_target":55800}
         need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during contract observation")
     return row
@@ -630,10 +632,60 @@ def capture(observe=observe_member):
             except Exception as exc:
                 errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
     if len(members)==2 and any(members[r]["repository"]!=r for r in members): raise ValueError("member identity mismatch")
-    return {"schema":1,"observed_at":datetime.now(timezone.utc).isoformat(),"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,"observation_seconds":observation_seconds,
-            "contractual_adm":{"targets":dict(ADM_TARGETS),"combined_target":55800,"combined_certified":None,
-                               "exclusive_identity_verified":False,"member_observations":contractual},
+    observed_at=datetime.now(timezone.utc).isoformat()
+    return {"schema":1,"observed_at":observed_at,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,"observation_seconds":observation_seconds,
+            "contractual_adm":contractual_macro(members,errors,contractual,observed_at),
             "pair_screen":screen(members[PLAY],members[SIM]) if len(members)==2 else None}
+
+def contractual_macro(members,errors,contractual,observed_at):
+    """Approved targets survive producer failure; no cross-role PASS inference."""
+    def unknown(role,repo):
+        member=members.get(repo)
+        return {"target":ADM_TARGETS[role],"certified":None,"confirmed_minimum":None,
+                "percentage":None,"remaining":None,"status":"UNKNOWN",
+                "checkout":member["checkout"] if member else None,
+                "reason":errors.get(repo,{}).get("reason") or "Exclusive current acceptance not reconciled."}
+    roles={role:unknown(role,repo) for role,repo in
+           (("play",PLAY),("estudio",SIM),("simulacro",SIM),("repaso",PLAY))}
+    # Native Play per-ID observations are not an exclusive union certificate.
+    if PLAY in members:
+        m=members[PLAY]["macro"]
+        minimum=m.get("confirmed_minimum")
+        if type(minimum) is int and 0<=minimum<=ADM_TARGETS["play"]:
+            roles["play"]["confirmed_minimum"]=minimum
+            roles["play"]["minimum_authority"]="NATIVE_PLAY_OBSERVED_NOT_BILATERAL_EXCLUSIVITY"
+    if SIM in members:
+        native=members[SIM]["macro"]
+        roles["estudio"]["historical_native_admissions_unallocated"]=native.get("certified_in_observed_inventory")
+        receipt=contractual.get(SIM,{})
+        if receipt.get("authority")=="CONTRACTUAL_TARGETS_OBSERVATION_ONLY":
+            roles["simulacro"]["candidate_review"]=receipt["simulacro"].get("candidate_review")
+            roles["simulacro"]["contract_verified"]=True
+        else:
+            roles["simulacro"]["contract_verified"]=False
+            roles["simulacro"]["contract_observation_reason"]=receipt.get("reason","No current contractual receipt")
+    return {"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","observed_at":observed_at,
+            "targets":dict(ADM_TARGETS),"combined_target":55800,"combined_certified":None,
+            "combined_percentage":None,"combined_remaining":None,"exclusive_identity_verified":False,
+            "roles":roles,"member_observations":contractual,
+            "limitations":"Targets are owner-approved; current numerator and exclusive union require independent evidence. Repaso is not a reactivo."}
+
+
+def observation_summary(result):
+    """Single tested log projection; keep full evidence in existing artifact."""
+    members={}
+    for repo,row in result["members"].items():
+        macro={k:v for k,v in row["macro"].items() if k!="subtopics"}
+        if "native_published" in macro:
+            macro["native_published"]={k:v for k,v in macro["native_published"].items() if k!="records"}
+        members[repo]={"checkout":row["checkout"],"denominator":row["denominator"],
+                       "accepted":len(row["accepted_ids"]),"counts":row["counts"],
+                       "macro":macro,"provenance":row["provenance"]}
+    screen=result["pair_screen"]
+    return {"observed_at":result["observed_at"],"members":members,"errors":result["errors"],
+            "contractual_adm":result["contractual_adm"],"pace":result.get("pace"),
+            "exact_matches":None if screen is None else {k:len(v) for k,v in screen["matches"].items()}}
+
 
 def checked_projection(repo,row):
     # Historical captures must be authenticated by the caller. These checks
