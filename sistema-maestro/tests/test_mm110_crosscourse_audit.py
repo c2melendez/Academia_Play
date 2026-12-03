@@ -119,6 +119,49 @@ def macro_inventory(manifest, trace, support, probes, bridges, labs, runtime):
             "diagnostic_oracle_links":sum(x["diagnostic_oracle_links"] for x in rows.values()),
             "limitations":"No semantic originality, local gate, teacher, empirical or deployment acceptance inferred."}
 
+def depth_inventory(manifest, scope, batches):
+    """Initial bibliographic coverage is not accepted curricular depth."""
+    def require(ok,message):
+        if not ok:raise ValueError(message)
+    objectives={r["objective_id"] for r in manifest["objectives"]}
+    require(scope["course_id"]=="unah-mm110" and scope["authority"]=="ADVISORY_ONLY_NO_SCOPE_CHANGE"
+            and scope["official_denominator"]=="UNKNOWN","scope authority changed; reconcile local approval")
+    families={r["objective_id"]:r for r in scope["families"]}
+    require(len(families)==len(scope["families"]) and set(families)==objectives,"depth scope objective drift")
+    policy=scope["depth_policy"]
+    require(policy["authority"]=="OWNER_PEDAGOGICAL_POLICY_NO_GATE_PROMOTION"
+            and policy["section_body_review_required"] is True
+            and policy["scope_change_requires_existing_approval"] is True
+            and policy["depth_ambiguity_alone_requires_approval"] is False
+            and set(policy["classification"])=={"NUCLEO","ENRIQUECIMIENTO","NUEVO_ALCANCE"},
+            "depth policy authority mismatch")
+    book=policy["primary_text"];books={r["id"]:r for r in scope["books"]}
+    require(book["available_book_id"] in books and policy["support_text"]["book_id"] in books,
+            "unknown bibliographic source")
+    require(book["assigned_edition"]==book["available_edition"] or
+            book["edition_relationship"]=="COMPARATIVE_PROXY_NOT_VERIFIED_EQUIVALENT",
+            "unverified edition equivalence")
+    reviewed={}
+    for batch in batches:
+        require(batch["course_id"]=="unah-mm110" and batch["authority"]=="INITIAL_BODY_REVIEW_NO_GATE_PROMOTION"
+                and batch["schema_version"]==1,"unsupported depth receipt")
+        for row in batch["families"]:
+            obj="mm110-"+row["family"].lower()
+            require(obj in families and obj not in reviewed and families[obj]["module_id"] in batch["module_batch"],
+                    "unknown, duplicate or misplaced depth family")
+            require(all(isinstance(row.get(k),str) and row[k].strip() for k in ("anchors","finding","status")),
+                    "depth receipt without section evidence")
+            reviewed[obj]=row["status"]
+    from collections import Counter
+    return {"authority":"OBSERVATION_ONLY_NO_GATE_PROMOTION","design_families":len(families),
+            "initial_body_review_minimum":len(reviewed),"initial_review_unobserved":len(families)-len(reviewed),
+            "observed_statuses":dict(Counter(reviewed.values())),"full_depth_accepted":None,
+            "official_denominator":None,"assigned_edition":book["assigned_edition"],
+            "available_edition":book["available_edition"],"edition_relationship":book["edition_relationship"],
+            "scope_change_requires_existing_approval":True,"same_scope_depth_requires_new_approval":False,
+            "limitations":"Initial section receipts only; continuity prose and DONE_LOCAL do not certify depth."}
+
+
 def macro_inputs():
     directory=ROOT/"docs/mm110"
     names=("MANIFEST","DESIGN_TRACE","PREREQUISITE_SUPPORT","DIRECT_PROBES","GUIDED_BRIDGES","LAB_APPLICABILITY")
@@ -132,8 +175,34 @@ class MacroInventoryAudit(unittest.TestCase):
         self.assertEqual(r["objectives_inventoried"],sum(x["objectives"] for x in r["modules"]))
         self.assertIsNone(r["accepted_curricular_units"])
         self.assertIsNone(r["contractual_course_denominator"])
+        directory=ROOT/"docs/mm110"
+        scope=json.loads((directory/"MM110_P11_SCOPE_RECONCILIATION.json").read_text(encoding="utf8"))
+        batches=[json.loads(p.read_text(encoding="utf8")) for p in sorted(directory.glob("MM110_P11_DEPTH_*.json"))]
+        r["bibliographic_depth"]=depth_inventory(macro_inputs()[0],scope,batches)
+        self.assertIsNone(r["bibliographic_depth"]["full_depth_accepted"])
         r["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
         print("STEM_UNI_MACRO "+json.dumps(r,ensure_ascii=False),flush=True)
+
+    def test_depth_receipt_preserves_scope_and_edition_authority(self):
+        from copy import deepcopy
+        directory=ROOT/"docs/mm110"
+        manifest=macro_inputs()[0]
+        scope=json.loads((directory/"MM110_P11_SCOPE_RECONCILIATION.json").read_text(encoding="utf8"))
+        batch=json.loads((directory/"MM110_P11_DEPTH_M0_M1.json").read_text(encoding="utf8"))
+        result=depth_inventory(manifest,scope,[batch])
+        self.assertEqual(result["initial_body_review_minimum"],len(batch["families"]))
+        self.assertEqual(result["design_families"],len(manifest["objectives"]))
+        self.assertIsNone(result["full_depth_accepted"])
+        for mutate in (lambda x:x["depth_policy"].update(scope_change_requires_existing_approval=False),
+                       lambda x:x["depth_policy"]["primary_text"].update(edition_relationship="EXACT"),
+                       lambda x:x["families"].pop(),lambda x:x.update(official_denominator=67)):
+            changed=deepcopy(scope);mutate(changed)
+            with self.assertRaises(ValueError):depth_inventory(manifest,changed,[batch])
+        for mutate in (lambda x:x["families"].append(deepcopy(x["families"][0])),
+                       lambda x:x["families"][0].update(anchors=""),
+                       lambda x:x.update(authority="PASS")):
+            changed=deepcopy(batch);mutate(changed)
+            with self.assertRaises(ValueError):depth_inventory(manifest,scope,[changed])
 
     def test_macro_rejects_missing_and_duplicate_evidence(self):
         from copy import deepcopy
