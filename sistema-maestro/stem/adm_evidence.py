@@ -763,6 +763,8 @@ def capture(observe=observe_member):
         for repo in (PLAY,SIM):
             try:
                 row,seconds=futures[repo].result()
+                # Validate identity before accepting any member or its side receipts.
+                need(row.get("repository")==repo,"member identity mismatch")
                 observation_seconds[repo]=seconds
                 # Timing remains outside immutable ledger projections and cannot change pace history.
                 if "ci_profile" in row: ci_profiles[repo]=row.pop("ci_profile")
@@ -770,11 +772,18 @@ def capture(observe=observe_member):
                 members[repo]=row
             except Exception as exc:
                 errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":provider_error_reason(exc)}
-    if len(members)==2 and any(members[r]["repository"]!=r for r in members): raise ValueError("member identity mismatch")
+    pair_screen=None;pair_screen_error=None
+    if len(members)==2:
+        try:
+            pair_screen=screen(members[PLAY],members[SIM])
+        except (ValueError,KeyError,TypeError) as exc:
+            # A failed bilateral comparison cannot erase independently observed members.
+            # No originality result is published in this case.
+            pair_screen_error={"status":"UNKNOWN","reason":provider_error_reason(exc)}
     observed_at=datetime.now(timezone.utc).isoformat()
     return {"schema":1,"observed_at":observed_at,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,"observation_seconds":observation_seconds,
             "contractual_adm":contractual_macro(members,errors,contractual,observed_at),
-            "pair_screen":screen(members[PLAY],members[SIM]) if len(members)==2 else None}
+            "pair_screen":pair_screen,"pair_screen_error":pair_screen_error}
 
 def contractual_macro(members,errors,contractual,observed_at):
     """Approved targets survive producer failure; no cross-role PASS inference."""
@@ -839,6 +848,7 @@ def observation_summary(result):
     screen=result["pair_screen"]
     return {"observed_at":result["observed_at"],"members":members,"errors":result["errors"],
             "contractual_adm":result["contractual_adm"],"pace":result.get("pace"),
+            "pair_screen_error":result.get("pair_screen_error"),
             "exact_matches":None if screen is None else {k:len(v) for k,v in screen["matches"].items()}}
 
 
