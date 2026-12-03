@@ -1,6 +1,7 @@
 """Execute the existing suites once; emit per-test observations, never gate PASS."""
 import argparse
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -54,19 +55,72 @@ def required_modules(module):
         name for ident in module["acceptance_test_ids"]
         for name in ALIASES.get(ident, (ident,))))
 
+RESULTS = {"STARTED", "OK", "FAIL", "ERROR", "SKIPPED", "EXPECTED_FAILURE", "UNEXPECTED_SUCCESS"}
+SHA = re.compile(r"[0-9a-f]{40}")
+TEST_ID = re.compile(r"test[A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_.]*")
+
+def planned_ids(suite):
+    """Discover the complete test identity list before the runner consumes the suite."""
+    rows = []
+    for test in suite:
+        if isinstance(test, unittest.TestSuite):
+            rows.extend(planned_ids(test))
+        else:
+            rows.append(test.id())
+    return rows
+
+def validate_receipt(receipt, checkout):
+    if not SHA.fullmatch(checkout) or receipt.get("checkout") != checkout:
+        raise ValueError("wrong checkout")
+    suite = receipt.get("suite")
+    if suite not in SUITES or receipt.get("authority") != "RAW_TEST_OBSERVATIONS_NO_PASS":
+        raise ValueError("wrong suite or authority")
+    planned = receipt.get("planned_tests")
+    tests = receipt.get("tests")
+    count = receipt.get("tests_run")
+    if not isinstance(planned, list) or not planned or not all(isinstance(x, str) for x in planned):
+        raise ValueError("missing nonempty planned test inventory")
+    if len(planned) != len(set(planned)):
+        raise ValueError("duplicate planned test identity")
+    if not isinstance(tests, dict) or type(count) is not int or count < 0:
+        raise ValueError("invalid test rows/count")
+    if type(receipt.get("suite_success")) is not bool:
+        raise ValueError("invalid suite conclusion")
+    for ident in planned:
+        if not TEST_ID.fullmatch(ident):
+            raise ValueError("invalid planned test identity")
+        browser = ident.split(".")[0].endswith("_browser")
+        if browser != (suite == "browser"):
+            raise ValueError("test inventory assigned to wrong suite")
+    if any(not isinstance(result, str) or result not in RESULTS for result in tests.values()):
+        raise ValueError("unknown test result")
+    # Incomplete or inconsistent observations stay OPEN. A failing setUpClass
+    # may produce an extra unittest error-holder row rather than a planned ID.
+    complete = (set(planned) == set(tests) and count == len(planned)
+                and receipt["suite_success"] is True
+                and all(result == "OK" for result in tests.values()))
+    return complete
+
 def project(manifest, receipts, checkout):
     """Structural projection only. Receipt contents require provider provenance."""
     by_module = {}
     seen_suites = set()
+    seen_ids = set()
+    suite_checks = {}
     for receipt in receipts:
-        if receipt["checkout"] != checkout or receipt["suite"] not in SUITES:
-            raise ValueError("wrong checkout or suite")
-        if receipt["suite"] in seen_suites:
+        complete = validate_receipt(receipt, checkout)
+        suite = receipt["suite"]
+        if suite in seen_suites:
             raise ValueError("duplicate suite")
-        seen_suites.add(receipt["suite"])
-        for ident, result in receipt["tests"].items():
-            by_module.setdefault(ident.split(".")[0], []).append(result)
-    both = seen_suites == set(SUITES)
+        ids = set(receipt["planned_tests"])
+        if seen_ids & ids:
+            raise ValueError("duplicate test identity across suites")
+        seen_ids.update(ids)
+        seen_suites.add(suite)
+        suite_checks[suite] = complete
+        for ident in receipt["planned_tests"]:
+            by_module.setdefault(ident.split(".")[0], []).append(receipt["tests"].get(ident, "STARTED"))
+    both = seen_suites == set(SUITES) and all(suite_checks.values())
     rows = []
     for module in manifest["modules"]:
         needed = required_modules(module)
@@ -79,7 +133,8 @@ def project(manifest, receipts, checkout):
                      "observation": "ALL_REQUIRED_OBSERVED" if complete else "OPEN",
                      "gate_authority": "NONE"})
     return {"checkout": checkout, "authority": "DIAGNOSTIC_ONLY_NO_PASS",
-            "modules": rows}
+            "suite_observations": {suite: ("COMPLETE" if suite_checks.get(suite) else "OPEN")
+                                   for suite in SUITES}, "modules": rows}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -87,14 +142,27 @@ def main():
     run = sub.add_parser("run")
     run.add_argument("--suite", choices=SUITES, required=True)
     run.add_argument("--output", type=Path, required=True)
+    projection = sub.add_parser("project")
+    projection.add_argument("--manifest", type=Path, required=True)
+    projection.add_argument("--checkout", required=True)
+    projection.add_argument("--receipt", type=Path, action="append", required=True)
     args = parser.parse_args()
+    if args.command == "project":
+        report = project(json.loads(args.manifest.read_text(encoding="utf8")),
+                         [json.loads(p.read_text(encoding="utf8")) for p in args.receipt],
+                         args.checkout)
+        print(json.dumps(report, indent=2, sort_keys=True))
+        return 0
     checkout = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     folder, pattern = SUITES[args.suite]
     suite = unittest.defaultTestLoader.discover(str(ROOT/folder), pattern=pattern)
+    planned = planned_ids(suite)
     result = unittest.TextTestRunner(verbosity=2, resultclass=ReceiptResult).run(suite)
     payload = {"checkout": checkout, "suite": args.suite, "tests": result.rows,
-               "tests_run": result.testsRun,
-               "suite_success": result.wasSuccessful() and result.testsRun > 0,
+               "planned_tests": planned, "tests_run": result.testsRun,
+               "suite_success": result.wasSuccessful() and bool(planned)
+               and len(planned) == len(set(planned)) == result.testsRun
+               and set(planned) == set(result.rows),
                "authority": "RAW_TEST_OBSERVATIONS_NO_PASS"}
     args.output.write_text(json.dumps(payload, indent=2, sort_keys=True)+"\n", encoding="utf8")
     return 0 if payload["suite_success"] else 1

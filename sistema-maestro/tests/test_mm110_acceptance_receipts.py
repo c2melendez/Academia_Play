@@ -1,9 +1,9 @@
 """Fail-closed observation projection, independent of provider authenticity."""
-import io,json,sys,unittest
+import copy,io,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_acceptance_receipts import ReceiptResult,required_modules,project,SUITES
+from mm110_acceptance_receipts import ReceiptResult,required_modules,project,SUITES,planned_ids
 
 class ReceiptTests(unittest.TestCase):
     def setUp(self):
@@ -13,12 +13,19 @@ class ReceiptTests(unittest.TestCase):
         actual={p.stem for d in ("tests","pilot") for p in (ROOT/d).glob("test*.py")}
         for m in self.manifest["modules"]:
             self.assertFalse(set(required_modules(m))-actual,m["module_id"])
-    def test_missing_and_adverse_never_close(self):
+    def receipts(self):
         names={n for m in self.manifest["modules"] for n in required_modules(m)}
         receipts=[{"checkout":self.sha,"suite":"contracts","suite_success":True,
                    "tests":{n+".Fixture.test_case":"OK" for n in names if not n.endswith("_browser")}},
                   {"checkout":self.sha,"suite":"browser","suite_success":True,
                    "tests":{n+".Fixture.test_case":"OK" for n in names if n.endswith("_browser")}}]
+        for receipt in receipts:
+            receipt["authority"]="RAW_TEST_OBSERVATIONS_NO_PASS"
+            receipt["planned_tests"]=sorted(receipt["tests"])
+            receipt["tests_run"]=len(receipt["planned_tests"])
+        return receipts
+    def test_missing_and_adverse_never_close(self):
+        receipts=self.receipts()
         rows=project(self.manifest,receipts,self.sha)["modules"]
         self.assertEqual(10,len(rows))
         self.assertTrue(all(r["observation"]=="ALL_REQUIRED_OBSERVED" and r["gate_authority"]=="NONE" for r in rows))
@@ -27,6 +34,38 @@ class ReceiptTests(unittest.TestCase):
         self.assertTrue(all(r["observation"]=="OPEN" for r in project(self.manifest,receipts,self.sha)["modules"]))
         with self.assertRaises(ValueError):project(self.manifest,receipts,"b"*40)
         with self.assertRaises(ValueError):project(self.manifest,receipts+receipts[:1],self.sha)
+    def test_incomplete_and_inconsistent_receipts_never_close(self):
+        for mutate in (
+            lambda r: r[0]["tests"].pop(next(iter(r[0]["tests"]))),
+            lambda r: r[0].update(tests_run=r[0]["tests_run"]+1),
+            lambda r: r[0]["tests"].update({"test_unplanned.Fixture.test_extra":"OK"}),
+            lambda r: r[0]["tests"].update({next(iter(r[0]["tests"])):"ERROR"}),
+        ):
+            receipts=copy.deepcopy(self.receipts())
+            mutate(receipts)
+            self.assertTrue(all(row["observation"]=="OPEN" for row in project(self.manifest,receipts,self.sha)["modules"]))
+    def test_invalid_receipt_metadata_rejected(self):
+        for mutate in (
+            lambda r: r[0].pop("planned_tests"),
+            lambda r: r[0]["planned_tests"].append(r[0]["planned_tests"][0]),
+            lambda r: r[0].update(authority="PASS"),
+            lambda r: r[0]["planned_tests"].append("test_f01_browser.Fixture.test_case"),
+            lambda r: r[0]["tests"].update({next(iter(r[0]["tests"])):"PASS"}),
+        ):
+            receipts=copy.deepcopy(self.receipts())
+            mutate(receipts)
+            with self.assertRaises(ValueError):
+                project(self.manifest,receipts,self.sha)
+    def test_planned_inventory_before_runner_consumes_suite(self):
+        class Fixture(unittest.TestCase):
+            def test_one(self): pass
+            def test_two(self): pass
+        suite=unittest.defaultTestLoader.loadTestsFromTestCase(Fixture)
+        planned=planned_ids(suite)
+        self.assertEqual(2,len(planned))
+        result=unittest.TextTestRunner(stream=io.StringIO(),resultclass=ReceiptResult).run(suite)
+        self.assertEqual(set(planned),set(result.rows))
+        self.assertEqual(2,result.testsRun)
     def test_subtest_failure_is_not_success(self):
         class Fixture(unittest.TestCase):
             def runTest(self):
