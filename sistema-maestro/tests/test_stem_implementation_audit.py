@@ -551,3 +551,51 @@ class AdmPilotPublicationTests(unittest.TestCase):
             self.assertEqual(publication_match(data,"PLAY",A,native)["status"],"UNKNOWN")
         data=self.capture();data["observations"]*=2
         self.assertEqual(publication_match(data,"PLAY",A,native)["status"],"UNKNOWN")
+
+
+class ReviewedAdmPilotClosureTests(unittest.TestCase):
+    def evidence(self,member):
+        from implementation_audit import ADM_PILOT_REVIEW,ADM_PILOT_REVIEW_CONTRACTS,ADM_PILOT_REVIEW_CAPTURE
+        from pilot import FROZEN_IDS
+        r=ADM_PILOT_REVIEW[member]
+        native={"status":"NATIVE_PILOT_EXECUTION_VERIFIED","checkout":r["checkout"],
+                "certification_transfer":False,**{k:r[k] for k in ("run_id","job_id","job_log_sha256")},
+                "individual_evidence":{"status":"INDIVIDUAL_RECEIPTS_VERIFIED",
+                    "records":[{"id":i,"certification_transfer":False} for i in sorted(FROZEN_IDS)]}}
+        if member=="SIM":
+            native["scoring_evidence"]={"status":"NATIVE_SCORING_ORACLE_VERIFIED","contract_status":"REVIEWED_PAIR_BLOB_MATCHES",
+                    "checkout":r["checkout"],"certification_transfer":False,"scenario_summary":{"model_checks":112}}
+        scoped={"status":"QA_SCOPE_EVIDENCE_RECONCILED","publication":{"status":"RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH",
+                "checkout":r["checkout"],"run_id":r["run_id"],"deploy":r["deploy"]}}
+        return [member,r["checkout"],native,scoped,ADM_PILOT_REVIEW_CAPTURE,dict(ADM_PILOT_REVIEW_CONTRACTS)]
+
+    def test_exact_review_closes_only_transversal_scope(self):
+        from implementation_audit import reviewed_adm_pilot_closure
+        for member in ("PLAY","SIM"):
+            result=reviewed_adm_pilot_closure(*self.evidence(member))
+            self.assertTrue(result["closure_authorized"])
+            self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
+            self.assertFalse(result["certification_transfer"])
+            self.assertFalse(result["reuse_authorized"])
+            self.assertFalse(result["current_live_verified_by_ci"])
+
+    def test_review_cannot_transfer_to_successor_or_changed_dependencies(self):
+        from implementation_audit import reviewed_adm_pilot_closure
+        for index,value in [(1,B),(4,B),(5,{})]:
+            args=self.evidence("PLAY");args[index]=value
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+        for field,value in (("run_id",1),("job_id",1),("job_log_sha256","b"*64),("status","UNKNOWN"),("certification_transfer",True)):
+            args=self.evidence("SIM");args[2][field]=value
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+
+    def test_missing_individual_scoring_or_publication_never_closes(self):
+        from implementation_audit import reviewed_adm_pilot_closure
+        for member in ("PLAY","SIM"):
+            args=self.evidence(member);args[2]["individual_evidence"]["records"].pop()
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+            args=self.evidence(member);args[3]["publication"]["deploy"]="dep-other"
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+            args=self.evidence(member);args[3]["status"]="REVIEW_REQUIRED"
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+        args=self.evidence("SIM");args[2].pop("scoring_evidence")
+        self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
