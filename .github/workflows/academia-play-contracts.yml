@@ -140,7 +140,7 @@ jobs:
           python - <<'PY'
           import json
           r=json.load(open("stem-implementation-audit.json"))
-          print("STEM_IMPLEMENTATION_AUDIT "+json.dumps({"heads":r["heads"],"counts":r["counts"],"provider_reads":r["provider_reads"],"runner_evidence":r["runner_evidence"],"pilot_lineage":r["pilot_lineage"],"pilot_copies":r["pilot_copies"],"errors":r["errors"],"policy_checks":r["policy_checks"],"contract_reviews":r["contract_reviews"],"cells":[{k:c[k] for k in ("repository","stem","state","missing_paths","next_action")} for c in r["cells"]]},ensure_ascii=False))
+          print("STEM_IMPLEMENTATION_AUDIT "+json.dumps({"heads":r["heads"],"counts":r["counts"],"provider_reads":r["provider_reads"],"runner_evidence":r["runner_evidence"],"pilot_lineage":r["pilot_lineage"],"pilot_copies":r["pilot_copies"],"pilot_execution":r["pilot_execution"],"errors":r["errors"],"policy_checks":r["policy_checks"],"contract_reviews":r["contract_reviews"],"cells":[{k:c[k] for k in ("repository","stem","state","missing_paths","next_action")} for c in r["cells"]]},ensure_ascii=False))
           PY
       - name: Preserve transversal audit
         if: ${{ always() && hashFiles('stem-implementation-audit.json') != '' }}

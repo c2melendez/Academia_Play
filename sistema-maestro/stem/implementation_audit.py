@@ -13,7 +13,8 @@ from pathlib import Path
 from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play
-from pilot import FROZEN_SOURCE, verify_source_lineage
+from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot
+from adm_evidence import get_bytes
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
        "AP":"c2melendez/Academia_Play","PLAY":"c2melendez/desafio-gramatical","SIM":"c2melendez/academia-paa-phuma"}
@@ -616,6 +617,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         pilot_copies[member]={"status":status,"head":heads[member],"blob":actual,
                              "canonical_blob":canonical_fixture,
                              "authority":"IDENTITY_ONLY_NO_PASS_NO_REUSE"}
+    pilot_execution={"SIM":observe_sim_pilot(heads["SIM"],branches["SIM"],trees["SIM"],runs.get("SIM"),
+        pilot_lineage,pilot_copies["SIM"],get,get_bytes) if "SIM" in heads else {"status":"UNKNOWN"}}
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
@@ -636,7 +639,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             if member=="AP" and index==2:
                 cell["evidence"]=pilot_lineage
             if member in pilot_copies and index==2:
-                cell["evidence"]=pilot_copies[member]
+                cell["evidence"]=pilot_copies[member] | {"native_execution":pilot_execution.get(member,{"status":"NOT_ADAPTED"})}
             if member=="PLAY" and index==4:
                 cell["evidence"]=runner
                 if runner.get("status")=="PRIMARY_EXECUTION_VERIFIED" and runner.get("head")==heads.get("PLAY") and not cell["missing_paths"]:
@@ -647,7 +650,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":
