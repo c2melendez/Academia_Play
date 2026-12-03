@@ -92,9 +92,12 @@ def summarize(data):
                 break
             comparable.append(row)
         comparable.reverse()
-        prior = comparable[-4:-1]
+        # Select the last three positive windows within the same uninterrupted
+        # cohort. A zero/negative window is a diagnostic signal, not a reason
+        # to erase the historical positive baseline. Never cross a gap.
+        prior = [r for r in comparable[:-1] if r["net"] > 0][-3:]
         rate_key = "rate_active" if all(r["rate_active"] is not None for r in [*prior, last]) else "rate_wall"
-        basis = median([r[rate_key] for r in prior]) if len(prior)==3 and all(r[rate_key]>0 for r in prior) else None
+        basis = median([r[rate_key] for r in prior]) if len(prior) == 3 else None
         signals = []
         if len(comparable)>=2 and all(r["net"]<=0 for r in comparable[-2:]) and last["coverage"]<1:
             signals.append("STALLED")
