@@ -884,39 +884,66 @@ def prior_captures(get=get_json,fetch=get_bytes,limit=7):
             break
     return list(reversed(captures)),errors
 
-def distinct_publication_windows(captures):
-    """Distinct observed producer checkouts, not agent execution time.
-    Identical SHA observations cannot fabricate additional productivity windows.
-    """
-    chains={repo:[] for repo in WORKFLOWS}
+def publication_history(captures):
+    """Independent producer windows, never bridge a gap or count a repeated SHA."""
     previous_time=None
     for snapshot in captures:
         now=checked_capture(snapshot)
         need(previous_time is None or previous_time<now,"capture times must strictly increase")
         previous_time=now
-        for repo in WORKFLOWS:
-            if repo not in snapshot["members"]:
-                chains[repo]=[]
-                continue
-            chain=chains[repo]
-            current=snapshot["members"][repo]
-            if chain:
-                prior=chain[-1]["members"][repo]
-                if prior["cohort_sha256"]!=current["cohort_sha256"] or prior["denominator"]!=current["denominator"]:
-                    chain=[]
-                elif prior["checkout"]==current["checkout"]:
-                    # Compare stable ledger/identity only: observer versions
-                    # can add diagnostic fields without changing the producer.
-                    for key in ("accepted_ids","identity","cohort_sha256","denominator","provenance"):
-                        need(prior[key]==current[key],"contradictory unchanged producer")
+    result=[];states={}
+    for repo in WORKFLOWS:
+        chain=[];boundary="START_OF_HISTORY";last_observed=None
+        try:
+            for snapshot in captures:
+                current=snapshot["members"].get(repo)
+                if current is None:
+                    chain=[];boundary="MISSING_MEMBER"
                     continue
-            chain.append(snapshot)
-            chains[repo]=chain
-    result=[]
-    for repo,chain in chains.items():
-        for before,after in zip(chain,chain[1:]):
-            result.extend(w for w in windows(before,after) if w["repository"]==repo)
-    return result
+                last_observed=snapshot
+                if chain:
+                    prior=chain[-1]["members"][repo]
+                    if prior["cohort_sha256"]!=current["cohort_sha256"] or prior["denominator"]!=current["denominator"]:
+                        chain=[];boundary="COHORT_CHANGED"
+                    elif prior["checkout"]==current["checkout"]:
+                        for key in ("accepted_ids","identity","cohort_sha256","denominator","provenance"):
+                            need(prior[key]==current[key],"contradictory unchanged producer")
+                        continue
+                chain.append(snapshot)
+            rows=[]
+            for before,after in zip(chain,chain[1:]):
+                old=before["members"][repo];current=after["members"][repo]
+                need(old["checkout"]!=current["checkout"] and
+                     old["provenance"]["run_id"]!=current["provenance"]["run_id"],
+                     "run reused across different checkouts")
+                # Only inspect the selected member. Another producer's repeated
+                # projection or diagnostic additions cannot reject this window.
+                rows.append({"line":"ADM","repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC",
+                    "cohort_sha256":current["cohort_sha256"],"denominator":current["denominator"],
+                    "before_sha":old["checkout"],"after_sha":current["checkout"],"source_kind":"REVIEWED_LOCAL_LEDGER",
+                    "evidence_ref":f"GitHub run {old['provenance']['run_id']} at {before['observed_at']} -> {current['provenance']['run_id']} at {after['observed_at']}",
+                    "start":before["observed_at"],"end":after["observed_at"],"accepted_before":old["accepted_ids"],"accepted_after":current["accepted_ids"]})
+            result.extend(rows)
+            current=captures[-1]["members"].get(repo) if captures else None
+            states[repo]={"status":"COMPARABLE_WINDOWS" if rows else "MEASURE" if current else "UNKNOWN",
+                "history_boundary":boundary,"distinct_windows":len(rows),
+                "current_checkout":current["checkout"] if current else None,
+                "last_observed_checkout":last_observed["members"][repo]["checkout"] if last_observed else None,
+                "last_observed_at":last_observed["observed_at"] if last_observed else None,
+                "criterion":"PASS_SEMANTIC","scope":SCOPE,
+                "cohort_kind":"LEGACY_BILATERAL_OPERACIONES" if repo==SIM else "PLAY_NATIVE_OPERACIONES",
+                "current_net":None,"native_admissions_included":False}
+        except (ValueError,KeyError,TypeError,AttributeError) as exc:
+            states[repo]={"status":"UNKNOWN","history_boundary":"CONTRADICTORY_MEMBER_HISTORY",
+                "distinct_windows":0,"current_checkout":None,"current_net":None,
+                "reason":provider_error_reason(exc),"native_admissions_included":False}
+    return result,states
+
+
+def distinct_publication_windows(captures):
+    """Distinct observed producer checkouts, not agent execution time."""
+    return publication_history(captures)[0]
+
 
 def ci_timing_history(captures):
     """DEP-10: descriptive timings of distinct authenticated producer jobs.
@@ -998,8 +1025,23 @@ def ci_timing_history(captures):
 def automatic_pace(result,get=get_json,fetch=get_bytes):
     try:
         earlier,errors=prior_captures(get,fetch)
-        data=distinct_publication_windows(earlier+[result])
+        data,member_history=publication_history(earlier+[result])
+        # Summarize each producer independently before bilateral comparison.
+        # Invalid windows for one producer do not suppress a valid sibling.
+        valid=[]
+        for repo in WORKFLOWS:
+            member_rows=[w for w in data if w["repository"]==repo]
+            try:
+                summarize({"windows":member_rows})
+                valid.extend(member_rows)
+            except (ValueError,KeyError,TypeError,AttributeError) as exc:
+                member_history[repo].update(status="UNKNOWN",history_boundary="INVALID_MEMBER_WINDOWS",
+                    distinct_windows=0,current_net=None,reason=provider_error_reason(exc))
+        data=valid
         report=summarize({"windows":data})
+        for row in report["members"]:
+            member_history[row["repository"]]["current_net"]=row["net"]
+        report["member_history"]=member_history
         report["ci_timing_history"]=ci_timing_history(earlier+[result])
         report["history_errors"]=errors
         report["authenticated_prior_captures"]=len(earlier)
