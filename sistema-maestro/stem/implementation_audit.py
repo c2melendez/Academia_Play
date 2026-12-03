@@ -492,6 +492,123 @@ def observation(member,sha,adm,sci,uni,s19):
         if b:return {"kind":"BRANCH_OBSERVER","checkpoint":b.get("checkpoint_state"),"uni_macro":{k:v for k,v in (uni.get("uni_macro") or {}).items() if k not in ("modules","unresolved_questions")}}
     return None
 
+
+RENDER_SERVICES={"PLAY":"srv-dbt0rilg1s2s738eku8g","SIM":"srv-dbthiauc6qcc73987gng"}
+RENDER_CAPTURE=ROOT+"render-observations.json"
+
+def publication_match(data,member,checkout,native):
+    """A recorded direct provider observation, not a new live provider read.
+    Repository content is not cryptographic authentication by Render.
+    """
+    base={"authority":"RECORDED_EXTERNAL_OBSERVATION_ONLY","current_live_verified":False,
+          "certification_transfer":False,"closure_authorized":False}
+    try:
+        need(member in RENDER_SERVICES and isinstance(data,dict) and type(data.get("schema")) is int and data["schema"]==1
+             and data.get("source")=="DIRECT_RENDER_CONNECTOR_OBSERVATION" and data.get("scope")=="HISTORICAL_PUBLICATION_ONLY","unsupported publication capture")
+        rows=[r for r in data["observations"] if r.get("member")==member]
+        need(len(rows)==1,"missing or duplicate publication observation")
+        r=rows[0]
+        need(r["repository"]==REPOS[member] and r["branch"]=="main" and r["service"]==RENDER_SERVICES[member]
+             and re.fullmatch(r"dep-[a-z0-9]+",r["deploy"]) and SHA.fullmatch(r["checkout"]),"publication identity mismatch")
+        finished=datetime.fromisoformat(r["finished_at"].replace("Z","+00:00"))
+        updated=datetime.fromisoformat(r["provider_updated_at"].replace("Z","+00:00"))
+        need(finished.tzinfo is not None and updated.tzinfo is not None and finished<=updated,"publication timestamp mismatch")
+        if r["checkout"]!=checkout:return base|{"status":"HISTORICAL_DIFFERENT_CHECKOUT","observed_checkout":r["checkout"]}
+        if r["status"]!="live":return base|{"status":"NOT_LIVE_AT_CAPTURE"}
+        native_checkout=native.get("checkout",native.get("head"))
+        if native.get("status")!="NATIVE_PILOT_EXECUTION_VERIFIED" or native_checkout!=checkout:
+            return base|{"status":"NATIVE_CI_NOT_VERIFIED","observed_checkout":checkout}
+        return base|{"status":"RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH","checkout":checkout,"run_id":native["run_id"],
+                     "service":r["service"],"deploy":r["deploy"],"finished_at":r["finished_at"],
+                     "provider_updated_at":r["provider_updated_at"],"limitation":"Provider snapshot recorded externally; not a fresh Render query."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"UNKNOWN","reason":str(exc)}
+
+def adm_pilot_scope(member,native,contract,publication,missing):
+    """Adjudicate only the frozen QA pilot, not product certification or licensing."""
+    base={"scope":"FROZEN_QA_PILOT_AND_SIM_SCORING_WHERE_APPLICABLE","certification_transfer":False,
+          "reuse_authorized":False,"closure_authorized":False}
+    gaps=[]
+    if missing:gaps.append("required paths missing")
+    if contract.get("status")!="INTEROPERABILITY_VERIFIED":gaps.append("contract review")
+    if native.get("status")!="NATIVE_PILOT_EXECUTION_VERIFIED" or native.get("individual_evidence",{}).get("status")!="INDIVIDUAL_RECEIPTS_VERIFIED":
+        gaps.append("exact native per-ID evidence")
+    if member=="SIM":
+        scoring=native.get("scoring_evidence",{})
+        if scoring.get("status")!="NATIVE_SCORING_ORACLE_VERIFIED" or scoring.get("contract_status")!="REVIEWED_PAIR_BLOB_MATCHES":
+            gaps.append("independent scoring and contract")
+    if publication.get("status")!="RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH":gaps.append("matching recorded publication")
+    return base|{"status":"QA_SCOPE_EVIDENCE_RECONCILED" if not gaps else "REVIEW_REQUIRED",
+                 "gaps":gaps,"publication":publication,
+                 "remaining_authority":"External publication record is not independently authenticated by this CI; no automatic cell closure."}
+
+
+
+# Technical STEM-02 adjudication of the exact native pilot executions reviewed
+# after #105. The external connector independently confirmed both deployments
+# live at review; this is a frozen review, not a live Render assertion in CI.
+# Never infer a review for a successor, or change any local certification.
+ADM_PILOT_REVIEW_CAPTURE="db61fc28417a1f6df0c91942770ad8a94cf60dae"
+ADM_PILOT_REVIEW_CONTRACTS={
+    MASTER:"4d8bb5ec942f6408257c8894f026d5bca0e9d3ce",
+    PAIR:"cbff28b4d9f61a68e6383ae7f8ebc490ea72ee4c",
+    ROOT+"DIRECTIVA.md":"2febdafec6d3988d66997a341399711656bad6e0",
+}
+ADM_PILOT_REVIEW={
+    "PLAY":{"checkout":"b642c413353af57a8b928036cef21cefe082cbbc",
+            "run_id":47078641678,"job_id":144156417811,
+            "job_log_sha256":"683179b7b98da6e4668317fa988492e623a93b37e21b8f2d4f6033bc6b81641f",
+            "deploy":"dep-dc8jishsrm7s73cnkbh0"},
+    "SIM":{"checkout":"fcf740814cf8f83678a2c08a5c87071db4475730",
+           "run_id":47080944343,"job_id":144164399542,
+           "job_log_sha256":"1fa976007e29043deff81e991eb7679da779c74ac6ad49d183c0956332e5b2d4",
+           "deploy":"dep-dc8jpac9v7es73dvf0d0"},
+}
+
+def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canonical):
+    from pilot import FROZEN_IDS
+    base={"authority":"REVIEWED_STEM_02_IMPLEMENTATION_ONLY",
+          "scope":"THREE_FROZEN_RATIONAL_QA_IDS_AND_SIM_DIDACTIC_SCORING_WHERE_APPLICABLE",
+          "certification_transfer":False,"reuse_authorized":False,
+          "current_live_verified_by_ci":False,"closure_authorized":False}
+    try:
+        need(member in ADM_PILOT_REVIEW,"unsupported consumer")
+        review=ADM_PILOT_REVIEW[member]
+        need(scoped.get("status")=="QA_SCOPE_EVIDENCE_RECONCILED","incomplete QA scope")
+        need(capture_blob==ADM_PILOT_REVIEW_CAPTURE and
+             all(canonical.get(k)==v for k,v in ADM_PILOT_REVIEW_CONTRACTS.items()),
+             "reviewed capture or contract changed")
+        need(checkout==review["checkout"] and native.get("checkout",native.get("head"))==checkout,
+             "consumer checkout changed")
+        need(native.get("status")=="NATIVE_PILOT_EXECUTION_VERIFIED" and
+             native.get("certification_transfer") is False and
+             all(native.get(k)==review[k] for k in ("run_id","job_id","job_log_sha256")),
+             "native reviewed receipt changed")
+        individual=native.get("individual_evidence",{})
+        records=individual.get("records",[])
+        need(individual.get("status")=="INDIVIDUAL_RECEIPTS_VERIFIED" and len(records)==len(FROZEN_IDS) and
+             {r["id"] for r in records}==FROZEN_IDS and
+             all(r.get("certification_transfer") is False for r in records),"individual review incomplete")
+        publication=scoped.get("publication",{})
+        need(publication.get("status")=="RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH" and
+             publication.get("checkout")==checkout and publication.get("run_id")==review["run_id"] and
+             publication.get("deploy")==review["deploy"],"publication review mismatch")
+        if member=="SIM":
+            scoring=native.get("scoring_evidence",{})
+            need(scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED" and
+                 scoring.get("contract_status")=="REVIEWED_PAIR_BLOB_MATCHES" and
+                 scoring.get("checkout")==checkout and scoring.get("certification_transfer") is False and
+                 scoring.get("scenario_summary",{}).get("model_checks")==112,
+                 "reviewed scoring scope absent")
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+                     "reviewed_provenance":dict(review),"reviewed_capture_blob":capture_blob,
+                     "reviewed_contracts":dict(ADM_PILOT_REVIEW_CONTRACTS),
+                     "reference_audit_run":47091687139,
+                     "limits":"No certification of the bank, whole engine, general domain, learning, teacher or empirical acceptance. Publication observed externally at review; fresh Render read not performed by this audit."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     scope,required,gap=SCOPE[member][index-1]
     files={};missing=[]
@@ -631,6 +748,18 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             contracts.get("SIM",{}).get("status")=="INTEROPERABILITY_VERIFIED" and
             trees.get("AP",{}).get(PAIR)==scoring["pair_contract_blob"] else "REVIEW_REQUIRED")
         scoring["publication_status"]="NOT_VERIFIED_BY_THIS_OBSERVER"
+    publication_data={};capture_blob=None
+    if "AP" in heads and RENDER_CAPTURE in trees["AP"]:
+        try:
+            raw,capture_blob=read_text(get,REPOS["AP"],heads["AP"],RENDER_CAPTURE)
+            need(capture_blob==trees["AP"][RENDER_CAPTURE],"publication capture tree mismatch")
+            publication_data=json.loads(raw)
+        except Exception as exc:
+            capture_blob=None
+            errors["RENDER_CAPTURE"]=provider_error_reason(exc)
+    publication={m:publication_match(publication_data,m,heads.get(m),pilot_execution.get(m,{})) for m in ("PLAY","SIM")}
+    if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
+        scoring["publication_status"]=publication["SIM"]["status"]
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
@@ -652,6 +781,18 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                 cell["evidence"]=pilot_lineage
             if member in pilot_copies and index==2:
                 cell["evidence"]=pilot_copies[member] | {"native_execution":pilot_execution.get(member,{"status":"NOT_ADAPTED"})}
+                if member in ("PLAY","SIM"):
+                    scoped=adm_pilot_scope(member,pilot_execution.get(member,{}),contracts.get(member,{}),publication[member],cell["missing_paths"])
+                    cell["evidence"]["scope_adjudication"]=scoped
+                    adjudication=reviewed_adm_pilot_closure(member,heads.get(member),pilot_execution.get(member,{}),scoped,
+                        capture_blob,trees.get("AP",{}))
+                    cell["evidence"]["implementation_review"]=adjudication
+                    if adjudication["closure_authorized"]:
+                        cell["state"]="IMPLEMENTADO"
+                        cell["closure_authorized"]=True
+                        cell["next_action"]="Revalidar al cambiar SHA, contratos o evidencia; no extender a banco, motor general, aprendizaje o PASS"
+                    elif scoped["status"]=="QA_SCOPE_EVIDENCE_RECONCILED":
+                        cell["next_action"]="Revisar evidencia de sucesor y publicación externa sin transferir la decisión anterior"
             if member=="PLAY" and index==4:
                 cell["evidence"]=runner
                 if runner.get("status")=="PRIMARY_EXECUTION_VERIFIED" and runner.get("head")==heads.get("PLAY") and not cell["missing_paths"]:

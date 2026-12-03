@@ -1847,9 +1847,41 @@ class GuidedBridges(unittest.TestCase):
                     w=s.submit("u",f,"REFLECT",{})
                     self.assertEqual("WITHDRAW",w["phase"]);self.assertNotIn("rows",w)
                     self.assertNotIn("choices",w);self.assertNotIn("stimulus",w);self.assertNotIn("explanation",w)
+                    self.assertNotIn("withdrawal_feedback",w)
                     d=s.submit("u",f,"WITHDRAW",{"answer":k["withdrawal"]})
                     self.assertEqual("DONE",d["phase"]);self.assertTrue(d["withdrawal_accepted"])
+                    self.assertTrue(g["withdrawal"]["feedback"].strip())
+                    self.assertEqual(g["withdrawal"]["feedback"],d["withdrawal_feedback"])
                     self.assertFalse(d["eligible_evidence"]);self.assertTrue(d["training_only"])
                     self.assertEqual(d,Store(path).start("u",f))
                     self.assertEqual("PREDICT",s.start("other",f)["phase"])
                     with self.assertRaises(ValueError):s.submit("u",f,"WITHDRAW",{"answer":k["withdrawal"]})
+
+    def test_foundational_withdrawal_feedback_after_rejected_answer(self):
+        # Distinct transfer stimulus and error; never award curricular credit.
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            store=Store(path)
+            for number in range(1,14):
+                f=f"F{number:02d}"
+                with self.subTest(family=f):
+                    g=GROUPS[f]
+                    k=FIXTURES[f]
+                    store.start("rejected",f)
+                    store.submit("rejected",f,"PREDICT",{"answer":k["prediction"]})
+                    e=store.submit("rejected",f,"BUILD",{"values":k["rows"]})
+                    store.submit("rejected",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=store.submit("rejected",f,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"])
+                    self.assertNotIn("withdrawal_feedback",w)
+                    self.assertFalse(check("999",g["withdrawal"]["expr"]))
+                    done=store.submit("rejected",f,"WITHDRAW",{"answer":"999"})
+                    self.assertEqual("DONE",done["phase"])
+                    self.assertFalse(done["withdrawal_accepted"])
+                    self.assertIs(done["training_only"],True)
+                    self.assertIs(done["eligible_evidence"],False)
+                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+                    self.assertNotEqual(g["explanation"],done["withdrawal_feedback"])
+                    self.assertEqual(done,Store(path).start("rejected",f))
+            self.assertIn("mínimo común denominador",GROUPS["F10"]["withdrawal"]["prompt"])
+            self.assertIn("mínimo común denominador",SUPPLEMENTS["F10-resta"]["prediction"]["prompt"])

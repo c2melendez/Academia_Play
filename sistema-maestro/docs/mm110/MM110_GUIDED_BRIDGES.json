@@ -74,7 +74,8 @@
             3,
             8
           ]
-        ]
+        ],
+        "feedback": "Distribuye el factor negativo a ambos términos: (−4)·3+(−4)·(−8)=−12+32=20. También puedes resolver 3−8=−5 y multiplicar dos negativos."
       },
       "route": "/f01"
     },
@@ -122,7 +123,8 @@
       "explanation": "El término cúbico desaparece; el grado es 2. El cero no tiene grado convencional.",
       "withdrawal": {
         "prompt": "Sin tabla: ¿cuál es el grado de 7x⁴-7x⁴+3x-2?",
-        "expr": 1
+        "expr": 1,
+        "feedback": "Primero reduce: 7x⁴−7x⁴=0. Queda 3x−2; el mayor exponente con coeficiente no nulo es 1, no 4."
       },
       "route": "/m1#F02"
     },
@@ -182,7 +184,8 @@
           "-",
           -4,
           -9
-        ]
+        ],
+        "feedback": "Resta el término constante completo del segundo polinomio: −4−(−9)=−4+9=5. El signo menos afecta a todos sus términos."
       },
       "route": "/m1#F03"
     },
@@ -262,7 +265,8 @@
             -5
           ],
           2
-        ]
+        ],
+        "feedback": "Los términos lineales son (3x)(−5) y 2·x: −15x+2x=−13x. El coeficiente de x es −13."
       },
       "route": "/m1#F04"
     },
@@ -318,7 +322,8 @@
           "*",
           2,
           -7
-        ]
+        ],
+        "feedback": "(x−7)²=x²−14x+49; el término mixto es 2·x·(−7), por lo que el coeficiente de x es −14. No se elimina el término mixto."
       },
       "route": "/m1#F05"
     },
@@ -394,7 +399,8 @@
           "/",
           -15,
           5
-        ]
+        ],
+        "feedback": "Al distribuir, 5x(2x+k)=10x²+5kx. Igualar los coeficientes lineales da 5k=−15, luego k=−3."
       },
       "route": "/m1#F06"
     },
@@ -518,7 +524,8 @@
             ]
           ],
           3
-        ]
+        ],
+        "feedback": "Por el teorema del residuo, al dividir P(x)=x²+2x+3 por x+1, el residuo es P(−1)=1−2+3=2. Se evalúa en −1, no en 1."
       },
       "route": "/m1#F07"
     },
@@ -558,7 +565,8 @@
       "explanation": "La regla reducida es 1/(x+2), pero x=3 y x=-2 siguen excluidos del dominio original.",
       "withdrawal": {
         "prompt": "Sin recta: ¿qué valor sigue excluido tras reducir (x-7)/(x-7) a 1?",
-        "expr": 7
+        "expr": 7,
+        "feedback": "El denominador original x−7 se anula en x=7. La cancelación produce la regla 1 solo para x≠7; no devuelve ese punto al dominio."
       },
       "route": "/m2-f08"
     },
@@ -602,7 +610,8 @@
       "explanation": "El cociente reducido es (x+3)/(x+5), con x≠2,-5. No se cancelan sumandos.",
       "withdrawal": {
         "prompt": "Sin fichas: ¿qué valor distinto de -4 sigue excluido en (x-6)/[(x-6)(x+4)]?",
-        "expr": 6
+        "expr": 6,
+        "feedback": "El denominador original (x−6)(x+4) se anula en 6 y −4. Cancelar x−6 no elimina la restricción x≠6."
       },
       "route": "/m2-f09"
     },
@@ -671,14 +680,15 @@
         "Se suman siempre los exponentes de ambos denominadores.",
         "Se toma el menor exponente de cada factor."
       ],
-      "explanation": "El MCD mónico es x²(x+1)³; se completa cada denominador con los factores faltantes, sin perder restricciones x≠0,-1.",
+      "explanation": "El mínimo común denominador mónico es x²(x+1)³; se completa cada denominador con los factores faltantes, sin perder restricciones x≠0,-1.",
       "withdrawal": {
-        "prompt": "Sin tabla: exponente de x-2 en el MCD de (x-2)^4 y x(x-2)^2.",
+        "prompt": "Sin tabla: exponente de x-2 en el mínimo común denominador de (x-2)^4 y x(x-2)^2.",
         "expr": [
           "max",
           4,
           2
-        ]
+        ],
+        "feedback": "El mínimo común denominador es x(x−2)⁴: se toma el mayor exponente de cada factor, no la suma ni el mínimo. Para x−2, max(4,2)=4."
       },
       "route": "/m2-f10"
     },
@@ -750,7 +760,8 @@
           "/",
           "2/3",
           "5/6"
-        ]
+        ],
+        "feedback": "Dividir por 5/6 equivale a multiplicar por su recíproco: (2/3)(6/5)=12/15=4/5. No se invierte el numerador."
       },
       "route": "/m2-f11"
     },
@@ -803,7 +814,8 @@
         "expr": [
           "abs",
           -11
-        ]
+        ],
+        "feedback": "Para números reales, √(a²)=|a|. Así, √((−11)²)=√121=11; la raíz principal no es −11."
       },
       "route": "/m2-f12"
     },
@@ -875,7 +887,8 @@
             2,
             2
           ]
-        ]
+        ],
+        "feedback": "El producto de conjugados es (√13+2)(√13−2)=13−4=9. Los términos mixtos se cancelan; el denominador antes de reducir es 9."
       },
       "route": "/m2-f13"
     },
@@ -6631,7 +6644,7 @@
       },
       "stimulus": "Calcula 3/(x−9) − 2/(x+4).",
       "prediction": {
-        "prompt": "Predice el grado del MCD mónico.",
+        "prompt": "Predice el grado del mínimo común denominador mónico.",
         "expr": [
           "lcd_degree",
           "x-9",
