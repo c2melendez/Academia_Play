@@ -227,6 +227,10 @@ class AdmEvidenceTest(unittest.TestCase):
         sim=project(SIM,SHA,payload(SIM),{})
         self.assertIsNone(sim["macro"]["denominator"])
         self.assertEqual(sim["macro"]["inventory_observed"],2)
+        self.assertEqual(sim["macro"]["scope"],"LEGACY_MIXED_INVENTORY")
+        self.assertEqual(sim["macro"]["contractual_targets"],{"estudio":13500,"simulacro":1800})
+        self.assertEqual(sim["macro"]["contractual_certified"],{"estudio":None,"simulacro":None})
+        self.assertNotIn("No approved",sim["macro"]["reason"])
 
     def macro_fixture(self):
         queue=payload(PLAY)["qa-rdg-work-queue.json"]
@@ -419,6 +423,8 @@ class AdmEvidenceTest(unittest.TestCase):
         self.assertEqual(result["macro"]["review_in_observed_inventory"],original)
         self.assertEqual(result["accepted_ids"],[])
         self.assertIsNone(result["macro"]["denominator"])
+        self.assertEqual(result["macro"]["contractual_targets"],{"estudio":13500,"simulacro":1800})
+        self.assertEqual(result["macro"]["contractual_certified"],{"estudio":None,"simulacro":None})
         raw=archive(d);digest="sha256:"+hashlib.sha256(raw).hexdigest()
         self.assertIn(second,read_archive(raw,digest,["phuma-certification-continuity.json"]))
         for mutation in ("missing","overlap","hash","scope","count","source","authority","legacy",
