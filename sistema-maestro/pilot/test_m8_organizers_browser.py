@@ -175,6 +175,14 @@ class M8Browser(unittest.TestCase):
                             }
                             for i,(first,second,wrong) in enumerate(fixtures[n]):
                                 page.locator("#m8-depth-case").select_option(str(i))
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    overflow = page.evaluate("""() => ({width:innerWidth, scroll:document.documentElement.scrollWidth, fields:[...document.querySelectorAll('#m8-depth select')].map(e=>({id:e.id,right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left}))})""")
+                                    self.assertLessEqual(overflow["scroll"],width, (n,i,overflow))
+                                    for field in overflow["fields"]:
+                                        self.assertGreaterEqual(field["left"],0,(n,i,field))
+                                        self.assertLessEqual(field["right"],width,(n,i,field))
+                                page.set_viewport_size({"width":390,"height":844})
                                 page.locator("#m8-depth-check").click()
                                 expect(page.locator("#m8-depth-result")).to_have_text("Completa las dos decisiones.")
                                 page.locator("#m8-depth-first").select_option(wrong)

@@ -255,6 +255,14 @@ class M7Browser(unittest.TestCase):
                             cases = [("hole","0"),("pole","2"),("hole","-1/13")] if n==48 else [("horizontal","7/3"),("horizontal","0"),("none","quadratic"),("oblique","2x+3")]
                             for i,(first,second) in enumerate(cases):
                                 page.locator("#depth-case").select_option(str(i))
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    overflow = page.evaluate("""() => ({width:innerWidth, scroll:document.documentElement.scrollWidth, fields:[...document.querySelectorAll('#rational-depth select')].map(e=>({id:e.id,right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left}))})""")
+                                    self.assertLessEqual(overflow["scroll"],width, (n,i,overflow))
+                                    for field in overflow["fields"]:
+                                        self.assertGreaterEqual(field["left"],0,(n,i,field))
+                                        self.assertLessEqual(field["right"],width,(n,i,field))
+                                page.set_viewport_size({"width":390,"height":844})
                                 page.locator("#depth-check").click()
                                 expect(page.locator("#depth-feedback")).to_have_text("Completa las dos decisiones.")
                                 page.locator("#depth-first").select_option("zero" if n==48 else ("none" if first!="none" else "horizontal"))
@@ -282,6 +290,14 @@ class M7Browser(unittest.TestCase):
                             }
                             for i,(first,second,wrong_first,wrong_second) in enumerate(fixtures[n]):
                                 page.locator("#depth-case").select_option(str(i))
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    overflow = page.evaluate("""() => ({width:innerWidth, scroll:document.documentElement.scrollWidth, fields:[...document.querySelectorAll('#rational-depth select')].map(e=>({id:e.id,right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left}))})""")
+                                    self.assertLessEqual(overflow["scroll"],width, (n,i,overflow))
+                                    for field in overflow["fields"]:
+                                        self.assertGreaterEqual(field["left"],0,(n,i,field))
+                                        self.assertLessEqual(field["right"],width,(n,i,field))
+                                page.set_viewport_size({"width":390,"height":844})
                                 page.locator("#depth-check").click()
                                 expect(page.locator("#depth-feedback")).to_have_text("Completa las dos decisiones.")
                                 page.locator("#depth-first").select_option(wrong_first)
