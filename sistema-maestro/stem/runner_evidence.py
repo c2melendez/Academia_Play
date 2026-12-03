@@ -9,6 +9,9 @@ BEFORE_CHECKOUT="0a146c06758f6f87ec6203b60fe5719286efde27"
 ORIGIN="regresion_suite_existente"
 ALIAS="regresion_y_funcional"
 CMD=["bun","run","test"]
+MUT_ORIGIN="mutaciones_m0_integracion_y_progreso"
+MUT_ALIAS="mutacion_critica"
+MUT_CMD=["node","--import","./scripts/ts-resolve.mjs","scripts/test-m0-critical-mutations.mjs"]
 REQUIRED=set("""grafo negativos_grafo inventario_tecnico inventario_individual auditoria_seleccion oraculos_seleccion negativos_runner negativos_verificador_estado evidencia_baseline_estado contratos_y_mutaciones_fixtures mutaciones_m0_integracion_y_progreso trazabilidad_editorial negativos_editoriales familias cuarentena build regresion_suite_existente lint auditoria_contenido_existente contratos_lock_negativos estado_y_contratos inventario_por_item_y_calidad regresion_y_funcional mutacion_critica seguridad_estatica_cliente seguridad_mutaciones_fixture dependencias_produccion dependencias_completas seguridad_y_privacidad privacidad_estatica_negativos verificador_independiente_de_estado""".split())
 
 def inspect_primary(report,verification,checkout,shared):
@@ -16,29 +19,40 @@ def inspect_primary(report,verification,checkout,shared):
     stages=report["stages"];by={r["name"]:r for r in stages}
     need(len(stages)==len(by)==31 and set(by)==REQUIRED,"M0 obligation inventory drift")
     need(verification.get("integrity")=="PASS" and verification.get("closure_ready") is True and verification.get("pass")==31 and verification.get("fail")==0 and not verification.get("problems"),"independent verifier did not close M0")
+    version=report.get("version")
+    need(version in ((2,3) if shared else (1,)),"unsupported M0 report version")
+    aliases={ALIAS:(ORIGIN,CMD)} if shared else {}
+    if version==3:aliases[MUT_ALIAS]=(MUT_ORIGIN,MUT_CMD)
     for name,row in by.items():
         need(row.get("required") is True and row.get("status")=="PASS" and type(row.get("exit_code")) is int and row["exit_code"]==0 and isinstance(row.get("command"),list) and bool(row["command"]),"unexecuted required obligation")
         seconds=row.get("seconds")
         need(type(seconds) in (int,float) and math.isfinite(seconds) and seconds>=0,"invalid execution time")
-        if shared and name==ALIAS:
-            need(report.get("version")==2 and row.get("shared_execution_from")==ORIGIN and row["command"]==by[ORIGIN]["command"]==CMD and seconds==0 and "stdout" not in row and "stderr" not in row and stages.index(by[ORIGIN])+1==stages.index(row),"invalid primary reference")
+        if name in aliases:
+            origin,command=aliases[name]
+            need(row.get("shared_execution_from")==origin and row["command"]==by[origin]["command"]==command and seconds==0 and "stdout" not in row and "stderr" not in row and stages.index(by[origin])+1==stages.index(row),"invalid primary reference")
         else:
             need("shared_execution_from" not in row and isinstance(row.get("stdout"),str) and isinstance(row.get("stderr"),str),"missing executed primary output")
     need(by[ORIGIN]["command"]==by[ALIAS]["command"]==CMD,"regression command drift")
     if shared:
-        need(verification.get("shared_obligations")==1 and verification.get("executed_pass")==30,"independent accounting mismatch")
+        need(verification.get("shared_obligations")==len(aliases) and verification.get("executed_pass")==31-len(aliases),"independent accounting mismatch")
     return {"commands":{k:v["command"] for k,v in by.items()},"order":[r["name"] for r in stages],"obligations":31,
-            "actual_executions":30 if shared else 31,"vitest_invocations":1 if shared else 2,
+            "actual_executions":31-len(aliases),"vitest_invocations":1 if shared else 2,
+            "report_version":version,
             "vitest_seconds":sum(by[k]["seconds"] for k in (ORIGIN,ALIAS))}
 
 def compare_primary(before,after):
     need(before["commands"]==after["commands"],"obligation commands changed")
-    need([x for x in before["order"] if x not in (ORIGIN,ALIAS)]==[x for x in after["order"] if x not in (ORIGIN,ALIAS)],"independent obligations reordered")
+    moved={ORIGIN,ALIAS}
+    if after.get("report_version")==3:
+        moved.update((MUT_ORIGIN,MUT_ALIAS))
+        need(after["commands"][MUT_ORIGIN]==after["commands"][MUT_ALIAS]==MUT_CMD and
+             after["order"].index(ALIAS)<after["order"].index(MUT_ORIGIN)<after["order"].index("seguridad_estatica_cliente"),"mutation checkpoint drift")
+    need([x for x in before["order"] if x not in moved]==[x for x in after["order"] if x not in moved],"independent obligations reordered")
     need(before["order"].index("build")<before["order"].index(ORIGIN) and after["order"].index("build")<after["order"].index(ORIGIN),"build no longer precedes regression")
     need(after["order"].index("inventario_por_item_y_calidad")<after["order"].index(ORIGIN),"regression not after intervening checks")
-    return {"obligations":31,"before_executions":31,"after_executions":30,"removed_invocations":1,
+    return {"obligations":31,"before_executions":before["actual_executions"],"after_executions":after["actual_executions"],"removed_invocations":before["actual_executions"]-after["actual_executions"],
             "before_vitest_seconds":before["vitest_seconds"],"after_vitest_seconds":after["vitest_seconds"],
-            "causal_saved_seconds":None,"scope":"M0_INTERNAL_VITEST_ONLY","reuse_authorized":False}
+            "causal_saved_seconds":None,"scope":"M0_INTERNAL_VITEST_AND_MUTATION" if after.get("report_version")==3 else "M0_INTERNAL_VITEST_ONLY","reuse_authorized":False}
 
 # Exact reviewed native M0 successor; no general acceptance of renamed steps.
 PLAY_PILOT_FILES={
@@ -47,6 +61,11 @@ PLAY_PILOT_FILES={
     "scripts/verify_m0_report.py":"87ba08349f84753ffe833e5bf501279cb6fd9218",
     "src/test/stem-rational-pilot.test.ts":"c4b80452bc6b64c8545f3389fe0b5d7daf5cd385",
     "qa/stem/arithmetic-pilot.json":"fcea552a7aee4431261d195bf81a3423fc1bf544",
+}
+PLAY_M0_V3_FILES=PLAY_PILOT_FILES|{
+    "scripts/qa_m0.py":"fd0f7877d2147e1914a598857590f3e28f8561f0",
+    "scripts/verify_m0_report.py":"aec94d9c04b63f054a85906ffd34fef7c8ce731c",
+    "scripts/audit_stem_m0_overlap.py":"439656d4dcd3b9838f1f1c5102e8922b702abffe",
 }
 CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
                "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
@@ -113,7 +132,8 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     from pilot import ADM_ID_TEST_BLOBS
     individual=tree is not None and tree.get("src/test/stem-rational-pilot.test.ts")==ADM_ID_TEST_BLOBS["PLAY"]
     reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
-    reviewed_successor=tree is not None and all(tree.get(p)==b for p,b in reviewed.items())
+    reviewed_v3=PLAY_M0_V3_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
+    reviewed_successor=tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3))
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
         need(page["total_count"]==len(page["workflow_runs"]),"incomplete native runs")
