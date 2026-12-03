@@ -50,6 +50,20 @@ class M5Organizers(unittest.TestCase):
                             expect(page.locator("#mid-proof")).to_contain_text("longitud cero")
                             print("MM110_F31_DEPTH 3 reconstructed endpoints 3 negative cases",flush=True)
                         if n==34:
+                            # Both coincident and perpendicular corner-to-corner
+                            # diagonals must have nonzero extent in equal units.
+                            page.locator("#case").select_option("0")
+                            native=page.locator("#marks [data-native-line=true]")
+                            expect(native).to_have_count(2)
+                            def endpoints():
+                                return native.evaluate_all("els=>els.map(e=>['x1','y1','x2','y2'].map(k=>Number(e.getAttribute(k))))")
+                            self.assertEqual([[60,230,260,30]]*2,endpoints())
+                            page.locator("#case").select_option("2")
+                            page.locator("#v").focus()
+                            page.keyboard.press("Home")
+                            for _ in range(4):page.keyboard.press("ArrowRight")
+                            expect(page.locator("#lab-result")).to_contain_text("perpendiculares")
+                            self.assertEqual([[60,230,260,30],[60,30,260,230]],endpoints())
                             page.locator("#case").select_option("4");expect(page.locator("#lab-result")).to_contain_text("perpendiculares; intersección")
                             expect(page.locator("#perpendicular-build")).to_be_visible()
                             for direction,u,v in (("2,1",-1,2),("1,2",-2,1),("2,-1",1,2),("3,0",0,2),("0,3",2,0)):

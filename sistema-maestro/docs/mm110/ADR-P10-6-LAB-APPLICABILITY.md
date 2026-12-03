@@ -19,3 +19,7 @@ La recta propuesta por dos cortes se prolonga hasta la frontera de la ventana; e
 ### P11.3 — sintaxis de intervalos y reflexión F62
 
 Se extiende la representación existente, no el oráculo: el lector gráfico de intervalos rechaza uniones mal formadas completas, denominadores nulos, extremos decimales no admitidos y límites invertidos mediante comparación racional exacta previa a la proyección aproximada. F62 incorpora pares potencia/exponente reflejados con escalas iguales; las curvas de referencia de bases 2 y 1/2 aparecen tras validar la construcción. La tabla accesible permanece como alternativa, el retiro elimina las gráficas. La prueba Chromium verifica mutantes, reflexión y transferencia. Pendiente CI exacto y revisión humana, sin promoción G-LAB.
+
+### P11.3 — organizadores nativos F34/F67
+
+En M5 se corrige el recorte de rectas por la ventana, evitando que las intersecciones duplicadas en esquinas reduzcan una diagonal a un punto. El mismo trazador se reutiliza en F29/F32/F33/F34. En M9 F67, el dominio de capitalización periódica explicita las fechas t=j/n con j entero en el horizonte, frente al intervalo continuo; se conserva la evaluación exacta y la distinción de puntos/curvas. Se amplían las pruebas existentes para las diagonales coincidentes/perpendiculares y las 25/49 fechas de capitalización. Las hipótesis de fallo F48/F57 no se confirman: los controles de F48 impiden coincidencia y F57 varía el punto de consulta, no el dominio de la rama. No se modifican estos casos. Candidato pendiente de CI, no promoción G-LAB.
