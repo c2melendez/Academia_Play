@@ -169,5 +169,110 @@ def inputs():
         return json.loads((ROOT/"docs/mm110"/("MM110_"+name+".json")).read_text(encoding="utf8"))
     return [read(n) for n in ("MANIFEST","DESIGN_TRACE","P11_SCOPE_RECONCILIATION","LAB_APPLICABILITY")]+[[read("P11_DEPTH_"+n) for n in DEPTH_NAMES]]
 
+
+def review_packet(manifest,trace,scope,lab,depths,probes,support,guides):
+    """Derive a reviewer navigation packet, not a signature or acceptance ledger.
+
+    Source paths and IDs only; no student responses, solutions or assessment keys.
+    The caller must pin the inputs to a checkout. Human decisions stay in their
+    existing authorized gate records.
+    """
+    closure=closure_inventory(manifest,trace,scope,lab,depths)
+    objectives=indexed(manifest["objectives"],"objective_id")
+    activities=indexed(manifest["activities"],"activity_id")
+    routes=indexed(manifest["routes"],"route_id")
+    source=indexed(manifest["sources"],"source_id")
+    design=indexed(trace["modules"],"module_id")
+    tr=indexed(trace["families"],"objective_id")
+    lbs=indexed(lab["families"],"objective_id")
+    diagnostics=indexed(probes["groups"],"objective")
+    supports=indexed(support["targets"],"design_objective")
+    bases=indexed(guides["groups"],"objective")
+    scenarios=indexed(guides["groups"]+guides["supplements"],"family")
+    expected=set(objectives)
+    require(set(diagnostics)==set(supports)==set(bases)==expected,"review packet family inventory mismatch")
+    require(set(design)=={r["module_id"] for r in closure["families"]},"review packet design inventory mismatch")
+    seen_variants=set()
+    seen_probes=set()
+    seen_scenarios=set()
+    rows=[]
+    for row in closure["families"]:
+        oid,family,mod=row["objective_id"],row["family"],row["module_id"]
+        o,trc,l=objectives[oid],tr[oid],lbs[oid]
+        require(trc["activity_id"] in activities and trc["route_id"] in routes,"missing review activity or route")
+        a,route=activities[trc["activity_id"]],routes[trc["route_id"]]
+        require(a["objective_ids"]==[oid] and route["objective_id"]==oid,"review activity/route owner mismatch")
+        require(a["oracle_id"]==trc["oracle_id"]==l["course_oracle_id"],"review oracle mismatch")
+        require(o["source_refs"]==trc["source_refs"]==a["source_refs"],"review source reference mismatch")
+        refs=[]
+        for ref in o["source_refs"]:
+            require(ref["source_id"] in source,"unknown review source")
+            src=source[ref["source_id"]]
+            require(set(ref["pages"])<=set(src["inspected_pages"]),"uninspected review source page")
+            refs.append({"source_id":ref["source_id"],"pages":ref["pages"],
+                         "sha256":src["sha256"],"license_status":src["license_status"],
+                         "recorded_verification":src["verification"]})
+        require(bool(refs),"missing review source references")
+        d,sp,base=diagnostics[oid],supports[oid],bases[oid]
+        require(d["id"]==family and sp["target"]==family and sp["module_id"]==mod and base["family"]==family,
+                "review diagnostic/support/guide owner mismatch")
+        require(bool(route.get("diagnostic_oracle_id")),"missing review diagnostic oracle")
+        components=[]
+        for comp in d["components"]:
+            ids=[i["id"] for i in comp["items"]]
+            require(bool(ids) and len(ids)==len(set(ids)) and not seen_probes.intersection(ids),"duplicate or empty review probes")
+            seen_probes.update(ids)
+            components.append({"component_id":comp["id"],"probe_ids":ids})
+        require(bool(components) and len({c["component_id"] for c in components})==len(components),"invalid review components")
+        variants={}
+        for v in a["variants"]:
+            item=v["item_id"]
+            require(item not in seen_variants,"duplicate review variant")
+            seen_variants.add(item)
+            variants.setdefault(v["role"],[]).append(item)
+        require(bool(variants.get("TRANSFER")) and bool(variants.get("EXAM")),"review assessment role missing")
+        ids=l["scenario_ids"]
+        require(len(ids)==len(set(ids)) and not seen_scenarios.intersection(ids),"duplicate review scenario")
+        require(set(ids)=={sid for sid,g in scenarios.items() if g["objective"]==oid},"review scenario ownership mismatch")
+        seen_scenarios.update(ids)
+        ds=design[mod]
+        require(re.fullmatch(r"[0-9a-f]{64}",ds["approved_sha256"]) and re.fullmatch(r"[0-9a-f]{40}",ds["design_blob"]),
+                "invalid design reference identity")
+        rows.append({"objective_id":oid,"family":family,"module_id":mod,
+                     "objective":o["description"],"design_reference":{k:ds[k] for k in ("design_path","approval_receipt","approved_sha256","design_blob")},
+                     "source_refs":refs,"depth_record":row["depth_record"],"book_anchors":row["book_anchors"],
+                     "scope_questions":row["scope_questions"],"route_id":route["route_id"],"route_path":l["route"],
+                     "oracle_id":a["oracle_id"],"diagnostic_oracle_id":route["diagnostic_oracle_id"],
+                     "diagnostic_components":components,
+                     "support_links":[{k:x[k] for k in ("source","skill","label")} for x in sp["supports"]],
+                     "scenario_ids":ids,"accessible_alternative":l["alternative"],
+                     "registered_items_by_role":variants,
+                     "required_review":{"source":"REVIEW_REQUIRED","academic":"REVIEW_REQUIRED",
+                         "manual_accessibility":"REVIEW_REQUIRED","empirical":"REVIEW_REQUIRED","lab":"REVIEW_REQUIRED"},
+                     "acceptance":"UNKNOWN","gate_authority":"NONE"})
+    require(seen_scenarios==set(scenarios),"unmapped review scenario")
+    require(len(seen_variants)==sum(len(a["variants"]) for a in activities.values()),"unmapped review variant")
+    return {"authority":"REVIEW_NAVIGATION_ONLY_NO_PASS","scope":closure["scope"],
+            "families":rows,"registered_families":len(rows),"registered_variants":len(seen_variants),
+            "diagnostic_items":len(seen_probes),"diagnostic_components":sum(len(r["diagnostic_components"]) for r in rows),
+            "support_links":sum(len(r["support_links"]) for r in rows),"scenarios":len(seen_scenarios),
+            "accepted_curricular_units":None,"approved_competency_denominator":None,"portfolio_denominator":None,
+            "limitations":"Registered item IDs include historical entries. Recorded source/design references are not freshly authenticated signatures or license clearance. No learner data, answer keys, gate authority or academic acceptance."}
+
+def review_inputs():
+    def read(name):
+        return json.loads((ROOT/"docs/mm110"/("MM110_"+name+".json")).read_text(encoding="utf8"))
+    return inputs()+[read(n) for n in ("DIRECT_PROBES","PREREQUISITE_SUPPORT","GUIDED_BRIDGES")]
+
 if __name__=="__main__":
-    print(json.dumps(closure_inventory(*inputs()),ensure_ascii=False,indent=2))
+    import argparse
+    import subprocess
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--review-packet",action="store_true",help="derive reviewer navigation references without keys or acceptance")
+    args=parser.parse_args()
+    if args.review_packet:
+        report=review_packet(*review_inputs())
+        report["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    else:
+        report=closure_inventory(*inputs())
+    print(json.dumps(report,ensure_ascii=False,indent=2))

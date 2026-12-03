@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_closure_inventory import closure_inventory,inputs,project_depth_receipts,DEPTH_BROWSER_SPECS
+from mm110_closure_inventory import closure_inventory,inputs,project_depth_receipts,DEPTH_BROWSER_SPECS,review_packet,review_inputs
 
 class ClosureInventoryTests(unittest.TestCase):
     def test_current_closure_inventory(self):
@@ -77,3 +77,41 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual("NOT_CLAIMED",result["families"][0]["observation"])
         self.assertEqual("OPEN",result["families"][42]["observation"])
         self.assertEqual(len(DEPTH_BROWSER_SPECS),result["claims_total"])
+
+    def test_reviewer_navigation_packet_all_families(self):
+        r=review_packet(*review_inputs())
+        self.assertEqual(67,r["registered_families"])
+        self.assertEqual(1279,r["registered_variants"])
+        self.assertEqual(274,r["diagnostic_items"])
+        self.assertEqual(137,r["diagnostic_components"])
+        self.assertEqual(255,r["support_links"])
+        self.assertEqual(147,r["scenarios"])
+        self.assertIsNone(r["accepted_curricular_units"])
+        self.assertIsNone(r["approved_competency_denominator"])
+        self.assertTrue(all(f["gate_authority"]=="NONE" and f["acceptance"]=="UNKNOWN" for f in r["families"]))
+        f43=next(f for f in r["families"] if f["family"]=="F43")
+        self.assertIn("m6-f43-t-5",f43["registered_items_by_role"]["TRANSFER"])
+        self.assertIn("C5-CURRENT",f43["scope_questions"])
+        def keys(obj):
+            if isinstance(obj,dict):
+                return set(obj).union(*(keys(v) for v in obj.values()))
+            if isinstance(obj,list):return set().union(*(keys(v) for v in obj))
+            return set()
+        self.assertFalse(keys(r)&{"expected","correct_reason","solution","answer","expr","args","feedback","stimulus"})
+        r["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        print("STEM_UNI_REVIEW_NAVIGATION "+json.dumps({k:v for k,v in r.items() if k!="families"},ensure_ascii=False),flush=True)
+
+    def test_reviewer_navigation_rejects_cross_family_drift(self):
+        for mutate in (
+            lambda d:d[5]["groups"][0].update(objective="mm110-f02"),
+            lambda d:d[6]["targets"][0].update(module_id="M9"),
+            lambda d:d[7]["supplements"][0].update(objective="mm110-f67"),
+            lambda d:d[0]["activities"][0].update(oracle_id="foreign"),
+            lambda d:d[0]["sources"][1].update(inspected_pages=[]),
+            lambda d:d[0]["activities"][0]["variants"].append(deepcopy(d[0]["activities"][0]["variants"][0])),
+            lambda d:d[5]["groups"][1]["components"][0]["items"][0].update(id=d[5]["groups"][0]["components"][0]["items"][0]["id"]),
+            lambda d:d[1]["modules"][0].update(approved_sha256="unverified"),
+        ):
+            docs=review_inputs();mutate(docs)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
+                review_packet(*docs)
