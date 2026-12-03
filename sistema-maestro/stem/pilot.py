@@ -179,5 +179,92 @@ def observe_sim_pilot(checkout,branch,tree,run_rows,lineage,copy_status,get,fetc
         return base|{"status":"UNKNOWN","reason":provider_error_reason(exc)}
 
 
+
+# Reviewed historical execution, distinct from the current scientific HEAD.
+LITE_HISTORY={"run_id":47056828035,"job_id":144082183038,
+              "pr_head":"4eb1e1c0a15e7db5ae821f4c913e0d952103557f",
+              "checkout":"626c5767dee58fb7f343a99503f07703e0814642"}
+LITE_REVIEWED_FILES={
+    ".github/workflows/ci.yml":"827631d4a911e0ea6563193895290161924bfbc3",
+    "scripts/certification/frontend-runner.sh":"ca10eaa4de9b7e252103acc423f0b89f6dc36b7f",
+    "tests/stemRationalPilot.test.ts":"f11159332e0c415adc529e902b74dc30aa5c11e8",
+    "qa/stem/arithmetic-pilot.json":PILOT_BLOB,
+    "package-lock.json":"c8b39432ad57054851a8720023e95b8483bdada2",
+}
+
+def pilot_blob_comparison(executed,current,reviewed):
+    """Compare all observed blob paths, not just PR merge-base diffs.
+    Does not inspect file modes, submodules, environment or prove a dependency closure.
+    """
+    from adm_evidence import need,SHA
+    for tree in (executed,current):
+        need(isinstance(tree,dict) and bool(tree) and
+             all(isinstance(k,str) and k and isinstance(v,str) and SHA.fullmatch(v)
+                 for k,v in tree.items()),"invalid blob inventory")
+    need(all(executed.get(k)==v for k,v in reviewed.items()),"historical reviewed source drift")
+    changed=sorted(k for k in set(executed)|set(current) if executed.get(k)!=current.get(k))
+    reviewed_changed=sorted(k for k in reviewed if k in changed)
+    return {"status":"DIFFERENT_OBSERVED_BLOBS" if changed else "MATCHING_OBSERVED_BLOBS",
+            "changed_paths":changed,"reviewed_changed_paths":reviewed_changed,
+            "reviewed_unchanged_paths":sorted(set(reviewed)-set(reviewed_changed)),
+            "executed_blob_count":len(executed),"current_blob_count":len(current),
+            "scope":"OBSERVED_BLOB_IDENTITY_ONLY_NOT_TRANSITIVE_DEPENDENCY_EQUIVALENCE",
+            "decision":"REVIEW","reuse_authorized":False,"certification_transfer":False}
+
+def inspect_lite_pilot_log(log,checkout):
+    from adm_evidence import need
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",l)).strip() for l in log.splitlines()]
+    hits=[lines[i+1] for i,l in enumerate(lines[:-1]) if "git log -1 --format=%H" in l]
+    need(hits==[checkout],"Lite actual checkout mismatch")
+    phase=[i for i,l in enumerate(lines) if l.startswith("STEM frontend phase=test ")]
+    need(len(phase)==1,"Lite test phase missing or ambiguous")
+    i=phase[0]
+    match=re.fullmatch(r"STEM frontend phase=test checkout="+re.escape(checkout)+r" node=(\S+) npm=(\S+)",lines[i])
+    need(match is not None,"Lite test phase identity mismatch")
+    lock=re.fullmatch(r"Lockfile SHA256: ([0-9a-f]{64})\s+package-lock.json",lines[i+1])
+    need(lock is not None,"Lite test lockfile identity missing")
+    tail=lines[i+2:]
+    rows=[l for l in tail if "tests/stemRationalPilot.test.ts" in l]
+    need(len(rows)==1 and re.fullmatch(r"✓\s+tests/stemRationalPilot\.test\.ts\s+\(6 tests\)\s+\d+(?:\.\d+)?\s*ms",rows[0]) is not None,
+         "Lite pilot file result missing or incomplete")
+    totals=[l for l in tail if re.match(r"^Tests\s+\d+ passed",l)]
+    need(len(totals)==1,"Lite suite summary missing or ambiguous")
+    return {"file_tests":6,"reviewed_frozen_ids":sorted(FROZEN_IDS),
+            "test_summary":totals[0],"node":match[1],"npm":match[2],"lockfile_sha256":lock[1],
+            "job_log_sha256":hashlib.sha256(log.encode()).hexdigest(),
+            "execution_granularity":"REVIEWED_FILE_AND_VITEST_FILE_RESULT_NOT_PER_ID_LOG"}
+
+def observe_lite_history(checkout,branch,current,run_rows,lineage,copy_status,get,fetch,read_tree):
+    from adm_evidence import need,provider_error_reason
+    repo="c2melendez/precision-lab-lite"
+    base={"head":checkout,"authority":"STEM_02_OBSERVATION_ONLY_NO_PRODUCT_PASS_NO_REUSE",
+          "certification_transfer":False,"reuse_authorized":False,"closure_authorized":False}
+    try:
+        if lineage.get("status")!="HISTORICAL_LINEAGE_VERIFIED" or copy_status.get("status")!="IDENTICAL_BYTES":
+            return base|{"status":"SOURCE_UNVERIFIED"}
+        h=LITE_HISTORY
+        r=get(repo,f"actions/runs/{h['run_id']}")
+        need(r["id"]==h["run_id"] and r["workflow_id"]==363082362 and r["path"]==".github/workflows/ci.yml"
+             and r["repository"]["full_name"]==repo and r["head_sha"]==h["pr_head"] and r["event"]=="pull_request"
+             and r["run_attempt"]==1 and r["status"]=="completed" and r["conclusion"]=="success","historical Lite run identity mismatch")
+        page=get(repo,f"actions/runs/{h['run_id']}/attempts/1/jobs?per_page=100")
+        need(page["total_count"]==len(page["jobs"]),"incomplete Lite job inventory")
+        jobs=[j for j in page["jobs"] if j["name"]=="frontend"]
+        need(len(jobs)==1 and jobs[0]["id"]==h["job_id"] and jobs[0]["status"]=="completed" and jobs[0]["conclusion"]=="success","historical Lite job mismatch")
+        for name in ("Run actions/checkout@v7","Unit and parity tests"):
+            need(len([s for s in jobs[0]["steps"] if s["name"]==name and s["conclusion"]=="success"])==1,"Lite required step unavailable")
+        log=fetch(repo,f"actions/jobs/{h['job_id']}/logs").decode("utf-8")
+        detail=inspect_lite_pilot_log(log,h["checkout"])
+        executed=read_tree(get,repo,h["checkout"])
+        comparison=pilot_blob_comparison(executed,current,LITE_REVIEWED_FILES)
+        need(get(repo,"git/ref/heads/"+branch)["object"]["sha"]==checkout,"Lite HEAD moved during pilot observation")
+        rows=None if run_rows is None else [x for x in run_rows if x.get("path")==".github/workflows/ci.yml"]
+        return base|{"status":"HISTORICAL_PILOT_EXECUTION_VERIFIED",
+                     "historical_execution":h|detail,"blob_comparison":comparison,
+                     "current_execution_status":"UNKNOWN" if rows is None else "EXACT_HEAD_RUN_REPORTED_NOT_VERIFIED" if rows else "NO_EXACT_HEAD_CI_RUN"}
+    except Exception as exc:
+        return base|{"status":"UNKNOWN","reason":provider_error_reason(exc)}
+
+
 if __name__ == "__main__":
     print(json.dumps({"scope":"reference-only","verified_ids":validate(json.loads(PILOT.read_text(encoding="utf-8"))),"fixture_sha256":hashlib.sha256(PILOT.read_bytes()).hexdigest()},ensure_ascii=False))

@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play
-from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot
+from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history
 from adm_evidence import get_bytes
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
@@ -622,6 +622,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     pilot_execution["PLAY"]=(runner.get("pilot_execution",{"status":runner.get("status","UNKNOWN")})
         if pilot_lineage.get("status")=="HISTORICAL_LINEAGE_VERIFIED" and pilot_copies["PLAY"].get("status")=="IDENTICAL_BYTES"
         else {"status":"SOURCE_UNVERIFIED"})
+    pilot_execution["LITE"]=observe_lite_history(heads["LITE"],branches["LITE"],trees["LITE"],runs.get("LITE"),
+        pilot_lineage,pilot_copies["LITE"],get,get_bytes,tree_at) if "LITE" in heads else {"status":"UNKNOWN"}
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
