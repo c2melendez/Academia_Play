@@ -337,3 +337,67 @@ class ScoringReceiptTests(unittest.TestCase):
                     log.replace("# skipped 0","# skipped 1"),log.replace(sha,"b"*40)):
             with self.subTest(log=bad):
                 self.assertEqual(inspect_scoring_receipt(bad,sha,tree)["status"],"UNKNOWN")
+
+
+class LiteIndividualPilotTests(unittest.TestCase):
+    def fixture(self):
+        from pilot import LITE_INDIVIDUAL_CHECKOUT,LITE_LOCK_SHA256,LITE_PHASE_CHECKS
+        sha=LITE_INDIVIDUAL_CHECKOUT
+        rows=[dict(schema=1,id=c["id"],phase=phase,content_hash=c["content_hash"],
+                   stimulus_sha256=hashlib.sha256(c["stimulus"].encode()).hexdigest(),
+                   expression_sha256=hashlib.sha256(c["expression"].encode()).hexdigest(),
+                   oracle="LITE_INDEPENDENT_RATIONAL_V1",checks=checks,certification_transfer=False)
+              for c in json.loads(PILOT.read_text(encoding="utf-8"))["cases"]
+              for phase,checks in LITE_PHASE_CHECKS.items()]
+        lines=["[command]/usr/bin/git log -1 --format=%H",sha,
+               "STEM frontend phase=test checkout="+sha+" node=v22 npm=10",
+               "Lockfile SHA256: "+LITE_LOCK_SHA256+"  package-lock.json"]
+        for row in rows:
+            lines.extend(["stdout | tests/stemRationalPilot.test.ts > "+row["id"],
+                          "STEM_SCI_PILOT_ID "+json.dumps(row)])
+        lines.extend(["✓ tests/stemRationalPilot.test.ts (6 tests) 94ms",
+                      "Tests 3405 passed | 10 expected fail | 34 todo (3449)"])
+        return sha,"\n".join(lines)
+
+    def test_exact_six_receipts_and_phase_binding(self):
+        from pilot import inspect_lite_individual
+        sha,log=self.fixture()
+        r=inspect_lite_individual(log,sha)
+        self.assertEqual(len(r["individual_evidence"]["records"]),6)
+        self.assertFalse(r["individual_evidence"]["reuse_authorized"])
+        line=next(x for x in log.splitlines() if x.startswith("STEM_SCI_PILOT_ID "))
+        for bad in (log.replace(line,"missing",1),log.replace(line,line+"\n"+line,1),
+                    log.replace('"phase": "positive"','"phase": "negative"',1),
+                    log.replace('"schema": 1','"schema": 1, "schema": 1',1),
+                    log.replace('"certification_transfer": false','"certification_transfer": true',1),
+                    log.replace("independent_reference","different_reference",1),
+                    log.replace(line,"",1)+"\n"+line,log.replace("6 tests","5 tests")):
+            with self.subTest(log=bad),self.assertRaises(ValueError):inspect_lite_individual(bad,sha)
+
+    def test_exact_push_provenance_and_successor_review(self):
+        from pilot import observe_lite_current,LITE_INDIVIDUAL_FILES
+        sha,log=self.fixture();branch="qa/syntax-audit-in625-a1"
+        row={"id":42,"path":".github/workflows/ci.yml","event":"push","status":"completed","run_attempt":1}
+        run=row|{"workflow_id":363082362,"repository":{"full_name":"c2melendez/precision-lab-lite"},
+                 "head_sha":sha,"head_branch":branch,"conclusion":"success"}
+        job={"id":43,"name":"frontend","status":"completed","conclusion":"success",
+             "steps":[{"name":n,"conclusion":"success"} for n in ("Run actions/checkout@v7","Unit and parity tests",
+                          "Production build","Publish exact frontend core receipt")]}
+        def get(repo,path):
+            if "/jobs?" in path:return {"total_count":1,"jobs":[job]}
+            if path.startswith("actions/runs/"):return run
+            if path.startswith("git/ref/"):return {"object":{"sha":sha}}
+            self.fail(path)
+        def observe(head=sha,rows=None,tree=None):
+            return observe_lite_current(head,branch,LITE_INDIVIDUAL_FILES if tree is None else tree,
+                [row] if rows is None else rows,{"status":"HISTORICAL_LINEAGE_VERIFIED"},{"status":"IDENTICAL_BYTES"},get,
+                lambda *args:log.encode())
+        r=observe()
+        self.assertEqual(r["status"],"NATIVE_PILOT_EXECUTION_VERIFIED")
+        self.assertFalse(r["closure_authorized"])
+        self.assertEqual(observe("a"*40)["status"],"REVIEW_REQUIRED")
+        self.assertEqual(observe(rows=[row|{"event":"pull_request"}])["status"],"NO_EXACT_HEAD_RUN")
+        self.assertEqual(observe(rows=[row|{"status":"in_progress"}])["status"],"CURRENT_RUN_PENDING")
+        self.assertEqual(observe(tree={})["status"],"UNKNOWN")
+        run["run_attempt"]=2
+        self.assertEqual(observe()["status"],"UNKNOWN")

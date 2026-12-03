@@ -345,7 +345,7 @@ def inspect_lite_pilot_log(log,checkout):
     lock=re.fullmatch(r"Lockfile SHA256: ([0-9a-f]{64})\s+package-lock.json",lines[i+1])
     need(lock is not None,"Lite test lockfile identity missing")
     tail=lines[i+2:]
-    rows=[l for l in tail if "tests/stemRationalPilot.test.ts" in l]
+    rows=[l for l in tail if "tests/stemRationalPilot.test.ts" in l and not l.startswith("stdout |")]
     need(len(rows)==1 and re.fullmatch(r"✓\s+tests/stemRationalPilot\.test\.ts\s+\(6 tests\)\s+\d+(?:\.\d+)?\s*ms",rows[0]) is not None,
          "Lite pilot file result missing or incomplete")
     totals=[l for l in tail if re.match(r"^Tests\s+\d+ passed",l)]
@@ -383,6 +383,98 @@ def observe_lite_history(checkout,branch,current,run_rows,lineage,copy_status,ge
         return base|{"status":"HISTORICAL_PILOT_EXECUTION_VERIFIED",
                      "historical_execution":h|detail,"blob_comparison":comparison,
                      "current_execution_status":"UNKNOWN" if rows is None else "EXACT_HEAD_RUN_REPORTED_NOT_VERIFIED" if rows else "NO_EXACT_HEAD_CI_RUN"}
+    except Exception as exc:
+        return base|{"status":"UNKNOWN","reason":provider_error_reason(exc)}
+
+
+
+LITE_INDIVIDUAL_CHECKOUT="b9aaab6429b7d9e93d4ffaeb3fd42202e333a529"
+LITE_INDIVIDUAL_FILES=LITE_REVIEWED_FILES|{
+    "tests/stemRationalPilot.test.ts":"1d50247ab12026163cbcdb92a8ba8f391d8b4055",
+    "package.json":"bb0580de91af6b04d68ec982d9ffbe74d8bbc79e",
+    "scripts/certification/core_receipt.py":"f8af9bb44c85004183999c477c3c10906ec359e4",
+    "src/engine/algebriteClient.ts":"a77b5de6004b655f5fceaacc7731235fbb10f474",
+    "src/engine/parsing/index.ts":"d96a56320e1ac9ee25221d90a51116bfed30eb8e",
+}
+LITE_PHASE_CHECKS={
+    "positive":["stimulus_expression_identity","independent_reference","native_evaluator"],
+    "negative":["independent_wrong_root","independent_wrong_operator","native_mutants_rejected"],
+}
+LITE_LOCK_SHA256="33f6c5c05948c4ab8aeecc05facb21790514f55cccc2cd7e6688b08f1f999cea"
+
+def inspect_lite_individual(log,checkout):
+    from adm_evidence import need
+    detail=inspect_lite_pilot_log(log,checkout)
+    need(detail["lockfile_sha256"]==LITE_LOCK_SHA256,"Lite reviewed lockfile mismatch")
+    raw=PILOT.read_bytes()
+    need(hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()==PILOT_BLOB,"local fixture drift")
+    fixture=json.loads(raw);validate(fixture)
+    expected={c["id"]:c for c in fixture["cases"]}
+    def pairs(items):
+        row={}
+        for k,v in items:
+            need(k not in row,"duplicate Lite receipt field")
+            row[k]=v
+        return row
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",l)).strip() for l in log.splitlines()]
+    start=next(i for i,l in enumerate(lines) if l.startswith("STEM frontend phase=test "))
+    end=next(i for i,l in enumerate(lines[start+1:],start+1) if re.match(r"^Tests\s+\d+ passed",l))
+    seen={}
+    for i,line in enumerate(lines):
+        if not line.startswith("STEM_SCI_PILOT_ID "):continue
+        need(start<i<end,"Lite receipt outside test phase")
+        row=json.loads(line[len("STEM_SCI_PILOT_ID "):],object_pairs_hook=pairs)
+        need(isinstance(row,dict) and set(row)=={"schema","id","phase","content_hash","stimulus_sha256","expression_sha256","oracle","checks","certification_transfer"}
+             and type(row["schema"]) is int and row["schema"]==1 and row["certification_transfer"] is False,"Lite receipt shape or authority mismatch")
+        ident,phase=row["id"],row["phase"]
+        need(isinstance(ident,str) and ident in expected and isinstance(phase,str) and phase in LITE_PHASE_CHECKS
+             and (ident,phase) not in seen,"unexpected or duplicate Lite receipt")
+        c=expected[ident]
+        need(row["content_hash"]==c["content_hash"] and
+             all(row[k+"_sha256"]==hashlib.sha256(c[k].encode()).hexdigest() for k in ("stimulus","expression")),
+             "Lite receipt identity mismatch")
+        need(row["oracle"]=="LITE_INDEPENDENT_RATIONAL_V1" and row["checks"]==LITE_PHASE_CHECKS[phase],"Lite controls mismatch")
+        seen[ident,phase]=row
+    need(set(seen)=={(i,p) for i in FROZEN_IDS for p in LITE_PHASE_CHECKS},"incomplete Lite per-ID receipts")
+    return detail|{"execution_granularity":"REVIEWED_FILE_VITEST_AND_INDIVIDUAL_POSITIVE_NEGATIVE_RECEIPTS",
+                   "individual_evidence":{"status":"INDIVIDUAL_RECEIPTS_VERIFIED","records":[seen[k] for k in sorted(seen)],
+                    "scope":"FROZEN_QA_PILOT_ONLY","certification_transfer":False,"reuse_authorized":False}}
+
+def observe_lite_current(checkout,branch,tree,run_rows,lineage,copy_status,get,fetch):
+    from adm_evidence import need,provider_error_reason
+    repo="c2melendez/precision-lab-lite"
+    base={"head":checkout,"authority":"STEM_02_OBSERVATION_ONLY_NO_PRODUCT_PASS_NO_REUSE",
+          "certification_transfer":False,"reuse_authorized":False,"closure_authorized":False}
+    try:
+        if lineage.get("status")!="HISTORICAL_LINEAGE_VERIFIED" or copy_status.get("status")!="IDENTICAL_BYTES":
+            return base|{"status":"SOURCE_UNVERIFIED"}
+        # Exact reviewed integrated checkout; a successor needs review, not a
+        # presumption of transitive equivalence from the listed blobs.
+        if checkout!=LITE_INDIVIDUAL_CHECKOUT:return base|{"status":"REVIEW_REQUIRED","reason":"unreviewed exact checkout"}
+        need(all(tree.get(k)==v for k,v in LITE_INDIVIDUAL_FILES.items()),"reviewed Lite source mismatch")
+        if run_rows is None:return base|{"status":"UNKNOWN","reason":"run inventory unavailable"}
+        rows=[r for r in run_rows if r.get("path")==".github/workflows/ci.yml" and r.get("event")=="push"]
+        if not rows:return base|{"status":"NO_EXACT_HEAD_RUN"}
+        need(len(rows)==1,"ambiguous Lite native CI")
+        row=rows[0]
+        if row["status"]!="completed":return base|{"status":"CURRENT_RUN_PENDING","run_id":row["id"]}
+        r=get(repo,f"actions/runs/{row['id']}")
+        need(r["id"]==row["id"] and r["workflow_id"]==363082362 and r["repository"]["full_name"]==repo
+             and r["path"]==".github/workflows/ci.yml" and r["head_sha"]==checkout and r["head_branch"]==branch
+             and r["event"]=="push" and r["status"]=="completed" and r["conclusion"]=="success"
+             and r["run_attempt"]==row["run_attempt"]==1,"Lite current run provenance mismatch")
+        page=get(repo,f"actions/runs/{r['id']}/attempts/1/jobs?per_page=100")
+        need(page["total_count"]==len(page["jobs"]),"incomplete Lite jobs")
+        jobs=[j for j in page["jobs"] if j["name"]=="frontend"]
+        need(len(jobs)==1 and jobs[0]["status"]=="completed" and jobs[0]["conclusion"]=="success","Lite frontend job unavailable")
+        job=jobs[0]
+        for name in ("Run actions/checkout@v7","Unit and parity tests","Production build","Publish exact frontend core receipt"):
+            need(len([s for s in job["steps"] if s["name"]==name and s["conclusion"]=="success"])==1,"Lite required step failed or missing")
+        log=fetch(repo,f"actions/jobs/{job['id']}/logs").decode("utf-8")
+        detail=inspect_lite_individual(log,checkout)
+        need(get(repo,"git/ref/heads/"+branch)["object"]["sha"]==checkout,"Lite HEAD moved")
+        return base|{"status":"NATIVE_PILOT_EXECUTION_VERIFIED","checkout":checkout,"run_id":r["id"],"job_id":job["id"],
+                     "run_attempt":1,"reviewed_blobs":dict(LITE_INDIVIDUAL_FILES),**detail}
     except Exception as exc:
         return base|{"status":"UNKNOWN","reason":provider_error_reason(exc)}
 
