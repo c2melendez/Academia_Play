@@ -10,7 +10,7 @@ from collections import Counter
 from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from adm_evidence import get_json,need,SHA
+from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play
 from pilot import FROZEN_SOURCE, verify_source_lineage
 
@@ -330,7 +330,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         result["supplementary_links"]=extras
         result["status"]="INTEROPERABILITY_VERIFIED"
     except Exception as exc:
-        result["reason"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+        result["reason"]=provider_error_reason(exc)
     return result
 
 def observed_payload(path):
@@ -342,9 +342,17 @@ def observation(member,sha,adm,sci,uni,s19):
     if member in ("LITE","PLUS"):
         v=sci.get("members",{}).get(repo,{})
         if v.get("current_head")==sha:
-            return {"kind":"SCI_NATIVE_DIAGNOSTIC","run_id":v.get("run_id"),"artifact_id":v.get("artifact_id"),
+            native=v.get("native_diagnostic_status",{})
+            run,artifact=v.get("run_id"),v.get("artifact_id")
+            receipt=(type(run) is int and run>0 and type(artifact) is int and artifact>0
+                     and native.get("status") in (None,"OBSERVED_HISTORICAL_TR324")
+                     and isinstance(v.get("execution_checkout"),str) and SHA.fullmatch(v["execution_checkout"])
+                     and v.get("native_diagnostic",{}).get("certification_pass_count")==0)
+            return {"kind":"SCI_NATIVE_DIAGNOSTIC" if receipt else "SCI_SOURCE_INVENTORY_ONLY",
+                    "run_id":run if receipt else None,"artifact_id":artifact if receipt else None,
                     "source_cases":v.get("matrix_inventory",{}).get("source_case_candidate_rows"),
                     "current_diagnostic":v.get("current_head_observation",{}).get("status"),
+                    "native_diagnostic_status":native.get("status") or ("LEGACY_RECEIPT" if receipt else "UNKNOWN"),
                     "global_accepted":v.get("global_accepted"),"global_denominator":v.get("global_denominator")}
     if member in ("PLAY","SIM"):
         v=adm.get("members",{}).get(repo,{})
@@ -403,12 +411,12 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             meta=get(repo,"")
             need(meta["full_name"]==repo,"repository identity mismatch")
             defaults[member]=meta["default_branch"];metadata[member]=meta
-        except Exception as exc:errors[member]=type(exc).__name__
+        except Exception as exc:errors[member]=provider_error_reason(exc)
     try:
         l,p=(resolve_science(get,REPOS[m],defaults[m]) for m in ("LITE","PLUS"))
         need(l==p,"SCI canonical pointer mismatch")
         branches.update(LITE=l,PLUS=p)
-    except Exception as exc:errors["SCI_POINTER"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+    except Exception as exc:errors["SCI_POINTER"]=provider_error_reason(exc)
     for member in ("AP","PLAY","SIM"):
         if member in defaults:branches[member]=defaults[member]
     branches["UNI"]="curriculum/mm110"
@@ -416,10 +424,16 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         repo=REPOS["AP" if member=="UNI" else member]
         try:
             h=head(get,repo,branch);trees[member]=tree_at(get,repo,h);heads[member]=h
+        except Exception as exc:
+            errors[member]=provider_error_reason(exc)
+            continue
+        try:
             page=get(repo,"actions/runs?"+urlencode({"head_sha":h,"branch":branch,"per_page":100}))
             need(page["total_count"]==len(page["workflow_runs"]),"incomplete exact-head run page")
             runs[member]=[{k:r.get(k) for k in ("id","path","event","status","conclusion","run_attempt")} for r in page["workflow_runs"] if r.get("head_sha")==h and r.get("head_branch")==branch]
-        except Exception as exc:errors[member]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+        except Exception as exc:
+            # Unknown executions are not an empty run list.
+            errors[member+"_RUNS"]=provider_error_reason(exc)
     if "AP" in heads:
         try:
             canonical={dest:read_text(get,REPOS["AP"],heads["AP"],dest)[1] for dest in REVIEWED_CANONICAL}
@@ -428,8 +442,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                 try:
                     policies[member]=policy_check(get,"AP" if member=="UNI" else member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
                     contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
-                except Exception as exc:errors[member+"_POLICY"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
-        except Exception as exc:errors["CANONICAL_POLICY"]=type(exc).__name__
+                except Exception as exc:errors[member+"_POLICY"]=provider_error_reason(exc)
+        except Exception as exc:errors["CANONICAL_POLICY"]=provider_error_reason(exc)
     # Recheck the coordinator last: every consumer review depends on its
     # observed canonical revision, not just on the consumer head.
     for member in sorted(heads,key=lambda m:m=="AP"):
@@ -437,7 +451,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         repo=REPOS["AP" if member=="UNI" else member]
         try:need(head(get,repo,branches[member])==h,"HEAD changed during observation")
         except Exception as exc:
-            errors[member+"_HEAD"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+            errors[member+"_HEAD"]=provider_error_reason(exc)
             heads.pop(member);trees.pop(member,None);policies.pop(member,None);runs.pop(member,None);contracts.pop(member,None)
     if "AP" not in heads:
         # Do not retain cross-repository compatibility claims from a rejected
@@ -454,7 +468,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             raw,_=read_text(get,FROZEN_SOURCE["repository"],FROZEN_SOURCE["commit"],FROZEN_SOURCE["path"])
             pilot_lineage=verify_source_lineage(json.loads(fixture),raw.encode("utf-8"))
         except Exception as exc:
-            pilot_lineage["reason"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+            pilot_lineage["reason"]=provider_error_reason(exc)
     # Report identity of existing consumer copies separately from native
     # execution and licensing. A divergent or missing fixture is not reusable.
     pilot_copies={}

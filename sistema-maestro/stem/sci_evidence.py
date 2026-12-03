@@ -11,7 +11,7 @@ import zipfile
 from collections import Counter
 from datetime import datetime, timezone
 from urllib.parse import urlencode
-from adm_evidence import SCI_REPOS, get_json, get_bytes, read_archive, unique, need, SHA, HEX, MAX_BYTES
+from adm_evidence import SCI_REPOS, get_json, get_bytes, read_archive, unique, need, SHA, HEX, MAX_BYTES, provider_error_reason
 
 BRANCH="qa/syntax-audit-in625-a1"
 SOURCE_DIR="qa/certification/legacy_sources"
@@ -104,7 +104,7 @@ def frontend_overlap_snapshot(get=get_json,fetch=get_bytes):
     members={}
     for repo in FRONTEND_PAIRS:
         try:members[repo]=observe_frontend_pair(repo,get,fetch)
-        except Exception as exc:members[repo]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,"reuse_authorized":False}
+        except Exception as exc:members[repo]={"status":"UNKNOWN","reason":provider_error_reason(exc),"reuse_authorized":False}
     return members
 
 def pinned_json(repo,path,sha,get):
@@ -318,7 +318,7 @@ def current_head_observation(repo,head,historical,index,inventory,meta,get,fetch
         delta=compare_diagnostics(historical["native_diagnostic"],current["native_diagnostic"],source_ids)
         return {"status":"NEW_NATIVE_DIAGNOSTIC_PENDING_LOCAL_RECONCILIATION",**current,"delta":delta,"certification_transfer":False}
     except Exception as exc:
-        return {"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else ("HTTP "+str(exc.code) if hasattr(exc,"code") else type(exc).__name__),"certification_transfer":False}
+        return {"status":"UNKNOWN","reason":provider_error_reason(exc),"certification_transfer":False}
 
 def observe_member(repo,get=get_json,fetch=get_bytes):
     need(repo in SCI_REPOS,"unknown SCI repository")
@@ -350,7 +350,7 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         diagnostic_status={"status":"OBSERVED_HISTORICAL_TR324","certification_transfer":False}
         latest=current_head_observation(repo,head,historical,index,inventory,meta,get,fetch)
     except Exception as exc:
-        diagnostic_status["reason"]=str(exc) if isinstance(exc,ValueError) else ("HTTP "+str(exc.code) if hasattr(exc,"code") else type(exc).__name__)
+        diagnostic_status["reason"]=provider_error_reason(exc)
     need(get(repo,ref)["object"]["sha"]==head,"canonical HEAD moved during observation")
     action=cp.get("next_action")
     return {"repository":repo,"current_head":head,"execution_checkout":None,"source_manifest_blob":mb,"checkpoint_blob":cpblob,
@@ -365,7 +365,7 @@ def capture(observe=observe_member):
     members={};errors={}
     for repo in SCI_REPOS:
         try:members[repo]=observe(repo)
-        except Exception as exc:errors[repo]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else ("HTTP "+str(exc.code) if hasattr(exc,"code") else type(exc).__name__)}
+        except Exception as exc:errors[repo]={"status":"UNKNOWN","reason":provider_error_reason(exc)}
     pair=None
     if len(members)==2:
         a,b=(members[x] for x in SCI_REPOS)

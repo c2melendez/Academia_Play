@@ -206,3 +206,44 @@ class ImplementationAuditTests(unittest.TestCase):
                 else:
                     self.assertTrue(cells[REPOS["LITE"]]["closure_authorized"])
                     self.assertTrue(cells[REPOS["PLAY"]]["closure_authorized"])
+
+
+class ScopedObservationTests(unittest.TestCase):
+    def test_inventory_without_receipt_is_not_native_diagnostic(self):
+        from implementation_audit import observation
+        member={"current_head":A,"execution_checkout":None,"matrix_inventory":{"source_case_candidate_rows":3451},
+                "native_diagnostic_status":{"status":"UNKNOWN"},"global_accepted":None,"global_denominator":None}
+        r=observation("LITE",A,{},{"members":{REPOS["LITE"]:member}},{},{})
+        self.assertEqual(r["kind"],"SCI_SOURCE_INVENTORY_ONLY")
+        self.assertEqual(r["source_cases"],3451)
+        self.assertIsNone(r["run_id"])
+        self.assertIsNone(r["global_accepted"])
+
+    def test_only_valid_receipt_preserves_diagnostic_kind(self):
+        from implementation_audit import observation
+        member={"current_head":A,"execution_checkout":B,"run_id":10,"artifact_id":20,
+                "native_diagnostic":{"certification_pass_count":0}}
+        def observe(row):
+            return observation("LITE",A,{},{"members":{REPOS["LITE"]:row}},{},{})
+        self.assertEqual(observe(member)["kind"],"SCI_NATIVE_DIAGNOSTIC")
+        for changed in ({"artifact_id":None},{"execution_checkout":None},{"native_diagnostic":{}},
+                        {"native_diagnostic_status":{"status":"UNKNOWN"}}):
+            self.assertEqual(observe(dict(member,**changed))["kind"],"SCI_SOURCE_INVENTORY_ONLY")
+
+    def test_runs_unavailable_preserves_verified_tree_not_execution(self):
+        import implementation_audit as module
+        from urllib.error import HTTPError
+        def get(repo,path):
+            if not path:return {"full_name":repo,"default_branch":"main"}
+            if path.startswith("actions/runs?"):raise HTTPError("https://api.github.com",403,"forbidden",{"X-RateLimit-Remaining":"0"},None)
+            raise AssertionError(path)
+        with patch.object(module,"head",return_value=A), \
+             patch.object(module,"resolve_science",return_value="science"), \
+             patch.object(module,"tree_at",return_value={SCI_PROMPT:B}), \
+             patch.object(module,"read_text",side_effect=ValueError("no canonical policy")), \
+             patch.object(module,"observe_play",return_value={"status":"UNKNOWN"}):
+            r=module.audit(get=get)
+        self.assertEqual(len(r["heads"]),6)
+        self.assertEqual(r["current_runs_reported"],{})
+        self.assertEqual(r["errors"]["LITE_RUNS"],"HTTP 403: RATE_LIMIT_EXHAUSTED")
+        self.assertEqual(r["counts"]["IMPLEMENTADO"],0)

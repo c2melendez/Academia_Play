@@ -41,6 +41,26 @@ def hash_json(x):
 
 SCI_REPOS=("c2melendez/precision-lab-lite","c2melendez/precision-lab-plus")
 
+def provider_error_reason(exc):
+    """Classify provider failures using safe HTTP metadata only."""
+    if isinstance(exc,ValueError):
+        return str(exc)
+    code=getattr(exc,"code",None)
+    if type(code) is not int:
+        return type(exc).__name__
+    headers=getattr(exc,"headers",None) or {}
+    if code in (403,429):
+        if headers.get("X-RateLimit-Remaining")=="0":
+            return f"HTTP {code}: RATE_LIMIT_EXHAUSTED"
+        if headers.get("Retry-After") is not None or code==429:
+            return f"HTTP {code}: THROTTLED"
+        return f"HTTP {code}: FORBIDDEN_UNCLASSIFIED"
+    if code==401:return "HTTP 401: AUTHENTICATION_REQUIRED"
+    if code==404:return "HTTP 404: NOT_FOUND_OR_INACCESSIBLE"
+    if 500<=code<=599:return f"HTTP {code}: PROVIDER_ERROR"
+    return f"HTTP {code}"
+
+
 def get_bytes(repo,path):
     need(repo in WORKFLOWS or repo in SCI_REPOS or repo=="c2melendez/Academia_Play","unknown repository")
     request=urllib.request.Request("https://api.github.com/repos/"+repo+("/"+path if path else ""),headers={"Accept":"application/vnd.github+json","User-Agent":"stem-adm-observer","X-GitHub-Api-Version":"2022-11-28"})
@@ -705,7 +725,7 @@ def capture(observe=observe_member):
                 if "contractual_adm" in row:contractual[repo]=row.pop("contractual_adm")
                 members[repo]=row
             except Exception as exc:
-                errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "HTTP "+str(exc.code) if hasattr(exc,"code") else "provider or artifact unavailable"}
+                errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":provider_error_reason(exc)}
     if len(members)==2 and any(members[r]["repository"]!=r for r in members): raise ValueError("member identity mismatch")
     observed_at=datetime.now(timezone.utc).isoformat()
     return {"schema":1,"observed_at":observed_at,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","members":members,"errors":errors,"ci_profiles":ci_profiles,"observation_seconds":observation_seconds,
