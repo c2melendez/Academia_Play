@@ -187,6 +187,70 @@ def inspect_sim_pilot_log(log,checkout):
             "synthetic_positive_witnesses":5,"synthetic_negative_witnesses":8,
             "execution_granularity":"REVIEWED_FILE_AND_PASSED_TAP_BLOCKS_NOT_PER_ID_LOG"}
 
+
+# Scoring is a separate didactic QA obligation, not an item-oracle result.
+SIM_SCORING_FILES={
+    "package.json":"63f5bb3d8791a3095baea212f66e2f25afb67018",
+    "scripts/qa-module.mjs":"76daeef5f831e0277ab8da598374db9a1655a458",
+    SIM_PILOT_WORKFLOW:SIM_PILOT_WORKFLOW_BLOB,
+    "src/scoring.js":"f516b8b3f40a05dc5881eb5f4291c2ee908bf0f1",
+    "src/scoring/models.js":"e0fa131638fbdd388944a93faf4d55d943e1c249",
+    "tests/scoring-models.test.js":"762eab0274ef43a51cf927e58d392debef8a50b7",
+    "tests/stem-scoring-oracle.test.js":"05da7df8706216f6aa591f706dc8e75b2bffda8b",
+}
+SCORING_TAP_NAMES=(
+    "STEM-02 scoring: independent eight-model oracle, threshold and remediation boundaries",
+    "STEM-02 scoring: invalid input and soft skill separation",
+)
+SCORING_PAIR_BLOB="cbff28b4d9f61a68e6383ae7f8ebc490ea72ee4c"
+
+def inspect_scoring_receipt(log,checkout,tree):
+    from adm_evidence import need
+    base={"authority":"DIDACTIC_QA_ONLY_NOT_OFFICIAL_CALIBRATION",
+          "certification_transfer":False,"reuse_authorized":False,"closure_authorized":False}
+    if "tests/stem-scoring-oracle.test.js" not in tree:
+        return base|{"status":"NOT_PRESENT"}
+    changed=sorted(k for k,v in SIM_SCORING_FILES.items() if tree.get(k)!=v)
+    if changed:return base|{"status":"REVIEW_REQUIRED","changed_paths":changed}
+    try:
+        # The same successful native TAP invocation already used for pilot QA.
+        # Reparse locally, never re-download or dispatch a test.
+        detail=inspect_sim_pilot_log(log,checkout)
+        lines=[re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",l).strip() for l in log.splitlines()]
+        start=lines.index("> node --test tests/*.test.js")
+        end=next(i for i in range(start+1,len(lines)) if re.fullmatch(r"# tests \d+",lines[i]))
+        tail=lines[start+1:end]
+        markers=[l[len("# STEM_SCORING_ORACLE "):] for l in tail if l.startswith("# STEM_SCORING_ORACLE ")]
+        need(len(markers)==1,"missing or duplicate scoring summary")
+        def unique_pairs(pairs):
+            result={}
+            for k,v in pairs:
+                need(k not in result,"duplicate scoring field")
+                result[k]=v
+            return result
+        row=json.loads(markers[0],object_pairs_hook=unique_pairs)
+        expected={"schema":1,"scope":"QA_ONLY_DIDACTIC_EAP","scenarios":14,"model_checks":112,
+                  "threshold_only_counterexamples":5,"certification_transfer":False}
+        need(isinstance(row,dict) and set(row)==set(expected) and
+             all(type(row[k]) is type(v) and row[k]==v for k,v in expected.items()),"scoring receipt differs from reviewed scenario contract")
+        ordinals=[]
+        for name in SCORING_TAP_NAMES:
+            need(tail.count("# Subtest: "+name)==1,"missing or duplicate scoring subtest")
+            results=[l for l in tail if re.match(r"^(?:not )?ok \d+ - "+re.escape(name)+r"(?:$| )",l)]
+            need(len(results)==1,"missing or duplicate scoring result")
+            hit=re.fullmatch(r"ok (\d+) - "+re.escape(name),results[0])
+            need(hit is not None,"scoring subtest failed or skipped")
+            ordinals.append(int(hit[1]))
+        need(len(set(ordinals))==2 and not set(ordinals)&set(detail["tap_ordinals"]) and
+             all(0<n<=detail["suite_totals"]["tests"] for n in ordinals),"invalid scoring TAP ordinals")
+        return base|{"status":"NATIVE_SCORING_ORACLE_VERIFIED","checkout":checkout,
+                     "pair_contract_blob":SCORING_PAIR_BLOB,"reviewed_blobs":dict(SIM_SCORING_FILES),
+                     "tap_ordinals":ordinals,"scenario_summary":row,
+                     "execution_granularity":"REVIEWED_FILE_TAP_AND_AGGREGATE_SCENARIO_RECEIPT"}
+    except (ValueError,KeyError,TypeError,IndexError,StopIteration) as exc:
+        return base|{"status":"UNKNOWN","reason":str(exc) or type(exc).__name__}
+
+
 def observe_sim_pilot(checkout,branch,tree,run_rows,lineage,copy_status,get,fetch):
     from adm_evidence import SIM,WORKFLOWS,need,provider_error_reason
     from urllib.parse import urlencode
@@ -226,6 +290,7 @@ def observe_sim_pilot(checkout,branch,tree,run_rows,lineage,copy_status,get,fetc
             detail["individual_evidence"]=inspect_adm_id_receipts(log,"SIM")
             detail["execution_granularity"]="REVIEWED_FILE_TAP_BLOCKS_AND_INDIVIDUAL_RECEIPTS"
         else:detail["individual_evidence"]={"status":"NOT_EMITTED_BY_REVIEWED_REVISION"}
+        detail["scoring_evidence"]=inspect_scoring_receipt(log,checkout,tree)
         need(get(SIM,"git/ref/heads/"+branch)["object"]["sha"]==checkout,"SIM HEAD moved during pilot observation")
         return base|{"status":"NATIVE_PILOT_EXECUTION_VERIFIED","run_id":r["id"],"job_id":job["id"],
                      "run_attempt":1,"fixture_blob":PILOT_BLOB,"test_blob":test_blob,
