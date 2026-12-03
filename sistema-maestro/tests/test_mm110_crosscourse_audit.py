@@ -1635,3 +1635,102 @@ class ExactStimulusAudit(unittest.TestCase):
             "guided_or_assisted_candidates":assisted,"cross_role_candidates":cross_role,
             "shared_model_candidates":candidates,"replacements":[[old,new]]+pairs,
             "authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
+
+
+def transfer_inventory(manifest,runtime,m0_transfer,m1_reserved):
+    """Join native banks to roles and delivery channels; no learner acceptance."""
+    from mm110_semantic_screen import screen,signature
+    from collections import Counter
+    owners={}
+    roles={}
+    expected={f"mm110-f{i:02d}" for i in range(1,68)}
+    for a in manifest["activities"]:
+        for v in a["variants"]:
+            if v["item_id"] in roles:raise ValueError("duplicate role")
+            roles[v["item_id"]]=v
+            if v["role"]=="TRANSFER":
+                if len(a["objective_ids"])!=1 or a["objective_ids"][0] not in expected:
+                    raise ValueError("ambiguous transfer objective")
+                owners[v["item_id"]]=a["objective_ids"][0]
+    rows={f:{"objective_id":f,"active":0,"retired":0,"channels":Counter(),
+             "representations":Counter(),"task_operations":Counter(),"active_ids":[],
+             "review":"REVIEW_REQUIRED"} for f in sorted(expected)}
+    seen=set();active=set();guided=set();unresolved=[]
+    for mod,pool in runtime:
+        for i in pool:
+            key=i["id"]
+            if key in seen or key not in roles:raise ValueError("runtime identity mismatch")
+            seen.add(key)
+            declared=key in owners
+            native=(key in m0_transfer) if mod=="M0" else i["stage"]=="T"
+            if native!=declared:raise ValueError("transfer role/stage mismatch: "+key)
+            if not declared:continue
+            f=owners[key];row=rows[f]
+            if mod=="M0":
+                if f!="mm110-f01":raise ValueError("M0 transfer owner")
+            elif key.split("-")[1]!=f[-3:]:
+                raise ValueError("transfer family mismatch")
+            if i.get("retired_from_new_attempts",False):
+                row["retired"]+=1
+                continue
+            active.add(key);row["active"]+=1;row["active_ids"].append(key)
+            row["representations"][roles[key]["representation"]]+=1
+            if mod=="M1" and key not in m1_reserved:
+                channel="GUIDED_ASSISTED";guided.add(key)
+            elif i.get("coverage_only") is True:
+                channel="COVERAGE_ONLY"
+            elif mod=="M1":
+                if i.get("slot")!="T":raise ValueError("reserved transfer slot mismatch")
+                channel="RESERVED_AUTONOMOUS_CANDIDATE"
+            else:
+                channel="ROUTE_AUTONOMOUS_CANDIDATE"
+            row["channels"][channel]+=1
+            try:
+                sig=signature(mod,i)
+                row["task_operations"][str(sig[0])]+=1
+            except (ValueError,ArithmeticError,TypeError,IndexError,KeyError):
+                unresolved.append(key)
+    if seen!=set(roles):raise ValueError("missing runtime item")
+    exact=screen(runtime)
+    collisions=[g for g in exact["same_operation_candidates"] if any(x["id"] in active for x in g)]
+    counts=Counter()
+    for row in rows.values():counts.update(row["channels"])
+    eligible=sum(v for k,v in counts.items() if k.endswith("AUTONOMOUS_CANDIDATE"))
+    return {"authority":"DIAGNOSTIC_ONLY_NO_PASS","registered_transfer":len(owners),
+            "active_transfer":len(active),"retired_transfer":len(owners)-len(active),
+            "channels":dict(counts),"autonomous_candidates":eligible,
+            "families_with_autonomous_candidates":sum(any(k.endswith("AUTONOMOUS_CANDIDATE") for k in row["channels"]) for row in rows.values()),
+            "exact_collision_candidates":collisions,"unresolved_ids":sorted(set(unresolved)|set(exact["unresolved_ids"])&active),
+            "families":list(rows.values()),"accepted_curricular_units":None,
+            "limitations":"Channel eligibility is conditional on actual unassisted first exposure and verified reasoning; exact signatures are not semantic originality or cognitive diversity certification."}
+
+class TransferInventoryAudit(unittest.TestCase):
+    def test_course_transfer_channels_and_exact_screen(self):
+        import subprocess
+        from mm110_f01_session import ALL_TRANSFER
+        r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
+        self.assertEqual(216,r["registered_transfer"])
+        self.assertEqual(194,r["active_transfer"])
+        self.assertEqual(22,r["retired_transfer"])
+        self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
+        self.assertEqual(36,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
+        self.assertEqual(67,r["families_with_autonomous_candidates"])
+        self.assertFalse(r["exact_collision_candidates"])
+        self.assertFalse(r["unresolved_ids"])
+        self.assertIsNone(r["accepted_curricular_units"])
+        r["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        print("STEM_UNI_TRANSFER "+json.dumps(r,ensure_ascii=False),flush=True)
+
+    def test_transfer_role_drift_fails_closed(self):
+        from mm110_f01_session import ALL_TRANSFER
+        from copy import deepcopy
+        manifest=macro_inputs()[0]
+        runtime=list(banks())
+        reserved={i["id"] for i in RESERVED}
+        for role in ("PRACTICE","EXAM"):
+            broken=deepcopy(manifest)
+            next(v for a in broken["activities"] for v in a["variants"] if v["item_id"]=="f01-route-transfer")["role"]=role
+            with self.assertRaisesRegex(ValueError,"transfer role/stage mismatch"):
+                transfer_inventory(broken,runtime,set(ALL_TRANSFER),reserved)
+        with self.assertRaisesRegex(ValueError,"transfer role/stage mismatch"):
+            transfer_inventory(manifest,runtime,set(ALL_TRANSFER)-{"f01-route-transfer"},reserved)

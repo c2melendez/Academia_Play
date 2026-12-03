@@ -111,6 +111,47 @@ class AdmEvidenceTest(unittest.TestCase):
         self.assertNotIn("observation_seconds",result["members"][PLAY])
         self.assertIsNone(result["pair_screen"])
 
+    def test_wrong_member_identity_is_isolated_before_receipts(self):
+        for bad in (PLAY,SIM):
+            for sibling_unavailable in (False,True):
+                with self.subTest(bad=bad,sibling_unavailable=sibling_unavailable):
+                    sibling=SIM if bad==PLAY else PLAY
+                    def observe(repo):
+                        if repo==sibling and sibling_unavailable:
+                            raise ValueError("no current push run")
+                        row=project(repo,SHA,payload(repo),{})
+                        if repo==bad:
+                            row["repository"]=sibling
+                            row["contractual_adm"]={"bogus":True}
+                            row["ci_profile"]={"bogus":True}
+                        return row
+                    result=capture(observe)
+                    self.assertNotIn(bad,result["members"])
+                    self.assertNotIn(bad,result["ci_profiles"])
+                    self.assertNotIn(bad,result["contractual_adm"]["member_observations"])
+                    self.assertEqual(result["errors"][bad]["reason"],"member identity mismatch")
+                    self.assertEqual(set(result["members"]),set() if sibling_unavailable else {sibling})
+                    self.assertIsNone(result["pair_screen"])
+                    self.assertIsNone(result["pair_screen_error"])
+
+    def test_incompatible_pair_screen_preserves_local_observations(self):
+        from unittest.mock import patch
+        from adm_evidence import observation_summary
+        def observe(repo):
+            return project(repo,SHA,payload(repo),{})
+        with patch("adm_evidence.screen",side_effect=ValueError("identity revisions differ")):
+            result=capture(observe)
+        self.assertEqual(set(result["members"]),{PLAY,SIM})
+        self.assertEqual(result["errors"],{})
+        self.assertEqual(result["members"][PLAY]["accepted_ids"],["p0"])
+        self.assertEqual(result["members"][SIM]["accepted_ids"],[])
+        self.assertIsNone(result["pair_screen"])
+        self.assertEqual(result["pair_screen_error"],{"status":"UNKNOWN","reason":"identity revisions differ"})
+        self.assertIsNone(result["contractual_adm"]["combined_certified"])
+        summary=observation_summary(result)
+        self.assertIsNone(summary["exact_matches"])
+        self.assertEqual(summary["pair_screen_error"],result["pair_screen_error"])
+
     def calendar_capture(self,hour):
         def observe(repo):
             get,fetch=provider(repo)
