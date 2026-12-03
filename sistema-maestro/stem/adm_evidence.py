@@ -238,7 +238,79 @@ def adm_contract_strata(contract):
     return {scope+(level,):quota for scope,quota in scopes.items() for level in ADM_LEVELS}
 
 
-def adm_contract_observation(contract,queue):
+EXCLUSIVE_RECEIPT_PATH="qa/certification/evidence/ADM-MAT-ARIT-01-simulacro-native-admissions.json"
+EXCLUSIVE_RECEIPT_BLOB="43f27cf55facaee53c206d275075120b2f904c35"
+
+
+def exclusive_receipt_source(checkout,get):
+    # Known reviewed native receipt, not a new adjudication. A successor needs
+    # explicit source-contract reconciliation; absence does not erase history.
+    need(SHA.fullmatch(checkout),"invalid exclusive receipt checkout")
+    meta=get(SIM,"contents/"+EXCLUSIVE_RECEIPT_PATH+"?"+urlencode({"ref":checkout}))
+    need(meta.get("sha")==EXCLUSIVE_RECEIPT_BLOB and meta.get("encoding")=="base64",
+         "unrecognized exclusive native receipt")
+    raw=base64.b64decode("".join(meta["content"].split()),validate=True)
+    need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+"\0").encode()+raw).hexdigest()==EXCLUSIVE_RECEIPT_BLOB,
+         "exclusive receipt blob mismatch")
+    return json.loads(raw)
+
+
+def exclusive_publication_observation(queue,quotas,candidates,checkout,receipt):
+    """Observe native admitted subset, not bilateral exclusive-union authority."""
+    p=queue["exclusive_publication"]
+    need(p.get("schema")==1 and p.get("authority")=="NATIVE_EXCLUSIVE_BUILD_OBSERVATION_NO_NEW_PASS"
+         and p.get("repository")==SIM and p.get("checkout")==checkout and SHA.fullmatch(checkout)
+         and p.get("scope")=="MAT-ARIT-01" and p.get("new_pass")==0 and p.get("full_exam_enabled") is False,
+         "invalid exclusive build authority")
+    need(isinstance(receipt,dict) and receipt.get("schema")==1 and
+         receipt.get("authority")=="NATIVE_EXCLUSIVE_ACTIVATION_PENDING_PUBLICATION" and
+         receipt.get("repository")==SIM and receipt.get("scope")==p["scope"] and
+         receipt.get("criteria_revision")=="7.10" and receipt.get("new_pass")==0,
+         "missing native exclusive receipt")
+    proof=receipt["publication"];ci=proof["ci"];render=proof["render"];origin=proof["checkout"]
+    need(proof.get("authority")=="E1_NATIVE_EXCLUSIVE_PARTIAL_PUBLICATION" and proof.get("repository")==SIM
+         and SHA.fullmatch(origin) and ci.get("checkout")==render.get("checkout")==origin
+         and ci.get("event")=="push" and ci.get("conclusion")=="success" and render.get("status")=="live"
+         and all(type(ci.get(k)) is int and ci[k]>0 for k in ("run","validate_job","browser_job"))
+         and re.fullmatch(r"dep-[a-z0-9]+",render.get("id","")),
+         "exclusive native publication provenance")
+    decisions=unique(receipt["records"]);published=unique(proof["records"]);records=unique(p["records"])
+    need(set(records)==set(published)==set(decisions)==set(candidates) and
+         p.get("inventory")==p.get("semantic_pass")==len(records) and len(records)==24,
+         "exclusive native cohort mismatch")
+    legacy=unique(queue.get("entries",[]))
+    other=unique(queue.get("published_native_admissions",{}).get("records",[]))
+    need(not set(records).intersection(set(legacy)|set(other)),"exclusive ID overlaps legacy bank")
+    legacy_hashes={r.get("content_hash") for r in [*legacy.values(),*other.values()]}
+    hashes=set();counts={}
+    for i,r in records.items():
+        c=candidates[i];o=published[i];d=decisions[i]
+        scope=r["scope"];key=tuple(scope.get(k) for k in ("area","topic","subtopic","level"))
+        need(key in quotas and scope==c["scope"] and r.get("reviewed_content_hash")==c["content_hash"]
+             and r.get("content_hash")==o.get("content_hash") and HEX.fullmatch(r["content_hash"])
+             and r["content_hash"] not in hashes|legacy_hashes
+             and o.get("level")==scope["level"] and o.get("bank_role")==d.get("bank_role")==r.get("bank_role")=="simulacro"
+             and d.get("decision")=="ACTIVATION_APPROVED_PENDING_PUBLICATION"
+             and d.get("oracle_status")==r.get("oracle_status")=="VERIFIED"
+             and r.get("criteria_revision")=="7.10" and r.get("semantic_status")=="PASS_SEMANTIC"
+             and r.get("teacher_status")=="PENDING" and r.get("empirical_status")=="NOT_RUN",
+             "exclusive admitted identity mismatch")
+        scores=r["scores"]
+        need(set(scores)==set("ABCDEFGH") and all(type(v) is int and 3<=v<=4 for v in scores.values())
+             and r.get("publication")=={"checkout":origin,"ci_run":ci["run"],"render_deploy":render["id"]},
+             "exclusive admitted criteria or provenance mismatch")
+        hashes.add(r["content_hash"]);counts[key]=counts.get(key,0)+1
+    need(all(n<=quotas[k] for k,n in counts.items()),"exclusive admission exceeds quota")
+    return {"authority":"NATIVE_EXCLUSIVE_ADMISSIONS_OBSERVED_NOT_UNION_CERTIFIED",
+            "checkout":checkout,"publication_checkout":origin,"publication_ci":ci["run"],
+            "publication_render":render["id"],"observed_native_admissions":len(records),
+            "full_exam_enabled":False,"new_pass":0,
+            "strata":[dict(zip(("area","topic","subtopic","level"),k))|{"target":quotas[k],"native_admitted":n}
+                      for k,n in sorted(counts.items())],
+            "limitations":"Native admission receipt and exact build observed; current global exclusivity and all forms not verified."}
+
+
+def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None):
     """Separate contractual roles from shared legacy evidence. No new admissions."""
     quotas=adm_contract_strata(contract)
     result={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","contract":"ADM-SIM-EXAM-001@1.0",
@@ -286,6 +358,8 @@ def adm_contract_observation(contract,queue):
         "reserved_candidate_positions":len(seen),"scope":"CANDIDATE_ONLY_NOT_COMPLETE_FORMS",
         "strata":[dict(zip(("area","topic","subtopic","level"),k))|{"target":quotas[k],"review":n}
                   for k,n in sorted(counts.items())]}
+    if "exclusive_publication" in queue:
+        result["simulacro"]["native_publication"]=exclusive_publication_observation(queue,quotas,rows,checkout,exclusive_receipt)
     return result
 
 
@@ -592,8 +666,9 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     if repo==SIM and ("macro" in merged["phuma-certification-continuity.json"] or
                       "exclusive_exam" in merged["phuma-certification-continuity.json"]):
         try:
-            row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),
-                       merged["phuma-certification-continuity.json"])
+            queue=merged["phuma-certification-continuity.json"]
+            source=exclusive_receipt_source(sha,get) if "exclusive_publication" in queue else None
+            row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),queue,sha,source)
         except Exception as exc:
             row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "Contract evidence unavailable or unsupported: "+type(exc).__name__,
                 "targets":dict(ADM_TARGETS),"combined_target":55800}
@@ -661,6 +736,8 @@ def contractual_macro(members,errors,contractual,observed_at):
         if receipt.get("authority")=="CONTRACTUAL_TARGETS_OBSERVATION_ONLY":
             roles["simulacro"]["candidate_review"]=receipt["simulacro"].get("candidate_review")
             roles["simulacro"]["contract_verified"]=True
+            if "native_publication" in receipt["simulacro"]:
+                roles["simulacro"]["native_publication"]=receipt["simulacro"]["native_publication"]
         else:
             roles["simulacro"]["contract_verified"]=False
             roles["simulacro"]["contract_observation_reason"]=receipt.get("reason","No current contractual receipt")
