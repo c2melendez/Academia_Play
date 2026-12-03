@@ -46,6 +46,20 @@ class ContextInequalityTests(unittest.TestCase):
         self.verify(s,s,"0:8","REJECTED")
         t=spec(["x<3/2","x>3/2"],"[0,3]",connective="OR")
         self.verify(t,t,"0:3")
+    def test_p13_2_same_bounds_different_contexts(self):
+        cases=[
+            (spec(["4x>10","4x<=18"],"[0,6]","real","min"),"(5/2,9/2]","[5/2,9/2]"),
+            (spec(["4x>10","4x<=18"],"[0,6]","integer","ciclos"),"3:4","2:4"),
+            (spec(["5x>10","5x<15"],"[0,7]","integer","ciclos"),"vacio","2:3"),
+            (spec(["2x+1<6","2x+1>=17"],"[0,10]","real","s","OR"),"[0,5/2) union [8,10]","[0,10]"),
+        ]
+        for s,correct,wrong in cases:
+            with self.subTest(model=s):
+                self.verify(s,s,correct)
+                self.verify(s,s,wrong,"REJECTED","CONTEXT_SOLUTION_MISMATCH")
+                m=json.loads(s);m["kind"]="real" if m["kind"]=="integer" else "integer"
+                self.verify(s,json.dumps(m),correct,"REJECTED","CONTEXT_DOMAIN_MISMATCH")
+
     def test_fail_closed(self):
         s=spec(["x^2<4"])
         self.verify(s,s,"0:1","INCONCLUSIVE")

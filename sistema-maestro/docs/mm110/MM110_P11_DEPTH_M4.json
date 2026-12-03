@@ -47,8 +47,8 @@
     {
       "family": "F28",
       "anchors": "Sullivan §1.5 printed125–126 (PDF163–164); SW13 §2.6 printed107–108 (PDF126–127), §2.7 printed116 (PDF135)",
-      "finding": "Translate constraints before solving and interpret domain/units; contextual limits. Existing bank includes integer budgets, continuous times, tolerance and union; existing budget organizer bounded integers. Further active continuous-vs-integer model construction and broader transfer pending.",
-      "status": "EXISTING_CORE_WITH_TRANSFER_GAPS"
+      "finding": "Translate constraints before solving and interpret domain/units; contextual limits. Existing bank includes integer budgets, continuous times, tolerance and union; existing budget organizer bounded integers. Further active continuous-vs-integer model construction and broader transfer pending. P13.2 re-read Sullivan11 §1.5 pp125–126 (PDF163–164) on combined inequalities and reversal, SW13 §2.6 pp107–108 (PDF126–127) on physical restrictions in lens example. Four original formative cases within existing affine context contract: same continuous/integer inequalities, nonempty real interval without integers, OR windows; construct unit/type/connective, solved conditions, physical domain and final set. Added independent isolated oracle regressions for raw models and wrong domains/results. Broader unassisted transfer and academic review remain pending.",
+      "status": "NEW_INTERACTION_PENDING_CI"
     }
   ],
   "limitations": [
