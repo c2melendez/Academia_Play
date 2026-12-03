@@ -380,6 +380,53 @@ class AdmEvidenceTest(unittest.TestCase):
         raw=archive(d);digest="sha256:"+hashlib.sha256(raw).hexdigest()
         self.assertIn("adm-r146-live-projection.json",read_archive(raw,digest,["phuma-certification-continuity.json"]))
 
+    def test_two_native_publication_cohorts_are_reconciled_without_legacy_promotion(self):
+        from copy import deepcopy
+        d=self.sim_macro_fixture();q=d["phuma-certification-continuity.json"]
+        original=len(q["entries"]);rubric={k:{"status":"ASSESSED_SUFFICIENT","score":3,
+            "reason":"fixture reviewed","evidence":[{"source":"fixture"}]} for k in "ABCDEFGH"}
+        rubric["B"]["oracle_status"]="VERIFIED"
+        def receipt(i,reviewed,live):
+            return {"id":i,"content_hash":live,"reviewed_content_hash":reviewed,
+                "criteria_revision":"7.10","criteria":deepcopy(rubric),"oracle_status":"VERIFIED",
+                "semantic_status":"PASS_SEMANTIC","teacher_status":"PENDING","empirical_status":"NOT_RUN",
+                "publication":{"checkout":"2"*40,"run":12,"job":23,"deploy":"dep-fixture"}}
+        a=receipt("native-operation","e"*64,"f"*64);b=receipt("native-proportion","a"*64,"b"*64)
+        q["published_native_admissions"]={"authority":"NATIVE_PUBLISHED_SEMANTIC_ADMISSION",
+            "inventory":original+2,"activated":2,"semantic_pass":2,"records":[a,b],
+            "by_scope":{"Operaciones":1,"Proporciones":1}}
+        q["macro"].update(active_inventory=original+2,published_semantic_pass=2,published_pending_admission=0)
+        def row(r):
+            return {"id":r["id"],"reviewed_content_hash":r["reviewed_content_hash"],
+                "live_content_hash":r["content_hash"]}
+        first="adm-r146-live-projection.json";second="adm-r184-live-projection.json"
+        d[first]={"authority":"REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS","source_inventory":original,
+            "live_inventory":original+1,"new_pass":0,"ids":[row(a)]}
+        d[second]={"authority":"REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS","scope":"Proporciones",
+            "new_pass":0,"ids":[row(b)]}
+        result=project(SIM,SHA,d,{})
+        self.assertEqual(result["macro"]["inventory_observed"],original+2)
+        self.assertEqual(result["macro"]["certified_in_observed_inventory"],2)
+        self.assertEqual(result["macro"]["review_in_observed_inventory"],original)
+        self.assertEqual(result["accepted_ids"],[])
+        self.assertIsNone(result["macro"]["denominator"])
+        raw=archive(d);digest="sha256:"+hashlib.sha256(raw).hexdigest()
+        self.assertIn(second,read_archive(raw,digest,["phuma-certification-continuity.json"]))
+        for mutation in ("missing","overlap","hash","scope","count","source","authority","legacy"):
+            changed=deepcopy(d)
+            pub=changed["phuma-certification-continuity.json"]["published_native_admissions"]
+            if mutation=="missing":del changed[second]
+            if mutation=="overlap":changed[second]["ids"]=[row(a)]
+            if mutation=="hash":changed[second]["ids"][0]["live_content_hash"]="0"*64
+            if mutation=="scope":changed[second]["scope"]="Operaciones"
+            if mutation=="count":pub["by_scope"]={"Operaciones":2,"Proporciones":0}
+            if mutation=="source":changed[first]["live_inventory"]=original+2
+            if mutation=="authority":changed[second]["new_pass"]=1
+            if mutation=="legacy":
+                changed[second]["ids"][0]["id"]="s0";pub["records"][1]["id"]="s0"
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                project(SIM,SHA,changed,{})
+
     def test_ci_stage_profile_measures_only_producer_job_not_active_time(self):
         job={"id":20,"name":"validate","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:05:00Z",
              "steps":[{"number":1,"name":"compile","started_at":"2026-12-01T01:00:10Z","completed_at":"2026-12-01T01:01:00Z","conclusion":"success"},
