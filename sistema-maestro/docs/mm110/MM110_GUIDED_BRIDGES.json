@@ -9255,7 +9255,7 @@
       ],
       "explanation": "AB es vertical y CD horizontal. Invertir ambos desplazamientos no altera una pendiente definida.",
       "withdrawal": {
-        "prompt": "Sin tabla: clase de la recta entre (−8,−1) y (−8,9).",
+        "prompt": "Sin tabla: clase de la recta entre (−8,−1) y (−8,9). Escribe 0 si es horizontal, 1 si es vertical o 2 si es oblicua.",
         "expr": [
           "geometry",
           "slope_class",
@@ -9268,7 +9268,7 @@
             9
           ]
         ],
-        "feedback": "Δx=0 y Δy≠0: clase 1, vertical."
+        "feedback": "Las abscisas coinciden (Δx=0) y las ordenadas son distintas (Δy=10). La recta es vertical, código 1; su pendiente no está definida, no es cero."
       },
       "route": "/m5-f32",
       "visual": "cartesian-supplement",
@@ -9774,7 +9774,7 @@
       ],
       "explanation": "r y s coinciden; r y t son paralelas distintas; r y u son perpendiculares.",
       "withdrawal": {
-        "prompt": "Sin tabla: relación entre x=−4 y y=3 (códigos 0–3).",
+        "prompt": "Sin tabla: relación entre x=−4 y y=3. Escribe 0 si son coincidentes, 1 si son paralelas distintas, 2 si son perpendiculares o 3 si son otras secantes.",
         "expr": [
           "line_geometry",
           "relation",
@@ -9789,7 +9789,7 @@
             3
           ]
         ],
-        "feedback": "Las normales (1,0) y (0,1) son ortogonales: código 2."
+        "feedback": "Una recta es vertical y la otra horizontal; sus normales (1,0) y (0,1) tienen producto escalar cero. Se cortan en ángulo recto: código 2."
       },
       "route": "/m5-f34"
     },
@@ -10310,7 +10310,7 @@
       ],
       "explanation": "A es función constante; B falla por dos imágenes de 2 y ninguna de 3.",
       "withdrawal": {
-        "prompt": "Sin tabla: D={−1,0,1}, relación {(−1,2),(0,4),(1,2),(1,2)}. ¿Es función (1/0)?",
+        "prompt": "Sin tabla: D={−1,0,1}, relación {(−1,2),(0,4),(1,2),(1,2)}. ¿Es función de D? Escribe 1 si es función o 0 si no es función.",
         "expr": [
           "function_exact",
           "is_function",
@@ -10338,7 +10338,7 @@
             ]
           ]
         ],
-        "feedback": "Sí: repetir el mismo par no crea una imagen distinta."
+        "feedback": "Cada elemento de D tiene exactamente una imagen. Repetir (1,2) no produce una segunda imagen distinta; dos entradas pueden compartir una salida. Sí es función: código 1."
       },
       "route": "/m6-f36"
     },
@@ -11100,13 +11100,13 @@
       ],
       "explanation": "√x tiene dominio y rango [0,∞); 1/x excluye 0 en ambos; x² es par y x³ impar.",
       "withdrawal": {
-        "prompt": "Sin tabla: paridad de 1/x (0,1,2).",
+        "prompt": "Sin tabla: clasifica la paridad de f(x)=1/x. Escribe 0 si no es par ni impar, 1 si es par o 2 si es impar.",
         "expr": [
           "function_exact",
           "generator_parity",
           "reciprocal"
         ],
-        "feedback": "Es impar: f(−x)=−f(x) y el dominio es simétrico."
+        "feedback": "El dominio excluye 0 pero es simétrico respecto de 0. Para todo x del dominio, f(−x)=−1/x=−f(x). Es impar, código 2; no basta que la gráfica tenga una sola rama."
       },
       "route": "/m6-f41"
     },
@@ -13179,14 +13179,14 @@
       ],
       "explanation": "R=6P+7; 85 produce 13 kPa, fuera del intervalo. No se reporta como medición calibrada.",
       "withdrawal": {
-        "prompt": "Sin tabla: si R=4P+9 y 1≤P≤6, ¿es válida R=37? (1/0)",
+        "prompt": "Sin tabla: si R=4P+9 y 1≤P≤6, ¿es válida R=37 dentro de la calibración? Escribe 1 si es válida o 0 si no es válida.",
         "expr": [
           "composition_exact",
           "contains",
           "[13,33]",
           37
         ],
-        "feedback": "La lectura máxima calibrada es 33."
+        "feedback": "La lectura máxima calibrada es R(6)=33. Invertir 37 da P=(37−9)/4=7, fuera de [1,6]; no se admite extrapolación. Código 0."
       },
       "route": "/m8-f59",
       "visual": "interval-rows",
@@ -13356,7 +13356,7 @@
       ],
       "explanation": "La potencia decrece, pero multiplicar por −3 invierte el orden. f crece y se acerca a 4 por debajo.",
       "withdrawal": {
-        "prompt": "Sin dibujo: monotonía de −2·5ˣ+1 (1/−1).",
+        "prompt": "Sin dibujo: determina la monotonía de −2·5ˣ+1. Escribe 1 si es creciente o −1 si es decreciente.",
         "expr": [
           "exp_log_shape",
           "exp_direction",
@@ -13364,7 +13364,7 @@
           5,
           1
         ],
-        "feedback": "La base crece y la escala negativa invierte el orden."
+        "feedback": "5ˣ crece con x porque 5>1. Multiplicar por −2 invierte las desigualdades y sumar 1 conserva ese orden; la función es decreciente, código −1."
       },
       "route": "/m9-f61",
       "visual": "interval-rows",

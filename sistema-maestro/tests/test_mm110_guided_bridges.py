@@ -1885,3 +1885,38 @@ class GuidedBridges(unittest.TestCase):
                     self.assertEqual(done,Store(path).start("rejected",f))
             self.assertIn("mínimo común denominador",GROUPS["F10"]["withdrawal"]["prompt"])
             self.assertIn("mínimo común denominador",SUPPLEMENTS["F10-resta"]["prediction"]["prompt"])
+
+    def test_withdrawal_codes_are_self_contained(self):
+        # WITHDRAW omits the original stimulus: an encoding convention is
+        # not a mathematical skill and must not depend on remembering it.
+        cases=(
+            ("F32-vertical-horizontal",("0 si es horizontal","1 si es vertical","2 si es oblicua"),"1","0"),
+            ("F34-relaciones",("0 si son coincidentes","1 si son paralelas distintas","2 si son perpendiculares","3 si son otras secantes"),"2","1"),
+            ("F36-unicidad",("1 si es función","0 si no es función"),"1","0"),
+            ("F41-generatrices",("0 si no es par ni impar","1 si es par","2 si es impar"),"2","1"),
+            ("F59-calibracion-invalida",("1 si es válida","0 si no es válida"),"0","1"),
+            ("F61-orientacion-doble",("1 si es creciente","−1 si es decreciente"),"-1","1"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            for family,legend,correct,incorrect in cases:
+                with self.subTest(family=family):
+                    g=SUPPLEMENTS[family]
+                    k=SUPPLEMENT_FIXTURES[family]
+                    self.assertEqual(correct,k["withdrawal"])
+                    self.assertTrue(check(correct,g["withdrawal"]["expr"]))
+                    self.assertFalse(check(incorrect,g["withdrawal"]["expr"]))
+                    store.start("encoding",family)
+                    store.submit("encoding",family,"PREDICT",{"answer":k["prediction"]})
+                    e=store.submit("encoding",family,"BUILD",{"values":k["rows"]})
+                    store.submit("encoding",family,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=store.submit("encoding",family,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"])
+                    self.assertNotIn("stimulus",w)
+                    self.assertNotIn("withdrawal_feedback",w)
+                    for entry in legend:
+                        self.assertIn(entry,w["prompt"])
+                    done=store.submit("encoding",family,"WITHDRAW",{"answer":incorrect})
+                    self.assertFalse(done["withdrawal_accepted"])
+                    self.assertFalse(done["eligible_evidence"])
+                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
