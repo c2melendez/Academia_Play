@@ -2378,7 +2378,7 @@
       ],
       "explanation": "M=(-1,1); el desplazamiento A→M es (4,-3), igual al de M→B.",
       "withdrawal": {
-        "prompt": "Sin segmento: si A=(2,5) y M=(6,1), calcula la ordenada de B.",
+        "prompt": "Sin segmento: A=(2,5) y el punto medio M=(6,1) del segmento AB son conocidos. Calcula la ordenada de B.",
         "expr": [
           "-",
           [
@@ -2388,7 +2388,7 @@
           ],
           5
         ],
-        "feedback": "La ordenada de B es 2yM−yA; el promedio debe ser 1."
+        "feedback": "Por la fórmula del punto medio, (5+yB)/2=1. Entonces yB=2·1−5=−3; el promedio de 5 y −3 es 1."
       },
       "route": "/m5-f31"
     },
@@ -4080,13 +4080,13 @@
       ],
       "explanation": "El resto tiende a cero lejos del polo; a la izquierda diverge negativamente y a la derecha positivamente.",
       "withdrawal": {
-        "prompt": "Sin gráfica: altura horizontal de (3x−7)/(2x+4).",
+        "prompt": "Sin gráfica: determina el valor de y de la asíntota horizontal de r(x)=(3x−7)/(2x+4).",
         "expr": [
           "/",
           3,
           2
         ],
-        "feedback": "Los grados iguales dan la razón de coeficientes dominantes."
+        "feedback": "Al dividir, r(x)=3/2−13/(2x+4). El segundo término tiende a cero cuando |x| crece, por lo que la asíntota es y=3/2. No es el valor excluido del dominio x=−2."
       },
       "route": "/m7-f49"
     },
@@ -4247,7 +4247,7 @@
       ],
       "explanation": "A=-2(x−6)²+72; el máximo factible es 72 m².",
       "withdrawal": {
-        "prompt": "Sin esquema: área máxima si hay 40 m de cerca para el mismo diseño.",
+        "prompt": "Sin esquema: se cercan tres lados de un rectángulo junto a un muro con 40 m de cerca; el lado junto al muro no necesita cerca. ¿Cuál es el área máxima en m²?",
         "expr": [
           "*",
           [
@@ -4269,7 +4269,7 @@
             ]
           ]
         ],
-        "feedback": "El ancho óptimo es 10 m y el largo 20 m; el área es 200 m²."
+        "feedback": "Si x es el ancho perpendicular al muro, el largo es 40−2x y 0<x<20. El área A(x)=40x−2x²=200−2(x−10)² nunca supera 200 m², y alcanza ese máximo con ancho 10 m y largo 20 m. Cercar cuatro lados sería otro modelo."
       },
       "route": "/m7-f51"
     },
@@ -4945,7 +4945,7 @@
       ],
       "explanation": "R=6T+26. Con R=86, T=10 °C; el rango de calibración es [26,266].",
       "withdrawal": {
-        "prompt": "Sin máquinas: si R=5T+12, recupera T cuando R=87.",
+        "prompt": "Sin máquinas: un sensor tiene lectura R=5T+12, con temperatura T en °C. Si R=87, recupera T en °C.",
         "expr": [
           "/",
           [
@@ -4955,7 +4955,7 @@
           ],
           5
         ],
-        "feedback": "Primero se resta 12 y después se divide por 5."
+        "feedback": "Deshaz las operaciones en orden inverso: 87−12=75 y 75/5=15 °C. Comprueba 5·15+12=87. Dividir antes de restar 12 no invierte correctamente el modelo."
       },
       "route": "/m8-f59"
     },
@@ -8640,7 +8640,7 @@
       ],
       "explanation": "El intervalo es [40,5;43,5] mm. Una medida de 44 mm excede la tolerancia.",
       "withdrawal": {
-        "prompt": "Sin tabla: nominal 28 mm y desviación estrictamente menor que 5/4 mm.",
+        "prompt": "Sin tabla: una pieza tiene medida nominal de 28 mm y desviación estrictamente menor que 5/4 mm. Escribe el intervalo de medidas admisibles x en mm.",
         "expr": [
           "absolute_inequality",
           1,
@@ -8648,7 +8648,7 @@
           "5/4",
           "<"
         ],
-        "feedback": "Los extremos 107/4 y 117/4 se excluyen."
+        "feedback": "La condición es |x−28|<5/4, equivalente a 28−5/4<x<28+5/4. El intervalo es (107/4,117/4); los extremos se excluyen porque la tolerancia es estricta."
       },
       "route": "/m4-f28",
       "visual": "interval-rows"
@@ -10968,7 +10968,7 @@
       ],
       "explanation": "Las tasas son 1,0,−2. El máximo 6 se alcanza en [−2,1]; el ínfimo −2 no se alcanza.",
       "withdrawal": {
-        "prompt": "Sin gráfica: lugares del máximo de un segmento horizontal de (−4,8) abierto a (2,8) cerrado.",
+        "prompt": "Sin gráfica: un segmento horizontal va de (−4,8) abierto a (2,8) cerrado. Escribe el conjunto de abscisas x donde se alcanza el valor máximo de y.",
         "expr": [
           "function_exact",
           "extrema_places",
@@ -10984,7 +10984,7 @@
           ],
           "max"
         ],
-        "feedback": "Todos los puntos del dominio (−4,2] alcanzan 8."
+        "feedback": "El valor máximo es 8 y se alcanza en todo punto del segmento. Sus abscisas son (−4,2]: −4 no pertenece al segmento, mientras que 2 sí. El valor máximo y el conjunto donde se alcanza no son lo mismo."
       },
       "route": "/m6-f40",
       "visual": "function-segments",

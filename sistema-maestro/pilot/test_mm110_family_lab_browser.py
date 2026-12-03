@@ -54,6 +54,9 @@ class FamilyLabBrowser(unittest.TestCase):
             self.assertIs(data["training_only"],True)
             self.assertIs(data["eligible_evidence"],False)
             return data
+        expect(page.locator("label[for=answer]")).to_have_text(g["prediction"]["prompt"])
+        expect(page.locator("#answer")).to_have_attribute("aria-describedby","answer-format")
+        expect(page.locator("#answer-format")).to_contain_text("Formato:")
         page.locator("#answer").fill(fixture["prediction"])
         self.assertEqual("BUILD",submit()["phase"])
         expect(page.locator("#phase")).to_contain_text("Construcción")
@@ -82,6 +85,13 @@ class FamilyLabBrowser(unittest.TestCase):
         expect(page.locator("#phase")).to_contain_text("Retiro")
         expect(page.locator("#fields .diagram")).to_have_count(0)
         expect(page.locator("#fields .cells")).to_have_count(0)
+        expect(page.locator("label[for=answer]")).to_have_text(g["withdrawal"]["prompt"])
+        expect(page.locator("#answer")).to_have_attribute("aria-describedby","answer-format")
+        expect(page.locator("#answer-format")).to_contain_text("Formato:")
+        if withdrawn["answer_kind"]=="rational":
+            expect(page.locator("#answer-format")).to_contain_text("denominador debe ser distinto de cero")
+        else:
+            expect(page.locator("#answer-format")).to_contain_text("punto [a,a]")
         page.locator("#answer").fill(fixture["withdrawal"])
         done=submit()
         self.assertEqual("DONE",done["phase"])

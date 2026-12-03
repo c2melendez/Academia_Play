@@ -1920,3 +1920,36 @@ class GuidedBridges(unittest.TestCase):
                     self.assertFalse(done["withdrawal_accepted"])
                     self.assertFalse(done["eligible_evidence"])
                     self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+
+    def test_contextual_withdrawal_prompts_and_exact_models(self):
+        cases=(
+            ("F31",("punto medio","segmento AB","ordenada"),"-3","3"),
+            ("F49",("valor de y","asíntota horizontal"),"3/2","-2"),
+            ("F51",("tres lados","muro","40 m","m²"),"200","100"),
+            ("F59",("temperatura T en °C","R=87"),"15","87/5"),
+            ("F28-tolerancia",("medida nominal","estrictamente menor","intervalo"),"(107/4,117/4)","[107/4,117/4]"),
+            ("F40-meseta-extremo",("abscisas x","valor máximo de y"),"(-4,2]","[8,8]"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            for family,required,correct,wrong in cases:
+                with self.subTest(family=family):
+                    g=ALL_GROUPS[family]
+                    k=(FIXTURES if family in GROUPS else SUPPLEMENT_FIXTURES)[family]
+                    self.assertTrue(check(correct,g["withdrawal"]["expr"]))
+                    self.assertTrue(check(k["withdrawal"],g["withdrawal"]["expr"]))
+                    self.assertFalse(check(wrong,g["withdrawal"]["expr"]))
+                    store.start("context",family)
+                    store.submit("context",family,"PREDICT",{"answer":k["prediction"]})
+                    e=store.submit("context",family,"BUILD",{"values":k["rows"]})
+                    store.submit("context",family,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=store.submit("context",family,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"])
+                    self.assertNotIn("stimulus",w)
+                    self.assertNotIn("withdrawal_feedback",w)
+                    for fragment in required:
+                        self.assertIn(fragment,w["prompt"])
+                    done=store.submit("context",family,"WITHDRAW",{"answer":wrong})
+                    self.assertFalse(done["withdrawal_accepted"])
+                    self.assertFalse(done["eligible_evidence"])
+                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
