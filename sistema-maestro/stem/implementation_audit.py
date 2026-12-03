@@ -70,7 +70,7 @@ SCOPE={
 ],
 "SIM":[
  ("Contrato PHUMA Pair", (PROMPT,),"Verificar revisión integrada y límites de licencia"),
- ("Piloto QA", ("qa/stem/arithmetic-pilot.json","tests/stem-rational-pilot.test.js"),"Verificar negativos nativos sin exponer claves de examen"),
+ ("Piloto QA y oráculo de puntuación", ("qa/stem/arithmetic-pilot.json","tests/stem-rational-pilot.test.js","tests/stem-scoring-oracle.test.js"),"Verificar recibos por ID, negativos y puntuación separada; comprobar Render y autoridad local"),
  ("Originalidad banco y formas", ("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Adjudicar señales semánticas y capacidad inédita"),
  ("Consolidación runner", (),"No se ha probado solapamiento equivalente en SIM; observar antes de consolidar"),
  ("Índice por criterio", ("qa/certification/incremental-index.mjs","tests/incremental-certification.test.js"),"Ampliar recibos semánticos y revalidación por ID"),
@@ -624,6 +624,13 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         else {"status":"SOURCE_UNVERIFIED"})
     pilot_execution["LITE"]=observe_lite_history(heads["LITE"],branches["LITE"],trees["LITE"],runs.get("LITE"),
         pilot_lineage,pilot_copies["LITE"],get,get_bytes,tree_at) if "LITE" in heads else {"status":"UNKNOWN"}
+    # A verified numeric suite is not a current contractual review or publication.
+    scoring=pilot_execution["SIM"].get("scoring_evidence")
+    if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
+        scoring["contract_status"]=("REVIEWED_PAIR_BLOB_MATCHES" if
+            contracts.get("SIM",{}).get("status")=="INTEROPERABILITY_VERIFIED" and
+            trees.get("AP",{}).get(PAIR)==scoring["pair_contract_blob"] else "REVIEW_REQUIRED")
+        scoring["publication_status"]="NOT_VERIFIED_BY_THIS_OBSERVER"
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None

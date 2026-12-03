@@ -291,3 +291,49 @@ class AdmIndividualReceiptTests(unittest.TestCase):
         log=self.log(self.rows("PLAY"),"PLAY")
         for bad in (log.replace('"schema": 1','"schema": 1, "schema": 1',1),log+"\nSTEM_PILOT_ID not-json"):
             with self.assertRaises(ValueError):inspect_adm_id_receipts(bad,"PLAY")
+
+
+class ScoringReceiptTests(unittest.TestCase):
+    def fixture(self):
+        from pilot import SIM_SCORING_FILES,SCORING_TAP_NAMES,SIM_TAP_NAMES
+        sha="a"*40
+        row={"schema":1,"scope":"QA_ONLY_DIDACTIC_EAP","scenarios":14,"model_checks":112,
+             "threshold_only_counterexamples":5,"certification_transfer":False}
+        lines=["[command]/usr/bin/git log -1 --format=%H",sha,"> node --test tests/*.test.js",
+               "# STEM_SCORING_ORACLE "+json.dumps(row)]
+        for i,name in enumerate(SIM_TAP_NAMES+SCORING_TAP_NAMES,200):
+            lines.extend(["# Subtest: "+name,f"ok {i} - {name}"])
+        lines.extend(["# tests 204","# pass 204","# fail 0","# skipped 0","# todo 0"])
+        return sha,"\n".join(lines),dict(SIM_SCORING_FILES)
+
+    def test_scoring_receipt_exact_profile_and_no_closure(self):
+        from pilot import inspect_scoring_receipt
+        sha,log,tree=self.fixture()
+        result=inspect_scoring_receipt(log,sha,tree)
+        self.assertEqual(result["status"],"NATIVE_SCORING_ORACLE_VERIFIED")
+        self.assertEqual(result["scenario_summary"]["model_checks"],112)
+        self.assertEqual(result["tap_ordinals"],[203,204])
+        self.assertFalse(result["closure_authorized"])
+        self.assertFalse(result["reuse_authorized"])
+
+    def test_scoring_drift_and_missing_do_not_erase_native_pilot(self):
+        from pilot import inspect_scoring_receipt,inspect_sim_pilot_log
+        sha,log,tree=self.fixture()
+        tree["src/scoring/models.js"]="b"*40
+        self.assertEqual(inspect_scoring_receipt(log,sha,tree)["status"],"REVIEW_REQUIRED")
+        self.assertEqual(inspect_sim_pilot_log(log,sha)["suite_totals"]["pass"],204)
+        del tree["tests/stem-scoring-oracle.test.js"]
+        self.assertEqual(inspect_scoring_receipt(log,sha,tree)["status"],"NOT_PRESENT")
+
+    def test_wrong_or_duplicate_summary_and_failed_scoring_rejected(self):
+        from pilot import inspect_scoring_receipt,SCORING_TAP_NAMES
+        sha,log,tree=self.fixture()
+        marker=next(l for l in log.splitlines() if l.startswith("# STEM_SCORING_ORACLE "))
+        for bad in (log.replace('"model_checks": 112','"model_checks": 111'),
+                    log.replace('"schema": 1','"schema": true'),
+                    log.replace('"schema": 1','"schema": 1, "schema": 1'),
+                    log.replace(marker,marker+"\n"+marker),log.replace(marker,"missing"),
+                    log.replace("ok 203","not ok 203"),log.replace("ok 204 - "+SCORING_TAP_NAMES[1],"ok 204 - "+SCORING_TAP_NAMES[1]+" # SKIP"),
+                    log.replace("# skipped 0","# skipped 1"),log.replace(sha,"b"*40)):
+            with self.subTest(log=bad):
+                self.assertEqual(inspect_scoring_receipt(bad,sha,tree)["status"],"UNKNOWN")
