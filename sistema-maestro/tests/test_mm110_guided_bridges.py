@@ -1824,6 +1824,21 @@ class GuidedBridges(unittest.TestCase):
                     bad=s.submit("u",f,"BUILD",{"values":["[999,999]" if isinstance(exact(r["expr"]),tuple) else "999" for r in g["rows"]]})
                     self.assertEqual("BUILD",bad["phase"]);self.assertFalse(any(bad["row_correct"]))
                     self.assertNotIn("values",bad)
+                    self.assertEqual(["REVISE"]*len(k["rows"]),bad["row_status"])
+                    # Exercise the format correction path for every registered
+                    # scenario without constructing a second suite or revealing keys.
+                    malformed=list(k["rows"]);malformed[0]="1/0"
+                    invalid=s.submit("u",f,"BUILD",{"values":malformed})
+                    self.assertEqual("BUILD",invalid["phase"])
+                    self.assertEqual(["FORMAT"]+["CORRECT"]*(len(malformed)-1),invalid["row_status"])
+                    self.assertEqual([False]+[True]*(len(malformed)-1),invalid["row_correct"])
+                    for private in ("values","choices","explanation","expected"):
+                        self.assertNotIn(private,invalid)
+                    self.assertEqual("BUILD",Store(path).start("u",f)["phase"])
+                    with self.assertRaises(ValueError):
+                        s.submit("u",f,"BUILD",{"values":[None]+malformed[1:]})
+                    with self.assertRaises(ValueError):
+                        s.submit("u",f,"BUILD",{"values":["9"*1025]+malformed[1:]})
                     e=s.submit("u",f,"BUILD",{"values":k["rows"]})
                     self.assertEqual("EXPLAIN",e["phase"]);self.assertNotIn("explanation",e)
                     self.assertEqual("EXPLAIN",s.submit("u",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][1])})["phase"])

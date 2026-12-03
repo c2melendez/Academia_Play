@@ -558,12 +558,26 @@ class Store(SessionStore):
                 values=data["values"]
                 if not isinstance(values,list) or len(values)!=len(g["rows"]):raise ValueError("row count")
                 targets=[exact(r["expr"]) for r in g["rows"]]
-                entered=[parsed(v,t) for v,t in zip(values,targets)]
-                correct=[v==t for v,t in zip(entered,targets)]
+                # Keep the request schema strict. A malformed mathematical
+                # string is formative feedback, not a malformed JSON payload.
+                if any(not isinstance(v,str) or len(v)>1024 for v in values):
+                    raise ValueError("row value format")
+                entered=[];statuses=[]
+                for value,target in zip(values,targets):
+                    try:
+                        result=parsed(value,target)
+                    except ValueError:
+                        entered.append(None);statuses.append("FORMAT")
+                    else:
+                        entered.append(result)
+                        statuses.append("CORRECT" if result==target else "REVISE")
+                correct=[status=="CORRECT" for status in statuses]
                 if not all(correct):
-                    # No answer values are supplied; the learner revises the table.
+                    # Do not expose targets, parsed answers, or completed
+                    # values until every cell is exact.
                     a["tries"]=min(1000,a["tries"]+1)
-                    return {**self._view(f,a),"row_correct":correct,"feedback":"Revisa las celdas marcadas. Conserva los signos y opera cada parte."}
+                    return {**self._view(f,a),"row_correct":correct,"row_status":statuses,
+                            "feedback":"Revisa las celdas marcadas. Corrige primero el formato, después comprueba cada operación." if "FORMAT" in statuses else "Revisa las celdas marcadas. Conserva los signos y opera cada parte."}
                 a["values"]=[answer_text(v) for v in entered];a["phase"]="EXPLAIN"
             elif phase=="EXPLAIN" and set(data)=={"reason"}:
                 n=data["reason"]
