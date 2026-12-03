@@ -271,6 +271,33 @@ class M7Browser(unittest.TestCase):
                                 expect(page.locator("#depth-feedback")).to_contain_text("Correcto.")
                             expect(page.locator("#progress")).to_have_attribute("value","0")
                             print("MM110_M7_DEPTH",n,len(cases),"cases; wrong type and wrong proof rejected",flush=True)
+                        if n in (44,45,47,50,51):
+                            expect(page.locator("#rational-depth")).to_be_visible()
+                            fixtures = {
+                                44:[("boundary","3","vertex","2"),("none","11","boundary","2")],
+                                45:[("2","++","4","--"),("5","+-","7","-+")],
+                                47:[("atleast","3","unique","1"),("unknown","2","none","0")],
+                                50:[("2","9","4","none"),("3","none","0","3")],
+                                51:[("5","60","5.5","60.5"),("7","11","2","77")],
+                            }
+                            for i,(first,second,wrong_first,wrong_second) in enumerate(fixtures[n]):
+                                page.locator("#depth-case").select_option(str(i))
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_text("Completa las dos decisiones.")
+                                page.locator("#depth-first").select_option(wrong_first)
+                                page.locator("#depth-second").select_option(second)
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","false")
+                                page.locator("#depth-first").select_option(first)
+                                page.locator("#depth-second").select_option(wrong_second)
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","false")
+                                page.locator("#depth-second").select_option(second)
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","true")
+                                expect(page.locator("#depth-feedback")).to_contain_text("Correcto.")
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_M7_DEPTH_EXTENSION",n,len(fixtures[n]),"paired decisions and independent negative checks",flush=True)
                         expect(page.locator("#lab-result")).not_to_have_text(before)
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
@@ -283,7 +310,7 @@ class M7Browser(unittest.TestCase):
                         page.locator("#prediction").fill("Nueva predicción")
                         page.locator("#predict").click()
                         expect(page.locator("#lab-result")).to_have_text(before)
-                        if n in (48,49):
+                        if n!=46:
                             expect(page.locator("#depth-case")).to_have_value("0")
                             expect(page.locator("#depth-feedback")).to_have_text("")
                         page.locator("#tutor-a").click()

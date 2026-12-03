@@ -11,18 +11,50 @@
       "family": "F48",
       "anchors": "SW13 §4.5 pp.265–267 (PDF284–286)",
       "finding": "Original domain and common factors; existing slider and exact bank cover holes/poles; add original prediction-and-construction cases with net multiplicity and height, including excluded would-be zero.",
-      "status": "NEW_INTERACTION_PENDING_CI"
+      "status": "FORMATIVE_INTERACTION_CI_VERIFIED",
+      "verified_sha": "6055f0bc5e37a69873b4042b726e00674b1dfcac"
     },
     {
       "family": "F49",
       "anchors": "SW13 §4.5 pp.267–275 (PDF286–294)",
       "finding": "Asymptotic behavior and leading coefficients; approved M7 design also specifies quotient division and oblique line. Add four original two-decision cases; distinguish higher-degree quotient from a straight asymptote.",
+      "status": "FORMATIVE_INTERACTION_CI_VERIFIED",
+      "verified_sha": "6055f0bc5e37a69873b4042b726e00674b1dfcac"
+    },
+    {
+      "family": "F44",
+      "anchors": "SW13 §3.6 pp.195–206 (PDF214–225)",
+      "finding": "Quadratic vertex and extrema; existing slider and bank cover identities and interval restriction. Added explicit boundary inclusion and excluded-vertex contrasts.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F45",
+      "anchors": "SW13 §4.1 pp.228–234 (PDF247–253)",
+      "finding": "Polynomial degree, leading term and end behavior. Added normalization with cancellation of the highest terms and parity/sign decisions.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F47",
+      "anchors": "SW13 §4.1 pp.229–234 (PDF248–253)",
+      "finding": "Intermediate value guarantees existence, not uniqueness; same signs do not imply no roots. Added two cases with exact factorization.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F50",
+      "anchors": "SW13 §4.5 pp.269–275 (PDF288–294)",
+      "finding": "Solve f(x)=c and respect original domain for crossing horizontal asymptote. Added nonzero asymptote crossings with admitted or excluded candidate.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F51",
+      "anchors": "SW13 §3.6 pp.200–206 (PDF219–225), §4.5 pp.274–279 (PDF293–298)",
+      "finding": "Quadratic optimization and rational applications; compare existing model contracts. Added constrained continuous area and discrete average cost with units. Specific examples are original design.",
       "status": "NEW_INTERACTION_PENDING_CI"
     }
   ],
   "limitations": [
-    "Text extraction of SW13 section body; exact prescribed Sullivan9 not available.",
-    "Partial M7 review only; F46 previously reviewed, remaining five families still due.",
-    "Not a semantic originality or academic certification; no assessed variants, credits, or oracle changes."
+    "Text extraction of selected SW13 section bodies; prescribed Sullivan9 unavailable.",
+    "F46 previously reviewed in earlier checkpoint; this file records seven other M7 families; initial review complete, not depth certification.",
+    "Original bounded formative examples, no assessed variants, credits or oracle changes. Full semantic independence, manual accessibility, academic and empirical review remain."
   ]
 }
