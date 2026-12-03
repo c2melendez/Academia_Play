@@ -11,7 +11,7 @@ import zipfile
 from collections import Counter
 from datetime import datetime, timezone
 from urllib.parse import urlencode
-from adm_evidence import SCI_REPOS, get_json, get_bytes, read_archive, unique, need, SHA, HEX, MAX_BYTES
+from adm_evidence import SCI_REPOS, get_json, get_bytes, read_archive, unique, need, SHA, HEX, MAX_BYTES, provider_error_reason
 
 BRANCH="qa/syntax-audit-in625-a1"
 SOURCE_DIR="qa/certification/legacy_sources"
@@ -104,7 +104,7 @@ def frontend_overlap_snapshot(get=get_json,fetch=get_bytes):
     members={}
     for repo in FRONTEND_PAIRS:
         try:members[repo]=observe_frontend_pair(repo,get,fetch)
-        except Exception as exc:members[repo]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,"reuse_authorized":False}
+        except Exception as exc:members[repo]={"status":"UNKNOWN","reason":provider_error_reason(exc),"reuse_authorized":False}
     return members
 
 def pinned_json(repo,path,sha,get):
@@ -238,7 +238,16 @@ def verify_report(report,repo,sha,run,receipt,manifest,raw,digest):
     failures=sorted(i for i,r in rows.items() if r["observation"]=="FAIL_OBSERVED")
     need(report["counts"]==counts,"diagnostic count mismatch")
     if receipt is not None:
-        need(counts==receipt["counts"] and sorted(receipt["fail_ids"])==failures,"ledger diagnostic count mismatch")
+        need(counts==receipt["counts"],"ledger diagnostic count mismatch")
+        # The historical Lite receipt omits fail_ids when FAIL_OBSERVED is
+        # absent. Only accept omission when the verified native rows contain
+        # no failures; explicit lists must be complete, unique and exact.
+        if "fail_ids" not in receipt:
+            need(not failures,"missing nonempty ledger failure list")
+        else:
+            ids=receipt["fail_ids"]
+            need(isinstance(ids,list) and all(isinstance(i,str) for i in ids)
+                 and sorted(ids)==failures,"ledger diagnostic failure ID mismatch")
     need(type(report["test_exit_code"]) is int and report["test_exit_code"]>=0,"invalid test exit code")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         members=z.infolist()
@@ -318,7 +327,7 @@ def current_head_observation(repo,head,historical,index,inventory,meta,get,fetch
         delta=compare_diagnostics(historical["native_diagnostic"],current["native_diagnostic"],source_ids)
         return {"status":"NEW_NATIVE_DIAGNOSTIC_PENDING_LOCAL_RECONCILIATION",**current,"delta":delta,"certification_transfer":False}
     except Exception as exc:
-        return {"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else ("HTTP "+str(exc.code) if hasattr(exc,"code") else type(exc).__name__),"certification_transfer":False}
+        return {"status":"UNKNOWN","reason":provider_error_reason(exc),"certification_transfer":False}
 
 def observe_member(repo,get=get_json,fetch=get_bytes):
     need(repo in SCI_REPOS,"unknown SCI repository")
@@ -329,29 +338,43 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     cp,cpblob=pinned_json(repo,CHECKPOINT,head,get)
     need(cp.get("repository")==repo and cp.get("canonical_branch")==BRANCH and cp.get("global_certification")=="OPEN",
          "unsupported SCI continuity")
-    receipt=cp["pending_tr324_v2"]["tr324_observations"]
-    sha=receipt["sha"];run=receipt["run_id"];aid=receipt["artifact_id"]
-    need(SHA.fullmatch(sha) and type(run) is int and run>0 and type(aid) is int and aid>0,"invalid native receipt")
+    # Source inventory and native diagnostic receipts have independent scopes.
+    # A missing, expired or obsolete TR324 receipt must not erase verified sources.
     manifest,mb=pinned_json(repo,MANIFEST,head,get)
     index=manifest_index(manifest)
     current=source_blobs(repo,head,index,get)
-    need(current["MANIFEST.json"]==mb and current==source_blobs(repo,sha,index,get),"source identity changed since native verification")
-    historical=read_native_report(repo,sha,run,receipt,index,meta,get,fetch)
+    need(current["MANIFEST.json"]==mb,"current source manifest identity mismatch")
     inventory=read_matrix_inventory(repo,head,index,current,get)
-    latest=current_head_observation(repo,head,historical,index,inventory,meta,get,fetch)
+    historical={}
+    same_sources=None
+    diagnostic_status={"status":"UNKNOWN","certification_transfer":False}
+    latest={"status":"UNKNOWN","reason":"No verified historical TR324 comparator","certification_transfer":False}
+    try:
+        receipt=cp["pending_tr324_v2"]["tr324_observations"]
+        sha=receipt["sha"];run=receipt["run_id"];aid=receipt["artifact_id"]
+        need(isinstance(sha,str) and SHA.fullmatch(sha) and type(run) is int and run>0 and type(aid) is int and aid>0,"invalid native receipt")
+        same_sources=current==source_blobs(repo,sha,index,get)
+        need(same_sources,"source identity changed since native verification")
+        historical=read_native_report(repo,sha,run,receipt,index,meta,get,fetch)
+        diagnostic_status={"status":"OBSERVED_HISTORICAL_TR324","certification_transfer":False}
+        latest=current_head_observation(repo,head,historical,index,inventory,meta,get,fetch)
+    except Exception as exc:
+        diagnostic_status["reason"]=provider_error_reason(exc)
     need(get(repo,ref)["object"]["sha"]==head,"canonical HEAD moved during observation")
-    return {"repository":repo,"current_head":head,"execution_checkout":sha,"source_manifest_blob":mb,"checkpoint_blob":cpblob,
-            "source_families_verified":len(index),"sources":index,"source_blobs":current,"source_identity_unchanged":True,
+    action=cp.get("next_action")
+    return {"repository":repo,"current_head":head,"execution_checkout":None,"source_manifest_blob":mb,"checkpoint_blob":cpblob,
+            "source_families_verified":len(index),"sources":index,"source_blobs":current,"source_identity_unchanged":same_sources,
             "global_certification":cp["global_certification"],"global_denominator":None,"global_accepted":None,
-            "matrix_inventory":inventory,**historical,"current_head_observation":latest,"blockers":[{"id":b["id"],"status":b["status"]} for b in cp["blockers"]],
-            "next_action":cp["next_action"]["id"],"decision":"MEASURE",
-            "limits":"Source identity and historical TR324 diagnosis only; current motor equivalence, all unique IDs, required layers and integral PASS not established."}
+            "matrix_inventory":inventory,**historical,"native_diagnostic_status":diagnostic_status,
+            "current_head_observation":latest,"blockers":[{"id":b["id"],"status":b["status"]} for b in cp["blockers"]],
+            "next_action":action.get("id") if isinstance(action,dict) else None,"decision":"MEASURE",
+            "limits":"Verified current source inventory and separate historical TR324 diagnosis when available; current motor equivalence, required layers and integral PASS not established."}
 
 def capture(observe=observe_member):
     members={};errors={}
     for repo in SCI_REPOS:
         try:members[repo]=observe(repo)
-        except Exception as exc:errors[repo]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else ("HTTP "+str(exc.code) if hasattr(exc,"code") else type(exc).__name__)}
+        except Exception as exc:errors[repo]={"status":"UNKNOWN","reason":provider_error_reason(exc)}
     pair=None
     if len(members)==2:
         a,b=(members[x] for x in SCI_REPOS)

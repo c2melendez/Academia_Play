@@ -653,3 +653,20 @@ class AdmEvidenceTest(unittest.TestCase):
         self.assertEqual(len(windows(a,b)),2)
 
 if __name__=="__main__":unittest.main()
+
+
+class ProviderFailureClassificationTests(unittest.TestCase):
+    def test_safe_http_classification_does_not_infer_permissions(self):
+        from urllib.error import HTTPError
+        from adm_evidence import provider_error_reason
+        for code,headers,expected in (
+            (403,{"X-RateLimit-Remaining":"0"},"HTTP 403: RATE_LIMIT_EXHAUSTED"),
+            (403,{"Retry-After":"60"},"HTTP 403: THROTTLED"),
+            (403,{},"HTTP 403: FORBIDDEN_UNCLASSIFIED"),
+            (429,{},"HTTP 429: THROTTLED"),
+            (401,{},"HTTP 401: AUTHENTICATION_REQUIRED"),
+            (404,{},"HTTP 404: NOT_FOUND_OR_INACCESSIBLE"),
+            (503,{},"HTTP 503: PROVIDER_ERROR")):
+            with self.subTest(code=code,headers=headers):
+                exc=HTTPError("https://api.github.com",code,"sensitive message not emitted",headers,None)
+                self.assertEqual(provider_error_reason(exc),expected)
