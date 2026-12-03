@@ -106,3 +106,26 @@ class StemPilotTests(unittest.TestCase):
         data["schema_version"]=True
         with self.assertRaisesRegex(ValueError,"unsupported"):
             validate(data)
+
+
+    def test_frozen_cohort_rejects_valid_subset_and_substituted_id(self):
+        for operation in ("omit","substitute","add"):
+            data=copy.deepcopy(self.data)
+            if operation=="omit":
+                data["cases"].pop()
+            elif operation=="substitute":
+                data["cases"][0]["id"]="other-valid-id"
+            else:
+                case=copy.deepcopy(data["cases"][0])
+                case["id"]="other-valid-id"
+                data["cases"].append(case)
+            with self.subTest(operation=operation),self.assertRaisesRegex(ValueError,"cohort mismatch"):
+                validate(data)
+
+    def test_scope_must_match_and_order_is_not_identity(self):
+        data=copy.deepcopy(self.data)
+        data["cases"].reverse()
+        self.assertEqual(validate(data),validate(self.data))
+        data["scope"]="all-rational-expressions"
+        with self.assertRaisesRegex(ValueError,"pilot scope"):
+            validate(data)
