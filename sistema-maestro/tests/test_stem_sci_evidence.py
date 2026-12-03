@@ -143,3 +143,39 @@ class SciEvidenceTests(unittest.TestCase):
         self.assertEqual(r["status"],"CURRENT_RUN_PENDING")
         self.assertFalse(r["certification_transfer"])
         self.assertEqual(current_head_observation(SCI_REPOS[0],head,{"execution_checkout":"b"*40},{},{},{},lambda repo,path:{"total_count":0,"workflow_runs":[]},None)["status"],"NO_EXACT_HEAD_PUSH_OBSERVED")
+
+class FrontendOverlapTests(unittest.TestCase):
+    def fixture(self):
+        sha="a"*40;lock="b"*64
+        rows=["2026-12-02T01:00:00Z [command]/usr/bin/git log -1 --format=%H","2026-12-02T01:00:00Z "+sha]
+        for i,phase in enumerate(("install","typecheck","test","build"),1):
+            stamp=f"2026-12-02T01:00:0{i}Z"
+            rows.extend([f"{stamp} STEM frontend phase={phase} checkout={sha} node=v22.0.0 npm=10.0.0",
+                         f"{stamp} Lockfile SHA256: {lock}  package-lock.json"])
+            if phase=="typecheck":rows.append(stamp+" > tsc --noEmit")
+            if phase=="test":rows.extend([stamp+" > vitest run",stamp+"  Test Files  2 passed (2)",stamp+"  Tests  3 passed | 1 todo (4)"])
+            if phase=="build":rows.extend([stamp+" > tsc --noEmit && vite build",stamp+" ✓ built in 1.0s"])
+        return "\n".join(rows),sha
+
+    def test_overlap_is_observed_not_reuse(self):
+        from sci_evidence import frontend_log_receipt,compare_frontend_receipts
+        log,sha=self.fixture()
+        a=frontend_log_receipt(log,sha,"tsc --noEmit","tsc --noEmit && vite build")
+        r=compare_frontend_receipts(a,a)
+        self.assertEqual(r["status"],"OBSERVED_OVERLAP")
+        self.assertEqual(r["observed_phase_invocations"],8)
+        self.assertFalse(r["reuse_authorized"])
+        self.assertIsNone(r["saved_seconds"])
+        self.assertEqual(a["test_to_build_seconds"],1)
+        self.assertEqual(compare_frontend_receipts(a,{**a,"node":"v23"})["status"],"CONTEXT_MISMATCH")
+
+    def test_missing_or_mixed_native_receipts_fail_closed(self):
+        from sci_evidence import frontend_log_receipt
+        log,sha=self.fixture()
+        for altered in (log.replace("phase=test","phase=install"),
+                        log.replace("checkout="+sha,"checkout="+"c"*40,1),
+                        log.replace("Lockfile SHA256: "+"b"*64,"Lockfile SHA256: "+"c"*64,1),
+                        log.replace(" > vitest run"," > vitest --watch"),
+                        log.replace("✓ built in","not built in")):
+            with self.subTest(altered=altered),self.assertRaises(ValueError):
+                frontend_log_receipt(altered,sha,"tsc --noEmit","tsc --noEmit && vite build")
