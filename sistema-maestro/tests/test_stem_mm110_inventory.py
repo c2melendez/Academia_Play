@@ -24,6 +24,14 @@ class MM110ReuseInventoryTests(unittest.TestCase):
     def test_external_pass_transfer(self):
         self.data["entries"][0]["certification_transfer"]=True
         with self.assertRaises(ValueError): validate(self.data)
+    def test_noncanonical_paths_cannot_alias_a_pinned_source(self):
+        source = self.data["sources"][0]
+        for prefix in ("./", "dir/../", "/", "dir//", "dir/./"):
+            with self.subTest(prefix=prefix):
+                alias = dict(source, id="alias", path=prefix + source["path"])
+                inventory = dict(self.data, sources=self.data["sources"] + [alias])
+                with self.assertRaisesRegex(ValueError, "invalid source path"):
+                    validate(inventory)
     def test_external_reuse_without_review(self):
         self.data["entries"][0]["decision"]="REUSE_LOCAL"
         with self.assertRaises(ValueError): validate(self.data)
