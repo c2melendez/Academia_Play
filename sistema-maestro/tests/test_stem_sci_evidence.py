@@ -143,3 +143,132 @@ class SciEvidenceTests(unittest.TestCase):
         self.assertEqual(r["status"],"CURRENT_RUN_PENDING")
         self.assertFalse(r["certification_transfer"])
         self.assertEqual(current_head_observation(SCI_REPOS[0],head,{"execution_checkout":"b"*40},{},{},{},lambda repo,path:{"total_count":0,"workflow_runs":[]},None)["status"],"NO_EXACT_HEAD_PUSH_OBSERVED")
+
+class FrontendOverlapTests(unittest.TestCase):
+    def fixture(self):
+        sha="a"*40;lock="b"*64
+        rows=["2026-12-02T01:00:00Z [command]/usr/bin/git log -1 --format=%H","2026-12-02T01:00:00Z "+sha]
+        for i,phase in enumerate(("install","typecheck","test","build"),1):
+            stamp=f"2026-12-02T01:00:0{i}Z"
+            rows.extend([f"{stamp} STEM frontend phase={phase} checkout={sha} node=v22.0.0 npm=10.0.0",
+                         f"{stamp} Lockfile SHA256: {lock}  package-lock.json"])
+            if phase=="typecheck":rows.append(stamp+" > tsc --noEmit")
+            if phase=="test":rows.extend([stamp+" > vitest run",stamp+"  Test Files  2 passed (2)",stamp+"  Tests  3 passed | 1 todo (4)"])
+            if phase=="build":rows.extend([stamp+" > tsc --noEmit && vite build",stamp+" ✓ built in 1.0s"])
+        return "\n".join(rows),sha
+
+    def test_overlap_is_observed_not_reuse(self):
+        from sci_evidence import frontend_log_receipt,compare_frontend_receipts
+        log,sha=self.fixture()
+        a=frontend_log_receipt(log,sha,"tsc --noEmit","tsc --noEmit && vite build")
+        r=compare_frontend_receipts(a,a)
+        self.assertEqual(r["status"],"OBSERVED_OVERLAP")
+        self.assertEqual(r["observed_phase_invocations"],8)
+        self.assertFalse(r["reuse_authorized"])
+        self.assertIsNone(r["saved_seconds"])
+        self.assertEqual(a["test_to_build_seconds"],1)
+        self.assertEqual(compare_frontend_receipts(a,{**a,"node":"v23"})["status"],"CONTEXT_MISMATCH")
+
+    def test_missing_or_mixed_native_receipts_fail_closed(self):
+        from sci_evidence import frontend_log_receipt
+        log,sha=self.fixture()
+        for altered in (log.replace("phase=test","phase=install"),
+                        log.replace("checkout="+sha,"checkout="+"c"*40,1),
+                        log.replace("Lockfile SHA256: "+"b"*64,"Lockfile SHA256: "+"c"*64,1),
+                        log.replace(" > vitest run"," > vitest --watch"),
+                        log.replace("✓ built in","not built in")):
+            with self.subTest(altered=altered),self.assertRaises(ValueError):
+                frontend_log_receipt(altered,sha,"tsc --noEmit","tsc --noEmit && vite build")
+
+
+class IndependentInventoryTests(unittest.TestCase):
+    def observe(self, receipt_present=True, changed=False, fail_receipt=False, moving_head=False, bad_manifest=False):
+        from unittest.mock import patch
+        import sci_evidence as sci
+        repo=SCI_REPOS[0]; head="a"*40; old="b"*40; blob="c"*40
+        checkpoint={"repository":repo,"canonical_branch":sci.BRANCH,"global_certification":"OPEN",
+                    "next_action":None,"blockers":[]}
+        if receipt_present:
+            checkpoint["pending_tr324_v2"]={"tr324_observations":{"sha":old,"run_id":10,"artifact_id":20}}
+        index={k:{"sha256":"d"*64} for k in KEYS}
+        blobs={"MANIFEST.json":blob}
+        inventory={"contractual_denominator":None,"matrices":{}}
+        diagnostic={"execution_checkout":old,"run_id":10,"native_diagnostic":{"certification_pass_count":0}}
+        heads=iter([head,"e"*40 if moving_head else head])
+        def get(repo_arg,path):
+            return {"full_name":repo} if not path else {"object":{"sha":next(heads)}}
+        def sources(repo_arg,sha,idx,get_arg):
+            if bad_manifest and sha==head:return {"MANIFEST.json":"f"*40}
+            return {"MANIFEST.json":"f"*40} if changed and sha==old else blobs
+        with patch.object(sci,"pinned_json",side_effect=[(checkpoint,blob),([],blob)]), \
+             patch.object(sci,"manifest_index",return_value=index), \
+             patch.object(sci,"source_blobs",side_effect=sources), \
+             patch.object(sci,"read_matrix_inventory",return_value=inventory), \
+             patch.object(sci,"read_native_report",side_effect=ValueError("expired receipt") if fail_receipt else None,return_value=diagnostic) as native, \
+             patch.object(sci,"current_head_observation",return_value={"status":"NO_EXACT_HEAD_PUSH_OBSERVED","certification_transfer":False}):
+            result=sci.observe_member(repo,get,None)
+            return result,native.call_count
+
+    def test_missing_historical_receipt_preserves_current_inventory(self):
+        r,calls=self.observe(receipt_present=False)
+        self.assertEqual(calls,0)
+        self.assertEqual(r["source_families_verified"],9)
+        self.assertEqual(r["native_diagnostic_status"]["status"],"UNKNOWN")
+        self.assertIsNone(r["execution_checkout"])
+        self.assertIsNone(r["next_action"])
+        self.assertIsNone(r["global_accepted"])
+
+    def test_changed_source_does_not_promote_or_reuse_historical_receipt(self):
+        r,calls=self.observe(changed=True)
+        self.assertEqual(calls,0)
+        self.assertFalse(r["source_identity_unchanged"])
+        self.assertEqual(r["native_diagnostic_status"]["status"],"UNKNOWN")
+        self.assertIsNone(r["global_denominator"])
+
+    def test_failed_receipt_keeps_source_identity_but_not_diagnostic(self):
+        r,calls=self.observe(fail_receipt=True)
+        self.assertEqual(calls,1)
+        self.assertTrue(r["source_identity_unchanged"])
+        self.assertEqual(r["native_diagnostic_status"]["reason"],"expired receipt")
+        self.assertNotIn("native_diagnostic",r)
+
+    def test_valid_receipt_retains_legacy_diagnostic_without_pass(self):
+        r,calls=self.observe()
+        self.assertEqual(calls,1)
+        self.assertEqual(r["native_diagnostic_status"]["status"],"OBSERVED_HISTORICAL_TR324")
+        self.assertEqual(r["native_diagnostic"]["certification_pass_count"],0)
+        self.assertIsNone(r["global_accepted"])
+
+    def test_current_manifest_and_head_still_fail_closed(self):
+        for kwargs in ({"moving_head":True},{"bad_manifest":True}):
+            with self.subTest(kwargs=kwargs),self.assertRaises(ValueError):
+                self.observe(**kwargs)
+
+
+class LegacyZeroFailureReceiptTests(unittest.TestCase):
+    fixture=SciEvidenceTests.fixture
+    def zero_failure_fixture(self):
+        args=self.fixture()
+        args[0]["rows"][0]["observation"]="REVIEW_CAPABILITY_NEGATIVE"
+        args[0]["counts"]={"REVIEW_CAPABILITY_NEGATIVE":1,"REVIEW_TEST_OK":323}
+        args[0]["test_exit_code"]=0
+        args[4]["counts"]=dict(args[0]["counts"])
+        args[4].pop("fail_ids")
+        return args
+
+    def test_legacy_zero_failure_receipt_can_omit_fail_ids(self):
+        row=verify_report(*self.zero_failure_fixture())
+        self.assertEqual(row["fail_ids"],[])
+        self.assertEqual(row["counts"]["REVIEW_CAPABILITY_NEGATIVE"],1)
+        self.assertEqual(row["certification_pass_count"],0)
+
+    def test_missing_failure_ids_rejected_when_native_rows_fail(self):
+        args=self.fixture()
+        args[4].pop("fail_ids")
+        with self.assertRaises(ValueError):verify_report(*args)
+
+    def test_explicit_invalid_failure_ids_are_not_treated_as_omission(self):
+        for ids in (None,["case-0"],""):
+            args=self.zero_failure_fixture()
+            args[4]["fail_ids"]=ids
+            with self.subTest(ids=ids),self.assertRaises(ValueError):verify_report(*args)

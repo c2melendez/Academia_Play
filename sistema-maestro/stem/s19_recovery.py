@@ -1,6 +1,7 @@
 """Read-only recovery plan for the active S19 sharded PR.
 Historical evidence only. No native execution, acceptance, REUSE or gate changes.
 """
+import argparse
 import fnmatch
 import hashlib
 import io
@@ -14,7 +15,8 @@ from adm_evidence import get_json, get_bytes, read_archive, need, SHA, HEX, MAX_
 
 REPO="c2melendez/precision-lab-plus"
 WORKFLOW=".github/workflows/s19-mutation.yml"
-PR=49
+PR=49  # historical observer default for existing callers
+CURRENT_REVIEWED_PR=65  # explicit reviewed successor; override via --pr
 MODULES=("app.services.parsing","app.services.ast_validator","app.services.solve_service","app.routers.evaluate","app.schemas.responses")
 SOLVE=MODULES[2]+"."
 PATTERNS={
@@ -34,7 +36,7 @@ def owner(name):
 def digest_ids(ids):
     return hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()
 
-def cancelled_observation(run,head):
+def cancelled_observation(run,head,pr_number=PR):
     """A provider cancellation is not a successful execution or an artifact audit."""
     need(run.get("status")=="completed" and run.get("conclusion")=="cancelled",
          "invalid cancelled S19 run")
@@ -43,7 +45,7 @@ def cancelled_observation(run,head):
          and type(run.get("id")) is int and run["id"]>0
          and type(attempt) is int and attempt>=1,"invalid cancelled S19 identity")
     return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
-            "repository":REPO,"pr":PR,"pr_head":head,"run_id":run["id"],
+            "repository":REPO,"pr":pr_number,"pr_head":head,"run_id":run["id"],
             "attempt":attempt,"provider_status":"completed","provider_conclusion":"cancelled",
             "status":"REVIEW_REQUIRED","decision":"REVIEW","acceptance":"REVIEW_REQUIRED",
             "failure_classification":"CANCELLED_NO_FINAL_RECEIPT",
@@ -91,7 +93,7 @@ def residual_plan(preflight,reports,chunk_size=400):
             "limits":"Only exact historical checkout/environment. No new run authorized. Failed parsing counter has no final per-ID receipt; all parsing IDs remain pending. Native acceptance and any reuse require separate contract review."}
 
 
-def verify_dynamic_preflight(report,raw_inventory):
+def verify_dynamic_preflight(report,raw_inventory,*,exact_required=False):
     identity=report["identity"]
     need(report.get("acceptance")=="PREFLIGHT_ONLY" and SHA.fullmatch(identity.get("checkout",""))
          and identity.get("mutmut")=="3.8.0" and isinstance(identity.get("python"),str)
@@ -110,10 +112,24 @@ def verify_dynamic_preflight(report,raw_inventory):
          and all(v=="not checked" for k,v in inventory.items() if k!=witness),"current witness mismatch")
     parsing=sorted(k for k in inventory if owner(k)=="parsing")
     need(parsing and all(not any(c in k for c in "*?[]") for k in parsing),"invalid exact parsing IDs")
-    plan={f"parsing-{i//400+1:02d}":parsing[i:i+400] for i in range(0,len(parsing),400)}
-    plan.update({s:list(p) for s,p in PATTERNS.items() if s!="parsing"})
-    need(report["partitions"]==plan and len(plan)<=256,"dynamic plan drift")
-    memberships={s:set(p) if s.startswith("parsing-") else {k for k in inventory if owner(k)==s} for s,p in plan.items()}
+    # Preserve the older mixed partition format for historical receipts.
+    legacy={f"parsing-{i//400+1:02d}":parsing[i:i+400] for i in range(0,len(parsing),400)}
+    legacy.update({s:list(p) for s,p in PATTERNS.items() if s!="parsing"})
+    # Native successor shard_mutmut.py partitions every group by exact names:
+    # 400 normally, 200 for solve-h. Independently reproduce the full plan.
+    exact={}
+    for group in PATTERNS:
+        names=sorted(k for k in inventory if owner(k)==group)
+        need(names and all(not any(c in k for c in "*?[]") for k in names),
+             "invalid exact group inventory")
+        limit=200 if group=="solve-h" else 400
+        for i in range(0,len(names),limit):
+            exact[f"{group}-{i//limit+1:02d}"]=names[i:i+limit]
+    plan=report["partitions"]
+    need(len(plan)<=256 and (plan==exact or (not exact_required and plan==legacy)),"dynamic plan drift")
+    memberships=({s:set(p) for s,p in exact.items()} if plan==exact else
+                 {s:set(p) if s.startswith("parsing-") else {k for k in inventory if owner(k)==s}
+                  for s,p in legacy.items()})
     need(all(memberships.values()) and sum(map(len,memberships.values()))==len(inventory) and set.union(*memberships.values())==set(inventory),"dynamic partition coverage mismatch")
     return inventory,memberships
 
@@ -187,20 +203,21 @@ def verify_dynamic_aggregate(report,preflight,inventory,memberships):
     return {"status":"EXECUTION_COMPLETE_NOT_ACCEPTANCE","mutants_with_terminal_report":len(mutants),"counts":counts,
             "score_killed_percent":report["score_killed_percent"],"acceptance":"REVIEW_REQUIRED","baseline_comparable":None}
 
-def observe_dynamic_campaign(r,pr,jobs,g,f):
+def observe_dynamic_campaign(r,pr,jobs,g,f,pr_number=PR):
     run=r["id"];head=pr["head"]["sha"];attempt=r["run_attempt"]
-    result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","repository":REPO,"pr":PR,
+    result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","repository":REPO,"pr":pr_number,
             "pr_head":head,"run_id":run,"attempt":attempt,"provider_status":r["status"],"provider_conclusion":r["conclusion"],
             "status":"CURRENT_CAMPAIGN_PENDING" if r["status"]!="completed" else "CURRENT_CAMPAIGN_REVIEW_REQUIRED",
             "decision":"WAIT" if r["status"]!="completed" else "REVIEW","acceptance":"REVIEW_REQUIRED",
             "observed_at":datetime.now(timezone.utc).isoformat(),"historical_reuse_authorized":False}
-    source_pr=[p for p in r["pull_requests"] if p["number"]==PR][0]
+    source_pr=[p for p in r["pull_requests"] if p["number"]==pr_number][0]
     base=g("git/ref/heads/"+pr["base"]["ref"])["object"]["sha"]
     result.update(execution_base=source_pr["base"]["sha"],current_base=base,current_base_matches_execution=base==source_pr["base"]["sha"])
     pre=jobs.get("plus-backend-mutmut-preflight")
     result["preflight_job"]=None if pre is None else {"id":pre["id"],"status":pre["status"],"conclusion":pre["conclusion"]}
     if not pre or pre["conclusion"]!="success":
-        need(g(f"pulls/{PR}")["head"]["sha"]==head,"S19 PR moved during observation")
+        need(g(f"pulls/{pr_number}")["head"]["sha"]==head,"S19 PR moved during observation")
+        need(g("git/ref/heads/"+pr["base"]["ref"])["object"]["sha"]==base,"S19 base moved during observation")
         return result
     # Do not imply an attempt-2 inherited job was newly executed; this
     # monitoring path currently verifies only a first-attempt dynamic run.
@@ -225,7 +242,7 @@ def observe_dynamic_campaign(r,pr,jobs,g,f):
         found=[x for x in z.infolist() if not x.is_dir() and x.filename.split("/")[-1]=="mutmut-results-all.txt"]
         need(len(found)==1,"missing or ambiguous native inventory")
         text=z.read(found[0]).decode()
-    inventory,memberships=verify_dynamic_preflight(preflight,text)
+    inventory,memberships=verify_dynamic_preflight(preflight,text,exact_required=pr_number!=PR)
     shard_jobs={}
     for name,j in jobs.items():
         m=re.fullmatch(r"plus-backend-mutmut-shard \(([^)]+)\)",name)
@@ -289,23 +306,32 @@ def observe_dynamic_campaign(r,pr,jobs,g,f):
         need(data["mutants"]==verified,"aggregate disagrees with shard receipts")
         result.update(verify_dynamic_aggregate(data,preflight,inventory,memberships),aggregate_verified=True,aggregate_receipt=receipt,
                       verified_completed_mutants=len(inventory),decision="REVIEW")
-    need(g(f"pulls/{PR}")["head"]["sha"]==head,"S19 PR moved during observation")
+    need(g(f"pulls/{pr_number}")["head"]["sha"]==head,"S19 PR moved during observation")
+    need(g("git/ref/heads/"+pr["base"]["ref"])["object"]["sha"]==base,"S19 base moved during observation")
     return result
 
-def get_observation(get=get_json,fetch=get_bytes):
+def get_observation(get=get_json,fetch=get_bytes,pr_number=PR):
+    need(type(pr_number) is int and pr_number>0,"invalid explicit S19 PR")
     def g(path):return get(REPO,path)
     def f(path):return fetch(REPO,path)
-    pr=g(f"pulls/{PR}")
+    pr=g(f"pulls/{pr_number}")
     need(pr.get("state")=="open" and pr["head"]["repo"]["full_name"]==REPO and pr["base"]["repo"]["full_name"]==REPO,"no active S19 PR")
     head=pr["head"]["sha"];need(SHA.fullmatch(head),"invalid PR head")
     page=g("actions/runs?"+urlencode({"head_sha":head,"event":"pull_request","per_page":100}))
     need(page["total_count"]==len(page["workflow_runs"]),"incomplete S19 runs page")
-    runs=[r for r in page["workflow_runs"] if r.get("path","").split("@",1)[0]==WORKFLOW and r["head_sha"]==head and any(p["number"]==PR for p in r.get("pull_requests",[]))]
-    need(runs,"no S19 run for current PR head")
+    runs=[r for r in page["workflow_runs"] if r.get("path","").split("@",1)[0]==WORKFLOW and r["head_sha"]==head and any(p["number"]==pr_number for p in r.get("pull_requests",[]))]
+    if not runs:
+        need(g(f"pulls/{pr_number}")["head"]["sha"]==head,"S19 PR moved during observation")
+        return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+                "repository":REPO,"pr":pr_number,"pr_head":head,
+                "status":"UNKNOWN","decision":"REVIEW","acceptance":"REVIEW_REQUIRED",
+                "reason":"NO_S19_RUN_OBSERVED_FOR_EXACT_HEAD",
+                "historical_reuse_authorized":False,"verified_completed_mutants":None,
+                "aggregate_verified":False}
     r=max(runs,key=lambda x:(x["created_at"],x["id"]));run=r["id"];attempt=r["run_attempt"]
     if r["status"]=="completed" and r["conclusion"]=="cancelled":
-        result=cancelled_observation(r,head)
-        current=g(f"pulls/{PR}")
+        result=cancelled_observation(r,head,pr_number)
+        current=g(f"pulls/{pr_number}")
         need(current.get("state")=="open" and current["head"]["sha"]==head,
              "S19 PR moved during cancellation observation")
         return result
@@ -319,7 +345,7 @@ def get_observation(get=get_json,fetch=get_bytes):
         return result
     latest=jobs(attempt)
     if not (r["status"]=="completed" and r["conclusion"]=="failure" and attempt>=2 and "plus-backend-mutmut-shard (parsing)" in latest):
-        return observe_dynamic_campaign(r,pr,latest,g,f)
+        return observe_dynamic_campaign(r,pr,latest,g,f,pr_number)
     original=jobs(1)
     failure=latest["plus-backend-mutmut-shard (parsing)"]
     need(failure["conclusion"]=="failure" and latest["plus-backend-mutmut"]["conclusion"]=="failure","unexpected failure scope")
@@ -352,18 +378,21 @@ def get_observation(get=get_json,fetch=get_bytes):
     result=residual_plan(preflight,reports)
     # Keep this strictly historical if the target branch has moved.
     base=g("git/ref/heads/"+pr["base"]["ref"])["object"]["sha"]
-    source_pr=[p for p in r["pull_requests"] if p["number"]==PR][0]
-    if g(f"pulls/{PR}")["head"]["sha"]!=head:
+    source_pr=[p for p in r["pull_requests"] if p["number"]==pr_number][0]
+    if g(f"pulls/{pr_number}")["head"]["sha"]!=head:
         raise ValueError("S19 PR moved during observation")
-    return {**result,"repository":REPO,"pr":PR,"run_id":run,"latest_attempt":attempt,
+    return {**result,"repository":REPO,"pr":pr_number,"run_id":run,"latest_attempt":attempt,
             "failed_job_id":failure["id"],"failure_classification":"INFRA_SHUTDOWN_NO_FINAL_REPORT",
             "pr_head":head,"execution_base":source_pr["base"]["sha"],"current_base":base,
             "current_base_matches_execution":base==source_pr["base"]["sha"],"receipts":receipts,
             "observed_at":datetime.now(timezone.utc).isoformat()}
 
 if __name__=="__main__":
-    try:result=get_observation()
+    parser=argparse.ArgumentParser(description="Read-only S19 observation of one explicit PR")
+    parser.add_argument("--pr",type=int,default=CURRENT_REVIEWED_PR)
+    args=parser.parse_args()
+    try:result=get_observation(pr_number=args.pr)
     except Exception as exc:
         result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","status":"UNKNOWN",
-                "reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+                "pr":args.pr,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
     print(json.dumps(result,ensure_ascii=False,indent=2))

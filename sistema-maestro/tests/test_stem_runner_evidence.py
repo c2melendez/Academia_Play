@@ -45,3 +45,56 @@ class RunnerEvidenceTests(unittest.TestCase):
         rows[1:1]=[origin,alias]
         wrong=inspect_primary(r,v,SHA,True)
         with self.assertRaises(ValueError):compare_primary(before,wrong)
+
+
+class PlayPilotReceiptTests(unittest.TestCase):
+    def test_reviewed_file_result_and_scope(self):
+        from runner_evidence import inspect_play_pilot_log
+        log="2026-12-03T08:18:04.7943346Z  \x1b[32m✓\x1b[39m src/test/stem-rational-pilot.test.ts (16 tests) 11ms\nTest Files 246 passed (246)"
+        r=inspect_play_pilot_log(log)
+        self.assertEqual(r["file_tests"],16)
+        self.assertEqual(len(r["reviewed_frozen_ids"]),3)
+        self.assertFalse(r["closure_authorized"])
+        for bad in (log.replace("16 tests","15 tests"),log.replace("✓","×"),
+                    log+"\n✓ src/test/stem-rational-pilot.test.ts (16 tests) 11ms",log.split("\n")[0]):
+            with self.subTest(log=bad),self.assertRaises(ValueError):inspect_play_pilot_log(bad)
+
+    def test_current_pilot_survives_unavailable_historical_comparison(self):
+        from unittest.mock import patch
+        from runner_evidence import PLAY_PILOT_FILES
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-03T08:00:00Z"}
+        def get(repo,path):
+            return {"object":{"sha":SHA}} if path.startswith("git/ref") else {"total_count":1,"workflow_runs":[run]}
+        current={"pilot_execution":{"status":"NATIVE_PILOT_EXECUTION_VERIFIED"}}
+        with patch("runner_evidence.receipt",side_effect=[(current,{"checkout":SHA}),ValueError("historical artifact unavailable")]) as read:
+            result=observe_play(SHA,get,tree=PLAY_PILOT_FILES)
+            self.assertEqual(result["status"],"UNKNOWN")
+            self.assertEqual(result["pilot_execution"]["status"],"NATIVE_PILOT_EXECUTION_VERIFIED")
+            self.assertTrue(read.call_args_list[0].kwargs["reviewed_successor"])
+
+    def test_unreviewed_tree_does_not_select_new_step_profile(self):
+        from unittest.mock import patch
+        from runner_evidence import PLAY_PILOT_FILES
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-03T08:00:00Z"}
+        tree=dict(PLAY_PILOT_FILES);tree["scripts/qa_m0.py"]="b"*40
+        with patch("runner_evidence.receipt",side_effect=ValueError("missing step")) as read:
+            result=observe_play(SHA,lambda *args:{"total_count":1,"workflow_runs":[run]},tree=tree)
+            self.assertEqual(result["status"],"UNKNOWN")
+            self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+
+
+    def test_individual_play_stdout_headers_are_not_file_results(self):
+        import json,hashlib
+        from pilot import PILOT,ADM_ID_CHECKS
+        from runner_evidence import inspect_play_pilot_log
+        rows=json.loads(PILOT.read_text(encoding="utf-8"))["cases"]
+        log="\n".join("stdout | src/test/stem-rational-pilot.test.ts > "+c["id"]+"\nSTEM_PILOT_ID "+
+            json.dumps(dict(schema=1,id=c["id"],content_hash=c["content_hash"],
+                            stimulus_sha256=hashlib.sha256(c["stimulus"].encode()).hexdigest(),
+                            oracle="PLAY_BIGINT_RATIONAL_V1",checks=list(ADM_ID_CHECKS["PLAY"]),
+                            certification_transfer=False)) for c in rows)
+        log+="\n✓ src/test/stem-rational-pilot.test.ts (16 tests) 11ms\nTest Files 246 passed (246)"
+        self.assertEqual(inspect_play_pilot_log(log,individual=True)["individual_evidence"]["status"],"INDIVIDUAL_RECEIPTS_VERIFIED")
+        with self.assertRaises(ValueError):inspect_play_pilot_log(log.replace("STEM_PILOT_ID ","missing ",1),individual=True)

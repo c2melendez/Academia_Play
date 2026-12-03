@@ -3,6 +3,7 @@ Reuse native captures; resolve exact repository trees and pinned policy content.
 A cell is never closed by a filename, historical PR, or green workflow alone.
 """
 import base64
+from copy import deepcopy
 import hashlib
 import json
 import re
@@ -10,9 +11,10 @@ from collections import Counter
 from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from adm_evidence import get_json,need,SHA
+from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play
-from pilot import FROZEN_SOURCE, verify_source_lineage
+from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history
+from adm_evidence import get_bytes
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
        "AP":"c2melendez/Academia_Play","PLAY":"c2melendez/desafio-gramatical","SIM":"c2melendez/academia-paa-phuma"}
@@ -68,7 +70,7 @@ SCOPE={
 ],
 "SIM":[
  ("Contrato PHUMA Pair", (PROMPT,),"Verificar revisión integrada y límites de licencia"),
- ("Piloto QA", ("qa/stem/arithmetic-pilot.json","tests/stem-rational-pilot.test.js"),"Verificar negativos nativos sin exponer claves de examen"),
+ ("Piloto QA y oráculo de puntuación", ("qa/stem/arithmetic-pilot.json","tests/stem-rational-pilot.test.js","tests/stem-scoring-oracle.test.js"),"Verificar recibos por ID, negativos y puntuación separada; comprobar Render y autoridad local"),
  ("Originalidad banco y formas", ("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Adjudicar señales semánticas y capacidad inédita"),
  ("Consolidación runner", (),"No se ha probado solapamiento equivalente en SIM; observar antes de consolidar"),
  ("Índice por criterio", ("qa/certification/incremental-index.mjs","tests/incremental-certification.test.js"),"Ampliar recibos semánticos y revalidación por ID"),
@@ -84,13 +86,60 @@ PRS={"LITE":[[68],[64],[65],[65],[66],[66],[64],[67]],
      "PLAY":[[126,129,131],[114],[122,128],[123],[116,132],[116,128],[115,126],[132]],
      "SIM":[[2,7,10],[5],[5,6,8],[],[4],[4],[2,8],[4,10]]}
 
-def read_text(get,repo,sha,path):
-    item=get(repo,"contents/"+path+"?"+urlencode({"ref":sha}))
+def decode_pinned_text(item):
     need(item.get("encoding")=="base64","unsupported pinned text")
     raw=base64.b64decode("".join(item["content"].split()),validate=True)
     blob=hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()
     need(blob==item.get("sha"),"pinned text blob mismatch")
     return raw.decode("utf-8"),blob
+
+
+class AuditReads:
+    """Deduplicate only immutable, validated reads within one audit.
+
+    Branch refs, run status, artifacts and metadata always reach the provider.
+    No disk cache, no cross-run receipt, no product REUSE or gate suppression.
+    """
+    def __init__(self,get):
+        self.get=get
+        self.cache={}
+        self.logical_requests=0
+        self.provider_requests=0
+        self.hits=Counter()
+
+    def __call__(self,repo,path):
+        self.logical_requests+=1
+        kind=("pinned_contents" if re.fullmatch(r"contents/[^?#]+\?ref=[0-9a-f]{40}",path)
+              else "pinned_compare" if re.fullmatch(r"compare/[0-9a-f]{40}\.\.\.[0-9a-f]{40}",path)
+              else None)
+        key=(repo,path)
+        if kind and key in self.cache:
+            self.hits[kind]+=1
+            return deepcopy(self.cache[key])
+        self.provider_requests+=1
+        result=self.get(repo,path)
+        if kind:
+            # Bad payloads and exceptions must not poison the next read.
+            try:
+                if kind=="pinned_contents":
+                    decode_pinned_text(result)
+                else:
+                    need(SHA.fullmatch(result["merge_base_commit"]["sha"]),"invalid merge base")
+            except (ValueError,TypeError,KeyError,AttributeError):
+                return result
+            self.cache[key]=deepcopy(result)
+        return result
+
+    def metrics(self):
+        return {"logical_requests":self.logical_requests,"provider_requests":self.provider_requests,
+                "avoided_provider_requests":sum(self.hits.values()),"hits_by_kind":dict(self.hits),
+                "scope":"ONE_AUDIT_IMMUTABLE_VALIDATED_READS_ONLY",
+                "certification_transfer":False,"reuse_authorized":False,
+                "causal_saved_seconds":None}
+
+
+def read_text(get,repo,sha,path):
+    return decode_pinned_text(get(repo,"contents/"+path+"?"+urlencode({"ref":sha})))
 
 def head(get,repo,branch):
     sha=get(repo,"git/ref/heads/"+branch)["object"]["sha"]
@@ -123,7 +172,9 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
         if member=="AP":
             # AP resolves the canonical relative files on its own exact branch.
             ref=sha
-            need((dest in text) or (dest==PACE and "pace.py" in text),"missing local coordinator reference")
+            if not ((dest in text) or (dest==PACE and "pace.py" in text)):
+                result["links"][dest]={"status":"MISSING_LOCAL_REFERENCE","revision":ref}
+                continue
         else:
             refs=set(re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([0-9a-f]{40})/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])",text))
             if len(refs)!=1:
@@ -132,6 +183,10 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
             ref=next(iter(refs))
         try:
             _,linked_blob=read_text(get,REPOS["AP"],ref,dest)
+            if not isinstance(canonical.get(dest),str) or not SHA.fullmatch(canonical[dest]):
+                result["links"][dest]={"revision":ref,"blob":linked_blob,"status":"UNVERIFIED_CANONICAL_DEPENDENCY",
+                                       "same_content_as_main":None,"revision_ancestor_of_main":None}
+                continue
             same=linked_blob==canonical[dest]
             if ref==master_sha:integrated=True
             else:
@@ -143,7 +198,7 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
                                    "revision_ancestor_of_main":integrated,
                                    "status":"COMPATIBLE_CONTENT" if same else "STALE_OR_DIFFERENT_CONTENT"}
         except Exception as exc:
-            result["links"][dest]={"revision":ref,"status":"UNVERIFIED","reason":type(exc).__name__}
+            result["links"][dest]={"revision":ref,"status":"UNVERIFIED","reason":provider_error_reason(exc)}
     result["content_compatible"]=local_macro and all(v["status"]=="COMPATIBLE_CONTENT" for v in result["links"].values())
     return result
 
@@ -156,22 +211,26 @@ PAIR_SOURCES=ROOT+"phuma-pair-sources.json"
 OVERLAP=ROOT+"STEM-03.md"
 ADM_ADAPTER=ROOT+"adm_evidence.py"
 REVIEWED_CANONICAL={
-    MASTER:"d305e075f8d3c0306495adafc52a8f2e0d79c6fe",
-    PACE:"db64066301cec60c86ee3c2f7491994e821357d7",
-    PAIR:"d3176b010cac2e81462302f6f554e5a780780d7a",
+    MASTER:"68b6c181168a49d398a3cf6589bddc011025ec83",
+    PACE:"abf3d1284f5c9cde6c86c3b264d0291cce6cb8fa",
+    PAIR:"fcd7e6c5db7bb5ae73042fed7065e58eaa697c72",
     DIRECTIVE:"2febdafec6d3988d66997a341399711656bad6e0",
     PAIR_SOURCES:"b240a4174df23a991b254b31ef9781cc32fa582b",
     OVERLAP:"9803d68cece1ef5591d285083d493641bd1f40b2",
 }
 REVIEWED_ENTRIES={
-    "LITE":"6c1bdfec74877ed9b11c158448901c4d56bddc3f",
-    "PLUS":"0ce9415a74b5a24d1216ab90afd06a3f03686916",
+    "LITE":"28b91f96a7c177950f4cfec89d727b9d9055de1b",
+    "PLUS":"c34e2c19294dc4600039c75778804384223a34ab",
     "AP":"c5cb7af746717efcd1494a42ef1374c08667b6af",
     "UNI":"f92b8b0528e0b3b6e17ebbe626e825d59943653d",
-    "PLAY":"b514791e2ab33000e4eac41160f2a1df562cc8d2",
-    "SIM":"10f49c057d9951e6daf3916bf9df4484739be6e0",
+    "PLAY":"1112001b986c164f0496eb2a8c4a2222d3346664",
+    "SIM":"0956e560d6201bbef2f7a8a30b377584acb0a2c2",
 }
-# Reviewed ADM v1.3 addition and contiguous-window pace repair.
+# Reviewed ADM v1.5 and integrated pace #71: coordinator main 65447952.
+# Consumer blobs refer to candidates LITE #100, PLUS #67, PLAY #282, SIM #107.
+# A candidate receipt is not integration: audit still reads the operative HEAD,
+# verifies exact blobs, mandatory integrated pins, authority and license scope.
+# UNI remains subject to its own exact branch and compatibility checks.
 # Scope is explicit; the coordinator still checks the complete contract.
 CONTRACT_PATHS={
     "LITE":(MASTER,PACE,DIRECTIVE,OVERLAP),
@@ -182,10 +241,40 @@ CONTRACT_PATHS={
     "SIM":(MASTER,PACE,PAIR,DIRECTIVE,PAIR_SOURCES),
 }
 REVIEWED_PIN_BASES={
-    "LITE":{MASTER:"13e01b09e91405c1df84751d42c996e51d02772e",PACE:"13e01b09e91405c1df84751d42c996e51d02772e"},
-    "PLUS":{MASTER:"779c9991a56bb157dde91756901b06d236090bc2",PACE:"779c9991a56bb157dde91756901b06d236090bc2"},
-    "PLAY":{MASTER:"38d2972c06c32c09594f82c93481f5f7dd8d3e46",PACE:"38d2972c06c32c09594f82c93481f5f7dd8d3e46",PAIR:"13e01b09e91405c1df84751d42c996e51d02772e"},
-    "SIM":{MASTER:"13e01b09e91405c1df84751d42c996e51d02772e",PACE:"13e01b09e91405c1df84751d42c996e51d02772e",PAIR:"13e01b09e91405c1df84751d42c996e51d02772e"},
+    "LITE":{MASTER:"65447952ca4ab74fad75a24c9788fea19c29443e",PACE:"65447952ca4ab74fad75a24c9788fea19c29443e"},
+    "PLUS":{MASTER:"65447952ca4ab74fad75a24c9788fea19c29443e",PACE:"65447952ca4ab74fad75a24c9788fea19c29443e"},
+    "PLAY":{MASTER:"65447952ca4ab74fad75a24c9788fea19c29443e",PACE:"65447952ca4ab74fad75a24c9788fea19c29443e",PAIR:"65447952ca4ab74fad75a24c9788fea19c29443e"},
+    "SIM":{MASTER:"65447952ca4ab74fad75a24c9788fea19c29443e",PACE:"65447952ca4ab74fad75a24c9788fea19c29443e",PAIR:"65447952ca4ab74fad75a24c9788fea19c29443e"},
+}
+# Scoped successor review: exact integrated MASTER, unchanged native authority
+# and exact candidate consumer entry. No acceptance of future prose or
+# extension of ADM/UNI rules to SCI. Candidate receipts are not integration.
+SCI_SUCCESSOR_MASTER="4d8bb5ec942f6408257c8894f026d5bca0e9d3ce"
+SCI_SUCCESSOR_REF="5e45f1bad7779c492eebe5354d1c9b594e60ae79"
+SCI_SUCCESSOR_REVIEWS={
+    "LITE":{"entry":"a1e0a7df4226459416a061a3a1fe6189275caac0",
+            "authority":{"qa/certification/SYSTEM_V2.md":"90a6a240f35417e0a241e30600c3ebeee4b8382f",
+                         "qa/certification/EXECUTION_PROTOCOL.md":"2158b8191e30141e8a18c6cad710938aced44e72"}},
+    "PLUS":{"entry":"460f851502b23ec5863579d75d5eeb743d322719",
+            "authority":{"qa/certification/SYSTEM_V2.md":"90a6a240f35417e0a241e30600c3ebeee4b8382f",
+                         "qa/certification/EXECUTION_PROTOCOL.md":"2eda7a502a9b9a6b5ae735b4a4061e5c49f9671c"}},
+}
+
+# Exact ADM/UNI successor receipts. No changes to native gates or product PASS.
+ADM_UNI_SUCCESSOR_REF="7b02e8afcde76d96065a36299b2739af9bac194d"
+ADM_SUCCESSOR_PAIR="cbff28b4d9f61a68e6383ae7f8ebc490ea72ee4c"
+UNI_AUTHORITY={"sistema-maestro/CONSTITUCION.md":"5f5f6352b97dc269071190424a623dcb92c7342c",
+               "sistema-maestro/RUNBOOK.md":"c576ec23824d22d7450e94200ee3c6041045ae64",
+               "sistema-maestro/GATES.md":"f246e41afddc9461d0887150cdb4db2a74262519"}
+ADM_UNI_SUCCESSOR_REVIEWS={
+    "PLAY":{"entry":"7ff6d56d3423caadd455e449ab3cc7b7cbd2aad0",
+            "authority":{"docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md":"722197c1df8fbb55dfc20fff6d0d073d057fb888",
+                         "qa/certification/rdg/README.md":"e476bb1cb5815f510796e7e6a43f816a47c5bb16"}},
+    "SIM":{"entry":"6d8e429b7fdfb48b477e6656fec7047158fef889",
+           "authority":{"scripts/qa-module.mjs":"76daeef5f831e0277ab8da598374db9a1655a458",
+                        "qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json":"b26b3e523c7f1bae63496100a7c8799870192a21"}},
+    "UNI":{"entry":"cd49bd4978ed156ad80f39b3f8ee4445d0061930","authority":UNI_AUTHORITY},
+    "AP":{"entry":"c5cb7af746717efcd1494a42ef1374c08667b6af","authority":UNI_AUTHORITY},
 }
 
 def reviewed_entry(member,text,blob,policy,canonical):
@@ -283,19 +372,53 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
     try:
         scoped=CONTRACT_PATHS[member]
-        result["reviewed_dependency_blobs"]={k:REVIEWED_CANONICAL[k] for k in scoped}
-        changed=[k for k in scoped if canonical.get(k)!=REVIEWED_CANONICAL[k]]
+        sci=SCI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
+        adm_uni=ADM_UNI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
+        successor=sci or adm_uni
+        reviewed=dict(REVIEWED_CANONICAL)
+        if successor:
+            reviewed[MASTER]=SCI_SUCCESSOR_MASTER
+            if adm_uni and PAIR in scoped:
+                reviewed[PAIR]=ADM_SUCCESSOR_PAIR
+            result["reviewed_entry_blob"]=successor["entry"]
+            result["review_profile"]="SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR"
+            result["reviewed_authority_blobs"]=successor["authority"]
+        result["reviewed_dependency_blobs"]={k:reviewed[k] for k in scoped}
+        # Dependency identity is narrower than full interoperability. Preserve
+        # each verified unchanged blob even when a different contract changes.
+        # Missing evidence is UNKNOWN, never unchanged or proof of REUSE.
+        checks={}
+        for k in scoped:
+            actual=canonical.get(k)
+            valid=isinstance(actual,str) and bool(SHA.fullmatch(actual))
+            status=("UNVERIFIED" if not valid else "UNCHANGED_REVIEWED_BLOB"
+                    if actual==reviewed[k] else "CHANGED_REVIEW_REQUIRED")
+            checks[k]={"reviewed_blob":reviewed[k],
+                       "observed_blob":actual if valid else None,"status":status}
+        result["dependency_checks"]=checks
+        result["dependency_authority"]="IDENTITY_ONLY_NO_PASS_NO_REUSE"
+        changed=[k for k in scoped if checks[k]["status"]=="CHANGED_REVIEW_REQUIRED"]
+        unknown=[k for k in scoped if checks[k]["status"]=="UNVERIFIED"]
         result["changed_dependencies"]=changed
+        result["unverified_dependencies"]=unknown
+        result["unchanged_dependencies"]=[k for k in scoped if checks[k]["status"]=="UNCHANGED_REVIEWED_BLOB"]
+        need(not unknown,"canonical dependency unavailable; review compatibility")
         need(not changed,"canonical contract changed; review compatibility")
         need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
-        need(policy.get("entry_blob")==REVIEWED_ENTRIES[member] or
-             (member in REVIEWED_PIN_BASES and set(policy.get("links",{}))==set(REVIEWED_PIN_BASES[member])),
-             "local entry changed; review compatibility")
+        if successor:
+            prefix="SCI" if sci else "ADM/UNI"
+            need(policy.get("entry_blob")==successor["entry"],prefix+" successor consumer entry not integrated or changed")
+            need(all(tree.get(p)==b for p,b in successor["authority"].items()),
+                 prefix+" successor native authority changed; review compatibility")
+        else:
+            need(policy.get("entry_blob")==REVIEWED_ENTRIES[member] or
+                 (member in REVIEWED_PIN_BASES and set(policy.get("links",{}))==set(REVIEWED_PIN_BASES[member])),
+                 "local entry changed; review compatibility")
         need(result["license"]["status"]=="UNDECLARED_RESTRICTED","license declaration requires scope review")
         repo=REPOS["AP" if member=="UNI" else member]
         text,blob=read_text(get,repo,sha,policy["entry"])
         need(blob==policy["entry_blob"]==tree.get(policy["entry"]),"local policy identity drift")
-        mode=reviewed_entry(member,text,blob,policy,canonical)
+        mode=(("EXACT_SCI_SUCCESSOR_ENTRY" if sci else "EXACT_ADM_UNI_SUCCESSOR_ENTRY") if blob==successor["entry"] else None) if successor else reviewed_entry(member,text,blob,policy,canonical)
         need(mode is not None,"local entry changed; review compatibility")
         result["entry_review_mode"]=mode
         need(all(p in tree for p in LOCAL_AUTHORITY[member]),"missing local authority or continuity")
@@ -305,10 +428,17 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         for dest,row in policy["links"].items():
             need(row.get("same_content_as_main") is True,"incompatible mandatory policy")
             if member not in ("AP","UNI"):need(row.get("revision_ancestor_of_main") is True,"unintegrated mandatory pin")
+            if successor:
+                prefix="SCI" if sci else "ADM/UNI"
+                need(row.get("blob")==reviewed[dest],prefix+" successor pin identity mismatch")
+                if sci and dest==MASTER:
+                    need(row.get("revision")==SCI_SUCCESSOR_REF,"SCI successor revision mismatch")
+                if adm_uni and member in ("PLAY","SIM") and dest in (MASTER,PAIR):
+                    need(row.get("revision")==ADM_UNI_SUCCESSOR_REF,"ADM/UNI successor revision mismatch")
         extras={}
         if member in ("AP","UNI"):
             for dest in scoped:
-                expected=REVIEWED_CANONICAL[dest]
+                expected=reviewed[dest]
                 _,actual=read_text(get,repo,sha,dest)
                 need(actual==expected==tree.get(dest),"local coordinator contract diverges")
                 extras[dest]={"blob":actual,"revision":sha}
@@ -327,7 +457,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         result["supplementary_links"]=extras
         result["status"]="INTEROPERABILITY_VERIFIED"
     except Exception as exc:
-        result["reason"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+        result["reason"]=provider_error_reason(exc)
     return result
 
 def observed_payload(path):
@@ -339,9 +469,17 @@ def observation(member,sha,adm,sci,uni,s19):
     if member in ("LITE","PLUS"):
         v=sci.get("members",{}).get(repo,{})
         if v.get("current_head")==sha:
-            return {"kind":"SCI_NATIVE_DIAGNOSTIC","run_id":v.get("run_id"),"artifact_id":v.get("artifact_id"),
+            native=v.get("native_diagnostic_status",{})
+            run,artifact=v.get("run_id"),v.get("artifact_id")
+            receipt=(type(run) is int and run>0 and type(artifact) is int and artifact>0
+                     and native.get("status") in (None,"OBSERVED_HISTORICAL_TR324")
+                     and isinstance(v.get("execution_checkout"),str) and SHA.fullmatch(v["execution_checkout"])
+                     and v.get("native_diagnostic",{}).get("certification_pass_count")==0)
+            return {"kind":"SCI_NATIVE_DIAGNOSTIC" if receipt else "SCI_SOURCE_INVENTORY_ONLY",
+                    "run_id":run if receipt else None,"artifact_id":artifact if receipt else None,
                     "source_cases":v.get("matrix_inventory",{}).get("source_case_candidate_rows"),
                     "current_diagnostic":v.get("current_head_observation",{}).get("status"),
+                    "native_diagnostic_status":native.get("status") or ("LEGACY_RECEIPT" if receipt else "UNKNOWN"),
                     "global_accepted":v.get("global_accepted"),"global_denominator":v.get("global_denominator")}
     if member in ("PLAY","SIM"):
         v=adm.get("members",{}).get(repo,{})
@@ -390,6 +528,7 @@ def summarize_cells(cells):
     return {k:counts[k] for k in STATES}
 
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
+    get=AuditReads(get)
     adm=adm or {};sci=sci or {};uni=uni or {};s19=s19 or {}
     heads={};branches={};trees={};policies={};errors={};runs={};metadata={};contracts={}
     # Resolve provider defaults and the bilateral scientific pointer, rather
@@ -400,12 +539,12 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             meta=get(repo,"")
             need(meta["full_name"]==repo,"repository identity mismatch")
             defaults[member]=meta["default_branch"];metadata[member]=meta
-        except Exception as exc:errors[member]=type(exc).__name__
+        except Exception as exc:errors[member]=provider_error_reason(exc)
     try:
         l,p=(resolve_science(get,REPOS[m],defaults[m]) for m in ("LITE","PLUS"))
         need(l==p,"SCI canonical pointer mismatch")
         branches.update(LITE=l,PLUS=p)
-    except Exception as exc:errors["SCI_POINTER"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+    except Exception as exc:errors["SCI_POINTER"]=provider_error_reason(exc)
     for member in ("AP","PLAY","SIM"):
         if member in defaults:branches[member]=defaults[member]
     branches["UNI"]="curriculum/mm110"
@@ -413,20 +552,32 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         repo=REPOS["AP" if member=="UNI" else member]
         try:
             h=head(get,repo,branch);trees[member]=tree_at(get,repo,h);heads[member]=h
+        except Exception as exc:
+            errors[member]=provider_error_reason(exc)
+            continue
+        try:
             page=get(repo,"actions/runs?"+urlencode({"head_sha":h,"branch":branch,"per_page":100}))
             need(page["total_count"]==len(page["workflow_runs"]),"incomplete exact-head run page")
             runs[member]=[{k:r.get(k) for k in ("id","path","event","status","conclusion","run_attempt")} for r in page["workflow_runs"] if r.get("head_sha")==h and r.get("head_branch")==branch]
-        except Exception as exc:errors[member]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+        except Exception as exc:
+            # Unknown executions are not an empty run list.
+            errors[member+"_RUNS"]=provider_error_reason(exc)
     if "AP" in heads:
-        try:
-            canonical={dest:read_text(get,REPOS["AP"],heads["AP"],dest)[1] for dest in REVIEWED_CANONICAL}
-            need(all(trees["AP"].get(dest)==blob for dest,blob in canonical.items()),"canonical contract tree identity drift")
-            for member,h in heads.items():
-                try:
-                    policies[member]=policy_check(get,"AP" if member=="UNI" else member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
-                    contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
-                except Exception as exc:errors[member+"_POLICY"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
-        except Exception as exc:errors["CANONICAL_POLICY"]=type(exc).__name__
+        canonical={}
+        for dest in REVIEWED_CANONICAL:
+            try:
+                _,blob=read_text(get,REPOS["AP"],heads["AP"],dest)
+                need(trees["AP"].get(dest)==blob,"canonical contract tree identity drift")
+                canonical[dest]=blob
+            except Exception as exc:
+                errors["CANONICAL_POLICY:"+dest]=provider_error_reason(exc)
+        # Do not erase independent contracts when one canonical file is
+        # unavailable. Each member still requires its complete scoped set.
+        for member,h in heads.items():
+            try:
+                policies[member]=policy_check(get,"AP" if member=="UNI" else member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
+                contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
+            except Exception as exc:errors[member+"_POLICY"]=provider_error_reason(exc)
     # Recheck the coordinator last: every consumer review depends on its
     # observed canonical revision, not just on the consumer head.
     for member in sorted(heads,key=lambda m:m=="AP"):
@@ -434,7 +585,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         repo=REPOS["AP" if member=="UNI" else member]
         try:need(head(get,repo,branches[member])==h,"HEAD changed during observation")
         except Exception as exc:
-            errors[member+"_HEAD"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+            errors[member+"_HEAD"]=provider_error_reason(exc)
             heads.pop(member);trees.pop(member,None);policies.pop(member,None);runs.pop(member,None);contracts.pop(member,None)
     if "AP" not in heads:
         # Do not retain cross-repository compatibility claims from a rejected
@@ -443,7 +594,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             errors[member+"_CANONICAL_SNAPSHOT"]="canonical coordinator HEAD not verified"
         policies.clear()
         contracts.clear()
-    runner=observe_play(heads['PLAY'],get) if 'PLAY' in heads else {'status':'UNKNOWN'}
+    runner=observe_play(heads['PLAY'],get,tree=trees['PLAY']) if 'PLAY' in heads else {'status':'UNKNOWN'}
     pilot_lineage={"status":"UNKNOWN","authority":"IDENTITY_ONLY_NO_PASS_NO_REUSE_NO_REDISTRIBUTION"}
     if "AP" in heads:
         try:
@@ -451,7 +602,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             raw,_=read_text(get,FROZEN_SOURCE["repository"],FROZEN_SOURCE["commit"],FROZEN_SOURCE["path"])
             pilot_lineage=verify_source_lineage(json.loads(fixture),raw.encode("utf-8"))
         except Exception as exc:
-            pilot_lineage["reason"]=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+            pilot_lineage["reason"]=provider_error_reason(exc)
     # Report identity of existing consumer copies separately from native
     # execution and licensing. A divergent or missing fixture is not reusable.
     pilot_copies={}
@@ -466,6 +617,20 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         pilot_copies[member]={"status":status,"head":heads[member],"blob":actual,
                              "canonical_blob":canonical_fixture,
                              "authority":"IDENTITY_ONLY_NO_PASS_NO_REUSE"}
+    pilot_execution={"SIM":observe_sim_pilot(heads["SIM"],branches["SIM"],trees["SIM"],runs.get("SIM"),
+        pilot_lineage,pilot_copies["SIM"],get,get_bytes) if "SIM" in heads else {"status":"UNKNOWN"}}
+    pilot_execution["PLAY"]=(runner.get("pilot_execution",{"status":runner.get("status","UNKNOWN")})
+        if pilot_lineage.get("status")=="HISTORICAL_LINEAGE_VERIFIED" and pilot_copies["PLAY"].get("status")=="IDENTICAL_BYTES"
+        else {"status":"SOURCE_UNVERIFIED"})
+    pilot_execution["LITE"]=observe_lite_history(heads["LITE"],branches["LITE"],trees["LITE"],runs.get("LITE"),
+        pilot_lineage,pilot_copies["LITE"],get,get_bytes,tree_at) if "LITE" in heads else {"status":"UNKNOWN"}
+    # A verified numeric suite is not a current contractual review or publication.
+    scoring=pilot_execution["SIM"].get("scoring_evidence")
+    if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
+        scoring["contract_status"]=("REVIEWED_PAIR_BLOB_MATCHES" if
+            contracts.get("SIM",{}).get("status")=="INTEROPERABILITY_VERIFIED" and
+            trees.get("AP",{}).get(PAIR)==scoring["pair_contract_blob"] else "REVIEW_REQUIRED")
+        scoring["publication_status"]="NOT_VERIFIED_BY_THIS_OBSERVER"
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
@@ -486,7 +651,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             if member=="AP" and index==2:
                 cell["evidence"]=pilot_lineage
             if member in pilot_copies and index==2:
-                cell["evidence"]=pilot_copies[member]
+                cell["evidence"]=pilot_copies[member] | {"native_execution":pilot_execution.get(member,{"status":"NOT_ADAPTED"})}
             if member=="PLAY" and index==4:
                 cell["evidence"]=runner
                 if runner.get("status")=="PRIMARY_EXECUTION_VERIFIED" and runner.get("head")==heads.get("PLAY") and not cell["missing_paths"]:
@@ -496,7 +661,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             cells.append(cell)
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
+            "provider_reads":get.metrics(),
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":
