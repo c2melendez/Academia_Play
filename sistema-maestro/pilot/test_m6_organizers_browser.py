@@ -228,6 +228,13 @@ class M6Browser(unittest.TestCase):
                             page.keyboard.press("Home")
                         expect(page.locator("#lab-result")).not_to_have_text(before)
                         if n==38:
+                            for a,b,closed,opened in ((-2,1,[-2],[1]),(1,1,[],[1]),(2,-1,[2],[])):
+                                page.locator("#u").fill(str(a))
+                                page.locator("#v").fill(str(b))
+                                expect(page.locator('[data-domain-ray="right"]')).to_have_count(1)
+                                expect(page.locator('[data-domain-arrow="right"]')).to_have_count(1)
+                                self.assertEqual(closed,[int(x) for x in page.locator('[data-domain-end="closed"]').evaluate_all("xs=>xs.map(x=>x.dataset.x)")])
+                                self.assertEqual(opened,[int(x) for x in page.locator('[data-domain-end="open"]').evaluate_all("xs=>xs.map(x=>x.dataset.x)")])
                             expect(page.locator("#domain-build")).to_be_visible()
                             for case,selected,answer in (("0",[2,3,5,6],"[1, 4) ∪ (4, 6]"),("1",[0,1],"[0, 5)"),("2",[1,2,4],"{-2, 0, 4}"),("3",[],"vacío")):
                                 page.locator("#domain-case").select_option(case)
@@ -240,6 +247,25 @@ class M6Browser(unittest.TestCase):
                                 expect(page.locator("#domain-msg")).to_contain_text("dominio "+answer+".")
                             print("MM110_F38_DEPTH 4 domains 4 negative cases",flush=True)
                         if n==40:
+                            def quantity(name):
+                                return page.locator("#representation-values tr").filter(has=page.get_by_role("rowheader",name=name,exact=True)).locator("td")
+                            for slope,case,maximum,minimum,sup,inf in (
+                                ("1","0","no existe","1","4","1"),
+                                ("-1","0","1","no existe","1","-2"),
+                                ("0","0","1","1","1","1"),
+                                ("1","1","4","1","4","1"),
+                                ("-1","1","1","-2","1","-2")):
+                                page.locator("#u").fill(slope)
+                                page.locator("#case").select_option(case)
+                                page.locator("#v").fill("3")
+                                expect(quantity("Máximo absoluto")).to_have_text(maximum)
+                                expect(quantity("Mínimo absoluto")).to_have_text(minimum)
+                                expect(quantity("Supremo")).to_have_text(sup)
+                                expect(quantity("Ínfimo")).to_have_text(inf)
+                                expect(page.locator("[data-query-image]")).to_have_count(int(case=="1"))
+                                expect(quantity("f(3)")).to_have_text("fuera del dominio" if case=="0" else str(1+3*int(slope)))
+                                page.locator("#v").fill("2")
+                                expect(page.locator("[data-query-image]")).to_have_count(1)
                             expect(page.locator("#extrema-build")).to_be_visible()
                             for case,high,low,rate in (("0","4","no existe","2/3"),("1","2","-1","1/6"),("2","1","-2","-3/4"),("3","no existe","no existe","1")):
                                 page.locator("#extrema-case").select_option(case)
