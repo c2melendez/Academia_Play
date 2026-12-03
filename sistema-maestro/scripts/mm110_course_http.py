@@ -280,6 +280,15 @@ class Course:
 class Handler(M2Handler,F01Handler):
     session_cookie="mm110"
 
+    def send_data(self,status,data,kind="application/json",token=None):
+        # A browser may navigate away while the response is being written.
+        # Never replay a completed store operation or try to send a second
+        # response on that closed socket. Other errors must remain visible.
+        try:
+            return super().send_data(status,data,kind,token)
+        except (BrokenPipeError,ConnectionResetError):
+            self.close_connection=True
+
     def learner(self):
         # A session credential must be unambiguous across all header fields.
         fields=self.headers.get_all("Cookie",[])

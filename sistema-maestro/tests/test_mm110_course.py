@@ -221,6 +221,50 @@ class CourseTests(unittest.TestCase):
         self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":"15","reason_choice":0},400,other)
         self.assertTrue(self.req("/api/f01/submit",{"attempt_id":a["attempt_id"],"answer":"15","reason_choice":0})["accepted"])
 
+    def test_response_disconnect_is_local_to_transport(self):
+        from unittest.mock import patch
+        from mm110_course_http import Handler, M2Handler
+        handler=Handler.__new__(Handler)
+        for failure in (BrokenPipeError("closed"),ConnectionResetError("reset")):
+            with self.subTest(failure=type(failure).__name__):
+                handler.close_connection=False
+                with patch.object(M2Handler,"send_data",side_effect=failure) as send:
+                    self.assertIsNone(handler.send_data(200,{"status":"recorded"}))
+                    self.assertTrue(handler.close_connection)
+                    send.assert_called_once_with(200,{"status":"recorded"},"application/json",None)
+        handler.close_connection=False
+        with patch.object(M2Handler,"send_data",side_effect=RuntimeError("application")):
+            with self.assertRaises(RuntimeError):
+                handler.send_data(200,{})
+        self.assertFalse(handler.close_connection)
+
+    def test_lost_response_preserves_committed_progress(self):
+        from unittest.mock import patch
+        from http.client import RemoteDisconnected
+        from mm110_course_http import M2Handler
+        self.req("/api/mm110/session",{},201)
+        a=self.req("/api/f01/guided/start",{"item_id":"f01-a-sign-positive"})
+        original=M2Handler.send_data
+        calls=[]
+        def disconnect_once(handler,status,data,kind="application/json",token=None):
+            if handler.path=="/api/f01/submit" and not calls:
+                calls.append((status,data))
+                raise BrokenPipeError("synthetic response disconnect")
+            return original(handler,status,data,kind,token)
+        payload={"attempt_id":a["attempt_id"],"answer":"15","reason_choice":0}
+        with patch.object(M2Handler,"send_data",new=disconnect_once):
+            with self.assertRaises(RemoteDisconnected):
+                self.req("/api/f01/submit",payload)
+        self.assertEqual(1,len(calls))
+        self.assertEqual(200,calls[0][0])
+        self.assertTrue(calls[0][1]["accepted"])
+        token=next(c.value for c in self.jar if c.name=="mm110")
+        learner=self.server.course.m2.learner_for_token(token)
+        snapshot=self.server.course.f01.snapshot(learner)
+        self.assertEqual([],snapshot["mastery_evidence"])  # Foundation practice grants no mastery credit.
+        self.assertIsInstance(self.req("/api/mm110/status"),dict)
+        self.assertEqual(snapshot,self.server.course.f01.snapshot(learner))
+
     def test_incomplete_http_body_timeout_recovers_without_mutation(self):
         from http.client import HTTPConnection
         from unittest.mock import patch
