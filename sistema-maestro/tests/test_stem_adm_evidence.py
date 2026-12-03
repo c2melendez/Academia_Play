@@ -236,7 +236,8 @@ class AdmEvidenceTest(unittest.TestCase):
             for mode in ("clasificar","quiz","construir"):
                 for level,target in (("principiante",30),("intermedio",50),("avanzado",70)):
                     cells.append({"mode":mode,"level":level,"target":target,"technical_records":target,
-                                  "selected":target if n==0 else 0,"confirmed_minimum":int(n==0 and not cells),
+                                  "selected":target if n==0 else 0,"current_positions":target if n==0 else 0,
+                                  "confirmed_minimum":int(n==0 and not cells),
                                   "status":"OBSERVED" if n==0 else "UNKNOWN"})
             subs.append({"area":"fixture","topic":"fixture","subtopic":str(n),"block_id":SCOPE if n==0 else None,
                          "phase":"P2" if n==0 else "UNKNOWN","rdg_status":"RDG_READY" if n==0 else "UNKNOWN",
@@ -263,6 +264,41 @@ class AdmEvidenceTest(unittest.TestCase):
                       lambda q:q["macro"]["subtopics"][1].update(subtopic="0")):
             queue=self.macro_fixture();alter(queue)
             with self.subTest(alter=alter),self.assertRaises(ValueError):play_macro(queue,["p0"])
+
+    def test_macro_current_positions_must_match_native_observed_status(self):
+        from copy import deepcopy
+        q=self.macro_fixture()
+        q["macro"].update(checkout=SHA,inventory_positions=40500,
+                          unique_inventory_ids=40500,shared_inventory_ids=0)
+        r=play_macro(q,["p0"],SHA)
+        self.assertEqual(r["current_position_coverage"],"VERIFIED_PRODUCER_COUNTS")
+        self.assertEqual(r["subtopics"][0]["cells"][0]["current_positions"],30)
+        for patch in ({"current_positions":29},{"current_positions":0},
+                      {"current_positions":31},{"current_positions":True},
+                      {"technical_records":31},{"status":"UNKNOWN"}):
+            bad=deepcopy(q);bad["macro"]["subtopics"][0]["cells"][0].update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                play_macro(bad,["p0"],SHA)
+        bad=deepcopy(q);del bad["macro"]["subtopics"][1]["cells"][0]["current_positions"]
+        with self.assertRaises(ValueError):play_macro(bad,["p0"],SHA)
+        bad=deepcopy(q)
+        for sub in bad["macro"]["subtopics"]:
+            for cell in sub["cells"]:del cell["current_positions"]
+        with self.assertRaises(ValueError):play_macro(bad,["p0"],SHA)
+
+    def test_macro_legacy_without_position_receipt_preserves_lower_bound_only(self):
+        q=self.macro_fixture()
+        for sub in q["macro"]["subtopics"]:
+            for cell in sub["cells"]:del cell["current_positions"]
+        r=play_macro(q,["p0"])
+        self.assertEqual(r["current_position_coverage"],"LEGACY_UNVERIFIED")
+        self.assertEqual(r["confirmed_minimum"],1)
+        self.assertEqual(r["producer_reported_subtopics_observed"],1)
+        self.assertEqual(r["subtopics_observed"],0)
+        self.assertIsNone(r["certified"])
+        self.assertEqual(r["subtopics"][0]["status"],"UNKNOWN")
+        self.assertIsNone(r["subtopics"][0]["certified"])
+        self.assertEqual(r["subtopics"][0]["cells"][0]["status"],"UNKNOWN")
 
     def test_macro_inventory_receipt_binds_checkout_and_deduplicates_counts(self):
         queue=self.macro_fixture()

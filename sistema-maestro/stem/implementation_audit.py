@@ -169,8 +169,8 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
     result={"entry":path,"entry_blob":blob,"local_macro_v12":local_macro,"links":{}}
     wanted=[MASTER,PACE]+([PAIR] if member in ("PLAY","SIM") else [])
     for dest in wanted:
-        if member=="AP":
-            # AP resolves the canonical relative files on its own exact branch.
+        if member in ("AP","UNI"):
+            # AP and UNI resolve relative files on their own exact branches.
             ref=sha
             if not ((dest in text) or (dest==PACE and "pace.py" in text)):
                 result["links"][dest]={"status":"MISSING_LOCAL_REFERENCE","revision":ref}
@@ -194,12 +194,14 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
                 integrated=comparison["merge_base_commit"]["sha"]==ref
             # Curricular relative files can legitimately diverge in ancestry;
             # content compatibility remains explicit, not a branch merge claim.
+            scoped=dest==MASTER and adm_v19_unaffected_master(member,canonical,linked_blob)
             result["links"][dest]={"revision":ref,"blob":linked_blob,"same_content_as_main":same,
                                    "revision_ancestor_of_main":integrated,
-                                   "status":"COMPATIBLE_CONTENT" if same else "STALE_OR_DIFFERENT_CONTENT"}
+                                   "status":"COMPATIBLE_CONTENT" if same else
+                                       "SCOPED_COMPATIBLE_PREDECESSOR" if scoped else "STALE_OR_DIFFERENT_CONTENT"}
         except Exception as exc:
             result["links"][dest]={"revision":ref,"status":"UNVERIFIED","reason":provider_error_reason(exc)}
-    result["content_compatible"]=local_macro and all(v["status"]=="COMPATIBLE_CONTENT" for v in result["links"].values())
+    result["content_compatible"]=local_macro and all(v["status"] in ("COMPATIBLE_CONTENT","SCOPED_COMPATIBLE_PREDECESSOR") for v in result["links"].values())
     return result
 
 
@@ -286,6 +288,21 @@ ADM_V18_ENTRIES={
     "PLAY":"41c8b52d8fe82239e544a9d8184b2a0a02e89937",
     "SIM":"7f3fa4c9507d389a9d5362083c7e6b8927899705",
 }
+
+# PR #118 integrated and push-tested. Exact append-only MASTER delta
+# applies to ADM exclusively. Never infer compatibility for future blobs.
+ADM_V19_REF="f674e720790eb224287c3ce5cb447f548f683161"
+ADM_V19_MASTER="e98271654a5845601983885632c8dfa055d4b687"
+ADM_V19_PAIR="a4b95330a3701d3d0397f2f2657612bd80fce08a"
+ADM_V19_ENTRIES={
+    "PLAY":"e246731664f7ec6c369cc8ab272db3eab79d0bbe",
+    "SIM":"099eabec74863b7a0110fef7a5dc8e5e1ef2e0ac",
+}
+ADM_V19_PLAY_RDG="50e3af9a3da8f87f3795ac3db7a950aa0840a8c1"
+
+def adm_v19_unaffected_master(member,canonical,linked_blob):
+    return (member in ("LITE","PLUS","UNI") and
+            canonical.get(MASTER)==ADM_V19_MASTER and linked_blob==SCI_SUCCESSOR_MASTER)
 
 # PR #113, integrated and push-tested: a scoped diagnostic successor.
 # Historical evidence retains its original tool revision; this receipt only
@@ -405,19 +422,32 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
     try:
         scoped=CONTRACT_PATHS[member]
-        sci=SCI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
-        adm_uni=ADM_UNI_SUCCESSOR_REVIEWS.get(member) if canonical.get(MASTER)==SCI_SUCCESSOR_MASTER else None
+        master_v19=canonical.get(MASTER)==ADM_V19_MASTER
+        master_reviewed=canonical.get(MASTER)==SCI_SUCCESSOR_MASTER or master_v19
+        sci=SCI_SUCCESSOR_REVIEWS.get(member) if master_reviewed else None
+        adm_uni=ADM_UNI_SUCCESSOR_REVIEWS.get(member) if master_reviewed else None
         successor=sci or adm_uni
+        adm_v19=bool(master_v19 and adm_uni and PAIR in scoped and canonical.get(PAIR)==ADM_V19_PAIR)
+        if adm_v19 and member in ADM_V19_ENTRIES:
+            authority=dict(adm_uni["authority"])
+            if member=="PLAY":
+                authority["qa/certification/rdg/README.md"]=ADM_V19_PLAY_RDG
+            successor=dict(adm_uni,entry=ADM_V19_ENTRIES[member],authority=authority)
         adm_v18=bool(adm_uni and PAIR in scoped and canonical.get(PAIR)==ADM_V18_PAIR)
         if adm_v18 and member in ADM_V18_ENTRIES:
             successor=dict(adm_uni,entry=ADM_V18_ENTRIES[member])
         reviewed=dict(REVIEWED_CANONICAL)
         if successor:
-            reviewed[MASTER]=SCI_SUCCESSOR_MASTER
+            reviewed[MASTER]=ADM_V19_MASTER if master_v19 else SCI_SUCCESSOR_MASTER
             if adm_uni and PAIR in scoped:
-                reviewed[PAIR]=ADM_V18_PAIR if adm_v18 else ADM_SUCCESSOR_PAIR
+                reviewed[PAIR]=ADM_V19_PAIR if adm_v19 else ADM_V18_PAIR if adm_v18 else ADM_SUCCESSOR_PAIR
             result["reviewed_entry_blob"]=successor["entry"]
-            result["review_profile"]="ADM_V18_EXACT_SUCCESSOR" if adm_v18 else ("SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR")
+            result["review_profile"]="ADM_V19_EXACT_SUCCESSOR" if adm_v19 else "ADM_V18_EXACT_SUCCESSOR" if adm_v18 else ("SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR")
+            if master_v19 and member in ("LITE","PLUS","UNI"):
+                result["master_scope"]={"authority":"EXACT_ADM_ONLY_APPEND_NO_PRODUCT_PASS",
+                                        "predecessor_blob":SCI_SUCCESSOR_MASTER,
+                                        "current_blob":ADM_V19_MASTER,
+                                        "integrated_revision":ADM_V19_REF}
             result["reviewed_authority_blobs"]=successor["authority"]
         pace_successor=bool(successor and canonical.get(PACE)==PACE_SUCCESSOR_BLOB)
         if pace_successor:
@@ -452,7 +482,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             # A reviewed successor may change exactly the diagnostic pin;
             # compare the complete restored entry after reading its real blob.
             need(policy.get("entry_blob")==successor["entry"] or
-                 (pace_successor and not adm_v18 and member in REVIEWED_PIN_BASES),
+                 (pace_successor and not adm_v18 and not adm_v19 and member in REVIEWED_PIN_BASES),
                  prefix+" successor consumer entry not integrated or changed")
             need(all(tree.get(p)==b for p,b in successor["authority"].items()),
                  prefix+" successor native authority changed; review compatibility")
@@ -465,7 +495,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         text,blob=read_text(get,repo,sha,policy["entry"])
         need(blob==policy["entry_blob"]==tree.get(policy["entry"]),"local policy identity drift")
         mode=(("EXACT_SCI_SUCCESSOR_ENTRY" if sci else "EXACT_ADM_UNI_SUCCESSOR_ENTRY") if blob==successor["entry"] else None) if successor else reviewed_entry(member,text,blob,policy,canonical)
-        if successor and pace_successor and not adm_v18 and mode is None and pace_refreshed_entry(member,text,successor["entry"],policy):
+        if successor and pace_successor and not adm_v18 and not adm_v19 and mode is None and pace_refreshed_entry(member,text,successor["entry"],policy):
             mode="EXACT_REVIEWED_PACE_PIN_REFRESH"
         need(mode is not None,"local entry changed; review compatibility")
         result["entry_review_mode"]=mode
@@ -474,24 +504,30 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         required_links={MASTER,PACE}|({PAIR} if member in ("PLAY","SIM") else set())
         need(set(policy["links"])==required_links,"incomplete mandatory pin inventory")
         for dest,row in policy["links"].items():
-            need(row.get("same_content_as_main") is True,"incompatible mandatory policy")
+            scoped_predecessor=(dest==MASTER and
+                                adm_v19_unaffected_master(member,canonical,row.get("blob")) and
+                                row.get("status")=="SCOPED_COMPATIBLE_PREDECESSOR" and
+                                row.get("same_content_as_main") is False)
+            need(row.get("same_content_as_main") is True or scoped_predecessor,"incompatible mandatory policy")
             if member not in ("AP","UNI"):need(row.get("revision_ancestor_of_main") is True,"unintegrated mandatory pin")
             if successor:
                 prefix="SCI" if sci else "ADM/UNI"
-                need(row.get("blob")==reviewed[dest],prefix+" successor pin identity mismatch")
+                need(row.get("blob")==reviewed[dest] or scoped_predecessor,prefix+" successor pin identity mismatch")
                 if sci and dest==MASTER:
                     need(row.get("revision")==SCI_SUCCESSOR_REF,"SCI successor revision mismatch")
                 if adm_uni and member in ("PLAY","SIM") and dest in (MASTER,PAIR):
-                    expected_ref=ADM_V18_REF if adm_v18 and dest==PAIR else ADM_UNI_SUCCESSOR_REF
+                    expected_ref=ADM_V19_REF if adm_v19 else ADM_V18_REF if adm_v18 and dest==PAIR else ADM_UNI_SUCCESSOR_REF
                     need(row.get("revision")==expected_ref,"ADM/UNI successor revision mismatch")
-                if adm_v18 and member in ADM_V18_ENTRIES and dest==PACE:
-                    need(pace_successor and row.get("revision")==PACE_SUCCESSOR_REF,"ADM v1.8 diagnostic revision mismatch")
+                if (adm_v18 or adm_v19) and member in ADM_V18_ENTRIES and dest==PACE:
+                    need(pace_successor and row.get("revision")==PACE_SUCCESSOR_REF,"ADM diagnostic revision mismatch")
         extras={}
         if member in ("AP","UNI"):
             for dest in scoped:
                 expected=reviewed[dest]
                 _,actual=read_text(get,repo,sha,dest)
-                need(actual==expected==tree.get(dest),"local coordinator contract diverges")
+                need(actual==tree.get(dest) and (actual==expected or
+                     (dest==MASTER and adm_v19_unaffected_master(member,canonical,actual))),
+                     "local coordinator contract diverges")
                 extras[dest]={"blob":actual,"revision":sha}
         else:
             for dest,expected in EXTRA_LINKS[member].items():
@@ -743,7 +779,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         # unavailable. Each member still requires its complete scoped set.
         for member,h in heads.items():
             try:
-                policies[member]=policy_check(get,"AP" if member=="UNI" else member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
+                policies[member]=policy_check(get,member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
                 contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
             except Exception as exc:errors[member+"_POLICY"]=provider_error_reason(exc)
     # Recheck the coordinator last: every consumer review depends on its

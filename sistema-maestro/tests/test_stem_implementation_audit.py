@@ -622,6 +622,65 @@ class AdmV18CompatibilityTests(unittest.TestCase):
                 self.assertEqual(contract_review(None,member,A,B,dict(tree,**{authority:A}),canonical,policy,{})["status"],"REVIEW_REQUIRED")
 
 
+class AdmV19CompatibilityTests(unittest.TestCase):
+    def test_exact_adm_only_master_preserves_independent_scope(self):
+        import implementation_audit as m
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.ADM_V19_MASTER,PAIR:m.ADM_V19_PAIR,PACE:m.PACE_SUCCESSOR_BLOB})
+        for member in CONTRACT_PATHS:
+            r=contract_review(None,member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertEqual(r["changed_dependencies"],[])
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+            self.assertEqual(m.adm_v19_unaffected_master(member,canonical,m.SCI_SUCCESSOR_MASTER),
+                             member in ("LITE","PLUS","UNI"))
+            self.assertFalse(m.adm_v19_unaffected_master(member,canonical,A))
+        canonical[MASTER]=A
+        for member in CONTRACT_PATHS:
+            self.assertIn(MASTER,contract_review(None,member,A,B,{},canonical,{}, {})["changed_dependencies"])
+            self.assertFalse(m.adm_v19_unaffected_master(member,canonical,m.SCI_SUCCESSOR_MASTER))
+
+    def test_exact_adm_entries_require_new_pins_and_native_authority(self):
+        import implementation_audit as m
+        from copy import deepcopy
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.ADM_V19_MASTER,PAIR:m.ADM_V19_PAIR,PACE:m.PACE_SUCCESSOR_BLOB})
+        for member,entry in m.ADM_V19_ENTRIES.items():
+            authority=dict(m.ADM_UNI_SUCCESSOR_REVIEWS[member]["authority"])
+            if member=="PLAY":authority["qa/certification/rdg/README.md"]=m.ADM_V19_PLAY_RDG
+            refs={MASTER:m.ADM_V19_REF,PAIR:m.ADM_V19_REF,PACE:m.PACE_SUCCESSOR_REF}
+            policy={"entry":PROMPT,"entry_blob":entry,"content_compatible":True,
+                    "links":{d:{"revision":ref,"blob":canonical[d],"same_content_as_main":True,
+                                "revision_ancestor_of_main":True} for d,ref in refs.items()}}
+            tree={PROMPT:entry,**authority,**{p:A for p in LOCAL_AUTHORITY[member] if p not in authority}}
+            txt="\\n".join("https://github.com/c2melendez/Academia_Play/blob/"+B+"/"+d for d in m.EXTRA_LINKS[member])
+            if member=="SIM":txt+="\\nhttps://github.com/c2melendez/desafio-gramatical/blob/"+m.PLAY_RUBRIC_REF+"/"+PROMPT
+            def read(get,repo,sha,path):
+                return ("rubric",m.PLAY_RUBRIC_BLOB) if repo==REPOS["PLAY"] and sha==m.PLAY_RUBRIC_REF else (txt,entry)
+            with patch.object(m,"read_text",side_effect=read),patch.object(m,"verify_supplementary_pin",return_value={"scope":"fixture"}):
+                self.assertEqual(contract_review(None,member,A,B,tree,canonical,policy,{})["status"],"INTEROPERABILITY_VERIFIED")
+                for dest in refs:
+                    for k,v in (("revision",A),("blob",A),("revision_ancestor_of_main",False)):
+                        bad=deepcopy(policy);bad["links"][dest][k]=v
+                        self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+                bad=deepcopy(policy);bad["entry_blob"]=m.ADM_V18_ENTRIES[member]
+                self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+                for p in authority:
+                    self.assertEqual(contract_review(None,member,A,B,dict(tree,**{p:A}),canonical,policy,{})["status"],"REVIEW_REQUIRED")
+
+    def test_policy_marks_predecessor_without_claiming_equal_bytes(self):
+        import implementation_audit as m
+        canonical={MASTER:m.ADM_V19_MASTER,PACE:m.PACE_SUCCESSOR_BLOB}
+        for member in ("LITE","PLUS","UNI"):
+            url="https://github.com/c2melendez/Academia_Play/blob/"+m.SCI_SUCCESSOR_REF+"/"
+            txt="Enmienda STEM-08 v1.2\\n"+url+MASTER+"\\n"+url+PACE
+            def read(get,repo,sha,path):
+                if path in (PROMPT,m.SCI_PROMPT):return txt,A
+                return ("",m.SCI_SUCCESSOR_MASTER if path==MASTER else m.PACE_SUCCESSOR_BLOB)
+            with patch.object(m,"read_text",side_effect=read):
+                r=policy_check(lambda *args:{"merge_base_commit":{"sha":m.SCI_SUCCESSOR_REF}},member,REPOS["AP"],A,B,canonical)
+                self.assertTrue(r["content_compatible"])
+                self.assertFalse(r["links"][MASTER]["same_content_as_main"])
+                self.assertEqual(r["links"][MASTER]["status"],"SCOPED_COMPATIBLE_PREDECESSOR")
+
+
 class AdmPilotPublicationTests(unittest.TestCase):
     def capture(self):
         from implementation_audit import RENDER_SERVICES
