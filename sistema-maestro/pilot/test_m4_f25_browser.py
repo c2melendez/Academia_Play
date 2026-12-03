@@ -40,7 +40,7 @@ class SignBrowser(unittest.TestCase):
                     assert_sign_table_contrast(self,page,"#poly-demo table",17)
 
                     expect(page.locator("#sign-builder")).to_be_visible()
-                    for case,signs,selected,solution in ((0,["−","0","−","0","+"],[1,3,4],"{-3} ∪ [2, ∞)"),(1,["+","0","−","0","−"],[0],"(-∞, -4)"),(2,["+","0","−","0","+"],[1,2,3],"[-5, 1]")):
+                    for case,signs,selected,solution in ((0,["−","0","−","0","+"],[1,3,4],"{-3} ∪ [2, ∞)"),(1,["+","0","−","0","−"],[0],"(−∞, -4)"),(2,["+","0","−","0","+"],[1,2,3],"[-5, 1]")):
                         page.locator("#sign-case").select_option(str(case))
                         expect(page.locator("#sign-assemble")).to_be_hidden()
                         for i,sign in enumerate(signs):

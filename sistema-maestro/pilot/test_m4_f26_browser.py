@@ -40,7 +40,7 @@ class RationalSignBrowser(unittest.TestCase):
                     assert_sign_table_contrast(self,page,"#rational-demo table",19)
 
                     expect(page.locator("#sign-builder")).to_be_visible()
-                    for case,signs,selected,solution in ((0,["−","0","+","excluido","+"],[0,1],"(-∞, -4]"),(1,["−","0","+","excluido","+"],[1,2,4],"[-3, 4) ∪ (4, ∞)"),(2,["−","excluido","+","0","+"],[0],"(-∞, -4)")):
+                    for case,signs,selected,solution in ((0,["−","0","+","excluido","+"],[0,1],"(−∞, -4]"),(1,["−","0","+","excluido","+"],[1,2,4],"[-3, 4) ∪ (4, ∞)"),(2,["−","excluido","+","0","+"],[0],"(−∞, -4)")):
                         page.locator("#sign-case").select_option(str(case))
                         expect(page.locator("#sign-assemble")).to_be_hidden()
                         for i,sign in enumerate(signs):

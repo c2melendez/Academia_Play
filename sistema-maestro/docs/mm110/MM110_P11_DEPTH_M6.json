@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "276eef0f403dc1663d59771427782f752ac9a7e9",
+  "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
+  "source_roles": "Sullivan A&T11 comparative proxy for prescribed ninth edition; Swokowski13 supporting",
+  "module_batch": [
+    "M6"
+  ],
+  "families": [
+    {
+      "family": "F36",
+      "anchors": "Sullivan §3.1 pp203–206 (PDF241–244), §3.2 p220 (PDF258); SW13 §3.4 pp164–165,168 (PDF183–184,187)",
+      "finding": "Relation, exactly one image for each domain element, shared outputs, graph vertical line test. Existing finite relation demo and bank cover missing/conflicting images.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F37",
+      "anchors": "Sullivan §3.1 pp207–210 (PDF245–248), §3.2 pp221–222 (PDF259–260); SW13 §3.4 pp166–169 (PDF185–188)",
+      "finding": "Function notation, substitution of expressions, solve input from output, distinguish image and preimage. Existing manipulation and exact bank; more active complete preimage construction remains candidate.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F38",
+      "anchors": "Sullivan §3.1 pp211–213 (PDF249–251); SW13 §3.4 pp166–167 (PDF185–186)",
+      "finding": "Largest real domain from equation, restrictions from even radical and original denominator, contextual restriction. Current demo gives result; new four independent constructions of continuous and discrete contextual domains, hole, endpoint exclusion and empty intersection.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F39",
+      "anchors": "Sullivan §3.2 pp220–223 (PDF258–261); SW13 §3.4 pp168–169 (PDF187–188)",
+      "finding": "Vertical line test, projection of all graph points, intercepts, domain/range, image/preimage. Existing learner graph and exact segment stimulus already implement active construction.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F40",
+      "anchors": "Sullivan §3.3 pp231–237 (PDF269–275); SW13 §3.4 pp169–171 (PDF188–190)",
+      "finding": "Monotonicity, local and absolute extrema, attainment, average rate from secants. Existing single-segment demo; add four original graphs with open endpoints, attained height elsewhere, horizontal segment, isolated point and average rates across gaps. Local extrema transfer remains candidate for deeper review.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F41",
+      "anchors": "Sullivan §3.3 pp229–231 (PDF267–269), §3.4 pp242–247 (PDF280–285); SW13 §3.5 pp180–181 (PDF199–200)",
+      "finding": "Even/odd identities and symmetric domain, basic functions, range. Existing library demo and bank cover parity including zero, restricted domains and reciprocals; library extension only if within adopted scope.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F42",
+      "anchors": "Sullivan §3.5 pp254–263 (PDF292–301); SW13 §3.5 pp182–186,194 (PDF201–205,213)",
+      "finding": "Shift, compression/stretch, reflection, point mapping, domain/range with changed endpoint inclusion. Existing transformation sliders and mandatory autonomous graphical reconstruction preserve gaps and points.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F43",
+      "anchors": "Sullivan §3.4 pp247–248 (PDF285–286), §3.6 pp267–269 (PDF305–307); SW13 §3.5 pp186–190 (PDF205–209)",
+      "finding": "Piecewise rule selection, boundaries, jumps, gaps, overlapping rules and contextual interpretation. Existing graph construction and bank cover discrete domains; wider applications remain candidate.",
+      "status": "EXISTING_CORE_WITH_TRANSFER_GAPS"
+    }
+  ],
+  "limitations": [
+    "Initial body review and representative bank/organizer comparison, not variant-by-variant certification.",
+    "F38 and F40 new independent formative interactions, no new assessment evidence; CI pending.",
+    "Exact Sullivan9 unavailable; no change to approved domain or official denominator."
+  ]
+}
