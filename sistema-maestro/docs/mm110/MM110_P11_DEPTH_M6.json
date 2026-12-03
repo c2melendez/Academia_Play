@@ -53,8 +53,8 @@
     {
       "family": "F43",
       "anchors": "Sullivan §3.4 pp247–248 (PDF285–286), §3.6 pp267–269 (PDF305–307); SW13 §3.5 pp186–190 (PDF205–209)",
-      "finding": "Piecewise rule selection, boundaries, jumps, gaps, overlapping rules and contextual interpretation. Existing graph construction and bank cover discrete domains; wider applications remain candidate.",
-      "status": "EXISTING_CORE_WITH_TRANSFER_GAPS"
+      "finding": "Piecewise rule selection, boundaries, jumps, gaps, overlapping rules and contextual interpretation. Existing graph construction and bank cover discrete domains; wider applications remain candidate. P13.3 actual body re-opened: Sullivan11 §3.4 pp247–248 (PDF285–286), SW13 §3.5 pp186–190 (PDF205–209), examples 8–10 including cumulative progressive tax model (historical, not current law). Four original formative contexts, including fictitious accumulated rate, jump, service gap and discrete lots: require domain type, two affine rules and intervals, full physical domain, domain-first evaluations and general justification. Independent native and isolated oracle fixtures for evaluation, graph and exclusions; existing scored transfer unchanged; semantic novelty and teacher review still required.",
+      "status": "NEW_INTERACTION_PENDING_CI"
     }
   ],
   "limitations": [

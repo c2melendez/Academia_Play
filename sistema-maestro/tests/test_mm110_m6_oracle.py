@@ -52,6 +52,27 @@ class FunctionOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,p=p):
                 self.assertEqual(verify(op,stim,p,z).status,wanted)
                 self.assertEqual(verify_isolated("function",op,stim,p,z).status,wanted)
+    def test_p13_3_context_piecewise_fixtures(self):
+        cases=[
+            ("piecewise","[0,3]|2|0;(3,6]|5|-9#3#L#lempiras","[0,6]|L|lempiras","6","VERIFIED"),
+            ("piecewise","[0,3]|2|0;(3,6]|5|-9#4#L#lempiras","[0,6]|L|lempiras","11","VERIFIED"),
+            ("piecewise","[0,3]|2|0;(3,6]|5|-9#4#L#lempiras","[0,6]|L|lempiras","20","REJECTED"),
+            ("construct_piecewise","[0,3]|2|0;(3,6]|5|-9","[0,6]","0,0,3,6,closed,closed;3,6,6,21,open,closed","VERIFIED"),
+            ("piecewise","[0,2)|0|4;[2,5]|3|1#2#h#L","[0,5]|h|L","7","VERIFIED"),
+            ("piecewise","[0,2)|0|4;[2,5]|3|1#2#h#L","[0,5]|h|L","4","REJECTED"),
+            ("construct_piecewise","[0,2)|0|4;[2,5]|3|1","[0,5]","0,4,2,4,closed,closed;2,7,5,16,closed,closed","REJECTED"),
+            ("piecewise","[0,2]|1|1;(4,6]|2|-3#4#s#u","[0,2] union (4,6]|s|u","fuera","VERIFIED"),
+            ("piecewise","[0,2]|1|1;(4,6]|2|-3#5#s#u","[0,2] union (4,6]|s|u","7","VERIFIED"),
+            ("piecewise","[0,2]|1|1;(4,6]|2|-3#4#s#u","[0,6]|s|u","5","REJECTED"),
+            ("discrete_piecewise","[0,2]|3|2;(2,6]|1|6#0,2,4,6#3#piezas#L","0,2,4,6|piezas|L","fuera","VERIFIED"),
+            ("discrete_piecewise","[0,2]|3|2;(2,6]|1|6#0,2,4,6#4#piezas#L","0,2,4,6|piezas|L","10","VERIFIED"),
+            ("discrete_piecewise","[0,2]|3|2;(2,6]|1|6#0,2,4,6#3#piezas#L","0,2,4,6|piezas|L","9","REJECTED"),
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("function",op,stim,p,z).status)
+
     def test_construct_graph_exact_equivalence(self):
         # Independent fixtures: same projections are not sufficient.
         stim="[0,2)|1|0;[2,4]|-1|6"
