@@ -821,11 +821,89 @@ def distinct_publication_windows(captures):
             result.extend(w for w in windows(before,after) if w["repository"]==repo)
     return result
 
+def ci_timing_history(captures):
+    """DEP-10: descriptive timings of distinct authenticated producer jobs.
+    No inference of queue time, active academic time, or causal speedup.
+    """
+    from math import ceil, isfinite
+    from statistics import median
+    def duration(x):
+        return type(x) in (int,float) and isfinite(x) and x>=0
+    def profile(snapshot,repo):
+        member=snapshot["members"].get(repo)
+        p=snapshot.get("ci_profiles",{}).get(repo)
+        if not member or not isinstance(p,dict) or p.get("status")!="OBSERVED_PRODUCER_JOB":
+            return None
+        provenance=member["provenance"]
+        need(p.get("authority")=="CI_TIME_OBSERVATION_ONLY" and p.get("checkout")==member["checkout"]
+             and p.get("run_id")==provenance["run_id"] and p.get("job_id")==provenance["job_id"]
+             and p.get("job_name")==JOBS[repo][0] and p.get("active_hours") is None,
+             "CI timing provenance mismatch")
+        total=p["job_seconds"];measured=p["measured_step_seconds"];other=p["unattributed_seconds"]
+        need(all(duration(x) for x in (total,measured,other)) and abs(total-measured-other)<1e-6,
+             "CI timing totals mismatch")
+        steps=p["steps"]
+        need(isinstance(steps,list) and bool(steps),"missing timing steps")
+        need(all(type(x["number"]) is int and x["number"]>0 and isinstance(x["name"],str)
+                 and x["name"].strip() and duration(x["seconds"]) for x in steps),"invalid timing step")
+        need(len({x["number"] for x in steps})==len(steps)
+             and abs(sum(x["seconds"] for x in steps)-measured)<1e-6,"CI timing step mismatch")
+        ordered=sorted(steps,key=lambda x:x["number"])
+        signature=hash_json([p["job_name"],[[x["number"],x["name"],x.get("conclusion")] for x in ordered]])
+        return {"checkout":p["checkout"],"run_id":p["run_id"],"job_id":p["job_id"],
+                "job_seconds":total,"measured_step_seconds":measured,"unattributed_seconds":other,
+                "signature":signature,"steps":ordered}
+    def stats(values):
+        return {"p50_seconds":median(values),"p95_seconds":sorted(values)[ceil(.95*len(values))-1]} if len(values)>=3 else {"p50_seconds":None,"p95_seconds":None}
+    reports={}
+    for repo in WORKFLOWS:
+        chain=[];boundary="START_OF_HISTORY";seen={};previous=None
+        try:
+            for snapshot in captures:
+                now=checked_capture(snapshot)
+                need(previous is None or previous<now,"capture times must strictly increase")
+                previous=now
+                p=profile(snapshot,repo)
+                if p is None:
+                    chain=[];boundary="MISSING_TIMING";continue
+                key=(p["checkout"],p["run_id"],p["job_id"])
+                if key in seen:
+                    need(seen[key]==p,"contradictory repeated producer timing")
+                    if chain and chain[-1]==p:continue
+                    chain=[];boundary="REPEATED_JOB_AFTER_GAP"
+                seen[key]=p
+                if chain and chain[-1]["signature"]!=p["signature"]:
+                    chain=[];boundary="STEP_SIGNATURE_CHANGED"
+                if chain and any(x["checkout"]==p["checkout"] or x["run_id"]==p["run_id"] for x in chain):
+                    chain=[];boundary="NON_DISTINCT_CHECKOUT_OR_RUN"
+                chain.append(p)
+            if not chain:
+                reports[repo]={"status":"UNKNOWN","samples":0,"history_boundary":boundary}
+                continue
+            latest=chain[-1];values=[x["job_seconds"] for x in chain]
+            stages=[]
+            for i,x in enumerate(latest["steps"]):
+                stages.append({"number":x["number"],"name":x["name"],"latest_seconds":x["seconds"],
+                               **stats([p["steps"][i]["seconds"] for p in chain])})
+            reports[repo]={"status":"DESCRIPTIVE_BASELINE" if len(chain)>=3 else "MEASURE",
+                           "samples":len(chain),"history_boundary":boundary,"step_signature":latest["signature"],
+                           "latest_checkout":latest["checkout"],"latest_run_id":latest["run_id"],
+                           "latest_job_id":latest["job_id"],"latest_job_seconds":latest["job_seconds"],
+                           "latest_unattributed_seconds":latest["unattributed_seconds"],
+                           **stats(values),"longest_steps":sorted(stages,key=lambda x:(-x["latest_seconds"],x["number"]))[:5],
+                           "queue_seconds":None,"active_hours":None}
+        except (ValueError,KeyError,TypeError,AttributeError,OverflowError) as exc:
+            reports[repo]={"status":"UNKNOWN","samples":0,"reason":str(exc) if isinstance(exc,ValueError) else "invalid timing receipt"}
+    return {"authority":"CI_TIMING_HISTORY_ONLY","members":reports,
+            "minimum_samples":3,"p95_method":"nearest_rank","limitations":"Bounded successful producer jobs with matching ordered step names/conclusions; workload and runner equivalence are not established. No queue, failure-rate, active-time or causal savings inference."}
+
+
 def automatic_pace(result,get=get_json,fetch=get_bytes):
     try:
         earlier,errors=prior_captures(get,fetch)
         data=distinct_publication_windows(earlier+[result])
         report=summarize({"windows":data})
+        report["ci_timing_history"]=ci_timing_history(earlier+[result])
         report["history_errors"]=errors
         report["authenticated_prior_captures"]=len(earlier)
         report["distinct_publication_windows"]={repo:sum(w["repository"]==repo for w in data) for repo in WORKFLOWS}
