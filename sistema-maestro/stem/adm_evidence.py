@@ -388,9 +388,14 @@ def native_sim_publication(queue,all_rows,projection,proportions_projection=None
 
 def sim_macro(queue,all_rows,baseline,checkout,projection=None,proportions_projection=None,proportions_receipt=None):
     """Reconcile native strata and candidate capacity; no independent exam replay."""
-    base={"status":"UNKNOWN","denominator":None,"inventory_observed":len(all_rows),
+    # This is the historical mixed-role inventory, not either contractual bank.
+    # Its denominator stays unknown; the approved role-specific targets are known.
+    base={"status":"UNKNOWN","scope":"LEGACY_MIXED_INVENTORY",
+          "denominator":None,"inventory_observed":len(all_rows),
           "certified_in_observed_inventory":0,"review_in_observed_inventory":len(all_rows),
-          "reason":"No approved total bank size; observed legacy inventory is not the goal."}
+          "contractual_targets":{"estudio":ADM_TARGETS["estudio"],"simulacro":ADM_TARGETS["simulacro"]},
+          "contractual_certified":{"estudio":None,"simulacro":None},
+          "reason":"Approved role-specific targets exist; legacy mixed inventory cannot establish exclusive contractual completion."}
     raw=queue.get("macro")
     if raw is None:
         return base | {"native_macro_status":"UNKNOWN","candidate_capacity":None}
