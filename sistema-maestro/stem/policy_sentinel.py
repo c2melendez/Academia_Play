@@ -131,7 +131,10 @@ def main():
             if key in emitted:
                 continue
             emitted.add(key)
+            if len(emitted)>40:
+                continue
             print("::warning file="+row["path"]+",line="+str(row["line"])+"::"+row["rule"]+" "+row["reason"],file=sys.stderr)
+        print('STEM_POLICY_DRIFT scanned=%d findings=%d file_rule_groups=%d unreadable=%d' % (result['scanned'],len(result['findings']),len(emitted),len(result['unreadable'])),file=sys.stderr)
     report = json.dumps(result, ensure_ascii=False, indent=2)+"\n"
     if a.output:
         Path(a.output).write_text(report,encoding="utf-8")
