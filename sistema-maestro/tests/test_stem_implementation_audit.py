@@ -952,3 +952,11 @@ class CellCandidateRecoveryTests(unittest.TestCase):
         self.assertNotIn("RECOVER_EXISTING",derive_cell("PLAY",8,(),{"PLAY":{}},None,obs,{},A)["next_action"])
         obs["candidate_recovery"]["status"]="UNKNOWN"
         self.assertNotIn("RECOVER_EXISTING",derive_cell("SIM",6,(),{"SIM":{}},None,obs,{},A)["next_action"])
+
+    def test_successor_recovery_preserves_historical_authority(self):
+        obs={"candidate_recovery":{"status":"RECOVER_SUCCESSOR","pr":131,
+            "next_action":"Recuperar evidencia exacta; conteos históricos no se transfieren."}}
+        c=derive_cell("SIM",6,(),{"SIM":{}},None,obs,{},A)
+        self.assertIn("RECOVER_SUCCESSOR NATURALES-01 PR #131 (recibo histórico; REVIEW)",c["next_action"])
+        self.assertNotIn("150 Estudio",c["next_action"])
+        self.assertFalse(c["closure_authorized"])

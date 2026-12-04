@@ -683,15 +683,15 @@ def adm_native_role_selection(sha,adm):
 # Reviewed scope-specific candidate recovery; a successor requires new review.
 # PR #129 is the historical proposal; #131 contains it, not a second cohort.
 CELL_RECOVERY={"pr":131,"predecessor_pr":129,
-    "head":"09206d02a0b22033e48e1c997a0758f053efa6e3",
+    "head":"2f8b3a931f46690c52e88015801b74971c8d68ac",
     "predecessor":"c15f6130afd1e34bdfc1f32042e1d905a2d05c12",
     "branch":"adm/celula-m2-witness-visible-binding",
     "base":"cbfb5b6f33d02cd75013c813a0aa48111ebdf85c",
-    "checkout":"287a5ece5ff9c344d8c4a20ffd3c6d842b0b42f5",
+    "checkout":"09efef51f4d0eacf35a0faf6c56abbfb2b3d901b",
     "play_checkout":"e6a618cc4880362b09589b3882ba45ff194e829d",
-    "run":47283719253,"job":144875224630,"artifact":15816646314,
-    "digest":"sha256:37c457dbbb654141044e0d1ff3a664073da8dc294b13c58e74780315f60dc70a",
-    "validation_run":47283719407,"repository_id":1459988341}
+    "run":47285194666,"job":144880071046,"artifact":15817916088,
+    "digest":"sha256:6d6ea078eded5ddf652d1c0ee92575ac04ba92a36e1a489d9208e802ba8071eb",
+    "validation_run":47285194701,"repository_id":1459988341}
 
 
 def cell_recovery_projection(data,pin=CELL_RECOVERY):
@@ -736,10 +736,15 @@ def recover_cell_candidate(get,sim_head,fetch=get_bytes):
              "scope":"NATURALES-01","pr":pin["pr"],"admission_authorized":False}
     try:
         pr=get(repo,"pulls/"+str(pin["pr"]));old=get(repo,"pulls/"+str(pin["predecessor_pr"]))
-        need(pr.get("state")=="open" and pr["head"]["sha"]==pin["head"]
+        live_head=pr["head"]["sha"]
+        need(pr.get("state")=="open" and SHA.fullmatch(live_head)
              and pr["head"]["ref"]==pin["branch"] and pr["head"]["repo"]["full_name"]==repo
              and pr["base"]["repo"]["full_name"]==repo and pr["base"]["ref"]=="main"
              and old["head"]["sha"]==pin["predecessor"],"candidate changed; recover successor explicitly")
+        if live_head!=pin["head"]:
+            successor=get(repo,"compare/"+pin["head"]+"..."+live_head)
+            need(successor["merge_base_commit"]["sha"]==pin["head"] and successor["behind_by"]==0,
+                 "unreviewed candidate lineage")
         cmp=get(repo,"compare/"+pin["predecessor"]+"..."+pin["head"])
         need(cmp["merge_base_commit"]["sha"]==pin["predecessor"] and cmp["behind_by"]==0,
              "candidate lineage not verified")
@@ -779,14 +784,18 @@ def recover_cell_candidate(get,sim_head,fetch=get_bytes):
              and validation["repository"]["full_name"]==repo,"candidate validation provenance mismatch")
         # Recheck mutable provider state after artifact read. No candidate
         # admission is inferred even when this exact validation becomes green.
-        need(head(get,repo,"main")==sim_head and get(repo,"pulls/"+str(pin["pr"]))["head"]["sha"]==pin["head"],
+        latest=get(repo,"pulls/"+str(pin["pr"]))
+        need(head(get,repo,"main")==sim_head and latest.get("state")=="open" and latest["head"]["sha"]==live_head,
              "candidate or main moved during recovery")
-        return unknown|result|{"status":"RECOVER_EXISTING","candidate_head":pin["head"],
+        exact=live_head==pin["head"] and sim_head==pin["base"]
+        return unknown|result|{"status":"RECOVER_EXISTING" if exact else "RECOVER_SUCCESSOR",
+            "candidate_head":live_head,"receipt_head":pin["head"],"receipt_current":exact,
             "effective_checkout":pin["checkout"],"base_matches_current":sim_head==pin["base"],
             "predecessor_pr":pin["predecessor_pr"],"run":pin["run"],"artifact":pin["artifact"],
             "validation_run":pin["validation_run"],"validation_status":validation["status"],
             "validation_conclusion":validation.get("conclusion"),
-            "next_action":"Reconciliar candidato existente y revisar testigos pendientes A–H/C09; no generar otra propuesta equivalente.",
+            "next_action":("Reconciliar candidato existente y revisar testigos pendientes A–H/C09; no generar otra propuesta equivalente." if exact else
+                "Recuperar evidencia exacta del sucesor/base vigente; conteos del recibo histórico no se transfieren ni justifican otra propuesta."),
             "dispatch_authorized":False}
     except Exception as exc:
         return unknown|{"reason":provider_error_reason(exc),"next_action":"Recuperar candidato o sucesor y evidencia vigente; no inferir vacante."}
@@ -990,8 +999,9 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
                  "diagnóstico histórico separado: "+gap)
     if member=="SIM" and index in (6,8) and obs:
         recovery=obs.get("candidate_recovery") or {}
-        if recovery.get("status")=="RECOVER_EXISTING":
-            gap=("RECOVER_EXISTING NATURALES-01 PR #"+str(recovery["pr"])+" (150 Estudio, 18 Simulacro; REVIEW): "
+        if recovery.get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR"):
+            label=" (recibo histórico; REVIEW): " if recovery["status"]=="RECOVER_SUCCESSOR" else " (150 Estudio, 18 Simulacro; REVIEW): "
+            gap=(recovery["status"]+" NATURALES-01 PR #"+str(recovery["pr"])+label
                  +recovery["next_action"]+" Trabajo independiente continúa; "+gap)
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
             "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
