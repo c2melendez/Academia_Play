@@ -1015,3 +1015,32 @@ class FocusedExportIndependentActionTests(unittest.TestCase):
         self.assertIn("WAIT_EXISTING_FULL_EXPORT",c["next_action"])
         self.assertNotIn("supervivientes observados",c["next_action"])
         self.assertFalse(c["closure_authorized"])
+
+
+
+class FullFocusedSelectionTests(unittest.TestCase):
+    def test_exact_full_export_supersedes_partial_and_rejects_drift(self):
+        from collections import Counter
+        from copy import deepcopy
+        from s19_recovery import FOCUSED_FAMILIES,FOCUSED_OLD,FOCUSED_NEW,FOCUSED_EXPORT_SUCCESSOR,digest_ids
+        historical={}; full={}
+        for family,n in FOCUSED_FAMILIES.items():
+            prior={family+"__mutmut_"+str(i):"missing" for i in range(n)}
+            rows={k:"killed" if i==0 else "survived" for i,k in enumerate(prior)}
+            common={"historical_survived":n,"historical_survivor_ids_sha256":digest_ids(prior),"target_inventory":n}
+            historical[family]=common|{"individual_outcomes":prior,"outcomes":{"missing":n},"same_id_killed":0,"still_survived":0,"other_or_unobserved":n}
+            full[family]=common|{"individual_outcomes":rows,"outcomes":dict(Counter(rows.values())),"same_id_killed":1,"still_survived":n-1,"other_or_unobserved":0,"all_target_terminal":True}
+        data={"focused_comparison":{"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","status":"TARGET_ID_COMPARISON","report_kind":"LEGACY_NON_KILLED_LISTING","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"old_checkout":FOCUSED_OLD["checkout"],"new_checkout":FOCUSED_NEW["checkout"],"historical_total":7769,"families":historical},
+              "focused_full_comparison":{"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","status":"FULL_TARGET_ID_COMPARISON","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"head":FOCUSED_EXPORT_SUCCESSOR["head"],"run":FOCUSED_EXPORT_SUCCESSOR["run"],"checkout":"1e595f83d057b417982b775a08596b7df1bcfc2c","artifact":15839201525,"job":144984638096,"digest":"sha256:e5100ce5f87db31051a34875eb07218a08b30a81bc66c157f6ebd24aecbb22a3","target_identity_verified":True,"environment_hash_matches_historical":False,"full_inventory_count":7769,"families":full}}
+        for index in (5,6,8):
+            c=derive_cell("PLUS",index,(),{"PLUS":{}},None,{},data,A)
+            self.assertIn("2 killed confirmados, 860 supervivientes residuales, 0 otros resultados",c["next_action"])
+            self.assertIn("entorno diferente",c["next_action"])
+            self.assertFalse(c["closure_authorized"])
+        for field,value in (("checkout","a"*40),("artifact",1),("run",1),("digest","sha256:"+"a"*64),("target_identity_verified",False),("baseline_comparable",True)):
+            with self.subTest(field=field):
+                bad=deepcopy(data);bad["focused_full_comparison"][field]=value
+                self.assertIn("862 IDs ausentes NO acreditan killed",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
+        for field,value in (("same_id_killed",2),("individual_outcomes",{})):
+            bad=deepcopy(data);next(iter(bad["focused_full_comparison"]["families"].values()))[field]=value
+            self.assertNotIn("FULL_TARGET_ID_COMPARISON",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
