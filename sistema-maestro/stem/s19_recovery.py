@@ -514,7 +514,7 @@ def compare_focused(old,current,universe,families=FOCUSED_FAMILIES):
         need(len(prior)==expected,"historical survivor count changed")
         outcomes={k:current.get(k,"missing") for k in sorted(prior)}
         counts=dict(Counter(outcomes.values()))
-        report[family]={"target_inventory":len(target),"historical_survived":len(prior),
+        report[family]={"target_inventory":len(target),"target_ids_sha256":digest_ids(target),"historical_survived":len(prior),
                         "historical_survivor_ids_sha256":digest_ids(prior),
                         "same_id_killed":counts.get("killed",0),"still_survived":counts.get("survived",0),
                         "other_or_unobserved":len(prior)-counts.get("killed",0)-counts.get("survived",0),
@@ -614,7 +614,7 @@ def focused_comparison(get=get_json,fetch=get_bytes):
         result.update(status="TARGET_ID_COMPARISON",report_kind="LEGACY_NON_KILLED_LISTING",families=families,receipts=receipts,
                       source_blobs=FOCUSED_BLOBS,old_checkout=FOCUSED_OLD["checkout"],new_checkout=FOCUSED_NEW["checkout"],
                       logged_python_and_installed_packages_match=all(e==environments[0] for e in environments),
-                      historical_total=len(inventory),historical_target_partitions=len(receipts)-2,
+                      historical_total=len(inventory),historical_environment_sha256=pre["identity"]["environment_sha256"],historical_target_partitions=len(receipts)-2,
                       focused_inventory_count=len(current),
                       limits="Same instrumented source and IDs; only logged runtime compared, not full environment hash. Other code/tests can differ. No causal attribution, baseline equivalence, global score, acceptance, reuse or dispatch.")
     except Exception as exc:
@@ -663,6 +663,108 @@ def observe_focused_export_successor(get=get_json):
         return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
 
+def compare_complete_focused(historical, receipt, raw, checkout):
+    """Cross-check full export against the original target identities, not omissions."""
+    need(historical["status"]=="TARGET_ID_COMPARISON"
+         and historical["report_kind"]=="LEGACY_NON_KILLED_LISTING"
+         and historical["old_checkout"]==FOCUSED_OLD["checkout"]
+         and historical["new_checkout"]==FOCUSED_NEW["checkout"]
+         and historical["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+         and historical["acceptance"]=="REVIEW_REQUIRED"
+         and historical["baseline_comparable"] is None,"unverified historical cohort")
+    identity=receipt["identity"]
+    need(receipt["schema"]==1 and receipt["authority"]=="FOCUSED_EXECUTION_DIAGNOSTIC_ONLY"
+         and receipt["acceptance"]=="REVIEW_REQUIRED" and receipt["baseline_comparable"] is None
+         and identity["checkout"]==checkout and SHA.fullmatch(checkout)
+         and identity["mutmut"]=="3.8.0" and isinstance(identity["python"],str)
+         and all(HEX.fullmatch(identity[k]) for k in ("config_sha256","requirements_sha256",
+                   "qa_requirements_sha256","environment_sha256"))
+         and type(receipt["exit_code"]) is int and receipt["exit_code"]==0,"full receipt identity mismatch")
+    current=focused_inventory(raw)
+    need(receipt["inventory"]==current and receipt["total"]==len(current)
+         and receipt["inventory_sha256"]==digest_ids(current),"full inventory mismatch")
+    families={}
+    need(set(historical["families"])==set(FOCUSED_FAMILIES),"historical family mismatch")
+    for family,expected in FOCUSED_FAMILIES.items():
+        h=historical["families"][family]
+        target={k for k in current if re.fullmatch(re.escape(family)+r"__mutmut_[0-9]+",k)}
+        prior=h["individual_outcomes"]
+        need(len(target)==h["target_inventory"] and digest_ids(target)==h["target_ids_sha256"]
+             and len(prior)==expected==h["historical_survived"]
+             and digest_ids(prior)==h["historical_survivor_ids_sha256"] and set(prior)<=target,
+             "target universe differs from original preflight")
+        outcomes={k:current[k] for k in sorted(prior)}
+        counts=dict(Counter(outcomes.values()))
+        families[family]={"historical_survived":expected,"target_inventory":len(target),
+            "same_id_killed":counts.get("killed",0),"still_survived":counts.get("survived",0),
+            "other_or_unobserved":expected-counts.get("killed",0)-counts.get("survived",0),
+            "all_target_terminal":all(current[k] in TERMINAL for k in target),
+            "outcomes":counts,"individual_outcomes":outcomes,
+            "historical_survivor_ids_sha256":digest_ids(prior)}
+    return {"families":families,"full_inventory_count":len(current),
+            "target_identity_verified":True,
+            "environment_hash_matches_historical":identity["environment_sha256"]==historical["historical_environment_sha256"]}
+
+
+def focused_full_comparison(historical,successor,get=get_json,fetch=get_bytes):
+    pin=FOCUSED_EXPORT_SUCCESSOR
+    result={"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","status":"UNKNOWN",
+            "acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"run":pin["run"],"head":pin["head"]}
+    if successor.get("action")!="REVIEW_FULL_EXPORT":
+        return result|{"reason":"Full export not completed successfully"}
+    try:
+        def g(path):return get(REPO,path)
+        def f(path):return fetch(REPO,path)
+        run=g("actions/runs/"+str(pin["run"]))
+        need(run["id"]==pin["run"] and run["head_sha"]==pin["head"]
+             and run["repository"]["full_name"]==REPO and run["workflow_id"]==364807671
+             and run["path"].split("@")[0]==WORKFLOW and run["event"]=="pull_request"
+             and run["run_attempt"]==1 and run["status"]=="completed" and run["conclusion"]=="success",
+             "full export run mismatch")
+        historical_pr_reference(g,run,pin)
+        jobs=g("actions/runs/"+str(pin["run"])+"/attempts/1/jobs?per_page=100")
+        by={j["name"]:j for j in jobs["jobs"]}
+        need(jobs["total_count"]==len(jobs["jobs"])==len(by),"incomplete export jobs")
+        job=by["plus-backend-mutmut-focused"]
+        need(job["id"]==144984638096 and job["status"]=="completed" and job["conclusion"]=="success"
+             and by["plus-backend-mutmut"]["conclusion"]=="success"
+             and all(by[n]["conclusion"]=="skipped" for n in ("lite-frontend-stryker","plus-frontend-stryker",
+                       "plus-backend-mutmut-preflight","plus-backend-mutmut-shard")),"export scope mismatch")
+        scope=by["change-scope"]
+        need(scope["id"]==144984199893 and scope["conclusion"]=="success","export scope job mismatch")
+        sl=f("actions/jobs/"+str(scope["id"])+"/logs").decode()
+        need([m.group(1) for line in sl.splitlines() if (m:=re.fullmatch(r"\S+ S19 mutation scope: (full|focused|docs-only)",line))]==["focused"],"scope not focused")
+        log=f("actions/jobs/"+str(job["id"])+"/logs").decode()
+        lines=log.splitlines()
+        checkouts=[lines[i+1].split()[-1] for i,x in enumerate(lines[:-1]) if "git log -1 --format=%H" in x]
+        need(len(checkouts)==1 and SHA.fullmatch(checkouts[0]),"actual export checkout unknown")
+        checkout=checkouts[0]
+        commit=g("git/commits/"+checkout)
+        need(commit["sha"]==checkout and [p["sha"] for p in commit["parents"]]==[pin["base"],pin["head"]],
+             "export checkout lineage mismatch")
+        tree=g("git/trees/"+commit["tree"]["sha"]+"?recursive=1")
+        blobs={x["path"]:x["sha"] for x in tree["tree"] if x["type"]=="blob"}
+        need(tree["truncated"] is False and all(blobs.get(k)==v for k,v in FOCUSED_BLOBS.items())
+             and blobs.get("backend/tests/test_solve.py")=="a99aa1d61f2f5a47f7aaebe3ca6301d0312f990d","export source drift")
+        page=g("actions/runs/"+str(pin["run"])+"/artifacts?name=s19-plus-backend-mutmut-focused&per_page=100")
+        need(page["total_count"]==len(page["artifacts"])==1,"missing or ambiguous focused archive")
+        a=page["artifacts"][0];w=a["workflow_run"]
+        need(a["name"]=="s19-plus-backend-mutmut-focused" and not a["expired"]
+             and w["id"]==pin["run"] and w["head_sha"]==pin["head"]
+             and "Artifact ID "+str(a["id"]) in log
+             and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,
+             "export artifact provenance mismatch")
+        raw=f("actions/artifacts/"+str(a["id"])+"/zip");digest=a["digest"]
+        receipt=read_archive(raw,digest,["focused-inventory.json"])["focused-inventory.json"]
+        need(archive_text(raw,digest,"mutmut-exit-code.txt").strip()=="0","nonzero export exit")
+        comparison=compare_complete_focused(historical,receipt,archive_text(raw,digest,"mutmut-results-all.txt"),checkout)
+        return result|comparison|{"status":"FULL_TARGET_ID_COMPARISON","checkout":checkout,
+            "artifact":a["id"],"digest":digest,"job":job["id"],
+            "limits":"Diagnostic same-ID outcomes only. Not causal attribution, global score or baseline acceptance."}
+    except Exception as exc:
+        return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description="Read-only S19 observation of one explicit PR")
     parser.add_argument("--pr",type=int,default=CURRENT_REVIEWED_PR)
@@ -675,4 +777,5 @@ if __name__=="__main__":
         result["reviewed_campaigns"]=reviewed_campaigns()
         result["focused_comparison"]=focused_comparison()
         result["focused_export_successor"]=observe_focused_export_successor()
+        result["focused_full_comparison"]=focused_full_comparison(result["focused_comparison"],result["focused_export_successor"])
     print(json.dumps(result,ensure_ascii=False,indent=2))

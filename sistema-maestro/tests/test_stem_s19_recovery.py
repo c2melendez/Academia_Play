@@ -351,3 +351,32 @@ class HistoricalPrReferenceTests(unittest.TestCase):
         compare["behind_by"]=1
         with self.assertRaises(ValueError):historical_pr_reference(lambda _:compare,run,p)
         self.assertNotEqual(live,p["checkout"])
+
+
+class CompleteFocusedReceiptTests(unittest.TestCase):
+    def test_exact_inventory_distinguishes_killed_and_unchecked_and_rejects_missing(self):
+        from s19_recovery import FOCUSED_FAMILIES,FOCUSED_OLD,FOCUSED_NEW,digest_ids,compare_complete_focused
+        families={};rows={}
+        for family,n in FOCUSED_FAMILIES.items():
+            ids=[family+"__mutmut_"+str(i) for i in range(n)]
+            rows.update({k:("killed" if i==0 else "not checked" if i==1 else "survived") for i,k in enumerate(ids)})
+            families[family]={"target_inventory":n,"target_ids_sha256":digest_ids(ids),
+                "historical_survived":n,"historical_survivor_ids_sha256":digest_ids(ids),
+                "individual_outcomes":dict.fromkeys(ids,"missing")}
+        old={"status":"TARGET_ID_COMPARISON","report_kind":"LEGACY_NON_KILLED_LISTING",
+             "old_checkout":FOCUSED_OLD["checkout"],"new_checkout":FOCUSED_NEW["checkout"],
+             "authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","acceptance":"REVIEW_REQUIRED",
+             "baseline_comparable":None,"families":families,"historical_environment_sha256":"a"*64}
+        checkout="c"*40
+        receipt={"schema":1,"authority":"FOCUSED_EXECUTION_DIAGNOSTIC_ONLY","acceptance":"REVIEW_REQUIRED",
+                 "baseline_comparable":None,"exit_code":0,"total":len(rows),"inventory":rows,
+                 "inventory_sha256":digest_ids(rows),"identity":{"checkout":checkout,"mutmut":"3.8.0","python":"3.12",
+                 "config_sha256":"b"*64,"requirements_sha256":"b"*64,"qa_requirements_sha256":"b"*64,"environment_sha256":"d"*64}}
+        raw=lambda:"".join(f"{k}: {v}\n" for k,v in rows.items())
+        result=compare_complete_focused(old,receipt,raw(),checkout)
+        self.assertFalse(result["environment_hash_matches_historical"])
+        self.assertEqual(sum(x["same_id_killed"] for x in result["families"].values()),2)
+        self.assertEqual(sum(x["other_or_unobserved"] for x in result["families"].values()),2)
+        self.assertFalse(all(x["all_target_terminal"] for x in result["families"].values()))
+        rows.pop(next(iter(rows)));receipt.update(total=len(rows),inventory_sha256=digest_ids(rows))
+        with self.assertRaises(ValueError):compare_complete_focused(old,receipt,raw(),checkout)
