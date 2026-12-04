@@ -318,3 +318,24 @@ class FocusedComparisonTests(unittest.TestCase):
         self.assertEqual(focused_inventory(key+": killed\n"),{key:"killed"})
         for raw in (key+": killed\n"+key+": survived",key+": unknown", "not a report"):
             with self.assertRaises(ValueError):focused_inventory(raw)
+
+
+class FocusedExportSuccessorTests(unittest.TestCase):
+    def test_exact_repair_pending_no_dispatch_or_inventory_inference(self):
+        from s19_recovery import FOCUSED_NEW,FOCUSED_EXPORT_SUCCESSOR,observe_focused_export_successor,REPO,WORKFLOW
+        p=FOCUSED_EXPORT_SUCCESSOR;repo={"full_name":REPO}
+        run={"id":p["run"],"head_sha":p["head"],"path":WORKFLOW,"workflow_id":364807671,
+             "repository":repo,"event":"pull_request","run_attempt":1,"status":"queued","conclusion":None,
+             "pull_requests":[{"number":72,"head":{"sha":p["head"]},"base":{"sha":p["base"]}}]}
+        paths={"pulls/72":{"state":"open","head":{"sha":p["head"],"repo":repo},
+                           "base":{"ref":"sci/dep04-ev-l-ui-plus-20261203","repo":repo}},
+               "compare/"+FOCUSED_NEW["head"]+"..."+p["head"]:{"merge_base_commit":{"sha":FOCUSED_NEW["head"]},
+                    "behind_by":0,"ahead_by":1,"files":[{"filename":WORKFLOW}]},
+               "actions/runs/"+str(p["run"]):run}
+        getter=lambda repo,path:paths[path]
+        result=observe_focused_export_successor(getter)
+        self.assertEqual(result["action"],"WAIT_EXISTING_FULL_EXPORT")
+        self.assertFalse(result["full_inventory_verified"])
+        self.assertFalse(result["dispatch_authorized"])
+        run["head_sha"]="f"*40
+        self.assertEqual(observe_focused_export_successor(getter)["status"],"UNKNOWN")

@@ -975,3 +975,29 @@ class SciCandidateCampaignSelectionTests(unittest.TestCase):
             self.assertFalse(c["closure_authorized"])
         s19["reviewed_campaigns"]["campaigns"][1]["reuse_authorized"]=True
         self.assertNotIn("PR #72",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},s19,A)["next_action"])
+
+
+class FocusedResidualActionTests(unittest.TestCase):
+    def test_historical_missing_not_killed_and_exact_successor_action(self):
+        from s19_recovery import FOCUSED_FAMILIES,FOCUSED_OLD,FOCUSED_NEW,FOCUSED_EXPORT_SUCCESSOR,digest_ids
+        from implementation_audit import focused_residual_action
+        families={}
+        for family,n in FOCUSED_FAMILIES.items():
+            outcomes={family+"__mutmut_"+str(i):"survived" if i==0 else "missing" for i in range(n)}
+            families[family]={"individual_outcomes":outcomes,"historical_survived":n,
+                "historical_survivor_ids_sha256":digest_ids(outcomes),"outcomes":{"survived":1,"missing":n-1},
+                "same_id_killed":0,"still_survived":1,"other_or_unobserved":n-1}
+        data={"focused_comparison":{"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "status":"TARGET_ID_COMPARISON","report_kind":"LEGACY_NON_KILLED_LISTING","acceptance":"REVIEW_REQUIRED",
+            "baseline_comparable":None,"old_checkout":FOCUSED_OLD["checkout"],"new_checkout":FOCUSED_NEW["checkout"],
+            "families":families},
+            "focused_export_successor":{"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+                "status":"EXACT_EXPORT_SUCCESSOR_OBSERVED","head":FOCUSED_EXPORT_SUCCESSOR["head"],
+                "pr":72,"run":FOCUSED_EXPORT_SUCCESSOR["run"],"dispatch_authorized":False,
+                "full_inventory_verified":False,"action":"WAIT_EXISTING_FULL_EXPORT"}}
+        c=derive_cell("PLUS",8,(),{"PLUS":{}},None,{},data,A)
+        self.assertIn("860 IDs ausentes NO acreditan killed",c["next_action"])
+        self.assertIn("WAIT_EXISTING_FULL_EXPORT",c["next_action"])
+        self.assertFalse(c["closure_authorized"])
+        families[next(iter(families))]["same_id_killed"]=1
+        self.assertEqual(focused_residual_action(data),"")

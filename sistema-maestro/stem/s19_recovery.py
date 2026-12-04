@@ -599,7 +599,7 @@ def focused_comparison(get=get_json,fetch=get_bytes):
         need(archive_text(raw,digest,"mutmut-exit-code.txt").strip()=="0","focused execution failed")
         current=focused_inventory(archive_text(raw,digest,"mutmut-results.txt"))
         families=compare_focused(previous,current,inventory)
-        result.update(status="TARGET_ID_COMPARISON",families=families,receipts=receipts,
+        result.update(status="TARGET_ID_COMPARISON",report_kind="LEGACY_NON_KILLED_LISTING",families=families,receipts=receipts,
                       source_blobs=FOCUSED_BLOBS,old_checkout=FOCUSED_OLD["checkout"],new_checkout=FOCUSED_NEW["checkout"],
                       logged_python_and_installed_packages_match=all(e==environments[0] for e in environments),
                       historical_total=len(inventory),historical_target_partitions=len(receipts)-2,
@@ -608,6 +608,47 @@ def focused_comparison(get=get_json,fetch=get_bytes):
     except Exception as exc:
         result.update(reason=str(exc) if isinstance(exc,ValueError) else type(exc).__name__)
     return result
+
+
+FOCUSED_EXPORT_SUCCESSOR={"pr":72,"head":"3d5047a5a62d997e1c6511c4bb86663eb1224ccd",
+                          "base":FOCUSED_NEW["base"],"run":47316139153}
+
+
+def observe_focused_export_successor(get=get_json):
+    """Observe the exact repair, not a substitute for the missing full report."""
+    pin=FOCUSED_EXPORT_SUCCESSOR
+    result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","status":"UNKNOWN",
+            "pr":pin["pr"],"run":pin["run"],"head":pin["head"],"dispatch_authorized":False}
+    try:
+        def g(path):return get(REPO,path)
+        p=g("pulls/"+str(pin["pr"]))
+        need(p["state"]=="open" and p["head"]["sha"]==pin["head"]
+             and p["head"]["repo"]["full_name"]==p["base"]["repo"]["full_name"]==REPO
+             and p["base"]["ref"]=="sci/dep04-ev-l-ui-plus-20261203","export successor moved")
+        cmp=g("compare/"+FOCUSED_NEW["head"]+"..."+pin["head"])
+        need(cmp["merge_base_commit"]["sha"]==FOCUSED_NEW["head"] and cmp["behind_by"]==0
+             and cmp["ahead_by"]==1 and len(cmp["files"])==1
+             and cmp["files"][0]["filename"]==WORKFLOW,"export repair lineage mismatch")
+        r=g("actions/runs/"+str(pin["run"]))
+        need(r["head_sha"]==pin["head"] and r["id"]==pin["run"] and r["path"].split("@")[0]==WORKFLOW
+             and r["workflow_id"]==364807671 and r["repository"]["full_name"]==REPO
+             and r["event"]=="pull_request" and r["run_attempt"]==1,"export repair run mismatch")
+        refs=[x for x in r["pull_requests"] if x["number"]==pin["pr"]]
+        need(len(refs)==1 and refs[0]["head"]["sha"]==pin["head"] and refs[0]["base"]["sha"]==pin["base"],
+             "export repair PR run mismatch")
+        need(g("pulls/"+str(pin["pr"]))["head"]["sha"]==pin["head"],"export successor moved during observation")
+        if r["status"]=="completed":
+            need(isinstance(r["conclusion"],str),"missing export repair conclusion")
+            action="REVIEW_FULL_EXPORT" if r["conclusion"]=="success" else "RECOVER_FULL_EXPORT"
+        else:
+            need(r["status"] in ("queued","in_progress","waiting","pending","requested") and r["conclusion"] is None,
+                 "unknown export run state")
+            action="WAIT_EXISTING_FULL_EXPORT"
+        return result|{"status":"EXACT_EXPORT_SUCCESSOR_OBSERVED","action":action,
+                       "provider_status":r["status"],"provider_conclusion":r["conclusion"],
+                       "scope_verified":False,"full_inventory_verified":False}
+    except Exception as exc:
+        return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
 
 if __name__=="__main__":
@@ -621,4 +662,5 @@ if __name__=="__main__":
     if args.pr==CURRENT_REVIEWED_PR:
         result["reviewed_campaigns"]=reviewed_campaigns()
         result["focused_comparison"]=focused_comparison()
+        result["focused_export_successor"]=observe_focused_export_successor()
     print(json.dumps(result,ensure_ascii=False,indent=2))
