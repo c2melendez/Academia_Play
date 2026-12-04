@@ -859,6 +859,78 @@
         "5",
         "sqrt(14)-3"
       ]
+    },
+    {
+      "id": "m2-f10-t-2-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "1/(x-15)^2-32/((x-15)^2*(x+17))",
+      "expected": [
+        "1",
+        "(x-15)*(x+17)",
+        [
+          "15",
+          "-17"
+        ]
+      ],
+      "prompt": "Construye el mínimo común denominador mónico antes de reducir la diferencia de aportes. Indica la fracción reducida y todas las exclusiones originales.",
+      "choices": [
+        "El común requiere el factor cuadrado, pero el numerador combinado cancela un factor sin recuperar exclusiones.",
+        "El común inicial pierde el cuadrado si el resultado lo pierde.",
+        "La cancelación recupera 15."
+      ],
+      "correct_reason": 0,
+      "feedback": "El común mónico es (x−15)²(x+17); el numerador combinado es x+17−32=x−15. El resultado es 1/((x−15)(x+17)); siguen excluidos 15 y −17.",
+      "lcd_inputs": [
+        "(x-15)^2",
+        "(x-15)^2*(x+17)"
+      ],
+      "expected_lcd": "(x-15)^2*(x+17)"
+    },
+    {
+      "id": "m2-f11-t-2-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "(1/(x-14)-1/(x-14))/(1+5/(x-14))",
+      "expected": [
+        "0",
+        "1",
+        [
+          "14",
+          "9"
+        ]
+      ],
+      "prompt": "Un indicador es el cociente de una diferencia de aportes iguales entre un divisor compuesto. Reduce e identifica dónde existe, incluso si el numerador es cero.",
+      "choices": [
+        "Deben existir las fracciones internas y el divisor externo no puede ser cero.",
+        "Cero en el numerador garantiza dominio R.",
+        "Solo se excluye 9."
+      ],
+      "correct_reason": 0,
+      "feedback": "El numerador vale cero para x≠14; el divisor es (x−9)/(x−14). También se excluye 9. El cociente vale cero solo en su dominio."
+    },
+    {
+      "id": "m2-f12-t-2-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "sqrt(17-3*x)",
+      "expected": [
+        "x<=17/3",
+        "1",
+        []
+      ],
+      "prompt": "La magnitud de un modelo es la raíz principal de 17−3x. Determina su dominio real, incluida la frontera si corresponde. No supongas x positivo.",
+      "choices": [
+        "El radicando debe ser no negativo; dividir por −3 invierte la desigualdad y se incluye la frontera.",
+        "La frontera debe excluirse.",
+        "La desigualdad conserva su sentido al dividir por −3."
+      ],
+      "correct_reason": 0,
+      "feedback": "17−3x≥0 equivale a x≤17/3. En la frontera la raíz vale cero y existe.",
+      "operation": "radical_domain",
+      "oracle_args": [
+        "17-3*x"
+      ]
     }
   ],
   "subskills": {
@@ -937,6 +1009,9 @@
     "m2-f12-t-1-reserve": "Radicales cúbicos con signo",
     "m2-f13-c1-1-reserve": "Racionalizar monomio simple",
     "m2-f13-c2-1-reserve": "Conjugado con constante",
-    "m2-f13-t-1-reserve": "Transferencia con diferencia"
+    "m2-f13-t-1-reserve": "Transferencia con diferencia",
+    "m2-f10-t-2-reserve": "Multiplicidades de factores distintos",
+    "m2-f11-t-2-reserve": "Transferencia con divisor compuesto",
+    "m2-f12-t-2-reserve": "Dominio lineal decreciente"
   }
 }

@@ -315,14 +315,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1339,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1254,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(1342,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1257,sum(x.get("active",0) for x in rows.values()))
         self.assertEqual(85,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1254,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1257,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
-        self.assertEqual(1254,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1257,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -1738,14 +1738,14 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(277,r["registered_transfer"])
-        self.assertEqual(255,r["active_transfer"])
+        self.assertEqual(280,r["registered_transfer"])
+        self.assertEqual(258,r["active_transfer"])
         self.assertEqual(22,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(36,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
         self.assertEqual(67,r["families_with_autonomous_candidates"])
-        self.assertEqual(237,r["autonomous_candidates"])
-        self.assertEqual(237,sum(len(f["autonomous_ids"]) for f in r["families"]))
+        self.assertEqual(240,r["autonomous_candidates"])
+        self.assertEqual(240,sum(len(f["autonomous_ids"]) for f in r["families"]))
         self.assertTrue(all(len(f["autonomous_ids"])>=3 for f in r["families"]))
         for f in r["families"]:
             self.assertEqual(len(f["autonomous_ids"]),sum(f["autonomous_operations"].values()))

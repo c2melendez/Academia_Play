@@ -11,6 +11,9 @@ from test_mm110_m2_f10_f11 import FIXTURES as F1011
 from test_mm110_m2_f12_f13 import FIXTURES as F1213
 
 FIXTURES={
+"m2-f10-t-2-reserve":[["1","(x-15)*(x+17)",["15","-17"]],0,"(x-15)^2*(x+17)"],
+"m2-f11-t-2-reserve":[["0","1",["14","9"]],0,None],
+"m2-f12-t-2-reserve":[["x<=17/3","1",[]],0,None],
 "m2-f08-c1-1-reserve":[["2/3","-7"],0,None],
 "m2-f08-c2-1-reserve":[["13"],0,None],
 "m2-f08-t-1-reserve":[["-6"],2,None],
@@ -72,11 +75,11 @@ def respond(s,u,a,wrong=False):
 
 class M2CoverageTests(unittest.TestCase):
     def test_recovery_exact(self):
-        self.assertEqual(len(RECOVERY),38)
+        self.assertEqual(len(RECOVERY),41)
         from collections import Counter
         counts=Counter(SUBSKILLS.values())
         self.assertEqual(len(counts),38)
-        self.assertEqual(set(counts.values()),{2})
+        self.assertEqual(set(counts.values()),{2,3})
         self.assertEqual(set(SUBSKILLS),{i["id"] for pool in POOLS.values() for i in pool if i["stage"] in ("C1","C2","T")})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))
         for i in RECOVERY:
@@ -84,6 +87,44 @@ class M2CoverageTests(unittest.TestCase):
             with self.subTest(item=i["id"]):
                 self.assertTrue(assess(i["id"],ex,key,p,q,lcd)["accepted"])
                 self.assertFalse(assess(i["id"],ex,(key+1)%3,p,q,lcd)["accepted"])
+    def test_p154_foundational_fifth_recovery(self):
+        from mm110_polynomial_worker import verify_isolated
+        checks=[
+            ("reduced_rational",("1/(x-15)^2-32/((x-15)^2*(x+17))","1","(x-15)*(x+17)",["15","-17"]),"VERIFIED"),
+            ("lcd",("(x-15)^2","(x-15)^2*(x+17)","(x-15)*(x+17)"),"REJECTED"),
+            ("reduced_rational",("1/(x-15)^2-32/((x-15)^2*(x+17))","1","(x-15)*(x+17)",["15"]),"REJECTED"),
+            ("reduced_rational",("(1/(x-14)-1/(x-14))/(1+5/(x-14))","0","1",["14","9"]),"VERIFIED"),
+            ("reduced_rational",("(1/(x-14)-1/(x-14))/(1+5/(x-14))","0","1",[]),"REJECTED"),
+            ("reduced_rational",("(1/(x-14)-1/(x-14))/(1+5/(x-14))","0","1",["14"]),"REJECTED"),
+            ("radical_domain",("17-3*x","x<=17/3"),"VERIFIED"),
+            ("radical_domain",("17-3*x","x>=17/3"),"REJECTED"),
+            ("radical_domain",("17-3*x","x<17/3"),"REJECTED"),
+        ]
+        for op,args,status in checks:
+            self.assertEqual(status,verify_isolated(op,*args).status)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"diversity.sqlite";s=Store(path)
+            for f in ("F08","F09"):
+                for _ in range(5):self.assertTrue(respond(s,"u",s.start("u",f))["accepted"])
+            for f in ("F10","F11","F12"):
+                for _ in range(4):self.assertTrue(respond(s,"u",s.start("u",f))["accepted"])
+                prefix="m2-"+f.lower()+"-t-"
+                for suffix in ("1","2","recovery","1-reserve"):
+                    a=s.start("u",f);self.assertEqual(prefix+suffix,a["id"])
+                    bad=respond(s,"u",a,True)
+                    self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u",f)["stage"])
+                    self.assertEqual("IN_PROGRESS",s.progress("u",f)["status"])
+                s=Store(path);a=s.start("u",f)
+                self.assertEqual(prefix+"2-reserve",a["id"])
+                self.assertEqual(a,s.start("u",f))
+                self.assertFalse({"expected","expected_lcd","oracle_args","correct_reason"}&set(a))
+                good=respond(s,"u",a)
+                self.assertTrue(good["accepted"]);self.assertTrue(good["eligible_evidence"])
+                self.assertEqual("MASTERED",s.progress("u",f)["mastery"])
+                self.assertEqual("COMPLETE",s.progress("u",f)["status"])
+                self.assertEqual("LOCKED",s.progress("other",f)["status"])
+                print("MM110_P154_DIVERSE_RECOVERY "+f,flush=True)
     def test_diagnostic_separation_resume_and_exhaustion(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"m2.sqlite";s=Store(path)

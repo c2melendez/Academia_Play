@@ -6491,6 +6491,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m2-f10-t-1-reserve"
+        },
+        {
+          "variant_id": "m2-f10-t-2-reserve-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f10-t-2-reserve"
         }
       ],
       "mode_item_ids": {
@@ -6508,7 +6515,8 @@
           "m2-f10-t-recovery",
           "m2-f10-c1-1-reserve",
           "m2-f10-c2-1-reserve",
-          "m2-f10-t-1-reserve"
+          "m2-f10-t-1-reserve",
+          "m2-f10-t-2-reserve"
         ],
         "practice_tutor": [
           "m2-f10-a",
@@ -6679,6 +6687,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m2-f11-t-1-reserve"
+        },
+        {
+          "variant_id": "m2-f11-t-2-reserve-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f11-t-2-reserve"
         }
       ],
       "mode_item_ids": {
@@ -6696,7 +6711,8 @@
           "m2-f11-t-recovery",
           "m2-f11-c1-1-reserve",
           "m2-f11-c2-1-reserve",
-          "m2-f11-t-1-reserve"
+          "m2-f11-t-1-reserve",
+          "m2-f11-t-2-reserve"
         ],
         "practice_tutor": [
           "m2-f11-a",
@@ -6910,6 +6926,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m2-f12-t-1-reserve"
+        },
+        {
+          "variant_id": "m2-f12-t-2-reserve-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f12-t-2-reserve"
         }
       ],
       "mode_item_ids": {
@@ -6931,7 +6954,8 @@
           "m2-f12-c1-2-reserve",
           "m2-f12-c2-1-reserve",
           "m2-f12-c2-3-reserve",
-          "m2-f12-t-1-reserve"
+          "m2-f12-t-1-reserve",
+          "m2-f12-t-2-reserve"
         ],
         "practice_tutor": [
           "m2-f12-a",

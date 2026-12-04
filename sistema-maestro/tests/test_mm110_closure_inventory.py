@@ -81,7 +81,7 @@ class ClosureInventoryTests(unittest.TestCase):
     def test_reviewer_navigation_packet_all_families(self):
         r=review_packet(*review_inputs())
         self.assertEqual(67,r["registered_families"])
-        self.assertEqual(1339,r["registered_variants"])
+        self.assertEqual(1342,r["registered_variants"])
         self.assertEqual(274,r["diagnostic_items"])
         self.assertEqual(137,r["diagnostic_components"])
         self.assertEqual(255,r["support_links"])
@@ -106,11 +106,11 @@ class ClosureInventoryTests(unittest.TestCase):
         r=native_active_review_packet()
         self.assertEqual("RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS",r["authority"])
         c=r["runtime_counts"]
-        self.assertEqual((67,1339,1254,85,232,237),
+        self.assertEqual((67,1342,1257,85,232,240),
                          tuple(c[k] for k in ("families","registered","active","retired","active_exam","autonomous_candidates")))
         self.assertEqual(0,c.get("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES",0))
         self.assertEqual(67,sum(m["families"] for m in r["module_runtime_counts"].values()))
-        self.assertEqual(1254,sum(m["active"] for m in r["module_runtime_counts"].values()))
+        self.assertEqual(1257,sum(m["active"] for m in r["module_runtime_counts"].values()))
         self.assertEqual(18,r["transfer_counts"]["channels"]["GUIDED_ASSISTED"])
         self.assertTrue(all(f["acceptance"]=="UNKNOWN" and f["gate_authority"]=="NONE" for f in r["families"]))
         for f in r["families"]:
@@ -126,6 +126,9 @@ class ClosureInventoryTests(unittest.TestCase):
             self.assertGreaterEqual(len(by_family[family]["autonomous_operation_tags"]),2)
             self.assertNotIn("SINGLE_OR_NO_OPERATION_TAG",by_family[family]["review_signals"])
         self.assertIn("m9-f66-t-6",by_family["F66"]["autonomous_candidate_ids"])
+        for family in ("F10","F11","F12"):
+            self.assertEqual(5,len(by_family[family]["autonomous_candidate_ids"]))
+        self.assertEqual({"radical_value","radical_domain"},set(by_family["F12"]["autonomous_operation_tags"]))
         f56=next(f for f in r["families"] if f["family"]=="F56")
         self.assertEqual({"m8-f56-t-3","m8-f56-t-4","m8-f56-t-5"},set(f56["autonomous_candidate_ids"]))
         self.assertEqual({"m8-f56-t-1","m8-f56-t-2"},set(f56["retired_items_by_role"]["TRANSFER"]))
