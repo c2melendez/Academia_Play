@@ -133,8 +133,69 @@ def summarize(data):
     return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE", "members":reports,"pairs":pairs,
             "decision":"MEASURE" if not reports else "REVIEW_SIGNALS"}
 
+
+# SAC is a stateless recommendation on reviewed inputs, not an adjudicator or dispatcher.
+def sac_action(case):
+    require(isinstance(case, dict), "invalid SAC case")
+    require(case.get("source_kind") == "REVIEWED_CAUSAL_PROJECTION", "unreviewed SAC projection")
+    require(isinstance(case.get("scope"), str) and case["scope"].strip(), "missing scope")
+    def flag(k):
+        require(type(case.get(k)) is bool, "missing boolean " + k)
+        return case[k]
+    material = flag("material_insufficiency")
+    independent = flag("independent_work")
+    auth = flag("authorized")
+    cause = case.get("cause_state")
+    states = {"UNKNOWN","NEW","DETECTADA","ABIERTA","CORREGIDA_CANDIDATA","INTEGRADA",
+              "VERIFICADA_EN_ALCANCE","MITIGADA","SUPERADA","RECURRENTE"}
+    require(cause in states, "invalid cause state")
+    def result(action):
+        return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+                "scope":case["scope"],"action":action,"continue_independent":independent}
+    if not material:
+        return result("CONTINUE")
+    if not flag("reviewed_cause_evidence"):
+        return result("INVESTIGATE")
+    if cause == "SUPERADA":
+        return result("REOPEN_AND_INVESTIGATE")
+    if not auth:
+        return result("ESCALATE_RESERVED_DECISION")
+    if flag("active_equivalent_intervention"):
+        return result("RECOVER_EXISTING")
+    if cause == "CORREGIDA_CANDIDATA":
+        return result("VERIFY_CANDIDATE")
+    if cause == "INTEGRADA":
+        return result("VERIFY_CONSUMPTION")
+    if cause == "UNKNOWN":
+        return result("INVESTIGATE")
+    outcome=case.get("outcome")
+    require(outcome in {"NOT_EXECUTED","PENDING","REGRESSION","INSUFFICIENT","FAVORABLE"}, "invalid outcome")
+    if outcome == "REGRESSION":
+        return result("REVERT_AND_DIAGNOSE")
+    if outcome == "PENDING":
+        return result("VERIFY_OUTCOME")
+    if outcome == "FAVORABLE":
+        if not (flag("no_regression_verified") and flag("comparison_verified")):
+            return result("VERIFY_OUTCOME")
+        if not flag("feedback_consumed"):
+            return result("APPLY_FEEDBACK")
+        return result("CONTINUE")
+    if flag("alternatives_exhausted"):
+        # An assertion of exhaustion is insufficient: a reviewed residual,
+        # alternatives and actual attempt receipts must be available.
+        refs=case.get("attempt_refs",[])
+        require(isinstance(refs,list) and all(isinstance(x,str) and x.strip() for x in refs)
+                and len(set(refs))==len(refs), "invalid attempt references")
+        if (outcome=="INSUFFICIENT" and refs and flag("alternatives_reviewed")
+                and flag("residual_verified") and flag("owner_decision_identified")):
+            return result("ESCALATE_EXHAUSTED")
+        return result("INVESTIGATE_ALTERNATIVES")
+    return result("INTERVENE" if outcome=="NOT_EXECUTED" else "CHANGE_METHOD")
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observations",type=Path)
+    parser.add_argument("--sac",action="store_true",help="reviewed causal projection, diagnostic only")
     args=parser.parse_args()
-    print(json.dumps(summarize(json.loads(args.observations.read_text(encoding="utf-8"))),indent=2))
+    data=json.loads(args.observations.read_text(encoding="utf-8"))
+    print(json.dumps(sac_action(data) if args.sac else summarize(data),indent=2))
