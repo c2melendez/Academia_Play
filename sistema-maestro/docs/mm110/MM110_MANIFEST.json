@@ -15033,7 +15033,7 @@
       ],
       "hint_policy_id": "m8-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m8-f52-t-1-variant",
+      "transfer_variant_id": "m8-f52-t-3-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
       "evidence_rationale": "M8 r1 aprobado; inventario inicial no certifica dominio.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -15103,6 +15103,13 @@
           "item_id": "m8-f52-c2-4"
         },
         {
+          "variant_id": "m8-f52-t-3-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m8-f52-t-3"
+        },
+        {
           "variant_id": "m8-f52-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -15149,6 +15156,7 @@
           "m8-f52-c2-2",
           "m8-f52-c2-3",
           "m8-f52-c2-4",
+          "m8-f52-t-3",
           "m8-f52-t-1",
           "m8-f52-t-2"
         ],
@@ -15210,7 +15218,7 @@
       ],
       "hint_policy_id": "m8-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m8-f53-t-1-variant",
+      "transfer_variant_id": "m8-f53-t-3-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
       "evidence_rationale": "M8 r1 aprobado; inventario inicial no certifica dominio.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -15273,6 +15281,13 @@
           "item_id": "m8-f53-c2-4"
         },
         {
+          "variant_id": "m8-f53-t-3-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m8-f53-t-3"
+        },
+        {
           "variant_id": "m8-f53-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -15318,6 +15333,7 @@
           "m8-f53-c2-2",
           "m8-f53-c2-3",
           "m8-f53-c2-4",
+          "m8-f53-t-3",
           "m8-f53-t-1",
           "m8-f53-t-2"
         ],
@@ -15381,7 +15397,7 @@
       ],
       "hint_policy_id": "m8-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m8-f54-t-1-variant",
+      "transfer_variant_id": "m8-f54-t-3-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
       "evidence_rationale": "M8 r1 aprobado; inventario inicial no certifica dominio.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -15472,6 +15488,13 @@
           "item_id": "m8-f54-c2-8"
         },
         {
+          "variant_id": "m8-f54-t-3-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m8-f54-t-3"
+        },
+        {
           "variant_id": "m8-f54-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -15521,6 +15544,7 @@
           "m8-f54-c2-6",
           "m8-f54-c2-7",
           "m8-f54-c2-8",
+          "m8-f54-t-3",
           "m8-f54-t-1",
           "m8-f54-t-2"
         ],
@@ -15585,7 +15609,7 @@
       ],
       "hint_policy_id": "m8-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m8-f55-t-1-variant",
+      "transfer_variant_id": "m8-f55-t-3-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
       "evidence_rationale": "M8 r1 aprobado; inventario inicial no certifica dominio.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -15662,6 +15686,13 @@
           "item_id": "m8-f55-c2-6"
         },
         {
+          "variant_id": "m8-f55-t-3-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m8-f55-t-3"
+        },
+        {
           "variant_id": "m8-f55-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -15730,6 +15761,7 @@
           "m8-f55-c2-4",
           "m8-f55-c2-5",
           "m8-f55-c2-6",
+          "m8-f55-t-3",
           "m8-f55-t-1",
           "m8-f55-t-2",
           "m8-f55-c2-7",
@@ -15795,7 +15827,7 @@
       ],
       "hint_policy_id": "m8-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m8-f56-t-3-variant",
+      "transfer_variant_id": "m8-f56-t-5-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
       "evidence_rationale": "M8 r1 aprobado; inventario inicial no certifica dominio.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -15865,6 +15897,13 @@
           "item_id": "m8-f56-t-1"
         },
         {
+          "variant_id": "m8-f56-t-5-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m8-f56-t-5"
+        },
+        {
           "variant_id": "m8-f56-t-3-variant",
           "family": "transfer",
           "representation": "GRAPHICAL",
@@ -15932,6 +15971,7 @@
           "m8-f56-c2-3",
           "m8-f56-c2-4",
           "m8-f56-t-1",
+          "m8-f56-t-5",
           "m8-f56-t-3",
           "m8-f56-t-2",
           "m8-f56-t-4",
@@ -15999,7 +16039,7 @@
       ],
       "hint_policy_id": "m8-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m8-f57-t-1-variant",
+      "transfer_variant_id": "m8-f57-t-3-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
       "evidence_rationale": "M8 r1 aprobado; inventario inicial no certifica dominio.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -16069,6 +16109,13 @@
           "item_id": "m8-f57-c2-4"
         },
         {
+          "variant_id": "m8-f57-t-3-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m8-f57-t-3"
+        },
+        {
           "variant_id": "m8-f57-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -16115,6 +16162,7 @@
           "m8-f57-c2-2",
           "m8-f57-c2-3",
           "m8-f57-c2-4",
+          "m8-f57-t-3",
           "m8-f57-t-1",
           "m8-f57-t-2"
         ],
@@ -16180,7 +16228,7 @@
       ],
       "hint_policy_id": "m8-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m8-f58-t-1-variant",
+      "transfer_variant_id": "m8-f58-t-3-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
       "evidence_rationale": "M8 r1 aprobado; inventario inicial no certifica dominio.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -16285,6 +16333,13 @@
           "item_id": "m8-f58-c2-6"
         },
         {
+          "variant_id": "m8-f58-t-3-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m8-f58-t-3"
+        },
+        {
           "variant_id": "m8-f58-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -16336,6 +16391,7 @@
           "m8-f58-c2-9",
           "m8-f58-c2-5",
           "m8-f58-c2-6",
+          "m8-f58-t-3",
           "m8-f58-t-1",
           "m8-f58-t-2"
         ],
@@ -16402,7 +16458,7 @@
       ],
       "hint_policy_id": "m8-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m8-f59-t-1-variant",
+      "transfer_variant_id": "m8-f59-t-3-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
       "evidence_rationale": "M8 r1 aprobado; inventario inicial no certifica dominio.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -16479,6 +16535,13 @@
           "item_id": "m8-f59-c2-4"
         },
         {
+          "variant_id": "m8-f59-t-3-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m8-f59-t-3"
+        },
+        {
           "variant_id": "m8-f59-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -16526,6 +16589,7 @@
           "m8-f59-c2-3",
           "m8-f59-c2-5",
           "m8-f59-c2-4",
+          "m8-f59-t-3",
           "m8-f59-t-1",
           "m8-f59-t-2"
         ],

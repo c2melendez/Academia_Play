@@ -209,6 +209,12 @@ class M7Browser(unittest.TestCase):
                                 p,z,k=read_values(first)
                                 bad=store.submit(u,first["attempt_id"],wrong,k,p)
                                 self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                            if mod==8:
+                                first=store.start(u);self.assertEqual("m8-f56-t-5",first["id"])
+                                p,z,k=read_values(first)
+                                wrong="-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,closed,closed"
+                                bad=store.submit(u,first["attempt_id"],wrong,k,p)
+                                self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
                             a=store.start(u);self.assertEqual(ident,a["id"])
                             page.goto(base+"/m"+str(mod)+"-"+f.lower())
                             expect(page).to_have_url(base+"/m"+str(mod)+"-"+f.lower())
