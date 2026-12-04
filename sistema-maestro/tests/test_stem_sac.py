@@ -87,7 +87,7 @@ class SacTest(unittest.TestCase):
         self.assertEqual(summarize({"windows":w[:1]})["sac"][0]["action"],"MEASURE_AND_CONTINUE")
     def test_projection_is_bound_and_cannot_suppress_signal(self):
         w=self.pace_windows()
-        fields=("line","repository","scope","criterion","cohort_sha256","after_sha","end","evidence_ref")
+        fields=("line","repository","scope","criterion","cohort_sha256","before_sha","after_sha","start","end","evidence_ref")
         projection=case()
         projection.update({k:w[-1][k] for k in fields})
         projection["material_insufficiency"]=False
@@ -107,7 +107,23 @@ class SacTest(unittest.TestCase):
         lag=next(x for x in r["sac"] if x["repository"]==w["repository"])
         self.assertIn("BILATERAL_LAG",lag["signals"])
         self.assertEqual(lag["action"],"INVESTIGATE")
-        fields=("line","repository","scope","criterion","cohort_sha256","after_sha","end","evidence_ref")
+        fields=("line","repository","scope","criterion","cohort_sha256","before_sha","after_sha","start","end","evidence_ref")
         projection=case()
         projection.update({k:w[k] for k in fields})
         self.assertEqual(summarize({"windows":[w],"causal_projections":[projection]})["sac"][0]["action"],"INTERVENE")
+
+    def test_causal_projection_requires_full_window_and_checkout_identity(self):
+        w=self.pace_windows()[0]
+        fields=("line","repository","scope","criterion","cohort_sha256","before_sha","after_sha","start","end","evidence_ref")
+        projection=case()
+        projection.update({k:w[k] for k in fields})
+        self.assertEqual(summarize({"windows":[w],"causal_projections":[projection]})["sac"][0]["action"],"INTERVENE")
+        for changes in ({"start":"2026-10-31T23:00:00Z"},{"before_sha":"c"*40}):
+            with self.assertRaisesRegex(ValueError,"stale or unmatched"):
+                summarize({"windows":[dict(w,**changes)],"causal_projections":[projection]})
+        for field in ("start","before_sha"):
+            incomplete=dict(projection)
+            del incomplete[field]
+            with self.assertRaisesRegex(ValueError,"incomplete causal projection identity"):
+                summarize({"windows":[w],"causal_projections":[incomplete]})
+        self.assertEqual(summarize({"windows":[w]})["sac"][0]["action"],"MEASURE_AND_CONTINUE")

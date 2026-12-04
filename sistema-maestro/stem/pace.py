@@ -106,7 +106,7 @@ def summarize(data):
         if last["revoked"]>0:
             signals.append("REVOCATION")
         decision = "DIAGNOSE" if signals else "COMPLETE_COHORT" if last["coverage"]==1 else "MEASURE" if basis is None else "CONTINUE"
-        report = {k:last[k] for k in ("line","scope","repository","criterion","cohort_sha256","denominator","before_sha","after_sha","end","evidence_ref","added","revoked","net","coverage","wall_hours","rate_wall","rate_active")}
+        report = {k:last[k] for k in ("line","scope","repository","criterion","cohort_sha256","denominator","before_sha","after_sha","start","end","evidence_ref","added","revoked","net","coverage","wall_hours","rate_wall","rate_active")}
         report.update(baseline=basis, rate_basis=rate_key, signals=signals, decision=decision,
                       comparable_windows=len(comparable), history_boundary=history_boundary,
                       accepted_count=len(last["_after"]),
@@ -204,7 +204,7 @@ def sac_from_pace(reports, pairs, projections):
     A stale or missing causal projection cannot silence a measured signal.
     """
     require(isinstance(projections,list), "invalid causal projections")
-    fields=("line","repository","scope","criterion","cohort_sha256","after_sha","end","evidence_ref")
+    fields=("line","repository","scope","criterion","cohort_sha256","before_sha","after_sha","start","end","evidence_ref")
     def key(row):
         require(isinstance(row,dict) and all(isinstance(row.get(k),str) and row[k].strip() for k in fields),
                 "incomplete causal projection identity")
