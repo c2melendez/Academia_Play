@@ -952,7 +952,7 @@ class StudySelectorObservationTests(unittest.TestCase):
             lambda q,r,o,n,e:q["study_publication"].update(checkout="2"*40),
             lambda q,r,o,n,e:q["study_publication"]["held_ids"].append(q["study_publication"]["records"][0]["id"]),
             lambda q,r,o,n,e:q["study_publication"]["records"][0].update(content_hash="a"*64),
-            lambda q,r,o,n,e:q["study_publication"]["records"][0]["scope"].update(level="basico"),
+            lambda q,r,o,n,e:q["study_publication"]["records"][0]["scope"].update(level="intermedio"),
             lambda q,r,o,n,e:q["exclusive_publication"]["records"].append({"id":q["study_publication"]["records"][0]["id"]}),
             lambda q,r,o,n,e:r["publication"]["records"][0].update(fixture_only=True),
             lambda q,r,o,n,e:q["study_publication"].update(semantic_pass=300),
