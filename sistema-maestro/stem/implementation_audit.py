@@ -194,7 +194,7 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
                 integrated=comparison["merge_base_commit"]["sha"]==ref
             # Curricular relative files can legitimately diverge in ancestry;
             # content compatibility remains explicit, not a branch merge claim.
-            scoped=dest==MASTER and adm_v19_unaffected_master(member,canonical,linked_blob)
+            scoped=dest==MASTER and scoped_master_predecessor(member,canonical,linked_blob)
             result["links"][dest]={"revision":ref,"blob":linked_blob,"same_content_as_main":same,
                                    "revision_ancestor_of_main":integrated,
                                    "status":"COMPATIBLE_CONTENT" if same else
@@ -300,9 +300,22 @@ ADM_V19_ENTRIES={
 }
 ADM_V19_PLAY_RDG="50e3af9a3da8f87f3795ac3db7a950aa0840a8c1"
 
+# AP #120: reviewed exact SCI-only addition to MASTER.
+# Coordinator and SCI still require separate review.
+SCI_V13_REF="51fe2d77b6b5fe0d4a04530dddd40fa43c9ef34d"
+SCI_V13_MASTER="301b7d9a7d186be9aaf6ef02a06cc9f0cff1f5f4"
+
+def sci_v13_independent_scope(member,canonical):
+    return member in ("PLAY","SIM","UNI") and canonical.get(MASTER)==SCI_V13_MASTER
+
 def adm_v19_unaffected_master(member,canonical,linked_blob):
     return (member in ("LITE","PLUS","UNI") and
             canonical.get(MASTER)==ADM_V19_MASTER and linked_blob==SCI_SUCCESSOR_MASTER)
+
+def scoped_master_predecessor(member,canonical,linked_blob):
+    return (adm_v19_unaffected_master(member,canonical,linked_blob) or
+            (sci_v13_independent_scope(member,canonical) and
+             linked_blob==(SCI_SUCCESSOR_MASTER if member=="UNI" else ADM_V19_MASTER)))
 
 # PR #113, integrated and push-tested: a scoped diagnostic successor.
 # Historical evidence retains its original tool revision; this receipt only
@@ -422,7 +435,8 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
     try:
         scoped=CONTRACT_PATHS[member]
-        master_v19=canonical.get(MASTER)==ADM_V19_MASTER
+        sci_v13_scoped=sci_v13_independent_scope(member,canonical)
+        master_v19=canonical.get(MASTER)==ADM_V19_MASTER or sci_v13_scoped
         master_reviewed=canonical.get(MASTER)==SCI_SUCCESSOR_MASTER or master_v19
         sci=SCI_SUCCESSOR_REVIEWS.get(member) if master_reviewed else None
         adm_uni=ADM_UNI_SUCCESSOR_REVIEWS.get(member) if master_reviewed else None
@@ -448,6 +462,10 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
                                         "predecessor_blob":SCI_SUCCESSOR_MASTER,
                                         "current_blob":ADM_V19_MASTER,
                                         "integrated_revision":ADM_V19_REF}
+            if sci_v13_scoped:
+                result["master_scope"]={"authority":"EXACT_SCI_ONLY_DELTA_NO_PRODUCT_PASS",
+                    "predecessor_blob":ADM_V19_MASTER,"current_blob":SCI_V13_MASTER,
+                    "integrated_revision":SCI_V13_REF}
             result["reviewed_authority_blobs"]=successor["authority"]
         pace_successor=bool(successor and canonical.get(PACE)==PACE_SUCCESSOR_BLOB)
         if pace_successor:
@@ -464,7 +482,9 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             actual=canonical.get(k)
             valid=isinstance(actual,str) and bool(SHA.fullmatch(actual))
             status=("UNVERIFIED" if not valid else "UNCHANGED_REVIEWED_BLOB"
-                    if actual==reviewed[k] else "CHANGED_REVIEW_REQUIRED")
+                    if actual==reviewed[k] else "SCOPED_COMPATIBLE_SUCCESSOR"
+                    if k==MASTER and sci_v13_scoped and reviewed[k]==ADM_V19_MASTER
+                    else "CHANGED_REVIEW_REQUIRED")
             checks[k]={"reviewed_blob":reviewed[k],
                        "observed_blob":actual if valid else None,"status":status}
         result["dependency_checks"]=checks
@@ -474,6 +494,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         result["changed_dependencies"]=changed
         result["unverified_dependencies"]=unknown
         result["unchanged_dependencies"]=[k for k in scoped if checks[k]["status"]=="UNCHANGED_REVIEWED_BLOB"]
+        result["scope_compatible_dependencies"]=[k for k in scoped if checks[k]["status"]=="SCOPED_COMPATIBLE_SUCCESSOR"]
         need(not unknown,"canonical dependency unavailable; review compatibility")
         need(not changed,"canonical contract changed; review compatibility")
         need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
@@ -505,7 +526,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         need(set(policy["links"])==required_links,"incomplete mandatory pin inventory")
         for dest,row in policy["links"].items():
             scoped_predecessor=(dest==MASTER and
-                                adm_v19_unaffected_master(member,canonical,row.get("blob")) and
+                                scoped_master_predecessor(member,canonical,row.get("blob")) and
                                 row.get("status")=="SCOPED_COMPATIBLE_PREDECESSOR" and
                                 row.get("same_content_as_main") is False)
             need(row.get("same_content_as_main") is True or scoped_predecessor,"incompatible mandatory policy")
@@ -526,7 +547,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
                 expected=reviewed[dest]
                 _,actual=read_text(get,repo,sha,dest)
                 need(actual==tree.get(dest) and (actual==expected or
-                     (dest==MASTER and adm_v19_unaffected_master(member,canonical,actual))),
+                     (dest==MASTER and scoped_master_predecessor(member,canonical,actual))),
                      "local coordinator contract diverges")
                 extras[dest]={"blob":actual,"revision":sha}
         else:
