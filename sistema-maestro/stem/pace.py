@@ -131,7 +131,8 @@ def summarize(data):
                       "gap":gap,"decision":"PRIORITIZE_LAGGING" if gap>.2+1e-12 else "CONTINUE_PAIR",
                       "lagging":min(w,key=lambda x:x["coverage"])["repository"] if gap>.2+1e-12 else None})
     return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE", "members":reports,"pairs":pairs,
-            "decision":"MEASURE" if not reports else "REVIEW_SIGNALS"}
+            "decision":"MEASURE" if not reports else "REVIEW_SIGNALS",
+            "sac":sac_from_pace(reports,pairs,data.get("causal_projections",[]))}
 
 
 # SAC is a stateless recommendation on reviewed inputs, not an adjudicator or dispatcher.
@@ -154,12 +155,14 @@ def sac_action(case):
                 "scope":case["scope"],"action":action,"continue_independent":independent}
     if not material:
         return result("CONTINUE")
-    if not flag("reviewed_cause_evidence"):
+    def ref(k):
+        return isinstance(case.get(k),str) and bool(case[k].strip())
+    if not flag("reviewed_cause_evidence") or not ref("cause_evidence_ref"):
         return result("INVESTIGATE")
     if cause == "SUPERADA":
         return result("REOPEN_AND_INVESTIGATE")
     if not auth:
-        return result("ESCALATE_RESERVED_DECISION")
+        return result("ESCALATE_RESERVED_DECISION" if ref("owner_decision_ref") else "REVIEW_AUTHORITY")
     if flag("active_equivalent_intervention"):
         return result("RECOVER_EXISTING")
     if cause == "CORREGIDA_CANDIDATA":
@@ -175,9 +178,10 @@ def sac_action(case):
     if outcome == "PENDING":
         return result("VERIFY_OUTCOME")
     if outcome == "FAVORABLE":
-        if not (flag("no_regression_verified") and flag("comparison_verified")):
+        if not (flag("no_regression_verified") and flag("comparison_verified")
+                and ref("comparison_ref") and ref("regression_ref")):
             return result("VERIFY_OUTCOME")
-        if not flag("feedback_consumed"):
+        if not flag("feedback_consumed") or not ref("feedback_ref"):
             return result("APPLY_FEEDBACK")
         return result("CONTINUE")
     if flag("alternatives_exhausted"):
@@ -187,10 +191,57 @@ def sac_action(case):
         require(isinstance(refs,list) and all(isinstance(x,str) and x.strip() for x in refs)
                 and len(set(refs))==len(refs), "invalid attempt references")
         if (outcome=="INSUFFICIENT" and refs and flag("alternatives_reviewed")
-                and flag("residual_verified") and flag("owner_decision_identified")):
+                and flag("residual_verified") and flag("owner_decision_identified")
+                and ref("alternatives_ref") and ref("residual_ref") and ref("owner_decision_ref")):
             return result("ESCALATE_EXHAUSTED")
         return result("INVESTIGATE_ALTERNATIVES")
     return result("INTERVENE" if outcome=="NOT_EXECUTED" else "CHANGE_METHOD")
+
+
+def sac_from_pace(reports, pairs, projections):
+    """Bind advisory causal decisions to exact latest observed scope.
+    Never authenticate an asserted reference or authorize a dispatch.
+    A stale or missing causal projection cannot silence a measured signal.
+    """
+    require(isinstance(projections,list), "invalid causal projections")
+    fields=("line","repository","scope","criterion","cohort_sha256","after_sha","end","evidence_ref")
+    def key(row):
+        require(isinstance(row,dict) and all(isinstance(row.get(k),str) and row[k].strip() for k in fields),
+                "incomplete causal projection identity")
+        return tuple(row[k] for k in fields)
+    index={}
+    for projection in projections:
+        identity=key(projection)
+        require(identity not in index,"duplicate causal projection")
+        index[identity]=projection
+    rows=[]
+    identities={key(report) for report in reports}
+    require(set(index)<=identities,"stale or unmatched causal projection")
+    for report in reports:
+        identity=key(report)
+        case=index.get(identity)
+        signals=list(report["signals"])
+        if any(p.get("decision")=="PRIORITIZE_LAGGING" and p.get("lagging")==report["repository"]
+               and (p["line"],p["scope"],p["criterion"])==(report["line"],report["scope"],report["criterion"])
+               for p in pairs):
+            signals.append("BILATERAL_LAG")
+        if case is None:
+            action="INVESTIGATE" if signals else ("MEASURE_AND_CONTINUE" if report["decision"]=="MEASURE" else "CONTINUE")
+            independent=None  # eligibility must be recovered from native state
+        else:
+            # A projection may expose an operational shortfall before the
+            # statistical threshold; it may not suppress observed signals.
+            require(type(case.get("material_insufficiency")) is bool,"missing boolean material_insufficiency")
+            projected={**case,"material_insufficiency":bool(signals) or case["material_insufficiency"]}
+            decision=sac_action(projected)
+            action=decision["action"]
+            independent=decision["continue_independent"]
+            if signals and action=="CONTINUE":
+                action="REOPEN_AND_INVESTIGATE"
+        rows.append({**dict(zip(fields,identity)),"signals":signals,"action":action,
+                     "continue_independent":independent,
+                     "authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"})
+    return rows
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
