@@ -20,6 +20,34 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M7Routes(unittest.TestCase):
+    def test_p1410_contextual_transfer_recovery(self):
+        cases=[
+            ("F44","m7-f44-t-5","m7-f44-t-3","3,2,16"),
+            ("F45","m7-f45-t-3","m7-f45-t-1","++|1"),
+            ("F46","m7-f46-t-3","m7-f46-t-1","0,3/2"),
+            ("F47","m7-f47-t-6","m7-f47-t-4","2,-3,2,5,1"),
+            ("F48","m7-f48-t-3","m7-f48-t-1","7,1|-2|-5|-35/4"),
+            ("F49","m7-f49-t-3","m7-f49-t-1","3*x-13|-3:+-"),
+            ("F50","m7-f50-t-6","m7-f50-t-4","2,-4,3,2"),
+            ("F51","m7-f51-t-3","m7-f51-t-1","12,12"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"context.sqlite"
+            for f,ident,fallback,wrong in cases:
+                with self.subTest(family=f):
+                    s=Store(db,f)
+                    for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                    a=s.start("u");self.assertEqual(ident,a["id"])
+                    self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
+                    p,z,k=values(a)
+                    bad=s.submit("u",a["attempt_id"],wrong,k,p)
+                    self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
+                    s=Store(db,f);a=s.start("u");self.assertEqual(fallback,a["id"])
+                    good=answer(s,"u",a);self.assertTrue(good["accepted"]);self.assertTrue(good["eligible_evidence"])
+                    self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                    self.assertEqual("COMPLETE",s.progress("u")["status"])
+                    self.assertEqual("A",s.progress("other")["stage"])
     def test_retired_exam_keeps_history_but_never_issues(self):
         old,new="m7-f45-e-3","m7-f45-e-4"
         from mm110_m7_assess import assess

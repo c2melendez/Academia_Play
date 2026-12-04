@@ -8,6 +8,65 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m7_route import values
 class M7Browser(unittest.TestCase):
+    def test_p1410_contextual_transfer_mobile(self):
+        from test_mm110_m7_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M7","mm110-local-course-access-r1"))
+                    cases=[
+                        ("F44","m7-f44-t-5","quad",{"a":"-3","h":"2","k":"16"}),
+                        ("F45","m7-f45-t-3","",{}),
+                        ("F46","m7-f46-t-3","",{}),
+                        ("F47","m7-f47-t-6","polycurve",{"a":"-2","r":"-3","m":"2","s":"5","n":"1"}),
+                        ("F48","m7-f48-t-3","",{}),
+                        ("F49","m7-f49-t-3","",{}),
+                        ("F50","m7-f50-t-6","polycurve",{"a":"-2","z":"-4","p":"3","h":"2"}),
+                        ("F51","m7-f51-t-3","",{}),
+                    ]
+                    for f,ident,prefix,params in cases:
+                        self.assertIsNone(server.course.m7_active(u),f)
+                        store=server.course.m7_stores[f]
+                        for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        page.goto(base+"/m7-"+f.lower());expect(page).to_have_url(base+"/m7-"+f.lower())
+                        page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        expect(page.locator("#lab")).to_be_hidden()
+                        expect(page.locator("#assessment-graph")).to_be_hidden()
+                        a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",f.lower())
+                        self.assertEqual(ident,a["id"])
+                        self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
+                        expect(page.locator("#expression")).to_have_text(a["expression"])
+                        p,z,k=values(a)
+                        if prefix:
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            expect(page.locator("#"+prefix+"-apply")).to_be_disabled()
+                            for key,val in params.items():page.locator("#"+prefix+"-"+key).fill(val)
+                            expect(page.locator("#"+prefix+"-apply")).to_be_enabled()
+                            page.locator("#"+prefix+"-apply").click()
+                            expect(page.locator("#solution")).to_have_value(z)
+                        else:
+                            expect(page.locator("#learner-graph")).to_be_hidden()
+                            page.locator("#solution").fill(z)
+                        page.locator("#step").fill(p)
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        expect(page.locator("#feedback")).to_be_focused()
+                        self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                        self.assertEqual("COMPLETE",store.progress(u)["status"])
+                        page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
+                        print("MM110_M7_CONTEXTUAL_TRANSFER "+f,flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_autonomous_quadratic_mobile(self):
         from test_mm110_m7_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
@@ -142,8 +201,17 @@ class M7Browser(unittest.TestCase):
                         with self.subTest(family=f):
                             stores,answer,read_values=modules[mod];store=stores[f]
                             for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                            if mod==7:
+                                # Preserve the original mandatory-graph proof as a recovery path.
+                                first=store.start(u)
+                                contextual={"F44":("m7-f44-t-5","3,2,16"),"F47":("m7-f47-t-6","2,-3,2,5,1"),"F50":("m7-f50-t-6","2,-4,3,2")}
+                                expected_id,wrong=contextual[f];self.assertEqual(expected_id,first["id"])
+                                p,z,k=read_values(first)
+                                bad=store.submit(u,first["attempt_id"],wrong,k,p)
+                                self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
                             a=store.start(u);self.assertEqual(ident,a["id"])
                             page.goto(base+"/m"+str(mod)+"-"+f.lower())
+                            expect(page).to_have_url(base+"/m"+str(mod)+"-"+f.lower())
                             expect(page.locator("#stage")).to_have_text("route · T")
                             expect(page.locator("#lab")).to_be_hidden()
                             expect(page.locator("#learner-graph")).to_be_visible()

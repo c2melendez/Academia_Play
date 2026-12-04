@@ -42,6 +42,25 @@ CASES=[
 ("end","x^9","9,1","-+|8","INCONCLUSIVE"),
 ]
 class PolyGraphOracle(unittest.TestCase):
+    def test_p1410_contextual_transfer_independent_fixtures(self):
+        # Independently derived exact answers and two plausible mathematical errors per task.
+        cases=[
+            ("m7-f44-t-5","construct_quadratic","-3*x^2+12*x+4","R|(-inf,16]","-3,2,16","R|[16,inf)","3,2,16"),
+            ("m7-f45-t-3","end","(x^2+2)^3-x^6-6*x^4-15*x^2+1","2,-3","--|1","6,1","++|1"),
+            ("m7-f46-t-3","candidates","6*x^3-7*x^2-3*x","-3,-3/2,-1,-1/2,-1/3,-1/6,0,1/6,1/3,1/2,1,3/2,3","-1/3,0,3/2","-3,-3/2,-1,-1/2,-1/3,-1/6,1/6,1/3,1/2,1,3/2,3","0,3/2"),
+            ("m7-f47-t-6","construct_poly","-3,2,5,1,90","+-|(-inf,-3) union (-3,5)|(5,inf)","-2,-3,2,5,1","-+|(-inf,-3) union (-3,5)|(5,inf)","2,-3,2,5,1"),
+            ("m7-f48-t-3","rational_structure","x-7;x-7;x+5|x-7;x+2;x+2","(-inf,-2) union (-2,7) union (7,inf)","7,0|-2|-5|-35/4","(-inf,-2) union (-2,inf)","7,1|-2|-5|-35/4"),
+            ("m7-f49-t-3","asymptote","3*x^2-4*x+11|x+3","3*x-13|50","3*x-13|-3:-+","3*x-13|49","3*x-13|-3:+-"),
+            ("m7-f50-t-6","construct_rational","-2,-4,3,2","(-inf,2) union (2,3) union (3,inf)|12|+-|(-4,2) union (2,3)|(-inf,-4) union (3,inf)","-2,-4,3,2","(-inf,2) union (2,3) union (3,inf)|0|+-|(-4,2) union (2,3)|(-inf,-4) union (3,inf)","2,-4,3,2"),
+            ("m7-f51-t-3","cost","84|5|4,6,12,21|piezas|L/pieza","(84+5*x)/x|4,6,12,21|piezas|L/pieza","21,9","(84+5*x)/x|4,6,12|piezas|L/pieza","12,12"),
+        ]
+        for ident,op,stim,p,z,wrong_p,wrong_z in cases:
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual((op,stim,[p,z]),(item["operation"],item["stimulus"],item["expected"]))
+                for step,solution,status in ((p,z,"VERIFIED"),(wrong_p,z,"REJECTED"),(p,wrong_z,"REJECTED")):
+                    self.assertEqual(status,verify(op,stim,step,solution).status)
+                    self.assertEqual(status,verify_isolated("polygraph",op,stim,step,solution).status)
     def test_independent_boundaries(self):
         for op,stim,p,z,wanted in CASES:
             with self.subTest(op=op,stim=stim,p=p,z=z):
@@ -90,7 +109,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(125,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(133,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:

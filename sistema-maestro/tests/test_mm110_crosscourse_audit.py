@@ -250,14 +250,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1308,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1223,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(1316,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1231,sum(x.get("active",0) for x in rows.values()))
         self.assertEqual(85,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1223,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1231,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
-        self.assertEqual(1223,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1231,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -1038,6 +1038,11 @@ class ExactStimulusAudit(unittest.TestCase):
                     if k in exposed for i in rows if i["stage"] in ("C1","C2","T","E")]
         cross_role=[sorted({i["id"] for i in rows}) for rows in active.values()
                     if any(i["stage"]=="E" for i in rows) and any(i["stage"]!="E" for i in rows)]
+        contextual=["m7-f44-t-5","m7-f45-t-3","m7-f46-t-3","m7-f47-t-6","m7-f48-t-3","m7-f49-t-3","m7-f50-t-6","m7-f51-t-3"]
+        for ident in contextual:
+            kk=keys(ALL_INDEX[ident]);self.assertTrue(kk,ident)
+            self.assertFalse(set(kk)&set(exposed),ident)
+            self.assertTrue(all({i["id"] for i in active[k]}=={ident} for k in kk),ident)
         print("MM110_M7_INPUT_REVIEW",json.dumps({"active_count":sum(not i.get("retired_from_new_attempts") for p in M7.values() for i in p),
             "uncovered":uncovered,"guided_or_assisted_candidates":candidates,"cross_role_candidates":cross_role,
             "replacements":pairs,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
@@ -1116,6 +1121,12 @@ class ExactStimulusAudit(unittest.TestCase):
                     return s.submit("u",a["attempt_id"],correct if z is None else z,reason,p)
                 for _ in range(4):self.assertTrue(submit(s.start("u"))["accepted"])
                 self.assertEqual("T",s.progress("u")["stage"])
+                if mod==7:
+                    contextual={"F44":("m7-f44-t-5","3,2,16"),"F47":("m7-f47-t-6","2,-3,2,5,1"),"F50":("m7-f50-t-6","2,-4,3,2")}
+                    ident,wrong_context=contextual[f]
+                    a=s.start("u");self.assertEqual(ident,a["id"])
+                    bad=submit(a,wrong_context);self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
                 old,new,op,wrong=pairs[0]
                 a=s.start("u");self.assertEqual(new,a["id"]);self.assertEqual(op,a["operation"])
                 self.assertFalse({"expected","feedback","stimulus","correct_reason"}&set(a))
@@ -1132,7 +1143,7 @@ class ExactStimulusAudit(unittest.TestCase):
                     self.assertIn(old,s.index);self.assertNotIn(old,active);self.assertIn(new,active)
                     i=s.index[old];p,z=i["expected"]
                     self.assertTrue(assess(old,z,i["correct_reason"],p)["accepted"])
-                self.assertEqual(2,sum(i["stage"]=="T" for i in s.bank))
+                self.assertEqual(3 if mod==7 else 2,sum(i["stage"]=="T" for i in s.bank))
         print("MM110_P08_FULL_CURVE_TRANSFER",json.dumps({"families":len(by_family),"replacements":len(specs),"authority":"TECHNICAL_CANDIDATE_NO_ACADEMIC_PASS"}),flush=True)
 
     def test_p07_m8_m9_cross_family_model_and_argument_independence(self):
@@ -1717,8 +1728,8 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(246,r["registered_transfer"])
-        self.assertEqual(224,r["active_transfer"])
+        self.assertEqual(254,r["registered_transfer"])
+        self.assertEqual(232,r["active_transfer"])
         self.assertEqual(22,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(36,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
@@ -1836,7 +1847,7 @@ class RecentFormativeExposureAudit(unittest.TestCase):
                     matched=monic(i["stimulus"].split("|")[0]) in exposed46
                 counts[f]+=1
                 if matched:collisions.append(i["id"])
-        self.assertEqual({"F28":5,"F43":6,"F46":5},dict(counts))
+        self.assertEqual({"F28":5,"F43":6,"F46":6},dict(counts))
         self.assertEqual(["m4-f28-e-2"],other)
         self.assertFalse(collisions,collisions)
         print("STEM_UNI_P13_EXPOSURE "+json.dumps({"formative_cases":12,"compared":counts,
