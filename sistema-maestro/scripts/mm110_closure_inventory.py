@@ -264,6 +264,73 @@ def review_inputs():
         return json.loads((ROOT/"docs/mm110"/("MM110_"+name+".json")).read_text(encoding="utf8"))
     return inputs()+[read(n) for n in ("DIRECT_PROBES","PREREQUISITE_SUPPORT","GUIDED_BRIDGES")]
 
+def active_review_packet(manifest,trace,scope,lab,depths,probes,support,guides,runtime,m0_transfer,m1_reserved):
+    """Join reviewer navigation to actual runtime availability and transfer channels.
+
+    The two diversity counters are triage proxies, not a cognitive rubric or
+    a rule requiring multiple representations for every mathematical objective.
+    No answer, learner data, or gate decision is emitted.
+    """
+    from mm110_transfer_inventory import transfer_inventory
+    packet=review_packet(manifest,trace,scope,lab,depths,probes,support,guides)
+    runtime=list(runtime)
+    transfer=transfer_inventory(manifest,runtime,m0_transfer,m1_reserved)
+    state={}
+    for module,items in runtime:
+        for i in items:
+            require(i["id"] not in state,"duplicate runtime item")
+            state[i["id"]]=not i.get("retired_from_new_attempts",False)
+    census=indexed(transfer["families"],"objective_id")
+    require(set(census)=={f["objective_id"] for f in packet["families"]},"transfer reviewer join mismatch")
+    require(not transfer["exact_collision_candidates"] and not transfer["unresolved_ids"],
+            "unresolved transfer screen; repair before review export")
+    counts=Counter()
+    by_module={}
+    for f in packet["families"]:
+        row=census[f["objective_id"]]
+        active={role:[i for i in ids if state[i]] for role,ids in f["registered_items_by_role"].items()}
+        retired={role:[i for i in ids if not state[i]] for role,ids in f["registered_items_by_role"].items()}
+        require(set(active["TRANSFER"])==set(row["active_ids"]),"active transfer reviewer mismatch")
+        require(len(retired["TRANSFER"])==row["retired"],"retired transfer reviewer mismatch")
+        candidates=row["autonomous_ids"]
+        require(set(candidates)<=set(active["TRANSFER"]),"nonactive autonomous candidate")
+        op_count=len(row["autonomous_operations"])
+        rep_count=len(row["autonomous_representations"])
+        signals=[]
+        if len(candidates)<3:signals.append("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES")
+        if op_count<2:signals.append("SINGLE_OR_NO_OPERATION_TAG")
+        if rep_count<2:signals.append("SINGLE_OR_NO_REPRESENTATION_TAG")
+        counts.update(signals)
+        counts["families"]+=1
+        counts["registered"]+=sum(len(v) for v in f["registered_items_by_role"].values())
+        counts["active"]+=sum(len(v) for v in active.values())
+        counts["retired"]+=sum(len(v) for v in retired.values())
+        counts["active_exam"]+=len(active.get("EXAM",[]))
+        counts["autonomous_candidates"]+=len(candidates)
+        mod=by_module.setdefault(f["module_id"],Counter())
+        mod.update({"families":1,"active":sum(len(v) for v in active.values()),
+                    "retired":sum(len(v) for v in retired.values()),"active_exam":len(active.get("EXAM",[])),
+                    "autonomous_candidates":len(candidates)})
+        mod.update(signals)
+        f.update(active_items_by_role=active,retired_items_by_role=retired,
+                 transfer_channels=row["active_channels"],autonomous_candidate_ids=candidates,
+                 autonomous_operation_tags=dict(row["autonomous_operations"]),
+                 autonomous_representation_tags=dict(row["autonomous_representations"]),
+                 review_signals=signals)
+    require(counts["registered"]==packet["registered_variants"]==len(state),"review census total mismatch")
+    require(counts["active"]+counts["retired"]==counts["registered"],"review census partition mismatch")
+    require(counts["autonomous_candidates"]==transfer["autonomous_candidates"],"review candidate count mismatch")
+    packet.update(authority="RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS",
+                  runtime_counts=dict(counts),module_runtime_counts={k:dict(v) for k,v in by_module.items()},
+                  transfer_counts={k:transfer[k] for k in ("registered_transfer","active_transfer","retired_transfer","channels","autonomous_candidates","families_with_autonomous_candidates")},
+                  limitations="Active/retired and channels are native runtime classifications. Autonomous candidates are not accepted competencies. Operation and representation tags are screening proxies, not proof of cognitive diversity. No source, manual, academic, empirical or gate promotion.")
+    return packet
+
+def native_active_review_packet():
+    from mm110_transfer_inventory import banks,RESERVED
+    from mm110_f01_session import ALL_TRANSFER
+    return active_review_packet(*review_inputs(),list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
+
 if __name__=="__main__":
     import argparse
     import subprocess
@@ -271,7 +338,7 @@ if __name__=="__main__":
     parser.add_argument("--review-packet",action="store_true",help="derive reviewer navigation references without keys or acceptance")
     args=parser.parse_args()
     if args.review_packet:
-        report=review_packet(*review_inputs())
+        report=native_active_review_packet()
         report["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     else:
         report=closure_inventory(*inputs())

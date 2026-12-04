@@ -101,6 +101,50 @@ class ClosureInventoryTests(unittest.TestCase):
         r["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
         print("STEM_UNI_REVIEW_NAVIGATION "+json.dumps({k:v for k,v in r.items() if k!="families"},ensure_ascii=False),flush=True)
 
+    def test_active_review_packet_partitions_real_runtime(self):
+        from mm110_closure_inventory import native_active_review_packet
+        r=native_active_review_packet()
+        self.assertEqual("RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS",r["authority"])
+        c=r["runtime_counts"]
+        self.assertEqual((67,1332,1247,85,232,230),
+                         tuple(c[k] for k in ("families","registered","active","retired","active_exam","autonomous_candidates")))
+        self.assertEqual(0,c.get("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES",0))
+        self.assertEqual(67,sum(m["families"] for m in r["module_runtime_counts"].values()))
+        self.assertEqual(1247,sum(m["active"] for m in r["module_runtime_counts"].values()))
+        self.assertEqual(18,r["transfer_counts"]["channels"]["GUIDED_ASSISTED"])
+        self.assertTrue(all(f["acceptance"]=="UNKNOWN" and f["gate_authority"]=="NONE" for f in r["families"]))
+        for f in r["families"]:
+            active=f["active_items_by_role"];retired=f["retired_items_by_role"]
+            for role,ids in f["registered_items_by_role"].items():
+                self.assertEqual(set(ids),set(active[role])|set(retired[role]))
+                self.assertFalse(set(active[role])&set(retired[role]))
+            self.assertEqual(set(active["TRANSFER"]),set(f["transfer_channels"]))
+            self.assertEqual(set(f["autonomous_candidate_ids"]),{i for i,c in f["transfer_channels"].items() if c.endswith("AUTONOMOUS_CANDIDATE")})
+        f56=next(f for f in r["families"] if f["family"]=="F56")
+        self.assertEqual({"m8-f56-t-3","m8-f56-t-4","m8-f56-t-5"},set(f56["autonomous_candidate_ids"]))
+        self.assertEqual({"m8-f56-t-1","m8-f56-t-2"},set(f56["retired_items_by_role"]["TRANSFER"]))
+        def keys(obj):
+            if isinstance(obj,dict):return set(obj).union(*(keys(v) for v in obj.values()))
+            if isinstance(obj,list):return set().union(*(keys(v) for v in obj))
+            return set()
+        self.assertFalse(keys(r)&{"expected","correct_reason","solution","answer","expr","args","feedback","stimulus"})
+        r["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        print("STEM_UNI_RUNTIME_REVIEW "+json.dumps({k:v for k,v in r.items() if k!="families"},ensure_ascii=False),flush=True)
+
+    def test_active_review_packet_rejects_runtime_drift(self):
+        from mm110_closure_inventory import active_review_packet
+        from mm110_transfer_inventory import banks,RESERVED
+        from mm110_f01_session import ALL_TRANSFER
+        runtime=list(banks())
+        for mutate in (
+            lambda d:d[9][1].pop(),
+            lambda d:d[9][1].append(deepcopy(d[9][1][0])),
+            lambda d:next(i for i in d[9][1] if i["id"]=="m9-f60-t-3").update(stage="E"),
+        ):
+            broken=deepcopy(runtime);mutate(broken)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
+                active_review_packet(*review_inputs(),broken,set(ALL_TRANSFER),{i["id"] for i in RESERVED})
+
     def test_reviewer_navigation_rejects_cross_family_drift(self):
         for mutate in (
             lambda d:d[5]["groups"][0].update(objective="mm110-f02"),
