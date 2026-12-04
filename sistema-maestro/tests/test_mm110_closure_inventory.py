@@ -81,7 +81,7 @@ class ClosureInventoryTests(unittest.TestCase):
     def test_reviewer_navigation_packet_all_families(self):
         r=review_packet(*review_inputs())
         self.assertEqual(67,r["registered_families"])
-        self.assertEqual(1324,r["registered_variants"])
+        self.assertEqual(1332,r["registered_variants"])
         self.assertEqual(274,r["diagnostic_items"])
         self.assertEqual(137,r["diagnostic_components"])
         self.assertEqual(255,r["support_links"])

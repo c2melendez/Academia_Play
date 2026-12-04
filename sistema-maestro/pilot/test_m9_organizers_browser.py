@@ -8,6 +8,65 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m9_route import values
 class M9Browser(unittest.TestCase):
+    def test_p1412_contextual_transfer_mobile(self):
+        from test_mm110_m9_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M9","mm110-local-course-access-r1"))
+                    cases=[
+                        ("F60","m9-f60-t-3",{}),
+                        ("F61","m9-f61-t-5",{"base":"1/3","scale":"12","k":"-9"}),
+                        ("F62","m9-f62-t-3",{}),
+                        ("F63","m9-f63-t-5",{"base":"4","scale":"-9","side":"-1","h":"6","k":"7"}),
+                        ("F64","m9-f64-t-3",{}),
+                        ("F65","m9-f65-t-3",{}),
+                        ("F66","m9-f66-t-5",{}),
+                        ("F67","m9-f67-t-3",{}),
+                    ]
+                    for f,ident,params in cases:
+                        self.assertIsNone(server.course.m9_active(u),f)
+                        store=server.course.m9_stores[f]
+                        for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        page.goto(base+"/m9-"+f.lower());expect(page).to_have_url(base+"/m9-"+f.lower())
+                        page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        expect(page.locator("#lab")).to_be_hidden()
+                        expect(page.locator("#assessment-graph")).to_be_hidden()
+                        a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",f.lower())
+                        self.assertEqual(ident,a["id"])
+                        self.assertFalse({"expected","stimulus","feedback","correct_reason","exp_log_spec"}&set(a))
+                        expect(page.locator("#expression")).to_have_text(a["expression"])
+                        p,z,k=values(a)
+                        if params:
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            expect(page.locator("#curve-apply")).to_be_disabled()
+                            for key,val in params.items():page.locator("#curve-"+key).fill(val)
+                            expect(page.locator("#curve-apply")).to_be_enabled()
+                            page.locator("#curve-apply").click()
+                            expect(page.locator("#solution")).to_have_value(z)
+                        else:
+                            expect(page.locator("#learner-graph")).to_be_hidden()
+                            page.locator("#solution").fill(z)
+                        page.locator("#step").fill(p)
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        expect(page.locator("#feedback")).to_be_focused()
+                        self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                        self.assertEqual("COMPLETE",store.progress(u)["status"])
+                        page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
+                        print("MM110_M9_CONTEXTUAL_TRANSFER "+f,flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_autonomous_exp_log_construction_mobile(self):
         from test_mm110_m9_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:

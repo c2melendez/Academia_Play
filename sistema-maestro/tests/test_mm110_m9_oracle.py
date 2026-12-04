@@ -49,6 +49,24 @@ CASES=[
 ("effective","1/5,2","11/10","21/100","VERIFIED"),
 ]
 class ExpLogOracle(unittest.TestCase):
+    def test_p1412_contextual_transfer_independent_fixtures(self):
+        cases=[
+            ("m9-f60-t-3","sequence","20,30,45,68","3/2|10","ninguna|fuera","3/2|15","geometrica|102"),
+            ("m9-f61-t-5","construct_exp","-9,3,-5","R|(-9,inf)","1/3,12,-9","R|[-9,inf)","3,12,-9"),
+            ("m9-f62-t-3","log_value","1/5|125","-3","-3","3","3"),
+            ("m9-f63-t-5","construct_log","4|6,-1,7,-2","(-inf,6)|R","4,-9,-1,6,7","(-inf,6]|R","4,9,-1,6,7"),
+            ("m9-f64-t-3","log_laws","3|1:30-x;-1:26-x","30-x|26-x","(-inf,26)","26-x|30-x","(-inf,26) union (30,inf)"),
+            ("m9-f65-t-3","exp_level","3|-7,-2,1,-189","27","-1","-27","1"),
+            ("m9-f66-t-5","log_eq","6|1|1:x-8;1:x-13","(13,inf)|x^2-21*x+98|7,14","14","R|x^2-21*x+98|7,14","7,14"),
+            ("m9-f67-t-3","compound","2400,3/50,4,1/2","203/200,2","123627/50","53/50,2","2544"),
+        ]
+        for ident,op,stim,p,z,wrong_p,wrong_z in cases:
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual((op,stim,[p,z]),(item["operation"],item["stimulus"],item["expected"]))
+                for step,solution,status in ((p,z,"VERIFIED"),(wrong_p,z,"REJECTED"),(p,wrong_z,"REJECTED")):
+                    self.assertEqual(status,verify(op,stim,step,solution).status)
+                    self.assertEqual(status,verify_isolated("exp_log",op,stim,step,solution).status)
     def test_independent_boundaries(self):
         for op,stim,p,z,wanted in CASES:
             with self.subTest(op=op,stim=stim,p=p,z=z):
@@ -68,7 +86,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(156,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(164,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:

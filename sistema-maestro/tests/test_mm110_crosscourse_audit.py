@@ -250,14 +250,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1324,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1239,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(1332,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1247,sum(x.get("active",0) for x in rows.values()))
         self.assertEqual(85,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1239,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1247,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
-        self.assertEqual(1239,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1247,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -1132,6 +1132,12 @@ class ExactStimulusAudit(unittest.TestCase):
                     bad=submit(a,"-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,closed,closed")
                     self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
                     self.assertEqual("T",s.progress("u")["stage"])
+                if mod==9:
+                    contextual={"F61":("m9-f61-t-5","3,12,-9"),"F63":("m9-f63-t-5","4,9,-1,6,7")}
+                    ident,wrong_context=contextual[f]
+                    a=s.start("u");self.assertEqual(ident,a["id"])
+                    bad=submit(a,wrong_context);self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
                 old,new,op,wrong=pairs[0]
                 a=s.start("u");self.assertEqual(new,a["id"]);self.assertEqual(op,a["operation"])
                 self.assertFalse({"expected","feedback","stimulus","correct_reason"}&set(a))
@@ -1148,7 +1154,7 @@ class ExactStimulusAudit(unittest.TestCase):
                     self.assertIn(old,s.index);self.assertNotIn(old,active);self.assertIn(new,active)
                     i=s.index[old];p,z=i["expected"]
                     self.assertTrue(assess(old,z,i["correct_reason"],p)["accepted"])
-                self.assertEqual(3 if mod in (7,8) else 2,sum(i["stage"]=="T" for i in s.bank))
+                self.assertEqual(3,sum(i["stage"]=="T" for i in s.bank))
         print("MM110_P08_FULL_CURVE_TRANSFER",json.dumps({"families":len(by_family),"replacements":len(specs),"authority":"TECHNICAL_CANDIDATE_NO_ACADEMIC_PASS"}),flush=True)
 
     def test_p07_m8_m9_cross_family_model_and_argument_independence(self):
@@ -1612,7 +1618,7 @@ class ExactStimulusAudit(unittest.TestCase):
                         active[(mod,k)].append(i)
                         if i["stage"] in ("A","B"):expose(mod,k,i["id"])
         self.assertFalse(uncovered,uncovered)
-        self.assertEqual({"M8":85,"M9":86},dict(compared))
+        self.assertEqual({"M8":85,"M9":91},dict(compared))
         old,new="m8-f59-c2-1","m8-f59-c2-6"
         self.assertEqual(keys(8,by_id[old]),keys(8,by_id["m8-f57-c2-3"]))
         nk=keys(8,by_id[new])[0]
@@ -1733,8 +1739,8 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(262,r["registered_transfer"])
-        self.assertEqual(240,r["active_transfer"])
+        self.assertEqual(270,r["registered_transfer"])
+        self.assertEqual(248,r["active_transfer"])
         self.assertEqual(22,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(36,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])

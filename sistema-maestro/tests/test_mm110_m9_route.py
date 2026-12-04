@@ -22,6 +22,34 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M9Routes(unittest.TestCase):
+    def test_p1412_contextual_transfer_recovery(self):
+        cases=[
+            ("F60","m9-f60-t-3","m9-f60-t-1","geometrica|102"),
+            ("F61","m9-f61-t-5","m9-f61-t-3","3,12,-9"),
+            ("F62","m9-f62-t-3","m9-f62-t-1","3"),
+            ("F63","m9-f63-t-5","m9-f63-t-3","4,9,-1,6,7"),
+            ("F64","m9-f64-t-3","m9-f64-t-1","(-inf,26) union (30,inf)"),
+            ("F65","m9-f65-t-3","m9-f65-t-1","1"),
+            ("F66","m9-f66-t-5","m9-f66-t-3","7,14"),
+            ("F67","m9-f67-t-3","m9-f67-t-1","2544"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"context.sqlite"
+            for f,ident,fallback,wrong in cases:
+                with self.subTest(family=f):
+                    s=Store(db,f)
+                    for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                    a=s.start("u");self.assertEqual(ident,a["id"])
+                    self.assertFalse({"expected","stimulus","feedback","correct_reason","exp_log_spec"}&set(a))
+                    p,z,k=values(a)
+                    bad=s.submit("u",a["attempt_id"],wrong,k,p)
+                    self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
+                    s=Store(db,f);a=s.start("u");self.assertEqual(fallback,a["id"])
+                    good=answer(s,"u",a);self.assertTrue(good["accepted"]);self.assertTrue(good["eligible_evidence"])
+                    self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                    self.assertEqual("COMPLETE",s.progress("u")["status"])
+                    self.assertEqual("A",s.progress("other")["stage"])
     def test_all_routes_coverage_and_balanced_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"local.sqlite"
