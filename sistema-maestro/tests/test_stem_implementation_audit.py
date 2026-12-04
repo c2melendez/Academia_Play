@@ -909,3 +909,46 @@ class SacNativeRoleQueueTests(unittest.TestCase):
             c=self.cell(d)
         self.assertLess(c["next_action"].index("/estudio"),c["next_action"].index("LEGACY_BILATERAL_OPERACIONES"))
         self.assertIn("diagnóstico histórico separado",c["next_action"])
+
+
+class CellCandidateRecoveryTests(unittest.TestCase):
+    def payload(self):
+        from implementation_audit import CELL_RECOVERY
+        rows=[]
+        for role,n in (("estudio",50),("simulacro",6)):
+            for level in ("basico","intermedio","avanzado"):
+                for j in range(n):
+                    i=f"{role}-{level}-{j}";h=hashlib.sha256(i.encode()).hexdigest()
+                    pending=len(rows)<26
+                    rows.append({"id":i,"role":role,"level":level,"hash":h,"content_hash":h,
+                        "decision":"REVIEW","new_pass":0,
+                        "witness_status":"PENDING_REVALIDATION" if pending else "PROPOSED_WITNESS_AGREES",
+                        "repair":{"content_hash":h,"predecessor_hash":"a"*64} if pending else None})
+        return {"authority":"REPAIRED_CELL_MOMENT2_SUBCHECK_NO_PASS","checkout":CELL_RECOVERY["checkout"],
+            "play_checkout":CELL_RECOVERY["play_checkout"],"revision":"CELL_R3_NATIVE_CANDIDATE",
+            "records":rows,"summary":{"study":150,"simulacro":18,"witness_agrees":142,"witness_pending":26,"new_pass":0}}
+    def test_reviewed_candidate_counts_and_no_promotion(self):
+        from implementation_audit import cell_recovery_projection
+        r=cell_recovery_projection(self.payload())
+        self.assertEqual(r["candidate_counts"],{"estudio":150,"simulacro":18})
+        self.assertEqual(r["review_only"],168)
+        self.assertEqual(r["pending_witness"],{"estudio":26})
+        self.assertFalse(r["admission_authorized"])
+    def test_rejects_changed_checkout_duplicate_or_promoted_candidate(self):
+        from implementation_audit import cell_recovery_projection
+        for mutation in (lambda d:d.update(checkout=A),lambda d:d["records"].append(d["records"][0]),
+                         lambda d:d["records"][0].update(decision="PASS_SEMANTIC"),
+                         lambda d:d["records"][0].update(role="simulacro"),
+                         lambda d:d["records"][0]["repair"].update(predecessor_hash=d["records"][0]["content_hash"])):
+            data=self.payload();mutation(data)
+            with self.assertRaises(ValueError):cell_recovery_projection(data)
+    def test_recovery_precedes_duplicate_proposal_only_in_affected_continuity(self):
+        obs={"candidate_recovery":{"status":"RECOVER_EXISTING","pr":131,
+            "next_action":"Reconciliar candidato existente; no generar otra propuesta equivalente."}}
+        for index in (6,8):
+            c=derive_cell("SIM",index,(),{"SIM":{}},None,obs,{},A)
+            self.assertIn("RECOVER_EXISTING NATURALES-01 PR #131",c["next_action"])
+            self.assertFalse(c["closure_authorized"])
+        self.assertNotIn("RECOVER_EXISTING",derive_cell("PLAY",8,(),{"PLAY":{}},None,obs,{},A)["next_action"])
+        obs["candidate_recovery"]["status"]="UNKNOWN"
+        self.assertNotIn("RECOVER_EXISTING",derive_cell("SIM",6,(),{"SIM":{}},None,obs,{},A)["next_action"])

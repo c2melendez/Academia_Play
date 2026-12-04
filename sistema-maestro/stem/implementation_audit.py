@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play
 from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history, observe_lite_current
-from adm_evidence import get_bytes, checked_projection, checked_native_role, ADM_TARGETS, SCOPE as ADM_SCOPE
+from adm_evidence import get_bytes, checked_projection, checked_native_role, ADM_TARGETS, SCOPE as ADM_SCOPE, read_archive, unique, HEX
 from pace import sac_from_pace, when
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
@@ -680,6 +680,118 @@ def adm_native_role_selection(sha,adm):
             "global_deficit_verified":False}
 
 
+# Reviewed scope-specific candidate recovery; a successor requires new review.
+# PR #129 is the historical proposal; #131 contains it, not a second cohort.
+CELL_RECOVERY={"pr":131,"predecessor_pr":129,
+    "head":"09206d02a0b22033e48e1c997a0758f053efa6e3",
+    "predecessor":"c15f6130afd1e34bdfc1f32042e1d905a2d05c12",
+    "branch":"adm/celula-m2-witness-visible-binding",
+    "base":"cbfb5b6f33d02cd75013c813a0aa48111ebdf85c",
+    "checkout":"287a5ece5ff9c344d8c4a20ffd3c6d842b0b42f5",
+    "play_checkout":"e6a618cc4880362b09589b3882ba45ff194e829d",
+    "run":47283719253,"job":144875224630,"artifact":15816646314,
+    "digest":"sha256:37c457dbbb654141044e0d1ff3a664073da8dc294b13c58e74780315f60dc70a",
+    "validation_run":47283719407,"repository_id":1459988341}
+
+
+def cell_recovery_projection(data,pin=CELL_RECOVERY):
+    need(data.get("authority")=="REPAIRED_CELL_MOMENT2_SUBCHECK_NO_PASS"
+         and data.get("checkout")==pin["checkout"] and data.get("play_checkout")==pin["play_checkout"]
+         and data.get("revision")=="CELL_R3_NATIVE_CANDIDATE","candidate artifact identity mismatch")
+    rows=unique(data["records"]);summary=data["summary"]
+    counts=Counter();pending=Counter()
+    for i,r in rows.items():
+        role=r["role"];level=r["level"]
+        need(role in ("estudio","simulacro") and level in ("basico","intermedio","avanzado")
+             and HEX.fullmatch(r["content_hash"]) and HEX.fullmatch(r["hash"])
+             and r.get("decision")=="REVIEW" and type(r.get("new_pass")) is int and r["new_pass"]==0
+             and r.get("witness_status") in ("PROPOSED_WITNESS_AGREES","PENDING_REVALIDATION"),
+             "candidate record authority mismatch")
+        counts[(role,level)]+=1
+        if r["witness_status"]=="PENDING_REVALIDATION":
+            need(isinstance(r.get("repair"),dict) and r["repair"].get("content_hash")==r["content_hash"]
+                 and HEX.fullmatch(r["repair"].get("predecessor_hash",""))
+                 and r["repair"]["predecessor_hash"]!=r["content_hash"],"candidate repair identity mismatch")
+            pending[role]+=1
+        else:
+            need(r.get("repair") is None,"candidate repair status mismatch")
+    need(len(rows)==168 and all(counts[(role,level)]==n for role,n in (("estudio",50),("simulacro",6))
+         for level in ("basico","intermedio","avanzado"))
+         and len({r["content_hash"] for r in rows.values()})==168
+         and sum(pending.values())==26 and summary.get("study")==150 and summary.get("simulacro")==18
+         and summary.get("witness_agrees")==142 and summary.get("witness_pending")==26
+         and type(summary.get("new_pass")) is int and summary["new_pass"]==0,
+         "candidate cohort totals mismatch")
+    return {"scope":"NATURALES-01","candidate_counts":{"estudio":150,"simulacro":18},
+            "pending_witness":dict(pending),"proposed_witness_agrees":142,
+            "review_only":168,"new_pass":0,"admission_authorized":False}
+
+
+def recover_cell_candidate(get,sim_head,fetch=get_bytes):
+    """Recover existing work from exact reviewed provider evidence, never merge/dispatch.
+    A stale checkout still requires recovery/review rather than new content.
+    """
+    pin=CELL_RECOVERY;repo=REPOS["SIM"]
+    unknown={"authority":"CANDIDATE_RECOVERY_ONLY_NO_PASS_NO_DISPATCH","status":"UNKNOWN",
+             "scope":"NATURALES-01","pr":pin["pr"],"admission_authorized":False}
+    try:
+        pr=get(repo,"pulls/"+str(pin["pr"]));old=get(repo,"pulls/"+str(pin["predecessor_pr"]))
+        need(pr.get("state")=="open" and pr["head"]["sha"]==pin["head"]
+             and pr["head"]["ref"]==pin["branch"] and pr["head"]["repo"]["full_name"]==repo
+             and pr["base"]["repo"]["full_name"]==repo and pr["base"]["ref"]=="main"
+             and old["head"]["sha"]==pin["predecessor"],"candidate changed; recover successor explicitly")
+        cmp=get(repo,"compare/"+pin["predecessor"]+"..."+pin["head"])
+        need(cmp["merge_base_commit"]["sha"]==pin["predecessor"] and cmp["behind_by"]==0,
+             "candidate lineage not verified")
+        # PR run head is not its effective checkout. Check merge parents.
+        commit=get(repo,"git/commits/"+pin["checkout"])
+        need(commit.get("sha")==pin["checkout"] and [p["sha"] for p in commit["parents"]]==[pin["base"],pin["head"]],
+             "candidate effective checkout mismatch")
+        run=get(repo,"actions/runs/"+str(pin["run"]))
+        need(run.get("id")==pin["run"] and run.get("head_sha")==pin["head"]
+             and run.get("head_branch")==pin["branch"] and run.get("workflow_id")==436621774
+             and run.get("path")==".github/workflows/r54-bilateral.yml"
+             and run.get("event")=="pull_request" and run.get("run_attempt")==1
+             and run.get("status")=="completed" and run.get("conclusion")=="success"
+             and run["repository"]["full_name"]==repo
+             and any(p.get("number")==pin["pr"] and p["head"]["sha"]==pin["head"] for p in run["pull_requests"]),
+             "candidate producer run mismatch")
+        jobs=get(repo,"actions/runs/"+str(pin["run"])+"/attempts/1/jobs?per_page=100")
+        need(jobs["total_count"]==len(jobs["jobs"]),"incomplete candidate job page")
+        selected=[j for j in jobs["jobs"] if j.get("id")==pin["job"] and j.get("name")=="compare"]
+        need(len(selected)==1 and selected[0]["conclusion"]=="success","candidate producer job mismatch")
+        for name in ("Cell moment 2 R3 current pair comparison (candidate branch only)","Preserve Cell current pair evidence"):
+            steps=[s for s in selected[0]["steps"] if s["name"]==name]
+            need(len(steps)==1 and steps[0]["conclusion"]=="success","candidate producer step mismatch")
+        page=get(repo,"actions/runs/"+str(pin["run"])+"/artifacts?name=cell-repaired-moment2&per_page=100")
+        need(page["total_count"]==len(page["artifacts"])==1,"candidate artifact unavailable")
+        a=page["artifacts"][0];w=a["workflow_run"]
+        need(a.get("name")=="cell-repaired-moment2" and a.get("id")==pin["artifact"]
+             and a.get("expired") is False and a.get("digest")==pin["digest"]
+             and w["id"]==pin["run"] and w["head_sha"]==pin["head"]
+             and w["repository_id"]==pin["repository_id"],"candidate artifact provenance mismatch")
+        data=read_archive(fetch(repo,"actions/artifacts/"+str(pin["artifact"])+"/zip"),a["digest"],
+                          ["cell-repaired-moment2.json"])["cell-repaired-moment2.json"]
+        result=cell_recovery_projection(data,pin)
+        validation=get(repo,"actions/runs/"+str(pin["validation_run"]))
+        need(validation.get("head_sha")==pin["head"] and validation.get("workflow_id")==420101178
+             and validation.get("event")=="pull_request" and validation.get("run_attempt")==1
+             and validation["repository"]["full_name"]==repo,"candidate validation provenance mismatch")
+        # Recheck mutable provider state after artifact read. No candidate
+        # admission is inferred even when this exact validation becomes green.
+        need(head(get,repo,"main")==sim_head and get(repo,"pulls/"+str(pin["pr"]))["head"]["sha"]==pin["head"],
+             "candidate or main moved during recovery")
+        return unknown|result|{"status":"RECOVER_EXISTING","candidate_head":pin["head"],
+            "effective_checkout":pin["checkout"],"base_matches_current":sim_head==pin["base"],
+            "predecessor_pr":pin["predecessor_pr"],"run":pin["run"],"artifact":pin["artifact"],
+            "validation_run":pin["validation_run"],"validation_status":validation["status"],
+            "validation_conclusion":validation.get("conclusion"),
+            "next_action":"Reconciliar candidato existente y revisar testigos pendientes A–H/C09; no generar otra propuesta equivalente.",
+            "dispatch_authorized":False}
+    except Exception as exc:
+        return unknown|{"reason":provider_error_reason(exc),"next_action":"Recuperar candidato o sucesor y evidencia vigente; no inferir vacante."}
+
+
 def observation(member,sha,adm,sci,uni,s19):
     repo=REPOS[member]
     if member in ("LITE","PLUS"):
@@ -876,6 +988,11 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             gap=("Prioridad nativa (sin despacho): "+"; ".join(actions)+
                  "; recuperar brechas globales por modalidad sin inferir numerador exclusivo; "+
                  "diagnóstico histórico separado: "+gap)
+    if member=="SIM" and index in (6,8) and obs:
+        recovery=obs.get("candidate_recovery") or {}
+        if recovery.get("status")=="RECOVER_EXISTING":
+            gap=("RECOVER_EXISTING NATURALES-01 PR #"+str(recovery["pr"])+" (150 Estudio, 18 Simulacro; REVIEW): "
+                 +recovery["next_action"]+" Trabajo independiente continúa; "+gap)
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
             "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
             "policy":policy if index==1 else None,
@@ -1012,9 +1129,12 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     publication={m:publication_match(publication_data,m,heads.get(m),pilot_execution.get(m,{})) for m in ("PLAY","SIM")}
     if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
         scoring["publication_status"]=publication["SIM"]["status"]
+    candidate_recovery=recover_cell_candidate(get,heads["SIM"]) if "SIM" in heads else None
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
+        if member=="SIM" and obs is not None:
+            obs=obs|{"candidate_recovery":candidate_recovery}
         for index in range(1,9):
             cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
             if index==1:
