@@ -541,12 +541,19 @@ def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,c
     need(len(ops)==24,"Operations subset missing")
     sub={**p,"scope":SCOPE,"inventory":24,"semantic_pass":24,"records":ops}
     old=exclusive_publication_observation({**queue,"exclusive_publication":sub},quotas,candidates,checkout,receipt)
-    cell=cell_native_observation(queue,quotas,checkout,*cell_sources)
-    need(set(rows)==set(candidates)|{v["id"] for v in queue["exclusive_cell_publication"]["records"]}
-         and not set(candidates)&{v["id"] for v in queue["exclusive_cell_publication"]["records"]},
+    # Partition/collision failures affect both scopes; a missing or invalid
+    # independent Cell receipt does not invalidate verified Operations.
+    cell_ids=set(unique(queue["exclusive_cell_publication"]["records"]))
+    need(set(rows)==set(candidates)|cell_ids and not set(candidates)&cell_ids,
          "exclusive scopes overlap or missing")
+    try:
+        cell=cell_native_observation(queue,quotas,checkout,*cell_sources)
+    except (ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
+        return {**old,"by_scope":{SCOPE:old},"scope_complete":False,
+                "cell_observation_status":{"status":"UNKNOWN","reason":provider_error_reason(exc)},
+                "limitations":"Operations only verified; Cell unavailable. No global bilateral exclusivity, full form or new PASS."}
     return {**old,"observed_native_admissions":33,"by_scope":{SCOPE:old,"NATURALES-01":cell},
-            "strata":old["strata"]+cell["strata"],
+            "scope_complete":True,"strata":old["strata"]+cell["strata"],
             "limitations":"Two verified native subsets; no global bilateral exclusivity, full form or new PASS."}
 
 
@@ -931,7 +938,10 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         try:
             queue=merged["phuma-certification-continuity.json"]
             source=exclusive_receipt_source(sha,get) if "exclusive_publication" in queue else None
-            cell_sources=cell_receipt_sources(sha,get) if queue.get("exclusive_publication",{}).get("scope")=="MULTI_SCOPE" else None
+            cell_sources=None
+            if queue.get("exclusive_publication",{}).get("scope")=="MULTI_SCOPE":
+                try:cell_sources=cell_receipt_sources(sha,get)
+                except (OSError,ValueError,KeyError,TypeError,AttributeError):pass
             row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),queue,sha,source,cell_sources)
         except Exception as exc:
             row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "Contract evidence unavailable or unsupported: "+type(exc).__name__,
@@ -1023,8 +1033,16 @@ def checked_native_role(snapshot,role):
     role_row=snapshot["contractual_adm"]["roles"][role];pub=role_row["native_publication"]
     minimum=role_row.get("confirmed_minimum")
     if role=="simulacro" and "by_scope" in pub:
-        need(pub.get("observed_native_admissions")==minimum==33 and set(pub["by_scope"])=={SCOPE,"NATURALES-01"}
-             and pub["by_scope"]["NATURALES-01"]["observed_native_admissions"]==9,"multi-scope summary mismatch")
+        need(pub.get("observed_native_admissions")==minimum and pub.get("checkout")==member["checkout"],
+             "multi-scope summary mismatch")
+        if minimum==33:
+            need(set(pub["by_scope"])=={SCOPE,"NATURALES-01"}
+                 and pub["by_scope"]["NATURALES-01"]["observed_native_admissions"]==9
+                 and pub.get("scope_complete",True) is True,"multi-scope summary mismatch")
+        else:
+            need(minimum==24 and set(pub["by_scope"])=={SCOPE}
+                 and pub.get("scope_complete") is False
+                 and pub.get("cell_observation_status",{}).get("status")=="UNKNOWN","partial scope summary mismatch")
         pub=pub["by_scope"][SCOPE];minimum=24
     need(pub.get("authority")==NATIVE_ROLE_AUTHORITY[role]
          and pub.get("checkout")==role_row.get("checkout")==member["checkout"]

@@ -1056,3 +1056,39 @@ class MultiScopeNativePaceTests(unittest.TestCase):
         from adm_evidence import multi_scope_exclusive_observation
         p={"scope":"MULTI_SCOPE","inventory":33,"semantic_pass":33,"by_scope":{SCOPE:24,"NATURALES-01":10}}
         with self.assertRaises(ValueError):multi_scope_exclusive_observation({"exclusive_publication":p},{},{},SHA,{},[])
+
+
+class MultiScopeFailureIsolationTests(unittest.TestCase):
+    def test_partial_scope_retains_operations_pace_but_not_cell(self):
+        from adm_evidence import checked_native_role
+        s=NativeRolePaceTests().snapshot(0,SHA,10)
+        role=s["contractual_adm"]["roles"]["simulacro"]
+        old=role["native_publication"]
+        role.update(confirmed_minimum=24,native_publication={**old,"by_scope":{SCOPE:old},
+            "scope_complete":False,"cell_observation_status":{"status":"UNKNOWN"}})
+        projection,_=checked_native_role(s,"simulacro")
+        self.assertEqual(projection["denominator"],24)
+        role["confirmed_minimum"]=33
+        with self.assertRaises(ValueError):checked_native_role(s,"simulacro")
+
+    def test_cell_receipt_failure_preserves_verified_operations_only(self):
+        from unittest.mock import patch
+        from adm_evidence import multi_scope_exclusive_observation
+        ids=[f"op{i}" for i in range(24)];cells=[f"cell{i}" for i in range(9)]
+        rows=[{"id":i,"content_hash":f"{n+1:064x}"} for n,i in enumerate(ids+cells)]
+        q={"entries":[{"id":"legacy","content_hash":"a"*64}],
+           "published_native_admissions":{"records":[{"id":"historic","content_hash":"b"*64}]},
+           "exclusive_publication":{"scope":"MULTI_SCOPE","inventory":33,"semantic_pass":33,
+               "by_scope":{SCOPE:24,"NATURALES-01":9},"records":rows},
+           "exclusive_cell_publication":{"records":[{"id":i} for i in cells]}}
+        old={"observed_native_admissions":24,"strata":[],"checkout":SHA}
+        with patch("adm_evidence.exclusive_publication_observation",return_value=old), \
+             patch("adm_evidence.cell_native_observation",side_effect=ValueError("Cell receipt invalid")):
+            result=multi_scope_exclusive_observation(q,{},dict.fromkeys(ids,{}),SHA,{},[{},{}])
+            self.assertEqual(result["observed_native_admissions"],24)
+            self.assertFalse(result["scope_complete"])
+            self.assertEqual(set(result["by_scope"]),{SCOPE})
+            self.assertEqual(result["cell_observation_status"]["status"],"UNKNOWN")
+            q["exclusive_cell_publication"]["records"][0]["id"]=ids[0]
+            with self.assertRaises(ValueError):
+                multi_scope_exclusive_observation(q,{},dict.fromkeys(ids,{}),SHA,{},[{},{}])
