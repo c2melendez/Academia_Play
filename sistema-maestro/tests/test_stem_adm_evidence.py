@@ -931,7 +931,7 @@ class StudySelectorObservationTests(unittest.TestCase):
         q={"study_publication":{"schema":1,"authority":"NATIVE_STUDY_SELECTOR_OBSERVATION_NO_NEW_PASS",
              "repository":SIM,"scope":SCOPE,"checkout":SHA,"inventory":150,"semantic_pass":150,"retained":105,
              "successors":45,"held":45,"held_ids":held,"records":rows,"new_pass":0,"exclusive_union_verified":False},
-             "published_native_admissions":{"records":legacy},"exclusive_publication":{"records":[{"id":"sim","content_hash":"f"*64}]},"entries":[]}
+             "published_native_admissions":{"records":legacy},"exclusive_publication":{"records":[{"id":"sim","content_hash":"f"*64}]},"entries":[{"id":"base","content_hash":"e"*64}]}
         return q,receipt,{"ids":old},{"authority":"PRODUCER_NATIVE_PUBLICATION_RECONCILED","records":legacy}, {"authority":"NATIVE_EXCLUSIVE_ADMISSIONS_OBSERVED_NOT_UNION_CERTIFIED","checkout":SHA}
     def test_current_study_selector_not_added_to_historical_union(self):
         from adm_evidence import study_publication_observation,contractual_macro
