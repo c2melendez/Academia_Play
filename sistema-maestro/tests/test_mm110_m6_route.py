@@ -193,3 +193,29 @@ class M6Routes(unittest.TestCase):
                     self.assertIn(old,s.index);self.assertNotIn(old,{i["id"] for i in s.bank})
                     i=s.index[old];p,z=i["expected"]
                     self.assertTrue(s.grade(i["id"],z,i["correct_reason"],p)["accepted"])
+
+    def test_contextual_transfer_block_recovery(self):
+        cases=[
+            ("F36","m6-f36-t-3","m6-f36-t-1","no"),
+            ("F37","m6-f37-t-3","m6-f37-t-1","[2,2]"),
+            ("F38","m6-f38-t-3","m6-f38-t-1","3,4,6"),
+            ("F39","m6-f39-t-3","m6-f39-t-1","[-4,7]"),
+            ("F40","m6-f40-t-3","m6-f40-t-1","-1"),
+            ("F41","m6-f41-t-3","m6-f41-t-1","ninguna"),
+            ("F42","m6-f42-t-5","m6-f42-t-3","1,9,1,9,closed,closed;3,-1,6,11,closed,closed"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/'context-block.sqlite'
+            for family,ident,fallback,wrong in cases:
+                with self.subTest(family=family):
+                    s=Store(db,family)
+                    for _ in range(4):self.assertTrue(answer(s,'u',s.start('u'))['accepted'])
+                    a=s.start('u');self.assertEqual(ident,a['id'])
+                    self.assertFalse({'expected','stimulus','feedback','correct_reason'}&set(a))
+                    p,z,k=values(a);r=s.submit('u',a['attempt_id'],wrong,k,p)
+                    self.assertEqual('ASSESSED',r['status']);self.assertFalse(r['accepted']);self.assertFalse(r['eligible_evidence'])
+                    self.assertEqual('T',s.progress('u')['stage'])
+                    s=Store(db,family);a=s.start('u');self.assertEqual(fallback,a['id'])
+                    self.assertTrue(answer(s,'u',a)['eligible_evidence'])
+                    self.assertEqual('MASTERED',s.progress('u')['mastery'])
+                    self.assertEqual('A',s.progress('other')['stage'])

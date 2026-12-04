@@ -250,14 +250,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1301,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1216,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(1308,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1223,sum(x.get("active",0) for x in rows.values()))
         self.assertEqual(85,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1216,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1223,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
-        self.assertEqual(1216,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1223,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -1292,6 +1292,10 @@ class ExactStimulusAudit(unittest.TestCase):
                 if k is None:outside[f]+=1;continue
                 compared[f]+=1;active[k].append(i)
                 if i["stage"] in ("A","B"):exposed[k].add(i["id"])
+        # New autonomous graphs must be novel as complete mathematical stimuli.
+        for ident in ["m6-f36-t-3","m6-f37-t-3","m6-f39-t-3","m6-f40-t-3","m6-f42-t-5"]:
+            k=item_key(by_id[ident]);self.assertNotIn(k,exposed)
+            self.assertEqual({ident},{i["id"] for i in active[k]})
         pairs=[["m6-f37-c2-3","m6-f37-c2-5"],["m6-f40-e-2","m6-f40-e-4"]]
         self.assertEqual(item_key(by_id[pairs[0][0]]),item_key(by_id["m6-f40-a-1"]))
         self.assertEqual(item_key(by_id[pairs[1][0]]),item_key(by_id["m6-f39-c2-3"]))
@@ -1422,7 +1426,11 @@ class ExactStimulusAudit(unittest.TestCase):
                     active[k].append(i)
                     if i["stage"] in ("A","B"):exposed[k].add(i["id"])
         self.assertFalse(uncovered,uncovered)
-        self.assertEqual(63,sum(compared.values()))
+        self.assertEqual(65,sum(compared.values()))
+        for ident in ["m6-f38-t-3","m6-f41-t-3"]:
+            for k in keys(by_id[ident]):
+                self.assertNotIn(k,exposed)
+                self.assertEqual({ident},{i["id"] for i in active[k]})
         old,new="m6-f38-c2-6","m6-f38-c2-7"
         self.assertEqual(keys(by_id[old]),keys(by_id["m6-f38-c2-4"]))
         nk=keys(by_id[new])[0]
@@ -1709,8 +1717,8 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(239,r["registered_transfer"])
-        self.assertEqual(217,r["active_transfer"])
+        self.assertEqual(246,r["registered_transfer"])
+        self.assertEqual(224,r["active_transfer"])
         self.assertEqual(22,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(36,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])

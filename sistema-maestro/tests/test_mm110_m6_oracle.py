@@ -115,7 +115,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),139)
+        self.assertEqual(len(ALL_INDEX),146)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -211,3 +211,19 @@ class FunctionOracle(unittest.TestCase):
             with self.subTest(z=z):
                 self.assertEqual(want,verify("discrete_domain","3|6|2|-3,-2,0,2,5","-2,0,2,5",z).status)
                 self.assertEqual(want,verify_isolated("function","discrete_domain","3|6|2|-3,-2,0,2,5","-2,0,2,5",z).status)
+
+    def test_m6_contextual_transfer_exact_negative_cases(self):
+        cases=[
+            ("relation_graph","[1,8]#[1,4]|2|-1;[4,8]|0|7","ninguno","si","conflicto","no"),
+            ("preimage","[0,2]|2|1;(2,6]|0|5#5","[0,6]","[2,6]","[0,2]","[2,2]"),
+            ("discrete_domain","2|-5|4|0,2,3,4,6","3,4,6","3,6","2,3,4,6","3,4,6"),
+            ("projection","[-3,-1)|-2|1;[2,4]|0|-4","[-3,-1) union [2,4]","[-4,-4] union (3,7]","[-3,4]","[-4,7]"),
+            ("rate","[1,4]|-2|12;(4,9]|1|0#2,8","6,0","0","6,8","-1"),
+            ("generator_restricted","cuadratica#[-6,-3) union (3,6]","[-6,-3) union (3,6];(9,36]","par","[-6,-3) union (3,6];[0,36]","ninguna"),
+            ("construct_transform","-2,-1,3,1#[-3,0)|2|1;[2,2]|0|-4","[1,1] union (3,6]","1,9,1,9,closed,closed;3,-1,6,11,open,closed","[1,6]","1,9,1,9,closed,closed;3,-1,6,11,closed,closed"),
+        ]
+        for op,stim,p,z,badp,badz in cases:
+            with self.subTest(op=op):
+                for step,sol,want in ((p,z,'VERIFIED'),(badp,z,'REJECTED'),(p,badz,'REJECTED')):
+                    self.assertEqual(want,verify(op,stim,step,sol).status)
+                    self.assertEqual(want,verify_isolated('function',op,stim,step,sol).status)

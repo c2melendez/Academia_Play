@@ -11792,7 +11792,7 @@
       ],
       "hint_policy_id": "m6-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado; revisión de diversidad pendiente.",
-      "transfer_variant_id": "m6-f36-t-1-variant",
+      "transfer_variant_id": "m6-f36-t-3-variant",
       "accessibility_fallback": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
       "evidence_rationale": "Diseño M6 r1 aprobado; inventario inicial de implementación no equivale a certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -11883,6 +11883,13 @@
           "item_id": "m6-f36-c2-6"
         },
         {
+          "variant_id": "m6-f36-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f36-t-3"
+        },
+        {
           "variant_id": "m6-f36-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -11932,6 +11939,7 @@
           "m6-f36-c2-4",
           "m6-f36-c2-5",
           "m6-f36-c2-6",
+          "m6-f36-t-3",
           "m6-f36-t-1",
           "m6-f36-t-2"
         ],
@@ -11989,7 +11997,7 @@
       ],
       "hint_policy_id": "m6-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado; revisión de diversidad pendiente.",
-      "transfer_variant_id": "m6-f37-t-1-variant",
+      "transfer_variant_id": "m6-f37-t-3-variant",
       "accessibility_fallback": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
       "evidence_rationale": "Diseño M6 r1 aprobado; inventario inicial de implementación no equivale a certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -12059,6 +12067,13 @@
           "item_id": "m6-f37-c2-4"
         },
         {
+          "variant_id": "m6-f37-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f37-t-3"
+        },
+        {
           "variant_id": "m6-f37-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -12105,6 +12120,7 @@
           "m6-f37-c2-3",
           "m6-f37-c2-5",
           "m6-f37-c2-4",
+          "m6-f37-t-3",
           "m6-f37-t-1",
           "m6-f37-t-2"
         ],
@@ -12163,7 +12179,7 @@
       ],
       "hint_policy_id": "m6-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado; revisión de diversidad pendiente.",
-      "transfer_variant_id": "m6-f38-t-1-variant",
+      "transfer_variant_id": "m6-f38-t-3-variant",
       "accessibility_fallback": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
       "evidence_rationale": "Diseño M6 r1 aprobado; inventario inicial de implementación no equivale a certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -12224,6 +12240,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m6-f38-c2-4"
+        },
+        {
+          "variant_id": "m6-f38-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f38-t-3"
         },
         {
           "variant_id": "m6-f38-t-1-variant",
@@ -12292,6 +12315,7 @@
           "m6-f38-c2-2",
           "m6-f38-c2-3",
           "m6-f38-c2-4",
+          "m6-f38-t-3",
           "m6-f38-t-1",
           "m6-f38-t-2",
           "m6-f38-c2-5",
@@ -12352,7 +12376,7 @@
       ],
       "hint_policy_id": "m6-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado; revisión de diversidad pendiente.",
-      "transfer_variant_id": "m6-f39-t-1-variant",
+      "transfer_variant_id": "m6-f39-t-3-variant",
       "accessibility_fallback": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
       "evidence_rationale": "Diseño M6 r1 aprobado; inventario inicial de implementación no equivale a certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -12415,6 +12439,13 @@
           "item_id": "m6-f39-c2-4"
         },
         {
+          "variant_id": "m6-f39-t-3-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f39-t-3"
+        },
+        {
           "variant_id": "m6-f39-t-1-variant",
           "family": "transfer",
           "representation": "GRAPHICAL",
@@ -12474,6 +12505,7 @@
           "m6-f39-c2-2",
           "m6-f39-c2-3",
           "m6-f39-c2-4",
+          "m6-f39-t-3",
           "m6-f39-t-1",
           "m6-f39-t-2",
           "m6-f39-c2-5",
@@ -12533,7 +12565,7 @@
       ],
       "hint_policy_id": "m6-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado; revisión de diversidad pendiente.",
-      "transfer_variant_id": "m6-f40-t-1-variant",
+      "transfer_variant_id": "m6-f40-t-3-variant",
       "accessibility_fallback": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
       "evidence_rationale": "Diseño M6 r1 aprobado; inventario inicial de implementación no equivale a certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -12610,6 +12642,13 @@
           "item_id": "m6-f40-c2-6"
         },
         {
+          "variant_id": "m6-f40-t-3-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f40-t-3"
+        },
+        {
           "variant_id": "m6-f40-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -12678,6 +12717,7 @@
           "m6-f40-c2-4",
           "m6-f40-c2-5",
           "m6-f40-c2-6",
+          "m6-f40-t-3",
           "m6-f40-t-1",
           "m6-f40-t-2",
           "m6-f40-c2-7",
@@ -12741,7 +12781,7 @@
       ],
       "hint_policy_id": "m6-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado; revisión de diversidad pendiente.",
-      "transfer_variant_id": "m6-f41-t-1-variant",
+      "transfer_variant_id": "m6-f41-t-3-variant",
       "accessibility_fallback": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
       "evidence_rationale": "Diseño M6 r1 aprobado; inventario inicial de implementación no equivale a certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -12816,6 +12856,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m6-f41-c2-6"
+        },
+        {
+          "variant_id": "m6-f41-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f41-t-3"
         },
         {
           "variant_id": "m6-f41-t-1-variant",
@@ -12914,6 +12961,7 @@
           "m6-f41-c2-4",
           "m6-f41-c2-5",
           "m6-f41-c2-6",
+          "m6-f41-t-3",
           "m6-f41-t-1",
           "m6-f41-t-2",
           "m6-f41-c1-3",
@@ -12978,7 +13026,7 @@
       ],
       "hint_policy_id": "m6-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado; revisión de diversidad pendiente.",
-      "transfer_variant_id": "m6-f42-t-3-variant",
+      "transfer_variant_id": "m6-f42-t-5-variant",
       "accessibility_fallback": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
       "evidence_rationale": "Diseño M6 r1 aprobado; inventario inicial de implementación no equivale a certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -13048,6 +13096,13 @@
           "item_id": "m6-f42-t-1"
         },
         {
+          "variant_id": "m6-f42-t-5-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f42-t-5"
+        },
+        {
           "variant_id": "m6-f42-t-3-variant",
           "family": "transfer",
           "representation": "GRAPHICAL",
@@ -13115,6 +13170,7 @@
           "m6-f42-c2-3",
           "m6-f42-c2-4",
           "m6-f42-t-1",
+          "m6-f42-t-5",
           "m6-f42-t-3",
           "m6-f42-t-2",
           "m6-f42-t-4",

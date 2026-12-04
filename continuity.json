@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "457f5b7e5614bb6e8f319a6eb29353e1c34fed4d",
+  "repo_head_sha": "a3369774ec2ebcac434e37d229150f35ced513a8",
   "last_observed_at": "2026-12-03T05:09:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -142,7 +142,8 @@
     "P14.6 candidate: M5 five contextual transfers F29/F30/F31/F33/F35 prioritized as first T, exact source-linked scope retained; independent fixtures/negative cases, retry after wrong response, recovery and browser route observations. Full M5 now three candidates per family by inventory; 184 course candidates and 46 families with two expected, not yet CI verified. No academic, empirical, or official scope promotion.",
     "P14.7 candidate: eight original contextual T items first in F14–F21 pools; exact independent answer fixtures and semantic/typed exposure inventory extended, previous T items retained. 192 autonomous candidates and 38 families with two projected. Existing algebraic stimulus remains displayed in F14–F20 so no claim of independently assessed translation; F21 constructs model. Need exact CI and targeted recovery/browser observations, no gate or academic promotion.",
     "P14.7 second candidate adds eight-family native incorrect-solution rejection/recovery and mobile Chromium transfer paths, explicit absence of tutor panels and private fields, keyboard feedback and navigation; exact CI pending.",
-    "P14.8 candidate: seven new contextual transfers first in F22–F28; exact outcome fixtures, existing semantic and typed exposure tests updated, native wrong-answer recovery and mobile paths; independent original model and negative variants for F28. F22–F27 display mathematical inputs, not independent verbal translation. Projected 199 autonomous candidates and 31 families with two. All academic/manual/empirical review remains open; reconcile exact CI and cancelled P14.7 observations, no deployment."
+    "P14.8 candidate: seven new contextual transfers first in F22–F28; exact outcome fixtures, existing semantic and typed exposure tests updated, native wrong-answer recovery and mobile paths; independent original model and negative variants for F28. F22–F27 display mathematical inputs, not independent verbal translation. Projected 199 autonomous candidates and 31 families with two. All academic/manual/empirical review remains open; reconcile exact CI and cancelled P14.7 observations, no deployment.",
+    "P14.9 candidate: seven new first T contexts F36–F42; F42 t-5 keeps two active graph construction fallbacks, no retirement changes. Exact direct and isolated fixtures, negative proof/answer, route recovery, mobile native markers, whole-graph and non-graph exposure assertions. 206 autonomous candidates and 24 two-candidate families projected. Corrected F28 P13 screen count on a336977, collisions remain rejected. No gate or academic promotion."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -389,7 +390,7 @@
     "P14.6 d32ae92 all push suites SUCCESS; contracts 144715093960 915 OK, Chromium 144715093063 241 OK and F29/F30/F31/F33/F35 markers, PG run 47235982200 SUCCESS. P14.7 97cf25e contracts job 144728541305 916 OK, Chromium 144728540833 242 OK with F14–F21 markers, PG 144728540599 5 OK; observations job 144730593443 cancelled, workflow 47239916241 cancelled. Native evidence verified, not full workflow PASS. Exact transfer inventory 192 candidates, 38 two-candidate families.",
     "P14.8 exact 457f5b7: contract 144776602895 917 tests one failure, outdated F28 exposure count 4 vs 5; Chromium 144776601746 243 OK and F22–F28 seven markers, PG 144776602266 5 OK, observations 144780430224 SUCCESS. Correct inventory expectation, retain collision rejection."
   ],
-  "next_action": "Verify corrective CI and continue M6 seven-family transfer block; preserve independent exposure screening.",
+  "next_action": "Verify P14.9 exact CI including P13 F28 corrective screen and seven M6 contextual markers; repair any regressions, then M7 F44–F51. No deployment.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
