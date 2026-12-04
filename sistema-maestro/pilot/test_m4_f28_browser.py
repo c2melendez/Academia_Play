@@ -28,7 +28,8 @@ class ContextBrowser(unittest.TestCase):
                         ("0","min","real","AND","x>5/2","x<=9/2","[0,6]","(5/2,9/2]"),
                         ("1","cycles","integer","AND","x>10/4","x<=9/2","[0,6]","3:4"),
                         ("2","cycles","integer","AND","x>2","x<3","[0,7]","vacío"),
-                        ("3","s","real","OR","x<5/2","x>=8","[0,10]","[8,10] union [0,5/2)")):
+                        ("3","s","real","OR","x<5/2","x>=8","[0,10]","[8,10] union [0,5/2)"),
+                        ("4","cycles","integer","OR","x<=13/3","x>19/2","[1,12]","10:12;1:4")):
                         page.locator("#feasible-case").select_option(case)
                         page.locator("#feasible-unit").select_option("L")
                         page.locator("#feasible-kind").select_option(kind)
@@ -62,14 +63,21 @@ class ContextBrowser(unittest.TestCase):
                         page.locator("#feasible-result").fill("999")
                         page.locator("#feasible-result-check").click()
                         expect(page.locator("#feasible-status")).to_contain_text("Revisa")
+                        if case=="4":
+                            for wrong in ("1:12","1:5;10:12","1:4;9:12","0:4;10:12"):
+                                page.locator("#feasible-result").fill(wrong)
+                                page.locator("#feasible-result-check").click()
+                                expect(page.locator("#feasible-status")).to_contain_text("Revisa")
                         page.locator("#feasible-result").fill(result)
                         page.locator("#feasible-result-check").click()
                         expect(page.locator("#feasible-status")).to_have_text("Correcto.")
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         page.locator("#feasible-low").fill("")
                         expect(page.locator("#feasible-result-panel")).to_be_hidden()
+                        if case=="3":
+                            print("MM110_F28_FEASIBLE_DEPTH 4 models, 24 negative checks, no credit",flush=True)
                     expect(page.locator("#progress")).to_have_attribute("value","0")
-                    print("MM110_F28_FEASIBLE_DEPTH 4 models, 24 negative checks, no credit",flush=True)
+                    print("MM110_F28_INTEGER_UNION 1 model, 10 negative checks, no credit",flush=True)
                     page.goto(url+"/m4-f27")
                     expect(page).to_have_url(url+"/m4-f28")
                     a=page.evaluate("async()=>await(await fetch('/api/f28/active')).json()")

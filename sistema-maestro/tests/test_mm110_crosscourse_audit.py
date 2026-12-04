@@ -680,10 +680,57 @@ class ExactStimulusAudit(unittest.TestCase):
             if g["id"] in ("F24","F28"):
                 for c in g["components"]:
                     for i in c["items"]:walk(i["args"],g["id"],i["id"])
+        # Native formative models are not in the guided/probe JSON.
+        # Preserve the full pair and connective; deliberately ignore units
+        # and domain for this conservative exposure screen.
+        exposed_context_pairs=defaultdict(set)
+        exposed_single=defaultdict(set)
+        html=(ROOT/"pilot/mm110_m4_f22.html").read_text(encoding="utf8")
+        native=html.split("const feasibleCases=[",1)[1].split("\\n];",1)[0]
+        cases=re.findall(r'conn:"(AND|OR)",rels:(\\[\\[.*?\\]\\]),domain:',native)
+        self.assertEqual(5,len(cases))
+        native_keys=[]
+        for n,(conn,rels) in enumerate(cases):
+            left,right=json.loads(rels)
+            def native_branch(row):
+                rel,num,den=row
+                return branch(den,-num,rel)
+            key=composite("intersection" if conn=="AND" else "union",
+                          native_branch(left),native_branch(right))
+            native_keys.append(key)
+            exposed_context_pairs[key].add("native-feasible-"+str(n))
+        self.assertEqual(native_keys[0],native_keys[1]) # same model, different quantity kind
+        self.assertEqual(4,len(exposed_context_pairs))
+        self.assertEqual(composite("union",affine("3x<=13"),affine("2x>19")),native_keys[4])
+        # Native budget selector: all six states, not just its default.
+        budget_html=html.split('id="model-budget"',1)[1].split("</select>",1)[0]
+        budgets=[int(v) for v in re.findall(r'<option value="(\\d+)">',budget_html)]
+        self.assertEqual([13,14,16],budgets)
+        self.assertIn("const cost=4+3*x",html)
+        for budget in budgets:
+            for rel in ("<","<="):
+                exposed_budget[(Q(budget-4,3),rel)].add("native-budget")
+        # Existing A/B examples are also exposed before independent tasks.
+        for i in M4["F28"]:
+            if i["stage"] not in ("A","B"):continue
+            model=json.loads(i["model"])
+            self.assertEqual(1,len(model["constraints"]))
+            l,rel,r=re.split(r"(<=|>=|<|>)",model["constraints"][0])
+            p=add(normalize(l),normalize(r),-1)
+            self.assertGreater(p.get(1,0),0)
+            exposed_budget[(-p.get(0,0)/p[1],rel)].add(i["id"])
+        for (boundary,rel),sources in exposed_budget.items():
+            exposed_single[branch(1,-boundary,rel)].update(sources)
         def context(i):
             model=json.loads(i["model"])
-            if len(model["constraints"])!=1:return None,None
-            exp=model["constraints"][0];left,rel,right=re.split(r"(<=|>=|<|>)",exp)
+            constraints=model["constraints"]
+            if len(constraints)==2:
+                self.assertIn(model["connective"],("AND","OR"))
+                return exposed_context_pairs,composite(
+                    "intersection" if model["connective"]=="AND" else "union",
+                    *map(affine,constraints))
+            self.assertEqual(1,len(constraints))
+            exp=constraints[0];left,rel,right=re.split(r"(<=|>=|<|>)",exp)
             if left.startswith("abs(") and model["kind"]=="real":
                 p=normalize(left[4:-1]);c=normalize(right)
                 return exposed_tolerance,(-p.get(0,0)/p[1],c.get(0,0)/abs(p[1]),rel)
@@ -691,7 +738,12 @@ class ExactStimulusAudit(unittest.TestCase):
                 p=add(normalize(left),normalize(right),-1)
                 if p.get(1,0)>0 and rel in ("<","<="):
                     return exposed_budget,(-p.get(0,0)/p[1],rel)
-            return None,None
+            return exposed_single,affine(exp)
+        # Mutation witnesses: scaling and reordering preserve the pair;
+        # changing OR to AND or moving a strict endpoint changes it.
+        self.assertIn(composite("union",affine("4x>38"),affine("6x<=26")),exposed_context_pairs)
+        self.assertNotIn(composite("intersection",affine("3x<=13"),affine("2x>19")),exposed_context_pairs)
+        self.assertNotIn(composite("union",affine("3x<13"),affine("2x>19")),exposed_context_pairs)
         active=[];historical=[];compared=Counter();uncovered=[]
         for f in ("F24","F28"):
             for i in M4[f]:
@@ -727,7 +779,8 @@ class ExactStimulusAudit(unittest.TestCase):
                 key = composite("intersection" if item["connective"]=="AND" else "union",
                                 affine(item["left"]),affine(item["right"]))
                 self.assertNotEqual(new_key,key,ident)
-        self.assertGreater(compared["F28"],4)
+        self.assertEqual(15,compared["F28"])
+        self.assertFalse(uncovered,uncovered)
         self.assertFalse(active,active)
         self.assertEqual({"m4-f24-c1-2","m4-f28-c1-2","m4-f28-e-1"},{i for i,_ in historical},historical)
         with TemporaryDirectory() as tmp:
