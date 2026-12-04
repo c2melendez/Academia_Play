@@ -8,6 +8,65 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m7_route import values
 class M7Browser(unittest.TestCase):
+    def test_p1410_contextual_transfer_mobile(self):
+        from test_mm110_m7_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M7","mm110-local-course-access-r1"))
+                    cases=[
+                        ("F44","m7-f44-t-5","quad",{"a":"-3","h":"2","k":"16"}),
+                        ("F45","m7-f45-t-3","",{}),
+                        ("F46","m7-f46-t-3","",{}),
+                        ("F47","m7-f47-t-6","polycurve",{"a":"-2","r":"-3","m":"2","s":"5","n":"1"}),
+                        ("F48","m7-f48-t-3","",{}),
+                        ("F49","m7-f49-t-3","",{}),
+                        ("F50","m7-f50-t-6","polycurve",{"a":"-2","z":"-4","p":"3","h":"2"}),
+                        ("F51","m7-f51-t-3","",{}),
+                    ]
+                    for f,ident,prefix,params in cases:
+                        self.assertIsNone(server.course.m7_active(u),f)
+                        store=server.course.m7_stores[f]
+                        for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        page.goto(base+"/m7-"+f.lower());expect(page).to_have_url(base+"/m7-"+f.lower())
+                        page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        expect(page.locator("#lab")).to_be_hidden()
+                        expect(page.locator("#assessment-graph")).to_be_hidden()
+                        a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",f.lower())
+                        self.assertEqual(ident,a["id"])
+                        self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
+                        expect(page.locator("#expression")).to_have_text(a["expression"])
+                        p,z,k=values(a)
+                        if prefix:
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            expect(page.locator("#"+prefix+"-apply")).to_be_disabled()
+                            for key,val in params.items():page.locator("#"+prefix+"-"+key).fill(val)
+                            expect(page.locator("#"+prefix+"-apply")).to_be_enabled()
+                            page.locator("#"+prefix+"-apply").click()
+                            expect(page.locator("#solution")).to_have_value(z)
+                        else:
+                            expect(page.locator("#learner-graph")).to_be_hidden()
+                            page.locator("#solution").fill(z)
+                        page.locator("#step").fill(p)
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        expect(page.locator("#feedback")).to_be_focused()
+                        self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                        self.assertEqual("COMPLETE",store.progress(u)["status"])
+                        page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
+                        print("MM110_M7_CONTEXTUAL_TRANSFER "+f,flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_autonomous_quadratic_mobile(self):
         from test_mm110_m7_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
@@ -142,8 +201,30 @@ class M7Browser(unittest.TestCase):
                         with self.subTest(family=f):
                             stores,answer,read_values=modules[mod];store=stores[f]
                             for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                            if mod==7:
+                                # Preserve the original mandatory-graph proof as a recovery path.
+                                first=store.start(u)
+                                contextual={"F44":("m7-f44-t-5","3,2,16"),"F47":("m7-f47-t-6","2,-3,2,5,1"),"F50":("m7-f50-t-6","2,-4,3,2")}
+                                expected_id,wrong=contextual[f];self.assertEqual(expected_id,first["id"])
+                                p,z,k=read_values(first)
+                                bad=store.submit(u,first["attempt_id"],wrong,k,p)
+                                self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                            if mod==8:
+                                first=store.start(u);self.assertEqual("m8-f56-t-5",first["id"])
+                                p,z,k=read_values(first)
+                                wrong="-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,closed,closed"
+                                bad=store.submit(u,first["attempt_id"],wrong,k,p)
+                                self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                            if mod==9:
+                                first=store.start(u)
+                                contextual={"F61":("m9-f61-t-5","3,12,-9"),"F63":("m9-f63-t-5","4,9,-1,6,7")}
+                                expected_id,wrong=contextual[f];self.assertEqual(expected_id,first["id"])
+                                p,z,k=read_values(first)
+                                bad=store.submit(u,first["attempt_id"],wrong,k,p)
+                                self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
                             a=store.start(u);self.assertEqual(ident,a["id"])
                             page.goto(base+"/m"+str(mod)+"-"+f.lower())
+                            expect(page).to_have_url(base+"/m"+str(mod)+"-"+f.lower())
                             expect(page.locator("#stage")).to_have_text("route · T")
                             expect(page.locator("#lab")).to_be_hidden()
                             expect(page.locator("#learner-graph")).to_be_visible()
@@ -220,6 +301,36 @@ class M7Browser(unittest.TestCase):
                             page.locator("#candidate-reset").click()
                             expect(page.locator("#candidate-rows tr")).to_have_count(0)
                             print("MM110_F46_RATIONAL_SEARCH 12 exact residues 3 roots",flush=True)
+                            expect(page.locator("#candidate-build")).to_be_visible()
+                            for case,candidates,roots,proof in (
+                                ("0","0,-1,1,-1/2,2/4,-1/4,1/4","0,1/2,-1/2","all"),
+                                ("1","-1,1,-1/3,1/3,-1/9,1/9","1/3","repeat"),
+                                ("2","-1,1,-7,7,-1/3,1/3,-7/3,7/3","vacío","irrational"),
+                                ("3","-1,1,-5,5,-1/2,1/2,-5/2,5/2","vacío","none")):
+                                page.locator("#candidate-case").select_option(case)
+                                page.locator("#candidate-list").fill("1")
+                                page.locator("#candidate-list-check").click()
+                                expect(page.locator("#candidate-list-status")).to_contain_text("Revisa")
+                                expect(page.locator("#candidate-root-panel")).to_be_hidden()
+                                page.locator("#candidate-list").fill(candidates)
+                                page.locator("#candidate-list-check").click()
+                                expect(page.locator("#candidate-root-panel")).to_be_visible()
+                                page.locator("#candidate-roots").fill("999")
+                                page.locator("#candidate-roots-check").click()
+                                expect(page.locator("#candidate-proof-panel")).to_be_hidden()
+                                page.locator("#candidate-roots").fill(roots)
+                                page.locator("#candidate-roots-check").click()
+                                expect(page.locator("#candidate-proof-panel")).to_be_visible()
+                                page.locator("#candidate-proof").select_option("none" if proof!="none" else "irrational")
+                                page.locator("#candidate-proof-check").click()
+                                expect(page.locator("#candidate-proof-status")).to_contain_text("Revisa")
+                                page.locator("#candidate-proof").select_option(proof)
+                                page.locator("#candidate-proof-check").click()
+                                expect(page.locator("#candidate-proof-status")).to_contain_text("Correcto")
+                                page.locator("#candidate-list").fill("")
+                                expect(page.locator("#candidate-proof-panel")).to_be_hidden()
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_F46_COMPLETE_SEARCH 4 constructed candidate sets, 12 negative checks, no credit",flush=True)
                         elif n==47:
                             page.locator("#k").select_option("-1")
                         elif n==48:
@@ -250,6 +361,70 @@ class M7Browser(unittest.TestCase):
                             expect(page.locator("#marks path")).to_have_count(0)
                             expect(page.locator("#marks circle")).to_have_count(8)
                             expect(page.locator("#lab-result")).to_contain_text("Costo medio mínimo")
+                        if n in (48,49):
+                            expect(page.locator("#rational-depth")).to_be_visible()
+                            cases = [("hole","0"),("pole","2"),("hole","-1/13")] if n==48 else [("horizontal","7/3"),("horizontal","0"),("none","quadratic"),("oblique","2x+3")]
+                            for i,(first,second) in enumerate(cases):
+                                page.locator("#depth-case").select_option(str(i))
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    overflow = page.evaluate("""() => ({width:innerWidth, scroll:document.documentElement.scrollWidth, fields:[...document.querySelectorAll('#rational-depth select')].map(e=>({id:e.id,right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left}))})""")
+                                    self.assertLessEqual(overflow["scroll"],width, (n,i,overflow))
+                                    for field in overflow["fields"]:
+                                        self.assertGreaterEqual(field["left"],0,(n,i,field))
+                                        self.assertLessEqual(field["right"],width,(n,i,field))
+                                page.set_viewport_size({"width":390,"height":844})
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_text("Completa las dos decisiones.")
+                                page.locator("#depth-first").select_option("zero" if n==48 else ("none" if first!="none" else "horizontal"))
+                                page.locator("#depth-second").select_option(second)
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","false")
+                                page.locator("#depth-first").select_option(first)
+                                page.locator("#depth-second").select_option(("1" if second!="1" else "2") if n==48 else ("0" if second!="0" else "7/3"))
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","false")
+                                page.locator("#depth-second").select_option(second)
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","true")
+                                expect(page.locator("#depth-feedback")).to_contain_text("Correcto.")
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_M7_DEPTH",n,len(cases),"cases; wrong type and wrong proof rejected",flush=True)
+                        if n in (44,45,47,50,51):
+                            expect(page.locator("#rational-depth")).to_be_visible()
+                            fixtures = {
+                                44:[("boundary","3","vertex","2"),("none","11","boundary","2")],
+                                45:[("2","++","4","--"),("5","+-","7","-+")],
+                                47:[("atleast","3","unique","1"),("unknown","2","none","0")],
+                                50:[("2","9","4","none"),("3","none","0","3")],
+                                51:[("5","60","5.5","60.5"),("7","11","2","77")],
+                            }
+                            for i,(first,second,wrong_first,wrong_second) in enumerate(fixtures[n]):
+                                page.locator("#depth-case").select_option(str(i))
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    overflow = page.evaluate("""() => ({width:innerWidth, scroll:document.documentElement.scrollWidth, fields:[...document.querySelectorAll('#rational-depth select')].map(e=>({id:e.id,right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left}))})""")
+                                    self.assertLessEqual(overflow["scroll"],width, (n,i,overflow))
+                                    for field in overflow["fields"]:
+                                        self.assertGreaterEqual(field["left"],0,(n,i,field))
+                                        self.assertLessEqual(field["right"],width,(n,i,field))
+                                page.set_viewport_size({"width":390,"height":844})
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_text("Completa las dos decisiones.")
+                                page.locator("#depth-first").select_option(wrong_first)
+                                page.locator("#depth-second").select_option(second)
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","false")
+                                page.locator("#depth-first").select_option(first)
+                                page.locator("#depth-second").select_option(wrong_second)
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","false")
+                                page.locator("#depth-second").select_option(second)
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","true")
+                                expect(page.locator("#depth-feedback")).to_contain_text("Correcto.")
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_M7_DEPTH_EXTENSION",n,len(fixtures[n]),"paired decisions and independent negative checks",flush=True)
                         expect(page.locator("#lab-result")).not_to_have_text(before)
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
@@ -262,6 +437,9 @@ class M7Browser(unittest.TestCase):
                         page.locator("#prediction").fill("Nueva predicción")
                         page.locator("#predict").click()
                         expect(page.locator("#lab-result")).to_have_text(before)
+                        if n!=46:
+                            expect(page.locator("#depth-case")).to_have_value("0")
+                            expect(page.locator("#depth-feedback")).to_have_text("")
                         page.locator("#tutor-a").click()
                         expect(page.locator("#stage")).to_contain_text("tutor")
                         a=page.evaluate("async()=>await(await fetch('/api/f"+str(n)+"/active')).json()")
@@ -297,7 +475,12 @@ class M7Browser(unittest.TestCase):
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
-                        page.locator("#next").click()
+                        expect(page.locator("#feedback")).to_be_focused()
+                        page.keyboard.press("Tab")
+                        expect(page.locator("#next")).to_be_focused()
+                        page.keyboard.press("Enter")
+                        expect(page.locator("#status")).to_be_focused()
+                        print("MM110_FOCUS_RETURN F"+str(n),flush=True)
                         expect(page.locator("#tutor-a")).to_be_visible()
                         expect(page.locator("#progress")).to_have_attribute("value","0")
                     page.goto(base+"/m7-exam")

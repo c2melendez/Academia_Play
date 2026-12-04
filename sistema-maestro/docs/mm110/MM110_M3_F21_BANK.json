@@ -263,6 +263,32 @@
       "feedback": "(x−7)(x+9)=0; ancho 7 m."
     },
     {
+      "id": "m3-f21-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Área y raíz física",
+      "spec": [
+        "area",
+        8,
+        1,
+        105
+      ],
+      "expression": "Un rectángulo de ancho x metros tiene largo x+8 metros. Su área es 105 m². Determina el ancho que permite construirlo.",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "x*(x+8)=105|m|real>0",
+        "7"
+      ],
+      "choices": [
+        "El producto de las longitudes es el área; solo la raíz que conserva ambas dimensiones positivas es física.",
+        "Sumar las longitudes para obtener el área.",
+        "Aceptar cualquier raíz real, incluso una dimensión negativa."
+      ],
+      "correct_reason": 0,
+      "feedback": "x²+8x−105=(x−7)(x+15). Las raíces algebraicas son 7 y −15; solo 7 m es admisible. El largo es 15 m y el área 105 m²."
+    },
+    {
       "id": "m3-f21-t-1",
       "stage": "T",
       "family": "transfer-contextual",

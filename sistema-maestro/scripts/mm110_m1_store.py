@@ -134,6 +134,17 @@ def active_reserved(family):
     return [i for i in RESERVED if i['family']==family and not i.get('retired_from_new_attempts',False)]
 
 
+def reserved_result(attempt,result):
+    """Expose diagnostic and mastery eligibility separately, including old replays."""
+    out=dict(result)
+    if attempt.get("coverage_only") is True:
+        # Older records stored the raw oracle eligibility. Preserve their
+        # historical diagnostic observation without rewriting persisted evidence.
+        out["coverage_evidence"]=out.get("coverage_evidence",out.get("eligible_evidence",False)) is True
+        out["eligible_evidence"]=False
+        out["coverage_only"]=True
+    return out
+
 def reserved_subskill_coverage(records,family):
     required={_RESERVED_SUBSKILL[i["id"]] for i in active_reserved(family)}
     observed=set()
@@ -142,11 +153,11 @@ def reserved_subskill_coverage(records,family):
         item=RESERVED_INDEX.get(a["item"])
         if not item or item["family"]!=family:
             continue
-        r=a.get("result",{})
+        r=reserved_result(a,a.get("result",{}))
         if (r.get("accepted") is False and r.get("assisted") is False
                 and r.get("status")=="ASSESSED" and r.get("oracle_status") in ("VERIFIED","REJECTED")):
             review.add(_RESERVED_SUBSKILL[item["id"]])
-        if (r.get("eligible_evidence") is True and r.get("accepted") is True
+        if ((r.get("coverage_evidence") is True if a.get("coverage_only") is True else r.get("eligible_evidence") is True) and r.get("accepted") is True
                 and r.get("oracle_status")=="VERIFIED" and r.get("assisted") is False):
             observed.add(_RESERVED_SUBSKILL[item["id"]])
     return {"required":sorted(required),"observed":sorted(observed),"not_observed":sorted(required-observed),
@@ -509,13 +520,14 @@ class Store:
             if "result" in a:
                 if a["submission"]!=submission:
                     raise ValueError("conflicting replay")
-                return dict(a["result"])
+                return reserved_result(a,a["result"])
             if self._reserve_open(s)!=attempt:
                 raise ValueError("inactive reserved attempt")
             result=assess_reserved(a["item"],answer,a["choice_order"][reason_choice])
             if result["status"] in ("RETRY","INVALID_INPUT"):
                 return result
             # A failed attempt consumes its variant. No second opportunity after feedback.
+            result=reserved_result(a,result)
             a.update(result=result,submission=submission)
             result["mastery"]=reserved_mastery(s["reserved_attempts"],RESERVED_INDEX[a["item"]]["family"])
             return dict(result)

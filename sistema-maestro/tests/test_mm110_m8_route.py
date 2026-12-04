@@ -21,6 +21,61 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M8Routes(unittest.TestCase):
+    def test_p1411_contextual_transfer_recovery(self):
+        cases=[
+            ("F52","m8-f52-t-3","m8-f52-t-1","4,0"),
+            ("F53","m8-f53-t-3","m8-f53-t-1","(3*x-2)^2+5|[1,4]"),
+            ("F54","m8-f54-t-3","m8-f54-t-1","[5,6]"),
+            ("F55","m8-f55-t-3","m8-f55-t-1","no"),
+            ("F56","m8-f56-t-5","m8-f56-t-3","-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,closed,closed"),
+            ("F57","m8-f57-t-3","m8-f57-t-1","2,7,0,5|[-17/2,13/2]"),
+            ("F58","m8-f58-t-3","m8-f58-t-1","si"),
+            ("F59","m8-f59-t-3","m8-f59-t-1","[6,6]"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"context.sqlite"
+            for f,ident,fallback,wrong in cases:
+                with self.subTest(family=f):
+                    s=Store(db,f)
+                    for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                    a=s.start("u");self.assertEqual(ident,a["id"])
+                    self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                    self.assertEqual(f=="F56","source_segments" in a)
+                    p,z,k=values(a)
+                    bad=s.submit("u",a["attempt_id"],wrong,k,p)
+                    self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
+                    s=Store(db,f);a=s.start("u");self.assertEqual(fallback,a["id"])
+                    good=answer(s,"u",a);self.assertTrue(good["accepted"]);self.assertTrue(good["eligible_evidence"])
+                    self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                    self.assertEqual("COMPLETE",s.progress("u")["status"])
+                    self.assertEqual("A",s.progress("other")["stage"])
+    def test_p152_diverse_recovery_after_three_prior_transfers(self):
+        cases=[
+            ("F58","m8-f58-t-4",["m8-f58-t-3","m8-f58-t-1","m8-f58-t-2"],["si","si","dominio"]),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"diversity.sqlite"
+            for f,ident,prior,wrong_answers in cases:
+                with self.subTest(family=f):
+                    s=Store(db,f)
+                    for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                    for old,wrong in zip(prior,wrong_answers):
+                        a=s.start("u");self.assertEqual(old,a["id"])
+                        p,z,k=values(a)
+                        bad=s.submit("u",a["attempt_id"],wrong,k,p)
+                        self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                        self.assertEqual("T",s.progress("u")["stage"])
+                        self.assertEqual("IN_PROGRESS",s.progress("u")["status"])
+                    s=Store(db,f);a=s.start("u");self.assertEqual(ident,a["id"])
+                    self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                    self.assertEqual(a,s.start("u"))
+                    result=answer(s,"u",a)
+                    self.assertTrue(result["accepted"]);self.assertTrue(result["eligible_evidence"])
+                    self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                    self.assertEqual("COMPLETE",s.progress("u")["status"])
+                    self.assertEqual("A",s.progress("other")["stage"])
+                    print("MM110_P152_DIVERSE_RECOVERY "+f,flush=True)
     def test_all_routes_coverage_and_balanced_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"local.sqlite"

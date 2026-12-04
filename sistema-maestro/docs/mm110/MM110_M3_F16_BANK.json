@@ -203,6 +203,26 @@
       "feedback": "x=28/8=7/2."
     },
     {
+      "id": "m3-f16-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Discriminante positivo irracional",
+      "expression": "x^2+3x-11=0",
+      "method": "formula",
+      "prompt": "Un modelo algebraico de equilibrio en un parámetro real x tiene esta ecuación. Determina si existen dos equilibrios reales distintos sin redondear. Escribe a;b;c;D y las raíces exactas separadas por ;, usando sqrt si hace falta.",
+      "expected": [
+        "1;3;-11;53",
+        "(-3-sqrt(53))/2;(-3+sqrt(53))/2"
+      ],
+      "choices": [
+        "D=53 es positivo y no es cuadrado perfecto; la fórmula da dos raíces reales irracionales distintas.",
+        "Un discriminante que no es cuadrado perfecto excluye todas las raíces reales.",
+        "La fórmula solo conserva el signo positivo."
+      ],
+      "correct_reason": 0,
+      "feedback": "D=3²−4(1)(−11)=53. La fórmula cuadrática da (−3±√53)/2; ambas son reales y distintas, aunque no racionales."
+    },
+    {
       "id": "m3-f16-t-1",
       "stage": "T",
       "family": "transfer-contextual",

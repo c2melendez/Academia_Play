@@ -52,6 +52,27 @@ class FunctionOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,p=p):
                 self.assertEqual(verify(op,stim,p,z).status,wanted)
                 self.assertEqual(verify_isolated("function",op,stim,p,z).status,wanted)
+    def test_p13_3_context_piecewise_fixtures(self):
+        cases=[
+            ("piecewise","[0,3]|2|0;(3,6]|5|-9#3#L#lempiras","[0,6]|L|lempiras","6","VERIFIED"),
+            ("piecewise","[0,3]|2|0;(3,6]|5|-9#4#L#lempiras","[0,6]|L|lempiras","11","VERIFIED"),
+            ("piecewise","[0,3]|2|0;(3,6]|5|-9#4#L#lempiras","[0,6]|L|lempiras","20","REJECTED"),
+            ("construct_piecewise","[0,3]|2|0;(3,6]|5|-9","[0,6]","0,0,3,6,closed,closed;3,6,6,21,open,closed","VERIFIED"),
+            ("piecewise","[0,2)|0|4;[2,5]|3|1#2#h#L","[0,5]|h|L","7","VERIFIED"),
+            ("piecewise","[0,2)|0|4;[2,5]|3|1#2#h#L","[0,5]|h|L","4","REJECTED"),
+            ("construct_piecewise","[0,2)|0|4;[2,5]|3|1","[0,5]","0,4,2,4,closed,closed;2,7,5,16,closed,closed","REJECTED"),
+            ("piecewise","[0,2]|1|1;(4,6]|2|-3#4#s#u","[0,2] union (4,6]|s|u","fuera","VERIFIED"),
+            ("piecewise","[0,2]|1|1;(4,6]|2|-3#5#s#u","[0,2] union (4,6]|s|u","7","VERIFIED"),
+            ("piecewise","[0,2]|1|1;(4,6]|2|-3#4#s#u","[0,6]|s|u","5","REJECTED"),
+            ("discrete_piecewise","[0,2]|3|2;(2,6]|1|6#0,2,4,6#3#piezas#L","0,2,4,6|piezas|L","fuera","VERIFIED"),
+            ("discrete_piecewise","[0,2]|3|2;(2,6]|1|6#0,2,4,6#4#piezas#L","0,2,4,6|piezas|L","10","VERIFIED"),
+            ("discrete_piecewise","[0,2]|3|2;(2,6]|1|6#0,2,4,6#3#piezas#L","0,2,4,6|piezas|L","9","REJECTED"),
+        ]
+        for op,stim,p,z,want in cases:
+            with self.subTest(op=op,stim=stim,z=z):
+                self.assertEqual(want,verify(op,stim,p,z).status)
+                self.assertEqual(want,verify_isolated("function",op,stim,p,z).status)
+
     def test_construct_graph_exact_equivalence(self):
         # Independent fixtures: same projections are not sufficient.
         stim="[0,2)|1|0;[2,4]|-1|6"
@@ -94,7 +115,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),138)
+        self.assertEqual(len(ALL_INDEX),146)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -111,6 +132,27 @@ class FunctionOracle(unittest.TestCase):
             self.assertTrue(all(len(s)>=2 for s in skills.values()))
             self.assertEqual(3,sum(i["stage"]=="E" and not i.get("retired_from_new_attempts") for i in pool))
             self.assertEqual(len(pool),len({(i["operation"],i["stimulus"]) for i in pool}))
+
+    def test_f43_contextual_transfer_exact_independent(self):
+        # Position by accumulated movement, not the bank's expected field.
+        from fractions import Fraction
+        start=Fraction(1)
+        stop=start+3*2
+        end=stop-2*3
+        self.assertEqual((stop,end),(7,1))
+        model="[0,2]|3|1;(2,4]|0|7;(4,7]|-2|15"
+        good=f"0,{start},2,{stop},closed,closed;2,{stop},4,{stop},open,closed;4,{stop},7,{end},open,closed"
+        for domain,submission,wanted in [
+            ("[0,7]",good,"VERIFIED"),
+            ("[0,7]",good.replace("7,1,open,closed","7,13,open,closed"),"REJECTED"),
+            ("[0,7]",good.replace("4,7,7,1","4,0,7,-6"),"REJECTED"),
+            ("[0,7)",good,"REJECTED"),
+            ("[0,7]",good.replace(";2,7,4,7,open,closed",""),"REJECTED"),
+        ]:
+            with self.subTest(domain=domain,submission=submission):
+                self.assertEqual(wanted,verify("construct_piecewise",model,domain,submission).status)
+                self.assertEqual(wanted,verify_isolated("function","construct_piecewise",model,domain,submission).status)
+
     def test_timeout_and_invalid_worker(self):
         with patch("mm110_polynomial_worker.subprocess.run",side_effect=subprocess.TimeoutExpired("worker",1)):
             self.assertEqual("INCONCLUSIVE",verify_isolated("function","relation","1|1,2","vacio","si").status)
@@ -169,3 +211,19 @@ class FunctionOracle(unittest.TestCase):
             with self.subTest(z=z):
                 self.assertEqual(want,verify("discrete_domain","3|6|2|-3,-2,0,2,5","-2,0,2,5",z).status)
                 self.assertEqual(want,verify_isolated("function","discrete_domain","3|6|2|-3,-2,0,2,5","-2,0,2,5",z).status)
+
+    def test_m6_contextual_transfer_exact_negative_cases(self):
+        cases=[
+            ("relation_graph","[1,8]#[1,4]|2|-1;[4,8]|0|7","ninguno","si","conflicto","no"),
+            ("preimage","[0,2]|2|1;(2,6]|0|5#5","[0,6]","[2,6]","[0,2]","[2,2]"),
+            ("discrete_domain","2|-5|4|0,2,3,4,6","3,4,6","3,6","2,3,4,6","3,4,6"),
+            ("projection","[-3,-1)|-2|1;[2,4]|0|-4","[-3,-1) union [2,4]","[-4,-4] union (3,7]","[-3,4]","[-4,7]"),
+            ("rate","[1,4]|-2|12;(4,9]|1|0#2,8","6,0","0","6,8","-1"),
+            ("generator_restricted","cuadratica#[-6,-3) union (3,6]","[-6,-3) union (3,6];(9,36]","par","[-6,-3) union (3,6];[0,36]","ninguna"),
+            ("construct_transform","-2,-1,3,1#[-3,0)|2|1;[2,2]|0|-4","[1,1] union (3,6]","1,9,1,9,closed,closed;3,-1,6,11,open,closed","[1,6]","1,9,1,9,closed,closed;3,-1,6,11,closed,closed"),
+        ]
+        for op,stim,p,z,badp,badz in cases:
+            with self.subTest(op=op):
+                for step,sol,want in ((p,z,'VERIFIED'),(badp,z,'REJECTED'),(p,badz,'REJECTED')):
+                    self.assertEqual(want,verify(op,stim,step,sol).status)
+                    self.assertEqual(want,verify_isolated('function',op,stim,step,sol).status)

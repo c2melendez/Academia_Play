@@ -35,6 +35,8 @@ class BrowserF08(unittest.TestCase):
                         page.locator("#excluded").fill(answer)
                         page.get_by_label(INDEX[item]["choices"][0],exact=True).check()
                         page.locator("#answer button").click()
+                        expect(page.locator("#feedback")).to_be_focused()
+                        print("MM110_FOCUS_RETURN F08",flush=True)
                         expect(page.locator("#status")).to_contain_text(str(n)+" de 5")
                         if n==2:
                             expect(page.locator("#worked")).to_be_visible()

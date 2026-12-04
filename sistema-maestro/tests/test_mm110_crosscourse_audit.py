@@ -29,11 +29,7 @@ def fingerprint(i):
     fields={k:v for k,v in i.items() if k not in META}
     if not fields:raise ValueError("no stimulus")
     return json.dumps(normalize(fields),sort_keys=True,ensure_ascii=False)
-def banks():
-    yield "M0",[{"id":i.item_id,"stage":"E" if i.mode=="exam_preparation" else "practice","stimulus":i.prompt,"retired_from_new_attempts":i.retired_from_new_attempts} for i in F01]
-    yield "M1",list(M1)+list(RESERVED)
-    for n,pools in enumerate((M2,M3,M4,M5,M6,M7,M8,M9),2):
-        yield "M"+str(n),[i for p in pools.values() for i in p]
+from mm110_transfer_inventory import banks,transfer_inventory
 # Macro receipt from native cross-course QA, not an acceptance ledger.
 def macro_inventory(manifest, trace, support, probes, bridges, labs, runtime):
     def require(ok, message):
@@ -319,14 +315,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1278,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1193,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(1339,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1254,sum(x.get("active",0) for x in rows.values()))
         self.assertEqual(85,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1193,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1254,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
-        self.assertEqual(1193,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1254,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -710,7 +706,7 @@ class ExactStimulusAudit(unittest.TestCase):
                 if k in source:
                     rec=(i["id"],sorted(source[k]))
                     (historical if i.get("retired_from_new_attempts") else active).append(rec)
-        self.assertEqual(15,compared["F24"])
+        self.assertEqual(16,compared["F24"])
         self.assertGreater(compared["F28"],4)
         self.assertFalse(active,active)
         self.assertEqual({"m4-f24-c1-2","m4-f28-c1-2","m4-f28-e-1"},{i for i,_ in historical},historical)
@@ -787,7 +783,7 @@ class ExactStimulusAudit(unittest.TestCase):
                 if k in exposed:
                     (historical if retired else active).append((i["id"],sorted(exposed[k])))
         expected=["m5-f30-c1-1","m5-f30-c1-2","m5-f30-c1-3","m5-f30-c1-4","m5-f30-e-1","m5-f32-c1-3","m5-f32-c1-4","m5-f32-c2-4","m5-f32-e-1"]
-        self.assertEqual({"F30":15,"F32":15},dict(compared))
+        self.assertEqual({"F30":16,"F32":16},dict(compared))
         self.assertFalse(active,active)
         self.assertEqual(set(expected),{i for i,_ in historical},historical)
         with TemporaryDirectory() as tmp:
@@ -914,7 +910,7 @@ class ExactStimulusAudit(unittest.TestCase):
                     sources.update(exposed.get((f,op,k),()))
                     if f=="F33" and i["stage"]=="E":sources.update(practice_lines.get(k,()))
                 if sources:(historical if retired else active).append((i["id"],sorted(sources)))
-        self.assertEqual({"F29":15,"F31":15,"F33":15,"F34":15,"F35":15},dict(compared))
+        self.assertEqual({"F29":16,"F31":16,"F33":16,"F34":16,"F35":16},dict(compared))
         self.assertFalse(active,active)
         self.assertFalse(uncovered,uncovered)
         self.assertEqual(set(["m5-f33-t-1","m5-f33-c2-edge-2","m5-f33-e-3","m5-f34-c1-1"]),{i for i,_ in historical},historical)
@@ -1107,6 +1103,11 @@ class ExactStimulusAudit(unittest.TestCase):
                     if k in exposed for i in rows if i["stage"] in ("C1","C2","T","E")]
         cross_role=[sorted({i["id"] for i in rows}) for rows in active.values()
                     if any(i["stage"]=="E" for i in rows) and any(i["stage"]!="E" for i in rows)]
+        contextual=["m7-f44-t-5","m7-f45-t-3","m7-f46-t-3","m7-f47-t-6","m7-f48-t-3","m7-f49-t-3","m7-f50-t-6","m7-f51-t-3"]
+        for ident in contextual:
+            kk=keys(ALL_INDEX[ident]);self.assertTrue(kk,ident)
+            self.assertFalse(set(kk)&set(exposed),ident)
+            self.assertTrue(all({i["id"] for i in active[k]}=={ident} for k in kk),ident)
         print("MM110_M7_INPUT_REVIEW",json.dumps({"active_count":sum(not i.get("retired_from_new_attempts") for p in M7.values() for i in p),
             "uncovered":uncovered,"guided_or_assisted_candidates":candidates,"cross_role_candidates":cross_role,
             "replacements":pairs,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
@@ -1185,6 +1186,23 @@ class ExactStimulusAudit(unittest.TestCase):
                     return s.submit("u",a["attempt_id"],correct if z is None else z,reason,p)
                 for _ in range(4):self.assertTrue(submit(s.start("u"))["accepted"])
                 self.assertEqual("T",s.progress("u")["stage"])
+                if mod==7:
+                    contextual={"F44":("m7-f44-t-5","3,2,16"),"F47":("m7-f47-t-6","2,-3,2,5,1"),"F50":("m7-f50-t-6","2,-4,3,2")}
+                    ident,wrong_context=contextual[f]
+                    a=s.start("u");self.assertEqual(ident,a["id"])
+                    bad=submit(a,wrong_context);self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
+                if mod==8:
+                    a=s.start("u");self.assertEqual("m8-f56-t-5",a["id"])
+                    bad=submit(a,"-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,closed,closed")
+                    self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
+                if mod==9:
+                    contextual={"F61":("m9-f61-t-5","3,12,-9"),"F63":("m9-f63-t-5","4,9,-1,6,7")}
+                    ident,wrong_context=contextual[f]
+                    a=s.start("u");self.assertEqual(ident,a["id"])
+                    bad=submit(a,wrong_context);self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
                 old,new,op,wrong=pairs[0]
                 a=s.start("u");self.assertEqual(new,a["id"]);self.assertEqual(op,a["operation"])
                 self.assertFalse({"expected","feedback","stimulus","correct_reason"}&set(a))
@@ -1201,7 +1219,7 @@ class ExactStimulusAudit(unittest.TestCase):
                     self.assertIn(old,s.index);self.assertNotIn(old,active);self.assertIn(new,active)
                     i=s.index[old];p,z=i["expected"]
                     self.assertTrue(assess(old,z,i["correct_reason"],p)["accepted"])
-                self.assertEqual(2,sum(i["stage"]=="T" for i in s.bank))
+                self.assertEqual(3,sum(i["stage"]=="T" for i in s.bank))
         print("MM110_P08_FULL_CURVE_TRANSFER",json.dumps({"families":len(by_family),"replacements":len(specs),"authority":"TECHNICAL_CANDIDATE_NO_ACADEMIC_PASS"}),flush=True)
 
     def test_p07_m8_m9_cross_family_model_and_argument_independence(self):
@@ -1361,6 +1379,10 @@ class ExactStimulusAudit(unittest.TestCase):
                 if k is None:outside[f]+=1;continue
                 compared[f]+=1;active[k].append(i)
                 if i["stage"] in ("A","B"):exposed[k].add(i["id"])
+        # New autonomous graphs must be novel as complete mathematical stimuli.
+        for ident in ["m6-f36-t-3","m6-f37-t-3","m6-f39-t-3","m6-f40-t-3","m6-f42-t-5"]:
+            k=item_key(by_id[ident]);self.assertNotIn(k,exposed)
+            self.assertEqual({ident},{i["id"] for i in active[k]})
         pairs=[["m6-f37-c2-3","m6-f37-c2-5"],["m6-f40-e-2","m6-f40-e-4"]]
         self.assertEqual(item_key(by_id[pairs[0][0]]),item_key(by_id["m6-f40-a-1"]))
         self.assertEqual(item_key(by_id[pairs[1][0]]),item_key(by_id["m6-f39-c2-3"]))
@@ -1491,7 +1513,11 @@ class ExactStimulusAudit(unittest.TestCase):
                     active[k].append(i)
                     if i["stage"] in ("A","B"):exposed[k].add(i["id"])
         self.assertFalse(uncovered,uncovered)
-        self.assertEqual(63,sum(compared.values()))
+        self.assertEqual(65,sum(compared.values()))
+        for ident in ["m6-f38-t-3","m6-f41-t-3"]:
+            for k in keys(by_id[ident]):
+                self.assertNotIn(k,exposed)
+                self.assertEqual({ident},{i["id"] for i in active[k]})
         old,new="m6-f38-c2-6","m6-f38-c2-7"
         self.assertEqual(keys(by_id[old]),keys(by_id["m6-f38-c2-4"]))
         nk=keys(by_id[new])[0]
@@ -1657,7 +1683,7 @@ class ExactStimulusAudit(unittest.TestCase):
                         active[(mod,k)].append(i)
                         if i["stage"] in ("A","B"):expose(mod,k,i["id"])
         self.assertFalse(uncovered,uncovered)
-        self.assertEqual({"M8":78,"M9":86},dict(compared))
+        self.assertEqual({"M8":85,"M9":92},dict(compared))
         old,new="m8-f59-c2-1","m8-f59-c2-6"
         self.assertEqual(keys(8,by_id[old]),keys(8,by_id["m8-f57-c2-3"]))
         nk=keys(8,by_id[new])[0]
@@ -1704,3 +1730,143 @@ class ExactStimulusAudit(unittest.TestCase):
             "guided_or_assisted_candidates":assisted,"cross_role_candidates":cross_role,
             "shared_model_candidates":candidates,"replacements":[[old,new]]+pairs,
             "authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
+
+
+
+class TransferInventoryAudit(unittest.TestCase):
+    def test_course_transfer_channels_and_exact_screen(self):
+        import subprocess
+        from mm110_f01_session import ALL_TRANSFER
+        r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
+        self.assertEqual(277,r["registered_transfer"])
+        self.assertEqual(255,r["active_transfer"])
+        self.assertEqual(22,r["retired_transfer"])
+        self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
+        self.assertEqual(36,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
+        self.assertEqual(67,r["families_with_autonomous_candidates"])
+        self.assertEqual(237,r["autonomous_candidates"])
+        self.assertEqual(237,sum(len(f["autonomous_ids"]) for f in r["families"]))
+        self.assertTrue(all(len(f["autonomous_ids"])>=3 for f in r["families"]))
+        for f in r["families"]:
+            self.assertEqual(len(f["autonomous_ids"]),sum(f["autonomous_operations"].values()))
+            self.assertEqual(len(f["autonomous_ids"]),sum(f["autonomous_representations"].values()))
+            self.assertEqual(set(f["active_ids"]),set(f["active_channels"]))
+            self.assertEqual(set(f["autonomous_ids"]),{i for i,c in f["active_channels"].items() if c.endswith("AUTONOMOUS_CANDIDATE")})
+        self.assertFalse(r["exact_collision_candidates"])
+        self.assertFalse(r["unresolved_ids"])
+        self.assertIsNone(r["accepted_curricular_units"])
+        r["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        print("STEM_UNI_TRANSFER "+json.dumps(r,ensure_ascii=False),flush=True)
+
+    def test_transfer_role_drift_fails_closed(self):
+        from mm110_f01_session import ALL_TRANSFER
+        from copy import deepcopy
+        manifest=macro_inputs()[0]
+        runtime=list(banks())
+        reserved={i["id"] for i in RESERVED}
+        for role in ("PRACTICE","EXAM"):
+            broken=deepcopy(manifest)
+            next(v for a in broken["activities"] for v in a["variants"] if v["item_id"]=="f01-route-transfer")["role"]=role
+            with self.assertRaisesRegex(ValueError,"transfer role/stage mismatch"):
+                transfer_inventory(broken,runtime,set(ALL_TRANSFER),reserved)
+        with self.assertRaisesRegex(ValueError,"transfer role/stage mismatch"):
+            transfer_inventory(manifest,runtime,set(ALL_TRANSFER)-{"f01-route-transfer"},reserved)
+
+
+class RecentFormativeExposureAudit(unittest.TestCase):
+    """Bounded exact checks against P13.1–3 source cases, not semantic certification."""
+
+    def test_context_signature_is_order_independent_not_scope_independent(self):
+        from mm110_semantic_screen import signature
+        def key(constraints,kind="real",unit="s",connective="AND",domain="[0,9]"):
+            return signature("M4",{"id":"m4-f28-test","operation":"context_inequality",
+                "model":json.dumps(dict(constraints=constraints,kind=kind,unit=unit,connective=connective,domain=domain))})
+        a=["2x+1>=6","2x+1<14"]
+        self.assertEqual(key(a),key(a[::-1]))
+        self.assertNotEqual(key(a),key(a,connective="OR"))
+        self.assertNotEqual(key(a),key(a,kind="integer"))
+        self.assertNotEqual(key(a),key(a,unit="min"))
+        self.assertNotEqual(key(a),key(a,domain="(0,9]"))
+        self.assertNotEqual(key(a),key(["2x+1>6","2x+1<14"]))
+
+    def test_p13_formative_cases_against_active_transfer_and_exam(self):
+        from fractions import Fraction as Q
+        from mm110_interval_checks import parse
+        from mm110_f01_oracle import normalize,add
+        from mm110_function_checks import rules,canonical
+        from mm110_polygraph_checks import poly
+        import re
+        # Pin the transcribed cases to the actual visible source. Changed
+        # coefficients, restrictions or cases require renewed review.
+        h4=(ROOT/"pilot/mm110_m4_f22.html").read_text(encoding="utf8").split("const feasibleCases=[",1)[1].split("];",1)[0]
+        h6=(ROOT/"pilot/mm110_m6.html").read_text(encoding="utf8").split("const pieceContexts=[",1)[1].split("];",1)[0]
+        h7=(ROOT/"pilot/mm110_m7.html").read_text(encoding="utf8").split("const candidateCases=[",1)[1].split("];",1)[0]
+        def key28(kind,conn,ds,branches):
+            return (kind,conn,parse(ds),frozenset(branches))
+        def affine(s):
+            l,rel,r=re.split(r"(<=|>=|<|>)",s)
+            p=add(normalize(l),normalize(r),-1)
+            if set(p)-{0,1} or not p.get(1):raise ValueError("not nonconstant affine")
+            a=p[1];b=p.get(0,Q(0))
+            if a<0:rel={">":"<","<":">",">=":"<=","<=":">="}[rel]
+            return (rel,-b/a)
+        exposed28=set()
+        # The JS arrays are JSON-compatible despite the enclosing JS object.
+        # Derive the exact boundary pairs directly, not from stored answers.
+        for kind,conn,rs,ds in re.findall(r'kind:"(real|integer)",conn:"(AND|OR)",rels:(\[\[.*?\]\]),domain:"([^"]+)"',h4):
+            exposed28.add(key28(kind,conn,ds,[(rel,Q(n,d)) for rel,n,d in json.loads(rs)]))
+        self.assertEqual(4,len(exposed28))
+        self.assertIn(key28("real","OR","[0,10]",[("<",Q(5,2)),(">=",Q(8))]),exposed28)
+        def graph_key(rs):
+            grouped=defaultdict(list)
+            for d,m,b in rules(rs):
+                for it in d:
+                    if it.lo is not None and it.lo==it.hi:
+                        grouped[(Q(0),m*it.lo+b)].append(it)
+                    else:grouped[(m,b)].append(it)
+            return frozenset((m,b,canonical(ds)) for (m,b),ds in grouped.items())
+        # Conservative screen: also compare the underlying rules of a
+        # discrete example, even though its physical domain is smaller.
+        exposed43={graph_key(";".join(f"{ds}|{m}|{b}" for ds,m,b in json.loads(rs)))
+                   for rs in re.findall(r'rules:(\[\[.*?\]\]),domain:',h6)}
+        self.assertEqual(4,len(exposed43))
+        self.assertNotEqual(graph_key("[0,2)|1|0;(2,4]|1|0"),graph_key("[0,4]|1|0"))
+        def monic(s):
+            p=poly(s)
+            if not p:raise ValueError("zero polynomial")
+            return tuple(sorted((k,v/p[max(p)]) for k,v in p.items()))
+        # Exact visible polynomial text and independently transcribed formulas.
+        cases46=[("4x³−x","4*x^3-x"),("9x²−6x+1","9*x^2-6*x+1"),
+                 ("3x²−7","3*x^2-7"),("2x²+5","2*x^2+5")]
+        self.assertEqual(4,h7.count('text:"P(x)='))
+        for visible,_ in cases46:self.assertIn('text:"P(x)='+visible,h7)
+        exposed46={monic(s) for _,s in cases46}
+        self.assertEqual(monic("8*x^3-2*x"),monic("4*x^3-x"))
+        self.assertNotEqual(monic("4*x^3-x"),monic("4*x^3+x"))
+        counts=Counter();other=[];collisions=[]
+        for f,pool in (("F28",M4["F28"]),("F43",M6["F43"]),("F46",M7["F46"])):
+            for i in pool:
+                if i.get("retired_from_new_attempts") or i["stage"] not in ("T","E"):continue
+                if f=="F28":
+                    model=json.loads(i["model"])
+                    if any("abs(" in s for s in model["constraints"]):
+                        # No absolute model in these four affine-only labs.
+                        other.append(i["id"]);continue
+                    k=key28(model["kind"],model["connective"],model["domain"],map(affine,model["constraints"]))
+                    matched=k in exposed28
+                elif f=="F43":
+                    op=i["operation"];p=i["stimulus"].split("#")
+                    if op=="relation_graph":rs=p[1]
+                    elif op in ("piecewise","discrete_piecewise","construct_piecewise"):rs=p[0]
+                    else:raise ValueError("unmapped F43 task")
+                    matched=graph_key(rs) in exposed43
+                else:
+                    if i["operation"] not in ("candidates","residue","multiplicity"):raise ValueError("unmapped F46 task")
+                    matched=monic(i["stimulus"].split("|")[0]) in exposed46
+                counts[f]+=1
+                if matched:collisions.append(i["id"])
+        self.assertEqual({"F28":6,"F43":6,"F46":6},dict(counts))
+        self.assertEqual(["m4-f28-e-2"],other)
+        self.assertFalse(collisions,collisions)
+        print("STEM_UNI_P13_EXPOSURE "+json.dumps({"formative_cases":12,"compared":counts,
+            "outside_affine_scope":other,"collisions":collisions,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)

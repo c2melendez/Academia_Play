@@ -42,6 +42,8 @@ class BrowserF09(unittest.TestCase):
                             page.locator("#denominator").fill(q)
                         page.get_by_label(ALL_INDEX[a["id"]]["choices"][0],exact=True).check()
                         page.locator("#answer button").click()
+                        expect(page.locator("#feedback")).to_be_focused()
+                        print("MM110_FOCUS_RETURN "+page.locator("#heading").inner_text().split(" · ")[1].split()[0],flush=True)
                     for n,(i,ex) in enumerate(F08.items(),1):
                         answer(ex)
                         expect(page.locator("#status")).to_contain_text(str(n)+" de 5")

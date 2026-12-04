@@ -349,12 +349,19 @@ class ReservedTests(unittest.TestCase):
         good,_,key=key_for(a)
         result=self.store.reserved_submit("a",a["attempt_id"],good,key)
         self.assertTrue(result["accepted"])
+        self.assertTrue(result["coverage_evidence"])
+        self.assertTrue(result["coverage_only"])
+        self.assertFalse(result["eligible_evidence"])
         self.assertEqual(result["mastery"],"MASTERED")
         self.assertEqual(result,self.store.reserved_submit("a",a["attempt_id"],good,key))
+        self.assertEqual(result,Store(self.path).reserved_submit("a",a["attempt_id"],good,key))
         b=self.store.coverage_start("a","F03","Término ausente")
         self.assertEqual(b["id"],"m1-f03-reserve-c2-2")
         good,wrong,key=key_for(b)
-        self.assertFalse(self.store.reserved_submit("a",b["attempt_id"],wrong,key)["accepted"])
+        failed=self.store.reserved_submit("a",b["attempt_id"],wrong,key)
+        self.assertFalse(failed["accepted"])
+        self.assertFalse(failed["coverage_evidence"])
+        self.assertFalse(failed["eligible_evidence"])
         with self.assertRaises(ValueError):
             self.store.reserved_submit("a",b["attempt_id"],good,key)
         mid=self.store.reserved_progress("a","F03")
@@ -379,3 +386,16 @@ class ReservedTests(unittest.TestCase):
         records={str(n):{"item":item,"coverage_only":True,"result":result}
                  for n,item in enumerate(("m1-f03-reserve-c1-1","m1-f03-reserve-c2-1","m1-f03-reserve-t-1"))}
         self.assertEqual(reserved_mastery(records,"F03"),"UNASSESSED")
+
+    def test_legacy_coverage_receipts_are_projected_without_mutation(self):
+        from mm110_m1_store import reserved_result,reserved_subskill_coverage,reserved_mastery
+        raw={"eligible_evidence":True,"accepted":True,"oracle_status":"VERIFIED","assisted":False}
+        a={"item":"m1-f03-reserve-c1-2","coverage_only":True,"result":raw}
+        projected=reserved_result(a,raw)
+        self.assertTrue(raw["eligible_evidence"])
+        self.assertFalse(projected["eligible_evidence"])
+        self.assertTrue(projected["coverage_evidence"])
+        self.assertEqual(projected,reserved_result(a,projected))
+        self.assertEqual(["Suma con fracciones"],reserved_subskill_coverage({"legacy":a},"F03")["observed"])
+        self.assertEqual("UNASSESSED",reserved_mastery({"legacy":a},"F03"))
+        self.assertEqual(raw,reserved_result({"item":a["item"]},raw))

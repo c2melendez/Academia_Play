@@ -63,6 +63,15 @@ def summarize(data):
     reports, latest = [], {}
     for (line, scope, repo, criterion), rows in sorted(groups.items()):
         rows.sort(key=lambda w: w["_start"])
+        # Fixed cohort identity must remain consistent across observation gaps.
+        cohort_members = {}
+        for row in rows:
+            digest = row["cohort_sha256"]
+            denominator, members = cohort_members.setdefault(
+                digest, (row["denominator"], set()))
+            require(denominator == row["denominator"], "contradictory fixed cohort denominator")
+            members.update(row["_before"] | row["_after"])
+            require(len(members) <= denominator, "observed IDs exceed fixed cohort across windows")
         for a, b in zip(rows, rows[1:]):
             require(a["_end"] <= b["_start"], "overlapping windows")
             if (a["cohort_sha256"], a["denominator"]) == (b["cohort_sha256"], b["denominator"]) and a["_end"] == b["_start"]:
@@ -83,9 +92,12 @@ def summarize(data):
                 break
             comparable.append(row)
         comparable.reverse()
-        prior = comparable[-4:-1]
+        # Select the last three positive windows within the same uninterrupted
+        # cohort. A zero/negative window is a diagnostic signal, not a reason
+        # to erase the historical positive baseline. Never cross a gap.
+        prior = [r for r in comparable[:-1] if r["net"] > 0][-3:]
         rate_key = "rate_active" if all(r["rate_active"] is not None for r in [*prior, last]) else "rate_wall"
-        basis = median([r[rate_key] for r in prior]) if len(prior)==3 and all(r[rate_key]>0 for r in prior) else None
+        basis = median([r[rate_key] for r in prior]) if len(prior) == 3 else None
         signals = []
         if len(comparable)>=2 and all(r["net"]<=0 for r in comparable[-2:]) and last["coverage"]<1:
             signals.append("STALLED")

@@ -203,6 +203,26 @@
       "feedback": "El candidato 2 da raíz 3, no −3."
     },
     {
+      "id": "m3-f19-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Candidato extraño por signo",
+      "expression": "sqrt(9x+10)=x",
+      "method": "radical-equation",
+      "prompt": "Una regla de calibración compara una magnitud principal no negativa con un parámetro real x. Escribe P−Q² (polinomio igualado a cero) | todos los candidatos del cuadrado separados por ;. Registra únicamente las soluciones que satisfacen la igualdad original.",
+      "expected": [
+        "-x^2+9x+10|-1;10",
+        "10"
+      ],
+      "choices": [
+        "Cuadrar genera candidatos que deben comprobarse en la ecuación original, incluido el signo del miembro derecho.",
+        "Aceptar todos los candidatos porque elevar al cuadrado siempre conserva equivalencia.",
+        "La raíz principal puede tomar signo negativo para aceptar cualquier candidato."
+      ],
+      "correct_reason": 0,
+      "feedback": "9x+10−x²=−(x−10)(x+1); candidatos −1 y 10. En −1, √1=1≠−1; en 10, √100=10. Solo 10 satisface la igualdad."
+    },
+    {
       "id": "m3-f19-t-1",
       "stage": "T",
       "family": "transfer-contextual",
@@ -241,6 +261,26 @@
       ],
       "correct_reason": 2,
       "feedback": "En x=3 ambos miembros valen 0; en x=5 valen 2."
+    },
+    {
+      "id": "m3-f19-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Miembro derecho negativo",
+      "expression": "sqrt(x^2-96)=-5",
+      "method": "radical-equation",
+      "prompt": "Una magnitud representada por la raíz principal se iguala a una lectura negativa de −5. Un procedimiento que eleva al cuadrado afirma que hay dos ajustes. Escribe P−Q² | todos los candidatos del cuadrado separados por ;. Registra únicamente las soluciones que cumplen la igualdad original.",
+      "expected": [
+        "x^2-121|-11;11",
+        "vacio"
+      ],
+      "choices": [
+        "Ambos candidatos producen raíz principal 5, no −5; ninguno satisface la ecuación original.",
+        "El candidato negativo de x hace negativa la raíz principal.",
+        "Elevar al cuadrado conserva siempre todas las soluciones."
+      ],
+      "correct_reason": 0,
+      "feedback": "Cuadrar da x²−121=0, con candidatos −11 y 11. En ambos, el radicando vale 25 y la raíz principal vale 5, nunca −5. El conjunto solución original es vacío."
     },
     {
       "id": "m3-f19-c1-5",

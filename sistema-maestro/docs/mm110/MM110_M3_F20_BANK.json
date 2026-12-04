@@ -245,6 +245,26 @@
       "feedback": "El miembro izquierdo siempre es no negativo."
     },
     {
+      "id": "m3-f20-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Tolerancia y distancia escalada",
+      "expression": "abs(5x-17)=4",
+      "method": "absolute-equation",
+      "prompt": "Un sensor expresa la desviación respecto a su calibración como |5x−17|. El límite exacto de tolerancia es 4. Escribe ax+b−c;ax+b+c como polinomios de las dos ramas y lista ambos valores reales de frontera separados por ;.",
+      "expected": [
+        "5x-21;5x-13",
+        "13/5;21/5"
+      ],
+      "choices": [
+        "Dividir la desviación entre la escala 5 y considerar las dos fronteras alrededor de 17/5.",
+        "La tolerancia de x es 4 sin tener en cuenta la escala.",
+        "Solo se necesita la frontera mayor."
+      ],
+      "correct_reason": 0,
+      "feedback": "5x−17=±4; x=(17±4)/5, es decir 13/5 y 21/5. La tolerancia en x es 4/5."
+    },
+    {
       "id": "m3-f20-t-1",
       "stage": "T",
       "family": "transfer-contextual",

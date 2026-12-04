@@ -129,6 +129,41 @@ class ImplementationAuditTests(unittest.TestCase):
             policy["links"][PACE]["blob"]=A
             self.assertIsNone(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL))
 
+    def test_refreshed_candidate_receipt_never_bypasses_stale_policy(self):
+        for member in ("LITE", "PLUS", "PLAY", "SIM"):
+            with self.subTest(member=member):
+                policy={"entry_blob":REVIEWED_ENTRIES[member],
+                        "content_compatible":False,"links":{}}
+                result=contract_review(lambda *args:self.fail("must reject stale pin before fetching"),
+                                       member,A,B,{},REVIEWED_CANONICAL,policy,{})
+                self.assertEqual(result["status"],"REVIEW_REQUIRED")
+                self.assertEqual(result["reason"],"mandatory policy pin incompatible")
+
+    def test_mixed_pin_receipts_preserve_full_entry_and_reject_stale_contract(self):
+        prefix="https://github.com/c2melendez/Academia_Play/blob/"
+        for member in ("LITE","PLUS","PLAY","SIM"):
+            with self.subTest(member=member):
+                bases=dict(REVIEWED_PIN_BASES[member], **{PACE:A})
+                self.assertNotEqual(bases[MASTER],bases[PACE])
+                old="Local authority preserved\n"+"\n".join(prefix+r+"/"+d for d,r in bases.items())
+                new="Local authority preserved\n"+"\n".join(prefix+B+"/"+d for d in bases)
+                policy={"links":{d:{"revision":B,"blob":REVIEWED_CANONICAL[d],
+                                    "same_content_as_main":True,"revision_ancestor_of_main":True} for d in bases}}
+                with patch.dict(REVIEWED_ENTRIES,{member:blob(old)["sha"]}), patch.dict(REVIEWED_PIN_BASES,{member:bases}):
+                    self.assertEqual(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL),
+                                     "VERIFIED_PIN_REFRESH")
+                    policy["links"][MASTER]["same_content_as_main"]=False
+                    self.assertIsNone(reviewed_entry(member,new,blob(new)["sha"],policy,REVIEWED_CANONICAL))
+
+    def test_integrated_pace_receipt_rejects_old_pace_even_with_exact_entry(self):
+        for member in ("LITE","PLUS","PLAY","SIM"):
+            with self.subTest(member=member):
+                canonical=dict(REVIEWED_CANONICAL, **{PACE:"db64066301cec60c86ee3c2f7491994e821357d7"})
+                policy={"entry_blob":REVIEWED_ENTRIES[member],"content_compatible":True,"links":{}}
+                result=contract_review(lambda *args:self.fail("must reject changed pace before fetching"),
+                                       member,A,B,{},canonical,policy,{})
+                self.assertEqual(result["status"],"REVIEW_REQUIRED")
+
     def test_audit_rechecks_coordinator_last_and_invalidates_dependent_reviews(self):
         import implementation_audit as audit_module
         for changed in ("AP","LITE",None):
@@ -171,3 +206,555 @@ class ImplementationAuditTests(unittest.TestCase):
                 else:
                     self.assertTrue(cells[REPOS["LITE"]]["closure_authorized"])
                     self.assertTrue(cells[REPOS["PLAY"]]["closure_authorized"])
+
+
+class ScopedObservationTests(unittest.TestCase):
+    def test_inventory_without_receipt_is_not_native_diagnostic(self):
+        from implementation_audit import observation
+        member={"current_head":A,"execution_checkout":None,"matrix_inventory":{"source_case_candidate_rows":3451},
+                "native_diagnostic_status":{"status":"UNKNOWN"},"global_accepted":None,"global_denominator":None}
+        r=observation("LITE",A,{},{"members":{REPOS["LITE"]:member}},{},{})
+        self.assertEqual(r["kind"],"SCI_SOURCE_INVENTORY_ONLY")
+        self.assertEqual(r["source_cases"],3451)
+        self.assertIsNone(r["run_id"])
+        self.assertIsNone(r["global_accepted"])
+
+    def test_only_valid_receipt_preserves_diagnostic_kind(self):
+        from implementation_audit import observation
+        member={"current_head":A,"execution_checkout":B,"run_id":10,"artifact_id":20,
+                "native_diagnostic":{"certification_pass_count":0}}
+        def observe(row):
+            return observation("LITE",A,{},{"members":{REPOS["LITE"]:row}},{},{})
+        self.assertEqual(observe(member)["kind"],"SCI_NATIVE_DIAGNOSTIC")
+        for changed in ({"artifact_id":None},{"execution_checkout":None},{"native_diagnostic":{}},
+                        {"native_diagnostic_status":{"status":"UNKNOWN"}}):
+            self.assertEqual(observe(dict(member,**changed))["kind"],"SCI_SOURCE_INVENTORY_ONLY")
+
+    def test_runs_unavailable_preserves_verified_tree_not_execution(self):
+        import implementation_audit as module
+        from urllib.error import HTTPError
+        def get(repo,path):
+            if not path:return {"full_name":repo,"default_branch":"main"}
+            if path.startswith("actions/runs?"):raise HTTPError("https://api.github.com",403,"forbidden",{"X-RateLimit-Remaining":"0"},None)
+            raise AssertionError(path)
+        with patch.object(module,"head",return_value=A), \
+             patch.object(module,"resolve_science",return_value="science"), \
+             patch.object(module,"tree_at",return_value={SCI_PROMPT:B}), \
+             patch.object(module,"read_text",side_effect=ValueError("no canonical policy")), \
+             patch.object(module,"observe_play",return_value={"status":"UNKNOWN"}):
+            r=module.audit(get=get)
+        self.assertEqual(len(r["heads"]),6)
+        self.assertEqual(r["current_runs_reported"],{})
+        self.assertEqual(r["errors"]["LITE_RUNS"],"HTTP 403: RATE_LIMIT_EXHAUSTED")
+        self.assertEqual(r["counts"]["IMPLEMENTADO"],0)
+
+
+class DependencyIsolationTests(unittest.TestCase):
+    def test_changed_master_preserves_unchanged_pace_without_closure(self):
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:A})
+        for member in CONTRACT_PATHS:
+            r=contract_review(lambda *args:self.fail("review required before full verification"),
+                              member,A,B,{},canonical,{}, {})
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+            self.assertEqual(r["changed_dependencies"],[MASTER])
+            self.assertIn(PACE,r["unchanged_dependencies"])
+            self.assertEqual(r["dependency_checks"][PACE]["status"],"UNCHANGED_REVIEWED_BLOB")
+            self.assertEqual(r["dependency_authority"],"IDENTITY_ONLY_NO_PASS_NO_REUSE")
+
+    def test_missing_pair_is_unknown_only_for_consumers(self):
+        canonical={k:v for k,v in REVIEWED_CANONICAL.items() if k!=PAIR}
+        for member in CONTRACT_PATHS:
+            r=contract_review(lambda *args:self.fail("must stop before fetch"),member,A,B,{},canonical,{}, {})
+            relevant=member in ("AP","PLAY","SIM")
+            self.assertEqual(r["unverified_dependencies"],[PAIR] if relevant else [])
+            self.assertEqual(r["changed_dependencies"],[])
+            self.assertIn(PACE,r["unchanged_dependencies"])
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+            if relevant:
+                self.assertIsNone(r["dependency_checks"][PAIR]["observed_blob"])
+                self.assertEqual(r["reason"],"canonical dependency unavailable; review compatibility")
+
+    def test_missing_local_master_does_not_erase_pace_link(self):
+        def get(repo,path):
+            if path.startswith("contents/"+PROMPT):return blob("Enmienda STEM-08 v1.2\npace.py")
+            if path.startswith("contents/"+PACE):return blob("pace")
+            raise AssertionError(path)
+        r=policy_check(get,"AP",REPOS["AP"],A,A,{PACE:blob("pace")["sha"]})
+        self.assertFalse(r["content_compatible"])
+        self.assertEqual(r["links"][MASTER]["status"],"MISSING_LOCAL_REFERENCE")
+        self.assertEqual(r["links"][PACE]["status"],"COMPATIBLE_CONTENT")
+
+    def test_missing_canonical_identity_preserves_pinned_identity_only(self):
+        prefix="https://github.com/c2melendez/Academia_Play/blob/"+B+"/"
+        def get(repo,path):
+            if path.startswith("contents/"+SCI_PROMPT):return blob("Enmienda STEM-08 v1.2\n"+prefix+MASTER+"\n"+prefix+PACE)
+            if path.startswith("contents/"+MASTER):return blob("historical")
+            if path.startswith("contents/"+PACE):return blob("pace")
+            if path.startswith("compare/"):return {"merge_base_commit":{"sha":B}}
+            raise AssertionError(path)
+        r=policy_check(get,"LITE",REPOS["LITE"],A,A,{PACE:blob("pace")["sha"]})
+        self.assertFalse(r["content_compatible"])
+        self.assertEqual(r["links"][MASTER]["status"],"UNVERIFIED_CANONICAL_DEPENDENCY")
+        self.assertIsNone(r["links"][MASTER]["same_content_as_main"])
+        self.assertEqual(r["links"][MASTER]["blob"],blob("historical")["sha"])
+        self.assertEqual(r["links"][PACE]["status"],"COMPATIBLE_CONTENT")
+
+    def test_audit_isolates_missing_canonical_file_and_rejects_tree_mismatch(self):
+        import implementation_audit as module
+        for mode in ("missing","mismatch"):
+            with self.subTest(mode=mode):
+                def get(repo,path):
+                    if not path:return {"full_name":repo,"default_branch":"main"}
+                    if path.startswith("actions/runs?"):return {"total_count":0,"workflow_runs":[]}
+                    raise AssertionError(path)
+                tree={**REVIEWED_CANONICAL,SCI_PROMPT:A,PROMPT:A}
+                def read(get,repo,sha,path):
+                    if path==PAIR:
+                        if mode=="missing":raise ValueError("not available")
+                        return "",A
+                    if path in REVIEWED_CANONICAL:return "",REVIEWED_CANONICAL[path]
+                    raise ValueError("no pilot in fixture")
+                with patch.object(module,"head",return_value=A), \
+                     patch.object(module,"resolve_science",return_value="science"), \
+                     patch.object(module,"tree_at",return_value=tree), \
+                     patch.object(module,"read_text",side_effect=read), \
+                     patch.object(module,"policy_check",return_value={"content_compatible":False}), \
+                     patch.object(module,"observe_play",return_value={"status":"UNKNOWN"}):
+                    result=module.audit(get=get)
+                self.assertIn("CANONICAL_POLICY:"+PAIR,result["errors"])
+                self.assertEqual(len(result["contract_reviews"]),6)
+                for member,review in result["contract_reviews"].items():
+                    self.assertEqual(review["unverified_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
+                    self.assertIn(PACE,review["unchanged_dependencies"])
+                self.assertEqual(result["counts"]["IMPLEMENTADO"],0)
+
+
+class ImmutableAuditReadTests(unittest.TestCase):
+    def test_pinned_reads_deduplicated_and_mutation_isolated(self):
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(repo,path):
+            calls.append((repo,path))
+            if path.startswith("compare/"):return {"merge_base_commit":{"sha":A}}
+            return blob("verified")
+        reader=AuditReads(get)
+        repo=REPOS["AP"]
+        path="contents/"+MASTER+"?ref="+A
+        first=reader(repo,path)
+        first["content"]="corrupt caller mutation"
+        self.assertEqual(reader(repo,path),blob("verified"))
+        compare="compare/"+A+"..."+B
+        reader(repo,compare)
+        reader(repo,compare)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],2)
+        self.assertEqual(reader.metrics()["hits_by_kind"],{"pinned_contents":1,"pinned_compare":1})
+        self.assertIsNone(reader.metrics()["causal_saved_seconds"])
+
+    def test_live_refs_and_run_metadata_are_never_cached(self):
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(repo,path):
+            calls.append(path)
+            return {"object":{"sha":A if len(calls)==1 else B}}
+        reader=AuditReads(get)
+        repo=REPOS["AP"]
+        self.assertNotEqual(reader(repo,"git/ref/heads/main"),reader(repo,"git/ref/heads/main"))
+        for path in ("", "actions/runs?head_sha="+A, "contents/file?ref=main", "compare/main..."+B):
+            reader(repo,path)
+            reader(repo,path)
+        self.assertEqual(reader.metrics()["logical_requests"],10)
+        self.assertEqual(reader.metrics()["provider_requests"],10)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],0)
+
+    def test_bad_payload_or_provider_exception_never_cached(self):
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(repo,path):
+            calls.append(path)
+            if len(calls)==1:raise OSError("temporary")
+            if len(calls)==2:return dict(blob("wrong"),sha=A)
+            return blob("valid")
+        reader=AuditReads(get)
+        with self.assertRaises(OSError):read_text(reader,REPOS["AP"],A,MASTER)
+        with self.assertRaises(ValueError):read_text(reader,REPOS["AP"],A,MASTER)
+        self.assertEqual(read_text(reader,REPOS["AP"],A,MASTER)[0],"valid")
+        self.assertEqual(read_text(reader,REPOS["AP"],A,MASTER)[0],"valid")
+        self.assertEqual(len(calls),3)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],1)
+
+    def test_cache_bound_to_repo_sha_and_single_audit(self):
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(repo,path):
+            calls.append((repo,path))
+            return blob(repo+path)
+        reader=AuditReads(get)
+        for repo,sha in ((REPOS["AP"],A),(REPOS["AP"],B),(REPOS["PLAY"],A)):
+            read_text(reader,repo,sha,MASTER)
+            read_text(reader,repo,sha,MASTER)
+        self.assertEqual(len(calls),3)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],3)
+        read_text(AuditReads(get),REPOS["AP"],A,MASTER)
+        self.assertEqual(len(calls),4)
+
+    def test_invalid_compare_is_not_cached(self):
+        from implementation_audit import AuditReads
+        replies=iter([{"merge_base_commit":{"sha":"bad"}},{"merge_base_commit":{"sha":A}}])
+        reader=AuditReads(lambda *args:next(replies))
+        path="compare/"+A+"..."+B
+        self.assertEqual(reader(REPOS["AP"],path)["merge_base_commit"]["sha"],"bad")
+        self.assertEqual(reader(REPOS["AP"],path)["merge_base_commit"]["sha"],A)
+        self.assertEqual(reader(REPOS["AP"],path)["merge_base_commit"]["sha"],A)
+        self.assertEqual(reader.metrics()["provider_requests"],2)
+
+
+class SciSuccessorCompatibilityTests(unittest.TestCase):
+    def test_successor_is_scoped_to_science_not_adm_or_uni(self):
+        from implementation_audit import SCI_SUCCESSOR_MASTER
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:SCI_SUCCESSOR_MASTER})
+        for member in CONTRACT_PATHS:
+            r=contract_review(lambda *args:self.fail("stale consumer must not fetch"),
+                              member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertEqual(r["changed_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+
+    def test_successor_requires_exact_entry_and_native_authority(self):
+        from implementation_audit import SCI_SUCCESSOR_MASTER, SCI_SUCCESSOR_REVIEWS
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:SCI_SUCCESSOR_MASTER})
+        for member,receipt in SCI_SUCCESSOR_REVIEWS.items():
+            for current,authority,reason in (
+                (REVIEWED_ENTRIES[member],receipt["authority"],"SCI successor consumer entry not integrated or changed"),
+                (receipt["entry"],{},"SCI successor native authority changed; review compatibility")):
+                r=contract_review(lambda *args:self.fail("invalid receipt must stop before fetching"),
+                                  member,A,B,authority,canonical,{"content_compatible":True,"entry_blob":current},{})
+                self.assertEqual(r["status"],"REVIEW_REQUIRED")
+                self.assertEqual(r["reason"],reason)
+
+    def test_successor_never_accepts_unreviewed_future_master(self):
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:A})
+        r=contract_review(lambda *args:self.fail("unreviewed master"),"LITE",A,B,{},canonical,{}, {})
+        self.assertEqual(r["changed_dependencies"],[MASTER])
+        self.assertEqual(r["status"],"REVIEW_REQUIRED")
+
+    def test_successor_pin_and_authority_exactness(self):
+        import implementation_audit as module
+        from copy import deepcopy
+        for member,receipt in module.SCI_SUCCESSOR_REVIEWS.items():
+            canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER})
+            refs={d:module.SCI_SUCCESSOR_REF if d==MASTER else REVIEWED_PIN_BASES[member][d] for d in (MASTER,PACE)}
+            supplemental="684ad066b1288f117d11742fc958ad4ef7b715cd"
+            text="\n".join("https://github.com/c2melendez/Academia_Play/blob/"+r+"/"+p for p,r in
+                dict(refs,**{DIRECTIVE:supplemental,module.OVERLAP:supplemental}).items())
+            policy={"entry":SCI_PROMPT,"entry_blob":receipt["entry"],"content_compatible":True,
+                    "links":{d:{"revision":ref,"blob":canonical[d],"same_content_as_main":True,
+                                "revision_ancestor_of_main":True} for d,ref in refs.items()}}
+            tree={SCI_PROMPT:receipt["entry"],**receipt["authority"],
+                  "qa/certification/continuity.json":A}
+            with patch.object(module,"read_text",return_value=(text,receipt["entry"])), \
+                 patch.object(module,"verify_supplementary_pin",return_value={"status":"fixture"}):
+                r=contract_review(None,member,A,B,tree,canonical,policy,{})
+                self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED")
+                self.assertFalse(r["license"]["redistribution_authorized"])
+                self.assertEqual(r["authority"],"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS")
+                for field,value in (("revision",A),("blob",A),("revision_ancestor_of_main",False)):
+                    bad=deepcopy(policy)
+                    bad["links"][MASTER][field]=value
+                    self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+                badtree=dict(tree,**{"qa/certification/SYSTEM_V2.md":A})
+                self.assertEqual(contract_review(None,member,A,B,badtree,canonical,policy,{})["status"],"REVIEW_REQUIRED")
+
+
+class AdmUniSuccessorCompatibilityTests(unittest.TestCase):
+    def test_exact_pair_required_only_for_consumers(self):
+        import implementation_audit as module
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,PAIR:A})
+        for member in CONTRACT_PATHS:
+            r=contract_review(lambda *args:self.fail("missing pins"),member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertEqual(r["changed_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+
+    def test_exact_adm_entry_and_native_authority_required(self):
+        import implementation_audit as module
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,PAIR:module.ADM_SUCCESSOR_PAIR})
+        for member,receipt in module.ADM_UNI_SUCCESSOR_REVIEWS.items():
+            r=contract_review(lambda *args:self.fail("invalid authority"),member,A,B,{},canonical,
+                              {"content_compatible":True,"entry_blob":receipt["entry"]},{})
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+            self.assertEqual(r["reason"],"ADM/UNI successor native authority changed; review compatibility")
+            r=contract_review(lambda *args:self.fail("invalid entry"),member,A,B,receipt["authority"],canonical,
+                              {"content_compatible":True,"entry_blob":A},{})
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+
+    def test_uni_exact_local_contract_and_independent_authority(self):
+        import implementation_audit as module
+        from copy import deepcopy
+        member="UNI";receipt=module.ADM_UNI_SUCCESSOR_REVIEWS[member]
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,PAIR:A})
+        tree={PROMPT:receipt["entry"],**receipt["authority"],"continuity.json":A,
+              **{k:canonical[k] for k in CONTRACT_PATHS[member]}}
+        policy={"entry":PROMPT,"entry_blob":receipt["entry"],"content_compatible":True,
+                "links":{d:{"revision":A,"blob":canonical[d],"same_content_as_main":True,
+                            "revision_ancestor_of_main":False} for d in (MASTER,PACE)}}
+        def read(get,repo,sha,path):return ("reviewed",tree[path])
+        with patch.object(module,"read_text",side_effect=read):
+            r=contract_review(None,member,A,B,tree,canonical,policy,{})
+            self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED")
+            self.assertFalse(r["license"]["redistribution_authorized"])
+            bad=deepcopy(tree);bad[MASTER]=A
+            self.assertEqual(contract_review(None,member,A,B,bad,canonical,policy,{})["status"],"REVIEW_REQUIRED")
+
+    def test_adm_mandatory_pin_must_be_integrated_exact_review(self):
+        import implementation_audit as module
+        from copy import deepcopy
+        member="PLAY";receipt=module.ADM_UNI_SUCCESSOR_REVIEWS[member]
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,PAIR:module.ADM_SUCCESSOR_PAIR})
+        tree={PROMPT:receipt["entry"],**receipt["authority"],"qa/certification/rdg/continuity-v80.json":A}
+        policy={"entry":PROMPT,"entry_blob":receipt["entry"],"content_compatible":True,
+                "links":{d:{"revision":module.ADM_UNI_SUCCESSOR_REF,"blob":canonical[d],"same_content_as_main":True,
+                            "revision_ancestor_of_main":True} for d in (MASTER,PACE,PAIR)}}
+        text="https://github.com/c2melendez/Academia_Play/blob/"+B+"/"+DIRECTIVE
+        with patch.object(module,"read_text",return_value=(text,receipt["entry"])), \
+             patch.object(module,"verify_supplementary_pin",return_value={"status":"fixture"}):
+            self.assertEqual(contract_review(None,member,A,B,tree,canonical,policy,{})["status"],"INTEROPERABILITY_VERIFIED")
+            for field,value in (("revision",A),("blob",A),("revision_ancestor_of_main",False)):
+                bad=deepcopy(policy);bad["links"][PAIR][field]=value
+                self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+
+
+class PaceSuccessorCompatibilityTests(unittest.TestCase):
+    def test_reviewed_current_pace_is_not_unreviewed_global_drift(self):
+        import implementation_audit as module
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,
+                       PAIR:module.ADM_SUCCESSOR_PAIR,PACE:module.PACE_SUCCESSOR_BLOB})
+        for member in CONTRACT_PATHS:
+            result=contract_review(lambda *args:self.fail("stale pins must stop"),
+                                   member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertNotIn(PACE,result["changed_dependencies"])
+            self.assertEqual(result["pace_successor"]["predecessor_blob"],REVIEWED_CANONICAL[PACE])
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        canonical[PACE]=A
+        result=contract_review(None,"LITE",A,B,{},canonical,{}, {})
+        self.assertIn(PACE,result["changed_dependencies"])
+        self.assertNotIn("pace_successor",result)
+
+    def test_current_uni_pace_and_native_authority_still_required(self):
+        import implementation_audit as module
+        member="UNI";receipt=module.ADM_UNI_SUCCESSOR_REVIEWS[member]
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,
+                       PAIR:module.ADM_SUCCESSOR_PAIR,PACE:module.PACE_SUCCESSOR_BLOB})
+        tree={PROMPT:receipt["entry"],**receipt["authority"],"continuity.json":A,
+              **{k:canonical[k] for k in CONTRACT_PATHS[member]}}
+        policy={"entry":PROMPT,"entry_blob":receipt["entry"],"content_compatible":True,
+                "links":{d:{"revision":A,"blob":canonical[d],"same_content_as_main":True,
+                            "revision_ancestor_of_main":False} for d in (MASTER,PACE)}}
+        with patch.object(module,"read_text",side_effect=lambda get,repo,sha,path:("reviewed",tree[path])):
+            self.assertEqual(contract_review(None,member,A,B,tree,canonical,policy,{})["status"],
+                             "INTEROPERABILITY_VERIFIED")
+            tree[PACE]=REVIEWED_CANONICAL[PACE]
+            self.assertEqual(contract_review(None,member,A,B,tree,canonical,policy,{})["status"],
+                             "REVIEW_REQUIRED")
+
+    def test_only_exact_integrated_pace_pin_refresh_preserves_entry(self):
+        import implementation_audit as module
+        from copy import deepcopy
+        member="LITE"
+        prefix="https://github.com/c2melendez/Academia_Play/blob/"
+        old=prefix+REVIEWED_PIN_BASES[member][PACE]+"/"+PACE+"\\nPreserve S19 and S25"
+        new=old.replace(REVIEWED_PIN_BASES[member][PACE],module.PACE_SUCCESSOR_REF)
+        expected=blob(old)["sha"]
+        policy={"links":{PACE:{"revision":module.PACE_SUCCESSOR_REF,
+                 "blob":module.PACE_SUCCESSOR_BLOB,"same_content_as_main":True,
+                 "revision_ancestor_of_main":True}}}
+        self.assertTrue(module.pace_refreshed_entry(member,new,expected,policy))
+        self.assertFalse(module.pace_refreshed_entry(member,new.replace("Preserve","Skip"),expected,policy))
+        self.assertFalse(module.pace_refreshed_entry(member,new+"\\n"+new,expected,policy))
+        for key,value in (("revision",A),("blob",A),("same_content_as_main",False),
+                          ("revision_ancestor_of_main",False)):
+            bad=deepcopy(policy);bad["links"][PACE][key]=value
+            self.assertFalse(module.pace_refreshed_entry(member,new,expected,bad))
+
+
+class AdmV18CompatibilityTests(unittest.TestCase):
+    def test_adm_v18_pair_is_scoped_and_unknown_future_pair_remains_review(self):
+        import implementation_audit as module
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,
+                       PAIR:module.ADM_V18_PAIR,PACE:module.PACE_SUCCESSOR_BLOB})
+        for member in CONTRACT_PATHS:
+            r=contract_review(None,member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertEqual(r["changed_dependencies"],[])
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+            self.assertEqual(r.get("review_profile")=="ADM_V18_EXACT_SUCCESSOR",
+                             member in ("AP","PLAY","SIM"))
+        canonical[PAIR]=A
+        for member in CONTRACT_PATHS:
+            r=contract_review(None,member,A,B,{},canonical,{}, {})
+            self.assertEqual(r["changed_dependencies"],[PAIR] if member in ("AP","PLAY","SIM") else [])
+
+    def test_adm_v18_requires_exact_candidate_and_current_integrated_pins(self):
+        import implementation_audit as module
+        from copy import deepcopy
+        for member,entry in module.ADM_V18_ENTRIES.items():
+            receipt=module.ADM_UNI_SUCCESSOR_REVIEWS[member]
+            canonical=dict(REVIEWED_CANONICAL,**{MASTER:module.SCI_SUCCESSOR_MASTER,
+                           PAIR:module.ADM_V18_PAIR,PACE:module.PACE_SUCCESSOR_BLOB})
+            refs={MASTER:module.ADM_UNI_SUCCESSOR_REF,PAIR:module.ADM_V18_REF,PACE:module.PACE_SUCCESSOR_REF}
+            policy={"entry":PROMPT,"entry_blob":entry,"content_compatible":True,
+                    "links":{d:{"revision":ref,"blob":canonical[d],"same_content_as_main":True,
+                                "revision_ancestor_of_main":True} for d,ref in refs.items()}}
+            tree={PROMPT:entry,**receipt["authority"],**{p:A for p in LOCAL_AUTHORITY[member] if p not in receipt["authority"]}}
+            text="\\n".join("https://github.com/c2melendez/Academia_Play/blob/"+B+"/"+d for d in module.EXTRA_LINKS[member])
+            if member=="SIM":
+                text+="\\nhttps://github.com/c2melendez/desafio-gramatical/blob/"+module.PLAY_RUBRIC_REF+"/"+PROMPT
+            def read(get,repo,sha,path):
+                return ("rubric",module.PLAY_RUBRIC_BLOB) if repo==REPOS["PLAY"] and sha==module.PLAY_RUBRIC_REF else (text,entry)
+            with patch.object(module,"read_text",side_effect=read),patch.object(module,"verify_supplementary_pin",return_value={"scope":"fixture"}):
+                r=contract_review(None,member,A,B,tree,canonical,policy,{})
+                self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED")
+                self.assertEqual(r["authority"],"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS")
+                for dest in (MASTER,PAIR,PACE):
+                    for key,value in (("revision",A),("blob",A),("revision_ancestor_of_main",False)):
+                        bad=deepcopy(policy);bad["links"][dest][key]=value
+                        self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+                bad=deepcopy(policy);bad["entry_blob"]=receipt["entry"]
+                self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+                authority=next(iter(receipt["authority"]))
+                self.assertEqual(contract_review(None,member,A,B,dict(tree,**{authority:A}),canonical,policy,{})["status"],"REVIEW_REQUIRED")
+
+
+class AdmV19CompatibilityTests(unittest.TestCase):
+    def test_exact_adm_only_master_preserves_independent_scope(self):
+        import implementation_audit as m
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.ADM_V19_MASTER,PAIR:m.ADM_V19_PAIR,PACE:m.PACE_SUCCESSOR_BLOB})
+        for member in CONTRACT_PATHS:
+            r=contract_review(None,member,A,B,{},canonical,{"content_compatible":False},{})
+            self.assertEqual(r["changed_dependencies"],[])
+            self.assertEqual(r["status"],"REVIEW_REQUIRED")
+            self.assertEqual(m.adm_v19_unaffected_master(member,canonical,m.SCI_SUCCESSOR_MASTER),
+                             member in ("LITE","PLUS","UNI"))
+            self.assertFalse(m.adm_v19_unaffected_master(member,canonical,A))
+        canonical[MASTER]=A
+        for member in CONTRACT_PATHS:
+            self.assertIn(MASTER,contract_review(None,member,A,B,{},canonical,{}, {})["changed_dependencies"])
+            self.assertFalse(m.adm_v19_unaffected_master(member,canonical,m.SCI_SUCCESSOR_MASTER))
+
+    def test_exact_adm_entries_require_new_pins_and_native_authority(self):
+        import implementation_audit as m
+        from copy import deepcopy
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.ADM_V19_MASTER,PAIR:m.ADM_V19_PAIR,PACE:m.PACE_SUCCESSOR_BLOB})
+        for member,entry in m.ADM_V19_ENTRIES.items():
+            authority=dict(m.ADM_UNI_SUCCESSOR_REVIEWS[member]["authority"])
+            if member=="PLAY":authority["qa/certification/rdg/README.md"]=m.ADM_V19_PLAY_RDG
+            refs={MASTER:m.ADM_V19_REF,PAIR:m.ADM_V19_REF,PACE:m.PACE_SUCCESSOR_REF}
+            policy={"entry":PROMPT,"entry_blob":entry,"content_compatible":True,
+                    "links":{d:{"revision":ref,"blob":canonical[d],"same_content_as_main":True,
+                                "revision_ancestor_of_main":True} for d,ref in refs.items()}}
+            tree={PROMPT:entry,**authority,**{p:A for p in LOCAL_AUTHORITY[member] if p not in authority}}
+            txt="\\n".join("https://github.com/c2melendez/Academia_Play/blob/"+B+"/"+d for d in m.EXTRA_LINKS[member])
+            if member=="SIM":txt+="\\nhttps://github.com/c2melendez/desafio-gramatical/blob/"+m.PLAY_RUBRIC_REF+"/"+PROMPT
+            def read(get,repo,sha,path):
+                return ("rubric",m.PLAY_RUBRIC_BLOB) if repo==REPOS["PLAY"] and sha==m.PLAY_RUBRIC_REF else (txt,entry)
+            with patch.object(m,"read_text",side_effect=read),patch.object(m,"verify_supplementary_pin",return_value={"scope":"fixture"}):
+                self.assertEqual(contract_review(None,member,A,B,tree,canonical,policy,{})["status"],"INTEROPERABILITY_VERIFIED")
+                for dest in refs:
+                    for k,v in (("revision",A),("blob",A),("revision_ancestor_of_main",False)):
+                        bad=deepcopy(policy);bad["links"][dest][k]=v
+                        self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+                bad=deepcopy(policy);bad["entry_blob"]=m.ADM_V18_ENTRIES[member]
+                self.assertEqual(contract_review(None,member,A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+                for p in authority:
+                    self.assertEqual(contract_review(None,member,A,B,dict(tree,**{p:A}),canonical,policy,{})["status"],"REVIEW_REQUIRED")
+
+    def test_policy_marks_predecessor_without_claiming_equal_bytes(self):
+        import implementation_audit as m
+        canonical={MASTER:m.ADM_V19_MASTER,PACE:m.PACE_SUCCESSOR_BLOB}
+        for member in ("LITE","PLUS","UNI"):
+            url="https://github.com/c2melendez/Academia_Play/blob/"+m.SCI_SUCCESSOR_REF+"/"
+            txt="Enmienda STEM-08 v1.2\\n"+url+MASTER+"\\n"+url+PACE
+            def read(get,repo,sha,path):
+                if path in (PROMPT,m.SCI_PROMPT):return txt,A
+                return ("",m.SCI_SUCCESSOR_MASTER if path==MASTER else m.PACE_SUCCESSOR_BLOB)
+            with patch.object(m,"read_text",side_effect=read):
+                r=policy_check(lambda *args:{"merge_base_commit":{"sha":m.SCI_SUCCESSOR_REF}},member,REPOS["AP"],A,B,canonical)
+                self.assertTrue(r["content_compatible"])
+                self.assertFalse(r["links"][MASTER]["same_content_as_main"])
+                self.assertEqual(r["links"][MASTER]["status"],"SCOPED_COMPATIBLE_PREDECESSOR")
+
+
+class AdmPilotPublicationTests(unittest.TestCase):
+    def capture(self):
+        from implementation_audit import RENDER_SERVICES
+        return {"schema":1,"source":"DIRECT_RENDER_CONNECTOR_OBSERVATION","scope":"HISTORICAL_PUBLICATION_ONLY",
+                "observations":[{"member":"PLAY","repository":REPOS["PLAY"],"branch":"main","service":RENDER_SERVICES["PLAY"],
+                    "deploy":"dep-abc","checkout":A,"status":"live","finished_at":"2026-12-03T09:00:00Z",
+                    "provider_updated_at":"2026-12-03T09:01:00Z"}]}
+    def test_matching_snapshot_is_not_fresh_provider_or_closure(self):
+        from implementation_audit import publication_match,adm_pilot_scope
+        native={"status":"NATIVE_PILOT_EXECUTION_VERIFIED","checkout":A,"run_id":1,
+                "individual_evidence":{"status":"INDIVIDUAL_RECEIPTS_VERIFIED"}}
+        p=publication_match(self.capture(),"PLAY",A,native)
+        self.assertEqual(p["status"],"RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH")
+        self.assertFalse(p["current_live_verified"])
+        self.assertFalse(p["closure_authorized"])
+        s=adm_pilot_scope("PLAY",native,{"status":"INTEROPERABILITY_VERIFIED"},p,[])
+        self.assertEqual(s["status"],"QA_SCOPE_EVIDENCE_RECONCILED")
+        self.assertFalse(s["closure_authorized"])
+        self.assertEqual(adm_pilot_scope("SIM",native,{"status":"INTEROPERABILITY_VERIFIED"},p,[])["status"],"REVIEW_REQUIRED")
+    def test_snapshot_rejects_mismatches_and_cannot_replace_ci(self):
+        from implementation_audit import publication_match
+        native={"status":"NATIVE_PILOT_EXECUTION_VERIFIED","checkout":A,"run_id":1}
+        self.assertEqual(publication_match(self.capture(),"PLAY",B,native)["status"],"HISTORICAL_DIFFERENT_CHECKOUT")
+        self.assertEqual(publication_match(self.capture(),"PLAY",A,{})["status"],"NATIVE_CI_NOT_VERIFIED")
+        for key,value in (("service","srv-other"),("repository",REPOS["SIM"]),("branch","other"),("deploy","bad"),("finished_at","2027-01-01T00:00:00Z")):
+            data=self.capture();data["observations"][0][key]=value
+            self.assertEqual(publication_match(data,"PLAY",A,native)["status"],"UNKNOWN")
+        data=self.capture();data["observations"]*=2
+        self.assertEqual(publication_match(data,"PLAY",A,native)["status"],"UNKNOWN")
+
+
+class ReviewedAdmPilotClosureTests(unittest.TestCase):
+    def evidence(self,member):
+        from implementation_audit import ADM_PILOT_REVIEW,ADM_PILOT_REVIEW_CONTRACTS,ADM_PILOT_REVIEW_CAPTURE
+        from pilot import FROZEN_IDS
+        r=ADM_PILOT_REVIEW[member]
+        native={"status":"NATIVE_PILOT_EXECUTION_VERIFIED","checkout":r["checkout"],
+                "certification_transfer":False,**{k:r[k] for k in ("run_id","job_id","job_log_sha256")},
+                "individual_evidence":{"status":"INDIVIDUAL_RECEIPTS_VERIFIED",
+                    "records":[{"id":i,"certification_transfer":False} for i in sorted(FROZEN_IDS)]}}
+        if member=="SIM":
+            native["scoring_evidence"]={"status":"NATIVE_SCORING_ORACLE_VERIFIED","contract_status":"REVIEWED_PAIR_BLOB_MATCHES",
+                    "checkout":r["checkout"],"certification_transfer":False,"scenario_summary":{"model_checks":112}}
+        scoped={"status":"QA_SCOPE_EVIDENCE_RECONCILED","publication":{"status":"RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH",
+                "checkout":r["checkout"],"run_id":r["run_id"],"deploy":r["deploy"]}}
+        return [member,r["checkout"],native,scoped,ADM_PILOT_REVIEW_CAPTURE,dict(ADM_PILOT_REVIEW_CONTRACTS)]
+
+    def test_exact_review_closes_only_transversal_scope(self):
+        from implementation_audit import reviewed_adm_pilot_closure
+        for member in ("PLAY","SIM"):
+            result=reviewed_adm_pilot_closure(*self.evidence(member))
+            self.assertTrue(result["closure_authorized"])
+            self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
+            self.assertFalse(result["certification_transfer"])
+            self.assertFalse(result["reuse_authorized"])
+            self.assertFalse(result["current_live_verified_by_ci"])
+
+    def test_review_cannot_transfer_to_successor_or_changed_dependencies(self):
+        from implementation_audit import reviewed_adm_pilot_closure
+        for index,value in [(1,B),(4,B),(5,{})]:
+            args=self.evidence("PLAY");args[index]=value
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+        for field,value in (("run_id",1),("job_id",1),("job_log_sha256","b"*64),("status","UNKNOWN"),("certification_transfer",True)):
+            args=self.evidence("SIM");args[2][field]=value
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+
+    def test_missing_individual_scoring_or_publication_never_closes(self):
+        from implementation_audit import reviewed_adm_pilot_closure
+        for member in ("PLAY","SIM"):
+            args=self.evidence(member);args[2]["individual_evidence"]["records"].pop()
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+            args=self.evidence(member);args[3]["publication"]["deploy"]="dep-other"
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+            args=self.evidence(member);args[3]["status"]="REVIEW_REQUIRED"
+            self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+        args=self.evidence("SIM");args[2].pop("scoring_evidence")
+        self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])

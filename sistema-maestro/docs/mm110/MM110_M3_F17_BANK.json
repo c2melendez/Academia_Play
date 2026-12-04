@@ -203,6 +203,26 @@
       "feedback": "La diferencia es cero; el hueco en −10 permanece."
     },
     {
+      "id": "m3-f17-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Denominadores distintos",
+      "expression": "3/(x-7)+2/(x+5)=0",
+      "method": "rational",
+      "prompt": "Dos ajustes algebraicos de una calibración deben compensarse: el primero es 3 dividido entre x−7 y el segundo 2 dividido entre x+5. x es real, sin otras restricciones. Escribe exclusiones separadas por ; | MCD mónico | polinomio izquierdo menos derecho después de multiplicar. Lista las soluciones admisibles.",
+      "expected": [
+        "7;-5|(x-7)*(x+5)|5x+1",
+        "-1/5"
+      ],
+      "choices": [
+        "Conservar las exclusiones originales y multiplicar por el denominador común antes de verificar la raíz.",
+        "Sumar los denominadores sin modificar los numeradores.",
+        "Aceptar x=7 porque anula un denominador."
+      ],
+      "correct_reason": 0,
+      "feedback": "Se excluyen 7 y −5. Al multiplicar por (x−7)(x+5), resulta 3(x+5)+2(x−7)=5x+1=0; x=−1/5 es admisible."
+    },
+    {
       "id": "m3-f17-t-1",
       "stage": "T",
       "family": "transfer-contextual",
@@ -241,6 +261,26 @@
       ],
       "correct_reason": 2,
       "feedback": "La cuadrática es x²−4x−16=0; ambas raíces son admisibles."
+    },
+    {
+      "id": "m3-f17-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Candidato excluido",
+      "expression": "(x^2-169)/(x-13)^2=1",
+      "method": "rational",
+      "prompt": "Dos modelos algebraicos de calibración coincidirían cuando el cociente dado vale 1. El denominador tiene un factor repetido. Escribe exclusiones separadas por ; | denominador común mónico mínimo | polinomio izquierdo menos derecho después de multiplicar. Lista solo soluciones admisibles, o vacio si ninguna lo es.",
+      "expected": [
+        "13|(x-13)^2|26x-338",
+        "vacio"
+      ],
+      "choices": [
+        "El denominador común conserva la multiplicidad dos y el único candidato, 13, está excluido.",
+        "Cancelar el factor x−13 recupera el valor 13.",
+        "Basta usar x−13 como denominador común aunque el original sea cuadrado."
+      ],
+      "correct_reason": 0,
+      "feedback": "El denominador original excluye 13. Al multiplicar por (x−13)², queda x²−169−(x−13)²=26x−338; su única raíz es 13. No existe solución en el dominio original."
     },
     {
       "id": "m3-f17-c1-5",

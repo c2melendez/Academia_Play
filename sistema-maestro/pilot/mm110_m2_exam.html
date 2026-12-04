@@ -4,21 +4,21 @@
 *{box-sizing:border-box}body{font:1rem/1.55 system-ui,sans-serif;color:#142438;background:#f4f6fa;margin:0}main{max-width:44rem;margin:auto;padding:1rem}section,article{background:white;border:1px solid #bfcbd9;border-radius:.6rem;padding:1rem;margin:1rem 0}h1{font-size:1.55rem}h2{font-size:1.2rem}button,input{font:inherit}button{background:#174c7c;color:white;border:0;border-radius:.35rem;padding:.7rem 1rem;margin:.4rem 0;cursor:pointer}button:disabled{opacity:.65}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #8e4200;outline-offset:3px}input[type=text]{width:100%;padding:.5rem;border:1px solid #617389;border-radius:.3rem}label{display:block;margin:.45rem 0}fieldset{min-width:0;border:1px solid #617389}progress{width:100%}.expr{font-size:1.15rem;font-weight:600;overflow-wrap:anywhere}p,li{overflow-wrap:anywhere}a{color:#174c7c}[hidden]{display:none!important}
 </style></head><body><main>
 <h1>MM-110 · Simulacro acumulativo M2</h1><p>Seis preguntas inéditas, una de cada familia F08–F13. Sin ayudas ni corrección durante el intento. El resultado es diagnóstico, no concede dominio curricular.</p>
-<label for="progress">Respuestas registradas</label><progress id="progress" max="6" value="0"></progress><p id="status" role="status"></p>
+<label for="progress">Respuestas registradas</label><progress id="progress" max="6" value="0"></progress><p id="status" role="status" tabindex="-1"></p>
 <section id="welcome" hidden aria-labelledby="welcome-title"><h2 id="welcome-title">Preparación</h2><p id="availability"></p><p id="bank"></p><button id="start" type="button" hidden>Comenzar simulacro</button><p><a href="/m2-f08">Volver a la ruta de aprendizaje</a></p></section>
 <section id="question" hidden aria-labelledby="question-title"><h2 id="question-title" tabindex="-1"></h2><p id="expression" class="expr"></p><p id="prompt"></p>
-<form id="answer"><div id="ex-fields"><label for="exclusions">Valores excluidos (separados por punto y coma; vacío si ninguno)</label><input id="exclusions" type="text" maxlength="256" autocomplete="off"></div>
-<div id="num-fields"><label id="num-label" for="numerator">Numerador reducido</label><input id="numerator" type="text" maxlength="256" autocomplete="off"></div>
-<div id="den-fields"><label id="den-label" for="denominator">Denominador reducido</label><input id="denominator" type="text" maxlength="256" autocomplete="off"></div>
-<div id="lcd-fields"><label for="lcd">Mínimo común denominador mónico</label><input id="lcd" type="text" maxlength="256" autocomplete="off"></div>
+<form id="answer"><div id="ex-fields"><label for="exclusions">Valores excluidos (separados por punto y coma; vacío si ninguno)</label><input id="exclusions" type="text" maxlength="256" autocomplete="off" aria-describedby="expression prompt"></div>
+<div id="num-fields"><label id="num-label" for="numerator">Numerador reducido</label><input id="numerator" type="text" maxlength="256" autocomplete="off" aria-describedby="expression prompt"></div>
+<div id="den-fields"><label id="den-label" for="denominator">Denominador reducido</label><input id="denominator" type="text" maxlength="256" autocomplete="off" aria-describedby="expression prompt"></div>
+<div id="lcd-fields"><label for="lcd">Mínimo común denominador mónico</label><input id="lcd" type="text" maxlength="256" autocomplete="off" aria-describedby="expression prompt"></div>
 <fieldset><legend>Selecciona la justificación</legend><div id="choices"></div></fieldset>
 <p>Al registrar una respuesta no podrás cambiarla. También puedes omitirla.</p><button type="submit">Registrar respuesta</button> <button id="skip" type="button">Omitir pregunta</button></form></section>
 <section id="finish-panel" hidden aria-labelledby="finish-title"><h2 id="finish-title" tabindex="-1">Todas las preguntas registradas</h2><p>Finaliza para conocer la corrección de las seis familias.</p><button id="finish" type="button">Finalizar y revisar</button></section>
 <section id="review" hidden aria-labelledby="review-title"><h2 id="review-title" tabindex="-1">Resultado del simulacro</h2><p id="score"></p><p>La calificación no altera el dominio estimado. Revisa la causa de cada resultado.</p><div id="reviews"></div><button id="again" type="button">Consultar disponibilidad</button><p><a href="/m2-f08">Regresar a la ruta</a></p></section>
-<p id="error" role="alert"></p></main><script>
+<p id="error" role="alert" tabindex="-1"></p></main><script>
 const $=id=>document.getElementById(id);let state,busy=false;
 async function api(path,data){const r=await fetch("/api/"+path,data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!r.ok)throw Error("No se pudo completar la solicitud. Recarga para recuperar el estado.");return r.json();}
-async function action(fn){if(busy)return;busy=true;$("error").textContent="";document.querySelectorAll("button").forEach(b=>b.disabled=true);try{await fn()}catch(e){$("error").textContent=e.message}finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}}
+async function action(fn){if(busy)return;busy=true;$("error").textContent="";document.querySelectorAll("button").forEach(b=>b.disabled=true);try{await fn()}catch(e){$("error").textContent=e.message;$("error").focus()}finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}}
 function show(id){for(const x of ["welcome","question","finish-panel","review"])$(x).hidden=x!==id;}
 function line(parent,label,value){const p=document.createElement("p"),b=document.createElement("strong");b.textContent=label+": ";p.append(b,document.createTextNode(value));parent.append(p);}
 function showReview(r){show("review");$("progress").value=r.maximum;$("status").textContent="Simulacro finalizado.";
@@ -42,7 +42,7 @@ for(const id of ["exclusions","numerator","denominator","lcd"])$(id).value="";
 $("choices").replaceChildren();i.choices.forEach((choice,n)=>{const label=document.createElement("label"),radio=document.createElement("input");radio.type="radio";radio.name="reason";radio.value=n;radio.required=true;label.append(radio,document.createTextNode(" "+choice));$("choices").append(label)});$("question-title").focus();}
 async function submit(answer){render(await api("m2-exam/submit",{exam_id:state.exam_id,attempt_id:state.question.attempt_id,answer}));}
 $("start").onclick=()=>action(async()=>render(await api("m2-exam/start",{})));
-$("again").onclick=()=>action(async()=>render(await api("m2-exam/status"),false));
+$("again").onclick=()=>action(async()=>{render(await api("m2-exam/status"),false);if(!$("welcome").hidden)$("status").focus()});
 $("finish").onclick=()=>action(async()=>render(await api("m2-exam/finish",{exam_id:state.exam_id})));
 $("skip").onclick=()=>action(()=>submit({skip:true}));
 $("answer").onsubmit=e=>{e.preventDefault();action(async()=>{const f=state.question.family,checked=document.querySelector("input[name=reason]:checked");if(!checked)throw Error("Selecciona una justificación o usa Omitir.");const raw=$("exclusions").value.trim();const answer={exclusions:raw?raw.split(";").map(x=>x.trim()):[],reason:Number(checked.value)};if(f!=="F08"){answer.numerator=$("numerator").value.trim();answer.denominator=f==="F12"?"1":$("denominator").value.trim();}if(f==="F10")answer.lcd=$("lcd").value.trim();await submit(answer);});};

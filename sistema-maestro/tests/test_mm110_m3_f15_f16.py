@@ -16,6 +16,7 @@ FIXTURES={
 "m3-f15-c1-4":["3x-1;x-4","1/3;4",2],
 "m3-f15-c2-1":["6;49","-13;1",0],
 "m3-f15-c2-2":["-9;4","7;11",1],
+"m3-f15-t-3":["-13;36","7;19",0],
 "m3-f15-t-1":["-8;0","8",2],
 "m3-f15-t-2":["x+11;x+11","-11",0],
 "m3-f15-e-1":["x-9;x+6","9;-6",1],
@@ -31,6 +32,7 @@ FIXTURES={
 "m3-f16-c2-2":["1;4;-3;28","-2-sqrt(7);-2+sqrt(7)",1],
 "m3-f16-c2-3":["9;12;4;0","-2/3",2],
 "m3-f16-c2-4":["4;-28;49;0","7/2",0],
+"m3-f16-t-3":["1;3;-11;53","(-3-sqrt(53))/2;(-3+sqrt(53))/2",0],
 "m3-f16-t-1":["2;3;7;-47","vacio",1],
 "m3-f16-t-2":["1;-2;10;-36","vacio",2],
 "m3-f16-e-1":["-7;8","7-2*sqrt(2);7+2*sqrt(2)",0],
@@ -45,7 +47,7 @@ class QuadraticTests(unittest.TestCase):
         self.assertEqual(set(FIXTURES),{i["id"] for f in ("F15","F16") for i in POOLS[f]})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))
         for f in ("F15","F16"):
-            self.assertEqual(set(Counter(i["subskill"] for i in POOLS[f] if i["subskill"]).values()),{2})
+            self.assertEqual(set(Counter(i["subskill"] for i in POOLS[f] if i["subskill"]).values()),{2,3})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,p,q,k)["accepted"])

@@ -163,6 +163,26 @@
       "feedback": "x−9=±2."
     },
     {
+      "id": "m3-f15-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Extraer dos raíces",
+      "expression": "(x-13)^2=36",
+      "method": "square",
+      "prompt": "Una estación de medición está en la posición 13 de un eje. Dos balizas, a lados opuestos de la estación, se encuentran a 6 unidades de ella. Escribe h;k para (x+h)^2=k y todas las posiciones reales separadas por ;. Justifica por qué son necesarias ambas.",
+      "expected": [
+        "-13;36",
+        "7;19"
+      ],
+      "choices": [
+        "El cuadrado de una diferencia admite ambos signos de la raíz cuando el radicando es positivo.",
+        "Solo se admite la posición mayor que 13.",
+        "La distancia se suma directamente al cuadrado."
+      ],
+      "correct_reason": 0,
+      "feedback": "x−13=±6; las posiciones 7 y 19 están a seis unidades del centro. Omitir una confunde distancia con desplazamiento orientado."
+    },
+    {
       "id": "m3-f15-t-1",
       "stage": "T",
       "family": "transfer-contextual",

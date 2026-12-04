@@ -220,7 +220,7 @@ def signature(module,i):
         if op=="context_inequality":
             model=json.loads(i["model"])
             return (op,model["kind"],model["unit"],model["connective"],interval(model["domain"]),
-                    tuple(relation(s) for s in model["constraints"]))
+                    frozenset(relation(s) for s in model["constraints"]))
         if op in ("affine_inequality","polynomial_sign","rational_sign","absolute_inequality"):
             return (op,relation(i["expression"]))
     if module=="M5" and i["operation"] in ("distance","midpoint","slope","line_points","relation","intersection"):

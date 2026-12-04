@@ -203,6 +203,26 @@
       "feedback": "u=−3 o −4; ninguno es x² real."
     },
     {
+      "id": "m3-f18-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Filtrar u negativo",
+      "expression": "x^4-8x^2-33=0",
+      "method": "substitution",
+      "prompt": "Un modelo simétrico en un parámetro real x se anula con la ecuación indicada. Sustituye u=x² y escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todos los valores reales originales, sin convertir un valor negativo de u en una raíz real.",
+      "expected": [
+        "x^2-8x-33",
+        "-sqrt(11);sqrt(11)"
+      ],
+      "choices": [
+        "Resolver (u−11)(u+3)=0 y conservar únicamente u≥0 al recuperar x.",
+        "Tomar las raíces de los valores absolutos de ambos candidatos de u.",
+        "Conservar únicamente la raíz positiva de x."
+      ],
+      "correct_reason": 0,
+      "feedback": "u²−8u−33=(u−11)(u+3). u=−3 no puede ser x² real; u=11 produce exactamente −√11 y √11."
+    },
+    {
       "id": "m3-f18-t-1",
       "stage": "T",
       "family": "transfer-contextual",

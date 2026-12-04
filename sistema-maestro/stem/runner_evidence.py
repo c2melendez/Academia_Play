@@ -9,6 +9,9 @@ BEFORE_CHECKOUT="0a146c06758f6f87ec6203b60fe5719286efde27"
 ORIGIN="regresion_suite_existente"
 ALIAS="regresion_y_funcional"
 CMD=["bun","run","test"]
+MUT_ORIGIN="mutaciones_m0_integracion_y_progreso"
+MUT_ALIAS="mutacion_critica"
+MUT_CMD=["node","--import","./scripts/ts-resolve.mjs","scripts/test-m0-critical-mutations.mjs"]
 REQUIRED=set("""grafo negativos_grafo inventario_tecnico inventario_individual auditoria_seleccion oraculos_seleccion negativos_runner negativos_verificador_estado evidencia_baseline_estado contratos_y_mutaciones_fixtures mutaciones_m0_integracion_y_progreso trazabilidad_editorial negativos_editoriales familias cuarentena build regresion_suite_existente lint auditoria_contenido_existente contratos_lock_negativos estado_y_contratos inventario_por_item_y_calidad regresion_y_funcional mutacion_critica seguridad_estatica_cliente seguridad_mutaciones_fixture dependencias_produccion dependencias_completas seguridad_y_privacidad privacidad_estatica_negativos verificador_independiente_de_estado""".split())
 
 def inspect_primary(report,verification,checkout,shared):
@@ -16,31 +19,82 @@ def inspect_primary(report,verification,checkout,shared):
     stages=report["stages"];by={r["name"]:r for r in stages}
     need(len(stages)==len(by)==31 and set(by)==REQUIRED,"M0 obligation inventory drift")
     need(verification.get("integrity")=="PASS" and verification.get("closure_ready") is True and verification.get("pass")==31 and verification.get("fail")==0 and not verification.get("problems"),"independent verifier did not close M0")
+    version=report.get("version")
+    need(version in ((2,3) if shared else (1,)),"unsupported M0 report version")
+    aliases={ALIAS:(ORIGIN,CMD)} if shared else {}
+    if version==3:aliases[MUT_ALIAS]=(MUT_ORIGIN,MUT_CMD)
     for name,row in by.items():
         need(row.get("required") is True and row.get("status")=="PASS" and type(row.get("exit_code")) is int and row["exit_code"]==0 and isinstance(row.get("command"),list) and bool(row["command"]),"unexecuted required obligation")
         seconds=row.get("seconds")
         need(type(seconds) in (int,float) and math.isfinite(seconds) and seconds>=0,"invalid execution time")
-        if shared and name==ALIAS:
-            need(report.get("version")==2 and row.get("shared_execution_from")==ORIGIN and row["command"]==by[ORIGIN]["command"]==CMD and seconds==0 and "stdout" not in row and "stderr" not in row and stages.index(by[ORIGIN])+1==stages.index(row),"invalid primary reference")
+        if name in aliases:
+            origin,command=aliases[name]
+            need(row.get("shared_execution_from")==origin and row["command"]==by[origin]["command"]==command and seconds==0 and "stdout" not in row and "stderr" not in row and stages.index(by[origin])+1==stages.index(row),"invalid primary reference")
         else:
             need("shared_execution_from" not in row and isinstance(row.get("stdout"),str) and isinstance(row.get("stderr"),str),"missing executed primary output")
     need(by[ORIGIN]["command"]==by[ALIAS]["command"]==CMD,"regression command drift")
     if shared:
-        need(verification.get("shared_obligations")==1 and verification.get("executed_pass")==30,"independent accounting mismatch")
+        need(verification.get("shared_obligations")==len(aliases) and verification.get("executed_pass")==31-len(aliases),"independent accounting mismatch")
     return {"commands":{k:v["command"] for k,v in by.items()},"order":[r["name"] for r in stages],"obligations":31,
-            "actual_executions":30 if shared else 31,"vitest_invocations":1 if shared else 2,
+            "actual_executions":31-len(aliases),"vitest_invocations":1 if shared else 2,
+            "report_version":version,
             "vitest_seconds":sum(by[k]["seconds"] for k in (ORIGIN,ALIAS))}
 
 def compare_primary(before,after):
     need(before["commands"]==after["commands"],"obligation commands changed")
-    need([x for x in before["order"] if x not in (ORIGIN,ALIAS)]==[x for x in after["order"] if x not in (ORIGIN,ALIAS)],"independent obligations reordered")
+    moved={ORIGIN,ALIAS}
+    if after.get("report_version")==3:
+        moved.update((MUT_ORIGIN,MUT_ALIAS))
+        need(after["commands"][MUT_ORIGIN]==after["commands"][MUT_ALIAS]==MUT_CMD and
+             after["order"].index(ALIAS)<after["order"].index(MUT_ORIGIN)<after["order"].index("seguridad_estatica_cliente"),"mutation checkpoint drift")
+    need([x for x in before["order"] if x not in moved]==[x for x in after["order"] if x not in moved],"independent obligations reordered")
     need(before["order"].index("build")<before["order"].index(ORIGIN) and after["order"].index("build")<after["order"].index(ORIGIN),"build no longer precedes regression")
     need(after["order"].index("inventario_por_item_y_calidad")<after["order"].index(ORIGIN),"regression not after intervening checks")
-    return {"obligations":31,"before_executions":31,"after_executions":30,"removed_invocations":1,
+    return {"obligations":31,"before_executions":before["actual_executions"],"after_executions":after["actual_executions"],"removed_invocations":before["actual_executions"]-after["actual_executions"],
             "before_vitest_seconds":before["vitest_seconds"],"after_vitest_seconds":after["vitest_seconds"],
-            "causal_saved_seconds":None,"scope":"M0_INTERNAL_VITEST_ONLY","reuse_authorized":False}
+            "causal_saved_seconds":None,"scope":"M0_INTERNAL_VITEST_AND_MUTATION" if after.get("report_version")==3 else "M0_INTERNAL_VITEST_ONLY","reuse_authorized":False}
 
-def receipt(run,checkout,shared,get,fetch):
+# Exact reviewed native M0 successor; no general acceptance of renamed steps.
+PLAY_PILOT_FILES={
+    ".github/workflows/ci.yml":"560fc52b97d4c1534f47456b4e020c801e8ce6ef",
+    "scripts/qa_m0.py":"7b79e1523fb7e516d31381d8fb56a86a02848a82",
+    "scripts/verify_m0_report.py":"87ba08349f84753ffe833e5bf501279cb6fd9218",
+    "src/test/stem-rational-pilot.test.ts":"c4b80452bc6b64c8545f3389fe0b5d7daf5cd385",
+    "qa/stem/arithmetic-pilot.json":"fcea552a7aee4431261d195bf81a3423fc1bf544",
+}
+PLAY_M0_V3_FILES=PLAY_PILOT_FILES|{
+    "scripts/qa_m0.py":"fd0f7877d2147e1914a598857590f3e28f8561f0",
+    "scripts/verify_m0_report.py":"aec94d9c04b63f054a85906ffd34fef7c8ce731c",
+    "scripts/audit_stem_m0_overlap.py":"439656d4dcd3b9838f1f1c5102e8922b702abffe",
+}
+CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
+               "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
+               "Guardar evidencia M0","Aplicar puerta de cierre M0")
+
+def inspect_play_pilot_log(log,*,individual=False):
+    """File-level result, not an assertion trace or product acceptance."""
+    import hashlib
+    from pilot import FROZEN_IDS
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",l)).strip() for l in log.splitlines()]
+    # Vitest also prints stdout headers with this path for per-ID receipts.
+    rows=[l for l in lines if "src/test/stem-rational-pilot.test.ts" in l and not l.startswith("stdout |")]
+    need(len(rows)==1 and re.fullmatch(r"✓\s+src/test/stem-rational-pilot\.test\.ts\s+\(16 tests\)\s+\d+(?:\.\d+)?\s*ms",rows[0]) is not None,
+         "pilot file execution missing, ambiguous or incomplete")
+    need(any(re.fullmatch(r"Test Files\s+\d+ passed\s+\(\d+\)",l) for l in lines),"missing Vitest suite summary")
+    result={"status":"NATIVE_PILOT_EXECUTION_VERIFIED","reviewed_frozen_ids":sorted(FROZEN_IDS),
+            "file_tests":16,"synthetic_positive_witnesses":5,"synthetic_negative_witnesses":8,
+            "job_log_sha256":hashlib.sha256(log.encode("utf-8")).hexdigest(),
+            "execution_granularity":"REVIEWED_FILE_AND_VITEST_FILE_RESULT_NOT_PER_ID_LOG",
+            "authority":"STEM_02_OBSERVATION_ONLY_NO_PRODUCT_PASS_NO_REUSE",
+            "closure_authorized":False,"certification_transfer":False}
+    if individual:
+        from pilot import inspect_adm_id_receipts
+        result["individual_evidence"]=inspect_adm_id_receipts(log,"PLAY")
+        result["execution_granularity"]="REVIEWED_FILE_VITEST_RESULT_AND_INDIVIDUAL_RECEIPTS"
+    else:result["individual_evidence"]={"status":"NOT_EMITTED_BY_REVIEWED_REVISION"}
+    return result
+
+def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=False):
     r=get(PLAY,f"actions/runs/{run}")
     need(r["id"]==run and r["workflow_id"]==WORKFLOWS[PLAY] and r["status"]=="completed" and r["conclusion"]=="success" and r["run_attempt"]==1 and r["repository"]["full_name"]==PLAY,"run provenance mismatch")
     if shared:need(r["head_sha"]==checkout and r["event"]=="push" and r["head_branch"]=="main","not current main push")
@@ -50,7 +104,8 @@ def receipt(run,checkout,shared,get,fetch):
     jobs=[x for x in page["jobs"] if x["name"]=="verificar"]
     need(len(jobs)==1 and jobs[0]["conclusion"]=="success","missing native M0 job")
     j=jobs[0]
-    for name in ("Obtener código","Validar inventario y grafo de módulos","Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0","Guardar evidencia M0","Aplicar puerta de cierre M0"):
+    steps=CURRENT_STEPS if reviewed_successor else ("Obtener código","Validar inventario y grafo de módulos","Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0","Guardar evidencia M0","Aplicar puerta de cierre M0")
+    for name in steps:
         need(len([s for s in j["steps"] if s["name"]==name and s["conclusion"]=="success"])==1,"missing successful M0 step: "+name)
     log=fetch(PLAY,f"actions/jobs/{j['id']}/logs").decode()
     ls=log.splitlines()
@@ -65,9 +120,20 @@ def receipt(run,checkout,shared,get,fetch):
     raw=fetch(PLAY,f"actions/artifacts/{a['id']}/zip")
     files=read_archive(raw,a["digest"],["m0-evidence.json","m0-verification.json"])
     primary=inspect_primary(files["m0-evidence.json"],files["m0-verification.json"],checkout,shared)
-    return primary,{"run_id":run,"job_id":j["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
+    provenance={"run_id":run,"job_id":j["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
+    if reviewed_successor:
+        try:
+            primary["pilot_execution"]=inspect_play_pilot_log(log,individual=individual)|provenance
+        except ValueError as exc:
+            primary["pilot_execution"]={"status":"UNKNOWN","reason":str(exc),"head":checkout}
+    return primary,provenance
 
-def observe_play(head,get=get_json,fetch=get_bytes):
+def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
+    from pilot import ADM_ID_TEST_BLOBS
+    individual=tree is not None and tree.get("src/test/stem-rational-pilot.test.ts")==ADM_ID_TEST_BLOBS["PLAY"]
+    reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
+    reviewed_v3=PLAY_M0_V3_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
+    reviewed_successor=tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3))
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
         need(page["total_count"]==len(page["workflow_runs"]),"incomplete native runs")
@@ -75,11 +141,18 @@ def observe_play(head,get=get_json,fetch=get_bytes):
         if not rows:return {"status":"NO_EXACT_HEAD_RUN","head":head}
         run=max(rows,key=lambda x:(x["created_at"],x["id"]))
         if run["status"]!="completed":return {"status":"CURRENT_RUN_PENDING","head":head,"run_id":run["id"]}
-        before,b=receipt(BEFORE,BEFORE_CHECKOUT,False,get,fetch)
-        after,a=receipt(run["id"],head,True,get,fetch)
-        report=compare_primary(before,after)
+        # Current receipt first. Its verified pilot need not depend on the
+        # availability or comparability of the historical efficiency baseline.
+        after,a=receipt(run["id"],head,True,get,fetch,reviewed_successor=reviewed_successor,individual=individual and reviewed_successor)
+        pilot=after.get("pilot_execution",{"status":"NOT_ADAPTED"})
+        try:
+            before,b=receipt(BEFORE,BEFORE_CHECKOUT,False,get,fetch)
+            report=compare_primary(before,after)
+            result={"status":"PRIMARY_EXECUTION_VERIFIED","before":b,"after":a,**report,
+                    "authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS"}
+        except Exception as exc:
+            result={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,"after":a}
         need(get(PLAY,"git/ref/heads/main")["object"]["sha"]==head,"PLAY HEAD moved during M0 observation")
-        return {"status":"PRIMARY_EXECUTION_VERIFIED","head":head,"before":b,"after":a,**report,
-                "authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS","observed_at":datetime.now(timezone.utc).isoformat()}
+        return result|{"head":head,"pilot_execution":pilot,"observed_at":datetime.now(timezone.utc).isoformat()}
     except Exception as exc:
         return {"status":"UNKNOWN","head":head,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}

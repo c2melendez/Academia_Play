@@ -67,3 +67,66 @@ class M5Route(unittest.TestCase):
             with self.assertRaises(ValueError):c.start("u")
             self.assertIsNone(c.active("other"))
             with self.assertRaises(KeyError):c.finish("other",key)
+
+    def test_f34_contextual_transfer_first_and_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"context.sqlite";s=Store(path,"F34")
+            for _ in range(4):
+                self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            a=s.start("u")
+            self.assertEqual("m5-f34-t-3",a["id"])
+            self.assertNotIn("stimulus",a)
+            self.assertNotIn("expected",a)
+            self.assertIn("sube 4 km",a["expression"])
+            self.assertNotIn("11/7",a["expression"])
+            p,z,k=values(a)
+            self.assertFalse(s.submit("u",a["attempt_id"],"1,-1",k,p)["eligible_evidence"])
+            self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path,"F34")
+            a=s.start("u");self.assertEqual("m5-f34-t-1",a["id"])
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            for ident in ("m5-f34-t-1","m5-f34-t-2"):
+                i=ALL_INDEX[ident];p,z=i["expected"]
+                self.assertTrue(s.grade(ident,z,i["correct_reason"],p)["accepted"])
+
+    def test_f32_contextual_transfer_and_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"context.sqlite";s=Store(path,"F32")
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            a=s.start("u");self.assertEqual("m5-f32-t-3",a["id"])
+            self.assertIn("10 minutos",a["expression"])
+            self.assertNotIn("-13/7",a["expression"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            p,z,k=values(a)
+            r=s.submit("u",a["attempt_id"],"13/7",k,p)
+            self.assertFalse(r["eligible_evidence"]);self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path,"F32");a=s.start("u");self.assertEqual("m5-f32-t-1",a["id"])
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+
+    def test_m5_contextual_transfer_block_recovery(self):
+        cases=[
+            ("F29","m5-f29-t-3","m5-f29-t-1","si"),
+            ("F30","m5-f30-t-3","m5-f30-t-1","18"),
+            ("F31","m5-f31-t-3","m5-f31-t-1","-5/2,7/2"),
+            ("F33","m5-f33-t-4","m5-f33-t-3","3,8,37"),
+            ("F35","m5-f35-t-3","m5-f35-t-1","-1/2"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'context-block.sqlite'
+            for family,ident,fallback,bad in cases:
+                with self.subTest(family=family):
+                    s=Store(path,family)
+                    for _ in range(4):self.assertTrue(answer(s,'u',s.start('u'))['accepted'])
+                    a=s.start('u');self.assertEqual(ident,a['id'])
+                    self.assertFalse({'expected','stimulus','feedback','correct_reason'}&set(a))
+                    p,z,k=values(a)
+                    self.assertFalse(s.submit('u',a['attempt_id'],bad,k,p)['eligible_evidence'])
+                    self.assertEqual('T',s.progress('u')['stage'])
+                    s=Store(path,family);a=s.start('u');self.assertEqual(fallback,a['id'])
+                    self.assertTrue(answer(s,'u',a)['eligible_evidence'])
+                    self.assertEqual('MASTERED',s.progress('u')['mastery'])
+                    self.assertEqual('A',s.progress('other')['stage'])

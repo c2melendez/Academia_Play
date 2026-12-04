@@ -8,6 +8,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_polynomial_worker import verify_isolated
 from mm110_m3_f14 import Store,POOLS,ALL_INDEX,assess
 FIXTURES={
+"m3-f17-t-4":["13|(x-13)^2|26x-338","vacio",0],
 "m3-f17-c1-5":["-2|x+2|-x+3","3",1],
 "m3-f17-c1-6":["3|(x-3)^2|-x^2+8x-14","4-sqrt(2);4+sqrt(2)",2],
 "m3-f17-c2-5":["4|x-4|x^2-10x+24","6",0],
@@ -24,6 +25,7 @@ FIXTURES={
 "m3-f17-c2-2":["-9|x+9|x^2+18x+81","vacio",1],
 "m3-f17-c2-3":["6|x-6|0","R",2],
 "m3-f17-c2-4":["-10|x+10|0","R",0],
+"m3-f17-t-3":["7;-5|(x-7)*(x+5)|5x+1","-1/5",0],
 "m3-f17-t-1":["3;-3|(x-3)*(x+3)|-x^2+2x+9","1-sqrt(10);1+sqrt(10)",1],
 "m3-f17-t-2":["4;-4|(x-4)*(x+4)|-x^2+4x+16","2-2*sqrt(5);2+2*sqrt(5)",2],
 "m3-f17-e-1":["6;-2|(x-6)*(x+2)|-x+22","22",0],
@@ -39,6 +41,7 @@ FIXTURES={
 "m3-f18-c2-2":["x^2-17x+16","-4;-1;1;4",1],
 "m3-f18-c2-3":["x^2+x-6","-sqrt(2);sqrt(2)",2],
 "m3-f18-c2-4":["x^2+7x+12","vacio",0],
+"m3-f18-t-3":["x^2-8x-33","-sqrt(11);sqrt(11)",0],
 "m3-f18-t-1":["x^2-7x","0;-sqrt(7);sqrt(7)",1],
 "m3-f18-t-2":["x^2-6x+9","-sqrt(3);sqrt(3)",2],
 "m3-f18-e-1":["x;x-5;x+5","0;-5;5",0],
@@ -50,13 +53,42 @@ def respond(s,u,a):
     p,q,k=FIXTURES[a["id"]]
     return s.submit(u,a["attempt_id"],p,q,a["choices"].index(ALL_INDEX[a["id"]]["choices"][k]))
 class RationalHigherTests(unittest.TestCase):
+    def test_p153_distinct_reasoning_and_recovery(self):
+        original="(x^2-169)/(x-13)^2=1"
+        proof="13|(x-13)^2|26x-338"
+        solution="vacio"
+        for p,z,want in ((proof,solution,"VERIFIED"),("13|x-13|26x-338",solution,"REJECTED"),(proof,"13","REJECTED")):
+            self.assertEqual(want,verify_isolated("rational_equation",original,p,z).status)
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"diverse.sqlite"
+            s=Store(db,"F17")
+            for _ in range(4):
+                self.assertTrue(respond(s,"u",s.start("u"))["accepted"])
+            for ident,wrong in zip(["m3-f17-t-3","m3-f17-t-1","m3-f17-t-2"],["7","3","4"]):
+                a=s.start("u");self.assertEqual(ident,a["id"])
+                i=ALL_INDEX[ident];p=i["expected"][0]
+                k=a["choices"].index(i["choices"][i["correct_reason"]])
+                bad=s.submit("u",a["attempt_id"],p,wrong,k)
+                self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                self.assertEqual("IN_PROGRESS",s.progress("u")["status"])
+            s=Store(db,"F17");a=s.start("u");self.assertEqual("m3-f17-t-4",a["id"])
+            self.assertEqual(a,s.start("u"))
+            self.assertFalse({"expected","model","correct_reason","feedback"}&set(a))
+            k=a["choices"].index(ALL_INDEX[a["id"]]["choices"][0])
+            result=s.submit("u",a["attempt_id"],proof,solution,k)
+            self.assertTrue(result["accepted"]);self.assertTrue(result["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("COMPLETE",s.progress("u")["status"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_P153_DIVERSE_RECOVERY "+"F17",flush=True)
     def test_all_variants(self):
         self.assertEqual(set(FIXTURES),{i["id"] for f in ("F17","F18") for i in POOLS[f]})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))
         for f,n in (("F17",7),("F18",6)):
             counts=Counter(i["subskill"] for i in POOLS[f] if i["subskill"])
             self.assertEqual(len(counts),n)
-            self.assertEqual(set(counts.values()),{2})
+            self.assertEqual(set(counts.values()),{2,3})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,p,q,k)["accepted"])

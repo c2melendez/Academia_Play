@@ -19,7 +19,8 @@ FIXTURES={
 "c2-4":("7>=7","R"),
 "c2-5":("-9>-2","vacio"),
 "c2-6":("1<1","vacio"),
-"t-1":("-2x>=-8","(-inf,4]"),
+"t-3":("-8x<-23","(23/8,inf)"),
+  "t-1":("-2x>=-8","(-inf,4]"),
 "t-2":("9x>27","(3,inf)"),
 "e-1":("x>-2","(-2,inf)"),
 "e-2":("5x<=15","(-inf,3]"),
@@ -34,7 +35,7 @@ def respond(s,a):
 class F23Tests(unittest.TestCase):
     def test_bank(self):
         self.assertEqual({"m4-f23-"+k for k in FIXTURES},{i["id"] for i in POOLS["F23"]})
-        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F23"] if i["subskill"]).values()),{2})
+        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F23"] if i["subskill"]).values()),{2,3})
         for i in POOLS["F23"]:
             ident=i["id"];p,q=FIXTURES[ident.removeprefix("m4-f23-")];k=i["correct_reason"]
             with self.subTest(ident=ident):

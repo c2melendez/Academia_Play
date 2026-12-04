@@ -111,6 +111,47 @@ class AdmEvidenceTest(unittest.TestCase):
         self.assertNotIn("observation_seconds",result["members"][PLAY])
         self.assertIsNone(result["pair_screen"])
 
+    def test_wrong_member_identity_is_isolated_before_receipts(self):
+        for bad in (PLAY,SIM):
+            for sibling_unavailable in (False,True):
+                with self.subTest(bad=bad,sibling_unavailable=sibling_unavailable):
+                    sibling=SIM if bad==PLAY else PLAY
+                    def observe(repo):
+                        if repo==sibling and sibling_unavailable:
+                            raise ValueError("no current push run")
+                        row=project(repo,SHA,payload(repo),{})
+                        if repo==bad:
+                            row["repository"]=sibling
+                            row["contractual_adm"]={"bogus":True}
+                            row["ci_profile"]={"bogus":True}
+                        return row
+                    result=capture(observe)
+                    self.assertNotIn(bad,result["members"])
+                    self.assertNotIn(bad,result["ci_profiles"])
+                    self.assertNotIn(bad,result["contractual_adm"]["member_observations"])
+                    self.assertEqual(result["errors"][bad]["reason"],"member identity mismatch")
+                    self.assertEqual(set(result["members"]),set() if sibling_unavailable else {sibling})
+                    self.assertIsNone(result["pair_screen"])
+                    self.assertIsNone(result["pair_screen_error"])
+
+    def test_incompatible_pair_screen_preserves_local_observations(self):
+        from unittest.mock import patch
+        from adm_evidence import observation_summary
+        def observe(repo):
+            return project(repo,SHA,payload(repo),{})
+        with patch("adm_evidence.screen",side_effect=ValueError("identity revisions differ")):
+            result=capture(observe)
+        self.assertEqual(set(result["members"]),{PLAY,SIM})
+        self.assertEqual(result["errors"],{})
+        self.assertEqual(result["members"][PLAY]["accepted_ids"],["p0"])
+        self.assertEqual(result["members"][SIM]["accepted_ids"],[])
+        self.assertIsNone(result["pair_screen"])
+        self.assertEqual(result["pair_screen_error"],{"status":"UNKNOWN","reason":"identity revisions differ"})
+        self.assertIsNone(result["contractual_adm"]["combined_certified"])
+        summary=observation_summary(result)
+        self.assertIsNone(summary["exact_matches"])
+        self.assertEqual(summary["pair_screen_error"],result["pair_screen_error"])
+
     def calendar_capture(self,hour):
         def observe(repo):
             get,fetch=provider(repo)
@@ -236,7 +277,8 @@ class AdmEvidenceTest(unittest.TestCase):
             for mode in ("clasificar","quiz","construir"):
                 for level,target in (("principiante",30),("intermedio",50),("avanzado",70)):
                     cells.append({"mode":mode,"level":level,"target":target,"technical_records":target,
-                                  "selected":target if n==0 else 0,"confirmed_minimum":int(n==0 and not cells),
+                                  "selected":target if n==0 else 0,"current_positions":target if n==0 else 0,
+                                  "confirmed_minimum":int(n==0 and not cells),
                                   "status":"OBSERVED" if n==0 else "UNKNOWN"})
             subs.append({"area":"fixture","topic":"fixture","subtopic":str(n),"block_id":SCOPE if n==0 else None,
                          "phase":"P2" if n==0 else "UNKNOWN","rdg_status":"RDG_READY" if n==0 else "UNKNOWN",
@@ -263,6 +305,41 @@ class AdmEvidenceTest(unittest.TestCase):
                       lambda q:q["macro"]["subtopics"][1].update(subtopic="0")):
             queue=self.macro_fixture();alter(queue)
             with self.subTest(alter=alter),self.assertRaises(ValueError):play_macro(queue,["p0"])
+
+    def test_macro_current_positions_must_match_native_observed_status(self):
+        from copy import deepcopy
+        q=self.macro_fixture()
+        q["macro"].update(checkout=SHA,inventory_positions=40500,
+                          unique_inventory_ids=40500,shared_inventory_ids=0)
+        r=play_macro(q,["p0"],SHA)
+        self.assertEqual(r["current_position_coverage"],"VERIFIED_PRODUCER_COUNTS")
+        self.assertEqual(r["subtopics"][0]["cells"][0]["current_positions"],30)
+        for patch in ({"current_positions":29},{"current_positions":0},
+                      {"current_positions":31},{"current_positions":True},
+                      {"technical_records":31},{"status":"UNKNOWN"}):
+            bad=deepcopy(q);bad["macro"]["subtopics"][0]["cells"][0].update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                play_macro(bad,["p0"],SHA)
+        bad=deepcopy(q);del bad["macro"]["subtopics"][1]["cells"][0]["current_positions"]
+        with self.assertRaises(ValueError):play_macro(bad,["p0"],SHA)
+        bad=deepcopy(q)
+        for sub in bad["macro"]["subtopics"]:
+            for cell in sub["cells"]:del cell["current_positions"]
+        with self.assertRaises(ValueError):play_macro(bad,["p0"],SHA)
+
+    def test_macro_legacy_without_position_receipt_preserves_lower_bound_only(self):
+        q=self.macro_fixture()
+        for sub in q["macro"]["subtopics"]:
+            for cell in sub["cells"]:del cell["current_positions"]
+        r=play_macro(q,["p0"])
+        self.assertEqual(r["current_position_coverage"],"LEGACY_UNVERIFIED")
+        self.assertEqual(r["confirmed_minimum"],1)
+        self.assertEqual(r["producer_reported_subtopics_observed"],1)
+        self.assertEqual(r["subtopics_observed"],0)
+        self.assertIsNone(r["certified"])
+        self.assertEqual(r["subtopics"][0]["status"],"UNKNOWN")
+        self.assertIsNone(r["subtopics"][0]["certified"])
+        self.assertEqual(r["subtopics"][0]["cells"][0]["status"],"UNKNOWN")
 
     def test_macro_inventory_receipt_binds_checkout_and_deduplicates_counts(self):
         queue=self.macro_fixture()
@@ -380,6 +457,204 @@ class AdmEvidenceTest(unittest.TestCase):
         raw=archive(d);digest="sha256:"+hashlib.sha256(raw).hexdigest()
         self.assertIn("adm-r146-live-projection.json",read_archive(raw,digest,["phuma-certification-continuity.json"]))
 
+    def test_two_native_publication_cohorts_are_reconciled_without_legacy_promotion(self):
+        from copy import deepcopy
+        d=self.sim_macro_fixture();q=d["phuma-certification-continuity.json"]
+        original=len(q["entries"]);rubric={k:{"status":"ASSESSED_SUFFICIENT","score":3,
+            "reason":"fixture reviewed","evidence":[{"source":"fixture"}]} for k in "ABCDEFGH"}
+        rubric["B"]["oracle_status"]="VERIFIED"
+        def receipt(i,reviewed,live):
+            return {"id":i,"content_hash":live,"reviewed_content_hash":reviewed,
+                "criteria_revision":"7.10","criteria":deepcopy(rubric),"oracle_status":"VERIFIED",
+                "semantic_status":"PASS_SEMANTIC","teacher_status":"PENDING","empirical_status":"NOT_RUN",
+                "publication":{"checkout":"2"*40,"run":12,"job":23,"deploy":"dep-fixture"}}
+        a=receipt("native-operation","e"*64,"f"*64);b=receipt("native-proportion","a"*64,"b"*64)
+        for k in "ADF":del b["criteria"][k]["evidence"]
+        b["criteria"]["G"]["evidence"]={k:[] for k in
+            ("local_exact","local_compound","bilateral_exact","bilateral_compound","bilateral_near")}
+        b["criteria"]["G"]["evidence"]["distribution"]={"level":"basico","forms":5,
+            "distinct":50,"families":5,"per_session_family":2}
+        d["proportions_individual_receipt"]={"authority":"OBSERVED_INDIVIDUAL_PROPORTIONS_AG_H_NO_PASS",
+            "repository":SIM,"scope":"Proporciones","criteria_revision":"7.10","new_pass":0,
+            "records":[{"id":b["id"],"content_hash":b["reviewed_content_hash"],
+                "criteria":deepcopy({k:b["criteria"][k] for k in "ABCDEFG"})}]}
+        q["published_native_admissions"]={"authority":"NATIVE_PUBLISHED_SEMANTIC_ADMISSION",
+            "inventory":original+2,"activated":2,"semantic_pass":2,"records":[a,b],
+            "by_scope":{"Operaciones":1,"Proporciones":1}}
+        q["macro"].update(active_inventory=original+2,published_semantic_pass=2,published_pending_admission=0)
+        def row(r):
+            return {"id":r["id"],"reviewed_content_hash":r["reviewed_content_hash"],
+                "live_content_hash":r["content_hash"]}
+        first="adm-r146-live-projection.json";second="adm-r184-live-projection.json"
+        d[first]={"authority":"REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS","source_inventory":original,
+            "live_inventory":original+1,"new_pass":0,"ids":[row(a)]}
+        d[second]={"authority":"REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS","scope":"Proporciones",
+            "new_pass":0,"ids":[row(b)]}
+        result=project(SIM,SHA,d,{})
+        self.assertEqual(result["macro"]["inventory_observed"],original+2)
+        self.assertEqual(result["macro"]["certified_in_observed_inventory"],2)
+        self.assertEqual(result["macro"]["review_in_observed_inventory"],original)
+        self.assertEqual(result["accepted_ids"],[])
+        self.assertIsNone(result["macro"]["denominator"])
+        raw=archive(d);digest="sha256:"+hashlib.sha256(raw).hexdigest()
+        self.assertIn(second,read_archive(raw,digest,["phuma-certification-continuity.json"]))
+        for mutation in ("missing","overlap","hash","scope","count","source","authority","legacy",
+                         "missing_receipt","changed_reason","changed_source_hash","G","B","missing_H"):
+            changed=deepcopy(d)
+            pub=changed["phuma-certification-continuity.json"]["published_native_admissions"]
+            if mutation=="missing":del changed[second]
+            if mutation=="overlap":changed[second]["ids"]=[row(a)]
+            if mutation=="hash":changed[second]["ids"][0]["live_content_hash"]="0"*64
+            if mutation=="scope":changed[second]["scope"]="Operaciones"
+            if mutation=="count":pub["by_scope"]={"Operaciones":2,"Proporciones":0}
+            if mutation=="source":changed[first]["live_inventory"]=original+2
+            if mutation=="authority":changed[second]["new_pass"]=1
+            if mutation=="missing_receipt":del changed["proportions_individual_receipt"]
+            if mutation=="changed_reason":pub["records"][1]["criteria"]["A"]["reason"]="unbound reason"
+            if mutation=="changed_source_hash":changed["proportions_individual_receipt"]["records"][0]["content_hash"]="0"*64
+            if mutation=="G":
+                pub["records"][1]["criteria"]["G"]["evidence"]["local_exact"]=["collision"]
+                changed["proportions_individual_receipt"]["records"][0]["criteria"]["G"]=deepcopy(pub["records"][1]["criteria"]["G"])
+            if mutation=="B":pub["records"][1]["criteria"]["B"]["oracle_status"]="INCONCLUSIVE"
+            if mutation=="missing_H":pub["records"][1]["criteria"]["H"]["evidence"]=[]
+            if mutation=="legacy":
+                changed[second]["ids"][0]["id"]="s0";pub["records"][1]["id"]="s0"
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                project(SIM,SHA,changed,{})
+
+    def test_adm_v16_contract_targets_and_exclusive_candidates(self):
+        from copy import deepcopy
+        from adm_evidence import adm_contract_strata,adm_contract_observation,ADM_LEVELS
+        # Synthetic quotas exercise the aggregate contract without copying the actual table.
+        contract={"contract_id":"ADM-SIM-EXAM-001","version":"1.0","bank_role":"simulacro",
+            "excluded_roles":["play","estudio","repaso"],"subtopic_count":90,"per_level":600,
+            "total":1800,"study_total":13500,"play_total":40500,"combined_unique_target":55800,
+            "forms_per_level":5,"questions_per_form":120,"duration_minutes":170,
+            "alternatives":4,"correct_answers":1,"levels":list(ADM_LEVELS),"areas":[]}
+        for area,count,per_form in (("matematicas",22,30),("espanol",21,30),("naturales",19,20),
+                                    ("sociales",20,20),("blandas",8,20)):
+            subs=[]
+            # Distribute each column independently, ensuring every synthetic stratum is positive.
+            for i in range(count):
+                forms=[per_form//count+int(i<per_form%count)]*5
+                subs.append({"topic":"fixture","subtopic":str(i),"per_level":sum(forms),
+                    "total":3*sum(forms),"reference_forms":forms})
+            contract["areas"].append({"id":area,"per_form":per_form,"per_level":5*per_form,
+                "total":15*per_form,"subtopics":subs})
+        self.assertEqual(len(adm_contract_strata(contract)),270)
+        q={"macro":{"published_semantic_pass":300}}
+        result=adm_contract_observation(contract,q)
+        self.assertEqual(result["combined_target"],55800)
+        self.assertEqual(result["legacy_admissions_not_counted"],300)
+        self.assertIsNone(result["estudio"]["certified"])
+        self.assertIsNone(result["simulacro"]["certified"])
+        self.assertIsNone(result["combined_certified"])
+        rubric={k:{"status":"ASSESSED_SUFFICIENT","score":3} for k in "ABCDEFG"}
+        rubric["B"]["oracle_status"]="VERIFIED";rubric["H"]={"status":"PARTIAL"}
+        q["exclusive_exam"]={"authority":"NATIVE_EXCLUSIVE_DOSSIERS_NO_PASS","repository":SIM,
+            "inventory":1,"review":1,"verified_B":1,"criteria_A_G":1,"partial_H":1,
+            "activation_authorized":False,"new_pass":0,"records":[{"id":"ex","bank_role":"simulacro",
+            "semantic_status":"REVIEW","content_hash":"a"*64,"pending":["H"],"criteria":rubric,
+            "scope":{"area":"matematicas","topic":"fixture","subtopic":"0","level":"basico"}}],
+            "distributions":[{"level":"basico","forms":[["ex"],[],[],[],[]],"distinct":1}]}
+        self.assertEqual(adm_contract_observation(contract,q)["simulacro"]["candidate_review"]["inventory"],1)
+        for mutate in (lambda x:x["areas"][0]["subtopics"][0].update(per_level=999),
+                       lambda x:x.update(total=1799),lambda x:x.update(excluded_roles=["repaso"]),
+                       lambda x:x["areas"][0]["subtopics"][0].update(reference_forms=[0,0,0,0,0])):
+            c=deepcopy(contract);mutate(c)
+            with self.assertRaises(ValueError):adm_contract_strata(c)
+        for mutate in (lambda x:x.update(new_pass=1),lambda x:x["records"][0].update(bank_role="estudio"),
+                       lambda x:x["records"][0].update(semantic_status="PASS_SEMANTIC"),
+                       lambda x:x["distributions"][0]["forms"][1].append("ex"),
+                       lambda x:x["records"][0]["criteria"]["B"].update(oracle_status="INCONCLUSIVE")):
+            z=deepcopy(q);mutate(z["exclusive_exam"])
+            with self.assertRaises(ValueError):adm_contract_observation(contract,z)
+
+    def test_dep11_exclusive_native_publication_does_not_certify_union(self):
+        from copy import deepcopy
+        from adm_evidence import exclusive_publication_observation
+        scope={"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones","level":"basico"}
+        quotas={("matematicas","Aritmética","Operaciones",level):8 for level in ("basico","intermedio","avanzado")}
+        origin="2"*40;pub={"checkout":origin,"ci_run":10,"render_deploy":"dep-fixture"}
+        records=[];candidates={};decisions=[];proof=[]
+        for i in range(24):
+            scope={**scope,"level":("basico","intermedio","avanzado")[i//8]}
+            id=f"ex{i}";reviewed=f"{i+1:064x}";digest=f"{i+100:064x}"
+            candidates[id]={"id":id,"scope":scope,"content_hash":reviewed}
+            records.append({"id":id,"scope":scope,"reviewed_content_hash":reviewed,"content_hash":digest,
+                "bank_role":"simulacro","criteria_revision":"7.10","semantic_status":"PASS_SEMANTIC",
+                "oracle_status":"VERIFIED","teacher_status":"PENDING","empirical_status":"NOT_RUN",
+                "scores":{k:3 for k in "ABCDEFGH"},"publication":pub})
+            decisions.append({"id":id,"bank_role":"simulacro","decision":"ACTIVATION_APPROVED_PENDING_PUBLICATION","oracle_status":"VERIFIED"})
+            proof.append({"id":id,"content_hash":digest,"level":scope["level"],"bank_role":"simulacro"})
+        receipt={"schema":1,"authority":"NATIVE_EXCLUSIVE_ACTIVATION_PENDING_PUBLICATION","repository":SIM,
+            "scope":"MAT-ARIT-01","criteria_revision":"7.10","new_pass":0,"records":decisions,
+            "publication":{"authority":"E1_NATIVE_EXCLUSIVE_PARTIAL_PUBLICATION","repository":SIM,
+                "checkout":origin,"ci":{"checkout":origin,"event":"push","conclusion":"success",
+                "run":10,"validate_job":20,"browser_job":21},"render":{"checkout":origin,"status":"live","id":"dep-fixture"},"records":proof}}
+        q={"entries":[{"id":"legacy-review","content_hash":"a"*64}],
+            "published_native_admissions":{"records":[{"id":"legacy-admitted","content_hash":"b"*64}]},
+            "exclusive_publication":{"schema":1,"authority":"NATIVE_EXCLUSIVE_BUILD_OBSERVATION_NO_NEW_PASS",
+            "repository":SIM,"checkout":SHA,"scope":"MAT-ARIT-01","new_pass":0,
+            "full_exam_enabled":False,"inventory":24,"semantic_pass":24,"records":records}}
+        r=exclusive_publication_observation(q,quotas,candidates,SHA,receipt)
+        self.assertEqual(r["observed_native_admissions"],24);self.assertEqual(r["new_pass"],0)
+        self.assertFalse(r["full_exam_enabled"])
+        for mutate in (lambda x:x.update(checkout="3"*40),lambda x:x.update(full_exam_enabled=True),
+                       lambda x:x["records"][0].update(content_hash="0"*64),
+                       lambda x:x["records"][0]["scores"].update(H=2),
+                       lambda x:x["records"][0].update(bank_role="estudio"),
+                       lambda x:x["records"].pop()):
+            bad=deepcopy(q);mutate(bad["exclusive_publication"])
+            with self.assertRaises(ValueError):exclusive_publication_observation(bad,quotas,candidates,SHA,receipt)
+        bad=deepcopy(q);bad["entries"]=[{"id":"ex0"}]
+        with self.assertRaises(ValueError):exclusive_publication_observation(bad,quotas,candidates,SHA,receipt)
+        for field in ("entries","published_native_admissions"):
+            bad=deepcopy(q);del bad[field]
+            with self.assertRaises(ValueError):exclusive_publication_observation(bad,quotas,candidates,SHA,receipt)
+        bad=deepcopy(q);bad["published_native_admissions"]["records"][0]["content_hash"]=records[0]["content_hash"]
+        with self.assertRaises(ValueError):exclusive_publication_observation(bad,quotas,candidates,SHA,receipt)
+        undersized={**quotas,("matematicas","Aritmética","Operaciones","basico"):7}
+        with self.assertRaises(ValueError):exclusive_publication_observation(q,undersized,candidates,SHA,receipt)
+        bad=deepcopy(receipt);bad["publication"]["render"]["checkout"]="4"*40
+        with self.assertRaises(ValueError):exclusive_publication_observation(q,quotas,candidates,SHA,bad)
+
+    def test_dep08_contractual_summary_preserves_targets_and_unknown_on_producer_failure(self):
+        from adm_evidence import observation_summary
+        def observe(repo):
+            if repo==PLAY:raise ValueError("current run not successful")
+            row=project(SIM,SHA,payload(SIM),{})
+            row["macro"]["certified_in_observed_inventory"]=300
+            row["macro"]["native_published"]={"records":[{"id":"historical"}],"semantic_pass":300}
+            row["contractual_adm"]={"status":"UNKNOWN","reason":"contract source unavailable"}
+            return row
+        r=capture(observe);summary=observation_summary(r);m=summary["contractual_adm"]
+        self.assertEqual(m["targets"],{"play":40500,"estudio":13500,"simulacro":1800,"repaso":90})
+        self.assertEqual(m["combined_target"],55800)
+        self.assertEqual(m["roles"]["estudio"]["historical_native_admissions_unallocated"],300)
+        self.assertEqual(m["roles"]["play"]["reason"],"current run not successful")
+        self.assertEqual(m["roles"]["simulacro"]["contract_observation_reason"],"contract source unavailable")
+        self.assertEqual(m["roles"]["estudio"]["checkout"],SHA)
+        for role in m["roles"].values():
+            for field in ("certified","percentage","remaining"):self.assertIsNone(role[field])
+        self.assertIsNone(m["combined_certified"])
+        self.assertIsNone(m["combined_percentage"])
+        self.assertNotIn("records",summary["members"][SIM]["macro"]["native_published"])
+        self.assertEqual(r["members"][SIM]["macro"]["native_published"]["records"],[{"id":"historical"}])
+        self.assertNotIn("No approved total bank size",json.dumps(summary))
+
+    def test_dep08_both_missing_producers_do_not_erase_contract(self):
+        from adm_evidence import observation_summary
+        def observe(repo):raise ValueError("missing artifact")
+        m=observation_summary(capture(observe))["contractual_adm"]
+        self.assertEqual(m["combined_target"],55800)
+        self.assertFalse(m["exclusive_identity_verified"])
+        for role in m["roles"].values():
+            self.assertEqual(role["status"],"UNKNOWN")
+            self.assertIsNone(role["checkout"])
+            self.assertIsNone(role["confirmed_minimum"])
+            self.assertEqual(role["reason"],"missing artifact")
+
     def test_ci_stage_profile_measures_only_producer_job_not_active_time(self):
         job={"id":20,"name":"validate","started_at":"2026-12-01T01:00:00Z","completed_at":"2026-12-01T01:05:00Z",
              "steps":[{"number":1,"name":"compile","started_at":"2026-12-01T01:00:10Z","completed_at":"2026-12-01T01:01:00Z","conclusion":"success"},
@@ -402,6 +677,51 @@ class AdmEvidenceTest(unittest.TestCase):
             self.assertIsNone(r["job_seconds"])
             self.assertIsNone(r["active_hours"])
 
+    def test_dep10_distinct_job_timings_and_step_signature(self):
+        from adm_evidence import ci_timing_history
+        from copy import deepcopy
+        rows=[]
+        for i,seconds in enumerate((60,120,180)):
+            r=self.calendar_capture(i)
+            member=r["members"][PLAY];member["checkout"]=str(i+1)*40
+            member["provenance"].update(run_id=10+i,job_id=20+i)
+            job={"id":20+i,"name":JOBS[PLAY][0],"started_at":"2026-11-28T00:00:00Z",
+                 "completed_at":f"2026-11-28T00:0{seconds//60}:00Z",
+                 "steps":[{"number":1,"name":"audit","conclusion":"success",
+                           "started_at":"2026-11-28T00:00:00Z",
+                           "completed_at":f"2026-11-28T00:0{seconds//60}:00Z"}]}
+            r["ci_profiles"][PLAY]=ci_step_profile(job,member["checkout"],10+i)
+            rows.append(r)
+        duplicate=deepcopy(rows[-1]);duplicate["observed_at"]="2026-11-28T03:00:00Z"
+        report=ci_timing_history(rows+[duplicate])["members"]
+        self.assertEqual(report[PLAY]["samples"],3)
+        self.assertEqual((report[PLAY]["p50_seconds"],report[PLAY]["p95_seconds"]),(120,180))
+        self.assertIsNone(report[PLAY]["queue_seconds"])
+        self.assertIsNone(report[PLAY]["active_hours"])
+        self.assertEqual(report[SIM]["status"],"UNKNOWN")
+        self.assertEqual(ci_timing_history(rows[:2])["members"][PLAY]["status"],"MEASURE")
+        changed=deepcopy(rows);changed[-1]["ci_profiles"][PLAY]["steps"][0]["name"]="different audit"
+        p=ci_timing_history(changed)["members"][PLAY]
+        self.assertEqual((p["samples"],p["history_boundary"]),(1,"STEP_SIGNATURE_CHANGED"))
+        missing=deepcopy(rows);del missing[1]["ci_profiles"][PLAY]
+        self.assertEqual(ci_timing_history(missing)["members"][PLAY]["samples"],1)
+
+    def test_dep10_rejects_unbound_and_inconsistent_timing(self):
+        from adm_evidence import ci_timing_history
+        from copy import deepcopy
+        r=self.calendar_capture(0)
+        job={"id":20,"name":JOBS[PLAY][0],"started_at":"2026-11-28T00:00:00Z",
+             "completed_at":"2026-11-28T00:01:00Z","steps":[{"number":1,"name":"audit",
+             "started_at":"2026-11-28T00:00:00Z","completed_at":"2026-11-28T00:01:00Z","conclusion":"success"}]}
+        r["ci_profiles"][PLAY]=ci_step_profile(job,SHA,10)
+        for change in (lambda p:p.update(run_id=99),lambda p:p.update(job_seconds=0),
+                       lambda p:p.update(active_hours=1),lambda p:p["steps"][0].update(seconds=-1)):
+            bad=deepcopy(r);change(bad["ci_profiles"][PLAY])
+            self.assertEqual(ci_timing_history([bad])["members"][PLAY]["status"],"UNKNOWN")
+        duplicate=deepcopy(r);duplicate["observed_at"]="2026-11-28T01:00:00Z"
+        p=duplicate["ci_profiles"][PLAY];p["job_seconds"]=120;p["unattributed_seconds"]=60
+        self.assertEqual(ci_timing_history([r,duplicate])["members"][PLAY]["status"],"UNKNOWN")
+
     def test_ci_profile_does_not_modify_immutable_ledger_projection(self):
         a,b=self.calendar_capture(0),self.calendar_capture(1)
         self.assertEqual(set(a["ci_profiles"]),{PLAY,SIM})
@@ -410,3 +730,173 @@ class AdmEvidenceTest(unittest.TestCase):
         self.assertEqual(len(windows(a,b)),2)
 
 if __name__=="__main__":unittest.main()
+
+
+class ProviderFailureClassificationTests(unittest.TestCase):
+    def test_safe_http_classification_does_not_infer_permissions(self):
+        from urllib.error import HTTPError
+        from adm_evidence import provider_error_reason
+        for code,headers,expected in (
+            (403,{"X-RateLimit-Remaining":"0"},"HTTP 403: RATE_LIMIT_EXHAUSTED"),
+            (403,{"Retry-After":"60"},"HTTP 403: THROTTLED"),
+            (403,{},"HTTP 403: FORBIDDEN_UNCLASSIFIED"),
+            (429,{},"HTTP 429: THROTTLED"),
+            (401,{},"HTTP 401: AUTHENTICATION_REQUIRED"),
+            (404,{},"HTTP 404: NOT_FOUND_OR_INACCESSIBLE"),
+            (503,{},"HTTP 503: PROVIDER_ERROR")):
+            with self.subTest(code=code,headers=headers):
+                exc=HTTPError("https://api.github.com",code,"sensitive message not emitted",headers,None)
+                self.assertEqual(provider_error_reason(exc),expected)
+
+
+class IndependentPublicationHistoryTests(unittest.TestCase):
+    calendar_capture=AdmEvidenceTest.calendar_capture
+
+    def test_other_member_diagnostic_addition_does_not_erase_distinct_window(self):
+        from adm_evidence import publication_history
+        a,b=[self.calendar_capture(h) for h in (0,1)]
+        b["members"][PLAY]["checkout"]="2"*40
+        b["members"][PLAY]["provenance"]["run_id"]=11
+        b["members"][SIM]["macro"]["new_diagnostic"]="not a ledger change"
+        rows,states=publication_history([a,b])
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["repository"],PLAY)
+        self.assertEqual(states[SIM]["status"],"MEASURE")
+        self.assertIsNone(states[SIM]["current_net"])
+
+    def test_missing_member_reports_unknown_not_zero_and_does_not_bridge(self):
+        from adm_evidence import publication_history
+        a,b,c,d=[self.calendar_capture(h) for h in range(4)]
+        for index,snapshot in enumerate((b,c,d),2):
+            snapshot["members"][PLAY]["checkout"]=str(index)*40
+            snapshot["members"][PLAY]["provenance"]["run_id"]=10+index
+        del b["members"][SIM]
+        b["errors"][SIM]={"status":"UNKNOWN"}
+        del d["members"][SIM]
+        d["errors"][SIM]={"status":"UNKNOWN"}
+        rows,states=publication_history([a,b,c,d])
+        self.assertEqual(len(rows),3)
+        self.assertEqual(states[SIM]["status"],"UNKNOWN")
+        self.assertEqual(states[SIM]["history_boundary"],"MISSING_MEMBER")
+        self.assertIsNone(states[SIM]["current_checkout"])
+        self.assertEqual(states[SIM]["last_observed_checkout"],SHA)
+        self.assertIsNone(states[SIM]["current_net"])
+        self.assertFalse(states[SIM]["native_admissions_included"])
+
+    def test_contradictory_same_checkout_isolated_to_its_producer(self):
+        from adm_evidence import publication_history
+        a,b=[self.calendar_capture(h) for h in (0,1)]
+        b["members"][PLAY]["checkout"]="2"*40
+        b["members"][PLAY]["provenance"]["run_id"]=11
+        b["members"][SIM]["accepted_ids"]=["s0"]
+        rows,states=publication_history([a,b])
+        self.assertEqual([r["repository"] for r in rows],[PLAY])
+        self.assertEqual(states[SIM]["status"],"UNKNOWN")
+        self.assertEqual(states[SIM]["history_boundary"],"CONTRADICTORY_MEMBER_HISTORY")
+
+    def test_reused_run_across_checkouts_is_not_a_productivity_window(self):
+        from adm_evidence import publication_history
+        a,b=[self.calendar_capture(h) for h in (0,1)]
+        b["members"][SIM]["checkout"]="2"*40
+        rows,states=publication_history([a,b])
+        self.assertFalse(rows)
+        self.assertEqual(states[SIM]["status"],"UNKNOWN")
+        self.assertEqual(states[SIM]["distinct_windows"],0)
+        self.assertEqual(states[PLAY]["status"],"MEASURE")
+
+
+class NativePublicationIsolationTests(unittest.TestCase):
+    sim_macro_fixture=AdmEvidenceTest.sim_macro_fixture
+
+    def native_fixture(self):
+        data=self.sim_macro_fixture()
+        q=data["phuma-certification-continuity.json"]
+        rubric={k:{"status":"ASSESSED_SUFFICIENT","score":3,"reason":"fixture reviewed","evidence":[{"source":"fixture"}]} for k in "ABCDEFGH"}
+        rubric["B"]["oracle_status"]="VERIFIED"
+        q["published_native_admissions"]={"authority":"NATIVE_PUBLISHED_SEMANTIC_ADMISSION",
+            "inventory":3,"activated":1,"semantic_pass":1,"records":[{"id":"native-fixture",
+                "content_hash":"f"*64,"reviewed_content_hash":"e"*64,"criteria_revision":"7.10",
+                "criteria":rubric,"oracle_status":"VERIFIED","semantic_status":"PASS_SEMANTIC",
+                "teacher_status":"PENDING","empirical_status":"NOT_RUN",
+                "publication":{"checkout":"2"*40,"run":12,"job":23,"deploy":"dep-fixture"}}]}
+        q["macro"].update(active_inventory=3,published_semantic_pass=1,published_pending_admission=0)
+        data["adm-r146-live-projection.json"]={"authority":"REVIEWED_ACTIVATION_BUILD_NO_SEMANTIC_PASS",
+            "source_inventory":2,"live_inventory":3,"new_pass":0,
+            "ids":[{"id":"native-fixture","reviewed_content_hash":"e"*64,"live_content_hash":"f"*64}]}
+        return data
+
+    def test_missing_native_projection_preserves_only_legacy_diagnostic(self):
+        data=self.native_fixture()
+        del data["adm-r146-live-projection.json"]
+        with self.assertRaises(ValueError):project(SIM,SHA,data,{})
+        row=project(SIM,SHA,data,{},isolate_native=True)
+        m=row["macro"]
+        self.assertEqual(row["denominator"],2)
+        self.assertEqual(row["accepted_ids"],[])
+        self.assertEqual(m["legacy_inventory_observed"],2)
+        self.assertEqual(m["legacy_semantic_pass_observed"],0)
+        self.assertEqual(m["native_publication_status"]["status"],"UNKNOWN")
+        for key in ("inventory_observed","certified_in_observed_inventory","review_in_observed_inventory"):
+            self.assertIsNone(m[key])
+        self.assertNotIn("native_published",m)
+
+    def test_valid_native_receipt_unchanged_in_advisory_mode(self):
+        data=self.native_fixture()
+        strict=project(SIM,SHA,data,{})
+        advisory=project(SIM,SHA,data,{},isolate_native=True)
+        self.assertEqual(strict,advisory)
+        self.assertEqual(advisory["macro"]["certified_in_observed_inventory"],1)
+        self.assertEqual(advisory["macro"]["native_publication_status"]["status"],"RECONCILED")
+        self.assertEqual(advisory["accepted_ids"],[])
+
+    def test_advisory_never_accepts_invalid_oracle_or_hash(self):
+        for field,value in (("oracle_status","INCONCLUSIVE"),("content_hash","0"*64)):
+            data=self.native_fixture()
+            data["phuma-certification-continuity.json"]["published_native_admissions"]["records"][0][field]=value
+            row=project(SIM,SHA,data,{},isolate_native=True)
+            self.assertIsNone(row["macro"]["certified_in_observed_inventory"])
+            self.assertNotIn("native_published",row["macro"])
+            self.assertEqual(row["macro"]["native_publication_status"]["status"],"UNKNOWN")
+
+    def test_legacy_identity_drift_still_fails_closed(self):
+        data=self.native_fixture()
+        data["phuma-pair-baseline.json"]["checkout"]="2"*40
+        with self.assertRaises(ValueError):project(SIM,SHA,data,{},isolate_native=True)
+
+    def test_source_unavailable_does_not_count_native_admissions_or_union(self):
+        from adm_evidence import contractual_macro
+        data=self.native_fixture()
+        row=project(SIM,SHA,data,{},isolate_native=True,native_source_error="HTTP 403: FORBIDDEN_UNCLASSIFIED")
+        r=contractual_macro({SIM:row},{},{},"2026-12-03T07:00:00Z")
+        self.assertIsNone(r["roles"]["estudio"]["historical_native_admissions_unallocated"])
+        self.assertEqual(r["roles"]["estudio"]["native_publication_status"]["reason"],"HTTP 403: FORBIDDEN_UNCLASSIFIED")
+        self.assertIsNone(r["combined_certified"])
+        self.assertFalse(r["exclusive_identity_verified"])
+
+    def test_dep08_macro_native_sim_lower_bound_never_certifies_union(self):
+        from adm_evidence import contractual_macro
+        native={"authority":"NATIVE_EXCLUSIVE_ADMISSIONS_OBSERVED_NOT_UNION_CERTIFIED",
+                "checkout":SHA,"observed_native_admissions":24,"new_pass":0,
+                "full_exam_enabled":False}
+        member={"checkout":SHA,"macro":{"certified_in_observed_inventory":300}}
+        def observe(publication):
+            receipt={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY",
+                     "simulacro":{"candidate_review":{"inventory":24},
+                                  "native_publication":publication}}
+            return contractual_macro({SIM:member},{},{SIM:receipt},"2026-12-03T12:00:00Z")
+        r=observe(native)
+        self.assertEqual(r["roles"]["simulacro"]["confirmed_minimum"],24)
+        self.assertEqual(r["roles"]["simulacro"]["minimum_authority"],"NATIVE_SIM_OBSERVED_NOT_BILATERAL_EXCLUSIVITY")
+        self.assertIsNone(r["roles"]["simulacro"]["certified"])
+        self.assertIsNone(r["roles"]["estudio"]["confirmed_minimum"])
+        self.assertEqual(r["roles"]["estudio"]["historical_native_admissions_unallocated"],300)
+        self.assertIsNone(r["combined_certified"])
+        self.assertFalse(r["exclusive_identity_verified"])
+        for changes in ({"checkout":"2"*40},{"authority":"UNVERIFIED"},
+                        {"observed_native_admissions":True},{"observed_native_admissions":1801},
+                        {"observed_native_admissions":-1},{"new_pass":1},{"new_pass":False},
+                        {"full_exam_enabled":True}):
+            with self.subTest(changes=changes):
+                bad=observe(native|changes)
+                self.assertIsNone(bad["roles"]["simulacro"]["confirmed_minimum"])
+                self.assertIsNone(bad["combined_certified"])

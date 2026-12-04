@@ -34,6 +34,15 @@ jobs:
           name: mm110-contract-receipt
           path: mm110-contract-receipt.json
           retention-days: 30
+      - name: Observe policy drift without adding a gate
+        run: python sistema-maestro/stem/policy_sentinel.py --github-warnings --output stem-policy-drift.json
+      - name: Preserve policy drift alerts
+        if: ${{ always() && hashFiles('stem-policy-drift.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-policy-drift
+          path: stem-policy-drift.json
+          retention-days: 30
       - name: Validate synthetic v4.3 reconstructed curriculum dossier
         run: python sistema-maestro/scripts/validate_reconstructed_curriculum.py sistema-maestro/examples/reconstructed_curriculum_synthetic.json
       - name: Validate example manifest
@@ -73,6 +82,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python sistema-maestro/scripts/branch_continuity.py | tee stem-branch-observation.json
+      - name: Observe pinned UNI receipts without repeating certification
+        if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/curriculum/mm110' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python sistema-maestro/stem/uni_receipts.py --checkpoint continuity.json > stem-uni-receipts.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-uni-receipts.json"))
+          lab=r.get("lab",{})
+          depth=r.get("depth",{})
+          print("STEM_UNI_DEPTH "+json.dumps({k:depth.get(k) for k in ("checkout","authority","status","reason","claims_total","historical_pending","historical_pending_observed","observations","accepted_curricular_units")},ensure_ascii=False))
+          print("STEM_UNI_RECEIPTS "+json.dumps({"checkout":r.get("checkout"),"status":r.get("status"),"authority":r.get("authority"),"reason":r.get("reason"),"modules":r.get("registered_modules_observed"),"families":lab.get("families_all_scenarios_observed_ok"),"scenarios":lab.get("scenarios_observed_ok"),"required":lab.get("scenarios_total"),"provenance":r.get("provenance")},ensure_ascii=False))
+          PY
+      - name: Preserve advisory UNI receipt projection
+        if: ${{ always() && hashFiles('stem-uni-receipts.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-uni-receipts
+          path: stem-uni-receipts.json
+          retention-days: 30
       - name: Observe ADM artifact evidence without repeating certification
         if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
@@ -82,7 +112,10 @@ jobs:
           python - <<'PY'
           import json
           r=json.load(open("stem-adm-observation.json"))
-          print("STEM_ADM_OBSERVATION "+json.dumps({"observed_at":r["observed_at"],"members":{k:{"checkout":v["checkout"],"denominator":v["denominator"],"accepted":len(v["accepted_ids"]),"counts":v["counts"],"macro":{k:x for k,x in v["macro"].items() if k!="subtopics"},"provenance":v["provenance"]} for k,v in r["members"].items()},"errors":r["errors"],"pace":r.get("pace"),"exact_matches":None if r["pair_screen"] is None else {k:len(v) for k,v in r["pair_screen"]["matches"].items()}},ensure_ascii=False))
+          import sys
+          sys.path.insert(0,"sistema-maestro/stem")
+          from adm_evidence import observation_summary
+          print("STEM_ADM_OBSERVATION "+json.dumps(observation_summary(r),ensure_ascii=False))
           PY
       - name: Preserve advisory ADM observation
         if: ${{ always() && hashFiles('stem-adm-observation.json') != '' }}
@@ -147,7 +180,7 @@ jobs:
           python - <<'PY'
           import json
           r=json.load(open("stem-implementation-audit.json"))
-          print("STEM_IMPLEMENTATION_AUDIT "+json.dumps({"heads":r["heads"],"counts":r["counts"],"runner_evidence":r["runner_evidence"],"pilot_lineage":r["pilot_lineage"],"pilot_copies":r["pilot_copies"],"errors":r["errors"],"policy_checks":r["policy_checks"],"contract_reviews":r["contract_reviews"],"cells":[{k:c[k] for k in ("repository","stem","state","missing_paths","next_action")} for c in r["cells"]]},ensure_ascii=False))
+          print("STEM_IMPLEMENTATION_AUDIT "+json.dumps({"heads":r["heads"],"counts":r["counts"],"provider_reads":r["provider_reads"],"runner_evidence":r["runner_evidence"],"pilot_lineage":r["pilot_lineage"],"pilot_copies":r["pilot_copies"],"pilot_execution":r["pilot_execution"],"errors":r["errors"],"policy_checks":r["policy_checks"],"contract_reviews":r["contract_reviews"],"cells":[{k:c[k] for k in ("repository","stem","state","missing_paths","next_action")} for c in r["cells"]]},ensure_ascii=False))
           PY
       - name: Preserve transversal audit
         if: ${{ always() && hashFiles('stem-implementation-audit.json') != '' }}

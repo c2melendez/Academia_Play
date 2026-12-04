@@ -6,6 +6,7 @@ from mm110_m4_f22 import Store,INDEX,assess
 from mm110_polynomial_worker import verify_isolated
 
 ANSWERS=dict(zip(("a","b","c1-1","c1-2","c1-3","c1-4","c2-1","c2-2","c2-3","c2-4","t-1","t-2","e-1","e-2","e-3"),("[3,3]","(-inf,2) union (2,inf)","[-3,4)","(1/2,7/3]","[1,1]","vacio","[-4,7]","(-inf,-1) union (-1,6]","(-inf,-2] union (6,inf)","(-inf,5) union (5,inf)","(4,12]","[-8,-3] union (2,9)","vacio","(3/2,inf)","[1,4) union (4,10]")))
+ANSWERS["t-3"] = "[5/2,5/2]"
 def answer(a):
     i=INDEX[a["id"]]
     return ANSWERS[a["id"].removeprefix("m4-f22-")],a["choices"].index(i["choices"][i["correct_reason"]])

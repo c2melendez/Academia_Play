@@ -52,7 +52,75 @@ def recommendation(edge,views,foundation_options,probes=None):
                 href+=("/" if int(source[1:])<8 else "#")+quote(skill,safe="")
     return {**edge,"state":state,"action":action,"href":href if action!="NONE" else None}
 
+def dependency_map(targets):
+    """Project the approved advisory support links, not access requirements.
+    Self-support and local direct probes are not inter-family dependencies.
+    Multiple subskills between the same families form one graph edge.
+    """
+    ids={t["target"] for t in targets}
+    if len(ids)!=len(targets):raise ValueError("duplicate family")
+    incoming={f:set() for f in ids}
+    outgoing={f:set() for f in ids}
+    for t in targets:
+        family=t["target"]
+        for e in t["supports"]:
+            source=e["source"]
+            if source not in ids:raise ValueError("unknown support family")
+            if source==family or e.get("probe_group"):continue
+            incoming[family].add(source)
+            outgoing[source].add(family)
+    def reach(start,graph):
+        seen=set();pending=list(graph[start])
+        while pending:
+            node=pending.pop()
+            if node==start:raise ValueError("circular advisory dependency")
+            if node not in seen:
+                seen.add(node);pending.extend(graph[node])
+        return sorted(seen)
+    return {"authority":"ADVISORY_ONLY","families":len(ids),
+            "unique_links":sum(len(v) for v in outgoing.values()),
+            "by_family":{f:{"direct_foundations":sorted(incoming[f]),
+                            "direct_dependents":sorted(outgoing[f]),
+                            "reachable_foundations":reach(f,incoming),
+                            "reachable_dependents":reach(f,outgoing)}
+                         for f in sorted(ids)}}
+
+def review_priorities(targets,graph):
+    """Deduplicate the same observed support across target families.
+    Separate actual review-after-attempt from unobserved checks and review-only
+    options. Reach is structural context, not evidence of downstream deficits.
+    """
+    groups={"REVIEW_AFTER_ATTEMPT":[],"CHECK_NOT_OBSERVED":[],"REVIEW_ONLY":[]}
+    unique={}
+    for t in targets:
+        for e in t["supports"]:
+            if e["state"]=="OBSERVED" or not e["href"]:continue
+            key=(e["source"],e["skill"],e.get("probe_group"))
+            candidate={"source":e["source"],"skill":e["skill"],"probe_group":e.get("probe_group"),
+                       "state":e["state"],"action":e["action"],"href":e["href"]}
+            if key not in unique:unique[key]=(candidate,set())
+            entry,related=unique[key]
+            if entry!=candidate:raise ValueError("inconsistent support observation")
+            related.add(t["target"])
+    for entry,related in unique.values():
+        state=entry["state"]
+        if entry["action"]=="REVIEW_ONLY":bucket="REVIEW_ONLY"
+        elif state=="REVIEW_AFTER_ATTEMPT":bucket="REVIEW_AFTER_ATTEMPT"
+        elif state=="NOT_OBSERVED":bucket="CHECK_NOT_OBSERVED"
+        else:continue
+        entry={**entry,"targets":sorted(related),"target_count":len(related),
+               "family_reach":len(graph["by_family"][entry["source"]]["reachable_dependents"])}
+        groups[bucket].append(entry)
+    for rows in groups.values():
+        rows.sort(key=lambda e:(-e["target_count"],-e["family_reach"],e["source"],
+                                e["skill"] or "",e["probe_group"] or ""))
+    return {"authority":"ADVISORY_ONLY","groups":groups}
+
 def recovery_plan(views,foundation_options,probes=None):
+    graph=dependency_map(TARGETS)
+    targets=[{"target":t["target"],"module_id":t["module_id"],"title":t["title"],
+              "supports":[recommendation(e,views,foundation_options,probes)
+                          for e in t["supports"]]} for t in TARGETS]
     return {"scope":SPEC["scope"],"authority":"ADVISORY_ONLY",
-            "targets":[{"target":t["target"],"module_id":t["module_id"],"title":t["title"],"supports":[recommendation(e,views,foundation_options,probes)
-                       for e in t["supports"]]} for t in TARGETS]}
+            "dependency_map":graph,"targets":targets,
+            "review_priorities":review_priorities(targets,graph)}

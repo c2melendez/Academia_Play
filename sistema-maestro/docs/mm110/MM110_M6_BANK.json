@@ -254,6 +254,27 @@
       "feedback": "Dos alturas distintas para la misma abscisa incumplen unicidad."
     },
     {
+      "id": "m6-f36-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "relation_graph",
+      "stimulus": "[1,8]#[1,4]|2|-1;[4,8]|0|7",
+      "expression": "Un controlador registra y=2x−1 desde x=1 hasta 4, ambos incluidos, y mantiene la salida 7 desde x=4 hasta 8, incluidos. Su dominio declarado es [1,8].",
+      "prompt": "Comprueba cobertura y unicidad, incluso en el instante compartido. Escribe ninguno, cobertura, conflicto o cobertura_y_conflicto; luego si/no.",
+      "choices": [
+        "Dos reglas pueden compartir una entrada si ambas asignan exactamente la misma salida y cubren todo el dominio.",
+        "Todo solapamiento impide que exista una función.",
+        "La coincidencia de salidas en la frontera crea una entrada sin imagen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "ninguno",
+        "si"
+      ],
+      "feedback": "La unión de dominios es [1,8]. En x=4 ambas reglas dan 7. No hay huecos ni salidas incompatibles: sí es función."
+    },
+    {
       "id": "m6-f36-t-1",
       "stage": "T",
       "family": "transfer",
@@ -549,6 +570,27 @@
       "feedback": "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo."
     },
     {
+      "id": "m6-f37-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "preimage",
+      "stimulus": "[0,2]|2|1;(2,6]|0|5#5",
+      "expression": "Un depósito comienza con 1 L y gana 2 L por minuto desde t=0 hasta t=2 inclusive. Después permanece con 5 L hasta t=6 inclusive. No hay registro fuera de ese periodo.",
+      "prompt": "Escribe el dominio completo y todos los instantes en que contiene exactamente 5 L, como intervalos (R, vacio, -inf, inf, union).",
+      "choices": [
+        "Además del instante en que llega a 5 L, todos los instantes de la meseta son preimágenes de 5.",
+        "Solo el instante inicial de la meseta puede ser preimagen.",
+        "Una salida constante no admite preimágenes."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,6]",
+        "[2,6]"
+      ],
+      "feedback": "1+2t=5 da t=2. El segundo tramo mantiene 5 L para 2<t≤6. La unión de ambos conjuntos es [2,6]."
+    },
+    {
       "id": "m6-f37-t-1",
       "stage": "T",
       "family": "transfer",
@@ -820,6 +862,27 @@
         "[1,3]"
       ],
       "feedback": "Interseca radicando no negativo, denominador no nulo y contexto; conserva extremos."
+    },
+    {
+      "id": "m6-f38-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "discrete_domain",
+      "stimulus": "2|-5|4|0,2,3,4,6",
+      "expression": "Una máquina solo admite ajustes discretos 0, 2, 3, 4 y 6. Su fórmula de calibración es sqrt(2x−5)/(x−4).",
+      "prompt": "Escribe los ajustes de la lista que satisfacen el radicando no negativo, separados por comas; luego los ajustes donde existe la expresión original, también separados por comas.",
+      "choices": [
+        "Primero se filtran las entradas discretas por el radicando y luego se elimina el cero del denominador.",
+        "Se admiten todos los valores reales mayores que 5/2, aunque no estén en la lista.",
+        "El denominador puede valer cero si el radicando es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,4,6",
+        "3,6"
+      ],
+      "feedback": "2x−5≥0 exige x≥5/2. De la lista pasan 3,4,6; x=4 anula el denominador. El dominio final es {3,6}."
     },
     {
       "id": "m6-f38-t-1",
@@ -1157,6 +1220,27 @@
         "0"
       ],
       "feedback": "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio."
+    },
+    {
+      "id": "m6-f39-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "projection",
+      "stimulus": "[-3,-1)|-2|1;[2,4]|0|-4",
+      "expression": "Un registro gráfico tiene un tramo descendente desde (−3,7) cerrado hasta (−1,3) abierto, y un tramo horizontal desde (2,−4) hasta (4,−4), ambos cerrados.",
+      "prompt": "Escribe dominio y rango completos como uniones de intervalos; usa [a,a] para puntos aislados. No rellenes los huecos entre los tramos.",
+      "choices": [
+        "La proyección vertical del tramo horizontal es un solo valor; el extremo abierto del tramo descendente no se alcanza.",
+        "El rango es el intervalo entre la menor y la mayor altura, aunque haya un salto.",
+        "Un extremo abierto se incluye siempre en el rango."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-3,-1) union [2,4]",
+        "[-4,-4] union (3,7]"
+      ],
+      "feedback": "El primer tramo recorre alturas (3,7]; el segundo solo −4. Por tanto el rango es {−4}∪(3,7], sin valores intermedios."
     },
     {
       "id": "m6-f39-t-1",
@@ -1514,6 +1598,27 @@
         "maximo"
       ],
       "feedback": "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades."
+    },
+    {
+      "id": "m6-f40-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "rate",
+      "stimulus": "[1,4]|-2|12;(4,9]|1|0#2,8",
+      "expression": "La altura registrada es 12−2t entre t=1 y 4 inclusive, y t entre t>4 y 9 inclusive. Calcula la tasa promedio desde t=2 hasta t=8.",
+      "prompt": "Escribe Δx,Δy (segunda observación menos primera); luego la tasa promedio exacta.",
+      "choices": [
+        "La tasa promedio depende de los dos valores extremos; puede ser cero aunque la función varíe entre ellos.",
+        "Si hay un tramo decreciente, la tasa promedio de cualquier intervalo es negativa.",
+        "La tasa promedio es la suma de las pendientes de todos los tramos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6,0",
+        "0"
+      ],
+      "feedback": "f(2)=8 y f(8)=8; Δt=6 y Δf=0. La tasa promedio es 0, aunque el registro baja y luego sube."
     },
     {
       "id": "m6-f40-t-1",
@@ -1901,6 +2006,27 @@
       "retired_from_new_attempts": true
     },
     {
+      "id": "m6-f41-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "generator_restricted",
+      "stimulus": "cuadratica#[-6,-3) union (3,6]",
+      "expression": "Un modelo f(x)=x² se autoriza únicamente para entradas de [−6,−3) o (3,6]. No se autoriza ninguna entrada entre −3 y 3, incluidos ambos extremos.",
+      "prompt": "Escribe dominio;rango separados por ; y clasifica par, impar, ambas o ninguna.",
+      "choices": [
+        "El dominio es simétrico y f(−x)=f(x); el rango no incluye 9 porque ±3 están excluidos.",
+        "El rango incluye cero porque toda cuadrática x² pasa por el origen.",
+        "La existencia de un hueco impide que una función sea par."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-6,-3) union (3,6];(9,36]",
+        "par"
+      ],
+      "feedback": "El dominio conserva simetría. Los cuadrados de los valores admitidos son mayores que 9 y como máximo 36. Por ello el rango es (9,36] y la función es par."
+    },
+    {
       "id": "m6-f41-t-1",
       "stage": "T",
       "family": "transfer",
@@ -2195,6 +2321,27 @@
       ],
       "feedback": "Aplica el mapa afín a cada conjunto; un multiplicador negativo invierte los extremos y su inclusión.",
       "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_transform",
+      "prompt": "Escribe el dominio total y cada segmento transformado con x1,y1,x2,y2,open/closed,open/closed; separa segmentos con ;. Para un punto aislado repite el par con ambos extremos cerrados. Ordena cada tramo de izquierda a derecha.",
+      "choices": [
+        "Cada punto (u,v) pasa a (3−u,1−2v); la reflexión horizontal invierte el orden de los extremos y conserva su inclusión original.",
+        "La abscisa se transforma a u+3 y la ordenada no cambia de signo.",
+        "El dato aislado debe unirse al segmento para completar el gráfico."
+      ],
+      "correct_reason": 0,
+      "id": "m6-f42-t-5",
+      "stimulus": "-2,-1,3,1#[-3,0)|2|1;[2,2]|0|-4",
+      "expression": "Un registro f tiene un segmento desde (−3,−5) cerrado hasta (0,1) abierto y un dato aislado (2,−4). Construye g(x)=−2f(3−x)+1. Conserva el dato aislado y la inclusión de cada extremo.",
+      "expected": [
+        "[1,1] union (3,6]",
+        "1,9,1,9,closed,closed;3,-1,6,11,open,closed"
+      ],
+      "feedback": "(−3,−5) pasa a (6,11), cerrado; (0,1) pasa a (3,−1), abierto; (2,−4) pasa a (1,9), aislado. El dominio es {1}∪(3,6]. No se conectan los tramos."
     },
     {
       "stage": "T",
@@ -2512,6 +2659,27 @@
       ],
       "feedback": "Selecciona una regla cuya condición incluya la entrada; respeta unidades y el dominio completo.",
       "retired_from_new_attempts": true
+    },
+    {
+      "id": "m6-f43-t-5",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_piecewise",
+      "stimulus": "[0,2]|3|1;(2,4]|0|7;(4,7]|-2|15",
+      "expression": "Un carro de inspección parte a 1 m de una marca de referencia. Desde el minuto 0 hasta el minuto 2 inclusive avanza 3 m por minuto; después permanece detenido hasta el minuto 4 inclusive. Luego retrocede 2 m por minuto hasta el minuto 7 inclusive. No hay registro fuera de ese periodo. Sea x el tiempo en minutos y y la posición en metros respecto de la marca. Construye el modelo gráfico completo a partir de estas condiciones.",
+      "prompt": "Deduce las tres reglas a partir de las tasas y de la posición al cambiar de tramo. Escribe el dominio total como procedimiento y construye cada segmento con x1,y1,x2,y2,open/closed,open/closed; asigna cada frontera a la condición que la incluye.",
+      "choices": [
+        "La posición de partida del siguiente tramo se obtiene de la posición al terminar el anterior; cada tasa es una pendiente con su signo.",
+        "Cada cambio de velocidad reinicia la posición en cero.",
+        "Una velocidad negativa implica que la posición siempre es negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[0,7]",
+        "0,1,2,7,closed,closed;2,7,4,7,open,closed;4,7,7,1,open,closed"
+      ],
+      "feedback": "La posición vale 1+3x hasta x=2, por tanto es 7 m al detenerse. Se conserva en 7 m hasta x=4; después es 7−2(x−4)=15−2x. A los 7 min vuelve a 1 m. Conserva las fronteras y no extrapoles."
     },
     {
       "id": "m6-f43-t-3",

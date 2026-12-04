@@ -243,6 +243,26 @@
       "feedback": "La solución es vacía."
     },
     {
+      "id": "m4-f25-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "polynomial_sign",
+      "expression": "(x-11)^2(x+4)<=0",
+      "prompt": "Un indicador de calibración debe ser no positivo. La expresión tiene un factor repetido: escribe todos los factores con multiplicidad y el conjunto exacto de ajustes reales, incluyendo cualquier punto aislado que satisfaga la condición.",
+      "choices": [
+        "El factor cuadrado no cambia de signo, pero su cero satisface la condición no estricta aunque esté aislado.",
+        "Todas las raíces producen cambio de signo.",
+        "El cero de un factor repetido nunca se incluye."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-11;x-11;x+4",
+        "(-inf,-4] union [11,11]"
+      ],
+      "feedback": "Fuera de x=11, (x−11)² es positivo y el signo es el de x+4. Se admiten x≤−4 y además x=11, donde el producto es cero. El 11 es un punto aislado."
+    },
+    {
       "id": "m4-f25-t-1",
       "stage": "T",
       "family": "transfer",

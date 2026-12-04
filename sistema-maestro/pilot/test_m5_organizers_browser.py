@@ -34,7 +34,36 @@ class M5Organizers(unittest.TestCase):
                         if n==29:
                             page.locator("#case").select_option("2");expect(page.locator("#lab-result")).to_contain_text("reflejo P′")
                             page.locator("#case").select_option("4");expect(page.locator("#lab-result")).to_contain_text("pertenece")
+                        if n==31:
+                            expect(page.locator("#mid-build")).to_be_visible()
+                            for case,x,y in (("0",3,-3),("1",-2,1),("2",-1,2)):
+                                page.locator("#mid-case").select_option(case)
+                                page.locator("#mid-x").fill(str(x+1))
+                                page.locator("#mid-y").fill(str(y))
+                                page.locator("#mid-check").click()
+                                expect(page.locator("#mid-status")).to_contain_text("Revisa")
+                                expect(page.locator("#mid-proof")).to_be_hidden()
+                                page.locator("#mid-x").fill(str(x))
+                                page.locator("#mid-check").click()
+                                expect(page.locator("#mid-status")).to_contain_text("Correcto")
+                                expect(page.locator("#mid-proof")).to_contain_text("B=2M−A=("+str(x)+","+str(y)+")")
+                            expect(page.locator("#mid-proof")).to_contain_text("longitud cero")
+                            print("MM110_F31_DEPTH 3 reconstructed endpoints 3 negative cases",flush=True)
                         if n==34:
+                            # Both coincident and perpendicular corner-to-corner
+                            # diagonals must have nonzero extent in equal units.
+                            page.locator("#case").select_option("0")
+                            native=page.locator("#marks [data-native-line=true]")
+                            expect(native).to_have_count(2)
+                            def endpoints():
+                                return native.evaluate_all("els=>els.map(e=>['x1','y1','x2','y2'].map(k=>Number(e.getAttribute(k))))")
+                            self.assertEqual([[60,230,260,30]]*2,endpoints())
+                            page.locator("#case").select_option("2")
+                            page.locator("#v").focus()
+                            page.keyboard.press("Home")
+                            for _ in range(4):page.keyboard.press("ArrowRight")
+                            expect(page.locator("#lab-result")).to_contain_text("perpendiculares")
+                            self.assertEqual([[60,230,260,30],[60,30,260,230]],endpoints())
                             page.locator("#case").select_option("4");expect(page.locator("#lab-result")).to_contain_text("perpendiculares; intersección")
                             expect(page.locator("#perpendicular-build")).to_be_visible()
                             for direction,u,v in (("2,1",-1,2),("1,2",-2,1),("2,-1",1,2),("3,0",0,2),("0,3",2,0)):
@@ -50,6 +79,60 @@ class M5Organizers(unittest.TestCase):
                                         expect(page.locator("#perp-result")).to_contain_text("producto escalar="+str(dot)+".")
                                         expect(page.locator("#perp-result")).to_contain_text("Correcto" if dot==0 else "Revisa")
                             print("MM110_F34_PERPENDICULAR_BUILD 5 directions 15 checks",flush=True)
+                            expect(page.locator("#bisector-build")).to_be_visible()
+                            for case,mx,my,kind,coeff,dist in (
+                                    ("0","-1/2","1","line",("10","8","3"),("13","10","no")),
+                                    ("1","-1","2","line",("1","0","-1"),("20","20","yes")),
+                                    ("2","1","-1/2","line",("0","1","-1/2"),("13","8","no")),
+                                    ("3","2","1","plane",None,("20","20","yes"))):
+                                page.locator("#bisector-case").select_option(case)
+                                page.locator("#bisector-mx").fill("99")
+                                page.locator("#bisector-my").fill(my)
+                                page.locator("#bisector-kind").select_option(kind)
+                                page.locator("#bisector-mid-check").click()
+                                expect(page.locator("#bisector-mid-status")).to_contain_text("Revisa")
+                                expect(page.locator("#bisector-query")).to_be_hidden()
+                                page.locator("#bisector-mx").fill(mx)
+                                page.locator("#bisector-kind").select_option("plane" if kind=="line" else "line")
+                                page.locator("#bisector-mid-check").click()
+                                expect(page.locator("#bisector-mid-status")).to_contain_text("Revisa")
+                                page.locator("#bisector-kind").select_option(kind)
+                                page.locator("#bisector-mid-check").click()
+                                expect(page.locator("#bisector-mid-status")).to_contain_text("Correcto")
+                                if coeff:
+                                    expect(page.locator("#bisector-line")).to_be_visible()
+                                    a,b,c=coeff
+                                    for field,value in (("a","0"),("b","0"),("c",c)):
+                                        page.locator("#bisector-"+field).fill(value)
+                                    page.locator("#bisector-line-check").click()
+                                    expect(page.locator("#bisector-line-status")).to_contain_text("no ambos cero")
+                                    page.locator("#bisector-a").fill(b)
+                                    page.locator("#bisector-b").fill(str(-int(a)))
+                                    page.locator("#bisector-line-check").click()
+                                    expect(page.locator("#bisector-line-status")).to_contain_text("orientación")
+                                    page.locator("#bisector-a").fill(a)
+                                    page.locator("#bisector-b").fill(b)
+                                    page.locator("#bisector-c").fill("999")
+                                    page.locator("#bisector-line-check").click()
+                                    expect(page.locator("#bisector-line-status")).to_contain_text("constante")
+                                    page.locator("#bisector-c").fill(c)
+                                    page.locator("#bisector-line-check").click()
+                                    expect(page.locator("#bisector-line-status")).to_contain_text("Correcto")
+                                else:
+                                    expect(page.locator("#bisector-line")).to_be_hidden()
+                                expect(page.locator("#bisector-query")).to_be_visible()
+                                da,db,membership=dist
+                                page.locator("#bisector-da").fill("999")
+                                page.locator("#bisector-db").fill(db)
+                                page.locator("#bisector-membership").select_option(membership)
+                                page.locator("#bisector-query-check").click()
+                                expect(page.locator("#bisector-result")).to_contain_text("Revisa")
+                                page.locator("#bisector-da").fill(da)
+                                page.locator("#bisector-query-check").click()
+                                expect(page.locator("#bisector-result")).to_contain_text("Correcto")
+                                page.locator("#bisector-mx").fill("")
+                                expect(page.locator("#bisector-query")).to_be_hidden()
+                            print("MM110_F34_BISECTOR_DEPTH 4 segment cases, exact construction and equidistance",flush=True)
                         if n==35:
                             expect(page.locator('[data-axis-title="x"]')).to_have_text("t (min)")
                             expect(page.locator('[data-axis-title="y"]')).to_have_text("V (L)")
@@ -72,6 +155,31 @@ class M5Organizers(unittest.TestCase):
                             page.keyboard.press("End")
                             expect(page.locator("#lab-result")).to_contain_text("aumenta")
                             expect(page.locator("#model-table tbody tr").nth(2).locator("td").nth(1)).to_have_text("15")
+                            expect(page.locator("#rate-build")).to_be_visible()
+                            for case,m,b,v,out in (("0","3/2","4","10","Interpolación"),("1","-3/2","31/2","5","Extrapolación"),("2","0","9","fuera","fuera del dominio"),("3","3/2","1/2","5","Coincide")):
+                                page.locator("#rate-case").select_option(case)
+                                page.locator("#rate-m").fill("999")
+                                page.locator("#rate-b").fill(b)
+                                page.locator("#rate-check").click()
+                                expect(page.locator("#rate-status")).to_contain_text("Revisa la tasa")
+                                expect(page.locator("#rate-query")).to_be_hidden()
+                                page.locator("#rate-m").fill(m)
+                                page.locator("#rate-b").fill("999")
+                                page.locator("#rate-check").click()
+                                expect(page.locator("#rate-status")).to_contain_text("Revisa el intercepto")
+                                page.locator("#rate-b").fill(b)
+                                page.locator("#rate-check").click()
+                                expect(page.locator("#rate-status")).to_contain_text("Correcto")
+                                expect(page.locator("#rate-query")).to_be_visible()
+                                page.locator("#rate-value").fill("999")
+                                page.locator("#rate-predict").click()
+                                expect(page.locator("#rate-result")).to_contain_text("Revisa")
+                                page.locator("#rate-value").fill(v)
+                                page.locator("#rate-predict").click()
+                                expect(page.locator("#rate-result")).to_contain_text(out)
+                                page.locator("#rate-m").fill("")
+                                expect(page.locator("#rate-query")).to_be_hidden()
+                            print("MM110_F35_DEPTH 4 exact models and queries 12 negative checks",flush=True)
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                         result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                         print("M5_F"+str(n)+"_AXE",len(result["passes"]),[x["id"] for x in result["incomplete"]],[x["id"] for x in result["violations"]],flush=True)
@@ -120,7 +228,12 @@ class M5Organizers(unittest.TestCase):
                             page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
                             page.get_by_role("button",name="Registrar respuesta").click()
                             expect(page.locator("#feedback")).to_contain_text("Correcto.")
-                            page.locator("#next").click()
+                            expect(page.locator("#feedback")).to_be_focused()
+                            page.keyboard.press("Tab")
+                            expect(page.locator("#next")).to_be_focused()
+                            page.keyboard.press("Enter")
+                            expect(page.locator("#status")).to_be_focused()
+                            print("MM110_FOCUS_RETURN F33",flush=True)
                             expect(page.locator("#tutor-a")).to_be_visible()
                             continue
                         p,q,k=values(a)
@@ -138,6 +251,86 @@ class M5Organizers(unittest.TestCase):
                         page.locator("#solution").fill(q)
                         page.get_by_label(a["choices"][k],exact=True).check();page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
-                        page.locator("#next").click();expect(page.locator("#tutor-a")).to_be_visible()
+                        expect(page.locator("#feedback")).to_be_focused()
+                        page.keyboard.press("Tab")
+                        expect(page.locator("#next")).to_be_focused()
+                        page.keyboard.press("Enter")
+                        expect(page.locator("#status")).to_be_focused()
+                        print("MM110_FOCUS_RETURN F"+str(n),flush=True);expect(page.locator("#tutor-a")).to_be_visible()
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
+    def test_f32_contextual_transfer_mobile(self):
+        from test_mm110_m5_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M5","mm110-local-course-access-r1"))
+                    predecessor=server.course.m5_stores["F31"]
+                    for _ in range(5):self.assertTrue(answer(predecessor,u,predecessor.start(u))["accepted"])
+                    store=server.course.m5_stores["F32"]
+                    for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    page.goto(base+"/m5-f32");page.locator("#start").click()
+                    expect(page.locator("#stage")).to_have_text("route · T")
+                    expect(page.locator("#expression")).to_contain_text("10 minutos")
+                    expect(page.locator("#lab")).to_be_hidden()
+                    expect(page.locator("#learner-graph")).to_be_hidden()
+                    a=page.evaluate("async()=>await(await fetch('/api/f32/active')).json()")
+                    self.assertEqual("m5-f32-t-3",a["id"]);self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                    page.locator("#step").fill("-7,13");page.locator("#solution").fill("-13/7")
+                    page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    expect(page.locator("#feedback")).to_be_focused()
+                    self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                    print("MM110_F32_CONTEXTUAL_TRANSFER",flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
+    def test_m5_contextual_transfer_block_mobile(self):
+        from test_mm110_m5_route import answer
+        expected={"F29":("m5-f29-t-3","sensor"),"F30":("m5-f30-t-3","dron"),"F31":("m5-f31-t-3","barra"),"F33":("m5-f33-t-4","postes"),"F35":("m5-f35-t-3","depósito")}
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M5","mm110-local-course-access-r1"))
+                    for n in range(29,36):
+                        family="F"+str(n);store=server.course.m5_stores[family]
+                        for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        if family not in expected:
+                            self.assertTrue(answer(store,u,store.start(u))["accepted"]);continue
+                        page.goto(base+"/m5-f"+str(n));page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        ident,word=expected[family]
+                        expect(page.locator("#expression")).to_contain_text(word)
+                        expect(page.locator("#lab")).to_be_hidden()
+                        expect(page.locator("#learner-graph")).to_be_hidden()
+                        expect(page.locator("#line-builder")).to_be_hidden()
+                        a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",family.lower())
+                        self.assertEqual(ident,a["id"]);self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                        p,z,k=values(a)
+                        page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        expect(page.locator("#feedback")).to_be_focused()
+                        self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                        print("MM110_M5_CONTEXTUAL_TRANSFER "+family,flush=True)
+                        page.locator("#next").click()
+                        expect(page.locator("#status")).to_be_focused()
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)

@@ -9,10 +9,9 @@ import io
 import json
 import re
 from contextlib import closing
-from http.cookies import SimpleCookie, CookieError
 from http.server import HTTPServer
 from pathlib import Path
-from mm110_f01_http import Handler as F01Handler
+from mm110_f01_http import Handler as F01Handler, unambiguous_cookie
 from mm110_f01_store import Store as F01Store
 from mm110_m1_http import Handler as M1Handler
 from mm110_m1_store import Store as M1Store
@@ -280,18 +279,18 @@ class Course:
 class Handler(M2Handler,F01Handler):
     session_cookie="mm110"
 
+    def send_data(self,status,data,kind="application/json",token=None):
+        # A browser may navigate away while the response is being written.
+        # Never replay a completed store operation or try to send a second
+        # response on that closed socket. Other errors must remain visible.
+        try:
+            return super().send_data(status,data,kind,token)
+        except (BrokenPipeError,ConnectionResetError):
+            self.close_connection=True
+
     def learner(self):
-        # A session credential must be unambiguous across all header fields.
-        fields=self.headers.get_all("Cookie",[])
-        if len(fields)!=1 or len(fields[0])>8192:return None
-        raw=fields[0]
-        names=[part.split("=",1)[0].strip() for part in raw.split(";") if "=" in part]
-        if names.count(self.session_cookie)!=1:return None
-        cookie=SimpleCookie()
-        try:cookie.load(raw)
-        except CookieError:return None
-        token=cookie.get(self.session_cookie)
-        return self.server.course.m2.learner_for_token(token.value) if token else None
+        token=unambiguous_cookie(self.headers,self.session_cookie)
+        return self.server.course.m2.learner_for_token(token) if token else None
 
     def _learner(self):
         return self.learner()
@@ -443,7 +442,9 @@ class Handler(M2Handler,F01Handler):
             if self.path=="/api/mm110/bridges/start" and set(data)=={"family"}:
                 result=course.bridges.start(learner,data["family"])
             elif self.path=="/api/mm110/bridges/submit" and set(data)=={"family","phase","data"}:
-                result=course.bridges.submit(learner,data["family"],data["phase"],data["data"])
+                family,phase=data["family"],data["phase"]
+                count=course.direct_probes.accepted_count(learner,family[:3]) if phase=="BUILD" and isinstance(family,str) else None
+                result=course.bridges.submit(learner,family,phase,data["data"],probe_accepted_count=count)
             elif self.path=="/api/mm110/probes/start" and set(data)=={"group"}:
                 result=course.direct_probes.start(learner,data["group"])
             elif self.path=="/api/mm110/probes/submit" and set(data)=={"attempt_id","answer","reason"}:

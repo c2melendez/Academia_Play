@@ -3,7 +3,8 @@ import json,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_guided_bridges import GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answer_text,check
+from mm110_guided_bridges import (GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answer_text,check,
+    BUILD_REVIEW_HINTS,BUILD_REVIEW_OVERRIDES,build_review_hint)
 FIXTURES={
   "F01": {
     "prediction": "21",
@@ -1824,17 +1825,244 @@ class GuidedBridges(unittest.TestCase):
                     bad=s.submit("u",f,"BUILD",{"values":["[999,999]" if isinstance(exact(r["expr"]),tuple) else "999" for r in g["rows"]]})
                     self.assertEqual("BUILD",bad["phase"]);self.assertFalse(any(bad["row_correct"]))
                     self.assertNotIn("values",bad)
+                    self.assertEqual(["REVISE"]*len(k["rows"]),bad["row_status"])
+                    self.assertEqual("Revisa las celdas marcadas. Pista: "+build_review_hint(f),bad["feedback"])
+                    for private in ("values","choices","explanation","expected","withdrawal_feedback"):
+                        self.assertNotIn(private,bad)
+                    self.assertFalse(bad["eligible_evidence"])
+                    self.assertNotIn("recovery",bad)
+                    self.assertNotIn("feedback",Store(path).start("u",f))
+                    repeated=s.submit("u",f,"BUILD",{"values":["[998,998]" if isinstance(exact(r["expr"]),tuple) else "998" for r in g["rows"]]})
+                    self.assertEqual({"authority":"ADVISORY_ONLY","kind":"REPEATED_VALID_MISMATCH",
+                                      "cells":list(range(len(k["rows"]))),"probe_group":f[:3]},repeated["recovery"])
+                    self.assertFalse(repeated["eligible_evidence"])
+                    self.assertNotIn("values",repeated)
+                    self.assertNotIn("recovery",Store(path).start("u",f))
+                    # Exercise the format correction path for every registered
+                    # scenario without constructing a second suite or revealing keys.
+                    malformed=list(k["rows"]);malformed[0]="1/0"
+                    invalid=s.submit("u",f,"BUILD",{"values":malformed})
+                    self.assertEqual("BUILD",invalid["phase"])
+                    self.assertEqual(["FORMAT"]+["CORRECT"]*(len(malformed)-1),invalid["row_status"])
+                    self.assertIn("Corrige primero el formato",invalid["feedback"])
+                    self.assertNotIn(build_review_hint(f),invalid["feedback"])
+                    self.assertNotIn("recovery",invalid)
+                    self.assertEqual([False]+[True]*(len(malformed)-1),invalid["row_correct"])
+                    for private in ("values","choices","explanation","expected"):
+                        self.assertNotIn(private,invalid)
+                    self.assertEqual("BUILD",Store(path).start("u",f)["phase"])
+                    with self.assertRaises(ValueError):
+                        s.submit("u",f,"BUILD",{"values":[None]+malformed[1:]})
+                    with self.assertRaises(ValueError):
+                        s.submit("u",f,"BUILD",{"values":["9"*1025]+malformed[1:]})
                     e=s.submit("u",f,"BUILD",{"values":k["rows"]})
                     self.assertEqual("EXPLAIN",e["phase"]);self.assertNotIn("explanation",e)
+                    self.assertNotIn("feedback",e)
+                    self.assertNotIn("recovery",e)
                     self.assertEqual("EXPLAIN",s.submit("u",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][1])})["phase"])
                     reflection=s.submit("u",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
                     self.assertEqual("REFLECT",reflection["phase"]);self.assertTrue(reflection["explanation"])
                     w=s.submit("u",f,"REFLECT",{})
                     self.assertEqual("WITHDRAW",w["phase"]);self.assertNotIn("rows",w)
                     self.assertNotIn("choices",w);self.assertNotIn("stimulus",w);self.assertNotIn("explanation",w)
+                    self.assertNotIn("withdrawal_feedback",w)
                     d=s.submit("u",f,"WITHDRAW",{"answer":k["withdrawal"]})
                     self.assertEqual("DONE",d["phase"]);self.assertTrue(d["withdrawal_accepted"])
+                    self.assertTrue(g["withdrawal"]["feedback"].strip())
+                    self.assertEqual(g["withdrawal"]["feedback"],d["withdrawal_feedback"])
                     self.assertFalse(d["eligible_evidence"]);self.assertTrue(d["training_only"])
                     self.assertEqual(d,Store(path).start("u",f))
                     self.assertEqual("PREDICT",s.start("other",f)["phase"])
                     with self.assertRaises(ValueError):s.submit("u",f,"WITHDRAW",{"answer":k["withdrawal"]})
+
+    def test_foundational_withdrawal_feedback_after_rejected_answer(self):
+        # Distinct transfer stimulus and error; never award curricular credit.
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            store=Store(path)
+            for number in range(1,14):
+                f=f"F{number:02d}"
+                with self.subTest(family=f):
+                    g=GROUPS[f]
+                    k=FIXTURES[f]
+                    store.start("rejected",f)
+                    store.submit("rejected",f,"PREDICT",{"answer":k["prediction"]})
+                    e=store.submit("rejected",f,"BUILD",{"values":k["rows"]})
+                    store.submit("rejected",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=store.submit("rejected",f,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"])
+                    self.assertNotIn("withdrawal_feedback",w)
+                    self.assertFalse(check("999",g["withdrawal"]["expr"]))
+                    done=store.submit("rejected",f,"WITHDRAW",{"answer":"999"})
+                    self.assertEqual("DONE",done["phase"])
+                    self.assertFalse(done["withdrawal_accepted"])
+                    self.assertIs(done["training_only"],True)
+                    self.assertIs(done["eligible_evidence"],False)
+                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+                    self.assertNotEqual(g["explanation"],done["withdrawal_feedback"])
+                    self.assertEqual(done,Store(path).start("rejected",f))
+            self.assertIn("mínimo común denominador",GROUPS["F10"]["withdrawal"]["prompt"])
+            self.assertIn("mínimo común denominador",SUPPLEMENTS["F10-resta"]["prediction"]["prompt"])
+
+    def test_withdrawal_codes_are_self_contained(self):
+        # WITHDRAW omits the original stimulus: an encoding convention is
+        # not a mathematical skill and must not depend on remembering it.
+        cases=(
+            ("F32-vertical-horizontal",("0 si es horizontal","1 si es vertical","2 si es oblicua"),"1","0"),
+            ("F34-relaciones",("0 si son coincidentes","1 si son paralelas distintas","2 si son perpendiculares","3 si son otras secantes"),"2","1"),
+            ("F36-unicidad",("1 si es función","0 si no es función"),"1","0"),
+            ("F41-generatrices",("0 si no es par ni impar","1 si es par","2 si es impar"),"2","1"),
+            ("F59-calibracion-invalida",("1 si es válida","0 si no es válida"),"0","1"),
+            ("F61-orientacion-doble",("1 si es creciente","−1 si es decreciente"),"-1","1"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            for family,legend,correct,incorrect in cases:
+                with self.subTest(family=family):
+                    g=SUPPLEMENTS[family]
+                    k=SUPPLEMENT_FIXTURES[family]
+                    self.assertEqual(correct,k["withdrawal"])
+                    self.assertTrue(check(correct,g["withdrawal"]["expr"]))
+                    self.assertFalse(check(incorrect,g["withdrawal"]["expr"]))
+                    store.start("encoding",family)
+                    store.submit("encoding",family,"PREDICT",{"answer":k["prediction"]})
+                    e=store.submit("encoding",family,"BUILD",{"values":k["rows"]})
+                    store.submit("encoding",family,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=store.submit("encoding",family,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"])
+                    self.assertNotIn("stimulus",w)
+                    self.assertNotIn("withdrawal_feedback",w)
+                    for entry in legend:
+                        self.assertIn(entry,w["prompt"])
+                    done=store.submit("encoding",family,"WITHDRAW",{"answer":incorrect})
+                    self.assertFalse(done["withdrawal_accepted"])
+                    self.assertFalse(done["eligible_evidence"])
+                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+
+    def test_contextual_withdrawal_prompts_and_exact_models(self):
+        cases=(
+            ("F31",("punto medio","segmento AB","ordenada"),"-3","3"),
+            ("F49",("valor de y","asíntota horizontal"),"3/2","-2"),
+            ("F51",("tres lados","muro","40 m","m²"),"200","100"),
+            ("F59",("temperatura T en °C","R=87"),"15","87/5"),
+            ("F28-tolerancia",("medida nominal","estrictamente menor","intervalo"),"(107/4,117/4)","[107/4,117/4]"),
+            ("F40-meseta-extremo",("abscisas x","valor máximo de y"),"(-4,2]","[8,8]"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            for family,required,correct,wrong in cases:
+                with self.subTest(family=family):
+                    g=ALL_GROUPS[family]
+                    k=(FIXTURES if family in GROUPS else SUPPLEMENT_FIXTURES)[family]
+                    self.assertTrue(check(correct,g["withdrawal"]["expr"]))
+                    self.assertTrue(check(k["withdrawal"],g["withdrawal"]["expr"]))
+                    self.assertFalse(check(wrong,g["withdrawal"]["expr"]))
+                    store.start("context",family)
+                    store.submit("context",family,"PREDICT",{"answer":k["prediction"]})
+                    e=store.submit("context",family,"BUILD",{"values":k["rows"]})
+                    store.submit("context",family,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=store.submit("context",family,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"])
+                    self.assertNotIn("stimulus",w)
+                    self.assertNotIn("withdrawal_feedback",w)
+                    for fragment in required:
+                        self.assertIn(fragment,w["prompt"])
+                    done=store.submit("context",family,"WITHDRAW",{"answer":wrong})
+                    self.assertFalse(done["withdrawal_accepted"])
+                    self.assertFalse(done["eligible_evidence"])
+                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+
+    def test_review_hints_cover_families_without_fixture_literals(self):
+        self.assertEqual(set(GROUPS),set(BUILD_REVIEW_HINTS))
+        self.assertEqual(67,len(set(BUILD_REVIEW_HINTS.values())))
+        self.assertTrue(set(BUILD_REVIEW_OVERRIDES)<=set(SUPPLEMENTS))
+        for family,g in ALL_GROUPS.items():
+            with self.subTest(family=family):
+                hint=build_review_hint(family)
+                self.assertTrue(hint.strip())
+                self.assertNotEqual(g["explanation"],hint)
+                self.assertNotEqual(g["choices"][0],hint)
+                self.assertNotEqual(g["withdrawal"]["feedback"],hint)
+        # Independent semantic anchors for common failure mechanisms.
+        for family,fragment in (("F01","cada sumando"),("F19","signo y dominio"),
+                ("F26","exclusiones originales"),("F40","lugares donde se alcanza"),
+                ("F54","preimágenes"),("F66","positividad"),
+                ("F58-identidad-restringida","rama"),("F51-costo-medio","cantidad entera")):
+            self.assertIn(fragment,build_review_hint(family))
+
+    def test_repeated_mismatches_are_observations_not_diagnoses(self):
+        from mm110_direct_probes import GROUPS as PROBE_GROUPS
+        self.assertEqual(set(GROUPS),set(PROBE_GROUPS))
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            s=Store(path)
+            def begin(learner):
+                s.start(learner,"F01")
+                s.submit(learner,"F01","PREDICT",{"answer":"21"})
+            def submit(learner,values):
+                return Store(path).submit(learner,"F01","BUILD",{"values":values})
+            begin("u")
+            self.assertNotIn("recovery",submit("u",["999","15","21"]))
+            # A different cell does not establish recurrence.
+            self.assertNotIn("recovery",submit("u",["6","999","21"]))
+            # The same cell remains incorrect after reopening the database.
+            again=submit("u",["6","998","21"])
+            self.assertEqual([1],again["recovery"]["cells"])
+            self.assertEqual("F01",again["recovery"]["probe_group"])
+            self.assertFalse(again["eligible_evidence"])
+            # Format errors, including mixed format/math errors, break history.
+            self.assertNotIn("recovery",submit("u",["1/0","999","21"]))
+            self.assertNotIn("recovery",submit("u",["6","999","21"]))
+            begin("other")
+            self.assertNotIn("recovery",submit("other",["6","999","21"]))
+            self.assertIn("recovery",submit("u",["6","998","21"]))
+            done=submit("u",["6","15","21"])
+            self.assertEqual("EXPLAIN",done["phase"])
+            self.assertNotIn("recovery",done)
+            self.assertNotIn("recovery",Store(path).start("u","F01"))
+
+    def test_recovery_transfer_observations_are_ordered_and_not_credit(self):
+        from mm110_direct_probes import Store as ProbeStore, INDEX, exact as probe_exact
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            s=Store(path); probes=ProbeStore(path)
+            g=GROUPS["F01"]; k=FIXTURES["F01"]
+            def build(learner,values):
+                return s.submit(learner,"F01","BUILD",{"values":values},
+                                probe_accepted_count=probes.accepted_count(learner,"F01"))
+            def accept_probe(learner):
+                p=probes.start(learner,"F01")
+                item=INDEX[p["id"]]
+                value=probe_exact(item)
+                answer=answer_text(value) if not isinstance(value,str) else value
+                reason=p["choices"].index(item["choices"][0])
+                result=probes.submit(learner,p["attempt_id"],answer,reason)
+                self.assertTrue(result["accepted"])
+                self.assertEqual(result,probes.submit(learner,p["attempt_id"],answer,reason))
+            for learner,new_probe,prior_probe,transfer in (
+                    ("after_ok",True,False,True),("after_wrong",True,False,False),
+                    ("prior_only",False,True,True),("no_probe",False,False,True)):
+                with self.subTest(learner=learner):
+                    if prior_probe:accept_probe(learner)
+                    s.start(learner,"F01")
+                    s.submit(learner,"F01","PREDICT",{"answer":k["prediction"]})
+                    wrong=["999"]+k["rows"][1:]
+                    self.assertNotIn("recovery",build(learner,wrong))
+                    self.assertIn("recovery",build(learner,wrong))
+                    if new_probe:accept_probe(learner)
+                    self.assertEqual(int(prior_probe or new_probe),probes.accepted_count(learner,"F01"))
+                    e=build(learner,k["rows"])
+                    self.assertEqual("EXPLAIN",e["phase"])
+                    self.assertNotIn("recovery_observation",e)
+                    s.submit(learner,"F01","EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=s.submit(learner,"F01","REFLECT",{})
+                    self.assertNotIn("recovery_observation",w)
+                    done=s.submit(learner,"F01","WITHDRAW",{"answer":k["withdrawal"] if transfer else "999"})
+                    self.assertEqual({"authority":"FORMATIVE_ONLY",
+                        "probe":"NEW_ACCEPTED_PROBE" if new_probe else "NO_NEW_ACCEPTED_PROBE",
+                        "construction_corrected":True,"transfer":"ACCEPTED" if transfer else "NOT_ACCEPTED"},
+                        done["recovery_observation"])
+                    self.assertFalse(done["eligible_evidence"])
+                    self.assertEqual(done,Store(path).start(learner,"F01"))
+            self.assertEqual(0,probes.accepted_count("another","F01"))
+            self.assertEqual(0,probes.accepted_count("after_ok","F02"))

@@ -74,7 +74,8 @@
             3,
             8
           ]
-        ]
+        ],
+        "feedback": "Distribuye el factor negativo a ambos términos: (−4)·3+(−4)·(−8)=−12+32=20. También puedes resolver 3−8=−5 y multiplicar dos negativos."
       },
       "route": "/f01"
     },
@@ -122,7 +123,8 @@
       "explanation": "El término cúbico desaparece; el grado es 2. El cero no tiene grado convencional.",
       "withdrawal": {
         "prompt": "Sin tabla: ¿cuál es el grado de 7x⁴-7x⁴+3x-2?",
-        "expr": 1
+        "expr": 1,
+        "feedback": "Primero reduce: 7x⁴−7x⁴=0. Queda 3x−2; el mayor exponente con coeficiente no nulo es 1, no 4."
       },
       "route": "/m1#F02"
     },
@@ -182,7 +184,8 @@
           "-",
           -4,
           -9
-        ]
+        ],
+        "feedback": "Resta el término constante completo del segundo polinomio: −4−(−9)=−4+9=5. El signo menos afecta a todos sus términos."
       },
       "route": "/m1#F03"
     },
@@ -262,7 +265,8 @@
             -5
           ],
           2
-        ]
+        ],
+        "feedback": "Los términos lineales son (3x)(−5) y 2·x: −15x+2x=−13x. El coeficiente de x es −13."
       },
       "route": "/m1#F04"
     },
@@ -318,7 +322,8 @@
           "*",
           2,
           -7
-        ]
+        ],
+        "feedback": "(x−7)²=x²−14x+49; el término mixto es 2·x·(−7), por lo que el coeficiente de x es −14. No se elimina el término mixto."
       },
       "route": "/m1#F05"
     },
@@ -394,7 +399,8 @@
           "/",
           -15,
           5
-        ]
+        ],
+        "feedback": "Al distribuir, 5x(2x+k)=10x²+5kx. Igualar los coeficientes lineales da 5k=−15, luego k=−3."
       },
       "route": "/m1#F06"
     },
@@ -518,7 +524,8 @@
             ]
           ],
           3
-        ]
+        ],
+        "feedback": "Por el teorema del residuo, al dividir P(x)=x²+2x+3 por x+1, el residuo es P(−1)=1−2+3=2. Se evalúa en −1, no en 1."
       },
       "route": "/m1#F07"
     },
@@ -558,7 +565,8 @@
       "explanation": "La regla reducida es 1/(x+2), pero x=3 y x=-2 siguen excluidos del dominio original.",
       "withdrawal": {
         "prompt": "Sin recta: ¿qué valor sigue excluido tras reducir (x-7)/(x-7) a 1?",
-        "expr": 7
+        "expr": 7,
+        "feedback": "El denominador original x−7 se anula en x=7. La cancelación produce la regla 1 solo para x≠7; no devuelve ese punto al dominio."
       },
       "route": "/m2-f08"
     },
@@ -602,7 +610,8 @@
       "explanation": "El cociente reducido es (x+3)/(x+5), con x≠2,-5. No se cancelan sumandos.",
       "withdrawal": {
         "prompt": "Sin fichas: ¿qué valor distinto de -4 sigue excluido en (x-6)/[(x-6)(x+4)]?",
-        "expr": 6
+        "expr": 6,
+        "feedback": "El denominador original (x−6)(x+4) se anula en 6 y −4. Cancelar x−6 no elimina la restricción x≠6."
       },
       "route": "/m2-f09"
     },
@@ -671,14 +680,15 @@
         "Se suman siempre los exponentes de ambos denominadores.",
         "Se toma el menor exponente de cada factor."
       ],
-      "explanation": "El MCD mónico es x²(x+1)³; se completa cada denominador con los factores faltantes, sin perder restricciones x≠0,-1.",
+      "explanation": "El mínimo común denominador mónico es x²(x+1)³; se completa cada denominador con los factores faltantes, sin perder restricciones x≠0,-1.",
       "withdrawal": {
-        "prompt": "Sin tabla: exponente de x-2 en el MCD de (x-2)^4 y x(x-2)^2.",
+        "prompt": "Sin tabla: exponente de x-2 en el mínimo común denominador de (x-2)^4 y x(x-2)^2.",
         "expr": [
           "max",
           4,
           2
-        ]
+        ],
+        "feedback": "El mínimo común denominador es x(x−2)⁴: se toma el mayor exponente de cada factor, no la suma ni el mínimo. Para x−2, max(4,2)=4."
       },
       "route": "/m2-f10"
     },
@@ -750,7 +760,8 @@
           "/",
           "2/3",
           "5/6"
-        ]
+        ],
+        "feedback": "Dividir por 5/6 equivale a multiplicar por su recíproco: (2/3)(6/5)=12/15=4/5. No se invierte el numerador."
       },
       "route": "/m2-f11"
     },
@@ -803,7 +814,8 @@
         "expr": [
           "abs",
           -11
-        ]
+        ],
+        "feedback": "Para números reales, √(a²)=|a|. Así, √((−11)²)=√121=11; la raíz principal no es −11."
       },
       "route": "/m2-f12"
     },
@@ -875,7 +887,8 @@
             2,
             2
           ]
-        ]
+        ],
+        "feedback": "El producto de conjugados es (√13+2)(√13−2)=13−4=9. Los términos mixtos se cancelan; el denominador antes de reducir es 9."
       },
       "route": "/m2-f13"
     },
@@ -2365,7 +2378,7 @@
       ],
       "explanation": "M=(-1,1); el desplazamiento A→M es (4,-3), igual al de M→B.",
       "withdrawal": {
-        "prompt": "Sin segmento: si A=(2,5) y M=(6,1), calcula la ordenada de B.",
+        "prompt": "Sin segmento: A=(2,5) y el punto medio M=(6,1) del segmento AB son conocidos. Calcula la ordenada de B.",
         "expr": [
           "-",
           [
@@ -2375,7 +2388,7 @@
           ],
           5
         ],
-        "feedback": "La ordenada de B es 2yM−yA; el promedio debe ser 1."
+        "feedback": "Por la fórmula del punto medio, (5+yB)/2=1. Entonces yB=2·1−5=−3; el promedio de 5 y −3 es 1."
       },
       "route": "/m5-f31"
     },
@@ -4067,13 +4080,13 @@
       ],
       "explanation": "El resto tiende a cero lejos del polo; a la izquierda diverge negativamente y a la derecha positivamente.",
       "withdrawal": {
-        "prompt": "Sin gráfica: altura horizontal de (3x−7)/(2x+4).",
+        "prompt": "Sin gráfica: determina el valor de y de la asíntota horizontal de r(x)=(3x−7)/(2x+4).",
         "expr": [
           "/",
           3,
           2
         ],
-        "feedback": "Los grados iguales dan la razón de coeficientes dominantes."
+        "feedback": "Al dividir, r(x)=3/2−13/(2x+4). El segundo término tiende a cero cuando |x| crece, por lo que la asíntota es y=3/2. No es el valor excluido del dominio x=−2."
       },
       "route": "/m7-f49"
     },
@@ -4234,7 +4247,7 @@
       ],
       "explanation": "A=-2(x−6)²+72; el máximo factible es 72 m².",
       "withdrawal": {
-        "prompt": "Sin esquema: área máxima si hay 40 m de cerca para el mismo diseño.",
+        "prompt": "Sin esquema: se cercan tres lados de un rectángulo junto a un muro con 40 m de cerca; el lado junto al muro no necesita cerca. ¿Cuál es el área máxima en m²?",
         "expr": [
           "*",
           [
@@ -4256,7 +4269,7 @@
             ]
           ]
         ],
-        "feedback": "El ancho óptimo es 10 m y el largo 20 m; el área es 200 m²."
+        "feedback": "Si x es el ancho perpendicular al muro, el largo es 40−2x y 0<x<20. El área A(x)=40x−2x²=200−2(x−10)² nunca supera 200 m², y alcanza ese máximo con ancho 10 m y largo 20 m. Cercar cuatro lados sería otro modelo."
       },
       "route": "/m7-f51"
     },
@@ -4932,7 +4945,7 @@
       ],
       "explanation": "R=6T+26. Con R=86, T=10 °C; el rango de calibración es [26,266].",
       "withdrawal": {
-        "prompt": "Sin máquinas: si R=5T+12, recupera T cuando R=87.",
+        "prompt": "Sin máquinas: un sensor tiene lectura R=5T+12, con temperatura T en °C. Si R=87, recupera T en °C.",
         "expr": [
           "/",
           [
@@ -4942,7 +4955,7 @@
           ],
           5
         ],
-        "feedback": "Primero se resta 12 y después se divide por 5."
+        "feedback": "Deshaz las operaciones en orden inverso: 87−12=75 y 75/5=15 °C. Comprueba 5·15+12=87. Dividir antes de restar 12 no invierte correctamente el modelo."
       },
       "route": "/m8-f59"
     },
@@ -6631,7 +6644,7 @@
       },
       "stimulus": "Calcula 3/(x−9) − 2/(x+4).",
       "prediction": {
-        "prompt": "Predice el grado del MCD mónico.",
+        "prompt": "Predice el grado del mínimo común denominador mónico.",
         "expr": [
           "lcd_degree",
           "x-9",
@@ -8627,7 +8640,7 @@
       ],
       "explanation": "El intervalo es [40,5;43,5] mm. Una medida de 44 mm excede la tolerancia.",
       "withdrawal": {
-        "prompt": "Sin tabla: nominal 28 mm y desviación estrictamente menor que 5/4 mm.",
+        "prompt": "Sin tabla: una pieza tiene medida nominal de 28 mm y desviación estrictamente menor que 5/4 mm. Escribe el intervalo de medidas admisibles x en mm.",
         "expr": [
           "absolute_inequality",
           1,
@@ -8635,7 +8648,7 @@
           "5/4",
           "<"
         ],
-        "feedback": "Los extremos 107/4 y 117/4 se excluyen."
+        "feedback": "La condición es |x−28|<5/4, equivalente a 28−5/4<x<28+5/4. El intervalo es (107/4,117/4); los extremos se excluyen porque la tolerancia es estricta."
       },
       "route": "/m4-f28",
       "visual": "interval-rows"
@@ -9242,7 +9255,7 @@
       ],
       "explanation": "AB es vertical y CD horizontal. Invertir ambos desplazamientos no altera una pendiente definida.",
       "withdrawal": {
-        "prompt": "Sin tabla: clase de la recta entre (−8,−1) y (−8,9).",
+        "prompt": "Sin tabla: clase de la recta entre (−8,−1) y (−8,9). Escribe 0 si es horizontal, 1 si es vertical o 2 si es oblicua.",
         "expr": [
           "geometry",
           "slope_class",
@@ -9255,7 +9268,7 @@
             9
           ]
         ],
-        "feedback": "Δx=0 y Δy≠0: clase 1, vertical."
+        "feedback": "Las abscisas coinciden (Δx=0) y las ordenadas son distintas (Δy=10). La recta es vertical, código 1; su pendiente no está definida, no es cero."
       },
       "route": "/m5-f32",
       "visual": "cartesian-supplement",
@@ -9761,7 +9774,7 @@
       ],
       "explanation": "r y s coinciden; r y t son paralelas distintas; r y u son perpendiculares.",
       "withdrawal": {
-        "prompt": "Sin tabla: relación entre x=−4 y y=3 (códigos 0–3).",
+        "prompt": "Sin tabla: relación entre x=−4 y y=3. Escribe 0 si son coincidentes, 1 si son paralelas distintas, 2 si son perpendiculares o 3 si son otras secantes.",
         "expr": [
           "line_geometry",
           "relation",
@@ -9776,7 +9789,7 @@
             3
           ]
         ],
-        "feedback": "Las normales (1,0) y (0,1) son ortogonales: código 2."
+        "feedback": "Una recta es vertical y la otra horizontal; sus normales (1,0) y (0,1) tienen producto escalar cero. Se cortan en ángulo recto: código 2."
       },
       "route": "/m5-f34"
     },
@@ -10297,7 +10310,7 @@
       ],
       "explanation": "A es función constante; B falla por dos imágenes de 2 y ninguna de 3.",
       "withdrawal": {
-        "prompt": "Sin tabla: D={−1,0,1}, relación {(−1,2),(0,4),(1,2),(1,2)}. ¿Es función (1/0)?",
+        "prompt": "Sin tabla: D={−1,0,1}, relación {(−1,2),(0,4),(1,2),(1,2)}. ¿Es función de D? Escribe 1 si es función o 0 si no es función.",
         "expr": [
           "function_exact",
           "is_function",
@@ -10325,7 +10338,7 @@
             ]
           ]
         ],
-        "feedback": "Sí: repetir el mismo par no crea una imagen distinta."
+        "feedback": "Cada elemento de D tiene exactamente una imagen. Repetir (1,2) no produce una segunda imagen distinta; dos entradas pueden compartir una salida. Sí es función: código 1."
       },
       "route": "/m6-f36"
     },
@@ -10955,7 +10968,7 @@
       ],
       "explanation": "Las tasas son 1,0,−2. El máximo 6 se alcanza en [−2,1]; el ínfimo −2 no se alcanza.",
       "withdrawal": {
-        "prompt": "Sin gráfica: lugares del máximo de un segmento horizontal de (−4,8) abierto a (2,8) cerrado.",
+        "prompt": "Sin gráfica: un segmento horizontal va de (−4,8) abierto a (2,8) cerrado. Escribe el conjunto de abscisas x donde se alcanza el valor máximo de y.",
         "expr": [
           "function_exact",
           "extrema_places",
@@ -10971,7 +10984,7 @@
           ],
           "max"
         ],
-        "feedback": "Todos los puntos del dominio (−4,2] alcanzan 8."
+        "feedback": "El valor máximo es 8 y se alcanza en todo punto del segmento. Sus abscisas son (−4,2]: −4 no pertenece al segmento, mientras que 2 sí. El valor máximo y el conjunto donde se alcanza no son lo mismo."
       },
       "route": "/m6-f40",
       "visual": "function-segments",
@@ -11087,13 +11100,13 @@
       ],
       "explanation": "√x tiene dominio y rango [0,∞); 1/x excluye 0 en ambos; x² es par y x³ impar.",
       "withdrawal": {
-        "prompt": "Sin tabla: paridad de 1/x (0,1,2).",
+        "prompt": "Sin tabla: clasifica la paridad de f(x)=1/x. Escribe 0 si no es par ni impar, 1 si es par o 2 si es impar.",
         "expr": [
           "function_exact",
           "generator_parity",
           "reciprocal"
         ],
-        "feedback": "Es impar: f(−x)=−f(x) y el dominio es simétrico."
+        "feedback": "El dominio excluye 0 pero es simétrico respecto de 0. Para todo x del dominio, f(−x)=−1/x=−f(x). Es impar, código 2; no basta que la gráfica tenga una sola rama."
       },
       "route": "/m6-f41"
     },
@@ -12839,7 +12852,7 @@
       "organizer": "Tabla de construcción y contraste de representaciones",
       "rows": [
         {
-          "label": "f(−1), valor de frontera excluido",
+          "label": "Valor de la fórmula −2x+5 en x=−1 (frontera excluida, no valor de f)",
           "expr": [
             "function_exact",
             "poly_value",
@@ -12889,7 +12902,7 @@
         "La inversa conserva el dominio original.",
         "Todo extremo de la inversa es cerrado."
       ],
-      "explanation": "Como f es decreciente, el extremo incluido 3 produce −1 incluido; −1 excluido produce 7 excluido.",
+      "explanation": "Como f es decreciente, f(3)=−1 es una salida incluida. En la frontera x=−1 la fórmula extendida da 7, pero x=−1 no pertenece al dominio: 7 queda excluido de la imagen.",
       "withdrawal": {
         "prompt": "Sin tabla: dominio de la inversa de f(x)=3x−2 para x∈[0,2).",
         "expr": [
@@ -13021,7 +13034,7 @@
       },
       "stimulus": "f(x)=x² en x≥0, g(y)=√y en y≥0. Compara con la rama x≤0.",
       "prediction": {
-        "prompt": "g(f(−3)) como expresión algebraica",
+        "prompt": "Evalúa √((−3)²) como expresión algebraica, sin componer las funciones restringidas.",
         "expr": [
           "sqrt",
           [
@@ -13166,14 +13179,14 @@
       ],
       "explanation": "R=6P+7; 85 produce 13 kPa, fuera del intervalo. No se reporta como medición calibrada.",
       "withdrawal": {
-        "prompt": "Sin tabla: si R=4P+9 y 1≤P≤6, ¿es válida R=37? (1/0)",
+        "prompt": "Sin tabla: si R=4P+9 y 1≤P≤6, ¿es válida R=37 dentro de la calibración? Escribe 1 si es válida o 0 si no es válida.",
         "expr": [
           "composition_exact",
           "contains",
           "[13,33]",
           37
         ],
-        "feedback": "La lectura máxima calibrada es 33."
+        "feedback": "La lectura máxima calibrada es R(6)=33. Invertir 37 da P=(37−9)/4=7, fuera de [1,6]; no se admite extrapolación. Código 0."
       },
       "route": "/m8-f59",
       "visual": "interval-rows",
@@ -13343,7 +13356,7 @@
       ],
       "explanation": "La potencia decrece, pero multiplicar por −3 invierte el orden. f crece y se acerca a 4 por debajo.",
       "withdrawal": {
-        "prompt": "Sin dibujo: monotonía de −2·5ˣ+1 (1/−1).",
+        "prompt": "Sin dibujo: determina la monotonía de −2·5ˣ+1. Escribe 1 si es creciente o −1 si es decreciente.",
         "expr": [
           "exp_log_shape",
           "exp_direction",
@@ -13351,7 +13364,7 @@
           5,
           1
         ],
-        "feedback": "La base crece y la escala negativa invierte el orden."
+        "feedback": "5ˣ crece con x porque 5>1. Multiplicar por −2 invierte las desigualdades y sumar 1 conserva ese orden; la función es decreciente, código −1."
       },
       "route": "/m9-f61",
       "visual": "interval-rows",

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "source": "DIRECT_RENDER_CONNECTOR_OBSERVATION",
+  "scope": "HISTORICAL_PUBLICATION_ONLY",
+  "observations": [
+    {
+      "member": "PLAY",
+      "repository": "c2melendez/desafio-gramatical",
+      "branch": "main",
+      "service": "srv-dbt0rilg1s2s738eku8g",
+      "deploy": "dep-dc8jishsrm7s73cnkbh0",
+      "checkout": "b642c413353af57a8b928036cef21cefe082cbbc",
+      "status": "live",
+      "finished_at": "2026-12-03T09:42:58.609287Z",
+      "provider_updated_at": "2026-12-03T10:10:52.442272Z"
+    },
+    {
+      "member": "SIM",
+      "repository": "c2melendez/academia-paa-phuma",
+      "branch": "main",
+      "service": "srv-dbthiauc6qcc73987gng",
+      "deploy": "dep-dc8locivcj2c7397g8j0",
+      "checkout": "a6d7236f11b915180d91a8dc89192106bf8bb2df",
+      "status": "live",
+      "finished_at": "2026-12-03T12:11:02.934294Z",
+      "provider_updated_at": "2026-12-03T12:11:02.934619Z"
+    }
+  ]
+}

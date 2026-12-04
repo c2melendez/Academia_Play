@@ -93,3 +93,33 @@ class M4CumulativeTests(unittest.TestCase):
             self.assertIsNone(v["score"])
             self.assertEqual((v["verified_correct"],v["inconclusive"]),(6,1))
             self.assertTrue(all(not x["eligible_evidence"] for x in v["reviews"]))
+
+    def test_contextual_transfer_block_recovery(self):
+        import json
+        from mm110_m4_f22 import assess
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"context-block.sqlite"
+            wrong={22:"vacio",23:"[23/8,inf)",24:"[6,25/4]",25:"(-inf,-4]",26:"[-11,inf)",27:"[3,13/2]",28:"6:9"}
+            model=json.dumps({"constraints":["4x>=27","3x<29"],"connective":"AND","domain":"[0,14]","kind":"integer","unit":"cajas"})
+            for n in range(22,29):
+                family="F"+str(n)
+                with self.subTest(family=family):
+                    s=Store(path,family)
+                    for _ in range(4):
+                        a=s.start("u");self.assertTrue(native_submit(s,"u",a)["accepted"])
+                    a=s.start("u");self.assertEqual("m4-f"+str(n)+"-t-3",a["id"])
+                    self.assertFalse({"expected","model","feedback","correct_reason"}&set(a))
+                    p,z,k=values(a)
+                    if n==28:
+                        self.assertTrue(assess(a["id"],"7:9",0,model)["accepted"])
+                        for change in ({"connective":"OR"},{"domain":"[0,15]"},{"kind":"real"},{"unit":"piezas"},{"constraints":["4x>27","3x<29"]}):
+                            v=json.loads(model);v.update(change)
+                            self.assertFalse(assess(a["id"],"7:9",0,json.dumps(v)).get("accepted",False))
+                        p=model
+                    result=s.submit("u",a["attempt_id"],wrong[n],k,None if n==22 else p)
+                    self.assertEqual("ASSESSED",result["status"]);self.assertFalse(result["accepted"]);self.assertFalse(result["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
+                    s=Store(path,family);b=s.start("u");self.assertEqual("m4-f"+str(n)+"-t-1",b["id"])
+                    self.assertTrue(native_submit(s,"u",b)["eligible_evidence"])
+                    self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                    self.assertEqual("A",s.progress("other")["stage"])

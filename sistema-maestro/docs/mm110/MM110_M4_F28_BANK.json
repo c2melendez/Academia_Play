@@ -235,6 +235,27 @@
       "feedback": "Se admiten masas a ambos lados de 9, pero no las que alcanzan la desviación límite."
     },
     {
+      "id": "m4-f28-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "context_inequality",
+      "expression": "Un taller prepara x cajas enteras, entre 0 y 14. Cada caja aporta 4 piezas útiles y consume 3 unidades de material. Se necesitan al menos 27 piezas útiles y el consumo debe ser estrictamente menor que 29 unidades. x cuenta cajas; unidad: cajas.",
+      "model": "{\"constraints\":[\"4x>=27\",\"3x<29\"],\"connective\":\"AND\",\"domain\":\"[0,14]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
+      "prompt": "Plantea ambas restricciones originales, su conexión, el dominio, tipo de variable y unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se intersectan las restricciones 4x≥27 y 3x<29 y se conservan solo los enteros del dominio físico.",
+        "Se toma la unión de las dos condiciones.",
+        "Se admiten fracciones de caja porque las restricciones algebraicas son continuas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"4x>=27\",\"3x<29\"],\"connective\":\"AND\",\"domain\":\"[0,14]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
+        "7:9"
+      ],
+      "feedback": "La producción exige x≥27/4 y el consumo exige x<29/3. Al intersectar con los enteros de [0,14], quedan 7, 8 y 9 cajas. Se excluyen 6 por producción y 10 por consumo."
+    },
+    {
       "id": "m4-f28-t-1",
       "stage": "T",
       "family": "transfer",
@@ -275,6 +296,27 @@
         "[5/2,13/2)"
       ],
       "feedback": "La intersección exige ambos límites; 5/2 entra y 13/2 queda fuera."
+    },
+    {
+      "id": "m4-f28-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "context_inequality",
+      "expression": "Un proceso admite de 0 a 16 lotes enteros. Cada lote aporta 5 unidades. Se necesita una producción estrictamente mayor que 36 unidades y estrictamente menor que 39. x cuenta lotes; unidad: lotes.",
+      "model": "{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}",
+      "prompt": "Plantea ambas restricciones originales, conexión, dominio, tipo de variable y unidad. Determina el conjunto factible de lotes enteros; si no existe ninguno, escribe vacio. Justifica por qué un intervalo real no vacío puede no contener enteros.",
+      "choices": [
+        "La intersección real es (36/5,39/5); ningún entero pertenece a ella.",
+        "Redondear 36/5 hacia abajo permite 7 lotes.",
+        "La existencia de un intervalo real no vacío garantiza una cantidad entera."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}",
+        "vacio"
+      ],
+      "feedback": "Se requiere 7,2<x<7,8. Siete lotes producen 35 y ocho producen 40; ninguno cumple ambas restricciones. El conjunto factible entero es vacío."
     },
     {
       "id": "m4-f28-e-1",

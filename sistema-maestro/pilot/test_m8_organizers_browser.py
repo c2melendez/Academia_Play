@@ -8,6 +8,62 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m8_route import values
 class M8Browser(unittest.TestCase):
+    def test_p1411_contextual_transfer_mobile(self):
+        from test_mm110_m8_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M8","mm110-local-course-access-r1"))
+                    for n in range(52,60):
+                        f="F"+str(n);store=server.course.m8_stores[f]
+                        self.assertIsNone(server.course.m8_active(u),f)
+                        for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        page.goto(base+"/m8-"+f.lower());expect(page).to_have_url(base+"/m8-"+f.lower())
+                        page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        expect(page.locator("#lab")).to_be_hidden()
+                        a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",f.lower())
+                        self.assertEqual("m8-f"+str(n)+"-t-"+("5" if n==56 else "3"),a["id"])
+                        self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                        expect(page.locator("#expression")).to_have_text(a["expression"])
+                        p,z,k=values(a)
+                        if n==56:
+                            self.assertEqual(3,len(a["source_segments"]))
+                            expect(page.locator("#assessment-graph")).to_be_visible()
+                            expect(page.locator("#learner-graph")).to_be_visible()
+                            expect(page.locator("#piece-apply")).to_be_disabled()
+                            page.locator("#piece-count").select_option("3")
+                            for i,row in enumerate([("-5","2","-1","4","closed","closed"),("1","6","1","6","closed","closed"),("5","-1","14","-4","open","closed")]):
+                                for key,val in zip(("x1","y1","x2","y2","lc","hc"),row):
+                                    control=page.locator("#piece-"+str(i)+"-"+key)
+                                    if key in ("lc","hc"):control.select_option(val)
+                                    else:control.fill(val)
+                            expect(page.locator("#piece-apply")).to_be_enabled()
+                            page.locator("#piece-apply").click()
+                            expect(page.locator("#solution")).to_have_value(z)
+                        else:
+                            expect(page.locator("#assessment-graph")).to_be_hidden()
+                            expect(page.locator("#learner-graph")).to_be_hidden()
+                            page.locator("#solution").fill(z)
+                        page.locator("#step").fill(p)
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        expect(page.locator("#feedback")).to_be_focused()
+                        self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                        self.assertEqual("COMPLETE",store.progress(u)["status"])
+                        page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
+                        print("MM110_M8_CONTEXTUAL_TRANSFER "+f,flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_inverse_full_graph_mobile(self):
         from test_mm110_m8_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
@@ -163,10 +219,80 @@ class M8Browser(unittest.TestCase):
                             page.locator("#case").select_option("1")
                             expect(page.locator("#lab-result")).to_contain_text("Falla dominio")
                             expect(page.locator("#representation-values")).to_contain_text("fuera")
+                            expect(page.locator("#inverse-depth")).to_be_visible()
+                            for case,rg,gf,fg,boundary,decision,why in (
+                                ("0","[2,18]","-2","11","indefinida","yes","both"),
+                                ("1","[2,18]","4","indefinida","indefinida","no","branch"),
+                                ("2","[1,10]","indefinida","7","indefinida","no","cut"),
+                                ("3","[1,9)","3","1","indefinida","yes","both")):
+                                page.locator("#inverse-case").select_option(case)
+                                page.locator("#inverse-range").fill("[-99,99]")
+                                page.locator("#inverse-range-check").click()
+                                expect(page.locator("#inverse-range-status")).to_contain_text("Revisa")
+                                expect(page.locator("#inverse-roundtrip")).to_be_hidden()
+                                page.locator("#inverse-range").fill(rg)
+                                page.locator("#inverse-range-check").click()
+                                expect(page.locator("#inverse-roundtrip")).to_be_visible()
+                                for field,value in (("gf",gf),("fg",fg),("boundary",boundary)):
+                                    page.locator("#inverse-"+field).fill(value)
+                                for field,value in (("gf",gf),("fg",fg),("boundary",boundary)):
+                                    page.locator("#inverse-"+field).fill("999")
+                                    page.locator("#inverse-roundtrip-check").click()
+                                    expect(page.locator("#inverse-roundtrip-status")).to_contain_text("Revisa")
+                                    expect(page.locator("#inverse-proof")).to_be_hidden()
+                                    page.locator("#inverse-"+field).fill(value)
+                                page.locator("#inverse-roundtrip-check").click()
+                                expect(page.locator("#inverse-proof")).to_be_visible()
+                                page.locator("#inverse-decision").select_option(decision)
+                                page.locator("#inverse-why").select_option("sample")
+                                page.locator("#inverse-proof-check").click()
+                                expect(page.locator("#inverse-result")).to_contain_text("Revisa")
+                                page.locator("#inverse-why").select_option(why)
+                                page.locator("#inverse-proof-check").click()
+                                expect(page.locator("#inverse-result")).to_contain_text("Correcto")
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(case,width))
+                                page.locator("#inverse-range").fill("")
+                                expect(page.locator("#inverse-proof")).to_be_hidden()
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_F58_DEPTH 4 exact inverse-domain cases; 20 negative checks; no credit",flush=True)
                         elif n==59:
                             page.locator("#u").focus();page.keyboard.press("ArrowRight")
                             page.locator("#case").select_option("1")
                             expect(page.locator("#lab-result")).to_contain_text("fuera")
+                        if n in (54,55):
+                            expect(page.locator("#m8-depth")).to_be_visible()
+                            fixtures = {
+                                54:[("correct","no","swapped"),("correct","no","closed")],
+                                55:[("disjoint","yes","overlap"),("overlap","no","disjoint")],
+                            }
+                            for i,(first,second,wrong) in enumerate(fixtures[n]):
+                                page.locator("#m8-depth-case").select_option(str(i))
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    overflow = page.evaluate("""() => ({width:innerWidth, scroll:document.documentElement.scrollWidth, fields:[...document.querySelectorAll('#m8-depth select')].map(e=>({id:e.id,right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left}))})""")
+                                    self.assertLessEqual(overflow["scroll"],width, (n,i,overflow))
+                                    for field in overflow["fields"]:
+                                        self.assertGreaterEqual(field["left"],0,(n,i,field))
+                                        self.assertLessEqual(field["right"],width,(n,i,field))
+                                page.set_viewport_size({"width":390,"height":844})
+                                page.locator("#m8-depth-check").click()
+                                expect(page.locator("#m8-depth-result")).to_have_text("Completa las dos decisiones.")
+                                page.locator("#m8-depth-first").select_option(wrong)
+                                page.locator("#m8-depth-second").select_option(second)
+                                page.locator("#m8-depth-check").click()
+                                expect(page.locator("#m8-depth-result")).to_have_attribute("data-correct","false")
+                                page.locator("#m8-depth-first").select_option(first)
+                                page.locator("#m8-depth-second").select_option("yes" if second=="no" else "no")
+                                page.locator("#m8-depth-check").click()
+                                expect(page.locator("#m8-depth-result")).to_have_attribute("data-correct","false")
+                                page.locator("#m8-depth-second").select_option(second)
+                                page.locator("#m8-depth-check").click()
+                                expect(page.locator("#m8-depth-result")).to_have_attribute("data-correct","true")
+                                expect(page.locator("#m8-depth-result")).to_contain_text("Correcto.")
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_M8_DEPTH",n,len(fixtures[n]),"paired decisions; negative checks",flush=True)
                         expect(page.locator("#lab-result")).not_to_have_text(before)
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
@@ -179,6 +305,13 @@ class M8Browser(unittest.TestCase):
                         page.locator("#prediction").fill("Nueva predicción")
                         page.locator("#predict").click()
                         expect(page.locator("#lab-result")).to_have_text(before)
+                        if n in (54,55):
+                            expect(page.locator("#m8-depth-case")).to_have_value("0")
+                            expect(page.locator("#m8-depth-result")).to_have_text("")
+                        if n==58:
+                            expect(page.locator("#inverse-case")).to_have_value("0")
+                            expect(page.locator("#inverse-range")).to_have_value("")
+                            expect(page.locator("#inverse-roundtrip")).to_be_hidden()
                         page.locator("#tutor-a").click()
                         expect(page.locator("#stage")).to_contain_text("tutor")
                         a=page.evaluate("async()=>await(await fetch('/api/f"+str(n)+"/active')).json()")
@@ -205,7 +338,12 @@ class M8Browser(unittest.TestCase):
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
-                        page.locator("#next").click()
+                        expect(page.locator("#feedback")).to_be_focused()
+                        page.keyboard.press("Tab")
+                        expect(page.locator("#next")).to_be_focused()
+                        page.keyboard.press("Enter")
+                        expect(page.locator("#status")).to_be_focused()
+                        print("MM110_FOCUS_RETURN F"+str(n),flush=True)
                         expect(page.locator("#tutor-a")).to_be_visible()
                         expect(page.locator("#progress")).to_have_attribute("value","0")
                     page.goto(base+"/m8-exam")

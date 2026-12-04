@@ -15,6 +15,7 @@ FIXTURES={
 "m3-f14-c2-2":["8=-2","vacio",2],
 "m3-f14-c2-3":["0=0","R",0],
 "m3-f14-c2-4":["18=17","vacio",1],
+"m3-f14-t-3":["7=19","vacio",0],
 "m3-f14-t-1":["6x=36","6",2],
 "m3-f14-t-2":["4x+4=24","5",0],
 "m3-f14-e-1":["x+6=13","7",1],
@@ -29,7 +30,7 @@ class F14Tests(unittest.TestCase):
     def test_exact_and_adversarial(self):
         self.assertEqual(set(FIXTURES),set(INDEX))
         from collections import Counter
-        self.assertEqual(set(Counter(i["subskill"] for i in INDEX.values() if i["subskill"]).values()),{2})
+        self.assertEqual(set(Counter(i["subskill"] for i in INDEX.values() if i["subskill"]).values()),{2,3})
         self.assertEqual(len({i["expression"] for i in INDEX.values()}),len(INDEX))
         for ident,(step,solution,key) in FIXTURES.items():
             with self.subTest(ident=ident):

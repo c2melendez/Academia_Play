@@ -29,6 +29,22 @@ class PaceTest(unittest.TestCase):
         self.assertIn("BELOW_BASELINE",r["signals"])
         r=summarize({"windows":[window(1,[],[]),window(2,[],[])]})["members"][0]
         self.assertEqual(r["signals"],["STALLED"])
+    def test_positive_baseline_survives_intervening_zero_window(self):
+        rows = [window(1, [], ["a", "b"]),
+                window(2, ["a", "b"], ["a", "b", "c", "d"]),
+                window(3, ["a", "b", "c", "d"], ["a", "b", "c", "d", "e", "f"]),
+                window(4, ["a", "b", "c", "d", "e", "f"], ["a", "b", "c", "d", "e", "f"]),
+                window(5, ["a", "b", "c", "d", "e", "f"], ["a", "b", "c", "d", "e", "f", "g"])]
+        report = summarize({"windows": rows})["members"][0]
+        self.assertEqual(report["baseline"], 2)
+        self.assertEqual(report["signals"], ["BELOW_BASELINE"])
+        self.assertEqual(report["decision"], "DIAGNOSE")
+        # Excluding an observation creates a gap, so old positives cannot
+        # establish a current baseline even when their cohort hash matches.
+        report = summarize({"windows": rows[:3] + rows[4:]})["members"][0]
+        self.assertIsNone(report["baseline"])
+        self.assertEqual(report["decision"], "MEASURE")
+
     def test_revocation_and_no_double_count(self):
         r=summarize({"windows":[window(1,["a","b"],["b","c"])]})["members"][0]
         self.assertEqual((r["added"],r["revoked"],r["net"]),(1,1,0))
@@ -89,5 +105,26 @@ class PaceTest(unittest.TestCase):
         a=window(1,[],["a"]);a["denominator"]=1
         b=window(2,["a"],["a"]);b["denominator"]=1
         self.assertEqual(summarize({"windows":[a,b]})["members"][0]["decision"],"COMPLETE_COHORT")
+    def test_fixed_cohort_rejects_inconsistent_denominator(self):
+        a=window(1,[],["a"])
+        b=window(3,[],["b"]); b["denominator"]=11
+        with self.assertRaisesRegex(ValueError,"contradictory fixed cohort denominator"):
+            summarize({"windows":[a,b]})
+
+    def test_fixed_cohort_rejects_excess_distinct_ids_across_windows(self):
+        a=window(1,[],["a","b"]); a["denominator"]=2
+        b=window(3,[],["c","d"]); b["denominator"]=2
+        with self.assertRaisesRegex(ValueError,"observed IDs exceed fixed cohort across windows"):
+            summarize({"windows":[a,b]})
+        b["cohort_sha256"]="c"*64
+        self.assertEqual(summarize({"windows":[a,b]})["members"][0]["decision"],"COMPLETE_COHORT")
+
+    def test_fixed_cohort_allows_revoked_and_restored_ids_across_gap(self):
+        a=window(1,[],["a","b"]); a["denominator"]=2
+        b=window(3,["a"],["a","b"]); b["denominator"]=2
+        r=summarize({"windows":[a,b]})["members"][0]
+        self.assertEqual(r["decision"],"COMPLETE_COHORT")
+        self.assertEqual(r["history_boundary"],"UNOBSERVED_INTERVAL")
+
 if __name__=="__main__":
     unittest.main()

@@ -9,11 +9,18 @@ def validate(data):
     if data["schema_version"]!=1 or data["course"]!="unah-mm110" or data["status"]!="STATIC_INVENTORY_REVIEW":
         raise ValueError("unsupported inventory or claimed approval")
     refs={}
+    pinned_locations=set()
     for s in data["sources"]:
         if s["id"] in refs or s["repository"] not in REPOS or any(not re.fullmatch(r"[0-9a-f]{40}",s[k]) for k in ("commit","blob")):
             raise ValueError("invalid or duplicate pinned source")
-        if not s["path"] or s["path"].startswith("/") or ".." in s["path"].split("/"):
+        if any(part in ("", ".", "..") for part in s["path"].split("/")):
             raise ValueError("invalid source path")
+        # A different label for the same immutable object would make a reuse
+        # inventory look broader without adding an independent input.
+        location=(s["repository"],s["commit"],s["path"])
+        if location in pinned_locations:
+            raise ValueError("duplicate pinned source location")
+        pinned_locations.add(location)
         refs[s["id"]]=s
     seen=set()
     for e in data["entries"]:

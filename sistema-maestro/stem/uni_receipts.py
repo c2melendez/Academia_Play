@@ -1,0 +1,173 @@
+"""Read authentic existing UNI push receipts; never rerun tests or grant gates."""
+import argparse
+import json
+import sys
+from pathlib import Path
+from urllib.parse import urlencode
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from mm110_acceptance_receipts import project, project_lab, SHA
+from mm110_closure_inventory import DEPTH_NAMES, project_depth_receipts
+from branch_continuity import read_pinned_json
+from adm_evidence import get_json, get_bytes, read_archive, need
+
+REPO = "c2melendez/Academia_Play"
+BRANCH = "curriculum/mm110"
+MANIFEST = "sistema-maestro/docs/mm110/MM110_MANIFEST.json"
+LAB = "sistema-maestro/docs/mm110/MM110_LAB_APPLICABILITY.json"
+SPECS = {
+    "contracts": (".github/workflows/academia-play-contracts.yml", "contracts",
+                  "Run positive and negative contract tests", "Preserve exact executed contract receipts",
+                  "mm110-contract-receipt"),
+    "browser": (".github/workflows/f01-browser.yml", "chromium",
+                "Run real browser pilot suite", "Preserve exact executed browser receipts",
+                "mm110-browser-receipt"),
+}
+
+def complete_page(payload, key):
+    rows = payload[key]
+    need(isinstance(rows, list) and payload["total_count"] == len(rows), "incomplete provider page")
+    return rows
+
+def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes, logs=None):
+    path, job_name, test_step, upload_step, artifact_name = SPECS[suite]
+    need(type(run_id) is int and run_id > 0, "invalid run id")
+    run = get(REPO, f"actions/runs/{run_id}")
+    need(run.get("id") == run_id and run.get("head_sha") == sha
+         and run.get("head_branch") == BRANCH and run.get("event") == "push"
+         and run.get("path", "").split("@", 1)[0] == path
+         and (run.get("repository") or {}).get("full_name") == REPO
+         and (run.get("head_repository") or {}).get("full_name") == REPO
+         and run.get("status") == "completed" and run.get("conclusion") == "success",
+         "run identity or conclusion mismatch")
+    attempt = run.get("run_attempt")
+    need(type(attempt) is int and attempt > 0, "invalid run attempt")
+    jobs = complete_page(get(REPO, f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"), "jobs")
+    matches = [j for j in jobs if j.get("name") == job_name]
+    need(len(matches) == 1, "missing or ambiguous job")
+    job = matches[0]
+    need(job.get("status") == "completed" and job.get("conclusion") == "success", "job not successful")
+    for name in (test_step, upload_step):
+        steps = [s for s in job.get("steps", []) if s.get("name") == name]
+        need(len(steps) == 1 and steps[0].get("conclusion") == "success", "required step not successful")
+    artifacts = complete_page(get(REPO, f"actions/runs/{run_id}/artifacts?per_page=100"), "artifacts")
+    matches = [a for a in artifacts if a.get("name") == artifact_name and a.get("expired") is False]
+    need(len(matches) == 1, "missing or ambiguous receipt artifact")
+    a = matches[0]
+    aid, jid, digest = a.get("id"), job.get("id"), a.get("digest")
+    need(type(aid) is int and aid > 0 and type(jid) is int and jid > 0
+         and isinstance(digest, str) and len(digest) == 71 and digest.startswith("sha256:"), "invalid artifact metadata")
+    arun = a.get("workflow_run") or {}
+    need(arun.get("id") == run_id and arun.get("head_sha") == sha and arun.get("head_branch") == BRANCH,
+         "artifact run binding mismatch")
+    log = fetch(REPO, f"actions/jobs/{jid}/logs").decode("utf-8")
+    need(f"Artifact {artifact_name}.zip successfully finalized. Artifact ID {aid}" in log
+         and "SHA256 digest of uploaded artifact zip is " + digest[7:] in log, "upload log mismatch")
+    filename = artifact_name + ".json"
+    receipt = read_archive(fetch(REPO, f"actions/artifacts/{aid}/zip"), digest, [filename])[filename]
+    need(receipt.get("checkout") == sha and receipt.get("suite") == suite, "receipt checkout or suite mismatch")
+    if logs is not None:
+        logs[suite]=log
+    return receipt, {"run_id": run_id, "attempt": attempt, "job_id": jid, "artifact_id": aid,
+                     "digest": digest, "tests_run": receipt.get("tests_run")}
+
+def observe(sha, contracts, browser, get=get_json, fetch=get_bytes):
+    need(isinstance(sha, str) and SHA.fullmatch(sha), "invalid checkout")
+    manifest, blob = read_pinned_json(lambda path: get(REPO, path), sha, MANIFEST)
+    receipts, provenance, logs = [], {}, {}
+    for suite, run_id in (("contracts", contracts), ("browser", browser)):
+        receipt, meta = observe_receipt(suite, sha, run_id, get, fetch, logs)
+        receipts.append(receipt)
+        provenance[suite] = meta
+    result = project(manifest, receipts, sha)
+    lab, lab_blob = read_pinned_json(lambda path: get(REPO,path),sha,LAB)
+    result["lab"] = project_lab(lab,receipts,sha)
+    result["lab"]["inventory_blob"] = lab_blob
+    # Reuse authenticated browser log, do not dispatch a test or fetch it again.
+    # A missing/older depth inventory must not erase the original module/lab observations.
+    try:
+        depths, depth_blobs = [], {}
+        for n in DEPTH_NAMES:
+            data, digest = read_pinned_json(lambda path: get(REPO,path),sha,
+                "sistema-maestro/docs/mm110/MM110_P11_DEPTH_"+n+".json")
+            depths.append(data);depth_blobs[n]=digest
+        result["depth"] = project_depth_receipts(depths, next(r for r in receipts if r["suite"]=="browser"), sha, logs["browser"])
+        result["depth"]["inventory_blobs"]=depth_blobs
+    except Exception as exc:
+        result["depth"]={"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":sha,"status":"INCONCLUSIVE",
+                         "reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,
+                         "accepted_curricular_units":None}
+    result["manifest_blob"] = blob
+    result["provenance"] = provenance
+    result["registered_modules_observed"] = sum(m["observation"] == "ALL_REQUIRED_OBSERVED" for m in result["modules"])
+    result["registered_modules_total"] = len(result["modules"])
+    result["accepted_curricular_units"] = None
+    result["approved_competency_denominator"] = None
+    return result
+
+def checkpoint_sha(checkpoint):
+    need(checkpoint.get("repository_full_name")==REPO and checkpoint.get("active_branch")==BRANCH
+         and checkpoint.get("active_course_id")=="unah-mm110","wrong UNI checkpoint identity")
+    sha=checkpoint.get("qa_ci_verified_sha")
+    need(isinstance(sha,str) and SHA.fullmatch(sha),"missing verified checkpoint")
+    return sha
+
+def select_push_runs(sha,get=get_json):
+    """Resolve the pinned checkpoint only; never use a newer or PR checkout."""
+    need(isinstance(sha,str) and SHA.fullmatch(sha),"invalid checkout")
+    query=urlencode({"head_sha":sha,"event":"push","branch":BRANCH,"per_page":100})
+    runs=complete_page(get(REPO,"actions/runs?"+query),"workflow_runs")
+    ids={}
+    for suite,(path,*_) in SPECS.items():
+        candidates=[r for r in runs if r.get("head_sha")==sha and r.get("head_branch")==BRANCH
+                    and r.get("event")=="push" and r.get("path","").split("@",1)[0]==path
+                    and (r.get("repository") or {}).get("full_name")==REPO
+                    and (r.get("head_repository") or {}).get("full_name")==REPO]
+        need(len(candidates)==1,"missing or ambiguous pinned push: "+suite)
+        run=candidates[0]
+        need(run.get("status")=="completed" and run.get("conclusion")=="success",
+             "pinned push not successful: "+suite)
+        run_id=run.get("id")
+        need(type(run_id) is int and run_id>0,"invalid run id")
+        ids[suite]=run_id
+    need(len(set(ids.values()))==len(SPECS),"duplicate run identity")
+    return ids
+
+def observe_checkpoint(checkpoint,get=get_json,fetch=get_bytes):
+    sha=checkpoint_sha(checkpoint)
+    runs=select_push_runs(sha,get)
+    result=observe(sha,runs["contracts"],runs["browser"],get,fetch)
+    result["selection"]="PINNED_PRIOR_VERIFIED_CHECKPOINT"
+    result["status"]="OBSERVED"
+    return result
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    group=p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--checkout")
+    group.add_argument("--checkpoint",type=Path)
+    p.add_argument("--contracts", type=int)
+    p.add_argument("--browser", type=int)
+    a = p.parse_args()
+    if a.checkpoint and (a.contracts is not None or a.browser is not None):
+        p.error("--checkpoint resolves run IDs from the provider")
+    if a.checkout and (a.contracts is None or a.browser is None):
+        p.error("--checkout requires both run IDs")
+    sha=a.checkout
+    try:
+        if a.checkpoint:
+            checkpoint=json.loads(a.checkpoint.read_text(encoding="utf8"))
+            sha=checkpoint_sha(checkpoint)
+            result=observe_checkpoint(checkpoint)
+        else:
+            result=observe(sha,a.contracts,a.browser)
+            result["status"]="OBSERVED"
+    except Exception as exc:
+        result = {"checkout": sha, "authority": "DIAGNOSTIC_ONLY_NO_PASS",
+                  "status": "INCONCLUSIVE", "reason": str(exc) if isinstance(exc, ValueError) else type(exc).__name__}
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

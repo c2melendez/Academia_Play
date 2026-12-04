@@ -183,6 +183,24 @@
       "feedback": "El complemento de un singleton conserva todos los demás reales."
     },
     {
+      "id": "m4-f22-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "intersection",
+      "left": "[-11,5/2]",
+      "right": "[5/2,13)",
+      "prompt": "Dos equipos pueden operar en las franjas de temperatura indicadas, en °C. Se requiere que ambos funcionen a la misma temperatura. Determina el conjunto exacto común, incluso si contiene un solo valor.",
+      "choices": [
+        "El único extremo compartido pertenece a ambos intervalos porque ambos lo incluyen.",
+        "La intersección debe tener longitud positiva para existir.",
+        "Se unen las franjas aunque no coincidan."
+      ],
+      "correct_reason": 0,
+      "expected": "[5/2,5/2]",
+      "feedback": "La primera franja termina en 5/2 y la segunda comienza en ese mismo valor; los corchetes lo incluyen en ambas. La intersección es el conjunto unitario {5/2}."
+    },
+    {
       "id": "m4-f22-t-1",
       "stage": "T",
       "family": "transfer",

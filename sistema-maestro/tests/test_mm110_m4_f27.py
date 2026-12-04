@@ -20,7 +20,8 @@ FIXTURES={
 "c2-4":("(-1/2,inf);(-inf,-1/2)","(-inf,-1/2) union (-1/2,inf)"),
 "c2-5":("negativo","vacio"),
 "c2-6":("negativo","R"),
-"t-1":("(-inf,25/2];[23/2,inf)","[23/2,25/2]"),
+"t-3":("(-inf,13/2);(3,inf)","(3,13/2)"),
+  "t-1":("(-inf,25/2];[23/2,inf)","[23/2,25/2]"),
 "t-2":("(13,inf);(-inf,7)","(-inf,7) union (13,inf)"),
 "e-1":("(-inf,1);(0,inf)","(0,1)"),
 "e-2":("[-5,inf);(-inf,-5]","R"),
@@ -36,7 +37,7 @@ def respond(s,a):
 class AbsoluteInequalityTests(unittest.TestCase):
     def test_bank(self):
         self.assertEqual({"m4-f27-"+k for k in FIXTURES},{i["id"] for i in POOLS["F27"]})
-        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F27"] if i["subskill"] and not i.get("retired_from_new_attempts")).values()),{2})
+        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F27"] if i["subskill"] and not i.get("retired_from_new_attempts")).values()),{2,3})
         for i in POOLS["F27"]:
             p,q=FIXTURES[i["id"].removeprefix("m4-f27-")]
             with self.subTest(id=i["id"]):

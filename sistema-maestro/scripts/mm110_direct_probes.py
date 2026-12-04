@@ -149,6 +149,18 @@ class Store(SessionStore):
         return {"state":state,"components":components}
     def report(self,learner):
         return self._run(learner,lambda s:{g:self._group(s,g) for g in GROUPS})
+    def accepted_count(self,learner,group):
+        """Read-only distinct accepted probe items for this learner and family."""
+        if not isinstance(learner,str) or not learner or len(learner)>128 or group not in GROUPS:
+            raise ValueError("probe scope")
+        with closing(self.connect()) as db:
+            row=db.execute("SELECT payload FROM mm110_direct_probe_sessions WHERE learner=?",(learner,)).fetchone()
+        if not row:return 0
+        s=json.loads(row[0])
+        if s["revision"]!=REVISION:raise ValueError("revision")
+        return len({a["item"] for a in s["attempts"].values()
+                    if a["group"]==group and a.get("result",{}).get("status")=="ASSESSED"
+                    and a["result"].get("accepted") is True})
     @staticmethod
     def _public(key,a):
         i=INDEX[a["item"]]
