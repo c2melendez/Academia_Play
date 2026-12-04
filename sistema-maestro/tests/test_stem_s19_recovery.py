@@ -239,3 +239,57 @@ class RecoveryTests(unittest.TestCase):
         altered=deepcopy(row);altered["inventory"][outside]="killed"
         with self.assertRaises(ValueError):
             verify_incomplete_dynamic_shard(name,altered,p,universe,parts[name])
+
+
+class ReviewedCampaignTests(unittest.TestCase):
+    def fixture(self,index=0):
+        from s19_recovery import REVIEWED_CAMPAIGNS,REPO,WORKFLOW
+        p=REVIEWED_CAMPAIGNS[index];head=p["head"];base=p["base"]
+        repo={"full_name":REPO}
+        jobs=[{"name":"change-scope","id":p["scope_job"],"status":"completed","conclusion":"success"},
+              {"name":p["backend_name"],"id":p["backend_job"],"status":"in_progress","conclusion":None}]
+        if p["scope"]=="focused":
+            jobs.extend({"name":name,"status":"completed","conclusion":"skipped"} for name in
+                        ("lite-frontend-stryker","plus-frontend-stryker","plus-backend-mutmut-preflight"))
+        paths={"pulls/"+str(p["pr"]):{"state":"open","head":{"sha":head,"repo":repo},"base":{"ref":p["base_ref"],"repo":repo}},
+               "git/ref/heads/"+p["base_ref"]:{"object":{"sha":base}},
+               "actions/runs/"+str(p["run"]):{"id":p["run"],"head_sha":head,"event":"pull_request","path":WORKFLOW,
+                  "workflow_id":364807671,"run_attempt":1,"repository":repo,"status":"in_progress","conclusion":None,
+                  "pull_requests":[{"number":p["pr"],"head":{"sha":head},"base":{"sha":base}}]},
+               "actions/runs/"+str(p["run"])+"/attempts/1/jobs?per_page=100":{"total_count":len(jobs),"jobs":jobs}}
+        log=f"2026-12-04T00:00:00Z [command]/usr/bin/git log -1 --format=%H\n2026-12-04T00:00:01Z {head}\n2026-12-04T00:00:02Z S19 mutation scope: {p['scope']}\n"
+        return p,paths,log
+    def check(self,p,paths,log):
+        from s19_recovery import reviewed_campaign
+        return reviewed_campaign(lambda repo,path:paths[path],lambda repo,path:log.encode(),p)
+    def test_active_full_and_focused_separate_no_reuse(self):
+        for index in (0,1):
+            p,paths,log=self.fixture(index)
+            r=self.check(p,paths,log)
+            self.assertEqual(r["status"],"EXACT_CAMPAIGN_OBSERVED")
+            self.assertEqual(r["action"],"WAIT_EXISTING")
+            self.assertEqual(r["scope"],p["scope"])
+            self.assertIsNone(r["verified_completed_mutants"])
+            self.assertFalse(r["dispatch_authorized"])
+            self.assertFalse(r["reuse_authorized"])
+    def test_rejects_wrong_event_sha_scope_attempt_and_ambiguous_jobs(self):
+        for variant in ("event","sha","scope","attempt","jobs","base"):
+            p,paths,log=self.fixture(1)
+            run=paths["actions/runs/"+str(p["run"])]
+            if variant=="event":run["event"]="push"
+            elif variant=="sha":log=log.replace(p["head"],"f"*40)
+            elif variant=="scope":log=log.replace("scope: focused","scope: full")
+            elif variant=="attempt":run["run_attempt"]=2
+            elif variant=="jobs":paths["actions/runs/"+str(p["run"])+"/attempts/1/jobs?per_page=100"]["total_count"]+=1
+            else:run["pull_requests"][0]["base"]["sha"]="f"*40
+            self.assertEqual(self.check(p,paths,log)["status"],"UNKNOWN",variant)
+    def test_completed_campaign_is_review_only_even_with_moved_base(self):
+        p,paths,log=self.fixture()
+        run=paths["actions/runs/"+str(p["run"])]
+        run.update(status="completed",conclusion="success")
+        paths["actions/runs/"+str(p["run"])+"/attempts/1/jobs?per_page=100"]["jobs"][1].update(status="completed",conclusion="success")
+        paths["git/ref/heads/"+p["base_ref"]]["object"]["sha"]="f"*40
+        r=self.check(p,paths,log)
+        self.assertEqual(r["action"],"REVIEW_RESULT")
+        self.assertFalse(r["base_matches_execution"])
+        self.assertIsNone(r["verified_completed_mutants"])

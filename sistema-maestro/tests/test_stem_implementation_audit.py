@@ -960,3 +960,18 @@ class CellCandidateRecoveryTests(unittest.TestCase):
         self.assertIn("RECOVER_SUCCESSOR NATURALES-01 PR #131 (recibo histórico; REVIEW)",c["next_action"])
         self.assertNotIn("150 Estudio",c["next_action"])
         self.assertFalse(c["closure_authorized"])
+
+
+class SciCandidateCampaignSelectionTests(unittest.TestCase):
+    def test_separate_campaigns_in_next_action_without_closure(self):
+        common={"status":"EXACT_CAMPAIGN_OBSERVED","action":"WAIT_EXISTING","reuse_authorized":False,
+                "dispatch_authorized":False,"acceptance":"REVIEW_REQUIRED","verified_completed_mutants":None,"aggregate_verified":False}
+        s19={"reviewed_campaigns":{"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","campaigns":[
+            dict(common,pr=71,scope="full",run=1),dict(common,pr=72,scope="focused",run=2)]}}
+        for i in (4,5,6,8):
+            c=derive_cell("PLUS",i,(),{"PLUS":{}},None,{},s19,A)
+            self.assertIn("WAIT_EXISTING S19 PR #71 (full",c["next_action"])
+            self.assertIn("WAIT_EXISTING S19 PR #72 (focused",c["next_action"])
+            self.assertFalse(c["closure_authorized"])
+        s19["reviewed_campaigns"]["campaigns"][1]["reuse_authorized"]=True
+        self.assertNotIn("PR #72",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},s19,A)["next_action"])

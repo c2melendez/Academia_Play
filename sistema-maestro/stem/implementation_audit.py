@@ -965,6 +965,20 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     else:state="NO_VERIFICADO"
     if member=="PLUS" and index in (2,5,7,8) and s19.get("status")=="CURRENT_CAMPAIGN_PENDING" and s19.get("current_base")==head_sha:
         state="EN_VALIDACION"
+    if member=="PLUS" and index in (4,5,6,8):
+        reviewed=s19.get("reviewed_campaigns",{})
+        if reviewed.get("authority")=="ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE":
+            labels=[]
+            for row in reviewed.get("campaigns",[]):
+                if (row.get("status")=="EXACT_CAMPAIGN_OBSERVED" and row.get("action") in
+                    ("WAIT_EXISTING","REVIEW_RESULT","RECOVER_RESULT") and row.get("reuse_authorized") is False
+                    and row.get("dispatch_authorized") is False and row.get("acceptance")=="REVIEW_REQUIRED"
+                    and row.get("verified_completed_mutants") is None and row.get("aggregate_verified") is False
+                    and row.get("pr") in (71,72) and row.get("scope")==("full" if row["pr"]==71 else "focused")):
+                    labels.append(f"{row['action']} S19 PR #{row['pr']} ({row['scope']}, run {row['run']})")
+            if labels:
+                gap=("Campañas candidatas separadas: "+"; ".join(labels)+
+                     "; conservar evidencia histórica #65 separada; no nuevo despacho equivalente ni transferencia de aceptación; "+gap)
     # Explicitly report contract drift rather than granting closure from a
     # successful lookup. Full authority/license/compatibility review remains.
     if index==1 and policy and not policy.get("content_compatible"):

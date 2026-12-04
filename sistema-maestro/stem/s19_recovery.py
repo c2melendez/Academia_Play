@@ -387,6 +387,82 @@ def get_observation(get=get_json,fetch=get_bytes,pr_number=PR):
             "current_base_matches_execution":base==source_pr["base"]["sha"],"receipts":receipts,
             "observed_at":datetime.now(timezone.utc).isoformat()}
 
+# Exact reviewed candidates, not an alternative acceptance ledger.
+# A moving PR requires review of its successor, never transfer these runs.
+REVIEWED_CAMPAIGNS=(
+    {"pr":71,"head":"0d67cc8ec9c04a85c08afbbc28d0d69e2e48993f",
+     "base_ref":"qa/syntax-audit-in625-a1","base":"6e036f5fb9e3ed1f62435f357f0f7387af0ef99b",
+     "run":47290460425,"scope_job":144897371678,"scope":"full","backend_job":144897741115,
+     "backend_name":"plus-backend-mutmut"},
+    {"pr":72,"head":"0044964a7177ff666588986cb431dcd0fcebe987",
+     "base_ref":"sci/dep04-ev-l-ui-plus-20261203","base":"3edca6ddda21d3a5e8fb3787d789fd3c0a24a668",
+     "run":47282177283,"scope_job":144870205636,"scope":"focused","backend_job":144870663330,
+     "backend_name":"plus-backend-mutmut-focused"},
+)
+
+
+def reviewed_campaign(get,fetch,pin):
+    """Provider-backed campaign recovery only, separate from shard adjudication."""
+    def g(path):return get(REPO,path)
+    unknown={"pr":pin["pr"],"run":pin["run"],"status":"UNKNOWN","action":"RECOVER_EVIDENCE",
+             "acceptance":"REVIEW_REQUIRED","reuse_authorized":False,"dispatch_authorized":False}
+    try:
+        p=g("pulls/"+str(pin["pr"]))
+        need(p.get("state")=="open" and p["head"]["sha"]==pin["head"]
+             and p["head"]["repo"]["full_name"]==p["base"]["repo"]["full_name"]==REPO
+             and p["base"]["ref"]==pin["base_ref"],"candidate moved or closed")
+        base=g("git/ref/heads/"+pin["base_ref"])["object"]["sha"]
+        need(SHA.fullmatch(base),"invalid current candidate base")
+        r=g("actions/runs/"+str(pin["run"]))
+        need(r.get("id")==pin["run"] and r.get("head_sha")==pin["head"] and r.get("event")=="pull_request"
+             and r.get("path")==WORKFLOW and r.get("workflow_id")==364807671 and r.get("run_attempt")==1
+             and r["repository"]["full_name"]==REPO,"campaign provider identity mismatch")
+        refs=[x for x in r["pull_requests"] if x.get("number")==pin["pr"]]
+        need(len(refs)==1 and refs[0]["head"]["sha"]==pin["head"]
+             and refs[0]["base"]["sha"]==pin["base"],"campaign PR provenance mismatch")
+        jobs=g("actions/runs/"+str(pin["run"])+"/attempts/1/jobs?per_page=100")
+        need(jobs["total_count"]==len(jobs["jobs"]),"incomplete campaign jobs")
+        by={j["name"]:j for j in jobs["jobs"]}
+        need(len(by)==len(jobs["jobs"]),"ambiguous campaign jobs")
+        scope=by["change-scope"];backend=by[pin["backend_name"]]
+        need(scope["id"]==pin["scope_job"] and scope["status"]=="completed" and scope["conclusion"]=="success"
+             and backend["id"]==pin["backend_job"] and backend["conclusion"]!="skipped",
+             "campaign scope/backend job mismatch")
+        log=fetch(REPO,"actions/jobs/"+str(scope["id"])+"/logs").decode()
+        lines=log.splitlines()
+        checkouts=[lines[i+1].split()[-1] for i,x in enumerate(lines[:-1]) if "git log -1 --format=%H" in x]
+        reported=[m.group(1) for line in lines if (m:=re.fullmatch(r"\S+ S19 mutation scope: (full|focused|docs-only)",line))]
+        need(checkouts==[pin["head"]] and reported==[pin["scope"]],"actual scope or checkout mismatch")
+        if pin["scope"]=="focused":
+            need(all(by[name]["status"]=="completed" and by[name]["conclusion"]=="skipped"
+                     for name in ("lite-frontend-stryker","plus-frontend-stryker","plus-backend-mutmut-preflight")),
+                 "focused campaign claims incompatible full execution")
+        if r["status"]=="completed":
+            need(r["conclusion"] in ("success","failure","cancelled","timed_out","action_required","skipped","neutral","stale")
+                 and backend["status"]=="completed","inconsistent completed campaign")
+            action="REVIEW_RESULT" if r["conclusion"]=="success" else "RECOVER_RESULT"
+        else:
+            need(r["status"] in ("queued","in_progress","waiting","pending","requested") and r["conclusion"] is None,
+                 "unknown campaign state")
+            action="WAIT_EXISTING"
+        need(g("git/ref/heads/"+pin["base_ref"])["object"]["sha"]==base
+             and g("pulls/"+str(pin["pr"]))["head"]["sha"]==pin["head"],"candidate moved during recovery")
+        return unknown|{"status":"EXACT_CAMPAIGN_OBSERVED","action":action,"scope":pin["scope"],
+            "candidate_head":pin["head"],"execution_checkout":pin["head"],"execution_base":pin["base"],
+            "base_ref":pin["base_ref"],"current_base":base,"base_matches_execution":base==pin["base"],
+            "provider_status":r["status"],"provider_conclusion":r["conclusion"],
+            "backend_job":backend["id"],"backend_status":backend["status"],"backend_conclusion":backend["conclusion"],
+            "verified_completed_mutants":None,"aggregate_verified":False}
+    except Exception as exc:
+        return unknown|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
+def reviewed_campaigns(get=get_json,fetch=get_bytes):
+    return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+            "campaigns":[reviewed_campaign(get,fetch,p) for p in REVIEWED_CAMPAIGNS],
+            "limits":"Full and focused campaigns use distinct candidate checkouts. No union, mutant count, accepted baseline or dispatch inferred."}
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description="Read-only S19 observation of one explicit PR")
     parser.add_argument("--pr",type=int,default=CURRENT_REVIEWED_PR)
@@ -395,4 +471,6 @@ if __name__=="__main__":
     except Exception as exc:
         result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","status":"UNKNOWN",
                 "pr":args.pr,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+    if args.pr==CURRENT_REVIEWED_PR:
+        result["reviewed_campaigns"]=reviewed_campaigns()
     print(json.dumps(result,ensure_ascii=False,indent=2))
