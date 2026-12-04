@@ -30,6 +30,29 @@ def fingerprint(i):
     if not fields:raise ValueError("no stimulus")
     return json.dumps(normalize(fields),sort_keys=True,ensure_ascii=False)
 from mm110_transfer_inventory import banks,transfer_inventory
+
+def f28_native_cases(html):
+    """One fail-closed extractor shared by both F28 exposure screens."""
+    import re
+    prefix="const feasibleCases=["
+    if html.count(prefix)!=1:
+        raise ValueError("missing or duplicate F28 case block")
+    block=html.split(prefix,1)[1]
+    if "\n];" not in block:
+        raise ValueError("unterminated F28 case block")
+    block=block.split("\n];",1)[0]
+    rows=re.findall(r'kind:"(real|integer)",conn:"(AND|OR)",rels:(\[\[.*?\]\]),domain:"([^"]+)"',block)
+    if not rows or len(rows)!=block.count('text:"'):
+        raise ValueError("unmapped F28 native case")
+    out=[]
+    for kind,conn,raw,domain in rows:
+        branches=json.loads(raw)
+        if (len(branches)!=2 or any(len(b)!=3 or b[0] not in ("<","<=",">",">=")
+                or type(b[1]) is not int or type(b[2]) is not int or b[2]<=0 for b in branches)):
+            raise ValueError("invalid F28 rational branches")
+        out.append((kind,conn,branches,domain))
+    return out
+
 # Macro receipt from native cross-course QA, not an acceptance ledger.
 def macro_inventory(manifest, trace, support, probes, bridges, labs, runtime):
     def require(ok, message):
@@ -686,12 +709,11 @@ class ExactStimulusAudit(unittest.TestCase):
         exposed_context_pairs=defaultdict(set)
         exposed_single=defaultdict(set)
         html=(ROOT/"pilot/mm110_m4_f22.html").read_text(encoding="utf8")
-        native=html.split("const feasibleCases=[",1)[1].split("\\n];",1)[0]
-        cases=re.findall(r'conn:"(AND|OR)",rels:(\\[\\[.*?\\]\\]),domain:',native)
+        cases=f28_native_cases(html)
         self.assertEqual(5,len(cases))
         native_keys=[]
-        for n,(conn,rels) in enumerate(cases):
-            left,right=json.loads(rels)
+        for n,(_,conn,rels,_) in enumerate(cases):
+            left,right=rels
             def native_branch(row):
                 rel,num,den=row
                 return branch(den,-num,rel)
@@ -704,7 +726,7 @@ class ExactStimulusAudit(unittest.TestCase):
         self.assertEqual(composite("union",affine("3x<=13"),affine("2x>19")),native_keys[4])
         # Native budget selector: all six states, not just its default.
         budget_html=html.split('id="model-budget"',1)[1].split("</select>",1)[0]
-        budgets=[int(v) for v in re.findall(r'<option value="(\\d+)">',budget_html)]
+        budgets=[int(v) for v in re.findall(r'<option value="(\d+)">',budget_html)]
         self.assertEqual([13,14,16],budgets)
         self.assertIn("const cost=4+3*x",html)
         for budget in budgets:
@@ -779,7 +801,12 @@ class ExactStimulusAudit(unittest.TestCase):
                 key = composite("intersection" if item["connective"]=="AND" else "union",
                                 affine(item["left"]),affine(item["right"]))
                 self.assertNotEqual(new_key,key,ident)
-        self.assertEqual(15,compared["F28"])
+        f28_active={i["id"] for i in M4["F28"] if i["stage"] in ("C1","C2","T","E")
+                    and not i.get("retired_from_new_attempts")}
+        self.assertEqual({"m4-f28-"+s for s in (
+            "c1-1","c1-3","c1-4","c1-5","c2-1","c2-2","c2-3","c2-4",
+            "t-1","t-2","t-3","t-4","e-2","e-3","e-4")},f28_active)
+        self.assertEqual(len(f28_active),compared["F28"])
         self.assertFalse(uncovered,uncovered)
         self.assertFalse(active,active)
         self.assertEqual({"m4-f24-c1-2","m4-f28-c1-2","m4-f28-e-1"},{i for i,_ in historical},historical)
@@ -1849,6 +1876,17 @@ class TransferInventoryAudit(unittest.TestCase):
 class RecentFormativeExposureAudit(unittest.TestCase):
     """Bounded exact checks against P13.1–3 source cases, not semantic certification."""
 
+    def test_f28_native_extractor_fails_closed(self):
+        html=(ROOT/"pilot/mm110_m4_f22.html").read_text(encoding="utf8")
+        rows=f28_native_cases(html)
+        self.assertEqual(5,len(rows))
+        self.assertEqual(("integer","OR",[["<=",13,3],[">",19,2]],"[1,12]"),rows[-1])
+        for bad in (html.replace('conn:"OR",rels:', 'conn:"UNKNOWN",rels:',1),
+                    html.replace('["<=",13,3]', '["<=",13,0]',1),
+                    html.replace("const feasibleCases=[","const missingCases=[",1)):
+            with self.subTest(),self.assertRaises(ValueError):
+                f28_native_cases(bad)
+
     def test_context_signature_is_order_independent_not_scope_independent(self):
         from mm110_semantic_screen import signature
         def key(constraints,kind="real",unit="s",connective="AND",domain="[0,9]"):
@@ -1871,7 +1909,7 @@ class RecentFormativeExposureAudit(unittest.TestCase):
         import re
         # Pin the transcribed cases to the actual visible source. Changed
         # coefficients, restrictions or cases require renewed review.
-        h4=(ROOT/"pilot/mm110_m4_f22.html").read_text(encoding="utf8").split("const feasibleCases=[",1)[1].split("];",1)[0]
+        h4=(ROOT/"pilot/mm110_m4_f22.html").read_text(encoding="utf8")
         h6=(ROOT/"pilot/mm110_m6.html").read_text(encoding="utf8").split("const pieceContexts=[",1)[1].split("];",1)[0]
         h7=(ROOT/"pilot/mm110_m7.html").read_text(encoding="utf8").split("const candidateCases=[",1)[1].split("];",1)[0]
         def key28(kind,conn,ds,branches):
@@ -1886,9 +1924,10 @@ class RecentFormativeExposureAudit(unittest.TestCase):
         exposed28=set()
         # The JS arrays are JSON-compatible despite the enclosing JS object.
         # Derive the exact boundary pairs directly, not from stored answers.
-        for kind,conn,rs,ds in re.findall(r'kind:"(real|integer)",conn:"(AND|OR)",rels:(\[\[.*?\]\]),domain:"([^"]+)"',h4):
-            exposed28.add(key28(kind,conn,ds,[(rel,Q(n,d)) for rel,n,d in json.loads(rs)]))
-        self.assertEqual(4,len(exposed28))
+        for kind,conn,rs,ds in f28_native_cases(h4):
+            exposed28.add(key28(kind,conn,ds,[(rel,Q(n,d)) for rel,n,d in rs]))
+        self.assertEqual(5,len(exposed28))
+        self.assertIn(key28("integer","OR","[1,12]",[("<=",Q(13,3)),(">",Q(19,2))]),exposed28)
         self.assertIn(key28("real","OR","[0,10]",[("<",Q(5,2)),(">=",Q(8))]),exposed28)
         def graph_key(rs):
             grouped=defaultdict(list)
@@ -1941,5 +1980,5 @@ class RecentFormativeExposureAudit(unittest.TestCase):
         self.assertEqual({"F28":6,"F43":6,"F46":6},dict(counts))
         self.assertEqual(["m4-f28-e-2"],other)
         self.assertFalse(collisions,collisions)
-        print("STEM_UNI_P13_EXPOSURE "+json.dumps({"formative_cases":12,"compared":counts,
+        print("STEM_UNI_P13_EXPOSURE "+json.dumps({"formative_cases":len(exposed28)+len(exposed43)+len(exposed46),"compared":counts,
             "outside_affine_scope":other,"collisions":collisions,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
