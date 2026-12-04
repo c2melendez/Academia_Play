@@ -3919,6 +3919,20 @@
           "representation": "VERBAL",
           "role": "EXAM",
           "item_id": "f01-exam-context-c"
+        },
+        {
+          "variant_id": "f01-v-transfer-reserve-bundles",
+          "family": "contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "f01-transfer-reserve-bundles"
+        },
+        {
+          "variant_id": "f01-v-transfer-reserve-net",
+          "family": "contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "f01-transfer-reserve-net"
         }
       ],
       "mode_item_ids": {
@@ -3946,7 +3960,9 @@
           "f01-a-sign-recovery",
           "f01-a-fraction-recovery",
           "f01-b-group-recovery",
-          "f01-b-predict-recovery"
+          "f01-b-predict-recovery",
+          "f01-transfer-reserve-bundles",
+          "f01-transfer-reserve-net"
         ],
         "practice_tutor": [
           "f01-tutor-inverse",

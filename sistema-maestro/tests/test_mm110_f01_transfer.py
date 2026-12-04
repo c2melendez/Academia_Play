@@ -28,6 +28,8 @@ RESERVE = [
     ("f01-transfer-reserve-temperature","-4x-8",1,"-4x+8"),
     ("f01-transfer-reserve-scale","2x+3",2,"2x+15"),
     ("f01-transfer-reserve-sharing","2x-3",0,"2x-9"),
+    ("f01-transfer-reserve-bundles","6(9x-11)",0,"6(9x-66)"),
+    ("f01-transfer-reserve-net","14x+38",1,"14x+92"),
 ]
 
 class TransferTests(unittest.TestCase):
@@ -91,6 +93,28 @@ class TransferTests(unittest.TestCase):
         self.assertTrue(self.s.submit(self.user,key,answer,reason)["eligible_evidence"])
         self.assertEqual("COMPLETE",self.s.guided_progress(self.user)["stage"])
 
+    def test_p156_inverse_transfer_form_and_recovery(self):
+        self.assertFalse(assess("f01-transfer-reserve-bundles","54x-66",0)["accepted"])
+        self.assertTrue(assess("f01-transfer-reserve-bundles","6(9x-11)",0)["eligible_evidence"])
+        self.assertFalse(assess("f01-transfer-reserve-bundles","6(9x-11)",0,True)["eligible_evidence"])
+        self.prep()
+        for item,answer,reason,wrong in TRANSFER+RESERVE[:-2]:
+            key=self.s.start_guided(self.user,item)["attempt_id"]
+            self.assertFalse(self.s.submit(self.user,key,wrong,reason)["eligible_evidence"])
+        self.s=Store(self.path)
+        for item,answer,reason,wrong in RESERVE[-2:-1]:
+            self.assertEqual([item],self.s.guided_progress(self.user)["pending"])
+            key=self.s.start_guided(self.user,item)["attempt_id"]
+            self.assertFalse(self.s.submit(self.user,key,wrong,reason)["eligible_evidence"])
+        self.s=Store(self.path)
+        item,answer,reason,wrong=RESERVE[-1]
+        self.assertEqual([item],self.s.guided_progress(self.user)["pending"])
+        key=self.s.start_guided(self.user,item)["attempt_id"]
+        self.assertTrue(self.s.submit(self.user,key,answer,reason)["eligible_evidence"])
+        self.assertEqual("COMPLETE",self.s.guided_progress(self.user)["stage"])
+        self.assertEqual("MASTERED",self.s.snapshot(self.user)["mastery_estimate"])
+        self.assertEqual(1,len(self.s.snapshot(self.user)["access_grants"]))
+        print("MM110_P156_F01_DIVERSE_RECOVERY",flush=True)
     def test_exhaustion_does_not_complete(self):
         self.prep()
         for item,answer,reason,wrong in TRANSFER+RESERVE:

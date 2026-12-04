@@ -18,7 +18,8 @@ TRANSFER_POOL = ("f01-route-transfer", "f01-transfer-perimeter",
                  "f01-transfer-discount", "f01-transfer-balance")
 
 TRANSFER_RESERVE = ("f01-transfer-reserve-fuel", "f01-transfer-reserve-temperature",
-                    "f01-transfer-reserve-scale", "f01-transfer-reserve-sharing")
+                    "f01-transfer-reserve-scale", "f01-transfer-reserve-sharing",
+                    "f01-transfer-reserve-bundles", "f01-transfer-reserve-net")
 ALL_TRANSFER = TRANSFER_POOL + TRANSFER_RESERVE
 C_POOLS = {
     "f01-route-expand": ("f01-route-expand","f01-c-expand-negative","f01-c-expand-rational","f01-c-expand-trinomial"),

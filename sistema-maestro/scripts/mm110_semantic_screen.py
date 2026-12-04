@@ -145,6 +145,8 @@ M0_INPUTS={
     "f01-transfer-reserve-temperature": ("context","-4*(x+2)"),
     "f01-transfer-reserve-scale": ("context","(10x+15)/5"),
     "f01-transfer-reserve-sharing": ("context","(6x-9)/3"),
+    "f01-transfer-reserve-bundles": ("inverse","54x-66","6"),
+    "f01-transfer-reserve-net": ("context","5*(4x+13)-3*(2x+9)"),
     "f01-tutor-inverse": ("inverse","18x-12","6"),
     "f01-c-expand-negative": ("expand","-4*(3x-5)"),
     "f01-c-expand-rational": ("expand","(2/3)*(9x+6)"),

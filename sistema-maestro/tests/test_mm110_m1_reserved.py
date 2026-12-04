@@ -19,6 +19,16 @@ FIXTURES = {
 }
 
 RECOVERY_FIXTURES = {
+    "m1-f02-reserve-c1-3": ("no","sí",0),
+    "m1-f02-reserve-t-3": ("sí","no",1),
+    "m1-f06-reserve-c1-3": (["12","-2x^3+3x^2-5"],["6","-4x^3+6x^2-10"],1),
+    "m1-f06-reserve-t-3": (["6","3x^2-7x+5"],["3","6x^2-14x+10"],0),
+    "m1-f07-reserve-c1-3": (["4x^2+8x+13","28"],["4x^2+8x+13","-28"],1),
+    "m1-f07-reserve-t-3": (["2x^2-4x","0"],["2x^2+4x","0"],2),
+    "m1-f05-reserve-c1-3": ("25x^2+20x+4","25x^2+4",0),
+    "m1-f06-reserve-c2-3": (["4x-5","4x-5"],["4x+5","4x-5"],1),
+    "m1-f06-reserve-c1-4": (["3x+2","9x^2-6x+4"],["3x+2","9x^2+6x+4"],2),
+    "m1-f06-reserve-c1-5": (["4x-5","16x^2+20x+25"],["4x-5","16x^2-20x+25"],0),
     "m1-f04-reserve-t-5": ("2x^3+5x^2-76x+96","2x^3+5x^2-64x+96",0),
     "m1-f05-reserve-t-5": ("108x^2+16","16",0),
     "m1-f06-reserve-t-9": (["5x-4","7x+3"],["5x+4","7x-3"],0),
@@ -87,6 +97,8 @@ def key_for(item):
         return correct,wrong,item["choices"].index(RESERVED_INDEX[item["id"]]["choices"][canonical])
     slot=RESERVED_INDEX[item["id"]]["slot"]
     n=int(item["id"].rsplit("-",1)[1])-1
+    if n not in (0,1):
+        raise AssertionError("Missing independent reserved fixture: "+item["id"])
     correct,wrong,canonical=FIXTURES[item["family"]][("C1","C2","T").index(slot)*2+n]
     return correct,wrong,item["choices"].index(RESERVED_INDEX[item["id"]]["choices"][canonical])
 
@@ -101,6 +113,17 @@ class ReservedTests(unittest.TestCase):
             with self.assertRaises(KeyError):
                 public_item(item["id"])
 
+    def test_fixture_lookup_covers_every_registered_item(self):
+        base={f"m1-{family.lower()}-reserve-{slot}-{n}"
+              for family in FIXTURES for slot in ("c1","c2","t") for n in (1,2)}
+        self.assertFalse(base & set(RECOVERY_FIXTURES))
+        self.assertEqual(set(RESERVED_INDEX),base | set(RECOVERY_FIXTURES))
+        for i in RESERVED:
+            with self.subTest(item=i["id"]):
+                public={**i,"choices":list(reversed(i["choices"]))}
+                correct,wrong,key=key_for(public)
+                self.assertEqual(correct,i["expected"])
+                self.assertEqual(public["choices"][key],i["choices"][i["correct_reason"]])
     def test_all_reserved_items(self):
         for family,fixtures in FIXTURES.items():
             for k,(answer,wrong,key) in enumerate(fixtures):
@@ -113,18 +136,18 @@ class ReservedTests(unittest.TestCase):
                     self.assertFalse(assess_reserved(item,answer,(key+1)%3)["eligible_evidence"])
 
     def test_supplemental_reserved_independent_answers_and_boundaries(self):
-        cases = [
-            ("m1-f02-reserve-c1-3","no","sí",0),
-            ("m1-f02-reserve-t-3","sí","no",1),
-            ("m1-f06-reserve-c1-3",["12","-2x^3+3x^2-5"],["6","-4x^3+6x^2-10"],1),
-            ("m1-f06-reserve-t-3",["6","3x^2-7x+5"],["3","6x^2-14x+10"],0),
-            ("m1-f07-reserve-c1-3",["4x^2+8x+13","28"],["4x^2+8x+13","-28"],1),
-            ("m1-f07-reserve-t-3",["2x^2-4x","0"],["2x^2+4x","0"],2),
-            ("m1-f05-reserve-c1-3","25x^2+20x+4","25x^2+4",0),
-            ("m1-f06-reserve-c2-3",["4x-5","4x-5"],["4x+5","4x-5"],1),
-            ("m1-f06-reserve-c1-4",["3x+2","9x^2-6x+4"],["3x+2","9x^2+6x+4"],2),
-            ("m1-f06-reserve-c1-5",["4x-5","16x^2+20x+25"],["4x-5","16x^2-20x+25"],0),
-        ]
+        cases = [(item,*RECOVERY_FIXTURES[item]) for item in (
+            "m1-f02-reserve-c1-3",
+            "m1-f02-reserve-t-3",
+            "m1-f06-reserve-c1-3",
+            "m1-f06-reserve-t-3",
+            "m1-f07-reserve-c1-3",
+            "m1-f07-reserve-t-3",
+            "m1-f05-reserve-c1-3",
+            "m1-f06-reserve-c2-3",
+            "m1-f06-reserve-c1-4",
+            "m1-f06-reserve-c1-5",
+        )]
         from mm110_m1_activities import reserved_public_item
         for item, correct, wrong, key in cases:
             with self.subTest(item=item):
