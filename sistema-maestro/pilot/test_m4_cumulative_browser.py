@@ -67,3 +67,48 @@ class CumulativeBrowser(unittest.TestCase):
                     print("MM110_EXAM_FOCUS M4",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
+
+    def test_contextual_transfer_block_mobile(self):
+        from test_mm110_m4_cumulative import native_submit
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port);page.goto(url+"/m4-exam")
+                    expect(page.locator("#status")).to_contain_text("Completa las siete")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M4","mm110-local-course-access-r1"))
+                    for n in range(22,29):
+                        family="F"+str(n);store=server.course.m4_stores[family]
+                        for _ in range(4):
+                            a=store.start(u);self.assertTrue(native_submit(store,u,a)["accepted"])
+                        page.goto(url+"/m4-f"+str(n));page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        for panel in ("explore","order-demo","compound-demo","context-demo","absolute-demo","rational-demo","poly-demo","sign-builder"):
+                            expect(page.locator("#"+panel)).to_be_hidden()
+                        a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",family.lower())
+                        self.assertEqual("m4-f"+str(n)+"-t-3",a["id"])
+                        self.assertFalse({"expected","model","feedback","correct_reason"}&set(a))
+                        p,z,k=values(a)
+                        if n==28:
+                            page.locator("#constraint1").fill("4x>=27")
+                            page.locator("#constraint2").fill("3x<29")
+                            page.locator("#context-connective").select_option("AND")
+                            page.locator("#context-domain").fill("[0,14]")
+                            page.locator("#context-kind").select_option("integer")
+                            page.locator("#context-unit").fill("cajas")
+                        elif n!=22:page.locator("#step").fill(p)
+                        else:expect(page.locator("#step-field")).to_be_hidden()
+                        page.locator("#solution").fill(z)
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        expect(page.locator("#feedback")).to_be_focused()
+                        self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                        page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
+                        print("MM110_M4_CONTEXTUAL_TRANSFER "+family,flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
