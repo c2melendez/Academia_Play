@@ -303,6 +303,26 @@
       "feedback": "Los extremos corresponden al valor cero permitido."
     },
     {
+      "id": "m4-f25-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "polynomial_sign",
+      "expression": "(x^2+9)(x-14)^2>0",
+      "prompt": "Un indicador debe ser estrictamente positivo. Escribe la factorización completa con multiplicidades y el conjunto real que cumple la condición. Distingue los factores sin ceros reales de los repetidos.",
+      "choices": [
+        "Un factor estrictamente positivo no aporta ceros; un cuadrado puede anularse sin cambiar de signo.",
+        "Todo factor cuadrático tiene dos raíces reales.",
+        "Un cero de multiplicidad par se incluye aunque la desigualdad sea estricta."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2+9;x-14;x-14",
+        "(-inf,14) union (14,inf)"
+      ],
+      "feedback": "x²+9>0 siempre, y (x−14)²>0 salvo en x=14. Por tanto se admite todo real excepto 14."
+    },
+    {
       "id": "m4-f25-e-1",
       "stage": "E",
       "family": "exam",

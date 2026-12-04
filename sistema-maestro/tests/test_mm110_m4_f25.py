@@ -6,6 +6,7 @@ from mm110_polynomial_worker import verify_isolated
 from mm110_m4_f22 import Store,POOLS,ALL_INDEX,assess
 
 FIXTURES={
+"t-4":("x^2+9;x-14;x-14","(-inf,14) union (14,inf)"),
 "a":("x-1;x+2","(-inf,-2) union (1,inf)"),
 "b":("x-2;x-2;x+1","(-inf,-1] union [2,2]"),
 "c1-1":("x-3;x+4","(-4,3)"),

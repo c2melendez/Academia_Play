@@ -341,6 +341,32 @@
       "feedback": "40x=100; x=5/2 h."
     },
     {
+      "id": "m3-f21-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Conteo entero y modelo inviable",
+      "spec": [
+        "cost",
+        19,
+        8,
+        46
+      ],
+      "expression": "Un envío cobra L19 fijos y L8 por paquete indivisible. Se registró un total de L46. ¿Existe una cantidad x de paquetes no negativa que reproduzca exactamente el cobro?",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "19+8x=46|unidades|entero>=0",
+        "vacio"
+      ],
+      "choices": [
+        "Hay que verificar que la raíz algebraica pertenezca al dominio de conteo, sin redondearla.",
+        "El precio exacto admite cualquier fracción de paquete.",
+        "Se redondea al entero más próximo aunque el total cambie."
+      ],
+      "correct_reason": 0,
+      "feedback": "8x=27, por lo que x=27/8. El conteo exige enteros no negativos; ningún número de paquetes reproduce exactamente L46."
+    },
+    {
       "id": "m3-f21-e-1",
       "stage": "E",
       "family": "exam-independent",

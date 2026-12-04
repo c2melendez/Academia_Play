@@ -356,6 +356,28 @@
       "feedback": "Una alternativa inclusiva exige unión de regiones."
     },
     {
+      "id": "m4-f24-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "compound_branches",
+      "left": "5x-2<=18",
+      "right": "-3x+7<-2",
+      "connective": "OR",
+      "prompt": "Un dispositivo puede funcionar si la lectura 5x−2 es como máximo 18 o si la lectura −3x+7 es menor que −2. Escribe por separado los conjuntos de cada rama y su unión.",
+      "choices": [
+        "La segunda rama requiere invertir la desigualdad al dividir por un negativo; una alternativa inclusiva une las regiones.",
+        "Las dos condiciones deben cumplirse simultáneamente.",
+        "Dividir por un negativo nunca cambia la desigualdad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,4];(3,inf)",
+        "R"
+      ],
+      "feedback": "La primera rama da x≤4 y la segunda x>3. Las regiones se solapan y su unión es R."
+    },
+    {
       "id": "m4-f24-e-1",
       "stage": "E",
       "family": "exam",

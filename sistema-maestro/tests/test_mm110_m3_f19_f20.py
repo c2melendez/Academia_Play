@@ -8,6 +8,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_polynomial_worker import verify_isolated
 from mm110_m3_f14 import Store,POOLS,ALL_INDEX,assess
 FIXTURES={
+"m3-f20-t-4":["imposible","vacio",0],
 "m3-f19-t-4":["x^2-121|-11;11","vacio",0],
 "m3-f19-c1-5":["x^2+5|vacio","vacio",1],
 "m3-f19-c1-6":["2x^2+2|vacio","vacio",2],
@@ -90,7 +91,7 @@ class RadicalAbsoluteTests(unittest.TestCase):
         for f,n in (("F19",7),("F20",6)):
             counts=Counter(i["subskill"] for i in POOLS[f] if i["subskill"] and not i.get("retired_from_new_attempts"))
             self.assertEqual(len(counts),n)
-            self.assertEqual(set(counts.values()),{2,3})
+            self.assertEqual(set(counts.values()),{2,3} if f=="F19" else {2,3})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,p,q,k)["accepted"])

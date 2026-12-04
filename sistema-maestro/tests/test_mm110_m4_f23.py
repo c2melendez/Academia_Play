@@ -7,6 +7,7 @@ from mm110_m4_f22 import Store,POOLS,ALL_INDEX,assess
 from mm110_polynomial_worker import verify_isolated
 
 FIXTURES={
+"t-4":("-8<=2","R"),
 "a":("3x<12","(-inf,4)"),
 "b":("x<-5","(-inf,-5)"),
 "c1-1":("x<=5/2","(-inf,5/2]"),
@@ -35,7 +36,7 @@ def respond(s,a):
 class F23Tests(unittest.TestCase):
     def test_bank(self):
         self.assertEqual({"m4-f23-"+k for k in FIXTURES},{i["id"] for i in POOLS["F23"]})
-        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F23"] if i["subskill"]).values()),{2,3})
+        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F23"] if i["subskill"]).values()),{2,4})
         for i in POOLS["F23"]:
             ident=i["id"];p,q=FIXTURES[ident.removeprefix("m4-f23-")];k=i["correct_reason"]
             with self.subTest(ident=ident):

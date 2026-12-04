@@ -8,6 +8,8 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_polynomial_worker import verify_isolated
 from mm110_m3_f14 import Store,POOLS,ALL_INDEX,assess
 FIXTURES={
+"m3-f15-t-4":["3x+2;2x-5","-2/3;5/2",0],
+"m3-f16-t-4":["5/2;3","-5/2-sqrt(3);-5/2+sqrt(3)",0],
 "m3-f15-a":["x-4;x+4","-4;4",0],
 "m3-f15-b":["-2;25","-3;7",1],
 "m3-f15-c1-1":["x+7;x-5","-7;5",2],
@@ -47,7 +49,7 @@ class QuadraticTests(unittest.TestCase):
         self.assertEqual(set(FIXTURES),{i["id"] for f in ("F15","F16") for i in POOLS[f]})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))
         for f in ("F15","F16"):
-            self.assertEqual(set(Counter(i["subskill"] for i in POOLS[f] if i["subskill"]).values()),{2,3})
+            self.assertEqual(set(Counter(i["subskill"] for i in POOLS[f] if i["subskill"]).values()),{2,3} if f=="F15" else {2,3})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,p,q,k)["accepted"])

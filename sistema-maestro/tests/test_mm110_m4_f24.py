@@ -7,6 +7,7 @@ from mm110_m4_f22 import Store,POOLS,ALL_INDEX,assess
 from mm110_polynomial_worker import verify_isolated
 
 FIXTURES={
+"t-4":("(-inf,4];(3,inf)","R"),
 "a":("[-2,inf);(-inf,4)","[-2,4)"),
 "b":("(-inf,-1);[3,inf)","(-inf,-1) union [3,inf)"),
 "c1-1":("(-2,inf);(-inf,3]","(-2,3]"),
@@ -37,7 +38,7 @@ def respond(s,a):
 class CompoundTests(unittest.TestCase):
     def test_bank(self):
         self.assertEqual({"m4-f24-"+k for k in FIXTURES},{i["id"] for i in POOLS["F24"]})
-        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F24"] if i["subskill"] and not i.get("retired_from_new_attempts")).values()),{2,3})
+        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F24"] if i["subskill"] and not i.get("retired_from_new_attempts")).values()),{2,4})
         for i in POOLS["F24"]:
             ident=i["id"];p,q=FIXTURES[ident.removeprefix("m4-f24-")];k=i["correct_reason"]
             with self.subTest(ident=ident):

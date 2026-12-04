@@ -223,6 +223,26 @@
       "feedback": "(x+11)^2=0, x=−11."
     },
     {
+      "id": "m3-f15-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Factorizar no mónicas",
+      "expression": "6x^2-11x-10=0",
+      "method": "factor",
+      "prompt": "Un indicador de equilibrio se anula con esta ecuación no mónica. Construye dos factores lineales cuyo producto reproduzca el polinomio original y escribe el conjunto completo de raíces reales.",
+      "expected": [
+        "3x+2;2x-5",
+        "-2/3;5/2"
+      ],
+      "choices": [
+        "El producto debe reconstruir el polinomio original; cada factor igualado a cero aporta una posible raíz.",
+        "Solo se necesita el factor con coeficiente principal positivo mayor.",
+        "La suma de los factores sustituye al producto."
+      ],
+      "correct_reason": 0,
+      "feedback": "6x²−11x−10=(3x+2)(2x−5); las raíces son −2/3 y 5/2."
+    },
+    {
       "id": "m3-f15-e-1",
       "stage": "E",
       "family": "exam-independent",

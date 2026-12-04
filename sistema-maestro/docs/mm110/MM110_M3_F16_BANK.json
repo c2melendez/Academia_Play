@@ -263,6 +263,26 @@
       "feedback": "El polinomio tiene mínimo 9, por lo que no se anula; (x−1)^2=−9 es imposible en R."
     },
     {
+      "id": "m3-f16-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Completar cuadrado no mónico",
+      "expression": "4x^2+20x+13=0",
+      "method": "square",
+      "prompt": "Un modelo cuadrático debe resolverse completando el cuadrado, no mediante aproximaciones. Normaliza a coeficiente principal uno; escribe h;k para (x+h)^2=k y todas las raíces reales exactas.",
+      "expected": [
+        "5/2;3",
+        "-5/2-sqrt(3);-5/2+sqrt(3)"
+      ],
+      "choices": [
+        "Primero se divide toda la ecuación por el coeficiente principal y luego se añade el cuadrado de la mitad del coeficiente lineal.",
+        "Se añade el cuadrado del coeficiente lineal original sin normalizar.",
+        "Al extraer la raíz se conserva solo el signo positivo."
+      ],
+      "correct_reason": 0,
+      "feedback": "x²+5x=−13/4; sumar 25/4 da (x+5/2)²=3, con raíces −5/2±√3."
+    },
+    {
       "id": "m3-f16-e-1",
       "stage": "E",
       "family": "exam-independent",

@@ -305,6 +305,26 @@
       "feedback": "Las fronteras son −2±1/2."
     },
     {
+      "id": "m3-f20-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Distancia negativa imposible",
+      "expression": "abs(9x-23)=-6",
+      "method": "absolute-equation",
+      "prompt": "Un sistema registra la desviación absoluta |9x−23| y exige que sea −6. Determina si el requisito es realizable: escribe imposible si no admite ramas y el conjunto de soluciones reales.",
+      "expected": [
+        "imposible",
+        "vacio"
+      ],
+      "choices": [
+        "El valor absoluto nunca toma valores negativos, independientemente del signo de su argumento.",
+        "Se puede cambiar el signo del umbral y resolver sin alterar la condición.",
+        "Un argumento negativo produce un valor absoluto negativo."
+      ],
+      "correct_reason": 0,
+      "feedback": "|9x−23|≥0 para todo x; no puede igualar −6. No existen soluciones reales."
+    },
+    {
       "id": "m3-f20-c1-5",
       "stage": "C1",
       "family": "two-branches",

@@ -303,6 +303,26 @@
       "feedback": "Superar un umbral estricto excluye el valor de frontera."
     },
     {
+      "id": "m4-f23-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "affine_inequality",
+      "expression": "13x-8<=13x+2",
+      "prompt": "Dos lecturas de un instrumento dependen del mismo ajuste x. La primera debe ser menor o igual que la segunda. Resta 13x a ambos miembros, escribe el paso y determina el conjunto real permitido.",
+      "choices": [
+        "Restar la misma expresión conserva el orden; si desaparece la variable, se evalúa la comparación constante.",
+        "Cancelar los términos variables obliga a resolver x=0.",
+        "Una comparación sin variable siempre es falsa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-8<=2",
+        "R"
+      ],
+      "feedback": "Al restar 13x queda −8≤2, verdadera; todo ajuste real cumple la condición."
+    },
+    {
       "id": "m4-f23-e-1",
       "stage": "E",
       "family": "exam",

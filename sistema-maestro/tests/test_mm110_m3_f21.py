@@ -7,6 +7,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_polynomial_worker import verify_isolated
 from mm110_m3_f14 import Store,POOLS,ALL_INDEX,assess
 FIXTURES={
+"m3-f21-t-4":["19+8x=46|unidades|entero>=0","vacio",0],
 "m3-f21-a":["18+6x=60|unidades|entero>=0","7",0],
 "m3-f21-b":["x*(x+3)=40|m|real>0","5",1],
 "m3-f21-c1-1":["24+7x=87|unidades|entero>=0","9",2],
