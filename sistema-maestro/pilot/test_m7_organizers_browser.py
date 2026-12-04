@@ -306,12 +306,17 @@ class M7Browser(unittest.TestCase):
                                 ("0","0,-1,1,-1/2,2/4,-1/4,1/4","0,1/2,-1/2","all"),
                                 ("1","-1,1,-1/3,1/3,-1/9,1/9","1/3","repeat"),
                                 ("2","-1,1,-7,7,-1/3,1/3,-7/3,7/3","vacío","irrational"),
-                                ("3","-1,1,-5,5,-1/2,1/2,-5/2,5/2","vacío","none")):
+                                ("3","-1,1,-5,5,-1/2,1/2,-5/2,5/2","vacío","none"),
+                                ("4","-1,1,-3,3,-5,5,-15,15,-1/2,1/2,-3/2,3/2,-5/2,5/2,-15/2,15/2","3/2","mixed")):
                                 page.locator("#candidate-case").select_option(case)
                                 page.locator("#candidate-list").fill("1")
                                 page.locator("#candidate-list-check").click()
                                 expect(page.locator("#candidate-list-status")).to_contain_text("Revisa")
                                 expect(page.locator("#candidate-root-panel")).to_be_hidden()
+                                if case=="4":
+                                    page.locator("#candidate-list").fill(candidates.rsplit(",",1)[0])
+                                    page.locator("#candidate-list-check").click()
+                                    expect(page.locator("#candidate-root-panel")).to_be_hidden()
                                 page.locator("#candidate-list").fill(candidates)
                                 page.locator("#candidate-list-check").click()
                                 expect(page.locator("#candidate-root-panel")).to_be_visible()
@@ -321,6 +326,16 @@ class M7Browser(unittest.TestCase):
                                 page.locator("#candidate-roots").fill(roots)
                                 page.locator("#candidate-roots-check").click()
                                 expect(page.locator("#candidate-proof-panel")).to_be_visible()
+                                if case=="4":
+                                    expect(page.locator("#candidate-quotient-panel")).to_be_visible()
+                                    page.locator("#candidate-proof").select_option(proof)
+                                    for wrong in ("plus","scaled","linear"):
+                                        page.locator("#candidate-quotient").select_option(wrong)
+                                        page.locator("#candidate-proof-check").click()
+                                        expect(page.locator("#candidate-proof-status")).to_contain_text("Revisa")
+                                    page.locator("#candidate-quotient").select_option("minus")
+                                else:
+                                    expect(page.locator("#candidate-quotient-panel")).to_be_hidden()
                                 page.locator("#candidate-proof").select_option("none" if proof!="none" else "irrational")
                                 page.locator("#candidate-proof-check").click()
                                 expect(page.locator("#candidate-proof-status")).to_contain_text("Revisa")
@@ -329,8 +344,13 @@ class M7Browser(unittest.TestCase):
                                 expect(page.locator("#candidate-proof-status")).to_contain_text("Correcto")
                                 page.locator("#candidate-list").fill("")
                                 expect(page.locator("#candidate-proof-panel")).to_be_hidden()
+                                if case=="3":
+                                    expect(page.locator("#progress")).to_have_attribute("value","0")
+                                    print("MM110_F46_COMPLETE_SEARCH 4 constructed candidate sets, 12 negative checks, no credit",flush=True)
                             expect(page.locator("#progress")).to_have_attribute("value","0")
-                            print("MM110_F46_COMPLETE_SEARCH 4 constructed candidate sets, 12 negative checks, no credit",flush=True)
+                            expect(page.locator("#candidate-quotient-panel")).to_be_hidden()
+                            expect(page.locator("#candidate-quotient")).to_have_value("")
+                            print("MM110_F46_MIXED_ROOTS 1 exact factorization, 7 negative checks, no credit",flush=True)
                         elif n==47:
                             page.locator("#k").select_option("-1")
                         elif n==48:

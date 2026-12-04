@@ -1951,10 +1951,18 @@ class RecentFormativeExposureAudit(unittest.TestCase):
             return tuple(sorted((k,v/p[max(p)]) for k,v in p.items()))
         # Exact visible polynomial text and independently transcribed formulas.
         cases46=[("4x³−x","4*x^3-x"),("9x²−6x+1","9*x^2-6*x+1"),
-                 ("3x²−7","3*x^2-7"),("2x²+5","2*x^2+5")]
-        self.assertEqual(4,h7.count('text:"P(x)='))
+                 ("3x²−7","3*x^2-7"),("2x²+5","2*x^2+5"),
+                 ("2x³−3x²−10x+15","2*x^3-3*x^2-10*x+15")]
+        self.assertEqual(5,h7.count('text:"P(x)='))
         for visible,_ in cases46:self.assertIn('text:"P(x)='+visible,h7)
         exposed46={monic(s) for _,s in cases46}
+        self.assertEqual(5,len(exposed46))
+        self.assertEqual(poly("2*x^3-3*x^2-10*x+15"),poly("(2*x-3)*(x^2-5)"))
+        self.assertNotEqual(poly("2*x^3-3*x^2-10*x+15"),poly("(2*x-3)*(x^2+5)"))
+        # Enumerate candidates independently using divisors and exact Horner.
+        candidates={Q(sign*p,q) for p in (1,3,5,15) for q in (1,2) for sign in (-1,1)}
+        self.assertEqual(16,len(candidates))
+        self.assertEqual({Q(3,2)},{x for x in candidates if ((2*x-3)*x-10)*x+15==0})
         self.assertEqual(monic("8*x^3-2*x"),monic("4*x^3-x"))
         self.assertNotEqual(monic("4*x^3-x"),monic("4*x^3+x"))
         counts=Counter();other=[];collisions=[]
@@ -1993,7 +2001,11 @@ class RecentFormativeExposureAudit(unittest.TestCase):
         self.assertEqual({"m6-f43-"+s for s in ("c1-1","c1-2","c2-1","c2-2","c2-3","c2-4",
                          "c2-5","c2-6","c2-graph-1","c2-graph-2")},set(practice43))
         self.assertFalse([i for i,k in practice43.items() if k in exposed43])
+        practice46={i["id"]:monic(i["stimulus"].split("|")[0]) for i in M7["F46"]
+                    if not i.get("retired_from_new_attempts") and i["stage"] in ("C1","C2")}
+        self.assertEqual({"m7-f46-"+s for s in ("c1-1","c1-2","c2-1","c2-2","c2-3","c2-4")},set(practice46))
+        self.assertFalse([i for i,k in practice46.items() if k in exposed46])
         self.assertEqual(["m4-f28-e-2"],other)
         self.assertFalse(collisions,collisions)
         print("STEM_UNI_P13_EXPOSURE "+json.dumps({"formative_cases":len(exposed28)+len(exposed43)+len(exposed46),"compared":counts,
-            "outside_affine_scope":other,"collisions":collisions,"f43_practice_compared":len(practice43),"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
+            "outside_affine_scope":other,"collisions":collisions,"f43_practice_compared":len(practice43),"f46_practice_compared":len(practice46),"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
