@@ -237,6 +237,24 @@
       "feedback": "La alternativa inclusiva exige unión, no rellenar la separación."
     },
     {
+      "id": "m4-f22-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "union",
+      "left": "(-inf,-7/3)",
+      "right": "(-7/3,inf)",
+      "prompt": "Un controlador acepta cualquiera de las dos franjas de ajuste real indicadas. Escribe la unión exacta y comprueba si el extremo común pertenece al conjunto.",
+      "choices": [
+        "La unión contiene los puntos admitidos por al menos una franja; un extremo omitido por ambas no se recupera.",
+        "Dos intervalos con un extremo común siempre forman todo R.",
+        "Una alternativa exige intersectar las franjas."
+      ],
+      "correct_reason": 0,
+      "expected": "(-inf,-7/3) union (-7/3,inf)",
+      "feedback": "Las dos franjas excluyen −7/3. Su unión es todo R excepto ese valor, no R."
+    },
+    {
       "id": "m4-f22-e-1",
       "stage": "E",
       "family": "exam",

@@ -324,6 +324,26 @@
       "feedback": "La igualdad no activa la alarma."
     },
     {
+      "id": "m4-f27-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "absolute_inequality",
+      "expression": "abs(-6x+17)>0",
+      "prompt": "Un detector activa una alarma cuando la desviación absoluta de la lectura −6x+17 es estrictamente mayor que cero. Escribe en orden los conjuntos de las ramas p>0 y −p>0, y su unión.",
+      "choices": [
+        "La alarma excluye únicamente los ajustes que anulan la lectura; las ramas estrictas se unen.",
+        "Una tolerancia cero hace que toda desviación sea aceptable, incluida cero.",
+        "La condición requiere satisfacer simultáneamente ambas ramas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,17/6);(17/6,inf)",
+        "(-inf,17/6) union (17/6,inf)"
+      ],
+      "feedback": "−6x+17>0 da x<17/6; 6x−17>0 da x>17/6. Solo el punto de desviación cero no activa la alarma."
+    },
+    {
       "id": "m4-f27-e-1",
       "stage": "E",
       "family": "exam",

@@ -7,6 +7,7 @@ from mm110_polynomial_worker import verify_isolated
 
 ANSWERS=dict(zip(("a","b","c1-1","c1-2","c1-3","c1-4","c2-1","c2-2","c2-3","c2-4","t-1","t-2","e-1","e-2","e-3"),("[3,3]","(-inf,2) union (2,inf)","[-3,4)","(1/2,7/3]","[1,1]","vacio","[-4,7]","(-inf,-1) union (-1,6]","(-inf,-2] union (6,inf)","(-inf,5) union (5,inf)","(4,12]","[-8,-3] union (2,9)","vacio","(3/2,inf)","[1,4) union (4,10]")))
 ANSWERS["t-3"] = "[5/2,5/2]"
+ANSWERS["t-4"] = "(-inf,-7/3) union (-7/3,inf)"
 def answer(a):
     i=INDEX[a["id"]]
     return ANSWERS[a["id"].removeprefix("m4-f22-")],a["choices"].index(i["choices"][i["correct_reason"]])
@@ -24,6 +25,27 @@ class F22Tests(unittest.TestCase):
         self.assertEqual(verify_isolated("interval_set","intersection","[0,1]","[1,2]","[1,1]").status,"VERIFIED")
         self.assertEqual(verify_isolated("interval_set","union","(-inf,1)","(1,inf)","R").status,"REJECTED")
         self.assertNotEqual(verify_isolated("interval_set","union","[0,1]","[1,2]",42).status,"VERIFIED")
+    def test_p158_union_hole_recovery(self):
+        self.assertEqual("VERIFIED",verify_isolated("interval_set","union","(-inf,-7/3)","(-7/3,inf)","(-inf,-7/3) union (-7/3,inf)").status)
+        self.assertEqual("REJECTED",verify_isolated("interval_set","union","(-inf,-7/3)","(-7/3,inf)","R").status)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"union.sqlite";s=Store(path)
+            for _ in range(4):
+                item=s.start("u");q,k=answer(item)
+                self.assertTrue(s.submit("u",item["attempt_id"],q,k)["accepted"])
+            for suffix in ("3","1","2"):
+                item=s.start("u");self.assertEqual("m4-f22-t-"+suffix,item["id"])
+                q,k=answer(item)
+                wrong=item["choices"].index(INDEX[item["id"]]["choices"][1])
+                self.assertFalse(s.submit("u",item["attempt_id"],q,wrong)["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path);item=s.start("u");self.assertEqual("m4-f22-t-4",item["id"])
+            self.assertNotIn("expected",item)
+            q,k=answer(item)
+            self.assertTrue(s.submit("u",item["attempt_id"],q,k)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("COMPLETE",s.progress("u")["status"])
+            print("MM110_P158_UNION_HOLE F22",flush=True)
     def test_route_and_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/"db.sqlite"

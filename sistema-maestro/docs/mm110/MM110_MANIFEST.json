@@ -7395,6 +7395,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m3-f14-e-3"
+        },
+        {
+          "variant_id": "m3-f14-t-4-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f14-t-4"
         }
       ],
       "mode_item_ids": {
@@ -7409,7 +7416,8 @@
           "m3-f14-c2-4",
           "m3-f14-t-3",
           "m3-f14-t-1",
-          "m3-f14-t-2"
+          "m3-f14-t-2",
+          "m3-f14-t-4"
         ],
         "practice_tutor": [
           "m3-f14-a",
@@ -8210,6 +8218,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m3-f18-c1-6"
+        },
+        {
+          "variant_id": "m3-f18-t-4-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f18-t-4"
         }
       ],
       "mode_item_ids": {
@@ -8228,7 +8243,8 @@
           "m3-f18-t-1",
           "m3-f18-t-2",
           "m3-f18-c1-5",
-          "m3-f18-c1-6"
+          "m3-f18-c1-6",
+          "m3-f18-t-4"
         ],
         "practice_tutor": [
           "m3-f18-a",
@@ -9069,6 +9085,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m4-f22-e-3"
+        },
+        {
+          "variant_id": "m4-f22-t-4-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f22-t-4"
         }
       ],
       "mode_item_ids": {
@@ -9085,7 +9108,8 @@
           "m4-f22-c2-4",
           "m4-f22-t-3",
           "m4-f22-t-1",
-          "m4-f22-t-2"
+          "m4-f22-t-2",
+          "m4-f22-t-4"
         ],
         "practice_tutor": [
           "m4-f22-a",
@@ -10106,6 +10130,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m4-f27-c1-5"
+        },
+        {
+          "variant_id": "m4-f27-t-4-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f27-t-4"
         }
       ],
       "mode_item_ids": {
@@ -10125,7 +10156,8 @@
           "m4-f27-t-3",
           "m4-f27-t-1",
           "m4-f27-t-2",
-          "m4-f27-c1-5"
+          "m4-f27-c1-5",
+          "m4-f27-t-4"
         ],
         "practice_tutor": [
           "m4-f27-a",

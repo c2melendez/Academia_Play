@@ -263,6 +263,26 @@
       "feedback": "(u−3)^2=0; x=±√3."
     },
     {
+      "id": "m3-f18-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Filtrar u negativo",
+      "expression": "x^4+19x^2+84=0",
+      "method": "substitution",
+      "prompt": "Un modelo simétrico se anula si se cumple la ecuación indicada. Sustituye u=x², escribe el polinomio en u usando x como variable de entrada y determina el conjunto de raíces reales originales.",
+      "expected": [
+        "x^2+19x+84",
+        "vacio"
+      ],
+      "choices": [
+        "Después de resolver en u, solo los candidatos no negativos pueden ser cuadrados reales.",
+        "Todo valor real de u genera dos valores reales de x.",
+        "Si no hay raíces positivas de u, x=0 siempre es solución."
+      ],
+      "correct_reason": 0,
+      "feedback": "u²+19u+84=(u+7)(u+12). Ambos candidatos son negativos; ninguno puede ser x² real. El conjunto solución es vacío."
+    },
+    {
       "id": "m3-f18-c1-5",
       "stage": "C1",
       "family": "factor-complete",

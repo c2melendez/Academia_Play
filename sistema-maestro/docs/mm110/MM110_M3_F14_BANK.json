@@ -212,6 +212,25 @@
       "feedback": "Los dos planes tienen el mismo costo en x=5."
     },
     {
+      "id": "m3-f14-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Transferencia de equivalencia",
+      "expression": "17(x-3)=17x-51",
+      "prompt": "Dos formas de calcular el mismo ajuste se comparan mediante esta ecuación. Desarrolla el primer miembro, resta el segundo miembro completo a ambos lados y escribe la igualdad resultante y el conjunto solución real.",
+      "expected": [
+        "0=0",
+        "R"
+      ],
+      "choices": [
+        "La resta del mismo polinomio a ambos miembros conserva la equivalencia.",
+        "La igualdad de coeficientes obliga a elegir x=0.",
+        "Una igualdad que pierde la variable siempre es falsa."
+      ],
+      "correct_reason": 0,
+      "feedback": "17(x−3)=17x−51. Al restar 17x−51 de ambos miembros queda 0=0; todo número real satisface la identidad."
+    },
+    {
       "id": "m3-f14-e-1",
       "stage": "E",
       "family": "exam-independent",

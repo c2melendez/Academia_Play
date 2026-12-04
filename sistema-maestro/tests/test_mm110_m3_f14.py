@@ -7,6 +7,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_polynomial_worker import verify_isolated
 from mm110_m3_f14 import Store,INDEX,assess
 FIXTURES={
+"m3-f14-t-4":["0=0","R",0],
 "m3-f14-a":["x=5","5",0],
 "m3-f14-b":["2x=8","4",1],
 "m3-f14-c1-1":["2x-8=6","7",2],
@@ -30,7 +31,7 @@ class F14Tests(unittest.TestCase):
     def test_exact_and_adversarial(self):
         self.assertEqual(set(FIXTURES),set(INDEX))
         from collections import Counter
-        self.assertEqual(set(Counter(i["subskill"] for i in INDEX.values() if i["subskill"]).values()),{2,3})
+        self.assertEqual(set(Counter(i["subskill"] for i in INDEX.values() if i["subskill"]).values()),{2,4})
         self.assertEqual(len({i["expression"] for i in INDEX.values()}),len(INDEX))
         for ident,(step,solution,key) in FIXTURES.items():
             with self.subTest(ident=ident):
@@ -50,6 +51,24 @@ class F14Tests(unittest.TestCase):
             with self.subTest(original=original,step=step):
                 v=verify_isolated("linear_step",original,step,ans,reason_step)
                 self.assertEqual((v.status,v.reason),(status,reason))
+    def test_p158_identity_recovery(self):
+        self.assertEqual("VERIFIED",verify_isolated("linear_step","17(x-3)=17x-51","0=0","R","0=0").status)
+        self.assertEqual("REJECTED",verify_isolated("linear_step","17(x-3)=17x-51","0=0","0","0=0").status)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"identity.sqlite";s=Store(path)
+            for _ in range(4):self.assertTrue(submit(s,"u",s.start("u"))["accepted"])
+            for suffix in ("3","1","2"):
+                item=s.start("u");self.assertEqual("m3-f14-t-"+suffix,item["id"])
+                bad=submit(s,"u",item,True)
+                self.assertFalse(bad["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path);item=s.start("u")
+            self.assertEqual("m3-f14-t-4",item["id"])
+            self.assertNotIn("expected",item)
+            self.assertTrue(submit(s,"u",item)["eligible_evidence"])
+            self.assertEqual("COMPLETE",s.progress("u")["status"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            print("MM110_P158_IDENTITY F14",flush=True)
     def test_route_coverage_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"s.sqlite";s=Store(path)

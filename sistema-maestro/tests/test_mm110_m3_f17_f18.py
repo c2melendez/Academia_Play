@@ -8,6 +8,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_polynomial_worker import verify_isolated
 from mm110_m3_f14 import Store,POOLS,ALL_INDEX,assess
 FIXTURES={
+"m3-f18-t-4":["x^2+19x+84","vacio",0],
 "m3-f17-t-4":["13|(x-13)^2|26x-338","vacio",0],
 "m3-f17-c1-5":["-2|x+2|-x+3","3",1],
 "m3-f17-c1-6":["3|(x-3)^2|-x^2+8x-14","4-sqrt(2);4+sqrt(2)",2],
@@ -82,13 +83,35 @@ class RationalHigherTests(unittest.TestCase):
             self.assertEqual("COMPLETE",s.progress("u")["status"])
             self.assertEqual("A",s.progress("other")["stage"])
             print("MM110_P153_DIVERSE_RECOVERY "+"F17",flush=True)
+    def test_p158_negative_substitution_recovery(self):
+        for proof,sol,want in [
+            ("x^2+19x+84","vacio","VERIFIED"),
+            ("x^2+19x+84","0","REJECTED"),
+            ("x^2+19x+84","-sqrt(7);sqrt(7)","REJECTED"),
+        ]:
+            self.assertEqual(want,verify_isolated("higher_equation","x^4+19x^2+84=0","substitution",proof,sol).status)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"negative.sqlite";s=Store(path,"F18")
+            for _ in range(4):self.assertTrue(respond(s,"u",s.start("u"))["accepted"])
+            for suffix in ("3","1","2"):
+                item=s.start("u");self.assertEqual("m3-f18-t-"+suffix,item["id"])
+                p,q,k=FIXTURES[item["id"]]
+                bad=s.submit("u",item["attempt_id"],p,q,item["choices"].index(ALL_INDEX[item["id"]]["choices"][(k+1)%3]))
+                self.assertFalse(bad["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path,"F18");item=s.start("u")
+            self.assertEqual("m3-f18-t-4",item["id"]);self.assertNotIn("expected",item)
+            self.assertTrue(respond(s,"u",item)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("COMPLETE",s.progress("u")["status"])
+            print("MM110_P158_SUBSTITUTION F18",flush=True)
     def test_all_variants(self):
         self.assertEqual(set(FIXTURES),{i["id"] for f in ("F17","F18") for i in POOLS[f]})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))
         for f,n in (("F17",7),("F18",6)):
             counts=Counter(i["subskill"] for i in POOLS[f] if i["subskill"])
             self.assertEqual(len(counts),n)
-            self.assertEqual(set(counts.values()),{2,3})
+            self.assertEqual(set(counts.values()),{2,3} if f=="F17" else {2,4})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,p,q,k)["accepted"])
