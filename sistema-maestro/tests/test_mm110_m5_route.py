@@ -90,3 +90,19 @@ class M5Route(unittest.TestCase):
             for ident in ("m5-f34-t-1","m5-f34-t-2"):
                 i=ALL_INDEX[ident];p,z=i["expected"]
                 self.assertTrue(s.grade(ident,z,i["correct_reason"],p)["accepted"])
+
+    def test_f32_contextual_transfer_and_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"context.sqlite";s=Store(path,"F32")
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            a=s.start("u");self.assertEqual("m5-f32-t-3",a["id"])
+            self.assertIn("10 minutos",a["expression"])
+            self.assertNotIn("-13/7",a["expression"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            p,z,k=values(a)
+            r=s.submit("u",a["attempt_id"],"13/7",k,p)
+            self.assertFalse(r["eligible_evidence"]);self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path,"F32");a=s.start("u");self.assertEqual("m5-f32-t-1",a["id"])
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])

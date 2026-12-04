@@ -1333,6 +1333,27 @@
       "feedback": "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta."
     },
     {
+      "id": "m5-f32-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "slope",
+      "stimulus": "10,5|3,18",
+      "expression": "En una prueba de enfriamiento, se anotó primero la medición de 5 °C a los 10 minutos y después se recuperó del registro una medición de 18 °C a los 3 minutos. Representa el tiempo en el eje horizontal y la temperatura en el vertical.",
+      "prompt": "Toma A como la primera medición anotada y B como la segunda. Escribe Δx,Δy (B−A), separados por coma; registra la pendiente exacta de la recta secante, en °C/min, como fracción reducida.",
+      "choices": [
+        "El cambio de temperatura se divide entre el cambio de tiempo en el mismo orden; una tasa negativa indica descenso al aumentar el tiempo.",
+        "La pendiente es positiva porque la segunda medición anotada tiene mayor temperatura.",
+        "Se divide el cambio de tiempo entre el cambio de temperatura."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-7,13",
+        "-13/7"
+      ],
+      "feedback": "A=(10,5), B=(3,18). Δx=3−10=−7 min, Δy=18−5=13 °C. La pendiente es −13/7 °C/min. Al invertir ambos cambios se conserva el cociente; el signo negativo indica descenso entre las mediciones al aumentar el tiempo."
+    },
+    {
       "id": "m5-f32-t-1",
       "stage": "T",
       "family": "transfer",

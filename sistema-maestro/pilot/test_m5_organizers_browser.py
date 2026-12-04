@@ -259,3 +259,37 @@ class M5Organizers(unittest.TestCase):
                         print("MM110_FOCUS_RETURN F"+str(n),flush=True);expect(page.locator("#tutor-a")).to_be_visible()
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
+
+    def test_f32_contextual_transfer_mobile(self):
+        from test_mm110_m5_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M5","mm110-local-course-access-r1"))
+                    predecessor=server.course.m5_stores["F31"]
+                    for _ in range(5):self.assertTrue(answer(predecessor,u,predecessor.start(u))["accepted"])
+                    store=server.course.m5_stores["F32"]
+                    for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    page.goto(base+"/m5-f32");page.locator("#start").click()
+                    expect(page.locator("#stage")).to_have_text("route · T")
+                    expect(page.locator("#expression")).to_contain_text("10 minutos")
+                    expect(page.locator("#lab")).to_be_hidden()
+                    expect(page.locator("#learner-graph")).to_be_hidden()
+                    a=page.evaluate("async()=>await(await fetch('/api/f32/active')).json()")
+                    self.assertEqual("m5-f32-t-3",a["id"]);self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                    page.locator("#step").fill("-7,13");page.locator("#solution").fill("-13/7")
+                    page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    expect(page.locator("#feedback")).to_be_focused()
+                    self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                    print("MM110_F32_CONTEXTUAL_TRANSFER",flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)

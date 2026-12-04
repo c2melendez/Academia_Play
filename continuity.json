@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "cf0c3790e6dfd0f4ca454eba1ef2b1e6a9a6a9e3",
+  "repo_head_sha": "a17fcd44e7c8c95dbac232ebdfadea45afb5e312",
   "last_observed_at": "2026-12-03T05:09:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -137,7 +137,8 @@
     "P14.3 candidate: M0–M4 shared pilot templates restore focus after evaluation and errors, resumed recorded exam feedback, M3/M4 return to options; M1 formative and reserved feedback, M2 stage transitions retained. Representative browser tests extended for F01–F08/F14/F22 and missing F33 assertion. Remaining F09–F13/F15–F21/F23–F28 exact markers still needed. No scoring or persistence change. Exact CI and marker reconciliation required; manual assistive review remains open.",
     "P14.3 follow-up candidate: add per-family focus observation assertions to existing browser suites for F09–F13/F15–F21/F23–F28. Combined with first P14.3 commit and P14.2 tests, all 67 family identifiers targeted for observation on exact new checkout; no inferred PASS or manual certification.",
     "P14.4 candidate: cumulative M2–M9 focus on completion heading rather than disabled button, error and return to availability focus, answer field instruction associations. Native browser regressions M2–M5 updated for keyboard finalization, reload, deferred correction, review and return. M6–M9 specific cumulative observation pending; M0/M1 exam review pending. No score or persistence change. Manual accessibility remains open.",
-    "P14.4 follow-up candidate: M7–M9 cumulative tests now exercise completion focus before/after reload, Tab+Enter, review focus and availability return. New M6 cumulative real Chromium test uses local prerequisite fixture and all eight family routes, checks no early keys, graph availability, exact scored result, reload, accessibility scan and focus sequence. All eight M2–M9 cumulative surfaces now have candidate explicit checks. M0/M1 existing exam focus inspected, detailed keyboard regression still open. No acceptance promotion."
+    "P14.4 follow-up candidate: M7–M9 cumulative tests now exercise completion focus before/after reload, Tab+Enter, review focus and availability return. New M6 cumulative real Chromium test uses local prerequisite fixture and all eight family routes, checks no early keys, graph availability, exact scored result, reload, accessibility scan and focus sequence. All eight M2–M9 cumulative surfaces now have candidate explicit checks. M0/M1 existing exam focus inspected, detailed keyboard regression still open. No acceptance promotion.",
+    "P14.5 candidate: exact transfer inventory at a17fcd44 has 67/67 candidate families and 52 families with two autonomous candidates. F32 original contextual measurement transfer t-3 now first, exact signed changes (-7,13), rate -13/7, existing two algebraic transfers retained; independent negative fixtures, native recovery and real browser test, macro and displacement exposure screen extended. M0/M1 exam focus checks added to existing browser paths. No new acceptance or official scope expansion. Exact CI pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -377,11 +378,12 @@
     "Exact P13.7 14dbb7a push 47221978113/47221977768/47221977751 all SUCCESS; job 144666312778 906 contracts, F43 contextual independent and route tests OK, exposure 12 formative/15 T/E compared/one outside affine scope/no collisions; job 144666313313 238 Chromium OK; PG provider SUCCESS. Exact P14.0 dfe3e5d push 47222899022/47222899109/47222899210 all SUCCESS; jobs 144669532180 908 contracts incl both reviewer tests and STEM_UNI_REVIEW_NAVIGATION checkout matching SHA (67/1279/274/137/255/147), 144669533155 238 Chromium,144669532965 5 PG. No acceptance promotion.",
     "P14.1 exact 8a42f7d contract job 144677158127 911 OK incl F34 independent and route recovery, source authority test, reviewer navigation 1280 variants; browser 144677158333 238 OK; PG 144677158177 5 OK. Observations job 144682246205 pending at initial check; not claiming entire contract workflow completion.",
     "P14.2 exact f56f911 push 47227028209/47227028189/47227028570 all SUCCESS: contracts 144683924549 911 OK, browser 144683925316 238 OK, PG 144683925224 5 OK; 38 distinct focus return markers F29-F67 except F33 (special branch lacked assertion).",
-    "P14.3 exact 4583a04 push 47229465949/47229466114/47229465898 all SUCCESS; contracts 144692407476 911 OK, Chromium 144692406595 238 OK, PG 144692406095 5 OK; distinct focus markers F01–F67 all present. Intermediate 0259841 browser cancelled, superseded by exact later checkout."
+    "P14.3 exact 4583a04 push 47229465949/47229466114/47229465898 all SUCCESS; contracts 144692407476 911 OK, Chromium 144692406595 238 OK, PG 144692406095 5 OK; distinct focus markers F01–F67 all present. Intermediate 0259841 browser cancelled, superseded by exact later checkout.",
+    "P14.4 exact a17fcd44 push 47231744521/47231744545/47231744625 all SUCCESS; contracts 144700325810 911 OK, browser 144700326564 239 OK, PG 144700326077 5 OK; M2–M9 eight MM110_EXAM_FOCUS markers."
   ],
-  "next_action": "Verify latest P14.4 exact CI, reconcile eight MM110_EXAM_FOCUS M2–M9 markers, repair failures; review M0/M1 complete exam transitions and continue transfer sufficiency. Preserve no early answers, manual/academic/empirical review and no deployment.",
+  "next_action": "Verify P14.5 exact CI including all 10 cumulative/complete exam focus markers and F32 contextual transfer, repair regressions; continue pedagogical diversity for remaining two-candidate families using approved scope and independent source/exposure checks. No acceptance promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "4583a0478d5a55457b2a661ac3b1614704710b5d"
+  "qa_ci_verified_sha": "a17fcd44e7c8c95dbac232ebdfadea45afb5e312"
 }

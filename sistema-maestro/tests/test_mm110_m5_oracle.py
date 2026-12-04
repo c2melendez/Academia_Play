@@ -542,6 +542,8 @@ FIXTURES.update({
 })
 # Independently solved: 4x-5=-3x+6 -> x=11/7; y=9/7.
 FIXTURES["m5-f34-t-3"]=["-7","11/7,9/7"]
+# Independent signed measurement difference: 3-10=-7, 18-5=13.
+FIXTURES["m5-f32-t-3"]=["-7,13","-13/7"]
 def values(a):
     p,q=FIXTURES[a["id"]];i=ALL_INDEX[a["id"]]
     return p,q,a["choices"].index(i["choices"][i["correct_reason"]])
@@ -602,3 +604,11 @@ class CartesianOracle(unittest.TestCase):
         ]:
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify_isolated("cartesian","intersection","4,-1,5|-3,-1,-6",p,z).status)
+
+    def test_f32_reverse_recorded_measurements(self):
+        from fractions import Fraction as Q
+        dx,dy=3-10,18-5
+        self.assertEqual(Q(dy,dx),Q(-13,7))
+        for p,z,want in [("-7,13","-13/7","VERIFIED"),("-7,13","-26/14","VERIFIED"),("-7,13","13/7","REJECTED"),("-7,13","-7/13","REJECTED"),("7,13","-13/7","REJECTED"),("7,-13","-13/7","REJECTED")]:
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify_isolated("cartesian","slope","10,5|3,18",p,z).status)
