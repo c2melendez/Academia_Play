@@ -250,14 +250,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1281,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1196,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(1286,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1201,sum(x.get("active",0) for x in rows.values()))
         self.assertEqual(85,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1196,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1201,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(201,rows["M1"]["registered"])
         self.assertEqual(199,rows["M1"]["normalized"])
-        self.assertEqual(1196,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1201,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -718,7 +718,7 @@ class ExactStimulusAudit(unittest.TestCase):
                 if k in exposed:
                     (historical if retired else active).append((i["id"],sorted(exposed[k])))
         expected=["m5-f30-c1-1","m5-f30-c1-2","m5-f30-c1-3","m5-f30-c1-4","m5-f30-e-1","m5-f32-c1-3","m5-f32-c1-4","m5-f32-c2-4","m5-f32-e-1"]
-        self.assertEqual({"F30":15,"F32":16},dict(compared))
+        self.assertEqual({"F30":16,"F32":16},dict(compared))
         self.assertFalse(active,active)
         self.assertEqual(set(expected),{i for i,_ in historical},historical)
         with TemporaryDirectory() as tmp:
@@ -845,7 +845,7 @@ class ExactStimulusAudit(unittest.TestCase):
                     sources.update(exposed.get((f,op,k),()))
                     if f=="F33" and i["stage"]=="E":sources.update(practice_lines.get(k,()))
                 if sources:(historical if retired else active).append((i["id"],sorted(sources)))
-        self.assertEqual({"F29":15,"F31":15,"F33":15,"F34":16,"F35":15},dict(compared))
+        self.assertEqual({"F29":16,"F31":16,"F33":16,"F34":16,"F35":16},dict(compared))
         self.assertFalse(active,active)
         self.assertFalse(uncovered,uncovered)
         self.assertEqual(set(["m5-f33-t-1","m5-f33-c2-edge-2","m5-f33-e-3","m5-f34-c1-1"]),{i for i,_ in historical},historical)
@@ -1709,8 +1709,8 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(219,r["registered_transfer"])
-        self.assertEqual(197,r["active_transfer"])
+        self.assertEqual(224,r["registered_transfer"])
+        self.assertEqual(202,r["active_transfer"])
         self.assertEqual(22,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(36,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])

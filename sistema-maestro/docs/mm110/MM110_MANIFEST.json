@@ -10140,7 +10140,7 @@
       ],
       "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
-      "transfer_variant_id": "m5-f29-t-1-variant",
+      "transfer_variant_id": "m5-f29-t-3-variant",
       "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
       "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -10217,6 +10217,13 @@
           "item_id": "m5-f29-c2-4"
         },
         {
+          "variant_id": "m5-f29-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m5-f29-t-3"
+        },
+        {
           "variant_id": "m5-f29-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -10278,6 +10285,7 @@
           "m5-f29-c2-2",
           "m5-f29-c2-3",
           "m5-f29-c2-4",
+          "m5-f29-t-3",
           "m5-f29-t-1",
           "m5-f29-t-2",
           "m5-f29-c2-edge-1",
@@ -10336,7 +10344,7 @@
       ],
       "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
-      "transfer_variant_id": "m5-f30-t-1-variant",
+      "transfer_variant_id": "m5-f30-t-3-variant",
       "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
       "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -10411,6 +10419,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f30-c2-4"
+        },
+        {
+          "variant_id": "m5-f30-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m5-f30-t-3"
         },
         {
           "variant_id": "m5-f30-t-1-variant",
@@ -10509,6 +10524,7 @@
           "m5-f30-c2-2",
           "m5-f30-c2-3",
           "m5-f30-c2-4",
+          "m5-f30-t-3",
           "m5-f30-t-1",
           "m5-f30-t-2",
           "m5-f30-c2-edge-1",
@@ -10569,7 +10585,7 @@
       ],
       "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
-      "transfer_variant_id": "m5-f31-t-1-variant",
+      "transfer_variant_id": "m5-f31-t-3-variant",
       "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
       "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -10646,6 +10662,13 @@
           "item_id": "m5-f31-c2-4"
         },
         {
+          "variant_id": "m5-f31-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m5-f31-t-3"
+        },
+        {
           "variant_id": "m5-f31-t-1-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -10707,6 +10730,7 @@
           "m5-f31-c2-2",
           "m5-f31-c2-3",
           "m5-f31-c2-4",
+          "m5-f31-t-3",
           "m5-f31-t-1",
           "m5-f31-t-2",
           "m5-f31-c2-edge-1",
@@ -11005,7 +11029,7 @@
       ],
       "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
-      "transfer_variant_id": "m5-f33-t-1-variant",
+      "transfer_variant_id": "m5-f33-t-4-variant",
       "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
       "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -11131,6 +11155,13 @@
           "item_id": "m5-f33-c2-edge-2"
         },
         {
+          "variant_id": "m5-f33-t-4-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m5-f33-t-4"
+        },
+        {
           "variant_id": "m5-f33-t-3-variant",
           "family": "transfer",
           "representation": "ALGEBRAIC",
@@ -11168,6 +11199,7 @@
           "m5-f33-t-2",
           "m5-f33-c2-edge-1",
           "m5-f33-c2-edge-2",
+          "m5-f33-t-4",
           "m5-f33-t-3",
           "m5-f33-c2-edge-3"
         ],
@@ -11434,7 +11466,7 @@
       ],
       "hint_policy_id": "m5-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E separado.",
-      "transfer_variant_id": "m5-f35-t-1-variant",
+      "transfer_variant_id": "m5-f35-t-3-variant",
       "accessibility_fallback": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
       "evidence_rationale": "Diseño M5 r1 aprobado; piloto local no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -11511,6 +11543,13 @@
           "item_id": "m5-f35-c2-4"
         },
         {
+          "variant_id": "m5-f35-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m5-f35-t-3"
+        },
+        {
           "variant_id": "m5-f35-t-1-variant",
           "family": "transfer",
           "representation": "VERBAL",
@@ -11572,6 +11611,7 @@
           "m5-f35-c2-2",
           "m5-f35-c2-3",
           "m5-f35-c2-4",
+          "m5-f35-t-3",
           "m5-f35-t-1",
           "m5-f35-t-2",
           "m5-f35-c2-edge-1",

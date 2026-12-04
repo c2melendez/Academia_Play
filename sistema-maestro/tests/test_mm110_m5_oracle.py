@@ -544,6 +544,12 @@ FIXTURES.update({
 FIXTURES["m5-f34-t-3"]=["-7","11/7,9/7"]
 # Independent signed measurement difference: 3-10=-7, 18-5=13.
 FIXTURES["m5-f32-t-3"]=["-7,13","-13/7"]
+# Independent exact results for the five contextual transfers.
+FIXTURES["m5-f29-t-3"]=["9","no"]
+FIXTURES["m5-f30-t-3"]=["11,-7,170","sqrt(170)"]
+FIXTURES["m5-f31-t-3"]=["9,-9","11,-10"]
+FIXTURES["m5-f33-t-4"]=["8,-3","3,8,38"]
+FIXTURES["m5-f35-t-3"]=["-9/2,89/2|2,9|min|L","fuera"]
 def values(a):
     p,q=FIXTURES[a["id"]];i=ALL_INDEX[a["id"]]
     return p,q,a["choices"].index(i["choices"][i["correct_reason"]])
@@ -612,3 +618,17 @@ class CartesianOracle(unittest.TestCase):
         for p,z,want in [("-7,13","-13/7","VERIFIED"),("-7,13","-26/14","VERIFIED"),("-7,13","13/7","REJECTED"),("-7,13","-7/13","REJECTED"),("7,13","-13/7","REJECTED"),("7,-13","-13/7","REJECTED")]:
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify_isolated("cartesian","slope","10,5|3,18",p,z).status)
+
+    def test_m5_contextual_transfer_exact_and_negative_cases(self):
+        cases=[
+            ("member","-7,6|3,5,10","9","no","10","si"),
+            ("distance","-6,9|5,2","11,-7,170","sqrt(170)","11,7,170","18"),
+            ("endpoint","-7,8|2,-1","9,-9","11,-10","-9,9","-5/2,7/2"),
+            ("line_points","-6,7|2,4","8,-3","3,8,38","8,3","3,8,37"),
+            ("linear_context","3,31|7,13|2,9|10|min|L","-9/2,89/2|2,9|min|L","fuera","-9/2,89/2|2,10|min|L","-1/2"),
+        ]
+        for op,stim,p,z,badp,badz in cases:
+            with self.subTest(op=op):
+                self.assertEqual('VERIFIED',verify_isolated('cartesian',op,stim,p,z).status)
+                self.assertEqual('REJECTED',verify_isolated('cartesian',op,stim,p,badz).status)
+                self.assertEqual('REJECTED',verify_isolated('cartesian',op,stim,badp,z).status)

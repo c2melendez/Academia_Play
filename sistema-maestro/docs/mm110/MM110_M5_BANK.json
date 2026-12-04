@@ -212,6 +212,27 @@
       "feedback": "La pertenencia exige que el par satisfaga la igualdad exacta."
     },
     {
+      "id": "m5-f29-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "member",
+      "stimulus": "-7,6|3,5,10",
+      "expression": "En un plano de control, la frontera de una zona está dada por 3x+5y=10. Un sensor informa una posición de 7 unidades al oeste y 6 al norte del origen. Este y norte son los sentidos positivos.",
+      "prompt": "Determina las coordenadas del sensor. Escribe el valor 3x+5y como prueba y responde si o no según esté exactamente sobre la frontera.",
+      "choices": [
+        "La posición pertenece a la frontera solo si ambas coordenadas satisfacen juntas la igualdad.",
+        "Estar al oeste garantiza pertenecer a la frontera.",
+        "Basta con que el resultado sea cercano a 10."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9",
+        "no"
+      ],
+      "feedback": "La posición es (−7,6). El valor 3(−7)+5(6)=9 no es 10: el sensor no está sobre la frontera. No basta que esté cerca."
+    },
+    {
       "id": "m5-f29-t-1",
       "stage": "T",
       "family": "transfer",
@@ -615,6 +636,27 @@
       "feedback": "Pitágoras relaciona los dos desplazamientos; la distancia es la raíz no negativa de su suma de cuadrados."
     },
     {
+      "id": "m5-f30-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "distance",
+      "stimulus": "-6,9|5,2",
+      "expression": "Un dron de inspección está a 6 m al oeste y 9 m al norte de una baliza. Su destino está a 5 m al este y 2 m al norte de la misma baliza. Supón un plano horizontal sin obstáculos.",
+      "prompt": "Con este y norte positivos, toma A como el inicio y B como el destino. Escribe Δx,Δy,d² (B−A), separados por comas, y la distancia recta exacta en metros (usa sqrt si corresponde).",
+      "choices": [
+        "La distancia recta es la raíz no negativa de la suma de los cuadrados de ambos cambios.",
+        "Se suman los valores absolutos de los cambios para obtener la distancia recta.",
+        "Los cambios de signo contrario deben restarse antes de elevar al cuadrado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11,-7,170",
+        "sqrt(170)"
+      ],
+      "feedback": "A=(−6,9), B=(5,2); Δx=11 y Δy=−7. Entonces d²=121+49=170 y la distancia es √170 m, no la longitud de un recorrido por los ejes."
+    },
+    {
       "id": "m5-f30-t-1",
       "stage": "T",
       "family": "transfer",
@@ -950,6 +992,27 @@
         "3/2,1"
       ],
       "feedback": "El desplazamiento de A a M debe ser igual al desplazamiento de M a B."
+    },
+    {
+      "id": "m5-f31-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "endpoint",
+      "stimulus": "-7,8|2,-1",
+      "expression": "En un plano, una barra recta tiene un extremo 7 unidades al oeste y 8 al norte del origen. Su centro está 2 unidades al este y 1 al sur. Este y norte son positivos.",
+      "prompt": "Identifica el extremo A y el centro M. Escribe las dos componentes de M−A, separadas por coma, y reconstruye las coordenadas del otro extremo B.",
+      "choices": [
+        "Desde el centro se repite el desplazamiento de A a M para alcanzar B.",
+        "El otro extremo es el promedio de A y M.",
+        "El centro es la diferencia entre los extremos sin dividir."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9,-9",
+        "11,-10"
+      ],
+      "feedback": "A=(−7,8) y M=(2,−1); M−A=(9,−9). B=M+(9,−9)=(11,−10). El promedio de A y B es (2,−1)."
     },
     {
       "id": "m5-f31-t-1",
@@ -1691,6 +1754,27 @@
       "feedback": "Para cada eje se anula la otra coordenada; una recta puede coincidir con un eje."
     },
     {
+      "id": "m5-f33-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "line_points",
+      "stimulus": "-6,7|2,4",
+      "expression": "Dos postes de una cerca recta están en un plano: el primero 6 m al oeste y 7 m al norte del origen; el segundo 2 m al este y 4 m al norte. Este y norte son positivos.",
+      "prompt": "Toma A como el primer poste y B como el segundo. Escribe Δx,Δy (B−A) y una tripleta de coeficientes A,B,C de la ecuación Ax+By=C de la recta que pasa por ambos postes (usa comas).",
+      "choices": [
+        "Una ecuación no degenerada debe satisfacer simultáneamente las coordenadas de los dos postes.",
+        "Se pueden sumar las coordenadas de un solo poste para determinar toda la recta.",
+        "La recta debe tener pendiente positiva porque ambos postes están al norte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8,-3",
+        "3,8,38"
+      ],
+      "feedback": "Los postes son (−6,7) y (2,4), con desplazamiento (8,−3). Una normal es (3,8). Al sustituir cualquiera de los puntos se obtiene 38; 3x+8y=38 y cualquier múltiplo no nulo representan la misma recta."
+    },
+    {
       "id": "m5-f33-t-1",
       "stage": "T",
       "family": "transfer",
@@ -2406,6 +2490,27 @@
         "fuera"
       ],
       "feedback": "La tasa es cambio de salida dividido por cambio de entrada; conserva unidades y dominio antes de predecir."
+    },
+    {
+      "id": "m5-f35-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "linear_context",
+      "stimulus": "3,31|7,13|2,9|10|min|L",
+      "expression": "Un sistema registra el volumen de un depósito: 31 litros a los 3 minutos y 13 litros a los 7 minutos. Se ha comprobado un modelo lineal solo entre los minutos 2 y 9, ambos incluidos. Se solicita una predicción para el minuto 10.",
+      "prompt": "Escribe m,b|lo,hi|unidad x|unidad y (usa min y L). Registra el valor exacto previsto o fuera si el instante pedido no pertenece al dominio comprobado.",
+      "choices": [
+        "La razón de cambio y el intercepto definen la recta, pero la predicción requiere que el instante pertenezca al dominio declarado.",
+        "Una recta permite afirmar cualquier predicción posterior a la última observación.",
+        "El primer volumen observado es siempre el intercepto."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-9/2,89/2|2,9|min|L",
+        "fuera"
+      ],
+      "feedback": "m=(13−31)/(7−3)=−9/2 L/min; b=31−3m=89/2 L. Aunque la expresión puede evaluarse algebraicamente, 10 no pertenece a [2,9]; no se justifica una predicción con ese modelo."
     },
     {
       "id": "m5-f35-t-1",

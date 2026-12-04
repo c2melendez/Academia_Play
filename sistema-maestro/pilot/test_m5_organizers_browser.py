@@ -293,3 +293,44 @@ class M5Organizers(unittest.TestCase):
                     print("MM110_F32_CONTEXTUAL_TRANSFER",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
+
+    def test_m5_contextual_transfer_block_mobile(self):
+        from test_mm110_m5_route import answer
+        expected={"F29":("m5-f29-t-3","sensor"),"F30":("m5-f30-t-3","dron"),"F31":("m5-f31-t-3","barra"),"F33":("m5-f33-t-4","postes"),"F35":("m5-f35-t-3","depósito")}
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M5","mm110-local-course-access-r1"))
+                    for n in range(29,36):
+                        family="F"+str(n);store=server.course.m5_stores[family]
+                        for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        if family not in expected:
+                            self.assertTrue(answer(store,u,store.start(u))["accepted"]);continue
+                        page.goto(base+"/m5-f"+str(n));page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        ident,word=expected[family]
+                        expect(page.locator("#expression")).to_contain_text(word)
+                        expect(page.locator("#lab")).to_be_hidden()
+                        expect(page.locator("#learner-graph")).to_be_hidden()
+                        expect(page.locator("#line-builder")).to_be_hidden()
+                        a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",family.lower())
+                        self.assertEqual(ident,a["id"]);self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                        p,z,k=values(a)
+                        page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        expect(page.locator("#feedback")).to_be_focused()
+                        self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                        print("MM110_M5_CONTEXTUAL_TRANSFER "+family,flush=True)
+                        page.locator("#next").click()
+                        expect(page.locator("#status")).to_be_focused()
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
