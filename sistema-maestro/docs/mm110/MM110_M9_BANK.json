@@ -2155,6 +2155,27 @@
       "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original."
     },
     {
+      "id": "m9-f65-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "exp_eq",
+      "stimulus": "27|9|2,-1,1,2",
+      "expression": "Dos señales de referencia tienen factores 27^(2x−1) y 9^(x+2). Determina la entrada real en que coinciden. Las bases son distintas; no iguales directamente los exponentes originales.",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,-1,1,2",
+        "7/4"
+      ],
+      "feedback": "27=3³ y 9=3². La igualdad equivale a 6x−3=2x+4, de donde x=7/4. Igualar los exponentes originales sin transformar las bases no conserva la ecuación."
+    },
+    {
       "id": "m9-f65-e-1",
       "stage": "E",
       "family": "exam",
@@ -2599,6 +2620,27 @@
         "41/2"
       ],
       "feedback": "x+14=3(x−9) implica x=41/2, que pertenece al dominio x>9."
+    },
+    {
+      "id": "m9-f66-t-6",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "5|1|1:x-20;1:26-x",
+      "expression": "Un indicador combina dos márgenes positivos mediante log₅(x−20)+log₅(26−x)=1. Un operador conserva únicamente la solución mayor. Encuentra todas las entradas válidas y comprueba si una lectura determina una única posición.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(20,26)|-x^2+46*x-525|21,25",
+        "21,25"
+      ],
+      "feedback": "Los márgenes exigen 20<x<26. (x−20)(26−x)=5 equivale a −(x−21)(x−25)=0. Ambas raíces pertenecen al dominio y producen la misma lectura; no hay recuperación única."
     },
     {
       "id": "m9-f66-e-1",

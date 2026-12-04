@@ -2405,6 +2405,27 @@
       "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso."
     },
     {
+      "id": "m8-f58-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "verify_inverse",
+      "stimulus": "7,4,2,3|3,-4,-2,7|[0,2]|[4/3,18/7]",
+      "expression": "Una calibración racional f(x)=(7x+4)/(2x+3) se utiliza solo para 0≤x≤2. Se propone recuperar la entrada mediante g(y)=(3y−4)/(7−2y) para 4/3≤y≤18/7. Comprueba ambas composiciones y que todos los valores admitidos se corresponden, no solo una lectura de prueba.",
+      "prompt": "Escribe coeficientes de f∘g|coeficientes de g∘f (a,b,c,d de (ax+b)/(cx+d)); luego si, algebra o dominio según la prueba.",
+      "choices": [
+        "Se requieren ambas identidades y la correspondencia exacta de dominios e imágenes.",
+        "Una identidad evaluada en un punto es suficiente.",
+        "Identidad significa constante 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "13,0,0,13|13,0,0,13",
+        "si"
+      ],
+      "feedback": "Ambos productos de matrices son 13I. f es creciente en [0,2] (determinante 13 y sin polo); sus extremos son 4/3 y 18/7, ambos incluidos. g recorre exactamente [0,2]. Por tanto las dos identidades y los dominios coinciden."
+    },
+    {
       "id": "m8-f58-e-1",
       "stage": "E",
       "family": "exam",

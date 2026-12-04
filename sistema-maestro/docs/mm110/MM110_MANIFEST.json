@@ -16354,6 +16354,13 @@
           "item_id": "m8-f58-t-2"
         },
         {
+          "variant_id": "m8-f58-t-4-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m8-f58-t-4"
+        },
+        {
           "variant_id": "m8-f58-e-1-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -16393,7 +16400,8 @@
           "m8-f58-c2-6",
           "m8-f58-t-3",
           "m8-f58-t-1",
-          "m8-f58-t-2"
+          "m8-f58-t-2",
+          "m8-f58-t-4"
         ],
         "practice_tutor": [
           "m8-f58-a-1",
@@ -17881,6 +17889,13 @@
           "item_id": "m9-f65-t-2"
         },
         {
+          "variant_id": "m9-f65-t-4-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m9-f65-t-4"
+        },
+        {
           "variant_id": "m9-f65-e-1-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -17931,6 +17946,7 @@
           "m9-f65-t-3",
           "m9-f65-t-1",
           "m9-f65-t-2",
+          "m9-f65-t-4",
           "m9-f65-c2-num-1",
           "m9-f65-c2-num-2"
         ],
@@ -18129,6 +18145,13 @@
           "item_id": "m9-f66-t-4"
         },
         {
+          "variant_id": "m9-f66-t-6-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m9-f66-t-6"
+        },
+        {
           "variant_id": "m9-f66-e-1-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -18176,7 +18199,8 @@
           "m9-f66-t-5",
           "m9-f66-t-3",
           "m9-f66-t-2",
-          "m9-f66-t-4"
+          "m9-f66-t-4",
+          "m9-f66-t-6"
         ],
         "practice_tutor": [
           "m9-f66-a-1",

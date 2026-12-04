@@ -66,6 +66,17 @@ class CompositionOracle(unittest.TestCase):
                 for step,solution,status in ((p,z,"VERIFIED"),(wrong_p,z,"REJECTED"),(p,wrong_z,"REJECTED")):
                     self.assertEqual(status,verify(op,stim,step,solution).status)
                     self.assertEqual(status,verify_isolated("composition",op,stim,step,solution).status)
+    def test_p152_diversity_independent_fixtures(self):
+        cases=[
+            ("m8-f58-t-4","verify_inverse","7,4,2,3|3,-4,-2,7|[0,2]|[4/3,18/7]","13,0,0,13|13,0,0,13","si","13,0,0,13|13,1,0,13","dominio"),
+        ]
+        for ident,op,stim,p,z,wrong_p,wrong_z in cases:
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual((op,stim,[p,z]),(item["operation"],item["stimulus"],item["expected"]))
+                for step,solution,status in ((p,z,"VERIFIED"),(wrong_p,z,"REJECTED"),(p,wrong_z,"REJECTED")):
+                    self.assertEqual(status,verify(op,stim,step,solution).status)
+                    self.assertEqual(status,verify_isolated("composition",op,stim,step,solution).status)
     def test_independent_boundaries(self):
         for op,stim,p,z,wanted in CASES:
             with self.subTest(op=op,stim=stim,p=p,z=z):
@@ -83,7 +94,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(135,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(136,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:

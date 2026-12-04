@@ -67,6 +67,18 @@ class ExpLogOracle(unittest.TestCase):
                 for step,solution,status in ((p,z,"VERIFIED"),(wrong_p,z,"REJECTED"),(p,wrong_z,"REJECTED")):
                     self.assertEqual(status,verify(op,stim,step,solution).status)
                     self.assertEqual(status,verify_isolated("exp_log",op,stim,step,solution).status)
+    def test_p152_diversity_independent_fixtures(self):
+        cases=[
+            ("m9-f65-t-4","exp_eq","27|9|2,-1,1,2","2,-1,1,2","7/4","2,1,1,2","3"),
+            ("m9-f66-t-6","log_eq","5|1|1:x-20;1:26-x","(20,26)|-x^2+46*x-525|21,25","21,25","(20,26)|-x^2+46*x-525|25","25"),
+        ]
+        for ident,op,stim,p,z,wrong_p,wrong_z in cases:
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual((op,stim,[p,z]),(item["operation"],item["stimulus"],item["expected"]))
+                for step,solution,status in ((p,z,"VERIFIED"),(wrong_p,z,"REJECTED"),(p,wrong_z,"REJECTED")):
+                    self.assertEqual(status,verify(op,stim,step,solution).status)
+                    self.assertEqual(status,verify_isolated("exp_log",op,stim,step,solution).status)
     def test_independent_boundaries(self):
         for op,stim,p,z,wanted in CASES:
             with self.subTest(op=op,stim=stim,p=p,z=z):
@@ -86,7 +98,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(164,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(166,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:

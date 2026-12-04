@@ -50,6 +50,32 @@ class M8Routes(unittest.TestCase):
                     self.assertEqual("MASTERED",s.progress("u")["mastery"])
                     self.assertEqual("COMPLETE",s.progress("u")["status"])
                     self.assertEqual("A",s.progress("other")["stage"])
+    def test_p152_diverse_recovery_after_three_prior_transfers(self):
+        cases=[
+            ("F58","m8-f58-t-4",["m8-f58-t-3","m8-f58-t-1","m8-f58-t-2"],["si","si","dominio"]),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"diversity.sqlite"
+            for f,ident,prior,wrong_answers in cases:
+                with self.subTest(family=f):
+                    s=Store(db,f)
+                    for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                    for old,wrong in zip(prior,wrong_answers):
+                        a=s.start("u");self.assertEqual(old,a["id"])
+                        p,z,k=values(a)
+                        bad=s.submit("u",a["attempt_id"],wrong,k,p)
+                        self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                        self.assertEqual("T",s.progress("u")["stage"])
+                        self.assertEqual("IN_PROGRESS",s.progress("u")["status"])
+                    s=Store(db,f);a=s.start("u");self.assertEqual(ident,a["id"])
+                    self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                    self.assertEqual(a,s.start("u"))
+                    result=answer(s,"u",a)
+                    self.assertTrue(result["accepted"]);self.assertTrue(result["eligible_evidence"])
+                    self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                    self.assertEqual("COMPLETE",s.progress("u")["status"])
+                    self.assertEqual("A",s.progress("other")["stage"])
+                    print("MM110_P152_DIVERSE_RECOVERY "+f,flush=True)
     def test_all_routes_coverage_and_balanced_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"local.sqlite"
