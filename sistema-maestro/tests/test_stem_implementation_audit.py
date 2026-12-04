@@ -800,3 +800,57 @@ class ReviewedAdmPilotClosureTests(unittest.TestCase):
             self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
         args=self.evidence("SIM");args[2].pop("scoring_evidence")
         self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+
+
+class SacNativeSelectionTests(unittest.TestCase):
+    def capture(self):
+        from adm_evidence import SIM, SCOPE, IDENTITY, FILES, hash_json
+        from pace import summarize
+        repo=SIM
+        cohort=hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":repo,"ids":["s1","s2"]})
+        current={"repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC","identity_revision":IDENTITY,
+                 "checkout":A,"denominator":2,"cohort_sha256":cohort,"accepted_ids":[],
+                 "identity":[{"id":i,"prompt_sha256":"a"*64,"stimulus_sha256":"b"*64} for i in ("s1","s2")],
+                 "provenance":{"event":"push","attempt":1,"run_id":2,"job_id":3,
+                     "artifacts":[{"name":name,"id":n,"digest":"sha256:"+"c"*64} for n,name in enumerate(FILES[repo],1)]}}
+        windows=[]
+        for n,(before,after) in enumerate((("1"*40,B),(B,A))):
+            windows.append(dict(line="ADM",repository=repo,scope=SCOPE,criterion="PASS_SEMANTIC",
+                cohort_sha256=cohort,denominator=2,before_sha=before,after_sha=after,
+                source_kind="REVIEWED_LOCAL_LEDGER",evidence_ref=f"synthetic:{n}",
+                start=f"2026-12-03T0{n}:00:00Z",end=f"2026-12-03T0{n+1}:00:00Z",
+                accepted_before=[],accepted_after=[]))
+        pace=summarize({"windows":windows})
+        pace["member_history"]={repo:{"status":"COMPARABLE_WINDOWS","current_checkout":A,
+            "scope":SCOPE,"criterion":"PASS_SEMANTIC","native_admissions_included":False,
+            "cohort_kind":"LEGACY_BILATERAL_OPERACIONES"}}
+        return {"members":{repo:current},"observed_at":"2026-12-03T03:00:00Z","pace":pace}
+    def cell(self,adm,member="SIM",sha=A,index=8):
+        from implementation_audit import observation
+        obs=observation(member,sha,adm,{},{},{})
+        return derive_cell(member,index,(),{member:{}},None,obs,{},sha)
+    def test_measured_stall_changes_existing_next_action_only(self):
+        data=self.capture()
+        cell=self.cell(data)
+        self.assertIn("SAC INVESTIGATE MAT-ARIT-01 / LEGACY_BILATERAL_OPERACIONES",cell["next_action"])
+        self.assertIn("STALLED",cell["next_action"])
+        self.assertIn("contrastar admisiones nativas",cell["next_action"])
+        self.assertFalse(cell["closure_authorized"])
+        self.assertNotIn("SAC INVESTIGATE",self.cell(data,index=6)["next_action"])
+        self.assertNotIn("SAC INVESTIGATE",self.cell(data,member="PLAY")["next_action"])
+    def test_stale_ambiguous_or_incompatible_diagnostic_cannot_select(self):
+        from copy import deepcopy
+        original=self.capture()
+        for mutation in (
+            lambda d:d["pace"]["members"][0].update(after_sha=B),
+            lambda d:d["pace"]["members"][0].update(cohort_sha256="f"*64),
+            lambda d:d["pace"]["members"][0].update(scope="OTHER"),
+            lambda d:d["pace"]["sac"][0].update(action="INTERVENE"),
+            lambda d:d["pace"]["sac"].append(deepcopy(d["pace"]["sac"][0])),
+            lambda d:d["pace"]["member_history"][REPOS["SIM"]].update(native_admissions_included=True),
+            lambda d:d["pace"]["members"][0].update(end="2026-12-04T00:00:00Z"),
+            lambda d:d.pop("pace")):
+            data=deepcopy(original)
+            mutation(data)
+            self.assertNotIn("SAC INVESTIGATE",self.cell(data)["next_action"])
+        self.assertNotIn("SAC INVESTIGATE",self.cell(original,sha=B)["next_action"])
