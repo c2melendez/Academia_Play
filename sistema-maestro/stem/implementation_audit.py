@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play
 from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history, observe_lite_current
-from adm_evidence import get_bytes, checked_projection, SCOPE as ADM_SCOPE
+from adm_evidence import get_bytes, checked_projection, checked_native_role, ADM_TARGETS, SCOPE as ADM_SCOPE
 from pace import sac_from_pace, when
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
@@ -614,6 +614,72 @@ def adm_sac_selection(repo,sha,adm):
         return {"status":"MEASURE_OR_REVIEW","authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"}
 
 
+def adm_native_role_selection(sha,adm):
+    """Advisory work ordering for independent native role cohorts.
+    Never infer a global deficit from a local minimum or dispatch work.
+    """
+    authority="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+    roles={}
+    for role in ("estudio","simulacro"):
+        fallback={"status":"MEASURE_OR_REVIEW","action":"RECOVER_EVIDENCE",
+                  "scope":ADM_SCOPE+"/"+role,"target_global":ADM_TARGETS[role]}
+        try:
+            checked=checked_native_role(adm,role)
+            need(checked is not None,"native role projection missing")
+            current,prov=checked
+            pace=adm["pace"]["native_role_pace"]
+            need(pace["authority"]==authority,"wrong native role pace authority")
+            row=pace["roles"][role]
+            need(row["scope"]==current["scope"] and row["checkout"]==sha==current["checkout"]
+                 and row["cohort_sha256"]==current["cohort_sha256"]
+                 and row["producer_run"]==prov["run_id"]
+                 and row["denominator"]==current["denominator"]
+                 and row["accepted_count"]==len(current["accepted_ids"])
+                 and row["target_global"]==ADM_TARGETS[role]
+                 and row["global_certified"] is None and row["global_percentage"] is None,
+                 "native role pace/current projection mismatch")
+            need(when(row["observed_at"])<=when(adm["observed_at"]),"future role observation")
+            windows=row["distinct_windows"]
+            need(type(windows) is int and windows>=0,"invalid native window count")
+            if row["status"]=="MEASURE":
+                need(windows==0 and row["net"] is None and row["revoked"] is None
+                     and row["action"]=="MEASURE_AND_CONTINUE" and "sac" not in row
+                     and "diagnostic" not in row,"unsupported baseline action")
+                action="MEASURE_AND_CONTINUE"
+                diagnostic=None
+            else:
+                need(row["status"]=="COMPARABLE_WINDOWS" and windows>0,"unknown role history")
+                d=row["diagnostic"]
+                need(d["line"]=="ADM" and d["repository"]==REPOS["SIM"]
+                     and d["scope"]==current["scope"] and d["criterion"]==current["criterion"]
+                     and d["after_sha"]==sha and SHA.fullmatch(d["before_sha"])
+                     and d["before_sha"]!=sha and d["cohort_sha256"]==current["cohort_sha256"]
+                     and d["denominator"]==current["denominator"]
+                     and d["accepted_count"]==row["accepted_count"]
+                     and d["net"]==row["net"] and d["revoked"]==row["revoked"]
+                     and d["comparable_windows"]==windows
+                     and when(d["start"])<when(d["end"])==when(row["observed_at"])
+                     and isinstance(d["evidence_ref"],str) and d["evidence_ref"].strip(),
+                     "native role measured window mismatch")
+                diagnostic=sac_from_pace([d],[],[])[0]
+                need(diagnostic==row["sac"] and diagnostic["action"]==row["action"],
+                     "native role action mismatch")
+                action=diagnostic["action"]
+            roles[role]={"status":"ADVISORY_SELECTED","scope":current["scope"],
+                         "action":action,"diagnostic":diagnostic,"target_global":ADM_TARGETS[role],
+                         "local_accepted":len(current["accepted_ids"]),"local_denominator":current["denominator"],
+                         "global_remaining":None,"distinct_windows":windows}
+        except (ValueError,KeyError,TypeError,AttributeError,IndexError):
+            roles[role]=fallback
+    # Rank actual native signals first, then measurement/recovery, then
+    # continuing local coverage. Independent fronts are never blocked.
+    rank={"INVESTIGATE":0,"RECOVER_EVIDENCE":1,"MEASURE_AND_CONTINUE":2,"CONTINUE":3}
+    order=sorted(roles,key=lambda k:(rank.get(roles[k]["action"],1),k))
+    return {"authority":authority,"roles":roles,"order":order,
+            "native_projection_present":bool(adm.get("members",{}).get(REPOS["SIM"],{}).get("native_role_cohorts")),
+            "global_deficit_verified":False}
+
+
 def observation(member,sha,adm,sci,uni,s19):
     repo=REPOS[member]
     if member in ("LITE","PLUS"):
@@ -637,7 +703,8 @@ def observation(member,sha,adm,sci,uni,s19):
             m=v.get("macro",{})
             return {"kind":"ADM_NATIVE_ARTIFACT","run_id":v.get("provenance",{}).get("run_id"),"macro":{k:x for k,x in m.items() if k!="subtopics"},
                     "accepted_local":len(v.get("accepted_ids",[])),
-                    "sac_selection":adm_sac_selection(repo,sha,adm)}
+                    "sac_selection":adm_sac_selection(repo,sha,adm),
+                    "native_role_selection":adm_native_role_selection(sha,adm) if member=="SIM" else None}
     if member=="AP":
         b=next((x for x in uni.get("branches",[]) if x.get("branch")=="main" and x.get("head")==sha),None)
         if b:return {"kind":"BRANCH_OBSERVER","checkpoint":b.get("checkpoint_state"),"uni_macro":{k:v for k,v in (uni.get("uni_macro") or {}).items() if k not in ("modules","unresolved_questions")}}
@@ -789,6 +856,26 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             gap=("SAC INVESTIGATE "+diagnostic["scope"]+" / "+selection["cohort_kind"]+
                  ": investigar señales "+", ".join(diagnostic["signals"])+
                  "; contrastar admisiones nativas y candidatos existentes, sin extrapolar la cohorte ni repetir certificación; "+gap)
+    if member=="SIM" and index==8 and obs:
+        native=obs.get("native_role_selection") or {}
+        if native.get("native_projection_present"):
+            # Keep the legacy investigation visible, but do not let its 18
+            # historical IDs govern the active role work queue.
+            actions=[]
+            for role in native["order"]:
+                selected=native["roles"][role]
+                action=selected["action"]
+                label="SAC "+action+" "+selected["scope"]
+                if action=="INVESTIGATE":
+                    label+=": investigar "+", ".join(selected["diagnostic"]["signals"])
+                elif action=="RECOVER_EVIDENCE":
+                    label+=": recuperar evidencia nativa vigente"
+                else:
+                    label+=": ampliar cobertura elegible y medir sin repetir checkout"
+                actions.append(label)
+            gap=("Prioridad nativa (sin despacho): "+"; ".join(actions)+
+                 "; recuperar brechas globales por modalidad sin inferir numerador exclusivo; "+
+                 "diagnóstico histórico separado: "+gap)
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
             "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
             "policy":policy if index==1 else None,

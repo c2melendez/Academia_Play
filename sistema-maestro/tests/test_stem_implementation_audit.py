@@ -854,3 +854,58 @@ class SacNativeSelectionTests(unittest.TestCase):
             mutation(data)
             self.assertNotIn("SAC INVESTIGATE",self.cell(data)["next_action"])
         self.assertNotIn("SAC INVESTIGATE",self.cell(original,sha=B)["next_action"])
+
+
+class SacNativeRoleQueueTests(unittest.TestCase):
+    def snapshots(self):
+        from test_stem_adm_evidence import NativeRolePaceTests
+        fixture=NativeRolePaceTests()
+        return fixture.snapshot(0,B,10),fixture.snapshot(1,A,11)
+    def adm(self,revocation=False):
+        from adm_evidence import native_role_pace
+        a,b=self.snapshots()
+        if revocation:
+            b["members"][REPOS["SIM"]]["native_role_cohorts"]["simulacro"]["accepted_ids"].pop()
+            role=b["contractual_adm"]["roles"]["simulacro"]
+            role["confirmed_minimum"]=23
+            role["native_publication"]["observed_native_admissions"]=23
+        b["pace"]={"native_role_pace":native_role_pace([a,b] if revocation else [b])}
+        return b
+    def cell(self,adm,index=8,sha=A):
+        from implementation_audit import observation
+        obs=observation("SIM",sha,adm,{},{},{})
+        return derive_cell("SIM",index,(),{"SIM":{}},None,obs,{},sha)
+    def test_baseline_drives_role_work_without_claiming_global_deficit(self):
+        c=self.cell(self.adm())
+        self.assertTrue(c["next_action"].startswith("Prioridad nativa"))
+        self.assertIn("MEASURE_AND_CONTINUE MAT-ARIT-01/estudio",c["next_action"])
+        self.assertIn("MEASURE_AND_CONTINUE MAT-ARIT-01/simulacro",c["next_action"])
+        self.assertIn("sin inferir numerador exclusivo",c["next_action"])
+        self.assertFalse(c["closure_authorized"])
+        self.assertNotIn("Prioridad nativa",self.cell(self.adm(),index=6)["next_action"])
+    def test_native_revocation_precedes_other_role_and_retains_independence(self):
+        c=self.cell(self.adm(True))
+        self.assertIn("SAC INVESTIGATE MAT-ARIT-01/simulacro: investigar REVOCATION",c["next_action"])
+        self.assertLess(c["next_action"].index("/simulacro"),c["next_action"].index("/estudio"))
+        self.assertFalse(c["closure_authorized"])
+    def test_wrong_role_action_or_stale_checkout_is_not_selected(self):
+        from implementation_audit import adm_native_role_selection
+        d=self.adm(True)
+        d["pace"]["native_role_pace"]["roles"]["simulacro"]["action"]="INTERVENE"
+        r=adm_native_role_selection(A,d)
+        self.assertEqual(r["roles"]["simulacro"]["action"],"RECOVER_EVIDENCE")
+        self.assertEqual(r["roles"]["estudio"]["action"],"CONTINUE")
+        self.assertNotIn("Prioridad nativa",self.cell(d,sha=B)["next_action"])
+    def test_legacy_signal_kept_separate_when_native_baselines_exist(self):
+        d=self.adm()
+        legacy=SacNativeSelectionTests().capture()
+        # Keep valid native member identity and replace only the old diagnostic
+        # with an independently validated synthetic historical signal.
+        from unittest.mock import patch
+        from implementation_audit import adm_sac_selection
+        selected=adm_sac_selection(REPOS["SIM"],A,legacy)
+        self.assertEqual(selected["status"],"ADVISORY_SELECTED")
+        with patch("implementation_audit.adm_sac_selection",return_value=selected):
+            c=self.cell(d)
+        self.assertLess(c["next_action"].index("/estudio"),c["next_action"].index("LEGACY_BILATERAL_OPERACIONES"))
+        self.assertIn("diagnóstico histórico separado",c["next_action"])
