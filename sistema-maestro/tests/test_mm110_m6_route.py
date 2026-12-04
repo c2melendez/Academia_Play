@@ -169,7 +169,7 @@ class M6Routes(unittest.TestCase):
     def test_p08_graph_transfer_is_required_for_new_route_completion(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"transfer.sqlite"
-            for f,op,first,second in [("F42","construct_transform","m6-f42-t-3","m6-f42-t-4"),("F43","construct_piecewise","m6-f43-t-5","m6-f43-t-3")]:
+            for f,op,first,second in [("F42","construct_transform","m6-f42-t-5","m6-f42-t-3"),("F43","construct_piecewise","m6-f43-t-5","m6-f43-t-3")]:
                 s=Store(db,f)
                 for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
                 self.assertEqual("T",s.progress("u")["stage"])
@@ -179,7 +179,10 @@ class M6Routes(unittest.TestCase):
                     self.assertNotIn("graph_segments",a)
                     self.assertIn("retrocede 2 m por minuto",a["expression"])
                     self.assertNotIn("15−2x",a["expression"])
-                else:self.assertIn("graph_segments",a)
+                else:
+                    self.assertIn("graph_segments",a)
+                    self.assertIn("dato aislado",a["expression"])
+                    self.assertEqual(2,len(a["graph_segments"]))
                 p,z,k=values(a)
                 bad=s.submit("u",a["attempt_id"],"0,0,0,0,closed,closed",k,p)
                 self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])

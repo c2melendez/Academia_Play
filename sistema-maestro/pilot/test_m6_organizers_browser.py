@@ -24,37 +24,44 @@ class M6Browser(unittest.TestCase):
                     predecessor=server.course.m6_stores["F41"]
                     for _ in range(5):self.assertTrue(answer(predecessor,u,predecessor.start(u))["accepted"])
                     cases=[
-                        ("F42","m6-f42-t-3","[0,1] union (2,3]",[("0","5","1","5","closed","closed"),("2","-5","3","-9","open","closed")]),
+                        ("F42","m6-f42-t-5","[1,1] union (3,6]",[("1","9","1","9","closed","closed"),("3","-1","6","11","open","closed")]),
                         ("F43","m6-f43-t-5","[0,7]",[("0","1","2","7","closed","closed"),("2","7","4","7","open","closed"),("4","7","7","1","open","closed")]),
                     ]
                     for f,ident,proof,rows in cases:
-                        with self.subTest(family=f):
-                            store=server.course.m6_stores[f]
-                            for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
-                            a=store.start(u);self.assertEqual(ident,a["id"])
-                            page.goto(base+"/m6-"+f.lower())
-                            expect(page.locator("#stage")).to_have_text("route · T")
-                            expect(page.locator("#learner-graph")).to_be_visible()
-                            expect(page.locator("#lab")).to_be_hidden()
-                            if f=="F42":expect(page.locator("#assessment-graph")).to_be_visible()
-                            else:expect(page.locator("#assessment-graph")).to_be_hidden()
-                            expect(page.locator("#piece-apply")).to_be_disabled()
-                            page.locator("#piece-count").select_option(str(len(rows)))
-                            for i,row in enumerate(rows):
-                                for key,val in zip(("x1","y1","x2","y2","lc","hc"),row):
-                                    control=page.locator("#piece-"+str(i)+"-"+key)
-                                    if key in ("lc","hc"):control.select_option(val)
-                                    else:control.fill(val)
-                            expect(page.locator("#piece-apply")).to_be_enabled()
-                            page.locator("#piece-apply").click()
-                            _,z,reason=values(a)
-                            expect(page.locator("#solution")).to_have_value(z)
-                            page.locator("#step").fill(proof)
-                            page.get_by_label(a["choices"][reason],exact=True).check()
-                            page.get_by_role("button",name="Registrar respuesta").click()
-                            expect(page.locator("#feedback")).to_contain_text("Correcto.")
-                            self.assertEqual("MASTERED",store.progress(u)["mastery"])
-                            self.assertEqual("COMPLETE",store.progress(u)["status"])
+                        # A failed predecessor must not silently redirect the next family.
+                        self.assertIsNone(server.course.m6_active(u),f)
+                        store=server.course.m6_stores[f]
+                        for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        a=store.start(u);self.assertEqual(ident,a["id"])
+                        if f=="F42":
+                            page.goto(base+"/m6-f43")
+                            expect(page).to_have_url(base+"/m6-f42")
+                        page.goto(base+"/m6-"+f.lower())
+                        expect(page).to_have_url(base+"/m6-"+f.lower())
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        expect(page.locator("#expression")).to_have_text(a["expression"])
+                        expect(page.locator("#learner-graph")).to_be_visible()
+                        expect(page.locator("#lab")).to_be_hidden()
+                        if f=="F42":expect(page.locator("#assessment-graph")).to_be_visible()
+                        else:expect(page.locator("#assessment-graph")).to_be_hidden()
+                        expect(page.locator("#piece-apply")).to_be_disabled()
+                        page.locator("#piece-count").select_option(str(len(rows)))
+                        for i,row in enumerate(rows):
+                            for key,val in zip(("x1","y1","x2","y2","lc","hc"),row):
+                                control=page.locator("#piece-"+str(i)+"-"+key)
+                                if key in ("lc","hc"):control.select_option(val)
+                                else:control.fill(val)
+                        expect(page.locator("#piece-apply")).to_be_enabled()
+                        page.locator("#piece-apply").click()
+                        _,z,reason=values(a)
+                        expect(page.locator("#solution")).to_have_value(z)
+                        page.locator("#step").fill(proof)
+                        page.get_by_label(a["choices"][reason],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                        self.assertEqual("COMPLETE",store.progress(u)["status"])
+                        self.assertIsNone(server.course.m6_active(u),f)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
