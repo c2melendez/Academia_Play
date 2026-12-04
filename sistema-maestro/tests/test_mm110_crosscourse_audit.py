@@ -1828,7 +1828,7 @@ class RecentFormativeExposureAudit(unittest.TestCase):
                     matched=monic(i["stimulus"].split("|")[0]) in exposed46
                 counts[f]+=1
                 if matched:collisions.append(i["id"])
-        self.assertEqual({"F28":4,"F43":6,"F46":5},dict(counts))
+        self.assertEqual({"F28":5,"F43":6,"F46":5},dict(counts))
         self.assertEqual(["m4-f28-e-2"],other)
         self.assertFalse(collisions,collisions)
         print("STEM_UNI_P13_EXPOSURE "+json.dumps({"formative_cases":12,"compared":counts,

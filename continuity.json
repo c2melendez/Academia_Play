@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "2487f35a6642cdf443fb6bfb67f5ddabfccaf377",
+  "repo_head_sha": "457f5b7e5614bb6e8f319a6eb29353e1c34fed4d",
   "last_observed_at": "2026-12-03T05:09:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -386,9 +386,10 @@
     "P14.4 exact a17fcd44 push 47231744521/47231744545/47231744625 all SUCCESS; contracts 144700325810 911 OK, browser 144700326564 239 OK, PG 144700326077 5 OK; M2–M9 eight MM110_EXAM_FOCUS markers.",
     "P14.5 exact 08b6a10 push 47233917353/47233917412/47233917339 SUCCESS; contracts 144707875646 913 OK, browser 144707876034 240 OK, PG 144707875471 5 OK; M0–M9 ten exam markers and F32 contextual marker; 179 autonomous candidates, 51 families with two. Main SCI-only addition 51fe2d7 inspected, no UNI governance change imported.",
     "P14.6 exact d32ae92 push 47235982198/47235982170/47235982200 provider conclusions SUCCESS; detailed job logs unavailable after ReadTimeout, counts and M5 markers not yet reconciled.",
-    "P14.6 d32ae92 all push suites SUCCESS; contracts 144715093960 915 OK, Chromium 144715093063 241 OK and F29/F30/F31/F33/F35 markers, PG run 47235982200 SUCCESS. P14.7 97cf25e contracts job 144728541305 916 OK, Chromium 144728540833 242 OK with F14–F21 markers, PG 144728540599 5 OK; observations job 144730593443 cancelled, workflow 47239916241 cancelled. Native evidence verified, not full workflow PASS. Exact transfer inventory 192 candidates, 38 two-candidate families."
+    "P14.6 d32ae92 all push suites SUCCESS; contracts 144715093960 915 OK, Chromium 144715093063 241 OK and F29/F30/F31/F33/F35 markers, PG run 47235982200 SUCCESS. P14.7 97cf25e contracts job 144728541305 916 OK, Chromium 144728540833 242 OK with F14–F21 markers, PG 144728540599 5 OK; observations job 144730593443 cancelled, workflow 47239916241 cancelled. Native evidence verified, not full workflow PASS. Exact transfer inventory 192 candidates, 38 two-candidate families.",
+    "P14.8 exact 457f5b7: contract 144776602895 917 tests one failure, outdated F28 exposure count 4 vs 5; Chromium 144776601746 243 OK and F22–F28 seven markers, PG 144776602266 5 OK, observations 144780430224 SUCCESS. Correct inventory expectation, retain collision rejection."
   ],
-  "next_action": "Verify exact P14.8 CI and seven contextual markers; repair any regressions, then continue remaining seven M6 families F36–F42 (F43 already three). No scope or gate promotion.",
+  "next_action": "Verify corrective CI and continue M6 seven-family transfer block; preserve independent exposure screening.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
