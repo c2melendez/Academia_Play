@@ -706,7 +706,27 @@ class ExactStimulusAudit(unittest.TestCase):
                 if k in source:
                     rec=(i["id"],sorted(source[k]))
                     (historical if i.get("retired_from_new_attempts") else active).append(rec)
-        self.assertEqual(16,compared["F24"])
+        # P15.9 added one autonomous transfer; check identity and exact
+        # branch semantics, not just the cardinality of the audit.
+        f24 = {i["id"]: i for i in M4["F24"]
+               if i["stage"] in ("C1","C2","T","E")
+               and not i.get("retired_from_new_attempts")}
+        expected_f24 = {"m4-f24-" + suffix for suffix in (
+            "c1-1","c1-3","c1-4","c1-5","c2-1","c2-2","c2-3","c2-4",
+            "c2-5","c2-6","t-1","t-2","t-3","t-4","e-1","e-2","e-3")}
+        self.assertEqual(expected_f24, set(f24))
+        self.assertEqual(len(expected_f24), compared["F24"])
+        new = f24["m4-f24-t-4"]
+        self.assertEqual(("T","OR"), (new["stage"],new["connective"]))
+        new_key = composite("union", affine(new["left"]), affine(new["right"]))
+        self.assertEqual(composite("union", ("set",parse("(-inf,4]")),
+                                   ("set",parse("(3,inf)"))), new_key)
+        self.assertNotIn(new_key, exposed_compound)
+        for ident, item in f24.items():
+            if ident != new["id"]:
+                key = composite("intersection" if item["connective"]=="AND" else "union",
+                                affine(item["left"]),affine(item["right"]))
+                self.assertNotEqual(new_key,key,ident)
         self.assertGreater(compared["F28"],4)
         self.assertFalse(active,active)
         self.assertEqual({"m4-f24-c1-2","m4-f28-c1-2","m4-f28-e-1"},{i for i,_ in historical},historical)
