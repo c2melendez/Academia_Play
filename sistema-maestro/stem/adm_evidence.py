@@ -353,6 +353,98 @@ def exclusive_publication_observation(queue,quotas,candidates,checkout,receipt):
             "limitations":"Native admission receipt and exact build observed; current global exclusivity and all forms not verified."}
 
 
+STUDY_RECEIPT_PATH="qa/certification/evidence/ADM-MAT-ARIT-01-estudio-native-admissions.json"
+STUDY_RECEIPT_BLOB="8f6e04bbe0df08a0638b3b4668ee7f9d0f987c99"
+
+
+def study_receipt_source(checkout,get):
+    need(SHA.fullmatch(checkout),"invalid Study checkout")
+    meta=get(SIM,"contents/"+STUDY_RECEIPT_PATH+"?"+urlencode({"ref":checkout}))
+    need(meta.get("sha")==STUDY_RECEIPT_BLOB and meta.get("encoding")=="base64",
+         "unrecognized Study native receipt")
+    raw=base64.b64decode("".join(meta["content"].split()),validate=True)
+    need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+"\0").encode()+raw).hexdigest()==STUDY_RECEIPT_BLOB,
+         "Study receipt blob mismatch")
+    return json.loads(raw)
+
+
+def study_publication_observation(queue,checkout,receipt,operations,native,exam):
+    """Observe the current Study selector, not a second ledger or exclusive union.
+    The producer's exact build and native adjudication are checked by its CI.
+    This consumer reconciles the compact projection against reviewed sources.
+    """
+    p=queue["study_publication"]
+    need(p.get("schema")==1 and p.get("authority")=="NATIVE_STUDY_SELECTOR_OBSERVATION_NO_NEW_PASS"
+         and p.get("repository")==SIM and p.get("checkout")==checkout and SHA.fullmatch(checkout)
+         and p.get("scope")==SCOPE and type(p.get("new_pass")) is int and p["new_pass"]==0
+         and p.get("exclusive_union_verified") is False,"invalid Study selector authority")
+    need(native.get("authority")=="PRODUCER_NATIVE_PUBLICATION_RECONCILED"
+         and exam.get("authority")=="NATIVE_EXCLUSIVE_ADMISSIONS_OBSERVED_NOT_UNION_CERTIFIED"
+         and exam.get("checkout")==checkout,"Study dependencies not reconciled")
+    need(receipt.get("schema")==1 and receipt.get("authority")=="NATIVE_STUDY_C09_ACTIVATION_PENDING_PUBLICATION"
+         and receipt.get("repository")==SIM and receipt.get("scope")==SCOPE
+         and receipt.get("criteria_revision")=="7.10" and type(receipt.get("new_pass")) is int and receipt["new_pass"]==0,
+         "invalid Study native receipt")
+    proof=receipt["publication"];ci=proof["ci"];render=proof["render"];origin=proof["checkout"]
+    need(proof.get("authority")=="E1_NATIVE_STUDY_C09_PUBLICATION" and proof.get("repository")==SIM
+         and SHA.fullmatch(origin) and ci.get("checkout")==render.get("checkout")==origin
+         and ci.get("event")=="push" and ci.get("conclusion")=="success" and render.get("status")=="live"
+         and all(type(ci.get(k)) is int and ci[k]>0 for k in ("run","validate_job","browser_job"))
+         and re.fullmatch(r"dep-[a-z0-9]+",render.get("id","")),"Study publication provenance")
+    decisions=unique(receipt["records"]);published=unique(proof["records"])
+    old=unique(operations["ids"])
+    legacy=unique(queue["published_native_admissions"]["records"])
+    native_ids=unique(native["records"])
+    rows=unique(p["records"]);sim=unique(queue["exclusive_publication"]["records"])
+    base=unique(queue["entries"])
+    held=p["held_ids"]
+    need(isinstance(held,list) and all(isinstance(i,str) and i for i in held) and len(set(held))==len(held),
+         "invalid Study held IDs")
+    held=set(held)
+    need(len(old)==150 and set(old)<=set(legacy)&set(native_ids)
+         and set(decisions)==set(published) and len(decisions)==45
+         and not set(decisions)&(set(legacy)|set(base)|set(sim))
+         and not set(rows)&(held|set(sim)|set(base)),"Study partition or Sim overlap")
+    retained={i for i,v in rows.items() if v.get("origin")=="HISTORICAL_RETAINED"}
+    successors={i for i,v in rows.items() if v.get("origin")=="NATIVE_SUCCESSOR"}
+    need(len(retained)==105 and len(held)==45 and retained|held==set(old)
+         and not retained&held and successors==set(decisions) and set(rows)==retained|successors
+         and all(type(p.get(k)) is int and p[k]==v for k,v in
+                 (("inventory",len(rows)),("retained",len(retained)),("successors",len(successors)),("held",len(held)))),
+         "Study partition totals mismatch")
+    counts={level:0 for level in ADM_LEVELS};hashes=set()
+    forbidden_hashes={v.get("content_hash") for v in [*base.values(),*sim.values()]}
+    legacy_hashes={v.get("content_hash") for v in legacy.values()}
+    for i,v in rows.items():
+        scope=v["scope"];level=scope.get("level");digest=v.get("content_hash","")
+        need(scope=={"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones","level":level}
+             and level in counts and HEX.fullmatch(digest) and digest not in hashes|forbidden_hashes
+             and v.get("bank_role")=="estudio" and v.get("semantic_status")=="PASS_SEMANTIC"
+             and v.get("oracle_status")=="VERIFIED","Study active identity or status mismatch")
+        hashes.add(digest);counts[level]+=1
+        if i in retained:
+            h=legacy[i]
+            need(h.get("content_hash")==native_ids[i].get("content_hash")==old[i].get("live_content_hash")==digest
+                 and h.get("semantic_status")=="PASS_SEMANTIC" and h.get("oracle_status")=="VERIFIED"
+                 and v.get("publication")==h.get("publication"),"Study retained identity mismatch")
+        else:
+            d=decisions[i];o=published[i]
+            need(d.get("bank_role")==o.get("bank_role")=="estudio" and d.get("decision")=="ACTIVATION_APPROVED_PENDING_PUBLICATION"
+                 and d.get("oracle_status")=="VERIFIED" and o.get("content_hash")==digest
+                 and digest not in legacy_hashes and o.get("level")==level
+                 and type(o.get("study_paths")) is int and o["study_paths"]==1 and o.get("fixture_only") is False
+                 and v.get("publication")=={"checkout":origin,"ci_run":ci["run"],"render_deploy":render["id"]},
+                 "Study successor receipt mismatch")
+    need(all(n==50 for n in counts.values()) and type(p.get("semantic_pass")) is int
+         and p["semantic_pass"]==len(rows)==150,"Study quota or acceptance mismatch")
+    return {"authority":"NATIVE_STUDY_SELECTOR_OBSERVED_NOT_UNION_CERTIFIED","checkout":checkout,
+            "scope":SCOPE,"observed_native_admissions":len(rows),"retained":len(retained),
+            "successors":len(successors),"held":len(held),"new_pass":0,
+            "publication_checkout":origin,"publication_ci":ci["run"],"publication_render":render["id"],
+            "exclusive_union_verified":False,"strata":[{"level":k,"target":50,"native_admitted":v} for k,v in counts.items()],
+            "limitations":"Active selector count overlaps historical admissions; never add retained records or held IDs. No global exclusive identity or new PASS."}
+
+
 def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None):
     """Separate contractual roles from shared legacy evidence. No new admissions."""
     quotas=adm_contract_strata(contract)
@@ -736,6 +828,16 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         except Exception as exc:
             row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "Contract evidence unavailable or unsupported: "+type(exc).__name__,
                 "targets":dict(ADM_TARGETS),"combined_target":55800}
+        # Study receipt failure must not erase the independently verified Simulacro.
+        if "study_publication" in queue:
+            contract=row["contractual_adm"]
+            try:
+                study=study_publication_observation(queue,sha,study_receipt_source(sha,get),
+                    merged["adm-r146-live-projection.json"],row["macro"]["native_published"],
+                    contract["simulacro"]["native_publication"])
+                contract["estudio"]["native_publication"]=study
+            except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
+                contract["study_observation_status"]={"status":"UNKNOWN","reason":provider_error_reason(exc)}
         need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during contract observation")
     return row
 
@@ -809,6 +911,19 @@ def contractual_macro(members,errors,contractual,observed_at):
             roles["estudio"]["native_publication_status"]=native["native_publication_status"]
         receipt=contractual.get(SIM,{})
         if receipt.get("authority")=="CONTRACTUAL_TARGETS_OBSERVATION_ONLY":
+            study=receipt.get("estudio",{}).get("native_publication")
+            if isinstance(study,dict):
+                roles["estudio"]["native_publication"]=study
+                minimum=study.get("observed_native_admissions")
+                if (study.get("authority")=="NATIVE_STUDY_SELECTOR_OBSERVED_NOT_UNION_CERTIFIED"
+                    and study.get("checkout")==members[SIM]["checkout"]
+                    and type(minimum) is int and 0<minimum<=ADM_TARGETS["estudio"]
+                    and type(study.get("new_pass")) is int and study["new_pass"]==0
+                    and study.get("exclusive_union_verified") is False):
+                    roles["estudio"]["confirmed_minimum"]=minimum
+                    roles["estudio"]["minimum_authority"]="NATIVE_STUDY_SELECTOR_NOT_BILATERAL_EXCLUSIVITY"
+            if "study_observation_status" in receipt:
+                roles["estudio"]["study_observation_status"]=receipt["study_observation_status"]
             roles["simulacro"]["candidate_review"]=receipt["simulacro"].get("candidate_review")
             roles["simulacro"]["contract_verified"]=True
             if "native_publication" in receipt["simulacro"]:

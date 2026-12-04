@@ -900,3 +900,65 @@ class NativePublicationIsolationTests(unittest.TestCase):
                 bad=observe(native|changes)
                 self.assertIsNone(bad["roles"]["simulacro"]["confirmed_minimum"])
                 self.assertIsNone(bad["combined_certified"])
+
+
+class StudySelectorObservationTests(unittest.TestCase):
+    def fixture(self):
+        from adm_evidence import ADM_LEVELS
+        old=[];legacy=[];rows=[];held=[];decisions=[];published=[]
+        historical_pub={"checkout":"2"*40,"run":3,"job":4,"deploy":"dep-old"}
+        new_pub={"checkout":"3"*40,"ci_run":5,"render_deploy":"dep-new"}
+        for n,level in enumerate(ADM_LEVELS):
+            scope={"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones","level":level}
+            for j in range(50):
+                i=f"old-{n}-{j}";h=hashlib.sha256(i.encode()).hexdigest()
+                old.append({"id":i,"live_content_hash":h})
+                legacy.append({"id":i,"content_hash":h,"semantic_status":"PASS_SEMANTIC",
+                               "oracle_status":"VERIFIED","publication":historical_pub})
+                if j<35:rows.append(dict(legacy[-1],scope=scope,bank_role="estudio",origin="HISTORICAL_RETAINED"))
+                else:held.append(i)
+            for j in range(15):
+                i=f"new-{n}-{j}";h=hashlib.sha256(i.encode()).hexdigest()
+                decisions.append({"id":i,"bank_role":"estudio","decision":"ACTIVATION_APPROVED_PENDING_PUBLICATION","oracle_status":"VERIFIED"})
+                published.append({"id":i,"bank_role":"estudio","content_hash":h,"level":level,"study_paths":1,"fixture_only":False})
+                rows.append({"id":i,"content_hash":h,"scope":scope,"origin":"NATIVE_SUCCESSOR","bank_role":"estudio",
+                    "semantic_status":"PASS_SEMANTIC","oracle_status":"VERIFIED","publication":new_pub})
+        receipt={"schema":1,"authority":"NATIVE_STUDY_C09_ACTIVATION_PENDING_PUBLICATION","repository":SIM,"scope":SCOPE,
+                 "criteria_revision":"7.10","new_pass":0,"records":decisions,
+                 "publication":{"authority":"E1_NATIVE_STUDY_C09_PUBLICATION","repository":SIM,"checkout":"3"*40,
+                    "ci":{"checkout":"3"*40,"event":"push","conclusion":"success","run":5,"validate_job":6,"browser_job":7},
+                    "render":{"checkout":"3"*40,"status":"live","id":"dep-new"},"records":published}}
+        q={"study_publication":{"schema":1,"authority":"NATIVE_STUDY_SELECTOR_OBSERVATION_NO_NEW_PASS",
+             "repository":SIM,"scope":SCOPE,"checkout":SHA,"inventory":150,"semantic_pass":150,"retained":105,
+             "successors":45,"held":45,"held_ids":held,"records":rows,"new_pass":0,"exclusive_union_verified":False},
+             "published_native_admissions":{"records":legacy},"exclusive_publication":{"records":[{"id":"sim","content_hash":"f"*64}]},"entries":[]}
+        return q,receipt,{"ids":old},{"authority":"PRODUCER_NATIVE_PUBLICATION_RECONCILED","records":legacy}, {"authority":"NATIVE_EXCLUSIVE_ADMISSIONS_OBSERVED_NOT_UNION_CERTIFIED","checkout":SHA}
+    def test_current_study_selector_not_added_to_historical_union(self):
+        from adm_evidence import study_publication_observation,contractual_macro
+        q,r,o,n,e=self.fixture()
+        result=study_publication_observation(q,SHA,r,o,n,e)
+        self.assertEqual((result["observed_native_admissions"],result["retained"],result["successors"],result["held"]),(150,105,45,45))
+        member={"checkout":SHA,"macro":{"certified_in_observed_inventory":300}}
+        contract={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","estudio":{"native_publication":result},"simulacro":{}}
+        m=contractual_macro({SIM:member},{},{SIM:contract},"2026-12-04T00:00:00Z")
+        self.assertEqual(m["roles"]["estudio"]["confirmed_minimum"],150)
+        self.assertEqual(m["roles"]["estudio"]["historical_native_admissions_unallocated"],300)
+        self.assertIsNone(m["combined_certified"])
+        self.assertIsNone(m["roles"]["estudio"]["certified"])
+        self.assertFalse(m["exclusive_identity_verified"])
+    def test_study_rejects_stale_partition_hash_quota_and_overlap(self):
+        from adm_evidence import study_publication_observation
+        for mutate in (
+            lambda q,r,o,n,e:q["study_publication"].update(checkout="2"*40),
+            lambda q,r,o,n,e:q["study_publication"]["held_ids"].append(q["study_publication"]["records"][0]["id"]),
+            lambda q,r,o,n,e:q["study_publication"]["records"][0].update(content_hash="a"*64),
+            lambda q,r,o,n,e:q["study_publication"]["records"][0]["scope"].update(level="basico"),
+            lambda q,r,o,n,e:q["exclusive_publication"]["records"].append({"id":q["study_publication"]["records"][0]["id"]}),
+            lambda q,r,o,n,e:r["publication"]["records"][0].update(fixture_only=True),
+            lambda q,r,o,n,e:q["study_publication"].update(semantic_pass=300),
+            lambda q,r,o,n,e:q["study_publication"].update(new_pass=False),
+            lambda q,r,o,n,e:e.update(checkout="2"*40),
+            lambda q,r,o,n,e:n.update(authority="UNKNOWN")):
+            q,r,o,n,e=self.fixture();mutate(q,r,o,n,e)
+            with self.assertRaises((ValueError,KeyError,TypeError)):
+                study_publication_observation(q,SHA,r,o,n,e)
