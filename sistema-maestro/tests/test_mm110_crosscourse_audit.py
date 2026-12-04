@@ -1149,7 +1149,21 @@ class ExactStimulusAudit(unittest.TestCase):
             (240,6,"F51-costo-medio"),(180,8,"F51-costo-medio:withdrawal"),
             (175,9,"probe-f51-costo-por-unidad-1"),(132,7,"probe-f51-costo-por-unidad-2")
         ]:exposed[("cost-model",Q(fixed),Q(variable))].add(source)
-        self.assertEqual(42,len({x for v in exposed.values() for x in v}))
+        # P16.5 native F49 case: exact identity, original denominator and
+        # signed local coefficients, independent of the select answers.
+        from mm110_polygraph_checks import division,sides
+        html=(ROOT/"pilot/mm110_m7.html").read_text(encoding="utf8")
+        self.assertIn("(2x⁴−11x³−6x²+64x+26) / [(x−4)²(x+2)]",html)
+        p=poly("2*x^4-11*x^3-6*x^2+64*x+26")
+        d=poly("(x-4)^2*(x+2)")
+        self.assertEqual((poly("2*x+1"),poly("-6")),division(p,d))
+        self.assertEqual({Q(-2):"+-",Q(4):"--"},sides(p,d,{}, {Q(-2):1,Q(4):2}))
+        self.assertEqual(Q(-6),sum(v*Q(-2)**k for k,v in p.items()))
+        self.assertEqual(Q(-6),sum(v*Q(4)**k for k,v in p.items()))
+        key49=ratio("2*x^4-11*x^3-6*x^2+64*x+26","(x-4)^2*(x+2)")
+        self.assertNotIn(key49,exposed)
+        exposed[key49].add("F49:native-two-poles")
+        self.assertEqual(43,len({x for v in exposed.values() for x in v}))
         self.assertEqual(ratio("x-5","x^2+1"),ratio("2*x-10","2*x^2+2"))
         self.assertNotEqual(ratio("x-5","x^2+1"),ratio("x-5","x^2+4"))
         # A removable factor changes the original domain even when the
@@ -1167,6 +1181,7 @@ class ExactStimulusAudit(unittest.TestCase):
                     active[k].append(i)
                     if i["stage"] in ("A","B"):exposed[k].add(i["id"])
         self.assertFalse(uncovered,uncovered)
+        self.assertNotIn(key49,active,"native F49 model repeats an active M7 stimulus")
         pairs=[["m7-f46-e-1","m7-f46-e-4"],["m7-f47-c2-graph-1","m7-f47-c2-graph-3"],["m7-f50-t-2","m7-f50-t-3"]]
         self.assertTrue(set(historical[pairs[0][0]])&set(historical[pairs[1][0]]))
         # P08 supersedes the P07 crossing item, without erasing either

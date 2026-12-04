@@ -410,6 +410,35 @@ class M7Browser(unittest.TestCase):
                                 expect(page.locator("#depth-feedback")).to_contain_text("Correcto.")
                             expect(page.locator("#progress")).to_have_attribute("value","0")
                             print("MM110_M7_DEPTH",n,len(cases),"cases; wrong type and wrong proof rejected",flush=True)
+                            if n==49:
+                                page.locator("#depth-case").select_option("4")
+                                expect(page.locator("#depth-sides")).to_be_visible()
+                                page.locator("#depth-first").select_option("oblique")
+                                page.locator("#depth-second").select_option("2x+1")
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_contain_text("Completa los dos")
+                                page.locator("#depth-left-pole").select_option("+-")
+                                page.locator("#depth-right-pole").select_option("--")
+                                for field,wrong,correct in (("depth-first","horizontal","oblique"),
+                                    ("depth-second","2x-1","2x+1"),("depth-left-pole","-+","+-"),
+                                    ("depth-left-pole","--","+-"),("depth-right-pole","++","--"),
+                                    ("depth-right-pole","+-","--")):
+                                    page.locator("#"+field).select_option(wrong)
+                                    page.locator("#depth-check").click()
+                                    expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","false")
+                                    page.locator("#"+field).select_option(correct)
+                                    expect(page.locator("#depth-feedback")).to_have_text("")
+                                page.locator("#depth-check").click()
+                                expect(page.locator("#depth-feedback")).to_have_attribute("data-correct","true")
+                                expect(page.locator("#depth-feedback")).to_contain_text("resto −6")
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                                page.locator("#depth-case").select_option("0")
+                                expect(page.locator("#depth-sides")).to_be_hidden()
+                                expect(page.locator("#depth-left-pole")).to_have_value("")
+                                expect(page.locator("#progress")).to_have_attribute("value","0")
+                                print("MM110_F49_TWO_POLES 1 exact division, 7 negative checks, no credit",flush=True)
                         if n in (44,45,47,50,51):
                             expect(page.locator("#rational-depth")).to_be_visible()
                             fixtures = {
