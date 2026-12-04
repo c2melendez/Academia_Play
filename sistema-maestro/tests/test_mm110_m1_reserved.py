@@ -19,6 +19,10 @@ FIXTURES = {
 }
 
 RECOVERY_FIXTURES = {
+    "m1-f04-reserve-t-5": ("2x^3+5x^2-76x+96","2x^3+5x^2-64x+96",0),
+    "m1-f05-reserve-t-5": ("108x^2+16","16",0),
+    "m1-f06-reserve-t-9": (["5x-4","7x+3"],["5x+4","7x-3"],0),
+    "m1-f07-reserve-t-11": (["3/2x^2+2x-7/4","13/2"],["3/2x^2+2x-7/4","0"],0),
     "m1-f02-reserve-c1-8": ("no","sí",0),
     "m1-f02-reserve-t-8": ("no","sí",0),
     "m1-f02-reserve-c1-7": ("no","sí",0),
@@ -88,11 +92,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),102)
-        self.assertEqual(len(RESERVED_INDEX),102)
+        self.assertEqual(len(RESERVED),106)
+        self.assertEqual(len(RESERVED_INDEX),106)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":8,"C2":4,"T":8},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":4},"F05":{"C1":7,"C2":4,"T":4},"F06":{"C1":10,"C2":6,"T":8},"F07":{"C1":8,"C2":4,"T":10}}[family])
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":8,"C2":4,"T":8},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":5},"F05":{"C1":7,"C2":4,"T":5},"F06":{"C1":10,"C2":6,"T":9},"F07":{"C1":8,"C2":4,"T":11}}[family])
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -201,6 +205,50 @@ class ReservedTests(unittest.TestCase):
                 self.assertFalse(assess_reserved(item,correct,(key+1)%3)["eligible_evidence"])
                 self.assertFalse(any(i["operation"]==RESERVED_INDEX[item]["operation"] and i["arguments"]==RESERVED_INDEX[item]["arguments"] for i in INDEX.values()))
 
+    def test_p155_distinct_polynomial_transfer_and_persistence(self):
+        # Guided items only establish the prerequisite; new answers are
+        # independently specified in RECOVERY_FIXTURES, not read from the bank.
+        for family,ident,old_count in [
+            ("F04","m1-f04-reserve-t-5",4),
+            ("F05","m1-f05-reserve-t-5",4),
+            ("F06","m1-f06-reserve-t-9",8),
+            ("F07","m1-f07-reserve-t-11",10),
+        ]:
+            with self.subTest(family=family):
+                u=family
+                for suffix in ("a-1","b-2","c-3","c-4","t-5"):
+                    item="m1-"+family.lower()+"-"+suffix
+                    a=self.store.guided_start(u,family,item)
+                    i=INDEX[item]
+                    self.assertTrue(self.store.submit(u,a["attempt_id"],i["expected"],i["correct_reason"])["accepted"])
+                for slot in ("C1","C2"):
+                    a=self.store.reserved_start(u,family)
+                    self.assertEqual(slot,RESERVED_INDEX[a["id"]]["slot"])
+                    good,_,key=key_for(a)
+                    self.assertTrue(self.store.reserved_submit(u,a["attempt_id"],good,key)["eligible_evidence"])
+                seen=set()
+                for _ in range(old_count):
+                    a=self.store.reserved_start(u,family)
+                    self.assertNotIn(a["id"],seen)
+                    self.assertNotEqual(ident,a["id"])
+                    seen.add(a["id"])
+                    good,_,key=key_for(a)
+                    bad=self.store.reserved_submit(u,a["attempt_id"],good,(key+1)%3)
+                    self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",self.store.reserved_progress(u,family)["slot"])
+                    self.assertEqual("IN_PROGRESS",self.store.reserved_progress(u,family)["status"])
+                restored=Store(self.path)
+                a=restored.reserved_start(u,family)
+                self.assertEqual(ident,a["id"])
+                self.assertEqual(a,restored.reserved_active(u))
+                self.assertFalse({"expected","arguments","correct_reason","explanation"}&set(a))
+                good,_,key=key_for(a)
+                result=restored.reserved_submit(u,a["attempt_id"],good,key)
+                self.assertTrue(result["eligible_evidence"])
+                self.assertEqual("MASTERED",result["mastery"])
+                self.assertEqual("EVIDENCE_COLLECTED",restored.reserved_progress(u,family)["status"])
+                self.assertEqual("UNASSESSED",restored.reserved_progress("other",family)["mastery"])
+                print("MM110_P155_DIVERSE_RESERVED "+family,flush=True)
     def test_third_variant_recovers_without_reusing_exposed_items(self):
         self.finish_route("a")
         used=set()
