@@ -8832,7 +8832,7 @@
       ],
       "hint_policy_id": "m4-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento A, puente B, variantes autónomas C1/C2 y transferencia inédita T; examen separado E.",
-      "transfer_variant_id": "m4-f22-t-1-variant",
+      "transfer_variant_id": "m4-f22-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
       "evidence_rationale": "Diseño M4 r1 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -8909,6 +8909,13 @@
           "item_id": "m4-f22-c2-4"
         },
         {
+          "variant_id": "m4-f22-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f22-t-3"
+        },
+        {
           "variant_id": "m4-f22-t-1-variant",
           "family": "transfer",
           "representation": "VERBAL",
@@ -8956,6 +8963,7 @@
           "m4-f22-c2-2",
           "m4-f22-c2-3",
           "m4-f22-c2-4",
+          "m4-f22-t-3",
           "m4-f22-t-1",
           "m4-f22-t-2"
         ],
@@ -9012,7 +9020,7 @@
       ],
       "hint_policy_id": "m4-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento A, puente B, variantes autónomas C1/C2 y transferencia inédita T; examen separado E.",
-      "transfer_variant_id": "m4-f23-t-1-variant",
+      "transfer_variant_id": "m4-f23-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
       "evidence_rationale": "Diseño M4 r1 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -9103,6 +9111,13 @@
           "item_id": "m4-f23-c2-6"
         },
         {
+          "variant_id": "m4-f23-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f23-t-3"
+        },
+        {
           "variant_id": "m4-f23-t-1-variant",
           "family": "transfer",
           "representation": "VERBAL",
@@ -9159,6 +9174,7 @@
           "m4-f23-c2-4",
           "m4-f23-c2-5",
           "m4-f23-c2-6",
+          "m4-f23-t-3",
           "m4-f23-t-1",
           "m4-f23-t-2"
         ],
@@ -9215,7 +9231,7 @@
       ],
       "hint_policy_id": "m4-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento A, puente B, variantes autónomas C1/C2 y transferencia inédita T; examen separado E.",
-      "transfer_variant_id": "m4-f24-t-1-variant",
+      "transfer_variant_id": "m4-f24-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
       "evidence_rationale": "Diseño M4 r1 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -9306,6 +9322,13 @@
           "item_id": "m4-f24-c2-6"
         },
         {
+          "variant_id": "m4-f24-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f24-t-3"
+        },
+        {
           "variant_id": "m4-f24-t-1-variant",
           "family": "transfer",
           "representation": "VERBAL",
@@ -9362,6 +9385,7 @@
           "m4-f24-c2-4",
           "m4-f24-c2-5",
           "m4-f24-c2-6",
+          "m4-f24-t-3",
           "m4-f24-t-1",
           "m4-f24-t-2",
           "m4-f24-c1-5"
@@ -9414,7 +9438,7 @@
       ],
       "hint_policy_id": "m4-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento A, puente B, variantes autónomas C1/C2 y transferencia inédita T; examen separado E.",
-      "transfer_variant_id": "m4-f25-t-1-variant",
+      "transfer_variant_id": "m4-f25-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
       "evidence_rationale": "Diseño M4 r1 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -9505,6 +9529,13 @@
           "item_id": "m4-f25-c2-6"
         },
         {
+          "variant_id": "m4-f25-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f25-t-3"
+        },
+        {
           "variant_id": "m4-f25-t-1-variant",
           "family": "transfer",
           "representation": "VERBAL",
@@ -9554,6 +9585,7 @@
           "m4-f25-c2-4",
           "m4-f25-c2-5",
           "m4-f25-c2-6",
+          "m4-f25-t-3",
           "m4-f25-t-1",
           "m4-f25-t-2"
         ],
@@ -9604,7 +9636,7 @@
       ],
       "hint_policy_id": "m4-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento A, puente B, variantes autónomas C1/C2 y transferencia inédita T; examen separado E.",
-      "transfer_variant_id": "m4-f26-t-1-variant",
+      "transfer_variant_id": "m4-f26-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
       "evidence_rationale": "Diseño M4 r1 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -9695,6 +9727,13 @@
           "item_id": "m4-f26-c2-6"
         },
         {
+          "variant_id": "m4-f26-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f26-t-3"
+        },
+        {
           "variant_id": "m4-f26-t-1-variant",
           "family": "transfer",
           "representation": "VERBAL",
@@ -9744,6 +9783,7 @@
           "m4-f26-c2-4",
           "m4-f26-c2-5",
           "m4-f26-c2-6",
+          "m4-f26-t-3",
           "m4-f26-t-1",
           "m4-f26-t-2"
         ],
@@ -9800,7 +9840,7 @@
       ],
       "hint_policy_id": "m4-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento A, puente B, variantes autónomas C1/C2 y transferencia inédita T; examen separado E.",
-      "transfer_variant_id": "m4-f27-t-1-variant",
+      "transfer_variant_id": "m4-f27-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
       "evidence_rationale": "Diseño M4 r1 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -9891,6 +9931,13 @@
           "item_id": "m4-f27-c2-6"
         },
         {
+          "variant_id": "m4-f27-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f27-t-3"
+        },
+        {
           "variant_id": "m4-f27-t-1-variant",
           "family": "transfer",
           "representation": "VERBAL",
@@ -9947,6 +9994,7 @@
           "m4-f27-c2-4",
           "m4-f27-c2-5",
           "m4-f27-c2-6",
+          "m4-f27-t-3",
           "m4-f27-t-1",
           "m4-f27-t-2",
           "m4-f27-c1-5"
@@ -10005,7 +10053,7 @@
       ],
       "hint_policy_id": "m4-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento A, puente B, variantes autónomas C1/C2 y transferencia inédita T; examen separado E.",
-      "transfer_variant_id": "m4-f28-t-1-variant",
+      "transfer_variant_id": "m4-f28-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
       "evidence_rationale": "Diseño M4 r1 992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -10082,6 +10130,13 @@
           "item_id": "m4-f28-c2-4"
         },
         {
+          "variant_id": "m4-f28-t-3-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f28-t-3"
+        },
+        {
           "variant_id": "m4-f28-t-1-variant",
           "family": "transfer",
           "representation": "VERBAL",
@@ -10143,6 +10198,7 @@
           "m4-f28-c2-2",
           "m4-f28-c2-3",
           "m4-f28-c2-4",
+          "m4-f28-t-3",
           "m4-f28-t-1",
           "m4-f28-t-2",
           "m4-f28-c1-5"

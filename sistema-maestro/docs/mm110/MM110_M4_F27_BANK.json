@@ -264,6 +264,26 @@
       "feedback": "Todos los reales cumplen."
     },
     {
+      "id": "m4-f27-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "absolute_inequality",
+      "expression": "abs(4x-19)<7",
+      "prompt": "Un instrumento amplifica cuatro veces la diferencia entre el ajuste x y su valor nominal 19/4. La desviación amplificada debe ser estrictamente menor que 7. Escribe los conjuntos de las ramas p<7 y −p<7 y su intersección.",
+      "choices": [
+        "Una desviación inferior al umbral exige ambas cotas estrictas y dividir la tolerancia por la escala.",
+        "La región permitida está fuera de las dos fronteras.",
+        "Ambas fronteras se incluyen porque representan la tolerancia exacta."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,13/2);(3,inf)",
+        "(3,13/2)"
+      ],
+      "feedback": "−7<4x−19<7 equivale a 12<4x<26, luego 3<x<13/2. Los límites no se incluyen."
+    },
+    {
       "id": "m4-f27-t-1",
       "stage": "T",
       "family": "transfer",

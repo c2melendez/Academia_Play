@@ -290,6 +290,28 @@
       "feedback": "Una solución unitaria se representa mediante extremos cerrados iguales."
     },
     {
+      "id": "m4-f24-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "compound_branches",
+      "left": "4x+1>=26",
+      "right": "2x-3<9",
+      "connective": "AND",
+      "prompt": "Un equipo exige simultáneamente una lectura 4x+1 de al menos 26 y una lectura 2x−3 menor que 9. Escribe los conjuntos de cada condición por separado y su intersección; decide si existe algún ajuste real.",
+      "choices": [
+        "La intersección es vacía porque la cota inferior 25/4 supera la cota superior 6.",
+        "Al cumplir una sola lectura, se satisfacen automáticamente ambas.",
+        "Se toma el intervalo entre las dos cotas aunque las condiciones no coincidan."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[25/4,inf);(-inf,6)",
+        "vacio"
+      ],
+      "feedback": "La primera condición exige x≥25/4 y la segunda x<6. Como 25/4>6, no existe ningún ajuste que satisfaga ambas."
+    },
+    {
       "id": "m4-f24-t-1",
       "stage": "T",
       "family": "transfer",

@@ -18,6 +18,7 @@ FIXTURES={
   "c2-2": "(7/2,10]",
   "c2-3": "[47/4,49/4]",
   "c2-4": "(25/3,29/3)",
+  "t-3":"7:9",
   "t-1": "0:2;7:10",
   "t-2": "[5/2,13/2)",
   "e-1": "0:8",
@@ -34,7 +35,7 @@ def respond(s,a):
 class ContextBank(unittest.TestCase):
     def test_bank(self):
         self.assertEqual({"m4-f28-"+k for k in FIXTURES},{i["id"] for i in POOLS["F28"]})
-        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F28"] if i["subskill"] and not i.get("retired_from_new_attempts")).values()),{2})
+        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F28"] if i["subskill"] and not i.get("retired_from_new_attempts")).values()),{2,3})
         for i in POOLS["F28"]:
             q=FIXTURES[i["id"].removeprefix("m4-f28-")]
             with self.subTest(id=i["id"]):

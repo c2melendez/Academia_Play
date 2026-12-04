@@ -243,6 +243,26 @@
       "feedback": "Ningún real satisface esta desigualdad."
     },
     {
+      "id": "m4-f23-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "affine_inequality",
+      "expression": "-8x+13<-10",
+      "prompt": "Una lectura corregida comienza en 13 y disminuye 8 unidades por cada unidad de ajuste x. Debe quedar estrictamente por debajo de −10. Escribe el paso de restar 13 en ambos lados y el conjunto de ajustes reales.",
+      "choices": [
+        "Restar 13 conserva la desigualdad; dividir entre −8 invierte el sentido y mantiene la frontera abierta.",
+        "Dividir entre −8 conserva el sentido.",
+        "La igualdad en la frontera satisface el requisito estricto."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-8x<-23",
+        "(23/8,inf)"
+      ],
+      "feedback": "−8x<−23. Al dividir entre −8 se obtiene x>23/8; la lectura en la frontera es exactamente −10 y no satisface la condición."
+    },
+    {
       "id": "m4-f23-t-1",
       "stage": "T",
       "family": "transfer",
