@@ -62,3 +62,24 @@ class CumulativeTests(unittest.TestCase):
             a=stores["F15"].start("u","exam");self.assertNotIn(a["id"],used)
             stores["F15"].submit("u",a["attempt_id"],*values(a))
             self.assertTrue(stores["F15"].finish_exam("u",a["attempt_id"])["accepted"])
+
+    def test_contextual_transfer_block_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"context-block.sqlite"
+            wrong={14:"1",15:"19",16:"(-3+sqrt(53))/2",17:"7",18:"sqrt(11)",19:"-1;10",20:"21/5",21:"-15;7"}
+            for n in range(14,22):
+                family="F"+str(n)
+                with self.subTest(family=family):
+                    s=Store(path,family)
+                    for _ in range(4):
+                        a=s.start("u");self.assertTrue(s.submit("u",a["attempt_id"],*values(a))["accepted"])
+                    a=s.start("u");self.assertEqual("m3-f"+str(n)+"-t-3",a["id"])
+                    self.assertFalse({"expected","spec","feedback","correct_reason"}&set(a))
+                    p,z,k=values(a)
+                    result=s.submit("u",a["attempt_id"],p,wrong[n],k)
+                    self.assertEqual("ASSESSED",result["status"]);self.assertFalse(result["accepted"]);self.assertFalse(result["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
+                    s=Store(path,family);b=s.start("u");self.assertEqual("m3-f"+str(n)+"-t-1",b["id"])
+                    self.assertTrue(s.submit("u",b["attempt_id"],*values(b))["eligible_evidence"])
+                    self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                    self.assertEqual("A",s.progress("other")["stage"])
