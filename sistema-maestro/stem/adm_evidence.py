@@ -11,6 +11,7 @@ import os
 import re
 import urllib.request
 import zipfile
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -457,7 +458,7 @@ def cell_receipt_sources(checkout,get):
         meta=get(SIM,"contents/"+path+"?"+urlencode({"ref":checkout}))
         need(meta.get("sha")==blob and meta.get("encoding")=="base64","unknown Cell receipt revision")
         raw=base64.b64decode("".join(meta["content"].split()),validate=True)
-        need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+"\\0").encode()+raw).hexdigest()==blob,
+        need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+chr(0)).encode()+raw).hexdigest()==blob,
              "Cell receipt blob mismatch")
         result.append(json.loads(raw))
     for path,blob in result[1]["git_blob_dependencies"].items():
