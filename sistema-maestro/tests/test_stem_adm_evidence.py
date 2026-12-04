@@ -1037,3 +1037,22 @@ class NativeRolePaceTests(unittest.TestCase):
         r=native_role_pace([a,b])["roles"]
         self.assertEqual(r["estudio"]["status"],"UNKNOWN")
         self.assertEqual(r["simulacro"]["status"],"MEASURE")
+
+
+class MultiScopeNativePaceTests(unittest.TestCase):
+    def test_new_cell_scope_does_not_change_operations_cohort(self):
+        from adm_evidence import checked_native_role
+        s=NativeRolePaceTests().snapshot(0,SHA,10)
+        role=s["contractual_adm"]["roles"]["simulacro"]
+        old=role["native_publication"]
+        role.update(confirmed_minimum=33,native_publication={**old,"observed_native_admissions":33,
+             "by_scope":{SCOPE:old,"NATURALES-01":{"observed_native_admissions":9}}})
+        projection,_=checked_native_role(s,"simulacro")
+        self.assertEqual(projection["denominator"],24)
+        self.assertEqual(len(projection["accepted_ids"]),24)
+        role["native_publication"]["by_scope"]["NATURALES-01"]["observed_native_admissions"]=10
+        with self.assertRaises(ValueError):checked_native_role(s,"simulacro")
+    def test_multiscope_rejects_wrong_declared_counts_before_receipts(self):
+        from adm_evidence import multi_scope_exclusive_observation
+        p={"scope":"MULTI_SCOPE","inventory":33,"semantic_pass":33,"by_scope":{SCOPE:24,"NATURALES-01":10}}
+        with self.assertRaises(ValueError):multi_scope_exclusive_observation({"exclusive_publication":p},{},{},SHA,{},[])

@@ -445,7 +445,111 @@ def study_publication_observation(queue,checkout,receipt,operations,native,exam)
             "limitations":"Active selector count overlaps historical admissions; never add retained records or held IDs. No global exclusive identity or new PASS."}
 
 
-def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None):
+CELL_RECEIPTS={
+    "qa/certification/evidence/ADM-NATURALES-01-simulacro-native-admissions.json":"6fced9c1197e27e18b0aec86be098d2f5fc053c8",
+    "qa/certification/evidence/ADM-NATURALES-01-simulacro-publication-e1.json":"bc2da5fd8975422e8112461fe836174edf047920",
+}
+
+
+def cell_receipt_sources(checkout,get):
+    result=[]
+    for path,blob in CELL_RECEIPTS.items():
+        meta=get(SIM,"contents/"+path+"?"+urlencode({"ref":checkout}))
+        need(meta.get("sha")==blob and meta.get("encoding")=="base64","unknown Cell receipt revision")
+        raw=base64.b64decode("".join(meta["content"].split()),validate=True)
+        need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+"\\0").encode()+raw).hexdigest()==blob,
+             "Cell receipt blob mismatch")
+        result.append(json.loads(raw))
+    for path,blob in result[1]["git_blob_dependencies"].items():
+        meta=get(SIM,"contents/"+path+"?"+urlencode({"ref":checkout}))
+        need(meta.get("sha")==blob,"Cell publication material dependency drift")
+    return result
+
+
+def cell_native_observation(queue,quotas,checkout,decisions,proof):
+    p=queue["exclusive_publication"];cell=queue["exclusive_cell_publication"]
+    need(cell.get("authority")=="NATIVE_CELL_PARTIAL_BUILD_OBSERVATION_NO_PASS"
+         and cell.get("inventory")==33 and cell.get("operations_certified")==24
+         and cell.get("cell_pending")==0 and cell.get("cell_semantic_pass")==9
+         and cell.get("full_exam_enabled") is False and type(cell.get("new_pass")) is int and cell["new_pass"]==0,
+         "invalid Cell build observation")
+    need(decisions.get("authority")=="NATIVE_CELL_ADJUDICATION_ACCEPTED_PENDING_CURRENT_PAIR_PUBLICATION"
+         and decisions.get("schema")==proof.get("schema")==1
+         and decisions.get("repository")==proof.get("repository")==SIM
+         and decisions.get("scope")==proof.get("scope")=="NATURALES-01"
+         and decisions.get("criteria_revision")==proof.get("criteria_revision")=="7.11"
+         and decisions.get("full_exam_enabled") is proof.get("full_exam_enabled") is False
+         and decisions.get("publication") is None and decisions.get("new_pass")==0
+         and proof.get("authority")=="E1_NATIVE_EXCLUSIVE_CELL_PARTIAL_PUBLICATION"
+         and proof.get("bank_role")=="simulacro","invalid Cell native authority")
+    origin=proof["checkout"];ci=proof["ci"];render=proof["render"]
+    need(origin=="a0342aab415e28ee38fcc7325e757be4fea2fa44"
+         and ci["checkout"]==render["checkout"]==origin and ci["event"]=="push"
+         and ci["conclusion"]==ci["bilateral_conclusion"]=="success" and ci["failed"]==0
+         and ci["run"]==47306630856 and ci["bilateral_run"]==47306630869
+         and render["status"]=="live" and render["id"]=="dep-dc98iqk9v7es739iv5d0",
+         "Cell publication provenance mismatch")
+    rows=unique(cell["records"]);d=unique(decisions["records"]);o=unique(proof["records"]);held=unique(decisions["held"])
+    combined=unique(p["records"])
+    need(set(rows)==set(d)==set(o) and len(rows)==len(held)==9
+         and not set(held)&set(combined) and set(rows)<=set(combined),"Cell identity or held partition mismatch")
+    counts=Counter()
+    for i,v in rows.items():
+        x=combined[i];a=d[i];b=o[i];dossier=a["dossier"];scope=x["scope"];level=v["level"]
+        key=("naturales","Biología","Célula",level)
+        need(key in quotas and scope==dict(zip(("area","topic","subtopic","level"),key))
+             and dossier["scope"]==scope and dossier["id"]==i and dossier["bank_role"]=="simulacro"
+             and a["decision"]=="ADJUDICATION_ACCEPTED_PENDING_CURRENT_PAIR_PUBLICATION"
+             and dossier["decision"]=="SUBMIT_NATIVE_ADJUDICATION" and dossier["pending"]==dossier["insufficient"]==[]
+             and a["reviewed_content_hash"]==dossier["content_hash"]==b["reviewed_content_hash"]==v["reviewed_content_hash"]==x["reviewed_content_hash"]
+             and HEX.fullmatch(v["reviewed_content_hash"])
+             and b["content_hash"]==v["content_hash"]==x["content_hash"] and HEX.fullmatch(v["content_hash"])
+             and b["level"]==level and b["semantic_status"]=="REVIEW" and b["publication_pending"] is True
+             and v["publication_pending"] is False,"Cell record identity mismatch")
+        for row in (a,v,x):
+            need(row["bank_role"]=="simulacro" and row["oracle_status"]=="VERIFIED"
+                 and row["teacher_status"]=="PENDING" and row["empirical_status"]=="NOT_RUN","Cell decision mismatch")
+        need(b["bank_role"]=="simulacro" and v["semantic_status"]==x["semantic_status"]=="PASS_SEMANTIC"
+             and v["criteria_revision"]==x["criteria_revision"]=="7.11"
+             and v["publication"]==x["publication"]=={"checkout":origin,"ci_run":ci["run"],"render_deploy":render["id"]},
+             "Cell current publication mismatch")
+        criteria=dossier["criteria"]
+        need(set(criteria)==set("ABCDEFGH") and criteria["B"]["oracle_status"]=="VERIFIED"
+             and all(criteria[k]["status"]=="ASSESSED_SUFFICIENT" and type(criteria[k]["score"]) is int
+                     and 3<=criteria[k]["score"]<=4 for k in criteria)
+             and x["scores"]=={k:criteria[k]["score"] for k in criteria},"Cell criteria mismatch")
+        counts[key]+=1
+    need(set(counts)=={("naturales","Biología","Célula",level) for level in ADM_LEVELS}
+         and all(n==3 and n<=quotas[k] for k,n in counts.items()),"Cell stratum mismatch")
+    return {"scope":"NATURALES-01","observed_native_admissions":9,"publication_checkout":origin,
+            "publication_ci":ci["run"],"publication_render":render["id"],"new_pass":0,
+            "strata":[dict(zip(("area","topic","subtopic","level"),k))|{"target":quotas[k],"native_admitted":n}
+                      for k,n in sorted(counts.items())]}
+
+
+def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,cell_sources):
+    p=queue["exclusive_publication"]
+    need(p.get("scope")=="MULTI_SCOPE" and p.get("inventory")==p.get("semantic_pass")==33
+         and p.get("by_scope")=={SCOPE:24,"NATURALES-01":9},"unknown multi-scope projection")
+    rows=unique(p["records"]);legacy=unique(queue["entries"]);other=unique(queue["published_native_admissions"]["records"])
+    need(len(rows)==33 and not set(rows)&(set(legacy)|set(other))
+         and len({v["content_hash"] for v in rows.values()})==33
+         and not {v["content_hash"] for v in rows.values()}&{v.get("content_hash") for v in [*legacy.values(),*other.values()]},
+         "multi-scope overlap")
+    ops=[v for v in rows.values() if v["id"] in candidates]
+    need(len(ops)==24,"Operations subset missing")
+    sub={**p,"scope":SCOPE,"inventory":24,"semantic_pass":24,"records":ops}
+    old=exclusive_publication_observation({**queue,"exclusive_publication":sub},quotas,candidates,checkout,receipt)
+    cell=cell_native_observation(queue,quotas,checkout,*cell_sources)
+    need(set(rows)==set(candidates)|{v["id"] for v in queue["exclusive_cell_publication"]["records"]}
+         and not set(candidates)&{v["id"] for v in queue["exclusive_cell_publication"]["records"]},
+         "exclusive scopes overlap or missing")
+    return {**old,"observed_native_admissions":33,"by_scope":{SCOPE:old,"NATURALES-01":cell},
+            "strata":old["strata"]+cell["strata"],
+            "limitations":"Two verified native subsets; no global bilateral exclusivity, full form or new PASS."}
+
+
+def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None,cell_sources=None):
     """Separate contractual roles from shared legacy evidence. No new admissions."""
     quotas=adm_contract_strata(contract)
     result={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","contract":"ADM-SIM-EXAM-001@1.0",
@@ -494,7 +598,9 @@ def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None
         "strata":[dict(zip(("area","topic","subtopic","level"),k))|{"target":quotas[k],"review":n}
                   for k,n in sorted(counts.items())]}
     if "exclusive_publication" in queue:
-        result["simulacro"]["native_publication"]=exclusive_publication_observation(queue,quotas,rows,checkout,exclusive_receipt)
+        result["simulacro"]["native_publication"]=(multi_scope_exclusive_observation(queue,quotas,rows,checkout,exclusive_receipt,cell_sources)
+            if queue["exclusive_publication"].get("scope")=="MULTI_SCOPE" else
+            exclusive_publication_observation(queue,quotas,rows,checkout,exclusive_receipt))
     return result
 
 
@@ -824,7 +930,8 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         try:
             queue=merged["phuma-certification-continuity.json"]
             source=exclusive_receipt_source(sha,get) if "exclusive_publication" in queue else None
-            row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),queue,sha,source)
+            cell_sources=cell_receipt_sources(sha,get) if queue.get("exclusive_publication",{}).get("scope")=="MULTI_SCOPE" else None
+            row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),queue,sha,source,cell_sources)
         except Exception as exc:
             row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "Contract evidence unavailable or unsupported: "+type(exc).__name__,
                 "targets":dict(ADM_TARGETS),"combined_target":55800}
@@ -844,7 +951,11 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         for role,key in (("estudio","study_publication"),("simulacro","exclusive_publication")):
             if "native_publication" in contract.get(role,{}):
                 try:
-                    cohort=native_role_cohort(role,sha,queue[key]["records"],contract[role]["native_publication"])
+                    publication=contract[role]["native_publication"];rows=queue[key]["records"]
+                    if role=="simulacro" and "by_scope" in publication:
+                        publication=publication["by_scope"][SCOPE]
+                        rows=[v for v in rows if v["scope"]["area"]=="matematicas" and v["scope"]["topic"]=="Aritmética" and v["scope"]["subtopic"]=="Operaciones"]
+                    cohort=native_role_cohort(role,sha,rows,publication)
                     row.setdefault("native_role_cohorts",{})[role]=cohort
                 except (ValueError,KeyError,TypeError,AttributeError) as exc:
                     contract.setdefault("native_role_cohort_errors",{})[role]=provider_error_reason(exc)
@@ -909,10 +1020,15 @@ def checked_native_role(snapshot,role):
     need(isinstance(accepted,list) and all(isinstance(i,str) for i in accepted)
          and accepted==sorted(set(accepted)) and set(accepted)<=set(index),"native role accepted IDs mismatch")
     role_row=snapshot["contractual_adm"]["roles"][role];pub=role_row["native_publication"]
+    minimum=role_row.get("confirmed_minimum")
+    if role=="simulacro" and "by_scope" in pub:
+        need(pub.get("observed_native_admissions")==minimum==33 and set(pub["by_scope"])=={SCOPE,"NATURALES-01"}
+             and pub["by_scope"]["NATURALES-01"]["observed_native_admissions"]==9,"multi-scope summary mismatch")
+        pub=pub["by_scope"][SCOPE];minimum=24
     need(pub.get("authority")==NATIVE_ROLE_AUTHORITY[role]
          and pub.get("checkout")==role_row.get("checkout")==member["checkout"]
          and type(pub.get("observed_native_admissions")) is int
-         and pub["observed_native_admissions"]==role_row.get("confirmed_minimum")==len(accepted)
+         and pub["observed_native_admissions"]==minimum==len(accepted)
          and type(pub.get("new_pass")) is int and pub["new_pass"]==0
          and snapshot["contractual_adm"].get("exclusive_identity_verified") is False,
          "native role summary mismatch")
