@@ -17,6 +17,7 @@ FIXTURES={
 "m3-f21-c2-2":["2*(2x+7)=62|m|real>0","12",1],
 "m3-f21-c2-3":["x*(x+5)=84|m|real>0","7",2],
 "m3-f21-c2-4":["x*(x+2)=63|m|real>0","7",0],
+"m3-f21-t-3":["x*(x+8)=105|m|real>0","7",0],
 "m3-f21-t-1":["30x+45x=150|h|real>=0","2",1],
 "m3-f21-t-2":["16x+24x=100|h|real>=0","5/2",2],
 "m3-f21-e-1":["21+11x=98|unidades|entero>=0","7",0],
@@ -31,7 +32,7 @@ def respond(s,u,a):
 class ModelTests(unittest.TestCase):
     def test_variants(self):
         self.assertEqual(set(FIXTURES),{i["id"] for i in POOLS["F21"]})
-        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F21"] if i["subskill"]).values()),{2})
+        self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F21"] if i["subskill"]).values()),{2,3})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,p,q,k)["accepted"])

@@ -24,6 +24,7 @@ FIXTURES={
 "m3-f19-c2-2":["-x^2+2x+15|-3;5","5",1],
 "m3-f19-c2-3":["x+1|-1","vacio",2],
 "m3-f19-c2-4":["4x-8|2","vacio",0],
+"m3-f19-t-3":["-x^2+9x+10|-1;10","10",0],
 "m3-f19-t-1":["-x^2-7x-12|-4;-3","-4;-3",1],
 "m3-f19-t-2":["-x^2+8x-15|3;5","3;5",2],
 "m3-f19-e-1":["-x^2+4x+5|-1;5","5",0],
@@ -41,6 +42,7 @@ FIXTURES={
 "m3-f20-c2-5":["11x+55;11x+55","-5",1],
 "m3-f20-c2-3":["imposible","vacio",2],
 "m3-f20-c2-4":["imposible","vacio",0],
+"m3-f20-t-3":["5x-21;5x-13","13/5;21/5",0],
 "m3-f20-t-1":["2x-13;2x-7","7/2;13/2",1],
 "m3-f20-t-2":["4x+6;4x+10","-5/2;-3/2",2],
 "m3-f20-e-1":["5x-25;5x+5","-1;5",0],
@@ -58,7 +60,7 @@ class RadicalAbsoluteTests(unittest.TestCase):
         for f,n in (("F19",7),("F20",6)):
             counts=Counter(i["subskill"] for i in POOLS[f] if i["subskill"] and not i.get("retired_from_new_attempts"))
             self.assertEqual(len(counts),n)
-            self.assertEqual(set(counts.values()),{2})
+            self.assertEqual(set(counts.values()),{2,3})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,p,q,k)["accepted"])

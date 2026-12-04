@@ -203,6 +203,26 @@
       "feedback": "La diferencia es cero; el hueco en −10 permanece."
     },
     {
+      "id": "m3-f17-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Denominadores distintos",
+      "expression": "3/(x-7)+2/(x+5)=0",
+      "method": "rational",
+      "prompt": "Dos ajustes algebraicos de una calibración deben compensarse: el primero es 3 dividido entre x−7 y el segundo 2 dividido entre x+5. x es real, sin otras restricciones. Escribe exclusiones separadas por ; | MCD mónico | polinomio izquierdo menos derecho después de multiplicar. Lista las soluciones admisibles.",
+      "expected": [
+        "7;-5|(x-7)*(x+5)|5x+1",
+        "-1/5"
+      ],
+      "choices": [
+        "Conservar las exclusiones originales y multiplicar por el denominador común antes de verificar la raíz.",
+        "Sumar los denominadores sin modificar los numeradores.",
+        "Aceptar x=7 porque anula un denominador."
+      ],
+      "correct_reason": 0,
+      "feedback": "Se excluyen 7 y −5. Al multiplicar por (x−7)(x+5), resulta 3(x+5)+2(x−7)=5x+1=0; x=−1/5 es admisible."
+    },
+    {
       "id": "m3-f17-t-1",
       "stage": "T",
       "family": "transfer-contextual",

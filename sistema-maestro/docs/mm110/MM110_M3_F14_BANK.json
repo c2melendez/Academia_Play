@@ -155,6 +155,25 @@
       "feedback": "18=17 es falso para todo real."
     },
     {
+      "id": "m3-f14-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Transferencia de equivalencia",
+      "expression": "11x+7=11x+19",
+      "prompt": "Dos proveedores cobran la misma tarifa de 11 lempiras por unidad, pero uno cobra 7 de base y el otro 19. Determina si hay alguna cantidad real x para la que el costo coincida. Elige la operación, escribe el paso equivalente y el conjunto solución (R o vacío si procede).",
+      "expected": [
+        "7=19",
+        "vacio"
+      ],
+      "choices": [
+        "Restar 11x a ambos miembros revela si las cuotas fijas pueden coincidir.",
+        "Dividir solo el miembro izquierdo entre 11.",
+        "Igualar los coeficientes garantiza que los costos son idénticos."
+      ],
+      "correct_reason": 0,
+      "feedback": "Al restar 11x en ambos miembros queda 7=19, falso. No existe cantidad real que iguale los costos; tampoco existe una cantidad física admisible."
+    },
+    {
       "id": "m3-f14-t-1",
       "stage": "T",
       "family": "transfer-contextual",

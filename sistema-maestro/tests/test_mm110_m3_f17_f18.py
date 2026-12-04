@@ -24,6 +24,7 @@ FIXTURES={
 "m3-f17-c2-2":["-9|x+9|x^2+18x+81","vacio",1],
 "m3-f17-c2-3":["6|x-6|0","R",2],
 "m3-f17-c2-4":["-10|x+10|0","R",0],
+"m3-f17-t-3":["7;-5|(x-7)*(x+5)|5x+1","-1/5",0],
 "m3-f17-t-1":["3;-3|(x-3)*(x+3)|-x^2+2x+9","1-sqrt(10);1+sqrt(10)",1],
 "m3-f17-t-2":["4;-4|(x-4)*(x+4)|-x^2+4x+16","2-2*sqrt(5);2+2*sqrt(5)",2],
 "m3-f17-e-1":["6;-2|(x-6)*(x+2)|-x+22","22",0],
@@ -39,6 +40,7 @@ FIXTURES={
 "m3-f18-c2-2":["x^2-17x+16","-4;-1;1;4",1],
 "m3-f18-c2-3":["x^2+x-6","-sqrt(2);sqrt(2)",2],
 "m3-f18-c2-4":["x^2+7x+12","vacio",0],
+"m3-f18-t-3":["x^2-8x-33","-sqrt(11);sqrt(11)",0],
 "m3-f18-t-1":["x^2-7x","0;-sqrt(7);sqrt(7)",1],
 "m3-f18-t-2":["x^2-6x+9","-sqrt(3);sqrt(3)",2],
 "m3-f18-e-1":["x;x-5;x+5","0;-5;5",0],
@@ -56,7 +58,7 @@ class RationalHigherTests(unittest.TestCase):
         for f,n in (("F17",7),("F18",6)):
             counts=Counter(i["subskill"] for i in POOLS[f] if i["subskill"])
             self.assertEqual(len(counts),n)
-            self.assertEqual(set(counts.values()),{2})
+            self.assertEqual(set(counts.values()),{2,3})
         for ident,(p,q,k) in FIXTURES.items():
             with self.subTest(ident=ident):
                 self.assertTrue(assess(ident,p,q,k)["accepted"])

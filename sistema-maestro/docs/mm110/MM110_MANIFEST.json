@@ -7188,7 +7188,7 @@
       ],
       "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
-      "transfer_variant_id": "m3-f14-t-1-variant",
+      "transfer_variant_id": "m3-f14-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
       "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -7251,6 +7251,13 @@
           "item_id": "m3-f14-c2-4"
         },
         {
+          "variant_id": "m3-f14-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f14-t-3"
+        },
+        {
           "variant_id": "m3-f14-t-1-variant",
           "family": "transfer-contextual",
           "representation": "VERBAL",
@@ -7296,6 +7303,7 @@
           "m3-f14-c2-2",
           "m3-f14-c2-3",
           "m3-f14-c2-4",
+          "m3-f14-t-3",
           "m3-f14-t-1",
           "m3-f14-t-2"
         ],
@@ -7363,7 +7371,7 @@
       ],
       "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
-      "transfer_variant_id": "m3-f15-t-1-variant",
+      "transfer_variant_id": "m3-f15-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
       "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -7426,6 +7434,13 @@
           "item_id": "m3-f15-c2-2"
         },
         {
+          "variant_id": "m3-f15-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f15-t-3"
+        },
+        {
           "variant_id": "m3-f15-t-1-variant",
           "family": "transfer-contextual",
           "representation": "VERBAL",
@@ -7471,6 +7486,7 @@
           "m3-f15-c1-4",
           "m3-f15-c2-1",
           "m3-f15-c2-2",
+          "m3-f15-t-3",
           "m3-f15-t-1",
           "m3-f15-t-2"
         ],
@@ -7536,7 +7552,7 @@
       ],
       "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
-      "transfer_variant_id": "m3-f16-t-1-variant",
+      "transfer_variant_id": "m3-f16-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
       "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -7613,6 +7629,13 @@
           "item_id": "m3-f16-c2-4"
         },
         {
+          "variant_id": "m3-f16-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f16-t-3"
+        },
+        {
           "variant_id": "m3-f16-t-1-variant",
           "family": "transfer-contextual",
           "representation": "VERBAL",
@@ -7660,6 +7683,7 @@
           "m3-f16-c2-2",
           "m3-f16-c2-3",
           "m3-f16-c2-4",
+          "m3-f16-t-3",
           "m3-f16-t-1",
           "m3-f16-t-2"
         ],
@@ -7710,7 +7734,7 @@
       ],
       "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
-      "transfer_variant_id": "m3-f17-t-1-variant",
+      "transfer_variant_id": "m3-f17-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
       "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -7785,6 +7809,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m3-f17-c2-4"
+        },
+        {
+          "variant_id": "m3-f17-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f17-t-3"
         },
         {
           "variant_id": "m3-f17-t-1-variant",
@@ -7862,6 +7893,7 @@
           "m3-f17-c2-2",
           "m3-f17-c2-3",
           "m3-f17-c2-4",
+          "m3-f17-t-3",
           "m3-f17-t-1",
           "m3-f17-t-2",
           "m3-f17-c1-5",
@@ -7928,7 +7960,7 @@
       ],
       "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
-      "transfer_variant_id": "m3-f18-t-1-variant",
+      "transfer_variant_id": "m3-f18-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
       "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -8005,6 +8037,13 @@
           "item_id": "m3-f18-c2-4"
         },
         {
+          "variant_id": "m3-f18-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f18-t-3"
+        },
+        {
           "variant_id": "m3-f18-t-1-variant",
           "family": "transfer-contextual",
           "representation": "VERBAL",
@@ -8073,6 +8112,7 @@
           "m3-f18-c2-2",
           "m3-f18-c2-3",
           "m3-f18-c2-4",
+          "m3-f18-t-3",
           "m3-f18-t-1",
           "m3-f18-t-2",
           "m3-f18-c1-5",
@@ -8132,7 +8172,7 @@
       ],
       "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
-      "transfer_variant_id": "m3-f19-t-1-variant",
+      "transfer_variant_id": "m3-f19-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
       "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -8207,6 +8247,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m3-f19-c2-4"
+        },
+        {
+          "variant_id": "m3-f19-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f19-t-3"
         },
         {
           "variant_id": "m3-f19-t-1-variant",
@@ -8284,6 +8331,7 @@
           "m3-f19-c2-2",
           "m3-f19-c2-3",
           "m3-f19-c2-4",
+          "m3-f19-t-3",
           "m3-f19-t-1",
           "m3-f19-t-2",
           "m3-f19-c1-5",
@@ -8343,7 +8391,7 @@
       ],
       "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
-      "transfer_variant_id": "m3-f20-t-1-variant",
+      "transfer_variant_id": "m3-f20-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
       "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -8418,6 +8466,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m3-f20-c2-4"
+        },
+        {
+          "variant_id": "m3-f20-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f20-t-3"
         },
         {
           "variant_id": "m3-f20-t-1-variant",
@@ -8502,6 +8557,7 @@
           "m3-f20-c2-2",
           "m3-f20-c2-3",
           "m3-f20-c2-4",
+          "m3-f20-t-3",
           "m3-f20-t-1",
           "m3-f20-t-2",
           "m3-f20-c1-5",
@@ -8572,7 +8628,7 @@
       ],
       "hint_policy_id": "m3-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "Fundamento, puente, aislamiento, clasificación y transferencia inédita.",
-      "transfer_variant_id": "m3-f21-t-1-variant",
+      "transfer_variant_id": "m3-f21-t-3-variant",
       "accessibility_fallback": "Entradas etiquetadas y texto; revisión manual pendiente.",
       "evidence_rationale": "Diseño M3 r1 d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38 aprobado; piloto local, no certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -8649,6 +8705,13 @@
           "item_id": "m3-f21-c2-4"
         },
         {
+          "variant_id": "m3-f21-t-3-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f21-t-3"
+        },
+        {
           "variant_id": "m3-f21-t-1-variant",
           "family": "transfer-contextual",
           "representation": "VERBAL",
@@ -8710,6 +8773,7 @@
           "m3-f21-c2-2",
           "m3-f21-c2-3",
           "m3-f21-c2-4",
+          "m3-f21-t-3",
           "m3-f21-t-1",
           "m3-f21-t-2",
           "m3-f21-c1-5",

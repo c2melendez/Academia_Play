@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "08b6a104f856f3767e4c945c173dc1263d126445",
+  "repo_head_sha": "d32ae9203f288c64b88a6e557575a587c415ceb2",
   "last_observed_at": "2026-12-03T05:09:40Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -139,7 +139,8 @@
     "P14.4 candidate: cumulative M2–M9 focus on completion heading rather than disabled button, error and return to availability focus, answer field instruction associations. Native browser regressions M2–M5 updated for keyboard finalization, reload, deferred correction, review and return. M6–M9 specific cumulative observation pending; M0/M1 exam review pending. No score or persistence change. Manual accessibility remains open.",
     "P14.4 follow-up candidate: M7–M9 cumulative tests now exercise completion focus before/after reload, Tab+Enter, review focus and availability return. New M6 cumulative real Chromium test uses local prerequisite fixture and all eight family routes, checks no early keys, graph availability, exact scored result, reload, accessibility scan and focus sequence. All eight M2–M9 cumulative surfaces now have candidate explicit checks. M0/M1 existing exam focus inspected, detailed keyboard regression still open. No acceptance promotion.",
     "P14.5 candidate: exact transfer inventory at a17fcd44 has 67/67 candidate families and 52 families with two autonomous candidates. F32 original contextual measurement transfer t-3 now first, exact signed changes (-7,13), rate -13/7, existing two algebraic transfers retained; independent negative fixtures, native recovery and real browser test, macro and displacement exposure screen extended. M0/M1 exam focus checks added to existing browser paths. No new acceptance or official scope expansion. Exact CI pending.",
-    "P14.6 candidate: M5 five contextual transfers F29/F30/F31/F33/F35 prioritized as first T, exact source-linked scope retained; independent fixtures/negative cases, retry after wrong response, recovery and browser route observations. Full M5 now three candidates per family by inventory; 184 course candidates and 46 families with two expected, not yet CI verified. No academic, empirical, or official scope promotion."
+    "P14.6 candidate: M5 five contextual transfers F29/F30/F31/F33/F35 prioritized as first T, exact source-linked scope retained; independent fixtures/negative cases, retry after wrong response, recovery and browser route observations. Full M5 now three candidates per family by inventory; 184 course candidates and 46 families with two expected, not yet CI verified. No academic, empirical, or official scope promotion.",
+    "P14.7 candidate: eight original contextual T items first in F14–F21 pools; exact independent answer fixtures and semantic/typed exposure inventory extended, previous T items retained. 192 autonomous candidates and 38 families with two projected. Existing algebraic stimulus remains displayed in F14–F20 so no claim of independently assessed translation; F21 constructs model. Need exact CI and targeted recovery/browser observations, no gate or academic promotion."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -381,9 +382,10 @@
     "P14.2 exact f56f911 push 47227028209/47227028189/47227028570 all SUCCESS: contracts 144683924549 911 OK, browser 144683925316 238 OK, PG 144683925224 5 OK; 38 distinct focus return markers F29-F67 except F33 (special branch lacked assertion).",
     "P14.3 exact 4583a04 push 47229465949/47229466114/47229465898 all SUCCESS; contracts 144692407476 911 OK, Chromium 144692406595 238 OK, PG 144692406095 5 OK; distinct focus markers F01–F67 all present. Intermediate 0259841 browser cancelled, superseded by exact later checkout.",
     "P14.4 exact a17fcd44 push 47231744521/47231744545/47231744625 all SUCCESS; contracts 144700325810 911 OK, browser 144700326564 239 OK, PG 144700326077 5 OK; M2–M9 eight MM110_EXAM_FOCUS markers.",
-    "P14.5 exact 08b6a10 push 47233917353/47233917412/47233917339 SUCCESS; contracts 144707875646 913 OK, browser 144707876034 240 OK, PG 144707875471 5 OK; M0–M9 ten exam markers and F32 contextual marker; 179 autonomous candidates, 51 families with two. Main SCI-only addition 51fe2d7 inspected, no UNI governance change imported."
+    "P14.5 exact 08b6a10 push 47233917353/47233917412/47233917339 SUCCESS; contracts 144707875646 913 OK, browser 144707876034 240 OK, PG 144707875471 5 OK; M0–M9 ten exam markers and F32 contextual marker; 179 autonomous candidates, 51 families with two. Main SCI-only addition 51fe2d7 inspected, no UNI governance change imported.",
+    "P14.6 exact d32ae92 push 47235982198/47235982170/47235982200 provider conclusions SUCCESS; detailed job logs unavailable after ReadTimeout, counts and M5 markers not yet reconciled."
   ],
-  "next_action": "Verify P14.6 exact CI, reconcile five M5 contextual markers and transfer/exposure reports; repair any regressions. Continue block M3 or M4 within approved design; use independent fixtures and source mappings; no deployment or acceptance promotion.",
+  "next_action": "Add native recovery/Chromium observations for all eight new M3 contextual items; verify latest exact CI and reconcile P14.6 job logs. Proceed with M4 only after addressing demonstrated regression; no deployment.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
