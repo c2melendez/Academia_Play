@@ -1941,7 +1941,9 @@ class RecentFormativeExposureAudit(unittest.TestCase):
         # discrete example, even though its physical domain is smaller.
         exposed43={graph_key(";".join(f"{ds}|{m}|{b}" for ds,m,b in json.loads(rs)))
                    for rs in re.findall(r'rules:(\[\[.*?\]\]),domain:',h6)}
-        self.assertEqual(4,len(exposed43))
+        self.assertEqual(5,len(exposed43))
+        self.assertIn(graph_key("[0,2)|2|1;[3,3]|0|8;(4,7]|-1|10"),exposed43)
+        self.assertNotIn(graph_key("[0,2)|2|1;[3,3]|0|8;[4,7]|-1|10"),exposed43)
         self.assertNotEqual(graph_key("[0,2)|1|0;(2,4]|1|0"),graph_key("[0,4]|1|0"))
         def monic(s):
             p=poly(s)
@@ -1978,7 +1980,20 @@ class RecentFormativeExposureAudit(unittest.TestCase):
                 counts[f]+=1
                 if matched:collisions.append(i["id"])
         self.assertEqual({"F28":6,"F43":6,"F46":6},dict(counts))
+        # Include F43 practice as well as transfer and exam in the bounded
+        # native context exposure comparison. Preserve every existing ID.
+        practice43={}
+        for i in M6["F43"]:
+            if i.get("retired_from_new_attempts") or i["stage"] not in ("C1","C2"):continue
+            op=i["operation"];p=i["stimulus"].split("#")
+            if op=="relation_graph":rs=p[1]
+            elif op in ("piecewise","discrete_piecewise","construct_piecewise"):rs=p[0]
+            else:raise ValueError("unmapped F43 practice")
+            practice43[i["id"]]=graph_key(rs)
+        self.assertEqual({"m6-f43-"+s for s in ("c1-1","c1-2","c2-1","c2-2","c2-3","c2-4",
+                         "c2-5","c2-6","c2-graph-1","c2-graph-2")},set(practice43))
+        self.assertFalse([i for i,k in practice43.items() if k in exposed43])
         self.assertEqual(["m4-f28-e-2"],other)
         self.assertFalse(collisions,collisions)
         print("STEM_UNI_P13_EXPOSURE "+json.dumps({"formative_cases":len(exposed28)+len(exposed43)+len(exposed46),"compared":counts,
-            "outside_affine_scope":other,"collisions":collisions,"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)
+            "outside_affine_scope":other,"collisions":collisions,"f43_practice_compared":len(practice43),"authority":"SCREEN_ONLY_NO_ACADEMIC_PASS"},ensure_ascii=False),flush=True)

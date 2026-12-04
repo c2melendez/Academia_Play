@@ -235,10 +235,15 @@ class M6Browser(unittest.TestCase):
                                 ("0","real",("[0,3]","2","0","(3,6]","5","-9"),"[0,6]","6","11","join"),
                                 ("1","real",("[0,2)","0","4","[2,5]","3","1"),"[0,5]","7","4","jump"),
                                 ("2","real",("[0,2]","1","1","(4,6]","2","-3"),"(4,6] union [0,2]","fuera","7","gap"),
-                                ("3","discrete",("[0,2]","3","2","(2,6]","1","6"),"6;4;2;0","fuera","10","discrete")):
+                                ("3","discrete",("[0,2]","3","2","(2,6]","1","6"),"6;4;2;0","fuera","10","discrete"),
+                                ("4","real",("[0,2)","2","1","[3,3]","0","8","(4,7]","-1","10"),"[3,3] union (4,7] union [0,2)","8","fuera","isolated")):
                                 page.locator("#piece-context-case").select_option(case)
                                 page.locator("#piece-context-kind").select_option("discrete" if kind=="real" else "real")
-                                for key,value in zip(("d1","m1","b1","d2","m2","b2"),fields):
+                                if case=="4":
+                                    expect(page.locator("#piece-context-third")).to_be_visible()
+                                else:
+                                    expect(page.locator("#piece-context-third")).to_be_hidden()
+                                for key,value in zip(("d1","m1","b1","d2","m2","b2","d3","m3","b3"),fields):
                                     page.locator("#piece-context-"+key).fill(value)
                                 page.locator("#piece-context-check").click()
                                 expect(page.locator("#piece-context-status")).to_contain_text("Revisa")
@@ -252,6 +257,13 @@ class M6Browser(unittest.TestCase):
                                 page.locator("#piece-context-check").click()
                                 expect(page.locator("#piece-context-status")).to_contain_text("fórmula")
                                 page.locator("#piece-context-b2").fill(fields[5])
+                                if case=="4":
+                                    for key,wrong,correct in (("d3","[4,7]","(4,7]"),("m3","1","-1"),("b3","0","10")):
+                                        page.locator("#piece-context-"+key).fill(wrong)
+                                        page.locator("#piece-context-check").click()
+                                        expect(page.locator("#piece-context-status")).to_contain_text("Revisa")
+                                        expect(page.locator("#piece-context-evaluate")).to_be_hidden()
+                                        page.locator("#piece-context-"+key).fill(correct)
                                 page.locator("#piece-context-check").click()
                                 expect(page.locator("#piece-context-evaluate")).to_be_visible()
                                 page.locator("#piece-context-domain").fill("[0,99]")
@@ -259,6 +271,10 @@ class M6Browser(unittest.TestCase):
                                 page.locator("#piece-context-b").fill(b)
                                 page.locator("#piece-context-eval-check").click()
                                 expect(page.locator("#piece-context-eval-status")).to_contain_text("Revisa")
+                                if case=="4":
+                                    page.locator("#piece-context-domain").fill("[0,2) union (4,7]")
+                                    page.locator("#piece-context-eval-check").click()
+                                    expect(page.locator("#piece-context-justify")).to_be_hidden()
                                 page.locator("#piece-context-domain").fill(domain)
                                 page.locator("#piece-context-a").fill("999")
                                 page.locator("#piece-context-eval-check").click()
@@ -277,8 +293,15 @@ class M6Browser(unittest.TestCase):
                                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(case,width))
                                 page.locator("#piece-context-d1").fill("")
                                 expect(page.locator("#piece-context-evaluate")).to_be_hidden()
+                                if case=="3":
+                                    expect(page.locator("#progress")).to_have_attribute("value","0")
+                                    print("MM110_F43_CONTEXT_DEPTH 4 original models, 24 negative checks, no credit",flush=True)
                             expect(page.locator("#progress")).to_have_attribute("value","0")
-                            print("MM110_F43_CONTEXT_DEPTH 4 original models, 24 negative checks, no credit",flush=True)
+                            page.locator("#piece-context-case").select_option("0")
+                            expect(page.locator("#piece-context-third")).to_be_hidden()
+                            expect(page.locator("#piece-context-d3")).to_have_value("")
+                            expect(page.locator("#piece-context-evaluate")).to_be_hidden()
+                            print("MM110_F43_THREE_RULES 1 isolated-point model, 10 negative checks, no credit",flush=True)
                         else:
                             page.locator("#u").focus()
                             page.keyboard.press("Home")
