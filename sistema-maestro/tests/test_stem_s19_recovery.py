@@ -339,3 +339,15 @@ class FocusedExportSuccessorTests(unittest.TestCase):
         self.assertFalse(result["dispatch_authorized"])
         run["head_sha"]="f"*40
         self.assertEqual(observe_focused_export_successor(getter)["status"],"UNKNOWN")
+
+
+class HistoricalPrReferenceTests(unittest.TestCase):
+    def test_mutable_pr_head_does_not_replace_historical_checkout(self):
+        from s19_recovery import historical_pr_reference,FOCUSED_NEW,FOCUSED_EXPORT_SUCCESSOR
+        p=FOCUSED_NEW;live=FOCUSED_EXPORT_SUCCESSOR["head"]
+        run={"pull_requests":[{"number":p["pr"],"head":{"sha":live},"base":{"sha":p["base"]}}]}
+        compare={"merge_base_commit":{"sha":p["head"]},"behind_by":0,"ahead_by":1}
+        self.assertEqual(historical_pr_reference(lambda _:compare,run,p),live)
+        compare["behind_by"]=1
+        with self.assertRaises(ValueError):historical_pr_reference(lambda _:compare,run,p)
+        self.assertNotEqual(live,p["checkout"])

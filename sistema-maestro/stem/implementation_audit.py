@@ -949,6 +949,18 @@ def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canoni
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 
+def focused_export_action(s19):
+    x=s19.get("focused_export_successor",{})
+    pin=FOCUSED_EXPORT_SUCCESSOR
+    if (x.get("authority")=="ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE"
+        and x.get("status")=="EXACT_EXPORT_SUCCESSOR_OBSERVED" and x.get("head")==pin["head"]
+        and x.get("pr")==pin["pr"] and x.get("run")==pin["run"] and x.get("dispatch_authorized") is False
+        and x.get("full_inventory_verified") is False and x.get("action") in
+        ("WAIT_EXISTING_FULL_EXPORT","REVIEW_FULL_EXPORT","RECOVER_FULL_EXPORT")):
+        return f"{x['action']} PR #72 run {pin['run']} sin despacho equivalente"
+    return ""
+
+
 def focused_residual_action(s19):
     """Read historical observed survivors, never count omitted IDs as killed."""
     try:
@@ -973,15 +985,8 @@ def focused_residual_action(s19):
             survivors+=row["still_survived"];missing+=counts.get("missing",0)
         message=(f"SCI-DEP-06: {survivors} supervivientes observados en recibo histórico focalizado; "
                  f"{missing} IDs ausentes NO acreditan killed; revisar diferencias de entorno y oráculos residuales")
-        x=s19.get("focused_export_successor",{})
-        pin=FOCUSED_EXPORT_SUCCESSOR
-        if (x.get("authority")=="ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE"
-            and x.get("status")=="EXACT_EXPORT_SUCCESSOR_OBSERVED" and x.get("head")==pin["head"]
-            and x.get("pr")==pin["pr"] and x.get("run")==pin["run"] and x.get("dispatch_authorized") is False
-            and x.get("full_inventory_verified") is False and x.get("action") in
-            ("WAIT_EXISTING_FULL_EXPORT","REVIEW_FULL_EXPORT","RECOVER_FULL_EXPORT")):
-            message+=f"; {x['action']} PR #72 run {pin['run']} sin despacho equivalente"
-        else:message+="; recuperar exportación completa del sucesor sin inferir vacante"
+        action=focused_export_action(s19)
+        message+="; "+(action or "recuperar exportación completa del sucesor sin inferir vacante")
         return message+"; "
     except (ValueError,KeyError,TypeError,AttributeError):
         return ""
@@ -1019,7 +1024,9 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
                 gap=("Campañas candidatas separadas: "+"; ".join(labels)+
                      "; conservar evidencia histórica #65 separada; no nuevo despacho equivalente ni transferencia de aceptación; "+gap)
     if member=="PLUS" and index in (5,6,8):
-        gap=focused_residual_action(s19)+gap
+        residual=focused_residual_action(s19)
+        action=focused_export_action(s19)
+        gap=(residual or (action+"; " if action else ""))+gap
     # Explicitly report contract drift rather than granting closure from a
     # successful lookup. Full authority/license/compatibility review remains.
     if index==1 and policy and not policy.get("content_compatible"):

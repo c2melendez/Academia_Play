@@ -524,6 +524,20 @@ def compare_focused(old,current,universe,families=FOCUSED_FAMILIES):
     return report
 
 
+def historical_pr_reference(g,run,pin):
+    """Provider PR metadata can move after a run. Never substitute its head
+    for the pinned run SHA, effective checkout parents or artifact provenance."""
+    refs=[p for p in run["pull_requests"] if p["number"]==pin["pr"]]
+    need(len(refs)==1 and refs[0]["base"]["sha"]==pin["base"],"focused PR lineage mismatch")
+    live=refs[0]["head"]["sha"]
+    need(SHA.fullmatch(live),"invalid PR reference")
+    if live!=pin["head"]:
+        cmp=g("compare/"+pin["head"]+"..."+live)
+        need(cmp["merge_base_commit"]["sha"]==pin["head"] and cmp["behind_by"]==0
+             and cmp["ahead_by"]>0,"historical PR reference not a descendant")
+    return live
+
+
 def focused_comparison(get=get_json,fetch=get_bytes):
     """Read the exact successful attempt-1 shards and focal receipt.
     Compare only the two reviewed families, not the whole mutation campaign.
@@ -539,9 +553,7 @@ def focused_comparison(get=get_json,fetch=get_bytes):
                  and run["path"].split("@")[0]==WORKFLOW and run["workflow_id"]==364807671
                  and run["repository"]["full_name"]==REPO and run["run_attempt"]==pin["attempt"]
                  and run["status"]=="completed","focused origin run mismatch")
-            refs=[p for p in run["pull_requests"] if p["number"]==pin["pr"]]
-            need(len(refs)==1 and refs[0]["head"]["sha"]==pin["head"] and refs[0]["base"]["sha"]==pin["base"],
-                 "focused PR lineage mismatch")
+            historical_pr_reference(g,run,pin)
             commit=g("git/commits/"+pin["checkout"])
             need(commit["sha"]==pin["checkout"] and [p["sha"] for p in commit["parents"]]==[pin["base"],pin["head"]],
                  "effective checkout lineage mismatch")

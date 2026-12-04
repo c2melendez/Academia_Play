@@ -1001,3 +1001,17 @@ class FocusedResidualActionTests(unittest.TestCase):
         self.assertFalse(c["closure_authorized"])
         families[next(iter(families))]["same_id_killed"]=1
         self.assertEqual(focused_residual_action(data),"")
+
+
+class FocusedExportIndependentActionTests(unittest.TestCase):
+    def test_existing_repair_is_not_hidden_when_historical_comparison_unknown(self):
+        from s19_recovery import FOCUSED_EXPORT_SUCCESSOR as pin
+        data={"focused_comparison":{"status":"UNKNOWN"},
+              "focused_export_successor":{"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+              "status":"EXACT_EXPORT_SUCCESSOR_OBSERVED","head":pin["head"],"pr":pin["pr"],
+              "run":pin["run"],"dispatch_authorized":False,"full_inventory_verified":False,
+              "action":"WAIT_EXISTING_FULL_EXPORT"}}
+        c=derive_cell("PLUS",8,(),{"PLUS":{}},None,{},data,A)
+        self.assertIn("WAIT_EXISTING_FULL_EXPORT",c["next_action"])
+        self.assertNotIn("supervivientes observados",c["next_action"])
+        self.assertFalse(c["closure_authorized"])
