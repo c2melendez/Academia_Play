@@ -293,3 +293,28 @@ class ReviewedCampaignTests(unittest.TestCase):
         self.assertEqual(r["action"],"REVIEW_RESULT")
         self.assertFalse(r["base_matches_execution"])
         self.assertIsNone(r["verified_completed_mutants"])
+
+
+class FocusedComparisonTests(unittest.TestCase):
+    def test_individual_survivor_partition_no_inferred_kills(self):
+        from s19_recovery import compare_focused,FOCUSED_FAMILIES
+        family=next(iter(FOCUSED_FAMILIES))
+        ids=[family+"__mutmut_"+str(i) for i in range(1,6)]
+        r=compare_focused(dict.fromkeys(ids,"survived"),
+                          dict(zip(ids[:4],("killed","survived","timeout","not checked"))),
+                          set(ids),{family:5})[family]
+        self.assertEqual((r["same_id_killed"],r["still_survived"],r["other_or_unobserved"]),(1,1,3))
+        self.assertEqual(r["outcomes"]["missing"],1)
+        self.assertEqual(r["missing_target_ids"],1)
+    def test_missing_historical_or_inconsistent_counts_rejected(self):
+        from s19_recovery import compare_focused,FOCUSED_FAMILIES
+        family=next(iter(FOCUSED_FAMILIES));key=family+"__mutmut_1"
+        for before,expected in (({},1),({key:"survived"},2),({key:"not checked"},1)):
+            with self.assertRaises(ValueError):
+                compare_focused(before,{key:"killed"},{key},{family:expected})
+    def test_focused_raw_parser_rejects_duplicate_or_unknown(self):
+        from s19_recovery import focused_inventory,FOCUSED_FAMILIES
+        key=next(iter(FOCUSED_FAMILIES))+"__mutmut_1"
+        self.assertEqual(focused_inventory(key+": killed\n"),{key:"killed"})
+        for raw in (key+": killed\n"+key+": survived",key+": unknown", "not a report"):
+            with self.assertRaises(ValueError):focused_inventory(raw)
