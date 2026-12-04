@@ -962,3 +962,78 @@ class StudySelectorObservationTests(unittest.TestCase):
             q,r,o,n,e=self.fixture();mutate(q,r,o,n,e)
             with self.assertRaises((ValueError,KeyError,TypeError)):
                 study_publication_observation(q,SHA,r,o,n,e)
+
+
+class NativeRolePaceTests(unittest.TestCase):
+    def snapshot(self,hour,checkout,run,study=True,sim=True):
+        from adm_evidence import native_role_cohort,NATIVE_ROLE_AUTHORITY,NATIVE_ROLE_COHORT_SIZE
+        def observe(repo):
+            get,fetch=provider(repo)
+            return observe_member(repo,get,fetch)
+        s=capture(observe)
+        s["observed_at"]=f"2026-12-04T{hour:02d}:00:00Z"
+        member=s["members"][SIM]
+        member["checkout"]=checkout;member["provenance"]["run_id"]=run
+        member["native_role_cohorts"]={}
+        for role,enabled in (("estudio",study),("simulacro",sim)):
+            if not enabled:continue
+            rows=[{"id":f"{role}-{n}","content_hash":hashlib.sha256(f"{role}-{n}".encode()).hexdigest(),
+                   "bank_role":role,"semantic_status":"PASS_SEMANTIC","oracle_status":"VERIFIED"}
+                  for n in range(NATIVE_ROLE_COHORT_SIZE[role])]
+            pub={"authority":NATIVE_ROLE_AUTHORITY[role],"checkout":checkout,
+                 "new_pass":0,"observed_native_admissions":len(rows)}
+            member["native_role_cohorts"][role]=native_role_cohort(role,checkout,rows,pub)
+            s["contractual_adm"]["roles"][role].update(checkout=checkout,native_publication=pub,confirmed_minimum=len(rows))
+        return s
+    def test_baseline_and_same_checkout_are_not_progress_windows(self):
+        from adm_evidence import native_role_pace
+        a=self.snapshot(0,SHA,10,False,False)
+        b=self.snapshot(1,"2"*40,11)
+        c=self.snapshot(2,"2"*40,11)
+        r=native_role_pace([a,b,c])["roles"]
+        for role,n in (("estudio",150),("simulacro",24)):
+            self.assertEqual(r[role]["status"],"MEASURE")
+            self.assertEqual(r[role]["accepted_count"],n)
+            self.assertEqual(r[role]["distinct_windows"],0)
+            self.assertIsNone(r[role]["net"])
+            self.assertIsNone(r[role]["global_percentage"])
+    def test_native_role_windows_and_revocation_are_scoped(self):
+        from adm_evidence import native_role_pace
+        a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11)
+        # Synthetic future reviewed producer projection; no product decision.
+        b["members"][SIM]["native_role_cohorts"]["estudio"]["accepted_ids"].pop()
+        role=b["contractual_adm"]["roles"]["estudio"]
+        role["confirmed_minimum"]=149;role["native_publication"]["observed_native_admissions"]=149
+        r=native_role_pace([a,b])["roles"]
+        self.assertEqual((r["estudio"]["net"],r["estudio"]["revoked"]),(-1,1))
+        self.assertEqual(r["estudio"]["action"],"INVESTIGATE")
+        self.assertEqual(r["simulacro"]["net"],0)
+        self.assertEqual(r["simulacro"]["action"],"CONTINUE")
+        self.assertIsNone(r["simulacro"]["global_certified"])
+    def test_missing_role_and_changed_cohort_reset_only_affected_history(self):
+        from adm_evidence import native_role_pace,hash_json
+        a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11,False,True);c=self.snapshot(2,"3"*40,12)
+        r=native_role_pace([a,b,c])["roles"]
+        self.assertEqual(r["estudio"]["distinct_windows"],0)
+        self.assertEqual(r["simulacro"]["distinct_windows"],2)
+        p=c["members"][SIM]["native_role_cohorts"]["simulacro"]
+        p["records"][0]["content_hash"]="f"*64
+        p["cohort_sha256"]=hash_json({"repository":SIM,"scope":p["scope"],"criterion":p["criterion"],"records":p["records"]})
+        r=native_role_pace([a,b,c])["roles"]
+        self.assertEqual(r["simulacro"]["history_boundary"],"COHORT_CHANGED")
+        self.assertEqual(r["simulacro"]["distinct_windows"],0)
+    def test_tamper_or_contradictory_checkout_does_not_invalidate_sibling(self):
+        from adm_evidence import native_role_pace
+        from copy import deepcopy
+        a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11)
+        b["members"][SIM]["native_role_cohorts"]["estudio"]["cohort_sha256"]="f"*64
+        r=native_role_pace([a,b])["roles"]
+        self.assertEqual(r["estudio"]["status"],"UNKNOWN")
+        self.assertEqual(r["simulacro"]["distinct_windows"],1)
+        b=deepcopy(a);b["observed_at"]="2026-12-04T01:00:00Z"
+        b["members"][SIM]["native_role_cohorts"]["estudio"]["accepted_ids"].pop()
+        b["contractual_adm"]["roles"]["estudio"]["confirmed_minimum"]=149
+        b["contractual_adm"]["roles"]["estudio"]["native_publication"]["observed_native_admissions"]=149
+        r=native_role_pace([a,b])["roles"]
+        self.assertEqual(r["estudio"]["status"],"UNKNOWN")
+        self.assertEqual(r["simulacro"]["status"],"MEASURE")

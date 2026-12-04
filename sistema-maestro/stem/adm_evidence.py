@@ -838,8 +838,145 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
                 contract["estudio"]["native_publication"]=study
             except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
                 contract["study_observation_status"]={"status":"UNKNOWN","reason":provider_error_reason(exc)}
+        # Persist only checked IDs/hashes in the existing observation artifact.
+        # A malformed role does not erase a valid sibling or historical projection.
+        contract=row["contractual_adm"]
+        for role,key in (("estudio","study_publication"),("simulacro","exclusive_publication")):
+            if "native_publication" in contract.get(role,{}):
+                try:
+                    cohort=native_role_cohort(role,sha,queue[key]["records"],contract[role]["native_publication"])
+                    row.setdefault("native_role_cohorts",{})[role]=cohort
+                except (ValueError,KeyError,TypeError,AttributeError) as exc:
+                    contract.setdefault("native_role_cohort_errors",{})[role]=provider_error_reason(exc)
         need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during contract observation")
     return row
+
+NATIVE_ROLE_AUTHORITY={
+    "estudio":"NATIVE_STUDY_SELECTOR_OBSERVED_NOT_UNION_CERTIFIED",
+    "simulacro":"NATIVE_EXCLUSIVE_ADMISSIONS_OBSERVED_NOT_UNION_CERTIFIED",
+}
+NATIVE_ROLE_COHORT_SIZE={"estudio":150,"simulacro":24}
+
+
+def native_role_cohort(role,checkout,rows,publication):
+    """Projection from an already reconciled native producer receipt, never an admission."""
+    need(role in NATIVE_ROLE_AUTHORITY and publication.get("authority")==NATIVE_ROLE_AUTHORITY[role]
+         and publication.get("checkout")==checkout and SHA.fullmatch(checkout)
+         and type(publication.get("new_pass")) is int and publication["new_pass"]==0,
+         "native role publication mismatch")
+    index=unique(rows)
+    need(len(index)==NATIVE_ROLE_COHORT_SIZE[role],"unexpected native cohort size")
+    records=[];accepted=[]
+    for i,v in sorted(index.items()):
+        need(v.get("bank_role")==role and HEX.fullmatch(v.get("content_hash",""))
+             and v.get("semantic_status") in ("PASS_SEMANTIC","REVIEW"),"invalid native role record")
+        if v["semantic_status"]=="PASS_SEMANTIC":
+            need(v.get("oracle_status")=="VERIFIED","native role oracle missing")
+            accepted.append(i)
+        records.append({"id":i,"content_hash":v["content_hash"]})
+    need(len({v["content_hash"] for v in records})==len(records)
+         and type(publication.get("observed_native_admissions")) is int
+         and publication["observed_native_admissions"]==len(accepted),"native role acceptance mismatch")
+    scope=SCOPE+"/"+role
+    return {"authority":"OBSERVED_NATIVE_ROLE_COHORT_NO_NEW_PASS","repository":SIM,"checkout":checkout,
+            "scope":scope,"role":role,"criterion":"PASS_SEMANTIC","denominator":len(records),
+            "cohort_sha256":hash_json({"repository":SIM,"scope":scope,"criterion":"PASS_SEMANTIC","records":records}),
+            "records":records,"accepted_ids":accepted,"new_pass":0}
+
+
+def checked_native_role(snapshot,role):
+    member=snapshot["members"].get(SIM)
+    if member is None:return None
+    projection=member.get("native_role_cohorts",{}).get(role)
+    if projection is None:return None
+    checked_projection(SIM,member)
+    scope=SCOPE+"/"+role
+    need(projection.get("authority")=="OBSERVED_NATIVE_ROLE_COHORT_NO_NEW_PASS"
+         and projection.get("repository")==SIM and projection.get("checkout")==member["checkout"]
+         and projection.get("scope")==scope and projection.get("role")==role
+         and projection.get("criterion")=="PASS_SEMANTIC"
+         and type(projection.get("new_pass")) is int and projection["new_pass"]==0,
+         "native role identity mismatch")
+    records=projection["records"];index=unique(records)
+    need(records==[{"id":i,"content_hash":v["content_hash"]} for i,v in sorted(index.items())]
+         and all(HEX.fullmatch(v["content_hash"]) for v in records)
+         and len({v["content_hash"] for v in records})==len(records)
+         and type(projection.get("denominator")) is int
+         and projection["denominator"]==len(records)==NATIVE_ROLE_COHORT_SIZE[role]
+         and projection["cohort_sha256"]==hash_json({"repository":SIM,"scope":scope,
+             "criterion":"PASS_SEMANTIC","records":records}),"native role cohort mismatch")
+    accepted=projection["accepted_ids"]
+    need(isinstance(accepted,list) and all(isinstance(i,str) for i in accepted)
+         and accepted==sorted(set(accepted)) and set(accepted)<=set(index),"native role accepted IDs mismatch")
+    role_row=snapshot["contractual_adm"]["roles"][role];pub=role_row["native_publication"]
+    need(pub.get("authority")==NATIVE_ROLE_AUTHORITY[role]
+         and pub.get("checkout")==role_row.get("checkout")==member["checkout"]
+         and type(pub.get("observed_native_admissions")) is int
+         and pub["observed_native_admissions"]==role_row.get("confirmed_minimum")==len(accepted)
+         and type(pub.get("new_pass")) is int and pub["new_pass"]==0
+         and snapshot["contractual_adm"].get("exclusive_identity_verified") is False,
+         "native role summary mismatch")
+    return projection,member["provenance"]
+
+
+def native_role_pace(captures):
+    """Independent fixed-cohort publication histories, not global productivity.
+    Legacy artifacts without role IDs start a new baseline, never a zero.
+    """
+    reports={}
+    for role in NATIVE_ROLE_AUTHORITY:
+        status={"scope":SCOPE+"/"+role,"target_global":ADM_TARGETS[role],"status":"UNKNOWN",
+                "distinct_windows":0,"accepted_count":None,"net":None,"revoked":None,
+                "action":"MEASURE_AND_CONTINUE","global_certified":None,"global_percentage":None}
+        try:
+            chain=[];boundary="START_OF_HISTORY";previous_time=None
+            for snapshot in captures:
+                now=checked_capture(snapshot)
+                need(previous_time is None or now>previous_time,"nonchronological role captures")
+                previous_time=now
+                current=checked_native_role(snapshot,role)
+                if current is None:
+                    chain=[];boundary="MISSING_ROLE_PROJECTION"
+                    continue
+                p,provenance=current
+                if chain:
+                    old,oldprov,_=chain[-1]
+                    if old["checkout"]==p["checkout"]:
+                        need(old==p and oldprov==provenance,"contradictory immutable native role")
+                        continue
+                    need(all(x["checkout"]!=p["checkout"] and pr["run_id"]!=provenance["run_id"]
+                             for x,pr,_ in chain),"reused native role checkout or run")
+                    if old["cohort_sha256"]!=p["cohort_sha256"]:
+                        chain=[];boundary="COHORT_CHANGED"
+                chain.append((p,provenance,snapshot["observed_at"]))
+            status["history_boundary"]=boundary
+            if chain:
+                latest,prov,end=chain[-1]
+                status.update(status="MEASURE",checkout=latest["checkout"],cohort_sha256=latest["cohort_sha256"],
+                              denominator=latest["denominator"],accepted_count=len(latest["accepted_ids"]),
+                              producer_run=prov["run_id"],observed_at=end)
+                windows=[]
+                for (a,ap,start),(b,bp,finish) in zip(chain,chain[1:]):
+                    windows.append({"line":"ADM","scope":latest["scope"],"repository":SIM,
+                        "criterion":"PASS_SEMANTIC","cohort_sha256":b["cohort_sha256"],"denominator":b["denominator"],
+                        "before_sha":a["checkout"],"after_sha":b["checkout"],"start":start,"end":finish,
+                        "source_kind":"REVIEWED_LOCAL_LEDGER",
+                        "evidence_ref":f"Native {role} GitHub run {ap['run_id']} at {start} -> {bp['run_id']} at {finish}",
+                        "accepted_before":a["accepted_ids"],"accepted_after":b["accepted_ids"]})
+                if windows:
+                    result=summarize({"windows":windows})
+                    measured=result["members"][0];sac=result["sac"][0]
+                    status.update(status="COMPARABLE_WINDOWS",distinct_windows=len(windows),
+                                  net=measured["net"],revoked=measured["revoked"],action=sac["action"],
+                                  diagnostic=measured,sac=sac)
+        except (ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
+            status.update(status="UNKNOWN",distinct_windows=0,accepted_count=None,net=None,revoked=None,
+                          action="MEASURE_AND_CONTINUE",reason=provider_error_reason(exc))
+            status.pop("diagnostic",None);status.pop("sac",None)
+        reports[role]=status
+    return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","roles":reports,
+            "limitations":"Native role cohorts only; no bilateral mapping, global union, active time or implied zero for missing evidence."}
+
 
 def screen(a,b):
     need(a["identity_revision"]==b["identity_revision"],"identity revisions differ")
@@ -1011,7 +1148,8 @@ def windows(before,after):
         old=before["members"].get(repo)
         if not old:continue
         if old["checkout"]==current["checkout"]:
-            need(old==current,"contradictory immutable checkout projection")
+            for key in ("accepted_ids","identity","cohort_sha256","denominator","provenance"):
+                need(old[key]==current[key],"contradictory immutable checkout projection")
         else:
             need(old["provenance"]["run_id"]!=current["provenance"]["run_id"],"run reused across different checkouts")
         if old["cohort_sha256"]!=current["cohort_sha256"] or old["denominator"]!=current["denominator"]:continue
@@ -1225,6 +1363,7 @@ def automatic_pace(result,get=get_json,fetch=get_bytes):
         for row in report["members"]:
             member_history[row["repository"]]["current_net"]=row["net"]
         report["member_history"]=member_history
+        report["native_role_pace"]=native_role_pace(earlier+[result])
         report["ci_timing_history"]=ci_timing_history(earlier+[result])
         report["history_errors"]=errors
         report["authenticated_prior_captures"]=len(earlier)
@@ -1232,7 +1371,7 @@ def automatic_pace(result,get=get_json,fetch=get_bytes):
         report["measurement_limit"]="Observed publication windows only; not active academic time or causal proof. Same checkout never counts as a new window."
         return report
     except Exception as exc:
-        return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE","decision":"MEASURE","members":[],"pairs":[],"reason":str(exc) if isinstance(exc,ValueError) else "history unavailable","measurement_limit":"No authenticated comparable history; active time UNKNOWN."}
+        return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE","decision":"MEASURE","members":[],"pairs":[],"reason":str(exc) if isinstance(exc,ValueError) else "history unavailable","native_role_pace":native_role_pace([result]),"measurement_limit":"No authenticated comparable history; active time UNKNOWN."}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -1247,6 +1386,7 @@ def main():
         captures=[json.loads(path.read_text(encoding="utf-8")) for path in args.previous]+[result]
         data=history_windows(captures)
         result["pace"]=summarize({"windows":data})
+        result["pace"]["native_role_pace"]=native_role_pace(captures)
         result["pace"]["measurement_limit"]="Calendar observations only; no active time or causal productivity inference."
         result["pace"]["window_count_by_member"]={repo:sum(w["repository"]==repo for w in data) for repo in WORKFLOWS}
     print(json.dumps(result,ensure_ascii=False,indent=2))
