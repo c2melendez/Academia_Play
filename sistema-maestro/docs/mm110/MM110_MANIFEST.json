@@ -7832,6 +7832,13 @@
           "item_id": "m3-f17-t-2"
         },
         {
+          "variant_id": "m3-f17-t-4-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f17-t-4"
+        },
+        {
           "variant_id": "m3-f17-e-1-variant",
           "family": "exam-independent",
           "representation": "ALGEBRAIC",
@@ -7896,6 +7903,7 @@
           "m3-f17-t-3",
           "m3-f17-t-1",
           "m3-f17-t-2",
+          "m3-f17-t-4",
           "m3-f17-c1-5",
           "m3-f17-c1-6",
           "m3-f17-c2-5",
@@ -8270,6 +8278,13 @@
           "item_id": "m3-f19-t-2"
         },
         {
+          "variant_id": "m3-f19-t-4-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f19-t-4"
+        },
+        {
           "variant_id": "m3-f19-e-1-variant",
           "family": "exam-independent",
           "representation": "ALGEBRAIC",
@@ -8334,6 +8349,7 @@
           "m3-f19-t-3",
           "m3-f19-t-1",
           "m3-f19-t-2",
+          "m3-f19-t-4",
           "m3-f19-c1-5",
           "m3-f19-c1-6",
           "m3-f19-c2-5",
@@ -9748,6 +9764,13 @@
           "item_id": "m4-f26-t-2"
         },
         {
+          "variant_id": "m4-f26-t-4-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f26-t-4"
+        },
+        {
           "variant_id": "m4-f26-e-1-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -9785,7 +9808,8 @@
           "m4-f26-c2-6",
           "m4-f26-t-3",
           "m4-f26-t-1",
-          "m4-f26-t-2"
+          "m4-f26-t-2",
+          "m4-f26-t-4"
         ],
         "practice_tutor": [
           "m4-f26-a",
@@ -10151,6 +10175,13 @@
           "item_id": "m4-f28-t-2"
         },
         {
+          "variant_id": "m4-f28-t-4-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f28-t-4"
+        },
+        {
           "variant_id": "m4-f28-e-1-variant",
           "family": "exam",
           "representation": "VERBAL",
@@ -10201,6 +10232,7 @@
           "m4-f28-t-3",
           "m4-f28-t-1",
           "m4-f28-t-2",
+          "m4-f28-t-4",
           "m4-f28-c1-5"
         ],
         "practice_tutor": [

@@ -303,6 +303,26 @@
       "feedback": "El valor 5 se excluye aunque la expresión reducida sea positiva."
     },
     {
+      "id": "m4-f26-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "rational_sign",
+      "expression": "((x-12)*(x+7)^2)/((x-12)*(x-9)^2)<=0",
+      "prompt": "Un indicador racional debe ser no positivo. Distingue el hueco por cancelación, el polo de orden par y el cero repetido del numerador. Escribe exclusiones originales | factores completos del numerador | factores completos del denominador sin cancelar; luego el conjunto exacto permitido.",
+      "choices": [
+        "El cociente reducido es no negativo; solo su cero −7 satisface ≤0 y 9 y 12 están excluidos.",
+        "Todo cero del numerador, incluido 12, es admisible.",
+        "El polo de orden par cambia necesariamente el signo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "12;9|x-12;x+7;x+7|x-12;x-9;x-9",
+        "[-7,-7]"
+      ],
+      "feedback": "Para x distinto de 9 y 12, el cociente es (x+7)²/(x−9)², siempre no negativo. Solo x=−7 lo hace cero. El polo 9 y el hueco 12 no son valores admitidos."
+    },
+    {
       "id": "m4-f26-e-1",
       "stage": "E",
       "family": "exam",

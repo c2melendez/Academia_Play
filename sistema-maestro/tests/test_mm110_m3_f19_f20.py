@@ -8,6 +8,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_polynomial_worker import verify_isolated
 from mm110_m3_f14 import Store,POOLS,ALL_INDEX,assess
 FIXTURES={
+"m3-f19-t-4":["x^2-121|-11;11","vacio",0],
 "m3-f19-c1-5":["x^2+5|vacio","vacio",1],
 "m3-f19-c1-6":["2x^2+2|vacio","vacio",2],
 "m3-f19-c2-5":["-x^2+4x-4|2","2",0],
@@ -54,6 +55,35 @@ def respond(s,u,a):
     p,q,k=FIXTURES[a["id"]]
     return s.submit(u,a["attempt_id"],p,q,a["choices"].index(ALL_INDEX[a["id"]]["choices"][k]))
 class RadicalAbsoluteTests(unittest.TestCase):
+    def test_p153_distinct_reasoning_and_recovery(self):
+        original="sqrt(x^2-96)=-5"
+        proof="x^2-121|-11;11"
+        solution="vacio"
+        for p,z,want in ((proof,solution,"VERIFIED"),("x^2-121|11",solution,"REJECTED"),(proof,"-11;11","REJECTED")):
+            self.assertEqual(want,verify_isolated("radical_equation",original,p,z).status)
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"diverse.sqlite"
+            s=Store(db,"F19")
+            for _ in range(4):
+                self.assertTrue(respond(s,"u",s.start("u"))["accepted"])
+            for ident,wrong in zip(["m3-f19-t-3","m3-f19-t-1","m3-f19-t-2"],["-1;10","-3","5"]):
+                a=s.start("u");self.assertEqual(ident,a["id"])
+                i=ALL_INDEX[ident];p=i["expected"][0]
+                k=a["choices"].index(i["choices"][i["correct_reason"]])
+                bad=s.submit("u",a["attempt_id"],p,wrong,k)
+                self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                self.assertEqual("IN_PROGRESS",s.progress("u")["status"])
+            s=Store(db,"F19");a=s.start("u");self.assertEqual("m3-f19-t-4",a["id"])
+            self.assertEqual(a,s.start("u"))
+            self.assertFalse({"expected","model","correct_reason","feedback"}&set(a))
+            k=a["choices"].index(ALL_INDEX[a["id"]]["choices"][0])
+            result=s.submit("u",a["attempt_id"],proof,solution,k)
+            self.assertTrue(result["accepted"]);self.assertTrue(result["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("COMPLETE",s.progress("u")["status"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_P153_DIVERSE_RECOVERY "+"F19",flush=True)
     def test_all_variants(self):
         self.assertEqual(set(FIXTURES),{i["id"] for f in ("F19","F20") for i in POOLS[f]})
         self.assertEqual(len({i["expression"] for i in ALL_INDEX.values()}),len(ALL_INDEX))

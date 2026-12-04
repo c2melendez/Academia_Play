@@ -298,6 +298,27 @@
       "feedback": "La intersección exige ambos límites; 5/2 entra y 13/2 queda fuera."
     },
     {
+      "id": "m4-f28-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "context_inequality",
+      "expression": "Un proceso admite de 0 a 16 lotes enteros. Cada lote aporta 5 unidades. Se necesita una producción estrictamente mayor que 36 unidades y estrictamente menor que 39. x cuenta lotes; unidad: lotes.",
+      "model": "{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}",
+      "prompt": "Plantea ambas restricciones originales, conexión, dominio, tipo de variable y unidad. Determina el conjunto factible de lotes enteros; si no existe ninguno, escribe vacio. Justifica por qué un intervalo real no vacío puede no contener enteros.",
+      "choices": [
+        "La intersección real es (36/5,39/5); ningún entero pertenece a ella.",
+        "Redondear 36/5 hacia abajo permite 7 lotes.",
+        "La existencia de un intervalo real no vacío garantiza una cantidad entera."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}",
+        "vacio"
+      ],
+      "feedback": "Se requiere 7,2<x<7,8. Siete lotes producen 35 y ocho producen 40; ninguno cumple ambas restricciones. El conjunto factible entero es vacío."
+    },
+    {
       "id": "m4-f28-e-1",
       "stage": "E",
       "family": "exam",

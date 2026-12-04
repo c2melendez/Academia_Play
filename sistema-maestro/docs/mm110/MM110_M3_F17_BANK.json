@@ -263,6 +263,26 @@
       "feedback": "La cuadrática es x²−4x−16=0; ambas raíces son admisibles."
     },
     {
+      "id": "m3-f17-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Candidato excluido",
+      "expression": "(x^2-169)/(x-13)^2=1",
+      "method": "rational",
+      "prompt": "Dos modelos algebraicos de calibración coincidirían cuando el cociente dado vale 1. El denominador tiene un factor repetido. Escribe exclusiones separadas por ; | denominador común mónico mínimo | polinomio izquierdo menos derecho después de multiplicar. Lista solo soluciones admisibles, o vacio si ninguna lo es.",
+      "expected": [
+        "13|(x-13)^2|26x-338",
+        "vacio"
+      ],
+      "choices": [
+        "El denominador común conserva la multiplicidad dos y el único candidato, 13, está excluido.",
+        "Cancelar el factor x−13 recupera el valor 13.",
+        "Basta usar x−13 como denominador común aunque el original sea cuadrado."
+      ],
+      "correct_reason": 0,
+      "feedback": "El denominador original excluye 13. Al multiplicar por (x−13)², queda x²−169−(x−13)²=26x−338; su única raíz es 13. No existe solución en el dominio original."
+    },
+    {
       "id": "m3-f17-c1-5",
       "stage": "C1",
       "family": "clear-denominator",

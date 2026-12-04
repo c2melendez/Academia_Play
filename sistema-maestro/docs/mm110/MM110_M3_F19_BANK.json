@@ -263,6 +263,26 @@
       "feedback": "En x=3 ambos miembros valen 0; en x=5 valen 2."
     },
     {
+      "id": "m3-f19-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Miembro derecho negativo",
+      "expression": "sqrt(x^2-96)=-5",
+      "method": "radical-equation",
+      "prompt": "Una magnitud representada por la raíz principal se iguala a una lectura negativa de −5. Un procedimiento que eleva al cuadrado afirma que hay dos ajustes. Escribe P−Q² | todos los candidatos del cuadrado separados por ;. Registra únicamente las soluciones que cumplen la igualdad original.",
+      "expected": [
+        "x^2-121|-11;11",
+        "vacio"
+      ],
+      "choices": [
+        "Ambos candidatos producen raíz principal 5, no −5; ninguno satisface la ecuación original.",
+        "El candidato negativo de x hace negativa la raíz principal.",
+        "Elevar al cuadrado conserva siempre todas las soluciones."
+      ],
+      "correct_reason": 0,
+      "feedback": "Cuadrar da x²−121=0, con candidatos −11 y 11. En ambos, el radicando vale 25 y la raíz principal vale 5, nunca −5. El conjunto solución original es vacío."
+    },
+    {
       "id": "m3-f19-c1-5",
       "stage": "C1",
       "family": "squaring",
