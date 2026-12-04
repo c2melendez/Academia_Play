@@ -2294,6 +2294,26 @@
       ],
       "correct_reason": 0,
       "explanation": "La identidad es (4x−2)(3/2x²+2x−7/4)+13/2. El residuo también es P(1/2)=13/2; el divisor no es factor."
+    },
+    {
+      "id": "m1-f03-reserve-t-4",
+      "family": "F03",
+      "slot": "T",
+      "stage": "T",
+      "operation": "equivalent",
+      "arguments": [
+        "(7/5x^2-11/6x+4)-(2/5x^2+7/6x-9)"
+      ],
+      "expected": "x^2-3x+13",
+      "prompt": "Un informe expresa dos ajustes netos como 7/5 x²−11/6 x+4 y 2/5 x²+7/6 x−9. Resta el segundo ajuste del primero y escribe el polinomio reducido con coeficientes exactos.",
+      "reasoning_prompt": "¿Cómo interviene el signo de resta ante el segundo ajuste completo?",
+      "choices": [
+        "Se toma el opuesto de cada término del segundo ajuste y se combinan los semejantes.",
+        "Solo cambia el signo del primer término del segundo ajuste.",
+        "Los denominadores de los coeficientes se suman."
+      ],
+      "correct_reason": 0,
+      "explanation": "7/5−2/5=1; −11/6−7/6=−3; 4−(−9)=13. El resultado es x²−3x+13."
     }
   ]
 }

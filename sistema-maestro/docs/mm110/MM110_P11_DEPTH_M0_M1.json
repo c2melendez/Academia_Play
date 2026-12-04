@@ -3,7 +3,7 @@
   "course_id": "unah-mm110",
   "baseline_sha": "a04f0f0a7b4483f0bf04d359a566822a0a1e11f2",
   "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
-  "source_roles": "Sullivan 11 comparative proxy for prescribed 9; Swokowski 13 support",
+  "source_roles": "Michael Sullivan, Algebra & Trigonometry, 11th edition, uploaded PDF (printed page + 38 = one-based PDF page for Review R.1–R.8); comparative proxy for prescribed 9th edition, not Precalculus 11. Swokowski/Cole 13 Spanish supporting.",
   "module_batch": [
     "M0",
     "M1"
@@ -11,8 +11,8 @@
   "families": [
     {
       "family": "F01",
-      "anchors": "Sullivan R.1 printed 10 and 16 (PDF 48,54); SW13 §1.1 printed 3–4 (PDF 22–23)",
-      "finding": "Distributive law in both directions, multiplication and factor extraction; existing area model and guided identity reasoning. Review generalization and transfer depth later.",
+      "anchors": "Sullivan Algebra & Trigonometry 11e R.1 printed 10 (PDF 48), explanatory body; printed 16 (PDF 54), practice/discussion only. SW13 §1.1 printed 3–4 (PDF 22–23)",
+      "finding": "Distributive law in both directions, multiplication and factor extraction; existing area model and guided identity reasoning. Review generalization and transfer depth later. P15.6 adds factor extraction in context and net signed change; exact CI verified at cb25e86.",
       "status": "EXISTING_FOUNDATION"
     },
     {
@@ -55,6 +55,7 @@
   "limitations": [
     "Initial section-body comparison against objectives, organizer and formative bank, not complete variant-by-variant depth certification.",
     "No new credited item or changed oracle; browser regression pending.",
-    "No new scope adopted; official denominator UNKNOWN."
+    "No new scope adopted; official denominator UNKNOWN.",
+    "P15.7 correction: Sullivan page anchors refer specifically to Algebra & Trigonometry 11e, not the separately uploaded Precalculus 11e. Reinspected relevant printed pages in PDF; exact prescribed 9th edition not established. No change to approval or source gate."
   ]
 }

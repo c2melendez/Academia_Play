@@ -931,6 +931,71 @@
       "oracle_args": [
         "17-3*x"
       ]
+    },
+    {
+      "id": "m2-f08-t-2-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "(x-21)/((x-21)^2*(2*x+5))",
+      "expected": [
+        "21",
+        "-5/2"
+      ],
+      "prompt": "Un índice se simplifica cancelando un factor repetido. Determina todos los valores reales excluidos por la expresión original, sin confundir multiplicidad con número de valores.",
+      "choices": [
+        "Se excluyen los ceros de todos los factores del denominador original.",
+        "Solo se excluye el cero del factor no cancelado.",
+        "Un factor cuadrado no puede anularse."
+      ],
+      "correct_reason": 0,
+      "feedback": "(x−21)² se anula en 21 y 2x+5 en −5/2. Cancelar una copia de x−21 no modifica el dominio original."
+    },
+    {
+      "id": "m2-f09-t-2-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "((x-16)*(x+13)/(x-20))/((x-16)/(x+13))",
+      "expected": [
+        "(x+13)^2",
+        "x-20",
+        [
+          "16",
+          "-13",
+          "20"
+        ]
+      ],
+      "prompt": "Un cociente de dos razones comparte un factor en ambos numeradores. Escribe la fracción reducida y todos los valores excluidos por la expresión original.",
+      "choices": [
+        "Además de los denominadores originales, se excluyen los ceros de la razón divisora.",
+        "Los factores cancelados siempre recuperan su dominio.",
+        "Basta con excluir los ceros del denominador reducido."
+      ],
+      "correct_reason": 0,
+      "feedback": "Multiplicar por el recíproco da (x+13)²/(x−20). El divisor no existe en −13 y se anula en 16; la primera razón no existe en 20."
+    },
+    {
+      "id": "m2-f13-t-2-reserve",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "12/(sqrt(7)-sqrt(19))",
+      "expected": [
+        "-sqrt(7)-sqrt(19)",
+        "1",
+        []
+      ],
+      "prompt": "Una razón de magnitudes contiene una diferencia de raíces en el denominador. Racionaliza conservando el signo del valor original.",
+      "choices": [
+        "El producto con el conjugado puede ser negativo; el signo debe conservarse.",
+        "El conjugado siempre produce un denominador positivo.",
+        "Se puede eliminar la raíz mayor sin cambiar el valor."
+      ],
+      "correct_reason": 0,
+      "feedback": "El conjugado es √7+√19; el producto es 7−19=−12. La razón queda −√7−√19, coherente con el signo negativo original.",
+      "operation": "rationalized",
+      "oracle_args": [
+        "12",
+        "sqrt(7)-sqrt(19)"
+      ]
     }
   ],
   "subskills": {
@@ -1012,6 +1077,9 @@
     "m2-f13-t-1-reserve": "Transferencia con diferencia",
     "m2-f10-t-2-reserve": "Multiplicidades de factores distintos",
     "m2-f11-t-2-reserve": "Transferencia con divisor compuesto",
-    "m2-f12-t-2-reserve": "Dominio lineal decreciente"
+    "m2-f12-t-2-reserve": "Dominio lineal decreciente",
+    "m2-f08-t-2-reserve": "Equivalencia con hueco",
+    "m2-f09-t-2-reserve": "Transferencia de cociente",
+    "m2-f13-t-2-reserve": "Transferencia con diferencia"
   }
 }

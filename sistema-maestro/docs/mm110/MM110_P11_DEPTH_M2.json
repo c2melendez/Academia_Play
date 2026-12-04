@@ -3,7 +3,7 @@
   "course_id": "unah-mm110",
   "baseline_sha": "9e25b4f27047a6fdedb7789901d6c1fd3cfec1b1",
   "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
-  "source_roles": "Sullivan 11 comparative proxy for assigned 9, Swokowski 13 supporting",
+  "source_roles": "Michael Sullivan, Algebra & Trigonometry, 11th edition, uploaded PDF (printed page + 38 = one-based PDF page for Review R.1–R.8); comparative proxy for prescribed 9th edition, not Precalculus 11. Swokowski/Cole 13 Spanish supporting.",
   "module_batch": [
     "M2"
   ],
@@ -48,6 +48,7 @@
   "limitations": [
     "Initial section-body and bank/organizer comparison; not exhaustive coverage certification.",
     "F10 and F12 formative only; no credits or change to assessed domain.",
-    "Official denominator UNKNOWN; precise edition assigned unavailable."
+    "Official denominator UNKNOWN; precise edition assigned unavailable.",
+    "P15.7 correction: Sullivan page anchors refer specifically to Algebra & Trigonometry 11e, not the separately uploaded Precalculus 11e. Reinspected relevant printed pages in PDF; exact prescribed 9th edition not established. No change to approval or source gate."
   ]
 }

@@ -19,6 +19,7 @@ FIXTURES = {
 }
 
 RECOVERY_FIXTURES = {
+    "m1-f03-reserve-t-4": ("x^2-3x+13","x^2-3x-5",0),
     "m1-f02-reserve-c1-3": ("no","sí",0),
     "m1-f02-reserve-t-3": ("sí","no",1),
     "m1-f06-reserve-c1-3": (["12","-2x^3+3x^2-5"],["6","-4x^3+6x^2-10"],1),
@@ -104,11 +105,11 @@ def key_for(item):
 
 class ReservedTests(unittest.TestCase):
     def test_inventory_and_isolation(self):
-        self.assertEqual(len(RESERVED),106)
-        self.assertEqual(len(RESERVED_INDEX),106)
+        self.assertEqual(len(RESERVED),107)
+        self.assertEqual(len(RESERVED_INDEX),107)
         self.assertFalse(set(INDEX)&set(RESERVED_INDEX))
         for family in FIXTURES:
-            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":8,"C2":4,"T":8},"F03":{"C1":3,"C2":3,"T":3},"F04":{"C1":4,"C2":4,"T":5},"F05":{"C1":7,"C2":4,"T":5},"F06":{"C1":10,"C2":6,"T":9},"F07":{"C1":8,"C2":4,"T":11}}[family])
+            self.assertEqual(Counter(i["slot"] for i in RESERVED if i["family"]==family),{"F02":{"C1":8,"C2":4,"T":8},"F03":{"C1":3,"C2":3,"T":4},"F04":{"C1":4,"C2":4,"T":5},"F05":{"C1":7,"C2":4,"T":5},"F06":{"C1":10,"C2":6,"T":9},"F07":{"C1":8,"C2":4,"T":11}}[family])
         for item in RESERVED:
             with self.assertRaises(KeyError):
                 public_item(item["id"])
@@ -232,6 +233,7 @@ class ReservedTests(unittest.TestCase):
         # Guided items only establish the prerequisite; new answers are
         # independently specified in RECOVERY_FIXTURES, not read from the bank.
         for family,ident,old_count in [
+            ("F03","m1-f03-reserve-t-4",3),
             ("F04","m1-f04-reserve-t-5",4),
             ("F05","m1-f05-reserve-t-5",4),
             ("F06","m1-f06-reserve-t-9",8),

@@ -11,6 +11,9 @@ from test_mm110_m2_f10_f11 import FIXTURES as F1011
 from test_mm110_m2_f12_f13 import FIXTURES as F1213
 
 FIXTURES={
+"m2-f08-t-2-reserve":[["21","-5/2"],0,None],
+"m2-f09-t-2-reserve":[["(x+13)^2","x-20",["16","-13","20"]],0,None],
+"m2-f13-t-2-reserve":[["-sqrt(7)-sqrt(19)","1",[]],0,None],
 "m2-f10-t-2-reserve":[["1","(x-15)*(x+17)",["15","-17"]],0,"(x-15)^2*(x+17)"],
 "m2-f11-t-2-reserve":[["0","1",["14","9"]],0,None],
 "m2-f12-t-2-reserve":[["x<=17/3","1",[]],0,None],
@@ -75,7 +78,7 @@ def respond(s,u,a,wrong=False):
 
 class M2CoverageTests(unittest.TestCase):
     def test_recovery_exact(self):
-        self.assertEqual(len(RECOVERY),41)
+        self.assertEqual(len(RECOVERY),44)
         from collections import Counter
         counts=Counter(SUBSKILLS.values())
         self.assertEqual(len(counts),38)
@@ -87,6 +90,44 @@ class M2CoverageTests(unittest.TestCase):
             with self.subTest(item=i["id"]):
                 self.assertTrue(assess(i["id"],ex,key,p,q,lcd)["accepted"])
                 self.assertFalse(assess(i["id"],ex,(key+1)%3,p,q,lcd)["accepted"])
+    def test_p157_domain_and_rationalization_recovery(self):
+        from mm110_polynomial_worker import verify_isolated
+        checks=[
+            ("domain",("(x-21)/((x-21)^2*(2*x+5))",["21","-5/2"]),"VERIFIED"),
+            ("domain",("(x-21)/((x-21)^2*(2*x+5))",["-5/2"]),"REJECTED"),
+            ("domain",("(x-21)/((x-21)^2*(2*x+5))",["21","5/2"]),"REJECTED"),
+            ("reduced_rational",("((x-16)*(x+13)/(x-20))/((x-16)/(x+13))","(x+13)^2","x-20",["16","-13","20"]),"VERIFIED"),
+            ("reduced_rational",("((x-16)*(x+13)/(x-20))/((x-16)/(x+13))","(x+13)^2","x-20",["-13","20"]),"REJECTED"),
+            ("reduced_rational",("((x-16)*(x+13)/(x-20))/((x-16)/(x+13))","(x+13)^2","x-20",["16","20"]),"REJECTED"),
+            ("rationalized",("12","sqrt(7)-sqrt(19)","-sqrt(7)-sqrt(19)","1"),"VERIFIED"),
+            ("rationalized",("12","sqrt(7)-sqrt(19)","sqrt(7)+sqrt(19)","1"),"REJECTED"),
+            ("rationalized",("12","sqrt(7)-sqrt(19)","12","sqrt(7)-sqrt(19)"),"REJECTED"),
+        ]
+        for op,args,status in checks:
+            self.assertEqual(status,verify_isolated(op,*args).status)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"p157.sqlite";s=Store(path)
+            for f in ("F08","F09","F10","F11","F12","F13"):
+                if f not in ("F08","F09","F13"):
+                    for _ in range(5):self.assertTrue(respond(s,"u",s.start("u",f))["accepted"])
+                    continue
+                for _ in range(4):self.assertTrue(respond(s,"u",s.start("u",f))["accepted"])
+                prefix="m2-"+f.lower()+"-t-"
+                for suffix in ("1","2","recovery","1-reserve"):
+                    a=s.start("u",f);self.assertEqual(prefix+suffix,a["id"])
+                    bad=respond(s,"u",a,True)
+                    self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u",f)["stage"])
+                    self.assertEqual("IN_PROGRESS",s.progress("u",f)["status"])
+                s=Store(path);a=s.start("u",f)
+                self.assertEqual(prefix+"2-reserve",a["id"])
+                self.assertEqual(a,s.start("u",f))
+                self.assertFalse({"expected","oracle_args","correct_reason","feedback"}&set(a))
+                result=respond(s,"u",a)
+                self.assertTrue(result["eligible_evidence"])
+                self.assertEqual("MASTERED",s.progress("u",f)["mastery"])
+                self.assertEqual("COMPLETE",s.progress("u",f)["status"])
+                print("MM110_P157_RATIONAL_RECOVERY "+f,flush=True)
     def test_p154_foundational_fifth_recovery(self):
         from mm110_polynomial_worker import verify_isolated
         checks=[

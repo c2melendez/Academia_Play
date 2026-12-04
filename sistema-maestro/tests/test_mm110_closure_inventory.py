@@ -81,7 +81,7 @@ class ClosureInventoryTests(unittest.TestCase):
     def test_reviewer_navigation_packet_all_families(self):
         r=review_packet(*review_inputs())
         self.assertEqual(67,r["registered_families"])
-        self.assertEqual(1348,r["registered_variants"])
+        self.assertEqual(1352,r["registered_variants"])
         self.assertEqual(274,r["diagnostic_items"])
         self.assertEqual(137,r["diagnostic_components"])
         self.assertEqual(255,r["support_links"])
@@ -106,11 +106,11 @@ class ClosureInventoryTests(unittest.TestCase):
         r=native_active_review_packet()
         self.assertEqual("RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS",r["authority"])
         c=r["runtime_counts"]
-        self.assertEqual((67,1348,1263,85,232,246),
+        self.assertEqual((67,1352,1267,85,232,250),
                          tuple(c[k] for k in ("families","registered","active","retired","active_exam","autonomous_candidates")))
         self.assertEqual(0,c.get("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES",0))
         self.assertEqual(67,sum(m["families"] for m in r["module_runtime_counts"].values()))
-        self.assertEqual(1263,sum(m["active"] for m in r["module_runtime_counts"].values()))
+        self.assertEqual(1267,sum(m["active"] for m in r["module_runtime_counts"].values()))
         self.assertEqual(18,r["transfer_counts"]["channels"]["GUIDED_ASSISTED"])
         self.assertTrue(all(f["acceptance"]=="UNKNOWN" and f["gate_authority"]=="NONE" for f in r["families"]))
         for f in r["families"]:

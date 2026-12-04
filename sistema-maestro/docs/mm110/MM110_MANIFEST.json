@@ -4539,6 +4539,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m1-f03-e-v7"
+        },
+        {
+          "variant_id": "m1-f03-reserve-t-4-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m1-f03-reserve-t-4"
         }
       ],
       "mode_item_ids": {
@@ -4558,7 +4565,8 @@
           "m1-f03-reserve-t-2",
           "m1-f03-reserve-c1-3",
           "m1-f03-reserve-c2-3",
-          "m1-f03-reserve-t-3"
+          "m1-f03-reserve-t-3",
+          "m1-f03-reserve-t-4"
         ],
         "practice_tutor": [
           "m1-f03-a-1",
@@ -6159,6 +6167,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m2-f08-t-1-reserve"
+        },
+        {
+          "variant_id": "m2-f08-t-2-reserve-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f08-t-2-reserve"
         }
       ],
       "mode_item_ids": {
@@ -6176,7 +6191,8 @@
           "m2-f08-t-recovery",
           "m2-f08-c1-1-reserve",
           "m2-f08-c2-1-reserve",
-          "m2-f08-t-1-reserve"
+          "m2-f08-t-1-reserve",
+          "m2-f08-t-2-reserve"
         ],
         "practice_tutor": [
           "m2-f08-a",
@@ -6350,6 +6366,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m2-f09-t-1-reserve"
+        },
+        {
+          "variant_id": "m2-f09-t-2-reserve-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f09-t-2-reserve"
         }
       ],
       "mode_item_ids": {
@@ -6367,7 +6390,8 @@
           "m2-f09-t-recovery",
           "m2-f09-c1-1-reserve",
           "m2-f09-c2-1-reserve",
-          "m2-f09-t-1-reserve"
+          "m2-f09-t-1-reserve",
+          "m2-f09-t-2-reserve"
         ],
         "practice_tutor": [
           "m2-f09-a",
@@ -7182,6 +7206,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m2-f13-t-1-reserve"
+        },
+        {
+          "variant_id": "m2-f13-t-2-reserve-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m2-f13-t-2-reserve"
         }
       ],
       "mode_item_ids": {
@@ -7199,7 +7230,8 @@
           "m2-f13-t-recovery",
           "m2-f13-c1-1-reserve",
           "m2-f13-c2-1-reserve",
-          "m2-f13-t-1-reserve"
+          "m2-f13-t-1-reserve",
+          "m2-f13-t-2-reserve"
         ],
         "practice_tutor": [
           "m2-f13-a",
