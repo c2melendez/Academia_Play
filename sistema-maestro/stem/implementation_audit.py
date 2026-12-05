@@ -1199,6 +1199,69 @@ def summarize_cells(cells):
     counts=Counter(x["state"] for x in cells)
     return {k:counts[k] for k in STATES}
 
+def prioritize_transversal(cells):
+    """Owner decision 2026-12-05: ADM first for transversal intervention.
+    Consume the existing matrix, without creating a ledger or dispatching work.
+    Native security, regressions and active campaigns retain precedence locally.
+    """
+    summarize_cells(cells)
+    member_by_repo={repo:member for member,repo in REPOS.items()}
+    primary=[];independent=[];active=[];unobserved=[]
+    for cell in cells:
+        member=member_by_repo[cell["repository"]]
+        state=cell["state"]
+        if state in ("IMPLEMENTADO","NO_APLICA") and cell.get("closure_authorized") is True:
+            continue
+        row={k:cell.get(k) for k in ("repository","stem","scope","state","head","next_action")}
+        row["line"]="ADM" if member in ("PLAY","SIM") else "SCI" if member in ("LITE","PLUS") else "UNI_STEM"
+        row["dispatch_authorized"]=False
+        if not isinstance(row["head"],str) or not SHA.fullmatch(row["head"]):
+            row["action"]="RECOVER_HEAD"
+            row["next_action"]="Recuperar HEAD y evidencia actual antes de seleccionar intervención"
+            unobserved.append(row)
+            continue
+        if state=="EN_VALIDACION":
+            row["action"]="PRESERVE_ACTIVE"
+            active.append(row)
+            continue
+        evidence=cell.get("evidence") or {}
+        recovery=evidence.get("candidate_recovery") or {}
+        sac=evidence.get("sac_selection") or {}
+        roles=evidence.get("native_role_selection") or {}
+        signal=(sac.get("status")=="ADVISORY_SELECTED" and
+                (sac.get("diagnostic") or {}).get("action")=="INVESTIGATE") or any(
+                role.get("status")=="ADVISORY_SELECTED" and role.get("action")=="INVESTIGATE"
+                for role in (roles.get("roles") or {}).values())
+        if state=="BLOQUEADO":
+            row["action"]="REVIEW_BLOCKER"
+        elif row["line"]=="ADM" and cell["stem"]=="STEM-06" and recovery.get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR"):
+            row["action"]="RECOVER_CANDIDATE"
+        elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and signal:
+            row["action"]="INVESTIGATE_SIGNAL"
+        else:
+            row["action"]="REVIEW_NATIVE_NEXT_ACTION"
+        (primary if row["line"]=="ADM" else independent).append(row)
+    # Prefer demonstrated signals and candidate recovery, then the native
+    # continuity/evidence bottlenecks; no ranking by synthetic PASS counts.
+    actions={"INVESTIGATE_SIGNAL":0,"RECOVER_CANDIDATE":1,
+             "REVIEW_NATIVE_NEXT_ACTION":2,"REVIEW_BLOCKER":3}
+    stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7))}
+    def order(row):
+        return (actions.get(row["action"],4),stem_order[row["stem"]],row["repository"])
+    primary.sort(key=order)
+    independent.sort(key=order)
+    active.sort(key=lambda row:(row["repository"],row["stem"]))
+    unobserved.sort(key=lambda row:(row["line"]!="ADM",row["repository"],row["stem"]))
+    return {"authority":"ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "owner_decision":"ADM_PRIORITY_2026-12-05",
+            "primary_line":"ADM","primary":primary,
+            "next_primary":primary[0] if primary else None,
+            "independent":independent,"preserve_active":active,
+            "recover_unobserved":unobserved,
+            "independent_work_blocked":False,"dispatch_authorized":False,
+            "limits":"Ordering of observed transversal obligations only; native eligibility, safety, regression, active campaigns and authority govern execution. No inferred product acceptance or closure."}
+
+
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     get=AuditReads(get)
     adm=adm or {};sci=sci or {};uni=uni or {};s19=s19 or {}
@@ -1367,7 +1430,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":
