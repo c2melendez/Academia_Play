@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "1a7eab9b24472e5a5c62dfdaf174ee95e36d752b",
+  "repo_head_sha": "b9ebc8f9dd01aef11be15e3e583a2eb2d8bc14ce",
   "last_observed_at": "2026-12-05T03:37:53Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -166,7 +166,8 @@
     "P16.6 candidate F54 approved M8 r1 935043b7: original g(x)=1/(x-3), Dg=[4,6], Df=[-2,-1], exact preimage [2,5/2], empty intersection. Adds conditional preimage choice, final domain and membership contrast; 7 browser negative checks, five independent exact oracle negative cases, original-domain keys compare all 3 reciprocal assessed stimuli among 16 active F54 C1/C2/T/E. Existing depth/source anchors reused without fresh textbook reading. No bank/oracle changes; exact CI pending.",
     "P16.7 candidate F58 approved M8 r1 935043b7: original Mobius inverse pair f=(5x+7)/(x-2), g=(2y+7)/(y-5); images exclude 5 and 2 respectively; both symbolic identities and exact round trips with excluded input; disconnected interval union accepts reordered notation. 10 browser negative checks, independent matrix identity, exact image and pole fixtures, cropped-domain and invalid-domain mutants; screen all 9 active F58 verify_inverse pairs for scaled individual model collision. Existing source anchors reused, no fresh textbook read; no bank/oracle change. Exact CI pending.",
     "P16.8 candidate F66 approved M9 r1 b58fe6d2: original log_3(x-30)+log_3(x-38)=2; domain (38,inf), polynomial x^2-68*x+1131, candidates 29,39, only 39 valid; conditional candidate choice distinguishes algebraic completeness from original log-domain filter. Eight browser negative checks, six independent exact oracle rejection fixtures, bounded original argument comparison across 15 active C1/C2/T/E F66 stimuli. Existing source anchors reused without fresh textbook reading; no bank/oracle change, exact CI pending.",
-    "P16.9 candidate F65 approved M9 r1 b58fe6d2: three original paired contrasts 25^(3x-6)=125^(2x-4), 125^(2x-3), 125^(x+1), reduce to base 5 with identity, contradiction and unique x=5. Two linked decisions, 9 browser negative checks, 6 independent oracle rejection fixtures, normalized individual prime-power exponent signature screens 8 exp_eq items among 17 assessed F65 items. Existing source anchors reused without fresh textbook reading; no bank/oracle change; exact CI pending."
+    "P16.9 candidate F65 approved M9 r1 b58fe6d2: three original paired contrasts 25^(3x-6)=125^(2x-4), 125^(2x-3), 125^(x+1), reduce to base 5 with identity, contradiction and unique x=5. Two linked decisions, 9 browser negative checks, 6 independent oracle rejection fixtures, normalized individual prime-power exponent signature screens 8 exp_eq items among 17 assessed F65 items. Existing source anchors reused without fresh textbook reading; no bank/oracle change; exact CI pending.",
+    "P16.10 candidate F67 approved M9 r1 b58fe6d2: five original exact recovery cases comparing factor 1 and factor 4, continuous [0,15) and discrete {0,5,10}, multiple/all/empty/unique preimages, unit and time restrictions; 15 browser negative checks and 10 exact oracle rejection fixtures. Conservative initial value/factor/period model comparison against 11 active factor-model items among 20 assessed F67. Source anchors reused; no bank/oracle change, exact CI pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -434,9 +435,10 @@
     "Exact P16.5 9ec02818: contracts 47445325949 job 145433194525 947 OK; observations 145436231974 SUCCESS; browser 47445325942 job 145433194187 247 OK with F49_TWO_POLES 7 negative checks; PG 47445325933 job 145433194466 5 OK. No academic promotion.",
     "Exact P16.6 75d13536: contracts 47461187245 job 145486853965 948 OK, observations 145489051621 SUCCESS; Chromium 47461187228 job 145486853712 247 OK including F54_EMPTY_RECIPROCAL 7 negative checks; PG 47461187290 job 145486854124 5 OK. F54 16 active, 3 reciprocal compared, no bounded collisions. No academic promotion.",
     "Exact P16.7 64413d91: contracts 47471402065 job 145520568489 949 OK, observations 145523203377 SUCCESS; Chromium 47471402071 job 145520568435 247 OK including F58_MOBIUS_EXCLUSIONS 10 negative checks; PG 47471402115 job 145520568641 5 OK. 9 F58 pairs compared, no bounded collision. No academic promotion.",
-    "Exact P16.8 1a7eab9b: contracts 47473298017 job 145526753865 950 OK, observations 145529614194 SUCCESS; Chromium 47473298028 job 145526754023 247 OK including F66_EXTRANEOUS_CANDIDATE 8 negative checks; PG 47473298008 job 145526753681 5 OK. 15 active F66 compared, no bounded collision. No academic promotion."
+    "Exact P16.8 1a7eab9b: contracts 47473298017 job 145526753865 950 OK, observations 145529614194 SUCCESS; Chromium 47473298028 job 145526754023 247 OK including F66_EXTRANEOUS_CANDIDATE 8 negative checks; PG 47473298008 job 145526753681 5 OK. 15 active F66 compared, no bounded collision. No academic promotion.",
+    "P16.9 b9ebc8f9 observed PG 47480063673 job 145548623244 SUCCESS; contracts 47480063678 job 145548623473 and Chromium 47480063672 job 145548623310 IN_PROGRESS. No all-suite promotion."
   ],
-  "next_action": "Reconcile exact P16.9 suites, repair failures; continue material approved teaching/transfer gaps without default bank growth or deployment.",
+  "next_action": "Reconcile P16.9 and P16.10 exact suites, repair failures, then consolidate verified depth receipts and address remaining material approved teaching/transfer gaps. No deployment, no default bank growth or academic promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

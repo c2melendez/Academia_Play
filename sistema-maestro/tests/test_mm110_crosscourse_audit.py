@@ -1478,6 +1478,43 @@ class ExactStimulusAudit(unittest.TestCase):
             "exp_eq_compared":len(comparable),"collisions":0,
             "authority":"BOUNDED_SCREEN_ONLY"}),flush=True)
 
+    def test_p16_f67_recovery_preimage(self):
+        """Recover a complete preimage, not a single arbitrary time."""
+        from fractions import Fraction as Q
+        from mm110_exp_log_checks import verify
+        html=(ROOT/"pilot/mm110_m9.html").read_text(encoding="utf8")
+        self.assertIn("M(t)=75·1^(t/5) g",html)
+        self.assertIn("M(t)=75·4^(t/5) g",html)
+        self.assertEqual([75,300,1200],[75*4**i for i in range(3)])
+        self.assertEqual(Q(5,2),Q(5)*Q(1,2))
+        cases=[
+            ("recover","75,1,5","[0,15)","75","todo","0"),
+            ("discrete_recover","75,1,5","0,5,10","75","0,5,10","5"),
+            ("discrete_recover","75,1,5","0,5,10","76","vacio","0"),
+            ("recover","75,4,5","[0,15)","150","5/2","5"),
+            ("discrete_recover","75,4,5","0,5,10","150","vacio","5/2"),
+        ]
+        for op,params,dom,target,solution,wrong in cases:
+            stim="|".join((params,dom,target,"h,g"))
+            proof="|".join((params,dom,"h","g"))
+            self.assertEqual("VERIFIED",verify(op,stim,proof,solution).status)
+            self.assertEqual("REJECTED",verify(op,stim,proof,wrong).status)
+            self.assertEqual("REJECTED",verify(op,stim,proof[:-1]+"L",solution).status)
+        # Compare entire initial value/factor/period triples conservatively
+        # across all bounded factor-model operations, irrespective of target.
+        exposed={(Q(75),Q(b),Q(5)) for b in (1,4)}
+        active=[i for i in M9["F67"] if i["stage"] in ("C1","C2","T","E")
+                and not i.get("retired_from_new_attempts")]
+        self.assertEqual(20,len(active))
+        comparable={i["id"]:tuple(map(Q,i["stimulus"].split("|")[0].split(",")))
+                    for i in active if i["operation"] in ("model","recover","recover_rounded",
+                                                         "discrete_model","discrete_recover")}
+        self.assertEqual(11,len(comparable))
+        self.assertFalse(exposed&set(comparable.values()))
+        print("MM110_F67_RECOVERY_EXPOSURE",json.dumps({"active_f67":len(active),
+            "factor_models_compared":len(comparable),"collisions":0,
+            "authority":"BOUNDED_SCREEN_ONLY"}),flush=True)
+
     def test_p07_m8_m9_cross_family_model_and_argument_independence(self):
         """Bounded cross-operation review: original models, not answer equivalence.
         Model-only collisions are conservative candidates; distinct domains
