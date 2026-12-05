@@ -271,6 +271,34 @@ class M8Routes(unittest.TestCase):
             self.assertEqual("A",s.progress("other")["stage"])
             print("MM110_F55_MOBIUS_TRANSFER history and recovery verified",flush=True)
 
+    def test_f52_f53_composition_transfer_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"composition-diverse.sqlite"
+            cases=(("F52","4,0","25,25"),("F53","(3*x-2)^2+5|[1,4]","4*x^2+8*x+2"))
+            for family,wrong1,wrong2 in cases:
+                prefix="m8-"+family.lower()+"-t-";s=Store(path,family)
+                old,new=prefix+"2",prefix+"4"
+                self.assertIn(old,s.index)
+                self.assertNotIn(old,{i["id"] for i in s.bank})
+                p,z=s.index[old]["expected"]
+                self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+                for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                for n,wrong in (("3",wrong1),("1",wrong2)):
+                    a=s.start("u");self.assertEqual(prefix+n,a["id"])
+                    p,z,k=values(a)
+                    self.assertFalse(s.submit("u",a["attempt_id"],wrong,k,p)["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
+                    s=Store(path,family)
+                a=s.start("u");self.assertEqual(new,a["id"])
+                self.assertFalse({"expected","stimulus","feedback","correct_reason","source_segments"}&set(a))
+                if family=="F53":
+                    p,z,k=values(a)
+                    self.assertTrue(s.submit("u",a["attempt_id"],z,k,"x^2+3|(5-2*x)^2|R|[-1,1) union (3,5]")["eligible_evidence"])
+                else:self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+                self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                self.assertEqual("A",s.progress("other")["stage"])
+                print("MM110_COMPOSITION_TRANSFER "+family+" history and recovery verified",flush=True)
+
 def complete(stores,u):
     for s in stores.values():
         for _ in range(5):

@@ -252,7 +252,29 @@
         "4,4",
         "8,fuera"
       ],
-      "feedback": "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente."
+      "feedback": "Busca cada salida intermedia y verifica que pertenece al dominio de la función siguiente.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f52-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "table_chain",
+      "stimulus": "-3,6;6,0;0,4|6,-2;-2,0;4,6|-3",
+      "expression": "Dos estaciones trabajan solo con sus registros autorizados. f: −3→6, 6→0, 0→4; g: 6→−2, −2→0, 4→6. Se recibe −3. Un técnico afirma que ambos órdenes fallan porque −3 no figura en la segunda tabla. Compara ambos órdenes y distingue la ausencia de entrada inicial de una salida intermedia.",
+      "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
+      "choices": [
+        "Cada orden comienza en su propia función interior: aunque g(−3) no existe, f(−3)=6 sí permite evaluar g(6).",
+        "La ausencia de −3 en una tabla invalida ambos órdenes.",
+        "Una entrada no registrada se interpreta como salida cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "fuera,6",
+        "fuera,-2"
+      ],
+      "feedback": "g no tiene entrada −3, así que f(g(−3)) no existe. En el orden contrario, f(−3)=6 y g(6)=−2. Solo g∘f está definida para −3. Nunca se sustituye una ausencia por cero."
     },
     {
       "id": "m8-f52-e-1",
@@ -546,7 +568,29 @@
         "x^2|x/2-1|[0,3]|R",
         "(x/2-1)^2|[2,8]"
       ],
-      "feedback": "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones."
+      "feedback": "La composición debe reproducir expresión y dominio; puede haber varias descomposiciones.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f53-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "decompose",
+      "stimulus": "(5-2*x)^4+3|[-1,1) union (3,5]",
+      "expression": "Un dispositivo reproduce H(x)=(5−2x)⁴+3 exclusivamente en [−1,1) ∪ (3,5]. Construye dos etapas no triviales que reproduzcan el polinomio y su dominio discontinuo. Puedes imponer la restricción en la entrada interior, en las lecturas intermedias o en ambas.",
+      "prompt": "Escribe f|g|dominio f|dominio g. Luego expresión compuesta|dominio compuesto. Usa R o intervalos; evita función identidad y constantes.",
+      "choices": [
+        "La igualdad exige identidad polinómica y dominio compuesto exacto; pueden existir varias descomposiciones válidas.",
+        "Basta reproducir el polinomio aunque se admitan entradas en el hueco del dominio.",
+        "Solo se admite una descomposición, con la restricción en una etapa fija."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^4+3|5-2*x|[-5,-1) union (3,7]|R",
+        "(5-2*x)^4+3|[-1,1) union (3,5]"
+      ],
+      "feedback": "Una solución es g(x)=5−2x en R y f(u)=u⁴+3 en [−5,−1)∪(3,7]. La pendiente negativa invierte extremos; su preimagen es exactamente [−1,1)∪(3,5]. Otra es g(x)=(5−2x)² sobre el dominio solicitado y f(u)=u²+3 sobre R. Ambas conservan la identidad y el dominio."
     },
     {
       "id": "m8-f53-e-1",

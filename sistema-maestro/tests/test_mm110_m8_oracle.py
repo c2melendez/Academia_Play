@@ -94,7 +94,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(139,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(141,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -242,3 +242,49 @@ class CompositionOracle(unittest.TestCase):
             with self.subTest(step=step,answer=answer):
                 self.assertEqual(want,verify("inject_mobius",model,step,answer).status)
                 self.assertEqual(want,verify_isolated("composition","inject_mobius",model,step,answer).status)
+
+    def test_f52_asymmetric_initial_domain(self):
+        from fractions import Fraction as Q
+        f={-3:6,6:0,0:4};g={6:-2,-2:0,4:6}
+        self.assertNotIn(-3,g)
+        self.assertEqual(g[f[-3]],-2)
+        self.assertEqual({6},set(f)&set(g))
+        model="-3,6;6,0;0,4|6,-2;-2,0;4,6|-3"
+        for step,answer,want in (
+            ("fuera,6","fuera,-2","VERIFIED"),
+            ("fuera,12/2","fuera,-4/2","VERIFIED"),
+            ("0,6","fuera,-2","REJECTED"),("fuera,0","fuera,-2","REJECTED"),
+            ("fuera,6","0,-2","REJECTED"),("fuera,6","fuera,0","REJECTED"),
+            ("fuera,6","fuera,4","REJECTED"),("6,6","fuera,-2","REJECTED")):
+            with self.subTest(step=step,answer=answer):
+                self.assertEqual(want,verify("table_chain",model,step,answer).status)
+                self.assertEqual(want,verify_isolated("composition","table_chain",model,step,answer).status)
+
+    def test_f53_disconnected_domain_multiple_decompositions(self):
+        from fractions import Fraction as Q
+        from math import comb
+        from mm110_interval_checks import parse
+        from mm110_function_checks import includes
+        coefficients=[Q(comb(4,j)*5**(4-j)*(-2)**j+(3 if j==0 else 0)) for j in range(5)]
+        self.assertEqual(coefficients,list(map(Q,(628,-1000,600,-160,16))))
+        domain="[-1,1) union (3,5]"
+        outer="[-5,-1) union (3,7]"
+        for x in (Q(-2),Q(-1),Q(0),Q(1),Q(2),Q(3),Q(4),Q(5),Q(6),Q(1,2)):
+            u=5-2*x
+            self.assertEqual(sum(v*x**j for j,v in enumerate(coefficients)),u**4+3)
+            self.assertEqual(includes(parse(domain),x),includes(parse(outer),u))
+        model="(5-2*x)^4+3|"+domain
+        p="x^4+3|5-2*x|"+outer+"|R"
+        z=model
+        alternate="x^2+3|(5-2*x)^2|R|"+domain
+        for step,answer,want in ((p,z,"VERIFIED"),(alternate,z,"VERIFIED"),
+            (p,"16*x^4-160*x^3+600*x^2-1000*x+628|"+domain,"VERIFIED"),
+            ("x^4+3|5-2*x|R|R",z,"REJECTED"),
+            ("x^4+3|5-2*x|[-5,-1] union (3,7]|R",z,"REJECTED"),
+            ("x^4+3|5-2*x|[-5,7]|R",z,"REJECTED"),
+            ("x^4+3|5-2*x|"+outer+"|[0,5]",z,"REJECTED"),
+            ("x^4+2|5-2*x|"+outer+"|R",z,"REJECTED"),
+            (p,"(5-2*x)^4+3|[-1,5]","REJECTED")):
+            with self.subTest(step=step,answer=answer):
+                self.assertEqual(want,verify("decompose",model,step,answer).status)
+                self.assertEqual(want,verify_isolated("composition","decompose",model,step,answer).status)
