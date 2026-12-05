@@ -115,7 +115,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),146)
+        self.assertEqual(len(ALL_INDEX),147)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -227,3 +227,26 @@ class FunctionOracle(unittest.TestCase):
                 for step,sol,want in ((p,z,'VERIFIED'),(badp,z,'REJECTED'),(p,badz,'REJECTED')):
                     self.assertEqual(want,verify(op,stim,step,sol).status)
                     self.assertEqual(want,verify_isolated('function',op,stim,step,sol).status)
+
+    def test_f40_absolute_extrema_transfer(self):
+        from fractions import Fraction as Q
+        from mm110_function_checks import rules,image,preimages
+        from mm110_interval_checks import parse
+        model="[-7,-3)|2|20;[1,4]|0|-3"
+        rr=rules(model)
+        self.assertEqual(image(rr),parse("[-3,-3] union [6,14)"))
+        self.assertEqual(preimages(rr,Q(-3)),parse("[1,4]"))
+        self.assertEqual(preimages(rr,Q(14)),())
+        for p,z,want in [
+            ("[1,4];vacio","-3;ninguno","VERIFIED"),
+            ("[1,2] union (2,4];vacio","-3;ninguno","VERIFIED"),
+            ("[1,4];[-3,-3]","-3;14","REJECTED"),
+            ("[1,1];vacio","-3;ninguno","REJECTED"),
+            ("[1,4);vacio","-3;ninguno","REJECTED"),
+            ("[1,4];vacio","1;ninguno","REJECTED"),
+            ("[1,4];vacio","-3;14","REJECTED"),
+            ("[1,4];[4,4]","-3;-3","REJECTED"),
+        ]:
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify("extrema",model,p,z).status)
+                self.assertEqual(want,verify_isolated("function","extrema",model,p,z).status)

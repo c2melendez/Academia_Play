@@ -12951,6 +12951,13 @@
           "representation": "GRAPHICAL",
           "role": "PRACTICE",
           "item_id": "m6-f40-c2-8"
+        },
+        {
+          "variant_id": "m6-f40-t-4-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f40-t-4"
         }
       ],
       "mode_item_ids": {
@@ -12969,7 +12976,8 @@
           "m6-f40-t-1",
           "m6-f40-t-2",
           "m6-f40-c2-7",
-          "m6-f40-c2-8"
+          "m6-f40-c2-8",
+          "m6-f40-t-4"
         ],
         "practice_tutor": [
           "m6-f40-a-1",

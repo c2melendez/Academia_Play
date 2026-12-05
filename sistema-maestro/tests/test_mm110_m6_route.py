@@ -203,7 +203,7 @@ class M6Routes(unittest.TestCase):
             ("F37","m6-f37-t-3","m6-f37-t-1","[2,2]"),
             ("F38","m6-f38-t-3","m6-f38-t-1","3,4,6"),
             ("F39","m6-f39-t-3","m6-f39-t-1","[-4,7]"),
-            ("F40","m6-f40-t-3","m6-f40-t-1","-1"),
+            ("F40","m6-f40-t-3","m6-f40-t-4","-1"),
             ("F41","m6-f41-t-3","m6-f41-t-1","ninguna"),
             ("F42","m6-f42-t-5","m6-f42-t-3","1,9,1,9,closed,closed;3,-1,6,11,closed,closed"),
         ]
@@ -222,3 +222,35 @@ class M6Routes(unittest.TestCase):
                     self.assertTrue(answer(s,'u',a)['eligible_evidence'])
                     self.assertEqual('MASTERED',s.progress('u')['mastery'])
                     self.assertEqual('A',s.progress('other')['stage'])
+
+    def test_f40_extrema_transfer_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"f40-diverse.sqlite";s=Store(path,"F40")
+            old,new="m6-f40-t-1","m6-f40-t-4"
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertEqual({"rate","extrema","local_extremum"},
+                             {i["operation"] for i in s.bank if i["stage"]=="T"})
+            p,z=s.index[old]["expected"]
+            self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            a=s.start("u");self.assertEqual("m6-f40-t-3",a["id"])
+            p,z,k=values(a)
+            self.assertFalse(s.submit("u",a["attempt_id"],"-1",k,p)["eligible_evidence"])
+            s=Store(path,"F40");a=s.start("u")
+            self.assertEqual(new,a["id"])
+            self.assertEqual("extrema",a["operation"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            self.assertEqual([
+                {"x1":"-7","y1":"6","x2":"-3","y2":"14","lc":True,"hc":False},
+                {"x1":"1","y1":"-3","x2":"4","y2":"-3","lc":True,"hc":True}
+            ],a["graph_segments"])
+            p,z,k=values(a)
+            self.assertFalse(s.submit("u",a["attempt_id"],"-3;14",k,p)["eligible_evidence"])
+            self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path,"F40");a=s.start("u")
+            self.assertEqual("m6-f40-t-2",a["id"])
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F40_DIVERSE_TRANSFER 3 active, 3 operations, history preserved, recovery verified",flush=True)
