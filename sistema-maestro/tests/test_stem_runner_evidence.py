@@ -168,3 +168,20 @@ class PlayAttemptIdentityTests(unittest.TestCase):
             self.assertEqual(result["run_id"],42)
             self.assertIn("attempt > 1",result["reason"])
             read.assert_not_called()
+
+
+    def test_reviewed_retry_does_not_credit_first_attempt(self):
+        from unittest.mock import patch
+        from runner_evidence import M0_RETRY,observe_reviewed_m0_retry
+        p=M0_RETRY
+        run={"id":p["run"],"run_attempt":2}
+        r=observe_reviewed_m0_retry(p["checkout"],run,lambda *a:{},lambda *a:b"")
+        self.assertEqual(r["status"],"UNKNOWN")
+        self.assertEqual(r["retry_evidence"]["status"],"UNKNOWN")
+        self.assertFalse(r.get("reuse_authorized",False))
+        with patch("runner_evidence.observe_reviewed_m0_retry",return_value={"status":"UNKNOWN","retry_evidence":{"status":"ATTEMPT_PAIR_VERIFIED"}}) as read:
+            from runner_evidence import PLAY_M0_V3_PREFLIGHT_FILES
+            item=run|{"workflow_id":419377167,"head_sha":p["checkout"],"event":"push","head_branch":"main","status":"completed","created_at":"2026-12-04T12:00:00Z"}
+            result=observe_play(p["checkout"],lambda *a:{"total_count":1,"workflow_runs":[item]},tree=PLAY_M0_V3_PREFLIGHT_FILES)
+            self.assertEqual(result["status"],"UNKNOWN")
+            read.assert_called_once()

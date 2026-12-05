@@ -721,9 +721,13 @@ FOCUSED_RECEIPT_PINS=(
         "base":"0227e63bf8ed0620b69ccca5c59cecb8b7b8f07d","checkout":"9e783c57b491cac26b9f690c51d29c8624dd13a6",
         "job":145434341620,"scope_job":145433797217,"test_blob":"f06fa2be6f6d0a2944faaf9f22847e99104c7097",
         "artifact":15903342744,"digest":"sha256:ba17a8b8f299a69f745b228ad79d60962853eb69c85575ca2a8c73de9a237d7c"},
+    {"pr":78,"run":47471455974,"head":"bb3e06f0b88d78e0022b770da873756c0cf73c7f",
+        "base":"444369a0d14bf2ceff668a283f147fa3b1d021f5","checkout":"1108b932b1ddf3f4044d1ed55e3045c3c6ebaf23",
+        "job":145521180441,"scope_job":145520775367,"test_blob":"d46d38ec1a5ccffeb74031616265883bec13d95a",
+        "artifact":15915767995,"digest":"sha256:797093910e879b5c991890ed1cb75de9fb4492bdeb707c1cbc00355044f2c925"},
 )
-FOCUSED_PENDING_SUCCESSOR={"pr":78,"run":47471455974,"head":"bb3e06f0b88d78e0022b770da873756c0cf73c7f",
-                           "base":FOCUSED_RECEIPT_PINS[-1]["head"]}
+# Historical compatibility: this pin now denotes an observed, completed receipt.
+FOCUSED_PENDING_SUCCESSOR={k:FOCUSED_RECEIPT_PINS[-1][k] for k in ("pr","run","head","base")}
 
 
 def compare_focused_receipt_pair(before, after):
@@ -844,15 +848,18 @@ def focused_successor_chain(historical,baseline,get=get_json,fetch=get_bytes):
         need(baseline["status"]=="FULL_TARGET_ID_COMPARISON","baseline receipt unavailable")
         prior=baseline["_receipt"]
         stages=[]
+        tracked=set()
         for pin in FOCUSED_RECEIPT_PINS[1:]:
             current=focused_full_comparison(historical,{},get,fetch,receipt_pin=pin,include_receipt=True)
             need(current["status"]=="FULL_TARGET_ID_COMPARISON",current.get("reason","successor receipt unavailable"))
             raw=current.pop("_receipt")
             stage=compare_focused_receipt_pair(prior,raw)
             stages.append({k:current[k] for k in ("head","run","checkout","artifact","digest","job")}|stage)
+            tracked.update(stage["regressions"])
             prior=raw
         return result|{"status":"FOCUSED_SUCCESSORS_VERIFIED","latest":current,"stages":stages,
-                       "pending_successor":observe_pending_focused_successor(get)}
+                       "tracked_regression_outcomes":{k:prior["inventory"][k] for k in sorted(tracked)},
+                       "final_inventory_counts":dict(Counter(prior["inventory"].values()))}
     except Exception as exc:
         return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 

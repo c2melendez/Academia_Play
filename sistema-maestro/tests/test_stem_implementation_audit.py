@@ -1062,15 +1062,18 @@ class FullFocusedSelectionTests(unittest.TestCase):
         full={k:FOCUSED_RECEIPT_PINS[-1][k] for k in ("head","run","checkout","artifact","digest","job")}|{"authority":authority,"status":"FULL_TARGET_ID_COMPARISON","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"target_identity_verified":True,"environment_hash_matches_historical":False,"full_inventory_count":7769,"families":latest}
         stages=[]
         for pin in FOCUSED_RECEIPT_PINS[1:]:
-            stages.append({k:pin[k] for k in ("head","run","checkout","artifact","digest","job")}|{"same_environment":True,"inventory_count":7769,"transitions":[{"before":"not checked","after":"not checked","count":7768},{"before":"killed","after":"timeout","count":1}],"regressions":{f"mutant__mutmut_{pin['pr']}":{"before":"killed","after":"timeout"}},"survived_to_killed":0})
-        chain={"authority":authority,"status":"FOCUSED_SUCCESSORS_VERIFIED","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"latest":full,"stages":stages,"pending_successor":{k:FOCUSED_PENDING_SUCCESSOR[k] for k in ("pr","run","head")}|{"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","status":"EXACT_SUCCESSOR_OBSERVED","action":"WAIT_EXISTING"}}
+            stages.append({k:pin[k] for k in ("head","run","checkout","artifact","digest","job")}|{"same_environment":True,"inventory_count":7769,"transitions":[{"before":"not checked","after":"not checked","count":7766},{"before":"killed","after":"timeout","count":1},{"before":"timeout","after":"timeout","count":2}],"regressions":{f"mutant__mutmut_{pin['pr']}":{"before":"killed","after":"timeout"}},"survived_to_killed":0})
+        chain={"authority":authority,"status":"FOCUSED_SUCCESSORS_VERIFIED","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"latest":full,"stages":stages,"tracked_regression_outcomes":{f"mutant__mutmut_{p['pr']}":"timeout" for p in FOCUSED_RECEIPT_PINS[1:]},"final_inventory_counts":{"not checked":7766,"timeout":3}}
         data={"focused_comparison":h,"focused_successor_chain":chain,"focused_full_comparison":{}}
         for index in (5,6,8):
             row=derive_cell("PLUS",index,(),{"PLUS":{}},None,{},data,A)
             self.assertIn("2 killed confirmados, 858 supervivientes residuales, 2 otros resultados",row["next_action"])
-            self.assertIn("WAIT_EXISTING PR #78",row["next_action"])
-            self.assertIn("2 IDs con regresión observada",row["next_action"])
+            self.assertIn("0 recuperados, 3 regresiones residuales",row["next_action"])
+            self.assertIn("3 IDs con regresión observada",row["next_action"])
             self.assertFalse(row["closure_authorized"])
         for field,value in (("same_environment",False),("inventory_count",7768),("regressions",{}),("digest","sha256:"+"a"*64)):
             bad=deepcopy(data);bad["focused_successor_chain"]["stages"][0][field]=value
-            self.assertNotIn("WAIT_EXISTING PR #78",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
+            self.assertNotIn("3 regresiones residuales",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
+        for field,value in (("tracked_regression_outcomes",{}),("final_inventory_counts",{"killed":7769})):
+            bad=deepcopy(data);bad["focused_successor_chain"][field]=value
+            self.assertNotIn("3 regresiones residuales",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])

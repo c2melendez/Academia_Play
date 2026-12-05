@@ -135,6 +135,84 @@ def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=
             primary["pilot_execution"]={"status":"UNKNOWN","reason":str(exc),"head":checkout}
     return primary,provenance
 
+
+# Reviewed rerun, separate from the attempt-1 efficiency comparison.
+M0_RETRY={"run":47336960681,"checkout":"416b8a69e3342f549e4a97f24ad3ccbe241c4319",
+          "attempts":(
+              {"attempt":1,"job":145054818571,"artifact":15842855274,"digest":"sha256:b11785ff6f8d46d5c6318c8d8212ebead741fa7b433fa09b324a8b0171cb118f","conclusion":"failure"},
+              {"attempt":2,"job":145059501708,"artifact":15843451288,"digest":"sha256:8b66755835c0e41d78129f1b85dbc32a371db0c879517af53e6b4a4472e00685","conclusion":"success"})}
+
+
+def inspect_reviewed_m0_retry(first,second,checkout):
+    failed,verifier=first["m0-evidence.json"],first["m0-verification.json"]
+    success=inspect_primary(second["m0-evidence.json"],second["m0-verification.json"],checkout,True)
+    by={r["name"]:r for r in failed["stages"]}
+    need(failed["revision"]==checkout and failed["module"]=="M0" and failed["version"]==3
+         and failed["status"]=="FAIL" and len(failed["stages"])==len(by)==31 and set(by)==REQUIRED,
+         "failed attempt identity mismatch")
+    need(verifier["integrity"]=="PASS" and verifier["closure_ready"] is False and verifier["pass"]==29
+         and verifier["fail"]==2 and verifier["executed_pass"]==28 and verifier["shared_obligations"]==2
+         and not verifier["problems"] and not verifier["missing"] and verifier["not_run"]==0,
+         "failed attempt verifier mismatch")
+    need({k for k,r in by.items() if r["status"]!="PASS"}=={ORIGIN,ALIAS}
+         and all(r["required"] is True and r["command"]==success["commands"][k]
+                 and type(r["exit_code"]) is int and r["exit_code"]==(1 if k in (ORIGIN,ALIAS) else 0)
+                 for k,r in by.items()),"failed attempt obligations mismatch")
+    need(by[ALIAS]["shared_execution_from"]==ORIGIN and by[ALIAS]["seconds"]==0
+         and "stdout" not in by[ALIAS] and "stderr" not in by[ALIAS],"failed alias mismatch")
+    need([r["name"] for r in failed["stages"]]==success["order"],"retry order drift")
+    return {"first_pass":29,"second_pass":31,"first_failed":2,"second_failed":0,
+            "first_vitest_seconds":by[ORIGIN]["seconds"],"second_vitest_seconds":success["vitest_seconds"],
+            "first_tree_modified":failed["arbol_modificado"],"second_tree_modified":second["m0-evidence.json"]["arbol_modificado"],
+            "causal_saved_seconds":None,"reuse_authorized":False}
+
+
+def observe_reviewed_m0_retry(head,run,get,fetch):
+    pin=M0_RETRY
+    result={"status":"UNKNOWN","head":head,"run_id":run["id"],"run_attempt":run["run_attempt"],
+            "reason":"native run attempt > 1; review attempt-specific receipt without crediting attempt 1"}
+    try:
+        need(head==pin["checkout"] and run["id"]==pin["run"] and run["run_attempt"]==2,"unreviewed retry")
+        def g(path):return get(PLAY,path)
+        r=g("actions/runs/"+str(pin["run"]))
+        need(r["id"]==pin["run"] and r["workflow_id"]==WORKFLOWS[PLAY] and r["run_attempt"]==2
+             and r["status"]=="completed" and r["conclusion"]=="success" and r["head_sha"]==head
+             and r["event"]=="push" and r["head_branch"]=="main" and r["repository"]["full_name"]==PLAY,"retry run mismatch")
+        page=g("actions/runs/"+str(pin["run"])+"/artifacts?name=m0-auditoria&per_page=100")
+        need(page["total_count"]==len(page["artifacts"])==2
+             and {a["id"] for a in page["artifacts"]}=={p["artifact"] for p in pin["attempts"]},"retry archive set mismatch")
+        files=[]
+        for p in pin["attempts"]:
+            jpage=g(f"actions/runs/{pin['run']}/attempts/{p['attempt']}/jobs?per_page=100")
+            jobs=[j for j in jpage["jobs"] if j["name"]=="verificar"]
+            need(jpage["total_count"]==len(jpage["jobs"]) and len(jobs)==1
+                 and jobs[0]["id"]==p["job"] and jobs[0]["conclusion"]==p["conclusion"],"retry job mismatch")
+            j=jobs[0]
+            for step in CURRENT_STEPS:
+                expected=p["conclusion"] if step=="Aplicar puerta de cierre M0" else "success"
+                need(len([s for s in j["steps"] if s["name"]==step and s["conclusion"]==expected])==1,"retry step mismatch")
+            log=fetch(PLAY,f"actions/jobs/{p['job']}/logs").decode()
+            ls=log.splitlines()
+            need([ls[i+1].split()[-1] for i,l in enumerate(ls[:-1]) if "git log -1 --format=%H" in l]==[head],"retry checkout mismatch")
+            a=next(a for a in page["artifacts"] if a["id"]==p["artifact"]);ar=a["workflow_run"]
+            need(a["name"]=="m0-auditoria" and not a["expired"] and a["digest"]==p["digest"]
+                 and ar["id"]==pin["run"] and ar["head_sha"]==head and ar["repository_id"]==r["repository"]["id"]
+                 and f"Artifact ID {a['id']}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,
+                 "retry artifact provenance mismatch")
+            need("test_verify_m0_report.py" in log,"retry verifier log missing")
+            if p["attempt"]==1:
+                need("rdg-cell-ce01-classification.test.ts" in log and "Test timed out in 5000ms" in log,"reviewed first failure missing")
+            else:need("M0 PASS; informe: m0-evidence.json" in log,"reviewed retry result missing")
+            files.append(read_archive(fetch(PLAY,f"actions/artifacts/{a['id']}/zip"),a["digest"],["m0-evidence.json","m0-verification.json"]))
+        comparison=inspect_reviewed_m0_retry(*files,head)
+        need(g("git/ref/heads/main")["object"]["sha"]==head,"PLAY HEAD moved during retry observation")
+        return result|{"retry_evidence":{"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE",
+                     "status":"ATTEMPT_PAIR_VERIFIED","attempts":list(pin["attempts"]),**comparison},
+                     "reason":"reviewed attempt pair; first failed, second passed; no attempt-1 credit"}
+    except Exception as exc:
+        return result|{"retry_evidence":{"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}}
+
+
 def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     from pilot import ADM_ID_TEST_BLOBS
     individual=tree is not None and tree.get("src/test/stem-rational-pilot.test.ts")==ADM_ID_TEST_BLOBS["PLAY"]
@@ -151,6 +229,8 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
         # A rerun is not attempt 1. Keep it separate, without weakening the
         # native receipt identity or granting reuse from a successful retry.
         if type(run.get("run_attempt")) is int and run["run_attempt"]>1:
+            if reviewed_successor and head==M0_RETRY["checkout"] and run["id"]==M0_RETRY["run"]:
+                return observe_reviewed_m0_retry(head,run,get,fetch)
             return {"status":"UNKNOWN","head":head,"run_id":run["id"],"run_attempt":run["run_attempt"],
                     "reason":"native run attempt > 1; review attempt-specific receipt without crediting attempt 1"}
         # Current receipt first. Its verified pilot need not depend on the

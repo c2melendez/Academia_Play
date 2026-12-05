@@ -1000,7 +1000,7 @@ def focused_chain_action(s19):
         c=s19["focused_successor_chain"]
         need(c["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
              and c["status"]=="FOCUSED_SUCCESSORS_VERIFIED" and c["acceptance"]=="REVIEW_REQUIRED"
-             and c["baseline_comparable"] is None and len(c["stages"])==2,"unverified successor chain")
+             and c["baseline_comparable"] is None and len(c["stages"])==len(FOCUSED_RECEIPT_PINS)-1,"unverified successor chain")
         regression_ids=set()
         for row,pin in zip(c["stages"],FOCUSED_RECEIPT_PINS[1:]):
             need(all(row[k]==pin[k] for k in ("head","run","checkout","artifact","digest","job"))
@@ -1020,16 +1020,21 @@ def focused_chain_action(s19):
             regression_ids.update(regressions)
         message=focused_full_residual_action(s19,latest=c["latest"],pin=FOCUSED_RECEIPT_PINS[-1])
         need(bool(message),"latest cohort invalid")
-        pending=c.get("pending_successor",{})
-        pin=FOCUSED_PENDING_SUCCESSOR
-        if (pending.get("status")=="EXACT_SUCCESSOR_OBSERVED"
-                and pending.get("authority")=="ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE"
-                and all(pending.get(k)==pin[k] for k in ("pr","run","head"))
-                and pending.get("action") in ("WAIT_EXISTING","REVIEW_RESULT","RECOVER_RESULT")):
-            next_action=f"{pending['action']} PR #78 run {pin['run']} sin despacho equivalente"
-        else:
-            next_action="reconciliar estado del sucesor #78 sin inferir vacante"
-        return message+f"{len(regression_ids)} IDs con regresión observada en la cadena; {next_action}; "
+        tracked=c["tracked_regression_outcomes"]
+        statuses={"killed","survived","no tests","timeout","caught by type check","not checked","skipped","suspicious","check was interrupted by user","segfault"}
+        need(set(tracked)==regression_ids and set(tracked.values())<=statuses,"tracked regression identity mismatch")
+        totals=c["final_inventory_counts"]
+        last=Counter()
+        for t in c["stages"][-1]["transitions"]:last[t["after"]]+=t["count"]
+        need(dict(last)==totals and set(totals)<=statuses,"final inventory counts mismatch")
+        need(all(n<=totals.get(k,0) for k,n in Counter(tracked.values()).items()),"tracked outcomes exceed inventory")
+        cohort={k:v for row in c["latest"]["families"].values() for k,v in row["individual_outcomes"].items()}
+        need(all(cohort[k]==v for k,v in tracked.items() if k in cohort),"tracked outcome conflicts with cohort")
+        recovered=sum(v=="killed" for v in tracked.values())
+        return (message+f"{len(regression_ids)} IDs con regresión observada en la cadena; "
+                f"{recovered} recuperados, {len(tracked)-recovered} regresiones residuales; "
+                f"inventario focal global: {totals.get('not checked',0)} no comprobados, {totals.get('timeout',0)} timeout; "
+                "revisar residuales sin duplicar campaña ni transferir aceptación; ")
     except (ValueError,KeyError,TypeError,AttributeError):
         return ""
 
@@ -1060,7 +1065,7 @@ def focused_residual_action(s19):
         if successor:return successor
         full=focused_full_residual_action(s19)
         if full:
-            return full+("reconciliar recibos sucesores #75/#76 sin nuevo despacho; " if "focused_successor_chain" in s19 else "")
+            return full+("reconciliar recibos sucesores #75/#76/#78 sin nuevo despacho; " if "focused_successor_chain" in s19 else "")
         message=(f"SCI-DEP-06: {survivors} supervivientes observados en recibo histórico focalizado; "
                  f"{missing} IDs ausentes NO acreditan killed; revisar diferencias de entorno y oráculos residuales")
         action=focused_export_action(s19)
