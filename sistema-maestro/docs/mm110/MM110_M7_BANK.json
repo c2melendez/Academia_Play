@@ -842,7 +842,29 @@
         "-2,-1,-2/3,-1/3,1/3,2/3,1,2",
         "2/3,1"
       ],
-      "feedback": "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero."
+      "feedback": "Los candidatos se obtienen de divisores del término constante y principal, tras extraer x; solo son raíces si el residuo es cero.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f46-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "residue",
+      "stimulus": "4*x^3-7*x^2-3*x+6|3/2",
+      "expression": "En un modelo algebraico se propone x=3/2 como solución de P(x)=4x³−7x²−3x+6=0. El número es un candidato racional porque 3 divide al término constante y 2 al coeficiente principal. Comprueba si realmente es raíz.",
+      "prompt": "Escribe el residuo exacto de dividir P(x) por x−3/2, como entero o fracción. Luego responde si o no según 3/2 sea raíz.",
+      "choices": [
+        "El residuo es P(3/2). Un candidato racional es raíz solo si este valor es cero.",
+        "Todo candidato del teorema de ceros racionales debe ser raíz.",
+        "Un residuo negativo significa que el divisor es un factor."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3/4",
+        "no"
+      ],
+      "feedback": "P(3/2)=27/2−63/4−9/2+6=−3/4. El residuo no es cero; x−3/2 no es factor y 3/2 no es raíz, aunque sea candidato racional."
     },
     {
       "id": "m7-f46-t-2",

@@ -24,7 +24,7 @@ class M7Routes(unittest.TestCase):
         cases=[
             ("F44","m7-f44-t-5","m7-f44-t-3","3,2,16"),
             ("F45","m7-f45-t-3","m7-f45-t-1","++|1"),
-            ("F46","m7-f46-t-3","m7-f46-t-1","0,3/2"),
+            ("F46","m7-f46-t-3","m7-f46-t-4","0,3/2"),
             ("F47","m7-f47-t-6","m7-f47-t-4","2,-3,2,5,1"),
             ("F48","m7-f48-t-3","m7-f48-t-1","7,1|-2|-5|-35/4"),
             ("F49","m7-f49-t-3","m7-f49-t-1","3*x-13|-3:+-"),
@@ -180,6 +180,34 @@ class M7Routes(unittest.TestCase):
                 self.assertTrue(req("/api/mm110/status")["modules"]["M7"]["family_ready"]["F45"])
                 self.assertEqual("F45",req("/api/f45/start",{})["id"].split("-")[1].upper())
             finally:server.shutdown();t.join(timeout=5)
+
+    def test_f46_residue_transfer_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"f46-diverse.sqlite";s=Store(path,"F46")
+            old,new="m7-f46-t-1","m7-f46-t-4"
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertEqual({"candidates","residue","multiplicity"},
+                             {i["operation"] for i in s.bank if i["stage"]=="T"})
+            p,z=s.index[old]["expected"]
+            self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            a=s.start("u");self.assertEqual("m7-f46-t-3",a["id"])
+            p,z,k=values(a)
+            self.assertFalse(s.submit("u",a["attempt_id"],"0,3/2",k,p)["eligible_evidence"])
+            s=Store(path,"F46");a=s.start("u")
+            self.assertEqual(new,a["id"])
+            self.assertEqual("residue",a["operation"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
+            p,z,k=values(a)
+            self.assertFalse(s.submit("u",a["attempt_id"],"si",k,p)["eligible_evidence"])
+            self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path,"F46");a=s.start("u")
+            self.assertEqual("m7-f46-t-2",a["id"])
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F46_DIVERSE_TRANSFER 3 active, 3 operations, history preserved, recovery verified",flush=True)
 
 def complete(stores,u):
     for s in stores.values():
