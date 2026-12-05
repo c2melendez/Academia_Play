@@ -80,9 +80,17 @@ class M7Browser(unittest.TestCase):
                     u=server.course.m2.learner_for_token(token)
                     with server.course.m1.connect() as db:
                         db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M7","mm110-local-course-access-r1"))
+                    # Complete real prerequisite evidence, rather than bypassing the route lock.
+                    for family in ("F44","F45"):
+                        prior=server.course.m7_stores[family]
+                        for _ in range(5):self.assertTrue(answer(prior,u,prior.start(u))["accepted"])
+                        self.assertEqual("MASTERED",prior.progress(u)["mastery"])
+                    self.assertTrue(server.course.m7_ready(u,"F46"))
                     store=server.course.m7_stores["F46"]
                     for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
-                    page.goto(base+"/m7-f46");page.locator("#start").click()
+                    page.goto(base+"/m7-f46")
+                    expect(page.locator("#start")).to_be_enabled()
+                    page.locator("#start").click()
                     a=page.evaluate("async()=>await(await fetch('/api/f46/active')).json()")
                     self.assertEqual("m7-f46-t-3",a["id"])
                     p,z,k=values(a)
