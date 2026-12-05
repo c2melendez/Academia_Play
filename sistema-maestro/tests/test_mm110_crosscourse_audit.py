@@ -1409,6 +1409,35 @@ class ExactStimulusAudit(unittest.TestCase):
         print("MM110_F58_MOBIUS_EXPOSURE",json.dumps({"compared":len(active),"collisions":0,
             "authority":"BOUNDED_SCREEN_ONLY"}),flush=True)
 
+    def test_p16_f66_extraneous_candidate(self):
+        """Check original-domain filtering independently of native answer keys."""
+        from fractions import Fraction as Q
+        from mm110_exp_log_checks import verify
+        from mm110_polygraph_checks import poly
+        html=(ROOT/"pilot/mm110_m9.html").read_text(encoding="utf8")
+        self.assertIn("log₃(x−30)+log₃(x−38)=2",html)
+        self.assertEqual(poly("(x-30)*(x-38)-9"),poly("x^2-68*x+1131"))
+        self.assertEqual(poly("(x-29)*(x-39)"),poly("x^2-68*x+1131"))
+        self.assertEqual([(Q(-1),Q(-9)),(Q(9),Q(1))],
+                         [(x-30,x-38) for x in (Q(29),Q(39))])
+        stim="3|2|1:x-30;1:x-38"
+        proof="(38,inf)|x^2-68*x+1131|29,39"
+        self.assertEqual("VERIFIED",verify("log_eq",stim,proof,"39").status)
+        for p,z in ((proof,"29,39"),(proof,"29"),(proof,"vacio"),
+                    ("(38,inf)|x^2-68*x+1131|39","39"),
+                    ("[38,inf)|x^2-68*x+1131|29,39","39"),
+                    ("(-inf,30)union(38,inf)|x^2-68*x+1131|29,39","39")):
+            self.assertEqual("REJECTED",verify("log_eq",stim,p,z).status)
+        def args(s):
+            return {tuple(sorted(poly(term.split(":",1)[1]).items()))
+                    for term in s.split("|")[-1].split(";")}
+        active={i["id"]:args(i["stimulus"]) for i in M9["F66"]
+                if i["stage"] in ("C1","C2","T","E") and not i.get("retired_from_new_attempts")}
+        self.assertEqual(15,len(active))
+        self.assertFalse(args(stim)&{k for vals in active.values() for k in vals})
+        print("MM110_F66_EXTRANEOUS_EXPOSURE",json.dumps({"active_compared":len(active),
+            "collisions":0,"authority":"BOUNDED_SCREEN_ONLY"}),flush=True)
+
     def test_p07_m8_m9_cross_family_model_and_argument_independence(self):
         """Bounded cross-operation review: original models, not answer equivalence.
         Model-only collisions are conservative candidates; distinct domains

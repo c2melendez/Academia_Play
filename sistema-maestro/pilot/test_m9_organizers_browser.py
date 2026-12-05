@@ -265,6 +265,35 @@ class M9Browser(unittest.TestCase):
                                 expect(page.locator("#m9-depth-result")).to_contain_text("Correcto.")
                             expect(page.locator("#progress")).to_have_attribute("value","0")
                             print("MM110_M9_DEPTH",n,len(fixtures[n]),"paired decisions; negative checks",flush=True)
+                            if n==66:
+                                page.locator("#m9-depth-case").select_option("2")
+                                expect(page.locator("#m9-depth-candidates-panel")).to_be_visible()
+                                page.locator("#m9-depth-first").select_option("right")
+                                page.locator("#m9-depth-second").select_option("only")
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_contain_text("Completa también")
+                                page.locator("#m9-depth-candidates").select_option("both")
+                                for field,wrong,correct in (
+                                    ("m9-depth-first","both","right"),("m9-depth-first","closed","right"),
+                                    ("m9-depth-candidates","only","both"),("m9-depth-candidates","wrong","both"),
+                                    ("m9-depth-second","both","only"),("m9-depth-second","wrong","only"),
+                                    ("m9-depth-second","none","only")):
+                                    page.locator("#"+field).select_option(wrong)
+                                    page.locator("#m9-depth-check").click()
+                                    expect(page.locator("#m9-depth-result")).to_have_attribute("data-correct","false")
+                                    page.locator("#"+field).select_option(correct)
+                                    expect(page.locator("#m9-depth-result")).to_have_text("")
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_have_attribute("data-correct","true")
+                                expect(page.locator("#m9-depth-result")).to_contain_text("Solo 39 es solución")
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                                page.locator("#m9-depth-case").select_option("0")
+                                expect(page.locator("#m9-depth-candidates-panel")).to_be_hidden()
+                                expect(page.locator("#m9-depth-candidates")).to_have_value("")
+                                expect(page.locator("#progress")).to_have_attribute("value","0")
+                                print("MM110_F66_EXTRANEOUS_CANDIDATE 1 exact filtered equation, 8 negative checks, no credit",flush=True)
                         expect(page.locator("#lab-result")).not_to_have_text(before)
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
