@@ -78,6 +78,54 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual("OPEN",result["families"][42]["observation"])
         self.assertEqual(len(DEPTH_BROWSER_SPECS),result["claims_total"])
 
+    def test_p17_extension_receipts_separate_from_historical_claims(self):
+        from mm110_closure_inventory import DEPTH_EXTENSION_SPECS
+        docs=inputs()
+        sha="a"*40
+        specs=DEPTH_EXTENSION_SPECS
+        self.assertEqual(9,len(specs))
+        self.assertEqual(9,len({m for _,_,m in specs.values()}))
+        self.assertEqual({"F65","F67"},{f for f,_,_ in specs.values()}-set(DEPTH_BROWSER_SPECS))
+        by_method={}
+        for _,ident,marker in specs.values():
+            by_method.setdefault(ident,[]).append(marker)
+        for ident,marker in DEPTH_BROWSER_SPECS.values():
+            if marker not in by_method.setdefault(ident,[]):
+                by_method[ident].append(marker)
+        def end(ident):return ident.rsplit(".",1)[1]+" ("+ident+") ... ok"
+        log="\n".join(line for ident,markers in by_method.items() for line in [*markers,end(ident)])
+        receipt={"checkout":sha,"suite":"browser","authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
+                 "planned_tests":list(by_method),"tests":{i:"OK" for i in by_method},
+                 "tests_run":len(by_method),"suite_success":True}
+        def project(raw=log,rec=receipt):
+            r=project_depth_receipts(docs[4],rec,sha,raw)
+            self.assertEqual(31,r["claims_total"])
+            self.assertEqual(9,r["extension_claims_total"])
+            self.assertIsNone(r["accepted_curricular_units"])
+            self.assertTrue(all(e["gate_authority"]=="NONE" for e in r["extensions"]))
+            return r
+        r=project()
+        self.assertEqual(31,r["observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
+        self.assertEqual(9,r["extension_observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
+        self.assertEqual(33,r["families_with_exact_depth_observation"])
+        self.assertEqual(34,len(r["families_without_exact_depth_observation"]))
+        self.assertEqual("NOT_CLAIMED",r["families"][64]["observation"])
+        self.assertEqual("EXACT_MARKER_AND_TEST_OBSERVED",r["families"][64]["extension_observations"][0]["observation"])
+        f,ident,marker=specs["P16.10-F67"]
+        for mutant in (log.replace(marker,""),log.replace(marker,marker+"\n"+marker),
+                       log.replace(marker,marker+" suffix"),
+                       log.replace(marker,"")+"\n"+marker,
+                       marker+"\n"+end(next(i for i in by_method if i!=ident))+"\n"+log.replace(marker,"")):
+            r=project(mutant)
+            self.assertEqual(1,r["extension_observations"]["OPEN"])
+            self.assertIn(f,r["families_without_exact_depth_observation"])
+            self.assertEqual(31,r["observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
+        r=project(log,{**receipt,"suite_success":False})
+        self.assertEqual(9,r["extension_observations"]["OPEN"])
+        self.assertEqual(0,r["families_with_exact_depth_observation"])
+        with self.assertRaises(ValueError):project(log,{**receipt,"checkout":"b"*40})
+        print("MM110_P17_DEPTH_RECEIPT_CONTRACT 31 historical + 9 extension claims; 33 distinct families; fail-closed synthetic fixtures only",flush=True)
+
     def test_reviewer_navigation_packet_all_families(self):
         r=review_packet(*review_inputs())
         self.assertEqual(67,r["registered_families"])

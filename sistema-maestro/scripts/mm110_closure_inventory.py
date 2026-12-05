@@ -117,6 +117,20 @@ DEPTH_BROWSER_SPECS = {
     "F64": ("test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_M9_DEPTH 64 2 paired decisions; negative checks"),
     "F66": ("test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_M9_DEPTH 66 2 paired decisions; negative checks"),
 }
+# Supplementary P16 assertions are separate from the initial bibliographic
+# inventory. A historical marker is not a receipt for a later extension.
+# Two new families (F65, F67) have no historical CI-depth claim.
+DEPTH_EXTENSION_SPECS = {
+    "P16.1-F28": ("F28", "test_m4_f28_browser.ContextBrowser.test_contextual_tutor", "MM110_F28_INTEGER_UNION 1 model, 10 negative checks, no credit"),
+    "P16.3-F43": ("F43", "test_m6_organizers_browser.M6Browser.test_eight_organizers_and_tutor", "MM110_F43_THREE_RULES 1 isolated-point model, 10 negative checks, no credit"),
+    "P16.4-F46": ("F46", "test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_F46_MIXED_ROOTS 1 exact factorization, 7 negative checks, no credit"),
+    "P16.5-F49": ("F49", "test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_F49_TWO_POLES 1 exact division, 7 negative checks, no credit"),
+    "P16.6-F54": ("F54", "test_m8_organizers_browser.M8Browser.test_eight_organizers_and_tutor", "MM110_F54_EMPTY_RECIPROCAL 1 exact preimage intersection, 7 negative checks, no credit"),
+    "P16.7-F58": ("F58", "test_m8_organizers_browser.M8Browser.test_eight_organizers_and_tutor", "MM110_F58_MOBIUS_EXCLUSIONS 1 inverse pair, 10 negative checks, no credit"),
+    "P16.8-F66": ("F66", "test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_F66_EXTRANEOUS_CANDIDATE 1 exact filtered equation, 8 negative checks, no credit"),
+    "P16.9-F65": ("F65", "test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_F65_COMMON_BASE_DEGENERACY 3 exact cases, 9 negative checks, no credit"),
+    "P16.10-F67": ("F67", "test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_F67_RECOVERY_PREIMAGE 5 exact cases, 15 negative checks, no credit"),
+}
 CI_DEPTH_STATES = {"NEW_INTERACTION_PENDING_CI","PRIOR_INTERACTION_CI_VERIFIED","FORMATIVE_INTERACTION_CI_VERIFIED"}
 STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\S+Z\s+")
 TEST_END = re.compile(r"^test\w+ \(test[^\n]+\) \.\.\. ok$")
@@ -135,6 +149,13 @@ def project_depth_receipts(depths, receipt, checkout, log):
     lines=[STAMP.sub("",line).strip() for line in log.splitlines()]
     families=indexed([f for batch in depths for f in batch["families"]],"family")
     require(set(families)=={f"F{i:02d}" for i in range(1,68)},"incomplete depth inventory")
+    def observed(ident,marker):
+        ends=[i for i,line in enumerate(lines) if line==ident.rsplit(".",1)[1]+" ("+ident+") ... ok"]
+        hits=[i for i,line in enumerate(lines) if line==marker]
+        bound=(len(ends)==len(hits)==1 and hits[0]<ends[0]
+               and not any(TEST_END.fullmatch(line) for line in lines[hits[0]+1:ends[0]]))
+        return bool(complete and ident in receipt["planned_tests"]
+                    and receipt["tests"].get(ident)=="OK" and bound)
     rows=[]
     for family,d in sorted(families.items()):
         state=d["status"]
@@ -148,20 +169,34 @@ def project_depth_receipts(depths, receipt, checkout, log):
             if spec:
                 ident,marker=spec
                 row.update(test_id=ident,marker=marker,observation="OPEN")
-                ends=[i for i,line in enumerate(lines) if line==ident.rsplit(".",1)[1]+" ("+ident+") ... ok"]
-                hits=[i for i,line in enumerate(lines) if line==marker]
-                bound=(len(ends)==len(hits)==1 and hits[0]<ends[0]
-                       and not any(TEST_END.fullmatch(line) for line in lines[hits[0]+1:ends[0]]))
-                if (complete and ident in receipt["planned_tests"]
-                    and receipt["tests"].get(ident)=="OK" and bound):
+                if observed(ident,marker):
                     row["observation"]="EXACT_MARKER_AND_TEST_OBSERVED"
         rows.append(row)
+    # Do not infer extension evidence from a historical family claim, a
+    # successful method alone, or a different extension sharing that method.
+    extensions=[]
+    by_family={r["family"]:r for r in rows}
+    for extension_id,(family,ident,marker) in DEPTH_EXTENSION_SPECS.items():
+        require(family in families,"extension outside family inventory")
+        extension={"extension_id":extension_id,"family":family,"test_id":ident,
+                   "marker":marker,"observation":"EXACT_MARKER_AND_TEST_OBSERVED" if observed(ident,marker) else "OPEN",
+                   "gate_authority":"NONE"}
+        extensions.append(extension)
+        by_family[family].setdefault("extension_observations",[]).append({
+            "extension_id":extension_id,"observation":extension["observation"]})
     counts=Counter(r["observation"] for r in rows)
+    extension_counts=Counter(e["observation"] for e in extensions)
+    observed_families={r["family"] for r in rows if r["observation"]=="EXACT_MARKER_AND_TEST_OBSERVED"}
+    observed_families.update(e["family"] for e in extensions if e["observation"]=="EXACT_MARKER_AND_TEST_OBSERVED")
     return {"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":checkout,"families":rows,
             "claims_total":sum(f["status"] in CI_DEPTH_STATES for f in families.values()),
             "historical_pending":sum(f["status"]=="NEW_INTERACTION_PENDING_CI" for f in families.values()),
             "historical_pending_observed":sum(r["historical_state"]=="NEW_INTERACTION_PENDING_CI" and r["observation"]=="EXACT_MARKER_AND_TEST_OBSERVED" for r in rows),
-            "observations":dict(counts),"accepted_curricular_units":None,
+            "observations":dict(counts),"extensions":extensions,
+            "extension_claims_total":len(extensions),"extension_observations":dict(extension_counts),
+            "families_with_exact_depth_observation":len(observed_families),
+            "families_without_exact_depth_observation":sorted(set(families)-observed_families),
+            "accepted_curricular_units":None,
             "limitations":"Exact formative assertions only, not autonomous transfer, source adoption, academic, empirical or manual acceptance."}
 
 def inputs():

@@ -93,7 +93,7 @@ jobs:
           r=json.load(open("stem-uni-receipts.json"))
           lab=r.get("lab",{})
           depth=r.get("depth",{})
-          print("STEM_UNI_DEPTH "+json.dumps({k:depth.get(k) for k in ("checkout","authority","status","reason","claims_total","historical_pending","historical_pending_observed","observations","accepted_curricular_units")},ensure_ascii=False))
+          print("STEM_UNI_DEPTH "+json.dumps({k:depth.get(k) for k in ("checkout","authority","status","reason","claims_total","historical_pending","historical_pending_observed","observations","extension_claims_total","extension_observations","families_with_exact_depth_observation","families_without_exact_depth_observation","accepted_curricular_units")},ensure_ascii=False))
           print("STEM_UNI_RECEIPTS "+json.dumps({"checkout":r.get("checkout"),"status":r.get("status"),"authority":r.get("authority"),"reason":r.get("reason"),"modules":r.get("registered_modules_observed"),"families":lab.get("families_all_scenarios_observed_ok"),"scenarios":lab.get("scenarios_observed_ok"),"required":lab.get("scenarios_total"),"provenance":r.get("provenance")},ensure_ascii=False))
           PY
       - name: Preserve advisory UNI receipt projection
