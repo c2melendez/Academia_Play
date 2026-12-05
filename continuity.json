@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "10205f6e45d057847708e724aae92bd025533544",
-  "last_observed_at": "2026-12-05T12:39:30Z",
+  "repo_head_sha": "9d4c50968a022ade0d307eef95c0bcc4efd9b7bb",
+  "last_observed_at": "2026-12-05T14:13:00Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -190,7 +190,8 @@
     "P17.16 candidates F52/F53: replace redundant t-2 IDs with t-4 variants retaining historical grade. F52 finite composition has initially unavailable input in g, defined f then g, distinct from prior missing intermediate; F53 quartic (5-2x)^4+3 on disconnected [-1,1) union (3,5], accepted decreasing-affine restricted outer or quadratic inner with restricted domain, exact expanded identity and boundaries. Independent positive and negative direct/isolated fixtures, semantic screen, route recovery after two errors and mobile test exercising alternate valid decomposition. Two replacements, no active bank growth. Existing guide/probe and approved anchors reviewed; no fresh textbook reading. Exact CI pending.",
     "P17.17 candidates F62/F64: replace elementary t-1 IDs with t-4, retain historical grade. F62 exact nonrational exponent log_(3/4)(7/2), negative, independent prime-factor obstruction and equivalent log quotients. F64 expand log5((x-31)^2*(37-x)/(x-29)^3) on (31,37), preserve positivity and original calibrated domain, accept reordered or split terms. Independent exact checks, twelve negative fixtures and alternate direct/isolated representations, model uniqueness, route recovery, mobile with actual prerequisites, unchanged active bank. Existing approved source anchors reused without fresh textbook reading; exact CI pending.",
     "P17.18 candidates F65/F67: retire redundant exact F65 t-1 and forward model F67 t-2 with grade retained, replace by signed level exp_level_rounded t-5 (-6*(2/3)^(-2x+3)=-42, x≈3.899602469 -> 3.900) and recover_rounded F67 t-4 (150*(1/2)^(t/5)=47, window (8.37,9], exact t≈8.371149194 valid, reported 8.37). Keep degenerate identity/constant recovery, common-base, contextual compound and graph construction. Independent Decimal high precision fixtures, 12 negatives, decimal comma acceptance, exact domain before rounding, exposure screen and route/mobile recovery. Existing source anchors reused; no fresh textbook reading. Active counts unchanged, exact CI pending.",
-    "P17.19 F60 candidate: retire procedural t-2 with grade retained; original t-4 transfers negative fractional exponents to exact positive scale factor (5/4)^(-3/2)=8sqrt(5)/25<1. Swokowski 13th §1.2 printed pp.24–25 / physical 43–44 reviewed; no new curricular scope. Independent rational-square identity, alternative radical form, five negative fixtures, history, two-error recovery and mobile regression prepared. No bank growth or oracle change; P17.18 and P17.19 exact CI not consolidated."
+    "P17.19 F60 candidate: retire procedural t-2 with grade retained; original t-4 transfers negative fractional exponents to exact positive scale factor (5/4)^(-3/2)=8sqrt(5)/25<1. Swokowski 13th §1.2 printed pp.24–25 / physical 43–44 reviewed; no new curricular scope. Independent rational-square identity, alternative radical form, five negative fixtures, history, two-error recovery and mobile regression prepared. No bank growth or oracle change; P17.18 and P17.19 exact CI not consolidated.",
+    "P17.20 corrective and pedagogical candidate: historical F65 P15.2 sends integer 2 to new 3-decimal item; assert INVALID_INPUT, identical progress/attempt, then valid-format wrong 2.000 and retain full three-error recovery test. F58 retire redundant t-1 with historical grade preserved, add t-5 wrong inverse branch despite exact disconnected image, source SW13 §5.1 p.296 physical 315 reexamined (both compositions and domains). Independent endpoint and counterexample checked; eight direct/isolated fixtures, exposure/inventory screen, route history and mobile recovery prepared; 1386 registered/1278 active/108 historical/232 active E/261 autonomous candidates. No oracle/runtime contract changes. Exact CI pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -482,9 +483,10 @@
     "Exact P17.14.1 13093d3: contracts 981/981 job 145639245835, Chromium 255/255 job 145639246349, PostgreSQL 5/5 job 145639245690, observations 145641934395 SUCCESS; F54 reciprocal exposure four compared, zero collisions, route and mobile markers observed. No academic promotion.",
     "Exact P17.15 041c163: contracts 983/983 job 145651017917, Chromium 256/256 job 145651018181, PostgreSQL 5/5 job 145651017911, observations 145653662292 SUCCESS; F55 route and mobile markers observed. No academic promotion.",
     "Exact P17.16 1f2bade: contracts 986/986 job 145656505543, Chromium 257/257 job 145656505544, PostgreSQL 5/5 job 145656505407, observations 145659193916 SUCCESS; F52/F53 route and mobile markers observed. No academic promotion.",
-    "Exact P17.17 10205f6: contracts 989/989 job 145673836337, Chromium 258/258 job 145673836149, PostgreSQL 5/5 job 145673836131, observations 145676602681 SUCCESS; F62/F64 route and mobile markers observed. No academic promotion."
+    "Exact P17.17 10205f6: contracts 989/989 job 145673836337, Chromium 258/258 job 145673836149, PostgreSQL 5/5 job 145673836131, observations 145676602681 SUCCESS; F62/F64 route and mobile markers observed. No academic promotion.",
+    "Exact P17.18 f853bee push contract job 145683071026 991/992, one error F65 P15.2 historical recovery (KeyError accepted); observations 145686415842 success; browser and PostgreSQL workflows success. Exact P17.19 9d4c509 contract job 145684269403 992/993 same error, observations 145687286546 success, Chromium 259/259 job 145684269305, PostgreSQL 5/5 job 145684269269; F60/F65/F67 route and mobile markers observed. QA verified SHA stays 10205f6."
   ],
-  "next_action": "Reconcile P17.18 and P17.19 exact CI and repair any failures; review M8 verification/recovery and M9 remaining transfer for material gaps; preserve active inventory and no deployment.",
+  "next_action": "Reconcile exact P17.20 CI; if failure repair cause without weakening checks. Continue M8 F59 and remaining M9 transfer review for material gaps, preserve distinct variants and avoid default bank growth. No deployment/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

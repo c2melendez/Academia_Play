@@ -64,6 +64,52 @@ class M8Browser(unittest.TestCase):
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
+    def test_f58_wrong_branch_disconnected_image_mobile(self):
+        from test_mm110_m8_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M8","mm110-local-course-access-r1"))
+                    for n in range(52,58):
+                        prior=server.course.m8_stores["F"+str(n)]
+                        for _ in range(5):self.assertTrue(answer(prior,u,prior.start(u))["accepted"])
+                    store=server.course.m8_stores["F58"]
+                    for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    page.goto(base+"/m8-f58")
+                    for ident,wrong in (("3","si"),("5",None)):
+                        expect(page.locator("#start")).to_be_enabled()
+                        page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        a=page.evaluate("async()=>await(await fetch('/api/f58/active')).json()")
+                        self.assertEqual("m8-f58-t-"+ident,a["id"])
+                        self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                        expect(page.locator("#lab")).to_be_hidden()
+                        if wrong is None:
+                            for width in (320,390):
+                                page.set_viewport_size({"width":width,"height":844})
+                                self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                        p,z,k=values(a)
+                        page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
+                        if wrong is None:
+                            expect(page.locator("#feedback")).to_contain_text("f(8)=3")
+                            expect(page.locator("#feedback")).to_be_focused()
+                        page.locator("#next").click()
+                    self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                    expect(page.locator("#status")).to_be_focused()
+                    print("MM110_F58_BRANCH_MOBILE exact domain but wrong branch; recovery verified",flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_f57_mobius_disconnected_domain_mobile(self):
         from test_mm110_m8_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:

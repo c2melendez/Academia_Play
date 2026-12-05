@@ -29,7 +29,7 @@ class M8Routes(unittest.TestCase):
             ("F55","m8-f55-t-3","m8-f55-t-1","no"),
             ("F56","m8-f56-t-5","m8-f56-t-3","-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,closed,closed"),
             ("F57","m8-f57-t-3","m8-f57-t-4","2,7,0,5|[-17/2,13/2]"),
-            ("F58","m8-f58-t-3","m8-f58-t-1","si"),
+            ("F58","m8-f58-t-3","m8-f58-t-5","si"),
             ("F59","m8-f59-t-3","m8-f59-t-1","[6,6]"),
         ]
         with tempfile.TemporaryDirectory() as tmp:
@@ -52,7 +52,7 @@ class M8Routes(unittest.TestCase):
                     self.assertEqual("A",s.progress("other")["stage"])
     def test_p152_diverse_recovery_after_three_prior_transfers(self):
         cases=[
-            ("F58","m8-f58-t-4",["m8-f58-t-3","m8-f58-t-1","m8-f58-t-2"],["si","si","dominio"]),
+            ("F58","m8-f58-t-4",["m8-f58-t-3","m8-f58-t-5","m8-f58-t-2"],["si","si","dominio"]),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"diversity.sqlite"
@@ -60,6 +60,10 @@ class M8Routes(unittest.TestCase):
                 with self.subTest(family=f):
                     s=Store(db,f)
                     for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                    historical="m8-f58-t-1"
+                    self.assertIn(historical,s.index)
+                    self.assertNotIn(historical,{i["id"] for i in s.bank})
+                    self.assertTrue(s.grade(historical,"dominio",0,"x-h<=0")["accepted"])
                     for old,wrong in zip(prior,wrong_answers):
                         a=s.start("u");self.assertEqual(old,a["id"])
                         p,z,k=values(a)

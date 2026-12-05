@@ -94,7 +94,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(141,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(142,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -288,3 +288,27 @@ class CompositionOracle(unittest.TestCase):
             with self.subTest(step=step,answer=answer):
                 self.assertEqual(want,verify("decompose",model,step,answer).status)
                 self.assertEqual(want,verify_isolated("composition","decompose",model,step,answer).status)
+
+    def test_f58_wrong_branch_despite_exact_disconnected_image(self):
+        from fractions import Fraction as Q
+        def f(t):return 2*(t-7)**2+1
+        self.assertEqual([3,9,19,51],[f(t) for t in (8,9,10,12)])
+        self.assertEqual(Q(1),(Q(f(8))-1)/2)
+        self.assertEqual(6,7-1)
+        self.assertEqual(f(6),f(8))
+        self.assertNotEqual(6,8)
+        model="2,7,1|[8,9] union (10,12]|-|[3,9] union (19,51]"
+        cases=[
+            (model,"x-h<=0","rama","VERIFIED"),
+            (model,"x-h<=0","si","REJECTED"),
+            (model,"x-h<=0","dominio","REJECTED"),
+            (model,"x-h>=0","rama","REJECTED"),
+            (model.replace("|-|","|+|"),"x-h>=0","si","VERIFIED"),
+            (model.replace("|-|","|+|"),"x-h>=0","rama","REJECTED"),
+            (model.replace("|-|","|+|").replace("(19,51]","[19,51]"),"x-h>=0","dominio","VERIFIED"),
+            (model.replace("|-|","|+|").replace("(19,51]","[19,51]"),"x-h>=0","si","REJECTED"),
+        ]
+        for stim,step,z,want in cases:
+            with self.subTest(stim=stim,step=step,z=z):
+                self.assertEqual(want,verify("verify_branch",stim,step,z).status)
+                self.assertEqual(want,verify_isolated("composition","verify_branch",stim,step,z).status)

@@ -2491,7 +2491,29 @@
         "x-h<=0",
         "dominio"
       ],
-      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso."
+      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f58-t-5",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "verify_branch",
+      "stimulus": "2,7,1|[8,9] union (10,12]|-|[3,9] union (19,51]",
+      "expression": "Una calibración usa f(t)=2(t−7)²+1 solo en [8,9] ∪ (10,12]. El técnico propone g(y)=7−sqrt((y−1)/2) con dominio [3,9] ∪ (19,51]. Afirma que basta que ese dominio coincida con la imagen de f. Comprueba si también recupera todas las entradas originales.",
+      "prompt": "Escribe la condición x-h>=0 o x-h<=0 que exige la rama propuesta; luego si, rama o dominio según el defecto.",
+      "choices": [
+        "La raíz cuadrada principal es no negativa; aunque la imagen sea exacta, la rama propuesta exige t−7≤0 y las entradas permitidas están a la derecha de 7.",
+        "Si el dominio de g coincide con la imagen de f, g siempre es la inversa.",
+        "Como el dominio de f tiene dos intervalos, ninguna rama puede ser inversa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x-h<=0",
+        "rama"
+      ],
+      "feedback": "La imagen de f es exactamente [3,9] ∪ (19,51], pero la rama negativa devuelve entradas menores que 7. Por ejemplo, f(8)=3 y g(3)=6≠8. La rama positiva g(y)=7+sqrt((y−1)/2) recupera cada entrada admitida; no hay que rellenar el hueco entre intervalos."
     },
     {
       "id": "m8-f58-t-2",

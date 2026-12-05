@@ -52,7 +52,7 @@ class M9Routes(unittest.TestCase):
                     self.assertEqual("A",s.progress("other")["stage"])
     def test_p152_diverse_recovery_after_three_prior_transfers(self):
         cases=[
-            ("F65","m9-f65-t-4",["m9-f65-t-3","m9-f65-t-5","m9-f65-t-2"],["1","2","vacio"]),
+            ("F65","m9-f65-t-4",["m9-f65-t-3","m9-f65-t-5","m9-f65-t-2"],["1","2.000","vacio"]),
             ("F66","m9-f66-t-6",["m9-f66-t-5","m9-f66-t-3","m9-f66-t-4"],["7,14","8","20"]),
         ]
         with tempfile.TemporaryDirectory() as tmp:
@@ -64,6 +64,11 @@ class M9Routes(unittest.TestCase):
                     for old,wrong in zip(prior,wrong_answers):
                         a=s.start("u");self.assertEqual(old,a["id"])
                         p,z,k=values(a)
+                        if old=="m9-f65-t-5":
+                            before=s.progress("u")
+                            self.assertEqual({"status":"INVALID_INPUT"},s.submit("u",a["attempt_id"],"2",k,p))
+                            self.assertEqual(before,s.progress("u"))
+                            self.assertEqual(a,s.start("u"))
                         bad=s.submit("u",a["attempt_id"],wrong,k,p)
                         self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
                         self.assertEqual("T",s.progress("u")["stage"])
