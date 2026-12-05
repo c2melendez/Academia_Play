@@ -238,6 +238,60 @@ class M7Browser(unittest.TestCase):
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
+    def test_f48_two_holes_recovery_mobile(self):
+        from test_mm110_m7_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M7","mm110-local-course-access-r1"))
+                    # Complete real prerequisite evidence, rather than bypassing the route lock.
+                    for family in ("F44","F45","F46","F47"):
+                        prior=server.course.m7_stores[family]
+                        for _ in range(5):self.assertTrue(answer(prior,u,prior.start(u))["accepted"])
+                        self.assertEqual("MASTERED",prior.progress(u)["mastery"])
+                    self.assertTrue(server.course.m7_ready(u,"F48"))
+                    store=server.course.m7_stores["F48"]
+                    for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    page.goto(base+"/m7-f48")
+                    expect(page.locator("#start")).to_be_enabled()
+                    page.locator("#start").click()
+                    a=page.evaluate("async()=>await(await fetch('/api/f48/active')).json()")
+                    self.assertEqual("m7-f48-t-3",a["id"])
+                    p,z,k=values(a)
+                    page.locator("#step").fill(p);page.locator("#solution").fill("7,1|-2|-5|-35/4")
+                    page.get_by_label(a["choices"][k],exact=True).check()
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Revisa")
+                    page.locator("#next").click();page.locator("#start").click()
+                    expect(page.locator("#stage")).to_have_text("route · T")
+                    a=page.evaluate("async()=>await(await fetch('/api/f48/active')).json()")
+                    self.assertEqual("m7-f48-t-4",a["id"])
+                    expect(page.locator("#expression")).to_contain_text("calibración")
+                    self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
+                    for sel in ("#lab","#learner-graph","#assessment-graph"):
+                        expect(page.locator(sel)).to_be_hidden()
+                    for width in (320,390):
+                        page.set_viewport_size({"width":width,"height":844})
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    p,z,k=values(a)
+                    page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                    page.get_by_label(a["choices"][k],exact=True).check()
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    expect(page.locator("#feedback")).to_be_focused()
+                    self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                    page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
+                    print("MM110_F48_TWO_HOLES_MOBILE exact mobile recovery, no guide",flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_autonomous_quadratic_mobile(self):
         from test_mm110_m7_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:

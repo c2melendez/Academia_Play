@@ -109,7 +109,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(136,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(137,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -242,3 +242,26 @@ class PolyGraphOracle(unittest.TestCase):
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify("area",model,p,z).status)
                 self.assertEqual(want,verify_isolated("polygraph","area",model,p,z).status)
+
+    def test_f48_two_removable_exclusions_transfer(self):
+        from fractions import Fraction as Q
+        # Independent reduced expression: excluded inputs remain unavailable.
+        def reduced(x):return (x+6)*(x-9)/(x+3)
+        self.assertEqual(reduced(Q(0)),Q(-18))
+        self.assertEqual(reduced(Q(4)),Q(-50,7))
+        self.assertEqual(reduced(Q(-6)),0)
+        self.assertEqual(reduced(Q(9)),0)
+        self.assertNotEqual((Q(-3)+6)*(Q(-3)-9),0)
+        model="x;x-4;x+6;x-9|x;x-4;x+3"
+        p="(-inf,-3) union (-3,0) union (0,4) union (4,inf)"
+        z="0,-18;4,-50/7|-3|-6,9|fuera"
+        for step,answer,want in ((p,z,"VERIFIED"),(p,"4,-50/7;0,-18|-3|9,-6|fuera","VERIFIED"),
+            ("(-inf,-3) union (-3,inf)",z,"REJECTED"),
+            (p,"0,-18|-3|-6,9|fuera","REJECTED"),
+            (p,"0,-18;4,-50/7|-3,4|-6,9|fuera","REJECTED"),
+            (p,"0,-18;4,50/7|-3|-6,9|fuera","REJECTED"),
+            (p,"0,-18;4,-50/7|-3|-6,0,4,9|fuera","REJECTED"),
+            (p,"0,-18;4,-50/7|-3|-6,9|-18","REJECTED")):
+            with self.subTest(step=step,answer=answer):
+                self.assertEqual(want,verify("rational_structure",model,step,answer).status)
+                self.assertEqual(want,verify_isolated("polygraph","rational_structure",model,step,answer).status)

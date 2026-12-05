@@ -1584,7 +1584,29 @@
         "(-inf,0) union (0,1) union (1,inf)",
         "0,-2|1|-2|fuera"
       ],
-      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio."
+      "feedback": "Las exclusiones originales permanecen; los órdenes netos distinguen hueco y polo, y los ceros deben pertenecer al dominio.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f48-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "rational_structure",
+      "stimulus": "x;x-4;x+6;x-9|x;x-4;x+3",
+      "expression": "Un informe de calibración usa R(x)=x(x−4)(x+6)(x−9)/[x(x−4)(x+3)]. Tras cancelar factores, se afirma que existe una lectura en x=0 y otra en x=4. Comprueba el dominio original y clasifica todas las discontinuidades e intersecciones.",
+      "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
+      "choices": [
+        "Cada factor cancelado conserva su exclusión; solo los ceros admitidos son intersecciones y el corte vertical exige que 0 pertenezca al dominio.",
+        "Cancelar ambos factores permite recuperar las lecturas en 0 y 4.",
+        "Todos los ceros del denominador original son polos, sin importar sus factores comunes."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-3) union (-3,0) union (0,4) union (4,inf)",
+        "0,-18;4,-50/7|-3|-6,9|fuera"
+      ],
+      "feedback": "La expresión reducida es (x+6)(x−9)/(x+3), pero x=0 y x=4 siguen excluidos. Sus valores límite son −18 y −50/7: son huecos, no lecturas. x=−3 es polo; −6 y 9 son ceros admitidos. No hay corte vertical porque 0 no pertenece al dominio original."
     },
     {
       "id": "m7-f48-t-2",
