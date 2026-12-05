@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "23332cff235294e167638eaa00be25c104baddca",
-  "last_observed_at": "2026-12-05T07:45:00Z",
+  "repo_head_sha": "55a9b7a761d934f63274149c275745e4d87ad5b9",
+  "last_observed_at": "2026-12-05T07:58:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -177,7 +177,8 @@
     "P17.6 candidate F39 approved M6 r1 bb308752: replace m6-f39-t-1 (outside-domain reading preserved historically) with m6-f39-t-4 complete zeros [-8,-5) union [-3/2,-3/2] union [2,2], vertical intercept f(0)=3. Preserve both projection variants including isolated-point recovered height; operations count stays 2, improves cognitive coverage within graph_read. Six negative exact oracle fixtures, complete graph exposure check, two-failure route recovery and mobile no-guide graph. Active counts unchanged, registered+1 retired+1. Prior approved design reviewed, no fresh textbook reading. Exact CI pending.",
     "P17.7 candidate F46 approved M7 r1 4b2bcf75: retire redundant candidates m7-f46-t-1, replace with m7-f46-t-4 exact residue for 4*x^3-7*x^2-3*x+6 at 3/2, -3/4 not zero. Retain candidate-with-zero and multiplicity transfers; 3 distinct operations; direct/isolated oracle 6 rejection cases, independent division identity, normalized exposure screen, two-failure route recovery and dedicated mobile no-guide test. Active counts unchanged, registered+1 retired+1. Reviewed approved design; no fresh textbook reading. Exact CI pending.",
     "P17.7.1: exact P17.7 browser failure at #start disabled (247/248 passed; run 47493334319, job 145590788475). F46 mobile fixture omitted F45 mastery required by m7_ready. Repair by completing F44 and F45 using native Store and verifying mastery/readiness; preserve route lock and all assessment assertions. Candidate CI pending; no gate promotion.",
-    "P17.8 candidate F45: approved M7 r1 4b2bcf75, replace redundant end-behavior m7-f45-t-1 with m7-f45-t-4 cancellation to nonzero constant -13/4; preserve two end-behavior transfers and historical grade. Distinguish effective degree zero from zero polynomial, exact independent fraction checks and direct/isolated oracle negative fixtures, cross-exposure screen, two-failure recovery and mobile no-guide test with F44 prerequisite mastered. Active counts unchanged; registered+1 historical+1. Manifest source anchors reused, no fresh textbook review. CI pending."
+    "P17.8 candidate F45: approved M7 r1 4b2bcf75, replace redundant end-behavior m7-f45-t-1 with m7-f45-t-4 cancellation to nonzero constant -13/4; preserve two end-behavior transfers and historical grade. Distinguish effective degree zero from zero polynomial, exact independent fraction checks and direct/isolated oracle negative fixtures, cross-exposure screen, two-failure recovery and mobile no-guide test with F44 prerequisite mastered. Active counts unchanged; registered+1 historical+1. Manifest source anchors reused, no fresh textbook review. CI pending.",
+    "P17.9 candidate F51: approved M7 objective optimize quadratic continuous/discrete average cost on physical domain. Retire redundant cost m7-f51-t-2, preserve grade and first cost transfer, add m7-f51-t-4 area on [3,9) union [13,17]; excluded limit at 9 equals attained maximum at 13 (117). Compare both components and reject forbidden vertex, excluded boundary, nonattainment, model/domain/unit mutants. Native exact oracle and isolated worker, route recovery after two errors and mobile with actual prerequisites; exposure screen and census updated. No bank growth in active count, no new objective, existing source anchors reused (not freshly inspected), exact CI pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -457,11 +458,12 @@
     "Exact P17.4 8c3bec8b: contracts 961/961 job 145578781765, browser 247/247 job 145578781970, PG 5/5 job 145578782335, observations 145581130155 SUCCESS. Exact P17.5 0b417137: contracts 963/963 job 145580055159, browser 247/247 job 145580055542, PG 5/5 job 145580055194, observations 145581828643 SUCCESS. Both F40 and F37 route and mobile markers observed. No academic promotion.",
     "Exact P17.6 5e5fad00: contracts 965/965 job 145585317207, browser 247/247 job 145585317145, PG 5/5 job 145585317002, observations 145587815186 SUCCESS; F39 route and mobile markers verified. Total 1217. No academic promotion.",
     "Exact P17.7 13eb44a6: contracts run 47493334311 SUCCESS (job 145590788772; observations 145593222095), PostgreSQL run 47493334312 SUCCESS (job 145590788502), browser run 47493334319 FAILURE (job 145590788475; 248 tests, one TimeoutError). Prior QA verified SHA unchanged.",
-    "Exact P17.7.1 23332cff: contracts 967/967 job 145595023208, Chromium 248/248 job 145595023048, PostgreSQL 5/5 job 145595023133, all SUCCESS; F46 route and mobile marker observed. Native census 1370 registered, 1278 active, 92 historical, 232 active exam, 261 autonomous candidates, 67 families. No academic promotion."
+    "Exact P17.7.1 23332cff: contracts 967/967 job 145595023208, Chromium 248/248 job 145595023048, PostgreSQL 5/5 job 145595023133, all SUCCESS; F46 route and mobile marker observed. Native census 1370 registered, 1278 active, 92 historical, 232 active exam, 261 autonomous candidates, 67 families. No academic promotion.",
+    "Exact P17.8 55a9b7a: contracts 969/969 job 145598851062, Chromium 249/249 job 145598850933, PostgreSQL 5/5 job 145598850894, observations 145601296747 SUCCESS; F45 route and mobile markers observed. No academic promotion."
   ],
-  "next_action": "Reconcile exact P17.8 suites, repair failures, then continue approved material transfer diversity gaps; no default bank growth or deployment.",
+  "next_action": "Reconcile P17.9 exact suites, repair residual failure if any, then continue approved material transfer gaps; no default bank growth or deployment.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "23332cff235294e167638eaa00be25c104baddca"
+  "qa_ci_verified_sha": "55a9b7a761d934f63274149c275745e4d87ad5b9"
 }

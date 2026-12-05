@@ -109,7 +109,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(135,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(136,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -221,3 +221,24 @@ class PolyGraphOracle(unittest.TestCase):
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify("constant",model,p,z).status)
                 self.assertEqual(want,verify_isolated("polygraph","constant",model,p,z).status)
+
+    def test_f51_disconnected_domain_attained_maximum(self):
+        from fractions import Fraction as Q
+        # Complete-square identity, with exact comparison of interval boundaries.
+        def area(x):return x*(22-x)
+        self.assertEqual(area(Q(9)),Q(117))
+        self.assertEqual(area(Q(13)),Q(117))
+        self.assertEqual(area(Q(11)),Q(121))
+        for x in (Q(3),Q(17,2),Q(27,2),Q(17)):
+            self.assertEqual(area(x),121-(x-11)**2)
+            self.assertLess(area(x),117)
+        model="-x^2+22*x|[3,9) union [13,17]|m|m2"
+        for p,z,want in ((model,"13,117","VERIFIED"),
+                         ("x*(22-x)|[3,9) union [13,17]|m|m2","13,117","VERIFIED"),
+                         (model,"9,117","REJECTED"),(model,"11,121","REJECTED"),
+                         (model,"ninguno","REJECTED"),(model,"17,85","REJECTED"),
+                         (model.replace("[3,9)","[3,9]"),"13,117","REJECTED"),
+                         (model.replace("|m|m2","|m2|m"),"13,117","REJECTED")):
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify("area",model,p,z).status)
+                self.assertEqual(want,verify_isolated("polygraph","area",model,p,z).status)

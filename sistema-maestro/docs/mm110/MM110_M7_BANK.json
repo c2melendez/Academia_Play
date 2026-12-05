@@ -2597,7 +2597,29 @@
         "(45+x)/x|3,5,9,15|piezas|L/pieza",
         "15,4"
       ],
-      "feedback": "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido."
+      "feedback": "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f51-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "area",
+      "stimulus": "-x^2+22*x|[3,9) union [13,17]|m|m2",
+      "expression": "Para diseñar un terreno rectangular, el ancho x y el largo suman 22 metros. Por restricciones de construcción, el ancho puede estar entre 3 m y 9 m (9 excluido), o entre 13 m y 17 m (ambos incluidos). Determina el mayor área que realmente se puede alcanzar.",
+      "prompt": "Escribe expresión|dominio (usa union para los dos intervalos)|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
+      "choices": [
+        "Hay que comparar los dos intervalos: un extremo excluido no es admisible, pero el mismo valor puede alcanzarse en otro punto permitido.",
+        "El ancho 11 m maximiza el área aunque no esté permitido.",
+        "Si el mayor valor límite procede de un extremo excluido, nunca existe máximo en todo el dominio."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-x^2+22*x|[3,9) union [13,17]|m|m2",
+        "13,117"
+      ],
+      "feedback": "A(x)=x(22−x)=121−(x−11)². El vértice x=11 queda fuera de los intervalos. Al acercarse a 9 desde la izquierda el área tiende a 117 m², sin alcanzarla allí. En x=13, que sí está permitido, A=117 m². Ningún otro ancho permitido está más cerca de 11. El máximo existe y se alcanza en (13,117)."
     },
     {
       "id": "m7-f51-e-1",

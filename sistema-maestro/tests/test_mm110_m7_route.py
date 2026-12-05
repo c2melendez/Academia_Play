@@ -236,6 +236,30 @@ class M7Routes(unittest.TestCase):
             self.assertEqual("A",s.progress("other")["stage"])
             print("MM110_F45_DIVERSE_TRANSFER constant cancellation, history and recovery verified",flush=True)
 
+    def test_f51_disconnected_area_transfer_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"f51-diverse.sqlite";s=Store(path,"F51")
+            old,new="m7-f51-t-2","m7-f51-t-4"
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertEqual(["area","area","cost"],sorted(i["operation"] for i in s.bank if i["stage"]=="T"))
+            p,z=s.index[old]["expected"]
+            self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            for ident,wrong in (("m7-f51-t-3","12,12"),("m7-f51-t-1","7,49")):
+                a=s.start("u");self.assertEqual(ident,a["id"])
+                p,z,k=values(a)
+                self.assertFalse(s.submit("u",a["attempt_id"],wrong,k,p)["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                s=Store(path,"F51")
+            a=s.start("u");self.assertEqual(new,a["id"])
+            self.assertEqual("area",a["operation"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F51_DIVERSE_TRANSFER disconnected domain, history and recovery verified",flush=True)
+
 def complete(stores,u):
     for s in stores.values():
         for _ in range(5):
