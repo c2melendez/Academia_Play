@@ -109,7 +109,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(137,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(138,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -265,3 +265,25 @@ class PolyGraphOracle(unittest.TestCase):
             with self.subTest(step=step,answer=answer):
                 self.assertEqual(want,verify("rational_structure",model,step,answer).status)
                 self.assertEqual(want,verify_isolated("polygraph","rational_structure",model,step,answer).status)
+
+    def test_f49_mixed_poles_and_cancelled_factor_transfer(self):
+        from fractions import Fraction as Q
+        # Independent factored identity and local coefficients, not bank keys.
+        def num(x):return 2*(x-7)*(x+1)*(x-4)*(x-8)
+        def den(x):return (x-7)*(x-2)**2*(x+5)
+        def rem(x):return -24*x**3+240*x*x-480*x-168
+        for x in map(Q,(-9,-5,-1,0,2,4,7,8,11)):
+            self.assertEqual(num(x),2*den(x)+rem(x))
+        self.assertEqual(Q(2)*(-5+1)*(-5-4)*(-5-8)/(-5-2)**2,Q(-936,49))
+        self.assertEqual(Q(2)*(2+1)*(2-4)*(2-8)/(2+5),Q(72,7))
+        self.assertEqual(Q(2)*(7+1)*(7-4)*(7-8)/((7-2)**2*(7+5)),Q(-4,25))
+        model="2;x-7;x+1;x-4;x-8|x-7;x-2;x-2;x+5"
+        p="2|-24*x^3+240*x^2-480*x-168"
+        z="2|-5:+-;2:++"
+        for step,answer,want in ((p,z,"VERIFIED"),("2|-24*(x-7)*(x^2-3*x-1)","2|2:++;-5:+-","VERIFIED"),
+            ("2|-24*x^2+72*x+24",z,"REJECTED"),("2|0",z,"REJECTED"),
+            (p,"0|-5:+-;2:++","REJECTED"),(p,"2|-5:-+;2:++","REJECTED"),
+            (p,"2|-5:+-;2:-+","REJECTED"),(p,"2|-5:+-;2:++;7:-+","REJECTED")):
+            with self.subTest(step=step,answer=answer):
+                self.assertEqual(want,verify("asymptote",model,step,answer).status)
+                self.assertEqual(want,verify_isolated("polygraph","asymptote",model,step,answer).status)

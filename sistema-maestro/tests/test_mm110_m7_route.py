@@ -286,6 +286,30 @@ class M7Routes(unittest.TestCase):
             self.assertEqual("A",s.progress("other")["stage"])
             print("MM110_F48_TWO_HOLES_TRANSFER history and recovery verified",flush=True)
 
+    def test_f49_mixed_poles_transfer_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"f49-diverse.sqlite";s=Store(path,"F49")
+            old,new="m7-f49-t-2","m7-f49-t-4"
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertEqual({"m7-f49-t-3","m7-f49-t-1",new},{i["id"] for i in s.bank if i["stage"]=="T"})
+            p,z=s.index[old]["expected"]
+            self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            for ident,wrong in (("m7-f49-t-3","3*x-13|-3:+-"),("m7-f49-t-1","x^2+x+1|1:-+")):
+                a=s.start("u");self.assertEqual(ident,a["id"])
+                p,z,k=values(a)
+                self.assertFalse(s.submit("u",a["attempt_id"],wrong,k,p)["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                s=Store(path,"F49")
+            a=s.start("u");self.assertEqual(new,a["id"])
+            self.assertEqual("asymptote",a["operation"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F49_MIXED_POLES_TRANSFER history and recovery verified",flush=True)
+
 def complete(stores,u):
     for s in stores.values():
         for _ in range(5):

@@ -1943,7 +1943,29 @@
         "x+1|0",
         "x+1|vacio"
       ],
-      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo."
+      "feedback": "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f49-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "asymptote",
+      "stimulus": "2;x-7;x+1;x-4;x-8|x-7;x-2;x-2;x+5",
+      "expression": "Un cociente de calibración R(x)=2(x−7)(x+1)(x−4)(x−8)/[(x−7)(x−2)²(x+5)] tiene tres entradas excluidas. Un informe afirma que todas son polos y que sus dos ramas laterales tienen signos opuestos. Divide el numerador ORIGINAL entre el denominador ORIGINAL y comprueba la asíntota recta y los signos laterales de los polos reales.",
+      "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
+      "choices": [
+        "El cociente de la división fija la tendencia lejana; tras distinguir factores cancelados, el orden neto y el signo local determinan cada lado del polo.",
+        "Toda exclusión original es un polo y obliga a cambiar el signo entre sus dos lados.",
+        "El factor cancelado en x=7 cambia el cociente de la división a cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2|-24*x^3+240*x^2-480*x-168",
+        "2|-5:+-;2:++"
+      ],
+      "feedback": "La división original da cociente 2 y resto −24x³+240x²−480x−168. La asíntota horizontal es y=2. Al cancelar x−7 se conserva un hueco, no un polo. En x=−5 el factor simple tiene coeficiente local negativo: +∞ por izquierda y −∞ por derecha. En x=2 el factor doble tiene coeficiente local positivo: +∞ a ambos lados."
     },
     {
       "id": "m7-f49-e-1",
