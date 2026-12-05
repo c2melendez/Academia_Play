@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "0c8a858d932639e2b7e2b0fbe3623af9662691e9",
-  "last_observed_at": "2026-12-04T13:21:21Z",
+  "repo_head_sha": "9ec0281847715b0af92d7f2408f4bc69a4dd0f78",
+  "last_observed_at": "2026-12-04T23:24:38Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -162,7 +162,8 @@
     "P16.2 candidate: replace overescaped extractor with one shared fail-closed parser; validate exact branch shapes and positive denominators, fix budget regex, pin 15 active F28 IDs, update P13 source scope to 5 F28/13 total models and assert new discrete OR key. Negative mutations invalid connective, denominator and missing block. No product/bank/oracle changes. Exact CI pending, no academic or deployment promotion.",
     "P16.3 candidate F43 same approved M6 r1 design (record bb308752, F43 two/three segments, source anchors reused, no fresh textbook inspection): contextual three-rule constructor with isolated point and gap, arbitrary order of three domain components, exact third rule fields, wrong endpoint/slope/intercept/missing singleton rejection, no credit; existing four cases unchanged. Extend bounded native context exposure screen to 5 F43 cases and 10 practice IDs in addition to 6 T/E, no assessed bank/oracle changes. Exact CI required; no academic or deployment promotion.",
     "P16.4 candidate F46 approved M7 r1 (4b2bcf75), existing source anchors reused: original mixed-root cubic 2x^3-3x^2-10x+15, 16 rational candidates, unique rational root 3/2, exact quotient x^2-5 after division by 2x-3, two real irrational roots; explicit quotient selection and completeness contrast, seven negative checks, no credit. Independent exact factor identity/Horner and bounded native exposure screen extends F46 practice 6+T/E 6; no bank/oracle changes. Exact CI required, no academic or production promotion.",
-    "P16.5 candidate F49 approved M7 r1: original P/D with D=(x-4)^2(x+2), division quotient 2x+1 remainder -6, pole -2 signs +-, pole 4 signs --. Four linked decisions, missing/incorrect lateral and asymptote choices rejected; feedback cleared upon edit, no credit. Independent exact quotient/remainder, nonzero numerator at both exclusions, side checks and original-domain rational signature compared against active M7. Existing source anchors reused, no fresh textbook read. No bank/oracle change, exact CI pending."
+    "P16.5 candidate F49 approved M7 r1: original P/D with D=(x-4)^2(x+2), division quotient 2x+1 remainder -6, pole -2 signs +-, pole 4 signs --. Four linked decisions, missing/incorrect lateral and asymptote choices rejected; feedback cleared upon edit, no credit. Independent exact quotient/remainder, nonzero numerator at both exclusions, side checks and original-domain rational signature compared against active M7. Existing source anchors reused, no fresh textbook read. No bank/oracle change, exact CI pending.",
+    "P16.6 candidate F54 approved M8 r1 935043b7: original g(x)=1/(x-3), Dg=[4,6], Df=[-2,-1], exact preimage [2,5/2], empty intersection. Adds conditional preimage choice, final domain and membership contrast; 7 browser negative checks, five independent exact oracle negative cases, original-domain keys compare all 3 reciprocal assessed stimuli among 16 active F54 C1/C2/T/E. Existing depth/source anchors reused without fresh textbook reading. No bank/oracle changes; exact CI pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -426,11 +427,12 @@
     "P16.1 exact e2f895c9 contract run 47334737480 job 145047127432 ran 946, FAILED two tests: overescaped F28 native extractor 0/5 and stale P13 expectation 4/5. Browser run 47334737537 job 145047127691 247 OK, exact F28 new integer union marker (10 negative checks, no credit) and prior depth marker; PG run 47334737463 job 145047127699 5 OK; observations job 145050945066 SUCCESS. Independent connector-source JS bounded check of 5 native models, 3 budget values, 15 active assessed F28 IDs: no active collisions, two historical F28 matches retained; not Python suite evidence.",
     "P16.2 bd075d9b observed push PG 47336961142 job 145054688212 SUCCESS; Chromium 47336960707 job 145054687425 SUCCESS; contracts 47336960673 job 145054686413 IN_PROGRESS at observation. No all-suite promotion. Existing workflows have no cancellation concurrency; independent F43 work does not cancel prior certification.",
     "Exact P16.2 bd075d9b: contracts 47336960673 job 145054686413 947 OK; observations 145061029360 SUCCESS; Chromium 47336960707 job 145054687425 247 OK; PG 47336961142 job 145054688212 5 OK. F24 17/F28 15 compared, no uncovered contexts, historical matches retained. Exact P16.3 9e7e51ee: contracts 47338655178 job 145060460443 947 OK, observations 145064351277 SUCCESS, Chromium 47338655118 job 145060459796 247 OK including F43_THREE_RULES marker, PG 47338655184 job 145060460591 5 OK. 14 formative models, F43 6 T/E+10 practice, no bounded collisions. No academic promotion.",
-    "Exact P16.4 0c8a858d contracts 47341130492 job 145068962188 947 OK; observations 145073950193 SUCCESS; browser 47341130529 job 145068960464 247 OK including F46_MIXED_ROOTS 7 negative checks; PG 47341130698 job 145068961366 5 OK. 15 formative models, 6 F46 practice+6 T/E, no bounded collision. No academic promotion."
+    "Exact P16.4 0c8a858d contracts 47341130492 job 145068962188 947 OK; observations 145073950193 SUCCESS; browser 47341130529 job 145068960464 247 OK including F46_MIXED_ROOTS 7 negative checks; PG 47341130698 job 145068961366 5 OK. 15 formative models, 6 F46 practice+6 T/E, no bounded collision. No academic promotion.",
+    "Exact P16.5 9ec02818: contracts 47445325949 job 145433194525 947 OK; observations 145436231974 SUCCESS; browser 47445325942 job 145433194187 247 OK with F49_TWO_POLES 7 negative checks; PG 47445325933 job 145433194466 5 OK. No academic promotion."
   ],
-  "next_action": "Reconcile P16.5 exact suites and repair failures; then continue next material teaching/transfer gap in approved scope. Keep academic/source/manual/empirical authority separate; no default bank growth or deployment.",
+  "next_action": "Reconcile exact P16.6 suites, repair failures, then continue material approved teaching/transfer gaps. No deployment, no default bank growth, no academic promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "0c8a858d932639e2b7e2b0fbe3623af9662691e9"
+  "qa_ci_verified_sha": "9ec0281847715b0af92d7f2408f4bc69a4dd0f78"
 }

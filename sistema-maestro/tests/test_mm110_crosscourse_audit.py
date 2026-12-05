@@ -1337,6 +1337,36 @@ class ExactStimulusAudit(unittest.TestCase):
                 self.assertEqual(3,sum(i["stage"]=="T" for i in s.bank))
         print("MM110_P08_FULL_CURVE_TRANSFER",json.dumps({"families":len(by_family),"replacements":len(specs),"authority":"TECHNICAL_CANDIDATE_NO_ACADEMIC_PASS"}),flush=True)
 
+    def test_p16_f54_reciprocal_empty_preimage(self):
+        """Independent exact reciprocal preimage, then original domain."""
+        from fractions import Fraction as Q
+        from mm110_interval_checks import parse,intersection
+        from mm110_composition_checks import verify
+        html=(ROOT/"pilot/mm110_m8.html").read_text(encoding="utf8")
+        self.assertIn("g(x)=1/(x−3), Dg=[4,6]; Df=[−2,−1].",html)
+        self.assertIn('<option value="exact">[2,5/2]</option>',html)
+        lo,hi=sorted(Q(3)+1/y for y in (Q(-2),Q(-1)))
+        self.assertEqual((Q(2),Q(5,2)),(lo,hi))
+        self.assertEqual((),intersection(parse("[2,5/2]"),parse("[4,6]")))
+        stim="3|[4,6]|[-2,-1]"
+        self.assertEqual("VERIFIED",verify("reciprocal_domain",stim,"[2,5/2]","vacio").status)
+        for pre,dom in (("[7/2,4]","vacio"),("(2,5/2]","vacio"),
+                        ("[4,6]","vacio"),("[2,5/2]","[2,5/2]"),
+                        ("[2,5/2]","[4,6]")):
+            self.assertEqual("REJECTED",verify("reciprocal_domain",stim,pre,dom).status)
+        def model(s):
+            c,gd,fd=s.split("|")
+            return Q(c),parse(gd),parse(fd)
+        active=[i for i in M8["F54"] if i["stage"] in ("C1","C2","T","E")
+                and not i.get("retired_from_new_attempts")]
+        self.assertEqual(16,len(active))
+        comparable={i["id"]:model(i["stimulus"]) for i in active if i["operation"]=="reciprocal_domain"}
+        self.assertEqual({"m8-f54-c2-7","m8-f54-c2-8","m8-f54-e-2"},set(comparable))
+        self.assertNotIn(model(stim),comparable.values())
+        print("MM110_F54_RECIPROCAL_EXPOSURE",json.dumps({"active_f54":len(active),
+            "reciprocal_compared":len(comparable),"collisions":0,
+            "authority":"BOUNDED_SCREEN_ONLY"},ensure_ascii=False),flush=True)
+
     def test_p07_m8_m9_cross_family_model_and_argument_independence(self):
         """Bounded cross-operation review: original models, not answer equivalence.
         Model-only collisions are conservative candidates; distinct domains
