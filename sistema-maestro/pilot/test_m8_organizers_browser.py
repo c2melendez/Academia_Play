@@ -224,12 +224,18 @@ class M8Browser(unittest.TestCase):
                                 ("0","[2,18]","-2","11","indefinida","yes","both"),
                                 ("1","[2,18]","4","indefinida","indefinida","no","branch"),
                                 ("2","[1,10]","indefinida","7","indefinida","no","cut"),
-                                ("3","[1,9)","3","1","indefinida","yes","both")):
+                                ("3","[1,9)","3","1","indefinida","yes","both"),
+                                ("4","(5,inf) ∪ (-inf,5)","3","4","indefinida","yes","both")):
                                 page.locator("#inverse-case").select_option(case)
                                 page.locator("#inverse-range").fill("[-99,99]")
                                 page.locator("#inverse-range-check").click()
                                 expect(page.locator("#inverse-range-status")).to_contain_text("Revisa")
                                 expect(page.locator("#inverse-roundtrip")).to_be_hidden()
+                                if case=="4":
+                                    for wrong in ("R","(-inf,5] union (5,inf)","(5,inf)"):
+                                        page.locator("#inverse-range").fill(wrong)
+                                        page.locator("#inverse-range-check").click()
+                                        expect(page.locator("#inverse-roundtrip")).to_be_hidden()
                                 page.locator("#inverse-range").fill(rg)
                                 page.locator("#inverse-range-check").click()
                                 expect(page.locator("#inverse-roundtrip")).to_be_visible()
@@ -244,6 +250,16 @@ class M8Browser(unittest.TestCase):
                                 page.locator("#inverse-roundtrip-check").click()
                                 expect(page.locator("#inverse-proof")).to_be_visible()
                                 page.locator("#inverse-decision").select_option(decision)
+                                if case=="4":
+                                    expect(page.locator("#inverse-symbolic-panel")).to_be_visible()
+                                    page.locator("#inverse-why").select_option(why)
+                                    for wrong in ("one","swap"):
+                                        page.locator("#inverse-symbolic").select_option(wrong)
+                                        page.locator("#inverse-proof-check").click()
+                                        expect(page.locator("#inverse-result")).to_contain_text("Revisa")
+                                    page.locator("#inverse-symbolic").select_option("identity")
+                                else:
+                                    expect(page.locator("#inverse-symbolic-panel")).to_be_hidden()
                                 page.locator("#inverse-why").select_option("sample")
                                 page.locator("#inverse-proof-check").click()
                                 expect(page.locator("#inverse-result")).to_contain_text("Revisa")
@@ -255,8 +271,13 @@ class M8Browser(unittest.TestCase):
                                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(case,width))
                                 page.locator("#inverse-range").fill("")
                                 expect(page.locator("#inverse-proof")).to_be_hidden()
+                                if case=="3":
+                                    expect(page.locator("#progress")).to_have_attribute("value","0")
+                                    print("MM110_F58_DEPTH 4 exact inverse-domain cases; 20 negative checks; no credit",flush=True)
                             expect(page.locator("#progress")).to_have_attribute("value","0")
-                            print("MM110_F58_DEPTH 4 exact inverse-domain cases; 20 negative checks; no credit",flush=True)
+                            expect(page.locator("#inverse-symbolic-panel")).to_be_hidden()
+                            expect(page.locator("#inverse-symbolic")).to_have_value("")
+                            print("MM110_F58_MOBIUS_EXCLUSIONS 1 inverse pair, 10 negative checks, no credit",flush=True)
                         elif n==59:
                             page.locator("#u").focus();page.keyboard.press("ArrowRight")
                             page.locator("#case").select_option("1")

@@ -1367,6 +1367,48 @@ class ExactStimulusAudit(unittest.TestCase):
             "reciprocal_compared":len(comparable),"collisions":0,
             "authority":"BOUNDED_SCREEN_ONLY"},ensure_ascii=False),flush=True)
 
+    def test_p16_f58_mobius_inverse_exclusions(self):
+        """Exact two-sided identity and original excluded domains."""
+        from fractions import Fraction as Q
+        from mm110_interval_checks import parse
+        from mm110_composition_checks import verify,matmul,map_image,matrix
+        html=(ROOT/"pilot/mm110_m8.html").read_text(encoding="utf8")
+        self.assertIn("f(x)=(5x+7)/(x−2), Df=R sin 2; g(y)=(2y+7)/(y−5), Dg=R sin 5.",html)
+        fs,gs="5,7,1,-2","2,7,1,-5"
+        df,dg="(-inf,2)union(2,inf)","(-inf,5)union(5,inf)"
+        f,g=matrix(fs),matrix(gs)
+        identity=(Q(17),Q(0),Q(0),Q(17))
+        self.assertEqual(identity,matmul(f,g))
+        self.assertEqual(identity,matmul(g,f))
+        self.assertEqual(parse(dg),map_image(f,parse(df)))
+        self.assertEqual(parse(df),map_image(g,parse(dg)))
+        def at(m,x):
+            a,b,c,d=m;return (a*x+b)/(c*x+d)
+        self.assertEqual(Q(3),at(g,at(f,Q(3))))
+        self.assertEqual(Q(4),at(f,at(g,Q(4))))
+        with self.assertRaises(ZeroDivisionError):at(f,Q(2))
+        with self.assertRaises(ZeroDivisionError):at(g,Q(5))
+        stim="|".join((fs,gs,df,dg));proof="17,0,0,17|17,0,0,17"
+        self.assertEqual("VERIFIED",verify("verify_inverse",stim,proof,"si").status)
+        for wrong in ("17,0,0,17|17,1,0,17","0,17,17,0|17,0,0,17"):
+            self.assertEqual("REJECTED",verify("verify_inverse",stim,wrong,"si").status)
+        cropped="|".join((fs,gs,df,"(-inf,5)union(5,10]"))
+        self.assertEqual("REJECTED",verify("verify_inverse",cropped,proof,"si").status)
+        self.assertEqual("VERIFIED",verify("verify_inverse",cropped,proof,"dominio").status)
+        invalid="|".join((fs,gs,df,"R"))
+        self.assertEqual("REJECTED",verify("verify_inverse",invalid,proof,"si").status)
+        def key(s):
+            m=tuple(map(Q,s.split(",")));k=next(v for v in m if v)
+            return tuple(v/k for v in m)
+        active={i["id"]:tuple(map(key,i["stimulus"].split("|")[:2]))
+                for i in M8["F58"] if i["stage"] in ("C1","C2","T","E")
+                and not i.get("retired_from_new_attempts") and i["operation"]=="verify_inverse"}
+        self.assertEqual({"m8-f58-"+suffix for suffix in (
+            "c1-1","c1-2","c2-1","c2-7","c2-8","c2-9","t-4","e-1","e-2")},set(active))
+        self.assertFalse({key(fs),key(gs)}&{k for pair in active.values() for k in pair})
+        print("MM110_F58_MOBIUS_EXPOSURE",json.dumps({"compared":len(active),"collisions":0,
+            "authority":"BOUNDED_SCREEN_ONLY"}),flush=True)
+
     def test_p07_m8_m9_cross_family_model_and_argument_independence(self):
         """Bounded cross-operation review: original models, not answer equivalence.
         Model-only collisions are conservative candidates; distinct domains
