@@ -403,3 +403,25 @@ class FocusedSuccessorPairTests(unittest.TestCase):
             if k=="inventory":bad[k].pop("mutant__mutmut_1")
             else:bad[k]=0
             with self.subTest(k=k),self.assertRaises(ValueError):compare_focused_receipt_pair(first,bad)
+
+
+class FocusedSuccessorLineageTests(unittest.TestCase):
+    def test_reviewed_one_and_two_commit_successors_only(self):
+        from copy import deepcopy
+        from s19_recovery import FOCUSED_RECEIPT_PINS,verify_focused_test_successor
+        for pin in FOCUSED_RECEIPT_PINS[1:]:
+            commits=pin.get("reviewed_commits",(pin["head"],))
+            good={"merge_base_commit":{"sha":pin["base"]},"ahead_by":len(commits),"behind_by":0,
+                  "total_commits":len(commits),
+                  "commits":[{"sha":sha,"parents":[{"sha":parent}]} for sha,parent in zip(commits,(pin["base"],)+commits[:-1])],
+                  "files":[{"filename":"backend/tests/test_solve.py","status":"modified"}]}
+            verify_focused_test_successor(pin,good)
+            for key,value in (("ahead_by",len(commits)+1),("behind_by",1),("total_commits",0),
+                              ("files",[{"filename":"backend/tests/test_solve.py","status":"modified"},{"filename":"backend/app/services/solve_service.py","status":"modified"}])):
+                with self.subTest(pr=pin["pr"],key=key),self.assertRaises(ValueError):
+                    verify_focused_test_successor(pin,good|{key:value})
+            for field in ("sha","parents"):
+                bad=deepcopy(good);bad["commits"][0][field]="a"*40 if field=="sha" else [{"sha":"a"*40}]
+                with self.subTest(pr=pin["pr"],field=field),self.assertRaises(ValueError):
+                    verify_focused_test_successor(pin,bad)
+        self.assertEqual(len(FOCUSED_RECEIPT_PINS[-1]["reviewed_commits"]),2)

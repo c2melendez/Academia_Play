@@ -723,6 +723,7 @@ FOCUSED_RECEIPT_PINS=(
         "artifact":15903342744,"digest":"sha256:ba17a8b8f299a69f745b228ad79d60962853eb69c85575ca2a8c73de9a237d7c"},
     {"pr":78,"run":47471455974,"head":"bb3e06f0b88d78e0022b770da873756c0cf73c7f",
         "base":"444369a0d14bf2ceff668a283f147fa3b1d021f5","checkout":"1108b932b1ddf3f4044d1ed55e3045c3c6ebaf23",
+        "reviewed_commits":("381354008c49d3de7a6256bacc8fad5dafe35707","bb3e06f0b88d78e0022b770da873756c0cf73c7f"),
         "job":145521180441,"scope_job":145520775367,"test_blob":"d46d38ec1a5ccffeb74031616265883bec13d95a",
         "artifact":15915767995,"digest":"sha256:797093910e879b5c991890ed1cb75de9fb4492bdeb707c1cbc00355044f2c925"},
 )
@@ -774,6 +775,21 @@ def observe_pending_focused_successor(get=get_json):
         return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
 
+
+def verify_focused_test_successor(pin,cmp):
+    """Exact, linear reviewed commits and only the native witness file."""
+    need(pin in FOCUSED_RECEIPT_PINS[1:],"unreviewed focused successor")
+    commits=pin.get("reviewed_commits",(pin["head"],))
+    need(cmp["merge_base_commit"]["sha"]==pin["base"] and cmp["behind_by"]==0
+         and cmp["ahead_by"]==len(commits) and cmp["total_commits"]==len(commits)
+         and len(cmp["commits"])==len(commits)
+         and [r["sha"] for r in cmp["commits"]]==list(commits)
+         and all([p["sha"] for p in row["parents"]]==[parent]
+                 for row,parent in zip(cmp["commits"],(pin["base"],)+commits[:-1]))
+         and len(cmp["files"])==1 and cmp["files"][0]["filename"]=="backend/tests/test_solve.py"
+         and cmp["files"][0]["status"]=="modified","not exact test-only successor")
+
+
 def focused_full_comparison(historical,successor,get=get_json,fetch=get_bytes,*,receipt_pin=None,include_receipt=False):
     pin=FOCUSED_RECEIPT_PINS[0] if receipt_pin is None else receipt_pin
     result={"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","status":"UNKNOWN",
@@ -793,8 +809,7 @@ def focused_full_comparison(historical,successor,get=get_json,fetch=get_bytes,*,
         if receipt_pin is not None:
             need(pin in FOCUSED_RECEIPT_PINS[1:],"unreviewed focused successor")
             cmp=g("compare/"+pin["base"]+"..."+pin["head"])
-            need(cmp["merge_base_commit"]["sha"]==pin["base"] and cmp["behind_by"]==0 and cmp["ahead_by"]==1
-                 and [x["filename"] for x in cmp["files"]]==["backend/tests/test_solve.py"],"not exact test-only successor")
+            verify_focused_test_successor(pin,cmp)
         jobs=g("actions/runs/"+str(pin["run"])+"/attempts/1/jobs?per_page=100")
         by={j["name"]:j for j in jobs["jobs"]}
         need(jobs["total_count"]==len(jobs["jobs"])==len(by),"incomplete export jobs")

@@ -690,7 +690,7 @@ class AdmV19CompatibilityTests(unittest.TestCase):
             self.assertEqual(MASTER in r["scope_compatible_dependencies"],independent)
             self.assertNotIn(MASTER,r["unchanged_dependencies"])
             self.assertEqual(r["status"],"REVIEW_REQUIRED")
-            self.assertEqual(m.scoped_master_predecessor(member,canonical,m.ADM_V19_MASTER),member in ("PLAY","SIM"))
+            self.assertEqual(m.scoped_master_predecessor(member,canonical,m.ADM_V19_MASTER),member in ("PLAY","SIM","UNI"))
             self.assertEqual(m.scoped_master_predecessor(member,canonical,m.SCI_SUCCESSOR_MASTER),member=="UNI")
         canonical[MASTER]=A
         for member in CONTRACT_PATHS:
@@ -1077,3 +1077,45 @@ class FullFocusedSelectionTests(unittest.TestCase):
         for field,value in (("tracked_regression_outcomes",{}),("final_inventory_counts",{"killed":7769})):
             bad=deepcopy(data);bad["focused_successor_chain"][field]=value
             self.assertNotIn("3 regresiones residuales",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
+
+
+class ExactNormativeReconciliationTests(unittest.TestCase):
+    def test_uni_actual_adm_v19_relative_master_preserves_native_authority(self):
+        import implementation_audit as m
+        from copy import deepcopy
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.SCI_V13_MASTER,PAIR:m.ADM_V19_PAIR,PACE:m.PACE_SUCCESSOR_BLOB})
+        entry=m.ADM_UNI_SUCCESSOR_REVIEWS["UNI"]["entry"]
+        tree={PROMPT:entry,MASTER:m.ADM_V19_MASTER,PACE:m.PACE_SUCCESSOR_BLOB,
+              m.DIRECTIVE:canonical[m.DIRECTIVE],**m.UNI_AUTHORITY,"continuity.json":A}
+        def read(get,repo,sha,path):
+            return ("Enmienda STEM-08 v1.2 "+MASTER+" "+PACE,tree[path])
+        def get(repo,path):return {"merge_base_commit":{"sha":"c"*40}}
+        with patch.object(m,"read_text",side_effect=read):
+            policy=m.policy_check(get,"UNI",REPOS["AP"],A,B,canonical)
+            self.assertTrue(policy["content_compatible"])
+            self.assertFalse(policy["links"][MASTER]["same_content_as_main"])
+            self.assertFalse(policy["links"][MASTER]["revision_ancestor_of_main"])
+            self.assertEqual(policy["links"][MASTER]["status"],"SCOPED_COMPATIBLE_PREDECESSOR")
+            r=m.contract_review(get,"UNI",A,B,tree,canonical,policy,{})
+            self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED")
+            self.assertFalse(r["license"]["redistribution_authorized"])
+            for path in m.UNI_AUTHORITY:
+                self.assertEqual(m.contract_review(get,"UNI",A,B,tree|{path:B},canonical,policy,{})["status"],"REVIEW_REQUIRED")
+            bad=deepcopy(policy);bad["links"][MASTER]["blob"]=B
+            self.assertEqual(m.contract_review(get,"UNI",A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+        for member in ("LITE","PLUS","AP"):
+            self.assertFalse(m.scoped_master_predecessor(member,canonical,m.ADM_V19_MASTER))
+        self.assertFalse(m.scoped_master_predecessor("UNI",canonical|{MASTER:B},m.ADM_V19_MASTER))
+
+    def test_sci_mandate_identity_is_not_interoperability(self):
+        import implementation_audit as m
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.SCI_V13_MASTER,PACE:m.PACE_SUCCESSOR_BLOB})
+        for member in ("LITE","PLUS"):
+            with patch.object(m,"read_text",return_value=("exact",m.SCI_MANDATE_BLOB)):
+                tree={m.SCI_MANDATE_PATH:m.SCI_MANDATE_BLOB}
+                r=m.contract_review(None,member,A,B,tree,canonical,{"content_compatible":False},{})
+                self.assertEqual(r["sci_mandate_identity"]["status"],"EXACT_REVIEWED_MANDATE_CONTENT")
+                self.assertEqual(r["status"],"REVIEW_REQUIRED")
+                self.assertEqual(m.sci_mandate_identity(None,member,A,B,{})["status"],"REVIEW_REQUIRED")
+            with patch.object(m,"read_text",return_value=("drift",B)):
+                self.assertEqual(m.sci_mandate_identity(None,member,A,B,tree)["status"],"REVIEW_REQUIRED")

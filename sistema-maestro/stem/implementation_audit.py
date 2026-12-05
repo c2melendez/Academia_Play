@@ -317,7 +317,8 @@ def adm_v19_unaffected_master(member,canonical,linked_blob):
 def scoped_master_predecessor(member,canonical,linked_blob):
     return (adm_v19_unaffected_master(member,canonical,linked_blob) or
             (sci_v13_independent_scope(member,canonical) and
-             linked_blob==(SCI_SUCCESSOR_MASTER if member=="UNI" else ADM_V19_MASTER)))
+             (linked_blob==ADM_V19_MASTER or
+              (member=="UNI" and linked_blob==SCI_SUCCESSOR_MASTER))))
 
 # PR #113, integrated and push-tested: a scoped diagnostic successor.
 # Historical evidence retains its original tool revision; this receipt only
@@ -431,10 +432,32 @@ def license_scope(tree,meta):
             "redistribution_authorized":False,
             "status":"UNDECLARED_RESTRICTED" if declared is None and not root else "REVIEW_DECLARATION"}
 
+
+# Native SCI v1.3 mandate is a distinct dependency: identical bytes do not
+# cure stale MASTER/PACE references, nor prove local scientific acceptance.
+SCI_MANDATE_PATH="qa/certification/PROMPT_SCI.md"
+SCI_MANDATE_CANONICAL=ROOT+"PROMPT_SCI.md"
+SCI_MANDATE_BLOB="e638abace62a0cb3849995e0345453ca2a6f4c39"
+
+def sci_mandate_identity(get,member,sha,main_sha,tree):
+    result={"status":"REVIEW_REQUIRED","authority":"STEM_01_MANDATE_IDENTITY_ONLY_NO_PRODUCT_PASS_NO_REUSE"}
+    try:
+        need(member in ("LITE","PLUS"),"not SCI")
+        _,local=read_text(get,REPOS[member],sha,SCI_MANDATE_PATH)
+        _,master=read_text(get,REPOS["AP"],main_sha,SCI_MANDATE_CANONICAL)
+        need(local==tree.get(SCI_MANDATE_PATH)==master==SCI_MANDATE_BLOB,"SCI mandate differs or not reviewed")
+        return result|{"status":"EXACT_REVIEWED_MANDATE_CONTENT","local_blob":local,
+                       "canonical_blob":master,"local_revision":sha,"canonical_revision":main_sha}
+    except Exception as exc:
+        return result|{"reason":provider_error_reason(exc)}
+
+
 def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     result={"status":"REVIEW_REQUIRED","role":ROLES[member],"license":license_scope(tree,meta),
             "reviewed_entry_blob":REVIEWED_ENTRIES[member],"canonical_revision":main_sha,
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
+    if member in ("LITE","PLUS") and canonical.get(MASTER)==SCI_V13_MASTER:
+        result["sci_mandate_identity"]=sci_mandate_identity(get,member,sha,main_sha,tree)
     try:
         scoped=CONTRACT_PATHS[member]
         sci_v13_scoped=sci_v13_independent_scope(member,canonical)
