@@ -29,7 +29,7 @@ class M9Routes(unittest.TestCase):
             ("F62","m9-f62-t-3","m9-f62-t-4","3"),
             ("F63","m9-f63-t-5","m9-f63-t-3","4,9,-1,6,7"),
             ("F64","m9-f64-t-3","m9-f64-t-4","(-inf,26) union (30,inf)"),
-            ("F65","m9-f65-t-3","m9-f65-t-1","1"),
+            ("F65","m9-f65-t-3","m9-f65-t-5","1"),
             ("F66","m9-f66-t-5","m9-f66-t-3","7,14"),
             ("F67","m9-f67-t-3","m9-f67-t-1","2544"),
         ]
@@ -52,7 +52,7 @@ class M9Routes(unittest.TestCase):
                     self.assertEqual("A",s.progress("other")["stage"])
     def test_p152_diverse_recovery_after_three_prior_transfers(self):
         cases=[
-            ("F65","m9-f65-t-4",["m9-f65-t-3","m9-f65-t-1","m9-f65-t-2"],["1","2","vacio"]),
+            ("F65","m9-f65-t-4",["m9-f65-t-3","m9-f65-t-5","m9-f65-t-2"],["1","2","vacio"]),
             ("F66","m9-f66-t-6",["m9-f66-t-5","m9-f66-t-3","m9-f66-t-4"],["7,14","8","20"]),
         ]
         with tempfile.TemporaryDirectory() as tmp:
@@ -228,6 +228,33 @@ class M9Routes(unittest.TestCase):
                 self.assertEqual("MASTERED",s.progress("u")["mastery"])
                 self.assertEqual("A",s.progress("other")["stage"])
                 print("MM110_LOG_DIVERSITY_TRANSFER "+family+" history and recovery verified",flush=True)
+
+    def test_f65_f67_numeric_transfer_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"numeric-diverse.sqlite"
+            for family,retired,new,prior,wrong in (
+                ("F65","1","5",("3",),("1",)),
+                ("F67","2","4",("3","1"),("2544","0"))):
+                prefix="m9-"+family.lower()+"-t-";s=Store(path,family)
+                old=prefix+retired
+                self.assertIn(old,s.index)
+                self.assertNotIn(old,{i["id"] for i in s.bank})
+                p,z=s.index[old]["expected"]
+                self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+                for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                for n,bad in zip(prior,wrong):
+                    a=s.start("u");self.assertEqual(prefix+n,a["id"])
+                    p,z,k=values(a)
+                    self.assertFalse(s.submit("u",a["attempt_id"],bad,k,p)["eligible_evidence"])
+                    self.assertEqual("T",s.progress("u")["stage"])
+                    s=Store(path,family)
+                a=s.start("u");self.assertEqual(prefix+new,a["id"])
+                self.assertFalse({"expected","stimulus","feedback","correct_reason","exp_log_spec"}&set(a))
+                p,z,k=values(a)
+                self.assertTrue(s.submit("u",a["attempt_id"],z.replace(".",","),k,p)["eligible_evidence"])
+                self.assertEqual("MASTERED",s.progress("u")["mastery"])
+                self.assertEqual("A",s.progress("other")["stage"])
+                print("MM110_NUMERIC_TRANSFER "+family+" history and recovery verified",flush=True)
 
 def complete(stores,u):
     for s in stores.values():

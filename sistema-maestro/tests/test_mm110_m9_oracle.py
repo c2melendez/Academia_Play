@@ -98,7 +98,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(168,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(170,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -298,3 +298,43 @@ class ExpLogOracle(unittest.TestCase):
             with self.subTest(step=step,z=z):
                 self.assertEqual(want,verify("log_expand",stim,step,z).status)
                 self.assertEqual(want,verify_isolated("exp_log","log_expand",stim,step,z).status)
+
+    def test_f65_signed_level_final_rounding(self):
+        from decimal import Decimal as D,localcontext
+        with localcontext() as ctx:
+            ctx.prec=60
+            x=(D(3)-D(7).ln()/(D(2)/3).ln())/2
+            self.assertTrue(D("3.8995")<x<D("3.9005"))
+            self.assertEqual(D("3.900"),x.quantize(D(".001")))
+            self.assertLess(abs(-6*((D(2)/3).ln()*(-2*x+3)).exp()+42),D("1e-55"))
+        stim="2/3|-6,-2,3,-42|3"
+        for p,z,want in (("7","3.900","VERIFIED"),("14/2","3,900","VERIFIED"),
+            ("-7","3.900","REJECTED"),("7","3.899","REJECTED"),("7","3.901","REJECTED"),
+            ("7","3.90","REJECTED"),("7","vacio","REJECTED"),("7","-3.900","REJECTED")):
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify("exp_level_rounded",stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","exp_level_rounded",stim,p,z).status)
+
+    def test_f67_exact_admissibility_before_rounding(self):
+        from decimal import Decimal as D,localcontext
+        with localcontext() as ctx:
+            ctx.prec=60
+            x=5*(D(47)/150).ln()/(D(1)/2).ln()
+            self.assertTrue(D("8.37")<x<D("8.375"))
+            self.assertEqual(D("8.37"),x.quantize(D(".01")))
+            self.assertLess(abs(150*((D(1)/2).ln()*x/5).exp()-47),D("1e-55"))
+        stim="150,1/2,5|(837/100,9]|47|h,g|2"
+        p="150,1/2,5|(837/100,9]|h|g"
+        for step,z,want in ((p,"8.37","VERIFIED"),(p,"8,37","VERIFIED"),
+            (p,"fuera","REJECTED"),(p,"8.38","REJECTED"),(p,"8.371","REJECTED"),
+            (p.replace("|h|g","|min|g"),"8.37","REJECTED"),
+            (p.replace("(837/100,9]","[837/100,9]"),"8.37","REJECTED"),
+            (p.replace("150,1/2,5","150,1/2,4"),"8.37","REJECTED")):
+            with self.subTest(step=step,z=z):
+                self.assertEqual(want,verify("recover_rounded",stim,step,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","recover_rounded",stim,step,z).status)
+        # Same model, but a narrower window genuinely excludes the exact time.
+        other="150,1/2,5|(8372/1000,9]|47|h,g|2"
+        step="150,1/2,5|(8372/1000,9]|h|g"
+        self.assertEqual("VERIFIED",verify("recover_rounded",other,step,"fuera").status)
+        self.assertEqual("VERIFIED",verify_isolated("exp_log","recover_rounded",other,step,"fuera").status)

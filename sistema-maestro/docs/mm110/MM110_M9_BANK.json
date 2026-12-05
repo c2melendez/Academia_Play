@@ -2175,7 +2175,29 @@
         "1/8",
         "3"
       ],
-      "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original."
+      "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f65-t-5",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "exp_level_rounded",
+      "stimulus": "2/3|-6,-2,3,-42|3",
+      "expression": "Un modelo de señal firmado satisface −6·(2/3)^(−2x+3)=−42. Determina el valor real de x. Aísla la potencia antes de aplicar logaritmos y redondea únicamente el resultado final a tres decimales.",
+      "prompt": "Escribe primero c/A como racional. Luego resuelve el exponente y escribe x redondeado a 3 decimales, o vacio si no existe solución real.",
+      "choices": [
+        "Aunque ambos niveles sean negativos, su cociente es positivo; se aplica el logaritmo al cociente y se despeja el exponente antes de redondear.",
+        "La ecuación no tiene solución porque el nivel es negativo.",
+        "Se puede igualar el exponente con el cociente c/A."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7",
+        "3.900"
+      ],
+      "feedback": "Al dividir por −6 resulta (2/3)^(−2x+3)=7. Por tanto x=(3−ln(7)/ln(2/3))/2≈3.899602469, que se redondea a 3.900. No se toma logaritmo de los niveles negativos por separado."
     },
     {
       "id": "m9-f65-t-2",
@@ -3128,7 +3150,29 @@
         "16,2,4|[0,8]|h|g",
         "16*sqrt(2)"
       ],
-      "feedback": "El factor por periodo determina el exponente t/T, con dominio y unidades declarados."
+      "feedback": "El factor por periodo determina el exponente t/T, con dominio y unidades declarados.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f67-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "recover_rounded",
+      "stimulus": "150,1/2,5|(837/100,9]|47|h,g|2",
+      "expression": "Una muestra de 150 g pierde la mitad de su masa cada 5 h. El registro solo admite tiempos 8.37<t≤9 horas. ¿Cuándo quedan 47 g? Comprueba primero si el tiempo exacto pertenece a la ventana y después redondea a dos decimales; si no pertenece, escribe fuera.",
+      "prompt": "Escribe parámetros A,b,T|dominio|unidad de tiempo|unidad de masa. Luego escribe el tiempo redondeado a 2 decimales, o fuera si no pertenece al dominio.",
+      "choices": [
+        "La admisibilidad se comprueba con el tiempo no redondeado; solo al final se redondea el resultado para comunicarlo.",
+        "Si la aproximación coincide con el extremo abierto, el tiempo exacto necesariamente queda fuera.",
+        "Una semivida significa restar una cantidad fija de masa por hora."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "150,1/2,5|(837/100,9]|h|g",
+        "8.37"
+      ],
+      "feedback": "M(t)=150(1/2)^(t/5). Al despejar t=5 ln(47/150)/ln(1/2)≈8.371149194 h. El tiempo exacto es mayor que 8.37 y menor que 9, por lo que está dentro de la ventana. Su presentación redondeada es 8.37 h; no se debe usar esa aproximación para decidir la admisibilidad."
     },
     {
       "id": "m9-f67-e-1",

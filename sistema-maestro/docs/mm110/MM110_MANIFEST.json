@@ -18305,6 +18305,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m9-f65-c2-num-2"
+        },
+        {
+          "variant_id": "m9-f65-t-5-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m9-f65-t-5"
         }
       ],
       "mode_item_ids": {
@@ -18324,7 +18331,8 @@
           "m9-f65-t-2",
           "m9-f65-t-4",
           "m9-f65-c2-num-1",
-          "m9-f65-c2-num-2"
+          "m9-f65-c2-num-2",
+          "m9-f65-t-5"
         ],
         "practice_tutor": [
           "m9-f65-a-1",
@@ -18825,6 +18833,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m9-f67-c2-num-2"
+        },
+        {
+          "variant_id": "m9-f67-t-4-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m9-f67-t-4"
         }
       ],
       "mode_item_ids": {
@@ -18849,7 +18864,8 @@
           "m9-f67-c2-9",
           "m9-f67-c2-10",
           "m9-f67-c2-num-1",
-          "m9-f67-c2-num-2"
+          "m9-f67-c2-num-2",
+          "m9-f67-t-4"
         ],
         "practice_tutor": [
           "m9-f67-a-1",
