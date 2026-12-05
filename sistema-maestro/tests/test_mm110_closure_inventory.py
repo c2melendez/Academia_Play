@@ -130,7 +130,7 @@ class ClosureInventoryTests(unittest.TestCase):
     def test_reviewer_navigation_packet_all_families(self):
         r=review_packet(*review_inputs())
         self.assertEqual(67,r["registered_families"])
-        self.assertEqual(1363,r["registered_variants"])
+        self.assertEqual(1364,r["registered_variants"])
         self.assertEqual(274,r["diagnostic_items"])
         self.assertEqual(137,r["diagnostic_components"])
         self.assertEqual(255,r["support_links"])
@@ -155,7 +155,7 @@ class ClosureInventoryTests(unittest.TestCase):
         r=native_active_review_packet()
         self.assertEqual("RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS",r["authority"])
         c=r["runtime_counts"]
-        self.assertEqual((67,1363,1278,85,232,261),
+        self.assertEqual((67,1364,1278,86,232,261),
                          tuple(c[k] for k in ("families","registered","active","retired","active_exam","autonomous_candidates")))
         self.assertEqual(0,c.get("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES",0))
         self.assertEqual(67,sum(m["families"] for m in r["module_runtime_counts"].values()))
@@ -170,6 +170,8 @@ class ClosureInventoryTests(unittest.TestCase):
             self.assertEqual(set(active["TRANSFER"]),set(f["transfer_channels"]))
             self.assertEqual(set(f["autonomous_candidate_ids"]),{i for i,c in f["transfer_channels"].items() if c.endswith("AUTONOMOUS_CANDIDATE")})
         by_family={f["family"]:f for f in r["families"]}
+        self.assertEqual({"line_points":2,"line_cuts":1},by_family["F33"]["autonomous_operation_tags"])
+        self.assertNotIn("SINGLE_OR_NO_OPERATION_TAG",by_family["F33"]["review_signals"])
         for family in ("F58","F65"):
             self.assertEqual(4,len(by_family[family]["autonomous_candidate_ids"]))
             self.assertGreaterEqual(len(by_family[family]["autonomous_operation_tags"]),2)

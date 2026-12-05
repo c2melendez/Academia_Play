@@ -112,7 +112,7 @@ class M5Route(unittest.TestCase):
             ("F29","m5-f29-t-3","m5-f29-t-1","si"),
             ("F30","m5-f30-t-3","m5-f30-t-1","18"),
             ("F31","m5-f31-t-3","m5-f31-t-1","-5/2,7/2"),
-            ("F33","m5-f33-t-4","m5-f33-t-3","3,8,37"),
+            ("F33","m5-f33-t-4","m5-f33-t-5","3,8,37"),
             ("F35","m5-f35-t-3","m5-f35-t-1","-1/2"),
         ]
         with tempfile.TemporaryDirectory() as tmp:
@@ -130,3 +130,28 @@ class M5Route(unittest.TestCase):
                     self.assertTrue(answer(s,'u',a)['eligible_evidence'])
                     self.assertEqual('MASTERED',s.progress('u')['mastery'])
                     self.assertEqual('A',s.progress('other')['stage'])
+
+    def test_f33_diverse_transfer_preserves_history_and_recovers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"diverse.sqlite";s=Store(path,"F33")
+            old="m5-f33-t-2";new="m5-f33-t-5"
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertEqual({"line_points","line_cuts"},{i["operation"] for i in s.bank if i["stage"]=="T"})
+            p,z=s.index[old]["expected"]
+            self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            a=s.start("u");self.assertEqual("m5-f33-t-4",a["id"])
+            p,z,k=values(a)
+            self.assertFalse(s.submit("u",a["attempt_id"],"3,8,37",k,p)["eligible_evidence"])
+            s=Store(path,"F33");a=s.start("u")
+            self.assertEqual(new,a["id"]);self.assertEqual("line_cuts",a["operation"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            p,z,k=values(a)
+            self.assertFalse(s.submit("u",a["attempt_id"],"0;-11/2",k,p)["eligible_evidence"])
+            self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path,"F33");a=s.start("u");self.assertEqual("m5-f33-t-3",a["id"])
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F33_DIVERSE_TRANSFER 3 active, 2 operations, historical ID preserved, recovery verified",flush=True)

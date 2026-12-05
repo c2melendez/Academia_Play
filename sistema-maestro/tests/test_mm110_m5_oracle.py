@@ -549,6 +549,8 @@ FIXTURES["m5-f29-t-3"]=["9","no"]
 FIXTURES["m5-f30-t-3"]=["11,-7,170","sqrt(170)"]
 FIXTURES["m5-f31-t-3"]=["9,-9","11,-10"]
 FIXTURES["m5-f33-t-4"]=["8,-3","3,8,38"]
+# Independent axis substitution: 2*0 != -11, y=-11/2.
+FIXTURES["m5-f33-t-5"]=["0,4,-22","ninguno;-11/2"]
 FIXTURES["m5-f35-t-3"]=["-9/2,89/2|2,9|min|L","fuera"]
 def values(a):
     p,q=FIXTURES[a["id"]];i=ALL_INDEX[a["id"]]
@@ -618,6 +620,20 @@ class CartesianOracle(unittest.TestCase):
         for p,z,want in [("-7,13","-13/7","VERIFIED"),("-7,13","-26/14","VERIFIED"),("-7,13","13/7","REJECTED"),("-7,13","-7/13","REJECTED"),("7,13","-13/7","REJECTED"),("7,-13","-13/7","REJECTED")]:
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify_isolated("cartesian","slope","10,5|3,18",p,z).status)
+
+    def test_f33_horizontal_intercepts_transfer(self):
+        for p,z,wanted in (
+            ("0,4,-22","ninguno;-11/2","VERIFIED"),
+            ("0,-2,11","ninguno;-22/4","VERIFIED"),
+            ("0,2,-22","ninguno;-11/2","REJECTED"),
+            ("0,0,0","ninguno;-11/2","REJECTED"),
+            ("0,2,-11","0;-11/2","REJECTED"),
+            ("0,2,-11","todo;-11/2","REJECTED"),
+            ("0,2,-11","-11/2;ninguno","REJECTED"),
+            ("0,2,-11","ninguno;-11","REJECTED"),
+        ):
+            with self.subTest(p=p,z=z):
+                self.assertEqual(wanted,verify_isolated("cartesian","line_cuts","0,2,-11",p,z).status)
 
     def test_m5_contextual_transfer_exact_and_negative_cases(self):
         cases=[

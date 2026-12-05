@@ -1775,6 +1775,27 @@
       "feedback": "Los postes son (−6,7) y (2,4), con desplazamiento (8,−3). Una normal es (3,8). Al sustituir cualquiera de los puntos se obtiene 38; 3x+8y=38 y cualquier múltiplo no nulo representan la misma recta."
     },
     {
+      "id": "m5-f33-t-5",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "line_cuts",
+      "stimulus": "0,2,-11",
+      "expression": "En un plano cartesiano de un taller, una guía horizontal sigue la ecuación 2y=−11. Las coordenadas se miden en metros.",
+      "prompt": "Escribe una tripleta equivalente A,B,C para Ax+By=C; después los cortes x;y (racional, todo o ninguno). No prolongues ni cambies la ecuación dada.",
+      "choices": [
+        "Al anular y para el eje x se obtiene una igualdad imposible; al anular x para el eje y queda una coordenada fija.",
+        "Toda recta tiene un corte único con cada eje.",
+        "El coeficiente de x igual a cero obliga a que el corte x sea cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,4,-22",
+        "ninguno;-11/2"
+      ],
+      "feedback": "Al poner y=0 resulta 0=−11: no hay corte con el eje x. Al poner x=0 queda y=−11/2. La tripleta (0,4,−22) es equivalente a (0,2,−11), porque se multiplican todos los coeficientes por 2."
+    },
+    {
       "id": "m5-f33-t-1",
       "stage": "T",
       "family": "transfer",
@@ -1836,7 +1857,8 @@
         "9,0",
         "0,1,4"
       ],
-      "feedback": "Ambos puntos deben satisfacer la misma ecuación no degenerada."
+      "feedback": "Ambos puntos deben satisfacer la misma ecuación no degenerada.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m5-f33-e-1",
