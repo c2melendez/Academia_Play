@@ -547,7 +547,29 @@
         "7,-2",
         "+-|6"
       ],
-      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros."
+      "feedback": "El término dominante determina los signos lejanos; n−1 es una cota, no el número exacto de giros.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f45-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "constant",
+      "stimulus": "(x+5/2)^2-x^2-5*x-19/2",
+      "expression": "Dos modelos de calibración se restan: P(x)=(x+5/2)²−x²−5x−19/2. Un técnico afirma que la discrepancia es cuadrática. Determina si depende de x y clasifica el polinomio efectivo.",
+      "prompt": "Escribe grado (0 o indefinido); luego valor constante exacto como entero o fracción.",
+      "choices": [
+        "Al cancelar todos los términos con x queda una constante no nula, cuyo grado es cero.",
+        "El grado es dos porque aparece un cuadrado antes de simplificar.",
+        "Al cancelar las potencias de x el resultado debe ser el polinomio cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "-13/4"
+      ],
+      "feedback": "(x+5/2)²=x²+5x+25/4. Al restar x²+5x+19/2 queda −13/4, independiente de x. Es una constante no nula de grado cero; no es el polinomio cero."
     },
     {
       "id": "m7-f45-t-2",

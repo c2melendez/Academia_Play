@@ -109,7 +109,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(134,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(135,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -206,3 +206,18 @@ class PolyGraphOracle(unittest.TestCase):
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify("residue",model+"|3/2",p,z).status)
                 self.assertEqual(want,verify_isolated("polygraph","residue",model+"|3/2",p,z).status)
+
+    def test_f45_constant_after_cancellation_transfer(self):
+        from fractions import Fraction as Q
+        from mm110_polygraph_checks import poly
+        model="(x+5/2)^2-x^2-5*x-19/2"
+        for x in (Q(-9,2),Q(0),Q(7,3)):
+            self.assertEqual((x+Q(5,2))**2-x*x-5*x-Q(19,2),Q(-13,4))
+        self.assertEqual(poly(model),{0:Q(-13,4)})
+        for p,z,want in (("0","-13/4","VERIFIED"),("0","-26/8","VERIFIED"),
+                         ("2","-13/4","REJECTED"),("indefinido","-13/4","REJECTED"),
+                         ("0","0","REJECTED"),("0","13/4","REJECTED"),
+                         ("1","-13/4","REJECTED"),("0","25/4","REJECTED")):
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify("constant",model,p,z).status)
+                self.assertEqual(want,verify_isolated("polygraph","constant",model,p,z).status)

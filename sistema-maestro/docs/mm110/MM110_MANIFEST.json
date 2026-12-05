@@ -14044,6 +14044,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m7-f45-e-4"
+        },
+        {
+          "variant_id": "m7-f45-t-4-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f45-t-4"
         }
       ],
       "mode_item_ids": {
@@ -14058,7 +14065,8 @@
           "m7-f45-c2-4",
           "m7-f45-t-3",
           "m7-f45-t-1",
-          "m7-f45-t-2"
+          "m7-f45-t-2",
+          "m7-f45-t-4"
         ],
         "practice_tutor": [
           "m7-f45-a-1",
