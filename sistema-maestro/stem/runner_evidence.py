@@ -67,6 +67,13 @@ PLAY_M0_V3_FILES=PLAY_PILOT_FILES|{
     "scripts/verify_m0_report.py":"aec94d9c04b63f054a85906ffd34fef7c8ce731c",
     "scripts/audit_stem_m0_overlap.py":"439656d4dcd3b9838f1f1c5102e8922b702abffe",
 }
+# Reviewed v3 successor: only preflight, job dependencies and Cell browser
+# additions in the workflow; all 696 predecessor lines preserved in order.
+# Keep the exact individual-pilot test and all v3 runner/verifier pins.
+PLAY_M0_V3_PREFLIGHT_FILES=PLAY_M0_V3_FILES|{
+    ".github/workflows/ci.yml":"089fff82c8324729825c82bcc5f2376e5cb3219e",
+    "src/test/stem-rational-pilot.test.ts":"52ec94133d3eb0b6955a6548199a3d35d8c4b679",
+}
 CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
                "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
                "Guardar evidencia M0","Aplicar puerta de cierre M0")
@@ -133,7 +140,7 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     individual=tree is not None and tree.get("src/test/stem-rational-pilot.test.ts")==ADM_ID_TEST_BLOBS["PLAY"]
     reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_v3=PLAY_M0_V3_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
-    reviewed_successor=tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3))
+    reviewed_successor=tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3,PLAY_M0_V3_PREFLIGHT_FILES))
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
         need(page["total_count"]==len(page["workflow_runs"]),"incomplete native runs")

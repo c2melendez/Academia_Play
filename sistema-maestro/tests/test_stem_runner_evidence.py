@@ -82,6 +82,25 @@ class RunnerEvidenceTests(unittest.TestCase):
             self.assertTrue(read.call_args.kwargs["reviewed_successor"])
 
 
+    def test_exact_v3_preflight_successor_and_material_drift(self):
+        from runner_evidence import PLAY_M0_V3_PREFLIGHT_FILES
+        from unittest.mock import patch
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-04T11:00:00Z"}
+        def get(*args):
+            return {"total_count":1,"workflow_runs":[run]}
+        tree=dict(PLAY_M0_V3_PREFLIGHT_FILES)
+        with patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+            observe_play(SHA,get,tree=tree)
+            self.assertTrue(read.call_args.kwargs["reviewed_successor"])
+            self.assertTrue(read.call_args.kwargs["individual"])
+        for path in tree:
+            with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+                observe_play(SHA,get,tree=tree|{path:"b"*40})
+                self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+                self.assertFalse(read.call_args.kwargs["individual"])
+
+
 class PlayPilotReceiptTests(unittest.TestCase):
     def test_reviewed_file_result_and_scope(self):
         from runner_evidence import inspect_play_pilot_log

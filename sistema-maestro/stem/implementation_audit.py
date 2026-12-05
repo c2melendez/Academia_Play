@@ -961,6 +961,40 @@ def focused_export_action(s19):
     return ""
 
 
+def focused_full_residual_action(s19):
+    """Prefer the reviewed full export over the superseded partial listing."""
+    try:
+        f=s19["focused_comparison"]; x=s19["focused_full_comparison"]
+        pin=FOCUSED_EXPORT_SUCCESSOR
+        need(x["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+             and x["status"]=="FULL_TARGET_ID_COMPARISON" and x["acceptance"]=="REVIEW_REQUIRED"
+             and x["baseline_comparable"] is None and x["head"]==pin["head"] and x["run"]==pin["run"]
+             and x["checkout"]=="1e595f83d057b417982b775a08596b7df1bcfc2c"
+             and x["artifact"]==15839201525 and x["job"]==144984638096
+             and x["digest"]=="sha256:e5100ce5f87db31051a34875eb07218a08b30a81bc66c157f6ebd24aecbb22a3"
+             and x["target_identity_verified"] is True and type(x["environment_hash_matches_historical"]) is bool
+             and x["full_inventory_count"]==f["historical_total"]==7769,"full export identity mismatch")
+        need(set(x["families"])==set(FOCUSED_FAMILIES),"full family mismatch")
+        killed=survived=other=0
+        statuses={"killed","survived","no tests","timeout","caught by type check","not checked","skipped","suspicious","check was interrupted by user","segfault"}
+        for family,expected in FOCUSED_FAMILIES.items():
+            h=f["families"][family]; r=x["families"][family]; rows=r["individual_outcomes"]
+            need(set(rows)==set(h["individual_outcomes"]) and len(rows)==expected==r["historical_survived"]
+                 and digest_ids(rows)==h["historical_survivor_ids_sha256"]==r["historical_survivor_ids_sha256"]
+                 and r["target_inventory"]==h["target_inventory"] and set(rows.values())<=statuses
+                 and type(r["all_target_terminal"]) is bool,"full target mismatch")
+            counts=dict(Counter(rows.values()))
+            k=counts.get("killed",0); s=counts.get("survived",0); o=expected-k-s
+            need(counts==r["outcomes"] and (k,s,o)==(r["same_id_killed"],r["still_survived"],r["other_or_unobserved"]),"full counts mismatch")
+            killed+=k; survived+=s; other+=o
+        environment="entorno coincide" if x["environment_hash_matches_historical"] else "entorno diferente"
+        return (f"SCI-DEP-06: FULL_TARGET_ID_COMPARISON run {pin['run']}: {killed} killed confirmados, "
+                f"{survived} supervivientes residuales, {other} otros resultados; {environment}; "
+                "revisar oráculos residuales y resultados no concluyentes por ID, sin atribución causal, PASS, REUSE ni despacho; ")
+    except (ValueError,KeyError,TypeError,AttributeError):
+        return ""
+
+
 def focused_residual_action(s19):
     """Read historical observed survivors, never count omitted IDs as killed."""
     try:
@@ -983,6 +1017,8 @@ def focused_residual_action(s19):
                  and row["other_or_unobserved"]==expected-row["same_id_killed"]-row["still_survived"],
                  "focused counts mismatch")
             survivors+=row["still_survived"];missing+=counts.get("missing",0)
+        full=focused_full_residual_action(s19)
+        if full:return full
         message=(f"SCI-DEP-06: {survivors} supervivientes observados en recibo histórico focalizado; "
                  f"{missing} IDs ausentes NO acreditan killed; revisar diferencias de entorno y oráculos residuales")
         action=focused_export_action(s19)
