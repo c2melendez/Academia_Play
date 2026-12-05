@@ -1283,7 +1283,29 @@
         "[5,5]",
         "fuera"
       ],
-      "feedback": "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio."
+      "feedback": "Cero es una entrada con salida cero; la imagen requiere que la entrada pertenezca al dominio.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m6-f39-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "graph_read",
+      "stimulus": "[-8,-5)|0|0;[-2,1]|2|3;[2,2]|0|0#0",
+      "expression": "Una gráfica de registro consta de un tramo sobre el eje horizontal desde (−8,0) cerrado hasta (−5,0) abierto; un segmento desde (−2,−1) hasta (1,5), ambos cerrados; y un punto aislado (2,0). No hay otros puntos.",
+      "prompt": "Escribe el conjunto completo de ceros como unión de intervalos (usa [a,a] para un cero aislado). Después escribe f(0), la ordenada del corte con el eje vertical, o fuera si no existe.",
+      "choices": [
+        "Cada abscisa del tramo incluido sobre el eje horizontal es un cero, además del cruce del segmento inclinado y el punto aislado; el corte vertical se lee en x=0.",
+        "Solo son ceros los puntos aislados y los extremos visibles, aunque estén abiertos.",
+        "El corte vertical debe ser cero porque hay puntos sobre el eje horizontal."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "[-8,-5) union [-3/2,-3/2] union [2,2]",
+        "3"
+      ],
+      "feedback": "El tramo horizontal aporta todos los ceros en [−8,−5), sin incluir −5. El segmento inclinado sigue y=2x+3 y cruza el eje horizontal en x=−3/2. El punto (2,0) añade otro cero. El mismo segmento inclinado contiene (0,3), de modo que f(0)=3."
     },
     {
       "id": "m6-f39-t-2",

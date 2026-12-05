@@ -115,7 +115,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),148)
+        self.assertEqual(len(ALL_INDEX),149)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -274,3 +274,30 @@ class FunctionOracle(unittest.TestCase):
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify("shift_evaluate",model,p,z).status)
                 self.assertEqual(want,verify_isolated("function","shift_evaluate",model,p,z).status)
+
+    def test_f39_complete_zeros_and_vertical_intercept_transfer(self):
+        from fractions import Fraction as Q
+        from mm110_function_checks import rules,preimages,values
+        from mm110_interval_checks import parse
+        model="[-8,-5)|0|0;[-2,1]|2|3;[2,2]|0|0"
+        rr=rules(model)
+        zero=Q(-3,2)
+        self.assertEqual(2*zero+3,0)
+        self.assertEqual(2*Q(0)+3,3)
+        correct="[-8,-5) union [-3/2,-3/2] union [2,2]"
+        self.assertEqual(preimages(rr,Q(0)),parse(correct))
+        self.assertEqual(values(rr,Q(0)),{Q(3)})
+        self.assertFalse(values(rr,Q(-5)))
+        for p,z,want in [
+            (correct,"3","VERIFIED"),
+            ("[2,2] union [-6,-5) union [-8,-6] union [-6/4,-6/4]","6/2","VERIFIED"),
+            ("[-8,-5] union [-3/2,-3/2] union [2,2]","3","REJECTED"),
+            ("[-8,-8] union [-3/2,-3/2] union [2,2]","3","REJECTED"),
+            ("[-8,-5) union [2,2]","3","REJECTED"),
+            ("[-8,-5) union [-3/2,-3/2]","3","REJECTED"),
+            (correct,"0","REJECTED"),
+            (correct,"fuera","REJECTED"),
+        ]:
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify("graph_read",model+"#0",p,z).status)
+                self.assertEqual(want,verify_isolated("function","graph_read",model+"#0",p,z).status)

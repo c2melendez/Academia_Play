@@ -338,9 +338,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1368,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1369,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1278,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(90,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(91,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1278,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(206,rows["M1"]["registered"])
@@ -1673,7 +1673,7 @@ class ExactStimulusAudit(unittest.TestCase):
                 compared[f]+=1;active[k].append(i)
                 if i["stage"] in ("A","B"):exposed[k].add(i["id"])
         # New autonomous graphs must be novel as complete mathematical stimuli.
-        for ident in ["m6-f36-t-3","m6-f37-t-3","m6-f39-t-3","m6-f40-t-3","m6-f40-t-4","m6-f42-t-5"]:
+        for ident in ["m6-f36-t-3","m6-f37-t-3","m6-f39-t-3","m6-f39-t-4","m6-f40-t-3","m6-f40-t-4","m6-f42-t-5"]:
             k=item_key(by_id[ident]);self.assertNotIn(k,exposed)
             self.assertEqual({ident},{i["id"] for i in active[k]})
         pairs=[["m6-f37-c2-3","m6-f37-c2-5"],["m6-f40-e-2","m6-f40-e-4"]]
@@ -2031,9 +2031,9 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(306,r["registered_transfer"])
+        self.assertEqual(307,r["registered_transfer"])
         self.assertEqual(279,r["active_transfer"])
-        self.assertEqual(27,r["retired_transfer"])
+        self.assertEqual(28,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(41,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
         self.assertEqual(67,r["families_with_autonomous_candidates"])
@@ -2060,6 +2060,9 @@ class TransferInventoryAudit(unittest.TestCase):
         f37=next(f for f in r["families"] if f["objective_id"]=="mm110-f37")
         self.assertEqual({"preimage":1,"evaluate":1,"shift_evaluate":1},dict(f37["autonomous_operations"]))
         self.assertEqual({"m6-f37-t-2","m6-f37-t-3","m6-f37-t-4"},set(f37["autonomous_ids"]))
+        f39=next(f for f in r["families"] if f["objective_id"]=="mm110-f39")
+        self.assertEqual({"projection":2,"graph_read":1},dict(f39["autonomous_operations"]))
+        self.assertEqual({"m6-f39-t-2","m6-f39-t-3","m6-f39-t-4"},set(f39["autonomous_ids"]))
         self.assertFalse(r["exact_collision_candidates"])
         self.assertFalse(r["unresolved_ids"])
         self.assertIsNone(r["accepted_curricular_units"])

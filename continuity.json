@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "8c3bec8b16a4c901847f3520d02344ae1118f085",
-  "last_observed_at": "2026-12-05T06:28:13Z",
+  "repo_head_sha": "0b417137ba01bca3f1191c98aad3b329c7fb8d22",
+  "last_observed_at": "2026-12-05T06:46:43Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -173,7 +173,8 @@
     "P17.2 candidate F34 approved M5 r1 b50c8519: replace repeated intersection m5-f34-t-2 with original relation m5-f34-t-4, normals (7,-5),(-21,15), constants 13,-38, det 0 dot -222, parallel distinct rather than coincident. Keep historical grade and first two transfers; 3 active distinct operations, independent oracle fixtures with 6 negative cases, two failed attempts and successful third in contract and mobile checks, no guide/answer leak. Active counts unchanged, registered+1 retired+1, manifest/census synchronized. Existing source anchors reused, no fresh textbook review. Exact P17.1 and P17.2 CI pending.",
     "P17.3 candidate F29 approved M5 r1 b50c8519: replace redundant membership m5-f29-t-1 with original verbal axis-location transfer m5-f29-t-4 (0,-19/2), east/north positive; require exact rational ordered pair and axis classification. Retain historical grade, original contextual membership and reflection, 3 distinct operations. Six oracle rejection cases, two failed attempts then successful reflection in route test, mobile recovery via new locate item, no guided builder or answer leak. Active counts unchanged, registered+1 retired+1, manifest/census synchronized. Existing source anchors reused without fresh textbook review. Exact P17.1–P17.3 CI pending.",
     "P17.4 candidate F40 approved M6 r1 bb308752: retire redundant rate m6-f40-t-1, replace with m6-f40-t-4 exact absolute extrema of [-7,-3)|2|20;[1,4]|0|-3. Minimum -3 attained on [1,4]; supremum 14 not attained. Preserve rate and local extrema active, old grade retained; three operations; six oracle rejection fixtures, graph exposure comparison, route two-failure recovery and mobile no-guide path. Active counts unchanged; registered+1 retired+1. Source anchors reused without fresh textbook reading. Exact CI pending.",
-    "P17.5 candidate F37 approved M6 r1 bb308752: retire redundant preimage m6-f37-t-1 (empty-preimage context preserved historically, no longer active T), replace with m6-f37-t-4 exact rational shifted evaluation f(x)=7-5x+3x², a=-7/3,h=5/6; input -3/2, output 85/4. Retain plateau preimage and direct evaluation; 3 distinct operations, 6 rejection cases against direct/isolated oracle, independent Fraction fixtures, cross-family polynomial exposure key, route two-failure recovery and mobile no-guide path. Active counts unchanged; registered+1 retired+1. Source anchors reused without fresh textbook reading. Exact P17.4/P17.5 CI pending."
+    "P17.5 candidate F37 approved M6 r1 bb308752: retire redundant preimage m6-f37-t-1 (empty-preimage context preserved historically, no longer active T), replace with m6-f37-t-4 exact rational shifted evaluation f(x)=7-5x+3x², a=-7/3,h=5/6; input -3/2, output 85/4. Retain plateau preimage and direct evaluation; 3 distinct operations, 6 rejection cases against direct/isolated oracle, independent Fraction fixtures, cross-family polynomial exposure key, route two-failure recovery and mobile no-guide path. Active counts unchanged; registered+1 retired+1. Source anchors reused without fresh textbook reading. Exact P17.4/P17.5 CI pending.",
+    "P17.6 candidate F39 approved M6 r1 bb308752: replace m6-f39-t-1 (outside-domain reading preserved historically) with m6-f39-t-4 complete zeros [-8,-5) union [-3/2,-3/2] union [2,2], vertical intercept f(0)=3. Preserve both projection variants including isolated-point recovered height; operations count stays 2, improves cognitive coverage within graph_read. Six negative exact oracle fixtures, complete graph exposure check, two-failure route recovery and mobile no-guide graph. Active counts unchanged, registered+1 retired+1. Prior approved design reviewed, no fresh textbook reading. Exact CI pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -449,11 +450,12 @@
     "P17.1 38c9e182 observed PG 47487399696 SUCCESS; contracts 47487399742 and Chromium 47487399732 IN_PROGRESS. No all-suite promotion.",
     "P17.1 38c9e182 and P17.2 e53fba67 observed PostgreSQL 47487399696 and 47487857526 SUCCESS; both contracts/browser still IN_PROGRESS. No all-suite promotion.",
     "Exact P17.1 38c9e182: 955+247+5=1207 OK; jobs 145572114146/145572114070/145572113818; observations 145574079240 SUCCESS. Exact P17.2 e53fba67: 957+247+5=1209 OK; jobs 145573568084/145573568224/145573567843; observations 145576266483 SUCCESS. Exact P17.3 7f34ac45: 959+247+5=1211 OK; jobs 145574807218/145574807355/145574807210; observations 145577479734 SUCCESS. F29 and F34 route and mobile markers confirmed. No academic promotion.",
-    "P17.4 8c3bec8b observed PostgreSQL 47489513022 SUCCESS; contracts 47489513052 and Chromium 47489513002 IN_PROGRESS. No all-suite promotion."
+    "P17.4 8c3bec8b observed PostgreSQL 47489513022 SUCCESS; contracts 47489513052 and Chromium 47489513002 IN_PROGRESS. No all-suite promotion.",
+    "Exact P17.4 8c3bec8b: contracts 961/961 job 145578781765, browser 247/247 job 145578781970, PG 5/5 job 145578782335, observations 145581130155 SUCCESS. Exact P17.5 0b417137: contracts 963/963 job 145580055159, browser 247/247 job 145580055542, PG 5/5 job 145580055194, observations 145581828643 SUCCESS. Both F40 and F37 route and mobile markers observed. No academic promotion."
   ],
-  "next_action": "Reconcile P17.4 and P17.5 exact suites, repair failures, then continue approved material transfer diversity gaps without default active bank growth or deployment.",
+  "next_action": "Reconcile P17.6 exact suites, repair failures, continue material transfer gaps; avoid treating operation-tag counts as academic coverage.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "7f34ac45e6b96c97e72771136349eb15880f8b6a"
+  "qa_ci_verified_sha": "0b417137ba01bca3f1191c98aad3b329c7fb8d22"
 }
