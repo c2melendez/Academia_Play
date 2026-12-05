@@ -148,6 +148,11 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
         if not rows:return {"status":"NO_EXACT_HEAD_RUN","head":head}
         run=max(rows,key=lambda x:(x["created_at"],x["id"]))
         if run["status"]!="completed":return {"status":"CURRENT_RUN_PENDING","head":head,"run_id":run["id"]}
+        # A rerun is not attempt 1. Keep it separate, without weakening the
+        # native receipt identity or granting reuse from a successful retry.
+        if type(run.get("run_attempt")) is int and run["run_attempt"]>1:
+            return {"status":"UNKNOWN","head":head,"run_id":run["id"],"run_attempt":run["run_attempt"],
+                    "reason":"native run attempt > 1; review attempt-specific receipt without crediting attempt 1"}
         # Current receipt first. Its verified pilot need not depend on the
         # availability or comparability of the historical efficiency baseline.
         after,a=receipt(run["id"],head,True,get,fetch,reviewed_successor=reviewed_successor,individual=individual and reviewed_successor)

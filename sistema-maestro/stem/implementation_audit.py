@@ -16,7 +16,7 @@ from runner_evidence import observe_play
 from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history, observe_lite_current
 from adm_evidence import get_bytes, checked_projection, checked_native_role, ADM_TARGETS, SCOPE as ADM_SCOPE, read_archive, unique, HEX
 from pace import sac_from_pace, when
-from s19_recovery import FOCUSED_FAMILIES, FOCUSED_NEW, FOCUSED_OLD, FOCUSED_EXPORT_SUCCESSOR, digest_ids
+from s19_recovery import FOCUSED_FAMILIES, FOCUSED_NEW, FOCUSED_OLD, FOCUSED_EXPORT_SUCCESSOR, FOCUSED_RECEIPT_PINS, FOCUSED_PENDING_SUCCESSOR, digest_ids
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
        "AP":"c2melendez/Academia_Play","PLAY":"c2melendez/desafio-gramatical","SIM":"c2melendez/academia-paa-phuma"}
@@ -961,17 +961,15 @@ def focused_export_action(s19):
     return ""
 
 
-def focused_full_residual_action(s19):
+def focused_full_residual_action(s19,*,latest=None,pin=None):
     """Prefer the reviewed full export over the superseded partial listing."""
     try:
-        f=s19["focused_comparison"]; x=s19["focused_full_comparison"]
-        pin=FOCUSED_EXPORT_SUCCESSOR
+        f=s19["focused_comparison"]; x=s19["focused_full_comparison"] if latest is None else latest
+        pin=FOCUSED_RECEIPT_PINS[0] if pin is None else pin
         need(x["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
              and x["status"]=="FULL_TARGET_ID_COMPARISON" and x["acceptance"]=="REVIEW_REQUIRED"
              and x["baseline_comparable"] is None and x["head"]==pin["head"] and x["run"]==pin["run"]
-             and x["checkout"]=="1e595f83d057b417982b775a08596b7df1bcfc2c"
-             and x["artifact"]==15839201525 and x["job"]==144984638096
-             and x["digest"]=="sha256:e5100ce5f87db31051a34875eb07218a08b30a81bc66c157f6ebd24aecbb22a3"
+             and all(x[k]==pin[k] for k in ("checkout","artifact","job","digest"))
              and x["target_identity_verified"] is True and type(x["environment_hash_matches_historical"]) is bool
              and x["full_inventory_count"]==f["historical_total"]==7769,"full export identity mismatch")
         need(set(x["families"])==set(FOCUSED_FAMILIES),"full family mismatch")
@@ -991,6 +989,47 @@ def focused_full_residual_action(s19):
         return (f"SCI-DEP-06: FULL_TARGET_ID_COMPARISON run {pin['run']}: {killed} killed confirmados, "
                 f"{survived} supervivientes residuales, {other} otros resultados; {environment}; "
                 "revisar oráculos residuales y resultados no concluyentes por ID, sin atribución causal, PASS, REUSE ni despacho; ")
+    except (ValueError,KeyError,TypeError,AttributeError):
+        return ""
+
+
+
+def focused_chain_action(s19):
+    """Use verified successors, retain regression IDs outside the old cohort."""
+    try:
+        c=s19["focused_successor_chain"]
+        need(c["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+             and c["status"]=="FOCUSED_SUCCESSORS_VERIFIED" and c["acceptance"]=="REVIEW_REQUIRED"
+             and c["baseline_comparable"] is None and len(c["stages"])==2,"unverified successor chain")
+        regression_ids=set()
+        for row,pin in zip(c["stages"],FOCUSED_RECEIPT_PINS[1:]):
+            need(all(row[k]==pin[k] for k in ("head","run","checkout","artifact","digest","job"))
+                 and row["same_environment"] is True and row["inventory_count"]==7769,"successor chain pin mismatch")
+            transitions=row["transitions"]
+            need(all(type(t["count"]) is int and t["count"]>0 for t in transitions)
+                 and len({(t["before"],t["after"]) for t in transitions})==len(transitions)
+                 and sum(t["count"] for t in transitions)==7769,"successor transition mismatch")
+            counts={(t["before"],t["after"]):t["count"] for t in transitions}
+            regressions=row["regressions"]
+            need(row["survived_to_killed"]==counts.get(("survived","killed"),0)
+                 and all(re.fullmatch(r"\S+__mutmut_[0-9]+",k) and r["before"]=="killed" and r["after"]!="killed"
+                         for k,r in regressions.items())
+                 and Counter((r["before"],r["after"]) for r in regressions.values())
+                    =={k:v for k,v in counts.items() if k[0]=="killed" and k[1]!="killed"},
+                 "successor regression mismatch")
+            regression_ids.update(regressions)
+        message=focused_full_residual_action(s19,latest=c["latest"],pin=FOCUSED_RECEIPT_PINS[-1])
+        need(bool(message),"latest cohort invalid")
+        pending=c.get("pending_successor",{})
+        pin=FOCUSED_PENDING_SUCCESSOR
+        if (pending.get("status")=="EXACT_SUCCESSOR_OBSERVED"
+                and pending.get("authority")=="ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE"
+                and all(pending.get(k)==pin[k] for k in ("pr","run","head"))
+                and pending.get("action") in ("WAIT_EXISTING","REVIEW_RESULT","RECOVER_RESULT")):
+            next_action=f"{pending['action']} PR #78 run {pin['run']} sin despacho equivalente"
+        else:
+            next_action="reconciliar estado del sucesor #78 sin inferir vacante"
+        return message+f"{len(regression_ids)} IDs con regresión observada en la cadena; {next_action}; "
     except (ValueError,KeyError,TypeError,AttributeError):
         return ""
 
@@ -1017,8 +1056,11 @@ def focused_residual_action(s19):
                  and row["other_or_unobserved"]==expected-row["same_id_killed"]-row["still_survived"],
                  "focused counts mismatch")
             survivors+=row["still_survived"];missing+=counts.get("missing",0)
+        successor=focused_chain_action(s19)
+        if successor:return successor
         full=focused_full_residual_action(s19)
-        if full:return full
+        if full:
+            return full+("reconciliar recibos sucesores #75/#76 sin nuevo despacho; " if "focused_successor_chain" in s19 else "")
         message=(f"SCI-DEP-06: {survivors} supervivientes observados en recibo histórico focalizado; "
                  f"{missing} IDs ausentes NO acreditan killed; revisar diferencias de entorno y oráculos residuales")
         action=focused_export_action(s19)

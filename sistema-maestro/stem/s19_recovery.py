@@ -706,11 +706,75 @@ def compare_complete_focused(historical, receipt, raw, checkout):
             "environment_hash_matches_historical":identity["environment_sha256"]==historical["historical_environment_sha256"]}
 
 
-def focused_full_comparison(historical,successor,get=get_json,fetch=get_bytes):
-    pin=FOCUSED_EXPORT_SUCCESSOR
+
+# Exact reviewed native receipts. Test-only successors retain all earlier
+# scope checks. These are provenance pins, never a new acceptance baseline.
+FOCUSED_RECEIPT_PINS=(
+    FOCUSED_EXPORT_SUCCESSOR|{"checkout":"1e595f83d057b417982b775a08596b7df1bcfc2c",
+        "job":144984638096,"scope_job":144984199893,"test_blob":"a99aa1d61f2f5a47f7aaebe3ca6301d0312f990d",
+        "artifact":15839201525,"digest":"sha256:e5100ce5f87db31051a34875eb07218a08b30a81bc66c157f6ebd24aecbb22a3"},
+    {"pr":75,"run":47341427466,"head":"0227e63bf8ed0620b69ccca5c59cecb8b7b8f07d",
+        "base":"3d5047a5a62d997e1c6511c4bb86663eb1224ccd","checkout":"8d6247003b41e402cadf9224fcb7de2ac8842dfd",
+        "job":145073596029,"scope_job":145072901248,"test_blob":"4b99196b8f1954a4be42328b3d3fc3b530c3d541",
+        "artifact":15857351859,"digest":"sha256:d073903f6bda46477a5c0a579a9aff1bbe6592dd31d938cdbcb8c28a8e7ae41a"},
+    {"pr":76,"run":47445490536,"head":"444369a0d14bf2ceff668a283f147fa3b1d021f5",
+        "base":"0227e63bf8ed0620b69ccca5c59cecb8b7b8f07d","checkout":"9e783c57b491cac26b9f690c51d29c8624dd13a6",
+        "job":145434341620,"scope_job":145433797217,"test_blob":"f06fa2be6f6d0a2944faaf9f22847e99104c7097",
+        "artifact":15903342744,"digest":"sha256:ba17a8b8f299a69f745b228ad79d60962853eb69c85575ca2a8c73de9a237d7c"},
+)
+FOCUSED_PENDING_SUCCESSOR={"pr":78,"run":47471455974,"head":"bb3e06f0b88d78e0022b770da873756c0cf73c7f",
+                           "base":FOCUSED_RECEIPT_PINS[-1]["head"]}
+
+
+def compare_focused_receipt_pair(before, after):
+    """Only compare exact inventories in the same instrumented environment."""
+    a,b=before["inventory"],after["inventory"]
+    ia,ib=before["identity"],after["identity"]
+    keys={"checkout","mutmut","python","config_sha256","requirements_sha256",
+          "qa_requirements_sha256","environment_sha256"}
+    need(set(ia)==set(ib)==keys and ia["checkout"]!=ib["checkout"]
+         and all(ia[k]==ib[k] for k in keys-{"checkout"}),"focused environment mismatch")
+    need(before["total"]==after["total"]==len(a)==len(b)==7769
+         and before["inventory_sha256"]==after["inventory_sha256"] and set(a)==set(b),
+         "focused successor inventory mismatch")
+    counts=Counter((a[k],b[k]) for k in a)
+    regressions={k:{"before":a[k],"after":b[k]} for k in sorted(a) if a[k]=="killed" and b[k]!="killed"}
+    return {"same_environment":True,"inventory_count":len(a),
+            "transitions":[{"before":x,"after":y,"count":n} for (x,y),n in sorted(counts.items())],
+            "regressions":regressions,"survived_to_killed":counts[("survived","killed")]}
+
+
+def observe_pending_focused_successor(get=get_json):
+    pin=FOCUSED_PENDING_SUCCESSOR
+    result={"status":"UNKNOWN","pr":pin["pr"],"run":pin["run"],"head":pin["head"],
+            "authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE"}
+    try:
+        def g(path):return get(REPO,path)
+        r=g("actions/runs/"+str(pin["run"]))
+        need(r["id"]==pin["run"] and r["head_sha"]==pin["head"]
+             and r["repository"]["full_name"]==REPO and r["workflow_id"]==364807671
+             and r["path"].split("@")[0]==WORKFLOW and r["event"]=="pull_request"
+             and r["run_attempt"]==1,"focused successor run mismatch")
+        historical_pr_reference(g,r,pin)
+        p=g("pulls/"+str(pin["pr"]))
+        need(p["state"]=="open" and p["head"]["sha"]==pin["head"] and p["base"]["sha"]==pin["base"],
+             "focused successor PR moved")
+        if r["status"]=="completed":
+            action="REVIEW_RESULT" if r["conclusion"]=="success" else "RECOVER_RESULT"
+        else:
+            need(r["status"] in ("queued","in_progress","waiting","pending","requested")
+                 and r["conclusion"] is None,"focused successor state unknown")
+            action="WAIT_EXISTING"
+        return result|{"status":"EXACT_SUCCESSOR_OBSERVED","action":action}
+    except Exception as exc:
+        return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
+def focused_full_comparison(historical,successor,get=get_json,fetch=get_bytes,*,receipt_pin=None,include_receipt=False):
+    pin=FOCUSED_RECEIPT_PINS[0] if receipt_pin is None else receipt_pin
     result={"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","status":"UNKNOWN",
             "acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"run":pin["run"],"head":pin["head"]}
-    if successor.get("action")!="REVIEW_FULL_EXPORT":
+    if receipt_pin is None and successor.get("action")!="REVIEW_FULL_EXPORT":
         return result|{"reason":"Full export not completed successfully"}
     try:
         def g(path):return get(REPO,path)
@@ -722,16 +786,21 @@ def focused_full_comparison(historical,successor,get=get_json,fetch=get_bytes):
              and run["run_attempt"]==1 and run["status"]=="completed" and run["conclusion"]=="success",
              "full export run mismatch")
         historical_pr_reference(g,run,pin)
+        if receipt_pin is not None:
+            need(pin in FOCUSED_RECEIPT_PINS[1:],"unreviewed focused successor")
+            cmp=g("compare/"+pin["base"]+"..."+pin["head"])
+            need(cmp["merge_base_commit"]["sha"]==pin["base"] and cmp["behind_by"]==0 and cmp["ahead_by"]==1
+                 and [x["filename"] for x in cmp["files"]]==["backend/tests/test_solve.py"],"not exact test-only successor")
         jobs=g("actions/runs/"+str(pin["run"])+"/attempts/1/jobs?per_page=100")
         by={j["name"]:j for j in jobs["jobs"]}
         need(jobs["total_count"]==len(jobs["jobs"])==len(by),"incomplete export jobs")
         job=by["plus-backend-mutmut-focused"]
-        need(job["id"]==144984638096 and job["status"]=="completed" and job["conclusion"]=="success"
+        need(job["id"]==pin["job"] and job["status"]=="completed" and job["conclusion"]=="success"
              and by["plus-backend-mutmut"]["conclusion"]=="success"
              and all(by[n]["conclusion"]=="skipped" for n in ("lite-frontend-stryker","plus-frontend-stryker",
                        "plus-backend-mutmut-preflight","plus-backend-mutmut-shard")),"export scope mismatch")
         scope=by["change-scope"]
-        need(scope["id"]==144984199893 and scope["conclusion"]=="success","export scope job mismatch")
+        need(scope["id"]==pin["scope_job"] and scope["conclusion"]=="success","export scope job mismatch")
         sl=f("actions/jobs/"+str(scope["id"])+"/logs").decode()
         need([m.group(1) for line in sl.splitlines() if (m:=re.fullmatch(r"\S+ S19 mutation scope: (full|focused|docs-only)",line))]==["focused"],"scope not focused")
         log=f("actions/jobs/"+str(job["id"])+"/logs").decode()
@@ -739,17 +808,20 @@ def focused_full_comparison(historical,successor,get=get_json,fetch=get_bytes):
         checkouts=[lines[i+1].split()[-1] for i,x in enumerate(lines[:-1]) if "git log -1 --format=%H" in x]
         need(len(checkouts)==1 and SHA.fullmatch(checkouts[0]),"actual export checkout unknown")
         checkout=checkouts[0]
+        need(checkout==pin["checkout"],"export checkout pin mismatch")
         commit=g("git/commits/"+checkout)
         need(commit["sha"]==checkout and [p["sha"] for p in commit["parents"]]==[pin["base"],pin["head"]],
              "export checkout lineage mismatch")
         tree=g("git/trees/"+commit["tree"]["sha"]+"?recursive=1")
         blobs={x["path"]:x["sha"] for x in tree["tree"] if x["type"]=="blob"}
         need(tree["truncated"] is False and all(blobs.get(k)==v for k,v in FOCUSED_BLOBS.items())
-             and blobs.get("backend/tests/test_solve.py")=="a99aa1d61f2f5a47f7aaebe3ca6301d0312f990d","export source drift")
+             and blobs.get("backend/tests/test_solve.py")==pin["test_blob"]
+             and blobs.get(WORKFLOW)=="da81232b172a2de2e2824f99e8e2540a2caf6986","export source drift")
         page=g("actions/runs/"+str(pin["run"])+"/artifacts?name=s19-plus-backend-mutmut-focused&per_page=100")
         need(page["total_count"]==len(page["artifacts"])==1,"missing or ambiguous focused archive")
         a=page["artifacts"][0];w=a["workflow_run"]
-        need(a["name"]=="s19-plus-backend-mutmut-focused" and not a["expired"]
+        need(a["id"]==pin["artifact"] and a["digest"]==pin["digest"]
+             and a["name"]=="s19-plus-backend-mutmut-focused" and not a["expired"]
              and w["id"]==pin["run"] and w["head_sha"]==pin["head"]
              and "Artifact ID "+str(a["id"]) in log
              and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,
@@ -760,7 +832,27 @@ def focused_full_comparison(historical,successor,get=get_json,fetch=get_bytes):
         comparison=compare_complete_focused(historical,receipt,archive_text(raw,digest,"mutmut-results-all.txt"),checkout)
         return result|comparison|{"status":"FULL_TARGET_ID_COMPARISON","checkout":checkout,
             "artifact":a["id"],"digest":digest,"job":job["id"],
-            "limits":"Diagnostic same-ID outcomes only. Not causal attribution, global score or baseline acceptance."}
+            "limits":"Diagnostic same-ID outcomes only. Not causal attribution, global score or baseline acceptance."}|({"_receipt":receipt} if include_receipt else {})
+    except Exception as exc:
+        return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
+def focused_successor_chain(historical,baseline,get=get_json,fetch=get_bytes):
+    result={"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"status":"UNKNOWN"}
+    try:
+        need(baseline["status"]=="FULL_TARGET_ID_COMPARISON","baseline receipt unavailable")
+        prior=baseline["_receipt"]
+        stages=[]
+        for pin in FOCUSED_RECEIPT_PINS[1:]:
+            current=focused_full_comparison(historical,{},get,fetch,receipt_pin=pin,include_receipt=True)
+            need(current["status"]=="FULL_TARGET_ID_COMPARISON",current.get("reason","successor receipt unavailable"))
+            raw=current.pop("_receipt")
+            stage=compare_focused_receipt_pair(prior,raw)
+            stages.append({k:current[k] for k in ("head","run","checkout","artifact","digest","job")}|stage)
+            prior=raw
+        return result|{"status":"FOCUSED_SUCCESSORS_VERIFIED","latest":current,"stages":stages,
+                       "pending_successor":observe_pending_focused_successor(get)}
     except Exception as exc:
         return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
@@ -777,5 +869,7 @@ if __name__=="__main__":
         result["reviewed_campaigns"]=reviewed_campaigns()
         result["focused_comparison"]=focused_comparison()
         result["focused_export_successor"]=observe_focused_export_successor()
-        result["focused_full_comparison"]=focused_full_comparison(result["focused_comparison"],result["focused_export_successor"])
+        result["focused_full_comparison"]=focused_full_comparison(result["focused_comparison"],result["focused_export_successor"],include_receipt=True)
+        result["focused_successor_chain"]=focused_successor_chain(result["focused_comparison"],result["focused_full_comparison"])
+        result["focused_full_comparison"].pop("_receipt",None)
     print(json.dumps(result,ensure_ascii=False,indent=2))

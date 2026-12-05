@@ -1044,3 +1044,33 @@ class FullFocusedSelectionTests(unittest.TestCase):
         for field,value in (("same_id_killed",2),("individual_outcomes",{})):
             bad=deepcopy(data);next(iter(bad["focused_full_comparison"]["families"].values()))[field]=value
             self.assertNotIn("FULL_TARGET_ID_COMPARISON",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
+
+
+    def test_verified_successor_chain_consumed_without_acceptance(self):
+        from collections import Counter
+        from copy import deepcopy
+        from s19_recovery import FOCUSED_FAMILIES,FOCUSED_OLD,FOCUSED_NEW,FOCUSED_RECEIPT_PINS,FOCUSED_PENDING_SUCCESSOR,digest_ids
+        historic={};latest={}
+        for family,n in FOCUSED_FAMILIES.items():
+            ids={family+"__mutmut_"+str(i):"missing" for i in range(n)}
+            rows={k:("killed" if i==0 else "timeout" if i==1 else "survived") for i,k in enumerate(ids)}
+            common={"historical_survived":n,"historical_survivor_ids_sha256":digest_ids(ids),"target_inventory":n}
+            historic[family]=common|{"individual_outcomes":ids,"outcomes":{"missing":n},"same_id_killed":0,"still_survived":0,"other_or_unobserved":n}
+            latest[family]=common|{"individual_outcomes":rows,"outcomes":dict(Counter(rows.values())),"same_id_killed":1,"still_survived":n-2,"other_or_unobserved":1,"all_target_terminal":True}
+        authority="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+        h={"authority":authority,"status":"TARGET_ID_COMPARISON","report_kind":"LEGACY_NON_KILLED_LISTING","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"old_checkout":FOCUSED_OLD["checkout"],"new_checkout":FOCUSED_NEW["checkout"],"historical_total":7769,"families":historic}
+        full={k:FOCUSED_RECEIPT_PINS[-1][k] for k in ("head","run","checkout","artifact","digest","job")}|{"authority":authority,"status":"FULL_TARGET_ID_COMPARISON","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"target_identity_verified":True,"environment_hash_matches_historical":False,"full_inventory_count":7769,"families":latest}
+        stages=[]
+        for pin in FOCUSED_RECEIPT_PINS[1:]:
+            stages.append({k:pin[k] for k in ("head","run","checkout","artifact","digest","job")}|{"same_environment":True,"inventory_count":7769,"transitions":[{"before":"not checked","after":"not checked","count":7768},{"before":"killed","after":"timeout","count":1}],"regressions":{f"mutant__mutmut_{pin['pr']}":{"before":"killed","after":"timeout"}},"survived_to_killed":0})
+        chain={"authority":authority,"status":"FOCUSED_SUCCESSORS_VERIFIED","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"latest":full,"stages":stages,"pending_successor":{k:FOCUSED_PENDING_SUCCESSOR[k] for k in ("pr","run","head")}|{"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","status":"EXACT_SUCCESSOR_OBSERVED","action":"WAIT_EXISTING"}}
+        data={"focused_comparison":h,"focused_successor_chain":chain,"focused_full_comparison":{}}
+        for index in (5,6,8):
+            row=derive_cell("PLUS",index,(),{"PLUS":{}},None,{},data,A)
+            self.assertIn("2 killed confirmados, 858 supervivientes residuales, 2 otros resultados",row["next_action"])
+            self.assertIn("WAIT_EXISTING PR #78",row["next_action"])
+            self.assertIn("2 IDs con regresión observada",row["next_action"])
+            self.assertFalse(row["closure_authorized"])
+        for field,value in (("same_environment",False),("inventory_count",7768),("regressions",{}),("digest","sha256:"+"a"*64)):
+            bad=deepcopy(data);bad["focused_successor_chain"]["stages"][0][field]=value
+            self.assertNotIn("WAIT_EXISTING PR #78",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])

@@ -380,3 +380,26 @@ class CompleteFocusedReceiptTests(unittest.TestCase):
         self.assertFalse(all(x["all_target_terminal"] for x in result["families"].values()))
         rows.pop(next(iter(rows)));receipt.update(total=len(rows),inventory_sha256=digest_ids(rows))
         with self.assertRaises(ValueError):compare_complete_focused(old,receipt,raw(),checkout)
+
+
+class FocusedSuccessorPairTests(unittest.TestCase):
+    def test_exact_inventory_and_regression_transitions(self):
+        from copy import deepcopy
+        from s19_recovery import compare_focused_receipt_pair
+        a={f"mutant__mutmut_{i}":"not checked" for i in range(7769)}
+        a["mutant__mutmut_1"]="survived";a["mutant__mutmut_2"]="killed";a["mutant__mutmut_3"]="killed"
+        b=dict(a);b["mutant__mutmut_1"]="killed";b["mutant__mutmut_2"]="survived";b["mutant__mutmut_3"]="timeout"
+        ident={"checkout":"a"*40,"mutmut":"3.8.0","python":"3.12.16",**{k:"b"*64 for k in ("config_sha256","requirements_sha256","qa_requirements_sha256","environment_sha256")}}
+        first={"inventory":a,"identity":ident,"total":7769,"inventory_sha256":digest_ids(a)}
+        second={"inventory":b,"identity":ident|{"checkout":"c"*40},"total":7769,"inventory_sha256":digest_ids(b)}
+        r=compare_focused_receipt_pair(first,second)
+        self.assertEqual(r["survived_to_killed"],1)
+        self.assertEqual(r["regressions"],{"mutant__mutmut_2":{"before":"killed","after":"survived"},"mutant__mutmut_3":{"before":"killed","after":"timeout"}})
+        for k in ("mutmut","python","config_sha256","requirements_sha256","qa_requirements_sha256","environment_sha256","checkout"):
+            bad=deepcopy(second);bad["identity"][k]=first["identity"]["checkout"] if k=="checkout" else "different"
+            with self.subTest(k=k),self.assertRaises(ValueError):compare_focused_receipt_pair(first,bad)
+        for k in ("total","inventory_sha256","inventory"):
+            bad=deepcopy(second)
+            if k=="inventory":bad[k].pop("mutant__mutmut_1")
+            else:bad[k]=0
+            with self.subTest(k=k),self.assertRaises(ValueError):compare_focused_receipt_pair(first,bad)

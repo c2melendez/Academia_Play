@@ -152,3 +152,19 @@ class PlayPilotReceiptTests(unittest.TestCase):
         log+="\n✓ src/test/stem-rational-pilot.test.ts (16 tests) 11ms\nTest Files 246 passed (246)"
         self.assertEqual(inspect_play_pilot_log(log,individual=True)["individual_evidence"]["status"],"INDIVIDUAL_RECEIPTS_VERIFIED")
         with self.assertRaises(ValueError):inspect_play_pilot_log(log.replace("STEM_PILOT_ID ","missing ",1),individual=True)
+
+
+class PlayAttemptIdentityTests(unittest.TestCase):
+    def test_second_attempt_not_credited_as_first(self):
+        from unittest.mock import patch
+        from runner_evidence import PLAY_M0_V3_PREFLIGHT_FILES
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","conclusion":"success","created_at":"2026-12-04T12:00:00Z","run_attempt":2}
+        def get(*args):return {"total_count":1,"workflow_runs":[run]}
+        with patch("runner_evidence.receipt") as read:
+            result=observe_play(SHA,get,tree=PLAY_M0_V3_PREFLIGHT_FILES)
+            self.assertEqual(result["status"],"UNKNOWN")
+            self.assertEqual(result["run_attempt"],2)
+            self.assertEqual(result["run_id"],42)
+            self.assertIn("attempt > 1",result["reason"])
+            read.assert_not_called()
