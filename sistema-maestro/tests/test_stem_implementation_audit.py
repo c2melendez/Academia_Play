@@ -686,9 +686,9 @@ class AdmV19CompatibilityTests(unittest.TestCase):
         for member in CONTRACT_PATHS:
             independent=member in ("PLAY","SIM","UNI")
             r=contract_review(None,member,A,B,{},canonical,{"content_compatible":False},{})
-            self.assertEqual(MASTER in r["changed_dependencies"],not independent)
+            self.assertEqual(MASTER in r["changed_dependencies"],member in ("LITE","PLUS"))
             self.assertEqual(MASTER in r["scope_compatible_dependencies"],independent)
-            self.assertNotIn(MASTER,r["unchanged_dependencies"])
+            self.assertEqual(MASTER in r["unchanged_dependencies"],member=="AP")
             self.assertEqual(r["status"],"REVIEW_REQUIRED")
             self.assertEqual(m.scoped_master_predecessor(member,canonical,m.ADM_V19_MASTER),member in ("PLAY","SIM","UNI"))
             self.assertEqual(m.scoped_master_predecessor(member,canonical,m.SCI_SUCCESSOR_MASTER),member=="UNI")
@@ -1119,3 +1119,33 @@ class ExactNormativeReconciliationTests(unittest.TestCase):
                 self.assertEqual(m.sci_mandate_identity(None,member,A,B,{})["status"],"REVIEW_REQUIRED")
             with patch.object(m,"read_text",return_value=("drift",B)):
                 self.assertEqual(m.sci_mandate_identity(None,member,A,B,tree)["status"],"REVIEW_REQUIRED")
+
+
+    def test_ap_complete_integrated_v13_profile_only(self):
+        import implementation_audit as m
+        from copy import deepcopy
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.SCI_V13_MASTER,PAIR:m.ADM_V19_PAIR,PACE:m.PACE_SUCCESSOR_BLOB})
+        entry=m.ADM_UNI_SUCCESSOR_REVIEWS["AP"]["entry"]
+        tree=canonical|{PROMPT:entry,**m.UNI_AUTHORITY,"continuity.json":A,
+                        m.SCI_MANDATE_CANONICAL:m.SCI_MANDATE_BLOB}
+        def read(get,repo,sha,path):
+            self.assertEqual(repo,REPOS["AP"])
+            return ("Enmienda STEM-08 v1.2 "+MASTER+" "+PACE,tree[path])
+        def get(repo,path):return {"merge_base_commit":{"sha":A}}
+        with patch.object(m,"read_text",side_effect=read):
+            policy=m.policy_check(get,"AP",REPOS["AP"],A,A,canonical)
+            result=m.contract_review(get,"AP",A,A,tree,canonical,policy,{})
+            self.assertEqual(result["status"],"INTEROPERABILITY_VERIFIED")
+            self.assertEqual(result["review_profile"],"AP_SCI_V13_ADM_V19_EXACT")
+            self.assertEqual(set(result["supplementary_links"]),set(canonical))
+            self.assertEqual(result["authority"],"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS")
+            self.assertFalse(result["license"]["redistribution_authorized"])
+            for path in (*m.UNI_AUTHORITY,m.SCI_MANDATE_CANONICAL,*canonical):
+                with self.subTest(path=path):
+                    self.assertEqual(m.contract_review(get,"AP",A,A,tree|{path:B},canonical,policy,{})["status"],"REVIEW_REQUIRED")
+            for path in canonical:
+                with self.subTest(dependency=path):
+                    self.assertEqual(m.contract_review(get,"AP",A,A,tree,canonical|{path:B},policy,{})["status"],"REVIEW_REQUIRED")
+            self.assertEqual(m.contract_review(get,"AP",A,B,tree,canonical,policy,{})["status"],"REVIEW_REQUIRED")
+            bad=deepcopy(policy);bad["links"][MASTER]["same_content_as_main"]=False
+            self.assertEqual(m.contract_review(get,"AP",A,A,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")

@@ -461,7 +461,11 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     try:
         scoped=CONTRACT_PATHS[member]
         sci_v13_scoped=sci_v13_independent_scope(member,canonical)
-        master_v19=canonical.get(MASTER)==ADM_V19_MASTER or sci_v13_scoped
+        # AP consumes the actual integrated SCI delta, unlike the independent
+        # ADM/UNI readers that retain an exact predecessor. Its local entry
+        # and native authority must still match the complete reviewed profile.
+        ap_v13=member=="AP" and canonical.get(MASTER)==SCI_V13_MASTER
+        master_v19=canonical.get(MASTER)==ADM_V19_MASTER or sci_v13_scoped or ap_v13
         master_reviewed=canonical.get(MASTER)==SCI_SUCCESSOR_MASTER or master_v19
         sci=SCI_SUCCESSOR_REVIEWS.get(member) if master_reviewed else None
         adm_uni=ADM_UNI_SUCCESSOR_REVIEWS.get(member) if master_reviewed else None
@@ -477,11 +481,11 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             successor=dict(adm_uni,entry=ADM_V18_ENTRIES[member])
         reviewed=dict(REVIEWED_CANONICAL)
         if successor:
-            reviewed[MASTER]=ADM_V19_MASTER if master_v19 else SCI_SUCCESSOR_MASTER
+            reviewed[MASTER]=SCI_V13_MASTER if ap_v13 else ADM_V19_MASTER if master_v19 else SCI_SUCCESSOR_MASTER
             if adm_uni and PAIR in scoped:
                 reviewed[PAIR]=ADM_V19_PAIR if adm_v19 else ADM_V18_PAIR if adm_v18 else ADM_SUCCESSOR_PAIR
             result["reviewed_entry_blob"]=successor["entry"]
-            result["review_profile"]="ADM_V19_EXACT_SUCCESSOR" if adm_v19 else "ADM_V18_EXACT_SUCCESSOR" if adm_v18 else ("SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR")
+            result["review_profile"]="AP_SCI_V13_ADM_V19_EXACT" if ap_v13 else "ADM_V19_EXACT_SUCCESSOR" if adm_v19 else "ADM_V18_EXACT_SUCCESSOR" if adm_v18 else ("SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR")
             if master_v19 and member in ("LITE","PLUS","UNI"):
                 result["master_scope"]={"authority":"EXACT_ADM_ONLY_APPEND_NO_PRODUCT_PASS",
                                         "predecessor_blob":SCI_SUCCESSOR_MASTER,
@@ -522,6 +526,16 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         result["scope_compatible_dependencies"]=[k for k in scoped if checks[k]["status"]=="SCOPED_COMPATIBLE_SUCCESSOR"]
         need(not unknown,"canonical dependency unavailable; review compatibility")
         need(not changed,"canonical contract changed; review compatibility")
+        if ap_v13:
+            # Do not certify an incomplete or older mixed coordinator profile.
+            need(canonical.get(PAIR)==ADM_V19_PAIR and canonical.get(PACE)==PACE_SUCCESSOR_BLOB,
+                 "AP current pair or diagnostic profile not reviewed")
+            need(sha==main_sha,"AP contract must be read at integrated coordinator head")
+            _,mandate=read_text(get,REPOS["AP"],sha,SCI_MANDATE_CANONICAL)
+            need(mandate==tree.get(SCI_MANDATE_CANONICAL)==SCI_MANDATE_BLOB,
+                 "AP native SCI mandate differs or not reviewed")
+            result["coordinator_sci_mandate"]={"blob":mandate,"revision":sha,
+                 "authority":"IDENTITY_ONLY_NO_PRODUCT_PASS_NO_REUSE"}
         need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
         if successor:
             prefix="SCI" if sci else "ADM/UNI"
