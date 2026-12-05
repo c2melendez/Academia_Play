@@ -2347,7 +2347,29 @@
         "(-inf,-4) union (-4,-1) union (-1,inf)|7|-+|(-4,-1) union (-1,6)|(-inf,-4) union (6,inf)",
         "-3,6,-4,-1"
       ],
-      "feedback": "R(x)=−3(x−6)(x+1)/[(x+4)(x+1)]. El hueco es (−1,7)."
+      "feedback": "R(x)=−3(x−6)(x+1)/[(x+4)(x+1)]. El hueco es (−1,7).",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m7-f50-t-7",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "crossing",
+      "stimulus": "x-8;x+2;x-2;x-3|x-8;x+3;x-1;x-4",
+      "expression": "Un modelo de calibración R(x)=(x−8)(x+2)(x−2)(x−3)/[(x−8)(x+3)(x−1)(x−4)] tiene tendencia horizontal y=1. Un informe afirma que toda raíz del resto de la división original es una coincidencia real con esa recta. Determina todas las coincidencias admisibles.",
+      "prompt": "Escribe cociente|resto de la división de los polinomios originales; luego conjunto de abscisas donde la curva coincide con la asíntota recta (intervalos o vacio).",
+      "choices": [
+        "El resto debe anularse y la entrada debe pertenecer al dominio original; un hueco no es un punto de coincidencia.",
+        "Cada raíz del resto es una coincidencia, incluso cuando el denominador original se anula.",
+        "Una función racional nunca alcanza su asíntota horizontal."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1|-x^3+15*x^2-56*x",
+        "[0,0] union [7,7]"
+      ],
+      "feedback": "El cociente es 1 y el resto es −x(x−7)(x−8). Sus raíces son 0, 7 y 8; x=8 está excluido por el factor cancelado. En x=0 y x=7 el denominador original no es cero y R(x)=1. Solo esos dos puntos son coincidencias admisibles."
     },
     {
       "id": "m7-f50-e-1",

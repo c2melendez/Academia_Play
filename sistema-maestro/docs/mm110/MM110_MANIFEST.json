@@ -15075,6 +15075,13 @@
           "representation": "GRAPHICAL",
           "role": "PRACTICE",
           "item_id": "m7-f50-c2-graph-2"
+        },
+        {
+          "variant_id": "m7-f50-t-7-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f50-t-7"
         }
       ],
       "mode_item_ids": {
@@ -15094,7 +15101,8 @@
           "m7-f50-t-3",
           "m7-f50-t-5",
           "m7-f50-c2-graph-1",
-          "m7-f50-c2-graph-2"
+          "m7-f50-c2-graph-2",
+          "m7-f50-t-7"
         ],
         "practice_tutor": [
           "m7-f50-a-1",

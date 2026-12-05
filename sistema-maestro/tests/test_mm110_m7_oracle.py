@@ -109,7 +109,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(138,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(139,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -287,3 +287,26 @@ class PolyGraphOracle(unittest.TestCase):
             with self.subTest(step=step,answer=answer):
                 self.assertEqual(want,verify("asymptote",model,step,answer).status)
                 self.assertEqual(want,verify_isolated("polygraph","asymptote",model,step,answer).status)
+
+    def test_f50_crossing_two_admissible_roots_one_excluded(self):
+        from fractions import Fraction as Q
+        # Independent factored identity and original-domain checks.
+        def num(x):return (x-8)*(x+2)*(x-2)*(x-3)
+        def den(x):return (x-8)*(x+3)*(x-1)*(x-4)
+        for x in map(Q,(-5,-3,0,1,2,3,4,7,8,10)):
+            self.assertEqual(num(x)-den(x),-x*(x-7)*(x-8))
+        for x in (Q(0),Q(7)):
+            self.assertNotEqual(den(x),0)
+            self.assertEqual(num(x)/den(x),1)
+        self.assertEqual(den(Q(8)),0)
+        self.assertEqual(num(Q(8)),0)
+        model="x-8;x+2;x-2;x-3|x-8;x+3;x-1;x-4"
+        p="1|-x^3+15*x^2-56*x"
+        z="[0,0] union [7,7]"
+        for step,answer,want in ((p,z,"VERIFIED"),("1|-x*(x-7)*(x-8)","[7,7] union [0,0]","VERIFIED"),
+            (p,"[0,0] union [7,7] union [8,8]","REJECTED"),(p,"[7,7]","REJECTED"),
+            (p,"vacio","REJECTED"),(p,"[0,7]","REJECTED"),
+            ("1|-x^2+7*x",z,"REJECTED"),("0|-x^3+15*x^2-56*x",z,"REJECTED")):
+            with self.subTest(step=step,answer=answer):
+                self.assertEqual(want,verify("crossing",model,step,answer).status)
+                self.assertEqual(want,verify_isolated("polygraph","crossing",model,step,answer).status)

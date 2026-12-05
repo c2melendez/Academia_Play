@@ -310,6 +310,33 @@ class M7Routes(unittest.TestCase):
             self.assertEqual("A",s.progress("other")["stage"])
             print("MM110_F49_MIXED_POLES_TRANSFER history and recovery verified",flush=True)
 
+    def test_f50_crossing_transfer_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"f50-diverse.sqlite";s=Store(path,"F50")
+            old,new="m7-f50-t-5","m7-f50-t-7"
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertEqual(["construct_rational","construct_rational","crossing"],sorted(i["operation"] for i in s.bank if i["stage"]=="T"))
+            for ident in ("m7-f50-t-2","m7-f50-t-3",old):
+                p,z=s.index[ident]["expected"]
+                self.assertTrue(s.grade(ident,z,s.index[ident]["correct_reason"],p)["accepted"])
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            for ident,wrong in (("m7-f50-t-6","2,-4,3,2"),("m7-f50-t-4","2,-3,1,5")):
+                a=s.start("u");self.assertEqual(ident,a["id"])
+                p,z,k=values(a)
+                self.assertFalse(s.submit("u",a["attempt_id"],wrong,k,p)["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                s=Store(path,"F50")
+            a=s.start("u");self.assertEqual(new,a["id"])
+            self.assertEqual("crossing",a["operation"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            self.assertEqual({"-3","1","4","8"},set(a["graph_spec"]["excluded"]))
+            self.assertEqual([["8","1"]],a["graph_spec"]["open_points"])
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F50_CROSSING_TRANSFER history and recovery verified",flush=True)
+
 def complete(stores,u):
     for s in stores.values():
         for _ in range(5):

@@ -338,9 +338,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1374,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1375,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1278,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(96,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(97,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1278,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(206,rows["M1"]["registered"])
@@ -1187,7 +1187,7 @@ class ExactStimulusAudit(unittest.TestCase):
         # P08 supersedes the P07 crossing item, without erasing either
         # historical mathematical stimulus or its grade. Check the active
         # successor independently rather than requiring the retired ID live.
-        successors={"m7-f50-t-3":"m7-f50-t-5"}
+        successors={"m7-f50-t-3":"m7-f50-t-7"}
         for old,new in pairs:
             self.assertTrue(any(k in exposed for k in historical[old]),old)
             nk=keys(ALL_INDEX[new]);self.assertTrue(nk,new)
@@ -1218,7 +1218,7 @@ class ExactStimulusAudit(unittest.TestCase):
                     if k in exposed for i in rows if i["stage"] in ("C1","C2","T","E")]
         cross_role=[sorted({i["id"] for i in rows}) for rows in active.values()
                     if any(i["stage"]=="E" for i in rows) and any(i["stage"]!="E" for i in rows)]
-        contextual=["m7-f44-t-5","m7-f45-t-3","m7-f45-t-4","m7-f46-t-3","m7-f46-t-4","m7-f47-t-6","m7-f48-t-3","m7-f48-t-4","m7-f49-t-3","m7-f49-t-4","m7-f50-t-6","m7-f51-t-3","m7-f51-t-4"]
+        contextual=["m7-f44-t-5","m7-f45-t-3","m7-f45-t-4","m7-f46-t-3","m7-f46-t-4","m7-f47-t-6","m7-f48-t-3","m7-f48-t-4","m7-f49-t-3","m7-f49-t-4","m7-f50-t-6","m7-f50-t-7","m7-f51-t-3","m7-f51-t-4"]
         for ident in contextual:
             kk=keys(ALL_INDEX[ident]);self.assertTrue(kk,ident)
             self.assertFalse(set(kk)&set(exposed),ident)
@@ -1287,7 +1287,7 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_m7_assess import assess as a7
         from mm110_m8_assess import assess as a8
         from mm110_m9_assess import assess as a9
-        specs=[[7,"m7-f44-t-1","m7-f44-t-3","construct_quadratic","6,-3,-7"],[7,"m7-f44-t-2","m7-f44-t-4","construct_quadratic","2,5,7"],[7,"m7-f47-t-1","m7-f47-t-4","construct_poly","3,-6,1,1,2"],[7,"m7-f47-t-3","m7-f47-t-5","construct_poly","2,-1,3,4,1"],[7,"m7-f50-t-1","m7-f50-t-4","construct_rational","2,-3,1,5"],[7,"m7-f50-t-3","m7-f50-t-5","construct_rational","3,6,-4,-1"],[8,"m8-f56-t-1","m8-f56-t-3","construct_inverse","-3,1,-1,3,closed,closed;5,-2,11,-5,closed,closed"],[8,"m8-f56-t-2","m8-f56-t-4","construct_inverse","1,-3,9,1,open,closed"],[9,"m9-f61-t-1","m9-f61-t-3","construct_exp","2/5,5,7"],[9,"m9-f61-t-2","m9-f61-t-4","construct_exp","1/4,4,-6"],[9,"m9-f63-t-1","m9-f63-t-3","construct_log","3,8,1,-4,2"],[9,"m9-f63-t-2","m9-f63-t-4","construct_log","1/2,4,1,5,-3"]]
+        specs=[[7,"m7-f44-t-1","m7-f44-t-3","construct_quadratic","6,-3,-7"],[7,"m7-f44-t-2","m7-f44-t-4","construct_quadratic","2,5,7"],[7,"m7-f47-t-1","m7-f47-t-4","construct_poly","3,-6,1,1,2"],[7,"m7-f47-t-3","m7-f47-t-5","construct_poly","2,-1,3,4,1"],[7,"m7-f50-t-1","m7-f50-t-4","construct_rational","2,-3,1,5"],[7,"m7-f50-t-3","m7-f50-t-7","crossing","[8,8]"],[8,"m8-f56-t-1","m8-f56-t-3","construct_inverse","-3,1,-1,3,closed,closed;5,-2,11,-5,closed,closed"],[8,"m8-f56-t-2","m8-f56-t-4","construct_inverse","1,-3,9,1,open,closed"],[9,"m9-f61-t-1","m9-f61-t-3","construct_exp","2/5,5,7"],[9,"m9-f61-t-2","m9-f61-t-4","construct_exp","1/4,4,-6"],[9,"m9-f63-t-1","m9-f63-t-3","construct_log","3,8,1,-4,2"],[9,"m9-f63-t-2","m9-f63-t-4","construct_log","1/2,4,1,5,-3"]]
         by_family=defaultdict(list)
         for mod,old,new,op,wrong in specs:by_family[(mod,old.split("-")[1].upper())].append((old,new,op,wrong))
         classes={7:(S7,a7),8:(S8,a8),9:(S9,a9)}
@@ -1334,6 +1334,11 @@ class ExactStimulusAudit(unittest.TestCase):
                     self.assertIn(old,s.index);self.assertNotIn(old,active);self.assertIn(new,active)
                     i=s.index[old];p,z=i["expected"]
                     self.assertTrue(assess(old,z,i["correct_reason"],p)["accepted"])
+                if f=="F50":
+                    predecessor=s.index["m7-f50-t-5"]
+                    self.assertNotIn(predecessor["id"],active)
+                    p,z=predecessor["expected"]
+                    self.assertTrue(assess(predecessor["id"],z,predecessor["correct_reason"],p)["accepted"])
                 self.assertEqual(3,sum(i["stage"]=="T" for i in s.bank))
         print("MM110_P08_FULL_CURVE_TRANSFER",json.dumps({"families":len(by_family),"replacements":len(specs),"authority":"TECHNICAL_CANDIDATE_NO_ACADEMIC_PASS"}),flush=True)
 
@@ -2031,9 +2036,9 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(312,r["registered_transfer"])
+        self.assertEqual(313,r["registered_transfer"])
         self.assertEqual(279,r["active_transfer"])
-        self.assertEqual(33,r["retired_transfer"])
+        self.assertEqual(34,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(41,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
         self.assertEqual(67,r["families_with_autonomous_candidates"])
@@ -2066,6 +2071,9 @@ class TransferInventoryAudit(unittest.TestCase):
         f45=next(f for f in r["families"] if f["objective_id"]=="mm110-f45")
         self.assertEqual({"end":2,"constant":1},dict(f45["autonomous_operations"]))
         self.assertEqual({"m7-f45-t-2","m7-f45-t-3","m7-f45-t-4"},set(f45["autonomous_ids"]))
+        f50=next(f for f in r["families"] if f["objective_id"]=="mm110-f50")
+        self.assertEqual({"construct_rational":2,"crossing":1},dict(f50["autonomous_operations"]))
+        self.assertEqual({"m7-f50-t-4","m7-f50-t-6","m7-f50-t-7"},set(f50["autonomous_ids"]))
         f49=next(f for f in r["families"] if f["objective_id"]=="mm110-f49")
         self.assertEqual({"asymptote":3},dict(f49["autonomous_operations"]))
         self.assertEqual({"m7-f49-t-1","m7-f49-t-3","m7-f49-t-4"},set(f49["autonomous_ids"]))
