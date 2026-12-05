@@ -1438,6 +1438,46 @@ class ExactStimulusAudit(unittest.TestCase):
         print("MM110_F66_EXTRANEOUS_EXPOSURE",json.dumps({"active_compared":len(active),
             "collisions":0,"authority":"BOUNDED_SCREEN_ONLY"}),flush=True)
 
+    def test_p16_f65_common_base_degeneracy(self):
+        """Normalize dependent bases and preserve the zero-coefficient distinction."""
+        from fractions import Fraction as Q
+        from mm110_exp_log_checks import verify,logs
+        html=(ROOT/"pilot/mm110_m9.html").read_text(encoding="utf8")
+        cases=[("2x−4","3,-6,2,-4","R","vacio"),
+               ("2x−3","3,-6,2,-3","vacio","R"),
+               ("x+1","3,-6,1,1","5","7/2")]
+        def key(stim):
+            a,b,coefs=stim.split("|")
+            m,n,u,v=map(Q,coefs.split(","))
+            # Exact two-sided exponent vectors, retaining the individual
+            # normalized powers, rather than merely equivalent solutions.
+            def side(base,m,n):
+                return tuple(sorted((p,k*m,k*n) for p,k in logs(Q(base)).items()))
+            return tuple(sorted((side(a,m,n),side(b,u,v))))
+        exposed=set()
+        for rhs,proof,solution,wrong in cases:
+            self.assertIn("25^(3x−6)=125^("+rhs+")",html)
+            stim="25|125|"+proof
+            m,n,u,v=map(Q,proof.split(","))
+            D,N=2*m-3*u,3*v-2*n
+            self.assertEqual(solution,("R" if not N else "vacio") if not D else str(N/D))
+            self.assertEqual("VERIFIED",verify("exp_eq",stim,proof,solution).status)
+            self.assertEqual("REJECTED",verify("exp_eq",stim,proof,wrong).status)
+            self.assertEqual("REJECTED",verify("exp_eq",stim,"6,-12,6,-12",solution).status)
+            exposed.add(key(stim))
+        self.assertEqual(3,len(exposed))
+        self.assertEqual(key("25|125|3,-6,2,-4"),key("5|5|6,-12,6,-12"))
+        active=[i for i in M9["F65"] if i["stage"] in ("C1","C2","T","E")
+                and not i.get("retired_from_new_attempts")]
+        self.assertEqual(17,len(active))
+        comparable={i["id"]:key(i["stimulus"]) for i in active if i["operation"]=="exp_eq"}
+        self.assertEqual({"m9-f65-"+suffix for suffix in (
+            "c1-1","c1-2","c2-1","c2-3","c2-4","t-4","e-1","e-3")},set(comparable))
+        self.assertFalse(exposed&set(comparable.values()))
+        print("MM110_F65_COMMON_BASE_EXPOSURE",json.dumps({"active_f65":len(active),
+            "exp_eq_compared":len(comparable),"collisions":0,
+            "authority":"BOUNDED_SCREEN_ONLY"}),flush=True)
+
     def test_p07_m8_m9_cross_family_model_and_argument_independence(self):
         """Bounded cross-operation review: original models, not answer equivalence.
         Model-only collisions are conservative candidates; distinct domains

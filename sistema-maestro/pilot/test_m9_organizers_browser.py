@@ -233,6 +233,34 @@ class M9Browser(unittest.TestCase):
                             expect(page.locator("#representation-values")).to_contain_text("e^")
                             expect(page.locator("#representation-values tr").filter(has=page.get_by_role("rowheader",name="Dominio",exact=True))).to_contain_text("0≤t≤12 años")
                             expect(page.locator("#marks path")).to_have_count(1)
+                        if n==65:
+                            expect(page.locator("#m9-depth")).to_be_visible()
+                            expect(page.locator("#m9-depth-first-label")).to_have_text("Igualdad de exponentes en base común")
+                            for i,first,second,wrong_first,wrong_second in (
+                                (0,"identity","all","contradiction","none"),
+                                (1,"contradiction","none","identity","all"),
+                                (2,"unique","five","wrong","other")):
+                                page.locator("#m9-depth-case").select_option(str(i))
+                                expect(page.locator("#m9-depth-candidates-panel")).to_be_hidden()
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_have_text("Completa las dos decisiones.")
+                                page.locator("#m9-depth-first").select_option(wrong_first)
+                                page.locator("#m9-depth-second").select_option(second)
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_have_attribute("data-correct","false")
+                                page.locator("#m9-depth-first").select_option(first)
+                                page.locator("#m9-depth-second").select_option(wrong_second)
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_have_attribute("data-correct","false")
+                                page.locator("#m9-depth-second").select_option(second)
+                                expect(page.locator("#m9-depth-result")).to_have_text("")
+                                page.locator("#m9-depth-check").click()
+                                expect(page.locator("#m9-depth-result")).to_have_attribute("data-correct","true")
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                            expect(page.locator("#progress")).to_have_attribute("value","0")
+                            print("MM110_F65_COMMON_BASE_DEGENERACY 3 exact cases, 9 negative checks, no credit",flush=True)
                         if n in (64,66):
                             expect(page.locator("#m9-depth")).to_be_visible()
                             fixtures = {
@@ -306,7 +334,7 @@ class M9Browser(unittest.TestCase):
                         page.locator("#prediction").fill("Nueva predicción")
                         page.locator("#predict").click()
                         expect(page.locator("#lab-result")).to_have_text(before)
-                        if n in (64,66):
+                        if n in (64,65,66):
                             expect(page.locator("#m9-depth-case")).to_have_value("0")
                             expect(page.locator("#m9-depth-result")).to_have_text("")
                         page.locator("#tutor-a").click()
