@@ -115,7 +115,8 @@ class ClosureInventoryTests(unittest.TestCase):
         for mutant in (log.replace(marker,""),log.replace(marker,marker+"\n"+marker),
                        log.replace(marker,marker+" suffix"),
                        log.replace(marker,"")+"\n"+marker,
-                       marker+"\n"+end(next(i for i in by_method if i!=ident))+"\n"+log.replace(marker,"")):
+                       log.replace(marker,"").replace(end(next(i for i in by_method if i!=ident)),
+                           marker+"\n"+end(next(i for i in by_method if i!=ident)),1)):
             r=project(mutant)
             self.assertEqual(1,r["extension_observations"]["OPEN"])
             self.assertIn(f,r["families_without_exact_depth_observation"])
