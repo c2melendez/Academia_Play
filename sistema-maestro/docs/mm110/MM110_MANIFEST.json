@@ -15848,6 +15848,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m8-f54-e-3"
+        },
+        {
+          "variant_id": "m8-f54-t-4-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m8-f54-t-4"
         }
       ],
       "mode_item_ids": {
@@ -15866,7 +15873,8 @@
           "m8-f54-c2-8",
           "m8-f54-t-3",
           "m8-f54-t-1",
-          "m8-f54-t-2"
+          "m8-f54-t-2",
+          "m8-f54-t-4"
         ],
         "practice_tutor": [
           "m8-f54-a-1",

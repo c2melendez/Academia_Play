@@ -924,7 +924,29 @@
         "(1,3]",
         "(1,3]"
       ],
-      "feedback": "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos."
+      "feedback": "D(f∘g) es Dg intersecado con la preimagen de Df; pendiente negativa invierte extremos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f54-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "reciprocal_domain",
+      "stimulus": "5|[1,8]|(-1/2,1/3]",
+      "expression": "Un sensor devuelve g(x)=1/(x−5) dentro de la ventana física [1,8], siempre que el denominador no sea cero. El proceso siguiente admite lecturas en (−1/2,1/3]. Determina primero todas las entradas reales compatibles con ese intervalo de lecturas y luego las que permite la ventana física. Incluye las entradas aisladas si existen.",
+      "prompt": "Escribe la preimagen del dominio exterior por la recíproca; luego el dominio compuesto con el contexto.",
+      "choices": [
+        "Se separan las dos ramas de la recíproca, se descarta la lectura cero porque no se alcanza y se intersecta con la ventana física conservando cualquier punto aislado.",
+        "Como el intervalo de lecturas contiene cero, el polo x=5 debe admitirse.",
+        "Si solo queda un punto de una rama tras la intersección, debe eliminarse."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,3) union [8,inf)",
+        "[1,3) union [8,8]"
+      ],
+      "feedback": "Para x<5 se exige 1/(x−5)>−1/2, lo que da x<3. Para x>5 se exige 1/(x−5)≤1/3, lo que da x≥8. El cero no pertenece a la imagen de la recíproca. La preimagen es (−∞,3) ∪ [8,∞); al intersectar con [1,8] queda [1,3) ∪ {8}. El punto 8 sí se admite porque g(8)=1/3."
     },
     {
       "id": "m8-f54-e-1",

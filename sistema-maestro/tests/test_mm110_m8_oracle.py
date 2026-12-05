@@ -94,7 +94,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(137,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(138,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -197,3 +197,25 @@ class CompositionOracle(unittest.TestCase):
             with self.subTest(step=step,answer=answer):
                 self.assertEqual(want,verify("inverse_matrix",model,step,answer).status)
                 self.assertEqual(want,verify_isolated("composition","inverse_matrix",model,step,answer).status)
+
+    def test_f54_reciprocal_preimage_with_isolated_endpoint(self):
+        from fractions import Fraction as Q
+        # Independent exact branch inequalities, before any interval parser.
+        def g(x):return 1/(x-5)
+        self.assertEqual(g(Q(3)),Q(-1,2))
+        self.assertEqual(g(Q(8)),Q(1,3))
+        for x in (Q(-100),Q(1),Q(5,2),Q(8),Q(9)):
+            self.assertTrue(Q(-1,2)<g(x)<=Q(1,3))
+        for x in (Q(3),Q(4),Q(6),Q(15,2)):
+            self.assertFalse(Q(-1,2)<g(x)<=Q(1,3))
+        with self.assertRaises(ZeroDivisionError):g(Q(5))
+        model="5|[1,8]|(-1/2,1/3]"
+        p="(-inf,3) union [8,inf)"
+        z="[1,3) union [8,8]"
+        for step,answer,want in ((p,z,"VERIFIED"),("[8,inf) union (-inf,3)","[8,8] union [1,3)","VERIFIED"),
+            (p,"[1,3)","REJECTED"),(p,"[1,3] union [8,8]","REJECTED"),
+            (p,"[1,3) union (8,inf)","REJECTED"),(p,"[1,8]","REJECTED"),
+            ("(-inf,3] union [8,inf)",z,"REJECTED"),("(-inf,3) union [5,inf)",z,"REJECTED")):
+            with self.subTest(step=step,answer=answer):
+                self.assertEqual(want,verify("reciprocal_domain",model,step,answer).status)
+                self.assertEqual(want,verify_isolated("composition","reciprocal_domain",model,step,answer).status)

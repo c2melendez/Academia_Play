@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "41a3029fa25c9c14424adee606d8c595f2a09947",
-  "last_observed_at": "2026-12-05T09:34:50Z",
+  "repo_head_sha": "05cab63136a57116c91e6288b0c708b228224487",
+  "last_observed_at": "2026-12-05T09:54:14Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -183,7 +183,8 @@
     "P17.11 candidate F49: approved M7 objective quotient/remainder, straight asymptotes and lateral signs. Replace m7-f49-t-2 with m7-f49-t-4 combining a horizontal asymptote y=2, odd pole -5 (+,-), even pole 2 (+,+), and removable exclusion 7. Preserve oblique and no-straight-asymptote T cases; zero-remainder item remains historical, exact-cancellation practice remains F50. Same operation tag but new structural task; original division identity and local coefficients, six negative direct/isolated checks, exposure screen, two-error recovery and mobile with actual prerequisites. Active bank unchanged, existing source anchors reused (not freshly read); exact CI pending.",
     "P17.12 candidate F50: approved M7 objective integrates signs, exclusions and line coincidences. Retire redundant construction m7-f50-t-5 (historical grade preserved), retain contextual construction t-6 and recovery t-4, add t-7 crossing with original remainder -x(x-7)(x-8), two allowed coincidences 0 and 7, excluded root 8. Original graph stimulus remains available, no guided construction or answer keys on crossing. Two operations, original-domain identity and six direct/isolated negatives, exposure and successor screen, two-error recovery and mobile with actual prerequisites. Active counts unchanged, prior source anchors reused without fresh reading; exact CI pending.",
     "P17.12.1 correct F50 graph fixture and independently check cancelled factor: at x=8 reduced numerator 300, denominator 308, hole height 75/77 != 1, reduced remainder -8. Original remainder root at excluded 8 is not a coincidence. Preserve native oracle, bank, graph runtime, historical IDs and all route assertions. New exact CI pending; no gate promotion.",
-    "P17.13 candidate F57: approved M8 objective affine/Mobius/restricted quadratic inverse. Retire redundant affine m8-f57-t-1 and replace with m8-f57-t-4 (3T+5)/(T-2), domain [-4,0) union (3,6], inverse (2R+5)/(R-3), exact disjoint image (-5/2,7/6] union [23/4,14). Preserve contextual affine and quadratic transfers. Same native matrix operation, independent rational endpoints and identities, six negative direct/isolated fixtures, matrix exposure/uniqueness screen, historical grade and two-error route plus mobile test with actual prerequisites. Active counts unchanged, existing source anchors reused without fresh reading; exact CI pending."
+    "P17.13 candidate F57: approved M8 objective affine/Mobius/restricted quadratic inverse. Retire redundant affine m8-f57-t-1 and replace with m8-f57-t-4 (3T+5)/(T-2), domain [-4,0) union (3,6], inverse (2R+5)/(R-3), exact disjoint image (-5/2,7/6] union [23/4,14). Preserve contextual affine and quadratic transfers. Same native matrix operation, independent rational endpoints and identities, six negative direct/isolated fixtures, matrix exposure/uniqueness screen, historical grade and two-error route plus mobile test with actual prerequisites. Active counts unchanged, existing source anchors reused without fresh reading; exact CI pending.",
+    "P17.14 candidate F54: approved M8 objective composed domain and preimages; retire simple affine m8-f54-t-2, retain quadratic and radical, add reciprocal m8-f54-t-4: g=1/(x-5), window [1,8], exterior (-1/2,1/3], preimage (-inf,3) union [8,inf), final [1,3) union [8,8]. Preserve isolated allowed endpoint, excluded pole and zero reading unattainability. Original approved guide/probe reviewed; existing source anchors reused without fresh textbook reading. Independent Fraction branch checks, six direct/isolated negatives, exact preimage uniqueness screen, history and two-error recovery plus mobile. Active counts unchanged; exact CI pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -469,11 +470,12 @@
     "Exact P17.10 84247b4: contracts 973/973 job 145609748737, Chromium 251/251 job 145609749122, PostgreSQL 5/5 job 145609748568, observations 145612534237 SUCCESS; F48 route and mobile markers observed. No academic promotion.",
     "Exact P17.11 ea39722: contracts 975/975 job 145614414103, Chromium 252/252 job 145614414469, PostgreSQL 5/5 job 145614414204, observations 145617156085 SUCCESS; F49 route and mobile markers observed. No academic promotion.",
     "Exact P17.12 6d1634c: contracts 976/977 FAIL run 47502971726 job 145620906607 (F50 recovery fixture expected hole y=1 instead of exact 75/77); observations 145622971365 SUCCESS; Chromium 253/253 job 145620906185 SUCCESS including F50 mobile marker; PostgreSQL 5/5 job 145620906291 SUCCESS. QA verified SHA unchanged.",
-    "Exact P17.12.1 41a3029: contracts 977/977 job 145624751327, Chromium 253/253 job 145624750993, PostgreSQL 5/5 job 145624750771, observations 145626349101 SUCCESS; F50 route and mobile markers observed. No academic promotion."
+    "Exact P17.12.1 41a3029: contracts 977/977 job 145624751327, Chromium 253/253 job 145624750993, PostgreSQL 5/5 job 145624750771, observations 145626349101 SUCCESS; F50 route and mobile markers observed. No academic promotion.",
+    "Exact P17.13 05cab63: contracts 979/979 job 145629885768, Chromium 254/254 job 145629885953, PostgreSQL 5/5 job 145629886034, observations 145632038317 SUCCESS; F57 route and mobile markers observed. No academic promotion."
   ],
-  "next_action": "Reconcile exact P17.13 suites and repair residual failures; continue approved M8/M9 material transfer gaps, no default bank growth or deployment.",
+  "next_action": "Reconcile P17.14 exact suites and repair residual failures, then continue approved M8/M9 material diversity gaps (F55 injectivity or F52/F53 composition); no default bank growth or deployment.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "41a3029fa25c9c14424adee606d8c595f2a09947"
+  "qa_ci_verified_sha": "05cab63136a57116c91e6288b0c708b228224487"
 }
