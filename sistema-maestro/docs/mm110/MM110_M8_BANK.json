@@ -1957,7 +1957,29 @@
         "2,6,0,3",
         "2,6,0,3|[0,9)"
       ],
-      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original."
+      "feedback": "Despeja la variable, conserva exclusiones y toma como dominio inverso la imagen original.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f57-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "inverse_matrix",
+      "stimulus": "3,5,1,-2|[-4,0) union (3,6]",
+      "expression": "Un instrumento transforma una entrada T en la lectura R=(3T+5)/(T−2). Por calibración solo admite T∈[−4,0) ∪ (3,6]. Despeja T y determina exactamente las lecturas que pueden invertirse; no rellenes el intervalo entre las dos imágenes.",
+      "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
+      "choices": [
+        "Despeja la variable y calcula la imagen de cada intervalo permitido, invirtiendo el orden de los extremos cuando la función decrece.",
+        "El dominio inverso es todo R excepto 3, aunque la calibración limite las entradas.",
+        "Basta usar el menor y el mayor valor límite para formar un solo intervalo de lecturas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,5,1,-3",
+        "2,5,1,-3|(-5/2,7/6] union [23/4,14)"
+      ],
+      "feedback": "T=(2R+5)/(R−3). La expresión R=3+11/(T−2) decrece en cada tramo. El intervalo [−4,0) se transforma en (−5/2,7/6], y (3,6] en [23/4,14). El dominio de la inversa es la unión de ambas imágenes, no todos los valores intermedios."
     },
     {
       "id": "m8-f57-t-2",

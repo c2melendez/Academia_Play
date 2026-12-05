@@ -94,7 +94,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(136,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(137,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -173,3 +173,27 @@ class CompositionOracle(unittest.TestCase):
                 p="3*(x-5)^2+2|[2,14]|s|m"
                 self.assertEqual(want,verify("recover_quad","3,5,2|[3,7]|5|s,m",p,z).status)
                 self.assertEqual(want,verify_isolated("composition","recover_quad","3,5,2|[3,7]|5|s,m",p,z).status)
+
+    def test_f57_mobius_disconnected_inverse_domain(self):
+        from fractions import Fraction as Q
+        def forward(x):return (3*x+5)/(x-2)
+        def backward(y):return (2*y+5)/(y-3)
+        self.assertEqual(tuple(forward(Q(x)) for x in (-4,0,3,6)),(Q(7,6),Q(-5,2),Q(14),Q(23,4)))
+        for x in map(Q,(-4,-2,-1,4,5,6)):
+            self.assertEqual(backward(forward(x)),x)
+        for y in (Q(-2),Q(0),Q(7,6),Q(23,4),Q(10),Q(13)):
+            self.assertEqual(forward(backward(y)),y)
+        self.assertEqual(backward(Q(2)),Q(-9))
+        model="3,5,1,-2|[-4,0) union (3,6]"
+        p="2,5,1,-3"
+        z="2,5,1,-3|(-5/2,7/6] union [23/4,14)"
+        for step,answer,want in ((p,z,"VERIFIED"),("-4,-10,-2,6","-4,-10,-2,6|(-5/2,7/6] union [23/4,14)","VERIFIED"),
+            (p,"2,5,1,-3|(-inf,3) union (3,inf)","REJECTED"),
+            (p,"2,5,1,-3|(-5/2,14)","REJECTED"),
+            (p,"2,5,1,-3|[-5/2,7/6] union [23/4,14)","REJECTED"),
+            (p,"2,5,1,-3|(-5/2,7/6] union (23/4,14]","REJECTED"),
+            (p,"2,5,1,-3|(-5/2,7/6]","REJECTED"),
+            ("3,5,1,-2",z,"REJECTED")):
+            with self.subTest(step=step,answer=answer):
+                self.assertEqual(want,verify("inverse_matrix",model,step,answer).status)
+                self.assertEqual(want,verify_isolated("composition","inverse_matrix",model,step,answer).status)

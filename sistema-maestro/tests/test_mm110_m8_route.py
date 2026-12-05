@@ -28,7 +28,7 @@ class M8Routes(unittest.TestCase):
             ("F54","m8-f54-t-3","m8-f54-t-1","[5,6]"),
             ("F55","m8-f55-t-3","m8-f55-t-1","no"),
             ("F56","m8-f56-t-5","m8-f56-t-3","-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,closed,closed"),
-            ("F57","m8-f57-t-3","m8-f57-t-1","2,7,0,5|[-17/2,13/2]"),
+            ("F57","m8-f57-t-3","m8-f57-t-4","2,7,0,5|[-17/2,13/2]"),
             ("F58","m8-f58-t-3","m8-f58-t-1","si"),
             ("F59","m8-f59-t-3","m8-f59-t-1","[6,6]"),
         ]
@@ -194,6 +194,32 @@ class M8Routes(unittest.TestCase):
                 self.assertTrue(req("/api/mm110/status")["modules"]["M8"]["family_ready"]["F53"])
                 self.assertEqual("F53",req("/api/f53/start",{})["id"].split("-")[1].upper())
             finally:server.shutdown();t.join(timeout=5)
+
+    def test_f57_mobius_transfer_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"f57-diverse.sqlite";s=Store(path,"F57")
+            old,new="m8-f57-t-1","m8-f57-t-4"
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertEqual({"m8-f57-t-2","m8-f57-t-3",new},{i["id"] for i in s.bank if i["stage"]=="T"})
+            p,z=s.index[old]["expected"]
+            self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            a=s.start("u");self.assertEqual("m8-f57-t-3",a["id"])
+            p,z,k=values(a)
+            self.assertFalse(s.submit("u",a["attempt_id"],"2,7,0,5|[-17/2,13/2]",k,p)["eligible_evidence"])
+            s=Store(path,"F57");a=s.start("u")
+            self.assertEqual(new,a["id"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason","source_segments"}&set(a))
+            p,z,k=values(a)
+            self.assertFalse(s.submit("u",a["attempt_id"],"2,5,1,-3|(-5/2,14)",k,p)["eligible_evidence"])
+            self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(path,"F57");a=s.start("u")
+            self.assertEqual("m8-f57-t-2",a["id"])
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F57_MOBIUS_TRANSFER history and recovery verified",flush=True)
 
 def complete(stores,u):
     for s in stores.values():
