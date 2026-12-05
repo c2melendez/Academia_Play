@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "7e92531b27950d8d206b9dbe2ad78dd017feb91e",
+  "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
+  "source_roles": "Sullivan A&T 11 comparative proxy for assigned 9; Swokowski 13 supporting",
+  "module_batch": [
+    "M5"
+  ],
+  "families": [
+    {
+      "family": "F29",
+      "anchors": "Sullivan §2.1 pp150–151 (PDF188–189), §2.2 pp158–163 (PDF196–201); SW13 §3.1 pp126–127 (PDF145–146), §3.2 pp134–140 (PDF153–159)",
+      "finding": "Coordinate pairs, axes, quadrants, reflection and exact graph membership; existing graph controls and learner point construction. No new interaction needed in initial pass.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F30",
+      "anchors": "Sullivan §2.1 pp151–152 (PDF189–190); SW13 §3.1 pp127–128 (PDF146–147)",
+      "finding": "Signed displacements, Pythagorean distance, coincidence and geometric applications. Existing visual triangle and exact-distance bank; broader applications remain review candidates.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F31",
+      "anchors": "Sullivan §2.1 pp153–154 (PDF191–192); SW13 §3.1 pp129–130 (PDF148–149)",
+      "finding": "Average each coordinate and prove equal directed displacements; bank includes reverse midpoint and rational coordinates. Existing demo changes B and gives M. Add learner-built B from given A,M in three cases, half-integer midpoint and zero-length segment.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F32",
+      "anchors": "Sullivan §2.3 pp169–172 (PDF207–210); SW13 §3.3 pp149–151 (PDF168–170)",
+      "finding": "Slope from signed rise/run, vertical undefined, horizontal zero, two identical points do not determine a unique line. Existing control and numerical representation cover distinctions.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F33",
+      "anchors": "Sullivan §2.2 pp160–161 (PDF198–199), §2.3 pp173–177 (PDF211–215); SW13 §3.3 pp152–154 (PDF171–173)",
+      "finding": "Point-slope, slope-intercept, general equation, intercepts, equivalent scaled coefficients and vertical/horizontal cases. Existing active two-point builder and oracle membership checks.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F34",
+      "anchors": "Sullivan §2.3 pp177–179 (PDF215–217); SW13 §3.3 pp155–157 (PDF174–176)",
+      "finding": "Parallel distinct vs coincident, perpendicular slope relation and mediatrix. Prior vector construction verified; mediatrix transfer remains eligible candidate, not automatic new assessment. P12.1 reopens Sullivan 11 §2.3 pp.177–179 PDF215–217 and SW13 §3.3 pp.155–157 PDF174–176; SW13 p.157 Example 9 combines midpoint, perpendicular slope and general equation. Original four-case formative construction now covers oblique, horizontal, vertical and coincident endpoints, exact rational midpoint/line and equidistance from squared distances. Distinct from existing reserved bank; no new scored items or expanded domain.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F35",
+      "anchors": "Sullivan §2.3 pp169–170,174 (PDF207–208,212); SW13 §3.3 pp158–160 (PDF177–179)",
+      "finding": "Slope as rate, linear models from measurements, interpolation/extrapolation. Current demo gives initial volume and rate; bank already asks derive from two measurements. Add four independent exact model constructions, domain checking, interpolation, explicitly authorized extrapolation, constant model and intercept outside domain.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    }
+  ],
+  "limitations": [
+    "Initial section-body and representative bank/organizer comparison only; not exhaustive variant or transfer certification.",
+    "F31/F35 formative only; no new assessed variants. Exact-head CI pending.",
+    "Sullivan assigned edition 9 unavailable; official curricular denominator UNKNOWN.",
+    "P12.1: four new local unscored examples in F34 organizer, existing guided scenario IDs preserved; client formative arithmetic only, not assessment oracle or empirical efficacy. Primary Sullivan 9 remains unavailable."
+  ]
+}

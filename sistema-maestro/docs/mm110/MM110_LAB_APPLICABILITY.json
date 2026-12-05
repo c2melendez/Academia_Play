@@ -1,0 +1,1700 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "83b7215897ce9cab068c2529292137b34f8959b5",
+  "authority": "APPLICABILITY_CANDIDATE_NO_GATE_PROMOTION",
+  "engine": "sistema-maestro/scripts/mm110_guided_bridges.py",
+  "view": "sistema-maestro/pilot/mm110_guided_bridges.html",
+  "scenarios": "sistema-maestro/docs/mm110/MM110_GUIDED_BRIDGES.json",
+  "decision_adr": "sistema-maestro/docs/mm110/ADR-P10-6-LAB-APPLICABILITY.md",
+  "families": [
+    {
+      "family": "F01",
+      "objective_id": "mm110-f01",
+      "module_id": "M0",
+      "design_anchor": {
+        "line": 14,
+        "text": "M0 F01: diagnóstico, predicción, área positiva, distributividad formal, signos negativos, ayudas decrecientes, transferencia inversa y repaso. Oráculo independiente por coeficientes exactos sobre polinomios reales; entrada inválida REJECTED, fallo de cómputo INCONCLUSIVE. No usar muestreo como prueba de identidad. Ruta, Tutor y Examen con ítems separados. Acceso permanente y dominio variable; teclado y alternativa textual. Hipótesis: puente visual más práctica simbólica mejora transferencia; evaluar frente a ejemplo guiado. Evidencia disciplinar, comparación detallada, registry, pruebas y revisión exacta pendientes. No implementar M0 antes de APROBAR_DISEÑO y migración contractual."
+      },
+      "organizer": "Cuadrícula de agrupaciones",
+      "route": "/f01",
+      "scenario_ids": [
+        "F01",
+        "F01-distributividad-inversa"
+      ],
+      "representation": "model-svg",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Desarrollar y factorizar expresiones polinómicas en x con coeficientes racionales exactos mediante distributividad y justificar equivalencia general; apoyo habilitante de M1/C2; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Texto y tabla equivalentes, teclado y lector de pantalla",
+      "course_oracle_id": "mm110-poly-q-exact",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F02",
+      "objective_id": "mm110-f02",
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 13,
+        "text": "| F02 Estructura | Potencias enteras no negativas; identificar coeficiente | Tarjetas de términos y tabla exponente-coeficiente | Clasificar, reducir antes de determinar grado, distinguir polinomio cero de constante no nula | Inferir grado tras cancelación en un modelo |"
+      },
+      "organizer": "Tabla exponente–coeficiente",
+      "route": "/m1#F02",
+      "scenario_ids": [
+        "F02",
+        "F02-cancelacion"
+      ],
+      "representation": "editable-table",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Determinar grado y coeficientes de un polinomio reducido, incluido el polinomio cero. Distinguir polinomios de expresiones cuyo dominio original excluye valores reales.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m1-poly-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F03",
+      "objective_id": "mm110-f03",
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 14,
+        "text": "| F03 Suma/resta | Signos y términos semejantes | Columnas por exponente con alternativa lineal | Sumas, resta con paréntesis, términos ausentes y cancelación | Diferencia de dos modelos polinómicos y justificación |"
+      },
+      "organizer": "Columnas por exponente",
+      "route": "/m1#F03",
+      "scenario_ids": [
+        "F03",
+        "F03-resta-racional"
+      ],
+      "representation": "editable-table",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Sumar y restar polinomios racionales, justificando términos semejantes y signos.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m1-poly-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F04",
+      "objective_id": "mm110-f04",
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 15,
+        "text": "| F04 Multiplicación | Distributividad F01 y ley de exponentes | Cuadrícula de productos parciales, tabla accesible | Monomio por polinomio, binomios, polinomios con signos y fracciones | Modelo de área con lados polinómicos y restricciones físicas explícitas |"
+      },
+      "organizer": "Cuadrícula 2 × 2 de productos",
+      "route": "/m1#F04",
+      "scenario_ids": [
+        "F04",
+        "F04-producto-racional"
+      ],
+      "representation": "model-svg",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Multiplicar monomios y polinomios y reducir productos parciales.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m1-poly-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F05",
+      "objective_id": "mm110-f05",
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F05 Productos notables | Multiplicar binomios | Descomposición de áreas positivas, tabla y derivación simbólica | Cuadrado, conjugados, cubo; reparación de fórmulas falsas | Seleccionar identidad para simplificar una expresión nueva |"
+      },
+      "organizer": "Cuadrícula de áreas positivas",
+      "route": "/m1#F05",
+      "scenario_ids": [
+        "F05",
+        "F05-conjugados",
+        "F05-cubo"
+      ],
+      "representation": "model-svg",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Desarrollar cuadrados, cubos y conjugados mediante distributividad y reparar identidades falsas.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m1-poly-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F06",
+      "objective_id": "mm110-f06",
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F06 Factorización | Factor común e inversión | Agrupar términos y construir rectángulos; alternativa algebraica | Factor común, agrupación, diferencia de cuadrados, trinomios sobre Q; distinguir equivalencia de forma factorizada | Recuperar dimensiones a partir de un área, cuando el contexto lo permita |"
+      },
+      "organizer": "Tabla de factores y reconstrucción",
+      "route": "/m1#F06",
+      "scenario_ids": [
+        "F06",
+        "F06-agrupacion",
+        "F06-trinomio"
+      ],
+      "representation": "editable-table",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Encontrar dos factores no constantes sobre Q y comprobar el producto, sin inferir irreducibilidad. Extraer el máximo factor común entero positivo de los coeficientes de un polinomio entero, sin inferir irreducibilidad.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m1-poly-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F07",
+      "objective_id": "mm110-f07",
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F07 División | Operaciones F03/F04, divisor no nulo | Tabla de división larga y sintética con pasos escritos | Cociente y residuo, divisor lineal, teorema del residuo y factor | Reconstruir dividendo y detectar residuo incompatible |"
+      },
+      "organizer": "Tabla de división sintética",
+      "route": "/m1#F07",
+      "scenario_ids": [
+        "F07",
+        "F07-division-larga"
+      ],
+      "representation": "editable-table",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Obtener cociente y residuo reducidos y comprobar la identidad de división y grado del residuo. Justificar el teorema del residuo y del factor para divisores x−a. Aplicar división sintética cuando el divisor es x−a.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Tabla y texto, entradas simbólicas etiquetadas, teclado; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m1-poly-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F08",
+      "objective_id": "mm110-f08",
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F08 Dominio racional | Dividir por cero y raíces de factores | Recta con puntos excluidos y tabla textual | Determinar dominio original; distinguir identidad formal de igualdad de funciones | Detectar un punto perdido al simplificar un modelo |"
+      },
+      "organizer": "Tabla de puntos excluidos",
+      "route": "/m2-f08",
+      "scenario_ids": [
+        "F08",
+        "F08-dominio-original"
+      ],
+      "representation": "model-svg",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Determinar las exclusiones originales de expresiones racionales y distinguir identidad de equivalencia de funciones.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m2-rational-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F09",
+      "objective_id": "mm110-f09",
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F09 Reducción, producto y cociente | Factorización F06 y reciprocidad | Fichas de factores numerador/denominador, no cancelación de términos | Factorizar y cancelar factores no nulos, multiplicar y dividir; conservar exclusiones y ceros del divisor | Comparar dos expresiones simplificadas que difieren en dominio |"
+      },
+      "organizer": "Fichas de factores",
+      "route": "/m2-f09",
+      "scenario_ids": [
+        "F09",
+        "F09-producto",
+        "F09-division"
+      ],
+      "representation": "model-svg",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Simplificar, multiplicar y dividir expresiones racionales reducidas sobre Q conservando las exclusiones originales.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m2-rational-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F10",
+      "objective_id": "mm110-f10",
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F10 Suma y resta | Fracciones y signos F03 | Tabla de factores y exponentes máximos para denominador común | MCD, numeradores equivalentes, resta distribuida y reducción | Combinar tasas racionales justificando restricciones |"
+      },
+      "organizer": "Tabla de multiplicidades",
+      "route": "/m2-f10",
+      "scenario_ids": [
+        "F10",
+        "F10-resta"
+      ],
+      "representation": "editable-table",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Sumar y restar expresiones racionales, construir mínimo común denominador y conservar restricciones.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m2-rational-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F11",
+      "objective_id": "mm110-f11",
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F11 Fracciones complejas | Cociente de fracciones, F08–F10 | Árbol de subexpresiones y tabla de restricciones | Reducir numerador y denominador, invertir solo divisor no nulo; estrategia alternativa MCD | Simplificar un cociente compuesto y detectar exclusiones internas |"
+      },
+      "organizer": "Árbol de subexpresiones",
+      "route": "/m2-f11",
+      "scenario_ids": [
+        "F11",
+        "F11-compleja-variable"
+      ],
+      "representation": "model-svg",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Simplificar fracciones complejas y conservar restricciones internas y ceros del divisor externo.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m2-rational-q",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F12",
+      "objective_id": "mm110-f12",
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F12 Exponentes racionales y radicales | Potencias, paridad, valor absoluto y raíz principal | Tabla radicando/índice/signo, recta real | Convertir potencias y radicales; extraer factores, radicales semejantes; identificar casos no reales y restricciones | Refutar una simplificación incorrecta para x negativo |"
+      },
+      "organizer": "Tabla radicando, índice y signo",
+      "route": "/m2-f12",
+      "scenario_ids": [
+        "F12",
+        "F12-radicales-semejantes",
+        "F12-potencias-racionales",
+        "F12-dominio-radical"
+      ],
+      "representation": "editable-table",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Evaluar exponentes racionales, simplificar radicales numéricos y conservar raíz principal y dominio.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m2-radical-exact",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F13",
+      "objective_id": "mm110-f13",
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F13 Racionalización | Conjugados F05, radicales F12 | Productos cruzados y tabla de diferencia de cuadrados | Racionalizar denominador monomial o binomial con radicales numéricos exactos; conservar equivalencia | Elegir y justificar conjugado, verificar forma y valor sin aproximación |"
+      },
+      "organizer": "Tabla de conjugados",
+      "route": "/m2-f13",
+      "scenario_ids": [
+        "F13",
+        "F13-monomio",
+        "F13-dos-radicales"
+      ],
+      "representation": "editable-table",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Racionalizar denominadores numéricos monomiales y binomiales conservando equivalencia exacta.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m2-radical-exact",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F14",
+      "objective_id": "mm110-f14",
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F14 Ecuaciones lineales y equivalencia | F01/F03; igualdad y operaciones reversibles | Balanza algebraica con ambos miembros | Detectar división nula y distinguir identidad, contradicción y solución única | Resolver y verificar ambos miembros |"
+      },
+      "organizer": "Balanza de igualdad",
+      "route": "/m3-f14",
+      "scenario_ids": [
+        "F14",
+        "F14-casos-lineales"
+      ],
+      "representation": "balance",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver ecuaciones afines y distinguir solución única, identidad y contradicción, comprobando un paso reversible.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m3-linear-exact",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F15",
+      "objective_id": "mm110-f15",
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F15 Cuadráticas por factorización y raíz | F05/F06/F12; producto cero y dos signos | Tarjetas de factores y recta de raíces | Comparar extracción de raíz con pérdida del signo negativo | Resolver por factorización o extracción y sustituir |"
+      },
+      "organizer": "Tarjetas de factores y recta de raíces",
+      "route": "/m3-f15",
+      "scenario_ids": [
+        "F15",
+        "F15-raiz-dos-signos"
+      ],
+      "representation": "roots",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver cuadráticas por factorización o extracción de raíces, sin perder soluciones.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m3-quadratic-exact",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F16",
+      "objective_id": "mm110-f16",
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F16 Completar cuadrado y fórmula | F05/F12; mitad del coeficiente, discriminante | Cuadrado de área para completar | Reparar signo del discriminante y comparar métodos | Derivar fórmula, clasificar y resolver exacto |"
+      },
+      "organizer": "Cuadrado completado y raíces",
+      "route": "/m3-f16",
+      "scenario_ids": [
+        "F16",
+        "F16-discriminante"
+      ],
+      "representation": "square",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Completar cuadrados y aplicar la fórmula cuadrática clasificando el discriminante.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m3-quadratic-exact",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F17",
+      "objective_id": "mm110-f17",
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F17 Ecuaciones racionales | F08–F11; MCD y restricciones | Tabla de exclusiones y eliminación de denominadores | Detectar candidato excluido o identidad restringida | Multiplicar por MCD no nulo y verificar original |"
+      },
+      "organizer": "Exclusiones y filtro de candidatos",
+      "route": "/m3-f17",
+      "scenario_ids": [
+        "F17",
+        "F17-identidad-restringida",
+        "F17-mcd-ecuacion"
+      ],
+      "representation": "filter",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver ecuaciones racionales, conservar exclusiones y distinguir identidad restringida.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m3-rational-equation",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F18",
+      "objective_id": "mm110-f18",
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F18 Polinomiales de grado superior y reducibles | F06/F07/F15; producto cero y sustitución u=x² | Árbol de factores, sustitución y retorno | Detectar raíz perdida al dividir por x; descartar u negativo | Factorizar, resolver factores y comprobar conjunto |"
+      },
+      "organizer": "Árbol de factores y retorno de sustitución",
+      "route": "/m3-f18",
+      "scenario_ids": [
+        "F18",
+        "F18-sustitucion-bicuadrada"
+      ],
+      "representation": "roots",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver polinomiales superiores por producto cero y sustitución bicuadrática.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m3-higher-equation",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F19",
+      "objective_id": "mm110-f19",
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F19 Ecuaciones radicales | F12; raíz principal y signo del otro miembro | Árbol de candidatos y filtro de dominio/signo | Comparar original con cuadrado; rechazar solución extraña | Aislar raíz, elevar al cuadrado, verificar |"
+      },
+      "organizer": "Árbol de candidatos y verificación",
+      "route": "/m3-f19",
+      "scenario_ids": [
+        "F19",
+        "F19-filtro-signo"
+      ],
+      "representation": "filter",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver ecuaciones radicales aisladas y filtrar candidatos extraños.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m3-radical-equation",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F20",
+      "objective_id": "mm110-f20",
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F20 Ecuaciones de valor absoluto | F12; distancia no negativa | Recta de distancias al centro | Refutar rama omitida o distancia negativa | Resolver dos ramas, caso cero y caso imposible |"
+      },
+      "organizer": "Recta de distancias",
+      "route": "/m3-f20",
+      "scenario_ids": [
+        "F20",
+        "F20-cero-imposible"
+      ],
+      "representation": "distance",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver ecuaciones de valor absoluto como distancias y ramas lineales.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m3-absolute-equation",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F21",
+      "objective_id": "mm110-f21",
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 25,
+        "text": "| F21 Aplicaciones y modelación | F14–F20; unidades y restricciones físicas | Tabla de cantidades y modelo con parámetro editable | Comparar ecuación correcta con modelo dimensionalmente inválido | Definir incógnita, plantear, resolver, filtrar e interpretar |"
+      },
+      "organizer": "Tabla de cantidades y modelo",
+      "route": "/m3-f21",
+      "scenario_ids": [
+        "F21",
+        "F21-area-rectangulo"
+      ],
+      "representation": "quantities",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Construir y resolver modelos lineales/cuadráticos de una variable con unidades y dominio contextual.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y texto; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m3-context-model",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F22",
+      "objective_id": "mm110-f22",
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F22 Orden, intervalos y conjuntos | F01/F20; punto, extremo, unión e intersección | Recta con puntos abiertos/cerrados y dos intervalos | Detectar extremo mal incluido o unir en vez de intersectar | Traducir notaciones y calcular conjuntos |"
+      },
+      "organizer": "Dos intervalos y superposición",
+      "route": "/m4-f22",
+      "scenario_ids": [
+        "F22",
+        "F22-diferencia-complemento"
+      ],
+      "representation": "intervals",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Traducir notaciones de orden, operar intervalos y comprobar pertenencia exacta.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m4-interval-set",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F23",
+      "objective_id": "mm110-f23",
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F23 Inecuaciones afines | F14; operación equivalente con orden | Balanza de orden: escalar por valor positivo/negativo | Reparar signo no invertido, identidad y contradicción | Resolver ax+b rel 0 y verificar intervalo |"
+      },
+      "organizer": "Recta de escala y orden",
+      "route": "/m4-f23",
+      "scenario_ids": [
+        "F23",
+        "F23-degeneradas"
+      ],
+      "representation": "intervals",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver inecuaciones afines mediante pasos reversibles que conservan o invierten el orden.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m4-affine-inequality",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F24",
+      "objective_id": "mm110-f24",
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F24 Inecuaciones compuestas | F22/F23; y/o, desigualdad doble | Dos rectas y superposición, elegir unión/intersección | Detectar desigualdad incompatible o lógica mal aplicada | Resolver cada parte y combinar exactamente |"
+      },
+      "organizer": "Rectas de restricciones",
+      "route": "/m4-f24",
+      "scenario_ids": [
+        "F24",
+        "F24-doble"
+      ],
+      "representation": "intervals",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver condiciones compuestas y desigualdades dobles mediante unión o intersección exacta.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m4-compound-inequality",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F25",
+      "objective_id": "mm110-f25",
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F25 Polinómicas y análisis de signos | F15/F18; ceros, paridad de multiplicidades | Tabla de signos por factores y regiones | Refutar regla de producto cero aplicada a desigualdad | Factorizar, ordenar ceros, deducir signos y extremos |"
+      },
+      "organizer": "Tabla de signos por regiones",
+      "route": "/m4-f25",
+      "scenario_ids": [
+        "F25",
+        "F25-multiplicidades"
+      ],
+      "representation": "signs",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver inecuaciones polinómicas mediante factorización completa y análisis de signos.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m4-polynomial-sign",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F26",
+      "objective_id": "mm110-f26",
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F26 Racionales y dominio | F17/F25; ceros vs polos, huecos | Tabla de signos con marcadores diferentes para polos y ceros | Detectar cancelación que recupera hueco o multiplicación por signo desconocido | Reducir diferencia, conservar dominio y resolver signos |"
+      },
+      "organizer": "Tabla de ceros, polos y huecos",
+      "route": "/m4-f26",
+      "scenario_ids": [
+        "F26",
+        "F26-diferencia-racional",
+        "F26-hueco-identidad"
+      ],
+      "representation": "signs",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver inecuaciones racionales conservando las exclusiones del denominador original.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m4-rational-sign",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F27",
+      "objective_id": "mm110-f27",
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F27 Valor absoluto e inecuaciones | F20/F22–F24; distancia, interior/exterior | Recta de radio y centro, elegir regiones y extremos | Comparar menor/mayor, cero/umbral negativo | Resolver por ramas equivalentes y combinar |"
+      },
+      "organizer": "Recta de centro, radio y región",
+      "route": "/m4-f27",
+      "scenario_ids": [
+        "F27",
+        "F27-umbrales"
+      ],
+      "representation": "distance",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver inecuaciones de valor absoluto interpretando distancia, ramas y umbrales.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m4-absolute-inequality",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F28",
+      "objective_id": "mm110-f28",
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F28 Modelación y restricciones | F21/F23/F24; unidades, presupuesto, tolerancia | Tabla de cantidades y límite ajustable | Reparar modelo dimensional, redondeo indebido o límite estricto | Plantear modelo, resolver, filtrar dominio discreto/continuo e interpretar |"
+      },
+      "organizer": "Modelo de presupuesto y límite",
+      "route": "/m4-f28",
+      "scenario_ids": [
+        "F28",
+        "F28-presupuesto-estricto",
+        "F28-tolerancia"
+      ],
+      "representation": "quantities",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Modelar restricciones contextuales, resolverlas y filtrar el dominio entero o continuo con unidades.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Entradas etiquetadas y alternativa textual; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m4-context-inequality",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F29",
+      "objective_id": "mm110-f29",
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F29 Coordenadas y pertenencia: localizar y leer pares, distinguir ejes y cuadrantes, comprobar pertenencia y reflexión puntual | Recta numérica, signo, par ordenado, dos desplazamientos | Cuadrícula accesible con dos controles independientes y tabla de coordenadas | Detectar intercambio x/y, confusión de signo y punto sobre eje | Clasificar pares, aplicar reflexión y sustituir en una relación dada |"
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "route": "/m5-f29",
+      "scenario_ids": [
+        "F29",
+        "F29-ejes-pertenencia"
+      ],
+      "representation": "cartesian",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Localizar pares, clasificar cuadrantes/ejes, reflejar y verificar pertenencia.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m5-cartesian",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F30",
+      "objective_id": "mm110-f30",
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F30 Distancia: deducir y calcular la longitud exacta entre dos puntos | Desplazamientos, Pitágoras, raíz principal | Triángulo de desplazamientos con catetos y distancia | Comparar distancia euclidiana con recorrido horizontal más vertical | Calcular diferencias, suma de cuadrados y raíz exacta |"
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "route": "/m5-f30",
+      "scenario_ids": [
+        "F30",
+        "F30-distancia-irracional"
+      ],
+      "representation": "cartesian",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Calcular distancia euclidiana exacta desde desplazamientos firmados.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m5-cartesian",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F31",
+      "objective_id": "mm110-f31",
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F31 Punto medio: hallar centro de segmento y reconstruir extremo desconocido | Promedio, fracciones, simetría central | Segmento y centro con coordenadas vinculadas | Distinguir promediar de dividir una sola coordenada | Resolver promedio por componente y verificar equidistancia colineal |"
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "route": "/m5-f31",
+      "scenario_ids": [
+        "F31",
+        "F31-extremo"
+      ],
+      "representation": "cartesian",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Hallar punto medio y reconstruir extremo mediante promedio y reflexión.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m5-cartesian",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F32",
+      "objective_id": "mm110-f32",
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F32 Pendiente: calcular razón, interpretar signo, horizontal, vertical e inversión del orden de puntos | Razón, cambio firmado, división no nula | Dos puntos móviles, tabla delta x/delta y y razón | Diferenciar razón, ángulo y altura; reparar inversión parcial del orden | Calcular razón y clasificar desde dos puntos |"
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "route": "/m5-f32",
+      "scenario_ids": [
+        "F32",
+        "F32-vertical-horizontal"
+      ],
+      "representation": "cartesian",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Calcular pendiente exacta e interpretar horizontal, vertical y coincidencia de puntos.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m5-cartesian",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F33",
+      "objective_id": "mm110-f33",
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F33 Ecuaciones de recta: construir y reconocer formas equivalentes, interceptos y casos vertical/horizontal | Pendiente, ecuación equivalente, par solución | Tabla y gráfica coordinadas con controles de pendiente/intercepto | Contrastar ecuación y puntos de una recta; detectar recta vertical tratada como función | Obtener Ax+By=C y comprobar pertenencia y cortes |"
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "route": "/m5-f33",
+      "scenario_ids": [
+        "F33",
+        "F33-formas",
+        "F33-rectas-ejes"
+      ],
+      "representation": "cartesian",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Construir rectas equivalentes, cortes y casos vertical/horizontal.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m5-cartesian",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F34",
+      "objective_id": "mm110-f34",
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F34 Relaciones entre rectas: distinguir coincidentes, paralelas distintas, perpendiculares y otras secantes; construir una recta pedida | Vectores normales, proporcionalidad, producto escalar | Par de rectas con tabla de normales y relación | Refutar pendiente igual como prueba de paralelismo distinto, incluir ejes | Determinantes, producto escalar, proporcionalidad y punto dado |"
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "route": "/m5-f34",
+      "scenario_ids": [
+        "F34",
+        "F34-relaciones",
+        "F34-perpendicular"
+      ],
+      "representation": "cartesian",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Distinguir relaciones entre rectas y construir rectas o intersecciones determinadas.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m5-cartesian",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F35",
+      "objective_id": "mm110-f35",
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 25,
+        "text": "| F35 Modelación lineal: identificar tasa y valor inicial, interpretar unidades y dominio, predecir sin extrapolar indebidamente | Proporción, ecuación lineal, intervalos, F32–F33 | Tabla de cantidades con escala/unidades y límite contextual | Contrastar modelos con pendiente/intercepto intercambiados | Construir modelo a partir de dos observaciones y comprobar dominio y predicción |"
+      },
+      "organizer": "Construcción cartesiana paso a paso",
+      "route": "/m5-f35",
+      "scenario_ids": [
+        "F35",
+        "F35-modelo-decreciente"
+      ],
+      "representation": "cartesian",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Modelar tasas lineales, intercepto, unidades, dominio y predicción.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Predicción, controles etiquetados, texto equivalente y ruta sin simulación; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m5-cartesian",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F36",
+      "objective_id": "mm110-f36",
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F36 Relación y función: justificar existencia y unicidad de imagen por entrada | Conjuntos, pares, variable y correspondencia | Flechas editables y barrido vertical | Contrastar función constante, muchos-a-uno, entrada sin salida y dos salidas | Clasificar relación finita con dominio declarado y testigo |"
+      },
+      "organizer": "Construcción funcional y contraste",
+      "route": "/m6-f36",
+      "scenario_ids": [
+        "F36",
+        "F36-unicidad"
+      ],
+      "representation": "function",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Justificar totalidad y unicidad de imagen sobre el dominio declarado.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
+      "course_oracle_id": "mm110-m6-function",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F37",
+      "objective_id": "mm110-f37",
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F37 Evaluación y notación: distinguir f(a), f(a+h), preimagen y ecuación | Sustitución con paréntesis, signos, equivalencia | Entrada deslizante enlazada a tabla y punto | Refutar f(a+h)=f(a)+h en general; distinguir entrada/salida | Sustitución exacta y resolución acotada de preimágenes |"
+      },
+      "organizer": "Construcción funcional y contraste",
+      "route": "/m6-f37",
+      "scenario_ids": [
+        "F37",
+        "F37-preimagen"
+      ],
+      "representation": "function",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Sustituir entradas compuestas y hallar preimágenes completas dentro del dominio.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
+      "course_oracle_id": "mm110-m6-function",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F38",
+      "objective_id": "mm110-f38",
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F38 Dominio algebraico y contextual | Denominador no nulo, raíz par, intersección de restricciones, intervalos | Recta de restricciones con extremos y exclusiones | Reparar cancelación que borra un hueco y confusión > / ≥ | Resolver e intersectar condiciones, justificar contexto |"
+      },
+      "organizer": "Construcción funcional y contraste",
+      "route": "/m6-f38",
+      "scenario_ids": [
+        "F38",
+        "F38-raiz-denominador"
+      ],
+      "representation": "function",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Determinar restricciones algebraicas y contextuales continuas o discretas.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
+      "course_oracle_id": "mm110-m6-function",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F39",
+      "objective_id": "mm110-f39",
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F39 Lectura de gráfica: dominio, rango, imágenes, ceros y cortes | Coordenadas, intervalos, punto abierto/cerrado | Proyección horizontal/vertical con tramos y tabla accesible | Contrastar proyección de curva completa vs solo extremos; huecos y valores repetidos | Leer descripción exacta de segmentos y puntos, reconstruir conjuntos |"
+      },
+      "organizer": "Construcción funcional y contraste",
+      "route": "/m6-f39",
+      "scenario_ids": [
+        "F39",
+        "F39-proyeccion-huecos"
+      ],
+      "representation": "function",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Obtener dominio, rango, ceros e imágenes de segmentos y puntos exactos.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
+      "course_oracle_id": "mm110-m6-function",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F40",
+      "objective_id": "mm110-f40",
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F40 Variación: intervalos crecientes/decrecientes/constantes, extremos locales y absolutos, tasa promedio | Orden, pendiente, diferencia de salidas, máximo alcanzado | Secante entre dos puntos, barrido por tramos | Distinguir altura, pendiente, máximo no alcanzado, valor y lugar | Calcular tasa y justificar monotonía/extremos a partir de tramos exactos |"
+      },
+      "organizer": "Construcción funcional y contraste",
+      "route": "/m6-f40",
+      "scenario_ids": [
+        "F40",
+        "F40-meseta-extremo"
+      ],
+      "representation": "function",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Clasificar variación por tramos, tasa promedio y extremos locales y absolutos.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
+      "course_oracle_id": "mm110-m6-function",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F41",
+      "objective_id": "mm110-f41",
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F41 Generatrices: reconocer identidad, constante, valor absoluto, cuadrática, cúbica, raíz y recíproca; paridad | Potencias, raíz, restricciones, simetría | Tarjetas de gráfica/fórmula/tabla coordinadas | Diferenciar simetría axial/origen y dominio no simétrico | Clasificar y deducir dominio/rango de plantillas delimitadas |"
+      },
+      "organizer": "Construcción funcional y contraste",
+      "route": "/m6-f41",
+      "scenario_ids": [
+        "F41",
+        "F41-generatrices"
+      ],
+      "representation": "function",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Reconocer generatrices, dominio, rango y simetría con dominio explícito.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
+      "course_oracle_id": "mm110-m6-function",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F42",
+      "objective_id": "mm110-f42",
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F42 Transformaciones: traducir puntos, dominio y rango en g(x)=a f(b(x-h))+k | Escalas, traslaciones, sustitución, signos | Desplazamiento y escala de una gráfica base | Contrastar f(x-h) con f(x)+h; escala horizontal inversa | Transformar pares y conjuntos por mapas afines con a,b no nulos |"
+      },
+      "organizer": "Construcción funcional y contraste",
+      "route": "/m6-f42",
+      "scenario_ids": [
+        "F42",
+        "F42-escala-reflexion"
+      ],
+      "representation": "function",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Transformar puntos, dominio y rango con escalas y traslaciones exactas.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
+      "course_oracle_id": "mm110-m6-function",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F43",
+      "objective_id": "mm110-f43",
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F43 Tramos y transferencia: seleccionar regla, leer umbrales y modelar dentro del dominio | Inecuaciones, F35 unidades, F36 unicidad, F38/F39 intervalos | Dos o tres tramos con control de umbral y puntos abiertos/cerrados | Reparar solapamiento, hueco o regla mal elegida; distinguir continuo/discreto | Tabla de condiciones, cálculo en frontera y modelo contextual inédito |"
+      },
+      "organizer": "Construcción funcional y contraste",
+      "route": "/m6-f43",
+      "scenario_ids": [
+        "F43",
+        "F43-frontera-salto",
+        "F43-huecos-solapamientos"
+      ],
+      "representation": "function",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Seleccionar regla, verificar fronteras y dominio contextual, y transferir.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles con etiquetas, teclado, tabla y texto equivalentes; ruta sin simulación, revisión manual pendiente.",
+      "course_oracle_id": "mm110-m6-function",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F44",
+      "objective_id": "mm110-f44",
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F44 Cuadráticas: vértice, eje, rango, ceros y optimización acotada | Completar cuadrado M1/M3 → coordenadas y transformaciones M6 | Variar a,h,k con vértice y puntos enlazados | Confundir abscisa del vértice con extremo, discriminante cero con dos ceros | Hallar vértice, rango y máximos/mínimos en intervalo, evaluar fronteras |"
+      },
+      "organizer": "Construcción polinómica y racional",
+      "route": "/m7-f44",
+      "scenario_ids": [
+        "F44",
+        "F44-extremo-frontera",
+        "F44-raiz-doble"
+      ],
+      "representation": "poly-rational",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Determinar vértice, eje, rango, raíces y rango en intervalos.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m7-polygraph",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F45",
+      "objective_id": "mm110-f45",
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F45 Grado y conducta final | Potencias y signo → término dominante | Variar grado/paridad y signo, ampliar ventana | No inferir asíntota de ventana ni grado exacto de número de giros | Deducir dirección de extremos y cota de giros n−1, no igualdad |"
+      },
+      "organizer": "Construcción polinómica y racional",
+      "route": "/m7-f45",
+      "scenario_ids": [
+        "F45",
+        "F45-grado-cancelado"
+      ],
+      "representation": "poly-rational",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Identificar grado efectivo, coeficiente principal, signos lejanos y cota de giros.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m7-polygraph",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F46",
+      "objective_id": "mm110-f46",
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F46 Ceros, multiplicidad y candidatos racionales | Producto nulo/división → raíz-factor | Editar factores y observar cruce/contacto | Candidato racional no es raíz; duplicar factor cambia multiplicidad | Verificar residuo, lista completa de candidatos y ceros reales en clase admitida |"
+      },
+      "organizer": "Construcción polinómica y racional",
+      "route": "/m7-f46",
+      "scenario_ids": [
+        "F46",
+        "F46-multiplicidad-residuo"
+      ],
+      "representation": "poly-rational",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Verificar raíces, multiplicidades y candidatos racionales completos.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m7-polygraph",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F47",
+      "objective_id": "mm110-f47",
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F47 Bosquejo polinómico | Ceros, signos M4, conducta final → restricciones de forma | Construir gráfica a partir de factores y tabla de signos | Distinguir restricciones necesarias de forma única; cambio de signo implica al menos un cero | Justificar signos por intervalos, cortes, comportamiento y localización de raíz sin inventar giros |"
+      },
+      "organizer": "Construcción polinómica y racional",
+      "route": "/m7-f47",
+      "scenario_ids": [
+        "F47",
+        "F47-signo-contacto"
+      ],
+      "representation": "poly-rational",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Justificar signos por regiones y existencia de raíces mediante valores de signo opuesto.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m7-polygraph",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F48",
+      "objective_id": "mm110-f48",
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F48 Racionales: dominio, huecos, polos y ceros | Restricciones originales M2 → simplificación preservando dominio | Cancelar factores conservando marcas de exclusión | Denominador cero no siempre polo ni hueco; cero del numerador excluido no es corte | Comparar multiplicidades, clasificar exclusiones, calcular altura de hueco y cortes |"
+      },
+      "organizer": "Construcción polinómica y racional",
+      "route": "/m7-f48",
+      "scenario_ids": [
+        "F48",
+        "F48-hueco-cero-excluido"
+      ],
+      "representation": "poly-rational",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Clasificar exclusiones originales, huecos, polos y cortes de racionales.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m7-polygraph",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F49",
+      "objective_id": "mm110-f49",
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F49 Asíntotas y conducta lateral | División M1, signos M4, recíproca M6 → cociente y resto | Explorar una vecindad a cada lado y ventana lejana | Asíntota horizontal/oblicua sí puede cruzarse, vertical no pertenece al dominio; sin muestreo como prueba | Determinar verticales, signos laterales y horizontal/oblicua por identidad de división |"
+      },
+      "organizer": "Construcción polinómica y racional",
+      "route": "/m7-f49",
+      "scenario_ids": [
+        "F49",
+        "F49-asintota-oblicua"
+      ],
+      "representation": "poly-rational",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Determinar cociente, resto, asíntotas rectas y comportamiento lateral.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m7-polygraph",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F50",
+      "objective_id": "mm110-f50",
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F50 Reconstrucción gráfica racional | F48/F49 → cortes, signos y asíntotas | Armar ramas separadas, huecos y asíntotas con escala | Reparar rama que atraviesa polo o une hueco; descartar boceto incompatible | Demostrar signos por intervalos y cruce de asíntota con ecuación y dominio |"
+      },
+      "organizer": "Construcción polinómica y racional",
+      "route": "/m7-f50",
+      "scenario_ids": [
+        "F50",
+        "F50-cruce-asintota"
+      ],
+      "representation": "poly-rational",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Integrar signos, exclusiones y coincidencias con asíntotas rectas.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m7-polygraph",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F51",
+      "objective_id": "mm110-f51",
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F51 Transferencia y selección de modelo | F44–F50 → unidades, restricciones y decisiones | Comparar modelos cuadrático/racional y dominio físico | Refutar extrapolación o confundir asíntota con máximo | Resolver modelo acotado de área o costo medio y justificar supuesto, unidades y validez |"
+      },
+      "organizer": "Construcción polinómica y racional",
+      "route": "/m7-f51",
+      "scenario_ids": [
+        "F51",
+        "F51-costo-medio"
+      ],
+      "representation": "poly-rational",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Optimizar modelos cuadráticos continuos y costo medio discreto con dominio físico.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m7-polygraph",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F52",
+      "objective_id": "mm110-f52",
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F52 Composición como proceso | Evaluación F37, correspondencias F36 → salida intermedia se vuelve entrada | Dos máquinas encadenadas con entradas válidas e inválidas; conmutar orden | No confundir composición con producto ni invertir el orden | Obtener g(x), f(g(x)) y comparar f∘g con g∘f en entradas declaradas; tablas finitas con salidas faltantes |"
+      },
+      "organizer": "Construcción de composición e inversa",
+      "route": "/m8-f52",
+      "scenario_ids": [
+        "F52",
+        "F52-cadena-finita"
+      ],
+      "representation": "composition",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Evaluar composiciones en orden y validar las entradas intermedias.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m8-composition",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F53",
+      "objective_id": "mm110-f53",
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F53 Composición algebraica y descomposición | Sustitución completa, identidad polinómica → función interior/exterior | Variar affine/quad y construir expresión; escoger dos descomposiciones | No exigir una única descomposición; comprobar identidad, no apariencia | Normalizar composiciones polinómicas y verificar descomposición con dominio completo |"
+      },
+      "organizer": "Construcción de composición e inversa",
+      "route": "/m8-f53",
+      "scenario_ids": [
+        "F53",
+        "F53-descomposicion-doble"
+      ],
+      "representation": "composition",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Demostrar identidad polinómica y descomponer preservando dominio.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m8-composition",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F54",
+      "objective_id": "mm110-f54",
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F54 Dominio compuesto | Restricciones originales F38/F48 y preimagen F37 → D_g ∩ g^{-1}(D_f) | Mover umbral y exclusión en recta de entrada/intermedia; mostrar entradas bloqueadas | Cancelación o cuadrado de radical no restaura dominio; verificar orden | Resolver preimagen de dominio para g afín, cuadrática de rama delimitada o finita; incluir desigualdades, exclusiones, extremos y vacío |"
+      },
+      "organizer": "Construcción de composición e inversa",
+      "route": "/m8-f54",
+      "scenario_ids": [
+        "F54",
+        "F54-preimagen-rama"
+      ],
+      "representation": "composition",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Calcular preimágenes y restricciones compuestas continuas o discretas.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m8-composition",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F55",
+      "objective_id": "mm110-f55",
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F55 Inyectividad | Unicidad de imagen vs unicidad de preimagen → posibilidad de deshacer | Recta horizontal arrastrable y tabla de colisiones | Función muchos-a-uno sí es función, no invertible sobre toda imagen; una muestra no demuestra inyectividad | Exhibir colisión exacta o demostrar inyectividad por identidad de diferencias/monotonía estricta en clase acotada; restringir dominio |"
+      },
+      "organizer": "Construcción de composición e inversa",
+      "route": "/m8-f55",
+      "scenario_ids": [
+        "F55",
+        "F55-rama-inyectiva"
+      ],
+      "representation": "composition",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Identificar colisiones y demostrar unicidad de preimagen en clases acotadas.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m8-composition",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F56",
+      "objective_id": "mm110-f56",
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F56 Inversa como correspondencia y reflexión | Pares, dominio/rango F39 → intercambiar entrada/salida | Reflejar puntos y curva en y=x con escalas iguales; enlazar tablas | Distinguir inversa de recíproco y reflejo en eje; reflejar relación no siempre función | Invertir pares exactos, extremos abiertos/cerrados y dominio/rango; identificar casos no inyectivos |"
+      },
+      "organizer": "Construcción de composición e inversa",
+      "route": "/m8-f56",
+      "scenario_ids": [
+        "F56",
+        "F56-inversa-extremos"
+      ],
+      "representation": "composition",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Intercambiar pares, dominio/rango y verificar si la inversa es función.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m8-composition",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F57",
+      "objective_id": "mm110-f57",
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F57 Hallar inversa algebraica | Ecuaciones equivalentes M3 → despejar variable original y declarar rama | Variar coeficientes de afín, Möbius o cuadrática restringida; seleccionar rama | No admitir ± como función ni omitir exclusiones | Hallar inversa afín y fraccional lineal con determinante no nulo, o cuadrática restringida con signo de rama y radical exacto |"
+      },
+      "organizer": "Construcción de composición e inversa",
+      "route": "/m8-f57",
+      "scenario_ids": [
+        "F57",
+        "F57-inversa-fraccional"
+      ],
+      "representation": "composition",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Obtener inversa afín, fraccional lineal o cuadrática restringida.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m8-composition",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F58",
+      "objective_id": "mm110-f58",
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F58 Verificar las dos identidades | Composición y dominio F53–54 → deshacer en ambos sentidos | Recorrido ida y vuelta con entradas de ambos dominios | Identidad es x, no 1; una composición o unos puntos no bastan | Probar f∘g=id en D_g y g∘f=id en D_f y comprobar dominios/imágenes; rechazar candidato que coincide solo en subconjunto |"
+      },
+      "organizer": "Construcción de composición e inversa",
+      "route": "/m8-f58",
+      "scenario_ids": [
+        "F58",
+        "F58-identidad-restringida"
+      ],
+      "representation": "composition",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Verificar ambas composiciones y dominios exactos.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m8-composition",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F59",
+      "objective_id": "mm110-f59",
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F59 Transferencia y modelación | Unidades, restricciones y cadenas M6–7 → calibrar, convertir y recuperar datos | Cadena de calibración, área cuadrática restringida y lectura de sensor | Deshacer transformación no significa dividir; no extrapolar fuera del intervalo de calibración | Componer y recuperar magnitudes con unidades, límites, entradas discretas y ausencia de inversa cuando hay ambigüedad |"
+      },
+      "organizer": "Construcción de composición e inversa",
+      "route": "/m8-f59",
+      "scenario_ids": [
+        "F59",
+        "F59-calibracion-invalida"
+      ],
+      "representation": "composition",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Recuperar magnitudes mediante composición, unidades y dominio físico.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas de escalas iguales cuando corresponde; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m8-composition",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F60",
+      "objective_id": "mm110-f60",
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F60 Potencias y cambio multiplicativo | Exponente entero/racional, raíz principal, fracciones → razón constante por intervalos iguales | Comparar sucesión aritmética y geométrica, cambiar factor y número de pasos, retroceder | Exponente negativo no implica resultado negativo; base negativa/0 no define exponencial real general; factor no es incremento | Evaluar potencias racionales de base positiva, reescribir por factores, identificar razón vs diferencia; casos 0 y 1 separados |"
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "route": "/m9-f60",
+      "scenario_ids": [
+        "F60",
+        "F60-exponente-racional"
+      ],
+      "representation": "exp-log",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Evaluar potencias racionales de base positiva y distinguir razones y diferencias.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas ilustrativas, escalas declaradas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m9-exp-log",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F61",
+      "objective_id": "mm110-f61",
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F61 Funciones exponenciales y gráficas | F60, transformaciones M6 y asíntotas M7 → dominio, imagen, orientación y tasa | Variar base a, escala A, traslaciones h,k; comparar 0<a<1 y a>1; modelo discreto frente continuo | Asíntota no es punto alcanzado; a^0=1, no 0; crecimiento depende del signo de A también | Determinar dominio e imagen, corte, asíntota y monotonía de A·a^(x-h)+k (A≠0), incluir e como base exacta |"
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "route": "/m9-f61",
+      "scenario_ids": [
+        "F61",
+        "F61-orientacion-doble"
+      ],
+      "representation": "exp-log",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Identificar orientación, imagen, asíntota, evaluación y cortes.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas ilustrativas, escalas declaradas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m9-exp-log",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F62",
+      "objective_id": "mm110-f62",
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F62 Logaritmo como exponente e inversa | F60/F61 y M8 → deshacer multiplicación repetida y recuperar tiempo/exponente | Escala de pasos de duplicación y reducción, reflejar y=a^x en y=x, con razón/tiempo enlazados | log_a(x) no es recíproco ni división; base válida y argumento positivo; 0<a<1 invierte orden | Convertir entre formas, evaluar potencias reconocibles y verificar las identidades en dominios correctos |"
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "route": "/m9-f62",
+      "scenario_ids": [
+        "F62",
+        "F62-log-racional"
+      ],
+      "representation": "exp-log",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Convertir exponentes y logaritmos y verificar dominios de identidades.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas ilustrativas, escalas declaradas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m9-exp-log",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F63",
+      "objective_id": "mm110-f63",
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F63 Funciones logarítmicas y dominio | F62, preimágenes M8 y desigualdades M4 → argumento positivo | Mover umbral y signo interior en recta numérica; observar gráfica reflejada/trasladada | log de 0/negativo no real, restricción estricta; confundir dominio y rango | Determinar dominio, asíntota vertical, corte y monotonía para A log_a(B(x-h))+k, A,B≠0; argumento polinómico factorizado en dominio |"
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "route": "/m9-f63",
+      "scenario_ids": [
+        "F63",
+        "F63-argumento-factorizado"
+      ],
+      "representation": "exp-log",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver restricciones de argumentos y propiedades de gráficas.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas ilustrativas, escalas declaradas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m9-exp-log",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F64",
+      "objective_id": "mm110-f64",
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F64 Propiedades y cambio de base | Leyes de potencias e inversas → producto, cociente y potencia | Construir equivalencias con bloques de factores y exponentes; cambiar base y comparar | log(u+v) no se separa; log(u²)=2log(u) solo u>0, usar 2log|u| si u≠0; cambio de base no invierte cociente | Expandir/condensar con condiciones originales, verificar igualdad algebraica y dominio, cambio de base exacto |"
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "route": "/m9-f64",
+      "scenario_ids": [
+        "F64",
+        "F64-dominio-identidad"
+      ],
+      "representation": "exp-log",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Expandir y condensar logaritmos conservando dominio y cambiar base.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas ilustrativas, escalas declaradas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m9-exp-log",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F65",
+      "objective_id": "mm110-f65",
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F65 Ecuaciones exponenciales | Identidad, despeje y monotonía → raíz única o inexistente | Mover niveles, comparar bases, buscar intersección con tabla acotada | Igualar exponentes solo si bases válidas iguales; no tomar log de cantidad no positiva | Resolver base común y A·a^(mx+n)=c, bases distintas con exponentes afines (con casos identidad/contradicción), solución exacta logarítmica |"
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "route": "/m9-f65",
+      "scenario_ids": [
+        "F65",
+        "F65-bases-comunes-casos"
+      ],
+      "representation": "exp-log",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver bases comunes/distintas y niveles, incluyendo casos degenerados.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas ilustrativas, escalas declaradas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m9-exp-log",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F66",
+      "objective_id": "mm110-f66",
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F66 Ecuaciones logarítmicas | F63–64 y M3 → equivalencias condicionadas | Desplazar argumentos, superponer dominio y candidatos algebraicos | Condensar puede introducir raíces extrañas; verificar todos los argumentos originales | Resolver log_a(L(x))=r, suma/diferencia de logs de argumentos lineales con base común; lista completa y filtro de dominio; cero/una/dos soluciones |"
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "route": "/m9-f66",
+      "scenario_ids": [
+        "F66",
+        "F66-cociente-filtro"
+      ],
+      "representation": "exp-log",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Resolver ecuaciones con argumentos lineales y eliminar candidatos extraños.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas ilustrativas, escalas declaradas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m9-exp-log",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    },
+    {
+      "family": "F67",
+      "objective_id": "mm110-f67",
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F67 Modelación y transferencia acumulativa | F60–66 y M8 → distinguir aditivo/multiplicativo, estimar y recuperar magnitudes | Cambiar tasa, duplicación/semivida y capitalización; comparar curvas y tiempos; límites físicos | Tasa porcentual no es factor; duplicación no es incremento constante; tiempo discreto no se interpola sin supuesto | Modelar A0 b^t o A0 e^(kt), semivida, crecimiento y capitalización discreta/continua; unidades, horizonte, recuperación y contraste de modelos |"
+      },
+      "organizer": "Construcción exponencial y logarítmica",
+      "route": "/m9-f67",
+      "scenario_ids": [
+        "F67",
+        "F67-comparacion-modelos"
+      ],
+      "representation": "exp-log",
+      "decision": "REUSE_INTEGRATED",
+      "rationale": "El puente construido por el estudiante prepara la operación de Modelar factores, semivida, capitalización y recuperar magnitudes en dominio declarado.; no requiere por sí mismo simulación científica externa.",
+      "alternative": "Controles etiquetados, teclado, tablas y enunciado exacto; gráficas ilustrativas, escalas declaradas; revisión manual pendiente.",
+      "course_oracle_id": "mm110-m9-exp-log",
+      "formative_oracle": "mm110_guided_bridges.exact/check",
+      "scenario_test": "test_mm110_guided_bridges.GuidedBridges.test_all_phases_and_persistence",
+      "status": "REVIEW_REQUIRED",
+      "external_lab": "NOT_PROPOSED",
+      "certification_transfer": false
+    }
+  ]
+}

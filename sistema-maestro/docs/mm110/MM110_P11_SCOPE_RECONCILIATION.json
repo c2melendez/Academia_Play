@@ -1,0 +1,1343 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "6b3b59da981f8e11f1a214b2a72614f624d616cb",
+  "authority": "ADVISORY_ONLY_NO_SCOPE_CHANGE",
+  "official_denominator": "UNKNOWN",
+  "adoption_status": "PENDING_HUMAN_APPROVAL",
+  "books": [
+    {
+      "id": "SW13",
+      "title": "Swokowski/Cole, 13.ª",
+      "sha256": "fd7e66c407e92cf18ea05dbce53c8e51a0bf8b57520ca7353dd0842f8a2d4b1a",
+      "format": "PDF",
+      "index_locator": "5–7",
+      "complex_locator": "2.4 p.87; cuerpo pp.87–93, PDF 106–112",
+      "systems_locator": "9.1–9.3 pp.588–606",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "SW12",
+      "title": "Swokowski/Cole, 12.ª",
+      "sha256": "13742e514675226b86d382b3447654014167d020fde35d3a1b94987a6cd14dd8",
+      "format": "PDF",
+      "index_locator": "7–9",
+      "complex_locator": "2.4 p.95",
+      "systems_locator": "9.1–9.2 pp.636–646",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "SW11",
+      "title": "Swokowski/Cole, 11.ª",
+      "sha256": "3430cea051029c85eabcd0931198806677577f646f9de9aa7f6f3e56276dd0eb",
+      "format": "PDF_SCAN",
+      "index_locator": "7",
+      "complex_locator": "2.4 p.95",
+      "systems_locator": null,
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "SWP3",
+      "title": "Swokowski/Cole, Precálculo 3.ª",
+      "sha256": "636fc5b4c863f393a277f0ff16fa52368821ddacf3a50bfc8bbe8c23b03f47fc",
+      "format": "PDF",
+      "index_locator": "5–7",
+      "complex_locator": "1.5 p.57",
+      "systems_locator": "8.1–8.2 pp.544–553",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "SULAT11",
+      "title": "Sullivan, Algebra & Trigonometry 11.ª",
+      "sha256": "065643ca28eafee671574a3f1c1453dfc51b911aa9c63efe42c4395dc79965e9",
+      "format": "PDF",
+      "index_locator": "11–19",
+      "complex_locator": "1.3",
+      "systems_locator": "12.1 p.868",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "SULP11",
+      "title": "Sullivan, Precalculus 11.ª",
+      "sha256": "3b8e8a157a445c610d262ffbb533651d94907c23187a2ce6e1746b8fcb353c31",
+      "format": "PDF",
+      "index_locator": "13–20",
+      "complex_locator": "A.7",
+      "systems_locator": "cap.11 p.719",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "ST06",
+      "title": "Stewart/Redlin/Watson, Algebra and Trigonometry 2.ª (2006)",
+      "sha256": "6b5df01d780a3ded902096e5474dc4291b0d835c1a72ad900b6c17316b37f64c",
+      "format": "PDF",
+      "index_locator": "9–13",
+      "complex_locator": "1.4 p.105",
+      "systems_locator": "10.1 p.684",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "ST16",
+      "title": "Stewart/Redlin/Watson, Algebra and Trigonometry (2016)",
+      "sha256": "bfbddbf5985c3c8f8ff16b39db968185e8dd3b73100afc3d8d323d19a2a3502e",
+      "format": "PDF",
+      "index_locator": "10–13",
+      "complex_locator": "1.5 p.126",
+      "systems_locator": "10.1 p.716",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "ZD3",
+      "title": "Zill/Dewar, Álgebra, Trigonometría y Geometría Analítica 3.ª",
+      "sha256": "877d39d888861ee795f3f4e97f0c245325fd1155d364455929b026e140fc4d4b",
+      "format": "PDF",
+      "index_locator": "7–11",
+      "complex_locator": "3.4 p.138",
+      "systems_locator": "13.1 p.560",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "ZDP",
+      "title": "Zill/Dewar, Precalculus with Calculus Previews (2015)",
+      "sha256": "2bd29da6235942d25bcf48fe2646f5cca8214c57a01373ac0334146c42c7c264",
+      "format": "EPUB",
+      "index_locator": "OEBPS/00_Nav.xhtml; toc.ncx",
+      "complex_locator": "Apéndice A",
+      "systems_locator": "9.1, 9.3, 9.4",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    },
+    {
+      "id": "LAR8",
+      "title": "Larson, Precálculo 8.ª",
+      "sha256": "b34730be79b84a9becd76888d87ba1561de1a0534430a01f133cb17093809b0a",
+      "format": "PDF",
+      "index_locator": "7–10",
+      "complex_locator": "2.4 p.159",
+      "systems_locator": "7.1 p.494",
+      "scope": "INDEX_INSPECTED_NOT_LICENSE_OR_DEPTH_APPROVAL"
+    }
+  ],
+  "source_observations": [
+    {
+      "id": "P11-S2025",
+      "url": "https://www.studocu.com/latam/document/universidad-nacional-autonoma-de-honduras/matematica-1/silabo-de-matematica-i-mm-110-iii-pac-2025-seccion-1000/146391108",
+      "period": "III PAC 2025",
+      "provenance": "THIRD_PARTY_COURSE_COPY",
+      "locator": "vista previa, contenido I Unidad, línea 345",
+      "finding": "Cuadráticas en números complejos explícitamente enumeradas; no prueba de vigencia institucional."
+    },
+    {
+      "id": "P11-S2026",
+      "url": "https://www.studocu.com/latam/document/universidad-nacional-autonoma-de-honduras/matematica-i/2026-iii-pac-mm110-silabo-de-matematica-i/173446391",
+      "period": "III PAC 2026",
+      "provenance": "THIRD_PARTY_COURSE_COPY",
+      "locator": "vista previa, competencias específicas y contenido Unidades I–II",
+      "finding": "Núcleo algebraico y funciones corroborado; frase sistemas complejos no identifica un tema de sistemas de ecuaciones ni el conjunto C. Vista parcial, ausencia no concluyente."
+    },
+    {
+      "id": "P11-HIST",
+      "url": "https://tzibalnaah.unah.edu.hn/bitstream/handle/123456789/121/T-MSc00021.pdf?isAllowed=y&sequence=2#page=143",
+      "period": "HISTORICAL",
+      "provenance": "INSTITUTIONAL_REPOSITORY_ACADEMIC_DOCUMENT",
+      "locator": "página PDF 143, texto extraído; captura remota no disponible",
+      "finding": "Tres bloques: expresiones, ecuaciones/inecuaciones en una variable real y funciones reales; no sílabo vigente."
+    },
+    {
+      "id": "P11-S2024-TEXT",
+      "url": "https://www.studocu.com/latam/document/universidad-nacional-autonoma-de-honduras/matematica-1/silabo-de-matematica-i-mm-110-i-pac-2024-1-07b017bc8b25215-f0d3183637530201-a/84177969",
+      "period": "I PAC 2024",
+      "provenance": "THIRD_PARTY_COURSE_COPY",
+      "locator": "referencias bibliográficas, vista previa línea 254",
+      "finding": "Sullivan Álgebra y Trigonometría 9.ª, 2013, texto principal; Swokowski/Cole 13.ª, apoyo. La misma asignación bibliográfica se observa en III PAC 2025, líneas 394–406."
+    },
+    {
+      "id": "P14-S2026-VS",
+      "url": "https://www.studocu.com/latam/document/universidad-nacional-autonoma-de-honduras/matematica-1/mm-110-matematicas-i-iii-pac2026-presencial-ijbc/177652288",
+      "period": "III PAC 2026",
+      "provenance": "THIRD_PARTY_COURSE_COPY",
+      "locator": "Texto de vista previa, identificación líneas 185–260; unidad I 268–379 y 422–426; unidad II 469–811; bibliografía 1074–1080. Consulta 2026-12-03.",
+      "finding": "Programación atribuida a UNAH-VS: fundamentos aritméticos explícitos, polinomios, ecuaciones y desigualdades de una variable, relaciones y rectas. Sullivan 9.ª y Swokowski 13.ª como texto y apoyo. No aparece una mención explícita de números complejos o sistemas de ecuaciones en el texto accesible; ausencia no prueba exclusión. Metadatos del cargador (2019/2020) divergen del período interno 2026; autenticidad institucional no acreditada."
+    },
+    {
+      "id": "P14-UNAH-IDENTITY",
+      "url": "https://ie.unah.edu.hn/estudiantes/plan-de-estudios/",
+      "period": "Sin período de edición indicado; consulta 2026-12-03",
+      "provenance": "INSTITUTIONAL_CATALOG_IDENTITY_ONLY",
+      "locator": "Primer período, tabla inicial, fila MM110, línea 6",
+      "finding": "Confirma denominación Matemática I, 5 UV, sin requisito; no enumera competencias ni determina el contenido oficial vigente."
+    }
+  ],
+  "scope_questions": [
+    {
+      "id": "C5-COMPLEX",
+      "status": "REVIEW_REQUIRED",
+      "proposal": "Auditar profundidad del tema cuadráticas usando el texto principal comparativo y apoyo. La copia 2025 enumera cuadráticas complejas: candidato prioritario, distinguir extensión pedagógica de cambio del dominio real adoptado, diseñar y aprobar cambio contractual cuando corresponda. No modificar oráculo real sin revisión.",
+      "related_objectives": [
+        "mm110-f16",
+        "mm110-f46"
+      ],
+      "evidence": [
+        "P11-S2025",
+        "SW13",
+        "ST16",
+        "P14-S2026-VS"
+      ],
+      "official_scope": "UNKNOWN"
+    },
+    {
+      "id": "C5-SYSTEMS",
+      "status": "REVIEW_REQUIRED",
+      "proposal": "Profundizar intersección de rectas y métodos pertinentes al objetivo F34 según las secciones del texto de clase; sistemas multivariable como posible enriquecimiento o nuevo alcance, no obligatorio por índice. Revisar cambios contractuales por mecanismo vigente.",
+      "related_objectives": [
+        "mm110-f34"
+      ],
+      "evidence": [
+        "P11-S2026",
+        "P11-HIST",
+        "SW13",
+        "ST16",
+        "P14-S2026-VS"
+      ],
+      "official_scope": "UNKNOWN"
+    },
+    {
+      "id": "C5-CURRENT",
+      "status": "REVIEW_REQUIRED",
+      "proposal": "Obtener versión institucional autenticada y contrastar secciones y períodos.",
+      "related_objectives": [],
+      "evidence": [
+        "P11-S2025",
+        "P11-S2026",
+        "P11-HIST",
+        "P14-S2026-VS",
+        "P14-UNAH-IDENTITY"
+      ],
+      "official_scope": "UNKNOWN"
+    }
+  ],
+  "families": [
+    {
+      "objective_id": "mm110-f01",
+      "module_id": "M0",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.1–1.3 pp.2–28"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.2–P.5 pp.6–32"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f02",
+      "module_id": "M1",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.1–1.3 pp.2–28"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.2–P.5 pp.6–32"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f03",
+      "module_id": "M1",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.1–1.3 pp.2–28"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.2–P.5 pp.6–32"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f04",
+      "module_id": "M1",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.1–1.3 pp.2–28"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.2–P.5 pp.6–32"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f05",
+      "module_id": "M1",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.1–1.3 pp.2–28"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.2–P.5 pp.6–32"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f06",
+      "module_id": "M1",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.3 p.28; 4.3 p.245"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.6 p.37; 3.4 p.311"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f07",
+      "module_id": "M1",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "4.2 p.238"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "3.3 p.305"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f08",
+      "module_id": "M2",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.4 p.40"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.7 p.44"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f09",
+      "module_id": "M2",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.4 p.40"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.7 p.44"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f10",
+      "module_id": "M2",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.4 p.40"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.7 p.44"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f11",
+      "module_id": "M2",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.4 p.40"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.7 p.44"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f12",
+      "module_id": "M2",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.2 p.16; 1.4 p.40"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.4 p.25; P.7 p.44"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f13",
+      "module_id": "M2",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "1.2 p.16; 1.4 p.40"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.4 p.25; P.7 p.44"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f14",
+      "module_id": "M3",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.1 p.56"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.8 p.53"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f15",
+      "module_id": "M3",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.3 p.75"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.4 p.115"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f16",
+      "module_id": "M3",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.3 p.75"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.4 p.115"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f17",
+      "module_id": "M3",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.5 p.94"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.6 p.132; 1.8 p.150"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f18",
+      "module_id": "M3",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.5 p.94"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.6 p.132; 1.8 p.150"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f19",
+      "module_id": "M3",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.5 p.94"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.6 p.132; 1.8 p.150"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f20",
+      "module_id": "M3",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.5 p.94"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.6 p.132; 1.8 p.150"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f21",
+      "module_id": "M3",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.2 p.64; 2.3 p.75"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "P.9 p.61; 1.4 p.115"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f22",
+      "module_id": "M4",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.6–2.7 pp.103–112"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.7–1.8 pp.141–150; 3.7 p.347"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f23",
+      "module_id": "M4",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.6–2.7 pp.103–112"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.7–1.8 pp.141–150; 3.7 p.347"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f24",
+      "module_id": "M4",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.6–2.7 pp.103–112"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.7–1.8 pp.141–150; 3.7 p.347"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f25",
+      "module_id": "M4",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.6–2.7 pp.103–112"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.7–1.8 pp.141–150; 3.7 p.347"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f26",
+      "module_id": "M4",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.6–2.7 pp.103–112"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.7–1.8 pp.141–150; 3.7 p.347"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f27",
+      "module_id": "M4",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.6–2.7 pp.103–112"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.7–1.8 pp.141–150; 3.7 p.347"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f28",
+      "module_id": "M4",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "2.6–2.7 pp.103–112"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.7–1.8 pp.141–150; 3.7 p.347"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f29",
+      "module_id": "M5",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.1–3.2 pp.126–133"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.1–1.2 pp.88–94"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f30",
+      "module_id": "M5",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.1–3.2 pp.126–133"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.1–1.2 pp.88–94"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f31",
+      "module_id": "M5",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.1–3.2 pp.126–133"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.1–1.2 pp.88–94"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f32",
+      "module_id": "M5",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.3 p.148; 4.6 p.280"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.3 p.104; 2.5 p.226"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f33",
+      "module_id": "M5",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.3 p.148; 4.6 p.280"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.3 p.104; 2.5 p.226"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f34",
+      "module_id": "M5",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.3 p.148; 4.6 p.280"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.3 p.104; 2.5 p.226"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f35",
+      "module_id": "M5",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.3 p.148; 4.6 p.280"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "1.3 p.104; 2.5 p.226"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f36",
+      "module_id": "M6",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.4–3.5 pp.164–180"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.1–2.4 pp.184–219"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f37",
+      "module_id": "M6",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.4–3.5 pp.164–180"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.1–2.4 pp.184–219"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f38",
+      "module_id": "M6",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.4–3.5 pp.164–180"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.1–2.4 pp.184–219"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f39",
+      "module_id": "M6",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.4–3.5 pp.164–180"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.1–2.4 pp.184–219"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f40",
+      "module_id": "M6",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.4–3.5 pp.164–180"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.1–2.4 pp.184–219"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f41",
+      "module_id": "M6",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.5 p.180"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.2–2.6 pp.195–234"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f42",
+      "module_id": "M6",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.5 p.180"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.2–2.6 pp.195–234"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f43",
+      "module_id": "M6",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.5 p.180"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.2–2.6 pp.195–234"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f44",
+      "module_id": "M7",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.6 p.195"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "3.1 p.282"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f45",
+      "module_id": "M7",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "4.1–4.4 pp.228–257"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "3.2–3.5 pp.290–323"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f46",
+      "module_id": "M7",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "4.1–4.4 pp.228–257"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "3.2–3.5 pp.290–323"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f47",
+      "module_id": "M7",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "4.1–4.4 pp.228–257"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "3.2–3.5 pp.290–323"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f48",
+      "module_id": "M7",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "4.5 p.265"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "3.6 p.331"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f49",
+      "module_id": "M7",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "4.5 p.265"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "3.6 p.331"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f50",
+      "module_id": "M7",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "4.5 p.265"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "3.6 p.331"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f51",
+      "module_id": "M7",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.6 p.195; 4.5 p.265"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "3.1 p.282; 3.6 p.331"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f52",
+      "module_id": "M8",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.7 p.209"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.7 p.246"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f53",
+      "module_id": "M8",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.7 p.209"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.7 p.246"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f54",
+      "module_id": "M8",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "3.7 p.209"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.7 p.246"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f55",
+      "module_id": "M8",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.1 p.294; 3.7 p.209"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.8 p.255; 2.7 p.246"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f56",
+      "module_id": "M8",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.1 p.294; 3.7 p.209"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.8 p.255; 2.7 p.246"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f57",
+      "module_id": "M8",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.1 p.294; 3.7 p.209"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.8 p.255; 2.7 p.246"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f58",
+      "module_id": "M8",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.1 p.294; 3.7 p.209"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.8 p.255; 2.7 p.246"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f59",
+      "module_id": "M8",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.1 p.294; 3.7 p.209"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "2.8 p.255; 2.7 p.246"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f60",
+      "module_id": "M9",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.2–5.5 pp.305–341"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "4.1–4.4 pp.366–390"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f61",
+      "module_id": "M9",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.2–5.5 pp.305–341"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "4.1–4.4 pp.366–390"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f62",
+      "module_id": "M9",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.2–5.5 pp.305–341"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "4.1–4.4 pp.366–390"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f63",
+      "module_id": "M9",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.2–5.5 pp.305–341"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "4.1–4.4 pp.366–390"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f64",
+      "module_id": "M9",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.2–5.5 pp.305–341"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "4.1–4.4 pp.366–390"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f65",
+      "module_id": "M9",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.6 p.349; 5.2–5.4 pp.305–327"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "4.5–4.6 pp.396–406"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f66",
+      "module_id": "M9",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.6 p.349; 5.2–5.4 pp.305–327"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "4.5–4.6 pp.396–406"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    },
+    {
+      "objective_id": "mm110-f67",
+      "module_id": "M9",
+      "book_anchors": [
+        {
+          "book_id": "SW13",
+          "locator": "5.6 p.349; 5.2–5.4 pp.305–327"
+        },
+        {
+          "book_id": "ST16",
+          "locator": "4.5–4.6 pp.396–406"
+        }
+      ],
+      "authority": "CANDIDATE_SECTION_ALIGNMENT",
+      "depth_status": "REVIEW_REQUIRED"
+    }
+  ],
+  "limitations": [
+    "Alineación por índice, no lectura completa de las secciones ni comprobación de profundidad.",
+    "Once archivos inspeccionados; SW11 índice página PDF 7 visualmente, sistemas no localizado en esta inspección.",
+    "No se copian ejercicios ni se acreditan derechos de reutilización.",
+    "No se modifica expediente original, hash aprobado, manifiesto, oráculos ni estados DONE_LOCAL."
+  ],
+  "depth_policy": {
+    "authority": "OWNER_PEDAGOGICAL_POLICY_NO_GATE_PROMOTION",
+    "rule": "El sílabo delimita contenidos; el texto de referencia utilizado en clase establece profundidad si el sílabo es ambiguo.",
+    "motto": "Nunca está de más aprender un poco más",
+    "primary_text": {
+      "title": "Sullivan, Álgebra y Trigonometría",
+      "assigned_edition": 9,
+      "available_book_id": "SULAT11",
+      "available_edition": 11,
+      "edition_relationship": "COMPARATIVE_PROXY_NOT_VERIFIED_EQUIVALENT",
+      "evidence_ids": [
+        "P11-S2025",
+        "P11-S2024-TEXT",
+        "P14-S2026-VS"
+      ]
+    },
+    "support_text": {
+      "book_id": "SW13",
+      "edition": 13,
+      "evidence_ids": [
+        "P11-S2025",
+        "P11-S2024-TEXT",
+        "P14-S2026-VS"
+      ]
+    },
+    "classification": [
+      "NUCLEO",
+      "ENRIQUECIMIENTO",
+      "NUEVO_ALCANCE"
+    ],
+    "section_body_review_required": true,
+    "scope_change_requires_existing_approval": true,
+    "depth_ambiguity_alone_requires_approval": false,
+    "official_authority": "UNVERIFIED_THIRD_PARTY_COURSE_COPIES",
+    "audit_fields": [
+      "conceptos_definiciones",
+      "condiciones_propiedades",
+      "metodos_justificaciones",
+      "casos_limite",
+      "representaciones",
+      "aplicacion_transferencia",
+      "ruta_tutor_practica_examen_oraculo",
+      "brecha_evidencia_revision"
+    ]
+  }
+}

@@ -1,0 +1,407 @@
+{
+  "revision": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+  "family": "F28",
+  "items": [
+    {
+      "id": "m4-f28-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Un taller cobra L17 de inscripción y L6 por pieza. Se permiten de 0 a 20 piezas enteras y el presupuesto máximo es L65. x cuenta piezas; unidad: piezas.",
+      "model": "{\"constraints\":[\"17+6x<=65\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"piezas\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se resta el costo fijo antes de dividir y se conservan cantidades enteras.",
+        "Se divide todo el presupuesto sin restar el costo fijo.",
+        "El presupuesto máximo exige una cantidad mínima."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"17+6x<=65\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"piezas\"}",
+        "0:8"
+      ],
+      "feedback": "El costo fijo consume L17; divide el saldo entre 6 y conserva solo cantidades enteras admisibles."
+    },
+    {
+      "id": "m4-f28-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Una actividad cobra L9 de entrada y L5 por juego. Se admiten de 0 a 12 juegos enteros, con gasto estrictamente inferior a L34. x cuenta juegos; unidad: juegos.",
+      "model": "{\"constraints\":[\"9+5x<34\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"juegos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El límite estricto excluye la cantidad cuyo costo iguala el presupuesto.",
+        "El límite estricto incluye la igualdad.",
+        "Los juegos pueden comprarse por fracciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"9+5x<34\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"juegos\"}",
+        "0:4"
+      ],
+      "feedback": "El valor 5 cuesta exactamente L34 y se excluye por el límite estricto."
+    },
+    {
+      "id": "m4-f28-c1-1",
+      "stage": "C1",
+      "family": "budget",
+      "subskill": "budget",
+      "operation": "context_inequality",
+      "expression": "Un encargo tiene cargo fijo L22 y L9 por cuaderno. Pueden comprarse de 0 a 18 cuadernos enteros; el gasto no debe superar L104. x cuenta cuadernos; unidad: cuadernos.",
+      "model": "{\"constraints\":[\"22+9x<=104\"],\"connective\":\"AND\",\"domain\":\"[0,18]\",\"kind\":\"integer\",\"unit\":\"cuadernos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El costo fijo se descuenta y el extremo se filtra según los enteros permitidos.",
+        "Se redondea al entero más cercano sin comprobar el gasto.",
+        "El cargo fijo no interviene."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"22+9x<=104\"],\"connective\":\"AND\",\"domain\":\"[0,18]\",\"kind\":\"integer\",\"unit\":\"cuadernos\"}",
+        "0:9"
+      ],
+      "feedback": "El límite real es 82/9; el mayor entero permitido es 9."
+    },
+    {
+      "id": "m4-f28-c1-2",
+      "stage": "C1",
+      "family": "budget",
+      "subskill": "budget",
+      "operation": "context_inequality",
+      "expression": "Una excursión tiene cargo fijo L11 y L8 por boleto. Hay de 0 a 16 boletos enteros; se requiere pagar menos de L67. x cuenta boletos; unidad: boletos.",
+      "model": "{\"constraints\":[\"11+8x<67\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se excluye la cantidad que iguala el presupuesto antes de proyectar a enteros.",
+        "Un gasto igual al límite también cumple un requisito estricto.",
+        "Se acepta el límite entero sin revisar la comparación."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"11+8x<67\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+        "0:6"
+      ],
+      "feedback": "El límite real es 7, pero la desigualdad estricta lo excluye.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m4-f28-c1-5",
+      "stage": "C1",
+      "family": "budget",
+      "subskill": "budget",
+      "operation": "context_inequality",
+      "expression": "Una excursión tiene cargo fijo L13 y L7 por boleto. Hay de 0 a 16 boletos enteros; se requiere pagar menos de L111. x cuenta boletos; unidad: boletos.",
+      "model": "{\"constraints\":[\"13+7x<111\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se excluye la cantidad que iguala el presupuesto antes de proyectar a enteros.",
+        "Un gasto igual al límite también cumple un requisito estricto.",
+        "Se acepta el límite entero sin revisar la comparación."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"13+7x<111\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"boletos\"}",
+        "0:13"
+      ],
+      "feedback": "El límite real es 14; el gasto debe ser estrictamente menor, de modo que se permiten de 0 a 13 boletos."
+    },
+    {
+      "id": "m4-f28-c1-3",
+      "stage": "C1",
+      "family": "count",
+      "subskill": "count",
+      "operation": "context_inequality",
+      "expression": "Una estantería admite de 0 a 15 cajas enteras. El envío debe tener al menos 4 cajas y como máximo 9. x cuenta cajas; unidad: cajas.",
+      "model": "{\"constraints\":[\"x>=4\",\"x<=9\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Ambas condiciones deben cumplirse y los extremos no estrictos se conservan.",
+        "Basta satisfacer una condición.",
+        "Los extremos de todo intervalo se excluyen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"x>=4\",\"x<=9\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
+        "4:9"
+      ],
+      "feedback": "Ambos requisitos deben cumplirse a la vez e incluyen sus extremos."
+    },
+    {
+      "id": "m4-f28-c1-4",
+      "stage": "C1",
+      "family": "count",
+      "subskill": "count",
+      "operation": "context_inequality",
+      "expression": "Cada paquete contiene 3 fichas. Se permiten de 0 a 20 paquetes enteros y se necesitan al menos 17 fichas pero menos de 28. x cuenta paquetes; unidad: paquetes.",
+      "model": "{\"constraints\":[\"3x>=17\",\"3x<28\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"paquetes\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se intersectan las restricciones y se ajustan los extremos a cantidades enteras factibles.",
+        "Se redondean los dos extremos hacia abajo en todos los casos.",
+        "Se unen los conjuntos de las dos condiciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"3x>=17\",\"3x<28\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"integer\",\"unit\":\"paquetes\"}",
+        "6:9"
+      ],
+      "feedback": "17/3 obliga a subir a 6; 28/3 deja 9 como máximo."
+    },
+    {
+      "id": "m4-f28-c2-1",
+      "stage": "C2",
+      "family": "continuous",
+      "subskill": "continuous",
+      "operation": "context_inequality",
+      "expression": "Un depósito contiene inicialmente 4 litros y recibe 3 litros por minuto. Se observa entre 0 y 12 minutos continuos y no puede superar 19 litros. x es el tiempo; unidad: min.",
+      "model": "{\"constraints\":[\"4+3x<=19\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"real\",\"unit\":\"min\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "El tiempo continuo admite fracciones y el límite no estricto incluye la igualdad.",
+        "Solo se permiten minutos enteros.",
+        "El instante de igualdad siempre se excluye."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"4+3x<=19\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"real\",\"unit\":\"min\"}",
+        "[0,5]"
+      ],
+      "feedback": "El tiempo continuo admite fracciones; el instante 5 alcanza el límite permitido."
+    },
+    {
+      "id": "m4-f28-c2-2",
+      "stage": "C2",
+      "family": "continuous",
+      "subskill": "continuous",
+      "operation": "context_inequality",
+      "expression": "Una batería parte de 8 unidades de carga y gana 2 por hora. Durante las primeras 10 horas continuas debe superar 15 unidades. x es el tiempo; unidad: h.",
+      "model": "{\"constraints\":[\"8+2x>15\"],\"connective\":\"AND\",\"domain\":\"[0,10]\",\"kind\":\"real\",\"unit\":\"h\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Superar el umbral excluye la igualdad; se intersecta con el período observado.",
+        "El umbral estricto se incluye.",
+        "El extremo racional se reemplaza por un entero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"8+2x>15\"],\"connective\":\"AND\",\"domain\":\"[0,10]\",\"kind\":\"real\",\"unit\":\"h\"}",
+        "(7/2,10]"
+      ],
+      "feedback": "Se requiere superar 15, por lo que 7/2 queda fuera; 10 sí pertenece al dominio."
+    },
+    {
+      "id": "m4-f28-c2-3",
+      "stage": "C2",
+      "family": "tolerance",
+      "subskill": "tolerance",
+      "operation": "context_inequality",
+      "expression": "Una barra debe medir 12 cm con desviación de como máximo 1/4 cm. El instrumento admite longitudes continuas de 0 a 20 cm. x es longitud; unidad: cm.",
+      "model": "{\"constraints\":[\"abs(x-12)<=1/4\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"real\",\"unit\":\"cm\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "La desviación se interpreta como distancia respecto de la longitud nominal.",
+        "Se compara directamente la longitud con la desviación sin considerar la referencia.",
+        "Una tolerancia no estricta excluye ambos extremos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"abs(x-12)<=1/4\"],\"connective\":\"AND\",\"domain\":\"[0,20]\",\"kind\":\"real\",\"unit\":\"cm\"}",
+        "[47/4,49/4]"
+      ],
+      "feedback": "La desviación es una distancia respecto de 12; ambos límites se permiten."
+    },
+    {
+      "id": "m4-f28-c2-4",
+      "stage": "C2",
+      "family": "tolerance",
+      "subskill": "tolerance",
+      "operation": "context_inequality",
+      "expression": "Una solución debe pesar 9 g con desviación estrictamente menor que 2/3 g. La balanza admite masas continuas de 0 a 15 g. x es masa; unidad: g.",
+      "model": "{\"constraints\":[\"abs(x-9)<2/3\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"real\",\"unit\":\"g\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "La desviación estricta define una región interior sin sus extremos.",
+        "Se usa una unión exterior.",
+        "La tolerancia estricta incluye sus extremos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"abs(x-9)<2/3\"],\"connective\":\"AND\",\"domain\":\"[0,15]\",\"kind\":\"real\",\"unit\":\"g\"}",
+        "(25/3,29/3)"
+      ],
+      "feedback": "Se admiten masas a ambos lados de 9, pero no las que alcanzan la desviación límite."
+    },
+    {
+      "id": "m4-f28-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "context_inequality",
+      "expression": "Un taller prepara x cajas enteras, entre 0 y 14. Cada caja aporta 4 piezas útiles y consume 3 unidades de material. Se necesitan al menos 27 piezas útiles y el consumo debe ser estrictamente menor que 29 unidades. x cuenta cajas; unidad: cajas.",
+      "model": "{\"constraints\":[\"4x>=27\",\"3x<29\"],\"connective\":\"AND\",\"domain\":\"[0,14]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
+      "prompt": "Plantea ambas restricciones originales, su conexión, el dominio, tipo de variable y unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se intersectan las restricciones 4x≥27 y 3x<29 y se conservan solo los enteros del dominio físico.",
+        "Se toma la unión de las dos condiciones.",
+        "Se admiten fracciones de caja porque las restricciones algebraicas son continuas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"4x>=27\",\"3x<29\"],\"connective\":\"AND\",\"domain\":\"[0,14]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
+        "7:9"
+      ],
+      "feedback": "La producción exige x≥27/4 y el consumo exige x<29/3. Al intersectar con los enteros de [0,14], quedan 7, 8 y 9 cajas. Se excluyen 6 por producción y 10 por consumo."
+    },
+    {
+      "id": "m4-f28-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "context_inequality",
+      "expression": "Un sistema de reservas acepta de 0 a 10 asientos enteros. Hay promoción si se reservan menos de 3 o al menos 7. x cuenta asientos; unidad: asientos.",
+      "model": "{\"constraints\":[\"x<3\",\"x>=7\"],\"connective\":\"OR\",\"domain\":\"[0,10]\",\"kind\":\"integer\",\"unit\":\"asientos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "La disyunción permite cualquiera de las condiciones y se filtra por el dominio entero.",
+        "La disyunción exige cumplir simultáneamente ambas condiciones.",
+        "Se completa todo hueco entre los dos conjuntos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"x<3\",\"x>=7\"],\"connective\":\"OR\",\"domain\":\"[0,10]\",\"kind\":\"integer\",\"unit\":\"asientos\"}",
+        "0:2;7:10"
+      ],
+      "feedback": "La promoción usa una unión; el dominio entero conserva dos rangos separados."
+    },
+    {
+      "id": "m4-f28-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "context_inequality",
+      "expression": "Un sensor registra 2x+1 voltios cuando han transcurrido x segundos continuos, de 0 a 9. El registro debe ser al menos 6 V y estrictamente menor que 14 V. x es tiempo; unidad: s.",
+      "model": "{\"constraints\":[\"2x+1>=6\",\"2x+1<14\"],\"connective\":\"AND\",\"domain\":\"[0,9]\",\"kind\":\"real\",\"unit\":\"s\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se intersectan las restricciones manteniendo la unidad de la incógnita.",
+        "La respuesta usa la unidad de la magnitud medida en vez de la incógnita.",
+        "Se toma la unión por tener dos condiciones."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"2x+1>=6\",\"2x+1<14\"],\"connective\":\"AND\",\"domain\":\"[0,9]\",\"kind\":\"real\",\"unit\":\"s\"}",
+        "[5/2,13/2)"
+      ],
+      "feedback": "La intersección exige ambos límites; 5/2 entra y 13/2 queda fuera."
+    },
+    {
+      "id": "m4-f28-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "context_inequality",
+      "expression": "Un proceso admite de 0 a 16 lotes enteros. Cada lote aporta 5 unidades. Se necesita una producción estrictamente mayor que 36 unidades y estrictamente menor que 39. x cuenta lotes; unidad: lotes.",
+      "model": "{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}",
+      "prompt": "Plantea ambas restricciones originales, conexión, dominio, tipo de variable y unidad. Determina el conjunto factible de lotes enteros; si no existe ninguno, escribe vacio. Justifica por qué un intervalo real no vacío puede no contener enteros.",
+      "choices": [
+        "La intersección real es (36/5,39/5); ningún entero pertenece a ella.",
+        "Redondear 36/5 hacia abajo permite 7 lotes.",
+        "La existencia de un intervalo real no vacío garantiza una cantidad entera."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}",
+        "vacio"
+      ],
+      "feedback": "Se requiere 7,2<x<7,8. Siete lotes producen 35 y ocho producen 40; ninguno cumple ambas restricciones. El conjunto factible entero es vacío."
+    },
+    {
+      "id": "m4-f28-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Una impresora cobra L12 de preparación y L4 por póster. Admite de 0 a 25 pósteres enteros y el cliente quiere gastar estrictamente menos de L48. x cuenta pósteres; unidad: pósteres.",
+      "model": "{\"constraints\":[\"12+4x<48\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se descuenta el cargo fijo y se excluye la igualdad antes de filtrar a enteros.",
+        "La igualdad satisface el límite estricto.",
+        "Las cantidades indivisibles pueden ser fraccionarias."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"12+4x<48\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
+        "0:8"
+      ],
+      "feedback": "El límite 9 agota exactamente L48 y no cumple el requisito estricto.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m4-f28-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Una impresora cobra L13 de preparación y L6 por póster. Admite de 0 a 25 pósteres enteros y el cliente quiere gastar estrictamente menos de L78. x cuenta pósteres; unidad: pósteres.",
+      "model": "{\"constraints\":[\"13+6x<78\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Se descuenta el cargo fijo y se excluye la igualdad antes de filtrar a enteros.",
+        "La igualdad satisface el límite estricto.",
+        "Las cantidades indivisibles pueden ser fraccionarias."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"13+6x<78\"],\"connective\":\"AND\",\"domain\":\"[0,25]\",\"kind\":\"integer\",\"unit\":\"pósteres\"}",
+        "0:10"
+      ],
+      "feedback": "La cota continua es 65/6; 10 pósteres cuestan L73 y 11 cuestan L79."
+    },
+    {
+      "id": "m4-f28-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Un calibrador acepta piezas de longitud continua de 0 a 8 mm. Su longitud nominal es 5 mm y admite desviación máxima de 1/5 mm. x es longitud; unidad: mm.",
+      "model": "{\"constraints\":[\"abs(x-5)<=1/5\"],\"connective\":\"AND\",\"domain\":\"[0,8]\",\"kind\":\"real\",\"unit\":\"mm\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "La desviación acota la distancia respecto del valor nominal e incluye la igualdad.",
+        "La distancia máxima define una región exterior.",
+        "Toda tolerancia excluye sus extremos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"abs(x-5)<=1/5\"],\"connective\":\"AND\",\"domain\":\"[0,8]\",\"kind\":\"real\",\"unit\":\"mm\"}",
+        "[24/5,26/5]"
+      ],
+      "feedback": "La distancia a 5 no puede superar 1/5, incluidos los extremos."
+    },
+    {
+      "id": "m4-f28-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "context_inequality",
+      "expression": "Una máquina utiliza x ciclos enteros, de 0 a 12. Debe producir al menos 9 unidades a razón de 2 por ciclo, consumiendo menos de 26 unidades de energía a razón de 4 por ciclo. x cuenta ciclos; unidad: ciclos.",
+      "model": "{\"constraints\":[\"2x>=9\",\"4x<26\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"ciclos\"}",
+      "prompt": "Plantea las restricciones originales, identifica el dominio de x y su unidad; determina el conjunto factible y justifica.",
+      "choices": [
+        "Las dos restricciones se intersectan y se filtran por el dominio entero.",
+        "Se redondea el extremo inferior hacia abajo sin comprobarlo.",
+        "Se aplica solo el límite de consumo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "{\"constraints\":[\"2x>=9\",\"4x<26\"],\"connective\":\"AND\",\"domain\":\"[0,12]\",\"kind\":\"integer\",\"unit\":\"ciclos\"}",
+        "5:6"
+      ],
+      "feedback": "El mínimo entero es 5 y el máximo entero es 6, por ambas restricciones."
+    }
+  ]
+}

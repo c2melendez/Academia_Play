@@ -1,0 +1,59 @@
+{
+  "revision": "7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m2-f08-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "1/((x+8)*(3x-2))",
+      "expected": [
+        "-8",
+        "2/3"
+      ],
+      "prompt": "Determina todos los valores excluidos.",
+      "choices": [
+        "Cada factor del denominador debe ser no nulo",
+        "Solo se excluye −8",
+        "Solo se excluye 2/3"
+      ],
+      "correct_reason": 0,
+      "feedback": "Los ceros son −8 y 2/3."
+    },
+    {
+      "id": "m2-f08-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "(x^2-121)/(x+11)",
+      "expected": [
+        "-11"
+      ],
+      "prompt": "Determina el dominio original aunque haya cancelación.",
+      "choices": [
+        "El dominio conserva el cero del factor cancelado",
+        "El polinomio reducido recupera −11",
+        "Se excluye 11 solamente"
+      ],
+      "correct_reason": 0,
+      "feedback": "El denominador original se anula en −11."
+    },
+    {
+      "id": "m2-f08-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "(1+4/x)/(1-5/x)",
+      "expected": [
+        "0",
+        "5"
+      ],
+      "prompt": "Determina todas las exclusiones.",
+      "choices": [
+        "Hay restricciones internas y del divisor externo",
+        "Solo se excluye 5",
+        "Solo se excluye 0"
+      ],
+      "correct_reason": 0,
+      "feedback": "La expresión interna excluye 0; el divisor externo se anula en 5."
+    }
+  ]
+}

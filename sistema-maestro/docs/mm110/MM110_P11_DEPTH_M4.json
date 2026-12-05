@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "fa1825592da200565ecbc7c419f8ced0a3734080",
+  "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
+  "source_roles": "Sullivan Algebra & Trigonometry 11 comparative proxy for assigned 9; Swokowski 13 supporting",
+  "module_batch": [
+    "M4"
+  ],
+  "families": [
+    {
+      "family": "F22",
+      "anchors": "Sullivan §1.5 printed120–121 (PDF158–159); SW13 §2.6 printed103–104,108 (PDF122–123,127)",
+      "finding": "Order and finite/infinite interval notation, endpoint inclusion, union/intersection. Existing interval organizer varies common endpoint; bank includes complement, singleton, rational endpoints. Further generalized construction possible.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F23",
+      "anchors": "Sullivan §1.5 printed121–126 (PDF159–164); SW13 §2.6 printed104–107 (PDF123–126)",
+      "finding": "Preserve order when adding or scaling by positive constant; reverse under negative; do not multiply by unknown sign without cases. Existing scale demo and affine bank cover signed operations and degenerate constant comparisons.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F24",
+      "anchors": "Sullivan §1.5 printed120,124–125 (PDF158,162–163); SW13 §2.6 printed106–108 (PDF125–127)",
+      "finding": "Simultaneous restrictions as intersection, alternatives as union; double inequalities and reversal. Existing organizer switches connectors, bank includes disjoint, singleton and empty sets.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F25",
+      "anchors": "Sullivan §4.5 printed321–323 (PDF359–361), §5.5 printed380–384 (PDF418–422); SW13 §2.7 printed112–114 (PDF131–133)",
+      "finding": "Bring to zero, factor and use test intervals, multiplicity and endpoint inclusion. Existing table computes signs without learner construction; add three independent examples including isolated zero, repeated root, strict vs non-strict. Two-phase signs then membership.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F26",
+      "anchors": "Sullivan §5.5 printed382–384 (PDF420–422); SW13 §2.7 printed114–116 (PDF133–135)",
+      "finding": "Move to zero, evaluate original denominator, include allowable zeros only, preserve poles and holes, even multiplicity may preserve sign. Existing table toggles pole/hole; add three independent cases covering even pole, canceled hole, repeated zero and strict comparison.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F27",
+      "anchors": "Sullivan §1.6 printed130–132 (PDF168–170); SW13 §2.6 printed108–109 (PDF127–128)",
+      "finding": "Distance interior/exterior, strict and nonstrict thresholds, zero/negative boundary cases. Existing interactive radius and comparison organizer and bank cover cases.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F28",
+      "anchors": "Sullivan §1.5 printed125–126 (PDF163–164); SW13 §2.6 printed107–108 (PDF126–127), §2.7 printed116 (PDF135)",
+      "finding": "Translate constraints before solving and interpret domain/units; contextual limits. Existing bank includes integer budgets, continuous times, tolerance and union; existing budget organizer bounded integers. Further active continuous-vs-integer model construction and broader transfer pending. P13.2 re-read Sullivan11 §1.5 pp125–126 (PDF163–164) on combined inequalities and reversal, SW13 §2.6 pp107–108 (PDF126–127) on physical restrictions in lens example. Four original formative cases within existing affine context contract: same continuous/integer inequalities, nonempty real interval without integers, OR windows; construct unit/type/connective, solved conditions, physical domain and final set. Added independent isolated oracle regressions for raw models and wrong domains/results. Broader unassisted transfer and academic review remain pending.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    }
+  ],
+  "limitations": [
+    "Initial section-body and representative organizer/bank review, not exhaustive variant/transfer certification.",
+    "F25/F26 candidate formative interactions only; no change to assessed bank or oracle; exact-head CI pending.",
+    "Sullivan exact assigned ninth edition unavailable; official denominator UNKNOWN."
+  ]
+}

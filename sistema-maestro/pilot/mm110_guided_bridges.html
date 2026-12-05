@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es-HN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MM-110 · Descubrimiento guiado</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#142438;font:1rem/1.55 system-ui,sans-serif}main{max-width:45rem;margin:auto;padding:1rem}section{background:white;border:1px solid #bfcbd9;border-radius:.6rem;padding:1rem;margin:1rem 0}a{color:#174c7c}button,input,select{font:inherit}button{background:#174c7c;color:white;padding:.6rem;border:0;border-radius:.4rem}button:disabled{background:#52677b;color:white;cursor:wait}input[type=text],select{width:100%;max-width:100%;padding:.45rem}label{display:block;margin:.5rem 0}fieldset{min-width:0;border:1px solid #bfcbd9}.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.cell{background:#eef3f8;padding:.7rem;border:1px solid #bfcbd9;border-radius:.3rem;overflow-wrap:anywhere}.diagram{margin:.6rem 0;border:1px solid #bfcbd9;border-radius:.4rem;padding:.6rem}.diagram svg{display:block;width:100%;max-height:180px}.cell input[aria-invalid=true]{border:2px solid #963019}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8e4200;outline-offset:3px}[hidden]{display:none!important}@media(max-width:400px){.cells:not(.product-grid){grid-template-columns:1fr}}.cell{min-width:0}.cell input{min-width:0}#family{min-width:0}#activity p,#activity label,#activity legend{overflow-wrap:anywhere}#activity fieldset{max-width:100%}</style>
+</head><body><main><a href="/">Volver al curso MM-110</a><h1>Descubrimiento guiado</h1><p>Predice antes de construir. Completa las partes con tus propios resultados, justifica y resuelve un ejemplo nuevo sin el organizador. Esta ruta es formativa: no acredita dominio.</p><p id="status" role="status">Conectando…</p>
+<section id="selector" hidden><p id="bridge-progress" role="status"></p><label for="family">Puente conceptual</label><select id="family" aria-describedby="bridge-selection"></select><p id="bridge-selection"></p><button id="start" type="button">Iniciar o continuar</button><label><input id="text-only" type="checkbox"> Trabajar sin representación gráfica (mantiene todos los campos y las comprobaciones)</label></section>
+<section id="activity" hidden aria-labelledby="title"><h2 id="title" tabindex="-1" aria-describedby="phase stimulus"></h2><p id="phase"></p><p id="stimulus"></p><p id="explanation" hidden></p><form id="form"><div id="fields"></div><button id="submit" type="submit">Comprobar</button></form><p id="feedback" role="status"></p><p id="recovery-result" role="status" hidden></p><div id="recovery-offer" hidden><p id="recovery-note"></p><a id="recovery-link" target="_blank" rel="noopener noreferrer">Comprobar fundamentos (abre otra pestaña)</a></div><p id="request-error" role="alert"></p><a id="route" hidden href="/">Ir a la ruta de la competencia</a></section>
+</main><script>
+const $=id=>document.getElementById(id);let current,busy=false,focusAfterRequest=null;const bridgeProgress=new Map();
+const names={PREDICT:"1 de 4 · Predicción",BUILD:"2 de 4 · Construcción",EXPLAIN:"3 de 4 · Justificación",REFLECT:"3 de 4 · Contraste de la regla",WITHDRAW:"4 de 4 · Retiro del organizador",DONE:"Recorrido terminado"};
+async function api(path,data){const r=await fetch("/api/mm110/"+path,data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!r.ok)throw Error("Solicitud no disponible. Si hay un intento activo, termínalo desde el curso. Revisa también el formato de tu respuesta.");return r.json()}
+function node(tag,text){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el}
+function input(label,id){const l=node("label",label),e=node("input");e.id=id;e.type="text";e.required=true;e.maxLength=160;e.autocomplete="off";l.htmlFor=id;return [l,e]}
+function drawModel(v,host){
+ const ns="http://www.w3.org/2000/svg";
+ function el(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,x])=>e.setAttribute(k,x));if(text!==undefined)e.textContent=text;return e}
+ const wrap=node("div");wrap.className="diagram";const svg=el("svg",{viewBox:"0 0 320 170",role:"img","aria-label":"Representación esquemática de las partes construidas, no a escala; los campos de texto contienen la alternativa equivalente"});wrap.append(svg);host.append(wrap);
+ const values=()=>v.phase==="BUILD"?v.rows.map((_,i)=>$("cell-"+i).value.trim()):v.values;
+ const redraw=()=>{
+ svg.replaceChildren();const val=values();
+ if(v.family==="F01"){
+   // Shape and visible legend encode the same distinction as color.
+   svg.setAttribute("aria-label","Tres grupos de fichas: los círculos representan las azules y los cuadrados las rojas. Los campos de texto contienen la alternativa equivalente.");
+   for(let j=0;j<3;j++)for(let i=0;i<7;i++){
+     const x=42+i*28,y=25+j*30;
+     if(i<2)svg.append(el("circle",{cx:x,cy:y,r:9,fill:"#315c99","data-token":"blue"}));
+     else svg.append(el("rect",{x:x-9,y:y-9,width:18,height:18,fill:"#9d3d22","data-token":"red"}));
+   }
+   svg.append(el("circle",{cx:42,cy:121,r:7,fill:"#315c99"}),el("text",{x:54,y:125,fill:"#142438","font-size":"12"},"Azules"));
+   svg.append(el("rect",{x:141,y:114,width:14,height:14,fill:"#9d3d22"}),el("text",{x:162,y:125,fill:"#142438","font-size":"12"},"Rojas"));
+   svg.append(el("text",{x:24,y:153,fill:"#142438","font-size":"13"},"Azules: "+(val[0]||"?")+" · Rojas: "+(val[1]||"?")+" · Total: "+(val[2]||"?")));
+ }
+ else if(v.family==="F04"||v.family==="F05"){const heads=v.family==="F04"?["x","4","2x","−3"]:["x","3","x","3"];const sx=v.family==="F05"?[90,150]:[90,180],sy=v.family==="F05"?[35,95]:[35,95];for(let i=0;i<2;i++){svg.append(el("text",{x:sx[i]+30,y:24,"text-anchor":"middle",fill:"#142438"},heads[i]));svg.append(el("text",{x:75,y:sy[i]+30,"text-anchor":"end",fill:"#142438"},heads[i+2]));}for(let i=0;i<4;i++){const x=sx[i%2],y=sy[Math.floor(i/2)],w=v.family==="F05"?(i%2===0?60:100):90;svg.append(el("rect",{x,y,width:w,height:60,fill:["#dce8f6","#dceee7","#dceee7","#f5e3d9"][i],stroke:"#315c99"}));svg.append(el("text",{x:x+w/2,y:y+35,"text-anchor":"middle",fill:"#142438","font-weight":"bold"},val[i]||"?"));}}
+ else if(v.family==="F08"||v.family==="F09"){svg.append(el("line",{x1:24,y1:80,x2:296,y2:80,stroke:"#142438","stroke-width":"2"}));for(let k=-6;k<=6;k++){const x=160+k*20;svg.append(el("line",{x1:x,y1:75,x2:x,y2:85,stroke:"#142438"}),el("text",{x,y:101,"text-anchor":"middle","font-size":"10",fill:"#142438"},String(k)))}for(let k=0;k<2;k++){const n=Number(val[k]);if(val[k]&&Number.isFinite(n)&&Math.abs(n)<=6){const x=160+20*n;svg.append(el("circle",{cx:x,cy:80,r:6,fill:"white",stroke:"#9d3d22","stroke-width":"2"}));svg.append(el("text",{x,y:58-k*17,"text-anchor":"middle","font-size":"11",fill:"#142438"},"Excluido "+val[k]))}}}
+ else if(v.family==="F11"){const pos=[[80,38],[240,38],[240,105],[80,142]];for(const [a,b] of [[0,3],[1,2],[2,3]])svg.append(el("line",{x1:pos[a][0],y1:pos[a][1],x2:pos[b][0],y2:pos[b][1],stroke:"#315c99","stroke-width":"2"}));for(let i=0;i<4;i++){const [x,y]=pos[i];svg.append(el("rect",{x:x-65,y:y-15,width:130,height:30,rx:5,fill:"#dce8f6",stroke:"#315c99"}),el("text",{x,y:y+4,"text-anchor":"middle","font-size":"11",fill:"#142438"},["Numerador","Divisor","Recíproco","Producto"][i]+": "+(val[i]||"?")));}}
+ };
+ if(v.phase==="BUILD")v.rows.forEach((_,i)=>$("cell-"+i).addEventListener("input",redraw));redraw();
+}
+// Draw only learner-entered values; interval parsing here is illustrative.
+// Exact set equality remains exclusively a server-side decision.
+function drawAlgebra(v,host){
+ const ns="http://www.w3.org/2000/svg";
+ function el(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,x])=>e.setAttribute(k,x));if(text!==undefined)e.textContent=text;return e}
+ const wrap=node("div");wrap.className="diagram";const svg=el("svg",{viewBox:"0 0 400 245",role:"img","aria-label":"Organizador de "+v.organizer+". La tabla editable contiene la alternativa textual.","data-algebra-model":v.visual});wrap.append(svg);host.append(wrap);
+ const raw=()=>v.phase==="BUILD"?v.rows.map((_,i)=>$("cell-"+i).value.trim()):v.values;
+ const num=s=>{if(typeof s!=="string"||!/^[+-]?[0-9]{1,12}(?:\/[0-9]{1,12}|\.[0-9]{1,12})?$/.test(s))return NaN;const p=s.split("/").map(Number);return p.length===2?(p[1]===0?NaN:p[0]/p[1]):p[0]};
+ // The renderer is illustrative, never an acceptance oracle. Reject the
+ // entire malformed set instead of drawing just its well-formed fragments.
+ // Compare endpoints exactly before converting to drawing coordinates.
+ function pieces(s){
+   if(typeof s!=="string"||s.length>1024)return [];
+   const text=s.trim().toLowerCase();
+   if(text==="r"||text==="ℝ")return [{lo:-Infinity,hi:Infinity,lc:false,hc:false}];
+   if(["vacio","vacío","∅"].includes(text))return [];
+   const parts=text.split(/\s*(?:union|unión|∪)\s*/);
+   if(parts.length>16)return [];
+   function endpoint(s,infinity){
+     s=s.trim();
+     if(s===infinity)return {inf:true,value:infinity==="-inf"?-Infinity:Infinity};
+     if(!/^[+-]?[0-9]{1,12}(?:\/[0-9]{1,12})?$/.test(s))return null;
+     const [n,d="1"]=s.split("/"),den=BigInt(d);
+     if(den===0n)return null;
+     return {n:BigInt(n),d:den,value:Number(n)/Number(d)};
+   }
+   const out=[];
+   for(const part of parts){
+     const m=part.trim().match(/^([\[(])([^,]+),([^,]+)([\])])$/);
+     if(!m)return [];
+     const l=endpoint(m[2],"-inf"),r=endpoint(m[3],"inf"),lc=m[1]==="[",hc=m[4]==="]";
+     if(!l||!r||l.inf&&lc||r.inf&&hc)return [];
+     if(!l.inf&&!r.inf){
+       const difference=l.n*r.d-r.n*l.d;
+       if(difference>0n||difference===0n&&!(lc&&hc))return [];
+     }
+     out.push({lo:l.value,hi:r.value,lc,hc});
+   }
+   return out;
+ }
+ function redraw(){
+  svg.replaceChildren();const a=raw(),txt=(x,y,t,size=13,anchor="middle")=>svg.append(el("text",{x,y,"font-size":size,"text-anchor":anchor,fill:"#142438"},t)),line=(x1,y1,x2,y2,color="#52677b",width=1)=>svg.append(el("line",{x1,y1,x2,y2,stroke:color,"stroke-width":width})),rect=(x,y,w,h,color="#dce8f6")=>svg.append(el("rect",{x,y,width:w,height:h,rx:4,fill:color,stroke:"#52677b"}));
+  const val=i=>a[i]||"?";
+  if(v.visual==="balance"){
+    txt(200,23,"Conserva ambos miembros",16);line(55,62,345,62,"#315c99",3);
+    svg.append(el("path",{d:"M 200 62 L 171 112 L 229 112 Z",fill:"#dce8f6",stroke:"#52677b"}));
+    rect(25,77,135,58);rect(240,77,135,58);txt(92,98,"3x + "+val(0));txt(307,98,val(1));txt(200,129,"=");
+    rect(25,163,135,48,"#dceee7");rect(240,163,135,48,"#dceee7");txt(92,191,val(2)+"x");txt(307,191,val(3));txt(200,191,"=");return;
+  }
+  if(v.visual==="square"){
+    txt(200,22,"Descomposición del cuadrado (esquema)",14);rect(70,40,125,125);rect(195,40,75,125,"#dceee7");rect(70,165,125,65,"#dceee7");rect(195,165,75,65,"#f5e3d9");txt(132,104,"x²",18);txt(232,104,val(0)+"x");txt(132,198,val(0)+"x");txt(232,198,val(1));txt(306,68,"Δ = "+val(3));txt(306,103,"= "+val(2));return;
+  }
+  if(v.visual==="filter"){
+    txt(200,25,"Candidato → condición original → decisión",14);
+    const ids=v.family==="F17"?[1,0,2]:[0,2,1,3,4];ids.forEach((id,i)=>{const y=40+i*39;rect(16,y,368,32,i%2?"#dceee7":"#dce8f6");txt(25,y+21,v.rows[id].split(":")[0].slice(0,40),11,"start");txt(366,y+21,val(id),13,"end")});return;
+  }
+  if(v.visual==="quantities"){
+    txt(200,23,v.family==="F21"?"Costo = base + tarifa × distancia":"Costo total y límite",15);
+    a.forEach((_,i)=>{const y=35+i*38;rect(15,y,370,33,i%2?"#dceee7":"#dce8f6");txt(25,y+21,v.rows[i].slice(0,44),11,"start");txt(365,y+21,val(i),12,"end")});return;
+  }
+  if(v.visual==="exp-log"){
+    const f=v.family,z=a.map(num);
+    if(f==="F66"){
+      txt(200,20,"Dominio → candidatos → filtro",14);
+      const X=x=>200+25*x;
+      for(let i=0;i<3;i++){const y=56+i*67;txt(22,y-17,["Dominio original","Candidatos algebraicos","Soluciones válidas"][i],12,"start");line(24,y,376,y);
+        for(let k=-6;k<=6;k+=2){line(X(k),y-4,X(k),y+4);txt(X(k),y+15,String(k),10)}
+        for(const p of pieces(a[i])){const lo=Math.max(-6,p.lo),hi=Math.min(6,p.hi);if(lo>hi)continue;if(lo!==hi)line(X(lo),y,X(hi),y,"#17613b",4);
+          for(const [x,closed] of [[p.lo,p.lc],[p.hi,p.hc]])if(Number.isFinite(x)&&x>=-6&&x<=6)svg.append(el("circle",{cx:X(x),cy:y,r:5,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2,"data-log-candidate":String(i)}));}
+      }return;
+    }
+    if(f==="F62"){
+      // Equal scales preserve the reflection (e,x) <-> (x,e).
+      // During BUILD the paired marks follow the learner's proposal, not
+      // the answer key. Reference curves appear only after validation.
+      const inside=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=-4&&x<=16&&y>=-4&&y<=16;
+      txt(200,14,"Exponente ↔ potencia · reflexión en y=x",12);
+      // The axes are centered at a common origin; use a 200x200 viewport.
+      const U=x=>100+10*(x+4),V=y=>224-10*(y+4);
+      for(const k of [-4,0,4,8,12,16]){
+        line(U(k),V(16),U(k),V(-4),"#c1cbd5");line(U(-4),V(k),U(16),V(k),"#c1cbd5");
+        txt(U(k),238,String(k),10);txt(U(-4)-8,V(k)+3,String(k),10,"end");
+      }
+      line(U(0),V(16),U(0),V(-4),"#142438",2);line(U(-4),V(0),U(16),V(0),"#142438",2);
+      svg.append(el("line",{x1:U(-4),y1:V(-4),x2:U(16),y2:V(16),stroke:"#52677b","stroke-dasharray":"4 3","data-log-reflection":"true"}));
+      function curve(fn,lo,hi,color,id){
+        let path="",active=false;
+        for(let i=0;i<=240;i++){
+          const x=lo+(hi-lo)*i/240,y=fn(x);
+          if(!inside(x,y)){active=false;continue;}
+          path+=(active?" L ":" M ")+U(x)+" "+V(y);active=true;
+        }
+        svg.append(el("path",{d:path,fill:"none",stroke:color,"stroke-width":2,"data-log-reference":id}));
+      }
+      if(v.phase==="EXPLAIN"){
+        curve(x=>2**x,-4,4,"#315c99","exp2");
+        curve(x=>Math.log2(x),1/16,16,"#315c99","log2");
+        curve(x=>.5**x,-4,4,"#9d3d22","expHalf");
+        curve(x=>-Math.log2(x),1/16,16,"#9d3d22","logHalf");
+      }
+      [1/8,1,4,16,8].forEach((power,i)=>{
+        const exponent=z[i],color=i===4?"#9d3d22":"#315c99";
+        if(!inside(exponent,power)||!inside(power,exponent))return;
+        line(U(exponent),V(power),U(power),V(exponent),color,1);
+        for(const [kind,x,y] of [["exp",exponent,power],["log",power,exponent]]){
+          svg.append(el("circle",{cx:U(x),cy:V(y),r:4,fill:kind==="exp"?color:"white",stroke:color,"stroke-width":2,"data-log-pair":i+"-"+kind}));
+        }
+      });
+      svg.append(el("text",{x:310,y:48,fill:"#315c99","font-size":11},"Base 2"));
+      svg.append(el("text",{x:310,y:66,fill:"#9d3d22","font-size":11},"Base 1/2"));
+      txt(310,95,"● potencia",10,"start");txt(310,110,"○ logaritmo",10,"start");
+      return;
+    }
+    if(f==="F64"||f==="F65"){
+      const labels=f==="F64"?["u","v","u·v","u/v","u²"]:["Potencia","Exponente","3x","x","Verificación"];
+      a.forEach((_,i)=>{const y=33+i*40;rect(16,y,368,32,i%2?"#dceee7":"#dce8f6");txt(30,y+21,labels[i],12,"start");txt(370,y+21,val(i),12,"end")});return;
+    }
+    const model=f==="F67",mult=f==="F60",xmin=model?0:mult?-1:-3,xmax=model?12:mult?3:4,ymin=model||mult?0:-8,ymax=model?180:mult?36:8;
+    const X=x=>45+315*(x-xmin)/(xmax-xmin),Y=y=>210-180*(y-ymin)/(ymax-ymin);
+    const ok=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
+    for(let k=xmin;k<=xmax;k+=model?3:1){line(X(k),30,X(k),210,"#c1cbd5");txt(X(k),226,String(k),10)}
+    for(let k=ymin;k<=ymax;k+=model?40:mult?6:4){line(45,Y(k),360,Y(k),"#c1cbd5");txt(39,Y(k)+4,String(k),10,"end")}
+    line(X(0),30,X(0),210,"#142438",2);line(45,Y(0),360,Y(0),"#142438",2);txt(380,226,model?"h":"x",11);txt(24,20,model?"mg":"y",11);
+    const mark=(x,y,label,color="#174c7c")=>{if(!ok(x,y))return;svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:color,"data-explog-point":label}));if(label)txt(X(x)+7,Y(y)-7,label,10,"start")};
+    function curve(fn,lo,hi){let d="",active=false;for(let i=0;i<=180;i++){const x=lo+(hi-lo)*i/180,y=fn(x);if(!ok(x,y)){active=false;continue}d+=(active?" L ":" M ")+X(x)+" "+Y(y);active=true}svg.append(el("path",{d,fill:"none",stroke:"#315c99","stroke-width":"2"}))}
+    if(mult){[-1,0,1,2].forEach((x,i)=>{mark(x,12+4*x,"","#52677b");mark(x,z[i],"","#9d3d22")});txt(200,18,"Razón "+val(4)+" · diferencia "+val(5),12)}
+    if(f==="F61"){curve(x=>-2*3**x+5,xmin,xmax);[-1,0,1].forEach((x,i)=>mark(x,z[i],""));if(Number.isFinite(z[3])&&z[3]>=ymin&&z[3]<=ymax)svg.append(el("line",{x1:45,y1:Y(z[3]),x2:360,y2:Y(z[3]),stroke:"#9d3d22","stroke-dasharray":"5 4"}))}
+    if(f==="F63"){curve(x=>Math.log2(6-2*x),xmin,2.99);mark(1,z[2],"");mark(2,z[3],"");mark(z[4],0,"Cero");if(Number.isFinite(z[1])&&z[1]>=xmin&&z[1]<=xmax)svg.append(el("line",{x1:X(z[1]),y1:30,x2:X(z[1]),y2:210,stroke:"#9d3d22","stroke-dasharray":"5 4"}))}
+    if(model){curve(x=>160*.5**(x/3),0,12);[0,3,6,9].forEach((x,i)=>mark(x,z[i],""));mark(z[5],10,"10 mg","#9d3d22")}
+    return;
+  }
+  if(v.visual==="composition"){
+    const f=v.family,z=a.map(num);
+    if(f==="F54"){
+      const X=x=>200+25*x,ys=[60,128,196],labels=["Preimagen de raíz","Preimagen de exclusión","Intersección"];
+      a.forEach((s,i)=>{const y=ys[i];txt(22,y-19,labels[i],12,"start");line(25,y,375,y);
+        for(let k=-6;k<=6;k+=2){line(X(k),y-4,X(k),y+4);txt(X(k),y+15,String(k),10)}
+        for(const p of pieces(s)){const lo=Math.max(-6,p.lo),hi=Math.min(6,p.hi);if(lo>hi)continue;line(X(lo),y,X(hi),y,"#17613b",4);for(const [x,closed] of [[p.lo,p.lc],[p.hi,p.hc]])if(Number.isFinite(x)&&x>=-6&&x<=6)svg.append(el("circle",{cx:X(x),cy:y,r:5,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2,"data-composite-end":closed?"closed":"open"}));}
+      });return;
+    }
+    if(f==="F55"||f==="F56"){
+      const X=x=>200+x*24,Y=y=>124-y*14;
+      for(let k=-6;k<=6;k++){line(X(k),28,X(k),208,"#c1cbd5");line(56,Y(k),344,Y(k),"#c1cbd5")}
+      line(X(0),28,X(0),208,"#142438",2);line(56,Y(0),344,Y(0),"#142438",2);
+      const point=(x,y,label,color)=>{if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>6||Math.abs(y)>6)return;svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:color,"data-inverse-point":label}));txt(X(x)+7,Y(y)-7,label,11,"start")};
+      if(f==="F55"){
+        // The level is given by the stimulus, not inferred from a proposed image.
+        svg.append(el("line",{x1:56,y1:Y(4),x2:344,y2:Y(4),stroke:"#9d3d22","stroke-width":2,"data-preimage-level":"4"}));
+        txt(350,Y(4)-5,"y=4",11,"start");
+        [-1,1,3].forEach((x,i)=>point(x,z[i],"x="+x,"#315c99"));
+        const count=el("text",{x:200,y:18,"text-anchor":"middle",fill:"#142438","font-size":12,"data-preimage-count":"proposed"},"Cantidad propuesta: "+val(3));
+        svg.append(count);
+        const set=el("text",{x:200,y:237,"text-anchor":"middle",fill:"#142438","font-size":12,"data-preimage-set":"proposed"},"Conjunto propuesto: "+val(4));
+        svg.append(set);
+      }
+      else{ // use equal coordinate scale for reflection
+        svg.replaceChildren();const U=x=>200+14*x,V=y=>124-14*y;
+        for(let k=-6;k<=6;k++){line(U(k),V(6),U(k),V(-6),"#c1cbd5");line(U(-6),V(k),U(6),V(k),"#c1cbd5")}
+        line(U(0),V(6),U(0),V(-6),"#142438",2);line(U(-6),V(0),U(6),V(0),"#142438",2);line(U(-6),V(-6),U(6),V(6),"#52677b",2);txt(300,42,"y=x",11);
+        const mark=(x,y,label,col)=>{if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>6||Math.abs(y)>6)return;svg.append(el("circle",{cx:U(x),cy:V(y),r:5,fill:col,"data-inverse-point":label}));txt(U(x)+7,V(y)-7,label,11,"start")};mark(-3,2,"P","#315c99");mark(4,5,"Q","#315c99");mark(z[0],z[1],"P′","#9d3d22");mark(z[2],z[3],"Q′","#9d3d22");
+      }return;
+    }
+    if(f==="F52"){
+      txt(200,20,"El orden cambia la salida",14);
+      for(let row=0;row<2;row++){const y=62+100*row,offset=row*2;rect(15,y-19,58,38);txt(44,y+4,"3");rect(95,y-19,125,38,"#dceee7");txt(157,y+4,(row?"f":"g")+" → "+val(offset));rect(242,y-19,143,38,"#dce8f6");txt(313,y+4,(row?"g":"f")+" → "+val(offset+1));line(73,y,95,y);line(220,y,242,y)}return;
+    }
+    if(f==="F59"){
+      const labels=["T→V","V→R","R→V","V→T","R válido"];a.forEach((_,i)=>{const y=33+i*40;rect(16,y,368,32,i%2?"#dceee7":"#dce8f6");txt(30,y+21,labels[i],12,"start");txt(370,y+21,val(i),12,"end")});return;
+    }
+    const labels=f==="F53"?["x²","x","1","Prueba"]:f==="F57"?["A","B","g(12)","f(g(12))"]:["A f∘g","B f∘g","A g∘f","B g∘f","Prueba"];
+    a.forEach((_,i)=>{const y=33+i*40;rect(16,y,368,32,i%2?"#dceee7":"#dce8f6");txt(30,y+21,labels[i],12,"start");txt(370,y+21,val(i),12,"end")});return;
+  }
+  if(v.visual==="poly-rational"){
+    const f=v.family,z=a.map(num),model=f==="F51",xmin=model?0:-6,xmax=model?12:6,ymin=model?0:-12,ymax=model?80:12;
+    const X=x=>45+315*(x-xmin)/(xmax-xmin),Y=y=>210-180*(y-ymin)/(ymax-ymin);
+    const ok=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
+    for(let k=xmin;k<=xmax;k+=2){line(X(k),30,X(k),210,"#c1cbd5");txt(X(k),226,String(k),10)}
+    for(let k=ymin;k<=ymax;k+=model?20:4){line(45,Y(k),360,Y(k),"#c1cbd5");txt(39,Y(k)+4,String(k),10,"end")}
+    line(X(0),30,X(0),210,"#142438",2);line(45,Y(0),360,Y(0),"#142438",2);
+    const point=(x,y,label,closed=true)=>{if(!ok(x,y))return;svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:closed?"#9d3d22":"white",stroke:"#9d3d22","stroke-width":2,"data-poly-point":label,"data-poly-end":closed?"closed":"open"}));txt(X(x)+7,Y(y)-8,label,10,"start")};
+    const vertical=x=>{if(Number.isFinite(x)&&x>=xmin&&x<=xmax)svg.append(el("line",{x1:X(x),y1:30,x2:X(x),y2:210,stroke:"#9d3d22","stroke-dasharray":"5 4","data-poly-asymptote":"vertical"}))};
+    const horizontal=y=>{if(Number.isFinite(y)&&y>=ymin&&y<=ymax)svg.append(el("line",{x1:45,y1:Y(y),x2:360,y2:Y(y),stroke:"#52677b","stroke-dasharray":"5 4","data-poly-asymptote":"horizontal"}))};
+    function curve(fn,lo,hi,excluded=[]){let d="",prev=null;for(let i=0;i<=240;i++){const x=lo+(hi-lo)*i/240,y=fn(x);if(!ok(x,y)||excluded.some(p=>Math.abs(x-p)<.045)){prev=null;continue}const connected=prev!==null&&!excluded.some(p=>prev<p&&p<x);d+=(connected?" L ":" M ")+X(x)+" "+Y(y);prev=x}svg.append(el("path",{d,fill:"none",stroke:"#315c99","stroke-width":"2"}))}
+    if(f==="F44"){if(Number.isFinite(z[0])&&Number.isFinite(z[1]))curve(x=>-2*(x-z[0])**2+z[1],-1,4);point(z[0],z[1],"V");point(-1,z[2],"A");point(4,z[3],"B")}
+    if(f==="F45"){txt(200,20,"Extremos: "+val(2)+" / "+val(3),13);for(const [i,x] of [[2,-5],[3,5]])if(z[i]===1||z[i]===-1){const y=8*z[i];line(X(x*.65),Y(0),X(x),Y(y),"#315c99",3);txt(X(x),Y(y)+(z[i]>0?-8:15),z[i]>0?"+∞":"−∞",13)}}
+    if(f==="F46"){point(z[0],0,"m="+val(1));point(z[2],0,"m="+val(3));point(1,z[4],"p(1)");}
+    if(f==="F47"){[-3,1,4].forEach(x=>point(x,0,""));[-4.5,-1,2.5,5].forEach((x,i)=>txt(X(x),Y(0)-15,val(i),14))}
+    if(f==="F48"){curve(x=>(x+1)/(x-4),xmin,xmax,[2,4]);point(z[0],z[1],"Hueco",false);vertical(z[2]);point(z[3],0,"Cero");}
+    if(f==="F49"){curve(x=>2+7/(x-1),xmin,xmax,[1]);horizontal(z[0]);vertical(z[1]);point(0,z[2],"");point(2,z[3],"");}
+    if(f==="F50"){curve(x=>(x+2)/(x-2),xmin,xmax,[2]);point(z[0],0,"Cero");vertical(z[1]);horizontal(z[2]);point(0,z[3],"");point(1,z[4],"");point(3,z[5],"");}
+    if(model){
+      // A=0 at the limiting widths is not a feasible rectangle.
+      curve(x=>x*(24-2*x),0,12,[0,12]);
+      point(0,0,"",false);point(12,0,"",false);
+      txt(200,18,"Dominio físico: 0 < x < 12",13);
+      txt(380,226,"m",11);txt(24,20,"m²",11);
+      point(z[0],z[2],"Máx.");point(4,z[3],"");
+    }
+    return;
+  }
+  if(v.visual==="function-segments"){
+    const spec=v.visual_spec,ss=spec.segments,xs=ss.flatMap(s=>[s[0],s[2]]),ys=ss.flatMap(s=>[s[1],s[3]]);
+    const xmin=Math.min(0,...xs)-1,xmax=Math.max(0,...xs)+1,ymin=Math.min(0,...ys)-1,ymax=Math.max(0,...ys)+1;
+    const X=x=>45+315*(x-xmin)/(xmax-xmin),Y=y=>205-170*(y-ymin)/(ymax-ymin);
+    const mark=(x,y,closed)=>svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:closed?"#174c7c":"white",stroke:"#174c7c","stroke-width":2,"data-segment-end":closed?"closed":"open"}));
+    for(let x=Math.ceil(xmin);x<=xmax;x++){line(X(x),35,X(x),205,"#c1cbd5");txt(X(x),223,String(x),10)}
+    for(let y=Math.ceil(ymin);y<=ymax;y+=Math.max(1,Math.ceil((ymax-ymin)/12))){line(45,Y(y),360,Y(y),"#c1cbd5");txt(39,Y(y)+3,String(y),10,"end")}
+    line(X(0),35,X(0),205,"#142438",2);line(45,Y(0),360,Y(0),"#142438",2);
+    ss.forEach(([x,y,z,w,lc,hc])=>{line(X(x),Y(y),X(z),Y(w),"#315c99",3);mark(x,y,lc);mark(z,w,hc)});
+    const projections=[[spec.domain_row,xmin,xmax,X,Y(0)+9,true],[spec.range_row,ymin,ymax,Y,X(0)-9,false]];
+    for(const [i,lo,hi,coord,axis,horizontal] of projections){if(i===undefined)continue;for(const p of pieces(a[i])){const l=Math.max(lo,p.lo),h=Math.min(hi,p.hi);if(l>h)continue;const u=coord(l),w=coord(h);if(horizontal)line(u,axis,w,axis,"#17613b",5);else line(axis,u,axis,w,"#9d3d22",5);for(const [x,closed] of [[p.lo,p.lc],[p.hi,p.hc]])if(Number.isFinite(x)&&x>=lo&&x<=hi)svg.append(el("circle",{cx:horizontal?coord(x):axis,cy:horizontal?axis:coord(x),r:4,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2,"data-projection-end":closed?"closed":"open"}));}}
+    return;
+  }
+  if(v.visual==="function"){
+    const f=v.family,z=a.map(num);
+    if(f==="F36"){
+      txt(78,24,"Entradas",14);txt(320,24,"Imágenes",14);
+      const left=[-2,0,2,4],right=[3,1,-1],L=i=>52+i*49,R=i=>65+i*65;
+      [[0,0],[1,0],[2,1],[2,2]].forEach(([i,j])=>{line(101,L(i),292,R(j),"#52677b",2);const y=R(j),dy=L(i)>y?5:-5;svg.append(el("path",{d:"M 284 "+(y+dy)+" L 292 "+y+" L 283 "+(y-dy),fill:"none",stroke:"#52677b","stroke-width":2}))});
+      left.forEach((x,i)=>{rect(36,L(i)-15,65,30);txt(68,L(i)+4,String(x));txt(111,L(i)-12,"n="+val(i),11,"start")});
+      right.forEach((y,i)=>{rect(292,R(i)-15,65,30,"#dceee7");txt(325,R(i)+4,String(y))});return;
+    }
+    if(f==="F38"){
+      const X=x=>200+27*x;const ys=[59,127,195],labels=["Raíz","Denominador","Intersección"];
+      a.forEach((s,i)=>{const y=ys[i];txt(18,y-18,labels[i],12,"start");line(24,y,376,y);for(let k=-6;k<=6;k+=2){line(X(k),y-4,X(k),y+4);txt(X(k),y+16,String(k),10)}
+        pieces(s).forEach(p=>{let l=Math.max(-6,p.lo),h=Math.min(6,p.hi);if(l>h)return;line(X(l),y,X(h),y,["#315c99","#9d3d22","#17613b"][i],4);
+          for(const [x,closed] of [[p.lo,p.lc],[p.hi,p.hc]])if(Number.isFinite(x)&&x>=-6&&x<=6)svg.append(el("circle",{cx:X(x),cy:y,r:5,fill:closed?"#174c7c":"white",stroke:"#174c7c","stroke-width":2,"data-function-end":closed?"closed":"open"}));
+        });});return;
+    }
+    const tariff=f==="F43",xmin=tariff?0:-6,xmax=tariff?6:6,ymin=tariff?0:-6,ymax=tariff?30:10;
+    const X=x=>45+315*(x-xmin)/(xmax-xmin),Y=y=>210-180*(y-ymin)/(ymax-ymin);
+    const ok=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
+    for(let k=xmin;k<=xmax;k+=tariff?1:2){line(X(k),30,X(k),210,"#c1cbd5");txt(X(k),226,String(k),10)}
+    for(let k=ymin;k<=ymax;k+=tariff?5:2){line(45,Y(k),360,Y(k),"#c1cbd5");txt(39,Y(k)+4,String(k),10,"end")}
+    line(X(0),30,X(0),210,"#142438",2);line(45,Y(0),360,Y(0),"#142438",2);
+    txt(381,226,tariff?"t":"x",11);txt(26,20,tariff?"T":"y",11);
+    const point=(x,y,label,closed=true,color="#174c7c")=>{if(!ok(x,y))return;svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:closed?color:"white",stroke:color,"stroke-width":2,"data-function-point":label,"data-function-end":closed?"closed":"open"}));if(label)txt(X(x)+6,Y(y)-9,label,11,"start")};
+    const segment=(p,q,color="#315c99")=>{if(ok(...p)&&ok(...q))line(X(p[0]),Y(p[1]),X(q[0]),Y(q[1]),color,3)};
+    if(f==="F37"){[-2,0,3,4].forEach((x,i)=>point(x,z[i],""));}
+    if(f==="F39"){
+      segment([-4,2],[0,-2]);segment([0,-2],[3,1]);point(-4,2,"A",false);point(0,-2,"B");point(3,1,"C");
+      for(const p of pieces(a[0]))if(Number.isFinite(p.lo)&&Number.isFinite(p.hi)&&p.lo>=xmin&&p.hi<=xmax){line(X(p.lo),Y(0)+7,X(p.hi),Y(0)+7,"#17613b",5);for(const [x,closed] of [[p.lo,p.lc],[p.hi,p.hc]])svg.append(el("circle",{cx:X(x),cy:Y(0)+7,r:4,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2}));}
+      for(const p of pieces(a[1]))if(Number.isFinite(p.lo)&&Number.isFinite(p.hi)&&p.lo>=ymin&&p.hi<=ymax){line(X(0)-7,Y(p.lo),X(0)-7,Y(p.hi),"#9d3d22",5);for(const [y,closed] of [[p.lo,p.lc],[p.hi,p.hc]])svg.append(el("circle",{cx:X(0)-7,cy:Y(y),r:4,fill:closed?"#9d3d22":"white",stroke:"#9d3d22","stroke-width":2}));}
+      for(const p of pieces(a[3]))if(p.lo===p.hi)point(p.lo,0,"",true,"#17613b");
+    }
+    if(f==="F40"){segment([-3,4],[1,-4]);segment([1,-4],[5,2]);point(-3,4,"A");point(1,-4,"B");point(5,2,"C");point(z[2],z[3],"M",true,"#9d3d22");txt(200,18,"Tasas: "+val(0)+" y "+val(1),13)}
+    if(f==="F41"){
+      // The construction sample is not the domain of the generator.
+      // Only after exact validation show the full shape inside the window.
+      txt(200,16,v.phase==="BUILD"?"Muestra propuesta · no limita el dominio":"Valor absoluto · ambas ramas continúan",12);
+      if(v.phase==="EXPLAIN"){
+        segment([-6,6],[0,0]);segment([0,0],[6,6]);
+        for(const x of [-6,6]){
+          const px=X(x),py=Y(6),dx=x<0?8:-8;
+          svg.append(el("path",{d:"M "+(px+dx)+" "+(py-2)+" L "+px+" "+py+" L "+(px+2)+" "+(py+8),fill:"none",stroke:"#315c99","stroke-width":2,"data-generator-ray":x<0?"left":"right"}));
+        }
+      }
+      [-3,-1,0,1,3].forEach((x,i)=>point(x,z[i],""));
+      const axis=X(0)-9;
+      for(const p of pieces(a[5])){
+        const lo=Math.max(ymin,p.lo),hi=Math.min(ymax,p.hi);
+        if(lo>hi)continue;
+        svg.append(el("line",{x1:axis,y1:Y(lo),x2:axis,y2:Y(hi),stroke:"#17613b","stroke-width":4,"data-generator-range":"proposal"}));
+        for(const [y,closed] of [[p.lo,p.lc],[p.hi,p.hc]])if(Number.isFinite(y)&&y>=ymin&&y<=ymax)svg.append(el("circle",{cx:axis,cy:Y(y),r:4,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2,"data-generator-range-end":closed?"closed":"open"}));
+        for(const [unbounded,edge,dy] of [[p.lo===-Infinity,ymin,-7],[p.hi===Infinity,ymax,7]])if(unbounded){
+          const y=Y(edge);
+          svg.append(el("path",{d:"M "+(axis-5)+" "+(y+dy)+" L "+axis+" "+y+" L "+(axis+5)+" "+(y+dy),fill:"none",stroke:"#17613b","stroke-width":2,"data-generator-range-infinity":edge===ymax?"positive":"negative"}));
+        }
+      }
+    }
+    if(f==="F42"){point(-4,2,"P");point(2,-1,"Q");point(z[0],z[1],"P′",true,"#9d3d22");point(z[2],z[3],"Q′",true,"#9d3d22");}
+    if(tariff){segment([0,z[0]],[3,z[2]]);segment([3,z[3]],[6,z[4]],"#9d3d22");point(0,z[0],"");point(2,z[1],"");point(3,z[2],"",false);point(3,z[3],"",true,"#9d3d22");point(6,z[4],"",true,"#9d3d22")}
+    return;
+  }
+  if(v.visual==="cartesian-supplement"){
+    const spec=v.visual_spec,z=a.map(num),[xmin,xmax,ymin,ymax]=spec.bounds||[-10,10,-10,10],labels=spec.axis_labels||["x","y"];
+    const left=47,top=25,w=320,h=190,scale=Math.min(w/(xmax-xmin),h/(ymax-ymin)),equal=!spec.bounds;
+    const X=x=>equal?left+w/2+(x-(xmin+xmax)/2)*scale:left+w*(x-xmin)/(xmax-xmin);
+    const Y=y=>equal?top+h/2-(y-(ymin+ymax)/2)*scale:top+h*(ymax-y)/(ymax-ymin);
+    const xstep=spec.bounds?2:2,ystep=spec.bounds?10:2;
+    for(let x=xmin;x<=xmax;x+=xstep){line(X(x),Y(ymin),X(x),Y(ymax),"#c1cbd5");txt(X(x),Y(ymin)+15,String(x),10)}
+    for(let y=ymin;y<=ymax;y+=ystep){line(X(xmin),Y(y),X(xmax),Y(y),"#c1cbd5");txt(X(xmin)-6,Y(y)+4,String(y),10,"end")}
+    line(X(0),Y(ymin),X(0),Y(ymax),"#142438",2);line(X(xmin),Y(0),X(xmax),Y(0),"#142438",2);txt(384,232,labels[0],11);txt(24,17,labels[1],11);
+    const pts={};
+    for(const p of spec.points){let xy=p.xy||p.rows.map((j,k)=>(j===null?0:z[j])+(p.origin?.[k]||0)+(p.offset?.[k]||0));if(xy.every(Number.isFinite)&&xy[0]>=xmin&&xy[0]<=xmax&&xy[1]>=ymin&&xy[1]<=ymax)pts[p.label]=xy}
+    for(const [u,v] of spec.segments||[])if(pts[u]&&pts[v])line(X(pts[u][0]),Y(pts[u][1]),X(pts[v][0]),Y(pts[v][1]),"#315c99",3);
+    for(const [label,[x,y]] of Object.entries(pts)){svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:"#174c7c","data-cartesian-point":label}));txt(X(x)+6,Y(y)-8,label,11,"start")}
+    return;
+  }
+  if(v.visual==="cartesian"){
+    const f=v.family, z=a.map(num), model=f==="F35",rectas=f==="F33"||f==="F34";
+    const xmin=model?0:-10,xmax=10,ymin=model?0:-10,ymax=model?50:10;
+    // Geometric angle comparisons require equal physical units on both axes.
+    const left=rectas?116:42,right=rectas?298:372;
+    const X=x=>left+(right-left)*(x-xmin)/(xmax-xmin),Y=y=>211-182*(y-ymin)/(ymax-ymin);
+    const finite=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=xmin&&x<=xmax&&y>=ymin&&y<=ymax;
+    for(let k=xmin;k<=xmax;k+=2){line(X(k),29,X(k),211,"#c1cbd5");txt(X(k),228,String(k),10)}
+    for(let k=ymin;k<=ymax;k+=model?10:2){line(left,Y(k),right,Y(k),"#c1cbd5");txt(left-6,Y(k)+4,String(k),10,"end")}
+    line(X(0),29,X(0),211,"#142438",2);line(left,Y(0),right,Y(0),"#142438",2);
+    txt(right+13,228,model?"min":"x",11);txt(left-18,20,model?"L":"y",11);
+    if(rectas)svg.setAttribute("data-equal-units","true");
+    // Clip the infinite line through the proposed intercepts to the viewport,
+    // not to the finite segment joining the intercepts.
+    function proposedLine(u,w,id,color){
+      if(!Number.isFinite(u)||!Number.isFinite(w)||u===0&&w===0)return;
+      const p=[u,0],direction=[-u,w],bounds=[[xmin,xmax],[ymin,ymax]];
+      let lo=-Infinity,hi=Infinity;
+      for(let i=0;i<2;i++){
+        if(direction[i]===0){if(p[i]<bounds[i][0]||p[i]>bounds[i][1])return;continue;}
+        const t=bounds[i].map(b=>(b-p[i])/direction[i]);
+        lo=Math.max(lo,Math.min(...t));hi=Math.min(hi,Math.max(...t));
+      }
+      if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo>=hi)return;
+      const at=t=>p.map((x,i)=>Math.max(bounds[i][0],Math.min(bounds[i][1],x+t*direction[i])));
+      const [a,b]=[at(lo),at(hi)];
+      svg.append(el("line",{x1:X(a[0]),y1:Y(a[1]),x2:X(b[0]),y2:Y(b[1]),stroke:color,"stroke-width":3,"data-cartesian-line":id}));
+    }
+    const point=(x,y,label,color="#174c7c")=>{if(!finite(x,y))return;svg.append(el("circle",{cx:X(x),cy:Y(y),r:5,fill:color,"data-cartesian-point":label}));txt(X(x)+7,Y(y)-9,label,11,"start")};
+    const segment=(p,q,color="#315c99")=>{if(finite(...p)&&finite(...q))line(X(p[0]),Y(p[1]),X(q[0]),Y(q[1]),color,3)};
+    if(f==="F29"){point(z[0],z[1],"P");point(z[2],z[3],"Q","#9d3d22");segment([z[0],z[1]],[z[2],z[3]])}
+    if(f==="F30"||f==="F32"){const p=f==="F30"?[-2,1]:[-1,5],q=[p[0]+z[0],p[1]+z[1]],h=[q[0],p[1]];segment(p,h);segment(h,q,"#9d3d22");segment(p,q,"#17613b");point(...p,"A");point(...q,"B")}
+    if(f==="F31"){segment([-5,4],[3,-2]);point(-5,4,"A");point(3,-2,"B");point(z[0],z[1],"M","#9d3d22")}
+    if(rectas){
+      txt(200,16,"Rectas por cortes propuestos · misma escala",11);
+      proposedLine(z[0],z[1],"r","#315c99");
+      if(f==="F34")proposedLine(z[2],z[3],"s","#9d3d22");
+      point(z[0],0,"X");point(0,z[1],"Y");
+      if(f==="F33")point(3,z[3],"P","#9d3d22");
+      else{point(z[2],0,"Xs","#9d3d22");point(0,z[3],"Ys","#9d3d22")}
+    }
+    if(model){point(2,18,"Obs. 1");point(5,30,"Obs. 2");segment([0,z[1]],[8,z[1]+8*z[0]],"#17613b");point(8,z[2],"V(8)","#9d3d22")}
+    return;
+  }
+  // Number lines: marks and regions are produced from the learner's own entries.
+  const ranges=a.map(pieces),nums=a.map(num).filter(x=>Number.isFinite(x)&&Math.abs(x)<=1e6);
+  for(const ps of ranges)for(const p of ps)for(const x of [p.lo,p.hi])if(Number.isFinite(x)&&Math.abs(x)<=1e6)nums.push(x);
+  const extent=Math.max(6,...nums.map(Math.abs))+2,X=n=>200+170*n/extent;
+  function axis(y){line(22,y,378,y);txt(10,y+4,"−∞",10,"start");txt(390,y+4,"+∞",10,"end");line(X(0),y-5,X(0),y+5);txt(X(0),y+17,"0",10)}
+  function dot(x,y,closed,color="#174c7c",label="",role="point"){if(!Number.isFinite(x)||Math.abs(x)>extent)return;svg.append(el("circle",{cx:X(x),cy:y,r:5,fill:closed?color:"white",stroke:color,"stroke-width":2,"data-mark":role}));if(label)txt(X(x),y-11,label,11)}
+  function segment(p,y,color){const l=Number.isFinite(p.lo)?X(p.lo):22,h=Number.isFinite(p.hi)?X(p.hi):378;if(!Number.isFinite(l)||!Number.isFinite(h)||l<22||h>378||l>h)return;line(l,y,h,y,color,5);dot(p.lo,y,p.lc,color,"","interval-end");dot(p.hi,y,p.hc,color,"","interval-end")}
+  if(v.visual==="interval-rows"){
+    const ids=v.row_kinds.map((k,i)=>k==="interval"?i:-1).filter(i=>i>=0);
+    if(!ids.length)return;
+    ids.forEach((id,i)=>{const y=36+i*(ids.length>1?190/(ids.length-1):0);txt(20,y-15,v.rows[id],11,"start");axis(y);ranges[id].forEach(p=>segment(p,y,"#17613b"));if(a[id].trim().toLowerCase()==="vacio"||a[id].trim()==="∅")txt(200,y-2,"∅",13)});
+    return;
+  }
+  if(v.visual==="intervals"){
+    const entries=v.family==="F22"?[[{lo:num(a[0]),hi:num(a[1]),lc:true,hc:false}],[{lo:num(a[2]),hi:num(a[3]),lc:false,hc:true}],ranges[4]]:v.family==="F24"?ranges:[ranges[3]];
+    entries.forEach((ps,i)=>{const y=55+i*75;txt(20,y-19,entries.length===3?["Primera","Segunda","Combinación"][i]:"Solución que propusiste",12,"start");axis(y);ps.filter(p=>!Number.isNaN(p.lo)&&!Number.isNaN(p.hi)).forEach(p=>segment(p,y,["#315c99","#9d3d22","#17613b"][i]))});return;
+  }
+  if(v.visual==="signs"){
+    axis(70);const markers=v.family==="F25"?[[0,"Cero",true],[1,"Cero",true]]:[[0,"Hueco",false],[1,"Polo",false],[2,"Cero",true]];
+    markers.forEach(([i,label,closed])=>dot(num(a[i]),70,closed,closed?"#315c99":"#9d3d22",label+" "+val(i),label));
+    txt(200,112,"Signos de izquierda a derecha",12);
+    const indices=v.family==="F25"?[2,3,4]:[3,4,5,6];indices.forEach((id,i)=>{const w=350/indices.length;rect(25+i*w,122,w-5,38);txt(25+i*w+(w-5)/2,139,v.family==="F25"?["x=-3","x=0","x=2"][i]:["x=-3","x=0","x=2","x=4"][i],10);txt(25+i*w+(w-5)/2,155,val(id),13)});
+    axis(207);ranges[a.length-1].forEach(p=>segment(p,207,"#17613b"));return;
+  }
+  if(v.visual==="distance"){
+    axis(80);const center=num(a[0]),lo=num(a[2]),hi=num(a[3]);dot(center,80,true,"#52677b","Centro "+val(0));dot(lo,80,v.family==="F20","#315c99",val(2));dot(hi,80,v.family==="F20","#315c99",val(3));if(Number.isFinite(center)&&Number.isFinite(lo)&&Number.isFinite(hi)){line(X(lo),50,X(center),50,"#315c99",3);line(X(center),50,X(hi),50,"#9d3d22",3);txt(200,24,"Radio: "+val(1))}
+    if(v.family==="F27"){axis(173);ranges[4].forEach(p=>segment(p,173,"#17613b"))}return;
+  }
+  if(v.visual==="roots"){axis(90);const ids=v.family==="F15"?[0,1]:[0,2,3];ids.forEach(i=>dot(num(a[i]),90,true,"#315c99",val(i),"root"));txt(200,148,"Raíces que construiste",14);return}
+ }
+ if(v.phase==="BUILD")v.rows.forEach((_,i)=>$("cell-"+i).addEventListener("input",redraw));redraw();
+}
+function applyRepresentation(){document.querySelectorAll("#fields .diagram").forEach(el=>el.hidden=$("text-only").checked)}
+$("text-only").addEventListener("change",applyRepresentation);
+function updateBridgeProgress(v){
+ const old=bridgeProgress.get(v.family);
+ if(!old)return;
+ old.phase=v.phase;
+ const option=Array.from($("family").options).find(o=>o.value===v.family);
+ if(option)option.textContent=bridgeLabel(old);
+ refreshBridgeProgress();
+}
+function bridgeLabel(v){return v.family+" · "+v.title+" — "+(v.phase==="NOT_STARTED"?"Sin iniciar":names[v.phase]||"Estado no disponible")}
+function refreshBridgeProgress(){
+ const list=Array.from(bridgeProgress.values()),done=list.filter(v=>v.phase==="DONE").length,started=list.filter(v=>v.phase!=="DONE"&&v.phase!=="NOT_STARTED").length;
+ $("bridge-progress").textContent=done+" de "+list.length+" recorridos terminados; "+started+" en curso; "+(list.length-done-started)+" sin iniciar. Recorrer un puente no acredita dominio.";
+ const selected=bridgeProgress.get($("family").value);
+ $("bridge-selection").textContent=selected?("Fase guardada: "+(selected.phase==="NOT_STARTED"?"Sin iniciar":names[selected.phase]||"Estado no disponible")):"";
+}
+$("family").addEventListener("change",refreshBridgeProgress);
+function renderRecovery(v){const offer=$("recovery-offer"),link=$("recovery-link"),r=v.recovery;offer.hidden=true;link.removeAttribute("href");$("recovery-note").textContent="";if(v.phase!=="BUILD"||r?.authority!=="ADVISORY_ONLY"||r.kind!=="REPEATED_VALID_MISMATCH"||r.probe_group!==v.family.slice(0,3)||!/^F(?:0[1-9]|[1-5][0-9]|6[0-7])$/.test(r.probe_group)||!Array.isArray(r.cells)||!r.cells.length)return;$("recovery-note").textContent="Hay celdas que requieren revisión en dos comprobaciones consecutivas. Esto no identifica por sí solo una dificultad conceptual. Puedes comprobar los fundamentos con otro ejercicio y volver a esta pestaña; no modifica el dominio ni tus respuestas actuales.";link.href="/diagnostico#"+r.probe_group;offer.hidden=false;}
+function render(v){const result=$("recovery-result");result.hidden=true;result.textContent="";renderRecovery(v);updateBridgeProgress(v);const same=current&&v.family===current.family&&v.phase===current.phase;current=v;$("activity").hidden=false;$("title").textContent=v.family+" · "+v.title;$("phase").textContent=names[v.phase];$("stimulus").textContent=v.stimulus||"";$("explanation").hidden=true;$("explanation").textContent="";$("feedback").textContent=v.feedback||"";$("request-error").textContent="";$("form").hidden=v.phase==="DONE";$("route").hidden=v.phase!=="DONE";
+ if(same&&v.phase==="BUILD"&&v.row_correct){v.row_correct.forEach((ok,i)=>{$("cell-"+i).setAttribute("aria-invalid",String(!ok));$("row-status-"+i).textContent=ok?"Correcta":v.row_status?.[i]==="FORMAT"?(v.row_kinds?.[i]==="interval"?"Formato inválido: usa extremos racionales y corchetes o paréntesis; unión o vacio si procede.":"Formato inválido: escribe un entero, decimal finito o fracción con denominador distinto de cero."):"Revisar";});const first=v.row_correct.indexOf(false);if(first>=0)$("cell-"+first).focus();return}
+ if(same&&v.phase==="EXPLAIN"&&v.feedback){const selected=document.querySelector('input[name="reason"]:checked');if(selected)focusAfterRequest=selected;return;}
+ const fields=$("fields");fields.replaceChildren();
+ if(v.phase==="PREDICT"||v.phase==="WITHDRAW"){if(v.phase==="WITHDRAW"){fields.append(node("p","La tabla ya no está disponible. Resuelve un caso distinto sin sus celdas."));}fields.append(...input(v.prompt,"answer"));const help=node("p",v.answer_kind==="interval"?"Formato: [a,b], (a,b), -inf, inf, union; punto [a,a]; vacio si no hay solución.":"Formato: entero, decimal finito con punto o fracción (por ejemplo, -3/2). Escribe solo el número, sin unidades; el denominador debe ser distinto de cero.");help.id="answer-format";fields.append(help);$("answer").setAttribute("aria-describedby",help.id);}
+ if(v.phase==="BUILD"||v.phase==="EXPLAIN"){fields.append(node("h3",v.organizer));if(v.phase==="BUILD")fields.append(node("p",v.prediction_accepted?"Predicción aceptada. Construye las partes para justificarla.":"Contrasta tu predicción construyendo todas las partes. No se revela el resultado."));const cells=node("div");cells.className="cells"+(["F04","F05"].includes(v.family)?" product-grid":"");v.rows.forEach((label,i)=>{const cell=node("div");cell.className="cell";if(v.phase==="BUILD"){cell.append(...input(label,"cell-"+i));const desc=[];if(v.row_kinds?.[i]==="interval"){const help=node("p","Usa intervalos, union, inf o vacio.");help.id="row-format-"+i;cell.append(help);desc.push(help.id);}const st=node("p");st.id="row-status-"+i;cell.append(st);desc.push(st.id);cell.querySelector("input").setAttribute("aria-describedby",desc.join(" "))}else cell.append(node("p",label),node("strong",v.values[i]));cells.append(cell)});fields.append(cells);if(v.visual)drawAlgebra(v,fields);else if(["F01","F04","F05","F08","F09","F11"].includes(v.family))drawModel(v,fields);}
+ if(v.phase==="EXPLAIN"){const fs=node("fieldset");fs.id="reason-group";fs.setAttribute("aria-describedby","feedback");fs.append(node("legend","¿Qué regla justifica las partes que construiste?"));v.choices.forEach((c,i)=>{const l=node("label"),r=node("input");r.type="radio";r.name="reason";r.value=i;r.required=true;r.setAttribute("aria-describedby","feedback");l.append(r,document.createTextNode(" "+c));fs.append(l)});fields.append(fs)}
+ if(v.phase==="REFLECT"){fields.append(node("p",v.explanation),node("p","Cuando estés listo, continúa al caso nuevo."));}
+ $("submit").textContent=v.phase==="REFLECT"?"Retirar organizador y continuar":"Comprobar";
+ if(v.phase==="DONE"){$("feedback").textContent=(v.withdrawal_accepted?"Caso nuevo aceptado. ":"El caso nuevo no fue aceptado. ")+(v.withdrawal_feedback||v.explanation)+" Continúa en la ruta curricular para practicar y comprobar dominio."; $("route").href=v.route;const observed=v.recovery_observation;if(observed?.authority==="FORMATIVE_ONLY"&&observed.construction_corrected===true&&["NEW_ACCEPTED_PROBE","NO_NEW_ACCEPTED_PROBE"].includes(observed.probe)&&["ACCEPTED","NOT_ACCEPTED"].includes(observed.transfer)){result.textContent="Seguimiento formativo: "+(observed.probe==="NEW_ACCEPTED_PROBE"?"se observó una nueva comprobación de fundamentos aceptada antes de corregir la construcción. ":"se corrigió la construcción sin una nueva comprobación de fundamentos aceptada en ese intervalo. ")+(observed.transfer==="ACCEPTED"?"El caso independiente fue aceptado. ":"El caso independiente requiere repaso. ")+" Esto no demuestra causalidad ni acredita dominio.";result.hidden=false;}}
+ applyRepresentation();
+ // No solved organizer or feedback explanation remains in the withdrawal DOM.
+ $("title").focus();
+}
+// A pending request must not look actionable. Do not clear input values
+// or disable the focused editor: only lock the actions and selection.
+async function action(fn){
+ if(busy)return;
+ busy=true;
+ focusAfterRequest=null;
+ for(const id of ["start","submit","family"])$(id).disabled=true;
+ $("form").setAttribute("aria-busy","true");
+ for(const input of $("fields").querySelectorAll("input")){if(input.type==="text")input.readOnly=true;else if(input.type==="radio")input.disabled=true;}
+ $("request-error").textContent="";
+ try{await fn()}catch(e){if(!$("activity").hidden){$("request-error").textContent=e.message+" Para recuperar la fase guardada, usa Iniciar o continuar.";}else $("status").textContent=e.message;}
+ finally{
+   busy=false;
+   $("form").setAttribute("aria-busy","false");
+   for(const id of ["start","submit","family"])$(id).disabled=false;
+   for(const input of $("fields").querySelectorAll("input")){if(input.type==="text")input.readOnly=false;else if(input.type==="radio")input.disabled=false;}
+   // A disabled radio cannot receive focus. Restore only the still-connected
+   // selected reason after controls have been made interactive again.
+   if(focusAfterRequest?.isConnected&&!focusAfterRequest.disabled)focusAfterRequest.focus();
+   focusAfterRequest=null;
+ }
+}
+$("fields").addEventListener("input",e=>{
+ if(!current||current.phase!=="BUILD"||!/^cell-[0-9]+$/.test(e.target.id))return;
+ // Feedback belongs to the submitted value, not the edited proposal.
+ const id=e.target.id.slice(5),status=$("row-status-"+id);
+ if(status){status.textContent="";e.target.removeAttribute("aria-invalid");renderRecovery({phase:"BUILD"});}
+});
+$("start").onclick=()=>action(async()=>render(await api("bridges/start",{family:$("family").value})));
+$("form").onsubmit=e=>{e.preventDefault();action(async()=>{const phase=current.phase,data=phase==="BUILD"?{values:current.rows.map((_,i)=>$("cell-"+i).value)}:phase==="EXPLAIN"?{reason:Number(document.querySelector('input[name="reason"]:checked').value)}:phase==="REFLECT"?{}:{answer:$("answer").value};render(await api("bridges/submit",{family:current.family,phase,data}));})};
+action(async()=>{await api("session",{});const list=await api("bridges");for(const v of list)bridgeProgress.set(v.family,{...v});for(const [module,lo,hi] of [["M0",1,1],["M1",2,7],["M2",8,13],["M3",14,21],["M4",22,28],["M5",29,35],["M6",36,43],["M7",44,51],["M8",52,59],["M9",60,67]]){const group=node("optgroup");group.label=module;for(const v of list.filter(v=>Number(v.family.slice(1,3))>=lo&&Number(v.family.slice(1,3))<=hi)){const o=node("option",bridgeLabel(v));o.value=v.family;group.append(o)}$("family").append(group)}const target=location.hash.slice(1);const resume=list.find(v=>v.phase!=="NOT_STARTED"&&v.phase!=="DONE")||list.find(v=>v.phase==="NOT_STARTED");if(bridgeProgress.has(target))$("family").value=target;else if(resume)$("family").value=resume.family;refreshBridgeProgress();$("selector").hidden=false;$("status").textContent="Elige un puente. Tu fase se conserva entre sesiones."});
+</script></body></html>

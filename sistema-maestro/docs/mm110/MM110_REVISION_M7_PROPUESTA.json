@@ -1,0 +1,18 @@
+{
+  "status": "DESIGN_APPROVED",
+  "approval_status": "HUMAN_APPROVED",
+  "design_path": "sistema-maestro/docs/mm110/MM110_M7_DISENO_PROPUESTO.md",
+  "design_revision_id": "4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06",
+  "canonicalization": "UTF-8, NFC, LF, exactly one final LF; SHA-256",
+  "scope": "M7 F44–F51, propuesta r1",
+  "source_status": "PARTIAL_TEXTBOOK_TEXT_REVIEW_LARSON_SWOKOWSKI",
+  "approval": {
+    "date": "2026-12-01",
+    "source": "direct_explicit_user_instruction_in_conversation",
+    "command": "APROBAR_DISEÑO 4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06",
+    "approved_revision_id": "4b2bcf754fba5c9c42770349a25fa3bcc697d388a6a43fb1c00e38d39a36bd06",
+    "scope": "M7 F44–F51 r1"
+  },
+  "design_blob": "9cec4827518bd5233061a22fb2dca2ec97e2f899",
+  "next_action": "Implement M7 F44–F51 under exact approved design"
+}

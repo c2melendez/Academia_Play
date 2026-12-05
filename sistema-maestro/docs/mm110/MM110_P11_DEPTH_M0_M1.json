@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "a04f0f0a7b4483f0bf04d359a566822a0a1e11f2",
+  "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
+  "source_roles": "Michael Sullivan, Algebra & Trigonometry, 11th edition, uploaded PDF (printed page + 38 = one-based PDF page for Review R.1–R.8); comparative proxy for prescribed 9th edition, not Precalculus 11. Swokowski/Cole 13 Spanish supporting.",
+  "module_batch": [
+    "M0",
+    "M1"
+  ],
+  "families": [
+    {
+      "family": "F01",
+      "anchors": "Sullivan Algebra & Trigonometry 11e R.1 printed 10 (PDF 48), explanatory body; printed 16 (PDF 54), practice/discussion only. SW13 §1.1 printed 3–4 (PDF 22–23)",
+      "finding": "Distributive law in both directions, multiplication and factor extraction; existing area model and guided identity reasoning. Review generalization and transfer depth later. P15.6 adds factor extraction in context and net signed change; exact CI verified at cb25e86.",
+      "status": "EXISTING_FOUNDATION"
+    },
+    {
+      "family": "F02",
+      "anchors": "Sullivan R.4 printed 39–40 (PDF 77–78); SW13 §1.3 printed 29–30 (PDF 48–49)",
+      "finding": "Monomials, coefficient/degree, zero polynomial; current bank covers cancellation, absent coefficient, domain classification. Multivariable treatment in text beyond one-variable contract.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F03",
+      "anchors": "Sullivan R.4 printed 40–41 (PDF 78–79); SW13 §1.3 printed 30–31 (PDF 49–50)",
+      "finding": "Combine like terms with distributivity, subtraction as opposite, current organizer and signed/rational examples.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F04",
+      "anchors": "Sullivan R.4 printed 41–42 (PDF 79–80); SW13 §1.3 printed 31–32 (PDF 50–51)",
+      "finding": "Pairwise distribution and product reduction; existing symbolic grid and area transfer. Multivariable extension separate.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F05",
+      "anchors": "Sullivan R.4 printed 42–44 (PDF 80–82); SW13 §1.3 printed 33–35 (PDF 52–54)",
+      "finding": "Squares, conjugates, cubes; current practice includes false identity correction. Deeper active cube construction remains possible.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F06",
+      "anchors": "Sullivan R.5 printed 49–55 (PDF 87–93); SW13 §1.3 printed 33–37 (PDF 52–56)",
+      "finding": "GCF, special patterns, nonmonic quadratic and grouping. Existing bank has factors and GCF, existing organizer only monic pair. Add active split m+n=b, mn=ac, grouping and coefficient verification for 3 original trinomials; no irreducibility claim.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F07",
+      "anchors": "Sullivan R.4 printed 44–46 (PDF 82–84), R.6 printed 57–60 (PDF 95–98); SW13 §4.2 printed 238–244 (PDF 257–263)",
+      "finding": "Long division, monic linear synthetic algorithm, zero placeholders, remainder and factor theorem. Existing worked example step reveal; add learner-completed synthetic cells for 3 original cases, two exact zero residues and one nonzero.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    }
+  ],
+  "limitations": [
+    "Initial section-body comparison against objectives, organizer and formative bank, not complete variant-by-variant depth certification.",
+    "No new credited item or changed oracle; browser regression pending.",
+    "No new scope adopted; official denominator UNKNOWN.",
+    "P15.7 correction: Sullivan page anchors refer specifically to Algebra & Trigonometry 11e, not the separately uploaded Precalculus 11e. Reinspected relevant printed pages in PDF; exact prescribed 9th edition not established. No change to approval or source gate."
+  ]
+}

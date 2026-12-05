@@ -1,0 +1,2068 @@
+"""Independent exact fixtures; guided evidence cannot promote curricular mastery."""
+import json,sys,tempfile,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from mm110_guided_bridges import (GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answer_text,check,
+    BUILD_REVIEW_HINTS,BUILD_REVIEW_OVERRIDES,build_review_hint)
+FIXTURES={
+  "F01": {
+    "prediction": "21",
+    "rows": [
+      "6",
+      "15",
+      "21"
+    ],
+    "withdrawal": "20"
+  },
+  "F02": {
+    "prediction": "2",
+    "rows": [
+      "0",
+      "4",
+      "0",
+      "-5"
+    ],
+    "withdrawal": "1"
+  },
+  "F03": {
+    "prediction": "-8",
+    "rows": [
+      "2",
+      "-8",
+      "9"
+    ],
+    "withdrawal": "5"
+  },
+  "F04": {
+    "prediction": "5",
+    "rows": [
+      "2",
+      "8",
+      "-3",
+      "-12"
+    ],
+    "withdrawal": "-13"
+  },
+  "F05": {
+    "prediction": "6",
+    "rows": [
+      "1",
+      "3",
+      "3",
+      "9"
+    ],
+    "withdrawal": "-14"
+  },
+  "F06": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "3",
+      "6",
+      "9"
+    ],
+    "withdrawal": "-3"
+  },
+  "F07": {
+    "prediction": "9",
+    "rows": [
+      "2",
+      "4",
+      "7",
+      "14",
+      "9"
+    ],
+    "withdrawal": "2"
+  },
+  "F08": {
+    "prediction": "2",
+    "rows": [
+      "3",
+      "-2",
+      "1"
+    ],
+    "withdrawal": "7"
+  },
+  "F09": {
+    "prediction": "1",
+    "rows": [
+      "2",
+      "-5",
+      "3",
+      "5"
+    ],
+    "withdrawal": "6"
+  },
+  "F10": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "3",
+      "2",
+      "1"
+    ],
+    "withdrawal": "4"
+  },
+  "F11": {
+    "prediction": "10/3",
+    "rows": [
+      "5/6",
+      "1/4",
+      "4",
+      "10/3"
+    ],
+    "withdrawal": "4/5"
+  },
+  "F12": {
+    "prediction": "6",
+    "rows": [
+      "-6",
+      "36",
+      "6"
+    ],
+    "withdrawal": "11"
+  },
+  "F13": {
+    "prediction": "6",
+    "rows": [
+      "7",
+      "-1",
+      "1",
+      "0",
+      "-1",
+      "6"
+    ],
+    "withdrawal": "9"
+  },
+  "F14": {
+    "prediction": "4",
+    "rows": [
+      "0",
+      "12",
+      "1",
+      "4",
+      "17"
+    ],
+    "withdrawal": "6"
+  },
+  "F15": {
+    "prediction": "2",
+    "rows": [
+      "4",
+      "-2",
+      "0",
+      "0"
+    ],
+    "withdrawal": "[-7,-7] union [7,7]"
+  },
+  "F16": {
+    "prediction": "9",
+    "rows": [
+      "3",
+      "9",
+      "16",
+      "64",
+      "-7",
+      "1"
+    ],
+    "withdrawal": "[-1,-1] union [5,5]"
+  },
+  "F17": {
+    "prediction": "0",
+    "rows": [
+      "3",
+      "3",
+      "0"
+    ],
+    "withdrawal": "vacio"
+  },
+  "F18": {
+    "prediction": "3",
+    "rows": [
+      "0",
+      "9",
+      "-3",
+      "3"
+    ],
+    "withdrawal": "[-4,-4] union [0,0] union [4,4]"
+  },
+  "F19": {
+    "prediction": "1",
+    "rows": [
+      "-1",
+      "2",
+      "-1",
+      "4",
+      "2"
+    ],
+    "withdrawal": "[3,3]"
+  },
+  "F20": {
+    "prediction": "2",
+    "rows": [
+      "3",
+      "5",
+      "-2",
+      "8",
+      "5"
+    ],
+    "withdrawal": "[-8,-8] union [4,4]"
+  },
+  "F21": {
+    "prediction": "8",
+    "rows": [
+      "18",
+      "7",
+      "56",
+      "8",
+      "74"
+    ],
+    "withdrawal": "6"
+  },
+  "F22": {
+    "prediction": "2",
+    "rows": [
+      "-3",
+      "2",
+      "0",
+      "4",
+      "(0,2)"
+    ],
+    "withdrawal": "[1,1]"
+  },
+  "F23": {
+    "prediction": "2",
+    "rows": [
+      "-6",
+      "-3",
+      "2",
+      "[2,inf)"
+    ],
+    "withdrawal": "(-inf,4)"
+  },
+  "F24": {
+    "prediction": "3",
+    "rows": [
+      "(-1,inf)",
+      "(-inf,3]",
+      "(-1,3]"
+    ],
+    "withdrawal": "(-inf,-2) union [5,inf)"
+  },
+  "F25": {
+    "prediction": "2",
+    "rows": [
+      "-2",
+      "1",
+      "-1",
+      "1",
+      "1",
+      "[-2,inf)"
+    ],
+    "withdrawal": "(-inf,-3)"
+  },
+  "F26": {
+    "prediction": "2",
+    "rows": [
+      "1",
+      "-2",
+      "3",
+      "1",
+      "-1",
+      "-1",
+      "1",
+      "(-2,1) union (1,3]"
+    ],
+    "withdrawal": "(-inf,-1) union (4,inf)"
+  },
+  "F27": {
+    "prediction": "-1",
+    "rows": [
+      "2",
+      "3",
+      "-1",
+      "5",
+      "(-1,5)"
+    ],
+    "withdrawal": "(-inf,-5] union [3,inf)"
+  },
+  "F28": {
+    "prediction": "9",
+    "rows": [
+      "84",
+      "28/3",
+      "9",
+      "97",
+      "106"
+    ],
+    "withdrawal": "8"
+  }
+}
+FIXTURES.update({
+  "F29": {
+    "prediction": "3",
+    "rows": [
+      "-3",
+      "2",
+      "3",
+      "2"
+    ],
+    "withdrawal": "7"
+  },
+  "F30": {
+    "prediction": "6",
+    "rows": [
+      "6",
+      "8",
+      "36",
+      "64",
+      "10"
+    ],
+    "withdrawal": "13"
+  },
+  "F31": {
+    "prediction": "-1",
+    "rows": [
+      "-1",
+      "1",
+      "4",
+      "-3"
+    ],
+    "withdrawal": "-3"
+  },
+  "F32": {
+    "prediction": "-2",
+    "rows": [
+      "4",
+      "-8",
+      "-2",
+      "-4",
+      "8",
+      "-2"
+    ],
+    "withdrawal": "-1/2"
+  },
+  "F33": {
+    "prediction": "6",
+    "rows": [
+      "6",
+      "4",
+      "-2/3",
+      "2"
+    ],
+    "withdrawal": "3"
+  },
+  "F34": {
+    "prediction": "0",
+    "rows": [
+      "4",
+      "2",
+      "3/2",
+      "-3",
+      "0"
+    ],
+    "withdrawal": "0"
+  },
+  "F35": {
+    "prediction": "4",
+    "rows": [
+      "4",
+      "10",
+      "42",
+      "[0,8]"
+    ],
+    "withdrawal": "12"
+  }
+})
+FIXTURES.update({
+  "F36": {
+    "prediction": "2",
+    "rows": [
+      "1",
+      "1",
+      "2",
+      "0"
+    ],
+    "withdrawal": "2"
+  },
+  "F37": {
+    "prediction": "8",
+    "rows": [
+      "8",
+      "0",
+      "3",
+      "8",
+      "4"
+    ],
+    "withdrawal": "5"
+  },
+  "F38": {
+    "prediction": "-3",
+    "rows": [
+      "[-3,inf)",
+      "(-inf,2) union (2,inf)",
+      "[-3,2) union (2,inf)"
+    ],
+    "withdrawal": "(-inf,-1) union (-1,5]"
+  },
+  "F39": {
+    "prediction": "-2",
+    "rows": [
+      "(-4,3]",
+      "[-2,2)",
+      "-2",
+      "[-2,-2] union [2,2]"
+    ],
+    "withdrawal": "[-1,5)"
+  },
+  "F40": {
+    "prediction": "-2",
+    "rows": [
+      "-2",
+      "3/2",
+      "1",
+      "-4",
+      "(-3,1)",
+      "(1,5)"
+    ],
+    "withdrawal": "-3/2"
+  },
+  "F41": {
+    "prediction": "3",
+    "rows": [
+      "3",
+      "1",
+      "0",
+      "1",
+      "3",
+      "[0,inf)"
+    ],
+    "withdrawal": "0"
+  },
+  "F42": {
+    "prediction": "-1",
+    "rows": [
+      "-1",
+      "-1",
+      "2",
+      "5"
+    ],
+    "withdrawal": "0"
+  },
+  "F43": {
+    "prediction": "23",
+    "rows": [
+      "12",
+      "16",
+      "18",
+      "23",
+      "26",
+      "[0,3)",
+      "[3,6]"
+    ],
+    "withdrawal": "23"
+  }
+})
+FIXTURES.update({
+  "F44": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "8",
+      "0",
+      "-10",
+      "[-10,8]"
+    ],
+    "withdrawal": "12"
+  },
+  "F45": {
+    "prediction": "-1",
+    "rows": [
+      "5",
+      "-3",
+      "1",
+      "-1",
+      "4"
+    ],
+    "withdrawal": "7"
+  },
+  "F46": {
+    "prediction": "2",
+    "rows": [
+      "-2",
+      "2",
+      "3",
+      "1",
+      "-18",
+      "[-2,-2] union [3,3]"
+    ],
+    "withdrawal": "3"
+  },
+  "F47": {
+    "prediction": "1",
+    "rows": [
+      "-1",
+      "1",
+      "-1",
+      "1",
+      "(-3,1) union (4,inf)"
+    ],
+    "withdrawal": "(-inf,-1) union (-1,2)"
+  },
+  "F48": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "-3/2",
+      "4",
+      "-1",
+      "(-inf,2) union (2,4) union (4,inf)"
+    ],
+    "withdrawal": "(-inf,-3) union (-3,1) union (1,inf)"
+  },
+  "F49": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "1",
+      "-5",
+      "9",
+      "-1",
+      "1"
+    ],
+    "withdrawal": "3/2"
+  },
+  "F50": {
+    "prediction": "-2",
+    "rows": [
+      "-2",
+      "2",
+      "1",
+      "-1",
+      "-3",
+      "5",
+      "(-inf,-2) union (2,inf)"
+    ],
+    "withdrawal": "(-inf,-3) union (1,inf)"
+  },
+  "F51": {
+    "prediction": "6",
+    "rows": [
+      "6",
+      "12",
+      "72",
+      "64",
+      "(0,12)"
+    ],
+    "withdrawal": "200"
+  }
+})
+FIXTURES.update({
+  "F52": {
+    "prediction": "7",
+    "rows": [
+      "7",
+      "13",
+      "5",
+      "9"
+    ],
+    "withdrawal": "9"
+  },
+  "F53": {
+    "prediction": "9",
+    "rows": [
+      "9",
+      "-12",
+      "5",
+      "26"
+    ],
+    "withdrawal": "20"
+  },
+  "F54": {
+    "prediction": "2",
+    "rows": [
+      "[2,inf)",
+      "(-inf,4) union (4,inf)",
+      "[2,4) union (4,inf)"
+    ],
+    "withdrawal": "(-inf,-1) union (-1,7/3]"
+  },
+  "F55": {
+    "prediction": "4",
+    "rows": [
+      "4",
+      "0",
+      "4",
+      "2",
+      "[-1,-1] union [3,3]"
+    ],
+    "withdrawal": "[3,3]"
+  },
+  "F56": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "-3",
+      "5",
+      "4"
+    ],
+    "withdrawal": "7"
+  },
+  "F57": {
+    "prediction": "1/5",
+    "rows": [
+      "1/5",
+      "8/5",
+      "4",
+      "12"
+    ],
+    "withdrawal": "-3"
+  },
+  "F58": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "-9"
+    ],
+    "withdrawal": "0"
+  },
+  "F59": {
+    "prediction": "26",
+    "rows": [
+      "50",
+      "146",
+      "30",
+      "10",
+      "[26,266]"
+    ],
+    "withdrawal": "15"
+  }
+})
+FIXTURES.update({
+  "F60": {
+    "prediction": "8",
+    "rows": [
+      "8",
+      "12",
+      "18",
+      "27",
+      "3/2",
+      "4"
+    ],
+    "withdrawal": "108"
+  },
+  "F61": {
+    "prediction": "3",
+    "rows": [
+      "13/3",
+      "3",
+      "-1",
+      "5",
+      "(-inf,5)"
+    ],
+    "withdrawal": "(-7,inf)"
+  },
+  "F62": {
+    "prediction": "-3",
+    "rows": [
+      "-3",
+      "0",
+      "2",
+      "4",
+      "-3"
+    ],
+    "withdrawal": "-4"
+  },
+  "F63": {
+    "prediction": "3",
+    "rows": [
+      "(-inf,3)",
+      "3",
+      "2",
+      "1",
+      "5/2"
+    ],
+    "withdrawal": "(-3,inf)"
+  },
+  "F64": {
+    "prediction": "5",
+    "rows": [
+      "2",
+      "3",
+      "5",
+      "-1",
+      "4"
+    ],
+    "withdrawal": "3"
+  },
+  "F65": {
+    "prediction": "3",
+    "rows": [
+      "8",
+      "3",
+      "4",
+      "4/3",
+      "40"
+    ],
+    "withdrawal": "1"
+  },
+  "F66": {
+    "prediction": "1",
+    "rows": [
+      "(1,inf)",
+      "[-4,-4] union [3,3]",
+      "[3,3]",
+      "10"
+    ],
+    "withdrawal": "[4,4]"
+  },
+  "F67": {
+    "prediction": "80",
+    "rows": [
+      "160",
+      "80",
+      "40",
+      "20",
+      "4",
+      "12"
+    ],
+    "withdrawal": "15"
+  }
+})
+SUPPLEMENT_FIXTURES={
+  "F02-cancelacion": {
+    "prediction": "0",
+    "rows": [
+      "0",
+      "0",
+      "0",
+      "49",
+      "1"
+    ],
+    "withdrawal": "0"
+  },
+  "F03-resta-racional": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "-1/2",
+      "-7/4",
+      "5"
+    ],
+    "withdrawal": "-5/6"
+  },
+  "F04-producto-racional": {
+    "prediction": "3",
+    "rows": [
+      "3",
+      "21/8",
+      "-10/3",
+      "-35/12",
+      "-17/24"
+    ],
+    "withdrawal": "-23/40"
+  },
+  "F05-conjugados": {
+    "prediction": "0",
+    "rows": [
+      "49",
+      "42",
+      "-42",
+      "-36",
+      "0"
+    ],
+    "withdrawal": "-49/9"
+  },
+  "F05-cubo": {
+    "prediction": "-84",
+    "rows": [
+      "8",
+      "-84",
+      "294",
+      "-343"
+    ],
+    "withdrawal": "18"
+  },
+  "F06-agrupacion": {
+    "prediction": "2",
+    "rows": [
+      "2",
+      "2",
+      "7",
+      "-3",
+      "0"
+    ],
+    "withdrawal": "4"
+  },
+  "F06-trinomio": {
+    "prediction": "-15",
+    "rows": [
+      "-90",
+      "-1",
+      "-90",
+      "3",
+      "0"
+    ],
+    "withdrawal": "5"
+  },
+  "F07-division-larga": {
+    "prediction": "3",
+    "rows": [
+      "3",
+      "0",
+      "1",
+      "-6",
+      "7"
+    ],
+    "withdrawal": "-4"
+  }
+}
+
+SUPPLEMENT_FIXTURES.update({
+  "F08-dominio-original": {
+    "prediction": "[8,8]",
+    "rows": [
+      "[8,8]",
+      "(-inf,8) union (8,inf)",
+      "(-inf,inf)",
+      "8"
+    ],
+    "withdrawal": "(-inf,-6) union (-6,inf)"
+  },
+  "F09-producto": {
+    "prediction": "[-4,-4] union [2,2]",
+    "rows": [
+      "[-4,-4]",
+      "[2,2]",
+      "-11",
+      "-2",
+      "(-inf,-4) union (-4,2) union (2,inf)"
+    ],
+    "withdrawal": "[-1,-1] union [3,3]"
+  },
+  "F09-division": {
+    "prediction": "[-7,-7] union [-2,-2] union [5,5]",
+    "rows": [
+      "[5,5]",
+      "[-2,-2]",
+      "[-7,-7]",
+      "2",
+      "[-7,-7] union [-2,-2] union [5,5]"
+    ],
+    "withdrawal": "[-8,-8] union [1,1] union [4,4]"
+  },
+  "F10-resta": {
+    "prediction": "2",
+    "rows": [
+      "12",
+      "-18",
+      "1",
+      "30",
+      "[-4,-4] union [9,9]"
+    ],
+    "withdrawal": "-58"
+  },
+  "F11-compleja-variable": {
+    "prediction": "[-3,-3] union [10,10]",
+    "rows": [
+      "[10,10]",
+      "[-3,-3]",
+      "1",
+      "-27",
+      "[-3,-3] union [10,10]"
+    ],
+    "withdrawal": "[-5,-5] union [12,12]"
+  },
+  "F12-radicales-semejantes": {
+    "prediction": "6",
+    "rows": [
+      "6",
+      "-6",
+      "6",
+      "6"
+    ],
+    "withdrawal": "5"
+  },
+  "F12-potencias-racionales": {
+    "prediction": "0",
+    "rows": [
+      "49",
+      "0",
+      "9/4"
+    ],
+    "withdrawal": "1/64"
+  },
+  "F12-dominio-radical": {
+    "prediction": "(-inf,17/4]",
+    "rows": [
+      "17/4",
+      "1",
+      "-3",
+      "(-inf,17/4]"
+    ],
+    "withdrawal": "[-13/6,inf)"
+  },
+  "F13-monomio": {
+    "prediction": "38",
+    "rows": [
+      "19",
+      "11",
+      "38",
+      "11/38"
+    ],
+    "withdrawal": "5/69"
+  },
+  "F13-dos-radicales": {
+    "prediction": "24",
+    "rows": [
+      "31",
+      "7",
+      "24",
+      "1/3",
+      "1/3"
+    ],
+    "withdrawal": "-1"
+  }
+})
+
+SUPPLEMENT_FIXTURES.update({
+  "F14-casos-lineales": {
+    "prediction": "(-inf,inf)",
+    "rows": [
+      "0",
+      "-1",
+      "(-inf,inf)",
+      "vacio",
+      "[5,5]"
+    ],
+    "withdrawal": "vacio"
+  },
+  "F15-raiz-dos-signos": {
+    "prediction": "36",
+    "rows": [
+      "36",
+      "6",
+      "-2",
+      "10",
+      "[-2,-2] union [10,10]"
+    ],
+    "withdrawal": "[-12,-12] union [2,2]"
+  },
+  "F16-discriminante": {
+    "prediction": "0",
+    "rows": [
+      "144",
+      "144",
+      "-56",
+      "[3,3]",
+      "vacio"
+    ],
+    "withdrawal": "[5/2,5/2]"
+  },
+  "F17-identidad-restringida": {
+    "prediction": "(-inf,10) union (10,inf)",
+    "rows": [
+      "[10,10]",
+      "(-inf,10) union (10,inf)",
+      "[8,8]",
+      "[8,8]",
+      "vacio"
+    ],
+    "withdrawal": "(-inf,-11) union (-11,inf)"
+  },
+  "F17-mcd-ecuacion": {
+    "prediction": "[-1,-1] union [6,6]",
+    "rows": [
+      "2",
+      "3",
+      "-4",
+      "[4/3,4/3]"
+    ],
+    "withdrawal": "[2,2]"
+  },
+  "F18-sustitucion-bicuadrada": {
+    "prediction": "[-4,-4] union [9,9]",
+    "rows": [
+      "[-4,-4] union [9,9]",
+      "[9,9]",
+      "3",
+      "[-3,-3] union [3,3]"
+    ],
+    "withdrawal": "[-3,-3] union [-2,-2] union [2,2] union [3,3]"
+  },
+  "F19-filtro-signo": {
+    "prediction": "[-3,-3] union [2,2]",
+    "rows": [
+      "[-10/3,inf)",
+      "[-2,inf)",
+      "[-3,-3] union [2,2]",
+      "[2,2]"
+    ],
+    "withdrawal": "[0,0] union [1,1]"
+  },
+  "F20-cero-imposible": {
+    "prediction": "vacio",
+    "rows": [
+      "4",
+      "[4,4]",
+      "vacio",
+      "[2,2] union [6,6]"
+    ],
+    "withdrawal": "[-3,-3]"
+  },
+  "F21-area-rectangulo": {
+    "prediction": "[-12,-12] union [5,5]",
+    "rows": [
+      "[-12,-12] union [5,5]",
+      "[5,5]",
+      "12",
+      "60"
+    ],
+    "withdrawal": "[6,6]"
+  }
+})
+
+SUPPLEMENT_FIXTURES.update({
+  "F22-diferencia-complemento": {
+    "prediction": "[-6,-2]",
+    "rows": [
+      "(-2,3]",
+      "[-6,8)",
+      "[-6,-2]",
+      "(-inf,-6) union (3,inf)"
+    ],
+    "withdrawal": "[-9,-3)"
+  },
+  "F23-degeneradas": {
+    "prediction": "(-inf,inf)",
+    "rows": [
+      "(-inf,inf)",
+      "vacio",
+      "3",
+      "(-inf,3)"
+    ],
+    "withdrawal": "vacio"
+  },
+  "F24-doble": {
+    "prediction": "(-3,5]",
+    "rows": [
+      "(-3,inf)",
+      "(-inf,5]",
+      "(-3,5]",
+      "vacio"
+    ],
+    "withdrawal": "[-5,3)"
+  },
+  "F25-multiplicidades": {
+    "prediction": "(-inf,-4) union (-4,6)",
+    "rows": [
+      "1",
+      "1",
+      "-1",
+      "(-inf,-4) union (-4,6)",
+      "(-inf,6]"
+    ],
+    "withdrawal": "(-inf,8]"
+  },
+  "F26-diferencia-racional": {
+    "prediction": "[-4,-4] union [7,7]",
+    "rows": [
+      "[-4,-4] union [7,7]",
+      "2",
+      "19",
+      "[-19/2,-19/2]",
+      "[-19/2,-4) union (7,inf)"
+    ],
+    "withdrawal": "(-17,-6) union (5,inf)"
+  },
+  "F26-hueco-identidad": {
+    "prediction": "(-inf,9) union (9,inf)",
+    "rows": [
+      "[9,9]",
+      "0",
+      "(-inf,9) union (9,inf)",
+      "vacio"
+    ],
+    "withdrawal": "(-inf,-7) union (-7,inf)"
+  },
+  "F27-umbrales": {
+    "prediction": "(-inf,inf)",
+    "rows": [
+      "[5,5]",
+      "vacio",
+      "(-inf,inf)",
+      "(-inf,2] union [8,inf)"
+    ],
+    "withdrawal": "(-inf,-4) union (-4,inf)"
+  },
+  "F28-presupuesto-estricto": {
+    "prediction": "6",
+    "rows": [
+      "77",
+      "7",
+      "6",
+      "89",
+      "100"
+    ],
+    "withdrawal": "8"
+  },
+  "F28-tolerancia": {
+    "prediction": "[81/2,87/2]",
+    "rows": [
+      "81/2",
+      "87/2",
+      "[81/2,87/2]",
+      "2"
+    ],
+    "withdrawal": "(107/4,117/4)"
+  }
+})
+
+SUPPLEMENT_FIXTURES.update({
+  "F29-ejes-pertenencia": {
+    "prediction": "4",
+    "rows": [
+      "4",
+      "-3",
+      "2",
+      "0",
+      "0"
+    ],
+    "withdrawal": "0"
+  },
+  "F30-distancia-irracional": {
+    "prediction": "74",
+    "rows": [
+      "5",
+      "7",
+      "25",
+      "49",
+      "74"
+    ],
+    "withdrawal": "61"
+  },
+  "F31-extremo": {
+    "prediction": "7",
+    "rows": [
+      "7",
+      "-5",
+      "61",
+      "61"
+    ],
+    "withdrawal": "8"
+  },
+  "F32-vertical-horizontal": {
+    "prediction": "1",
+    "rows": [
+      "0",
+      "10",
+      "1",
+      "0",
+      "0"
+    ],
+    "withdrawal": "1"
+  },
+  "F33-formas": {
+    "prediction": "-1",
+    "rows": [
+      "-1",
+      "3",
+      "3",
+      "3",
+      "0"
+    ],
+    "withdrawal": "3"
+  },
+  "F33-rectas-ejes": {
+    "prediction": "-3",
+    "rows": [
+      "-3",
+      "-4",
+      "0",
+      "0"
+    ],
+    "withdrawal": "-3"
+  },
+  "F34-relaciones": {
+    "prediction": "0",
+    "rows": [
+      "0",
+      "0",
+      "1",
+      "0",
+      "2"
+    ],
+    "withdrawal": "2"
+  },
+  "F34-perpendicular": {
+    "prediction": "17",
+    "rows": [
+      "0",
+      "17",
+      "0",
+      "17/4",
+      "-17/3"
+    ],
+    "withdrawal": "-13"
+  },
+  "F35-modelo-decreciente": {
+    "prediction": "-6",
+    "rows": [
+      "-6",
+      "50",
+      "25/3",
+      "[0,25/3]",
+      "14"
+    ],
+    "withdrawal": "48"
+  }
+})
+
+SUPPLEMENT_FIXTURES.update({
+  "F36-unicidad": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "2",
+      "0",
+      "1",
+      "0"
+    ],
+    "withdrawal": "1"
+  },
+  "F37-preimagen": {
+    "prediction": "[-3,-3] union [3,3]",
+    "rows": [
+      "10",
+      "10",
+      "[-3,-3] union [3,3]",
+      "vacio"
+    ],
+    "withdrawal": "[-3,-3] union [3,3]"
+  },
+  "F38-raiz-denominador": {
+    "prediction": "(-inf,4)",
+    "rows": [
+      "(-inf,4]",
+      "(-inf,4)",
+      "4",
+      "[1,4)"
+    ],
+    "withdrawal": "(-4,inf)"
+  },
+  "F39-proyeccion-huecos": {
+    "prediction": "(-5,2) union [3,5]",
+    "rows": [
+      "(-5,2) union [3,5]",
+      "(-2,4]",
+      "3",
+      "5/2"
+    ],
+    "withdrawal": "[6,6]"
+  },
+  "F40-meseta-extremo": {
+    "prediction": "[-2,1]",
+    "rows": [
+      "1",
+      "0",
+      "-2",
+      "[-2,1]",
+      "vacio"
+    ],
+    "withdrawal": "(-4,2]"
+  },
+  "F41-generatrices": {
+    "prediction": "(-inf,0) union (0,inf)",
+    "rows": [
+      "[0,inf)",
+      "[0,inf)",
+      "(-inf,0) union (0,inf)",
+      "(-inf,0) union (0,inf)",
+      "1",
+      "2"
+    ],
+    "withdrawal": "2"
+  },
+  "F42-escala-reflexion": {
+    "prediction": "(0,3]",
+    "rows": [
+      "3",
+      "0",
+      "(0,3]",
+      "[-11,7)"
+    ],
+    "withdrawal": "(-3,0]"
+  },
+  "F43-frontera-salto": {
+    "prediction": "18",
+    "rows": [
+      "14",
+      "18",
+      "13",
+      "[0,9]",
+      "4"
+    ],
+    "withdrawal": "15"
+  },
+  "F43-huecos-solapamientos": {
+    "prediction": "[-3,0) union (0,4]",
+    "rows": [
+      "[-3,0) union (0,4]",
+      "0",
+      "2",
+      "0"
+    ],
+    "withdrawal": "1"
+  }
+})
+
+SUPPLEMENT_FIXTURES.update({
+  "F44-extremo-frontera": {
+    "prediction": "3",
+    "rows": [
+      "3",
+      "-3",
+      "27",
+      "-3",
+      "[-3,27]"
+    ],
+    "withdrawal": "3"
+  },
+  "F44-raiz-doble": {
+    "prediction": "0",
+    "rows": [
+      "-3",
+      "0",
+      "[-3,-3]",
+      "3",
+      "3"
+    ],
+    "withdrawal": "[5,5]"
+  },
+  "F45-grado-cancelado": {
+    "prediction": "4",
+    "rows": [
+      "0",
+      "4",
+      "-1",
+      "-1",
+      "-1"
+    ],
+    "withdrawal": "2"
+  },
+  "F46-multiplicidad-residuo": {
+    "prediction": "3",
+    "rows": [
+      "5",
+      "3",
+      "1",
+      "0",
+      "[-4,-4] union [1/2,1/2]"
+    ],
+    "withdrawal": "4"
+  },
+  "F47-signo-contacto": {
+    "prediction": "-1",
+    "rows": [
+      "-1",
+      "-1",
+      "1",
+      "-1",
+      "[-2,-2] union [1,3]"
+    ],
+    "withdrawal": "(-inf,-1] union [4,4]"
+  },
+  "F48-hueco-cero-excluido": {
+    "prediction": "1",
+    "rows": [
+      "2",
+      "1",
+      "0",
+      "2",
+      "(-inf,-3) union (-3,1) union (1,inf)"
+    ],
+    "withdrawal": "0"
+  },
+  "F49-asintota-oblicua": {
+    "prediction": "1",
+    "rows": [
+      "1",
+      "3",
+      "8",
+      "-1",
+      "1"
+    ],
+    "withdrawal": "-2"
+  },
+  "F50-cruce-asintota": {
+    "prediction": "[-11/3,-11/3]",
+    "rows": [
+      "[-3,-3] union [3,3]",
+      "[-2,-2] union [-1,-1]",
+      "[-11/3,-11/3]",
+      "-1",
+      "(-inf,-3) union (-2,-1) union (3,inf)"
+    ],
+    "withdrawal": "[-2,-2]"
+  },
+  "F51-costo-medio": {
+    "prediction": "26",
+    "rows": [
+      "312",
+      "26",
+      "[24,inf)",
+      "24",
+      "6"
+    ],
+    "withdrawal": "15"
+  }
+})
+
+SUPPLEMENT_FIXTURES.update({
+  "F52-cadena-finita": {
+    "prediction": "1",
+    "rows": [
+      "2",
+      "1",
+      "6",
+      "0",
+      "[0,0] union [1,1]"
+    ],
+    "withdrawal": "[2,2]"
+  },
+  "F53-descomposicion-doble": {
+    "prediction": "8",
+    "rows": [
+      "1",
+      "8",
+      "12",
+      "12",
+      "1"
+    ],
+    "withdrawal": "2"
+  },
+  "F54-preimagen-rama": {
+    "prediction": "[0,inf)",
+    "rows": [
+      "(-inf,4]",
+      "[2,2]",
+      "[0,inf)",
+      "[0,2) union (2,4]"
+    ],
+    "withdrawal": "[1,3) union (3,5]"
+  },
+  "F55-rama-inyectiva": {
+    "prediction": "[-5,-5] union [1,1]",
+    "rows": [
+      "9",
+      "9",
+      "[-5,-5] union [1,1]",
+      "[-5,-5]"
+    ],
+    "withdrawal": "[-3,-3]"
+  },
+  "F56-inversa-extremos": {
+    "prediction": "-1",
+    "rows": [
+      "7",
+      "-1",
+      "[-1,7)",
+      "[-1,7)",
+      "(-1,3]"
+    ],
+    "withdrawal": "[-2,4)"
+  },
+  "F57-inversa-fraccional": {
+    "prediction": "4",
+    "rows": [
+      "-14",
+      "4",
+      "3",
+      "11",
+      "(-inf,3) union (3,inf)"
+    ],
+    "withdrawal": "-13/2"
+  },
+  "F58-identidad-restringida": {
+    "prediction": "3",
+    "rows": [
+      "16",
+      "5",
+      "3",
+      "[0,inf)"
+    ],
+    "withdrawal": "-7"
+  },
+  "F59-calibracion-invalida": {
+    "prediction": "19",
+    "rows": [
+      "79",
+      "[19,79]",
+      "8",
+      "0"
+    ],
+    "withdrawal": "0"
+  },
+  "F60-exponente-racional": {
+    "prediction": "3",
+    "rows": [
+      "9",
+      "27",
+      "1/3",
+      "27/8"
+    ],
+    "withdrawal": "8/125"
+  },
+  "F61-orientacion-doble": {
+    "prediction": "1",
+    "rows": [
+      "-2",
+      "5/2",
+      "4",
+      "(-inf,4)",
+      "1"
+    ],
+    "withdrawal": "-1"
+  },
+  "F62-log-racional": {
+    "prediction": "3/2",
+    "rows": [
+      "2",
+      "3",
+      "3/2",
+      "-3/2",
+      "8"
+    ],
+    "withdrawal": "3/2"
+  },
+  "F63-argumento-factorizado": {
+    "prediction": "(-inf,-1) union (3,inf)",
+    "rows": [
+      "-3",
+      "5",
+      "5",
+      "(-inf,-1) union (3,inf)"
+    ],
+    "withdrawal": "(-inf,-4) union (2,inf)"
+  },
+  "F64-dominio-identidad": {
+    "prediction": "(-inf,2) union (2,inf)",
+    "rows": [
+      "(-inf,2) union (2,inf)",
+      "(2,inf)",
+      "2",
+      "0",
+      "(2,inf)"
+    ],
+    "withdrawal": "(-inf,-3) union (-3,inf)"
+  },
+  "F65-bases-comunes-casos": {
+    "prediction": "2",
+    "rows": [
+      "-2",
+      "6",
+      "3",
+      "[-5/4,-5/4]",
+      "(-inf,inf)",
+      "vacio"
+    ],
+    "withdrawal": "[5,5]"
+  },
+  "F66-cociente-filtro": {
+    "prediction": "(1,inf)",
+    "rows": [
+      "(-inf,-1) union (1,inf)",
+      "(1,inf)",
+      "[3,3]",
+      "[3,3]",
+      "vacio"
+    ],
+    "withdrawal": "vacio"
+  },
+  "F67-comparacion-modelos": {
+    "prediction": "625/2",
+    "rows": [
+      "300",
+      "625/2",
+      "5/4",
+      "25/2",
+      "625/8"
+    ],
+    "withdrawal": "180"
+  },
+  "F01-distributividad-inversa": {
+    "prediction": "-2",
+    "rows": [
+      "-6",
+      "15",
+      "-2",
+      "2",
+      "19"
+    ],
+    "withdrawal": "23"
+  }
+})
+
+class GuidedBridges(unittest.TestCase):
+    def test_composition_exponential_supplement_mutants(self):
+        self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
+        with self.assertRaises(ValueError):exact(['composition_exact','finite_value',[[1,4]],[[0,2]],0])
+        with self.assertRaises(ValueError):exact(['composition_exact','finite_domain',[[1,4],[1,5]],[[0,1]]])
+        self.assertEqual(1,exact(['composition_exact','equal','x^2+4*x','x+2','x^2-4','x+4']))
+        self.assertEqual(0,exact(['composition_exact','equal','x^2+4*x','x+2','x^2-5','x+4']))
+        with self.assertRaises(ValueError):exact(['composition_exact','mobius_inverse_value',3,2,1,-4,3])
+        with self.assertRaises(ValueError):exact(['composition_exact','mobius_det',2,4,1,2])
+        self.assertEqual('8/125',answer_text(exact(['rational_power','25/4','-3/2'])))
+        for b,e in [(2,'1/2'),(-8,'1/3'),(0,-1),(4,'1/13')]:
+            with self.assertRaises(ValueError):exact(['rational_power',b,e])
+        self.assertFalse(check('[-7,inf)',['exp_log_shape','exp_range',4,'1/2',-7]))
+        self.assertEqual(1,exact(['exp_log_shape','exp_direction',-3,'1/2',4]))
+
+    def test_polynomial_supplement_mutants(self):
+        self.assertEqual(-3,exact(['polynomial_exact','extreme',2,-12,13,4,7,'min']))
+        self.assertFalse(check('-5',['polynomial_exact','extreme',2,-12,13,4,7,'min']))
+        with self.assertRaises(ValueError):exact(['polynomial_exact','degree','x-x'])
+        self.assertEqual(0,exact(['polynomial_exact','multiplicity','x^2+1',2]))
+        self.assertEqual(2,exact(['rational_point','kind','x-1','(x-1)^2',1]))
+        with self.assertRaises(ValueError):exact(['rational_point','hole','x-1','(x-1)^2',1])
+        self.assertFalse(check('(-inf,-3) union (-3,inf)',['difference','R',['rational_exclusions','((x-1)^2*(x+3))/((x-1)*(x+3)^2)']]))
+        self.assertFalse(check('[1,3]',['rational_inequality','-(x+2)^2*(x-1)*(x-3)','>=']))
+
+    def test_function_supplement_mutants(self):
+        self.assertEqual(1,exact(["function_exact","is_function",[1,2],[[1,7],[2,7],[2,7]]]))
+        self.assertEqual(0,exact(["function_exact","is_function",[1,2],[[1,7],[1,8]]]))
+        self.assertEqual(0,exact(["function_exact","is_function",[1],[[1,7],[2,7]]]))
+        self.assertFalse(check("[3,3]",["function_exact","preimage","x^2",9]))
+        self.assertTrue(check("[-3,-3] union [3,3]",["function_exact","preimage","x^2",9]))
+        self.assertTrue(check("[6,6]",["function_exact","projection",[[0,6,3,6,False,False]],1]))
+        self.assertTrue(check("vacio",["function_exact","extrema_places",[[0,1,3,5,True,False]],"max"]))
+        self.assertTrue(check("(-inf,2]",["function_exact","affine_set","[0,inf)",-2,2]))
+        self.assertFalse(check("[0,3)",["function_exact","affine_set","[-4,2)","-1/2",1]))
+        with self.assertRaises(ValueError):exact(["function_exact","piecewise_value",[["[-2,2]",1,1],["[1,4]",-1,5]],1])
+        with self.assertRaises(ValueError):exact(["function_exact","piecewise_value",[["[-2,0)",1,1],["(0,4]",-1,5]],0])
+
+    def test_geometry_supplement_mutants(self):
+        self.assertEqual(0,exact(["geometry","quadrant",[0,2]]))
+        self.assertEqual(1,exact(["geometry","slope_class",[2,1],[2,3]]))
+        self.assertEqual(0,exact(["geometry","slope_class",[2,1],[5,1]]))
+        self.assertEqual(exact(["geometry","slope",[1,3],[5,-1]]),exact(["geometry","slope",[5,-1],[1,3]]))
+        with self.assertRaises(ValueError):exact(["geometry","slope",[2,1],[2,3]])
+        with self.assertRaises(ValueError):exact(["geometry","slope_class",[2,1],[2,1]])
+        self.assertEqual(0,exact(["line_geometry","relation",[1,2,3],[-2,-4,-6]]))
+        self.assertEqual(1,exact(["line_geometry","relation",[1,2,3],[-2,-4,-7]]))
+        self.assertEqual(2,exact(["line_geometry","relation",[1,0,3],[0,1,2]]))
+        self.assertEqual(3,exact(["line_geometry","relation",[1,0,3],[1,1,2]]))
+        self.assertFalse(check("[0,9]",["geometry","model_domain",[2,38],[5,20]]))
+        with self.assertRaises(ValueError):exact(["line_geometry","intercept",[0,1,2],0])
+
+    def test_inequality_supplement_mutants(self):
+        self.assertTrue(check("R",["affine",0,1,">"]))
+        self.assertTrue(check("vacio",["affine",0,0,"<"]))
+        self.assertTrue(check("(-inf,4) union (4,inf)",["rational_inequality","(x-4)/(x-4)-1",">="]))
+        self.assertFalse(check("R",["rational_inequality","(x-4)/(x-4)-1",">="]))
+        self.assertTrue(check("vacio",["rational_inequality","(x-4)/(x-4)-1",">"]))
+        self.assertTrue(check("(-inf,0) union (0,3)",["rational_inequality","-x^2*(x-3)",">"]))
+        self.assertTrue(check("(-inf,3]",["rational_inequality","-x^2*(x-3)",">="]))
+        self.assertTrue(check("(-inf,2) union (2,inf)",["absolute_inequality",1,-2,0,">"]))
+        self.assertTrue(check("[2,2]",["absolute_inequality",1,-2,0,"<="]))
+        self.assertTrue(check("R",["absolute_inequality",1,-2,-1,">"]))
+        self.assertTrue(check("vacio",["absolute_inequality",1,-2,-1,"<="]))
+        self.assertEqual(6,exact(["integer_capacity",100,23,11,True]))
+        self.assertEqual(7,exact(["integer_capacity",100,23,11,False]))
+        with self.assertRaises(ValueError):exact(["rational_sign","(x-4)/(x-4)",4])
+
+    def test_equation_supplement_mutants(self):
+        self.assertTrue(check("R",["linear_solutions",2,3,2,3]))
+        self.assertTrue(check("vacio",["linear_solutions",2,3,2,4]))
+        self.assertTrue(check("(-inf,4) union (4,inf)",["rational_solutions","(x-4)/(x-4)","1"]))
+        self.assertFalse(check("R",["rational_solutions","(x-4)/(x-4)","1"]))
+        self.assertTrue(check("vacio",["rational_solutions","(x-4)/(x-4)","x-3"]))
+        self.assertFalse(check("[-3,-3] union [2,2]",["radical_solutions",3,10,1,2]))
+        self.assertTrue(check("[2,2]",["radical_solutions",3,10,1,2]))
+        self.assertTrue(check("[0,0]",["biquadratic_solutions",1,0,0]))
+        self.assertTrue(check("vacio",["absolute_solutions",2,1,-1]))
+        self.assertTrue(check("[-1/2,-1/2]",["absolute_solutions",2,1,0]))
+
+    def test_rational_and_radical_supplement_mutants(self):
+        self.assertTrue(check("[2,2] union [3,3]",["rational_exclusions","((x-2)/(x-3))/((x-2)/(x-3))"]))
+        self.assertFalse(check("[3,3]",["rational_exclusions","((x-2)/(x-3))/((x-2)/(x-3))"]))
+        self.assertEqual(0,exact(["radical_real","(-16)^(1/4)"]))
+        self.assertEqual(1,exact(["radical_real","(-8)^(1/3)"]))
+        self.assertEqual(2,exact(["radical_coef","sqrt(8)","sqrt(2)"]))
+        self.assertEqual(8,exact(["radical_rational","sqrt(64)"]))
+        with self.assertRaises(ValueError):exact(["radical_rational","sqrt(2)+1"])
+        self.assertEqual(4,exact(["lcd_degree","(x-1)^3","(x-1)^2*(x+2)"]))
+        self.assertFalse(check("(-inf,17/4)",["affine",-4,17,">="]))
+        with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
+
+    def test_supplement_exact_design_and_mutants(self):
+        self.assertEqual(80,len(SUPPLEMENTS))
+        self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
+        for f,g in SUPPLEMENTS.items():
+            self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
+            k=SUPPLEMENT_FIXTURES[f]
+            self.assertEqual(k['prediction'],answer_text(exact(g['prediction']['expr'])))
+            self.assertEqual(k['rows'],[answer_text(exact(r['expr'])) for r in g['rows']])
+            self.assertEqual(k['withdrawal'],answer_text(exact(g['withdrawal']['expr'])))
+        self.assertEqual(0,exact(['poly_count','x-x']))
+        self.assertEqual(1,exact(['poly_count','x-x+2']))
+        self.assertEqual(3,exact(['poly_coef','(x+1)^3',2]))
+        self.assertEqual(-1,exact(['division_coef','x^2+2*x+1','x^2+2','r',0]))
+        with self.assertRaises(ValueError):exact(['division_coef','x','x-x','q',0])
+
+    def test_exact_contracts_and_design_anchors(self):
+        trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
+        rows={f["objective_id"]:f for f in trace["families"]}
+        self.assertEqual(set(FIXTURES),set(GROUPS))
+        self.assertEqual(67,len(GROUPS))
+        for f,g in GROUPS.items():
+            with self.subTest(f=f):
+                k=FIXTURES[f]
+                self.assertIn(g["anchor"],rows[g["objective"]]["design_requirements"])
+                self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+                self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+                self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+    def test_exact_sets_reject_lost_roots_holes_and_endpoint_errors(self):
+        cases=[
+            ("F15","[7,7]"),("F18","[-4,-4] union [4,4]"),("F19","[-2,-2] union [3,3]"),
+            ("F22","vacio"),("F23","(-inf,4]"),("F24","(-inf,-2] union [5,inf)"),
+            ("F25","(-inf,-3]"),("F26","(-inf,-1] union (4,inf)"),
+            ("F27","[-5,3]"),
+        ]
+        for family,wrong in cases:
+            with self.subTest(family=family):
+                expr=GROUPS[family]["withdrawal"]["expr"]
+                self.assertFalse(check(wrong,expr))
+                self.assertTrue(check(FIXTURES[family]["withdrawal"],expr))
+        self.assertFalse(check("(-2,3]",GROUPS["F26"]["rows"][-1]["expr"]))
+        self.assertTrue(check("(1,3] union (-2,1)",GROUPS["F26"]["rows"][-1]["expr"]))
+        self.assertTrue(check("[7,7] union [-7,-7]",GROUPS["F15"]["withdrawal"]["expr"]))
+        self.assertTrue(check("(-inf,1) union (1,inf)",["sign_regions",[[1,1,1]],1,">"]))
+        self.assertTrue(check("[2,2]",["sign_regions",[[2,2,0]],1,"<="]))
+        self.assertTrue(check("(-inf,3)",["affine",-2,6,">"]))
+        self.assertTrue(check("[3,inf)",["affine",2,-6,">="]))
+        self.assertTrue(check("vacio",["quadratic",1,0,1]))
+
+    def test_cartesian_exact_roots_and_signed_slopes(self):
+        self.assertTrue(check("13",GROUPS["F30"]["withdrawal"]["expr"]))
+        self.assertFalse(check("17",GROUPS["F30"]["withdrawal"]["expr"]))
+        self.assertTrue(check("-0.5",GROUPS["F32"]["withdrawal"]["expr"]))
+        self.assertFalse(check("1/2",GROUPS["F32"]["withdrawal"]["expr"]))
+        self.assertFalse(check("(0,8]",GROUPS["F35"]["rows"][3]["expr"]))
+        self.assertEqual("3/2",answer_text(exact(["sqrt","9/4"])))
+        for expr in (["sqrt",2],["sqrt",-1]):
+            with self.assertRaises(ValueError):exact(expr)
+
+    def test_function_images_domains_and_boundaries(self):
+        self.assertEqual("1",answer_text(exact(["images",[[1,2],[1,2],[3,2]],1])))
+        self.assertEqual("0",answer_text(exact(["images",[[1,2]],0])))
+        self.assertFalse(check("1",GROUPS["F36"]["withdrawal"]["expr"]))
+        self.assertFalse(check("4",GROUPS["F37"]["rows"][3]["expr"]))
+        self.assertFalse(check("(-3,2) union (2,inf)",GROUPS["F38"]["rows"][2]["expr"]))
+        self.assertFalse(check("[-3,inf)",GROUPS["F38"]["rows"][2]["expr"]))
+        self.assertFalse(check("[-2,2]",GROUPS["F39"]["rows"][1]["expr"]))
+        self.assertTrue(check("[2,2] union [-2,-2]",GROUPS["F39"]["rows"][3]["expr"]))
+        self.assertFalse(check("1",GROUPS["F40"]["rows"][3]["expr"]))
+        self.assertFalse(check("(-inf,inf)",GROUPS["F41"]["rows"][5]["expr"]))
+        self.assertFalse(check("-7",GROUPS["F42"]["rows"][0]["expr"]))
+        self.assertFalse(check("20",GROUPS["F43"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[0,3]",GROUPS["F43"]["rows"][5]["expr"]))
+
+    def test_polynomial_rational_exclusions_and_extrema(self):
+        self.assertFalse(check("1",GROUPS["F44"]["withdrawal"]["expr"]))
+        self.assertFalse(check("8",GROUPS["F45"]["withdrawal"]["expr"]))
+        self.assertFalse(check("1",GROUPS["F46"]["rows"][1]["expr"]))
+        self.assertFalse(check("[-3,1] union (4,inf)",GROUPS["F47"]["rows"][4]["expr"]))
+        self.assertFalse(check("(-inf,4) union (4,inf)",GROUPS["F48"]["rows"][4]["expr"]))
+        self.assertFalse(check("2/3",GROUPS["F49"]["withdrawal"]["expr"]))
+        self.assertFalse(check("(-inf,-2) union [2,inf)",GROUPS["F50"]["rows"][6]["expr"]))
+        self.assertFalse(check("[0,12]",GROUPS["F51"]["rows"][4]["expr"]))
+
+    def test_composition_order_domain_and_inverse(self):
+        self.assertFalse(check("9",GROUPS["F52"]["rows"][1]["expr"]))
+        self.assertFalse(check("0",GROUPS["F53"]["rows"][1]["expr"]))
+        self.assertFalse(check("[2,inf)",GROUPS["F54"]["rows"][2]["expr"]))
+        self.assertTrue(check("(-inf,-1) union (-1,7/3]",GROUPS["F54"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[-3,-3] union [3,3]",GROUPS["F55"]["withdrawal"]["expr"]))
+        self.assertFalse(check("-2",GROUPS["F56"]["withdrawal"]["expr"]))
+        self.assertFalse(check("5",GROUPS["F57"]["rows"][0]["expr"]))
+        self.assertFalse(check("1",GROUPS["F58"]["withdrawal"]["expr"]))
+        self.assertFalse(check("43/3",GROUPS["F59"]["rows"][3]["expr"]))
+
+    def test_exponential_log_exact_domain_and_roots(self):
+        self.assertEqual("-3",answer_text(exact(["log_power","1/2",8])))
+        self.assertEqual("0",answer_text(exact(["log_power",3,1])))
+        for args in ([1,8],[0,8],[-2,8],[2,0],[2,-3],[2,3],[2,8192]):
+            with self.assertRaises(ValueError):exact(["log_power",*args])
+        self.assertFalse(check("-108",GROUPS["F60"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[-7,inf)",GROUPS["F61"]["withdrawal"]["expr"]))
+        self.assertFalse(check("4",GROUPS["F62"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[-3,inf)",GROUPS["F63"]["withdrawal"]["expr"]))
+        self.assertFalse(check("5/2",GROUPS["F64"]["withdrawal"]["expr"]))
+        self.assertFalse(check("3",GROUPS["F65"]["withdrawal"]["expr"]))
+        self.assertFalse(check("[-2,-2] union [4,4]",GROUPS["F66"]["withdrawal"]["expr"]))
+        self.assertFalse(check("3",GROUPS["F67"]["withdrawal"]["expr"]))
+
+    def test_all_phases_and_persistence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            for f,g in ALL_GROUPS.items():
+                with self.subTest(f=f):
+                    s=Store(path);k=(FIXTURES if f in GROUPS else SUPPLEMENT_FIXTURES)[f]
+                    p=s.start("u",f)
+                    self.assertEqual("PREDICT",p["phase"]);self.assertNotIn("rows",p)
+                    self.assertNotIn("choices",p);self.assertNotIn("explanation",p)
+                    with self.assertRaises(ValueError):s.submit("u",f,"BUILD",{"values":k["rows"]})
+                    with self.assertRaises(ValueError):s.submit("u",f,"PREDICT",{"answer":"1/0"})
+                    wrong="[999,999]" if p["answer_kind"]=="interval" else "999"
+                    b=s.submit("u",f,"PREDICT",{"answer":wrong})
+                    self.assertFalse(b["prediction_accepted"]);self.assertNotIn("values",b)
+                    self.assertEqual(b,Store(path).start("u",f))
+                    bad=s.submit("u",f,"BUILD",{"values":["[999,999]" if isinstance(exact(r["expr"]),tuple) else "999" for r in g["rows"]]})
+                    self.assertEqual("BUILD",bad["phase"]);self.assertFalse(any(bad["row_correct"]))
+                    self.assertNotIn("values",bad)
+                    self.assertEqual(["REVISE"]*len(k["rows"]),bad["row_status"])
+                    self.assertEqual("Revisa las celdas marcadas. Pista: "+build_review_hint(f),bad["feedback"])
+                    for private in ("values","choices","explanation","expected","withdrawal_feedback"):
+                        self.assertNotIn(private,bad)
+                    self.assertFalse(bad["eligible_evidence"])
+                    self.assertNotIn("recovery",bad)
+                    self.assertNotIn("feedback",Store(path).start("u",f))
+                    repeated=s.submit("u",f,"BUILD",{"values":["[998,998]" if isinstance(exact(r["expr"]),tuple) else "998" for r in g["rows"]]})
+                    self.assertEqual({"authority":"ADVISORY_ONLY","kind":"REPEATED_VALID_MISMATCH",
+                                      "cells":list(range(len(k["rows"]))),"probe_group":f[:3]},repeated["recovery"])
+                    self.assertFalse(repeated["eligible_evidence"])
+                    self.assertNotIn("values",repeated)
+                    self.assertNotIn("recovery",Store(path).start("u",f))
+                    # Exercise the format correction path for every registered
+                    # scenario without constructing a second suite or revealing keys.
+                    malformed=list(k["rows"]);malformed[0]="1/0"
+                    invalid=s.submit("u",f,"BUILD",{"values":malformed})
+                    self.assertEqual("BUILD",invalid["phase"])
+                    self.assertEqual(["FORMAT"]+["CORRECT"]*(len(malformed)-1),invalid["row_status"])
+                    self.assertIn("Corrige primero el formato",invalid["feedback"])
+                    self.assertNotIn(build_review_hint(f),invalid["feedback"])
+                    self.assertNotIn("recovery",invalid)
+                    self.assertEqual([False]+[True]*(len(malformed)-1),invalid["row_correct"])
+                    for private in ("values","choices","explanation","expected"):
+                        self.assertNotIn(private,invalid)
+                    self.assertEqual("BUILD",Store(path).start("u",f)["phase"])
+                    with self.assertRaises(ValueError):
+                        s.submit("u",f,"BUILD",{"values":[None]+malformed[1:]})
+                    with self.assertRaises(ValueError):
+                        s.submit("u",f,"BUILD",{"values":["9"*1025]+malformed[1:]})
+                    e=s.submit("u",f,"BUILD",{"values":k["rows"]})
+                    self.assertEqual("EXPLAIN",e["phase"]);self.assertNotIn("explanation",e)
+                    self.assertNotIn("feedback",e)
+                    self.assertNotIn("recovery",e)
+                    self.assertEqual("EXPLAIN",s.submit("u",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][1])})["phase"])
+                    reflection=s.submit("u",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    self.assertEqual("REFLECT",reflection["phase"]);self.assertTrue(reflection["explanation"])
+                    w=s.submit("u",f,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"]);self.assertNotIn("rows",w)
+                    self.assertNotIn("choices",w);self.assertNotIn("stimulus",w);self.assertNotIn("explanation",w)
+                    self.assertNotIn("withdrawal_feedback",w)
+                    d=s.submit("u",f,"WITHDRAW",{"answer":k["withdrawal"]})
+                    self.assertEqual("DONE",d["phase"]);self.assertTrue(d["withdrawal_accepted"])
+                    self.assertTrue(g["withdrawal"]["feedback"].strip())
+                    self.assertEqual(g["withdrawal"]["feedback"],d["withdrawal_feedback"])
+                    self.assertFalse(d["eligible_evidence"]);self.assertTrue(d["training_only"])
+                    self.assertEqual(d,Store(path).start("u",f))
+                    self.assertEqual("PREDICT",s.start("other",f)["phase"])
+                    with self.assertRaises(ValueError):s.submit("u",f,"WITHDRAW",{"answer":k["withdrawal"]})
+
+    def test_foundational_withdrawal_feedback_after_rejected_answer(self):
+        # Distinct transfer stimulus and error; never award curricular credit.
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            store=Store(path)
+            for number in range(1,14):
+                f=f"F{number:02d}"
+                with self.subTest(family=f):
+                    g=GROUPS[f]
+                    k=FIXTURES[f]
+                    store.start("rejected",f)
+                    store.submit("rejected",f,"PREDICT",{"answer":k["prediction"]})
+                    e=store.submit("rejected",f,"BUILD",{"values":k["rows"]})
+                    store.submit("rejected",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=store.submit("rejected",f,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"])
+                    self.assertNotIn("withdrawal_feedback",w)
+                    self.assertFalse(check("999",g["withdrawal"]["expr"]))
+                    done=store.submit("rejected",f,"WITHDRAW",{"answer":"999"})
+                    self.assertEqual("DONE",done["phase"])
+                    self.assertFalse(done["withdrawal_accepted"])
+                    self.assertIs(done["training_only"],True)
+                    self.assertIs(done["eligible_evidence"],False)
+                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+                    self.assertNotEqual(g["explanation"],done["withdrawal_feedback"])
+                    self.assertEqual(done,Store(path).start("rejected",f))
+            self.assertIn("mínimo común denominador",GROUPS["F10"]["withdrawal"]["prompt"])
+            self.assertIn("mínimo común denominador",SUPPLEMENTS["F10-resta"]["prediction"]["prompt"])
+
+    def test_withdrawal_codes_are_self_contained(self):
+        # WITHDRAW omits the original stimulus: an encoding convention is
+        # not a mathematical skill and must not depend on remembering it.
+        cases=(
+            ("F32-vertical-horizontal",("0 si es horizontal","1 si es vertical","2 si es oblicua"),"1","0"),
+            ("F34-relaciones",("0 si son coincidentes","1 si son paralelas distintas","2 si son perpendiculares","3 si son otras secantes"),"2","1"),
+            ("F36-unicidad",("1 si es función","0 si no es función"),"1","0"),
+            ("F41-generatrices",("0 si no es par ni impar","1 si es par","2 si es impar"),"2","1"),
+            ("F59-calibracion-invalida",("1 si es válida","0 si no es válida"),"0","1"),
+            ("F61-orientacion-doble",("1 si es creciente","−1 si es decreciente"),"-1","1"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            for family,legend,correct,incorrect in cases:
+                with self.subTest(family=family):
+                    g=SUPPLEMENTS[family]
+                    k=SUPPLEMENT_FIXTURES[family]
+                    self.assertEqual(correct,k["withdrawal"])
+                    self.assertTrue(check(correct,g["withdrawal"]["expr"]))
+                    self.assertFalse(check(incorrect,g["withdrawal"]["expr"]))
+                    store.start("encoding",family)
+                    store.submit("encoding",family,"PREDICT",{"answer":k["prediction"]})
+                    e=store.submit("encoding",family,"BUILD",{"values":k["rows"]})
+                    store.submit("encoding",family,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=store.submit("encoding",family,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"])
+                    self.assertNotIn("stimulus",w)
+                    self.assertNotIn("withdrawal_feedback",w)
+                    for entry in legend:
+                        self.assertIn(entry,w["prompt"])
+                    done=store.submit("encoding",family,"WITHDRAW",{"answer":incorrect})
+                    self.assertFalse(done["withdrawal_accepted"])
+                    self.assertFalse(done["eligible_evidence"])
+                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+
+    def test_contextual_withdrawal_prompts_and_exact_models(self):
+        cases=(
+            ("F31",("punto medio","segmento AB","ordenada"),"-3","3"),
+            ("F49",("valor de y","asíntota horizontal"),"3/2","-2"),
+            ("F51",("tres lados","muro","40 m","m²"),"200","100"),
+            ("F59",("temperatura T en °C","R=87"),"15","87/5"),
+            ("F28-tolerancia",("medida nominal","estrictamente menor","intervalo"),"(107/4,117/4)","[107/4,117/4]"),
+            ("F40-meseta-extremo",("abscisas x","valor máximo de y"),"(-4,2]","[8,8]"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            for family,required,correct,wrong in cases:
+                with self.subTest(family=family):
+                    g=ALL_GROUPS[family]
+                    k=(FIXTURES if family in GROUPS else SUPPLEMENT_FIXTURES)[family]
+                    self.assertTrue(check(correct,g["withdrawal"]["expr"]))
+                    self.assertTrue(check(k["withdrawal"],g["withdrawal"]["expr"]))
+                    self.assertFalse(check(wrong,g["withdrawal"]["expr"]))
+                    store.start("context",family)
+                    store.submit("context",family,"PREDICT",{"answer":k["prediction"]})
+                    e=store.submit("context",family,"BUILD",{"values":k["rows"]})
+                    store.submit("context",family,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=store.submit("context",family,"REFLECT",{})
+                    self.assertEqual("WITHDRAW",w["phase"])
+                    self.assertNotIn("stimulus",w)
+                    self.assertNotIn("withdrawal_feedback",w)
+                    for fragment in required:
+                        self.assertIn(fragment,w["prompt"])
+                    done=store.submit("context",family,"WITHDRAW",{"answer":wrong})
+                    self.assertFalse(done["withdrawal_accepted"])
+                    self.assertFalse(done["eligible_evidence"])
+                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+
+    def test_review_hints_cover_families_without_fixture_literals(self):
+        self.assertEqual(set(GROUPS),set(BUILD_REVIEW_HINTS))
+        self.assertEqual(67,len(set(BUILD_REVIEW_HINTS.values())))
+        self.assertTrue(set(BUILD_REVIEW_OVERRIDES)<=set(SUPPLEMENTS))
+        for family,g in ALL_GROUPS.items():
+            with self.subTest(family=family):
+                hint=build_review_hint(family)
+                self.assertTrue(hint.strip())
+                self.assertNotEqual(g["explanation"],hint)
+                self.assertNotEqual(g["choices"][0],hint)
+                self.assertNotEqual(g["withdrawal"]["feedback"],hint)
+        # Independent semantic anchors for common failure mechanisms.
+        for family,fragment in (("F01","cada sumando"),("F19","signo y dominio"),
+                ("F26","exclusiones originales"),("F40","lugares donde se alcanza"),
+                ("F54","preimágenes"),("F66","positividad"),
+                ("F58-identidad-restringida","rama"),("F51-costo-medio","cantidad entera")):
+            self.assertIn(fragment,build_review_hint(family))
+
+    def test_repeated_mismatches_are_observations_not_diagnoses(self):
+        from mm110_direct_probes import GROUPS as PROBE_GROUPS
+        self.assertEqual(set(GROUPS),set(PROBE_GROUPS))
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            s=Store(path)
+            def begin(learner):
+                s.start(learner,"F01")
+                s.submit(learner,"F01","PREDICT",{"answer":"21"})
+            def submit(learner,values):
+                return Store(path).submit(learner,"F01","BUILD",{"values":values})
+            begin("u")
+            self.assertNotIn("recovery",submit("u",["999","15","21"]))
+            # A different cell does not establish recurrence.
+            self.assertNotIn("recovery",submit("u",["6","999","21"]))
+            # The same cell remains incorrect after reopening the database.
+            again=submit("u",["6","998","21"])
+            self.assertEqual([1],again["recovery"]["cells"])
+            self.assertEqual("F01",again["recovery"]["probe_group"])
+            self.assertFalse(again["eligible_evidence"])
+            # Format errors, including mixed format/math errors, break history.
+            self.assertNotIn("recovery",submit("u",["1/0","999","21"]))
+            self.assertNotIn("recovery",submit("u",["6","999","21"]))
+            begin("other")
+            self.assertNotIn("recovery",submit("other",["6","999","21"]))
+            self.assertIn("recovery",submit("u",["6","998","21"]))
+            done=submit("u",["6","15","21"])
+            self.assertEqual("EXPLAIN",done["phase"])
+            self.assertNotIn("recovery",done)
+            self.assertNotIn("recovery",Store(path).start("u","F01"))
+
+    def test_recovery_transfer_observations_are_ordered_and_not_credit(self):
+        from mm110_direct_probes import Store as ProbeStore, INDEX, exact as probe_exact
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"bridge.sqlite"
+            s=Store(path); probes=ProbeStore(path)
+            g=GROUPS["F01"]; k=FIXTURES["F01"]
+            def build(learner,values):
+                return s.submit(learner,"F01","BUILD",{"values":values},
+                                probe_accepted_count=probes.accepted_count(learner,"F01"))
+            def accept_probe(learner):
+                p=probes.start(learner,"F01")
+                item=INDEX[p["id"]]
+                value=probe_exact(item)
+                answer=answer_text(value) if not isinstance(value,str) else value
+                reason=p["choices"].index(item["choices"][0])
+                result=probes.submit(learner,p["attempt_id"],answer,reason)
+                self.assertTrue(result["accepted"])
+                self.assertEqual(result,probes.submit(learner,p["attempt_id"],answer,reason))
+            for learner,new_probe,prior_probe,transfer in (
+                    ("after_ok",True,False,True),("after_wrong",True,False,False),
+                    ("prior_only",False,True,True),("no_probe",False,False,True)):
+                with self.subTest(learner=learner):
+                    if prior_probe:accept_probe(learner)
+                    s.start(learner,"F01")
+                    s.submit(learner,"F01","PREDICT",{"answer":k["prediction"]})
+                    wrong=["999"]+k["rows"][1:]
+                    self.assertNotIn("recovery",build(learner,wrong))
+                    self.assertIn("recovery",build(learner,wrong))
+                    if new_probe:accept_probe(learner)
+                    self.assertEqual(int(prior_probe or new_probe),probes.accepted_count(learner,"F01"))
+                    e=build(learner,k["rows"])
+                    self.assertEqual("EXPLAIN",e["phase"])
+                    self.assertNotIn("recovery_observation",e)
+                    s.submit(learner,"F01","EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+                    w=s.submit(learner,"F01","REFLECT",{})
+                    self.assertNotIn("recovery_observation",w)
+                    done=s.submit(learner,"F01","WITHDRAW",{"answer":k["withdrawal"] if transfer else "999"})
+                    self.assertEqual({"authority":"FORMATIVE_ONLY",
+                        "probe":"NEW_ACCEPTED_PROBE" if new_probe else "NO_NEW_ACCEPTED_PROBE",
+                        "construction_corrected":True,"transfer":"ACCEPTED" if transfer else "NOT_ACCEPTED"},
+                        done["recovery_observation"])
+                    self.assertFalse(done["eligible_evidence"])
+                    self.assertEqual(done,Store(path).start(learner,"F01"))
+            self.assertEqual(0,probes.accepted_count("another","F01"))
+            self.assertEqual(0,probes.accepted_count("after_ok","F02"))

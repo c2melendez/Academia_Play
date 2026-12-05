@@ -1,0 +1,2152 @@
+{
+  "scope": "P1_MM110_SUPPORT_MAP",
+  "status": "ADVISORY_IMPLEMENTATION_CANDIDATE_NOT_NEW_CURRICULUM",
+  "targets": [
+    {
+      "target": "F01",
+      "design_objective": "mm110-f01",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Regla de signos"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-fraction",
+          "label": "Producto de fracciones"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-grouping",
+          "label": "Agrupación"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-prediction",
+          "label": "Predicción distributiva"
+        },
+        {
+          "source": "F01",
+          "skill": null,
+          "label": "Signos y distributividad",
+          "probe_group": "F01"
+        }
+      ],
+      "module_id": "M0",
+      "design_anchor": {
+        "line": 14,
+        "text": "M0 F01: diagnóstico, predicción, área positiva, distributividad formal, signos negativos, ayudas decrecientes, transferencia inversa y repaso. Oráculo independiente por coeficientes exactos sobre polinomios reales; entrada inválida REJECTED, fallo de cómputo INCONCLUSIVE. No usar muestreo como prueba de identidad. Ruta, Tutor y Examen con ítems separados. Acceso permanente y dominio variable; teclado y alternativa textual. Hipótesis: puente visual más práctica simbólica mejora transferencia; evaluar frente a ejemplo guiado. Evidencia disciplinar, comparación detallada, registry, pruebas y revisión exacta pendientes. No implementar M0 antes de APROBAR_DISEÑO y migración contractual."
+      },
+      "title": "Distributividad y equivalencia"
+    },
+    {
+      "target": "F02",
+      "design_objective": "mm110-f02",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-prediction",
+          "label": "Distribución como apoyo para reconocer términos"
+        },
+        {
+          "source": "F02",
+          "skill": null,
+          "label": "Potencias enteras no negativas",
+          "probe_group": "F02"
+        }
+      ],
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 13,
+        "text": "| F02 Estructura | Potencias enteras no negativas; identificar coeficiente | Tarjetas de términos y tabla exponente-coeficiente | Clasificar, reducir antes de determinar grado, distinguir polinomio cero de constante no nula | Inferir grado tras cancelación en un modelo |"
+      },
+      "title": "Estructura"
+    },
+    {
+      "target": "F03",
+      "design_objective": "mm110-f03",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Signos"
+        },
+        {
+          "source": "F02",
+          "skill": "Coeficiente ausente",
+          "label": "Identificar coeficientes por exponente"
+        },
+        {
+          "source": "F02",
+          "skill": "Grado tras reducción",
+          "label": "Reducción previa como apoyo para reconocer términos semejantes"
+        },
+        {
+          "source": "F03",
+          "skill": null,
+          "label": "Restar términos semejantes",
+          "probe_group": "F03"
+        }
+      ],
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 14,
+        "text": "| F03 Suma/resta | Signos y términos semejantes | Columnas por exponente con alternativa lineal | Sumas, resta con paréntesis, términos ausentes y cancelación | Diferencia de dos modelos polinómicos y justificación |"
+      },
+      "title": "Suma/resta"
+    },
+    {
+      "target": "F04",
+      "design_objective": "mm110-f04",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-prediction",
+          "label": "Distribución"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-fraction",
+          "label": "Coeficientes racionales"
+        },
+        {
+          "source": "F02",
+          "skill": "Coeficiente tras expansión",
+          "label": "Interpretar coeficientes"
+        },
+        {
+          "source": "F03",
+          "skill": "Suma y cancelación",
+          "label": "Reducir productos parciales"
+        },
+        {
+          "source": "F04",
+          "skill": null,
+          "label": "Ley de exponentes",
+          "probe_group": "F04"
+        }
+      ],
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 15,
+        "text": "| F04 Multiplicación | Distributividad F01 y ley de exponentes | Cuadrícula de productos parciales, tabla accesible | Monomio por polinomio, binomios, polinomios con signos y fracciones | Modelo de área con lados polinómicos y restricciones físicas explícitas |"
+      },
+      "title": "Multiplicación"
+    },
+    {
+      "target": "F05",
+      "design_objective": "mm110-f05",
+      "supports": [
+        {
+          "source": "F04",
+          "skill": "Producto de binomios",
+          "label": "Multiplicar binomios"
+        },
+        {
+          "source": "F05",
+          "skill": null,
+          "label": "Término doble del binomio",
+          "probe_group": "F05"
+        }
+      ],
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F05 Productos notables | Multiplicar binomios | Descomposición de áreas positivas, tabla y derivación simbólica | Cuadrado, conjugados, cubo; reparación de fórmulas falsas | Seleccionar identidad para simplificar una expresión nueva |"
+      },
+      "title": "Productos notables"
+    },
+    {
+      "target": "F06",
+      "design_objective": "mm110-f06",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "inverse",
+          "label": "Invertir distribución"
+        },
+        {
+          "source": "F04",
+          "skill": "Distribución de monomio",
+          "label": "Factor común"
+        },
+        {
+          "source": "F05",
+          "skill": "Producto de conjugados",
+          "label": "Identidades útiles"
+        },
+        {
+          "source": "F06",
+          "skill": null,
+          "label": "Invertir producto",
+          "probe_group": "F06"
+        }
+      ],
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F06 Factorización | Factor común e inversión | Agrupar términos y construir rectángulos; alternativa algebraica | Factor común, agrupación, diferencia de cuadrados, trinomios sobre Q; distinguir equivalencia de forma factorizada | Recuperar dimensiones a partir de un área, cuando el contexto lo permita |"
+      },
+      "title": "Factorización"
+    },
+    {
+      "target": "F07",
+      "design_objective": "mm110-f07",
+      "supports": [
+        {
+          "source": "F03",
+          "skill": "Resta con signos",
+          "label": "Restar productos parciales"
+        },
+        {
+          "source": "F04",
+          "skill": "Producto de polinomios",
+          "label": "Reconstruir dividendo"
+        },
+        {
+          "source": "F07",
+          "skill": null,
+          "label": "Divisor no nulo",
+          "probe_group": "F07"
+        }
+      ],
+      "module_id": "M1",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F07 División | Operaciones F03/F04, divisor no nulo | Tabla de división larga y sintética con pasos escritos | Cociente y residuo, divisor lineal, teorema del residuo y factor | Reconstruir dividendo y detectar residuo incompatible |"
+      },
+      "title": "División"
+    },
+    {
+      "target": "F08",
+      "design_objective": "mm110-f08",
+      "supports": [
+        {
+          "source": "F06",
+          "skill": "Factor común algebraico",
+          "label": "Factor común algebraico como apoyo para factorizar denominadores"
+        },
+        {
+          "source": "F06",
+          "skill": "Trinomio mónico",
+          "label": "Factorizar denominador"
+        },
+        {
+          "source": "F02",
+          "skill": "Restricción del dominio",
+          "label": "Restricción original"
+        },
+        {
+          "source": "F08",
+          "skill": null,
+          "label": "División por cero",
+          "probe_group": "F08"
+        }
+      ],
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F08 Dominio racional | Dividir por cero y raíces de factores | Recta con puntos excluidos y tabla textual | Determinar dominio original; distinguir identidad formal de igualdad de funciones | Detectar un punto perdido al simplificar un modelo |"
+      },
+      "title": "Dominio racional"
+    },
+    {
+      "target": "F09",
+      "design_objective": "mm110-f09",
+      "supports": [
+        {
+          "source": "F08",
+          "skill": "Ceros de factores lineales",
+          "label": "Excluir ceros"
+        },
+        {
+          "source": "F08",
+          "skill": "Hueco tras cancelar",
+          "label": "Conservar dominio"
+        },
+        {
+          "source": "F06",
+          "skill": "Factor común algebraico",
+          "label": "Cancelar factores, no sumandos"
+        },
+        {
+          "source": "F09",
+          "skill": null,
+          "label": "Reciprocidad",
+          "probe_group": "F09"
+        }
+      ],
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F09 Reducción, producto y cociente | Factorización F06 y reciprocidad | Fichas de factores numerador/denominador, no cancelación de términos | Factorizar y cancelar factores no nulos, multiplicar y dividir; conservar exclusiones y ceros del divisor | Comparar dos expresiones simplificadas que difieren en dominio |"
+      },
+      "title": "Reducción, producto y cociente"
+    },
+    {
+      "target": "F10",
+      "design_objective": "mm110-f10",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-fraction",
+          "label": "Producto de fracciones"
+        },
+        {
+          "source": "F03",
+          "skill": "Suma con fracciones",
+          "label": "Sumar fracciones"
+        },
+        {
+          "source": "F03",
+          "skill": "Resta con signos",
+          "label": "Resta y signos"
+        },
+        {
+          "source": "F09",
+          "skill": "Producto y exclusiones",
+          "label": "Operaciones racionales"
+        },
+        {
+          "source": "F10",
+          "skill": null,
+          "label": "Máximo exponente en denominador común",
+          "probe_group": "F10"
+        }
+      ],
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F10 Suma y resta | Fracciones y signos F03 | Tabla de factores y exponentes máximos para denominador común | MCD, numeradores equivalentes, resta distribuida y reducción | Combinar tasas racionales justificando restricciones |"
+      },
+      "title": "Suma y resta"
+    },
+    {
+      "target": "F11",
+      "design_objective": "mm110-f11",
+      "supports": [
+        {
+          "source": "F08",
+          "skill": "Restricciones de cociente compuesto",
+          "label": "Restricciones internas"
+        },
+        {
+          "source": "F09",
+          "skill": "Divisor racional y sus ceros",
+          "label": "Cociente de fracciones"
+        },
+        {
+          "source": "F10",
+          "skill": "Resta con denominadores distintos",
+          "label": "Combinar fracciones internas"
+        },
+        {
+          "source": "F11",
+          "skill": null,
+          "label": "Dividir fracciones",
+          "probe_group": "F11"
+        }
+      ],
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F11 Fracciones complejas | Cociente de fracciones, F08–F10 | Árbol de subexpresiones y tabla de restricciones | Reducir numerador y denominador, invertir solo divisor no nulo; estrategia alternativa MCD | Simplificar un cociente compuesto y detectar exclusiones internas |"
+      },
+      "title": "Fracciones complejas"
+    },
+    {
+      "target": "F12",
+      "design_objective": "mm110-f12",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Signos"
+        },
+        {
+          "source": "F12",
+          "skill": null,
+          "label": "Potencias, paridad, valor absoluto y raíz principal",
+          "probe_group": "F12"
+        }
+      ],
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F12 Exponentes racionales y radicales | Potencias, paridad, valor absoluto y raíz principal | Tabla radicando/índice/signo, recta real | Convertir potencias y radicales; extraer factores, radicales semejantes; identificar casos no reales y restricciones | Refutar una simplificación incorrecta para x negativo |"
+      },
+      "title": "Exponentes racionales y radicales"
+    },
+    {
+      "target": "F13",
+      "design_objective": "mm110-f13",
+      "supports": [
+        {
+          "source": "F05",
+          "skill": "Producto de conjugados",
+          "label": "Conjugados"
+        },
+        {
+          "source": "F12",
+          "skill": "Raíz principal y valor absoluto",
+          "label": "Raíz principal"
+        },
+        {
+          "source": "F12",
+          "skill": "Radicales semejantes cuadrados",
+          "label": "Radicales semejantes"
+        },
+        {
+          "source": "F13",
+          "skill": null,
+          "label": "Producto de conjugados",
+          "probe_group": "F13"
+        }
+      ],
+      "module_id": "M2",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F13 Racionalización | Conjugados F05, radicales F12 | Productos cruzados y tabla de diferencia de cuadrados | Racionalizar denominador monomial o binomial con radicales numéricos exactos; conservar equivalencia | Elegir y justificar conjugado, verificar forma y valor sin aproximación |"
+      },
+      "title": "Racionalización"
+    },
+    {
+      "target": "F14",
+      "design_objective": "mm110-f14",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Signos"
+        },
+        {
+          "source": "F03",
+          "skill": "Resta con signos",
+          "label": "Reducir términos"
+        },
+        {
+          "source": "F14",
+          "skill": null,
+          "label": "Operaciones reversibles sobre una igualdad",
+          "probe_group": "F14"
+        }
+      ],
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F14 Ecuaciones lineales y equivalencia | F01/F03; igualdad y operaciones reversibles | Balanza algebraica con ambos miembros | Detectar división nula y distinguir identidad, contradicción y solución única | Resolver y verificar ambos miembros |"
+      },
+      "title": "Ecuaciones lineales y equivalencia"
+    },
+    {
+      "target": "F15",
+      "design_objective": "mm110-f15",
+      "supports": [
+        {
+          "source": "F06",
+          "skill": "Trinomio mónico",
+          "label": "Factorizar trinomios"
+        },
+        {
+          "source": "F12",
+          "skill": "Raíz principal y valor absoluto",
+          "label": "Raíz principal"
+        },
+        {
+          "source": "F15",
+          "skill": null,
+          "label": "Propiedad del producto cero",
+          "probe_group": "F15"
+        }
+      ],
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F15 Cuadráticas por factorización y raíz | F05/F06/F12; producto cero y dos signos | Tarjetas de factores y recta de raíces | Comparar extracción de raíz con pérdida del signo negativo | Resolver por factorización o extracción y sustituir |"
+      },
+      "title": "Cuadráticas por factorización y raíz"
+    },
+    {
+      "target": "F16",
+      "design_objective": "mm110-f16",
+      "supports": [
+        {
+          "source": "F05",
+          "skill": "Cuadrado de binomio",
+          "label": "Identidad de cuadrado"
+        },
+        {
+          "source": "F12",
+          "skill": "Radicales semejantes cuadrados",
+          "label": "Simplificación radical"
+        },
+        {
+          "source": "F16",
+          "skill": null,
+          "label": "Discriminante cuadrático",
+          "probe_group": "F16"
+        }
+      ],
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F16 Completar cuadrado y fórmula | F05/F12; mitad del coeficiente, discriminante | Cuadrado de área para completar | Reparar signo del discriminante y comparar métodos | Derivar fórmula, clasificar y resolver exacto |"
+      },
+      "title": "Completar cuadrado y fórmula"
+    },
+    {
+      "target": "F17",
+      "design_objective": "mm110-f17",
+      "supports": [
+        {
+          "source": "F08",
+          "skill": "Ceros de factores lineales",
+          "label": "Restricciones originales"
+        },
+        {
+          "source": "F10",
+          "skill": "Multiplicidades de factores distintos",
+          "label": "Denominador común"
+        },
+        {
+          "source": "F11",
+          "skill": "Cero del divisor con x",
+          "label": "Excluir ceros del divisor"
+        },
+        {
+          "source": "F17",
+          "skill": null,
+          "label": "Denominador original",
+          "probe_group": "F17"
+        }
+      ],
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F17 Ecuaciones racionales | F08–F11; MCD y restricciones | Tabla de exclusiones y eliminación de denominadores | Detectar candidato excluido o identidad restringida | Multiplicar por MCD no nulo y verificar original |"
+      },
+      "title": "Ecuaciones racionales"
+    },
+    {
+      "target": "F18",
+      "design_objective": "mm110-f18",
+      "supports": [
+        {
+          "source": "F06",
+          "skill": "Agrupación",
+          "label": "Factorización por agrupación"
+        },
+        {
+          "source": "F07",
+          "skill": "Teorema del factor",
+          "label": "Raíz y factor"
+        },
+        {
+          "source": "F15",
+          "skill": "Extraer dos raíces",
+          "label": "Extraer ambas raíces"
+        },
+        {
+          "source": "F18",
+          "skill": null,
+          "label": "Conservar el factor cero",
+          "probe_group": "F18"
+        }
+      ],
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F18 Polinomiales de grado superior y reducibles | F06/F07/F15; producto cero y sustitución u=x² | Árbol de factores, sustitución y retorno | Detectar raíz perdida al dividir por x; descartar u negativo | Factorizar, resolver factores y comprobar conjunto |"
+      },
+      "title": "Polinomiales de grado superior y reducibles"
+    },
+    {
+      "target": "F19",
+      "design_objective": "mm110-f19",
+      "supports": [
+        {
+          "source": "F12",
+          "skill": "Raíz principal y valor absoluto",
+          "label": "Raíz principal"
+        },
+        {
+          "source": "F12",
+          "skill": "Dominio lineal creciente",
+          "label": "Restricción de radicando"
+        },
+        {
+          "source": "F14",
+          "skill": "Aislar variable",
+          "label": "Despeje"
+        },
+        {
+          "source": "F19",
+          "skill": null,
+          "label": "Verificar candidato radical",
+          "probe_group": "F19"
+        }
+      ],
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F19 Ecuaciones radicales | F12; raíz principal y signo del otro miembro | Árbol de candidatos y filtro de dominio/signo | Comparar original con cuadrado; rechazar solución extraña | Aislar raíz, elevar al cuadrado, verificar |"
+      },
+      "title": "Ecuaciones radicales"
+    },
+    {
+      "target": "F20",
+      "design_objective": "mm110-f20",
+      "supports": [
+        {
+          "source": "F12",
+          "skill": "Raíz principal y valor absoluto",
+          "label": "Valor absoluto"
+        },
+        {
+          "source": "F20",
+          "skill": null,
+          "label": "Distancia no negativa",
+          "probe_group": "F20"
+        }
+      ],
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F20 Ecuaciones de valor absoluto | F12; distancia no negativa | Recta de distancias al centro | Refutar rama omitida o distancia negativa | Resolver dos ramas, caso cero y caso imposible |"
+      },
+      "title": "Ecuaciones de valor absoluto"
+    },
+    {
+      "target": "F21",
+      "design_objective": "mm110-f21",
+      "supports": [
+        {
+          "source": "F14",
+          "skill": "Aislar variable",
+          "label": "Despeje"
+        },
+        {
+          "source": "F15",
+          "skill": "Extraer dos raíces",
+          "label": "Solución cuadrática"
+        },
+        {
+          "source": "F17",
+          "skill": "Candidato excluido",
+          "label": "Filtrar candidatos"
+        },
+        {
+          "source": "F21",
+          "skill": null,
+          "label": "Despejar magnitud con unidades",
+          "probe_group": "F21"
+        }
+      ],
+      "module_id": "M3",
+      "design_anchor": {
+        "line": 25,
+        "text": "| F21 Aplicaciones y modelación | F14–F20; unidades y restricciones físicas | Tabla de cantidades y modelo con parámetro editable | Comparar ecuación correcta con modelo dimensionalmente inválido | Definir incógnita, plantear, resolver, filtrar e interpretar |"
+      },
+      "title": "Aplicaciones y modelación"
+    },
+    {
+      "target": "F22",
+      "design_objective": "mm110-f22",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Signos como apoyo al orden"
+        },
+        {
+          "source": "F20",
+          "skill": "Centro desplazado",
+          "label": "Distancia en recta"
+        },
+        {
+          "source": "F22",
+          "skill": null,
+          "label": "Interpretar punto y extremo de intervalo",
+          "probe_group": "F22"
+        }
+      ],
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F22 Orden, intervalos y conjuntos | F01/F20; punto, extremo, unión e intersección | Recta con puntos abiertos/cerrados y dos intervalos | Detectar extremo mal incluido o unir en vez de intersectar | Traducir notaciones y calcular conjuntos |"
+      },
+      "title": "Orden, intervalos y conjuntos"
+    },
+    {
+      "target": "F23",
+      "design_objective": "mm110-f23",
+      "supports": [
+        {
+          "source": "F14",
+          "skill": "Transferencia de equivalencia",
+          "label": "Transformación de una igualdad"
+        },
+        {
+          "source": "F22",
+          "skill": "notation",
+          "label": "Notación de intervalos"
+        },
+        {
+          "source": "F23",
+          "skill": null,
+          "label": "Orden al dividir por negativo",
+          "probe_group": "F23"
+        }
+      ],
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F23 Inecuaciones afines | F14; operación equivalente con orden | Balanza de orden: escalar por valor positivo/negativo | Reparar signo no invertido, identidad y contradicción | Resolver ax+b rel 0 y verificar intervalo |"
+      },
+      "title": "Inecuaciones afines"
+    },
+    {
+      "target": "F24",
+      "design_objective": "mm110-f24",
+      "supports": [
+        {
+          "source": "F22",
+          "skill": "intersection",
+          "label": "Intersección"
+        },
+        {
+          "source": "F22",
+          "skill": "union",
+          "label": "Unión"
+        },
+        {
+          "source": "F23",
+          "skill": "negative-scale",
+          "label": "Escala negativa"
+        },
+        {
+          "source": "F24",
+          "skill": null,
+          "label": "Combinar dos condiciones",
+          "probe_group": "F24"
+        }
+      ],
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F24 Inecuaciones compuestas | F22/F23; y/o, desigualdad doble | Dos rectas y superposición, elegir unión/intersección | Detectar desigualdad incompatible o lógica mal aplicada | Resolver cada parte y combinar exactamente |"
+      },
+      "title": "Inecuaciones compuestas"
+    },
+    {
+      "target": "F25",
+      "design_objective": "mm110-f25",
+      "supports": [
+        {
+          "source": "F15",
+          "skill": "Factorizar mónicas",
+          "label": "Ceros mediante factores"
+        },
+        {
+          "source": "F18",
+          "skill": "Multiplicidad y cero en sustitución",
+          "label": "Multiplicidad como apoyo"
+        },
+        {
+          "source": "F25",
+          "skill": null,
+          "label": "Paridad y cambios de signo",
+          "probe_group": "F25"
+        }
+      ],
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F25 Polinómicas y análisis de signos | F15/F18; ceros, paridad de multiplicidades | Tabla de signos por factores y regiones | Refutar regla de producto cero aplicada a desigualdad | Factorizar, ordenar ceros, deducir signos y extremos |"
+      },
+      "title": "Polinómicas y análisis de signos"
+    },
+    {
+      "target": "F26",
+      "design_objective": "mm110-f26",
+      "supports": [
+        {
+          "source": "F17",
+          "skill": "Candidato excluido",
+          "label": "Dominio original"
+        },
+        {
+          "source": "F25",
+          "skill": "even",
+          "label": "Análisis de signos y raíz par"
+        },
+        {
+          "source": "F08",
+          "skill": "Hueco tras cancelar",
+          "label": "Conservar huecos"
+        },
+        {
+          "source": "F26",
+          "skill": null,
+          "label": "Signo racional y exclusión",
+          "probe_group": "F26"
+        }
+      ],
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F26 Racionales y dominio | F17/F25; ceros vs polos, huecos | Tabla de signos con marcadores diferentes para polos y ceros | Detectar cancelación que recupera hueco o multiplicación por signo desconocido | Reducir diferencia, conservar dominio y resolver signos |"
+      },
+      "title": "Racionales y dominio"
+    },
+    {
+      "target": "F27",
+      "design_objective": "mm110-f27",
+      "supports": [
+        {
+          "source": "F20",
+          "skill": "Coeficiente y ramas",
+          "label": "Ramas de valor absoluto"
+        },
+        {
+          "source": "F22",
+          "skill": "intersection",
+          "label": "Intersección"
+        },
+        {
+          "source": "F24",
+          "skill": "union",
+          "label": "Unión"
+        },
+        {
+          "source": "F27",
+          "skill": null,
+          "label": "Centro y radio",
+          "probe_group": "F27"
+        }
+      ],
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F27 Valor absoluto e inecuaciones | F20/F22–F24; distancia, interior/exterior | Recta de radio y centro, elegir regiones y extremos | Comparar menor/mayor, cero/umbral negativo | Resolver por ramas equivalentes y combinar |"
+      },
+      "title": "Valor absoluto e inecuaciones"
+    },
+    {
+      "target": "F28",
+      "design_objective": "mm110-f28",
+      "supports": [
+        {
+          "source": "F21",
+          "skill": "Conteo entero y modelo inviable",
+          "label": "Dominio discreto"
+        },
+        {
+          "source": "F23",
+          "skill": "translation",
+          "label": "Desigualdad afín"
+        },
+        {
+          "source": "F24",
+          "skill": "intersection",
+          "label": "Restricciones simultáneas"
+        },
+        {
+          "source": "F28",
+          "skill": null,
+          "label": "Presupuesto discreto",
+          "probe_group": "F28"
+        }
+      ],
+      "module_id": "M4",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F28 Modelación y restricciones | F21/F23/F24; unidades, presupuesto, tolerancia | Tabla de cantidades y límite ajustable | Reparar modelo dimensional, redondeo indebido o límite estricto | Plantear modelo, resolver, filtrar dominio discreto/continuo e interpretar |"
+      },
+      "title": "Modelación y restricciones"
+    },
+    {
+      "target": "F29",
+      "design_objective": "mm110-f29",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Signos de coordenadas"
+        },
+        {
+          "source": "F29",
+          "skill": null,
+          "label": "Leer pares ordenados y desplazamientos",
+          "probe_group": "F29"
+        }
+      ],
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F29 Coordenadas y pertenencia: localizar y leer pares, distinguir ejes y cuadrantes, comprobar pertenencia y reflexión puntual | Recta numérica, signo, par ordenado, dos desplazamientos | Cuadrícula accesible con dos controles independientes y tabla de coordenadas | Detectar intercambio x/y, confusión de signo y punto sobre eje | Clasificar pares, aplicar reflexión y sustituir en una relación dada |"
+      },
+      "title": "Coordenadas y pertenencia"
+    },
+    {
+      "target": "F30",
+      "design_objective": "mm110-f30",
+      "supports": [
+        {
+          "source": "F29",
+          "skill": "rational-location",
+          "label": "Coordenadas racionales"
+        },
+        {
+          "source": "F12",
+          "skill": "Raíz principal y valor absoluto",
+          "label": "Raíz principal"
+        },
+        {
+          "source": "F30",
+          "skill": null,
+          "label": "Pitágoras como fundamento explícito",
+          "probe_group": "F30"
+        }
+      ],
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F30 Distancia: deducir y calcular la longitud exacta entre dos puntos | Desplazamientos, Pitágoras, raíz principal | Triángulo de desplazamientos con catetos y distancia | Comparar distancia euclidiana con recorrido horizontal más vertical | Calcular diferencias, suma de cuadrados y raíz exacta |"
+      },
+      "title": "Distancia"
+    },
+    {
+      "target": "F31",
+      "design_objective": "mm110-f31",
+      "supports": [
+        {
+          "source": "F01",
+          "skill": "foundation-fraction",
+          "label": "Fracciones"
+        },
+        {
+          "source": "F29",
+          "skill": "reflection",
+          "label": "Simetría puntual"
+        },
+        {
+          "source": "F31",
+          "skill": null,
+          "label": "Promedio de dos valores",
+          "probe_group": "F31"
+        }
+      ],
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F31 Punto medio: hallar centro de segmento y reconstruir extremo desconocido | Promedio, fracciones, simetría central | Segmento y centro con coordenadas vinculadas | Distinguir promediar de dividir una sola coordenada | Resolver promedio por componente y verificar equidistancia colineal |"
+      },
+      "title": "Punto medio"
+    },
+    {
+      "target": "F32",
+      "design_objective": "mm110-f32",
+      "supports": [
+        {
+          "source": "F29",
+          "skill": "location",
+          "label": "Leer coordenadas"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Cambio firmado"
+        },
+        {
+          "source": "F32",
+          "skill": null,
+          "label": "Razón y división no nula",
+          "probe_group": "F32"
+        }
+      ],
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F32 Pendiente: calcular razón, interpretar signo, horizontal, vertical e inversión del orden de puntos | Razón, cambio firmado, división no nula | Dos puntos móviles, tabla delta x/delta y y razón | Diferenciar razón, ángulo y altura; reparar inversión parcial del orden | Calcular razón y clasificar desde dos puntos |"
+      },
+      "title": "Pendiente"
+    },
+    {
+      "target": "F33",
+      "design_objective": "mm110-f33",
+      "supports": [
+        {
+          "source": "F32",
+          "skill": "vertical",
+          "label": "Pendiente y recta vertical"
+        },
+        {
+          "source": "F14",
+          "skill": "Aislar variable",
+          "label": "Ecuaciones equivalentes"
+        },
+        {
+          "source": "F29",
+          "skill": "membership",
+          "label": "Comprobar pertenencia"
+        },
+        {
+          "source": "F33",
+          "skill": null,
+          "label": "Intersección con eje",
+          "probe_group": "F33"
+        }
+      ],
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F33 Ecuaciones de recta: construir y reconocer formas equivalentes, interceptos y casos vertical/horizontal | Pendiente, ecuación equivalente, par solución | Tabla y gráfica coordinadas con controles de pendiente/intercepto | Contrastar ecuación y puntos de una recta; detectar recta vertical tratada como función | Obtener Ax+By=C y comprobar pertenencia y cortes |"
+      },
+      "title": "Ecuaciones de recta"
+    },
+    {
+      "target": "F34",
+      "design_objective": "mm110-f34",
+      "supports": [
+        {
+          "source": "F33",
+          "skill": "slope",
+          "label": "Ecuación desde pendiente"
+        },
+        {
+          "source": "F32",
+          "skill": "horizontal",
+          "label": "Pendiente horizontal"
+        },
+        {
+          "source": "F34",
+          "skill": null,
+          "label": "Proporcionalidad de vectores y producto escalar",
+          "probe_group": "F34"
+        }
+      ],
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F34 Relaciones entre rectas: distinguir coincidentes, paralelas distintas, perpendiculares y otras secantes; construir una recta pedida | Vectores normales, proporcionalidad, producto escalar | Par de rectas con tabla de normales y relación | Refutar pendiente igual como prueba de paralelismo distinto, incluir ejes | Determinantes, producto escalar, proporcionalidad y punto dado |"
+      },
+      "title": "Relaciones entre rectas"
+    },
+    {
+      "target": "F35",
+      "design_objective": "mm110-f35",
+      "supports": [
+        {
+          "source": "F32",
+          "skill": "positive",
+          "label": "Tasa positiva"
+        },
+        {
+          "source": "F33",
+          "skill": "points",
+          "label": "Ecuación a partir de puntos"
+        },
+        {
+          "source": "F22",
+          "skill": "notation",
+          "label": "Intervalos"
+        },
+        {
+          "source": "F21",
+          "skill": "Distancia y tiempo",
+          "label": "Unidades"
+        },
+        {
+          "source": "F35",
+          "skill": null,
+          "label": "Tasa y valor inicial",
+          "probe_group": "F35"
+        }
+      ],
+      "module_id": "M5",
+      "design_anchor": {
+        "line": 25,
+        "text": "| F35 Modelación lineal: identificar tasa y valor inicial, interpretar unidades y dominio, predecir sin extrapolar indebidamente | Proporción, ecuación lineal, intervalos, F32–F33 | Tabla de cantidades con escala/unidades y límite contextual | Contrastar modelos con pendiente/intercepto intercambiados | Construir modelo a partir de dos observaciones y comprobar dominio y predicción |"
+      },
+      "title": "Modelación lineal"
+    },
+    {
+      "target": "F36",
+      "design_objective": "mm110-f36",
+      "supports": [
+        {
+          "source": "F29",
+          "skill": "membership",
+          "label": "Pares y pertenencia"
+        },
+        {
+          "source": "F22",
+          "skill": "union",
+          "label": "Conjuntos como apoyo"
+        },
+        {
+          "source": "F36",
+          "skill": null,
+          "label": "Correspondencia entrada–salida",
+          "probe_group": "F36"
+        }
+      ],
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F36 Relación y función: justificar existencia y unicidad de imagen por entrada | Conjuntos, pares, variable y correspondencia | Flechas editables y barrido vertical | Contrastar función constante, muchos-a-uno, entrada sin salida y dos salidas | Clasificar relación finita con dominio declarado y testigo |"
+      },
+      "title": "Relación y función"
+    },
+    {
+      "target": "F37",
+      "design_objective": "mm110-f37",
+      "supports": [
+        {
+          "source": "F03",
+          "skill": "Resta con signos",
+          "label": "Signos en expresiones"
+        },
+        {
+          "source": "F04",
+          "skill": "Producto de binomios",
+          "label": "Expansión al sustituir"
+        },
+        {
+          "source": "F36",
+          "skill": "unicidad",
+          "label": "Unicidad de imagen"
+        },
+        {
+          "source": "F37",
+          "skill": null,
+          "label": "Sustitución de entrada completa",
+          "probe_group": "F37"
+        }
+      ],
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F37 Evaluación y notación: distinguir f(a), f(a+h), preimagen y ecuación | Sustitución con paréntesis, signos, equivalencia | Entrada deslizante enlazada a tabla y punto | Refutar f(a+h)=f(a)+h en general; distinguir entrada/salida | Sustitución exacta y resolución acotada de preimágenes |"
+      },
+      "title": "Evaluación y notación"
+    },
+    {
+      "target": "F38",
+      "design_objective": "mm110-f38",
+      "supports": [
+        {
+          "source": "F08",
+          "skill": "Ceros de factores lineales",
+          "label": "Denominador no nulo"
+        },
+        {
+          "source": "F12",
+          "skill": "Dominio lineal creciente",
+          "label": "Raíz par"
+        },
+        {
+          "source": "F22",
+          "skill": "intersection",
+          "label": "Intersección de restricciones"
+        },
+        {
+          "source": "F38",
+          "skill": null,
+          "label": "Condiciones de dominio",
+          "probe_group": "F38"
+        }
+      ],
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F38 Dominio algebraico y contextual | Denominador no nulo, raíz par, intersección de restricciones, intervalos | Recta de restricciones con extremos y exclusiones | Reparar cancelación que borra un hueco y confusión > / ≥ | Resolver e intersectar condiciones, justificar contexto |"
+      },
+      "title": "Dominio algebraico y contextual"
+    },
+    {
+      "target": "F39",
+      "design_objective": "mm110-f39",
+      "supports": [
+        {
+          "source": "F29",
+          "skill": "location",
+          "label": "Lectura de coordenadas"
+        },
+        {
+          "source": "F22",
+          "skill": "notation",
+          "label": "Extremos de intervalos"
+        },
+        {
+          "source": "F38",
+          "skill": "interseccion",
+          "label": "Restricciones del dominio"
+        },
+        {
+          "source": "F39",
+          "skill": null,
+          "label": "Leer coordenadas e imagen",
+          "probe_group": "F39"
+        }
+      ],
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F39 Lectura de gráfica: dominio, rango, imágenes, ceros y cortes | Coordenadas, intervalos, punto abierto/cerrado | Proyección horizontal/vertical con tramos y tabla accesible | Contrastar proyección de curva completa vs solo extremos; huecos y valores repetidos | Leer descripción exacta de segmentos y puntos, reconstruir conjuntos |"
+      },
+      "title": "Lectura de gráfica"
+    },
+    {
+      "target": "F40",
+      "design_objective": "mm110-f40",
+      "supports": [
+        {
+          "source": "F32",
+          "skill": "negative",
+          "label": "Pendiente y cambio firmado"
+        },
+        {
+          "source": "F39",
+          "skill": "extremos",
+          "label": "Extremos de segmentos"
+        },
+        {
+          "source": "F39",
+          "skill": "proyeccion",
+          "label": "Dominio y rango"
+        },
+        {
+          "source": "F40",
+          "skill": null,
+          "label": "Tasa media con cambios firmados",
+          "probe_group": "F40"
+        }
+      ],
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F40 Variación: intervalos crecientes/decrecientes/constantes, extremos locales y absolutos, tasa promedio | Orden, pendiente, diferencia de salidas, máximo alcanzado | Secante entre dos puntos, barrido por tramos | Distinguir altura, pendiente, máximo no alcanzado, valor y lugar | Calcular tasa y justificar monotonía/extremos a partir de tramos exactos |"
+      },
+      "title": "Variación"
+    },
+    {
+      "target": "F41",
+      "design_objective": "mm110-f41",
+      "supports": [
+        {
+          "source": "F12",
+          "skill": "Exponente racional negativo",
+          "label": "Exponentes negativos"
+        },
+        {
+          "source": "F12",
+          "skill": "Dominio lineal creciente",
+          "label": "Raíz y restricciones"
+        },
+        {
+          "source": "F29",
+          "skill": "reflection",
+          "label": "Simetría puntual"
+        },
+        {
+          "source": "F41",
+          "skill": null,
+          "label": "Paridad de funciones",
+          "probe_group": "F41"
+        }
+      ],
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F41 Generatrices: reconocer identidad, constante, valor absoluto, cuadrática, cúbica, raíz y recíproca; paridad | Potencias, raíz, restricciones, simetría | Tarjetas de gráfica/fórmula/tabla coordinadas | Diferenciar simetría axial/origen y dominio no simétrico | Clasificar y deducir dominio/rango de plantillas delimitadas |"
+      },
+      "title": "Generatrices"
+    },
+    {
+      "target": "F42",
+      "design_objective": "mm110-f42",
+      "supports": [
+        {
+          "source": "F37",
+          "skill": "entrada-compuesta",
+          "label": "Sustitución compuesta"
+        },
+        {
+          "source": "F39",
+          "skill": "proyeccion",
+          "label": "Dominio y rango"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Signos de escala"
+        },
+        {
+          "source": "F42",
+          "skill": null,
+          "label": "Transformar la abscisa",
+          "probe_group": "F42"
+        }
+      ],
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F42 Transformaciones: traducir puntos, dominio y rango en g(x)=a f(b(x-h))+k | Escalas, traslaciones, sustitución, signos | Desplazamiento y escala de una gráfica base | Contrastar f(x-h) con f(x)+h; escala horizontal inversa | Transformar pares y conjuntos por mapas afines con a,b no nulos |"
+      },
+      "title": "Transformaciones"
+    },
+    {
+      "target": "F43",
+      "design_objective": "mm110-f43",
+      "supports": [
+        {
+          "source": "F23",
+          "skill": "negative-scale",
+          "label": "Resolver umbrales"
+        },
+        {
+          "source": "F35",
+          "skill": "domain",
+          "label": "Dominio contextual"
+        },
+        {
+          "source": "F36",
+          "skill": "unicidad",
+          "label": "Unicidad"
+        },
+        {
+          "source": "F39",
+          "skill": "extremos",
+          "label": "Extremos abiertos o cerrados"
+        },
+        {
+          "source": "F43",
+          "skill": null,
+          "label": "Elegir regla por intervalo",
+          "probe_group": "F43"
+        }
+      ],
+      "module_id": "M6",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F43 Tramos y transferencia: seleccionar regla, leer umbrales y modelar dentro del dominio | Inecuaciones, F35 unidades, F36 unicidad, F38/F39 intervalos | Dos o tres tramos con control de umbral y puntos abiertos/cerrados | Reparar solapamiento, hueco o regla mal elegida; distinguir continuo/discreto | Tabla de condiciones, cálculo en frontera y modelo contextual inédito |"
+      },
+      "title": "Tramos y transferencia"
+    },
+    {
+      "target": "F44",
+      "design_objective": "mm110-f44",
+      "supports": [
+        {
+          "source": "F16",
+          "skill": "Completar cuadrado no mónico",
+          "label": "Completar cuadrado"
+        },
+        {
+          "source": "F29",
+          "skill": "location",
+          "label": "Coordenadas"
+        },
+        {
+          "source": "F42",
+          "skill": "traslacion",
+          "label": "Trasladar gráfica"
+        },
+        {
+          "source": "F44",
+          "skill": null,
+          "label": "Vértice y valor extremo",
+          "probe_group": "F44"
+        }
+      ],
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 16,
+        "text": "| F44 Cuadráticas: vértice, eje, rango, ceros y optimización acotada | Completar cuadrado M1/M3 → coordenadas y transformaciones M6 | Variar a,h,k con vértice y puntos enlazados | Confundir abscisa del vértice con extremo, discriminante cero con dos ceros | Hallar vértice, rango y máximos/mínimos en intervalo, evaluar fronteras |"
+      },
+      "title": "Cuadráticas"
+    },
+    {
+      "target": "F45",
+      "design_objective": "mm110-f45",
+      "supports": [
+        {
+          "source": "F02",
+          "skill": "Grado tras reducción",
+          "label": "Grado reducido"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-sign",
+          "label": "Signo del coeficiente"
+        },
+        {
+          "source": "F41",
+          "skill": "potencias",
+          "label": "Generatrices de potencia"
+        },
+        {
+          "source": "F45",
+          "skill": null,
+          "label": "Grado y cota de giros",
+          "probe_group": "F45"
+        }
+      ],
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F45 Grado y conducta final | Potencias y signo → término dominante | Variar grado/paridad y signo, ampliar ventana | No inferir asíntota de ventana ni grado exacto de número de giros | Deducir dirección de extremos y cota de giros n−1, no igualdad |"
+      },
+      "title": "Grado y conducta final"
+    },
+    {
+      "target": "F46",
+      "design_objective": "mm110-f46",
+      "supports": [
+        {
+          "source": "F07",
+          "skill": "Teorema del factor",
+          "label": "Raíz y factor"
+        },
+        {
+          "source": "F07",
+          "skill": "Teorema del residuo",
+          "label": "Residuo"
+        },
+        {
+          "source": "F15",
+          "skill": "Factorizar no mónicas",
+          "label": "Factorización"
+        },
+        {
+          "source": "F46",
+          "skill": null,
+          "label": "Raíz y multiplicidad",
+          "probe_group": "F46"
+        }
+      ],
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F46 Ceros, multiplicidad y candidatos racionales | Producto nulo/división → raíz-factor | Editar factores y observar cruce/contacto | Candidato racional no es raíz; duplicar factor cambia multiplicidad | Verificar residuo, lista completa de candidatos y ceros reales en clase admitida |"
+      },
+      "title": "Ceros, multiplicidad y candidatos racionales"
+    },
+    {
+      "target": "F47",
+      "design_objective": "mm110-f47",
+      "supports": [
+        {
+          "source": "F46",
+          "skill": "multiplicidad",
+          "label": "Ceros y multiplicidad"
+        },
+        {
+          "source": "F25",
+          "skill": "even",
+          "label": "Signo y multiplicidad par"
+        },
+        {
+          "source": "F45",
+          "skill": "extremos",
+          "label": "Conducta final"
+        },
+        {
+          "source": "F47",
+          "skill": null,
+          "label": "Signos de factores",
+          "probe_group": "F47"
+        }
+      ],
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F47 Bosquejo polinómico | Ceros, signos M4, conducta final → restricciones de forma | Construir gráfica a partir de factores y tabla de signos | Distinguir restricciones necesarias de forma única; cambio de signo implica al menos un cero | Justificar signos por intervalos, cortes, comportamiento y localización de raíz sin inventar giros |"
+      },
+      "title": "Bosquejo polinómico"
+    },
+    {
+      "target": "F48",
+      "design_objective": "mm110-f48",
+      "supports": [
+        {
+          "source": "F08",
+          "skill": "Hueco tras cancelar",
+          "label": "Dominio original"
+        },
+        {
+          "source": "F09",
+          "skill": "Reducir factores cuadráticos",
+          "label": "Simplificar factores"
+        },
+        {
+          "source": "F26",
+          "skill": "zeros-poles",
+          "label": "Ceros y polos"
+        },
+        {
+          "source": "F48",
+          "skill": null,
+          "label": "Hueco después de cancelar",
+          "probe_group": "F48"
+        }
+      ],
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F48 Racionales: dominio, huecos, polos y ceros | Restricciones originales M2 → simplificación preservando dominio | Cancelar factores conservando marcas de exclusión | Denominador cero no siempre polo ni hueco; cero del numerador excluido no es corte | Comparar multiplicidades, clasificar exclusiones, calcular altura de hueco y cortes |"
+      },
+      "title": "Racionales"
+    },
+    {
+      "target": "F49",
+      "design_objective": "mm110-f49",
+      "supports": [
+        {
+          "source": "F07",
+          "skill": "Identidad de división",
+          "label": "Cociente y resto"
+        },
+        {
+          "source": "F26",
+          "skill": "multiplicity",
+          "label": "Orden de polos"
+        },
+        {
+          "source": "F48",
+          "skill": "polo",
+          "label": "Polo racional"
+        },
+        {
+          "source": "F49",
+          "skill": null,
+          "label": "Asíntota horizontal de grados iguales",
+          "probe_group": "F49"
+        }
+      ],
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F49 Asíntotas y conducta lateral | División M1, signos M4, recíproca M6 → cociente y resto | Explorar una vecindad a cada lado y ventana lejana | Asíntota horizontal/oblicua sí puede cruzarse, vertical no pertenece al dominio; sin muestreo como prueba | Determinar verticales, signos laterales y horizontal/oblicua por identidad de división |"
+      },
+      "title": "Asíntotas y conducta lateral"
+    },
+    {
+      "target": "F50",
+      "design_objective": "mm110-f50",
+      "supports": [
+        {
+          "source": "F48",
+          "skill": "hueco",
+          "label": "Huecos"
+        },
+        {
+          "source": "F48",
+          "skill": "cortes",
+          "label": "Cortes"
+        },
+        {
+          "source": "F49",
+          "skill": "orden-lateral",
+          "label": "Conducta lateral"
+        },
+        {
+          "source": "F49",
+          "skill": "oblicua",
+          "label": "Asíntota oblicua"
+        },
+        {
+          "source": "F50",
+          "skill": null,
+          "label": "Polo y ramas",
+          "probe_group": "F50"
+        }
+      ],
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F50 Reconstrucción gráfica racional | F48/F49 → cortes, signos y asíntotas | Armar ramas separadas, huecos y asíntotas con escala | Reparar rama que atraviesa polo o une hueco; descartar boceto incompatible | Demostrar signos por intervalos y cruce de asíntota con ecuación y dominio |"
+      },
+      "title": "Reconstrucción gráfica racional"
+    },
+    {
+      "target": "F51",
+      "design_objective": "mm110-f51",
+      "supports": [
+        {
+          "source": "F44",
+          "skill": "rango-acotado",
+          "label": "Rango acotado"
+        },
+        {
+          "source": "F48",
+          "skill": "polo",
+          "label": "Restricciones racionales"
+        },
+        {
+          "source": "F50",
+          "skill": "signos-ramas",
+          "label": "Comportamiento racional"
+        },
+        {
+          "source": "F35",
+          "skill": "domain",
+          "label": "Dominio físico"
+        },
+        {
+          "source": "F51",
+          "skill": null,
+          "label": "Modelo de área",
+          "probe_group": "F51"
+        }
+      ],
+      "module_id": "M7",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F51 Transferencia y selección de modelo | F44–F50 → unidades, restricciones y decisiones | Comparar modelos cuadrático/racional y dominio físico | Refutar extrapolación o confundir asíntota con máximo | Resolver modelo acotado de área o costo medio y justificar supuesto, unidades y validez |"
+      },
+      "title": "Transferencia y selección de modelo"
+    },
+    {
+      "target": "F52",
+      "design_objective": "mm110-f52",
+      "supports": [
+        {
+          "source": "F37",
+          "skill": "sustitucion",
+          "label": "Evaluación"
+        },
+        {
+          "source": "F36",
+          "skill": "totalidad",
+          "label": "Existencia de imágenes"
+        },
+        {
+          "source": "F36",
+          "skill": "unicidad",
+          "label": "Unicidad"
+        },
+        {
+          "source": "F52",
+          "skill": null,
+          "label": "Orden de composición",
+          "probe_group": "F52"
+        }
+      ],
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F52 Composición como proceso | Evaluación F37, correspondencias F36 → salida intermedia se vuelve entrada | Dos máquinas encadenadas con entradas válidas e inválidas; conmutar orden | No confundir composición con producto ni invertir el orden | Obtener g(x), f(g(x)) y comparar f∘g con g∘f en entradas declaradas; tablas finitas con salidas faltantes |"
+      },
+      "title": "Composición como proceso"
+    },
+    {
+      "target": "F53",
+      "design_objective": "mm110-f53",
+      "supports": [
+        {
+          "source": "F37",
+          "skill": "entrada-compuesta",
+          "label": "Sustituir entrada compuesta"
+        },
+        {
+          "source": "F04",
+          "skill": "Producto de polinomios",
+          "label": "Identidad polinómica como apoyo"
+        },
+        {
+          "source": "F52",
+          "skill": "orden",
+          "label": "Orden de composición"
+        },
+        {
+          "source": "F53",
+          "skill": null,
+          "label": "Expandir composición",
+          "probe_group": "F53"
+        }
+      ],
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F53 Composición algebraica y descomposición | Sustitución completa, identidad polinómica → función interior/exterior | Variar affine/quad y construir expresión; escoger dos descomposiciones | No exigir una única descomposición; comprobar identidad, no apariencia | Normalizar composiciones polinómicas y verificar descomposición con dominio completo |"
+      },
+      "title": "Composición algebraica y descomposición"
+    },
+    {
+      "target": "F54",
+      "design_objective": "mm110-f54",
+      "supports": [
+        {
+          "source": "F38",
+          "skill": "interseccion",
+          "label": "Restricciones"
+        },
+        {
+          "source": "F48",
+          "skill": "hueco",
+          "label": "Dominio original"
+        },
+        {
+          "source": "F37",
+          "skill": "preimagen",
+          "label": "Preimagen"
+        },
+        {
+          "source": "F54",
+          "skill": null,
+          "label": "Preimagen de exclusión",
+          "probe_group": "F54"
+        }
+      ],
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F54 Dominio compuesto | Restricciones originales F38/F48 y preimagen F37 → D_g ∩ g^{-1}(D_f) | Mover umbral y exclusión en recta de entrada/intermedia; mostrar entradas bloqueadas | Cancelación o cuadrado de radical no restaura dominio; verificar orden | Resolver preimagen de dominio para g afín, cuadrática de rama delimitada o finita; incluir desigualdades, exclusiones, extremos y vacío |"
+      },
+      "title": "Dominio compuesto"
+    },
+    {
+      "target": "F55",
+      "design_objective": "mm110-f55",
+      "supports": [
+        {
+          "source": "F36",
+          "skill": "muchos-a-uno",
+          "label": "Muchos a uno"
+        },
+        {
+          "source": "F37",
+          "skill": "preimagen",
+          "label": "Preimagen"
+        },
+        {
+          "source": "F55",
+          "skill": null,
+          "label": "Unicidad de preimagen como criterio general",
+          "probe_group": "F55"
+        }
+      ],
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F55 Inyectividad | Unicidad de imagen vs unicidad de preimagen → posibilidad de deshacer | Recta horizontal arrastrable y tabla de colisiones | Función muchos-a-uno sí es función, no invertible sobre toda imagen; una muestra no demuestra inyectividad | Exhibir colisión exacta o demostrar inyectividad por identidad de diferencias/monotonía estricta en clase acotada; restringir dominio |"
+      },
+      "title": "Inyectividad"
+    },
+    {
+      "target": "F56",
+      "design_objective": "mm110-f56",
+      "supports": [
+        {
+          "source": "F29",
+          "skill": "reflection",
+          "label": "Reflexión puntual"
+        },
+        {
+          "source": "F39",
+          "skill": "proyeccion",
+          "label": "Dominio y rango"
+        },
+        {
+          "source": "F55",
+          "skill": "colisiones",
+          "label": "Colisión de preimágenes"
+        },
+        {
+          "source": "F56",
+          "skill": null,
+          "label": "Intercambiar entrada y salida",
+          "probe_group": "F56"
+        }
+      ],
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F56 Inversa como correspondencia y reflexión | Pares, dominio/rango F39 → intercambiar entrada/salida | Reflejar puntos y curva en y=x con escalas iguales; enlazar tablas | Distinguir inversa de recíproco y reflejo en eje; reflejar relación no siempre función | Invertir pares exactos, extremos abiertos/cerrados y dominio/rango; identificar casos no inyectivos |"
+      },
+      "title": "Inversa como correspondencia y reflexión"
+    },
+    {
+      "target": "F57",
+      "design_objective": "mm110-f57",
+      "supports": [
+        {
+          "source": "F14",
+          "skill": "Aislar variable",
+          "label": "Despeje"
+        },
+        {
+          "source": "F17",
+          "skill": "Candidato excluido",
+          "label": "Restricción algebraica"
+        },
+        {
+          "source": "F55",
+          "skill": "rama",
+          "label": "Rama inyectiva"
+        },
+        {
+          "source": "F56",
+          "skill": "dominio-rango",
+          "label": "Intercambiar dominio y rango"
+        },
+        {
+          "source": "F57",
+          "skill": null,
+          "label": "Despejar una inversa afín",
+          "probe_group": "F57"
+        }
+      ],
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F57 Hallar inversa algebraica | Ecuaciones equivalentes M3 → despejar variable original y declarar rama | Variar coeficientes de afín, Möbius o cuadrática restringida; seleccionar rama | No admitir ± como función ni omitir exclusiones | Hallar inversa afín y fraccional lineal con determinante no nulo, o cuadrática restringida con signo de rama y radical exacto |"
+      },
+      "title": "Hallar inversa algebraica"
+    },
+    {
+      "target": "F58",
+      "design_objective": "mm110-f58",
+      "supports": [
+        {
+          "source": "F53",
+          "skill": "identidad",
+          "label": "Identidad de composición"
+        },
+        {
+          "source": "F54",
+          "skill": "reciproca",
+          "label": "Dominio compuesto racional"
+        },
+        {
+          "source": "F57",
+          "skill": "rama",
+          "label": "Restricción de rama"
+        },
+        {
+          "source": "F58",
+          "skill": null,
+          "label": "Identidad de ida y vuelta",
+          "probe_group": "F58"
+        }
+      ],
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F58 Verificar las dos identidades | Composición y dominio F53–54 → deshacer en ambos sentidos | Recorrido ida y vuelta con entradas de ambos dominios | Identidad es x, no 1; una composición o unos puntos no bastan | Probar f∘g=id en D_g y g∘f=id en D_f y comprobar dominios/imágenes; rechazar candidato que coincide solo en subconjunto |"
+      },
+      "title": "Verificar las dos identidades"
+    },
+    {
+      "target": "F59",
+      "design_objective": "mm110-f59",
+      "supports": [
+        {
+          "source": "F35",
+          "skill": "domain",
+          "label": "Dominio de modelo"
+        },
+        {
+          "source": "F51",
+          "skill": "fronteras",
+          "label": "Fronteras del dominio"
+        },
+        {
+          "source": "F54",
+          "skill": "discreto",
+          "label": "Preimágenes discretas"
+        },
+        {
+          "source": "F58",
+          "skill": "identidades",
+          "label": "Comprobar ida y vuelta"
+        },
+        {
+          "source": "F59",
+          "skill": null,
+          "label": "Recuperación de medición",
+          "probe_group": "F59"
+        }
+      ],
+      "module_id": "M8",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F59 Transferencia y modelación | Unidades, restricciones y cadenas M6–7 → calibrar, convertir y recuperar datos | Cadena de calibración, área cuadrática restringida y lectura de sensor | Deshacer transformación no significa dividir; no extrapolar fuera del intervalo de calibración | Componer y recuperar magnitudes con unidades, límites, entradas discretas y ausencia de inversa cuando hay ambigüedad |"
+      },
+      "title": "Transferencia y modelación"
+    },
+    {
+      "target": "F60",
+      "design_objective": "mm110-f60",
+      "supports": [
+        {
+          "source": "F12",
+          "skill": "Exponente racional negativo",
+          "label": "Exponente racional"
+        },
+        {
+          "source": "F12",
+          "skill": "Raíz principal y valor absoluto",
+          "label": "Raíz principal"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-fraction",
+          "label": "Fracciones"
+        },
+        {
+          "source": "F60",
+          "skill": null,
+          "label": "Razón multiplicativa constante",
+          "probe_group": "F60"
+        }
+      ],
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 17,
+        "text": "| F60 Potencias y cambio multiplicativo | Exponente entero/racional, raíz principal, fracciones → razón constante por intervalos iguales | Comparar sucesión aritmética y geométrica, cambiar factor y número de pasos, retroceder | Exponente negativo no implica resultado negativo; base negativa/0 no define exponencial real general; factor no es incremento | Evaluar potencias racionales de base positiva, reescribir por factores, identificar razón vs diferencia; casos 0 y 1 separados |"
+      },
+      "title": "Potencias y cambio multiplicativo"
+    },
+    {
+      "target": "F61",
+      "design_objective": "mm110-f61",
+      "supports": [
+        {
+          "source": "F60",
+          "skill": "base",
+          "label": "Base válida"
+        },
+        {
+          "source": "F42",
+          "skill": "traslacion",
+          "label": "Traslaciones"
+        },
+        {
+          "source": "F49",
+          "skill": "horizontal",
+          "label": "Asíntota horizontal"
+        },
+        {
+          "source": "F61",
+          "skill": null,
+          "label": "Potencia positiva y desplazamiento",
+          "probe_group": "F61"
+        }
+      ],
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 18,
+        "text": "| F61 Funciones exponenciales y gráficas | F60, transformaciones M6 y asíntotas M7 → dominio, imagen, orientación y tasa | Variar base a, escala A, traslaciones h,k; comparar 0<a<1 y a>1; modelo discreto frente continuo | Asíntota no es punto alcanzado; a^0=1, no 0; crecimiento depende del signo de A también | Determinar dominio e imagen, corte, asíntota y monotonía de A·a^(x-h)+k (A≠0), incluir e como base exacta |"
+      },
+      "title": "Funciones exponenciales y gráficas"
+    },
+    {
+      "target": "F62",
+      "design_objective": "mm110-f62",
+      "supports": [
+        {
+          "source": "F60",
+          "skill": "racional",
+          "label": "Potencias exactas"
+        },
+        {
+          "source": "F61",
+          "skill": "crecimiento",
+          "label": "Monotonía exponencial"
+        },
+        {
+          "source": "F56",
+          "skill": "reflexion",
+          "label": "Reflexión inversa"
+        },
+        {
+          "source": "F62",
+          "skill": null,
+          "label": "Logaritmo de potencia reconocible",
+          "probe_group": "F62"
+        }
+      ],
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 19,
+        "text": "| F62 Logaritmo como exponente e inversa | F60/F61 y M8 → deshacer multiplicación repetida y recuperar tiempo/exponente | Escala de pasos de duplicación y reducción, reflejar y=a^x en y=x, con razón/tiempo enlazados | log_a(x) no es recíproco ni división; base válida y argumento positivo; 0<a<1 invierte orden | Convertir entre formas, evaluar potencias reconocibles y verificar las identidades en dominios correctos |"
+      },
+      "title": "Logaritmo como exponente e inversa"
+    },
+    {
+      "target": "F63",
+      "design_objective": "mm110-f63",
+      "supports": [
+        {
+          "source": "F62",
+          "skill": "potencia",
+          "label": "Relación logaritmo–potencia"
+        },
+        {
+          "source": "F54",
+          "skill": "afin",
+          "label": "Preimagen afín"
+        },
+        {
+          "source": "F23",
+          "skill": "negative-scale",
+          "label": "Argumento positivo"
+        },
+        {
+          "source": "F63",
+          "skill": null,
+          "label": "Frontera del argumento",
+          "probe_group": "F63"
+        }
+      ],
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 20,
+        "text": "| F63 Funciones logarítmicas y dominio | F62, preimágenes M8 y desigualdades M4 → argumento positivo | Mover umbral y signo interior en recta numérica; observar gráfica reflejada/trasladada | log de 0/negativo no real, restricción estricta; confundir dominio y rango | Determinar dominio, asíntota vertical, corte y monotonía para A log_a(B(x-h))+k, A,B≠0; argumento polinómico factorizado en dominio |"
+      },
+      "title": "Funciones logarítmicas y dominio"
+    },
+    {
+      "target": "F64",
+      "design_objective": "mm110-f64",
+      "supports": [
+        {
+          "source": "F60",
+          "skill": "racional",
+          "label": "Potencias racionales"
+        },
+        {
+          "source": "F62",
+          "skill": "identidades",
+          "label": "Identidades inversas"
+        },
+        {
+          "source": "F64",
+          "skill": null,
+          "label": "Leyes de potencias y restricciones logarítmicas",
+          "probe_group": "F64"
+        }
+      ],
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 21,
+        "text": "| F64 Propiedades y cambio de base | Leyes de potencias e inversas → producto, cociente y potencia | Construir equivalencias con bloques de factores y exponentes; cambiar base y comparar | log(u+v) no se separa; log(u²)=2log(u) solo u>0, usar 2log|u| si u≠0; cambio de base no invierte cociente | Expandir/condensar con condiciones originales, verificar igualdad algebraica y dominio, cambio de base exacto |"
+      },
+      "title": "Propiedades y cambio de base"
+    },
+    {
+      "target": "F65",
+      "design_objective": "mm110-f65",
+      "supports": [
+        {
+          "source": "F14",
+          "skill": "Aislar variable",
+          "label": "Despeje"
+        },
+        {
+          "source": "F61",
+          "skill": "crecimiento",
+          "label": "Monotonía"
+        },
+        {
+          "source": "F64",
+          "skill": "cambio-base",
+          "label": "Cambio de base"
+        },
+        {
+          "source": "F65",
+          "skill": null,
+          "label": "Aislar potencia e igualar exponentes",
+          "probe_group": "F65"
+        }
+      ],
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 22,
+        "text": "| F65 Ecuaciones exponenciales | Identidad, despeje y monotonía → raíz única o inexistente | Mover niveles, comparar bases, buscar intersección con tabla acotada | Igualar exponentes solo si bases válidas iguales; no tomar log de cantidad no positiva | Resolver base común y A·a^(mx+n)=c, bases distintas con exponentes afines (con casos identidad/contradicción), solución exacta logarítmica |"
+      },
+      "title": "Ecuaciones exponenciales"
+    },
+    {
+      "target": "F66",
+      "design_objective": "mm110-f66",
+      "supports": [
+        {
+          "source": "F63",
+          "skill": "argumento",
+          "label": "Argumento positivo"
+        },
+        {
+          "source": "F64",
+          "skill": "producto",
+          "label": "Propiedad del producto"
+        },
+        {
+          "source": "F64",
+          "skill": "cociente",
+          "label": "Propiedad del cociente"
+        },
+        {
+          "source": "F17",
+          "skill": "Candidato excluido",
+          "label": "Verificar candidato"
+        },
+        {
+          "source": "F66",
+          "skill": null,
+          "label": "Argumentos originales de logaritmos",
+          "probe_group": "F66"
+        }
+      ],
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 23,
+        "text": "| F66 Ecuaciones logarítmicas | F63–64 y M3 → equivalencias condicionadas | Desplazar argumentos, superponer dominio y candidatos algebraicos | Condensar puede introducir raíces extrañas; verificar todos los argumentos originales | Resolver log_a(L(x))=r, suma/diferencia de logs de argumentos lineales con base común; lista completa y filtro de dominio; cero/una/dos soluciones |"
+      },
+      "title": "Ecuaciones logarítmicas"
+    },
+    {
+      "target": "F67",
+      "design_objective": "mm110-f67",
+      "supports": [
+        {
+          "source": "F60",
+          "skill": "patron",
+          "label": "Patrón multiplicativo"
+        },
+        {
+          "source": "F61",
+          "skill": "crecimiento",
+          "label": "Crecimiento o decrecimiento"
+        },
+        {
+          "source": "F65",
+          "skill": "aislamiento",
+          "label": "Recuperar exponente"
+        },
+        {
+          "source": "F59",
+          "skill": "recuperacion",
+          "label": "Recuperar datos"
+        },
+        {
+          "source": "F67",
+          "skill": null,
+          "label": "Factor multiplicativo y semivida",
+          "probe_group": "F67"
+        }
+      ],
+      "module_id": "M9",
+      "design_anchor": {
+        "line": 24,
+        "text": "| F67 Modelación y transferencia acumulativa | F60–66 y M8 → distinguir aditivo/multiplicativo, estimar y recuperar magnitudes | Cambiar tasa, duplicación/semivida y capitalización; comparar curvas y tiempos; límites físicos | Tasa porcentual no es factor; duplicación no es incremento constante; tiempo discreto no se interpola sin supuesto | Modelar A0 b^t o A0 e^(kt), semivida, crecimiento y capitalización discreta/continua; unidades, horizonte, recuperación y contraste de modelos |"
+      },
+      "title": "Modelación y transferencia acumulativa"
+    }
+  ]
+}

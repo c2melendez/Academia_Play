@@ -1,0 +1,114 @@
+"""Trace the P1 advisory links to actual registered skills, never to invented grades."""
+import json,sys,tempfile,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from mm110_course_http import Course
+from mm110_prerequisite_support import TARGETS,recovery_plan,dependency_map,review_priorities
+class PrerequisiteSupport(unittest.TestCase):
+    def test_registered_links_and_scope(self):
+        manifest=json.loads((ROOT/"docs/mm110/MM110_MANIFEST.json").read_text(encoding="utf8"))
+        self.assertEqual({t["design_objective"] for t in TARGETS},
+                         {o for m in manifest["modules"] for o in m["objective_ids"]})
+        trace=json.loads((ROOT/"docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
+        rows={f["objective_id"]:f for f in trace["families"]}
+        for t in TARGETS:
+            self.assertEqual(rows[t["design_objective"]]["module_id"],t["module_id"])
+            self.assertIn(t["design_anchor"],rows[t["design_objective"]]["design_requirements"])
+        with tempfile.TemporaryDirectory() as tmp:
+            course=Course(Path(tmp)/"test.sqlite")
+            status=course.status("learner")
+            targets=status["prerequisite_support"]["targets"]
+            self.assertEqual(67,len(targets))
+            self.assertEqual(255,sum(len(t["supports"]) for t in targets))
+            for t in targets:
+                for e in t["supports"]:
+                    self.assertEqual("NOT_OBSERVED",e["state"],e)
+                    if e["skill"] is None:
+                        self.assertEqual("DIRECT_PROBE",e["action"])
+                        self.assertEqual("/diagnostico#"+t["target"],e["href"])
+                        self.assertTrue(e["components"])
+            self.assertEqual(67,sum(bool(e.get("probe_group")) for t in targets for e in t["supports"]))
+            self.assertEqual("ADVISORY_ONLY",status["prerequisite_support"]["authority"])
+    def test_pure_projection_state_priority_and_directed_links(self):
+        def view(required,observed=(),review=(),exhausted=(),status="EVIDENCE_COLLECTED"):
+            return {"status":status,"subskill_coverage":{"required":required,"observed":observed,
+                         "review_after_attempt":review,"exhausted":exhausted}}
+        v={"F03":view(["Suma con fracciones","Resta con signos"],review=["Suma con fracciones"],exhausted=["Resta con signos"]),
+           "F01":view(["foundation-fraction"],observed=["foundation-fraction"]),
+           "F09":view(["Producto y exclusiones"],status="COMPLETE")}
+        t=next(t for t in recovery_plan(v,{})["targets"] if t["target"]=="F10")
+        e={e["skill"]:e for e in t["supports"]}
+        self.assertEqual("OBSERVED",e["foundation-fraction"]["state"])
+        self.assertIsNone(e["foundation-fraction"]["href"])
+        self.assertEqual("REVIEW_AFTER_ATTEMPT",e["Suma con fracciones"]["state"])
+        self.assertEqual("TARGETED_COVERAGE",e["Suma con fracciones"]["action"])
+        self.assertEqual("/m1#F03/Suma%20con%20fracciones",e["Suma con fracciones"]["href"])
+        self.assertEqual("EXHAUSTED",e["Resta con signos"]["state"])
+        self.assertEqual("REVIEW_ONLY",e["Resta con signos"]["action"])
+        self.assertEqual("/m2-f09#Producto%20y%20exclusiones",e["Producto y exclusiones"]["href"])
+        later={"F54":{"status":"COMPLETE","coverage":{"required":["afin"],"observed":[],"missing":["afin"],"exhausted":[],"review_after_attempt":["afin"]}}}
+        t=next(t for t in recovery_plan(later,{})["targets"] if t["target"]=="F63")
+        edge=next(e for e in t["supports"] if e["source"]=="F54")
+        self.assertEqual("TARGETED_COVERAGE",edge["action"])
+        self.assertEqual("/m8-f54#afin",edge["href"])
+
+    def test_dependency_graph_transitive_scope_and_no_access_authority(self):
+        graph=dependency_map(TARGETS)
+        self.assertEqual("ADVISORY_ONLY",graph["authority"])
+        self.assertEqual(67,graph["families"])
+        self.assertEqual(168,graph["unique_links"])
+        families=graph["by_family"]
+        self.assertEqual(set(t["target"] for t in TARGETS),set(families))
+        self.assertEqual(66,len(families["F01"]["reachable_dependents"]))
+        self.assertEqual(["F02","F03","F04","F06","F10","F12","F14","F22","F29","F31","F32","F42","F45","F60"],families["F01"]["direct_dependents"])
+        self.assertEqual([],families["F01"]["direct_foundations"])
+        self.assertEqual(["F17","F63","F64"],families["F66"]["direct_foundations"])
+        self.assertEqual([],families["F66"]["direct_dependents"])
+        for f,d in families.items():
+            self.assertNotIn(f,d["reachable_foundations"])
+            self.assertNotIn(f,d["reachable_dependents"])
+            self.assertTrue(set(d["direct_foundations"])<=set(d["reachable_foundations"]))
+            for other in d["reachable_dependents"]:
+                self.assertIn(f,families[other]["reachable_foundations"])
+        self.assertEqual(graph,recovery_plan({}, {})["dependency_map"])
+        bad=[{"target":"A","supports":[{"source":"B"}]},
+             {"target":"B","supports":[{"source":"A"}]}]
+        with self.assertRaises(ValueError):dependency_map(bad)
+        with self.assertRaises(ValueError):dependency_map([{"target":"A","supports":[{"source":"X"}]}])
+
+    def test_priorities_deduplicate_and_separate_observed_states(self):
+        def groups(plan):return plan["review_priorities"]["groups"]
+        def sign(rows):return [e for e in rows if e["source"]=="F01" and e["skill"]=="foundation-sign"]
+        def v(state):
+            return {"F01":{"status":"COMPLETE","coverage":{"required":["foundation-sign"],
+                     "observed":["foundation-sign"] if state=="OBSERVED" else [],
+                     "review_after_attempt":["foundation-sign"] if state=="REVIEW_AFTER_ATTEMPT" else [],
+                     "exhausted":["foundation-sign"] if state=="EXHAUSTED" else []}}}
+        options={"foundation-sign":"f01-a-sign-recovery"}
+        for state,bucket in (("NOT_OBSERVED","CHECK_NOT_OBSERVED"),
+                             ("REVIEW_AFTER_ATTEMPT","REVIEW_AFTER_ATTEMPT"),
+                             ("EXHAUSTED","REVIEW_ONLY")):
+            p=recovery_plan(v(state),options)
+            g=groups(p)
+            item,=sign(g[bucket])
+            expected=sorted(t["target"] for t in TARGETS
+                            if any(e["source"]=="F01" and e["skill"]=="foundation-sign" for e in t["supports"]))
+            self.assertEqual(expected,item["targets"])
+            self.assertEqual(len(expected),item["target_count"])
+            self.assertEqual(66,item["family_reach"])
+            self.assertEqual(state,item["state"])
+            self.assertEqual("ADVISORY_ONLY",p["review_priorities"]["authority"])
+            keys=[(e["source"],e["skill"],e["probe_group"]) for rows in g.values() for e in rows]
+            self.assertEqual(len(keys),len(set(keys)))
+            for rows in g.values():
+                self.assertEqual(rows,sorted(rows,key=lambda e:(-e["target_count"],-e["family_reach"],
+                                e["source"],e["skill"] or "",e["probe_group"] or "")))
+        self.assertFalse(any(sign(rows) for rows in groups(recovery_plan(v("OBSERVED"),options)).values()))
+        missing=groups(recovery_plan({},options))
+        self.assertEqual("DIRECT_EVIDENCE_UNAVAILABLE",sign(missing["REVIEW_ONLY"])[0]["state"])
+        self.assertEqual([],missing["REVIEW_AFTER_ATTEMPT"])
+        p=recovery_plan(v("OBSERVED"),options,{"F01":{"state":"REVIEW_AFTER_ATTEMPT","components":[]}})
+        probe=next(e for e in groups(p)["REVIEW_AFTER_ATTEMPT"] if e["probe_group"]=="F01")
+        self.assertEqual("/diagnostico#F01",probe["href"])
+        self.assertEqual(["F01"],probe["targets"])

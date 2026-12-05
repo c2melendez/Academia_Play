@@ -1,0 +1,312 @@
+{
+  "revision": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+  "family": "F22",
+  "items": [
+    {
+      "id": "m4-f22-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "intersection",
+      "left": "[-2,3]",
+      "right": "[3,5)",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "El punto 3 pertenece a ambos conjuntos.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "[3,3]",
+      "feedback": "Un extremo común cerrado pertenece a la intersección."
+    },
+    {
+      "id": "m4-f22-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "union",
+      "left": "(-inf,2)",
+      "right": "(2,inf)",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "El 2 está excluido de ambos.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "(-inf,2) union (2,inf)",
+      "feedback": "No se puede rellenar un hueco excluido por ambos intervalos."
+    },
+    {
+      "id": "m4-f22-c1-1",
+      "stage": "C1",
+      "family": "notation",
+      "subskill": "notation",
+      "operation": "equivalence",
+      "left": "[-3,4)",
+      "right": "",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "Incluye -3 y excluye 4.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "[-3,4)",
+      "feedback": "Los corchetes incluyen extremos; los paréntesis los excluyen."
+    },
+    {
+      "id": "m4-f22-c1-2",
+      "stage": "C1",
+      "family": "notation",
+      "subskill": "notation",
+      "operation": "equivalence",
+      "left": "(1/2,7/3]",
+      "right": "",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "Las fracciones equivalentes conservan los extremos.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "(2/4,14/6]",
+      "feedback": "Compara extremos racionales exactamente, no por redondeo."
+    },
+    {
+      "id": "m4-f22-c1-3",
+      "stage": "C1",
+      "family": "intersection",
+      "subskill": "intersection",
+      "operation": "intersection",
+      "left": "(-5,1]",
+      "right": "[1,8]",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "Solo el extremo común está en ambos.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "[1,1]",
+      "feedback": "Un punto aislado se representa con dos extremos iguales cerrados."
+    },
+    {
+      "id": "m4-f22-c1-4",
+      "stage": "C1",
+      "family": "intersection",
+      "subskill": "intersection",
+      "operation": "intersection",
+      "left": "[-6,-2)",
+      "right": "[-2,5]",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "No hay ningún punto compartido.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "vacio",
+      "feedback": "Un extremo abierto no pertenece a ese intervalo."
+    },
+    {
+      "id": "m4-f22-c2-1",
+      "stage": "C2",
+      "family": "union",
+      "subskill": "union",
+      "operation": "union",
+      "left": "[-4,0)",
+      "right": "[0,7]",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "El segundo intervalo aporta el punto 0.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "[-4,7]",
+      "feedback": "La unión incorpora puntos de cualquiera de los conjuntos."
+    },
+    {
+      "id": "m4-f22-c2-2",
+      "stage": "C2",
+      "family": "union",
+      "subskill": "union",
+      "operation": "union",
+      "left": "(-inf,-1)",
+      "right": "(-1,6]",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "Ningún intervalo contiene -1.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "(-inf,-1) union (-1,6]",
+      "feedback": "Dos intervalos contiguos abiertos dejan un hueco."
+    },
+    {
+      "id": "m4-f22-c2-3",
+      "stage": "C2",
+      "family": "complement",
+      "subskill": "complement",
+      "operation": "complement",
+      "left": "(-2,6]",
+      "right": "",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "Se invierte la pertenencia de cada extremo.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "(-inf,-2] union (6,inf)",
+      "feedback": "El complemento contiene exactamente los puntos fuera del conjunto."
+    },
+    {
+      "id": "m4-f22-c2-4",
+      "stage": "C2",
+      "family": "complement",
+      "subskill": "complement",
+      "operation": "complement",
+      "left": "[5,5]",
+      "right": "",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "Se elimina únicamente el punto 5.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "(-inf,5) union (5,inf)",
+      "feedback": "El complemento de un singleton conserva todos los demás reales."
+    },
+    {
+      "id": "m4-f22-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "intersection",
+      "left": "[-11,5/2]",
+      "right": "[5/2,13)",
+      "prompt": "Dos equipos pueden operar en las franjas de temperatura indicadas, en °C. Se requiere que ambos funcionen a la misma temperatura. Determina el conjunto exacto común, incluso si contiene un solo valor.",
+      "choices": [
+        "El único extremo compartido pertenece a ambos intervalos porque ambos lo incluyen.",
+        "La intersección debe tener longitud positiva para existir.",
+        "Se unen las franjas aunque no coincidan."
+      ],
+      "correct_reason": 0,
+      "expected": "[5/2,5/2]",
+      "feedback": "La primera franja termina en 5/2 y la segunda comienza en ese mismo valor; los corchetes lo incluyen en ambas. La intersección es el conjunto unitario {5/2}."
+    },
+    {
+      "id": "m4-f22-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "intersection",
+      "left": "[0,12]",
+      "right": "(4,15)",
+      "prompt": "Dos condiciones simultáneas de tiempo (en horas). Determina los valores permitidos.",
+      "choices": [
+        "Deben satisfacerse ambas restricciones.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "(4,12]",
+      "feedback": "Una condición simultánea exige intersección."
+    },
+    {
+      "id": "m4-f22-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "union",
+      "left": "[-8,-3]",
+      "right": "(2,9)",
+      "prompt": "Dos franjas alternativas de temperatura (°C). Determina los valores admitidos.",
+      "choices": [
+        "Basta cumplir una de las dos restricciones.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "[-8,-3] union (2,9)",
+      "feedback": "La alternativa inclusiva exige unión, no rellenar la separación."
+    },
+    {
+      "id": "m4-f22-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "union",
+      "left": "(-inf,-7/3)",
+      "right": "(-7/3,inf)",
+      "prompt": "Un controlador acepta cualquiera de las dos franjas de ajuste real indicadas. Escribe la unión exacta y comprueba si el extremo común pertenece al conjunto.",
+      "choices": [
+        "La unión contiene los puntos admitidos por al menos una franja; un extremo omitido por ambas no se recupera.",
+        "Dos intervalos con un extremo común siempre forman todo R.",
+        "Una alternativa exige intersectar las franjas."
+      ],
+      "correct_reason": 0,
+      "expected": "(-inf,-7/3) union (-7/3,inf)",
+      "feedback": "Las dos franjas excluyen −7/3. Su unión es todo R excepto ese valor, no R."
+    },
+    {
+      "id": "m4-f22-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "intersection",
+      "left": "(-7,2)",
+      "right": "[2,11]",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "El extremo 2 no pertenece al primero.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "vacio",
+      "feedback": "Comprueba pertenencia a ambos conjuntos."
+    },
+    {
+      "id": "m4-f22-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "complement",
+      "left": "(-inf,3/2]",
+      "right": "",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "El extremo 3/2 ya pertenece al conjunto original.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "(3/2,inf)",
+      "feedback": "El complemento excluye todos los puntos originales."
+    },
+    {
+      "id": "m4-f22-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "union",
+      "left": "[1,4)",
+      "right": "(4,10]",
+      "prompt": "Determina el conjunto resultante y justifica la pertenencia de los extremos.",
+      "choices": [
+        "El punto 4 queda excluido de ambos.",
+        "Todo extremo de un intervalo está incluido.",
+        "La operación siempre produce un único intervalo."
+      ],
+      "correct_reason": 0,
+      "expected": "[1,4) union (4,10]",
+      "feedback": "La unión no añade puntos que no estaban en los operandos."
+    }
+  ]
+}

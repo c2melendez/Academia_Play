@@ -1,0 +1,18 @@
+{
+  "status": "DESIGN_APPROVED",
+  "approval_status": "HUMAN_APPROVED",
+  "design_path": "sistema-maestro/docs/mm110/MM110_M8_DISENO_PROPUESTO.md",
+  "design_revision_id": "935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765",
+  "canonicalization": "UTF-8, NFC, LF, exactly one final LF; SHA-256",
+  "scope": "M8 F52–F59, propuesta r1",
+  "source_status": "SELECTIVE_TEXT_REVIEW_THREE_TEXTBOOKS_SIX_VISUAL_PAGES",
+  "approval": {
+    "date": "2026-12-01",
+    "source": "direct_explicit_user_instruction_in_conversation",
+    "command": "APROBAR_DISEÑO 935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765",
+    "approved_revision_id": "935043b7c66f94a447c25e11b63cba67dd73d533b9bee19856eec6fa817c6765",
+    "scope": "M8 F52–F59 r1"
+  },
+  "design_blob": "df790df4931a205706ab3ec2c15973f9181e4872",
+  "next_action": "Implement M8 F52–F59"
+}
