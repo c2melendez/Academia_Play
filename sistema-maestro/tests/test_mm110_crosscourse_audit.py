@@ -1366,8 +1366,14 @@ class ExactStimulusAudit(unittest.TestCase):
                 and not i.get("retired_from_new_attempts")]
         self.assertEqual(16,len(active))
         comparable={i["id"]:model(i["stimulus"]) for i in active if i["operation"]=="reciprocal_domain"}
-        self.assertEqual({"m8-f54-c2-7","m8-f54-c2-8","m8-f54-e-2"},set(comparable))
+        self.assertEqual({"m8-f54-c2-7","m8-f54-c2-8","m8-f54-e-2","m8-f54-t-4"},set(comparable))
+        self.assertEqual(len(comparable),len(set(comparable.values())))
+        self.assertEqual((Q(5),parse("[1,8]"),parse("(-1/2,1/3]")),comparable["m8-f54-t-4"])
         self.assertNotIn(model(stim),comparable.values())
+        # The transfer's preimage and final intersection are different:
+        # the latter retains the single allowed endpoint 8.
+        self.assertEqual(parse("[1,3) union [8,8]"),
+                         intersection(parse("(-inf,3) union [8,inf)"),parse("[1,8]")))
         print("MM110_F54_RECIPROCAL_EXPOSURE",json.dumps({"active_f54":len(active),
             "reciprocal_compared":len(comparable),"collisions":0,
             "authority":"BOUNDED_SCREEN_ONLY"},ensure_ascii=False),flush=True)
