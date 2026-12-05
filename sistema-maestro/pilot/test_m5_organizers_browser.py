@@ -296,7 +296,7 @@ class M5Organizers(unittest.TestCase):
 
     def test_m5_contextual_transfer_block_mobile(self):
         from test_mm110_m5_route import answer
-        expected={"F29":("m5-f29-t-3","sensor"),"F30":("m5-f30-t-3","dron"),"F31":("m5-f31-t-3","barra"),"F33":("m5-f33-t-4","postes"),"F35":("m5-f35-t-3","depósito")}
+        expected={"F29":("m5-f29-t-3","sensor"),"F30":("m5-f30-t-3","dron"),"F31":("m5-f31-t-3","barra"),"F33":("m5-f33-t-4","postes"),"F34":("m5-f34-t-3","sube 4 km"),"F35":("m5-f35-t-3","depósito")}
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
             try:
@@ -338,6 +338,23 @@ class M5Organizers(unittest.TestCase):
                             self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
                             p,z,k=values(a)
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                        if family=="F34":
+                            for ident,wrong in (("m5-f34-t-3","1,-1"),("m5-f34-t-1","0,1,5")):
+                                self.assertEqual(ident,a["id"])
+                                page.locator("#step").fill(p);page.locator("#solution").fill(wrong)
+                                page.get_by_label(a["choices"][k],exact=True).check()
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                                expect(page.locator("#feedback")).to_contain_text("Revisa")
+                                page.locator("#next").click();page.locator("#start").click()
+                                a=page.evaluate("async()=>await(await fetch('/api/f34/active')).json()")
+                                p,z,k=values(a)
+                            self.assertEqual("m5-f34-t-4",a["id"])
+                            expect(page.locator("#expression")).to_contain_text("7x−5y=13")
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#line-builder")).to_be_hidden()
+                            expect(page.locator("#learner-graph")).to_be_hidden()
+                            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                            self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         page.locator("#step").fill(p);page.locator("#solution").fill(z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
@@ -345,6 +362,7 @@ class M5Organizers(unittest.TestCase):
                         expect(page.locator("#feedback")).to_be_focused()
                         self.assertEqual("MASTERED",store.progress(u)["mastery"])
                         if family=="F33":print("MM110_F33_CUTS_TRANSFER exact mobile recovery, no guided builder",flush=True)
+                        elif family=="F34":print("MM110_F34_RELATION_TRANSFER exact mobile recovery, no guided builder",flush=True)
                         else:print("MM110_M5_CONTEXTUAL_TRANSFER "+family,flush=True)
                         page.locator("#next").click()
                         expect(page.locator("#status")).to_be_focused()

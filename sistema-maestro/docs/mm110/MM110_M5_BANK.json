@@ -2238,7 +2238,29 @@
         "-3",
         "3,1"
       ],
-      "feedback": "Un determinante no nulo permite un único punto común que satisface ambas rectas."
+      "feedback": "Un determinante no nulo permite un único punto común que satisface ambas rectas.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f34-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "relation",
+      "stimulus": "7,-5,13|-21,15,-38",
+      "expression": "Dos guías rectas de un plano se representan por L₁: 7x−5y=13 y L₂: −21x+15y=−38.",
+      "prompt": "Escribe el determinante de las normales y su producto escalar, en ese orden y separados por coma. Clasifica las rectas: coincidentes, paralelas, perpendiculares o secantes.",
+      "choices": [
+        "Las normales son proporcionales, pero las constantes no guardan la misma proporción; las rectas son paralelas distintas.",
+        "Las normales proporcionales siempre determinan la misma recta.",
+        "El signo negativo de los coeficientes hace que las rectas sean perpendiculares."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-222",
+        "paralelas"
+      ],
+      "feedback": "El determinante es 7·15−(−5)(−21)=0 y el producto escalar es 7(−21)+(−5)·15=−222. La segunda normal es −3 veces la primera; para coincidir, la segunda constante debería ser −39, no −38. Por tanto las rectas son paralelas distintas."
     },
     {
       "id": "m5-f34-e-1",

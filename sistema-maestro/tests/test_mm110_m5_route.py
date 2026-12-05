@@ -155,3 +155,28 @@ class M5Route(unittest.TestCase):
             self.assertEqual("MASTERED",s.progress("u")["mastery"])
             self.assertEqual("A",s.progress("other")["stage"])
             print("MM110_F33_DIVERSE_TRANSFER 3 active, 2 operations, historical ID preserved, recovery verified",flush=True)
+
+    def test_f34_three_operations_and_historical_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"f34-diverse.sqlite";s=Store(path,"F34")
+            old,new="m5-f34-t-2","m5-f34-t-4"
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertEqual({"intersection","related_line","relation"},
+                             {i["operation"] for i in s.bank if i["stage"]=="T"})
+            p,z=s.index[old]["expected"]
+            self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            for ident,wrong in (("m5-f34-t-3","1,-1"),("m5-f34-t-1","0,1,5")):
+                a=s.start("u");self.assertEqual(ident,a["id"])
+                p,z,k=values(a)
+                self.assertFalse(s.submit("u",a["attempt_id"],wrong,k,p)["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                s=Store(path,"F34")
+            a=s.start("u");self.assertEqual(new,a["id"])
+            self.assertEqual("relation",a["operation"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F34_DIVERSE_TRANSFER 3 active, 3 operations, history preserved, recovery verified",flush=True)

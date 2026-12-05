@@ -542,6 +542,8 @@ FIXTURES.update({
 })
 # Independently solved: 4x-5=-3x+6 -> x=11/7; y=9/7.
 FIXTURES["m5-f34-t-3"]=["-7","11/7,9/7"]
+# Exact independent normal invariants: 105-105=0; -147-75=-222.
+FIXTURES["m5-f34-t-4"]=["0,-222","paralelas"]
 # Independent signed measurement difference: 3-10=-7, 18-5=13.
 FIXTURES["m5-f32-t-3"]=["-7,13","-13/7"]
 # Independent exact results for the five contextual transfers.
@@ -612,6 +614,25 @@ class CartesianOracle(unittest.TestCase):
         ]:
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify_isolated("cartesian","intersection","4,-1,5|-3,-1,-6",p,z).status)
+
+    def test_f34_parallel_distinct_transfer(self):
+        from fractions import Fraction as Q
+        a,b=(7,-5,13),(-21,15,-38)
+        self.assertEqual(tuple(-3*x for x in a[:2]),b[:2])
+        self.assertNotEqual(-3*a[2],b[2])
+        self.assertEqual(Q(-38,-3)-13,Q(-1,3))
+        for p,z,want in (
+            ("0,-222","paralelas","VERIFIED"),
+            ("0,-444/2","paralelas","VERIFIED"),
+            ("0,-222","coincidentes","REJECTED"),
+            ("0,-222","perpendiculares","REJECTED"),
+            ("0,-222","secantes","REJECTED"),
+            ("0,222","paralelas","REJECTED"),
+            ("-222,0","paralelas","REJECTED"),
+            ("1,-222","paralelas","REJECTED"),
+        ):
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify_isolated("cartesian","relation","7,-5,13|-21,15,-38",p,z).status)
 
     def test_f32_reverse_recorded_measurements(self):
         from fractions import Fraction as Q

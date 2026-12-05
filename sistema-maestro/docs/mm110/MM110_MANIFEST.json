@@ -11746,6 +11746,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f34-c1-5"
+        },
+        {
+          "variant_id": "m5-f34-t-4-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m5-f34-t-4"
         }
       ],
       "mode_item_ids": {
@@ -11765,7 +11772,8 @@
           "m5-f34-t-2",
           "m5-f34-c2-edge-1",
           "m5-f34-c2-edge-2",
-          "m5-f34-c1-5"
+          "m5-f34-c1-5",
+          "m5-f34-t-4"
         ],
         "practice_tutor": [
           "m5-f34-a",
