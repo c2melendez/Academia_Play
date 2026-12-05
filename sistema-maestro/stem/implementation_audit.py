@@ -1247,15 +1247,26 @@ def prioritize_transversal(cells):
              "REVIEW_NATIVE_NEXT_ACTION":2,"REVIEW_BLOCKER":3}
     stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7))}
     def order(row):
-        return (actions.get(row["action"],4),stem_order[row["stem"]],row["repository"])
+        # The owner prioritizes PHUMA Play within equally urgent ADM work;
+        # a measured SIM signal or recoverable candidate still takes precedence.
+        return (actions.get(row["action"],4),stem_order[row["stem"]],
+                row["repository"]!=REPOS["PLAY"],row["repository"])
     primary.sort(key=order)
     independent.sort(key=order)
     active.sort(key=lambda row:(row["repository"],row["stem"]))
-    unobserved.sort(key=lambda row:(row["line"]!="ADM",row["repository"],row["stem"]))
+    unobserved.sort(key=lambda row:(row["line"]!="ADM",
+                                    row["repository"]!=REPOS["PLAY"],
+                                    row["repository"],row["stem"]))
+    # Keep blockers visible for review, but never present a blocked front as
+    # the next intervention. Recover missing ADM observations if no observed
+    # nonblocked action remains. This is advisory, not native eligibility.
+    next_primary=next((row for row in primary if row["action"]!="REVIEW_BLOCKER"),None)
+    if next_primary is None:
+        next_primary=next((row for row in unobserved if row["line"]=="ADM"),None)
     return {"authority":"ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
             "owner_decision":"ADM_PRIORITY_2026-12-05",
             "primary_line":"ADM","primary":primary,
-            "next_primary":primary[0] if primary else None,
+            "next_primary":next_primary,
             "independent":independent,"preserve_active":active,
             "recover_unobserved":unobserved,
             "independent_work_blocked":False,"dispatch_authorized":False,

@@ -1150,6 +1150,43 @@ class ExactNormativeReconciliationTests(unittest.TestCase):
             bad=deepcopy(policy);bad["links"][MASTER]["same_content_as_main"]=False
             self.assertEqual(m.contract_review(get,"AP",A,A,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
 
+    def test_adm_blockers_do_not_become_next_primary_or_block_independent_work(self):
+        from implementation_audit import prioritize_transversal
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        adm=[r for r in rows if r["repository"] in (REPOS["PLAY"],REPOS["SIM"])]
+        for row in adm:
+            row.update(state="BLOQUEADO")
+        result=prioritize_transversal(rows)
+        self.assertIsNone(result["next_primary"])
+        self.assertEqual(len(result["primary"]),16)
+        self.assertTrue(all(r["action"]=="REVIEW_BLOCKER" for r in result["primary"]))
+        self.assertTrue(result["independent"])
+        self.assertFalse(result["independent_work_blocked"])
+        # Missing observation is recoverable, not a new product candidate.
+        adm[0].update(state="NO_VERIFICADO",head=None)
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["action"],"RECOVER_HEAD")
+        self.assertEqual(result["next_primary"]["repository"],adm[0]["repository"])
+        self.assertFalse(result["next_primary"]["dispatch_authorized"])
+        # Do not duplicate an active campaign while recovering another scope.
+        adm[1].update(state="EN_VALIDACION")
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["action"],"RECOVER_HEAD")
+        self.assertTrue(any(r["repository"]==adm[1]["repository"] and
+                            r["stem"]==adm[1]["stem"] for r in result["preserve_active"]))
+
+    def test_play_breaks_equal_adm_priority_but_not_a_measured_sim_signal(self):
+        from implementation_audit import prioritize_transversal
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["repository"],REPOS["PLAY"])
+        sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
+        sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED",
+                                            "diagnostic":{"action":"INVESTIGATE"}}}
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["repository"],REPOS["SIM"])
+        self.assertEqual(result["next_primary"]["action"],"INVESTIGATE_SIGNAL")
+
     def test_owner_adm_priority_consumes_matrix_without_dispatch_or_blocking_other_lines(self):
         from implementation_audit import prioritize_transversal
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
