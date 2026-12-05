@@ -338,9 +338,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1365,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1366,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1278,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(87,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(88,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1278,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(206,rows["M1"]["registered"])
@@ -2031,9 +2031,9 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(303,r["registered_transfer"])
+        self.assertEqual(304,r["registered_transfer"])
         self.assertEqual(279,r["active_transfer"])
-        self.assertEqual(24,r["retired_transfer"])
+        self.assertEqual(25,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(41,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
         self.assertEqual(67,r["families_with_autonomous_candidates"])
@@ -2051,6 +2051,9 @@ class TransferInventoryAudit(unittest.TestCase):
         f34=next(f for f in r["families"] if f["objective_id"]=="mm110-f34")
         self.assertEqual({"intersection":1,"related_line":1,"relation":1},dict(f34["autonomous_operations"]))
         self.assertEqual({"m5-f34-t-1","m5-f34-t-3","m5-f34-t-4"},set(f34["autonomous_ids"]))
+        f29=next(f for f in r["families"] if f["objective_id"]=="mm110-f29")
+        self.assertEqual({"member":1,"locate":1,"reflect":1},dict(f29["autonomous_operations"]))
+        self.assertEqual({"m5-f29-t-2","m5-f29-t-3","m5-f29-t-4"},set(f29["autonomous_ids"]))
         self.assertFalse(r["exact_collision_candidates"])
         self.assertFalse(r["unresolved_ids"])
         self.assertIsNone(r["accepted_curricular_units"])

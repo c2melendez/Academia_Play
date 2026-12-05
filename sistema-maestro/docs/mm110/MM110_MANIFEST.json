@@ -10615,6 +10615,13 @@
           "representation": "ALGEBRAIC",
           "role": "PRACTICE",
           "item_id": "m5-f29-c2-edge-2"
+        },
+        {
+          "variant_id": "m5-f29-t-4-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m5-f29-t-4"
         }
       ],
       "mode_item_ids": {
@@ -10633,7 +10640,8 @@
           "m5-f29-t-1",
           "m5-f29-t-2",
           "m5-f29-c2-edge-1",
-          "m5-f29-c2-edge-2"
+          "m5-f29-c2-edge-2",
+          "m5-f29-t-4"
         ],
         "practice_tutor": [
           "m5-f29-a",

@@ -548,6 +548,8 @@ FIXTURES["m5-f34-t-4"]=["0,-222","paralelas"]
 FIXTURES["m5-f32-t-3"]=["-7,13","-13/7"]
 # Independent exact results for the five contextual transfers.
 FIXTURES["m5-f29-t-3"]=["9","no"]
+# Independent coordinate conversion: zero east, -9.5 north.
+FIXTURES["m5-f29-t-4"]=["0,-19/2","eje y"]
 FIXTURES["m5-f30-t-3"]=["11,-7,170","sqrt(170)"]
 FIXTURES["m5-f31-t-3"]=["9,-9","11,-10"]
 FIXTURES["m5-f33-t-4"]=["8,-3","3,8,38"]
@@ -614,6 +616,22 @@ class CartesianOracle(unittest.TestCase):
         ]:
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify_isolated("cartesian","intersection","4,-1,5|-3,-1,-6",p,z).status)
+
+    def test_f29_rational_axis_transfer(self):
+        from fractions import Fraction as Q
+        self.assertEqual(Q("9.5"),Q(19,2))
+        for p,z,want in (
+            ("0,-19/2","eje y","VERIFIED"),
+            ("0,-38/4","eje y","VERIFIED"),
+            ("-19/2,0","eje y","REJECTED"),
+            ("0,19/2","eje y","REJECTED"),
+            ("0,-19/2","III","REJECTED"),
+            ("0,-19/2","IV","REJECTED"),
+            ("0,-19/2","eje x","REJECTED"),
+            ("0,-19/2","origen","REJECTED"),
+        ):
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify_isolated("cartesian","locate","0,-19/2",p,z).status)
 
     def test_f34_parallel_distinct_transfer(self):
         from fractions import Fraction as Q

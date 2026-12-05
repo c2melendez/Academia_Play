@@ -251,7 +251,29 @@
         "12",
         "si"
       ],
-      "feedback": "La pertenencia exige que el par satisfaga la igualdad exacta."
+      "feedback": "La pertenencia exige que el par satisfaga la igualdad exacta.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m5-f29-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "locate",
+      "stimulus": "0,-19/2",
+      "expression": "En un plano de un almacén, el este y el norte son positivos. Una marca está 9,5 metros al sur del origen, sin desplazamiento hacia el este ni el oeste.",
+      "prompt": "Escribe el par ordenado exacto (x,y), usando enteros o fracciones y una coma. Clasifica su ubicación: I, II, III, IV, eje x, eje y u origen.",
+      "choices": [
+        "La coordenada horizontal es cero y la vertical es negativa; el punto pertenece al eje vertical, no a un cuadrante.",
+        "Todo desplazamiento hacia el sur pertenece al tercer cuadrante.",
+        "La primera coordenada indica el desplazamiento hacia el norte o el sur."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0,-19/2",
+        "eje y"
+      ],
+      "feedback": "El desplazamiento horizontal es 0 y el vertical es −19/2. El par ordenado es (0,−19/2); como x=0 e y no es cero, la marca pertenece al eje y, no a un cuadrante ni al origen."
     },
     {
       "id": "m5-f29-t-2",
