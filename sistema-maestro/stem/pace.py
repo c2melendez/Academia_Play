@@ -165,6 +165,10 @@ def sac_action(case):
         return result("ESCALATE_RESERVED_DECISION" if ref("owner_decision_ref") else "REVIEW_AUTHORITY")
     if flag("active_equivalent_intervention"):
         return result("RECOVER_EXISTING")
+    # A reviewed regression takes precedence over routine verification.
+    # Existing intervention and authority checks above remain binding.
+    if cause in {"CORREGIDA_CANDIDATA", "INTEGRADA"} and case.get("outcome") == "REGRESSION":
+        return result("REVERT_AND_DIAGNOSE")
     if cause == "CORREGIDA_CANDIDATA":
         return result("VERIFY_CANDIDATE")
     if cause == "INTEGRADA":
