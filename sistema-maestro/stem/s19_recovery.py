@@ -387,6 +387,498 @@ def get_observation(get=get_json,fetch=get_bytes,pr_number=PR):
             "current_base_matches_execution":base==source_pr["base"]["sha"],"receipts":receipts,
             "observed_at":datetime.now(timezone.utc).isoformat()}
 
+# Exact reviewed candidates, not an alternative acceptance ledger.
+# A moving PR requires review of its successor, never transfer these runs.
+REVIEWED_CAMPAIGNS=(
+    {"pr":71,"head":"0d67cc8ec9c04a85c08afbbc28d0d69e2e48993f",
+     "base_ref":"qa/syntax-audit-in625-a1","base":"6e036f5fb9e3ed1f62435f357f0f7387af0ef99b",
+     "run":47290460425,"scope_job":144897371678,"scope":"full","backend_job":144897741115,
+     "backend_name":"plus-backend-mutmut"},
+    {"pr":72,"head":"0044964a7177ff666588986cb431dcd0fcebe987",
+     "base_ref":"sci/dep04-ev-l-ui-plus-20261203","base":"3edca6ddda21d3a5e8fb3787d789fd3c0a24a668",
+     "run":47282177283,"scope_job":144870205636,"scope":"focused","backend_job":144870663330,
+     "backend_name":"plus-backend-mutmut-focused"},
+)
+
+
+def reviewed_campaign(get,fetch,pin):
+    """Provider-backed campaign recovery only, separate from shard adjudication."""
+    def g(path):return get(REPO,path)
+    unknown={"pr":pin["pr"],"run":pin["run"],"status":"UNKNOWN","action":"RECOVER_EVIDENCE",
+             "acceptance":"REVIEW_REQUIRED","reuse_authorized":False,"dispatch_authorized":False}
+    try:
+        p=g("pulls/"+str(pin["pr"]))
+        need(p.get("state")=="open" and p["head"]["sha"]==pin["head"]
+             and p["head"]["repo"]["full_name"]==p["base"]["repo"]["full_name"]==REPO
+             and p["base"]["ref"]==pin["base_ref"],"candidate moved or closed")
+        base=g("git/ref/heads/"+pin["base_ref"])["object"]["sha"]
+        need(SHA.fullmatch(base),"invalid current candidate base")
+        r=g("actions/runs/"+str(pin["run"]))
+        need(r.get("id")==pin["run"] and r.get("head_sha")==pin["head"] and r.get("event")=="pull_request"
+             and r.get("path")==WORKFLOW and r.get("workflow_id")==364807671 and r.get("run_attempt")==1
+             and r["repository"]["full_name"]==REPO,"campaign provider identity mismatch")
+        refs=[x for x in r["pull_requests"] if x.get("number")==pin["pr"]]
+        need(len(refs)==1 and refs[0]["head"]["sha"]==pin["head"]
+             and refs[0]["base"]["sha"]==pin["base"],"campaign PR provenance mismatch")
+        jobs=g("actions/runs/"+str(pin["run"])+"/attempts/1/jobs?per_page=100")
+        need(jobs["total_count"]==len(jobs["jobs"]),"incomplete campaign jobs")
+        by={j["name"]:j for j in jobs["jobs"]}
+        need(len(by)==len(jobs["jobs"]),"ambiguous campaign jobs")
+        scope=by["change-scope"];backend=by[pin["backend_name"]]
+        need(scope["id"]==pin["scope_job"] and scope["status"]=="completed" and scope["conclusion"]=="success"
+             and backend["id"]==pin["backend_job"] and backend["conclusion"]!="skipped",
+             "campaign scope/backend job mismatch")
+        log=fetch(REPO,"actions/jobs/"+str(scope["id"])+"/logs").decode()
+        lines=log.splitlines()
+        checkouts=[lines[i+1].split()[-1] for i,x in enumerate(lines[:-1]) if "git log -1 --format=%H" in x]
+        reported=[m.group(1) for line in lines if (m:=re.fullmatch(r"\S+ S19 mutation scope: (full|focused|docs-only)",line))]
+        need(checkouts==[pin["head"]] and reported==[pin["scope"]],"actual scope or checkout mismatch")
+        if pin["scope"]=="focused":
+            need(all(by[name]["status"]=="completed" and by[name]["conclusion"]=="skipped"
+                     for name in ("lite-frontend-stryker","plus-frontend-stryker","plus-backend-mutmut-preflight")),
+                 "focused campaign claims incompatible full execution")
+        if r["status"]=="completed":
+            need(r["conclusion"] in ("success","failure","cancelled","timed_out","action_required","skipped","neutral","stale")
+                 and backend["status"]=="completed","inconsistent completed campaign")
+            action="REVIEW_RESULT" if r["conclusion"]=="success" else "RECOVER_RESULT"
+        else:
+            need(r["status"] in ("queued","in_progress","waiting","pending","requested") and r["conclusion"] is None,
+                 "unknown campaign state")
+            action="WAIT_EXISTING"
+        need(g("git/ref/heads/"+pin["base_ref"])["object"]["sha"]==base
+             and g("pulls/"+str(pin["pr"]))["head"]["sha"]==pin["head"],"candidate moved during recovery")
+        return unknown|{"status":"EXACT_CAMPAIGN_OBSERVED","action":action,"scope":pin["scope"],
+            "candidate_head":pin["head"],"execution_checkout":pin["head"],"execution_base":pin["base"],
+            "base_ref":pin["base_ref"],"current_base":base,"base_matches_execution":base==pin["base"],
+            "provider_status":r["status"],"provider_conclusion":r["conclusion"],
+            "backend_job":backend["id"],"backend_status":backend["status"],"backend_conclusion":backend["conclusion"],
+            "verified_completed_mutants":None,"aggregate_verified":False}
+    except Exception as exc:
+        return unknown|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
+def reviewed_campaigns(get=get_json,fetch=get_bytes):
+    return {"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+            "campaigns":[reviewed_campaign(get,fetch,p) for p in REVIEWED_CAMPAIGNS],
+            "limits":"Full and focused campaigns use distinct candidate checkouts. No union, mutant count, accepted baseline or dispatch inferred."}
+
+
+FOCUSED_FAMILIES={"app.services.solve_service.x__real_mixed_result":450,
+                  "app.services.solve_service.x__bounded_mixed_interval_result":412}
+FOCUSED_OLD={"run":47152877197,"head":"5333b419f6f191b67e2770f8af5be14b61c346e4",
+             "checkout":"e8c13e1b424a2ca25df9db8ef26b658c6be79636","base":"d28a51af99a7cb57f9da3b97466ce01998ecefb0",
+             "pr":65,"attempt":2}
+FOCUSED_NEW={"run":47282177283,"head":"0044964a7177ff666588986cb431dcd0fcebe987",
+             "checkout":"0b7cb3aa2fec8eb73810de253e4d5dc231fc44ce","base":"3edca6ddda21d3a5e8fb3787d789fd3c0a24a668",
+             "pr":72,"attempt":1}
+FOCUSED_BLOBS={"backend/app/services/solve_service.py":"2be7011a4dab6d850d297c7a753e2899c62992ea",
+               "backend/pyproject.toml":"33fa3cb22bc806af0723ba0e06bd51a7c6b71c43",
+               "backend/requirements-qa.txt":"6692241881c36a58857f4a0f034c9e8f59db0b9f",
+               "backend/requirements.txt":"f0ff2e1d2d321d0ae2d40108e008cfd78b16906f"}
+
+
+def archive_text(raw,digest,name):
+    need(digest=="sha256:"+hashlib.sha256(raw).hexdigest(),"artifact digest mismatch")
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        entries=z.infolist()
+        need(sum(x.file_size for x in entries)<=MAX_BYTES,"archive too large")
+        matches=[x for x in entries if not x.is_dir() and x.filename.split("/")[-1]==name]
+        need(len(matches)==1,"missing or ambiguous report "+name)
+        return z.read(matches[0]).decode()
+
+
+def focused_inventory(raw):
+    rows={}
+    statuses=TERMINAL|{"not checked","skipped","suspicious","check was interrupted by user","segfault"}
+    for line in raw.splitlines():
+        if not line.strip():continue
+        m=re.fullmatch(r"\s*(\S+): ([a-z ]+)\s*",line)
+        need(m is not None,"invalid focused inventory line")
+        key,status=m.groups()
+        need(key not in rows and status in statuses,"duplicate or unknown focused status")
+        owner(key)
+        rows[key]=status
+    need(bool(rows),"empty focused inventory")
+    return rows
+
+
+def compare_focused(old,current,universe,families=FOCUSED_FAMILIES):
+    """Same instrumented source, diagnostic only. Missing is not killed."""
+    report={}
+    for family,expected in families.items():
+        belongs=lambda k: re.fullmatch(re.escape(family)+r"__mutmut_[0-9]+",k) is not None
+        target={k for k in universe if belongs(k)}
+        need(target and target<=set(old),"historical target partition incomplete")
+        need(all(old[k] in TERMINAL for k in target),"historical target nonterminal")
+        prior={k for k in target if old[k]=="survived"}
+        need(len(prior)==expected,"historical survivor count changed")
+        outcomes={k:current.get(k,"missing") for k in sorted(prior)}
+        counts=dict(Counter(outcomes.values()))
+        report[family]={"target_inventory":len(target),"target_ids_sha256":digest_ids(target),"historical_survived":len(prior),
+                        "historical_survivor_ids_sha256":digest_ids(prior),
+                        "same_id_killed":counts.get("killed",0),"still_survived":counts.get("survived",0),
+                        "other_or_unobserved":len(prior)-counts.get("killed",0)-counts.get("survived",0),
+                        "outcomes":counts,"individual_outcomes":outcomes,
+                        "new_target_ids":len({k for k in current if belongs(k)}-target),
+                        "missing_target_ids":len(target-set(current))}
+    return report
+
+
+def historical_pr_reference(g,run,pin):
+    """Provider PR metadata can move after a run. Never substitute its head
+    for the pinned run SHA, effective checkout parents or artifact provenance."""
+    refs=[p for p in run["pull_requests"] if p["number"]==pin["pr"]]
+    need(len(refs)==1 and refs[0]["base"]["sha"]==pin["base"],"focused PR lineage mismatch")
+    live=refs[0]["head"]["sha"]
+    need(SHA.fullmatch(live),"invalid PR reference")
+    if live!=pin["head"]:
+        cmp=g("compare/"+pin["head"]+"..."+live)
+        need(cmp["merge_base_commit"]["sha"]==pin["head"] and cmp["behind_by"]==0
+             and cmp["ahead_by"]>0,"historical PR reference not a descendant")
+    return live
+
+
+def focused_comparison(get=get_json,fetch=get_bytes):
+    """Read the exact successful attempt-1 shards and focal receipt.
+    Compare only the two reviewed families, not the whole mutation campaign.
+    """
+    result={"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "status":"UNKNOWN","acceptance":"REVIEW_REQUIRED","baseline_comparable":None}
+    try:
+        def g(path):return get(REPO,path)
+        def f(path):return fetch(REPO,path)
+        def source(pin):
+            run=g("actions/runs/"+str(pin["run"]))
+            need(run["id"]==pin["run"] and run["head_sha"]==pin["head"] and run["event"]=="pull_request"
+                 and run["path"].split("@")[0]==WORKFLOW and run["workflow_id"]==364807671
+                 and run["repository"]["full_name"]==REPO and run["run_attempt"]==pin["attempt"]
+                 and run["status"]=="completed","focused origin run mismatch")
+            historical_pr_reference(g,run,pin)
+            commit=g("git/commits/"+pin["checkout"])
+            need(commit["sha"]==pin["checkout"] and [p["sha"] for p in commit["parents"]]==[pin["base"],pin["head"]],
+                 "effective checkout lineage mismatch")
+            tree=g("git/trees/"+commit["tree"]["sha"]+"?recursive=1")
+            need(tree["truncated"] is False,"incomplete effective checkout tree")
+            blobs={x["path"]:x["sha"] for x in tree["tree"] if x["type"]=="blob"}
+            need(all(blobs.get(k)==v for k,v in FOCUSED_BLOBS.items()),"mutation input source drift")
+            jobs=g("actions/runs/"+str(pin["run"])+"/attempts/1/jobs?per_page=100")
+            by={x["name"]:x for x in jobs["jobs"]}
+            need(jobs["total_count"]==len(jobs["jobs"])==len(by),"incomplete or ambiguous jobs")
+            page=g("actions/runs/"+str(pin["run"])+"/artifacts?per_page=100")
+            arts={x["name"]:x for x in page["artifacts"]}
+            need(page["total_count"]==len(page["artifacts"])==len(arts),"incomplete or ambiguous artifacts")
+            return run,by,arts
+        receipts=[];environments=[]
+        def retrieve(pin,jobs,arts,jobname,artname):
+            job=jobs[jobname];a=arts[artname];w=a["workflow_run"]
+            need(job["status"]=="completed" and job["conclusion"]=="success" and a["expired"] is False
+                 and w["id"]==pin["run"] and w["head_sha"]==pin["head"],"artifact producer mismatch")
+            log=f("actions/jobs/"+str(job["id"])+"/logs").decode();lines=log.splitlines()
+            need("Artifact ID "+str(a["id"]) in log
+                 and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,
+                 "artifact upload not linked to first attempt")
+            checkouts=[lines[i+1].split()[-1] for i,x in enumerate(lines[:-1]) if "git log -1 --format=%H" in x]
+            need(checkouts==[pin["checkout"]],"actual mutation checkout mismatch")
+            python=[x.split("Successfully set up CPython ",1)[1] for x in lines if "Successfully set up CPython " in x]
+            installed=[x.split("Successfully installed ",1)[1].split() for x in lines if "Successfully installed " in x]
+            need(len(python)==1 and len(installed)==1 and "mutmut-3.8.0" in installed[0],"runtime evidence missing")
+            environments.append((python[0],sorted(installed[0])))
+            raw=f("actions/artifacts/"+str(a["id"])+"/zip")
+            need(a["digest"]=="sha256:"+hashlib.sha256(raw).hexdigest(),"artifact digest mismatch")
+            receipts.append({"run":pin["run"],"attempt":1,"job":job["id"],"artifact":a["id"],"digest":a["digest"]})
+            return raw,a["digest"]
+        before,bjobs,barts=source(FOCUSED_OLD)
+        after,ajobs,aarts=source(FOCUSED_NEW)
+        need(before["conclusion"]=="failure" and after["conclusion"]=="success","unexpected campaign result")
+        raw,digest=retrieve(FOCUSED_OLD,bjobs,barts,"plus-backend-mutmut-preflight","s19-backend-preflight")
+        pre=read_archive(raw,digest,["preflight.json"])["preflight.json"]
+        need(pre["identity"]["checkout"]==FOCUSED_OLD["checkout"],"historic preflight checkout mismatch")
+        inventory,members=verify_dynamic_preflight(pre,archive_text(raw,digest,"mutmut-results-all.txt"),exact_required=True)
+        target={k for k in inventory if any(re.fullmatch(re.escape(p)+r"__mutmut_[0-9]+",k) for p in FOCUSED_FAMILIES)}
+        previous={}
+        for name,ids in sorted(members.items()):
+            if not ids&target:continue
+            raw,digest=retrieve(FOCUSED_OLD,bjobs,barts,"plus-backend-mutmut-shard ("+name+")","s19-backend-shard-"+name)
+            rows=verify_dynamic_shard(name,read_archive(raw,digest,["shard.json"])["shard.json"],pre,inventory,ids)
+            need(not set(previous)&set(rows),"overlapping historical target shards")
+            previous.update(rows)
+        need(target<=set(previous),"historical target evidence missing")
+        need(ajobs["plus-backend-mutmut"]["conclusion"]=="success"
+             and all(ajobs[n]["conclusion"]=="skipped" for n in ("lite-frontend-stryker","plus-frontend-stryker","plus-backend-mutmut-preflight")),
+             "focused scope mismatch")
+        raw,digest=retrieve(FOCUSED_NEW,ajobs,aarts,"plus-backend-mutmut-focused","s19-plus-backend-mutmut-focused")
+        need(receipts[-1]["artifact"]==15824842812 and receipts[-1]["job"]==144870663330,"focused receipt pin mismatch")
+        need(archive_text(raw,digest,"mutmut-exit-code.txt").strip()=="0","focused execution failed")
+        current=focused_inventory(archive_text(raw,digest,"mutmut-results.txt"))
+        families=compare_focused(previous,current,inventory)
+        result.update(status="TARGET_ID_COMPARISON",report_kind="LEGACY_NON_KILLED_LISTING",families=families,receipts=receipts,
+                      source_blobs=FOCUSED_BLOBS,old_checkout=FOCUSED_OLD["checkout"],new_checkout=FOCUSED_NEW["checkout"],
+                      logged_python_and_installed_packages_match=all(e==environments[0] for e in environments),
+                      historical_total=len(inventory),historical_environment_sha256=pre["identity"]["environment_sha256"],historical_target_partitions=len(receipts)-2,
+                      focused_inventory_count=len(current),
+                      limits="Same instrumented source and IDs; only logged runtime compared, not full environment hash. Other code/tests can differ. No causal attribution, baseline equivalence, global score, acceptance, reuse or dispatch.")
+    except Exception as exc:
+        result.update(reason=str(exc) if isinstance(exc,ValueError) else type(exc).__name__)
+    return result
+
+
+FOCUSED_EXPORT_SUCCESSOR={"pr":72,"head":"3d5047a5a62d997e1c6511c4bb86663eb1224ccd",
+                          "base":FOCUSED_NEW["base"],"run":47316139153}
+
+
+def observe_focused_export_successor(get=get_json):
+    """Observe the exact repair, not a substitute for the missing full report."""
+    pin=FOCUSED_EXPORT_SUCCESSOR
+    result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","status":"UNKNOWN",
+            "pr":pin["pr"],"run":pin["run"],"head":pin["head"],"dispatch_authorized":False}
+    try:
+        def g(path):return get(REPO,path)
+        p=g("pulls/"+str(pin["pr"]))
+        need(p["state"]=="open" and p["head"]["sha"]==pin["head"]
+             and p["head"]["repo"]["full_name"]==p["base"]["repo"]["full_name"]==REPO
+             and p["base"]["ref"]=="sci/dep04-ev-l-ui-plus-20261203","export successor moved")
+        cmp=g("compare/"+FOCUSED_NEW["head"]+"..."+pin["head"])
+        need(cmp["merge_base_commit"]["sha"]==FOCUSED_NEW["head"] and cmp["behind_by"]==0
+             and cmp["ahead_by"]==1 and len(cmp["files"])==1
+             and cmp["files"][0]["filename"]==WORKFLOW,"export repair lineage mismatch")
+        r=g("actions/runs/"+str(pin["run"]))
+        need(r["head_sha"]==pin["head"] and r["id"]==pin["run"] and r["path"].split("@")[0]==WORKFLOW
+             and r["workflow_id"]==364807671 and r["repository"]["full_name"]==REPO
+             and r["event"]=="pull_request" and r["run_attempt"]==1,"export repair run mismatch")
+        refs=[x for x in r["pull_requests"] if x["number"]==pin["pr"]]
+        need(len(refs)==1 and refs[0]["head"]["sha"]==pin["head"] and refs[0]["base"]["sha"]==pin["base"],
+             "export repair PR run mismatch")
+        need(g("pulls/"+str(pin["pr"]))["head"]["sha"]==pin["head"],"export successor moved during observation")
+        if r["status"]=="completed":
+            need(isinstance(r["conclusion"],str),"missing export repair conclusion")
+            action="REVIEW_FULL_EXPORT" if r["conclusion"]=="success" else "RECOVER_FULL_EXPORT"
+        else:
+            need(r["status"] in ("queued","in_progress","waiting","pending","requested") and r["conclusion"] is None,
+                 "unknown export run state")
+            action="WAIT_EXISTING_FULL_EXPORT"
+        return result|{"status":"EXACT_EXPORT_SUCCESSOR_OBSERVED","action":action,
+                       "provider_status":r["status"],"provider_conclusion":r["conclusion"],
+                       "scope_verified":False,"full_inventory_verified":False}
+    except Exception as exc:
+        return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
+def compare_complete_focused(historical, receipt, raw, checkout):
+    """Cross-check full export against the original target identities, not omissions."""
+    need(historical["status"]=="TARGET_ID_COMPARISON"
+         and historical["report_kind"]=="LEGACY_NON_KILLED_LISTING"
+         and historical["old_checkout"]==FOCUSED_OLD["checkout"]
+         and historical["new_checkout"]==FOCUSED_NEW["checkout"]
+         and historical["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+         and historical["acceptance"]=="REVIEW_REQUIRED"
+         and historical["baseline_comparable"] is None,"unverified historical cohort")
+    identity=receipt["identity"]
+    need(receipt["schema"]==1 and receipt["authority"]=="FOCUSED_EXECUTION_DIAGNOSTIC_ONLY"
+         and receipt["acceptance"]=="REVIEW_REQUIRED" and receipt["baseline_comparable"] is None
+         and identity["checkout"]==checkout and SHA.fullmatch(checkout)
+         and identity["mutmut"]=="3.8.0" and isinstance(identity["python"],str)
+         and all(HEX.fullmatch(identity[k]) for k in ("config_sha256","requirements_sha256",
+                   "qa_requirements_sha256","environment_sha256"))
+         and type(receipt["exit_code"]) is int and receipt["exit_code"]==0,"full receipt identity mismatch")
+    current=focused_inventory(raw)
+    need(receipt["inventory"]==current and receipt["total"]==len(current)
+         and receipt["inventory_sha256"]==digest_ids(current),"full inventory mismatch")
+    families={}
+    need(set(historical["families"])==set(FOCUSED_FAMILIES),"historical family mismatch")
+    for family,expected in FOCUSED_FAMILIES.items():
+        h=historical["families"][family]
+        target={k for k in current if re.fullmatch(re.escape(family)+r"__mutmut_[0-9]+",k)}
+        prior=h["individual_outcomes"]
+        need(len(target)==h["target_inventory"] and digest_ids(target)==h["target_ids_sha256"]
+             and len(prior)==expected==h["historical_survived"]
+             and digest_ids(prior)==h["historical_survivor_ids_sha256"] and set(prior)<=target,
+             "target universe differs from original preflight")
+        outcomes={k:current[k] for k in sorted(prior)}
+        counts=dict(Counter(outcomes.values()))
+        families[family]={"historical_survived":expected,"target_inventory":len(target),
+            "same_id_killed":counts.get("killed",0),"still_survived":counts.get("survived",0),
+            "other_or_unobserved":expected-counts.get("killed",0)-counts.get("survived",0),
+            "all_target_terminal":all(current[k] in TERMINAL for k in target),
+            "outcomes":counts,"individual_outcomes":outcomes,
+            "historical_survivor_ids_sha256":digest_ids(prior)}
+    return {"families":families,"full_inventory_count":len(current),
+            "target_identity_verified":True,
+            "environment_hash_matches_historical":identity["environment_sha256"]==historical["historical_environment_sha256"]}
+
+
+
+# Exact reviewed native receipts. Test-only successors retain all earlier
+# scope checks. These are provenance pins, never a new acceptance baseline.
+FOCUSED_RECEIPT_PINS=(
+    FOCUSED_EXPORT_SUCCESSOR|{"checkout":"1e595f83d057b417982b775a08596b7df1bcfc2c",
+        "job":144984638096,"scope_job":144984199893,"test_blob":"a99aa1d61f2f5a47f7aaebe3ca6301d0312f990d",
+        "artifact":15839201525,"digest":"sha256:e5100ce5f87db31051a34875eb07218a08b30a81bc66c157f6ebd24aecbb22a3"},
+    {"pr":75,"run":47341427466,"head":"0227e63bf8ed0620b69ccca5c59cecb8b7b8f07d",
+        "base":"3d5047a5a62d997e1c6511c4bb86663eb1224ccd","checkout":"8d6247003b41e402cadf9224fcb7de2ac8842dfd",
+        "job":145073596029,"scope_job":145072901248,"test_blob":"4b99196b8f1954a4be42328b3d3fc3b530c3d541",
+        "artifact":15857351859,"digest":"sha256:d073903f6bda46477a5c0a579a9aff1bbe6592dd31d938cdbcb8c28a8e7ae41a"},
+    {"pr":76,"run":47445490536,"head":"444369a0d14bf2ceff668a283f147fa3b1d021f5",
+        "base":"0227e63bf8ed0620b69ccca5c59cecb8b7b8f07d","checkout":"9e783c57b491cac26b9f690c51d29c8624dd13a6",
+        "job":145434341620,"scope_job":145433797217,"test_blob":"f06fa2be6f6d0a2944faaf9f22847e99104c7097",
+        "artifact":15903342744,"digest":"sha256:ba17a8b8f299a69f745b228ad79d60962853eb69c85575ca2a8c73de9a237d7c"},
+    {"pr":78,"run":47471455974,"head":"bb3e06f0b88d78e0022b770da873756c0cf73c7f",
+        "base":"444369a0d14bf2ceff668a283f147fa3b1d021f5","checkout":"1108b932b1ddf3f4044d1ed55e3045c3c6ebaf23",
+        "reviewed_commits":("381354008c49d3de7a6256bacc8fad5dafe35707","bb3e06f0b88d78e0022b770da873756c0cf73c7f"),
+        "job":145521180441,"scope_job":145520775367,"test_blob":"d46d38ec1a5ccffeb74031616265883bec13d95a",
+        "artifact":15915767995,"digest":"sha256:797093910e879b5c991890ed1cb75de9fb4492bdeb707c1cbc00355044f2c925"},
+)
+# Historical compatibility: this pin now denotes an observed, completed receipt.
+FOCUSED_PENDING_SUCCESSOR={k:FOCUSED_RECEIPT_PINS[-1][k] for k in ("pr","run","head","base")}
+
+
+def compare_focused_receipt_pair(before, after):
+    """Only compare exact inventories in the same instrumented environment."""
+    a,b=before["inventory"],after["inventory"]
+    ia,ib=before["identity"],after["identity"]
+    keys={"checkout","mutmut","python","config_sha256","requirements_sha256",
+          "qa_requirements_sha256","environment_sha256"}
+    need(set(ia)==set(ib)==keys and ia["checkout"]!=ib["checkout"]
+         and all(ia[k]==ib[k] for k in keys-{"checkout"}),"focused environment mismatch")
+    need(before["total"]==after["total"]==len(a)==len(b)==7769
+         and before["inventory_sha256"]==after["inventory_sha256"] and set(a)==set(b),
+         "focused successor inventory mismatch")
+    counts=Counter((a[k],b[k]) for k in a)
+    regressions={k:{"before":a[k],"after":b[k]} for k in sorted(a) if a[k]=="killed" and b[k]!="killed"}
+    return {"same_environment":True,"inventory_count":len(a),
+            "transitions":[{"before":x,"after":y,"count":n} for (x,y),n in sorted(counts.items())],
+            "regressions":regressions,"survived_to_killed":counts[("survived","killed")]}
+
+
+def observe_pending_focused_successor(get=get_json):
+    pin=FOCUSED_PENDING_SUCCESSOR
+    result={"status":"UNKNOWN","pr":pin["pr"],"run":pin["run"],"head":pin["head"],
+            "authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE"}
+    try:
+        def g(path):return get(REPO,path)
+        r=g("actions/runs/"+str(pin["run"]))
+        need(r["id"]==pin["run"] and r["head_sha"]==pin["head"]
+             and r["repository"]["full_name"]==REPO and r["workflow_id"]==364807671
+             and r["path"].split("@")[0]==WORKFLOW and r["event"]=="pull_request"
+             and r["run_attempt"]==1,"focused successor run mismatch")
+        historical_pr_reference(g,r,pin)
+        p=g("pulls/"+str(pin["pr"]))
+        need(p["state"]=="open" and p["head"]["sha"]==pin["head"] and p["base"]["sha"]==pin["base"],
+             "focused successor PR moved")
+        if r["status"]=="completed":
+            action="REVIEW_RESULT" if r["conclusion"]=="success" else "RECOVER_RESULT"
+        else:
+            need(r["status"] in ("queued","in_progress","waiting","pending","requested")
+                 and r["conclusion"] is None,"focused successor state unknown")
+            action="WAIT_EXISTING"
+        return result|{"status":"EXACT_SUCCESSOR_OBSERVED","action":action}
+    except Exception as exc:
+        return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
+
+def verify_focused_test_successor(pin,cmp):
+    """Exact, linear reviewed commits and only the native witness file."""
+    need(pin in FOCUSED_RECEIPT_PINS[1:],"unreviewed focused successor")
+    commits=pin.get("reviewed_commits",(pin["head"],))
+    need(cmp["merge_base_commit"]["sha"]==pin["base"] and cmp["behind_by"]==0
+         and cmp["ahead_by"]==len(commits) and cmp["total_commits"]==len(commits)
+         and len(cmp["commits"])==len(commits)
+         and [r["sha"] for r in cmp["commits"]]==list(commits)
+         and all([p["sha"] for p in row["parents"]]==[parent]
+                 for row,parent in zip(cmp["commits"],(pin["base"],)+commits[:-1]))
+         and len(cmp["files"])==1 and cmp["files"][0]["filename"]=="backend/tests/test_solve.py"
+         and cmp["files"][0]["status"]=="modified","not exact test-only successor")
+
+
+def focused_full_comparison(historical,successor,get=get_json,fetch=get_bytes,*,receipt_pin=None,include_receipt=False):
+    pin=FOCUSED_RECEIPT_PINS[0] if receipt_pin is None else receipt_pin
+    result={"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","status":"UNKNOWN",
+            "acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"run":pin["run"],"head":pin["head"]}
+    if receipt_pin is None and successor.get("action")!="REVIEW_FULL_EXPORT":
+        return result|{"reason":"Full export not completed successfully"}
+    try:
+        def g(path):return get(REPO,path)
+        def f(path):return fetch(REPO,path)
+        run=g("actions/runs/"+str(pin["run"]))
+        need(run["id"]==pin["run"] and run["head_sha"]==pin["head"]
+             and run["repository"]["full_name"]==REPO and run["workflow_id"]==364807671
+             and run["path"].split("@")[0]==WORKFLOW and run["event"]=="pull_request"
+             and run["run_attempt"]==1 and run["status"]=="completed" and run["conclusion"]=="success",
+             "full export run mismatch")
+        historical_pr_reference(g,run,pin)
+        if receipt_pin is not None:
+            need(pin in FOCUSED_RECEIPT_PINS[1:],"unreviewed focused successor")
+            cmp=g("compare/"+pin["base"]+"..."+pin["head"])
+            verify_focused_test_successor(pin,cmp)
+        jobs=g("actions/runs/"+str(pin["run"])+"/attempts/1/jobs?per_page=100")
+        by={j["name"]:j for j in jobs["jobs"]}
+        need(jobs["total_count"]==len(jobs["jobs"])==len(by),"incomplete export jobs")
+        job=by["plus-backend-mutmut-focused"]
+        need(job["id"]==pin["job"] and job["status"]=="completed" and job["conclusion"]=="success"
+             and by["plus-backend-mutmut"]["conclusion"]=="success"
+             and all(by[n]["conclusion"]=="skipped" for n in ("lite-frontend-stryker","plus-frontend-stryker",
+                       "plus-backend-mutmut-preflight","plus-backend-mutmut-shard")),"export scope mismatch")
+        scope=by["change-scope"]
+        need(scope["id"]==pin["scope_job"] and scope["conclusion"]=="success","export scope job mismatch")
+        sl=f("actions/jobs/"+str(scope["id"])+"/logs").decode()
+        need([m.group(1) for line in sl.splitlines() if (m:=re.fullmatch(r"\S+ S19 mutation scope: (full|focused|docs-only)",line))]==["focused"],"scope not focused")
+        log=f("actions/jobs/"+str(job["id"])+"/logs").decode()
+        lines=log.splitlines()
+        checkouts=[lines[i+1].split()[-1] for i,x in enumerate(lines[:-1]) if "git log -1 --format=%H" in x]
+        need(len(checkouts)==1 and SHA.fullmatch(checkouts[0]),"actual export checkout unknown")
+        checkout=checkouts[0]
+        need(checkout==pin["checkout"],"export checkout pin mismatch")
+        commit=g("git/commits/"+checkout)
+        need(commit["sha"]==checkout and [p["sha"] for p in commit["parents"]]==[pin["base"],pin["head"]],
+             "export checkout lineage mismatch")
+        tree=g("git/trees/"+commit["tree"]["sha"]+"?recursive=1")
+        blobs={x["path"]:x["sha"] for x in tree["tree"] if x["type"]=="blob"}
+        need(tree["truncated"] is False and all(blobs.get(k)==v for k,v in FOCUSED_BLOBS.items())
+             and blobs.get("backend/tests/test_solve.py")==pin["test_blob"]
+             and blobs.get(WORKFLOW)=="da81232b172a2de2e2824f99e8e2540a2caf6986","export source drift")
+        page=g("actions/runs/"+str(pin["run"])+"/artifacts?name=s19-plus-backend-mutmut-focused&per_page=100")
+        need(page["total_count"]==len(page["artifacts"])==1,"missing or ambiguous focused archive")
+        a=page["artifacts"][0];w=a["workflow_run"]
+        need(a["id"]==pin["artifact"] and a["digest"]==pin["digest"]
+             and a["name"]=="s19-plus-backend-mutmut-focused" and not a["expired"]
+             and w["id"]==pin["run"] and w["head_sha"]==pin["head"]
+             and "Artifact ID "+str(a["id"]) in log
+             and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,
+             "export artifact provenance mismatch")
+        raw=f("actions/artifacts/"+str(a["id"])+"/zip");digest=a["digest"]
+        receipt=read_archive(raw,digest,["focused-inventory.json"])["focused-inventory.json"]
+        need(archive_text(raw,digest,"mutmut-exit-code.txt").strip()=="0","nonzero export exit")
+        comparison=compare_complete_focused(historical,receipt,archive_text(raw,digest,"mutmut-results-all.txt"),checkout)
+        return result|comparison|{"status":"FULL_TARGET_ID_COMPARISON","checkout":checkout,
+            "artifact":a["id"],"digest":digest,"job":job["id"],
+            "limits":"Diagnostic same-ID outcomes only. Not causal attribution, global score or baseline acceptance."}|({"_receipt":receipt} if include_receipt else {})
+    except Exception as exc:
+        return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
+def focused_successor_chain(historical,baseline,get=get_json,fetch=get_bytes):
+    result={"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"status":"UNKNOWN"}
+    try:
+        need(baseline["status"]=="FULL_TARGET_ID_COMPARISON","baseline receipt unavailable")
+        prior=baseline["_receipt"]
+        stages=[]
+        tracked=set()
+        for pin in FOCUSED_RECEIPT_PINS[1:]:
+            current=focused_full_comparison(historical,{},get,fetch,receipt_pin=pin,include_receipt=True)
+            need(current["status"]=="FULL_TARGET_ID_COMPARISON",current.get("reason","successor receipt unavailable"))
+            raw=current.pop("_receipt")
+            stage=compare_focused_receipt_pair(prior,raw)
+            stages.append({k:current[k] for k in ("head","run","checkout","artifact","digest","job")}|stage)
+            tracked.update(stage["regressions"])
+            prior=raw
+        return result|{"status":"FOCUSED_SUCCESSORS_VERIFIED","latest":current,"stages":stages,
+                       "tracked_regression_outcomes":{k:prior["inventory"][k] for k in sorted(tracked)},
+                       "final_inventory_counts":dict(Counter(prior["inventory"].values()))}
+    except Exception as exc:
+        return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description="Read-only S19 observation of one explicit PR")
     parser.add_argument("--pr",type=int,default=CURRENT_REVIEWED_PR)
@@ -395,4 +887,11 @@ if __name__=="__main__":
     except Exception as exc:
         result={"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","status":"UNKNOWN",
                 "pr":args.pr,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+    if args.pr==CURRENT_REVIEWED_PR:
+        result["reviewed_campaigns"]=reviewed_campaigns()
+        result["focused_comparison"]=focused_comparison()
+        result["focused_export_successor"]=observe_focused_export_successor()
+        result["focused_full_comparison"]=focused_full_comparison(result["focused_comparison"],result["focused_export_successor"],include_receipt=True)
+        result["focused_successor_chain"]=focused_successor_chain(result["focused_comparison"],result["focused_full_comparison"])
+        result["focused_full_comparison"].pop("_receipt",None)
     print(json.dumps(result,ensure_ascii=False,indent=2))

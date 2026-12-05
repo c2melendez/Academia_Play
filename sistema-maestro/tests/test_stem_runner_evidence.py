@@ -82,6 +82,25 @@ class RunnerEvidenceTests(unittest.TestCase):
             self.assertTrue(read.call_args.kwargs["reviewed_successor"])
 
 
+    def test_exact_v3_preflight_successor_and_material_drift(self):
+        from runner_evidence import PLAY_M0_V3_PREFLIGHT_FILES
+        from unittest.mock import patch
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-04T11:00:00Z"}
+        def get(*args):
+            return {"total_count":1,"workflow_runs":[run]}
+        tree=dict(PLAY_M0_V3_PREFLIGHT_FILES)
+        with patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+            observe_play(SHA,get,tree=tree)
+            self.assertTrue(read.call_args.kwargs["reviewed_successor"])
+            self.assertTrue(read.call_args.kwargs["individual"])
+        for path in tree:
+            with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+                observe_play(SHA,get,tree=tree|{path:"b"*40})
+                self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+                self.assertFalse(read.call_args.kwargs["individual"])
+
+
 class PlayPilotReceiptTests(unittest.TestCase):
     def test_reviewed_file_result_and_scope(self):
         from runner_evidence import inspect_play_pilot_log
@@ -133,3 +152,36 @@ class PlayPilotReceiptTests(unittest.TestCase):
         log+="\n✓ src/test/stem-rational-pilot.test.ts (16 tests) 11ms\nTest Files 246 passed (246)"
         self.assertEqual(inspect_play_pilot_log(log,individual=True)["individual_evidence"]["status"],"INDIVIDUAL_RECEIPTS_VERIFIED")
         with self.assertRaises(ValueError):inspect_play_pilot_log(log.replace("STEM_PILOT_ID ","missing ",1),individual=True)
+
+
+class PlayAttemptIdentityTests(unittest.TestCase):
+    def test_second_attempt_not_credited_as_first(self):
+        from unittest.mock import patch
+        from runner_evidence import PLAY_M0_V3_PREFLIGHT_FILES
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","conclusion":"success","created_at":"2026-12-04T12:00:00Z","run_attempt":2}
+        def get(*args):return {"total_count":1,"workflow_runs":[run]}
+        with patch("runner_evidence.receipt") as read:
+            result=observe_play(SHA,get,tree=PLAY_M0_V3_PREFLIGHT_FILES)
+            self.assertEqual(result["status"],"UNKNOWN")
+            self.assertEqual(result["run_attempt"],2)
+            self.assertEqual(result["run_id"],42)
+            self.assertIn("attempt > 1",result["reason"])
+            read.assert_not_called()
+
+
+    def test_reviewed_retry_does_not_credit_first_attempt(self):
+        from unittest.mock import patch
+        from runner_evidence import M0_RETRY,observe_reviewed_m0_retry
+        p=M0_RETRY
+        run={"id":p["run"],"run_attempt":2}
+        r=observe_reviewed_m0_retry(p["checkout"],run,lambda *a:{},lambda *a:b"")
+        self.assertEqual(r["status"],"UNKNOWN")
+        self.assertEqual(r["retry_evidence"]["status"],"UNKNOWN")
+        self.assertFalse(r.get("reuse_authorized",False))
+        with patch("runner_evidence.observe_reviewed_m0_retry",return_value={"status":"UNKNOWN","retry_evidence":{"status":"ATTEMPT_PAIR_VERIFIED"}}) as read:
+            from runner_evidence import PLAY_M0_V3_PREFLIGHT_FILES
+            item=run|{"workflow_id":419377167,"head_sha":p["checkout"],"event":"push","head_branch":"main","status":"completed","created_at":"2026-12-04T12:00:00Z"}
+            result=observe_play(p["checkout"],lambda *a:{"total_count":1,"workflow_runs":[item]},tree=PLAY_M0_V3_PREFLIGHT_FILES)
+            self.assertEqual(result["status"],"UNKNOWN")
+            read.assert_called_once()

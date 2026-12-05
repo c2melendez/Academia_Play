@@ -1,0 +1,16 @@
+# Transición v2.0 — decisiones y activation guard
+CANDIDATO. La autoridad actual no cambia hasta integración y validación por ámbito. Fuentes exactas: STEM v1.2 y SCI v1.3 y PHUMA_PAIR_MASTER (AP 51fe2d77b6b5fe0d4a04530dddd40fa43c9ef34d); UNI v4.3 y política bibliográfica (curriculum/mm110 4292513c94b3df7798a52c092829af2c35238d4d); Play v8.0 rúbrica/contratos (a645884157cf27dfc50549b2516f95aad1094aba); ADM v1.6–1.9 y enmiendas del propietario 2–3 diciembre; auditorías 36 causas. No ejecutar referencias históricas como norma simultánea.
+| Decisión | Disposición en v2 | Protección |
+|---|---|---|
+| SCI M1–M6 | PROMPT_SCI | Gates S19/S25/SG28/DIST/EV-D-01, SHA/attempt=1 y autoridad local intactos |
+| ADM v1.3 lotes/paralelo | ADM-01/06 y SAC | 450/900 aspiración, cinco frentes condicionados; no cuotas aprobación |
+| ADM v1.4 F/G | ADM dificultad/originalidad | Variantes legítimas, negativos identidad, cuotas |
+| ADM v1.5 G/H/E/F | ADM filtrado y migración | 7.11 validada, A–D/B estrictos |
+| ADM v1.6 | ADM exclusividad y puntuación | 40500/13500/1800, 90 aparte, 120/170, ocho modelos |
+| ADM v1.7 | ADM precedencia y REPASO-UNI | RDG/C09, aporte diferencial sin cuota |
+| ADM v1.8 | ADM-01–08 | M1/M2 por intento, cinco frentes, publicación parcial, no duplicación |
+| ADM v1.9 | REPASO-UNI v1.0 | Fundamentos antes de exigir respuesta, tres diseños, --uni, docente/empírico |
+| UNI v4.3 y profundidad | PROMPT_UNI | Constitución/RUNBOOK/GATES, APROBAR_DISEÑO, SQLite y aplazamiento |
+| STEM v1.2 | PROMPT_MAESTRO + HALLAZGOS + SAC | 40 celdas, no PASS transfer, no costes, métrica macro |
+| Históricos incompatibles | Git por SHA, no cuerpo operativo | No reescribir evidencia ni rebajar controles |
+Antes de activar: comparar cada entrada local completa con nueva candidata (incluidos contratos no enumerados), conservar requisitos nativos no cubiertos, revisar lectores hardcodeados y discrepancias, ejecutar casos positivos/negativos, reconciliar PR #121 y matriz con HEAD actual, demostrar consumo de SAC en selección/continuidad. Aprobación del enfoque no significa PASS ni activación; no reemplazar archivos canónicos mientras falte evidencia. Mantener correcciones SCI/ADM activas. Integrar por CAS y checks; confirmar SHA, rama, perfil y estado. Sin nuevo workflow ni ledger.
