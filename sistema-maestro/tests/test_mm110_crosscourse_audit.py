@@ -338,9 +338,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1380,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1382,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1278,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(102,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(104,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1278,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(206,rows["M1"]["registered"])
@@ -1615,6 +1615,10 @@ class ExactStimulusAudit(unittest.TestCase):
         self.assertTrue(by_id["m8-f57-t-1"]["retired_from_new_attempts"])
         self.assertEqual({"m8-f55-t-4"},active[(8,matrix_key("5,-4,2,-6"))])
         self.assertTrue(by_id["m8-f55-t-2"]["retired_from_new_attempts"])
+        for ident in ("m9-f62-t-4","m9-f64-t-4"):
+            self.assertTrue(by_id[ident[:-1]+"1"]["retired_from_new_attempts"])
+            for k in keys(9,by_id[ident]):
+                self.assertEqual({ident},active[(9,k)])
         collisions=[{"module":mod,"ids":sorted(ids)} for (mod,k),ids in active.items() if len(ids)>1]
         # Even the earlier permissible partial-factor overlap is now separated.
         self.assertFalse(collisions,collisions)
@@ -2058,9 +2062,9 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(318,r["registered_transfer"])
+        self.assertEqual(320,r["registered_transfer"])
         self.assertEqual(279,r["active_transfer"])
-        self.assertEqual(39,r["retired_transfer"])
+        self.assertEqual(41,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(41,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
         self.assertEqual(67,r["families_with_autonomous_candidates"])
@@ -2097,6 +2101,10 @@ class TransferInventoryAudit(unittest.TestCase):
             row=next(f for f in r["families"] if f["objective_id"]=="mm110-"+family)
             self.assertEqual(ops,dict(row["autonomous_operations"]))
             self.assertEqual({"m8-"+family+"-t-"+n for n in ("1","3","4")},set(row["autonomous_ids"]))
+        for family,ops in (("f62",{"log_value":2,"log_identity":1}),("f64",{"log_laws":1,"log_expand":1,"change_base":1})):
+            row=next(f for f in r["families"] if f["objective_id"]=="mm110-"+family)
+            self.assertEqual(ops,dict(row["autonomous_operations"]))
+            self.assertEqual({"m9-"+family+"-t-"+n for n in ("2","3","4")},set(row["autonomous_ids"]))
         f55=next(f for f in r["families"] if f["objective_id"]=="mm110-f55")
         self.assertEqual({"inject_quad":2,"inject_mobius":1},dict(f55["autonomous_operations"]))
         self.assertEqual({"m8-f55-t-1","m8-f55-t-3","m8-f55-t-4"},set(f55["autonomous_ids"]))

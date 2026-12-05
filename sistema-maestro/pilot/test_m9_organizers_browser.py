@@ -67,6 +67,55 @@ class M9Browser(unittest.TestCase):
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
+    def test_f62_f64_log_diversity_mobile(self):
+        from test_mm110_m9_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M9","mm110-local-course-access-r1"))
+                    for family in ("F60","F61","F62","F63","F64"):
+                        f=family.lower();store=server.course.m9_stores[family]
+                        if family not in ("F62","F64"):
+                            for _ in range(5):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                            self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                            continue
+                        for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        page.goto(base+"/m9-"+f)
+                        expect(page.locator("#start")).to_be_enabled()
+                        wrong="3" if family=="F62" else "(-inf,26) union (30,inf)"
+                        for n in ("3","4"):
+                            page.locator("#start").click()
+                            expect(page.locator("#stage")).to_have_text("route · T")
+                            a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",f)
+                            self.assertEqual("m9-"+f+"-t-"+n,a["id"])
+                            self.assertFalse({"expected","stimulus","feedback","correct_reason","exp_log_spec"}&set(a))
+                            p,z,k=values(a)
+                            if n=="4":
+                                for sel in ("#lab","#assessment-graph","#learner-graph"):
+                                    expect(page.locator(sel)).to_be_hidden()
+                                for width in (320,390):
+                                    page.set_viewport_size({"width":width,"height":844})
+                                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                                if family=="F62":p,z="49/4|9/16","2/7|4/3"
+                                else:p="-3:x-29;1:37-x;2:x-31"
+                            page.locator("#step").fill(p);page.locator("#solution").fill(wrong if n=="3" else z)
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            page.get_by_role("button",name="Registrar respuesta").click()
+                            expect(page.locator("#feedback")).to_contain_text("Revisa" if n=="3" else "Correcto.")
+                            page.locator("#next").click()
+                        self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                        expect(page.locator("#status")).to_be_focused()
+                        print("MM110_LOG_DIVERSITY_MOBILE "+family+" exact mobile recovery, no guide",flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_autonomous_exp_log_construction_mobile(self):
         from test_mm110_m9_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:

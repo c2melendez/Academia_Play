@@ -947,7 +947,29 @@
         "-4",
         "-4"
       ],
-      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f62-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "3/4|7/2",
+      "expression": "Una señal sigue el modelo de factor (3/4)^t con t real. Se busca el instante relativo al origen en que el factor es 7/2. No se puede obtener una potencia racional de la base que sea exactamente 7/2. Determina el exponente exacto, sin sustituirlo por una aproximación decimal.",
+      "prompt": "Escribe el exponente exacto que satisface (3/4)^t=7/2 y luego el valor del logaritmo. Usa n|d para representar ln(n)/ln(d).",
+      "choices": [
+        "Como 0<3/4<1 y 7/2>1, el exponente es negativo; tomar logaritmos da el cociente de los logaritmos del argumento y de la base.",
+        "El exponente es positivo porque el argumento es mayor que uno.",
+        "El exponente es el cociente ordinario (7/2)/(3/4)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7/2|3/4",
+        "7/2|3/4"
+      ],
+      "feedback": "t=ln(7/2)/ln(3/4), negativo porque el numerador es positivo y el denominador negativo. Si t=p/q con q entero positivo, elevar a q exigiría (3/4)^p=(7/2)^q; el factor primo 7 del lado derecho no puede aparecer en el izquierdo. No hay exponente racional exacto. Las expresiones logarítmicas equivalentes son válidas."
     },
     {
       "id": "m9-f62-t-2",
@@ -1709,7 +1731,29 @@
         "10-x|x",
         "(0,10)"
       ],
-      "feedback": "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas."
+      "feedback": "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f64-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_expand",
+      "stimulus": "5|(x-31)^2*(37-x)|(x-29)^3|(31,37)",
+      "expression": "Un modelo de lectura usa log₅(((x−31)²(37−x))/(x−29)³), con calibración original 31<x<37. Un informe afirma que la potencia par permite ignorar la restricción x>31 al expandir. Expande en logaritmos de factores lineales, conservando exactamente el dominio declarado.",
+      "prompt": "Escribe términos coeficiente:argumento separados por ; (ej. 2:x+1;-1:x−2); luego dominio común original. No omitas las restricciones.",
+      "choices": [
+        "La potencia y el cociente permiten separar factores positivos en el dominio original; sus restricciones deben mantenerse al expandir.",
+        "Una potencia par autoriza eliminar toda restricción de su factor lineal.",
+        "El logaritmo de un producto se transforma en el producto de los logaritmos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2:x-31;1:37-x;-3:x-29",
+        "(31,37)"
+      ],
+      "feedback": "La expansión es 2log₅(x−31)+log₅(37−x)−3log₅(x−29). Los argumentos exigen x>31, x<37 y x>29, cuya intersección es (31,37). Aunque (x−31)² sea positivo también para x<31, esa región no pertenece al dominio de calibración original."
     },
     {
       "id": "m9-f64-t-2",

@@ -98,7 +98,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(166,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(168,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -251,3 +251,50 @@ class ExpLogOracle(unittest.TestCase):
             with self.subTest(stim=stim,p=p,z=z):
                 self.assertEqual(want,verify("exp_level_rounded",stim,p,z).status)
                 self.assertEqual(want,verify_isolated("exp_log","exp_level_rounded",stim,p,z).status)
+
+    def test_f62_exact_nonrational_exponent(self):
+        from fractions import Fraction as Q
+        # Independent prime-factor obstruction: 7 divides the numerator of
+        # the argument, but neither numerator nor denominator of the base.
+        base,arg=Q(3,4),Q(7,2)
+        self.assertTrue(0<base<1<arg)
+        self.assertNotEqual(base.numerator%7,0)
+        self.assertNotEqual(base.denominator%7,0)
+        self.assertEqual(arg.numerator%7,0)
+        self.assertEqual(arg**2,Q(49,4))
+        self.assertEqual(base**2,Q(9,16))
+        stim="3/4|7/2";p="7/2|3/4"
+        for step,z,want in ((p,p,"VERIFIED"),("49/4|9/16",p,"VERIFIED"),
+            (p,"49/4|9/16","VERIFIED"),(p,"2/7|4/3","VERIFIED"),
+            (p,"3/4|7/2","REJECTED"),(p,"7/2|4/3","REJECTED"),
+            (p,"14/3","REJECTED"),(p,"-4","REJECTED"),
+            ("7/2|4/3",p,"REJECTED"),(p,"7/2|1","REJECTED")):
+            with self.subTest(step=step,z=z):
+                self.assertEqual(want,verify("log_value",stim,step,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","log_value",stim,step,z).status)
+
+    def test_f64_expand_preserving_calibrated_domain(self):
+        from fractions import Fraction as Q
+        from mm110_interval_checks import parse
+        from mm110_function_checks import includes
+        def quotient(x):return (x-31)**2*(37-x)/(x-29)**3
+        dom="(31,37)"
+        for x in map(Q,(28,29,30,31,32,34,36,37,38)):
+            allowed=x>31 and x<37 and x>29
+            self.assertEqual(allowed,includes(parse(dom),x))
+            if allowed:self.assertGreater(quotient(x),0)
+        self.assertGreater(quotient(Q(30)),0)
+        self.assertFalse(includes(parse(dom),Q(30)))
+        stim="5|(x-31)^2*(37-x)|(x-29)^3|"+dom
+        p="2:x-31;1:37-x;-3:x-29"
+        for step,z,want in ((p,dom,"VERIFIED"),
+            ("-3:x-29;1:37-x;2:x-31",dom,"VERIFIED"),
+            ("1:x-31;1:x-31;1:37-x;-3:x-29",dom,"VERIFIED"),
+            (p,"(29,31) union (31,37)","REJECTED"),
+            (p,"[31,37)","REJECTED"),(p,"(31,37]","REJECTED"),
+            ("2:x-31;1:37-x;3:x-29",dom,"REJECTED"),
+            ("1:x-31;1:37-x;-3:x-29",dom,"REJECTED"),
+            ("2:x-31;-3:x-29",dom,"REJECTED")):
+            with self.subTest(step=step,z=z):
+                self.assertEqual(want,verify("log_expand",stim,step,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","log_expand",stim,step,z).status)
