@@ -2893,7 +2893,29 @@
         "9-(x-2)^2|[5,9)|m|m2",
         "vacio"
       ],
-      "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico."
+      "feedback": "La recuperación puede dar varias entradas; filtra todas las soluciones por el dominio físico.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f59-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "recover_quad",
+      "stimulus": "2,4,5|[1,3] union (5,8]|7|s,m",
+      "expression": "Un sensor registra la distancia A(t)=2(t−4)²+5 metros únicamente durante las ventanas de tiempo [1,3] ∪ (5,8] segundos. Registra 7 m. Un operador sostiene que la posición temporal no puede recuperarse de forma única porque la ecuación tiene dos raíces. Determina el rango exacto y todas las entradas admisibles.",
+      "prompt": "Escribe expresión|rango|unidad entrada|unidad salida; luego todas las preimágenes como intervalos de un punto o vacio.",
+      "choices": [
+        "Dos raíces algebraicas no implican dos entradas físicas: hay que comprobar cada una, incluidos los extremos abiertos.",
+        "Se conservan las dos raíces porque ambas producen la misma lectura en la parábola completa.",
+        "La existencia de una sola entrada para esta lectura demuestra que toda la función es inyectiva."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2*(x-4)^2+5|[7,37]|s|m",
+        "[3,3]"
+      ],
+      "feedback": "Resolver A(t)=7 da t=3 y t=5. La ventana [1,3] admite 3, pero (5,8] excluye 5. Los rangos parciales son [7,23] y (7,37], cuya unión es [7,37]. Esta lectura tiene una única entrada; otras, como A(2)=A(6)=13, tienen dos."
     },
     {
       "id": "m8-f59-e-1",

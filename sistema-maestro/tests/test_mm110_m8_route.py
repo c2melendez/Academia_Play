@@ -80,6 +80,35 @@ class M8Routes(unittest.TestCase):
                     self.assertEqual("COMPLETE",s.progress("u")["status"])
                     self.assertEqual("A",s.progress("other")["stage"])
                     print("MM110_P152_DIVERSE_RECOVERY "+f,flush=True)
+    def test_f59_physical_filter_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"f59.sqlite"
+            s=Store(db,"F59")
+            historical="m8-f59-t-2"
+            self.assertIn(historical,s.index)
+            self.assertNotIn(historical,{i["id"] for i in s.bank})
+            self.assertTrue(s.grade(historical,"vacio",0,"9-(x-2)^2|[5,9)|m|m2")["accepted"])
+            for _ in range(4):
+                self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            for ident,wrong in (("m8-f59-t-3","[6,6]"),("m8-f59-t-1","0")):
+                a=s.start("u");self.assertEqual(ident,a["id"])
+                p,z,k=values(a)
+                bad=s.submit("u",a["attempt_id"],wrong,k,p)
+                self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                self.assertEqual("IN_PROGRESS",s.progress("u")["status"])
+            s=Store(db,"F59");a=s.start("u")
+            self.assertEqual("m8-f59-t-4",a["id"])
+            self.assertEqual(a,s.start("u"))
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            p,z,k=values(a)
+            result=s.submit("u",a["attempt_id"],z,k,p)
+            self.assertTrue(result["accepted"]);self.assertTrue(result["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("COMPLETE",s.progress("u")["status"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F59_PHYSICAL_FILTER unique local preimage, recovery verified",flush=True)
+
     def test_all_routes_coverage_and_balanced_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"local.sqlite"

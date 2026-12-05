@@ -94,7 +94,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(142,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(143,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -312,3 +312,33 @@ class CompositionOracle(unittest.TestCase):
             with self.subTest(stim=stim,step=step,z=z):
                 self.assertEqual(want,verify("verify_branch",stim,step,z).status)
                 self.assertEqual(want,verify_isolated("composition","verify_branch",stim,step,z).status)
+
+    def test_f59_unique_reading_not_global_injectivity(self):
+        from fractions import Fraction as Q
+        def f(t):return 2*(t-4)**2+5
+        def physical(t):return 1<=t<=3 or 5<t<=8
+        self.assertEqual([23,7,7,37],[f(t) for t in (1,3,5,8)])
+        roots=[Q(4)-1,Q(4)+1]
+        self.assertTrue(all(f(t)==7 for t in roots))
+        self.assertEqual([Q(3)],[t for t in roots if physical(t)])
+        self.assertEqual(13,f(2));self.assertEqual(13,f(6))
+        self.assertTrue(physical(2) and physical(6))
+        model="2,4,5|[1,3] union (5,8]|7|s,m"
+        p="2*(x-4)^2+5|[7,37]|s|m"
+        z="[3,3]"
+        for stim,step,answer,want in (
+            (model,p,z,"VERIFIED"),
+            (model,"2*x^2-16*x+37|[7,23] union (7,37]|s|m",z,"VERIFIED"),
+            (model,p,"[3,3] union [5,5]","REJECTED"),
+            (model,p,"[5,5]","REJECTED"),
+            (model,p,"vacio","REJECTED"),
+            (model,p,"[3,5]","REJECTED"),
+            (model,p.replace("[7,37]","(7,37]"),z,"REJECTED"),
+            (model,p.replace("[7,37]","[5,37]"),z,"REJECTED"),
+            (model,p.replace("|s|m","|m|s"),z,"REJECTED"),
+            (model.replace("|7|","|13|"),p,"[2,2] union [6,6]","VERIFIED"),
+            (model.replace("|7|","|5|"),p,"vacio","VERIFIED"),
+        ):
+            with self.subTest(stim=stim,step=step,answer=answer):
+                self.assertEqual(want,verify("recover_quad",stim,step,answer).status)
+                self.assertEqual(want,verify_isolated("composition","recover_quad",stim,step,answer).status)
