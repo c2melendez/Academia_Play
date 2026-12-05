@@ -115,7 +115,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),147)
+        self.assertEqual(len(ALL_INDEX),148)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -250,3 +250,27 @@ class FunctionOracle(unittest.TestCase):
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify("extrema",model,p,z).status)
                 self.assertEqual(want,verify_isolated("function","extrema",model,p,z).status)
+
+    def test_f37_shifted_rational_input_transfer(self):
+        from fractions import Fraction as Q
+        a,h=Q(-7,3),Q(5,6)
+        x=a+h
+        def f(t):return 7-5*t+3*t*t
+        self.assertEqual(x,Q(-3,2))
+        self.assertEqual(f(x),Q(85,4))
+        self.assertNotEqual(f(x),f(a)+h)
+        self.assertNotEqual(f(x),f(a)+f(h))
+        model="7,-5,3|-7/3|5/6"
+        for p,z,want in [
+            ("-3/2","85/4","VERIFIED"),
+            ("-9/6","170/8","VERIFIED"),
+            ("-7/3","85/4","REJECTED"),
+            ("3/2","85/4","REJECTED"),
+            ("-3/2",str(f(a)+h),"REJECTED"),
+            ("-3/2",str(f(a)+f(h)),"REJECTED"),
+            ("-3/2","25/4","REJECTED"),
+            ("-3/2","85/2","REJECTED"),
+        ]:
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify("shift_evaluate",model,p,z).status)
+                self.assertEqual(want,verify_isolated("function","shift_evaluate",model,p,z).status)

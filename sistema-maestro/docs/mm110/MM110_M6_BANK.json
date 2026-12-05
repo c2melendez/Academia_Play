@@ -609,7 +609,29 @@
         "[0,5]",
         "vacio"
       ],
-      "feedback": "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo."
+      "feedback": "Se resuelve f(x)=y y se intersecta con el dominio; un tramo constante puede aportar un intervalo.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m6-f37-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "shift_evaluate",
+      "stimulus": "7,-5,3|-7/3|5/6",
+      "expression": "Una señal idealizada se modela mediante f(x)=7−5x+3x². La entrada inicial es a=−7/3 y se aplica un desplazamiento h=5/6. Calcula f(a+h).",
+      "prompt": "Escribe la entrada a+h como fracción exacta; después la salida f(a+h), también exacta.",
+      "choices": [
+        "Primero se combina la entrada completa, después se sustituye en todos los términos de la función, respetando signos y potencias.",
+        "Se calcula f(a) y se suma h a la salida.",
+        "Se calcula f(a) y f(h) por separado y se suman las dos salidas."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3/2",
+        "85/4"
+      ],
+      "feedback": "La entrada es −7/3+5/6=−3/2. Al sustituirla entre paréntesis, f(−3/2)=7+15/2+27/4=85/4. El desplazamiento se aplica a la entrada, no directamente a la salida."
     },
     {
       "id": "m6-f37-t-2",

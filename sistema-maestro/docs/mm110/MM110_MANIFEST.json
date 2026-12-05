@@ -12355,6 +12355,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m6-f37-e-3"
+        },
+        {
+          "variant_id": "m6-f37-t-4-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m6-f37-t-4"
         }
       ],
       "mode_item_ids": {
@@ -12370,7 +12377,8 @@
           "m6-f37-c2-4",
           "m6-f37-t-3",
           "m6-f37-t-1",
-          "m6-f37-t-2"
+          "m6-f37-t-2",
+          "m6-f37-t-4"
         ],
         "practice_tutor": [
           "m6-f37-a-1",
