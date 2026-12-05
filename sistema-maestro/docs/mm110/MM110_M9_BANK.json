@@ -294,7 +294,29 @@
         "729",
         "27"
       ],
-      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia."
+      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f60-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "power",
+      "stimulus": "5/4,-3/2",
+      "expression": "Una calibración positiva usa un factor de escala (5/4)^(−3/2). Un técnico propone cambiar el signo del resultado por el exponente negativo. Determina el factor exacto y comprueba si representa una ampliación o una reducción.",
+      "prompt": "Escribe primero (5/4) elevado al numerador −3. Luego escribe el factor exacto positivo (puedes usar sqrt), sin redondear.",
+      "choices": [
+        "El exponente negativo invierte la base; como 5/4>1, el factor es positivo y menor que uno. La raíz cuadrada conserva el signo positivo.",
+        "El exponente negativo vuelve negativo el factor.",
+        "El denominador del exponente divide entre dos el valor de la potencia."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "64/125",
+        "8*sqrt(5)/25"
+      ],
+      "feedback": "(5/4)^(−3/2)=sqrt((4/5)^3)=sqrt(64/125)=8sqrt(5)/25. El factor es positivo y menor que uno; por tanto representa una reducción. El signo negativo del exponente indica recíproco, no un resultado negativo."
     },
     {
       "id": "m9-f60-e-1",

@@ -338,9 +338,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1384,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1385,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1278,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(106,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(107,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1278,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(206,rows["M1"]["registered"])
@@ -1996,7 +1996,7 @@ class ExactStimulusAudit(unittest.TestCase):
                         if i["stage"] in ("A","B"):expose(mod,k,i["id"])
         self.assertFalse(uncovered,uncovered)
         self.assertEqual({"M8":85,"M9":92},dict(compared))
-        for historical,ident in (("m9-f65-t-1","m9-f65-t-5"),("m9-f67-t-2","m9-f67-t-4")):
+        for historical,ident in (("m9-f60-t-2","m9-f60-t-4"),("m9-f65-t-1","m9-f65-t-5"),("m9-f67-t-2","m9-f67-t-4")):
             self.assertTrue(by_id[historical]["retired_from_new_attempts"])
             k=keys(9,by_id[ident])[0]
             self.assertNotIn((9,k),exposed)
@@ -2067,9 +2067,9 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(322,r["registered_transfer"])
+        self.assertEqual(323,r["registered_transfer"])
         self.assertEqual(279,r["active_transfer"])
-        self.assertEqual(43,r["retired_transfer"])
+        self.assertEqual(44,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(41,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
         self.assertEqual(67,r["families_with_autonomous_candidates"])

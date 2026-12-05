@@ -98,7 +98,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(170,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(171,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -338,3 +338,22 @@ class ExpLogOracle(unittest.TestCase):
         step="150,1/2,5|(8372/1000,9]|h|g"
         self.assertEqual("VERIFIED",verify("recover_rounded",other,step,"fuera").status)
         self.assertEqual("VERIFIED",verify_isolated("exp_log","recover_rounded",other,step,"fuera").status)
+
+    def test_f60_exact_reciprocal_radical_transfer(self):
+        from fractions import Fraction as Q
+        square=Q(4,5)**3
+        self.assertEqual(Q(64,125),square)
+        self.assertEqual(square,Q(8,25)**2*5)
+        self.assertTrue(0<square<1)
+        stim="5/4,-3/2"
+        for p,z,want in (
+            ("64/125","8*sqrt(5)/25","VERIFIED"),
+            ("64/125","sqrt(64/125)","VERIFIED"),
+            ("64/125","-8*sqrt(5)/25","REJECTED"),
+            ("125/64","8*sqrt(5)/25","REJECTED"),
+            ("64/125","64/125","REJECTED"),
+            ("64/125","32/125","REJECTED"),
+            ("64/125","0.716","REJECTED")):
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify("power",stim,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","power",stim,p,z).status)

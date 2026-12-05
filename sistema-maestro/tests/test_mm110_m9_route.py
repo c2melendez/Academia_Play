@@ -233,6 +233,7 @@ class M9Routes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"numeric-diverse.sqlite"
             for family,retired,new,prior,wrong in (
+                ("F60","2","4",("3","1"),("geometrica|102","aritmetica|4")),
                 ("F65","1","5",("3",),("1",)),
                 ("F67","2","4",("3","1"),("2544","0"))):
                 prefix="m9-"+family.lower()+"-t-";s=Store(path,family)

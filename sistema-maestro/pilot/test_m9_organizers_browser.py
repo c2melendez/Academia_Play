@@ -131,14 +131,14 @@ class M9Browser(unittest.TestCase):
                         db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M9","mm110-local-course-access-r1"))
                     for n in range(60,68):
                         family="F"+str(n);f=family.lower();store=server.course.m9_stores[family]
-                        if n not in (65,67):
+                        if n not in (60,65,67):
                             for _ in range(5):self.assertTrue(answer(store,u,store.start(u))["accepted"])
                             self.assertEqual("MASTERED",store.progress(u)["mastery"])
                             continue
                         for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
                         page.goto(base+"/m9-"+f)
                         expect(page.locator("#start")).to_be_enabled()
-                        cases=(("3","1"),("5",None)) if n==65 else (("3","2544"),("1","0"),("4",None))
+                        cases=(("3","geometrica|102"),("1","aritmetica|4"),("4",None)) if n==60 else (("3","1"),("5",None)) if n==65 else (("3","2544"),("1","0"),("4",None))
                         for ident,wrong in cases:
                             page.locator("#start").click()
                             expect(page.locator("#stage")).to_have_text("route · T")
