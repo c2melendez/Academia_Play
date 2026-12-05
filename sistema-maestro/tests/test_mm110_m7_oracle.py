@@ -300,6 +300,15 @@ class PolyGraphOracle(unittest.TestCase):
             self.assertEqual(num(x)/den(x),1)
         self.assertEqual(den(Q(8)),0)
         self.assertEqual(num(Q(8)),0)
+        # Cancel the common factor before evaluating the finite hole height.
+        # The original remainder has a root at 8 solely due to cancellation.
+        x=Q(8)
+        reduced_num=(x+2)*(x-2)*(x-3)
+        reduced_den=(x+3)*(x-1)*(x-4)
+        self.assertEqual((Q(300),Q(308)),(reduced_num,reduced_den))
+        self.assertEqual(Q(75,77),reduced_num/reduced_den)
+        self.assertEqual(Q(-8),reduced_num-reduced_den)
+        self.assertNotEqual(Q(1),reduced_num/reduced_den)
         model="x-8;x+2;x-2;x-3|x-8;x+3;x-1;x-4"
         p="1|-x^3+15*x^2-56*x"
         z="[0,0] union [7,7]"

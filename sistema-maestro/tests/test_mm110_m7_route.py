@@ -331,7 +331,14 @@ class M7Routes(unittest.TestCase):
             self.assertEqual("crossing",a["operation"])
             self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
             self.assertEqual({"-3","1","4","8"},set(a["graph_spec"]["excluded"]))
-            self.assertEqual([["8","1"]],a["graph_spec"]["open_points"])
+            # The excluded root of the ORIGINAL remainder need not be a
+            # root of the reduced remainder. Evaluate the reduced quotient.
+            from fractions import Fraction as Q
+            x=Q(8)
+            height=(x+2)*(x-2)*(x-3)/((x+3)*(x-1)*(x-4))
+            self.assertEqual(Q(75,77),height)
+            self.assertNotEqual(Q(1),height)
+            self.assertEqual([["8",str(height)]],a["graph_spec"]["open_points"])
             self.assertTrue(answer(s,"u",a)["eligible_evidence"])
             self.assertEqual("MASTERED",s.progress("u")["mastery"])
             self.assertEqual("A",s.progress("other")["stage"])

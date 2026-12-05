@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "ea39722b77ef337280f57458d2decd88039ef30c",
-  "last_observed_at": "2026-12-05T08:58:45Z",
+  "repo_head_sha": "6d1634c0df80a60064f3efe8b27cbe09b22dd9ac",
+  "last_observed_at": "2026-12-05T09:23:01Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -181,7 +181,8 @@
     "P17.9 candidate F51: approved M7 objective optimize quadratic continuous/discrete average cost on physical domain. Retire redundant cost m7-f51-t-2, preserve grade and first cost transfer, add m7-f51-t-4 area on [3,9) union [13,17]; excluded limit at 9 equals attained maximum at 13 (117). Compare both components and reject forbidden vertex, excluded boundary, nonattainment, model/domain/unit mutants. Native exact oracle and isolated worker, route recovery after two errors and mobile with actual prerequisites; exposure screen and census updated. No bank growth in active count, no new objective, existing source anchors reused (not freshly inspected), exact CI pending.",
     "P17.10 candidate F48: existing approved M7 objective classifies original exclusions, holes, poles, intercepts. Replace m7-f48-t-1 with m7-f48-t-4 featuring two removable exclusions at 0 and 4, pole -3, two admitted zeros -6 and 9, no vertical intercept. Keep zero-height hole with double pole and full real domain transfers. Same operation tag but greater structural reasoning; no scope or bank growth, old grade retained, 6 independent negative oracle fixtures, exact exposure screen, two-error recovery and mobile with actual prerequisites. Existing source anchors reused, not freshly read; exact CI pending.",
     "P17.11 candidate F49: approved M7 objective quotient/remainder, straight asymptotes and lateral signs. Replace m7-f49-t-2 with m7-f49-t-4 combining a horizontal asymptote y=2, odd pole -5 (+,-), even pole 2 (+,+), and removable exclusion 7. Preserve oblique and no-straight-asymptote T cases; zero-remainder item remains historical, exact-cancellation practice remains F50. Same operation tag but new structural task; original division identity and local coefficients, six negative direct/isolated checks, exposure screen, two-error recovery and mobile with actual prerequisites. Active bank unchanged, existing source anchors reused (not freshly read); exact CI pending.",
-    "P17.12 candidate F50: approved M7 objective integrates signs, exclusions and line coincidences. Retire redundant construction m7-f50-t-5 (historical grade preserved), retain contextual construction t-6 and recovery t-4, add t-7 crossing with original remainder -x(x-7)(x-8), two allowed coincidences 0 and 7, excluded root 8. Original graph stimulus remains available, no guided construction or answer keys on crossing. Two operations, original-domain identity and six direct/isolated negatives, exposure and successor screen, two-error recovery and mobile with actual prerequisites. Active counts unchanged, prior source anchors reused without fresh reading; exact CI pending."
+    "P17.12 candidate F50: approved M7 objective integrates signs, exclusions and line coincidences. Retire redundant construction m7-f50-t-5 (historical grade preserved), retain contextual construction t-6 and recovery t-4, add t-7 crossing with original remainder -x(x-7)(x-8), two allowed coincidences 0 and 7, excluded root 8. Original graph stimulus remains available, no guided construction or answer keys on crossing. Two operations, original-domain identity and six direct/isolated negatives, exposure and successor screen, two-error recovery and mobile with actual prerequisites. Active counts unchanged, prior source anchors reused without fresh reading; exact CI pending.",
+    "P17.12.1 correct F50 graph fixture and independently check cancelled factor: at x=8 reduced numerator 300, denominator 308, hole height 75/77 != 1, reduced remainder -8. Original remainder root at excluded 8 is not a coincidence. Preserve native oracle, bank, graph runtime, historical IDs and all route assertions. New exact CI pending; no gate promotion."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -465,9 +466,10 @@
     "Exact P17.8 55a9b7a: contracts 969/969 job 145598851062, Chromium 249/249 job 145598850933, PostgreSQL 5/5 job 145598850894, observations 145601296747 SUCCESS; F45 route and mobile markers observed. No academic promotion.",
     "Exact P17.9 b601108: contracts 971/971 job 145602750456, Chromium 250/250 job 145602750490, PostgreSQL 5/5 job 145602750438, observations 145604558891 SUCCESS; F51 route and mobile markers observed. No academic promotion.",
     "Exact P17.10 84247b4: contracts 973/973 job 145609748737, Chromium 251/251 job 145609749122, PostgreSQL 5/5 job 145609748568, observations 145612534237 SUCCESS; F48 route and mobile markers observed. No academic promotion.",
-    "Exact P17.11 ea39722: contracts 975/975 job 145614414103, Chromium 252/252 job 145614414469, PostgreSQL 5/5 job 145614414204, observations 145617156085 SUCCESS; F49 route and mobile markers observed. No academic promotion."
+    "Exact P17.11 ea39722: contracts 975/975 job 145614414103, Chromium 252/252 job 145614414469, PostgreSQL 5/5 job 145614414204, observations 145617156085 SUCCESS; F49 route and mobile markers observed. No academic promotion.",
+    "Exact P17.12 6d1634c: contracts 976/977 FAIL run 47502971726 job 145620906607 (F50 recovery fixture expected hole y=1 instead of exact 75/77); observations 145622971365 SUCCESS; Chromium 253/253 job 145620906185 SUCCESS including F50 mobile marker; PostgreSQL 5/5 job 145620906291 SUCCESS. QA verified SHA unchanged."
   ],
-  "next_action": "Reconcile exact P17.12 suites, repair residual failures, then continue approved material transfer diversity gaps in M8/M9; no default bank growth or deployment.",
+  "next_action": "Reconcile exact P17.12.1 suites, repair residual failures, then continue approved M8/M9 material transfer diversity gaps; no default bank growth or deployment.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
