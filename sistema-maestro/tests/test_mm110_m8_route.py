@@ -245,6 +245,32 @@ class M8Routes(unittest.TestCase):
             self.assertEqual("A",s.progress("other")["stage"])
             print("MM110_F54_RECIPROCAL_TRANSFER history and recovery verified",flush=True)
 
+    def test_f55_mobius_transfer_recovery_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"f55-diverse.sqlite";s=Store(path,"F55")
+            old,new="m8-f55-t-2","m8-f55-t-4"
+            self.assertIn(old,s.index)
+            self.assertNotIn(old,{i["id"] for i in s.bank})
+            self.assertEqual({"m8-f55-t-1","m8-f55-t-3",new},{i["id"] for i in s.bank if i["stage"]=="T"})
+            p,z=s.index[old]["expected"]
+            self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            for ident,wrong in (("m8-f55-t-3","no"),("m8-f55-t-1","si")):
+                a=s.start("u");self.assertEqual(ident,a["id"])
+                p,z,k=values(a)
+                self.assertFalse(s.submit("u",a["attempt_id"],wrong,k,p)["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+                s=Store(path,"F55")
+            a=s.start("u");self.assertEqual(new,a["id"])
+            self.assertEqual("inject_mobius",a["operation"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason","source_segments"}&set(a))
+            p,z,k=values(a)
+            self.assertFalse(s.grade(new,z,(s.index[new]["correct_reason"]+1)%3,p)["accepted"])
+            self.assertTrue(answer(s,"u",a)["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F55_MOBIUS_TRANSFER history and recovery verified",flush=True)
+
 def complete(stores,u):
     for s in stores.values():
         for _ in range(5):

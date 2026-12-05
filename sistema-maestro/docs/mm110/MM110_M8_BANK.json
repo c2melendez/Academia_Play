@@ -1282,7 +1282,29 @@
         "0",
         "no"
       ],
-      "feedback": "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada."
+      "feedback": "Pendiente no nula implica inyectividad; una constante solo es inyectiva si hay como máximo una entrada.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m8-f55-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "inject_mobius",
+      "stimulus": "5,-4,2,-6|[-2,1] union (3,7]",
+      "expression": "Un instrumento registra f(t)=(5t−4)/(2t−6) únicamente en las ventanas [−2,1] y (3,7]. Un técnico afirma que, como la función decrece en dos ramas separadas por un polo, alguna lectura necesariamente procede de dos entradas. Decide si es posible recuperar una entrada única para cada lectura admitida.",
+      "prompt": "Calcula ad−bc para la regla (at+b)/(ct+d); luego escribe si/no (inyectiva sobre el dominio declarado) y selecciona la justificación que demuestra tu decisión.",
+      "choices": [
+        "Si f(u)=f(v), multiplicar por los denominadores no nulos da (ad−bc)(u−v)=0. Un determinante no nulo obliga a u=v incluso entre ramas.",
+        "Ser decreciente en cada rama por separado basta para demostrar inyectividad entre ramas, sin revisar sus imágenes.",
+        "Un polo entre dos ventanas implica necesariamente una colisión."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-22",
+        "si"
+      ],
+      "feedback": "El determinante es 5·(−6)−(−4)·2=−22. La igualdad de dos lecturas implica −22(u−v)=0, de modo que u=v en todo el dominio declarado. Además, f(t)=5/2+11/(2t−6): las lecturas de la rama izquierda son menores que 5/2 y las de la derecha mayores. La separación por el polo no genera colisiones."
     },
     {
       "id": "m8-f55-e-1",

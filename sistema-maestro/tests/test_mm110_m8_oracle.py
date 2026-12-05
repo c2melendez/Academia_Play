@@ -94,7 +94,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(138,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(139,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -219,3 +219,26 @@ class CompositionOracle(unittest.TestCase):
             with self.subTest(step=step,answer=answer):
                 self.assertEqual(want,verify("reciprocal_domain",model,step,answer).status)
                 self.assertEqual(want,verify_isolated("composition","reciprocal_domain",model,step,answer).status)
+
+    def test_f55_mobius_injectivity_across_pole(self):
+        from fractions import Fraction as Q
+        a,b,c,d=map(Q,(5,-4,2,-6))
+        det=a*d-b*c
+        self.assertEqual(Q(-22),det)
+        def f(x):return (a*x+b)/(c*x+d)
+        left=list(map(Q,(-2,-1,0,1)))
+        right=[Q(7,2),Q(4),Q(5),Q(7)]
+        for u in left+right:
+            for v in left+right:
+                self.assertEqual(f(u)-f(v),det*(u-v)/((c*u+d)*(c*v+d)))
+                self.assertEqual(u==v,f(u)==f(v))
+        self.assertTrue(all(f(x)<Q(5,2) for x in left))
+        self.assertTrue(all(f(x)>Q(5,2) for x in right))
+        with self.assertRaises(ZeroDivisionError):f(Q(3))
+        model="5,-4,2,-6|[-2,1] union (3,7]"
+        for step,answer,want in (("-22","si","VERIFIED"),("-44/2","si","VERIFIED"),
+            ("-22","no","REJECTED"),("22","si","REJECTED"),("0","si","REJECTED"),
+            ("-30","si","REJECTED"),("-38","si","REJECTED"),("8","si","REJECTED")):
+            with self.subTest(step=step,answer=answer):
+                self.assertEqual(want,verify("inject_mobius",model,step,answer).status)
+                self.assertEqual(want,verify_isolated("composition","inject_mobius",model,step,answer).status)
