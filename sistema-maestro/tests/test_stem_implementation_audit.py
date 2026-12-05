@@ -1149,3 +1149,37 @@ class ExactNormativeReconciliationTests(unittest.TestCase):
             self.assertEqual(m.contract_review(get,"AP",A,B,tree,canonical,policy,{})["status"],"REVIEW_REQUIRED")
             bad=deepcopy(policy);bad["links"][MASTER]["same_content_as_main"]=False
             self.assertEqual(m.contract_review(get,"AP",A,A,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+
+    def test_owner_adm_priority_consumes_matrix_without_dispatch_or_blocking_other_lines(self):
+        from implementation_audit import prioritize_transversal
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        by={(r["repository"],r["stem"]):r for r in rows}
+        play=by[REPOS["PLAY"],"STEM-08"]
+        play["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE"}}}
+        sim=by[REPOS["SIM"],"STEM-06"]
+        sim["evidence"]={"candidate_recovery":{"status":"RECOVER_EXISTING"}}
+        active=by[REPOS["PLUS"],"STEM-05"];active["state"]="EN_VALIDACION"
+        missing=by[REPOS["PLAY"],"STEM-04"];missing["head"]=None
+        closed=by[REPOS["PLAY"],"STEM-02"];closed.update(state="IMPLEMENTADO",closure_authorized=True)
+        original=[dict(r) for r in rows]
+        result=prioritize_transversal(rows)
+        self.assertEqual(rows,original)
+        self.assertEqual(result,prioritize_transversal(list(reversed(rows))))
+        self.assertEqual(result["next_primary"]["action"],"INVESTIGATE_SIGNAL")
+        self.assertEqual(result["primary"][1]["action"],"RECOVER_CANDIDATE")
+        self.assertTrue(all(x["line"]=="ADM" for x in result["primary"]))
+        self.assertTrue(any(x["line"]=="SCI" for x in result["independent"]))
+        self.assertTrue(any(x["line"]=="UNI_STEM" for x in result["independent"]))
+        self.assertFalse(result["independent_work_blocked"])
+        self.assertFalse(result["dispatch_authorized"])
+        all_rows=sum((result[k] for k in ("primary","independent","preserve_active","recover_unobserved")),[])
+        self.assertEqual(len({(x["repository"],x["stem"]) for x in all_rows}),39)
+        self.assertTrue(all(not x["dispatch_authorized"] for x in all_rows))
+        self.assertEqual(result["preserve_active"][0]["action"],"PRESERVE_ACTIVE")
+        self.assertEqual(result["recover_unobserved"][0]["action"],"RECOVER_HEAD")
+        with self.assertRaises(ValueError):prioritize_transversal(rows[:-1])
+        for row in rows:
+            if row["repository"] in (REPOS["PLAY"],REPOS["SIM"]):
+                row.update(state="IMPLEMENTADO",closure_authorized=True)
+        self.assertIsNone(prioritize_transversal(rows)["next_primary"])
+        self.assertTrue(prioritize_transversal(rows)["independent"])
