@@ -239,6 +239,28 @@ class M9Routes(unittest.TestCase):
                 self.assertEqual("A",s.progress("other")["stage"])
                 print("MM110_LOG_DIVERSITY_TRANSFER "+family+" history and recovery verified",flush=True)
 
+    def test_f64_change_base_flexible_exact_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"change-base.sqlite"
+            s=Store(db,"F64")
+            for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            for ident,wrong in (("3","(-inf,26) union (30,inf)"),("4","(31,37]")):
+                a=s.start("u");self.assertEqual("m9-f64-t-"+ident,a["id"])
+                p,z,k=values(a)
+                r=s.submit("u",a["attempt_id"],wrong,k,p)
+                self.assertFalse(r["accepted"]);self.assertFalse(r["eligible_evidence"])
+                self.assertEqual("T",s.progress("u")["stage"])
+            s=Store(db,"F64");a=s.start("u")
+            self.assertEqual("m9-f64-t-2",a["id"])
+            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+            p,z,k=values(a)
+            self.assertFalse(s.grade(a["id"],z,s.index[a["id"]]["correct_reason"],"2/6|18/2|2")["accepted"])
+            r=s.submit("u",a["attempt_id"],"-2/4",k,"2/6|18/2|6/2")
+            self.assertTrue(r["accepted"]);self.assertTrue(r["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual("A",s.progress("other")["stage"])
+            print("MM110_F64_EQUIVALENT_BASE_TRANSFER",flush=True)
+
     def test_f65_f67_numeric_transfer_recovery_and_history(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"numeric-diverse.sqlite"

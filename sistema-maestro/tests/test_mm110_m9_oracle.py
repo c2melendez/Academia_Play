@@ -385,3 +385,40 @@ class ExpLogOracle(unittest.TestCase):
             with self.subTest(proof=proof,z=z):
                 self.assertEqual(want,verify("log_eq",model,proof,z).status)
                 self.assertEqual(want,verify_isolated("exp_log","log_eq",model,proof,z).status)
+
+    def test_f64_change_base_equivalent_rational_parameters(self):
+        from fractions import Fraction as Q
+        self.assertEqual((Q(1,3),Q(9),Q(3)),tuple(map(Q,("2/6","18/2","6/2"))))
+        self.assertEqual(Q(1,3)**2,Q(1,9))
+        model="9|1/3|3"
+        for p,z,want in (
+            ("1/3|9|3","-1/2","VERIFIED"),
+            ("2/6|18/2|6/2","-2/4","VERIFIED"),
+            (" 1/3 | 9 | 3 ","-1/2","VERIFIED"),
+            ("2/6|18/2|6/2","1/2","REJECTED"),
+            ("9|1/3|3","-1/2","REJECTED"),
+            ("2/6|18/2|2","-1/2","REJECTED"),
+            ("2/6|18/2|1","-1/2","REJECTED"),
+            ("-2/6|18/2|6/2","-1/2","REJECTED"),
+            ("1/0|9|3","-1/2","REJECTED"),
+            ("1/3|9","-1/2","REJECTED"),
+            ("1/3|9|3|3","-1/2","REJECTED"),
+        ):
+            with self.subTest(p=p,z=z):
+                self.assertEqual(want,verify("change_base",model,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","change_base",model,p,z).status)
+
+    def test_f62_identity_domain_and_unknown_kind(self):
+        for model,p,z,want in (
+            ("ln_exp|[-3,-1] union (2,4]","R","si","VERIFIED"),
+            ("exp_ln|(1,3] union [5,7]","(0,inf)","si","VERIFIED"),
+            ("exp_ln|[-3,-1] union (2,4]","(0,inf)","no","VERIFIED"),
+            ("exp_ln|[0,5]","(0,inf)","no","VERIFIED"),
+            ("exp_ln|[0,5]","[0,inf)","si","REJECTED"),
+            ("exp_ln|[-3,-1] union (2,4]","(0,inf)","si","REJECTED"),
+            ("ln_exp|[-3,-1] union (2,4]","(0,inf)","si","REJECTED"),
+            ("unknown|(1,9]","(0,inf)","si","REJECTED"),
+        ):
+            with self.subTest(model=model,p=p,z=z):
+                self.assertEqual(want,verify("log_identity",model,p,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","log_identity",model,p,z).status)

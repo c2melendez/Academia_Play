@@ -232,6 +232,7 @@ def verify(op,stim,step,sol):
             return verdict(logval(a,y,p) and logval(a,y,z))
         if op=="log_identity":
             kind,ds=stim.split("|");d=parse(ds)
+            if kind not in ("ln_exp","exp_ln"):raise Invalid("identity kind")
             target=R if kind=="ln_exp" else (Interval(Q(0),None),)
             return verdict(parse(p)==target and z==("si" if d==intersection(d,target) else "no"))
         if op=="log_graph":
@@ -257,7 +258,10 @@ def verify(op,stim,step,sol):
         if op=="change_base":
             a,b,c=map(q,stim.split("|"));base(str(a));base(str(c))
             if b<=0:raise Invalid("positive argument")
-            return verdict(p==str(b)+"|"+str(a)+"|"+str(c) and logval(a,b,z))
+            # Compare exact rational values, not the spelling of fractions.
+            # Preserve argument, original base and requested target base in order.
+            claim=tuple(map(q,p.split("|")))
+            return verdict(claim==(b,a,c) and logval(a,b,z))
         if op=="log_square":
             expr=stim;f=poly(expr);nz=canonical([singleton(x) for x in roots(f)])
             from mm110_interval_checks import complement
