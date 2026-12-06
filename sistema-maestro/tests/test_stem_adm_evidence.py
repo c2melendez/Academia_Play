@@ -1092,3 +1092,35 @@ class MultiScopeFailureIsolationTests(unittest.TestCase):
             q["exclusive_cell_publication"]["records"][0]["id"]=ids[0]
             with self.assertRaises(ValueError):
                 multi_scope_exclusive_observation(q,{},dict.fromkeys(ids,{}),SHA,{},[{},{}])
+
+
+class MultiScopeGrowthIsolationTests(unittest.TestCase):
+    def test_appended_cell_records_do_not_erase_historical_verified_subsets(self):
+        from unittest.mock import patch
+        from adm_evidence import multi_scope_exclusive_observation
+        ids=[f"op{i}" for i in range(24)]
+        historical=[f"cell{i}" for i in range(9)]
+        extra=["new1","new2","new3"]
+        cells=historical+extra
+        rows=[{"id":i,"content_hash":f"{n+1:064x}"} for n,i in enumerate(ids+cells)]
+        q={"entries":[{"id":"legacy","content_hash":"a"*64}],
+           "published_native_admissions":{"records":[{"id":"historic","content_hash":"b"*64}]},
+           "exclusive_publication":{"scope":"MULTI_SCOPE","inventory":36,"semantic_pass":36,
+               "by_scope":{SCOPE:24,"NATURALES-01":12},"records":rows},
+           "exclusive_cell_publication":{"records":[{"id":i} for i in cells],
+               "inventory":36,"operations_certified":24,"cell_semantic_pass":12,"cell_pending":0}}
+        old={"observed_native_admissions":24,"strata":[],"checkout":SHA}
+        decisions={"records":[{"id":i} for i in historical]}
+        cell={"observed_native_admissions":9,"strata":[]}
+        with patch("adm_evidence.exclusive_publication_observation",return_value=old), \
+             patch("adm_evidence.cell_native_observation",return_value=cell) as verify:
+            result=multi_scope_exclusive_observation(q,{},dict.fromkeys(ids,{}),SHA,{},[decisions,{}])
+            self.assertEqual(result["observed_native_admissions"],33)
+            self.assertFalse(result["scope_complete"])
+            self.assertEqual(result["additional_observation_status"],{"status":"UNKNOWN","unverified_records":3})
+            observed=verify.call_args.args[0]["exclusive_cell_publication"]
+            self.assertEqual(set(r["id"] for r in observed["records"]),set(historical))
+            self.assertEqual(observed["inventory"],33)
+            q["exclusive_publication"]["by_scope"]["NATURALES-01"]=13
+            with self.assertRaises(ValueError):
+                multi_scope_exclusive_observation(q,{},dict.fromkeys(ids,{}),SHA,{},[decisions,{}])
