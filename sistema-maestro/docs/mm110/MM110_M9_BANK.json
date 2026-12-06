@@ -1,0 +1,3657 @@
+{
+  "revision": "b58fe6d2467013ea2aece28d4647daac7e29700f01dd4cacd9f018354ff28157",
+  "items": [
+    {
+      "id": "m9-f60-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "power",
+      "stimulus": "4,3/2",
+      "expression": "Calcula 4^(3/2).",
+      "prompt": "Escribe a elevado al numerador del exponente reducido; luego el valor exacto de la potencia (puedes usar sqrt o cbrt).",
+      "choices": [
+        "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+        "El exponente negativo cambia el signo del resultado.",
+        "El denominador del exponente divide el resultado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "64",
+        "8"
+      ],
+      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia."
+    },
+    {
+      "id": "m9-f60-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "power",
+      "stimulus": "2,-3",
+      "expression": "Calcula 2^(−3).",
+      "prompt": "Escribe a elevado al numerador del exponente reducido; luego el valor exacto de la potencia (puedes usar sqrt o cbrt).",
+      "choices": [
+        "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+        "El exponente negativo cambia el signo del resultado.",
+        "El denominador del exponente divide el resultado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/8",
+        "1/8"
+      ],
+      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia."
+    },
+    {
+      "id": "m9-f60-c1-1",
+      "stage": "C1",
+      "family": "racional",
+      "subskill": "racional",
+      "operation": "power",
+      "stimulus": "9,-1/2",
+      "expression": "Calcula 9^(−1/2).",
+      "prompt": "Escribe a elevado al numerador del exponente reducido; luego el valor exacto de la potencia (puedes usar sqrt o cbrt).",
+      "choices": [
+        "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+        "El exponente negativo cambia el signo del resultado.",
+        "El denominador del exponente divide el resultado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/9",
+        "1/3"
+      ],
+      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia."
+    },
+    {
+      "id": "m9-f60-c1-2",
+      "stage": "C1",
+      "family": "racional",
+      "subskill": "racional",
+      "operation": "power",
+      "stimulus": "8,2/3",
+      "expression": "Calcula 8^(2/3).",
+      "prompt": "Escribe a elevado al numerador del exponente reducido; luego el valor exacto de la potencia (puedes usar sqrt o cbrt).",
+      "choices": [
+        "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+        "El exponente negativo cambia el signo del resultado.",
+        "El denominador del exponente divide el resultado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "64",
+        "4"
+      ],
+      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia."
+    },
+    {
+      "id": "m9-f60-c2-1",
+      "stage": "C2",
+      "family": "radical",
+      "subskill": "radical",
+      "operation": "power",
+      "stimulus": "2,1/2",
+      "expression": "Calcula 2^(1/2).",
+      "prompt": "Escribe a elevado al numerador del exponente reducido; luego el valor exacto de la potencia (puedes usar sqrt o cbrt).",
+      "choices": [
+        "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+        "El exponente negativo cambia el signo del resultado.",
+        "El denominador del exponente divide el resultado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2",
+        "sqrt(2)"
+      ],
+      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia."
+    },
+    {
+      "id": "m9-f60-c2-2",
+      "stage": "C2",
+      "family": "radical",
+      "subskill": "radical",
+      "operation": "power",
+      "stimulus": "3,2/3",
+      "expression": "Calcula 3^(2/3).",
+      "prompt": "Escribe a elevado al numerador del exponente reducido; luego el valor exacto de la potencia (puedes usar sqrt o cbrt).",
+      "choices": [
+        "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+        "El exponente negativo cambia el signo del resultado.",
+        "El denominador del exponente divide el resultado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9",
+        "cbrt(9)"
+      ],
+      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia."
+    },
+    {
+      "id": "m9-f60-c2-3",
+      "stage": "C2",
+      "family": "base",
+      "subskill": "base",
+      "operation": "base_valid",
+      "stimulus": "-2",
+      "expression": "¿−2 es base exponencial real no constante sobre R?",
+      "prompt": "Escribe la base; luego si/no según defina una función exponencial real no constante sobre R.",
+      "choices": [
+        "La base debe ser positiva y distinta de uno para obtener una exponencial real no constante.",
+        "La base cero admite todos los exponentes reales.",
+        "La base uno produce una función estrictamente creciente."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2",
+        "no"
+      ],
+      "feedback": "La base debe ser positiva y distinta de uno para obtener una exponencial real no constante."
+    },
+    {
+      "id": "m9-f60-c2-4",
+      "stage": "C2",
+      "family": "base",
+      "subskill": "base",
+      "operation": "base_valid",
+      "stimulus": "1",
+      "expression": "¿1 es base exponencial real no constante sobre R?",
+      "prompt": "Escribe la base; luego si/no según defina una función exponencial real no constante sobre R.",
+      "choices": [
+        "La base debe ser positiva y distinta de uno para obtener una exponencial real no constante.",
+        "La base cero admite todos los exponentes reales.",
+        "La base uno produce una función estrictamente creciente."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1",
+        "no"
+      ],
+      "feedback": "La base debe ser positiva y distinta de uno para obtener una exponencial real no constante."
+    },
+    {
+      "id": "m9-f60-c2-5",
+      "stage": "C2",
+      "family": "patron",
+      "subskill": "patron",
+      "operation": "sequence",
+      "stimulus": "3,6,12,24",
+      "expression": "Sucesión 3,6,12,24.",
+      "prompt": "Escribe primera razón|primera diferencia; luego geometrica, aritmetica, ambas o ninguna|siguiente término (fuera si no hay patrón de esos tipos).",
+      "choices": [
+        "Compara todas las razones y diferencias consecutivas, no solo las primeras.",
+        "Toda sucesión creciente es geométrica.",
+        "La primera diferencia basta para decidir el patrón."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2|3",
+        "geometrica|48"
+      ],
+      "feedback": "Compara todas las razones y diferencias consecutivas, no solo las primeras.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f60-c2-7",
+      "stage": "C2",
+      "family": "patron",
+      "subskill": "patron",
+      "operation": "sequence",
+      "stimulus": "5,15,45,135",
+      "expression": "Sucesión 5,15,45,135.",
+      "prompt": "Escribe primera razón|primera diferencia; luego geometrica, aritmetica, ambas o ninguna|siguiente término (fuera si no hay patrón de esos tipos).",
+      "choices": [
+        "Compara todas las razones y diferencias consecutivas, no solo las primeras.",
+        "Toda sucesión creciente es geométrica.",
+        "La primera diferencia basta para decidir el patrón."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3|10",
+        "geometrica|405"
+      ],
+      "feedback": "Compara todas las razones y diferencias consecutivas, no solo las primeras."
+    },
+    {
+      "id": "m9-f60-c2-6",
+      "stage": "C2",
+      "family": "patron",
+      "subskill": "patron",
+      "operation": "sequence",
+      "stimulus": "5,8,11,14",
+      "expression": "Sucesión 5,8,11,14.",
+      "prompt": "Escribe primera razón|primera diferencia; luego geometrica, aritmetica, ambas o ninguna|siguiente término (fuera si no hay patrón de esos tipos).",
+      "choices": [
+        "Compara todas las razones y diferencias consecutivas, no solo las primeras.",
+        "Toda sucesión creciente es geométrica.",
+        "La primera diferencia basta para decidir el patrón."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8/5|3",
+        "aritmetica|17"
+      ],
+      "feedback": "Compara todas las razones y diferencias consecutivas, no solo las primeras."
+    },
+    {
+      "id": "m9-f60-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "sequence",
+      "stimulus": "20,30,45,68",
+      "expression": "Cuatro mediciones a intervalos iguales son 20, 30, 45 y 68 unidades. Un informe afirma que el factor es siempre 1,5 y proyecta el siguiente dato. Verifica el patrón completo antes de aceptar una proyección aritmética o geométrica.",
+      "prompt": "Escribe primera razón|primera diferencia; luego geometrica, aritmetica, ambas o ninguna|siguiente término (fuera si no hay patrón de esos tipos).",
+      "choices": [
+        "Compara todas las razones y diferencias consecutivas, no solo las primeras.",
+        "Toda sucesión creciente es geométrica.",
+        "La primera diferencia basta para decidir el patrón."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3/2|10",
+        "ninguna|fuera"
+      ],
+      "feedback": "Las tres razones son 3/2, 3/2 y 68/45; las diferencias son 10, 15 y 23. No hay patrón aritmético ni geométrico exacto."
+    },
+    {
+      "id": "m9-f60-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "sequence",
+      "stimulus": "64,32,16,8",
+      "expression": "Cantidad observada a intervalos iguales: 64,32,16,8.",
+      "prompt": "Escribe primera razón|primera diferencia; luego geometrica, aritmetica, ambas o ninguna|siguiente término (fuera si no hay patrón de esos tipos).",
+      "choices": [
+        "Compara todas las razones y diferencias consecutivas, no solo las primeras.",
+        "Toda sucesión creciente es geométrica.",
+        "La primera diferencia basta para decidir el patrón."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/2|-32",
+        "geometrica|4"
+      ],
+      "feedback": "Compara todas las razones y diferencias consecutivas, no solo las primeras."
+    },
+    {
+      "id": "m9-f60-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "power",
+      "stimulus": "1/9,-3/2",
+      "expression": "Factor (1/9)^(−3/2).",
+      "prompt": "Escribe a elevado al numerador del exponente reducido; luego el valor exacto de la potencia (puedes usar sqrt o cbrt).",
+      "choices": [
+        "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+        "El exponente negativo cambia el signo del resultado.",
+        "El denominador del exponente divide el resultado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "729",
+        "27"
+      ],
+      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f60-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "power",
+      "stimulus": "5/4,-3/2",
+      "expression": "Una calibración positiva usa un factor de escala (5/4)^(−3/2). Un técnico propone cambiar el signo del resultado por el exponente negativo. Determina el factor exacto y comprueba si representa una ampliación o una reducción.",
+      "prompt": "Escribe primero (5/4) elevado al numerador −3. Luego escribe el factor exacto positivo (puedes usar sqrt), sin redondear.",
+      "choices": [
+        "El exponente negativo invierte la base; como 5/4>1, el factor es positivo y menor que uno. La raíz cuadrada conserva el signo positivo.",
+        "El exponente negativo vuelve negativo el factor.",
+        "El denominador del exponente divide entre dos el valor de la potencia."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "64/125",
+        "8*sqrt(5)/25"
+      ],
+      "feedback": "(5/4)^(−3/2)=sqrt((4/5)^3)=sqrt(64/125)=8sqrt(5)/25. El factor es positivo y menor que uno; por tanto representa una reducción. El signo negativo del exponente indica recíproco, no un resultado negativo."
+    },
+    {
+      "id": "m9-f60-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "power",
+      "stimulus": "16,3/2",
+      "expression": "Calcula 16^(3/2).",
+      "prompt": "Escribe a elevado al numerador del exponente reducido; luego el valor exacto de la potencia (puedes usar sqrt o cbrt).",
+      "choices": [
+        "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia.",
+        "El exponente negativo cambia el signo del resultado.",
+        "El denominador del exponente divide el resultado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4096",
+        "64"
+      ],
+      "feedback": "La base positiva permite aplicar la raíz del denominador al valor de la potencia del numerador; un exponente negativo invierte la potencia."
+    },
+    {
+      "id": "m9-f60-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "sequence",
+      "stimulus": "7,7,7,7",
+      "expression": "Sucesión 7,7,7,7.",
+      "prompt": "Escribe primera razón|primera diferencia; luego geometrica, aritmetica, ambas o ninguna|siguiente término (fuera si no hay patrón de esos tipos).",
+      "choices": [
+        "Compara todas las razones y diferencias consecutivas, no solo las primeras.",
+        "Toda sucesión creciente es geométrica.",
+        "La primera diferencia basta para decidir el patrón."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1|0",
+        "ambas|7"
+      ],
+      "feedback": "Compara todas las razones y diferencias consecutivas, no solo las primeras."
+    },
+    {
+      "id": "m9-f60-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "base_valid",
+      "stimulus": "0",
+      "expression": "¿0 es base exponencial real no constante sobre R?",
+      "prompt": "Escribe la base; luego si/no según defina una función exponencial real no constante sobre R.",
+      "choices": [
+        "La base debe ser positiva y distinta de uno para obtener una exponencial real no constante.",
+        "La base cero admite todos los exponentes reales.",
+        "La base uno produce una función estrictamente creciente."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "no"
+      ],
+      "feedback": "La base debe ser positiva y distinta de uno para obtener una exponencial real no constante."
+    },
+    {
+      "id": "m9-f61-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "exp_graph",
+      "stimulus": "2|1,0,0",
+      "expression": "f(x)=2^x.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota horizontal (valor)|f(h). Usa intervalos R, inf y -inf.",
+      "choices": [
+        "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada.",
+        "La imagen incluye siempre la asíntota.",
+        "Una base mayor que uno siempre produce crecimiento aun con escala negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|(0,inf)",
+        "crece|0|1"
+      ],
+      "feedback": "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada."
+    },
+    {
+      "id": "m9-f61-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "exp_graph",
+      "stimulus": "3|-2,1,4",
+      "expression": "f(x)=−2·3^(x−1)+4.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota horizontal (valor)|f(h). Usa intervalos R, inf y -inf.",
+      "choices": [
+        "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada.",
+        "La imagen incluye siempre la asíntota.",
+        "Una base mayor que uno siempre produce crecimiento aun con escala negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|(-inf,4)",
+        "decrece|4|2"
+      ],
+      "feedback": "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada."
+    },
+    {
+      "id": "m9-f61-c1-1",
+      "stage": "C1",
+      "family": "crecimiento",
+      "subskill": "crecimiento",
+      "operation": "exp_graph",
+      "stimulus": "1/2|2,-1,3",
+      "expression": "f(x)=2(1/2)^(x+1)+3.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota horizontal (valor)|f(h). Usa intervalos R, inf y -inf.",
+      "choices": [
+        "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada.",
+        "La imagen incluye siempre la asíntota.",
+        "Una base mayor que uno siempre produce crecimiento aun con escala negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|(3,inf)",
+        "decrece|3|5"
+      ],
+      "feedback": "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada."
+    },
+    {
+      "id": "m9-f61-c1-2",
+      "stage": "C1",
+      "family": "crecimiento",
+      "subskill": "crecimiento",
+      "operation": "exp_graph",
+      "stimulus": "1/3|-3,2,-2",
+      "expression": "f(x)=−3(1/3)^(x−2)−2.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota horizontal (valor)|f(h). Usa intervalos R, inf y -inf.",
+      "choices": [
+        "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada.",
+        "La imagen incluye siempre la asíntota.",
+        "Una base mayor que uno siempre produce crecimiento aun con escala negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|(-inf,-2)",
+        "crece|-2|-5"
+      ],
+      "feedback": "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada."
+    },
+    {
+      "id": "m9-f61-c2-1",
+      "stage": "C2",
+      "family": "traslacion",
+      "subskill": "traslacion",
+      "operation": "exp_eval",
+      "stimulus": "2|3,1,-2,4",
+      "expression": "f(x)=3·2^(x−1)−2; f(4).",
+      "prompt": "Escribe exponente x−h; luego valor exacto. Para base e no racional usa A*e^(exponente)+k (coeficientes explícitos, incluso k negativo).",
+      "choices": [
+        "Sustituye toda la entrada desplazada antes de multiplicar y trasladar.",
+        "La traslación vertical pertenece al exponente.",
+        "La base e es exactamente 2.718."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3",
+        "22"
+      ],
+      "feedback": "Sustituye toda la entrada desplazada antes de multiplicar y trasladar."
+    },
+    {
+      "id": "m9-f61-c2-2",
+      "stage": "C2",
+      "family": "traslacion",
+      "subskill": "traslacion",
+      "operation": "exp_eval",
+      "stimulus": "4|2,-1,1,-2",
+      "expression": "f(x)=2·4^(x+1)+1; f(−2).",
+      "prompt": "Escribe exponente x−h; luego valor exacto. Para base e no racional usa A*e^(exponente)+k (coeficientes explícitos, incluso k negativo).",
+      "choices": [
+        "Sustituye toda la entrada desplazada antes de multiplicar y trasladar.",
+        "La traslación vertical pertenece al exponente.",
+        "La base e es exactamente 2.718."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1",
+        "3/2"
+      ],
+      "feedback": "Sustituye toda la entrada desplazada antes de multiplicar y trasladar."
+    },
+    {
+      "id": "m9-f61-c2-3",
+      "stage": "C2",
+      "family": "natural",
+      "subskill": "natural",
+      "operation": "exp_graph",
+      "stimulus": "e|2,3,-1",
+      "expression": "f(x)=2e^(x−3)−1.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota horizontal (valor)|f(h). Usa intervalos R, inf y -inf.",
+      "choices": [
+        "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada.",
+        "La imagen incluye siempre la asíntota.",
+        "Una base mayor que uno siempre produce crecimiento aun con escala negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|(-1,inf)",
+        "crece|-1|1"
+      ],
+      "feedback": "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada."
+    },
+    {
+      "id": "m9-f61-c2-4",
+      "stage": "C2",
+      "family": "natural",
+      "subskill": "natural",
+      "operation": "exp_eval",
+      "stimulus": "e|3,1,2,3",
+      "expression": "f(x)=3e^(x−1)+2; f(3).",
+      "prompt": "Escribe exponente x−h; luego valor exacto. Para base e no racional usa A*e^(exponente)+k (coeficientes explícitos, incluso k negativo).",
+      "choices": [
+        "Sustituye toda la entrada desplazada antes de multiplicar y trasladar.",
+        "La traslación vertical pertenece al exponente.",
+        "La base e es exactamente 2.718."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2",
+        "3*e^(2)+2"
+      ],
+      "feedback": "Sustituye toda la entrada desplazada antes de multiplicar y trasladar."
+    },
+    {
+      "id": "m9-f61-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "exp_eval",
+      "stimulus": "1/2|8,0,1,3",
+      "expression": "Lectura f(t)=8(1/2)^t+1; f(3).",
+      "prompt": "Escribe exponente x−h; luego valor exacto. Para base e no racional usa A*e^(exponente)+k (coeficientes explícitos, incluso k negativo).",
+      "choices": [
+        "Sustituye toda la entrada desplazada antes de multiplicar y trasladar.",
+        "La traslación vertical pertenece al exponente.",
+        "La base e es exactamente 2.718."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3",
+        "2"
+      ],
+      "feedback": "Sustituye toda la entrada desplazada antes de multiplicar y trasladar.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_exp",
+      "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
+      "choices": [
+        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
+        "El rango contiene el valor de la asíntota."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f61-t-5",
+      "stimulus": "-9,3,-5",
+      "expression": "Una calibración exponencial de la forma A·a^x+k tiene nivel límite y=−9. Las lecturas exactas son (0,3) y (1,−5). Reconstruye la curva matemática completa y distingue su rango del valor límite.",
+      "expected": [
+        "R|(-9,inf)",
+        "1/3,12,-9"
+      ],
+      "feedback": "k=−9, A=3−(−9)=12 y a=(−5+9)/12=1/3. La curva decrece y siempre está por encima de −9."
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_exp",
+      "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
+      "choices": [
+        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
+        "El rango contiene el valor de la asíntota."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f61-t-3",
+      "stimulus": "7,2,5",
+      "expression": "Reconstruye A·a^x+k con asíntota y=7 y puntos (0,2), (1,5).",
+      "expected": [
+        "R|(-inf,7)",
+        "2/5,-5,7"
+      ],
+      "feedback": "k=7, A=−5, a=(5−7)/(−5)=2/5. La función queda por debajo de 7."
+    },
+    {
+      "id": "m9-f61-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "exp_graph",
+      "stimulus": "5|2,1,-3",
+      "expression": "Modelo matemático f(x)=2·5^(x−1)−3; propiedades globales.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota horizontal (valor)|f(h). Usa intervalos R, inf y -inf.",
+      "choices": [
+        "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada.",
+        "La imagen incluye siempre la asíntota.",
+        "Una base mayor que uno siempre produce crecimiento aun con escala negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|(-3,inf)",
+        "crece|-3|-1"
+      ],
+      "feedback": "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_exp",
+      "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
+      "choices": [
+        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
+        "El rango contiene el valor de la asíntota."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f61-t-4",
+      "stimulus": "-6,-2,10",
+      "expression": "Reconstruye A·a^x+k con asíntota y=−6 y puntos (0,−2), (1,10).",
+      "expected": [
+        "R|(-6,inf)",
+        "4,4,-6"
+      ],
+      "feedback": "k=−6, A=4 y a=16/4=4; la asíntota no pertenece al rango."
+    },
+    {
+      "id": "m9-f61-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "exp_graph",
+      "stimulus": "1/4|-1,-2,5",
+      "expression": "f(x)=−(1/4)^(x+2)+5.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota horizontal (valor)|f(h). Usa intervalos R, inf y -inf.",
+      "choices": [
+        "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada.",
+        "La imagen incluye siempre la asíntota.",
+        "Una base mayor que uno siempre produce crecimiento aun con escala negativa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R|(-inf,5)",
+        "crece|5|4"
+      ],
+      "feedback": "La orientación depende de la base y el signo de la escala; la traslación vertical es una asíntota no alcanzada."
+    },
+    {
+      "id": "m9-f61-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "exp_eval",
+      "stimulus": "9|1,0,2,1/2",
+      "expression": "f(x)=9^x+2; f(1/2).",
+      "prompt": "Escribe exponente x−h; luego valor exacto. Para base e no racional usa A*e^(exponente)+k (coeficientes explícitos, incluso k negativo).",
+      "choices": [
+        "Sustituye toda la entrada desplazada antes de multiplicar y trasladar.",
+        "La traslación vertical pertenece al exponente.",
+        "La base e es exactamente 2.718."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/2",
+        "5"
+      ],
+      "feedback": "Sustituye toda la entrada desplazada antes de multiplicar y trasladar."
+    },
+    {
+      "id": "m9-f61-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "exp_eval",
+      "stimulus": "e|2,2,3,2",
+      "expression": "f(x)=2e^(x−2)+3; f(2).",
+      "prompt": "Escribe exponente x−h; luego valor exacto. Para base e no racional usa A*e^(exponente)+k (coeficientes explícitos, incluso k negativo).",
+      "choices": [
+        "Sustituye toda la entrada desplazada antes de multiplicar y trasladar.",
+        "La traslación vertical pertenece al exponente.",
+        "La base e es exactamente 2.718."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "5"
+      ],
+      "feedback": "Sustituye toda la entrada desplazada antes de multiplicar y trasladar."
+    },
+    {
+      "id": "m9-f61-c2-5",
+      "stage": "C2",
+      "family": "corte",
+      "subskill": "corte",
+      "operation": "exp_cut",
+      "stimulus": "2|3,1,-12",
+      "expression": "f(x)=3·2^(x−1)−12; corte con eje x.",
+      "prompt": "Escribe −k/A; luego abscisa de corte con x (racional, vacio o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "La exponencial es positiva: solo si −k/A>0 existe corte; resuelve el exponente y suma el desplazamiento h.",
+        "Toda exponencial tiene un cero.",
+        "La asíntota horizontal es un corte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4",
+        "3"
+      ],
+      "feedback": "La exponencial es positiva: solo si −k/A>0 existe corte; resuelve el exponente y suma el desplazamiento h."
+    },
+    {
+      "id": "m9-f61-c2-6",
+      "stage": "C2",
+      "family": "corte",
+      "subskill": "corte",
+      "operation": "exp_cut",
+      "stimulus": "1/2|2,0,3",
+      "expression": "f(x)=2(1/2)^x+3; corte con eje x.",
+      "prompt": "Escribe −k/A; luego abscisa de corte con x (racional, vacio o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "La exponencial es positiva: solo si −k/A>0 existe corte; resuelve el exponente y suma el desplazamiento h.",
+        "Toda exponencial tiene un cero.",
+        "La asíntota horizontal es un corte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3/2",
+        "vacio"
+      ],
+      "feedback": "La exponencial es positiva: solo si −k/A>0 existe corte; resuelve el exponente y suma el desplazamiento h."
+    },
+    {
+      "id": "m9-f62-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "2|32",
+      "expression": "log₂(32).",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5",
+        "5"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+    },
+    {
+      "id": "m9-f62-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "1/2|8",
+      "expression": "log_(1/2)(8).",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3",
+        "-3"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+    },
+    {
+      "id": "m9-f62-c1-1",
+      "stage": "C1",
+      "family": "potencia",
+      "subskill": "potencia",
+      "operation": "log_value",
+      "stimulus": "3|1/27",
+      "expression": "log₃(1/27).",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3",
+        "-3"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+    },
+    {
+      "id": "m9-f62-c1-2",
+      "stage": "C1",
+      "family": "potencia",
+      "subskill": "potencia",
+      "operation": "log_value",
+      "stimulus": "9|3",
+      "expression": "log₉(3).",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/2",
+        "1/2"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+    },
+    {
+      "id": "m9-f62-c2-1",
+      "stage": "C2",
+      "family": "no-racional",
+      "subskill": "no-racional",
+      "operation": "log_value",
+      "stimulus": "2|5",
+      "expression": "log₂(5), forma exacta.",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5|2",
+        "5|2"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+    },
+    {
+      "id": "m9-f62-c2-2",
+      "stage": "C2",
+      "family": "no-racional",
+      "subskill": "no-racional",
+      "operation": "log_value",
+      "stimulus": "e|7",
+      "expression": "ln(7), forma exacta.",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "ln(7)",
+        "ln(7)"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+    },
+    {
+      "id": "m9-f62-c2-3",
+      "stage": "C2",
+      "family": "identidades",
+      "subskill": "identidades",
+      "operation": "log_identity",
+      "stimulus": "ln_exp|R",
+      "expression": "¿ln(e^x)=x sobre R?",
+      "prompt": "Escribe dominio natural de la identidad; luego si/no si vale en todo el dominio propuesto.",
+      "choices": [
+        "La exponencial y el logaritmo son inversos sobre sus dominios respectivos; la entrada de ln debe ser positiva.",
+        "Ambas composiciones admiten todos los reales.",
+        "Una composición inversa da siempre 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "R",
+        "si"
+      ],
+      "feedback": "La exponencial y el logaritmo son inversos sobre sus dominios respectivos; la entrada de ln debe ser positiva."
+    },
+    {
+      "id": "m9-f62-c2-4",
+      "stage": "C2",
+      "family": "identidades",
+      "subskill": "identidades",
+      "operation": "log_identity",
+      "stimulus": "exp_ln|[0,5]",
+      "expression": "¿e^(ln x)=x sobre [0,5]?",
+      "prompt": "Escribe dominio natural de la identidad; luego si/no si vale en todo el dominio propuesto.",
+      "choices": [
+        "La exponencial y el logaritmo son inversos sobre sus dominios respectivos; la entrada de ln debe ser positiva.",
+        "Ambas composiciones admiten todos los reales.",
+        "Una composición inversa da siempre 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(0,inf)",
+        "no"
+      ],
+      "feedback": "La exponencial y el logaritmo son inversos sobre sus dominios respectivos; la entrada de ln debe ser positiva."
+    },
+    {
+      "id": "m9-f62-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "1/5|125",
+      "expression": "Una señal se reduce a un quinto por periodo. En el modelo matemático extendido, ¿qué exponente produce un factor de 125 respecto a la referencia? Justifica el signo mediante la potencia equivalente.",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3",
+        "-3"
+      ],
+      "feedback": "(1/5)^(−3)=5³=125. El exponente negativo indica retroceder respecto al origen temporal del modelo, no una lectura física negativa."
+    },
+    {
+      "id": "m9-f62-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "2|1/16",
+      "expression": "Un factor 2 por periodo: exponente que produce 1/16.",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4",
+        "-4"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f62-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "3/4|7/2",
+      "expression": "Una señal sigue el modelo de factor (3/4)^t con t real. Se busca el instante relativo al origen en que el factor es 7/2. No se puede obtener una potencia racional de la base que sea exactamente 7/2. Determina el exponente exacto, sin sustituirlo por una aproximación decimal.",
+      "prompt": "Escribe el exponente exacto que satisface (3/4)^t=7/2 y luego el valor del logaritmo. Usa n|d para representar ln(n)/ln(d).",
+      "choices": [
+        "Como 0<3/4<1 y 7/2>1, el exponente es negativo; tomar logaritmos da el cociente de los logaritmos del argumento y de la base.",
+        "El exponente es positivo porque el argumento es mayor que uno.",
+        "El exponente es el cociente ordinario (7/2)/(3/4)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7/2|3/4",
+        "7/2|3/4"
+      ],
+      "feedback": "t=ln(7/2)/ln(3/4), negativo porque el numerador es positivo y el denominador negativo. Si t=p/q con q entero positivo, elevar a q exigiría (3/4)^p=(7/2)^q; el factor primo 7 del lado derecho no puede aparecer en el izquierdo. No hay exponente racional exacto. Las expresiones logarítmicas equivalentes son válidas."
+    },
+    {
+      "id": "m9-f62-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_identity",
+      "stimulus": "exp_ln|(1,9]",
+      "expression": "Recuperación e^(ln x) para lecturas (1,9].",
+      "prompt": "Escribe dominio natural de la identidad; luego si/no si vale en todo el dominio propuesto.",
+      "choices": [
+        "La exponencial y el logaritmo son inversos sobre sus dominios respectivos; la entrada de ln debe ser positiva.",
+        "Ambas composiciones admiten todos los reales.",
+        "Una composición inversa da siempre 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(0,inf)",
+        "si"
+      ],
+      "feedback": "La exponencial y el logaritmo son inversos sobre sus dominios respectivos; la entrada de ln debe ser positiva."
+    },
+    {
+      "id": "m9-f62-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "1/3|81",
+      "expression": "log_(1/3)(81).",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4",
+        "-4"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f62-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "1/4|64",
+      "expression": "log_(1/4)(64).",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3",
+        "-3"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+    },
+    {
+      "id": "m9-f62-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "4|2",
+      "expression": "log₄(2).",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/2",
+        "1/2"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+    },
+    {
+      "id": "m9-f62-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_value",
+      "stimulus": "e|1",
+      "expression": "ln(1).",
+      "prompt": "Escribe el exponente que satisface la potencia equivalente; luego el valor del logaritmo. Para resultado no racional usa n|d para ln(n)/ln(d) o ln(n) si base e.",
+      "choices": [
+        "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1.",
+        "El logaritmo es el recíproco de la potencia.",
+        "Todo logaritmo de argumento positivo es positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "0",
+        "0"
+      ],
+      "feedback": "El logaritmo es el exponente que produce el argumento positivo; la base no puede ser 1."
+    },
+    {
+      "id": "m9-f63-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "log_graph",
+      "stimulus": "2|1,1,2,0",
+      "expression": "f(x)=log₂(x−2).",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota vertical (abscisa)|cero de la función.",
+      "choices": [
+        "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+        "El argumento puede ser cero en el extremo incluido.",
+        "El dominio siempre es (0,inf)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(2,inf)|R",
+        "crece|2|3"
+      ],
+      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior."
+    },
+    {
+      "id": "m9-f63-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "log_graph",
+      "stimulus": "1/2|1,-1,3,0",
+      "expression": "f(x)=log_(1/2)(3−x).",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota vertical (abscisa)|cero de la función.",
+      "choices": [
+        "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+        "El argumento puede ser cero en el extremo incluido.",
+        "El dominio siempre es (0,inf)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,3)|R",
+        "crece|3|2"
+      ],
+      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior."
+    },
+    {
+      "id": "m9-f63-c1-1",
+      "stage": "C1",
+      "family": "orientacion",
+      "subskill": "orientacion",
+      "operation": "log_graph",
+      "stimulus": "3|-2,1,-1,0",
+      "expression": "f(x)=−2log₃(x+1).",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota vertical (abscisa)|cero de la función.",
+      "choices": [
+        "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+        "El argumento puede ser cero en el extremo incluido.",
+        "El dominio siempre es (0,inf)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-1,inf)|R",
+        "decrece|-1|0"
+      ],
+      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior."
+    },
+    {
+      "id": "m9-f63-c1-2",
+      "stage": "C1",
+      "family": "orientacion",
+      "subskill": "orientacion",
+      "operation": "log_graph",
+      "stimulus": "1/3|-1,-2,4,0",
+      "expression": "f(x)=−log_(1/3)(−2(x−4)).",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota vertical (abscisa)|cero de la función.",
+      "choices": [
+        "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+        "El argumento puede ser cero en el extremo incluido.",
+        "El dominio siempre es (0,inf)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,4)|R",
+        "decrece|4|7/2"
+      ],
+      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior."
+    },
+    {
+      "id": "m9-f63-c2-1",
+      "stage": "C2",
+      "family": "corte",
+      "subskill": "corte",
+      "operation": "log_graph",
+      "stimulus": "2|1,1,0,-2",
+      "expression": "f(x)=log₂(x)−2.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota vertical (abscisa)|cero de la función.",
+      "choices": [
+        "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+        "El argumento puede ser cero en el extremo incluido.",
+        "El dominio siempre es (0,inf)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(0,inf)|R",
+        "crece|0|4"
+      ],
+      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior."
+    },
+    {
+      "id": "m9-f63-c2-2",
+      "stage": "C2",
+      "family": "corte",
+      "subskill": "corte",
+      "operation": "log_graph",
+      "stimulus": "4|2,1,1,2",
+      "expression": "f(x)=2log₄(x−1)+2.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota vertical (abscisa)|cero de la función.",
+      "choices": [
+        "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+        "El argumento puede ser cero en el extremo incluido.",
+        "El dominio siempre es (0,inf)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1,inf)|R",
+        "crece|1|5/4"
+      ],
+      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior."
+    },
+    {
+      "id": "m9-f63-c2-3",
+      "stage": "C2",
+      "family": "argumento",
+      "subskill": "argumento",
+      "operation": "log_domain",
+      "stimulus": "2|(x-1)*(x+2)",
+      "expression": "log₂((x−1)(x+2)).",
+      "prompt": "Escribe el polinomio argumento; luego conjunto donde es estrictamente positivo.",
+      "choices": [
+        "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+        "Basta con que el argumento sea no negativo.",
+        "Se elimina toda entrada negativa aunque el argumento sea positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-1)*(x+2)",
+        "(-inf,-2) union (1,inf)"
+      ],
+      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f63-c2-5",
+      "stage": "C2",
+      "family": "argumento",
+      "subskill": "argumento",
+      "operation": "log_domain",
+      "stimulus": "2|(x-5)*(x+4)",
+      "expression": "log₂((x−5)(x+4)).",
+      "prompt": "Escribe el polinomio argumento; luego conjunto donde es estrictamente positivo.",
+      "choices": [
+        "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+        "Basta con que el argumento sea no negativo.",
+        "Se elimina toda entrada negativa aunque el argumento sea positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-5)*(x+4)",
+        "(-inf,-4) union (5,inf)"
+      ],
+      "feedback": "El producto es positivo fuera de las raíces −4 y 5; ambas se excluyen porque log(0) no existe."
+    },
+    {
+      "id": "m9-f63-c2-4",
+      "stage": "C2",
+      "family": "argumento",
+      "subskill": "argumento",
+      "operation": "log_domain",
+      "stimulus": "3|-(x-2)^2",
+      "expression": "log₃(−(x−2)²).",
+      "prompt": "Escribe el polinomio argumento; luego conjunto donde es estrictamente positivo.",
+      "choices": [
+        "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+        "Basta con que el argumento sea no negativo.",
+        "Se elimina toda entrada negativa aunque el argumento sea positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-(x-2)^2",
+        "vacio"
+      ],
+      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros."
+    },
+    {
+      "id": "m9-f63-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_domain",
+      "stimulus": "e|4-x^2",
+      "expression": "ln(4−x²), argumento de un modelo.",
+      "prompt": "Escribe el polinomio argumento; luego conjunto donde es estrictamente positivo.",
+      "choices": [
+        "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+        "Basta con que el argumento sea no negativo.",
+        "Se elimina toda entrada negativa aunque el argumento sea positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4-x^2",
+        "(-2,2)"
+      ],
+      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_log",
+      "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
+      "choices": [
+        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "El argumento puede ser cero en el extremo del dominio.",
+        "Cambiar la base o reflejar el dominio no afecta la función."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f63-t-5",
+      "stimulus": "4|6,-1,7,-2",
+      "expression": "Una calibración logarítmica de base 4 tiene asíntota x=6, dominio a la izquierda y lecturas exactas (5,7), (2,−2). Reconstruye el modelo completo con B∈{−1,1}; no incluyas la asíntota.",
+      "expected": [
+        "(-inf,6)|R",
+        "4,-9,-1,6,7"
+      ],
+      "feedback": "h=6 y B=−1. En x=5 el argumento es 1, de modo que k=7; en x=2 el argumento es 4 y A+7=−2. Por tanto A=−9."
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_log",
+      "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
+      "choices": [
+        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "El argumento puede ser cero en el extremo del dominio.",
+        "Cambiar la base o reflejar el dominio no afecta la función."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f63-t-3",
+      "stimulus": "3|-4,1,2,-6",
+      "expression": "Reconstruye una logarítmica de base 3 con B∈{−1,1}, asíntota x=−4, dominio a la derecha y puntos (−3,2), (−1,−6).",
+      "expected": [
+        "(-4,inf)|R",
+        "3,-8,1,-4,2"
+      ],
+      "feedback": "h=−4, B=1, k=2 y A=−8. Los argumentos son 1 y 3."
+    },
+    {
+      "id": "m9-f63-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_graph",
+      "stimulus": "e|1,2,-3,0",
+      "expression": "Modelo ln(2(x+3)).",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota vertical (abscisa)|cero de la función.",
+      "choices": [
+        "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+        "El argumento puede ser cero en el extremo incluido.",
+        "El dominio siempre es (0,inf)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-3,inf)|R",
+        "crece|-3|-5/2"
+      ],
+      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "construct_log",
+      "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
+      "choices": [
+        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "El argumento puede ser cero en el extremo del dominio.",
+        "Cambiar la base o reflejar el dominio no afecta la función."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f63-t-4",
+      "stimulus": "1/2|5,-1,-3,1",
+      "expression": "Reconstruye una logarítmica de base 1/2 con B∈{−1,1}, asíntota x=5, dominio a la izquierda y puntos (4,−3), (9/2,1).",
+      "expected": [
+        "(-inf,5)|R",
+        "1/2,4,-1,5,-3"
+      ],
+      "feedback": "h=5, B=−1, k=−3, A=4. La abscisa 5 queda excluida."
+    },
+    {
+      "id": "m9-f63-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_domain",
+      "stimulus": "5|x^2+1",
+      "expression": "log₅(x²+1).",
+      "prompt": "Escribe el polinomio argumento; luego conjunto donde es estrictamente positivo.",
+      "choices": [
+        "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+        "Basta con que el argumento sea no negativo.",
+        "Se elimina toda entrada negativa aunque el argumento sea positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^2+1",
+        "R"
+      ],
+      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros."
+    },
+    {
+      "id": "m9-f63-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_graph",
+      "stimulus": "2|-1,-1,5,-1",
+      "expression": "f(x)=−log₂(5−x)−1.",
+      "prompt": "Escribe dominio|rango; luego crece o decrece|asíntota vertical (abscisa)|cero de la función.",
+      "choices": [
+        "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior.",
+        "El argumento puede ser cero en el extremo incluido.",
+        "El dominio siempre es (0,inf)."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,5)|R",
+        "crece|5|9/2"
+      ],
+      "feedback": "El argumento es estrictamente positivo, y la orientación depende de base, escala y signo interior."
+    },
+    {
+      "id": "m9-f63-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_domain",
+      "stimulus": "2|(x+1)^2",
+      "expression": "log₂((x+1)²).",
+      "prompt": "Escribe el polinomio argumento; luego conjunto donde es estrictamente positivo.",
+      "choices": [
+        "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+        "Basta con que el argumento sea no negativo.",
+        "Se elimina toda entrada negativa aunque el argumento sea positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x+1)^2",
+        "(-inf,-1) union (-1,inf)"
+      ],
+      "feedback": "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f63-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_domain",
+      "stimulus": "2|(2*x-7)^2",
+      "expression": "log₂((2x−7)²).",
+      "prompt": "Escribe el polinomio argumento; luego conjunto donde es estrictamente positivo.",
+      "choices": [
+        "Determina signo del argumento entre todas sus raíces, excluyendo ceros.",
+        "Basta con que el argumento sea no negativo.",
+        "Se elimina toda entrada negativa aunque el argumento sea positivo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(2*x-7)^2",
+        "(-inf,7/2) union (7/2,inf)"
+      ],
+      "feedback": "Un cuadrado es positivo a ambos lados de su único cero, 7/2; solo esa entrada está excluida."
+    },
+    {
+      "id": "m9-f64-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "log_laws",
+      "stimulus": "2|1:x;1:x+2",
+      "expression": "Condensa log₂(x)+log₂(x+2).",
+      "prompt": "Escribe numerador|denominador del argumento condensado sin cancelar factores; luego dominio original común.",
+      "choices": [
+        "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+        "Se puede distribuir log sobre sumas.",
+        "Un producto positivo de dos argumentos negativos hace válida la suma original."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x*(x+2)|1",
+        "(0,inf)"
+      ],
+      "feedback": "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas."
+    },
+    {
+      "id": "m9-f64-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "log_square",
+      "stimulus": "x-2",
+      "expression": "Compara dominio de log₂(x−2) y 2log₂(|x−2|).",
+      "prompt": "Escribe dominio de log_a(u); luego dominio de log_a(u²)=2log_a(|u|), para base válida.",
+      "choices": [
+        "El cuadrado es positivo si u≠0; el log de u sin valor absoluto exige u>0.",
+        "log(u²)=2log(u) para todo u distinto de cero.",
+        "El cuadrado permite incluir u=0."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(2,inf)",
+        "(-inf,2) union (2,inf)"
+      ],
+      "feedback": "El cuadrado es positivo si u≠0; el log de u sin valor absoluto exige u>0."
+    },
+    {
+      "id": "m9-f64-c1-1",
+      "stage": "C1",
+      "family": "producto",
+      "subskill": "producto",
+      "operation": "log_laws",
+      "stimulus": "3|1:x-1;1:x+1",
+      "expression": "Condensa log₃(x−1)+log₃(x+1).",
+      "prompt": "Escribe numerador|denominador del argumento condensado sin cancelar factores; luego dominio original común.",
+      "choices": [
+        "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+        "Se puede distribuir log sobre sumas.",
+        "Un producto positivo de dos argumentos negativos hace válida la suma original."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-1)*(x+1)|1",
+        "(1,inf)"
+      ],
+      "feedback": "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas."
+    },
+    {
+      "id": "m9-f64-c1-2",
+      "stage": "C1",
+      "family": "producto",
+      "subskill": "producto",
+      "operation": "log_laws",
+      "stimulus": "5|2:x+3;1:2-x",
+      "expression": "Condensa 2log₅(x+3)+log₅(2−x).",
+      "prompt": "Escribe numerador|denominador del argumento condensado sin cancelar factores; luego dominio original común.",
+      "choices": [
+        "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+        "Se puede distribuir log sobre sumas.",
+        "Un producto positivo de dos argumentos negativos hace válida la suma original."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x+3)^2*(2-x)|1",
+        "(-3,2)"
+      ],
+      "feedback": "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas."
+    },
+    {
+      "id": "m9-f64-c2-1",
+      "stage": "C2",
+      "family": "cociente",
+      "subskill": "cociente",
+      "operation": "log_laws",
+      "stimulus": "2|1:x+1;-1:x-2",
+      "expression": "Condensa log₂(x+1)−log₂(x−2).",
+      "prompt": "Escribe numerador|denominador del argumento condensado sin cancelar factores; luego dominio original común.",
+      "choices": [
+        "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+        "Se puede distribuir log sobre sumas.",
+        "Un producto positivo de dos argumentos negativos hace válida la suma original."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x+1|x-2",
+        "(2,inf)"
+      ],
+      "feedback": "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas."
+    },
+    {
+      "id": "m9-f64-c2-2",
+      "stage": "C2",
+      "family": "cociente",
+      "subskill": "cociente",
+      "operation": "log_laws",
+      "stimulus": "3|3:x;-2:4-x",
+      "expression": "Condensa 3log₃(x)−2log₃(4−x).",
+      "prompt": "Escribe numerador|denominador del argumento condensado sin cancelar factores; luego dominio original común.",
+      "choices": [
+        "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+        "Se puede distribuir log sobre sumas.",
+        "Un producto positivo de dos argumentos negativos hace válida la suma original."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x^3|(4-x)^2",
+        "(0,4)"
+      ],
+      "feedback": "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas."
+    },
+    {
+      "id": "m9-f64-c2-3",
+      "stage": "C2",
+      "family": "cambio-base",
+      "subskill": "cambio-base",
+      "operation": "change_base",
+      "stimulus": "4|8|2",
+      "expression": "log₄(8), cambia a base 2.",
+      "prompt": "Escribe argumento|base original|base elegida para el cambio; luego valor exacto (racional o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas.",
+        "Se invierte el cociente de cambio de base.",
+        "Puede usarse base 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8|4|2",
+        "3/2"
+      ],
+      "feedback": "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f64-c2-9",
+      "stage": "C2",
+      "family": "cambio-base",
+      "subskill": "cambio-base",
+      "operation": "change_base",
+      "stimulus": "16|8|2",
+      "expression": "log₁₆(8), cambia a base 2.",
+      "prompt": "Escribe argumento|base original|base elegida para el cambio; luego valor exacto (racional o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas.",
+        "Se invierte el cociente de cambio de base.",
+        "Puede usarse base 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "8|16|2",
+        "3/4"
+      ],
+      "feedback": "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas."
+    },
+    {
+      "id": "m9-f64-c2-4",
+      "stage": "C2",
+      "family": "cambio-base",
+      "subskill": "cambio-base",
+      "operation": "change_base",
+      "stimulus": "3|5|10",
+      "expression": "log₃(5), cambia a base 10.",
+      "prompt": "Escribe argumento|base original|base elegida para el cambio; luego valor exacto (racional o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas.",
+        "Se invierte el cociente de cambio de base.",
+        "Puede usarse base 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5|3|10",
+        "5|3"
+      ],
+      "feedback": "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas."
+    },
+    {
+      "id": "m9-f64-c2-5",
+      "stage": "C2",
+      "family": "valor-absoluto",
+      "subskill": "valor-absoluto",
+      "operation": "log_square",
+      "stimulus": "2*x+1",
+      "expression": "Compara log₃(2x+1) con log₃((2x+1)²).",
+      "prompt": "Escribe dominio de log_a(u); luego dominio de log_a(u²)=2log_a(|u|), para base válida.",
+      "choices": [
+        "El cuadrado es positivo si u≠0; el log de u sin valor absoluto exige u>0.",
+        "log(u²)=2log(u) para todo u distinto de cero.",
+        "El cuadrado permite incluir u=0."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-1/2,inf)",
+        "(-inf,-1/2) union (-1/2,inf)"
+      ],
+      "feedback": "El cuadrado es positivo si u≠0; el log de u sin valor absoluto exige u>0."
+    },
+    {
+      "id": "m9-f64-c2-6",
+      "stage": "C2",
+      "family": "valor-absoluto",
+      "subskill": "valor-absoluto",
+      "operation": "log_square",
+      "stimulus": "x^2-4",
+      "expression": "Compara log₂(x²−4) con log₂((x²−4)²).",
+      "prompt": "Escribe dominio de log_a(u); luego dominio de log_a(u²)=2log_a(|u|), para base válida.",
+      "choices": [
+        "El cuadrado es positivo si u≠0; el log de u sin valor absoluto exige u>0.",
+        "log(u²)=2log(u) para todo u distinto de cero.",
+        "El cuadrado permite incluir u=0."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,-2) union (2,inf)",
+        "(-inf,-2) union (-2,2) union (2,inf)"
+      ],
+      "feedback": "El cuadrado es positivo si u≠0; el log de u sin valor absoluto exige u>0."
+    },
+    {
+      "id": "m9-f64-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_laws",
+      "stimulus": "3|1:30-x;-1:26-x",
+      "expression": "Un indicador está definido como log₃(30−x)−log₃(26−x). Después de condensar, un operador admite x>30 porque el cociente de dos números negativos es positivo. Obtén el argumento condensado y el dominio original, sin ampliar las entradas permitidas.",
+      "prompt": "Escribe numerador|denominador del argumento condensado sin cancelar factores; luego dominio original común.",
+      "choices": [
+        "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+        "Se puede distribuir log sobre sumas.",
+        "Un producto positivo de dos argumentos negativos hace válida la suma original."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "30-x|26-x",
+        "(-inf,26)"
+      ],
+      "feedback": "Cada argumento original debe ser positivo: x<30 y x<26. El cociente condensado no recupera el intervalo x>30."
+    },
+    {
+      "id": "m9-f64-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_laws",
+      "stimulus": "2|1:10-x;-1:x",
+      "expression": "Modelo log₂(10−x)−log₂(x); dominio de la expresión.",
+      "prompt": "Escribe numerador|denominador del argumento condensado sin cancelar factores; luego dominio original común.",
+      "choices": [
+        "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+        "Se puede distribuir log sobre sumas.",
+        "Un producto positivo de dos argumentos negativos hace válida la suma original."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "10-x|x",
+        "(0,10)"
+      ],
+      "feedback": "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f64-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_expand",
+      "stimulus": "5|(x-31)^2*(37-x)|(x-29)^3|(31,37)",
+      "expression": "Un modelo de lectura usa log₅(((x−31)²(37−x))/(x−29)³), con calibración original 31<x<37. Un informe afirma que la potencia par permite ignorar la restricción x>31 al expandir. Expande en logaritmos de factores lineales, conservando exactamente el dominio declarado.",
+      "prompt": "Escribe términos coeficiente:argumento separados por ; (ej. 2:x+1;-1:x−2); luego dominio común original. No omitas las restricciones.",
+      "choices": [
+        "La potencia y el cociente permiten separar factores positivos en el dominio original; sus restricciones deben mantenerse al expandir.",
+        "Una potencia par autoriza eliminar toda restricción de su factor lineal.",
+        "El logaritmo de un producto se transforma en el producto de los logaritmos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2:x-31;1:37-x;-3:x-29",
+        "(31,37)"
+      ],
+      "feedback": "La expansión es 2log₅(x−31)+log₅(37−x)−3log₅(x−29). Los argumentos exigen x>31, x<37 y x>29, cuya intersección es (31,37). Aunque (x−31)² sea positivo también para x<31, esa región no pertenece al dominio de calibración original."
+    },
+    {
+      "id": "m9-f64-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "change_base",
+      "stimulus": "9|1/3|3",
+      "expression": "Recupera exponente log₉(1/3) con base 3.",
+      "prompt": "Escribe argumento|base original|base elegida para el cambio; luego valor exacto (racional o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas.",
+        "Se invierte el cociente de cambio de base.",
+        "Puede usarse base 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/3|9|3",
+        "-1/2"
+      ],
+      "feedback": "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas."
+    },
+    {
+      "id": "m9-f64-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_laws",
+      "stimulus": "2|2:x-4;-1:x+1",
+      "expression": "Condensa 2log₂(x−4)−log₂(x+1).",
+      "prompt": "Escribe numerador|denominador del argumento condensado sin cancelar factores; luego dominio original común.",
+      "choices": [
+        "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+        "Se puede distribuir log sobre sumas.",
+        "Un producto positivo de dos argumentos negativos hace válida la suma original."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-4)^2|x+1",
+        "(4,inf)"
+      ],
+      "feedback": "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f64-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_laws",
+      "stimulus": "2|2:x-11;-1:x+13",
+      "expression": "Condensa 2log₂(x−11)−log₂(x+13).",
+      "prompt": "Escribe numerador|denominador del argumento condensado sin cancelar factores; luego dominio original común.",
+      "choices": [
+        "Producto, cociente y potencia se justifican con argumentos originales positivos; condensar no recupera entradas.",
+        "Se puede distribuir log sobre sumas.",
+        "Un producto positivo de dos argumentos negativos hace válida la suma original."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(x-11)^2|x+13",
+        "(11,inf)"
+      ],
+      "feedback": "Los dos argumentos deben ser positivos antes de condensar; x>11. El numerador es (x−11)²."
+    },
+    {
+      "id": "m9-f64-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "change_base",
+      "stimulus": "2|7|5",
+      "expression": "log₂(7) con base 5.",
+      "prompt": "Escribe argumento|base original|base elegida para el cambio; luego valor exacto (racional o n|d que representa ln(n)/ln(d)).",
+      "choices": [
+        "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas.",
+        "Se invierte el cociente de cambio de base.",
+        "Puede usarse base 1."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7|2|5",
+        "7|2"
+      ],
+      "feedback": "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas."
+    },
+    {
+      "id": "m9-f64-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_square",
+      "stimulus": "x+5",
+      "expression": "Compara log₄(x+5) con log₄((x+5)²).",
+      "prompt": "Escribe dominio de log_a(u); luego dominio de log_a(u²)=2log_a(|u|), para base válida.",
+      "choices": [
+        "El cuadrado es positivo si u≠0; el log de u sin valor absoluto exige u>0.",
+        "log(u²)=2log(u) para todo u distinto de cero.",
+        "El cuadrado permite incluir u=0."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-5,inf)",
+        "(-inf,-5) union (-5,inf)"
+      ],
+      "feedback": "El cuadrado es positivo si u≠0; el log de u sin valor absoluto exige u>0."
+    },
+    {
+      "id": "m9-f64-c2-7",
+      "stage": "C2",
+      "family": "expansion",
+      "subskill": "expansion",
+      "operation": "log_expand",
+      "stimulus": "2|(x+1)^2|x-2|(2,inf)",
+      "expression": "Expande log₂((x+1)²/(x−2)) en el dominio original x>2.",
+      "prompt": "Escribe términos coeficiente:argumento separados por ; (ej. 2:x+1;-1:x−2); luego dominio común original. No omitas las restricciones.",
+      "choices": [
+        "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos.",
+        "Distribuye log sobre sumas.",
+        "Se puede olvidar el dominio al expandir."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2:x+1;-1:x-2",
+        "(2,inf)"
+      ],
+      "feedback": "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f64-c2-10",
+      "stage": "C2",
+      "family": "expansion",
+      "subskill": "expansion",
+      "operation": "log_expand",
+      "stimulus": "2|(x+19)^2|x-21|(21,inf)",
+      "expression": "Expande log₂((x+19)²/(x−21)) en el dominio original x>21.",
+      "prompt": "Escribe términos coeficiente:argumento separados por ; (ej. 2:x+1;-1:x−2); luego dominio común original. No omitas las restricciones.",
+      "choices": [
+        "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos.",
+        "Distribuye log sobre sumas.",
+        "Se puede olvidar el dominio al expandir."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2:x+19;-1:x-21",
+        "(21,inf)"
+      ],
+      "feedback": "La potencia aporta 2log₂(x+19) y el cociente resta log₂(x−21). Ambos argumentos son positivos si x>21."
+    },
+    {
+      "id": "m9-f64-c2-8",
+      "stage": "C2",
+      "family": "expansion",
+      "subskill": "expansion",
+      "operation": "log_expand",
+      "stimulus": "3|(x-1)*(x+2)|1|(1,inf)",
+      "expression": "Expande log₃((x−1)(x+2)) conservando x>1.",
+      "prompt": "Escribe términos coeficiente:argumento separados por ; (ej. 2:x+1;-1:x−2); luego dominio común original. No omitas las restricciones.",
+      "choices": [
+        "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos.",
+        "Distribuye log sobre sumas.",
+        "Se puede olvidar el dominio al expandir."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1:x-1;1:x+2",
+        "(1,inf)"
+      ],
+      "feedback": "La expansión debe conservar la identidad multiplicativa y el dominio declarado de los argumentos."
+    },
+    {
+      "id": "m9-f65-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "exp_eq",
+      "stimulus": "2|2|2,1,1,4",
+      "expression": "2^(2x+1)=2^(x+4).",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,1,1,4",
+        "3"
+      ],
+      "feedback": "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción."
+    },
+    {
+      "id": "m9-f65-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "exp_level",
+      "stimulus": "3|2,1,0,-4",
+      "expression": "2·3^x=−4.",
+      "prompt": "Escribe c/A; luego solución racional, R, vacio o n|d que representa ln(n)/ln(d). Para e usa (ln(c/A)-n)/m.",
+      "choices": [
+        "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+        "Se puede tomar log de un cociente negativo.",
+        "Una potencia positiva alcanza cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2",
+        "vacio"
+      ],
+      "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original."
+    },
+    {
+      "id": "m9-f65-c1-1",
+      "stage": "C1",
+      "family": "base-comun",
+      "subskill": "base-comun",
+      "operation": "exp_eq",
+      "stimulus": "4|8|1,0,1,-1",
+      "expression": "4^x=8^(x−1).",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0,1,-1",
+        "3"
+      ],
+      "feedback": "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción."
+    },
+    {
+      "id": "m9-f65-c1-2",
+      "stage": "C1",
+      "family": "base-comun",
+      "subskill": "base-comun",
+      "operation": "exp_eq",
+      "stimulus": "9|27|1,-1,2,1",
+      "expression": "9^(x−1)=27^(2x+1).",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,-1,2,1",
+        "-5/4"
+      ],
+      "feedback": "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción."
+    },
+    {
+      "id": "m9-f65-c2-1",
+      "stage": "C2",
+      "family": "distintas",
+      "subskill": "distintas",
+      "operation": "exp_eq",
+      "stimulus": "2|3|1,0,1,1",
+      "expression": "2^x=3^(x+1).",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0,1,1",
+        "3|2/3"
+      ],
+      "feedback": "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción."
+    },
+    {
+      "id": "m9-f65-c2-2",
+      "stage": "C2",
+      "family": "distintas",
+      "subskill": "distintas",
+      "operation": "exp_level",
+      "stimulus": "3|1,2,0,7",
+      "expression": "3^(2x)=7.",
+      "prompt": "Escribe c/A; luego solución racional, R, vacio o n|d que representa ln(n)/ln(d). Para e usa (ln(c/A)-n)/m.",
+      "choices": [
+        "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+        "Se puede tomar log de un cociente negativo.",
+        "Una potencia positiva alcanza cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7",
+        "7|9"
+      ],
+      "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original."
+    },
+    {
+      "id": "m9-f65-c2-3",
+      "stage": "C2",
+      "family": "degenerada",
+      "subskill": "degenerada",
+      "operation": "exp_eq",
+      "stimulus": "4|2|1,1,2,2",
+      "expression": "4^(x+1)=2^(2x+2).",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,1,2,2",
+        "R"
+      ],
+      "feedback": "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción."
+    },
+    {
+      "id": "m9-f65-c2-4",
+      "stage": "C2",
+      "family": "degenerada",
+      "subskill": "degenerada",
+      "operation": "exp_eq",
+      "stimulus": "8|2|1,0,3,1",
+      "expression": "8^x=2^(3x+1).",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0,3,1",
+        "vacio"
+      ],
+      "feedback": "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción."
+    },
+    {
+      "id": "m9-f65-c2-5",
+      "stage": "C2",
+      "family": "aislamiento",
+      "subskill": "aislamiento",
+      "operation": "exp_level",
+      "stimulus": "2|4,1,-1,16",
+      "expression": "4·2^(x−1)=16.",
+      "prompt": "Escribe c/A; luego solución racional, R, vacio o n|d que representa ln(n)/ln(d). Para e usa (ln(c/A)-n)/m.",
+      "choices": [
+        "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+        "Se puede tomar log de un cociente negativo.",
+        "Una potencia positiva alcanza cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "4",
+        "3"
+      ],
+      "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original."
+    },
+    {
+      "id": "m9-f65-c2-6",
+      "stage": "C2",
+      "family": "aislamiento",
+      "subskill": "aislamiento",
+      "operation": "exp_level",
+      "stimulus": "e|1,2,1,5",
+      "expression": "e^(2x+1)=5.",
+      "prompt": "Escribe c/A; luego solución racional, R, vacio o n|d que representa ln(n)/ln(d). Para e usa (ln(c/A)-n)/m.",
+      "choices": [
+        "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+        "Se puede tomar log de un cociente negativo.",
+        "Una potencia positiva alcanza cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5",
+        "(ln(5)-1)/2"
+      ],
+      "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original."
+    },
+    {
+      "id": "m9-f65-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "exp_level",
+      "stimulus": "3|-7,-2,1,-189",
+      "expression": "Un modelo algebraico de señal con signo es S(x)=−7·3^(−2x+1). Encuentra la entrada que produce −189. Comprueba primero si el cociente que queda al aislar la potencia es positivo.",
+      "prompt": "Escribe c/A; luego solución racional, R, vacio o n|d que representa ln(n)/ln(d). Para e usa (ln(c/A)-n)/m.",
+      "choices": [
+        "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+        "Se puede tomar log de un cociente negativo.",
+        "Una potencia positiva alcanza cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "27",
+        "-1"
+      ],
+      "feedback": "Dividir por −7 produce 27=3³, por lo que −2x+1=3 y x=−1. El signo negativo del modelo no impide que la potencia aislada sea positiva."
+    },
+    {
+      "id": "m9-f65-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "exp_level",
+      "stimulus": "1/2|80,1,0,10",
+      "expression": "80(1/2)^t=10.",
+      "prompt": "Escribe c/A; luego solución racional, R, vacio o n|d que representa ln(n)/ln(d). Para e usa (ln(c/A)-n)/m.",
+      "choices": [
+        "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+        "Se puede tomar log de un cociente negativo.",
+        "Una potencia positiva alcanza cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/8",
+        "3"
+      ],
+      "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f65-t-5",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "exp_level_rounded",
+      "stimulus": "2/3|-6,-2,3,-42|3",
+      "expression": "Un modelo de señal firmado satisface −6·(2/3)^(−2x+3)=−42. Determina el valor real de x. Aísla la potencia antes de aplicar logaritmos y redondea únicamente el resultado final a tres decimales.",
+      "prompt": "Escribe primero c/A como racional. Luego resuelve el exponente y escribe x redondeado a 3 decimales, o vacio si no existe solución real.",
+      "choices": [
+        "Aunque ambos niveles sean negativos, su cociente es positivo; se aplica el logaritmo al cociente y se despeja el exponente antes de redondear.",
+        "La ecuación no tiene solución porque el nivel es negativo.",
+        "Se puede igualar el exponente con el cociente c/A."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7",
+        "3.900"
+      ],
+      "feedback": "Al dividir por −6 resulta (2/3)^(−2x+3)=7. Por tanto x=(3−ln(7)/ln(2/3))/2≈3.899602469, que se redondea a 3.900. No se toma logaritmo de los niveles negativos por separado."
+    },
+    {
+      "id": "m9-f65-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "exp_level",
+      "stimulus": "5|2,0,1,10",
+      "expression": "Modelo constante 2·5^(0x+1)=10.",
+      "prompt": "Escribe c/A; luego solución racional, R, vacio o n|d que representa ln(n)/ln(d). Para e usa (ln(c/A)-n)/m.",
+      "choices": [
+        "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+        "Se puede tomar log de un cociente negativo.",
+        "Una potencia positiva alcanza cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5",
+        "R"
+      ],
+      "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original."
+    },
+    {
+      "id": "m9-f65-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "exp_eq",
+      "stimulus": "27|9|2,-1,1,2",
+      "expression": "Dos señales de referencia tienen factores 27^(2x−1) y 9^(x+2). Determina la entrada real en que coinciden. Las bases son distintas; no iguales directamente los exponentes originales.",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,-1,1,2",
+        "7/4"
+      ],
+      "feedback": "27=3³ y 9=3². La igualdad equivale a 6x−3=2x+4, de donde x=7/4. Igualar los exponentes originales sin transformar las bases no conserva la ecuación."
+    },
+    {
+      "id": "m9-f65-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "exp_eq",
+      "stimulus": "3|9|2,1,1,1",
+      "expression": "3^(2x+1)=9^(x+1).",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2,1,1,1",
+        "vacio"
+      ],
+      "feedback": "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción."
+    },
+    {
+      "id": "m9-f65-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "exp_level",
+      "stimulus": "2|3,2,0,48",
+      "expression": "3·2^(2x)=48.",
+      "prompt": "Escribe c/A; luego solución racional, R, vacio o n|d que representa ln(n)/ln(d). Para e usa (ln(c/A)-n)/m.",
+      "choices": [
+        "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
+        "Se puede tomar log de un cociente negativo.",
+        "Una potencia positiva alcanza cero."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "16",
+        "2"
+      ],
+      "feedback": "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original."
+    },
+    {
+      "id": "m9-f65-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "exp_eq",
+      "stimulus": "5|2|1,0,0,3",
+      "expression": "5^x=2³.",
+      "prompt": "Escribe m,n,u,v de los exponentes mx+n y ux+v; luego solución exacta racional, R, vacio o n|d para ln(n)/ln(d).",
+      "choices": [
+        "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción.",
+        "Se igualan exponentes de cualquier par de bases.",
+        "Una ecuación exponencial siempre tiene una solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1,0,0,3",
+        "8|5"
+      ],
+      "feedback": "La igualdad se transforma con logaritmos de bases válidas; coeficiente nulo exige analizar identidad o contradicción."
+    },
+    {
+      "id": "m9-f66-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "2|3|1:x-1",
+      "expression": "log₂(x−1)=3.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1,inf)|x-9|9",
+        "9"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "2|2|1:x-2;1:x+1",
+      "expression": "log₂(x−2)+log₂(x+1)=2.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(2,inf)|x^2-x-6|-2,3",
+        "3"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-c1-1",
+      "stage": "C1",
+      "family": "lineal",
+      "subskill": "lineal",
+      "operation": "log_eq",
+      "stimulus": "3|2|1:2*x+1",
+      "expression": "log₃(2x+1)=2.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-1/2,inf)|2*x-8|4",
+        "4"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-c1-2",
+      "stage": "C1",
+      "family": "lineal",
+      "subskill": "lineal",
+      "operation": "log_eq",
+      "stimulus": "1/2|-2|1:5-x",
+      "expression": "log_(1/2)(5−x)=−2.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,5)|1-x|1",
+        "1"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-c2-1",
+      "stage": "C2",
+      "family": "producto",
+      "subskill": "producto",
+      "operation": "log_eq",
+      "stimulus": "2|3|1:x;1:x+2",
+      "expression": "log₂(x)+log₂(x+2)=3.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(0,inf)|x^2+2*x-8|-4,2",
+        "2"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f66-c2-7",
+      "stage": "C2",
+      "family": "producto",
+      "subskill": "producto",
+      "operation": "log_eq",
+      "stimulus": "2|5|1:x+1;1:x-3",
+      "expression": "log₂(x+1)+log₂(x−3)=5.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(3,inf)|x^2-2*x-35|-5,7",
+        "7"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-c2-2",
+      "stage": "C2",
+      "family": "producto",
+      "subskill": "producto",
+      "operation": "log_eq",
+      "stimulus": "3|2|1:x-1;1:7-x",
+      "expression": "log₃(x−1)+log₃(7−x)=2.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1,7)|-x^2+8*x-16|4",
+        "4"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-c2-3",
+      "stage": "C2",
+      "family": "cociente",
+      "subskill": "cociente",
+      "operation": "log_eq",
+      "stimulus": "2|1|1:x+3;-1:x-1",
+      "expression": "log₂(x+3)−log₂(x−1)=1.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1,inf)|5-x|5",
+        "5"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f66-c2-8",
+      "stage": "C2",
+      "family": "cociente",
+      "subskill": "cociente",
+      "operation": "log_eq",
+      "stimulus": "2|1|1:x+15;-1:x-10",
+      "expression": "log₂(x+15)−log₂(x−10)=1.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(10,inf)|35-x|35",
+        "35"
+      ],
+      "feedback": "En x>10 se exige x+15=2(x−10), por tanto x=35 cumple ambos argumentos positivos."
+    },
+    {
+      "id": "m9-f66-c2-4",
+      "stage": "C2",
+      "family": "cociente",
+      "subskill": "cociente",
+      "operation": "log_eq",
+      "stimulus": "3|0|1:x;-1:x+2",
+      "expression": "log₃(x)−log₃(x+2)=0.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(0,inf)|-2|vacio",
+        "vacio"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f66-c2-9",
+      "stage": "C2",
+      "family": "cociente",
+      "subskill": "cociente",
+      "operation": "log_eq",
+      "stimulus": "3|0|1:x+16;-1:x+18",
+      "expression": "log₃(x+16)−log₃(x+18)=0.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-16,inf)|-2|vacio",
+        "vacio"
+      ],
+      "feedback": "La igualdad exigiría x+16=x+18, imposible; el dominio original es x>−16."
+    },
+    {
+      "id": "m9-f66-c2-5",
+      "stage": "C2",
+      "family": "dos-raices",
+      "subskill": "dos-raices",
+      "operation": "log_eq",
+      "stimulus": "2|2|1:x-1;1:6-x",
+      "expression": "log₂(x−1)+log₂(6−x)=2.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1,6)|-x^2+7*x-10|2,5",
+        "2,5"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-c2-6",
+      "stage": "C2",
+      "family": "dos-raices",
+      "subskill": "dos-raices",
+      "operation": "log_eq",
+      "stimulus": "2|4|1:x-1;1:5-x",
+      "expression": "log₂(x−1)+log₂(5−x)=4.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1,5)|-x^2+6*x-21|vacio",
+        "vacio"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "2|3|1:10-x",
+      "expression": "Modelo log₂(10−x)=3.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,10)|2-x|2",
+        "2"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f66-t-5",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "6|1|1:x-8;1:x-13",
+      "expression": "Dos indicadores se combinan como log₆(x−8)+log₆(x−13)=1. Un sistema acepta todas las raíces del polinomio obtenido. Determina los candidatos completos y rechaza las entradas que no pertenecen al dominio original.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(13,inf)|x^2-21*x+98|7,14",
+        "14"
+      ],
+      "feedback": "El dominio común exige x>13. (x−8)(x−13)=6 produce (x−7)(x−14)=0. La raíz 7 no pertenece al dominio; solo 14 es admisible."
+    },
+    {
+      "id": "m9-f66-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "2|3|1:17-x",
+      "expression": "Modelo log₂(17−x)=3.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-inf,17)|9-x|9",
+        "9"
+      ],
+      "feedback": "17−x=8 implica x=9, admisible porque x<17.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f66-t-7",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "4|-1|1:x-32;-1:x-36",
+      "expression": "Dos indicadores de margen se comparan mediante log₄(x−32)−log₄(x−36)=−1. Un programa informa que la ecuación transformada tiene una raíz y concluye que existe una lectura válida. Determina el dominio original, todos los candidatos y las soluciones realmente admisibles.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Cada argumento debe ser positivo antes de condensar; para x>36 el cociente (x−32)/(x−36) es mayor que 1, de modo que su logaritmo de base 4 no puede ser −1.",
+        "Si el cociente es positivo, los logaritmos originales existen aunque ambos argumentos sean negativos.",
+        "Toda ecuación lineal obtenida al eliminar logaritmos tiene una solución válida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(36,inf)|3/4*x-23|92/3",
+        "vacio"
+      ],
+      "feedback": "El dominio exige x>36. La ecuación condensada (x−32)/(x−36)=1/4 lleva a 3x/4−23=0, con candidato 92/3<36. Sus dos argumentos son negativos (−4/3 y −16/3); aunque su cociente sea 1/4, los logaritmos originales no existen. Para x>36 el cociente es 1+4/(x−36)>1. No hay solución real admisible."
+    },
+    {
+      "id": "m9-f66-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "3|1|1:x+2;-1:x-2",
+      "expression": "Modelo log₃(x+2)−log₃(x−2)=1.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(2,inf)|8-2*x|4",
+        "4"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f66-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "3|1|1:x+14;-1:x-9",
+      "expression": "Modelo log₃(x+14)−log₃(x−9)=1.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(9,inf)|41-2*x|41/2",
+        "41/2"
+      ],
+      "feedback": "x+14=3(x−9) implica x=41/2, que pertenece al dominio x>9."
+    },
+    {
+      "id": "m9-f66-t-6",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "5|1|1:x-20;1:26-x",
+      "expression": "Un indicador combina dos márgenes positivos mediante log₅(x−20)+log₅(26−x)=1. Un operador conserva únicamente la solución mayor. Encuentra todas las entradas válidas y comprueba si una lectura determina una única posición.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(20,26)|-x^2+46*x-525|21,25",
+        "21,25"
+      ],
+      "feedback": "Los márgenes exigen 20<x<26. (x−20)(26−x)=5 equivale a −(x−21)(x−25)=0. Ambas raíces pertenecen al dominio y producen la misma lectura; no hay recuperación única."
+    },
+    {
+      "id": "m9-f66-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "2|1|1:x-3;1:x-4",
+      "expression": "log₂(x−3)+log₂(x−4)=1.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(4,inf)|x^2-7*x+10|2,5",
+        "5"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "5|1|1:2*x-1",
+      "expression": "log₅(2x−1)=1.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(1/2,inf)|2*x-6|3",
+        "3"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos."
+    },
+    {
+      "id": "m9-f66-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "2|0|1:x+1;-1:3-x",
+      "expression": "log₂(x+1)−log₂(3−x)=0.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-1,3)|2*x-2|1",
+        "1"
+      ],
+      "feedback": "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f66-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "2|0|1:x+12;-1:8-x",
+      "expression": "log₂(x+12)−log₂(8−x)=0.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Transforma a producto o cociente, resuelve el polinomio completo y filtra cada candidato por todos los argumentos positivos.",
+        "Todas las raíces del polinomio son soluciones logarítmicas.",
+        "Basta con verificar el argumento condensado."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(-12,8)|2*x+4|-2",
+        "-2"
+      ],
+      "feedback": "x+12=8−x implica x=−2; ambos argumentos valen 10 y son positivos."
+    },
+    {
+      "id": "m9-f67-a-1",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "model",
+      "stimulus": "120,1/2,4|[0,20]|12|h,g",
+      "expression": "120 g con semivida 4 h; horizonte [0,20] h; masa a las 12 h.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego valor exacto o fuera.",
+      "choices": [
+        "El factor por periodo determina el exponente t/T, con dominio y unidades declarados.",
+        "Se suma el factor en cada periodo.",
+        "El factor de semivida es negativo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "120,1/2,4|[0,20]|h|g",
+        "15"
+      ],
+      "feedback": "El factor por periodo determina el exponente t/T, con dominio y unidades declarados."
+    },
+    {
+      "id": "m9-f67-b-1",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "recover",
+      "stimulus": "40,2,3|[0,5]|160|h,g",
+      "expression": "40 g se duplican cada 3 h; horizonte [0,5] h; recupera tiempo para 160 g.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego tiempo recuperado, fuera o todo si constante.",
+      "choices": [
+        "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+        "Se divide el valor final por el tiempo de duplicación.",
+        "Toda salida positiva es alcanzable en cualquier horizonte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "40,2,3|[0,5]|h|g",
+        "fuera"
+      ],
+      "feedback": "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única."
+    },
+    {
+      "id": "m9-f67-c1-1",
+      "stage": "C1",
+      "family": "periodo",
+      "subskill": "periodo",
+      "operation": "model",
+      "stimulus": "5,3,2|[0,10]|6|h,g",
+      "expression": "5 g se triplican cada 2 h; masa a 6 h.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego valor exacto o fuera.",
+      "choices": [
+        "El factor por periodo determina el exponente t/T, con dominio y unidades declarados.",
+        "Se suma el factor en cada periodo.",
+        "El factor de semivida es negativo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5,3,2|[0,10]|h|g",
+        "135"
+      ],
+      "feedback": "El factor por periodo determina el exponente t/T, con dominio y unidades declarados."
+    },
+    {
+      "id": "m9-f67-c1-2",
+      "stage": "C1",
+      "family": "periodo",
+      "subskill": "periodo",
+      "operation": "model",
+      "stimulus": "81,1/3,2|[0,8]|4|h,g",
+      "expression": "81 g se reducen a un tercio cada 2 h; masa a 4 h.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego valor exacto o fuera.",
+      "choices": [
+        "El factor por periodo determina el exponente t/T, con dominio y unidades declarados.",
+        "Se suma el factor en cada periodo.",
+        "El factor de semivida es negativo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "81,1/3,2|[0,8]|h|g",
+        "9"
+      ],
+      "feedback": "El factor por periodo determina el exponente t/T, con dominio y unidades declarados."
+    },
+    {
+      "id": "m9-f67-c2-1",
+      "stage": "C2",
+      "family": "recuperacion",
+      "subskill": "recuperacion",
+      "operation": "recover",
+      "stimulus": "100,2,4|[0,20]|800|h,g",
+      "expression": "100 g se duplican cada 4 h; tiempo para 800 g.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego tiempo recuperado, fuera o todo si constante.",
+      "choices": [
+        "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+        "Se divide el valor final por el tiempo de duplicación.",
+        "Toda salida positiva es alcanzable en cualquier horizonte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "100,2,4|[0,20]|h|g",
+        "12"
+      ],
+      "feedback": "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única."
+    },
+    {
+      "id": "m9-f67-c2-2",
+      "stage": "C2",
+      "family": "recuperacion",
+      "subskill": "recuperacion",
+      "operation": "recover",
+      "stimulus": "64,1/2,3|[0,9)|8|h,g",
+      "expression": "64 g se reducen a la mitad cada 3 h, horizonte [0,9); tiempo para 8 g.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego tiempo recuperado, fuera o todo si constante.",
+      "choices": [
+        "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+        "Se divide el valor final por el tiempo de duplicación.",
+        "Toda salida positiva es alcanzable en cualquier horizonte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "64,1/2,3|[0,9)|h|g",
+        "fuera"
+      ],
+      "feedback": "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única."
+    },
+    {
+      "id": "m9-f67-c2-3",
+      "stage": "C2",
+      "family": "capitalizacion",
+      "subskill": "capitalizacion",
+      "operation": "compound",
+      "stimulus": "100,1/5,2,1",
+      "expression": "100 L, tasa nominal anual 1/5, capitalización semestral, 1 año.",
+      "prompt": "Escribe factor por periodo, número de periodos; luego monto exacto racional.",
+      "choices": [
+        "El factor es 1+r/n y el exponente es nt, con r expresada como fracción anual.",
+        "La tasa anual se aplica completa en cada capitalización.",
+        "Se multiplica el principal por nt sin exponenciar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11/10,2",
+        "121"
+      ],
+      "feedback": "El factor es 1+r/n y el exponente es nt, con r expresada como fracción anual."
+    },
+    {
+      "id": "m9-f67-c2-4",
+      "stage": "C2",
+      "family": "capitalizacion",
+      "subskill": "capitalizacion",
+      "operation": "compound",
+      "stimulus": "80,1/4,1,2",
+      "expression": "80 L, tasa anual 1/4, capitalización anual, 2 años.",
+      "prompt": "Escribe factor por periodo, número de periodos; luego monto exacto racional.",
+      "choices": [
+        "El factor es 1+r/n y el exponente es nt, con r expresada como fracción anual.",
+        "La tasa anual se aplica completa en cada capitalización.",
+        "Se multiplica el principal por nt sin exponenciar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5/4,2",
+        "125"
+      ],
+      "feedback": "El factor es 1+r/n y el exponente es nt, con r expresada como fracción anual."
+    },
+    {
+      "id": "m9-f67-c2-5",
+      "stage": "C2",
+      "family": "continua",
+      "subskill": "continua",
+      "operation": "continuous",
+      "stimulus": "100,1/10,3",
+      "expression": "100 L, tasa continua 1/10 anual, 3 años.",
+      "prompt": "Escribe exponente rt; luego monto exacto P*e^(rt).",
+      "choices": [
+        "El modelo continuo utiliza e y tasa r por unidad temporal; conserva la forma exacta.",
+        "Se sustituye e por 2.",
+        "El exponente es r+t."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3/10",
+        "100*e^(3/10)"
+      ],
+      "feedback": "El modelo continuo utiliza e y tasa r por unidad temporal; conserva la forma exacta."
+    },
+    {
+      "id": "m9-f67-c2-6",
+      "stage": "C2",
+      "family": "continua",
+      "subskill": "continua",
+      "operation": "continuous",
+      "stimulus": "50,1/5,2",
+      "expression": "50 L, tasa continua 1/5 anual, 2 años.",
+      "prompt": "Escribe exponente rt; luego monto exacto P*e^(rt).",
+      "choices": [
+        "El modelo continuo utiliza e y tasa r por unidad temporal; conserva la forma exacta.",
+        "Se sustituye e por 2.",
+        "El exponente es r+t."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2/5",
+        "50*e^(2/5)"
+      ],
+      "feedback": "El modelo continuo utiliza e y tasa r por unidad temporal; conserva la forma exacta."
+    },
+    {
+      "id": "m9-f67-c2-7",
+      "stage": "C2",
+      "family": "efectiva",
+      "subskill": "efectiva",
+      "operation": "effective",
+      "stimulus": "1/5,2",
+      "expression": "Tasa nominal 1/5, dos capitalizaciones/año. Tasa efectiva.",
+      "prompt": "Escribe factor por periodo; luego tasa efectiva exacta como fracción.",
+      "choices": [
+        "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+        "La tasa efectiva siempre coincide con la nominal.",
+        "La tasa efectiva es r/n."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11/10",
+        "21/100"
+      ],
+      "feedback": "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f67-c2-11",
+      "stage": "C2",
+      "family": "efectiva",
+      "subskill": "efectiva",
+      "operation": "effective",
+      "stimulus": "2/5,2",
+      "expression": "Tasa nominal 2/5, dos capitalizaciones por año. Determina la tasa efectiva.",
+      "prompt": "Escribe factor por periodo; luego tasa efectiva exacta como fracción.",
+      "choices": [
+        "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+        "La tasa efectiva siempre coincide con la nominal.",
+        "La tasa efectiva es r/n."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6/5",
+        "11/25"
+      ],
+      "feedback": "El factor semestral es 1+(2/5)/2=6/5. La tasa efectiva es (6/5)²−1=11/25."
+    },
+    {
+      "id": "m9-f67-c2-8",
+      "stage": "C2",
+      "family": "efectiva",
+      "subskill": "efectiva",
+      "operation": "effective",
+      "stimulus": "1/4,1",
+      "expression": "Tasa nominal 1/4, una capitalización/año. Tasa efectiva.",
+      "prompt": "Escribe factor por periodo; luego tasa efectiva exacta como fracción.",
+      "choices": [
+        "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+        "La tasa efectiva siempre coincide con la nominal.",
+        "La tasa efectiva es r/n."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5/4",
+        "1/4"
+      ],
+      "feedback": "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f67-c2-12",
+      "stage": "C2",
+      "family": "efectiva",
+      "subskill": "efectiva",
+      "operation": "effective",
+      "stimulus": "3/8,1",
+      "expression": "Tasa nominal 3/8, una capitalización por año. Determina la tasa efectiva.",
+      "prompt": "Escribe factor por periodo; luego tasa efectiva exacta como fracción.",
+      "choices": [
+        "La tasa efectiva es (1+r/n)^n−1, no la tasa nominal salvo casos especiales.",
+        "La tasa efectiva siempre coincide con la nominal.",
+        "La tasa efectiva es r/n."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11/8",
+        "3/8"
+      ],
+      "feedback": "Con una capitalización anual, el factor es 11/8 y la tasa efectiva coincide con la nominal: 3/8."
+    },
+    {
+      "id": "m9-f67-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "compound",
+      "stimulus": "2400,3/50,4,1/2",
+      "expression": "Un fondo de ejemplo contiene 2400 L y aplica una tasa nominal anual del 6 %, capitalizable trimestralmente, durante seis meses completos. Sin comisiones ni aportaciones adicionales, determina el factor por trimestre, el número de capitalizaciones y el monto exacto.",
+      "prompt": "Escribe factor por periodo, número de periodos; luego monto exacto racional.",
+      "choices": [
+        "El factor es 1+r/n y el exponente es nt, con r expresada como fracción anual.",
+        "La tasa anual se aplica completa en cada capitalización.",
+        "Se multiplica el principal por nt sin exponenciar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "203/200,2",
+        "123627/50"
+      ],
+      "feedback": "La tasa trimestral es 0,06/4=0,015 y hay 4·(1/2)=2 periodos. El monto exacto es 2400(203/200)²=2472,54 L."
+    },
+    {
+      "id": "m9-f67-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "recover",
+      "stimulus": "12,1,1|[0,8]|12|h,g",
+      "expression": "Modelo constante 12 g en [0,8] h, recupera tiempo de lectura 12 g.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego tiempo recuperado, fuera o todo si constante.",
+      "choices": [
+        "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+        "Se divide el valor final por el tiempo de duplicación.",
+        "Toda salida positiva es alcanzable en cualquier horizonte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "12,1,1|[0,8]|h|g",
+        "todo"
+      ],
+      "feedback": "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única."
+    },
+    {
+      "id": "m9-f67-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "model",
+      "stimulus": "16,2,4|[0,8]|2|h,g",
+      "expression": "16 g se duplican cada 4 h; modelo continuo, masa a 2 h.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego valor exacto o fuera.",
+      "choices": [
+        "El factor por periodo determina el exponente t/T, con dominio y unidades declarados.",
+        "Se suma el factor en cada periodo.",
+        "El factor de semivida es negativo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "16,2,4|[0,8]|h|g",
+        "16*sqrt(2)"
+      ],
+      "feedback": "El factor por periodo determina el exponente t/T, con dominio y unidades declarados.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f67-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "recover_rounded",
+      "stimulus": "150,1/2,5|(837/100,9]|47|h,g|2",
+      "expression": "Una muestra de 150 g pierde la mitad de su masa cada 5 h. El registro solo admite tiempos 8.37<t≤9 horas. ¿Cuándo quedan 47 g? Comprueba primero si el tiempo exacto pertenece a la ventana y después redondea a dos decimales; si no pertenece, escribe fuera.",
+      "prompt": "Escribe parámetros A,b,T|dominio|unidad de tiempo|unidad de masa. Luego escribe el tiempo redondeado a 2 decimales, o fuera si no pertenece al dominio.",
+      "choices": [
+        "La admisibilidad se comprueba con el tiempo no redondeado; solo al final se redondea el resultado para comunicarlo.",
+        "Si la aproximación coincide con el extremo abierto, el tiempo exacto necesariamente queda fuera.",
+        "Una semivida significa restar una cantidad fija de masa por hora."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "150,1/2,5|(837/100,9]|h|g",
+        "8.37"
+      ],
+      "feedback": "M(t)=150(1/2)^(t/5). Al despejar t=5 ln(47/150)/ln(1/2)≈8.371149194 h. El tiempo exacto es mayor que 8.37 y menor que 9, por lo que está dentro de la ventana. Su presentación redondeada es 8.37 h; no se debe usar esa aproximación para decidir la admisibilidad."
+    },
+    {
+      "id": "m9-f67-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "recover",
+      "stimulus": "96,1/2,2|[0,10]|12|h,g",
+      "expression": "96 g con semivida 2 h; tiempo para 12 g.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego tiempo recuperado, fuera o todo si constante.",
+      "choices": [
+        "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+        "Se divide el valor final por el tiempo de duplicación.",
+        "Toda salida positiva es alcanzable en cualquier horizonte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "96,1/2,2|[0,10]|h|g",
+        "6"
+      ],
+      "feedback": "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f67-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "recover",
+      "stimulus": "128,1/2,3|[0,10]|8|h,g",
+      "expression": "128 g con semivida 3 h; determina si se alcanzan 8 g durante las primeras 10 h.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego tiempo recuperado, fuera o todo si constante.",
+      "choices": [
+        "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+        "Se divide el valor final por el tiempo de duplicación.",
+        "Toda salida positiva es alcanzable en cualquier horizonte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "128,1/2,3|[0,10]|h|g",
+        "fuera"
+      ],
+      "feedback": "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única."
+    },
+    {
+      "id": "m9-f67-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "compound",
+      "stimulus": "160,1/4,2,1",
+      "expression": "160 L, tasa nominal 1/4 anual, dos capitalizaciones, 1 año.",
+      "prompt": "Escribe factor por periodo, número de periodos; luego monto exacto racional.",
+      "choices": [
+        "El factor es 1+r/n y el exponente es nt, con r expresada como fracción anual.",
+        "La tasa anual se aplica completa en cada capitalización.",
+        "Se multiplica el principal por nt sin exponenciar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9/8,2",
+        "405/2"
+      ],
+      "feedback": "El factor es 1+r/n y el exponente es nt, con r expresada como fracción anual."
+    },
+    {
+      "id": "m9-f67-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "continuous",
+      "stimulus": "200,1/20,4",
+      "expression": "200 L a tasa continua 1/20 anual durante 4 años.",
+      "prompt": "Escribe exponente rt; luego monto exacto P*e^(rt).",
+      "choices": [
+        "El modelo continuo utiliza e y tasa r por unidad temporal; conserva la forma exacta.",
+        "Se sustituye e por 2.",
+        "El exponente es r+t."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/5",
+        "200*e^(1/5)"
+      ],
+      "feedback": "El modelo continuo utiliza e y tasa r por unidad temporal; conserva la forma exacta."
+    },
+    {
+      "id": "m9-f67-c2-9",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "discrete_model",
+      "stimulus": "20,2,3|0,3,6,9|4|h,g",
+      "expression": "20 g duplicados cada 3 h; solo se registran t={0,3,6,9}; lectura a 4 h.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|lista de tiempos separados por comas|unidad tiempo|unidad salida; luego valor exacto o fuera.",
+      "choices": [
+        "Evalúa únicamente tiempos del conjunto discreto de periodos permitido.",
+        "Interpola automáticamente todos los tiempos intermedios.",
+        "El factor se suma en cada periodo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "20,2,3|0,3,6,9|h|g",
+        "fuera"
+      ],
+      "feedback": "Evalúa únicamente tiempos del conjunto discreto de periodos permitido."
+    },
+    {
+      "id": "m9-f67-c2-10",
+      "stage": "C2",
+      "family": "discreto",
+      "subskill": "discreto",
+      "operation": "discrete_recover",
+      "stimulus": "12,1,2|0,2,4,6|12|h,g",
+      "expression": "Modelo constante de 12 g registrado en {0,2,4,6} h; recupera todos los tiempos de lectura 12 g.",
+      "prompt": "Escribe A0,b,T|lista de tiempos separados por comas|unidad tiempo|unidad salida; luego lista de tiempos recuperados o vacio.",
+      "choices": [
+        "Busca todas las preimágenes en el conjunto discreto, incluso si el modelo es constante.",
+        "Toda salida entre mínimo y máximo se alcanza.",
+        "Un modelo constante siempre tiene una sola preimagen."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "12,1,2|0,2,4,6|h|g",
+        "0,2,4,6"
+      ],
+      "feedback": "Busca todas las preimágenes en el conjunto discreto, incluso si el modelo es constante."
+    },
+    {
+      "stage": "C2",
+      "family": "reconstruccion-exponencial",
+      "subskill": "construccion_exponencial",
+      "coverage_only": true,
+      "operation": "construct_exp",
+      "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
+      "choices": [
+        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
+        "El rango contiene el valor de la asíntota."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f61-c2-graph-1",
+      "stimulus": "4,1,-5",
+      "expression": "Una exponencial de la forma A·a^x+k tiene asíntota horizontal y=4 y pasa por (0,1) y (1,−5). Reconstruye toda la función.",
+      "expected": [
+        "R|(-inf,4)",
+        "3,-3,4"
+      ],
+      "feedback": "k=4; A=1−4=−3; a=(−5−4)/(−3)=3. Toda la curva queda debajo de y=4."
+    },
+    {
+      "stage": "C2",
+      "family": "reconstruccion-exponencial",
+      "subskill": "construccion_exponencial",
+      "coverage_only": true,
+      "operation": "construct_exp",
+      "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
+      "choices": [
+        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
+        "El rango contiene el valor de la asíntota."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f61-c2-graph-2",
+      "stimulus": "-2,6,2",
+      "expression": "Una exponencial de la forma A·a^x+k tiene asíntota y=−2 y pasa por (0,6) y (1,2). Reconstruye toda la función.",
+      "expected": [
+        "R|(-2,inf)",
+        "1/2,8,-2"
+      ],
+      "feedback": "k=−2; A=8; a=4/8=1/2. El rango es (−2,∞), sin alcanzar la asíntota."
+    },
+    {
+      "stage": "C2",
+      "family": "reconstruccion-logaritmica",
+      "subskill": "construccion_logaritmica",
+      "coverage_only": true,
+      "operation": "construct_log",
+      "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
+      "choices": [
+        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "El argumento puede ser cero en el extremo del dominio.",
+        "Cambiar la base o reflejar el dominio no afecta la función."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f63-c2-graph-1",
+      "stimulus": "2|3,-1,5,2",
+      "expression": "Una logarítmica de base 2 y B∈{−1,1} tiene asíntota x=3, dominio a la izquierda de 3, y pasa por (2,5) y (1,2). Reconstruye toda la función.",
+      "expected": [
+        "(-inf,3)|R",
+        "2,-3,-1,3,5"
+      ],
+      "feedback": "h=3, B=−1. Los argumentos en x=2 y x=1 son 1 y 2; por tanto k=5 y A=2−5=−3."
+    },
+    {
+      "stage": "C2",
+      "family": "reconstruccion-logaritmica",
+      "subskill": "construccion_logaritmica",
+      "coverage_only": true,
+      "operation": "construct_log",
+      "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
+      "choices": [
+        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "El argumento puede ser cero en el extremo del dominio.",
+        "Cambiar la base o reflejar el dominio no afecta la función."
+      ],
+      "correct_reason": 0,
+      "id": "m9-f63-c2-graph-2",
+      "stimulus": "1/3|-2,1,-4,-1",
+      "expression": "Una logarítmica de base 1/3 y B∈{−1,1} tiene asíntota x=−2, dominio a la derecha de −2 y pasa por (−1,−4) y (−5/3,−1). Reconstruye toda la función.",
+      "expected": [
+        "(-2,inf)|R",
+        "1/3,3,1,-2,-4"
+      ],
+      "feedback": "h=−2, B=1, k=−4 y A=3 porque los argumentos en esos puntos son 1 y 1/3. No se incluye x=−2."
+    },
+    {
+      "id": "m9-f61-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "exp_rounded",
+      "stimulus": "e|2,1,-3,2|3",
+      "expression": "f(x)=2e^(x−1)−3. Evalúa f(2).",
+      "prompt": "Escribe el exponente x−h como racional y luego el valor redondeado a 3 decimales.",
+      "choices": [
+        "Calcula el exponente, aplica escala y traslación, y redondea al final.",
+        "Resta 3 del exponente.",
+        "Redondea e antes de multiplicar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1",
+        "2.437"
+      ],
+      "feedback": "Calcula el exponente, aplica escala y traslación, y redondea al final.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f61-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "exp_rounded",
+      "stimulus": "3|-2,0,7,1/2|4",
+      "expression": "f(x)=7−2·3^x. Evalúa f(1/2).",
+      "prompt": "Escribe el exponente x−h como racional y luego el valor redondeado a 4 decimales.",
+      "choices": [
+        "La escala negativa multiplica la potencia antes de sumar 7.",
+        "La base es −3.",
+        "La raíz de 3 es exactamente 1,7."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1/2",
+        "3.5359"
+      ],
+      "feedback": "La escala negativa multiplica la potencia antes de sumar 7.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f62-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "log_rounded",
+      "stimulus": "5|13|3",
+      "expression": "Determina log_5(13) en forma exacta y aproximada.",
+      "prompt": "Escribe la forma exacta: n|d significa ln(n)/ln(d); para ln usa ln(argumento). Luego redondea a 3 decimales.",
+      "choices": [
+        "El exponente satisface 5^x=13; ln(13)/ln(5) es exacto.",
+        "El logaritmo es 13/5.",
+        "Invierte numerador y denominador."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "13|5",
+        "1.594"
+      ],
+      "feedback": "El exponente satisface 5^x=13; ln(13)/ln(5) es exacto.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f62-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "log_rounded",
+      "stimulus": "e|3/7|4",
+      "expression": "Determina ln(3/7) en forma exacta y aproximada.",
+      "prompt": "Escribe la forma exacta: n|d significa ln(n)/ln(d); para ln usa ln(argumento). Luego redondea a 4 decimales.",
+      "choices": [
+        "Un argumento entre cero y uno tiene logaritmo natural negativo.",
+        "Todo argumento positivo tiene logaritmo positivo.",
+        "Sustituye ln(3/7) por 3/7."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "ln(3/7)",
+        "-0.8473"
+      ],
+      "feedback": "Un argumento entre cero y uno tiene logaritmo natural negativo.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f64-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "log_rounded",
+      "stimulus": "7|20|2",
+      "expression": "Usa cambio de base natural para calcular log_7(20).",
+      "prompt": "Escribe la forma exacta: n|d significa ln(n)/ln(d); para ln usa ln(argumento). Luego redondea a 2 decimales.",
+      "choices": [
+        "El cambio de base conserva el exponente mediante ln(20)/ln(7).",
+        "Usa ln(7)/ln(20).",
+        "Divide 20 entre 7."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "20|7",
+        "1.54"
+      ],
+      "feedback": "El cambio de base conserva el exponente mediante ln(20)/ln(7).",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f64-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "log_rounded",
+      "stimulus": "1/5|11|3",
+      "expression": "Usa cambio de base natural para calcular log_(1/5)(11).",
+      "prompt": "Escribe la forma exacta: n|d significa ln(n)/ln(d); para ln usa ln(argumento). Luego redondea a 3 decimales.",
+      "choices": [
+        "ln(1/5) es negativo; el exponente también.",
+        "ln(1/5) es positivo.",
+        "Cambiar la base por 5 conserva el signo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11|1/5",
+        "-1.490"
+      ],
+      "feedback": "ln(1/5) es negativo; el exponente también.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f67-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "recover_rounded",
+      "stimulus": "60,3,2|[0,6]|140|h,g|3",
+      "expression": "Un cultivo tiene masa M(t)=60·3^(t/2) g, con 0≤t≤6 h. ¿Cuándo alcanza 140 g?",
+      "prompt": "Escribe parámetros A,b,T|dominio|unidad de tiempo|unidad de masa. Luego escribe el tiempo redondeado a 3 decimales, o fuera si no pertenece al dominio.",
+      "choices": [
+        "Despeja el tiempo con logaritmos, comprueba el horizonte y redondea.",
+        "El tiempo es 140/60 horas.",
+        "Ignora el horizonte."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "60,3,2|[0,6]|h|g",
+        "1.542"
+      ],
+      "feedback": "Despeja el tiempo con logaritmos, comprueba el horizonte y redondea.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f67-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "recover_rounded",
+      "stimulus": "90,1/3,4|[0,3]|25|h,g|2",
+      "expression": "Una muestra tiene masa M(t)=90·(1/3)^(t/4) g, con 0≤t≤3 h. ¿Alcanza 25 g en ese horizonte?",
+      "prompt": "Escribe parámetros A,b,T|dominio|unidad de tiempo|unidad de masa. Luego escribe el tiempo redondeado a 2 decimales, o fuera si no pertenece al dominio.",
+      "choices": [
+        "El tiempo algebraico supera 3 horas; la meta queda fuera de la imagen del dominio.",
+        "Toda solución algebraica es admisible.",
+        "El factor 1/3 describe crecimiento."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "90,1/3,4|[0,3]|h|g",
+        "fuera"
+      ],
+      "feedback": "El tiempo algebraico supera 3 horas; la meta queda fuera de la imagen del dominio.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f65-c2-num-1",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "exp_level_rounded",
+      "stimulus": "5|3,2,-1,33|3",
+      "expression": "Resuelve 3·5^(2x−1)=33.",
+      "prompt": "Escribe primero c/A como racional. Luego resuelve el exponente y escribe x redondeado a 3 decimales, o vacio si no existe solución real.",
+      "choices": [
+        "Divide por 3, aplica logaritmo en base 5, despeja x y redondea al final.",
+        "Divide 33 por el exponente.",
+        "Redondea el logaritmo antes de despejar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11",
+        "1.245"
+      ],
+      "feedback": "Divide por 3, aplica logaritmo en base 5, despeja x y redondea al final.",
+      "coverage_only": true
+    },
+    {
+      "id": "m9-f65-c2-num-2",
+      "stage": "C2",
+      "family": "aproximacion-controlada",
+      "subskill": "aproximacion-controlada",
+      "operation": "exp_level_rounded",
+      "stimulus": "e|-4,-3,2,-28|4",
+      "expression": "Resuelve −4e^(−3x+2)=−28.",
+      "prompt": "Escribe primero c/A como racional. Luego resuelve el exponente y escribe x redondeado a 4 decimales, o vacio si no existe solución real.",
+      "choices": [
+        "El cociente de dos cantidades negativas es positivo; aplica ln y divide por −3.",
+        "Una amplitud negativa impide toda solución.",
+        "Omite el signo negativo al despejar."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7",
+        "0.0180"
+      ],
+      "feedback": "El cociente de dos cantidades negativas es positivo; aplica ln y divide por −3.",
+      "coverage_only": true
+    }
+  ]
+}

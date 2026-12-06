@@ -1,0 +1,449 @@
+{
+  "revision": "d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m3-f20-a",
+      "stage": "A",
+      "family": "foundation",
+      "subskill": null,
+      "expression": "abs(x-3)=4",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "x-7;x+1",
+        "-1;7"
+      ],
+      "choices": [
+        "La distancia 4 desde 3 tiene dos sentidos",
+        "Solo a la derecha del centro",
+        "La distancia es −4"
+      ],
+      "correct_reason": 0,
+      "feedback": "x−3=4 o x−3=−4."
+    },
+    {
+      "id": "m3-f20-b",
+      "stage": "B",
+      "family": "bridge",
+      "subskill": null,
+      "expression": "abs(2x-6)=8",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "2x-14;2x+2",
+        "-1;7"
+      ],
+      "choices": [
+        "Resolver solo la rama positiva",
+        "Resolver ambas ramas lineales",
+        "El coeficiente 2 no afecta la distancia"
+      ],
+      "correct_reason": 1,
+      "feedback": "2x−6=8 o −8; x=7 o −1."
+    },
+    {
+      "id": "m3-f20-c1-1",
+      "stage": "C1",
+      "family": "two-branches",
+      "subskill": "Centro desplazado",
+      "expression": "abs(x+5)=3",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "x+2;x+8",
+        "-8;-2"
+      ],
+      "choices": [
+        "Solo x=−2",
+        "El centro es 5",
+        "El centro es −5 y la distancia es 3"
+      ],
+      "correct_reason": 2,
+      "feedback": "Las dos posiciones son −5−3 y −5+3."
+    },
+    {
+      "id": "m3-f20-c1-2",
+      "stage": "C1",
+      "family": "two-branches",
+      "subskill": "Centro desplazado",
+      "expression": "abs(x-9)=2",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "x-11;x-7",
+        "7;11"
+      ],
+      "choices": [
+        "La distancia 2 se mide a ambos lados de 9",
+        "Solo x=11",
+        "El centro es −9"
+      ],
+      "correct_reason": 0,
+      "feedback": "x−9=±2."
+    },
+    {
+      "id": "m3-f20-c1-3",
+      "stage": "C1",
+      "family": "two-branches",
+      "subskill": "Coeficiente y ramas",
+      "expression": "abs(3x+6)=12",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "3x-6;3x+18",
+        "-6;2"
+      ],
+      "choices": [
+        "Dividir solo 12 por 3 y omitir 6",
+        "Resolver 3x+6=±12",
+        "Solo x=2"
+      ],
+      "correct_reason": 1,
+      "feedback": "3x=6 o −18, luego x=2 o −6."
+    },
+    {
+      "id": "m3-f20-c1-4",
+      "stage": "C1",
+      "family": "two-branches",
+      "subskill": "Coeficiente y ramas",
+      "expression": "abs(-2x+8)=6",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "-2x+2;-2x+14",
+        "1;7"
+      ],
+      "choices": [
+        "Solo x=1",
+        "Cambiar el signo de −2 sin operar",
+        "Ambas ecuaciones conservan el coeficiente −2"
+      ],
+      "correct_reason": 2,
+      "feedback": "−2x+8=6 o −6."
+    },
+    {
+      "id": "m3-f20-c2-1",
+      "stage": "C2",
+      "family": "distance-cases",
+      "subskill": "Distancia cero",
+      "expression": "abs(4x-12)=0",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "4x-12;4x-12",
+        "3"
+      ],
+      "choices": [
+        "Ambas ramas coinciden cuando la distancia es cero",
+        "Cero no tiene solución",
+        "Hay dos valores distintos"
+      ],
+      "correct_reason": 0,
+      "feedback": "4x−12=0 y x=3.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m3-f20-c2-6",
+      "stage": "C2",
+      "family": "distance-cases",
+      "subskill": "Distancia cero",
+      "expression": "abs(6x-11)=0",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "6x-11;6x-11",
+        "11/6"
+      ],
+      "choices": [
+        "Ambas ramas coinciden cuando la distancia es cero",
+        "Cero no tiene solución",
+        "Hay dos valores distintos"
+      ],
+      "correct_reason": 0,
+      "feedback": "6x−11=0; la única solución es 11/6."
+    },
+    {
+      "id": "m3-f20-c2-2",
+      "stage": "C2",
+      "family": "distance-cases",
+      "subskill": "Distancia cero",
+      "expression": "abs(5x+15)=0",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "5x+15;5x+15",
+        "-3"
+      ],
+      "choices": [
+        "El centro es 3",
+        "Solo el centro tiene distancia cero",
+        "La distancia cero implica todo real"
+      ],
+      "correct_reason": 1,
+      "feedback": "5x+15=0.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m3-f20-c2-5",
+      "stage": "C2",
+      "family": "distance-cases",
+      "subskill": "Distancia cero",
+      "expression": "abs(11x+55)=0",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "11x+55;11x+55",
+        "-5"
+      ],
+      "choices": [
+        "El centro es 5",
+        "Solo el centro tiene distancia cero",
+        "La distancia cero implica todo real"
+      ],
+      "correct_reason": 1,
+      "feedback": "11x+55=0; ambas ramas coinciden y la única solución es x=−5."
+    },
+    {
+      "id": "m3-f20-c2-3",
+      "stage": "C2",
+      "family": "distance-cases",
+      "subskill": "Distancia negativa imposible",
+      "expression": "abs(x+2)=-7",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "imposible",
+        "vacio"
+      ],
+      "choices": [
+        "Aceptar −9",
+        "Resolver x+2=±7",
+        "El valor absoluto nunca es negativo"
+      ],
+      "correct_reason": 2,
+      "feedback": "No existe un real cuya distancia sea −7."
+    },
+    {
+      "id": "m3-f20-c2-4",
+      "stage": "C2",
+      "family": "distance-cases",
+      "subskill": "Distancia negativa imposible",
+      "expression": "abs(3x-1)=-2",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "imposible",
+        "vacio"
+      ],
+      "choices": [
+        "Una distancia negativa es imposible",
+        "Aceptar los ceros de ambas ramas algebraicas",
+        "La solución es 1/3"
+      ],
+      "correct_reason": 0,
+      "feedback": "El miembro izquierdo siempre es no negativo."
+    },
+    {
+      "id": "m3-f20-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Tolerancia y distancia escalada",
+      "expression": "abs(5x-17)=4",
+      "method": "absolute-equation",
+      "prompt": "Un sensor expresa la desviación respecto a su calibración como |5x−17|. El límite exacto de tolerancia es 4. Escribe ax+b−c;ax+b+c como polinomios de las dos ramas y lista ambos valores reales de frontera separados por ;.",
+      "expected": [
+        "5x-21;5x-13",
+        "13/5;21/5"
+      ],
+      "choices": [
+        "Dividir la desviación entre la escala 5 y considerar las dos fronteras alrededor de 17/5.",
+        "La tolerancia de x es 4 sin tener en cuenta la escala.",
+        "Solo se necesita la frontera mayor."
+      ],
+      "correct_reason": 0,
+      "feedback": "5x−17=±4; x=(17±4)/5, es decir 13/5 y 21/5. La tolerancia en x es 4/5."
+    },
+    {
+      "id": "m3-f20-t-1",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Tolerancia y distancia escalada",
+      "expression": "abs(2x-10)=3",
+      "method": "absolute-equation",
+      "prompt": "Determina los valores de frontera exactos de la desviación indicada. Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "2x-13;2x-7",
+        "7/2;13/2"
+      ],
+      "choices": [
+        "La desviación en x es 3",
+        "La desviación en x es 3/2 respecto a 5",
+        "Solo hay una frontera"
+      ],
+      "correct_reason": 1,
+      "feedback": "Las fronteras son 5±3/2."
+    },
+    {
+      "id": "m3-f20-t-2",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Tolerancia y distancia escalada",
+      "expression": "abs(4x+8)=2",
+      "method": "absolute-equation",
+      "prompt": "Determina los valores de frontera exactos de la desviación indicada. Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "4x+6;4x+10",
+        "-5/2;-3/2"
+      ],
+      "choices": [
+        "La desviación en x es 2",
+        "El centro es 2",
+        "La desviación en x es 1/2 respecto a −2"
+      ],
+      "correct_reason": 2,
+      "feedback": "Las fronteras son −2±1/2."
+    },
+    {
+      "id": "m3-f20-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Distancia negativa imposible",
+      "expression": "abs(9x-23)=-6",
+      "method": "absolute-equation",
+      "prompt": "Un sistema registra la desviación absoluta |9x−23| y exige que sea −6. Determina si el requisito es realizable: escribe imposible si no admite ramas y el conjunto de soluciones reales.",
+      "expected": [
+        "imposible",
+        "vacio"
+      ],
+      "choices": [
+        "El valor absoluto nunca toma valores negativos, independientemente del signo de su argumento.",
+        "Se puede cambiar el signo del umbral y resolver sin alterar la condición.",
+        "Un argumento negativo produce un valor absoluto negativo."
+      ],
+      "correct_reason": 0,
+      "feedback": "|9x−23|≥0 para todo x; no puede igualar −6. No existen soluciones reales."
+    },
+    {
+      "id": "m3-f20-c1-5",
+      "stage": "C1",
+      "family": "two-branches",
+      "subskill": "Coeficientes racionales",
+      "expression": "abs(x/2-3)=2",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "x/2-5;x/2-1",
+        "2;10"
+      ],
+      "choices": [
+        "Aceptar solo x=10",
+        "Dividir las soluciones entre dos",
+        "Resolver x/2−3=2 y x/2−3=−2"
+      ],
+      "correct_reason": 2,
+      "feedback": "Las ramas dan x/2=5 o 1, por lo tanto x=10 o 2."
+    },
+    {
+      "id": "m3-f20-c1-6",
+      "stage": "C1",
+      "family": "two-branches",
+      "subskill": "Coeficientes racionales",
+      "expression": "abs((3x+1)/2)=5",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "(3x-9)/2;(3x+11)/2",
+        "3;-11/3"
+      ],
+      "choices": [
+        "Multiplicar ambas ramas por 2 antes de despejar",
+        "Multiplicar por 2 solo el numerador",
+        "Aceptar únicamente x=3"
+      ],
+      "correct_reason": 0,
+      "feedback": "3x+1=10 o −10; x=3 o −11/3."
+    },
+    {
+      "id": "m3-f20-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "abs(5x-10)=15",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "5x-25;5x+5",
+        "-1;5"
+      ],
+      "choices": [
+        "Resolver las dos ecuaciones lineales",
+        "Solo x=5",
+        "El centro es −2"
+      ],
+      "correct_reason": 0,
+      "feedback": "5x−10=±15."
+    },
+    {
+      "id": "m3-f20-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "abs(7x+14)=0",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "7x+14;7x+14",
+        "-2"
+      ],
+      "choices": [
+        "Dos raíces distintas",
+        "La distancia cero produce una raíz distinta",
+        "Conjunto vacío"
+      ],
+      "correct_reason": 1,
+      "feedback": "7x+14=0."
+    },
+    {
+      "id": "m3-f20-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "abs(2x+9)=-4",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "imposible",
+        "vacio"
+      ],
+      "choices": [
+        "Aceptar x=−9/2",
+        "Aceptar dos raíces",
+        "El valor absoluto es no negativo"
+      ],
+      "correct_reason": 2,
+      "feedback": "Ninguna distancia puede ser −4.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m3-f20-e-4",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "abs(7x-13)=-11",
+      "method": "absolute-equation",
+      "prompt": "Si la distancia es no negativa, escribe los polinomios ax+b−c;ax+b+c igualados a cero (dos ramas, incluso si coinciden). Si es negativa, escribe imposible. Lista todas las soluciones reales separadas por ; o vacío. Justifica.",
+      "expected": [
+        "imposible",
+        "vacio"
+      ],
+      "choices": [
+        "Aceptar x=13/7",
+        "Aceptar dos raíces",
+        "El valor absoluto es no negativo"
+      ],
+      "correct_reason": 2,
+      "feedback": "Ninguna distancia puede ser −11."
+    }
+  ]
+}

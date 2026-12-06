@@ -1,0 +1,270 @@
+{
+  "revision": "7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m2-f13-a",
+      "stage": "A",
+      "family": "foundation",
+      "expression": "3/sqrt(5)",
+      "operation": "rationalized",
+      "oracle_args": [
+        "3",
+        "sqrt(5)"
+      ],
+      "expected": [
+        "3*sqrt(5)",
+        "5",
+        []
+      ],
+      "prompt": "Racionaliza el denominador.",
+      "choices": [
+        "Multiplicar numerador y denominador por sqrt(5) equivale a multiplicar por uno",
+        "Multiplicar solo el denominador conserva el valor",
+        "Sumar sqrt(5) en ambos lados conserva el valor"
+      ],
+      "correct_reason": 0,
+      "feedback": "√5·√5=5, por lo que queda 3√5/5."
+    },
+    {
+      "id": "m2-f13-b",
+      "stage": "B",
+      "family": "bridge",
+      "expression": "2/(sqrt(7)+1)",
+      "operation": "rationalized",
+      "oracle_args": [
+        "2",
+        "sqrt(7)+1"
+      ],
+      "expected": [
+        "sqrt(7)-1",
+        "3",
+        []
+      ],
+      "prompt": "Racionaliza con el conjugado.",
+      "choices": [
+        "Se usa el mismo binomio y se suman los cuadrados",
+        "El producto de conjugados elimina términos mixtos",
+        "Se cambia solo el signo del numerador"
+      ],
+      "correct_reason": 1,
+      "feedback": "(√7+1)(√7−1)=6; al reducir se obtiene (√7−1)/3."
+    },
+    {
+      "id": "m2-f13-c1-1",
+      "stage": "C1",
+      "family": "monomial-rationalization",
+      "expression": "5/sqrt(3)",
+      "operation": "rationalized",
+      "oracle_args": [
+        "5",
+        "sqrt(3)"
+      ],
+      "expected": [
+        "5*sqrt(3)",
+        "3",
+        []
+      ],
+      "prompt": "Racionaliza y simplifica.",
+      "choices": [
+        "El denominador final es sqrt(3)",
+        "Multiplicar solo arriba elimina el radical de abajo",
+        "Multiplicar por sqrt(3)/sqrt(3) conserva el valor"
+      ],
+      "correct_reason": 2,
+      "feedback": "El denominador se transforma en 3."
+    },
+    {
+      "id": "m2-f13-c1-2",
+      "stage": "C1",
+      "family": "monomial-rationalization",
+      "expression": "4/(3*sqrt(2))",
+      "operation": "rationalized",
+      "oracle_args": [
+        "4",
+        "3*sqrt(2)"
+      ],
+      "expected": [
+        "2*sqrt(2)",
+        "3",
+        []
+      ],
+      "prompt": "Racionaliza y simplifica.",
+      "choices": [
+        "El producto del denominador por sqrt(2) es 6",
+        "El producto del denominador por sqrt(2) es 3",
+        "El producto deja sqrt(2)"
+      ],
+      "correct_reason": 0,
+      "feedback": "4√2/6=2√2/3."
+    },
+    {
+      "id": "m2-f13-c2-1",
+      "stage": "C2",
+      "family": "conjugate",
+      "expression": "1/(sqrt(6)-2)",
+      "operation": "rationalized",
+      "oracle_args": [
+        "1",
+        "sqrt(6)-2"
+      ],
+      "expected": [
+        "sqrt(6)+2",
+        "2",
+        []
+      ],
+      "prompt": "Racionaliza con el conjugado.",
+      "choices": [
+        "El producto de conjugados vale 10",
+        "(sqrt(6)-2)(sqrt(6)+2)=2",
+        "El producto es cero"
+      ],
+      "correct_reason": 1,
+      "feedback": "El denominador queda 6−4=2."
+    },
+    {
+      "id": "m2-f13-c2-2",
+      "stage": "C2",
+      "family": "conjugate",
+      "expression": "3/(sqrt(11)+sqrt(2))",
+      "operation": "rationalized",
+      "oracle_args": [
+        "3",
+        "sqrt(11)+sqrt(2)"
+      ],
+      "expected": [
+        "sqrt(11)-sqrt(2)",
+        "3",
+        []
+      ],
+      "prompt": "Racionaliza el binomio de dos radicales.",
+      "choices": [
+        "El conjugado es igual al denominador",
+        "El producto de conjugados es 11+2",
+        "El producto de conjugados es 11−2"
+      ],
+      "correct_reason": 2,
+      "feedback": "3(√11−√2)/9=(√11−√2)/3."
+    },
+    {
+      "id": "m2-f13-t-1",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "6/(sqrt(10)-sqrt(4))",
+      "operation": "rationalized",
+      "oracle_args": [
+        "6",
+        "sqrt(10)-sqrt(4)"
+      ],
+      "expected": [
+        "sqrt(10)+2",
+        "1",
+        []
+      ],
+      "prompt": "Una razón de magnitudes contiene este denominador. Escribe su forma racionalizada.",
+      "choices": [
+        "El conjugado es no nulo y el producto vale 10−4",
+        "El conjugado se anula",
+        "Se puede cancelar un sumando"
+      ],
+      "correct_reason": 0,
+      "feedback": "El denominador final es 6; se cancela el factor 6."
+    },
+    {
+      "id": "m2-f13-t-2",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "2/(3+sqrt(5))",
+      "operation": "rationalized",
+      "oracle_args": [
+        "2",
+        "3+sqrt(5)"
+      ],
+      "expected": [
+        "3-sqrt(5)",
+        "2",
+        []
+      ],
+      "prompt": "Compara la forma original y la racionalizada; conserva el valor.",
+      "choices": [
+        "El conjugado produce 9+5",
+        "El conjugado 3−sqrt(5) produce 9−5",
+        "Se resta sqrt(5) solo del denominador"
+      ],
+      "correct_reason": 1,
+      "feedback": "2(3−√5)/4=(3−√5)/2."
+    },
+    {
+      "id": "m2-f13-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "7/sqrt(14)",
+      "operation": "rationalized",
+      "oracle_args": [
+        "7",
+        "sqrt(14)"
+      ],
+      "expected": [
+        "sqrt(14)",
+        "2",
+        []
+      ],
+      "prompt": "Racionaliza y simplifica.",
+      "choices": [
+        "El producto vale 7",
+        "El denominador sigue siendo radical",
+        "Multiplicar por sqrt(14) produce denominador 14"
+      ],
+      "correct_reason": 2,
+      "feedback": "7√14/14=√14/2."
+    },
+    {
+      "id": "m2-f13-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "4/(sqrt(13)-3)",
+      "operation": "rationalized",
+      "oracle_args": [
+        "4",
+        "sqrt(13)-3"
+      ],
+      "expected": [
+        "sqrt(13)+3",
+        "1",
+        []
+      ],
+      "prompt": "Racionaliza el denominador.",
+      "choices": [
+        "La diferencia de cuadrados vale 13−9",
+        "La suma de cuadrados vale 22",
+        "Se multiplica por el mismo binomio"
+      ],
+      "correct_reason": 0,
+      "feedback": "4(√13+3)/4=√13+3."
+    },
+    {
+      "id": "m2-f13-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "5/(sqrt(15)+sqrt(5))",
+      "operation": "rationalized",
+      "oracle_args": [
+        "5",
+        "sqrt(15)+sqrt(5)"
+      ],
+      "expected": [
+        "sqrt(15)-sqrt(5)",
+        "2",
+        []
+      ],
+      "prompt": "Racionaliza con el conjugado.",
+      "choices": [
+        "Los radicales se suman bajo una raíz",
+        "El denominador se convierte en 15−5",
+        "El conjugado tiene ambos signos positivos"
+      ],
+      "correct_reason": 1,
+      "feedback": "5(√15−√5)/10=(√15−√5)/2."
+    }
+  ]
+}

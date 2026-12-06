@@ -1,0 +1,407 @@
+{
+  "revision": "d4cdb6d9d54950fe307246806cd26745df799140be38810f3f667ac346ef9f38",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m3-f18-a",
+      "stage": "A",
+      "family": "foundation",
+      "subskill": null,
+      "expression": "x^3-9x=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "x;x-3;x+3",
+        "0;-3;3"
+      ],
+      "choices": [
+        "Igualar a cero todos los factores incluido x",
+        "Dividir por x",
+        "Conservar solo 3"
+      ],
+      "correct_reason": 0,
+      "feedback": "x(x−3)(x+3)=0."
+    },
+    {
+      "id": "m3-f18-b",
+      "stage": "B",
+      "family": "bridge",
+      "subskill": null,
+      "expression": "x^4-5x^2+4=0",
+      "method": "substitution",
+      "prompt": "Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2-5x+4",
+        "-2;-1;1;2"
+      ],
+      "choices": [
+        "Tomar u como solución final",
+        "Sustituir u=x² y regresar mediante ambos signos",
+        "Conservar solo signos positivos"
+      ],
+      "correct_reason": 1,
+      "feedback": "u=1 o 4; x=±1 o ±2."
+    },
+    {
+      "id": "m3-f18-c1-1",
+      "stage": "C1",
+      "family": "factor-complete",
+      "subskill": "Conservar raíz cero",
+      "expression": "x^3-16x=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "x;x-4;x+4",
+        "0;-4;4"
+      ],
+      "choices": [
+        "Solo x=0",
+        "Dividir por x y descartar cero",
+        "No dividir por el factor variable x"
+      ],
+      "correct_reason": 2,
+      "feedback": "x(x−4)(x+4)=0."
+    },
+    {
+      "id": "m3-f18-c1-2",
+      "stage": "C1",
+      "family": "factor-complete",
+      "subskill": "Conservar raíz cero",
+      "expression": "2x^4-18x^2=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "2x;x;x-3;x+3",
+        "0;-3;3"
+      ],
+      "choices": [
+        "El factor x² aporta cero una sola vez al conjunto",
+        "Eliminar x² por división",
+        "Cero aporta dos valores distintos"
+      ],
+      "correct_reason": 0,
+      "feedback": "2x²(x−3)(x+3)=0."
+    },
+    {
+      "id": "m3-f18-c1-3",
+      "stage": "C1",
+      "family": "factor-complete",
+      "subskill": "Factores cuadráticos exactos",
+      "expression": "(x-5)*(x^2-2)=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "x-5;x^2-2",
+        "5;-sqrt(2);sqrt(2)"
+      ],
+      "choices": [
+        "El factor cuadrático aporta solo raíz positiva",
+        "Resolver cada factor incluso el cuadrático",
+        "El factor lineal no aporta raíz"
+      ],
+      "correct_reason": 1,
+      "feedback": "Las raíces son 5 y ±√2."
+    },
+    {
+      "id": "m3-f18-c1-4",
+      "stage": "C1",
+      "family": "factor-complete",
+      "subskill": "Factores cuadráticos exactos",
+      "expression": "(x+7)*(x^2+3)=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "x+7;x^2+3",
+        "-7"
+      ],
+      "choices": [
+        "El conjunto es vacío",
+        "Tomar ±√3",
+        "El cuadrático no tiene raíces reales"
+      ],
+      "correct_reason": 2,
+      "feedback": "x²+3 es positivo; solo x=−7."
+    },
+    {
+      "id": "m3-f18-c2-1",
+      "stage": "C2",
+      "family": "biquadratic",
+      "subskill": "Dos valores positivos de u",
+      "expression": "x^4-13x^2+40=0",
+      "method": "substitution",
+      "prompt": "Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2-13x+40",
+        "-sqrt(5);sqrt(5);-2*sqrt(2);2*sqrt(2)"
+      ],
+      "choices": [
+        "Los valores u=5 y 8 generan cuatro raíces reales",
+        "Las raíces son 5 y 8",
+        "Solo dos raíces positivas"
+      ],
+      "correct_reason": 0,
+      "feedback": "(u−5)(u−8)=0."
+    },
+    {
+      "id": "m3-f18-c2-2",
+      "stage": "C2",
+      "family": "biquadratic",
+      "subskill": "Dos valores positivos de u",
+      "expression": "x^4-17x^2+16=0",
+      "method": "substitution",
+      "prompt": "Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2-17x+16",
+        "-4;-1;1;4"
+      ],
+      "choices": [
+        "Tomar u=1 y 16 como raíces",
+        "Regresar a x con dos signos por cada u positivo",
+        "Conservar solo x=4"
+      ],
+      "correct_reason": 1,
+      "feedback": "u=1 o 16; x=±1 o ±4."
+    },
+    {
+      "id": "m3-f18-c2-3",
+      "stage": "C2",
+      "family": "biquadratic",
+      "subskill": "Filtrar u negativo",
+      "expression": "x^4+x^2-6=0",
+      "method": "substitution",
+      "prompt": "Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2+x-6",
+        "-sqrt(2);sqrt(2)"
+      ],
+      "choices": [
+        "Aceptar u=−3 como x",
+        "Tomar ±√3 además de ±√2",
+        "u=−3 es imposible para x real"
+      ],
+      "correct_reason": 2,
+      "feedback": "(u+3)(u−2)=0; solo u=2."
+    },
+    {
+      "id": "m3-f18-c2-4",
+      "stage": "C2",
+      "family": "biquadratic",
+      "subskill": "Filtrar u negativo",
+      "expression": "x^4+7x^2+12=0",
+      "method": "substitution",
+      "prompt": "Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2+7x+12",
+        "vacio"
+      ],
+      "choices": [
+        "Ambos valores de u son negativos",
+        "Tomar raíces de sus valores absolutos",
+        "Aceptar x=−3"
+      ],
+      "correct_reason": 0,
+      "feedback": "u=−3 o −4; ninguno es x² real."
+    },
+    {
+      "id": "m3-f18-t-3",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Filtrar u negativo",
+      "expression": "x^4-8x^2-33=0",
+      "method": "substitution",
+      "prompt": "Un modelo simétrico en un parámetro real x se anula con la ecuación indicada. Sustituye u=x² y escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todos los valores reales originales, sin convertir un valor negativo de u en una raíz real.",
+      "expected": [
+        "x^2-8x-33",
+        "-sqrt(11);sqrt(11)"
+      ],
+      "choices": [
+        "Resolver (u−11)(u+3)=0 y conservar únicamente u≥0 al recuperar x.",
+        "Tomar las raíces de los valores absolutos de ambos candidatos de u.",
+        "Conservar únicamente la raíz positiva de x."
+      ],
+      "correct_reason": 0,
+      "feedback": "u²−8u−33=(u−11)(u+3). u=−3 no puede ser x² real; u=11 produce exactamente −√11 y √11."
+    },
+    {
+      "id": "m3-f18-t-1",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Multiplicidad y cero en sustitución",
+      "expression": "x^4-7x^2=0",
+      "method": "substitution",
+      "prompt": "Determina cuántos valores distintos del parámetro real anulan el modelo; una raíz repetida no cuenta dos veces. Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2-7x",
+        "0;-sqrt(7);sqrt(7)"
+      ],
+      "choices": [
+        "Descartar u=0",
+        "u=0 genera una raíz y u=7 genera dos",
+        "Listar cuatro valores distintos"
+      ],
+      "correct_reason": 1,
+      "feedback": "u(u−7)=0; x=0 o ±√7."
+    },
+    {
+      "id": "m3-f18-t-2",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Multiplicidad y cero en sustitución",
+      "expression": "x^4-6x^2+9=0",
+      "method": "substitution",
+      "prompt": "Determina cuántos valores distintos del parámetro real anulan el modelo; una raíz repetida no cuenta dos veces. Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2-6x+9",
+        "-sqrt(3);sqrt(3)"
+      ],
+      "choices": [
+        "Solo x=3",
+        "La raíz doble u=3 produce cuatro valores distintos",
+        "La raíz doble u=3 produce dos valores distintos de x"
+      ],
+      "correct_reason": 2,
+      "feedback": "(u−3)^2=0; x=±√3."
+    },
+    {
+      "id": "m3-f18-t-4",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Filtrar u negativo",
+      "expression": "x^4+19x^2+84=0",
+      "method": "substitution",
+      "prompt": "Un modelo simétrico se anula si se cumple la ecuación indicada. Sustituye u=x², escribe el polinomio en u usando x como variable de entrada y determina el conjunto de raíces reales originales.",
+      "expected": [
+        "x^2+19x+84",
+        "vacio"
+      ],
+      "choices": [
+        "Después de resolver en u, solo los candidatos no negativos pueden ser cuadrados reales.",
+        "Todo valor real de u genera dos valores reales de x.",
+        "Si no hay raíces positivas de u, x=0 siempre es solución."
+      ],
+      "correct_reason": 0,
+      "feedback": "u²+19u+84=(u+7)(u+12). Ambos candidatos son negativos; ninguno puede ser x² real. El conjunto solución es vacío."
+    },
+    {
+      "id": "m3-f18-c1-5",
+      "stage": "C1",
+      "family": "factor-complete",
+      "subskill": "Factorizar por agrupación",
+      "expression": "x^3+2x^2-9x-18=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "x+2;x-3;x+3",
+        "-2;-3;3"
+      ],
+      "choices": [
+        "Aceptar únicamente x=3",
+        "Dividir por x+2 y eliminar su raíz",
+        "Agrupar para extraer x+2 y factorizar diferencia de cuadrados"
+      ],
+      "correct_reason": 2,
+      "feedback": "x²(x+2)−9(x+2)=(x+2)(x−3)(x+3)."
+    },
+    {
+      "id": "m3-f18-c1-6",
+      "stage": "C1",
+      "family": "factor-complete",
+      "subskill": "Factorizar por agrupación",
+      "expression": "2x^3-6x^2-8x+24=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "2x-6;x-2;x+2",
+        "3;-2;2"
+      ],
+      "choices": [
+        "Agrupar por 2x−6 y conservar sus ceros",
+        "Eliminar 2x−6 por división",
+        "Aceptar solo x=3"
+      ],
+      "correct_reason": 0,
+      "feedback": "x²(2x−6)−4(2x−6)=(2x−6)(x−2)(x+2)."
+    },
+    {
+      "id": "m3-f18-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "x^3-25x=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "x;x-5;x+5",
+        "0;-5;5"
+      ],
+      "choices": [
+        "Conservar los tres ceros de los factores",
+        "Dividir por x",
+        "Omitir la raíz negativa"
+      ],
+      "correct_reason": 0,
+      "feedback": "x(x−5)(x+5)=0."
+    },
+    {
+      "id": "m3-f18-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "x^4-10x^2+9=0",
+      "method": "substitution",
+      "prompt": "Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2-10x+9",
+        "-3;-1;1;3"
+      ],
+      "choices": [
+        "Las raíces son 1 y 9",
+        "Resolver u=1 y 9 y tomar ambos signos",
+        "Solo raíz positiva"
+      ],
+      "correct_reason": 1,
+      "feedback": "(u−1)(u−9)=0.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m3-f18-e-4",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "x^4-53x^2+196=0",
+      "method": "substitution",
+      "prompt": "Sustituye u=x²; escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todas las raíces reales de la ecuación original. Selecciona la justificación.",
+      "expected": [
+        "x^2-53x+196",
+        "-7;-2;2;7"
+      ],
+      "choices": [
+        "Las raíces son 4 y 49",
+        "Resolver u=4 y 49 y tomar ambos signos",
+        "Solo raíz positiva"
+      ],
+      "correct_reason": 1,
+      "feedback": "(u−4)(u−49)=0; conserva ambos signos."
+    },
+    {
+      "id": "m3-f18-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "subskill": null,
+      "expression": "(x-8)*(x^2+5)=0",
+      "method": "poly-factor",
+      "prompt": "Escribe todos los factores de grado uno o dos separados por ;, incluido el coeficiente en alguno de ellos. El producto debe ser el miembro izquierdo menos el derecho. Lista todas las raíces reales. Selecciona la justificación.",
+      "expected": [
+        "x-8;x^2+5",
+        "8"
+      ],
+      "choices": [
+        "No hay raíces",
+        "Aceptar ±√5",
+        "El factor cuadrático es positivo para todo real"
+      ],
+      "correct_reason": 2,
+      "feedback": "Solo x=8."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "4b79ae8d439f2e19b6bf5cb96a7c79c7d12452b0",
+  "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
+  "module_batch": [
+    "M9"
+  ],
+  "families": [
+    {
+      "family": "F60",
+      "anchors": "SW13 §5.2 PDF324–336",
+      "finding": "Positive base, multiplicative ratio, negative and rational exponents; existing discrete comparison and bank.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F61",
+      "anchors": "SW13 §5.2 PDF324–336",
+      "finding": "Domain, range, shifts, orientation and asymptote; existing interactive curve and graph construction.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F62",
+      "anchors": "SW13 §5.4 PDF346–359",
+      "finding": "Logarithm as inverse, base and argument restrictions; existing reflection and equivalence organizer.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F63",
+      "anchors": "SW13 §5.4 PDF346–359",
+      "finding": "Positive argument, vertical asymptote and domain; existing sign-controlled number line and graph construction.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F64",
+      "anchors": "SW13 §5.5 PDF360–367",
+      "finding": "Laws require positive arguments; existing numeric contrasts; added two original full-domain comparisons for square and quotient.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F65",
+      "anchors": "SW13 §5.6 PDF368–377",
+      "finding": "Isolate positive power, exact logarithmic answer, same/different base; existing graph intersection and design contract.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F66",
+      "anchors": "SW13 §5.6 PDF368–377",
+      "finding": "Check original domain after transforming logs; existing same-slope visual candidate filter; added two opposite-slope cases (two solutions and none).",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F67",
+      "anchors": "SW13 §5.2–5.3 PDF324–345",
+      "finding": "Growth and decay, natural exponential and capitalization; existing discrete/continuous and additive/multiplicative comparisons with horizon and units.",
+      "status": "EXISTING_CORE"
+    }
+  ],
+  "limitations": [
+    "Selected SW13 body text, no exhaustive item audit. Prescribed Sullivan9 unavailable.",
+    "Original formative examples are not scored. CI pending.",
+    "Completes initial review of registered scope only; academic, empirical, source and technical gate requirements remain."
+  ]
+}

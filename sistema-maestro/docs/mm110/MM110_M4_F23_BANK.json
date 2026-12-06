@@ -1,0 +1,407 @@
+{
+  "revision": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+  "family": "F23",
+  "items": [
+    {
+      "id": "m4-f23-a",
+      "stage": "A",
+      "family": "translation",
+      "subskill": null,
+      "operation": "affine_inequality",
+      "expression": "3x+5<17",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Restar 5 a ambos miembros conserva el orden.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3x<12",
+        "(-inf,4)"
+      ],
+      "feedback": "Restar la misma cantidad no cambia el sentido."
+    },
+    {
+      "id": "m4-f23-b",
+      "stage": "B",
+      "family": "negative-scale",
+      "subskill": null,
+      "operation": "affine_inequality",
+      "expression": "-4x>20",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Dividir por -4 invierte el sentido.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x<-5",
+        "(-inf,-5)"
+      ],
+      "feedback": "Una constante negativa invierte el orden."
+    },
+    {
+      "id": "m4-f23-c1-1",
+      "stage": "C1",
+      "family": "positive-scale",
+      "subskill": "positive-scale",
+      "operation": "affine_inequality",
+      "expression": "6x<=15",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Dividir por 6 conserva el sentido y el extremo cerrado.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x<=5/2",
+        "(-inf,5/2]"
+      ],
+      "feedback": "Una escala positiva preserva el orden."
+    },
+    {
+      "id": "m4-f23-c1-2",
+      "stage": "C1",
+      "family": "positive-scale",
+      "subskill": "positive-scale",
+      "operation": "affine_inequality",
+      "expression": "x/5>3",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Multiplicar por 5 conserva el sentido.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x>15",
+        "(15,inf)"
+      ],
+      "feedback": "La desigualdad estricta excluye el extremo."
+    },
+    {
+      "id": "m4-f23-c1-3",
+      "stage": "C1",
+      "family": "translation",
+      "subskill": "translation",
+      "operation": "affine_inequality",
+      "expression": "7x-2>=4x+13",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Restar 4x a ambos miembros conserva el orden.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3x-2>=13",
+        "[5,inf)"
+      ],
+      "feedback": "Se puede restar la misma expresión afín a ambos lados."
+    },
+    {
+      "id": "m4-f23-c1-4",
+      "stage": "C1",
+      "family": "translation",
+      "subskill": "translation",
+      "operation": "affine_inequality",
+      "expression": "2x+9<3",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Restar 9 en ambos miembros conserva el orden.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2x<-6",
+        "(-inf,-3)"
+      ],
+      "feedback": "La solución exige todos los números menores que -3."
+    },
+    {
+      "id": "m4-f23-c2-1",
+      "stage": "C2",
+      "family": "negative-scale",
+      "subskill": "negative-scale",
+      "operation": "affine_inequality",
+      "expression": "-5x<=18",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Dividir por -5 exige invertir el sentido.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x>=-18/5",
+        "[-18/5,inf)"
+      ],
+      "feedback": "Un extremo no estricto queda incluido."
+    },
+    {
+      "id": "m4-f23-c2-2",
+      "stage": "C2",
+      "family": "negative-scale",
+      "subskill": "negative-scale",
+      "operation": "affine_inequality",
+      "expression": "-x/3>=4",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Multiplicar por -3 invierte el sentido.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x<=-12",
+        "(-inf,-12]"
+      ],
+      "feedback": "La escala negativa invierte el orden aunque ambos miembros sean fracciones."
+    },
+    {
+      "id": "m4-f23-c2-3",
+      "stage": "C2",
+      "family": "identity",
+      "subskill": "identity",
+      "operation": "affine_inequality",
+      "expression": "8x-2<8x+1",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Al cancelar la variable queda una verdad.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2<1",
+        "R"
+      ],
+      "feedback": "Todos los reales satisfacen una comparación constante verdadera."
+    },
+    {
+      "id": "m4-f23-c2-4",
+      "stage": "C2",
+      "family": "identity",
+      "subskill": "identity",
+      "operation": "affine_inequality",
+      "expression": "3x+7>=3x+7",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "La comparación no estricta incluye la igualdad.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7>=7",
+        "R"
+      ],
+      "feedback": "La variable desaparece y la afirmación es siempre verdadera."
+    },
+    {
+      "id": "m4-f23-c2-5",
+      "stage": "C2",
+      "family": "contradiction",
+      "subskill": "contradiction",
+      "operation": "affine_inequality",
+      "expression": "4x-9>4x-2",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Al cancelar la variable queda una falsedad.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-9>-2",
+        "vacio"
+      ],
+      "feedback": "No existe valor que satisfaga una comparación constante falsa."
+    },
+    {
+      "id": "m4-f23-c2-6",
+      "stage": "C2",
+      "family": "contradiction",
+      "subskill": "contradiction",
+      "operation": "affine_inequality",
+      "expression": "6x+1<6x+1",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Una comparación estricta de iguales es falsa.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1<1",
+        "vacio"
+      ],
+      "feedback": "Ningún real satisface esta desigualdad."
+    },
+    {
+      "id": "m4-f23-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "affine_inequality",
+      "expression": "-8x+13<-10",
+      "prompt": "Una lectura corregida comienza en 13 y disminuye 8 unidades por cada unidad de ajuste x. Debe quedar estrictamente por debajo de −10. Escribe el paso de restar 13 en ambos lados y el conjunto de ajustes reales.",
+      "choices": [
+        "Restar 13 conserva la desigualdad; dividir entre −8 invierte el sentido y mantiene la frontera abierta.",
+        "Dividir entre −8 conserva el sentido.",
+        "La igualdad en la frontera satisface el requisito estricto."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-8x<-23",
+        "(23/8,inf)"
+      ],
+      "feedback": "−8x<−23. Al dividir entre −8 se obtiene x>23/8; la lectura en la frontera es exactamente −10 y no satisface la condición."
+    },
+    {
+      "id": "m4-f23-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "affine_inequality",
+      "expression": "-2x+11>=3",
+      "prompt": "Una lectura de sensor disminuye dos unidades por cada unidad de ajuste x. Debe ser al menos 3. Resuelve la restricción real.",
+      "choices": [
+        "Restar 11 conserva el orden; luego dividir por -2 lo invierte.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2x>=-8",
+        "(-inf,4]"
+      ],
+      "feedback": "Una magnitud que disminuye con x impone un límite superior."
+    },
+    {
+      "id": "m4-f23-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "affine_inequality",
+      "expression": "9x+4>31",
+      "prompt": "Un índice de rendimiento debe superar 31. Resuelve la condición real dada.",
+      "choices": [
+        "Restar 4 y dividir por 9 conserva el sentido.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "9x>27",
+        "(3,inf)"
+      ],
+      "feedback": "Superar un umbral estricto excluye el valor de frontera."
+    },
+    {
+      "id": "m4-f23-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "affine_inequality",
+      "expression": "13x-8<=13x+2",
+      "prompt": "Dos lecturas de un instrumento dependen del mismo ajuste x. La primera debe ser menor o igual que la segunda. Resta 13x a ambos miembros, escribe el paso y determina el conjunto real permitido.",
+      "choices": [
+        "Restar la misma expresión conserva el orden; si desaparece la variable, se evalúa la comparación constante.",
+        "Cancelar los términos variables obliga a resolver x=0.",
+        "Una comparación sin variable siempre es falsa."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-8<=2",
+        "R"
+      ],
+      "feedback": "Al restar 13x queda −8≤2, verdadera; todo ajuste real cumple la condición."
+    },
+    {
+      "id": "m4-f23-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "affine_inequality",
+      "expression": "-7x<14",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Dividir por -7 invierte el sentido.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "x>-2",
+        "(-2,inf)"
+      ],
+      "feedback": "Comprueba signo y extremo."
+    },
+    {
+      "id": "m4-f23-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "affine_inequality",
+      "expression": "5x-4<=11",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Sumar 4 a ambos miembros conserva el sentido.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5x<=15",
+        "(-inf,3]"
+      ],
+      "feedback": "El extremo de una desigualdad no estricta se incluye.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m4-f23-e-4",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "affine_inequality",
+      "expression": "7x-6<=13",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "Sumar 6 a ambos miembros conserva el sentido.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7x<=19",
+        "(-inf,19/7]"
+      ],
+      "feedback": "7x≤19 y el coeficiente 7 es positivo; x≤19/7."
+    },
+    {
+      "id": "m4-f23-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "affine_inequality",
+      "expression": "9x+6>9x+10",
+      "prompt": "Escribe un paso reversible, el conjunto solución y selecciona la justificación correspondiente al procedimiento indicado.",
+      "choices": [
+        "La comparación constante es falsa.",
+        "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
+        "Una desigualdad tiene necesariamente una única solución."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "6>10",
+        "vacio"
+      ],
+      "feedback": "Una contradicción tiene conjunto vacío."
+    }
+  ]
+}

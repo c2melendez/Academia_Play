@@ -1,0 +1,440 @@
+"""Read-only closure inventory for the current MM110 design, not a gate ledger.
+Preserve historical depth labels; neither a declared CI label nor a successful
+contract suite proves academic, empirical, manual or source acceptance.
+"""
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEPTH_NAMES = ("M0_M1","M2","M3","M4","M5","M6","M7","M8","M9")
+DEPTH_STATES = {"EXISTING_FOUNDATION","EXISTING_CORE","EXISTING_CORE_WITH_TRANSFER_GAPS",
+                "NEW_INTERACTION_PENDING_CI","PRIOR_INTERACTION_CI_VERIFIED",
+                "FORMATIVE_INTERACTION_CI_VERIFIED"}
+
+def require(ok,message):
+    if not ok:
+        raise ValueError(message)
+
+def indexed(rows,key):
+    result={r[key]:r for r in rows}
+    require(len(result)==len(rows),"duplicate "+key)
+    return result
+
+def closure_inventory(manifest,trace,scope,lab,depths):
+    objectives=indexed(manifest["objectives"],"objective_id")
+    expected={f"mm110-f{i:02d}" for i in range(1,68)}
+    require(set(objectives)==expected,"current design inventory changed")
+    course=indexed(manifest["courses"],"course_id")["unah-mm110"]
+    require(len(course["objective_ids"])==67 and set(course["objective_ids"])==expected,"course scope mismatch")
+    require(course["review_status"]=="REVIEW_REQUIRED","course review status needs separate review")
+    require(scope["official_denominator"]=="UNKNOWN" and scope["adoption_status"]=="PENDING_HUMAN_APPROVAL","scope authority changed; reconcile before use")
+    require(lab["authority"]=="APPLICABILITY_CANDIDATE_NO_GATE_PROMOTION","lab authority mismatch")
+    owner={}
+    for m in manifest["modules"]:
+        for o in m["objective_ids"]:
+            require(o not in owner,"duplicate module owner")
+            owner[o]=m["module_id"]
+    require(set(owner)==expected,"module scope mismatch")
+    tr=indexed(trace["families"],"objective_id")
+    sc=indexed(scope["families"],"objective_id")
+    lb=indexed(lab["families"],"objective_id")
+    require(set(tr)==set(sc)==set(lb)==expected,"trace/scope/lab join mismatch")
+    dd={}
+    for batch in depths:
+        require(batch["authority"]=="INITIAL_BODY_REVIEW_NO_GATE_PROMOTION","depth authority mismatch")
+        for f in batch["families"]:
+            o="mm110-"+f["family"].lower()
+            require(o in expected and o not in dd,"duplicate or foreign depth family")
+            require(owner[o] in batch["module_batch"],"depth module mismatch")
+            require(f["status"] in DEPTH_STATES and bool(f["anchors"].strip()) and bool(f["finding"].strip()),"invalid depth record")
+            dd[o]=f
+    questions=indexed(scope["scope_questions"],"id")
+    require(set(questions)=={"C5-COMPLEX","C5-SYSTEMS","C5-CURRENT"},"scope question inventory changed")
+    for q in questions.values():
+        require(q["status"]=="REVIEW_REQUIRED" and q["official_scope"]=="UNKNOWN" and set(q["related_objectives"])<=expected,"scope authority mismatch")
+    rows=[]
+    for o in sorted(expected):
+        t,s,l=tr[o],sc[o],lb[o]
+        require(t["module_id"]==s["module_id"]==l["module_id"]==owner[o],"family module mismatch")
+        require(l["family"]==o[-3:].upper() and l["status"]=="REVIEW_REQUIRED" and l["certification_transfer"] is False,"lab authority mismatch")
+        require(s["depth_status"]=="REVIEW_REQUIRED","scope depth review changed")
+        require(all(t["assessment"].get(k)=="REVIEW_REQUIRED" for k in ("academic","empirical","manual_accessibility","lab_applicability")),"review state changed; inspect evidence")
+        d=dd.get(o)
+        status=d["status"] if d else "MISSING_RECORD"
+        related=[k for k,q in questions.items() if o in q["related_objectives"] or k=="C5-CURRENT"]
+        rows.append({"objective_id":o,"family":l["family"],"module_id":owner[o],
+                     "depth_record":status,"bibliographic_review":"REVIEW_REQUIRED",
+                     "book_anchors":d["anchors"] if d else None,
+                     "scope_questions":sorted(related),
+                     "lab_scenario_ids":l["scenario_ids"],
+                     "lab_review":"REVIEW_REQUIRED","academic":"REVIEW_REQUIRED",
+                     "empirical":"REVIEW_REQUIRED","manual_accessibility":"REVIEW_REQUIRED",
+                     "acceptance":"UNKNOWN","gate_authority":"NONE"})
+    counts=Counter(r["depth_record"] for r in rows)
+    return {"authority":"DIAGNOSTIC_ONLY_NO_PASS","scope":"CURRENT_DESIGN_NOT_OFFICIAL_SYLLABUS",
+            "families":rows,"registered_families":len(rows),
+            "depth_records_present":len(dd),"depth_missing":[r["family"] for r in rows if r["depth_record"]=="MISSING_RECORD"],
+            "depth_record_states":dict(counts),"lab_review_required":len(rows),
+            "scope_questions_open":sorted(questions),"accepted_curricular_units":None,
+            "approved_competency_denominator":None,"portfolio_denominator":None,
+            "limitations":"Historical labels are not current SHA receipts; review requirements are not a second gate ledger."}
+
+# Fixed mapping from current family depth claims to specific executed browser
+# assertions. F06/F07 share one combined test and marker; not two executions.
+# F16 marker follows six discriminant prediction/geometry assertions in its method.
+DEPTH_BROWSER_SPECS = {
+    "F06": ("test_m1_browser.BrowserM1.test_depth_factor_and_synthetic_construction", "MM110_M1_DEPTH 3 trinomials 6 valid pair orders 12 exact synthetic cells 0 formative credits"),
+    "F07": ("test_m1_browser.BrowserM1.test_depth_factor_and_synthetic_construction", "MM110_M1_DEPTH 3 trinomials 6 valid pair orders 12 exact synthetic cells 0 formative credits"),
+    "F10": ("test_m2_f10_f11_browser.BrowserF10F11.test_bridges", "MM110_F10_DEPTH 3 minimal denominator constructions 6 negative cases"),
+    "F12": ("test_m2_f12_f13_browser.BrowserF12F13.test_radical_bridges", "MM110_F12_DEPTH 7 exponent cases 14 negative checks"),
+    "F16": ("test_m3_f15_f16_browser.QuadraticBrowser.test_quadratic_bridges", "F16_AXE 24 [] []"),
+    "F17": ("test_m3_f17_f18_browser.RationalHigherBrowser.test_domain_and_substitution_bridges", "MM110_F17_DEPTH 4 exact domain/LCD/polynomial/candidate/filter constructions; 20 negative checks"),
+    "F18": ("test_m3_f17_f18_browser.RationalHigherBrowser.test_domain_and_substitution_bridges", "MM110_F18_DEPTH 4 complete bicuadratic sets 8 negative checks"),
+    "F19": ("test_m3_f19_f20_browser.RadicalAbsoluteBrowser.test_radical_and_distance_bridges", "MM110_F19_DEPTH 4 equations 7 exact candidate checks 7 incorrect predictions"),
+    "F21": ("test_m3_f21_browser.ModelBrowser.test_model_bridge", "MM110_F21_CONTEXT_DEPTH 4 cases, exact quantities, unit checks and physical admissibility"),
+    "F25": ("test_m4_f25_browser.SignBrowser.test_sign_table_and_resume", "MM110_F25_DEPTH 3 exact sign sets 6 negative checks"),
+    "F26": ("test_m4_f26_browser.RationalSignBrowser.test_pole_hole_and_resume", "MM110_F26_DEPTH 3 exact sign sets 6 negative checks"),
+    "F28": ("test_m4_f28_browser.ContextBrowser.test_contextual_tutor", "MM110_F28_FEASIBLE_DEPTH 4 models, 24 negative checks, no credit"),
+    "F31": ("test_m5_organizers_browser.M5Organizers.test_seven_organizers_and_tutor", "MM110_F31_DEPTH 3 reconstructed endpoints 3 negative cases"),
+    "F34": ("test_m5_organizers_browser.M5Organizers.test_seven_organizers_and_tutor", "MM110_F34_BISECTOR_DEPTH 4 segment cases, exact construction and equidistance"),
+    "F35": ("test_m5_organizers_browser.M5Organizers.test_seven_organizers_and_tutor", "MM110_F35_DEPTH 4 exact models and queries 12 negative checks"),
+    "F38": ("test_m6_organizers_browser.M6Browser.test_eight_organizers_and_tutor", "MM110_F38_DEPTH 4 domains 4 negative cases"),
+    "F40": ("test_m6_organizers_browser.M6Browser.test_eight_organizers_and_tutor", "MM110_F40_DEPTH 4 extrema and rate cases 8 negative checks"),
+    "F43": ("test_m6_organizers_browser.M6Browser.test_eight_organizers_and_tutor", "MM110_F43_CONTEXT_DEPTH 4 original models, 24 negative checks, no credit"),
+    "F44": ("test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_M7_DEPTH_EXTENSION 44 2 paired decisions and independent negative checks"),
+    "F45": ("test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_M7_DEPTH_EXTENSION 45 2 paired decisions and independent negative checks"),
+    "F46": ("test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_F46_COMPLETE_SEARCH 4 constructed candidate sets, 12 negative checks, no credit"),
+    "F47": ("test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_M7_DEPTH_EXTENSION 47 2 paired decisions and independent negative checks"),
+    "F48": ("test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_M7_DEPTH 48 3 cases; wrong type and wrong proof rejected"),
+    "F49": ("test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_M7_DEPTH 49 4 cases; wrong type and wrong proof rejected"),
+    "F50": ("test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_M7_DEPTH_EXTENSION 50 2 paired decisions and independent negative checks"),
+    "F51": ("test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_M7_DEPTH_EXTENSION 51 2 paired decisions and independent negative checks"),
+    "F54": ("test_m8_organizers_browser.M8Browser.test_eight_organizers_and_tutor", "MM110_M8_DEPTH 54 2 paired decisions; negative checks"),
+    "F55": ("test_m8_organizers_browser.M8Browser.test_eight_organizers_and_tutor", "MM110_M8_DEPTH 55 2 paired decisions; negative checks"),
+    "F58": ("test_m8_organizers_browser.M8Browser.test_eight_organizers_and_tutor", "MM110_F58_DEPTH 4 exact inverse-domain cases; 20 negative checks; no credit"),
+    "F64": ("test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_M9_DEPTH 64 2 paired decisions; negative checks"),
+    "F66": ("test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_M9_DEPTH 66 2 paired decisions; negative checks"),
+}
+# Supplementary P16 assertions are separate from the initial bibliographic
+# inventory. A historical marker is not a receipt for a later extension.
+# Two new families (F65, F67) have no historical CI-depth claim.
+DEPTH_EXTENSION_SPECS = {
+    "P16.1-F28": ("F28", "test_m4_f28_browser.ContextBrowser.test_contextual_tutor", "MM110_F28_INTEGER_UNION 1 model, 10 negative checks, no credit"),
+    "P16.3-F43": ("F43", "test_m6_organizers_browser.M6Browser.test_eight_organizers_and_tutor", "MM110_F43_THREE_RULES 1 isolated-point model, 10 negative checks, no credit"),
+    "P16.4-F46": ("F46", "test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_F46_MIXED_ROOTS 1 exact factorization, 7 negative checks, no credit"),
+    "P16.5-F49": ("F49", "test_m7_organizers_browser.M7Browser.test_eight_organizers_and_tutor", "MM110_F49_TWO_POLES 1 exact division, 7 negative checks, no credit"),
+    "P16.6-F54": ("F54", "test_m8_organizers_browser.M8Browser.test_eight_organizers_and_tutor", "MM110_F54_EMPTY_RECIPROCAL 1 exact preimage intersection, 7 negative checks, no credit"),
+    "P16.7-F58": ("F58", "test_m8_organizers_browser.M8Browser.test_eight_organizers_and_tutor", "MM110_F58_MOBIUS_EXCLUSIONS 1 inverse pair, 10 negative checks, no credit"),
+    "P16.8-F66": ("F66", "test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_F66_EXTRANEOUS_CANDIDATE 1 exact filtered equation, 8 negative checks, no credit"),
+    "P16.9-F65": ("F65", "test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_F65_COMMON_BASE_DEGENERACY 3 exact cases, 9 negative checks, no credit"),
+    "P16.10-F67": ("F67", "test_m9_organizers_browser.M9Browser.test_eight_organizers_and_tutor", "MM110_F67_RECOVERY_PREIMAGE 5 exact cases, 15 negative checks, no credit"),
+}
+CI_DEPTH_STATES = {"NEW_INTERACTION_PENDING_CI","PRIOR_INTERACTION_CI_VERIFIED","FORMATIVE_INTERACTION_CI_VERIFIED"}
+STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\S+Z\s+")
+TEST_END = re.compile(r"^test\w+ \(test[^\n]+\) \.\.\. ok$")
+
+def project_depth_receipts(depths, receipt, checkout, log):
+    """Advisory observation of the pinned revision, never rewrite historical labels.
+
+    The caller must authenticate receipt and log against the same provider job.
+    An exact family marker AND exact method OK are required; a green suite alone
+    is not evidence of a specific subcase. Unknown claims remain open.
+    """
+    from mm110_acceptance_receipts import validate_receipt
+    complete=validate_receipt(receipt,checkout)
+    require(receipt["suite"]=="browser","depth needs browser receipt")
+    require(isinstance(log,str),"missing browser log")
+    lines=[STAMP.sub("",line).strip() for line in log.splitlines()]
+    families=indexed([f for batch in depths for f in batch["families"]],"family")
+    require(set(families)=={f"F{i:02d}" for i in range(1,68)},"incomplete depth inventory")
+    def observed(ident,marker):
+        ends=[i for i,line in enumerate(lines) if line==ident.rsplit(".",1)[1]+" ("+ident+") ... ok"]
+        hits=[i for i,line in enumerate(lines) if line==marker]
+        bound=(len(ends)==len(hits)==1 and hits[0]<ends[0]
+               and not any(TEST_END.fullmatch(line) for line in lines[hits[0]+1:ends[0]]))
+        return bool(complete and ident in receipt["planned_tests"]
+                    and receipt["tests"].get(ident)=="OK" and bound)
+    rows=[]
+    for family,d in sorted(families.items()):
+        state=d["status"]
+        require(state in DEPTH_STATES,"unknown depth state")
+        claim=state in CI_DEPTH_STATES
+        spec=DEPTH_BROWSER_SPECS.get(family) if claim else None
+        row={"family":family,"historical_state":state,"observation":"NOT_CLAIMED",
+             "test_id":None,"marker":None,"gate_authority":"NONE"}
+        if claim:
+            row["observation"]="OPEN_UNMAPPED"
+            if spec:
+                ident,marker=spec
+                row.update(test_id=ident,marker=marker,observation="OPEN")
+                if observed(ident,marker):
+                    row["observation"]="EXACT_MARKER_AND_TEST_OBSERVED"
+        rows.append(row)
+    # Do not infer extension evidence from a historical family claim, a
+    # successful method alone, or a different extension sharing that method.
+    extensions=[]
+    by_family={r["family"]:r for r in rows}
+    for extension_id,(family,ident,marker) in DEPTH_EXTENSION_SPECS.items():
+        require(family in families,"extension outside family inventory")
+        extension={"extension_id":extension_id,"family":family,"test_id":ident,
+                   "marker":marker,"observation":"EXACT_MARKER_AND_TEST_OBSERVED" if observed(ident,marker) else "OPEN",
+                   "gate_authority":"NONE"}
+        extensions.append(extension)
+        by_family[family].setdefault("extension_observations",[]).append({
+            "extension_id":extension_id,"observation":extension["observation"]})
+    counts=Counter(r["observation"] for r in rows)
+    extension_counts=Counter(e["observation"] for e in extensions)
+    observed_families={r["family"] for r in rows if r["observation"]=="EXACT_MARKER_AND_TEST_OBSERVED"}
+    observed_families.update(e["family"] for e in extensions if e["observation"]=="EXACT_MARKER_AND_TEST_OBSERVED")
+    return {"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":checkout,"families":rows,
+            "claims_total":sum(f["status"] in CI_DEPTH_STATES for f in families.values()),
+            "historical_pending":sum(f["status"]=="NEW_INTERACTION_PENDING_CI" for f in families.values()),
+            "historical_pending_observed":sum(r["historical_state"]=="NEW_INTERACTION_PENDING_CI" and r["observation"]=="EXACT_MARKER_AND_TEST_OBSERVED" for r in rows),
+            "observations":dict(counts),"extensions":extensions,
+            "extension_claims_total":len(extensions),"extension_observations":dict(extension_counts),
+            "families_with_exact_depth_observation":len(observed_families),
+            "families_without_exact_depth_observation":sorted(set(families)-observed_families),
+            "accepted_curricular_units":None,
+            "limitations":"Exact formative assertions only, not autonomous transfer, source adoption, academic, empirical or manual acceptance."}
+
+def inputs():
+    def read(name):
+        return json.loads((ROOT/"docs/mm110"/("MM110_"+name+".json")).read_text(encoding="utf8"))
+    return [read(n) for n in ("MANIFEST","DESIGN_TRACE","P11_SCOPE_RECONCILIATION","LAB_APPLICABILITY")]+[[read("P11_DEPTH_"+n) for n in DEPTH_NAMES]]
+
+
+def review_packet(manifest,trace,scope,lab,depths,probes,support,guides):
+    """Derive a reviewer navigation packet, not a signature or acceptance ledger.
+
+    Source paths and IDs only; no student responses, solutions or assessment keys.
+    The caller must pin the inputs to a checkout. Human decisions stay in their
+    existing authorized gate records.
+    """
+    closure=closure_inventory(manifest,trace,scope,lab,depths)
+    objectives=indexed(manifest["objectives"],"objective_id")
+    activities=indexed(manifest["activities"],"activity_id")
+    routes=indexed(manifest["routes"],"route_id")
+    source=indexed(manifest["sources"],"source_id")
+    design=indexed(trace["modules"],"module_id")
+    tr=indexed(trace["families"],"objective_id")
+    lbs=indexed(lab["families"],"objective_id")
+    diagnostics=indexed(probes["groups"],"objective")
+    supports=indexed(support["targets"],"design_objective")
+    bases=indexed(guides["groups"],"objective")
+    scenarios=indexed(guides["groups"]+guides["supplements"],"family")
+    expected=set(objectives)
+    require(set(diagnostics)==set(supports)==set(bases)==expected,"review packet family inventory mismatch")
+    require(set(design)=={r["module_id"] for r in closure["families"]},"review packet design inventory mismatch")
+    seen_variants=set()
+    seen_probes=set()
+    seen_scenarios=set()
+    rows=[]
+    for row in closure["families"]:
+        oid,family,mod=row["objective_id"],row["family"],row["module_id"]
+        o,trc,l=objectives[oid],tr[oid],lbs[oid]
+        require(trc["activity_id"] in activities and trc["route_id"] in routes,"missing review activity or route")
+        a,route=activities[trc["activity_id"]],routes[trc["route_id"]]
+        require(a["objective_ids"]==[oid] and route["objective_id"]==oid,"review activity/route owner mismatch")
+        require(a["oracle_id"]==trc["oracle_id"]==l["course_oracle_id"],"review oracle mismatch")
+        require(o["source_refs"]==trc["source_refs"]==a["source_refs"],"review source reference mismatch")
+        refs=[]
+        for ref in o["source_refs"]:
+            require(ref["source_id"] in source,"unknown review source")
+            src=source[ref["source_id"]]
+            require(set(ref["pages"])<=set(src["inspected_pages"]),"uninspected review source page")
+            refs.append({"source_id":ref["source_id"],"pages":ref["pages"],
+                         "sha256":src["sha256"],"license_status":src["license_status"],
+                         "recorded_verification":src["verification"]})
+        require(bool(refs),"missing review source references")
+        d,sp,base=diagnostics[oid],supports[oid],bases[oid]
+        require(d["id"]==family and sp["target"]==family and sp["module_id"]==mod and base["family"]==family,
+                "review diagnostic/support/guide owner mismatch")
+        require(bool(route.get("diagnostic_oracle_id")),"missing review diagnostic oracle")
+        components=[]
+        for comp in d["components"]:
+            ids=[i["id"] for i in comp["items"]]
+            require(bool(ids) and len(ids)==len(set(ids)) and not seen_probes.intersection(ids),"duplicate or empty review probes")
+            seen_probes.update(ids)
+            components.append({"component_id":comp["id"],"probe_ids":ids})
+        require(bool(components) and len({c["component_id"] for c in components})==len(components),"invalid review components")
+        variants={}
+        for v in a["variants"]:
+            item=v["item_id"]
+            require(item not in seen_variants,"duplicate review variant")
+            seen_variants.add(item)
+            variants.setdefault(v["role"],[]).append(item)
+        require(bool(variants.get("TRANSFER")) and bool(variants.get("EXAM")),"review assessment role missing")
+        ids=l["scenario_ids"]
+        require(len(ids)==len(set(ids)) and not seen_scenarios.intersection(ids),"duplicate review scenario")
+        require(set(ids)=={sid for sid,g in scenarios.items() if g["objective"]==oid},"review scenario ownership mismatch")
+        seen_scenarios.update(ids)
+        ds=design[mod]
+        require(re.fullmatch(r"[0-9a-f]{64}",ds["approved_sha256"]) and re.fullmatch(r"[0-9a-f]{40}",ds["design_blob"]),
+                "invalid design reference identity")
+        rows.append({"objective_id":oid,"family":family,"module_id":mod,
+                     "objective":o["description"],"design_reference":{k:ds[k] for k in ("design_path","approval_receipt","approved_sha256","design_blob")},
+                     "source_refs":refs,"depth_record":row["depth_record"],"book_anchors":row["book_anchors"],
+                     "scope_questions":row["scope_questions"],"route_id":route["route_id"],"route_path":l["route"],
+                     "oracle_id":a["oracle_id"],"diagnostic_oracle_id":route["diagnostic_oracle_id"],
+                     "diagnostic_components":components,
+                     "support_links":[{k:x[k] for k in ("source","skill","label")} for x in sp["supports"]],
+                     "scenario_ids":ids,"accessible_alternative":l["alternative"],
+                     "registered_items_by_role":variants,
+                     "required_review":{"source":"REVIEW_REQUIRED","academic":"REVIEW_REQUIRED",
+                         "manual_accessibility":"REVIEW_REQUIRED","empirical":"REVIEW_REQUIRED","lab":"REVIEW_REQUIRED"},
+                     "acceptance":"UNKNOWN","gate_authority":"NONE"})
+    require(seen_scenarios==set(scenarios),"unmapped review scenario")
+    require(len(seen_variants)==sum(len(a["variants"]) for a in activities.values()),"unmapped review variant")
+    return {"authority":"REVIEW_NAVIGATION_ONLY_NO_PASS","scope":closure["scope"],
+            "families":rows,"registered_families":len(rows),"registered_variants":len(seen_variants),
+            "diagnostic_items":len(seen_probes),"diagnostic_components":sum(len(r["diagnostic_components"]) for r in rows),
+            "support_links":sum(len(r["support_links"]) for r in rows),"scenarios":len(seen_scenarios),
+            "accepted_curricular_units":None,"approved_competency_denominator":None,"portfolio_denominator":None,
+            "limitations":"Registered item IDs include historical entries. Recorded source/design references are not freshly authenticated signatures or license clearance. No learner data, answer keys, gate authority or academic acceptance."}
+
+def review_inputs():
+    def read(name):
+        return json.loads((ROOT/"docs/mm110"/("MM110_"+name+".json")).read_text(encoding="utf8"))
+    return inputs()+[read(n) for n in ("DIRECT_PROBES","PREREQUISITE_SUPPORT","GUIDED_BRIDGES")]
+
+def active_review_packet(manifest,trace,scope,lab,depths,probes,support,guides,runtime,m0_transfer,m1_reserved):
+    """Join reviewer navigation to actual runtime availability and transfer channels.
+
+    The two diversity counters are triage proxies, not a cognitive rubric or
+    a rule requiring multiple representations for every mathematical objective.
+    No answer, learner data, or gate decision is emitted.
+    """
+    from mm110_transfer_inventory import transfer_inventory
+    packet=review_packet(manifest,trace,scope,lab,depths,probes,support,guides)
+    runtime=list(runtime)
+    transfer=transfer_inventory(manifest,runtime,m0_transfer,m1_reserved)
+    state={}
+    for module,items in runtime:
+        for i in items:
+            require(i["id"] not in state,"duplicate runtime item")
+            state[i["id"]]=not i.get("retired_from_new_attempts",False)
+    census=indexed(transfer["families"],"objective_id")
+    require(set(census)=={f["objective_id"] for f in packet["families"]},"transfer reviewer join mismatch")
+    require(not transfer["exact_collision_candidates"] and not transfer["unresolved_ids"],
+            "unresolved transfer screen; repair before review export")
+    counts=Counter()
+    by_module={}
+    for f in packet["families"]:
+        row=census[f["objective_id"]]
+        active={role:[i for i in ids if state[i]] for role,ids in f["registered_items_by_role"].items()}
+        retired={role:[i for i in ids if not state[i]] for role,ids in f["registered_items_by_role"].items()}
+        require(set(active["TRANSFER"])==set(row["active_ids"]),"active transfer reviewer mismatch")
+        require(len(retired["TRANSFER"])==row["retired"],"retired transfer reviewer mismatch")
+        candidates=row["autonomous_ids"]
+        require(set(candidates)<=set(active["TRANSFER"]),"nonactive autonomous candidate")
+        op_count=len(row["autonomous_operations"])
+        rep_count=len(row["autonomous_representations"])
+        signals=[]
+        if len(candidates)<3:signals.append("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES")
+        if op_count<2:signals.append("SINGLE_OR_NO_OPERATION_TAG")
+        if rep_count<2:signals.append("SINGLE_OR_NO_REPRESENTATION_TAG")
+        counts.update(signals)
+        counts["families"]+=1
+        counts["registered"]+=sum(len(v) for v in f["registered_items_by_role"].values())
+        counts["active"]+=sum(len(v) for v in active.values())
+        counts["retired"]+=sum(len(v) for v in retired.values())
+        counts["active_exam"]+=len(active.get("EXAM",[]))
+        counts["autonomous_candidates"]+=len(candidates)
+        mod=by_module.setdefault(f["module_id"],Counter())
+        mod.update({"families":1,"active":sum(len(v) for v in active.values()),
+                    "retired":sum(len(v) for v in retired.values()),"active_exam":len(active.get("EXAM",[])),
+                    "autonomous_candidates":len(candidates)})
+        mod.update(signals)
+        f.update(active_items_by_role=active,retired_items_by_role=retired,
+                 transfer_channels=row["active_channels"],autonomous_candidate_ids=candidates,
+                 autonomous_operation_tags=dict(row["autonomous_operations"]),
+                 autonomous_representation_tags=dict(row["autonomous_representations"]),
+                 review_signals=signals)
+    require(counts["registered"]==packet["registered_variants"]==len(state),"review census total mismatch")
+    require(counts["active"]+counts["retired"]==counts["registered"],"review census partition mismatch")
+    require(counts["autonomous_candidates"]==transfer["autonomous_candidates"],"review candidate count mismatch")
+    packet.update(authority="RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS",
+                  runtime_counts=dict(counts),module_runtime_counts={k:dict(v) for k,v in by_module.items()},
+                  transfer_counts={k:transfer[k] for k in ("registered_transfer","active_transfer","retired_transfer","channels","autonomous_candidates","families_with_autonomous_candidates")},
+                  limitations="Active/retired and channels are native runtime classifications. Autonomous candidates are not accepted competencies. Operation and representation tags are screening proxies, not proof of cognitive diversity. No source, manual, academic, empirical or gate promotion.")
+    return packet
+
+def native_active_review_packet():
+    from mm110_transfer_inventory import banks,RESERVED
+    from mm110_f01_session import ALL_TRANSFER
+    return active_review_packet(*review_inputs(),list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
+
+def attach_review_evidence(packet, manifest, scope, lab, depths, receipts, checkout, contract_log, browser_log):
+    """Join the native reviewer packet to same-checkout observations only.
+
+    The caller authenticates receipts/logs against their provider jobs. This
+    function cannot confer gate authority or validate human signatures.
+    """
+    from copy import deepcopy
+    from mm110_acceptance_receipts import project,project_lab,project_integrated_route
+    require(packet.get("authority")=="RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS","review packet authority mismatch")
+    require(packet.get("checkout")==checkout,"review packet checkout mismatch")
+    require(all(packet.get(k) is None for k in ("accepted_curricular_units","approved_competency_denominator","portfolio_denominator")),"review packet claims acceptance")
+    require(isinstance(contract_log,str) and isinstance(browser_log,str),"missing source logs")
+    require(len(receipts)==2 and {r.get("suite") for r in receipts}=={"contracts","browser"},"both suite receipts required")
+    modules=project(manifest,receipts,checkout)
+    labs=project_lab(lab,receipts,checkout)
+    depth=project_depth_receipts(depths,next(r for r in receipts if r["suite"]=="browser"),checkout,browser_log)
+    integrated=project_integrated_route(receipts,checkout,contract_log)
+    report=deepcopy(packet)
+    rows=indexed(report["families"],"family")
+    ls=indexed(labs["families"],"family")
+    ds=indexed(depth["families"],"family")
+    ms=indexed(modules["modules"],"module_id")
+    questions=indexed(scope["scope_questions"],"id")
+    require(set(rows)==set(ls)==set(ds),"review evidence family mismatch")
+    require(set(ms)=={r["module_id"] for r in rows.values()},"review evidence module mismatch")
+    require(scope["official_denominator"]=="UNKNOWN" and scope["adoption_status"]=="PENDING_HUMAN_APPROVAL","scope authority changed")
+    require(all(q["status"]=="REVIEW_REQUIRED" and q["official_scope"]=="UNKNOWN" for q in questions.values()),"scope review changed")
+    for family,row in rows.items():
+        l,d=ls[family],ds[family]
+        require(row["objective_id"]==l["objective_id"] and row["module_id"]==l["module_id"],"review evidence owner mismatch")
+        require(set(row["scenario_ids"])=={s["scenario_id"] for s in l["scenarios"]},"review evidence scenario mismatch")
+        require(row["acceptance"]=="UNKNOWN" and row["gate_authority"]=="NONE" and all(v=="REVIEW_REQUIRED" for v in row["required_review"].values()),"human review state changed")
+        require(row["depth_record"]==d["historical_state"] and set(row["scope_questions"])<=set(questions),"depth or scope mismatch")
+        row["technical_observations"]={
+            "module":ms[row["module_id"]]["observation"],
+            "lab_receipt_complete":labs["browser_receipt_complete"],
+            "lab_scenarios":l["scenarios"],
+            "depth":d["observation"],
+            "depth_extensions":d.get("extension_observations",[])}
+    report.update(authority="EVIDENCE_REVIEW_NAVIGATION_ONLY_NO_PASS",
+                  suite_observations=modules["suite_observations"],
+                  module_observations=modules["modules"],
+                  integrated_route=integrated,
+                  lab_observations={k:labs[k] for k in ("browser_receipt_complete","scenarios_total","scenarios_observed_ok","families_all_scenarios_observed_ok")},
+                  depth_observations={k:depth[k] for k in ("claims_total","observations","extension_claims_total","extension_observations","families_with_exact_depth_observation","families_without_exact_depth_observation")},
+                  scope_review=[{k:q[k] for k in ("id","status","official_scope","proposal","related_objectives","evidence")} for q in questions.values()],
+                  human_review_queue={kind:sorted(f for f,r in rows.items() if r["required_review"].get(kind)=="REVIEW_REQUIRED") for kind in ("source","lab","manual_accessibility","academic","empirical")},
+                  limitations="Pinned navigation only. Caller authenticates logs and receipts. Technical observations do not adopt the official syllabus, approve lab applicability, certify accessibility, establish learning outcomes or verify deployment. No gate promotion.")
+    return report
+
+if __name__=="__main__":
+    import argparse
+    import subprocess
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--review-packet",action="store_true",help="derive reviewer navigation references without keys or acceptance")
+    parser.add_argument("--receipt",type=Path,action="append",help="Exact-checkout contract and browser receipts; requires --review-packet and both logs")
+    parser.add_argument("--contract-log",type=Path,help="Authenticated contract job log")
+    parser.add_argument("--browser-log",type=Path,help="Authenticated browser job log")
+    args=parser.parse_args()
+    if any((args.receipt,args.contract_log,args.browser_log)) and not (args.review_packet and args.receipt and args.contract_log and args.browser_log):
+        parser.error("evidence review requires --review-packet, both --receipt files and both logs")
+    if args.review_packet:
+        report=native_active_review_packet()
+        report["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        if args.receipt:
+            manifest,_,scope,lab,depths=inputs()
+            report=attach_review_evidence(report,manifest,scope,lab,depths,
+                [json.loads(p.read_text(encoding="utf8")) for p in args.receipt],
+                report["checkout"],args.contract_log.read_text(encoding="utf8"),args.browser_log.read_text(encoding="utf8"))
+    else:
+        report=closure_inventory(*inputs())
+    print(json.dumps(report,ensure_ascii=False,indent=2))

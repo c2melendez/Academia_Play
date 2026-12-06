@@ -1,0 +1,248 @@
+{
+  "revision": "7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a",
+  "status": "LOCAL_PILOT",
+  "items": [
+    {
+      "id": "m2-f09-a",
+      "stage": "A",
+      "family": "foundation",
+      "expression": "(6x)/(3x)",
+      "expected": [
+        "2",
+        "1",
+        [
+          "0"
+        ]
+      ],
+      "prompt": "Reduce el cociente, escribe numerador, denominador y todas las exclusiones.",
+      "choices": [
+        "El factor x solo se cancela donde x no es cero",
+        "Cancelar x permite x=0",
+        "Se restan numerador y denominador"
+      ],
+      "correct_reason": 0,
+      "feedback": "6x/(3x)=2 si x no es cero."
+    },
+    {
+      "id": "m2-f09-b",
+      "stage": "B",
+      "family": "bridge",
+      "expression": "(x^2-49)/(x-7)",
+      "expected": [
+        "x+7",
+        "1",
+        [
+          "7"
+        ]
+      ],
+      "prompt": "Factoriza y reduce; conserva el dominio original.",
+      "choices": [
+        "Se cancelan factores, no sumandos",
+        "Se cancelan los términos x",
+        "La resta de cuadrados no se factoriza"
+      ],
+      "correct_reason": 0,
+      "feedback": "El numerador es (x−7)(x+7). Cancela x−7 únicamente si x no es 7."
+    },
+    {
+      "id": "m2-f09-c1-1",
+      "stage": "C1",
+      "family": "factor-reduction",
+      "expression": "(x^2-10x+21)/(x^2-9)",
+      "expected": [
+        "x-7",
+        "x+3",
+        [
+          "-3",
+          "3"
+        ]
+      ],
+      "prompt": "Reduce la fracción por factorización.",
+      "choices": [
+        "El factor x−3 es común y sus ceros siguen excluidos",
+        "Se cancelan x² en ambos polinomios",
+        "Se pierde toda restricción al simplificar"
+      ],
+      "correct_reason": 0,
+      "feedback": "Factoriza (x−3)(x−7) y (x−3)(x+3)."
+    },
+    {
+      "id": "m2-f09-c1-2",
+      "stage": "C1",
+      "family": "factor-reduction",
+      "expression": "(2x^2+8x)/(x^2+5x+4)",
+      "expected": [
+        "2x",
+        "x+1",
+        [
+          "-4",
+          "-1"
+        ]
+      ],
+      "prompt": "Reduce y conserva las exclusiones.",
+      "choices": [
+        "El factor común es x+4",
+        "El factor común es x+1",
+        "Se cancela x en ambos lados"
+      ],
+      "correct_reason": 0,
+      "feedback": "El denominador es (x+4)(x+1); el numerador es 2x(x+4)."
+    },
+    {
+      "id": "m2-f09-c2-1",
+      "stage": "C2",
+      "family": "product-division",
+      "expression": "((x+2)/(x-5))*((x-5)/(x+6))",
+      "expected": [
+        "x+2",
+        "x+6",
+        [
+          "5",
+          "-6"
+        ]
+      ],
+      "prompt": "Multiplica y reduce; determina el dominio original.",
+      "choices": [
+        "El producto cancela x−5, pero mantiene su exclusión",
+        "El producto permite x=5",
+        "Se suman los denominadores"
+      ],
+      "correct_reason": 0,
+      "feedback": "Se cancela x−5; quedan excluidos 5 y −6."
+    },
+    {
+      "id": "m2-f09-c2-2",
+      "stage": "C2",
+      "family": "product-division",
+      "expression": "((x-8)/(x+3))/((x-8)/(x-2))",
+      "expected": [
+        "x-2",
+        "x+3",
+        [
+          "-3",
+          "2",
+          "8"
+        ]
+      ],
+      "prompt": "Divide y reduce; indica los ceros del divisor y denominadores.",
+      "choices": [
+        "Invertir exige divisor no nulo y denominadores originales no nulos",
+        "Solo importa el denominador final",
+        "El cero del divisor se recupera al cancelar"
+      ],
+      "correct_reason": 0,
+      "feedback": "Se invierte el divisor; se excluyen −3, 2 y 8."
+    },
+    {
+      "id": "m2-f09-t-1",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "((x+1)/(x-6))/((x+1)/(x+4))",
+      "expected": [
+        "x+4",
+        "x-6",
+        [
+          "-1",
+          "-4",
+          "6"
+        ]
+      ],
+      "prompt": "Un índice es el cociente de dos razones. Reduce sin perder ningún valor excluido.",
+      "choices": [
+        "El cero de la segunda razón también está excluido",
+        "Basta con excluir x=6",
+        "El índice siempre está definido"
+      ],
+      "correct_reason": 0,
+      "feedback": "El divisor se anula en −1 y no existe en −4; la primera razón excluye 6."
+    },
+    {
+      "id": "m2-f09-t-2",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "expression": "((x-2)/(x+9))*((x+9)/(x-4))",
+      "expected": [
+        "x-2",
+        "x-4",
+        [
+          "-9",
+          "4"
+        ]
+      ],
+      "prompt": "Compara el modelo original y el simplificado mediante su dominio.",
+      "choices": [
+        "El dominio original excluye también −9",
+        "Los modelos tienen dominio R",
+        "El cero del numerador siempre se excluye"
+      ],
+      "correct_reason": 0,
+      "feedback": "Aunque x+9 desaparezca, −9 permanece excluido."
+    },
+    {
+      "id": "m2-f09-e-1",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "(x^2-64)/(x+8)",
+      "expected": [
+        "x-8",
+        "1",
+        [
+          "-8"
+        ]
+      ],
+      "prompt": "Reduce y conserva todas las restricciones.",
+      "choices": [
+        "El factor común x+8 solo se cancela donde no es cero",
+        "Se cancelan términos x²",
+        "El dominio es R"
+      ],
+      "correct_reason": 0,
+      "feedback": "La diferencia de cuadrados contiene el factor x+8."
+    },
+    {
+      "id": "m2-f09-e-2",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "((x+7)/(x-1))/((x+7)/(x+5))",
+      "expected": [
+        "x+5",
+        "x-1",
+        [
+          "-7",
+          "-5",
+          "1"
+        ]
+      ],
+      "prompt": "Reduce el cociente de razones y conserva el dominio.",
+      "choices": [
+        "Se excluye el cero de la razón divisora",
+        "Solo importa x=1",
+        "El cero del divisor puede cancelarse antes de excluirlo"
+      ],
+      "correct_reason": 0,
+      "feedback": "El divisor excluye −5 y se anula en −7; el dividendo excluye 1."
+    },
+    {
+      "id": "m2-f09-e-3",
+      "stage": "E",
+      "family": "exam-independent",
+      "expression": "(x^2-4)/(x^2+3x+2)",
+      "expected": [
+        "x-2",
+        "x+1",
+        [
+          "-2",
+          "-1"
+        ]
+      ],
+      "prompt": "Reduce el cociente y especifica exclusiones.",
+      "choices": [
+        "El factor x+2 es común",
+        "El factor x−2 es común",
+        "La expresión no puede reducirse"
+      ],
+      "correct_reason": 0,
+      "feedback": "Factoriza (x−2)(x+2) y (x+1)(x+2)."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "course_id": "unah-mm110",
+  "baseline_sha": "9e25b4f27047a6fdedb7789901d6c1fd3cfec1b1",
+  "authority": "INITIAL_BODY_REVIEW_NO_GATE_PROMOTION",
+  "source_roles": "Michael Sullivan, Algebra & Trigonometry, 11th edition, uploaded PDF (printed page + 38 = one-based PDF page for Review R.1–R.8); comparative proxy for prescribed 9th edition, not Precalculus 11. Swokowski/Cole 13 Spanish supporting.",
+  "module_batch": [
+    "M2"
+  ],
+  "families": [
+    {
+      "family": "F08",
+      "anchors": "Sullivan R.7 PDF99–100 (printed61–62); SW13 §1.4 PDF59–60",
+      "finding": "Domain excludes zeros of the original denominator; cancellation valid only on original domain. Existing B item and number-line bridge cover hole; keep domain distinction.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F09",
+      "anchors": "Sullivan R.7 PDF100–101 (printed62–63); SW13 §1.4 PDF60–61",
+      "finding": "Factor before cancellation; invert divisor for division, with exclusions retained. Existing factor cancellation bridge and exact-operation bank; further active factor construction remains candidate.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F10",
+      "anchors": "Sullivan R.7 PDF101–105 (printed63–67); SW13 §1.4 PDF61–63",
+      "finding": "Equal/opposite and unequal denominators, LCM uses maximum multiplicities; existing bridge reveals fixed answer. New three-case learner construction checks deficient and excessive powers and exact missing multipliers. Monic convention in current design.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F11",
+      "anchors": "Sullivan R.7 PDF105–106 (printed67–68); SW13 §1.4 PDF63–64",
+      "finding": "Combine numerator/denominator separately or clear internal denominators with common multiple; existing two-method bridge preserves internal and external exclusions.",
+      "status": "EXISTING_CORE"
+    },
+    {
+      "family": "F12",
+      "anchors": "Sullivan R.8 PDF110–112,114–115 (printed72–74,76–77); SW13 §1.2 PDF40–44",
+      "finding": "Principal even/odd root, absolute value, reduce m/n, negative powers; current absolute-value bridge. New seven original numeric cases requiring reduced exponent and exact real value or domain classification. Variable radical factoring in text is separate scope candidate.",
+      "status": "NEW_INTERACTION_PENDING_CI"
+    },
+    {
+      "family": "F13",
+      "anchors": "Sullivan R.8 PDF112–113 (printed74–75); SW13 §1.2 PDF42–43 and §1.4 PDF64",
+      "finding": "Multiply numerator and denominator by nonzero suitable radical/conjugate; existing conjugate bridge and numeric bank. Rationalizing variable numerators is not in current denominator-only objective.",
+      "status": "EXISTING_CORE"
+    }
+  ],
+  "limitations": [
+    "Initial section-body and bank/organizer comparison; not exhaustive coverage certification.",
+    "F10 and F12 formative only; no credits or change to assessed domain.",
+    "Official denominator UNKNOWN; precise edition assigned unavailable.",
+    "P15.7 correction: Sullivan page anchors refer specifically to Algebra & Trigonometry 11e, not the separately uploaded Precalculus 11e. Reinspected relevant printed pages in PDF; exact prescribed 9th edition not established. No change to approval or source gate."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "status": "DESIGN_APPROVED",
+  "approval_status": "HUMAN_APPROVED",
+  "design_path": "sistema-maestro/docs/mm110/MM110_M2_DISENO_PROPUESTO.md",
+  "design_blob": "03f43c144b3de0afd5545ca0eb79c3c802ec728e",
+  "design_commit": "c39bad92bd1f77ab9085957e9bbb303188649117",
+  "scope": "M2 F08–F13; alcance exacto r1",
+  "prerequisite": "M0/F01 y M1/F02–F07; preserva sus revisiones",
+  "source_status": "PARTIAL_TEXTBOOK_REVIEW_LARSON_SWOKOWSKI",
+  "approval": {
+    "date": "2026-11-29",
+    "source": "direct_explicit_user_instruction_in_conversation",
+    "command": "APROBAR_DISEÑO 7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a",
+    "approved_revision_id": "7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a",
+    "scope": "Implementación M2 F08–F13 conforme a revisión r1"
+  },
+  "limitations": [
+    "No syllabus official claim",
+    "Denominadores con descomposición racional completa; fuera de alcance INCONCLUSIVE",
+    "G-ACADEMIC and G-EMPIRICAL remain independent",
+    "Supabase and dynamic Render deferred"
+  ],
+  "design_revision_id": "7a5f97c25c158fe55518947a3387d45e21bb21f8df568f604799a8bde139416a",
+  "canonicalization": "UTF-8, NFC, LF, exactly one final LF; SHA-256",
+  "next_action": "F08 primera implementación del oráculo; banco, ruta accesible, persistencia, evidencia autónoma e integración pendientes."
+}

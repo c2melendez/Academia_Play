@@ -1,0 +1,386 @@
+{
+  "revision": "992d6f3d82a7423edf1301cc869022c6a4e7b4bfdda931b5f315df4c6a9d5752",
+  "family": "F26",
+  "items": [
+    {
+      "id": "m4-f26-a",
+      "stage": "A",
+      "family": "guided",
+      "subskill": null,
+      "operation": "rational_sign",
+      "expression": "(x+2)/(x-1)>=0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "El cero del numerador puede incluirse, el del denominador nunca.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1|x+2|x-1",
+        "(-inf,-2] union (1,inf)"
+      ],
+      "feedback": "El punto 1 no pertenece al dominio."
+    },
+    {
+      "id": "m4-f26-b",
+      "stage": "B",
+      "family": "repair",
+      "subskill": null,
+      "operation": "rational_sign",
+      "expression": "(x^2-4)/(x-2)>=0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "Cancelar un factor no recupera el punto excluido.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2|x-2;x+2|x-2",
+        "[-2,2) union (2,inf)"
+      ],
+      "feedback": "El punto 2 es un hueco del dominio original."
+    },
+    {
+      "id": "m4-f26-c1-1",
+      "stage": "C1",
+      "family": "zeros-poles",
+      "subskill": "zeros-poles",
+      "operation": "rational_sign",
+      "expression": "(x-4)/(x+3)<0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "Los signos son opuestos entre el polo y el cero.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3|x-4|x+3",
+        "(-3,4)"
+      ],
+      "feedback": "La relación estricta excluye ambos extremos."
+    },
+    {
+      "id": "m4-f26-c1-2",
+      "stage": "C1",
+      "family": "zeros-poles",
+      "subskill": "zeros-poles",
+      "operation": "rational_sign",
+      "expression": "(x+5)/(x-2)<=0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "El cero -5 se incluye, el polo 2 se excluye.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2|x+5|x-2",
+        "[-5,2)"
+      ],
+      "feedback": "Los puntos de denominador cero nunca son soluciones."
+    },
+    {
+      "id": "m4-f26-c1-3",
+      "stage": "C1",
+      "family": "difference",
+      "subskill": "difference",
+      "operation": "rational_sign",
+      "expression": "(x+3)/(x-1)>1",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "Restar 1 produce una fracción con numerador 4.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1|4|x-1",
+        "(1,inf)"
+      ],
+      "feedback": "Se conserva el dominio al llevar la desigualdad a cero."
+    },
+    {
+      "id": "m4-f26-c1-4",
+      "stage": "C1",
+      "family": "difference",
+      "subskill": "difference",
+      "operation": "rational_sign",
+      "expression": "2/(x+1)>=1",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "La diferencia tiene numerador 1-x y denominador x+1.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1|1-x|x+1",
+        "(-1,1]"
+      ],
+      "feedback": "No se multiplica por un denominador de signo desconocido."
+    },
+    {
+      "id": "m4-f26-c2-1",
+      "stage": "C2",
+      "family": "holes",
+      "subskill": "holes",
+      "operation": "rational_sign",
+      "expression": "(x^2-1)/(x-1)<=0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "El hueco 1 permanece excluido aunque no esté en la región solución.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "1|x-1;x+1|x-1",
+        "(-inf,-1]"
+      ],
+      "feedback": "La declaración del dominio debe ser completa."
+    },
+    {
+      "id": "m4-f26-c2-2",
+      "stage": "C2",
+      "family": "holes",
+      "subskill": "holes",
+      "operation": "rational_sign",
+      "expression": "(x^2-16)/(x+4)<0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "El factor cancelado genera un hueco en -4.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-4|x-4;x+4|x+4",
+        "(-inf,-4) union (-4,4)"
+      ],
+      "feedback": "La solución estricta termina en 4 y excluye -4."
+    },
+    {
+      "id": "m4-f26-c2-3",
+      "stage": "C2",
+      "family": "multiplicity",
+      "subskill": "multiplicity",
+      "operation": "rational_sign",
+      "expression": "(x-3)/(x+2)^2>0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "El denominador cuadrado es positivo donde está definido.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2|x-3|x+2;x+2",
+        "(3,inf)"
+      ],
+      "feedback": "El polo doble no cambia el signo."
+    },
+    {
+      "id": "m4-f26-c2-4",
+      "stage": "C2",
+      "family": "multiplicity",
+      "subskill": "multiplicity",
+      "operation": "rational_sign",
+      "expression": "(x+1)^2/(x-5)<=0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "El cero doble -1 se admite y el polo 5 se excluye.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5|x+1;x+1|x-5",
+        "(-inf,5)"
+      ],
+      "feedback": "El numerador cuadrado nunca es negativo."
+    },
+    {
+      "id": "m4-f26-c2-5",
+      "stage": "C2",
+      "family": "identity",
+      "subskill": "identity",
+      "operation": "rational_sign",
+      "expression": "(x+2)/(x+2)>=1",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "La diferencia es cero en todo el dominio original.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-2|0|x+2",
+        "(-inf,-2) union (-2,inf)"
+      ],
+      "feedback": "La identidad no elimina la restricción x distinto de -2."
+    },
+    {
+      "id": "m4-f26-c2-6",
+      "stage": "C2",
+      "family": "identity",
+      "subskill": "identity",
+      "operation": "rational_sign",
+      "expression": "(x-7)/(x-7)>1",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "Una diferencia idénticamente cero no puede ser positiva.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "7|0|x-7",
+        "vacio"
+      ],
+      "feedback": "No hay solución, aun donde la expresión está definida."
+    },
+    {
+      "id": "m4-f26-t-3",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "rational_sign",
+      "expression": "(x^2-121)/(x-11)>=0",
+      "prompt": "Un indicador de funcionamiento es el cociente dado y debe ser no negativo. Escribe las exclusiones originales, factores completos de numerador y denominador sin cancelar, y los ajustes que cumplen la condición. Justifica qué ocurre en el punto de cancelación.",
+      "choices": [
+        "La simplificación a x+11 solo vale para x distinto de 11; el cero del denominador original queda excluido.",
+        "Cancelar recupera el valor 11 porque el indicador reducido es no negativo allí.",
+        "Todos los ceros del numerador deben excluirse incluso si el denominador no se anula."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "11|x-11;x+11|x-11",
+        "[-11,11) union (11,inf)"
+      ],
+      "feedback": "El denominador excluye 11. Para x≠11, el cociente coincide con x+11, no negativo cuando x≥−11. Se incluye −11 y se conserva el hueco en 11."
+    },
+    {
+      "id": "m4-f26-t-1",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "rational_sign",
+      "expression": "(x-6)/(x+1)>=0",
+      "prompt": "Un indicador racional de ajuste debe ser no negativo. Determina todos los ajustes reales de su dominio que cumplen la condición.",
+      "choices": [
+        "La condición no negativa admite regiones de igual signo.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-1|x-6|x+1",
+        "(-inf,-1) union [6,inf)"
+      ],
+      "feedback": "El punto que invalida el denominador no es un ajuste admisible."
+    },
+    {
+      "id": "m4-f26-t-2",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "rational_sign",
+      "expression": "(x^2-25)/(x-5)>0",
+      "prompt": "Un modelo de rendimiento exige un cociente positivo. Conserva la restricción original del modelo.",
+      "choices": [
+        "El modelo conserva su punto prohibido original.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "5|x-5;x+5|x-5",
+        "(-5,5) union (5,inf)"
+      ],
+      "feedback": "El valor 5 se excluye aunque la expresión reducida sea positiva."
+    },
+    {
+      "id": "m4-f26-t-4",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "transfer",
+      "operation": "rational_sign",
+      "expression": "((x-12)*(x+7)^2)/((x-12)*(x-9)^2)<=0",
+      "prompt": "Un indicador racional debe ser no positivo. Distingue el hueco por cancelación, el polo de orden par y el cero repetido del numerador. Escribe exclusiones originales | factores completos del numerador | factores completos del denominador sin cancelar; luego el conjunto exacto permitido.",
+      "choices": [
+        "El cociente reducido es no negativo; solo su cero −7 satisface ≤0 y 9 y 12 están excluidos.",
+        "Todo cero del numerador, incluido 12, es admisible.",
+        "El polo de orden par cambia necesariamente el signo."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "12;9|x-12;x+7;x+7|x-12;x-9;x-9",
+        "[-7,-7]"
+      ],
+      "feedback": "Para x distinto de 9 y 12, el cociente es (x+7)²/(x−9)², siempre no negativo. Solo x=−7 lo hace cero. El polo 9 y el hueco 12 no son valores admitidos."
+    },
+    {
+      "id": "m4-f26-e-1",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "rational_sign",
+      "expression": "(x+4)/(x-3)<=0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "El cero del numerador se incluye y el polo se excluye.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3|x+4|x-3",
+        "[-4,3)"
+      ],
+      "feedback": "Distingue cero de punto no definido."
+    },
+    {
+      "id": "m4-f26-e-2",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "rational_sign",
+      "expression": "(x^2-9)/(x+3)>=0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "La expresión reducida es x-3 con restricción original -3.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "-3|x-3;x+3|x+3",
+        "[3,inf)"
+      ],
+      "feedback": "La restricción original se declara aunque quede fuera de la solución."
+    },
+    {
+      "id": "m4-f26-e-3",
+      "stage": "E",
+      "family": "exam",
+      "subskill": null,
+      "operation": "rational_sign",
+      "expression": "1/(x-2)^2<0",
+      "prompt": "Declara exclusiones originales | factores del numerador | factores del denominador de la diferencia sin cancelar. Separa factores con punto y coma. Resuelve y justifica.",
+      "choices": [
+        "El denominador cuadrado positivo impide un cociente negativo.",
+        "Todos los ceros del denominador se pueden incluir si la desigualdad no es estricta.",
+        "Cancelar factores siempre permite recuperar los valores excluidos."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2|1|x-2;x-2",
+        "vacio"
+      ],
+      "feedback": "Ningún punto del dominio cumple la desigualdad."
+    }
+  ]
+}
