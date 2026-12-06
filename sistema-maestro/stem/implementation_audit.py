@@ -14,7 +14,9 @@ from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play
 from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history, observe_lite_current
-from adm_evidence import get_bytes
+from adm_evidence import get_bytes, checked_projection, checked_native_role, ADM_TARGETS, SCOPE as ADM_SCOPE, read_archive, unique, HEX
+from pace import sac_from_pace, when
+from s19_recovery import FOCUSED_FAMILIES, FOCUSED_NEW, FOCUSED_OLD, FOCUSED_EXPORT_SUCCESSOR, FOCUSED_RECEIPT_PINS, FOCUSED_PENDING_SUCCESSOR, digest_ids
 
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
        "AP":"c2melendez/Academia_Play","PLAY":"c2melendez/desafio-gramatical","SIM":"c2melendez/academia-paa-phuma"}
@@ -315,7 +317,8 @@ def adm_v19_unaffected_master(member,canonical,linked_blob):
 def scoped_master_predecessor(member,canonical,linked_blob):
     return (adm_v19_unaffected_master(member,canonical,linked_blob) or
             (sci_v13_independent_scope(member,canonical) and
-             linked_blob==(SCI_SUCCESSOR_MASTER if member=="UNI" else ADM_V19_MASTER)))
+             (linked_blob==ADM_V19_MASTER or
+              (member=="UNI" and linked_blob==SCI_SUCCESSOR_MASTER))))
 
 # PR #113, integrated and push-tested: a scoped diagnostic successor.
 # Historical evidence retains its original tool revision; this receipt only
@@ -429,14 +432,40 @@ def license_scope(tree,meta):
             "redistribution_authorized":False,
             "status":"UNDECLARED_RESTRICTED" if declared is None and not root else "REVIEW_DECLARATION"}
 
+
+# Native SCI v1.3 mandate is a distinct dependency: identical bytes do not
+# cure stale MASTER/PACE references, nor prove local scientific acceptance.
+SCI_MANDATE_PATH="qa/certification/PROMPT_SCI.md"
+SCI_MANDATE_CANONICAL=ROOT+"PROMPT_SCI.md"
+SCI_MANDATE_BLOB="e638abace62a0cb3849995e0345453ca2a6f4c39"
+
+def sci_mandate_identity(get,member,sha,main_sha,tree):
+    result={"status":"REVIEW_REQUIRED","authority":"STEM_01_MANDATE_IDENTITY_ONLY_NO_PRODUCT_PASS_NO_REUSE"}
+    try:
+        need(member in ("LITE","PLUS"),"not SCI")
+        _,local=read_text(get,REPOS[member],sha,SCI_MANDATE_PATH)
+        _,master=read_text(get,REPOS["AP"],main_sha,SCI_MANDATE_CANONICAL)
+        need(local==tree.get(SCI_MANDATE_PATH)==master==SCI_MANDATE_BLOB,"SCI mandate differs or not reviewed")
+        return result|{"status":"EXACT_REVIEWED_MANDATE_CONTENT","local_blob":local,
+                       "canonical_blob":master,"local_revision":sha,"canonical_revision":main_sha}
+    except Exception as exc:
+        return result|{"reason":provider_error_reason(exc)}
+
+
 def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     result={"status":"REVIEW_REQUIRED","role":ROLES[member],"license":license_scope(tree,meta),
             "reviewed_entry_blob":REVIEWED_ENTRIES[member],"canonical_revision":main_sha,
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
+    if member in ("LITE","PLUS") and canonical.get(MASTER)==SCI_V13_MASTER:
+        result["sci_mandate_identity"]=sci_mandate_identity(get,member,sha,main_sha,tree)
     try:
         scoped=CONTRACT_PATHS[member]
         sci_v13_scoped=sci_v13_independent_scope(member,canonical)
-        master_v19=canonical.get(MASTER)==ADM_V19_MASTER or sci_v13_scoped
+        # AP consumes the actual integrated SCI delta, unlike the independent
+        # ADM/UNI readers that retain an exact predecessor. Its local entry
+        # and native authority must still match the complete reviewed profile.
+        ap_v13=member=="AP" and canonical.get(MASTER)==SCI_V13_MASTER
+        master_v19=canonical.get(MASTER)==ADM_V19_MASTER or sci_v13_scoped or ap_v13
         master_reviewed=canonical.get(MASTER)==SCI_SUCCESSOR_MASTER or master_v19
         sci=SCI_SUCCESSOR_REVIEWS.get(member) if master_reviewed else None
         adm_uni=ADM_UNI_SUCCESSOR_REVIEWS.get(member) if master_reviewed else None
@@ -452,11 +481,11 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             successor=dict(adm_uni,entry=ADM_V18_ENTRIES[member])
         reviewed=dict(REVIEWED_CANONICAL)
         if successor:
-            reviewed[MASTER]=ADM_V19_MASTER if master_v19 else SCI_SUCCESSOR_MASTER
+            reviewed[MASTER]=SCI_V13_MASTER if ap_v13 else ADM_V19_MASTER if master_v19 else SCI_SUCCESSOR_MASTER
             if adm_uni and PAIR in scoped:
                 reviewed[PAIR]=ADM_V19_PAIR if adm_v19 else ADM_V18_PAIR if adm_v18 else ADM_SUCCESSOR_PAIR
             result["reviewed_entry_blob"]=successor["entry"]
-            result["review_profile"]="ADM_V19_EXACT_SUCCESSOR" if adm_v19 else "ADM_V18_EXACT_SUCCESSOR" if adm_v18 else ("SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR")
+            result["review_profile"]="AP_SCI_V13_ADM_V19_EXACT" if ap_v13 else "ADM_V19_EXACT_SUCCESSOR" if adm_v19 else "ADM_V18_EXACT_SUCCESSOR" if adm_v18 else ("SCI_PREVENTION_EXACT_SUCCESSOR" if sci else "ADM_UNI_EXACT_SUCCESSOR")
             if master_v19 and member in ("LITE","PLUS","UNI"):
                 result["master_scope"]={"authority":"EXACT_ADM_ONLY_APPEND_NO_PRODUCT_PASS",
                                         "predecessor_blob":SCI_SUCCESSOR_MASTER,
@@ -497,6 +526,16 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         result["scope_compatible_dependencies"]=[k for k in scoped if checks[k]["status"]=="SCOPED_COMPATIBLE_SUCCESSOR"]
         need(not unknown,"canonical dependency unavailable; review compatibility")
         need(not changed,"canonical contract changed; review compatibility")
+        if ap_v13:
+            # Do not certify an incomplete or older mixed coordinator profile.
+            need(canonical.get(PAIR)==ADM_V19_PAIR and canonical.get(PACE)==PACE_SUCCESSOR_BLOB,
+                 "AP current pair or diagnostic profile not reviewed")
+            need(sha==main_sha,"AP contract must be read at integrated coordinator head")
+            _,mandate=read_text(get,REPOS["AP"],sha,SCI_MANDATE_CANONICAL)
+            need(mandate==tree.get(SCI_MANDATE_CANONICAL)==SCI_MANDATE_BLOB,
+                 "AP native SCI mandate differs or not reviewed")
+            result["coordinator_sci_mandate"]={"blob":mandate,"revision":sha,
+                 "authority":"IDENTITY_ONLY_NO_PRODUCT_PASS_NO_REUSE"}
         need(policy.get("content_compatible") is True,"mandatory policy pin incompatible")
         if successor:
             prefix="SCI" if sci else "ADM/UNI"
@@ -572,6 +611,234 @@ def observed_payload(path):
     try:return json.loads(Path(path).read_text())
     except (OSError,ValueError):return {}
 
+def adm_sac_selection(repo,sha,adm):
+    """Consume the native pace observer in the existing next-action queue.
+    Advisory only: no dispatch, authority, acceptance or global extrapolation.
+    No causal projection is ingested here; it requires independent review.
+    """
+    try:
+        current=checked_projection(repo,adm["members"][repo])
+        need(current["checkout"]==sha,"stale producer checkout")
+        pace=adm["pace"]
+        need(pace["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE","wrong pace authority")
+        reports=[r for r in pace["members"] if r["repository"]==repo]
+        rows=[r for r in pace["sac"] if r["repository"]==repo]
+        need(len(reports)==len(rows)==1,"missing or ambiguous SAC scope")
+        report=reports[0]
+        need(report["line"]=="ADM" and report["scope"]==ADM_SCOPE and
+             report["criterion"]==current["criterion"] and report["after_sha"]==sha and
+             report["cohort_sha256"]==current["cohort_sha256"] and
+             report["denominator"]==current["denominator"] and
+             report["accepted_count"]==len(current["accepted_ids"]),"SAC/current projection mismatch")
+        need(when(report["start"])<when(report["end"])<=when(adm["observed_at"]),"invalid SAC interval")
+        need(isinstance(report["evidence_ref"],str) and report["evidence_ref"].strip() and
+             SHA.fullmatch(report["before_sha"]),"missing SAC evidence identity")
+        # Match the unadjudicated diagnostic generated by the same observer.
+        # A supplied causal outcome cannot silently change the next action.
+        expected=sac_from_pace([report],pace["pairs"],[])[0]
+        need(rows[0]==expected,"SAC action does not match measured signal")
+        history=pace["member_history"][repo]
+        need(history["current_checkout"]==sha and history["scope"]==ADM_SCOPE and
+             history["criterion"]==current["criterion"] and
+             history["status"]=="COMPARABLE_WINDOWS" and
+             history["native_admissions_included"] is False,"unverified history scope")
+        kind=history["cohort_kind"]
+        need(kind==("LEGACY_BILATERAL_OPERACIONES" if repo==REPOS["SIM"] else "PLAY_NATIVE_OPERACIONES"),
+             "unknown cohort kind")
+        return {"status":"ADVISORY_SELECTED","authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+                "cohort_kind":kind,"diagnostic":expected,
+                "native_admissions_included":False}
+    except (ValueError,KeyError,TypeError,AttributeError,IndexError):
+        return {"status":"MEASURE_OR_REVIEW","authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"}
+
+
+def adm_native_role_selection(sha,adm):
+    """Advisory work ordering for independent native role cohorts.
+    Never infer a global deficit from a local minimum or dispatch work.
+    """
+    authority="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+    roles={}
+    for role in ("estudio","simulacro"):
+        fallback={"status":"MEASURE_OR_REVIEW","action":"RECOVER_EVIDENCE",
+                  "scope":ADM_SCOPE+"/"+role,"target_global":ADM_TARGETS[role]}
+        try:
+            checked=checked_native_role(adm,role)
+            need(checked is not None,"native role projection missing")
+            current,prov=checked
+            pace=adm["pace"]["native_role_pace"]
+            need(pace["authority"]==authority,"wrong native role pace authority")
+            row=pace["roles"][role]
+            need(row["scope"]==current["scope"] and row["checkout"]==sha==current["checkout"]
+                 and row["cohort_sha256"]==current["cohort_sha256"]
+                 and row["producer_run"]==prov["run_id"]
+                 and row["denominator"]==current["denominator"]
+                 and row["accepted_count"]==len(current["accepted_ids"])
+                 and row["target_global"]==ADM_TARGETS[role]
+                 and row["global_certified"] is None and row["global_percentage"] is None,
+                 "native role pace/current projection mismatch")
+            need(when(row["observed_at"])<=when(adm["observed_at"]),"future role observation")
+            windows=row["distinct_windows"]
+            need(type(windows) is int and windows>=0,"invalid native window count")
+            if row["status"]=="MEASURE":
+                need(windows==0 and row["net"] is None and row["revoked"] is None
+                     and row["action"]=="MEASURE_AND_CONTINUE" and "sac" not in row
+                     and "diagnostic" not in row,"unsupported baseline action")
+                action="MEASURE_AND_CONTINUE"
+                diagnostic=None
+            else:
+                need(row["status"]=="COMPARABLE_WINDOWS" and windows>0,"unknown role history")
+                d=row["diagnostic"]
+                need(d["line"]=="ADM" and d["repository"]==REPOS["SIM"]
+                     and d["scope"]==current["scope"] and d["criterion"]==current["criterion"]
+                     and d["after_sha"]==sha and SHA.fullmatch(d["before_sha"])
+                     and d["before_sha"]!=sha and d["cohort_sha256"]==current["cohort_sha256"]
+                     and d["denominator"]==current["denominator"]
+                     and d["accepted_count"]==row["accepted_count"]
+                     and d["net"]==row["net"] and d["revoked"]==row["revoked"]
+                     and d["comparable_windows"]==windows
+                     and when(d["start"])<when(d["end"])==when(row["observed_at"])
+                     and isinstance(d["evidence_ref"],str) and d["evidence_ref"].strip(),
+                     "native role measured window mismatch")
+                diagnostic=sac_from_pace([d],[],[])[0]
+                need(diagnostic==row["sac"] and diagnostic["action"]==row["action"],
+                     "native role action mismatch")
+                action=diagnostic["action"]
+            roles[role]={"status":"ADVISORY_SELECTED","scope":current["scope"],
+                         "action":action,"diagnostic":diagnostic,"target_global":ADM_TARGETS[role],
+                         "local_accepted":len(current["accepted_ids"]),"local_denominator":current["denominator"],
+                         "global_remaining":None,"distinct_windows":windows}
+        except (ValueError,KeyError,TypeError,AttributeError,IndexError):
+            roles[role]=fallback
+    # Rank actual native signals first, then measurement/recovery, then
+    # continuing local coverage. Independent fronts are never blocked.
+    rank={"INVESTIGATE":0,"RECOVER_EVIDENCE":1,"MEASURE_AND_CONTINUE":2,"CONTINUE":3}
+    order=sorted(roles,key=lambda k:(rank.get(roles[k]["action"],1),k))
+    return {"authority":authority,"roles":roles,"order":order,
+            "native_projection_present":bool(adm.get("members",{}).get(REPOS["SIM"],{}).get("native_role_cohorts")),
+            "global_deficit_verified":False}
+
+
+# Reviewed scope-specific candidate recovery; a successor requires new review.
+# PR #129 is the historical proposal; #131 contains it, not a second cohort.
+CELL_RECOVERY={"pr":131,"predecessor_pr":129,
+    "head":"2f8b3a931f46690c52e88015801b74971c8d68ac",
+    "predecessor":"c15f6130afd1e34bdfc1f32042e1d905a2d05c12",
+    "branch":"adm/celula-m2-witness-visible-binding",
+    "base":"cbfb5b6f33d02cd75013c813a0aa48111ebdf85c",
+    "checkout":"09efef51f4d0eacf35a0faf6c56abbfb2b3d901b",
+    "play_checkout":"e6a618cc4880362b09589b3882ba45ff194e829d",
+    "run":47285194666,"job":144880071046,"artifact":15817916088,
+    "digest":"sha256:6d6ea078eded5ddf652d1c0ee92575ac04ba92a36e1a489d9208e802ba8071eb",
+    "validation_run":47285194701,"repository_id":1459988341}
+
+
+def cell_recovery_projection(data,pin=CELL_RECOVERY):
+    need(data.get("authority")=="REPAIRED_CELL_MOMENT2_SUBCHECK_NO_PASS"
+         and data.get("checkout")==pin["checkout"] and data.get("play_checkout")==pin["play_checkout"]
+         and data.get("revision")=="CELL_R3_NATIVE_CANDIDATE","candidate artifact identity mismatch")
+    rows=unique(data["records"]);summary=data["summary"]
+    counts=Counter();pending=Counter()
+    for i,r in rows.items():
+        role=r["role"];level=r["level"]
+        need(role in ("estudio","simulacro") and level in ("basico","intermedio","avanzado")
+             and HEX.fullmatch(r["content_hash"]) and HEX.fullmatch(r["hash"])
+             and r.get("decision")=="REVIEW" and type(r.get("new_pass")) is int and r["new_pass"]==0
+             and r.get("witness_status") in ("PROPOSED_WITNESS_AGREES","PENDING_REVALIDATION"),
+             "candidate record authority mismatch")
+        counts[(role,level)]+=1
+        if r["witness_status"]=="PENDING_REVALIDATION":
+            need(isinstance(r.get("repair"),dict) and r["repair"].get("content_hash")==r["content_hash"]
+                 and HEX.fullmatch(r["repair"].get("predecessor_hash",""))
+                 and r["repair"]["predecessor_hash"]!=r["content_hash"],"candidate repair identity mismatch")
+            pending[role]+=1
+        else:
+            need(r.get("repair") is None,"candidate repair status mismatch")
+    need(len(rows)==168 and all(counts[(role,level)]==n for role,n in (("estudio",50),("simulacro",6))
+         for level in ("basico","intermedio","avanzado"))
+         and len({r["content_hash"] for r in rows.values()})==168
+         and sum(pending.values())==26 and summary.get("study")==150 and summary.get("simulacro")==18
+         and summary.get("witness_agrees")==142 and summary.get("witness_pending")==26
+         and type(summary.get("new_pass")) is int and summary["new_pass"]==0,
+         "candidate cohort totals mismatch")
+    return {"scope":"NATURALES-01","candidate_counts":{"estudio":150,"simulacro":18},
+            "pending_witness":dict(pending),"proposed_witness_agrees":142,
+            "review_only":168,"new_pass":0,"admission_authorized":False}
+
+
+def recover_cell_candidate(get,sim_head,fetch=get_bytes):
+    """Recover existing work from exact reviewed provider evidence, never merge/dispatch.
+    A stale checkout still requires recovery/review rather than new content.
+    """
+    pin=CELL_RECOVERY;repo=REPOS["SIM"]
+    unknown={"authority":"CANDIDATE_RECOVERY_ONLY_NO_PASS_NO_DISPATCH","status":"UNKNOWN",
+             "scope":"NATURALES-01","pr":pin["pr"],"admission_authorized":False}
+    try:
+        pr=get(repo,"pulls/"+str(pin["pr"]));old=get(repo,"pulls/"+str(pin["predecessor_pr"]))
+        live_head=pr["head"]["sha"]
+        need(pr.get("state")=="open" and SHA.fullmatch(live_head)
+             and pr["head"]["ref"]==pin["branch"] and pr["head"]["repo"]["full_name"]==repo
+             and pr["base"]["repo"]["full_name"]==repo and pr["base"]["ref"]=="main"
+             and old["head"]["sha"]==pin["predecessor"],"candidate changed; recover successor explicitly")
+        if live_head!=pin["head"]:
+            successor=get(repo,"compare/"+pin["head"]+"..."+live_head)
+            need(successor["merge_base_commit"]["sha"]==pin["head"] and successor["behind_by"]==0,
+                 "unreviewed candidate lineage")
+        cmp=get(repo,"compare/"+pin["predecessor"]+"..."+pin["head"])
+        need(cmp["merge_base_commit"]["sha"]==pin["predecessor"] and cmp["behind_by"]==0,
+             "candidate lineage not verified")
+        # PR run head is not its effective checkout. Check merge parents.
+        commit=get(repo,"git/commits/"+pin["checkout"])
+        need(commit.get("sha")==pin["checkout"] and [p["sha"] for p in commit["parents"]]==[pin["base"],pin["head"]],
+             "candidate effective checkout mismatch")
+        run=get(repo,"actions/runs/"+str(pin["run"]))
+        need(run.get("id")==pin["run"] and run.get("head_sha")==pin["head"]
+             and run.get("head_branch")==pin["branch"] and run.get("workflow_id")==436621774
+             and run.get("path")==".github/workflows/r54-bilateral.yml"
+             and run.get("event")=="pull_request" and run.get("run_attempt")==1
+             and run.get("status")=="completed" and run.get("conclusion")=="success"
+             and run["repository"]["full_name"]==repo
+             and any(p.get("number")==pin["pr"] and p["head"]["sha"]==pin["head"] for p in run["pull_requests"]),
+             "candidate producer run mismatch")
+        jobs=get(repo,"actions/runs/"+str(pin["run"])+"/attempts/1/jobs?per_page=100")
+        need(jobs["total_count"]==len(jobs["jobs"]),"incomplete candidate job page")
+        selected=[j for j in jobs["jobs"] if j.get("id")==pin["job"] and j.get("name")=="compare"]
+        need(len(selected)==1 and selected[0]["conclusion"]=="success","candidate producer job mismatch")
+        for name in ("Cell moment 2 R3 current pair comparison (candidate branch only)","Preserve Cell current pair evidence"):
+            steps=[s for s in selected[0]["steps"] if s["name"]==name]
+            need(len(steps)==1 and steps[0]["conclusion"]=="success","candidate producer step mismatch")
+        page=get(repo,"actions/runs/"+str(pin["run"])+"/artifacts?name=cell-repaired-moment2&per_page=100")
+        need(page["total_count"]==len(page["artifacts"])==1,"candidate artifact unavailable")
+        a=page["artifacts"][0];w=a["workflow_run"]
+        need(a.get("name")=="cell-repaired-moment2" and a.get("id")==pin["artifact"]
+             and a.get("expired") is False and a.get("digest")==pin["digest"]
+             and w["id"]==pin["run"] and w["head_sha"]==pin["head"]
+             and w["repository_id"]==pin["repository_id"],"candidate artifact provenance mismatch")
+        data=read_archive(fetch(repo,"actions/artifacts/"+str(pin["artifact"])+"/zip"),a["digest"],
+                          ["cell-repaired-moment2.json"])["cell-repaired-moment2.json"]
+        result=cell_recovery_projection(data,pin)
+        validation=get(repo,"actions/runs/"+str(pin["validation_run"]))
+        need(validation.get("head_sha")==pin["head"] and validation.get("workflow_id")==420101178
+             and validation.get("event")=="pull_request" and validation.get("run_attempt")==1
+             and validation["repository"]["full_name"]==repo,"candidate validation provenance mismatch")
+        # Recheck mutable provider state after artifact read. No candidate
+        # admission is inferred even when this exact validation becomes green.
+        latest=get(repo,"pulls/"+str(pin["pr"]))
+        need(head(get,repo,"main")==sim_head and latest.get("state")=="open" and latest["head"]["sha"]==live_head,
+             "candidate or main moved during recovery")
+        exact=live_head==pin["head"] and sim_head==pin["base"]
+        return unknown|result|{"status":"RECOVER_EXISTING" if exact else "RECOVER_SUCCESSOR",
+            "candidate_head":live_head,"receipt_head":pin["head"],"receipt_current":exact,
+            "effective_checkout":pin["checkout"],"base_matches_current":sim_head==pin["base"],
+            "predecessor_pr":pin["predecessor_pr"],"run":pin["run"],"artifact":pin["artifact"],
+            "validation_run":pin["validation_run"],"validation_status":validation["status"],
+            "validation_conclusion":validation.get("conclusion"),
+            "next_action":("Reconciliar candidato existente y revisar testigos pendientes A–H/C09; no generar otra propuesta equivalente." if exact else
+                "Recuperar evidencia exacta del sucesor/base vigente; conteos del recibo histórico no se transfieren ni justifican otra propuesta."),
+            "dispatch_authorized":False}
+    except Exception as exc:
+        return unknown|{"reason":provider_error_reason(exc),"next_action":"Recuperar candidato o sucesor y evidencia vigente; no inferir vacante."}
+
+
 def observation(member,sha,adm,sci,uni,s19):
     repo=REPOS[member]
     if member in ("LITE","PLUS"):
@@ -594,7 +861,9 @@ def observation(member,sha,adm,sci,uni,s19):
         if v.get("checkout")==sha:
             m=v.get("macro",{})
             return {"kind":"ADM_NATIVE_ARTIFACT","run_id":v.get("provenance",{}).get("run_id"),"macro":{k:x for k,x in m.items() if k!="subtopics"},
-                    "accepted_local":len(v.get("accepted_ids",[]))}
+                    "accepted_local":len(v.get("accepted_ids",[])),
+                    "sac_selection":adm_sac_selection(repo,sha,adm),
+                    "native_role_selection":adm_native_role_selection(sha,adm) if member=="SIM" else None}
     if member=="AP":
         b=next((x for x in uni.get("branches",[]) if x.get("branch")=="main" and x.get("head")==sha),None)
         if b:return {"kind":"BRANCH_OBSERVER","checkpoint":b.get("checkpoint_state"),"uni_macro":{k:v for k,v in (uni.get("uni_macro") or {}).items() if k not in ("modules","unresolved_questions")}}
@@ -717,6 +986,132 @@ def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canoni
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 
+def focused_export_action(s19):
+    x=s19.get("focused_export_successor",{})
+    pin=FOCUSED_EXPORT_SUCCESSOR
+    if (x.get("authority")=="ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE"
+        and x.get("status")=="EXACT_EXPORT_SUCCESSOR_OBSERVED" and x.get("head")==pin["head"]
+        and x.get("pr")==pin["pr"] and x.get("run")==pin["run"] and x.get("dispatch_authorized") is False
+        and x.get("full_inventory_verified") is False and x.get("action") in
+        ("WAIT_EXISTING_FULL_EXPORT","REVIEW_FULL_EXPORT","RECOVER_FULL_EXPORT")):
+        return f"{x['action']} PR #72 run {pin['run']} sin despacho equivalente"
+    return ""
+
+
+def focused_full_residual_action(s19,*,latest=None,pin=None):
+    """Prefer the reviewed full export over the superseded partial listing."""
+    try:
+        f=s19["focused_comparison"]; x=s19["focused_full_comparison"] if latest is None else latest
+        pin=FOCUSED_RECEIPT_PINS[0] if pin is None else pin
+        need(x["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+             and x["status"]=="FULL_TARGET_ID_COMPARISON" and x["acceptance"]=="REVIEW_REQUIRED"
+             and x["baseline_comparable"] is None and x["head"]==pin["head"] and x["run"]==pin["run"]
+             and all(x[k]==pin[k] for k in ("checkout","artifact","job","digest"))
+             and x["target_identity_verified"] is True and type(x["environment_hash_matches_historical"]) is bool
+             and x["full_inventory_count"]==f["historical_total"]==7769,"full export identity mismatch")
+        need(set(x["families"])==set(FOCUSED_FAMILIES),"full family mismatch")
+        killed=survived=other=0
+        statuses={"killed","survived","no tests","timeout","caught by type check","not checked","skipped","suspicious","check was interrupted by user","segfault"}
+        for family,expected in FOCUSED_FAMILIES.items():
+            h=f["families"][family]; r=x["families"][family]; rows=r["individual_outcomes"]
+            need(set(rows)==set(h["individual_outcomes"]) and len(rows)==expected==r["historical_survived"]
+                 and digest_ids(rows)==h["historical_survivor_ids_sha256"]==r["historical_survivor_ids_sha256"]
+                 and r["target_inventory"]==h["target_inventory"] and set(rows.values())<=statuses
+                 and type(r["all_target_terminal"]) is bool,"full target mismatch")
+            counts=dict(Counter(rows.values()))
+            k=counts.get("killed",0); s=counts.get("survived",0); o=expected-k-s
+            need(counts==r["outcomes"] and (k,s,o)==(r["same_id_killed"],r["still_survived"],r["other_or_unobserved"]),"full counts mismatch")
+            killed+=k; survived+=s; other+=o
+        environment="entorno coincide" if x["environment_hash_matches_historical"] else "entorno diferente"
+        return (f"SCI-DEP-06: FULL_TARGET_ID_COMPARISON run {pin['run']}: {killed} killed confirmados, "
+                f"{survived} supervivientes residuales, {other} otros resultados; {environment}; "
+                "revisar oráculos residuales y resultados no concluyentes por ID, sin atribución causal, PASS, REUSE ni despacho; ")
+    except (ValueError,KeyError,TypeError,AttributeError):
+        return ""
+
+
+
+def focused_chain_action(s19):
+    """Use verified successors, retain regression IDs outside the old cohort."""
+    try:
+        c=s19["focused_successor_chain"]
+        need(c["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+             and c["status"]=="FOCUSED_SUCCESSORS_VERIFIED" and c["acceptance"]=="REVIEW_REQUIRED"
+             and c["baseline_comparable"] is None and len(c["stages"])==len(FOCUSED_RECEIPT_PINS)-1,"unverified successor chain")
+        regression_ids=set()
+        for row,pin in zip(c["stages"],FOCUSED_RECEIPT_PINS[1:]):
+            need(all(row[k]==pin[k] for k in ("head","run","checkout","artifact","digest","job"))
+                 and row["same_environment"] is True and row["inventory_count"]==7769,"successor chain pin mismatch")
+            transitions=row["transitions"]
+            need(all(type(t["count"]) is int and t["count"]>0 for t in transitions)
+                 and len({(t["before"],t["after"]) for t in transitions})==len(transitions)
+                 and sum(t["count"] for t in transitions)==7769,"successor transition mismatch")
+            counts={(t["before"],t["after"]):t["count"] for t in transitions}
+            regressions=row["regressions"]
+            need(row["survived_to_killed"]==counts.get(("survived","killed"),0)
+                 and all(re.fullmatch(r"\S+__mutmut_[0-9]+",k) and r["before"]=="killed" and r["after"]!="killed"
+                         for k,r in regressions.items())
+                 and Counter((r["before"],r["after"]) for r in regressions.values())
+                    =={k:v for k,v in counts.items() if k[0]=="killed" and k[1]!="killed"},
+                 "successor regression mismatch")
+            regression_ids.update(regressions)
+        message=focused_full_residual_action(s19,latest=c["latest"],pin=FOCUSED_RECEIPT_PINS[-1])
+        need(bool(message),"latest cohort invalid")
+        tracked=c["tracked_regression_outcomes"]
+        statuses={"killed","survived","no tests","timeout","caught by type check","not checked","skipped","suspicious","check was interrupted by user","segfault"}
+        need(set(tracked)==regression_ids and set(tracked.values())<=statuses,"tracked regression identity mismatch")
+        totals=c["final_inventory_counts"]
+        last=Counter()
+        for t in c["stages"][-1]["transitions"]:last[t["after"]]+=t["count"]
+        need(dict(last)==totals and set(totals)<=statuses,"final inventory counts mismatch")
+        need(all(n<=totals.get(k,0) for k,n in Counter(tracked.values()).items()),"tracked outcomes exceed inventory")
+        cohort={k:v for row in c["latest"]["families"].values() for k,v in row["individual_outcomes"].items()}
+        need(all(cohort[k]==v for k,v in tracked.items() if k in cohort),"tracked outcome conflicts with cohort")
+        recovered=sum(v=="killed" for v in tracked.values())
+        return (message+f"{len(regression_ids)} IDs con regresión observada en la cadena; "
+                f"{recovered} recuperados, {len(tracked)-recovered} regresiones residuales; "
+                f"inventario focal global: {totals.get('not checked',0)} no comprobados, {totals.get('timeout',0)} timeout; "
+                "revisar residuales sin duplicar campaña ni transferir aceptación; ")
+    except (ValueError,KeyError,TypeError,AttributeError):
+        return ""
+
+
+def focused_residual_action(s19):
+    """Read historical observed survivors, never count omitted IDs as killed."""
+    try:
+        f=s19["focused_comparison"]
+        need(f["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+             and f["status"]=="TARGET_ID_COMPARISON" and f["report_kind"]=="LEGACY_NON_KILLED_LISTING"
+             and f["acceptance"]=="REVIEW_REQUIRED" and f["baseline_comparable"] is None
+             and f["old_checkout"]==FOCUSED_OLD["checkout"] and f["new_checkout"]==FOCUSED_NEW["checkout"],
+             "focused comparison identity mismatch")
+        need(set(f["families"])==set(FOCUSED_FAMILIES),"focused family mismatch")
+        survivors=missing=0
+        for family,expected in FOCUSED_FAMILIES.items():
+            row=f["families"][family];outcomes=row["individual_outcomes"]
+            need(len(outcomes)==expected==row["historical_survived"]
+                 and all(re.fullmatch(re.escape(family)+r"__mutmut_[0-9]+",k) for k in outcomes)
+                 and digest_ids(outcomes)==row["historical_survivor_ids_sha256"],"focused ID mismatch")
+            counts=dict(Counter(outcomes.values()))
+            need(counts==row["outcomes"] and row["same_id_killed"]==counts.get("killed",0)
+                 and row["still_survived"]==counts.get("survived",0)
+                 and row["other_or_unobserved"]==expected-row["same_id_killed"]-row["still_survived"],
+                 "focused counts mismatch")
+            survivors+=row["still_survived"];missing+=counts.get("missing",0)
+        successor=focused_chain_action(s19)
+        if successor:return successor
+        full=focused_full_residual_action(s19)
+        if full:
+            return full+("reconciliar recibos sucesores #75/#76/#78 sin nuevo despacho; " if "focused_successor_chain" in s19 else "")
+        message=(f"SCI-DEP-06: {survivors} supervivientes observados en recibo histórico focalizado; "
+                 f"{missing} IDs ausentes NO acreditan killed; revisar diferencias de entorno y oráculos residuales")
+        action=focused_export_action(s19)
+        message+="; "+(action or "recuperar exportación completa del sucesor sin inferir vacante")
+        return message+"; "
+    except (ValueError,KeyError,TypeError,AttributeError):
+        return ""
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     scope,required,gap=SCOPE[member][index-1]
     files={};missing=[]
@@ -734,10 +1129,62 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     else:state="NO_VERIFICADO"
     if member=="PLUS" and index in (2,5,7,8) and s19.get("status")=="CURRENT_CAMPAIGN_PENDING" and s19.get("current_base")==head_sha:
         state="EN_VALIDACION"
+    if member=="PLUS" and index in (4,5,6,8):
+        reviewed=s19.get("reviewed_campaigns",{})
+        if reviewed.get("authority")=="ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE":
+            labels=[]
+            for row in reviewed.get("campaigns",[]):
+                if (row.get("status")=="EXACT_CAMPAIGN_OBSERVED" and row.get("action") in
+                    ("WAIT_EXISTING","REVIEW_RESULT","RECOVER_RESULT") and row.get("reuse_authorized") is False
+                    and row.get("dispatch_authorized") is False and row.get("acceptance")=="REVIEW_REQUIRED"
+                    and row.get("verified_completed_mutants") is None and row.get("aggregate_verified") is False
+                    and row.get("pr") in (71,72) and row.get("scope")==("full" if row["pr"]==71 else "focused")):
+                    labels.append(f"{row['action']} S19 PR #{row['pr']} ({row['scope']}, run {row['run']})")
+            if labels:
+                gap=("Campañas candidatas separadas: "+"; ".join(labels)+
+                     "; conservar evidencia histórica #65 separada; no nuevo despacho equivalente ni transferencia de aceptación; "+gap)
+    if member=="PLUS" and index in (5,6,8):
+        residual=focused_residual_action(s19)
+        action=focused_export_action(s19)
+        gap=(residual or (action+"; " if action else ""))+gap
     # Explicitly report contract drift rather than granting closure from a
     # successful lookup. Full authority/license/compatibility review remains.
     if index==1 and policy and not policy.get("content_compatible"):
         gap="Reconciliar referencias locales con revisión coordinadora vigente; "+gap
+    if member in ("PLAY","SIM") and index==8 and obs:
+        selection=obs.get("sac_selection",{})
+        diagnostic=selection.get("diagnostic",{})
+        if (selection.get("status")=="ADVISORY_SELECTED" and
+                diagnostic.get("action")=="INVESTIGATE"):
+            gap=("SAC INVESTIGATE "+diagnostic["scope"]+" / "+selection["cohort_kind"]+
+                 ": investigar señales "+", ".join(diagnostic["signals"])+
+                 "; contrastar admisiones nativas y candidatos existentes, sin extrapolar la cohorte ni repetir certificación; "+gap)
+    if member=="SIM" and index==8 and obs:
+        native=obs.get("native_role_selection") or {}
+        if native.get("native_projection_present"):
+            # Keep the legacy investigation visible, but do not let its 18
+            # historical IDs govern the active role work queue.
+            actions=[]
+            for role in native["order"]:
+                selected=native["roles"][role]
+                action=selected["action"]
+                label="SAC "+action+" "+selected["scope"]
+                if action=="INVESTIGATE":
+                    label+=": investigar "+", ".join(selected["diagnostic"]["signals"])
+                elif action=="RECOVER_EVIDENCE":
+                    label+=": recuperar evidencia nativa vigente"
+                else:
+                    label+=": ampliar cobertura elegible y medir sin repetir checkout"
+                actions.append(label)
+            gap=("Prioridad nativa (sin despacho): "+"; ".join(actions)+
+                 "; recuperar brechas globales por modalidad sin inferir numerador exclusivo; "+
+                 "diagnóstico histórico separado: "+gap)
+    if member=="SIM" and index in (6,8) and obs:
+        recovery=obs.get("candidate_recovery") or {}
+        if recovery.get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR"):
+            label=" (recibo histórico; REVIEW): " if recovery["status"]=="RECOVER_SUCCESSOR" else " (150 Estudio, 18 Simulacro; REVIEW): "
+            gap=(recovery["status"]+" NATURALES-01 PR #"+str(recovery["pr"])+label
+                 +recovery["next_action"]+" Trabajo independiente continúa; "+gap)
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
             "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
             "policy":policy if index==1 else None,
@@ -751,6 +1198,80 @@ def summarize_cells(cells):
     need(all(x["state"] in STATES for x in cells),"invalid transversal state")
     counts=Counter(x["state"] for x in cells)
     return {k:counts[k] for k in STATES}
+
+def prioritize_transversal(cells):
+    """Owner decision 2026-12-05: ADM first for transversal intervention.
+    Consume the existing matrix, without creating a ledger or dispatching work.
+    Native security, regressions and active campaigns retain precedence locally.
+    """
+    summarize_cells(cells)
+    member_by_repo={repo:member for member,repo in REPOS.items()}
+    primary=[];independent=[];active=[];unobserved=[]
+    for cell in cells:
+        member=member_by_repo[cell["repository"]]
+        state=cell["state"]
+        if state in ("IMPLEMENTADO","NO_APLICA") and cell.get("closure_authorized") is True:
+            continue
+        row={k:cell.get(k) for k in ("repository","stem","scope","state","head","next_action")}
+        row["line"]="ADM" if member in ("PLAY","SIM") else "SCI" if member in ("LITE","PLUS") else "UNI_STEM"
+        row["dispatch_authorized"]=False
+        if not isinstance(row["head"],str) or not SHA.fullmatch(row["head"]):
+            row["action"]="RECOVER_HEAD"
+            row["next_action"]="Recuperar HEAD y evidencia actual antes de seleccionar intervención"
+            unobserved.append(row)
+            continue
+        if state=="EN_VALIDACION":
+            row["action"]="PRESERVE_ACTIVE"
+            active.append(row)
+            continue
+        evidence=cell.get("evidence") or {}
+        recovery=evidence.get("candidate_recovery") or {}
+        sac=evidence.get("sac_selection") or {}
+        roles=evidence.get("native_role_selection") or {}
+        signal=(sac.get("status")=="ADVISORY_SELECTED" and
+                (sac.get("diagnostic") or {}).get("action")=="INVESTIGATE") or any(
+                role.get("status")=="ADVISORY_SELECTED" and role.get("action")=="INVESTIGATE"
+                for role in (roles.get("roles") or {}).values())
+        if state=="BLOQUEADO":
+            row["action"]="REVIEW_BLOCKER"
+        elif row["line"]=="ADM" and cell["stem"]=="STEM-06" and recovery.get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR"):
+            row["action"]="RECOVER_CANDIDATE"
+        elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and signal:
+            row["action"]="INVESTIGATE_SIGNAL"
+        else:
+            row["action"]="REVIEW_NATIVE_NEXT_ACTION"
+        (primary if row["line"]=="ADM" else independent).append(row)
+    # Prefer demonstrated signals and candidate recovery, then the native
+    # continuity/evidence bottlenecks; no ranking by synthetic PASS counts.
+    actions={"INVESTIGATE_SIGNAL":0,"RECOVER_CANDIDATE":1,
+             "REVIEW_NATIVE_NEXT_ACTION":2,"REVIEW_BLOCKER":3}
+    stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7))}
+    def order(row):
+        # The owner prioritizes PHUMA Play within equally urgent ADM work;
+        # a measured SIM signal or recoverable candidate still takes precedence.
+        return (actions.get(row["action"],4),stem_order[row["stem"]],
+                row["repository"]!=REPOS["PLAY"],row["repository"])
+    primary.sort(key=order)
+    independent.sort(key=order)
+    active.sort(key=lambda row:(row["repository"],row["stem"]))
+    unobserved.sort(key=lambda row:(row["line"]!="ADM",
+                                    row["repository"]!=REPOS["PLAY"],
+                                    row["repository"],row["stem"]))
+    # Keep blockers visible for review, but never present a blocked front as
+    # the next intervention. Recover missing ADM observations if no observed
+    # nonblocked action remains. This is advisory, not native eligibility.
+    next_primary=next((row for row in primary if row["action"]!="REVIEW_BLOCKER"),None)
+    if next_primary is None:
+        next_primary=next((row for row in unobserved if row["line"]=="ADM"),None)
+    return {"authority":"ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "owner_decision":"ADM_PRIORITY_2026-12-05",
+            "primary_line":"ADM","primary":primary,
+            "next_primary":next_primary,
+            "independent":independent,"preserve_active":active,
+            "recover_unobserved":unobserved,
+            "independent_work_blocked":False,"dispatch_authorized":False,
+            "limits":"Ordering of observed transversal obligations only; native eligibility, safety, regression, active campaigns and authority govern execution. No inferred product acceptance or closure."}
+
 
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     get=AuditReads(get)
@@ -874,9 +1395,12 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     publication={m:publication_match(publication_data,m,heads.get(m),pilot_execution.get(m,{})) for m in ("PLAY","SIM")}
     if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
         scoring["publication_status"]=publication["SIM"]["status"]
+    candidate_recovery=recover_cell_candidate(get,heads["SIM"]) if "SIM" in heads else None
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
+        if member=="SIM" and obs is not None:
+            obs=obs|{"candidate_recovery":candidate_recovery}
         for index in range(1,9):
             cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
             if index==1:
@@ -917,7 +1441,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":

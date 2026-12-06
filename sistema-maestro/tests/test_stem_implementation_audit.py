@@ -686,11 +686,11 @@ class AdmV19CompatibilityTests(unittest.TestCase):
         for member in CONTRACT_PATHS:
             independent=member in ("PLAY","SIM","UNI")
             r=contract_review(None,member,A,B,{},canonical,{"content_compatible":False},{})
-            self.assertEqual(MASTER in r["changed_dependencies"],not independent)
+            self.assertEqual(MASTER in r["changed_dependencies"],member in ("LITE","PLUS"))
             self.assertEqual(MASTER in r["scope_compatible_dependencies"],independent)
-            self.assertNotIn(MASTER,r["unchanged_dependencies"])
+            self.assertEqual(MASTER in r["unchanged_dependencies"],member=="AP")
             self.assertEqual(r["status"],"REVIEW_REQUIRED")
-            self.assertEqual(m.scoped_master_predecessor(member,canonical,m.ADM_V19_MASTER),member in ("PLAY","SIM"))
+            self.assertEqual(m.scoped_master_predecessor(member,canonical,m.ADM_V19_MASTER),member in ("PLAY","SIM","UNI"))
             self.assertEqual(m.scoped_master_predecessor(member,canonical,m.SCI_SUCCESSOR_MASTER),member=="UNI")
         canonical[MASTER]=A
         for member in CONTRACT_PATHS:
@@ -800,3 +800,423 @@ class ReviewedAdmPilotClosureTests(unittest.TestCase):
             self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
         args=self.evidence("SIM");args[2].pop("scoring_evidence")
         self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+
+
+class SacNativeSelectionTests(unittest.TestCase):
+    def capture(self):
+        from adm_evidence import SIM, SCOPE, IDENTITY, FILES, hash_json
+        from pace import summarize
+        repo=SIM
+        cohort=hash_json({"scope":SCOPE,"criterion":"PASS_SEMANTIC","repository":repo,"ids":["s1","s2"]})
+        current={"repository":repo,"scope":SCOPE,"criterion":"PASS_SEMANTIC","identity_revision":IDENTITY,
+                 "checkout":A,"denominator":2,"cohort_sha256":cohort,"accepted_ids":[],
+                 "identity":[{"id":i,"prompt_sha256":"a"*64,"stimulus_sha256":"b"*64} for i in ("s1","s2")],
+                 "provenance":{"event":"push","attempt":1,"run_id":2,"job_id":3,
+                     "artifacts":[{"name":name,"id":n,"digest":"sha256:"+"c"*64} for n,name in enumerate(FILES[repo],1)]}}
+        windows=[]
+        for n,(before,after) in enumerate((("1"*40,B),(B,A))):
+            windows.append(dict(line="ADM",repository=repo,scope=SCOPE,criterion="PASS_SEMANTIC",
+                cohort_sha256=cohort,denominator=2,before_sha=before,after_sha=after,
+                source_kind="REVIEWED_LOCAL_LEDGER",evidence_ref=f"synthetic:{n}",
+                start=f"2026-12-03T0{n}:00:00Z",end=f"2026-12-03T0{n+1}:00:00Z",
+                accepted_before=[],accepted_after=[]))
+        pace=summarize({"windows":windows})
+        pace["member_history"]={repo:{"status":"COMPARABLE_WINDOWS","current_checkout":A,
+            "scope":SCOPE,"criterion":"PASS_SEMANTIC","native_admissions_included":False,
+            "cohort_kind":"LEGACY_BILATERAL_OPERACIONES"}}
+        return {"members":{repo:current},"observed_at":"2026-12-03T03:00:00Z","pace":pace}
+    def cell(self,adm,member="SIM",sha=A,index=8):
+        from implementation_audit import observation
+        obs=observation(member,sha,adm,{},{},{})
+        return derive_cell(member,index,(),{member:{}},None,obs,{},sha)
+    def test_measured_stall_changes_existing_next_action_only(self):
+        data=self.capture()
+        cell=self.cell(data)
+        self.assertIn("SAC INVESTIGATE MAT-ARIT-01 / LEGACY_BILATERAL_OPERACIONES",cell["next_action"])
+        self.assertIn("STALLED",cell["next_action"])
+        self.assertIn("contrastar admisiones nativas",cell["next_action"])
+        self.assertFalse(cell["closure_authorized"])
+        self.assertNotIn("SAC INVESTIGATE",self.cell(data,index=6)["next_action"])
+        self.assertNotIn("SAC INVESTIGATE",self.cell(data,member="PLAY")["next_action"])
+    def test_stale_ambiguous_or_incompatible_diagnostic_cannot_select(self):
+        from copy import deepcopy
+        original=self.capture()
+        for mutation in (
+            lambda d:d["pace"]["members"][0].update(after_sha=B),
+            lambda d:d["pace"]["members"][0].update(cohort_sha256="f"*64),
+            lambda d:d["pace"]["members"][0].update(scope="OTHER"),
+            lambda d:d["pace"]["sac"][0].update(action="INTERVENE"),
+            lambda d:d["pace"]["sac"].append(deepcopy(d["pace"]["sac"][0])),
+            lambda d:d["pace"]["member_history"][REPOS["SIM"]].update(native_admissions_included=True),
+            lambda d:d["pace"]["members"][0].update(end="2026-12-04T00:00:00Z"),
+            lambda d:d.pop("pace")):
+            data=deepcopy(original)
+            mutation(data)
+            self.assertNotIn("SAC INVESTIGATE",self.cell(data)["next_action"])
+        self.assertNotIn("SAC INVESTIGATE",self.cell(original,sha=B)["next_action"])
+
+
+class SacNativeRoleQueueTests(unittest.TestCase):
+    def snapshots(self):
+        from test_stem_adm_evidence import NativeRolePaceTests
+        fixture=NativeRolePaceTests()
+        return fixture.snapshot(0,B,10),fixture.snapshot(1,A,11)
+    def adm(self,revocation=False):
+        from adm_evidence import native_role_pace
+        a,b=self.snapshots()
+        if revocation:
+            b["members"][REPOS["SIM"]]["native_role_cohorts"]["simulacro"]["accepted_ids"].pop()
+            role=b["contractual_adm"]["roles"]["simulacro"]
+            role["confirmed_minimum"]=23
+            role["native_publication"]["observed_native_admissions"]=23
+        b["pace"]={"native_role_pace":native_role_pace([a,b] if revocation else [b])}
+        return b
+    def cell(self,adm,index=8,sha=A):
+        from implementation_audit import observation
+        obs=observation("SIM",sha,adm,{},{},{})
+        return derive_cell("SIM",index,(),{"SIM":{}},None,obs,{},sha)
+    def test_baseline_drives_role_work_without_claiming_global_deficit(self):
+        c=self.cell(self.adm())
+        self.assertTrue(c["next_action"].startswith("Prioridad nativa"))
+        self.assertIn("MEASURE_AND_CONTINUE MAT-ARIT-01/estudio",c["next_action"])
+        self.assertIn("MEASURE_AND_CONTINUE MAT-ARIT-01/simulacro",c["next_action"])
+        self.assertIn("sin inferir numerador exclusivo",c["next_action"])
+        self.assertFalse(c["closure_authorized"])
+        self.assertNotIn("Prioridad nativa",self.cell(self.adm(),index=6)["next_action"])
+    def test_native_revocation_precedes_other_role_and_retains_independence(self):
+        c=self.cell(self.adm(True))
+        self.assertIn("SAC INVESTIGATE MAT-ARIT-01/simulacro: investigar REVOCATION",c["next_action"])
+        self.assertLess(c["next_action"].index("/simulacro"),c["next_action"].index("/estudio"))
+        self.assertFalse(c["closure_authorized"])
+    def test_wrong_role_action_or_stale_checkout_is_not_selected(self):
+        from implementation_audit import adm_native_role_selection
+        d=self.adm(True)
+        d["pace"]["native_role_pace"]["roles"]["simulacro"]["action"]="INTERVENE"
+        r=adm_native_role_selection(A,d)
+        self.assertEqual(r["roles"]["simulacro"]["action"],"RECOVER_EVIDENCE")
+        self.assertEqual(r["roles"]["estudio"]["action"],"CONTINUE")
+        self.assertNotIn("Prioridad nativa",self.cell(d,sha=B)["next_action"])
+    def test_legacy_signal_kept_separate_when_native_baselines_exist(self):
+        d=self.adm()
+        legacy=SacNativeSelectionTests().capture()
+        # Keep valid native member identity and replace only the old diagnostic
+        # with an independently validated synthetic historical signal.
+        from unittest.mock import patch
+        from implementation_audit import adm_sac_selection
+        selected=adm_sac_selection(REPOS["SIM"],A,legacy)
+        self.assertEqual(selected["status"],"ADVISORY_SELECTED")
+        with patch("implementation_audit.adm_sac_selection",return_value=selected):
+            c=self.cell(d)
+        self.assertLess(c["next_action"].index("/estudio"),c["next_action"].index("LEGACY_BILATERAL_OPERACIONES"))
+        self.assertIn("diagnóstico histórico separado",c["next_action"])
+
+
+class CellCandidateRecoveryTests(unittest.TestCase):
+    def payload(self):
+        from implementation_audit import CELL_RECOVERY
+        rows=[]
+        for role,n in (("estudio",50),("simulacro",6)):
+            for level in ("basico","intermedio","avanzado"):
+                for j in range(n):
+                    i=f"{role}-{level}-{j}";h=hashlib.sha256(i.encode()).hexdigest()
+                    pending=len(rows)<26
+                    rows.append({"id":i,"role":role,"level":level,"hash":h,"content_hash":h,
+                        "decision":"REVIEW","new_pass":0,
+                        "witness_status":"PENDING_REVALIDATION" if pending else "PROPOSED_WITNESS_AGREES",
+                        "repair":{"content_hash":h,"predecessor_hash":"a"*64} if pending else None})
+        return {"authority":"REPAIRED_CELL_MOMENT2_SUBCHECK_NO_PASS","checkout":CELL_RECOVERY["checkout"],
+            "play_checkout":CELL_RECOVERY["play_checkout"],"revision":"CELL_R3_NATIVE_CANDIDATE",
+            "records":rows,"summary":{"study":150,"simulacro":18,"witness_agrees":142,"witness_pending":26,"new_pass":0}}
+    def test_reviewed_candidate_counts_and_no_promotion(self):
+        from implementation_audit import cell_recovery_projection
+        r=cell_recovery_projection(self.payload())
+        self.assertEqual(r["candidate_counts"],{"estudio":150,"simulacro":18})
+        self.assertEqual(r["review_only"],168)
+        self.assertEqual(r["pending_witness"],{"estudio":26})
+        self.assertFalse(r["admission_authorized"])
+    def test_rejects_changed_checkout_duplicate_or_promoted_candidate(self):
+        from implementation_audit import cell_recovery_projection
+        for mutation in (lambda d:d.update(checkout=A),lambda d:d["records"].append(d["records"][0]),
+                         lambda d:d["records"][0].update(decision="PASS_SEMANTIC"),
+                         lambda d:d["records"][0].update(role="simulacro"),
+                         lambda d:d["records"][0]["repair"].update(predecessor_hash=d["records"][0]["content_hash"])):
+            data=self.payload();mutation(data)
+            with self.assertRaises(ValueError):cell_recovery_projection(data)
+    def test_recovery_precedes_duplicate_proposal_only_in_affected_continuity(self):
+        obs={"candidate_recovery":{"status":"RECOVER_EXISTING","pr":131,
+            "next_action":"Reconciliar candidato existente; no generar otra propuesta equivalente."}}
+        for index in (6,8):
+            c=derive_cell("SIM",index,(),{"SIM":{}},None,obs,{},A)
+            self.assertIn("RECOVER_EXISTING NATURALES-01 PR #131",c["next_action"])
+            self.assertFalse(c["closure_authorized"])
+        self.assertNotIn("RECOVER_EXISTING",derive_cell("PLAY",8,(),{"PLAY":{}},None,obs,{},A)["next_action"])
+        obs["candidate_recovery"]["status"]="UNKNOWN"
+        self.assertNotIn("RECOVER_EXISTING",derive_cell("SIM",6,(),{"SIM":{}},None,obs,{},A)["next_action"])
+
+    def test_successor_recovery_preserves_historical_authority(self):
+        obs={"candidate_recovery":{"status":"RECOVER_SUCCESSOR","pr":131,
+            "next_action":"Recuperar evidencia exacta; conteos históricos no se transfieren."}}
+        c=derive_cell("SIM",6,(),{"SIM":{}},None,obs,{},A)
+        self.assertIn("RECOVER_SUCCESSOR NATURALES-01 PR #131 (recibo histórico; REVIEW)",c["next_action"])
+        self.assertNotIn("150 Estudio",c["next_action"])
+        self.assertFalse(c["closure_authorized"])
+
+
+class SciCandidateCampaignSelectionTests(unittest.TestCase):
+    def test_separate_campaigns_in_next_action_without_closure(self):
+        common={"status":"EXACT_CAMPAIGN_OBSERVED","action":"WAIT_EXISTING","reuse_authorized":False,
+                "dispatch_authorized":False,"acceptance":"REVIEW_REQUIRED","verified_completed_mutants":None,"aggregate_verified":False}
+        s19={"reviewed_campaigns":{"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE","campaigns":[
+            dict(common,pr=71,scope="full",run=1),dict(common,pr=72,scope="focused",run=2)]}}
+        for i in (4,5,6,8):
+            c=derive_cell("PLUS",i,(),{"PLUS":{}},None,{},s19,A)
+            self.assertIn("WAIT_EXISTING S19 PR #71 (full",c["next_action"])
+            self.assertIn("WAIT_EXISTING S19 PR #72 (focused",c["next_action"])
+            self.assertFalse(c["closure_authorized"])
+        s19["reviewed_campaigns"]["campaigns"][1]["reuse_authorized"]=True
+        self.assertNotIn("PR #72",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},s19,A)["next_action"])
+
+
+class FocusedResidualActionTests(unittest.TestCase):
+    def test_historical_missing_not_killed_and_exact_successor_action(self):
+        from s19_recovery import FOCUSED_FAMILIES,FOCUSED_OLD,FOCUSED_NEW,FOCUSED_EXPORT_SUCCESSOR,digest_ids
+        from implementation_audit import focused_residual_action
+        families={}
+        for family,n in FOCUSED_FAMILIES.items():
+            outcomes={family+"__mutmut_"+str(i):"survived" if i==0 else "missing" for i in range(n)}
+            families[family]={"individual_outcomes":outcomes,"historical_survived":n,
+                "historical_survivor_ids_sha256":digest_ids(outcomes),"outcomes":{"survived":1,"missing":n-1},
+                "same_id_killed":0,"still_survived":1,"other_or_unobserved":n-1}
+        data={"focused_comparison":{"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "status":"TARGET_ID_COMPARISON","report_kind":"LEGACY_NON_KILLED_LISTING","acceptance":"REVIEW_REQUIRED",
+            "baseline_comparable":None,"old_checkout":FOCUSED_OLD["checkout"],"new_checkout":FOCUSED_NEW["checkout"],
+            "families":families},
+            "focused_export_successor":{"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+                "status":"EXACT_EXPORT_SUCCESSOR_OBSERVED","head":FOCUSED_EXPORT_SUCCESSOR["head"],
+                "pr":72,"run":FOCUSED_EXPORT_SUCCESSOR["run"],"dispatch_authorized":False,
+                "full_inventory_verified":False,"action":"WAIT_EXISTING_FULL_EXPORT"}}
+        c=derive_cell("PLUS",8,(),{"PLUS":{}},None,{},data,A)
+        self.assertIn("860 IDs ausentes NO acreditan killed",c["next_action"])
+        self.assertIn("WAIT_EXISTING_FULL_EXPORT",c["next_action"])
+        self.assertFalse(c["closure_authorized"])
+        families[next(iter(families))]["same_id_killed"]=1
+        self.assertEqual(focused_residual_action(data),"")
+
+
+class FocusedExportIndependentActionTests(unittest.TestCase):
+    def test_existing_repair_is_not_hidden_when_historical_comparison_unknown(self):
+        from s19_recovery import FOCUSED_EXPORT_SUCCESSOR as pin
+        data={"focused_comparison":{"status":"UNKNOWN"},
+              "focused_export_successor":{"authority":"ADVISORY_ONLY_NO_EXECUTION_NO_PASS_NO_REUSE",
+              "status":"EXACT_EXPORT_SUCCESSOR_OBSERVED","head":pin["head"],"pr":pin["pr"],
+              "run":pin["run"],"dispatch_authorized":False,"full_inventory_verified":False,
+              "action":"WAIT_EXISTING_FULL_EXPORT"}}
+        c=derive_cell("PLUS",8,(),{"PLUS":{}},None,{},data,A)
+        self.assertIn("WAIT_EXISTING_FULL_EXPORT",c["next_action"])
+        self.assertNotIn("supervivientes observados",c["next_action"])
+        self.assertFalse(c["closure_authorized"])
+
+
+
+class FullFocusedSelectionTests(unittest.TestCase):
+    def test_exact_full_export_supersedes_partial_and_rejects_drift(self):
+        from collections import Counter
+        from copy import deepcopy
+        from s19_recovery import FOCUSED_FAMILIES,FOCUSED_OLD,FOCUSED_NEW,FOCUSED_EXPORT_SUCCESSOR,digest_ids
+        historical={}; full={}
+        for family,n in FOCUSED_FAMILIES.items():
+            prior={family+"__mutmut_"+str(i):"missing" for i in range(n)}
+            rows={k:"killed" if i==0 else "survived" for i,k in enumerate(prior)}
+            common={"historical_survived":n,"historical_survivor_ids_sha256":digest_ids(prior),"target_inventory":n}
+            historical[family]=common|{"individual_outcomes":prior,"outcomes":{"missing":n},"same_id_killed":0,"still_survived":0,"other_or_unobserved":n}
+            full[family]=common|{"individual_outcomes":rows,"outcomes":dict(Counter(rows.values())),"same_id_killed":1,"still_survived":n-1,"other_or_unobserved":0,"all_target_terminal":True}
+        data={"focused_comparison":{"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","status":"TARGET_ID_COMPARISON","report_kind":"LEGACY_NON_KILLED_LISTING","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"old_checkout":FOCUSED_OLD["checkout"],"new_checkout":FOCUSED_NEW["checkout"],"historical_total":7769,"families":historical},
+              "focused_full_comparison":{"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","status":"FULL_TARGET_ID_COMPARISON","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"head":FOCUSED_EXPORT_SUCCESSOR["head"],"run":FOCUSED_EXPORT_SUCCESSOR["run"],"checkout":"1e595f83d057b417982b775a08596b7df1bcfc2c","artifact":15839201525,"job":144984638096,"digest":"sha256:e5100ce5f87db31051a34875eb07218a08b30a81bc66c157f6ebd24aecbb22a3","target_identity_verified":True,"environment_hash_matches_historical":False,"full_inventory_count":7769,"families":full}}
+        for index in (5,6,8):
+            c=derive_cell("PLUS",index,(),{"PLUS":{}},None,{},data,A)
+            self.assertIn("2 killed confirmados, 860 supervivientes residuales, 0 otros resultados",c["next_action"])
+            self.assertIn("entorno diferente",c["next_action"])
+            self.assertFalse(c["closure_authorized"])
+        for field,value in (("checkout","a"*40),("artifact",1),("run",1),("digest","sha256:"+"a"*64),("target_identity_verified",False),("baseline_comparable",True)):
+            with self.subTest(field=field):
+                bad=deepcopy(data);bad["focused_full_comparison"][field]=value
+                self.assertIn("862 IDs ausentes NO acreditan killed",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
+        for field,value in (("same_id_killed",2),("individual_outcomes",{})):
+            bad=deepcopy(data);next(iter(bad["focused_full_comparison"]["families"].values()))[field]=value
+            self.assertNotIn("FULL_TARGET_ID_COMPARISON",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
+
+
+    def test_verified_successor_chain_consumed_without_acceptance(self):
+        from collections import Counter
+        from copy import deepcopy
+        from s19_recovery import FOCUSED_FAMILIES,FOCUSED_OLD,FOCUSED_NEW,FOCUSED_RECEIPT_PINS,FOCUSED_PENDING_SUCCESSOR,digest_ids
+        historic={};latest={}
+        for family,n in FOCUSED_FAMILIES.items():
+            ids={family+"__mutmut_"+str(i):"missing" for i in range(n)}
+            rows={k:("killed" if i==0 else "timeout" if i==1 else "survived") for i,k in enumerate(ids)}
+            common={"historical_survived":n,"historical_survivor_ids_sha256":digest_ids(ids),"target_inventory":n}
+            historic[family]=common|{"individual_outcomes":ids,"outcomes":{"missing":n},"same_id_killed":0,"still_survived":0,"other_or_unobserved":n}
+            latest[family]=common|{"individual_outcomes":rows,"outcomes":dict(Counter(rows.values())),"same_id_killed":1,"still_survived":n-2,"other_or_unobserved":1,"all_target_terminal":True}
+        authority="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+        h={"authority":authority,"status":"TARGET_ID_COMPARISON","report_kind":"LEGACY_NON_KILLED_LISTING","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"old_checkout":FOCUSED_OLD["checkout"],"new_checkout":FOCUSED_NEW["checkout"],"historical_total":7769,"families":historic}
+        full={k:FOCUSED_RECEIPT_PINS[-1][k] for k in ("head","run","checkout","artifact","digest","job")}|{"authority":authority,"status":"FULL_TARGET_ID_COMPARISON","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"target_identity_verified":True,"environment_hash_matches_historical":False,"full_inventory_count":7769,"families":latest}
+        stages=[]
+        for pin in FOCUSED_RECEIPT_PINS[1:]:
+            stages.append({k:pin[k] for k in ("head","run","checkout","artifact","digest","job")}|{"same_environment":True,"inventory_count":7769,"transitions":[{"before":"not checked","after":"not checked","count":7766},{"before":"killed","after":"timeout","count":1},{"before":"timeout","after":"timeout","count":2}],"regressions":{f"mutant__mutmut_{pin['pr']}":{"before":"killed","after":"timeout"}},"survived_to_killed":0})
+        chain={"authority":authority,"status":"FOCUSED_SUCCESSORS_VERIFIED","acceptance":"REVIEW_REQUIRED","baseline_comparable":None,"latest":full,"stages":stages,"tracked_regression_outcomes":{f"mutant__mutmut_{p['pr']}":"timeout" for p in FOCUSED_RECEIPT_PINS[1:]},"final_inventory_counts":{"not checked":7766,"timeout":3}}
+        data={"focused_comparison":h,"focused_successor_chain":chain,"focused_full_comparison":{}}
+        for index in (5,6,8):
+            row=derive_cell("PLUS",index,(),{"PLUS":{}},None,{},data,A)
+            self.assertIn("2 killed confirmados, 858 supervivientes residuales, 2 otros resultados",row["next_action"])
+            self.assertIn("0 recuperados, 3 regresiones residuales",row["next_action"])
+            self.assertIn("3 IDs con regresión observada",row["next_action"])
+            self.assertFalse(row["closure_authorized"])
+        for field,value in (("same_environment",False),("inventory_count",7768),("regressions",{}),("digest","sha256:"+"a"*64)):
+            bad=deepcopy(data);bad["focused_successor_chain"]["stages"][0][field]=value
+            self.assertNotIn("3 regresiones residuales",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
+        for field,value in (("tracked_regression_outcomes",{}),("final_inventory_counts",{"killed":7769})):
+            bad=deepcopy(data);bad["focused_successor_chain"][field]=value
+            self.assertNotIn("3 regresiones residuales",derive_cell("PLUS",8,(),{"PLUS":{}},None,{},bad,A)["next_action"])
+
+
+class ExactNormativeReconciliationTests(unittest.TestCase):
+    def test_uni_actual_adm_v19_relative_master_preserves_native_authority(self):
+        import implementation_audit as m
+        from copy import deepcopy
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.SCI_V13_MASTER,PAIR:m.ADM_V19_PAIR,PACE:m.PACE_SUCCESSOR_BLOB})
+        entry=m.ADM_UNI_SUCCESSOR_REVIEWS["UNI"]["entry"]
+        tree={PROMPT:entry,MASTER:m.ADM_V19_MASTER,PACE:m.PACE_SUCCESSOR_BLOB,
+              m.DIRECTIVE:canonical[m.DIRECTIVE],**m.UNI_AUTHORITY,"continuity.json":A}
+        def read(get,repo,sha,path):
+            return ("Enmienda STEM-08 v1.2 "+MASTER+" "+PACE,tree[path])
+        def get(repo,path):return {"merge_base_commit":{"sha":"c"*40}}
+        with patch.object(m,"read_text",side_effect=read):
+            policy=m.policy_check(get,"UNI",REPOS["AP"],A,B,canonical)
+            self.assertTrue(policy["content_compatible"])
+            self.assertFalse(policy["links"][MASTER]["same_content_as_main"])
+            self.assertFalse(policy["links"][MASTER]["revision_ancestor_of_main"])
+            self.assertEqual(policy["links"][MASTER]["status"],"SCOPED_COMPATIBLE_PREDECESSOR")
+            r=m.contract_review(get,"UNI",A,B,tree,canonical,policy,{})
+            self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED")
+            self.assertFalse(r["license"]["redistribution_authorized"])
+            for path in m.UNI_AUTHORITY:
+                self.assertEqual(m.contract_review(get,"UNI",A,B,tree|{path:B},canonical,policy,{})["status"],"REVIEW_REQUIRED")
+            bad=deepcopy(policy);bad["links"][MASTER]["blob"]=B
+            self.assertEqual(m.contract_review(get,"UNI",A,B,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+        for member in ("LITE","PLUS","AP"):
+            self.assertFalse(m.scoped_master_predecessor(member,canonical,m.ADM_V19_MASTER))
+        self.assertFalse(m.scoped_master_predecessor("UNI",canonical|{MASTER:B},m.ADM_V19_MASTER))
+
+    def test_sci_mandate_identity_is_not_interoperability(self):
+        import implementation_audit as m
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.SCI_V13_MASTER,PACE:m.PACE_SUCCESSOR_BLOB})
+        for member in ("LITE","PLUS"):
+            with patch.object(m,"read_text",return_value=("exact",m.SCI_MANDATE_BLOB)):
+                tree={m.SCI_MANDATE_PATH:m.SCI_MANDATE_BLOB}
+                r=m.contract_review(None,member,A,B,tree,canonical,{"content_compatible":False},{})
+                self.assertEqual(r["sci_mandate_identity"]["status"],"EXACT_REVIEWED_MANDATE_CONTENT")
+                self.assertEqual(r["status"],"REVIEW_REQUIRED")
+                self.assertEqual(m.sci_mandate_identity(None,member,A,B,{})["status"],"REVIEW_REQUIRED")
+            with patch.object(m,"read_text",return_value=("drift",B)):
+                self.assertEqual(m.sci_mandate_identity(None,member,A,B,tree)["status"],"REVIEW_REQUIRED")
+
+
+    def test_ap_complete_integrated_v13_profile_only(self):
+        import implementation_audit as m
+        from copy import deepcopy
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.SCI_V13_MASTER,PAIR:m.ADM_V19_PAIR,PACE:m.PACE_SUCCESSOR_BLOB})
+        entry=m.ADM_UNI_SUCCESSOR_REVIEWS["AP"]["entry"]
+        tree=canonical|{PROMPT:entry,**m.UNI_AUTHORITY,"continuity.json":A,
+                        m.SCI_MANDATE_CANONICAL:m.SCI_MANDATE_BLOB}
+        def read(get,repo,sha,path):
+            self.assertEqual(repo,REPOS["AP"])
+            return ("Enmienda STEM-08 v1.2 "+MASTER+" "+PACE,tree[path])
+        def get(repo,path):return {"merge_base_commit":{"sha":A}}
+        with patch.object(m,"read_text",side_effect=read):
+            policy=m.policy_check(get,"AP",REPOS["AP"],A,A,canonical)
+            result=m.contract_review(get,"AP",A,A,tree,canonical,policy,{})
+            self.assertEqual(result["status"],"INTEROPERABILITY_VERIFIED")
+            self.assertEqual(result["review_profile"],"AP_SCI_V13_ADM_V19_EXACT")
+            self.assertEqual(set(result["supplementary_links"]),set(canonical))
+            self.assertEqual(result["authority"],"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS")
+            self.assertFalse(result["license"]["redistribution_authorized"])
+            for path in (*m.UNI_AUTHORITY,m.SCI_MANDATE_CANONICAL,*canonical):
+                with self.subTest(path=path):
+                    self.assertEqual(m.contract_review(get,"AP",A,A,tree|{path:B},canonical,policy,{})["status"],"REVIEW_REQUIRED")
+            for path in canonical:
+                with self.subTest(dependency=path):
+                    self.assertEqual(m.contract_review(get,"AP",A,A,tree,canonical|{path:B},policy,{})["status"],"REVIEW_REQUIRED")
+            self.assertEqual(m.contract_review(get,"AP",A,B,tree,canonical,policy,{})["status"],"REVIEW_REQUIRED")
+            bad=deepcopy(policy);bad["links"][MASTER]["same_content_as_main"]=False
+            self.assertEqual(m.contract_review(get,"AP",A,A,tree,canonical,bad,{})["status"],"REVIEW_REQUIRED")
+
+    def test_adm_blockers_do_not_become_next_primary_or_block_independent_work(self):
+        from implementation_audit import prioritize_transversal
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        adm=[r for r in rows if r["repository"] in (REPOS["PLAY"],REPOS["SIM"])]
+        for row in adm:
+            row.update(state="BLOQUEADO")
+        result=prioritize_transversal(rows)
+        self.assertIsNone(result["next_primary"])
+        self.assertEqual(len(result["primary"]),16)
+        self.assertTrue(all(r["action"]=="REVIEW_BLOCKER" for r in result["primary"]))
+        self.assertTrue(result["independent"])
+        self.assertFalse(result["independent_work_blocked"])
+        # Missing observation is recoverable, not a new product candidate.
+        adm[0].update(state="NO_VERIFICADO",head=None)
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["action"],"RECOVER_HEAD")
+        self.assertEqual(result["next_primary"]["repository"],adm[0]["repository"])
+        self.assertFalse(result["next_primary"]["dispatch_authorized"])
+        # Do not duplicate an active campaign while recovering another scope.
+        adm[1].update(state="EN_VALIDACION")
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["action"],"RECOVER_HEAD")
+        self.assertTrue(any(r["repository"]==adm[1]["repository"] and
+                            r["stem"]==adm[1]["stem"] for r in result["preserve_active"]))
+
+    def test_play_breaks_equal_adm_priority_but_not_a_measured_sim_signal(self):
+        from implementation_audit import prioritize_transversal
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["repository"],REPOS["PLAY"])
+        sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
+        sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED",
+                                            "diagnostic":{"action":"INVESTIGATE"}}}
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["repository"],REPOS["SIM"])
+        self.assertEqual(result["next_primary"]["action"],"INVESTIGATE_SIGNAL")
+
+    def test_owner_adm_priority_consumes_matrix_without_dispatch_or_blocking_other_lines(self):
+        from implementation_audit import prioritize_transversal
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        by={(r["repository"],r["stem"]):r for r in rows}
+        play=by[REPOS["PLAY"],"STEM-08"]
+        play["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE"}}}
+        sim=by[REPOS["SIM"],"STEM-06"]
+        sim["evidence"]={"candidate_recovery":{"status":"RECOVER_EXISTING"}}
+        active=by[REPOS["PLUS"],"STEM-05"];active["state"]="EN_VALIDACION"
+        missing=by[REPOS["PLAY"],"STEM-04"];missing["head"]=None
+        closed=by[REPOS["PLAY"],"STEM-02"];closed.update(state="IMPLEMENTADO",closure_authorized=True)
+        original=[dict(r) for r in rows]
+        result=prioritize_transversal(rows)
+        self.assertEqual(rows,original)
+        self.assertEqual(result,prioritize_transversal(list(reversed(rows))))
+        self.assertEqual(result["next_primary"]["action"],"INVESTIGATE_SIGNAL")
+        self.assertEqual(result["primary"][1]["action"],"RECOVER_CANDIDATE")
+        self.assertTrue(all(x["line"]=="ADM" for x in result["primary"]))
+        self.assertTrue(any(x["line"]=="SCI" for x in result["independent"]))
+        self.assertTrue(any(x["line"]=="UNI_STEM" for x in result["independent"]))
+        self.assertFalse(result["independent_work_blocked"])
+        self.assertFalse(result["dispatch_authorized"])
+        all_rows=sum((result[k] for k in ("primary","independent","preserve_active","recover_unobserved")),[])
+        self.assertEqual(len({(x["repository"],x["stem"]) for x in all_rows}),39)
+        self.assertTrue(all(not x["dispatch_authorized"] for x in all_rows))
+        self.assertEqual(result["preserve_active"][0]["action"],"PRESERVE_ACTIVE")
+        self.assertEqual(result["recover_unobserved"][0]["action"],"RECOVER_HEAD")
+        with self.assertRaises(ValueError):prioritize_transversal(rows[:-1])
+        for row in rows:
+            if row["repository"] in (REPOS["PLAY"],REPOS["SIM"]):
+                row.update(state="IMPLEMENTADO",closure_authorized=True)
+        self.assertIsNone(prioritize_transversal(rows)["next_primary"])
+        self.assertTrue(prioritize_transversal(rows)["independent"])

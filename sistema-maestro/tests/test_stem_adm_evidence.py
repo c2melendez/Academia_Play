@@ -900,3 +900,195 @@ class NativePublicationIsolationTests(unittest.TestCase):
                 bad=observe(native|changes)
                 self.assertIsNone(bad["roles"]["simulacro"]["confirmed_minimum"])
                 self.assertIsNone(bad["combined_certified"])
+
+
+class StudySelectorObservationTests(unittest.TestCase):
+    def fixture(self):
+        from adm_evidence import ADM_LEVELS
+        old=[];legacy=[];rows=[];held=[];decisions=[];published=[]
+        historical_pub={"checkout":"2"*40,"run":3,"job":4,"deploy":"dep-old"}
+        new_pub={"checkout":"3"*40,"ci_run":5,"render_deploy":"dep-new"}
+        for n,level in enumerate(ADM_LEVELS):
+            scope={"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones","level":level}
+            for j in range(50):
+                i=f"old-{n}-{j}";h=hashlib.sha256(i.encode()).hexdigest()
+                old.append({"id":i,"live_content_hash":h})
+                legacy.append({"id":i,"content_hash":h,"semantic_status":"PASS_SEMANTIC",
+                               "oracle_status":"VERIFIED","publication":historical_pub})
+                if j<35:rows.append(dict(legacy[-1],scope=scope,bank_role="estudio",origin="HISTORICAL_RETAINED"))
+                else:held.append(i)
+            for j in range(15):
+                i=f"new-{n}-{j}";h=hashlib.sha256(i.encode()).hexdigest()
+                decisions.append({"id":i,"bank_role":"estudio","decision":"ACTIVATION_APPROVED_PENDING_PUBLICATION","oracle_status":"VERIFIED"})
+                published.append({"id":i,"bank_role":"estudio","content_hash":h,"level":level,"study_paths":1,"fixture_only":False})
+                rows.append({"id":i,"content_hash":h,"scope":scope,"origin":"NATIVE_SUCCESSOR","bank_role":"estudio",
+                    "semantic_status":"PASS_SEMANTIC","oracle_status":"VERIFIED","publication":new_pub})
+        receipt={"schema":1,"authority":"NATIVE_STUDY_C09_ACTIVATION_PENDING_PUBLICATION","repository":SIM,"scope":SCOPE,
+                 "criteria_revision":"7.10","new_pass":0,"records":decisions,
+                 "publication":{"authority":"E1_NATIVE_STUDY_C09_PUBLICATION","repository":SIM,"checkout":"3"*40,
+                    "ci":{"checkout":"3"*40,"event":"push","conclusion":"success","run":5,"validate_job":6,"browser_job":7},
+                    "render":{"checkout":"3"*40,"status":"live","id":"dep-new"},"records":published}}
+        q={"study_publication":{"schema":1,"authority":"NATIVE_STUDY_SELECTOR_OBSERVATION_NO_NEW_PASS",
+             "repository":SIM,"scope":SCOPE,"checkout":SHA,"inventory":150,"semantic_pass":150,"retained":105,
+             "successors":45,"held":45,"held_ids":held,"records":rows,"new_pass":0,"exclusive_union_verified":False},
+             "published_native_admissions":{"records":legacy},"exclusive_publication":{"records":[{"id":"sim","content_hash":"f"*64}]},"entries":[{"id":"base","content_hash":"e"*64}]}
+        return q,receipt,{"ids":old},{"authority":"PRODUCER_NATIVE_PUBLICATION_RECONCILED","records":legacy}, {"authority":"NATIVE_EXCLUSIVE_ADMISSIONS_OBSERVED_NOT_UNION_CERTIFIED","checkout":SHA}
+    def test_current_study_selector_not_added_to_historical_union(self):
+        from adm_evidence import study_publication_observation,contractual_macro
+        q,r,o,n,e=self.fixture()
+        result=study_publication_observation(q,SHA,r,o,n,e)
+        self.assertEqual((result["observed_native_admissions"],result["retained"],result["successors"],result["held"]),(150,105,45,45))
+        member={"checkout":SHA,"macro":{"certified_in_observed_inventory":300}}
+        contract={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","estudio":{"native_publication":result},"simulacro":{}}
+        m=contractual_macro({SIM:member},{},{SIM:contract},"2026-12-04T00:00:00Z")
+        self.assertEqual(m["roles"]["estudio"]["confirmed_minimum"],150)
+        self.assertEqual(m["roles"]["estudio"]["historical_native_admissions_unallocated"],300)
+        self.assertIsNone(m["combined_certified"])
+        self.assertIsNone(m["roles"]["estudio"]["certified"])
+        self.assertFalse(m["exclusive_identity_verified"])
+    def test_study_rejects_stale_partition_hash_quota_and_overlap(self):
+        from adm_evidence import study_publication_observation
+        for mutate in (
+            lambda q,r,o,n,e:q["study_publication"].update(checkout="2"*40),
+            lambda q,r,o,n,e:q["study_publication"]["held_ids"].append(q["study_publication"]["records"][0]["id"]),
+            lambda q,r,o,n,e:q["study_publication"]["records"][0].update(content_hash="a"*64),
+            lambda q,r,o,n,e:q["study_publication"]["records"][0]["scope"].update(level="intermedio"),
+            lambda q,r,o,n,e:q["exclusive_publication"]["records"].append({"id":q["study_publication"]["records"][0]["id"]}),
+            lambda q,r,o,n,e:r["publication"]["records"][0].update(fixture_only=True),
+            lambda q,r,o,n,e:q["study_publication"].update(semantic_pass=300),
+            lambda q,r,o,n,e:q["study_publication"].update(new_pass=False),
+            lambda q,r,o,n,e:e.update(checkout="2"*40),
+            lambda q,r,o,n,e:n.update(authority="UNKNOWN")):
+            q,r,o,n,e=self.fixture();mutate(q,r,o,n,e)
+            with self.assertRaises((ValueError,KeyError,TypeError)):
+                study_publication_observation(q,SHA,r,o,n,e)
+
+
+class NativeRolePaceTests(unittest.TestCase):
+    def snapshot(self,hour,checkout,run,study=True,sim=True):
+        from adm_evidence import native_role_cohort,NATIVE_ROLE_AUTHORITY,NATIVE_ROLE_COHORT_SIZE
+        def observe(repo):
+            get,fetch=provider(repo)
+            return observe_member(repo,get,fetch)
+        s=capture(observe)
+        s["observed_at"]=f"2026-12-04T{hour:02d}:00:00Z"
+        member=s["members"][SIM]
+        member["checkout"]=checkout;member["provenance"]["run_id"]=run
+        member["native_role_cohorts"]={}
+        for role,enabled in (("estudio",study),("simulacro",sim)):
+            if not enabled:continue
+            rows=[{"id":f"{role}-{n}","content_hash":hashlib.sha256(f"{role}-{n}".encode()).hexdigest(),
+                   "bank_role":role,"semantic_status":"PASS_SEMANTIC","oracle_status":"VERIFIED"}
+                  for n in range(NATIVE_ROLE_COHORT_SIZE[role])]
+            pub={"authority":NATIVE_ROLE_AUTHORITY[role],"checkout":checkout,
+                 "new_pass":0,"observed_native_admissions":len(rows)}
+            member["native_role_cohorts"][role]=native_role_cohort(role,checkout,rows,pub)
+            s["contractual_adm"]["roles"][role].update(checkout=checkout,native_publication=pub,confirmed_minimum=len(rows))
+        return s
+    def test_baseline_and_same_checkout_are_not_progress_windows(self):
+        from adm_evidence import native_role_pace
+        a=self.snapshot(0,SHA,10,False,False)
+        b=self.snapshot(1,"2"*40,11)
+        c=self.snapshot(2,"2"*40,11)
+        r=native_role_pace([a,b,c])["roles"]
+        for role,n in (("estudio",150),("simulacro",24)):
+            self.assertEqual(r[role]["status"],"MEASURE")
+            self.assertEqual(r[role]["accepted_count"],n)
+            self.assertEqual(r[role]["distinct_windows"],0)
+            self.assertIsNone(r[role]["net"])
+            self.assertIsNone(r[role]["global_percentage"])
+    def test_native_role_windows_and_revocation_are_scoped(self):
+        from adm_evidence import native_role_pace
+        a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11)
+        # Synthetic future reviewed producer projection; no product decision.
+        b["members"][SIM]["native_role_cohorts"]["estudio"]["accepted_ids"].pop()
+        role=b["contractual_adm"]["roles"]["estudio"]
+        role["confirmed_minimum"]=149;role["native_publication"]["observed_native_admissions"]=149
+        r=native_role_pace([a,b])["roles"]
+        self.assertEqual((r["estudio"]["net"],r["estudio"]["revoked"]),(-1,1))
+        self.assertEqual(r["estudio"]["action"],"INVESTIGATE")
+        self.assertEqual(r["simulacro"]["net"],0)
+        self.assertEqual(r["simulacro"]["action"],"CONTINUE")
+        self.assertIsNone(r["simulacro"]["global_certified"])
+    def test_missing_role_and_changed_cohort_reset_only_affected_history(self):
+        from adm_evidence import native_role_pace,hash_json
+        a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11,False,True);c=self.snapshot(2,"3"*40,12)
+        r=native_role_pace([a,b,c])["roles"]
+        self.assertEqual(r["estudio"]["distinct_windows"],0)
+        self.assertEqual(r["simulacro"]["distinct_windows"],2)
+        p=c["members"][SIM]["native_role_cohorts"]["simulacro"]
+        p["records"][0]["content_hash"]="f"*64
+        p["cohort_sha256"]=hash_json({"repository":SIM,"scope":p["scope"],"criterion":p["criterion"],"records":p["records"]})
+        r=native_role_pace([a,b,c])["roles"]
+        self.assertEqual(r["simulacro"]["history_boundary"],"COHORT_CHANGED")
+        self.assertEqual(r["simulacro"]["distinct_windows"],0)
+    def test_tamper_or_contradictory_checkout_does_not_invalidate_sibling(self):
+        from adm_evidence import native_role_pace
+        from copy import deepcopy
+        a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11)
+        b["members"][SIM]["native_role_cohorts"]["estudio"]["cohort_sha256"]="f"*64
+        r=native_role_pace([a,b])["roles"]
+        self.assertEqual(r["estudio"]["status"],"UNKNOWN")
+        self.assertEqual(r["simulacro"]["distinct_windows"],1)
+        b=deepcopy(a);b["observed_at"]="2026-12-04T01:00:00Z"
+        b["members"][SIM]["native_role_cohorts"]["estudio"]["accepted_ids"].pop()
+        b["contractual_adm"]["roles"]["estudio"]["confirmed_minimum"]=149
+        b["contractual_adm"]["roles"]["estudio"]["native_publication"]["observed_native_admissions"]=149
+        r=native_role_pace([a,b])["roles"]
+        self.assertEqual(r["estudio"]["status"],"UNKNOWN")
+        self.assertEqual(r["simulacro"]["status"],"MEASURE")
+
+
+class MultiScopeNativePaceTests(unittest.TestCase):
+    def test_new_cell_scope_does_not_change_operations_cohort(self):
+        from adm_evidence import checked_native_role
+        s=NativeRolePaceTests().snapshot(0,SHA,10)
+        role=s["contractual_adm"]["roles"]["simulacro"]
+        old=role["native_publication"]
+        role.update(confirmed_minimum=33,native_publication={**old,"observed_native_admissions":33,
+             "by_scope":{SCOPE:old,"NATURALES-01":{"observed_native_admissions":9}}})
+        projection,_=checked_native_role(s,"simulacro")
+        self.assertEqual(projection["denominator"],24)
+        self.assertEqual(len(projection["accepted_ids"]),24)
+        role["native_publication"]["by_scope"]["NATURALES-01"]["observed_native_admissions"]=10
+        with self.assertRaises(ValueError):checked_native_role(s,"simulacro")
+    def test_multiscope_rejects_wrong_declared_counts_before_receipts(self):
+        from adm_evidence import multi_scope_exclusive_observation
+        p={"scope":"MULTI_SCOPE","inventory":33,"semantic_pass":33,"by_scope":{SCOPE:24,"NATURALES-01":10}}
+        with self.assertRaises(ValueError):multi_scope_exclusive_observation({"exclusive_publication":p},{},{},SHA,{},[])
+
+
+class MultiScopeFailureIsolationTests(unittest.TestCase):
+    def test_partial_scope_retains_operations_pace_but_not_cell(self):
+        from adm_evidence import checked_native_role
+        s=NativeRolePaceTests().snapshot(0,SHA,10)
+        role=s["contractual_adm"]["roles"]["simulacro"]
+        old=role["native_publication"]
+        role.update(confirmed_minimum=24,native_publication={**old,"by_scope":{SCOPE:old},
+            "scope_complete":False,"cell_observation_status":{"status":"UNKNOWN"}})
+        projection,_=checked_native_role(s,"simulacro")
+        self.assertEqual(projection["denominator"],24)
+        role["confirmed_minimum"]=33
+        with self.assertRaises(ValueError):checked_native_role(s,"simulacro")
+
+    def test_cell_receipt_failure_preserves_verified_operations_only(self):
+        from unittest.mock import patch
+        from adm_evidence import multi_scope_exclusive_observation
+        ids=[f"op{i}" for i in range(24)];cells=[f"cell{i}" for i in range(9)]
+        rows=[{"id":i,"content_hash":f"{n+1:064x}"} for n,i in enumerate(ids+cells)]
+        q={"entries":[{"id":"legacy","content_hash":"a"*64}],
+           "published_native_admissions":{"records":[{"id":"historic","content_hash":"b"*64}]},
+           "exclusive_publication":{"scope":"MULTI_SCOPE","inventory":33,"semantic_pass":33,
+               "by_scope":{SCOPE:24,"NATURALES-01":9},"records":rows},
+           "exclusive_cell_publication":{"records":[{"id":i} for i in cells]}}
+        old={"observed_native_admissions":24,"strata":[],"checkout":SHA}
+        with patch("adm_evidence.exclusive_publication_observation",return_value=old), \
+             patch("adm_evidence.cell_native_observation",side_effect=ValueError("Cell receipt invalid")):
+            result=multi_scope_exclusive_observation(q,{},dict.fromkeys(ids,{}),SHA,{},[{},{}])
+            self.assertEqual(result["observed_native_admissions"],24)
+            self.assertFalse(result["scope_complete"])
+            self.assertEqual(set(result["by_scope"]),{SCOPE})
+            self.assertEqual(result["cell_observation_status"]["status"],"UNKNOWN")
+            q["exclusive_cell_publication"]["records"][0]["id"]=ids[0]
+            with self.assertRaises(ValueError):
+                multi_scope_exclusive_observation(q,{},dict.fromkeys(ids,{}),SHA,{},[{},{}])
