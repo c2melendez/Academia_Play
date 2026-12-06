@@ -1013,7 +1013,7 @@ class CourseBrowser(unittest.TestCase):
                                 expect(page.locator("#review")).to_be_visible()
                                 expect(page.locator("#setup")).to_be_hidden()
                                 expect(page.locator("#score")).to_have_text(score)
-                                expect(page.locator("#reviews")).to_have_text(review)
+                                self.assertEqual(review,page.locator("#reviews").inner_text())
                                 expect(page.locator("#again")).to_be_enabled()
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                                 page.keyboard.press("Shift+Tab")

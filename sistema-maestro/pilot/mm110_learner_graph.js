@@ -95,7 +95,22 @@ function createLearnerGraph(host, attempt) {
       else if(kind==="vertical")el(g,"line",{x1:X(x),y1:30,x2:X(x),y2:230,stroke:"#a14200","stroke-width":2,"stroke-dasharray":"5 4","data-learner-mark":"vertical"});
       else el(g,"line",{x1:60,y1:Y(x),x2:260,y2:Y(x),stroke:"#a14200","stroke-width":2,"stroke-dasharray":"5 4","data-learner-mark":"horizontal"});
     }
-    const msg=valid?marks.map(m=>m[0]==="segment"?"Segmento de ("+m[1]+","+m[2]+") a ("+m[3]+","+m[4]+")":m[0]==="vertical"?"Recta x="+m[1]:m[0]==="horizontal"?"Recta y="+m[1]:["open","endpoint-open"].includes(m[0])?"Punto abierto ("+m[1]+","+m[2]+")":"Punto incluido ("+m[1]+","+m[2]+")").join("; "):"Completa todos los campos con el formato indicado.";
+    const drawn=valid?marks.map(m=>m[0]==="segment"?"Segmento de ("+m[1]+","+m[2]+") a ("+m[3]+","+m[4]+")":m[0]==="vertical"?"Recta x="+m[1]:m[0]==="horizontal"?"Recta y="+m[1]:["open","endpoint-open"].includes(m[0])?"Punto abierto ("+m[1]+","+m[2]+")":"Punto incluido ("+m[1]+","+m[2]+")").join("; "):"";
+    // Text and graphic convey the learner's own claims, not a correction.
+    // A missing mark is meaningful when the learner explicitly chose absence.
+    let msg="Completa todos los campos con el formato indicado.";
+    if(valid){
+      const details=[];
+      if(attempt.operation==="exp_graph"||attempt.operation==="log_graph")details.push("Variación indicada: "+vals[0]);
+      if(attempt.operation==="vertex")details.push("Rango indicado: "+vals[3]);
+      if(attempt.operation==="rational_structure"){
+        if(vals[0]==="vacio")details.push("Sin hueco indicado");
+        if(vals[1]==="vacio")details.push("Sin polo indicado");
+        if(vals[2]==="vacio")details.push("Sin cero indicado");
+        if(vals[3]==="fuera")details.push("Corte vertical fuera del dominio indicado");
+      }
+      msg=[drawn||"Sin marcas cartesianas",...details].join("; ")+". Datos del estudiante, sin corrección.";
+    }
     desc.textContent=msg;status.textContent=msg;apply.dataset.learnerInvalid=String(!valid);apply.disabled=!valid;
     return valid?cfg.format(vals):null;
   }
