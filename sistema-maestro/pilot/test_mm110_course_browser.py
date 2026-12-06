@@ -844,6 +844,55 @@ class CourseBrowser(unittest.TestCase):
             finally:
                 server.shutdown();thread.join(timeout=5)
 
+    def test_direct_probe_failed_refresh_keeps_feedback_and_keyboard_retry(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url+"/diagnostico#F30")
+                    expect(page.locator("#group")).to_have_value("F30")
+                    page.locator("#start").click()
+                    expect(page.locator("#prompt")).to_be_focused()
+                    expect(page.locator("#prompt")).to_contain_text("3 y 4")
+                    page.keyboard.press("Tab")
+                    expect(page.locator("#answer")).to_be_focused()
+                    page.keyboard.type("5")
+                    page.get_by_label("El cuadrado de la hipotenusa es la suma de los cuadrados de los catetos.",exact=True).check()
+                    page.get_by_role("button",name="Comprobar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Respuesta aceptada")
+                    expect(page.locator("#next")).to_be_focused()
+                    feedback=page.locator("#feedback").inner_text()
+                    # Simulate a lost network response after successful assessment.
+                    # The actual diagnosis and retry still use the real local server.
+                    def fail_refresh(route):
+                        self.assertEqual("GET",route.request.method)
+                        route.abort()
+                    page.route("**/api/mm110/probes",fail_refresh,times=1)
+                    page.keyboard.press("Enter")
+                    expect(page.locator("#request-error")).to_contain_text("Intenta nuevamente")
+                    expect(page.locator("#question")).to_be_visible()
+                    expect(page.locator("#feedback")).to_have_text(feedback)
+                    expect(page.locator("#form")).to_be_hidden()
+                    expect(page.locator("#controls")).to_be_hidden()
+                    expect(page.locator("#next")).to_be_focused()
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    page.keyboard.press("Enter")
+                    expect(page.locator("#group")).to_be_focused()
+                    expect(page.locator("#question")).to_be_hidden()
+                    expect(page.locator("#components")).to_contain_text("Observada sin ayuda")
+                    expect(page.locator("#request-error")).to_have_text("")
+                    page.locator("#start").click()
+                    # Correct first response must not consume the next component.
+                    expect(page.locator("#prompt")).not_to_have_text("")
+                    expect(page.locator("#prompt")).not_to_contain_text("3 y 4")
+                    expect(page.locator("#prompt")).to_be_focused()
+                    print("MM110_P183_PROBE_RETRY 320px; feedback and focus preserved; actual next observation",flush=True)
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_support_recovers_signs_from_hub(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
