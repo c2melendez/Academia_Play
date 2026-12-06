@@ -959,6 +959,77 @@ class CourseBrowser(unittest.TestCase):
             finally:
                 server.shutdown();thread.join(timeout=5)
 
+    def test_cumulative_review_survives_failed_availability_refresh(self):
+        from test_mm110_m3_cumulative import complete as complete3,values as v3
+        from test_mm110_m4_cumulative import complete as complete4,values as v4
+        from test_mm110_m5_oracle import values as v5
+        from test_mm110_m6_route import values as v6
+        from test_mm110_m7_route import values as v7
+        from test_mm110_m8_route import values as v8
+        from test_mm110_m9_route import values as v9
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    course=server.course;u=course.m2.learner_for_token(token)
+                    # Isolate the exam UI: fixture grants only. All route mastery,
+                    # exam answers and review records use real stores and oracles.
+                    with course.m1.connect() as db:
+                        for n in range(3,10):
+                            db.execute("INSERT OR IGNORE INTO mm110_access VALUES (?,?,?)",(u,"M"+str(n),"mm110-local-course-access-r1"))
+                    for n,values in enumerate((v3,v4,v5,v6,v7,v8,v9),3):
+                        with self.subTest(module=n):
+                            stores=getattr(course,f"m{n}_stores");exam=getattr(course,f"m{n}_exam")
+                            if n==3:complete3(stores,u)
+                            elif n==4:complete4(stores,u)
+                            else:
+                                for store in stores.values():
+                                    for _ in range(5):
+                                        a=store.start(u);p,z,k=values(a)
+                                        self.assertTrue(store.submit(u,a["attempt_id"],z,k,p)["accepted"])
+                            e=exam.start(u);key=e["exam_id"]
+                            while not e["ready_to_finish"]:
+                                a=e["current"];p,z,k=values(a)
+                                e=exam.submit(u,key,a["attempt_id"],p,z,k)["exam"]
+                            r=exam.finish(u,key)
+                            self.assertEqual(len(stores),r["score"])
+                            page.goto(base+f"/m{n}-exam")
+                            expect(page.locator("#last")).to_be_visible()
+                            page.locator("#last").click()
+                            expect(page.locator("#review-heading")).to_be_focused()
+                            expect(page.locator("#score")).to_contain_text(f"{len(stores)} de {len(stores)}")
+                            score=page.locator("#score").inner_text();review=page.locator("#reviews").inner_text()
+                            for url,kind in ((f"**/api/m{n}-exam/status","abort"),("**/api/mm110/status","503")):
+                                def fail(route):
+                                    if kind=="abort":route.abort()
+                                    else:route.fulfill(status=503,content_type="application/json",body='{"error":"unavailable"}')
+                                page.route(url,fail,times=1)
+                                page.locator("#again").focus();page.keyboard.press("Enter")
+                                expect(page.locator("#error")).to_be_focused()
+                                expect(page.locator("#review")).to_be_visible()
+                                expect(page.locator("#setup")).to_be_hidden()
+                                expect(page.locator("#score")).to_have_text(score)
+                                expect(page.locator("#reviews")).to_have_text(review)
+                                expect(page.locator("#again")).to_be_enabled()
+                                self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                                page.keyboard.press("Shift+Tab")
+                                expect(page.locator("#again")).to_be_focused()
+                            page.keyboard.press("Enter")
+                            expect(page.locator("#status")).to_be_focused()
+                            expect(page.locator("#review")).to_be_hidden()
+                            expect(page.locator("#last")).to_be_visible()
+                            page.locator("#last").click()
+                            expect(page.locator("#score")).to_have_text(score)
+                            self.assertEqual(r,exam.finish(u,key))
+                            print("MM110_P184_EXAM_RETRY M"+str(n)+" 320px; review retained on two failures; keyboard recovery",flush=True)
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_hub_navigation(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
