@@ -530,23 +530,48 @@ def cell_native_observation(queue,quotas,checkout,decisions,proof):
 
 def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,cell_sources):
     p=queue["exclusive_publication"]
-    need(p.get("scope")=="MULTI_SCOPE" and p.get("inventory")==p.get("semantic_pass")==33
-         and p.get("by_scope")=={SCOPE:24,"NATURALES-01":9},"unknown multi-scope projection")
+    counts=p.get("by_scope")
+    need(p.get("scope")=="MULTI_SCOPE" and isinstance(counts,dict)
+         and set(counts)=={SCOPE,"NATURALES-01"}
+         and counts[SCOPE]==24 and type(counts["NATURALES-01"]) is int
+         and counts["NATURALES-01"]>=9
+         and p.get("inventory")==p.get("semantic_pass")==sum(counts.values()),
+         "unknown multi-scope projection")
     rows=unique(p["records"]);legacy=unique(queue["entries"]);other=unique(queue["published_native_admissions"]["records"])
-    need(len(rows)==33 and not set(rows)&(set(legacy)|set(other))
-         and len({v["content_hash"] for v in rows.values()})==33
+    need(len(rows)==sum(counts.values()) and not set(rows)&(set(legacy)|set(other))
+         and len({v["content_hash"] for v in rows.values()})==len(rows)
          and not {v["content_hash"] for v in rows.values()}&{v.get("content_hash") for v in [*legacy.values(),*other.values()]},
          "multi-scope overlap")
     ops=[v for v in rows.values() if v["id"] in candidates]
     need(len(ops)==24,"Operations subset missing")
     sub={**p,"scope":SCOPE,"inventory":24,"semantic_pass":24,"records":ops}
     old=exclusive_publication_observation({**queue,"exclusive_publication":sub},quotas,candidates,checkout,receipt)
-    # Partition/collision failures affect both scopes; a missing or invalid
-    # independent Cell receipt does not invalidate verified Operations.
-    cell_ids=set(unique(queue["exclusive_cell_publication"]["records"]))
-    need(set(rows)==set(candidates)|cell_ids and not set(candidates)&cell_ids,
+    cell_rows=unique(queue["exclusive_cell_publication"]["records"])
+    need(len(cell_rows)==counts["NATURALES-01"]
+         and set(rows)==set(candidates)|set(cell_rows) and not set(candidates)&set(cell_rows),
          "exclusive scopes overlap or missing")
     try:
+        # Historical receipt proves only its own IDs. An appended native
+        # cohort must not invalidate those IDs or inherit their acceptance.
+        if counts["NATURALES-01"]>9:
+            decisions,proof=cell_sources
+            historical=set(unique(decisions["records"]))
+            need(len(historical)==9 and historical<=set(cell_rows),"historical Cell subset missing")
+            cell_projection=queue["exclusive_cell_publication"]
+            need(cell_projection.get("inventory")==len(rows)
+                 and cell_projection.get("operations_certified")==24
+                 and cell_projection.get("cell_semantic_pass")==len(cell_rows)
+                 and cell_projection.get("cell_pending")==0,"current Cell aggregate mismatch")
+            historical_queue={**queue,
+                "exclusive_publication":{**p,"records":ops+[rows[i] for i in sorted(historical)]},
+                "exclusive_cell_publication":{**cell_projection,"inventory":33,"cell_semantic_pass":9,
+                    "records":[cell_rows[i] for i in sorted(historical)]}}
+            cell=cell_native_observation(historical_queue,quotas,checkout,decisions,proof)
+            return {**old,"observed_native_admissions":24+cell["observed_native_admissions"],
+                    "by_scope":{SCOPE:old,"NATURALES-01":cell},"scope_complete":False,
+                    "additional_observation_status":{"status":"UNKNOWN","unverified_records":len(cell_rows)-9},
+                    "strata":old["strata"]+cell["strata"],
+                    "limitations":"Historical receipt subsets only; appended Cell records require independent receipt verification. No global bilateral exclusivity, full form or new PASS."}
         cell=cell_native_observation(queue,quotas,checkout,*cell_sources)
     except (ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
         return {**old,"by_scope":{SCOPE:old},"scope_complete":False,
@@ -1038,7 +1063,11 @@ def checked_native_role(snapshot,role):
         if minimum==33:
             need(set(pub["by_scope"])=={SCOPE,"NATURALES-01"}
                  and pub["by_scope"]["NATURALES-01"]["observed_native_admissions"]==9
-                 and pub.get("scope_complete",True) is True,"multi-scope summary mismatch")
+                 and (pub.get("scope_complete",True) is True or
+                      (pub.get("scope_complete") is False
+                       and pub.get("additional_observation_status",{}).get("status")=="UNKNOWN"
+                       and type(pub["additional_observation_status"].get("unverified_records")) is int
+                       and pub["additional_observation_status"]["unverified_records"]>0)),"multi-scope summary mismatch")
         else:
             need(minimum==24 and set(pub["by_scope"])=={SCOPE}
                  and pub.get("scope_complete") is False
