@@ -98,7 +98,7 @@ class ExpLogOracle(unittest.TestCase):
             self.assertEqual(want,verify(op,stim,p,z).status)
             self.assertEqual(want,verify_isolated("exp_log",op,stim,p,z).status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(171,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(172,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -357,3 +357,31 @@ class ExpLogOracle(unittest.TestCase):
             with self.subTest(p=p,z=z):
                 self.assertEqual(want,verify("power",stim,p,z).status)
                 self.assertEqual(want,verify_isolated("exp_log","power",stim,p,z).status)
+
+    def test_f66_all_candidates_invalid_negative_log_level(self):
+        from fractions import Fraction as Q
+        x=Q(92,3)
+        self.assertEqual(Q(0),Q(3,4)*x-23)
+        self.assertEqual((Q(-4,3),Q(-16,3)),(x-32,x-36))
+        self.assertEqual(Q(1,4),(x-32)/(x-36))
+        self.assertLess(x,36)
+        for t in (Q(37),Q(73,2),Q(100)):
+            self.assertEqual(1+4/(t-36),(t-32)/(t-36))
+            self.assertGreater((t-32)/(t-36),1)
+        model="4|-1|1:x-32;-1:x-36"
+        p="(36,inf)|3/4*x-23|92/3"
+        for proof,z,want in (
+            (p,"vacio","VERIFIED"),
+            ("(36,inf)|x-32-(x-36)/4|92/3","vacio","VERIFIED"),
+            (p,"92/3","REJECTED"),
+            (p,"36","REJECTED"),
+            ("R|3/4*x-23|92/3","vacio","REJECTED"),
+            ("(-inf,32) union (36,inf)|3/4*x-23|92/3","vacio","REJECTED"),
+            ("[36,inf)|3/4*x-23|92/3","vacio","REJECTED"),
+            ("(36,inf)|3/4*x-23|vacio","vacio","REJECTED"),
+            ("(36,inf)|3/4*x-23|92/3,36","vacio","REJECTED"),
+            ("(36,inf)|3/4*x-22|92/3","vacio","REJECTED"),
+        ):
+            with self.subTest(proof=proof,z=z):
+                self.assertEqual(want,verify("log_eq",model,proof,z).status)
+                self.assertEqual(want,verify_isolated("exp_log","log_eq",model,proof,z).status)

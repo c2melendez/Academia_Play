@@ -2664,7 +2664,29 @@
         "(-inf,17)|9-x|9",
         "9"
       ],
-      "feedback": "17−x=8 implica x=9, admisible porque x<17."
+      "feedback": "17−x=8 implica x=9, admisible porque x<17.",
+      "retired_from_new_attempts": true
+    },
+    {
+      "id": "m9-f66-t-7",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "log_eq",
+      "stimulus": "4|-1|1:x-32;-1:x-36",
+      "expression": "Dos indicadores de margen se comparan mediante log₄(x−32)−log₄(x−36)=−1. Un programa informa que la ecuación transformada tiene una raíz y concluye que existe una lectura válida. Determina el dominio original, todos los candidatos y las soluciones realmente admisibles.",
+      "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
+      "choices": [
+        "Cada argumento debe ser positivo antes de condensar; para x>36 el cociente (x−32)/(x−36) es mayor que 1, de modo que su logaritmo de base 4 no puede ser −1.",
+        "Si el cociente es positivo, los logaritmos originales existen aunque ambos argumentos sean negativos.",
+        "Toda ecuación lineal obtenida al eliminar logaritmos tiene una solución válida."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "(36,inf)|3/4*x-23|92/3",
+        "vacio"
+      ],
+      "feedback": "El dominio exige x>36. La ecuación condensada (x−32)/(x−36)=1/4 lleva a 3x/4−23=0, con candidato 92/3<36. Sus dos argumentos son negativos (−4/3 y −16/3); aunque su cociente sea 1/4, los logaritmos originales no existen. Para x>36 el cociente es 1+4/(x−36)>1. No hay solución real admisible."
     },
     {
       "id": "m9-f66-t-2",

@@ -338,9 +338,9 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1387,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1388,sum(x["registered"] for x in rows.values()))
         self.assertEqual(1278,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(109,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(110,sum(x.get("historical",0) for x in rows.values()))
         self.assertEqual(1278,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(206,rows["M1"]["registered"])
@@ -1570,7 +1570,7 @@ class ExactStimulusAudit(unittest.TestCase):
                             else:d=mul(d,p)
                     return [("argument",polynomial(n)),("argument",polynomial(d))]
             return []
-        cases=[[8,"m8-f55-c2-7","m8-f55-c2-9"],[8,"m8-f58-c2-2","m8-f58-c2-7"],[8,"m8-f58-c2-3","m8-f58-c2-8"],[8,"m8-f58-c2-4","m8-f58-c2-9"],[9,"m9-f63-c2-3","m9-f63-c2-5"],[9,"m9-f63-e-3","m9-f63-e-4"],[8,"m8-f58-a-1","m8-f58-a-2"],[8,"m8-f59-c2-3","m8-f59-c2-5"],[9,"m9-f64-e-1","m9-f64-e-4"],[9,"m9-f66-c2-3","m9-f66-c2-8"],[9,"m9-f66-c2-4","m9-f66-c2-9"],[9,"m9-f66-t-1","m9-f66-t-3"],[9,"m9-f66-t-2","m9-f66-t-4"],[9,"m9-f66-e-3","m9-f66-e-4"],[9,"m9-f64-c2-7","m9-f64-c2-10"]]
+        cases=[[8,"m8-f55-c2-7","m8-f55-c2-9"],[8,"m8-f58-c2-2","m8-f58-c2-7"],[8,"m8-f58-c2-3","m8-f58-c2-8"],[8,"m8-f58-c2-4","m8-f58-c2-9"],[9,"m9-f63-c2-3","m9-f63-c2-5"],[9,"m9-f63-e-3","m9-f63-e-4"],[8,"m8-f58-a-1","m8-f58-a-2"],[8,"m8-f59-c2-3","m8-f59-c2-5"],[9,"m9-f64-e-1","m9-f64-e-4"],[9,"m9-f66-c2-3","m9-f66-c2-8"],[9,"m9-f66-c2-4","m9-f66-c2-9"],[9,"m9-f66-t-1","m9-f66-t-7"],[9,"m9-f66-t-3","m9-f66-t-7"],[9,"m9-f66-t-2","m9-f66-t-4"],[9,"m9-f66-e-3","m9-f66-e-4"],[9,"m9-f64-c2-7","m9-f64-c2-10"]]
         pools={8:M8,9:M9};classes={8:(S8,a8),9:(S9,a9)}
         active=defaultdict(set);by_id={};uncovered=Counter();compared=Counter()
         for mod,pool in pools.items():
@@ -2077,9 +2077,9 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(325,r["registered_transfer"])
+        self.assertEqual(326,r["registered_transfer"])
         self.assertEqual(279,r["active_transfer"])
-        self.assertEqual(46,r["retired_transfer"])
+        self.assertEqual(47,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(41,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
         self.assertEqual(67,r["families_with_autonomous_candidates"])
@@ -2130,6 +2130,9 @@ class TransferInventoryAudit(unittest.TestCase):
         f54=next(f for f in r["families"] if f["objective_id"]=="mm110-f54")
         self.assertEqual({"quad_domain":1,"sqrt_domain":1,"reciprocal_domain":1},dict(f54["autonomous_operations"]))
         self.assertEqual({"m8-f54-t-1","m8-f54-t-3","m8-f54-t-4"},set(f54["autonomous_ids"]))
+        f66=next(f for f in r["families"] if f["objective_id"]=="mm110-f66")
+        self.assertEqual({"log_eq":4},dict(f66["autonomous_operations"]))
+        self.assertEqual({"m9-f66-t-"+n for n in ("4","5","6","7")},set(f66["autonomous_ids"]))
         f59=next(f for f in r["families"] if f["objective_id"]=="mm110-f59")
         self.assertEqual({"recover_quad":2,"calibrate":1},dict(f59["autonomous_operations"]))
         self.assertEqual({"m8-f59-t-"+n for n in ("1","3","4")},set(f59["autonomous_ids"]))

@@ -18586,6 +18586,13 @@
           "representation": "ALGEBRAIC",
           "role": "EXAM",
           "item_id": "m9-f66-e-4"
+        },
+        {
+          "variant_id": "m9-f66-t-7-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m9-f66-t-7"
         }
       ],
       "mode_item_ids": {
@@ -18608,7 +18615,8 @@
           "m9-f66-t-3",
           "m9-f66-t-2",
           "m9-f66-t-4",
-          "m9-f66-t-6"
+          "m9-f66-t-6",
+          "m9-f66-t-7"
         ],
         "practice_tutor": [
           "m9-f66-a-1",

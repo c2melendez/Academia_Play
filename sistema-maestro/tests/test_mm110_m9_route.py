@@ -30,7 +30,7 @@ class M9Routes(unittest.TestCase):
             ("F63","m9-f63-t-5","m9-f63-t-3","4,9,-1,6,7"),
             ("F64","m9-f64-t-3","m9-f64-t-4","(-inf,26) union (30,inf)"),
             ("F65","m9-f65-t-3","m9-f65-t-5","1"),
-            ("F66","m9-f66-t-5","m9-f66-t-3","7,14"),
+            ("F66","m9-f66-t-5","m9-f66-t-7","7,14"),
             ("F67","m9-f67-t-3","m9-f67-t-1","2544"),
         ]
         with tempfile.TemporaryDirectory() as tmp:
@@ -53,7 +53,7 @@ class M9Routes(unittest.TestCase):
     def test_p152_diverse_recovery_after_three_prior_transfers(self):
         cases=[
             ("F65","m9-f65-t-4",["m9-f65-t-3","m9-f65-t-5","m9-f65-t-2"],["1","2.000","vacio"]),
-            ("F66","m9-f66-t-6",["m9-f66-t-5","m9-f66-t-3","m9-f66-t-4"],["7,14","8","20"]),
+            ("F66","m9-f66-t-6",["m9-f66-t-5","m9-f66-t-7","m9-f66-t-4"],["7,14","92/3","20"]),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"diversity.sqlite"
@@ -61,6 +61,11 @@ class M9Routes(unittest.TestCase):
                 with self.subTest(family=f):
                     s=Store(db,f)
                     for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                    if f=="F66":
+                        historical="m9-f66-t-3"
+                        self.assertIn(historical,s.index)
+                        self.assertNotIn(historical,{i["id"] for i in s.bank})
+                        self.assertTrue(s.grade(historical,"9",0,"(-inf,17)|9-x|9")["accepted"])
                     for old,wrong in zip(prior,wrong_answers):
                         a=s.start("u");self.assertEqual(old,a["id"])
                         p,z,k=values(a)
