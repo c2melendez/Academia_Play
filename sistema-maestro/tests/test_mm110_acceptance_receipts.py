@@ -102,3 +102,35 @@ class ReceiptTests(unittest.TestCase):
         duplicate["families"][0]["scenario_ids"].append(duplicate["families"][0]["scenario_ids"][0])
         with self.assertRaises(ValueError):project_lab(duplicate,[browser(all_ids)],self.sha)
         with self.assertRaises(ValueError):project_lab(lab,[browser(all_ids+[prefix+"test_lab_F01_unknown"])],self.sha)
+
+    def test_p18_integrated_route_exact_marker_and_receipt(self):
+        from mm110_acceptance_receipts import project_integrated_route,INTEGRATED_ROUTE_TEST,INTEGRATED_ROUTE_MARKER
+        ident,marker=INTEGRATED_ROUTE_TEST,INTEGRATED_ROUTE_MARKER
+        end=ident.rsplit(".",1)[1]+" ("+ident+") ... ok"
+        receipt={"checkout":self.sha,"suite":"contracts","authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
+                 "planned_tests":[ident],"tests":{ident:"OK"},"tests_run":1,"suite_success":True}
+        log="2026-12-06T08:21:55.8777513Z "+marker+"\n"+end
+        r=project_integrated_route([receipt],self.sha,log)
+        self.assertEqual("EXACT_MARKER_AND_TEST_OBSERVED",r["observation"])
+        self.assertEqual((10,67),(r["local_modules_observed"],r["local_families_observed"]))
+        self.assertIsNone(r["accepted_curricular_units"])
+        self.assertEqual("NONE",r["gate_authority"])
+        for raw in (None,"",marker,end,end+"\n"+marker,
+                    marker+"\n"+marker+"\n"+end,marker+" suffix\n"+end,
+                    marker+"\ntest_other (test_other.Fixture.test_other) ... ok\n"+end,
+                    log+"\n"+end):
+            with self.subTest(log=raw):
+                r=project_integrated_route([receipt],self.sha,raw)
+                self.assertEqual("OPEN",r["observation"])
+                self.assertIsNone(r["local_families_observed"])
+                self.assertIsNone(r["accepted_curricular_units"])
+        for bad in ({**receipt,"suite_success":False},
+                    {**receipt,"tests":{ident:"FAIL"}},
+                    {**receipt,"tests":{}},
+                    {**receipt,"tests_run":0},
+                    {**receipt,"planned_tests":["test_other.Fixture.test_other"],"tests":{"test_other.Fixture.test_other":"OK"}}):
+            self.assertEqual("OPEN",project_integrated_route([bad],self.sha,log)["observation"])
+        self.assertEqual("OPEN",project_integrated_route([],self.sha,log)["observation"])
+        with self.assertRaises(ValueError):project_integrated_route([receipt],"b"*40,log)
+        with self.assertRaises(ValueError):project_integrated_route([receipt,receipt],self.sha,log)
+        print("MM110_P181_ROUTE_RECEIPT exact marker, complete receipt, no gate promotion",flush=True)

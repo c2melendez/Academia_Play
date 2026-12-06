@@ -153,6 +153,43 @@ def project_lab(applicability, receipts, checkout):
             "scenarios_observed_ok":sum(f["observed_ok"] for f in rows),
             "families_all_scenarios_observed_ok":sum(f["observed_ok"]==f["required"] for f in rows)}
 
+INTEGRATED_ROUTE_TEST = "test_mm110_course.CourseTests.test_identity_and_real_prerequisites"
+INTEGRATED_ROUTE_MARKER = "MM110_P18_INTEGRATED_ROUTE 10 modules 67 local family completions; M5-M9 HTTP exams; no exam credit; reopened storage; separate learner"
+LOG_STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\S+Z\s+")
+TEST_OK_END = re.compile(r"^test\w+ \(test[^\n]+\) \.\.\. ok$")
+
+def project_integrated_route(receipts, checkout, log=None):
+    """Advisory route observation; caller authenticates log and receipt to one job.
+    Do not infer complete traversal from a green suite, another revision,
+    a marker alone, or a successful method lacking the precise marker.
+    """
+    contracts=None
+    suites=set()
+    for receipt in receipts:
+        complete=validate_receipt(receipt,checkout)
+        if receipt["suite"] in suites:raise ValueError("duplicate suite")
+        suites.add(receipt["suite"])
+        if receipt["suite"]=="contracts":contracts=(receipt,complete)
+    if log is not None and not isinstance(log,str):raise ValueError("invalid contract log")
+    observed=False
+    if contracts and log is not None:
+        receipt,complete=contracts
+        lines=[LOG_STAMP.sub("",line).strip() for line in log.splitlines()]
+        end=INTEGRATED_ROUTE_TEST.rsplit(".",1)[1]+" ("+INTEGRATED_ROUTE_TEST+") ... ok"
+        hits=[i for i,line in enumerate(lines) if line==INTEGRATED_ROUTE_MARKER]
+        ends=[i for i,line in enumerate(lines) if line==end]
+        bound=(len(hits)==len(ends)==1 and hits[0]<ends[0] and not any(
+            TEST_OK_END.fullmatch(line) for line in lines[hits[0]+1:ends[0]]))
+        observed=bool(complete and INTEGRATED_ROUTE_TEST in receipt["planned_tests"]
+                      and receipt["tests"].get(INTEGRATED_ROUTE_TEST)=="OK" and bound)
+    return {"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":checkout,
+            "test_id":INTEGRATED_ROUTE_TEST,
+            "observation":"EXACT_MARKER_AND_TEST_OBSERVED" if observed else "OPEN",
+            "local_modules_observed":10 if observed else None,
+            "local_families_observed":67 if observed else None,
+            "accepted_curricular_units":None,"gate_authority":"NONE",
+            "limitations":"Simulated learner only; M2 uses authentic store fixtures. No source, academic, empirical, manual accessibility or deployment acceptance."}
+
 def project(manifest, receipts, checkout):
     """Structural projection only. Receipt contents require provider provenance."""
     by_module = {}
@@ -199,10 +236,13 @@ def main():
     projection.add_argument("--checkout", required=True)
     projection.add_argument("--receipt", type=Path, action="append", required=True)
     projection.add_argument("--lab", type=Path, help="Pinned lab applicability inventory for advisory scenario projection")
+    projection.add_argument("--contract-log", type=Path, help="Provider-authenticated contract job log for the same checkout and receipt")
     args = parser.parse_args()
     if args.command == "project":
         receipts=[json.loads(p.read_text(encoding="utf8")) for p in args.receipt]
         report = project(json.loads(args.manifest.read_text(encoding="utf8")),receipts,args.checkout)
+        if args.contract_log:
+            report["integrated_route"]=project_integrated_route(receipts,args.checkout,args.contract_log.read_text(encoding="utf8"))
         if args.lab:
             report["lab"]=project_lab(json.loads(args.lab.read_text(encoding="utf8")),receipts,args.checkout)
         print(json.dumps(report, indent=2, sort_keys=True))
