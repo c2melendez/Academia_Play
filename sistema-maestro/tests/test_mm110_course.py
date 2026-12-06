@@ -708,6 +708,74 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(v["score"],7,v)
         self.assertTrue(all(not x["eligible_evidence"] for x in v["reviews"]))
         self.assertEqual(self.req("/api/m4-exam/finish",{"exam_id":key}),v)
+        # P18: extend the same learner/session to the full second curricular
+        # branch via authentic HTTP routes, no synthetic access grants.
+        from test_mm110_m5_oracle import values as v5
+        from test_mm110_m6_route import values as v6
+        from test_mm110_m7_route import values as v7
+        from test_mm110_m8_route import values as v8
+        from test_mm110_m9_route import values as v9
+        for module,first,last,key_values in (
+            ("M5",29,35,v5),("M6",36,43,v6),("M7",44,51,v7),
+            ("M8",52,59,v8),("M9",60,67,v9)):
+            with self.subTest(module=module):
+                prefix="/api/"+module.lower()+"-exam"
+                state=self.req("/api/mm110/status")["modules"]
+                self.assertEqual("AVAILABLE",state[module]["access"])
+                self.assertEqual(0,state[module]["completed"])
+                self.req("/api/f"+str(first+1)+"/start",{},403)
+                for n in range(first,last+1):
+                    f="f"+str(n)
+                    for stage in ("A","B","C1","C2","T"):
+                        a=self.req("/api/"+f+"/start",{})
+                        self.assertEqual(stage,a["stage"])
+                        self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                        if stage=="T":
+                            current=self.req("/api/mm110/status")
+                            self.assertEqual(module,current["active_module"])
+                            self.assertEqual("/"+module.lower()+"-"+f,current["resume"])
+                            self.req("/api/f22/progress",expected=403)
+                            self.assertEqual(a,self.req("/api/"+f+"/active"))
+                        p,z,k=key_values(a)
+                        result=self.req("/api/"+f+"/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":z,"reason":k})
+                        self.assertTrue(result["accepted"],(module,f,stage))
+                        self.assertEqual(stage in ("C1","C2","T"),result["eligible_evidence"],(module,f,stage))
+                    state=self.req("/api/mm110/status")["modules"][module]
+                    self.assertEqual(n-first+1,state["completed"])
+                before=self.req("/api/mm110/status")["modules"]
+                e=self.req(prefix+"/start",{});exam_id=e["exam_id"]
+                self.assertEqual(last-first+1,e["maximum"])
+                self.assertEqual("/"+module.lower()+"-exam",self.req("/api/mm110/status")["resume"])
+                self.req("/api/f22/progress",expected=403)
+                self.req(prefix+"/finish",{"exam_id":exam_id},400)
+                examined=set()
+                while not e["ready_to_finish"]:
+                    a=e["current"]
+                    self.assertNotIn(a["family"],examined);examined.add(a["family"])
+                    self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                    p,z,k=key_values(a)
+                    r=self.req(prefix+"/submit",{"exam_id":exam_id,"attempt_id":a["attempt_id"],"step":p,"solution":z,"reason":k})
+                    self.assertEqual({"status","exam"},set(r))
+                    e=r["exam"]
+                self.assertEqual({"F"+str(n) for n in range(first,last+1)},examined)
+                review=self.req(prefix+"/finish",{"exam_id":exam_id})
+                self.assertEqual(last-first+1,review["score"])
+                self.assertTrue(all(not row["eligible_evidence"] for row in review["reviews"]))
+                self.assertEqual(review,self.req(prefix+"/finish",{"exam_id":exam_id}))
+                after=self.req("/api/mm110/status")["modules"]
+                self.assertEqual(before,after)
+                self.assertEqual([token],[c.value for c in self.jar])
+        final=self.req("/api/mm110/status")
+        self.assertIsNone(final["active_module"])
+        self.assertEqual("LOCAL_PROGRESS_ONLY",final["authority"])
+        self.assertEqual(10,len(final["modules"]))
+        self.assertEqual(67,sum(m["completed"] for m in final["modules"].values()))
+        self.assertTrue(all(m["access"]=="AVAILABLE" and m["completed"]==m["maximum"] for m in final["modules"].values()))
+        self.assertEqual(final,Course(self.path).status(learner))
+        separate=self.req("/api/mm110/status",opener=other)
+        self.assertEqual(0,sum(m["completed"] for m in separate["modules"].values()))
+        self.assertTrue(all(m["access"]=="LOCKED" for k,m in separate["modules"].items() if k!="M0"))
+        print("MM110_P18_INTEGRATED_ROUTE 10 modules 67 local family completions; M5-M9 HTTP exams; no exam credit; reopened storage; separate learner",flush=True)
     def test_m5_real_prerequisite_and_accumulation(self):
         self.req("/api/mm110/session",{},201)
         for item,answer,reason in PRE+[TRANSFER[0][:3]]:
