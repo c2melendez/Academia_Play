@@ -228,3 +228,57 @@ class ClosureInventoryTests(unittest.TestCase):
             docs=review_inputs();mutate(docs)
             with self.subTest(mutate=mutate),self.assertRaises(ValueError):
                 review_packet(*docs)
+
+    def test_p182_evidence_review_keeps_human_review_independent(self):
+        from mm110_closure_inventory import native_active_review_packet,attach_review_evidence,DEPTH_EXTENSION_SPECS
+        from mm110_acceptance_receipts import required_modules,lab_test_method,INTEGRATED_ROUTE_TEST,INTEGRATED_ROUTE_MARKER
+        sha="a"*40
+        packet=native_active_review_packet()
+        packet["checkout"]=sha
+        manifest,_,scope,lab,depths=inputs()
+        names={n for m in manifest["modules"] for n in required_modules(m)}
+        prefix="test_mm110_family_lab_browser.FamilyLabBrowser."
+        labs={prefix+lab_test_method(s) for f in lab["families"] for s in f["scenario_ids"]}
+        markers={}
+        for ident,marker in list(DEPTH_BROWSER_SPECS.values())+[(i,m) for _,i,m in DEPTH_EXTENSION_SPECS.values()]:
+            markers.setdefault(ident,set()).add(marker)
+        def end(i):return i.rsplit(".",1)[1]+" ("+i+") ... ok"
+        def receipt(suite,ids):
+            return {"checkout":sha,"suite":suite,"authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
+                    "planned_tests":sorted(ids),"tests":dict.fromkeys(ids,"OK"),"tests_run":len(ids),"suite_success":True}
+        contracts=receipt("contracts",{n+".Fixture.test_case" for n in names if not n.endswith("_browser")}|{INTEGRATED_ROUTE_TEST})
+        browser=receipt("browser",{n+".Fixture.test_case" for n in names if n.endswith("_browser") and n!="test_mm110_family_lab_browser"}|labs|set(markers))
+        cl=INTEGRATED_ROUTE_MARKER+"\n"+end(INTEGRATED_ROUTE_TEST)
+        bl="\n".join(line for ident,ms in sorted(markers.items()) for line in [*sorted(ms),end(ident)])
+        def run(p=packet,rs=None,c=cl,b=bl):
+            return attach_review_evidence(p,manifest,scope,lab,depths,rs if rs is not None else [contracts,browser],sha,c,b)
+        full=run()
+        self.assertEqual("EVIDENCE_REVIEW_NAVIGATION_ONLY_NO_PASS",full["authority"])
+        self.assertEqual({"contracts":"COMPLETE","browser":"COMPLETE"},full["suite_observations"])
+        self.assertEqual(147,full["lab_observations"]["scenarios_observed_ok"])
+        self.assertEqual(33,full["depth_observations"]["families_with_exact_depth_observation"])
+        self.assertEqual(67,full["integrated_route"]["local_families_observed"])
+        self.assertEqual(3,len(full["scope_review"]))
+        self.assertTrue(all(len(v)==67 for v in full["human_review_queue"].values()))
+        self.assertTrue(all(r["acceptance"]=="UNKNOWN" and r["gate_authority"]=="NONE" for r in full["families"]))
+        self.assertIsNone(full["accepted_curricular_units"])
+        self.assertNotIn("technical_observations",packet["families"][0])
+        partial=deepcopy(browser)
+        partial["tests"].pop(next(iter(labs)))
+        partial["suite_success"]=False
+        r=run(rs=[contracts,partial],c="")
+        self.assertEqual("OPEN",r["suite_observations"]["browser"])
+        self.assertEqual("OPEN",r["integrated_route"]["observation"])
+        self.assertFalse(r["lab_observations"]["browser_receipt_complete"])
+        self.assertEqual(146,r["lab_observations"]["scenarios_observed_ok"])
+        self.assertEqual(0,r["depth_observations"]["families_with_exact_depth_observation"])
+        self.assertEqual(full["human_review_queue"],r["human_review_queue"])
+        with self.assertRaises(ValueError):run(rs=[contracts])
+        with self.assertRaises(ValueError):run(rs=[contracts,{**browser,"checkout":"b"*40}])
+        for mutate in (lambda p:p.update(checkout="b"*40),
+                       lambda p:p["families"][0].update(module_id="M9"),
+                       lambda p:p["families"][0].update(acceptance="PASS"),
+                       lambda p:p["families"][0]["scenario_ids"].pop()):
+            p=deepcopy(packet);mutate(p)
+            with self.assertRaises(ValueError):run(p=p)
+        print("MM110_P182_EVIDENCE_REVIEW 67 human review queues; exact receipt join; partial evidence stays open; no gate promotion",flush=True)

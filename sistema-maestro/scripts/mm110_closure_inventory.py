@@ -366,15 +366,75 @@ def native_active_review_packet():
     from mm110_f01_session import ALL_TRANSFER
     return active_review_packet(*review_inputs(),list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
 
+def attach_review_evidence(packet, manifest, scope, lab, depths, receipts, checkout, contract_log, browser_log):
+    """Join the native reviewer packet to same-checkout observations only.
+
+    The caller authenticates receipts/logs against their provider jobs. This
+    function cannot confer gate authority or validate human signatures.
+    """
+    from copy import deepcopy
+    from mm110_acceptance_receipts import project,project_lab,project_integrated_route
+    require(packet.get("authority")=="RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS","review packet authority mismatch")
+    require(packet.get("checkout")==checkout,"review packet checkout mismatch")
+    require(all(packet.get(k) is None for k in ("accepted_curricular_units","approved_competency_denominator","portfolio_denominator")),"review packet claims acceptance")
+    require(isinstance(contract_log,str) and isinstance(browser_log,str),"missing source logs")
+    require(len(receipts)==2 and {r.get("suite") for r in receipts}=={"contracts","browser"},"both suite receipts required")
+    modules=project(manifest,receipts,checkout)
+    labs=project_lab(lab,receipts,checkout)
+    depth=project_depth_receipts(depths,next(r for r in receipts if r["suite"]=="browser"),checkout,browser_log)
+    integrated=project_integrated_route(receipts,checkout,contract_log)
+    report=deepcopy(packet)
+    rows=indexed(report["families"],"family")
+    ls=indexed(labs["families"],"family")
+    ds=indexed(depth["families"],"family")
+    ms=indexed(modules["modules"],"module_id")
+    questions=indexed(scope["scope_questions"],"id")
+    require(set(rows)==set(ls)==set(ds),"review evidence family mismatch")
+    require(set(ms)=={r["module_id"] for r in rows.values()},"review evidence module mismatch")
+    require(scope["official_denominator"]=="UNKNOWN" and scope["adoption_status"]=="PENDING_HUMAN_APPROVAL","scope authority changed")
+    require(all(q["status"]=="REVIEW_REQUIRED" and q["official_scope"]=="UNKNOWN" for q in questions.values()),"scope review changed")
+    for family,row in rows.items():
+        l,d=ls[family],ds[family]
+        require(row["objective_id"]==l["objective_id"] and row["module_id"]==l["module_id"],"review evidence owner mismatch")
+        require(set(row["scenario_ids"])=={s["scenario_id"] for s in l["scenarios"]},"review evidence scenario mismatch")
+        require(row["acceptance"]=="UNKNOWN" and row["gate_authority"]=="NONE" and all(v=="REVIEW_REQUIRED" for v in row["required_review"].values()),"human review state changed")
+        require(row["depth_record"]==d["historical_state"] and set(row["scope_questions"])<=set(questions),"depth or scope mismatch")
+        row["technical_observations"]={
+            "module":ms[row["module_id"]]["observation"],
+            "lab_receipt_complete":labs["browser_receipt_complete"],
+            "lab_scenarios":l["scenarios"],
+            "depth":d["observation"],
+            "depth_extensions":d.get("extension_observations",[])}
+    report.update(authority="EVIDENCE_REVIEW_NAVIGATION_ONLY_NO_PASS",
+                  suite_observations=modules["suite_observations"],
+                  module_observations=modules["modules"],
+                  integrated_route=integrated,
+                  lab_observations={k:labs[k] for k in ("browser_receipt_complete","scenarios_total","scenarios_observed_ok","families_all_scenarios_observed_ok")},
+                  depth_observations={k:depth[k] for k in ("claims_total","observations","extension_claims_total","extension_observations","families_with_exact_depth_observation","families_without_exact_depth_observation")},
+                  scope_review=[{k:q[k] for k in ("id","status","official_scope","proposal","related_objectives","evidence")} for q in questions.values()],
+                  human_review_queue={kind:sorted(f for f,r in rows.items() if r["required_review"].get(kind)=="REVIEW_REQUIRED") for kind in ("source","lab","manual_accessibility","academic","empirical")},
+                  limitations="Pinned navigation only. Caller authenticates logs and receipts. Technical observations do not adopt the official syllabus, approve lab applicability, certify accessibility, establish learning outcomes or verify deployment. No gate promotion.")
+    return report
+
 if __name__=="__main__":
     import argparse
     import subprocess
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--review-packet",action="store_true",help="derive reviewer navigation references without keys or acceptance")
+    parser.add_argument("--receipt",type=Path,action="append",help="Exact-checkout contract and browser receipts; requires --review-packet and both logs")
+    parser.add_argument("--contract-log",type=Path,help="Authenticated contract job log")
+    parser.add_argument("--browser-log",type=Path,help="Authenticated browser job log")
     args=parser.parse_args()
+    if any((args.receipt,args.contract_log,args.browser_log)) and not (args.review_packet and args.receipt and args.contract_log and args.browser_log):
+        parser.error("evidence review requires --review-packet, both --receipt files and both logs")
     if args.review_packet:
         report=native_active_review_packet()
         report["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        if args.receipt:
+            manifest,_,scope,lab,depths=inputs()
+            report=attach_review_evidence(report,manifest,scope,lab,depths,
+                [json.loads(p.read_text(encoding="utf8")) for p in args.receipt],
+                report["checkout"],args.contract_log.read_text(encoding="utf8"),args.browser_log.read_text(encoding="utf8"))
     else:
         report=closure_inventory(*inputs())
     print(json.dumps(report,ensure_ascii=False,indent=2))
