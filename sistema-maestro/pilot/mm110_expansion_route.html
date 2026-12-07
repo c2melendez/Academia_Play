@@ -75,7 +75,7 @@ function examReview(review){
 function showExam(exam){
  examState=exam;$("status").textContent="Respuestas registradas: "+exam.recorded+" de "+exam.maximum;
  if(exam.current){render(exam.current);return}
- $("activity").hidden=true;$("setup").hidden=false;$("availability").textContent="Todas las respuestas están registradas. Finaliza para ver resultados.";$("start").hidden=true;$("exam-finish").hidden=false;$("exam-finish").focus()
+ $("activity").hidden=true;$("setup").hidden=false;$("availability").textContent="Todas las respuestas están registradas. Finaliza para ver resultados.";$("start").hidden=true;$("exam-finish").hidden=false;requestAnimationFrame(()=>$("exam-finish").focus())
 }
 async function load(){report=await api("status");
  if(isExam){
