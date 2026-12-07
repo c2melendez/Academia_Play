@@ -56,6 +56,9 @@ class ExpansionTests(unittest.TestCase):
                 before=request("status")
                 self.assertEqual(14,len(request("expansion-foundations")["cases"]))
                 self.assertTrue(request("expansion-foundations/check",{"id":"P19-C1-1","values":ANSWERS["P19-C1-1"]})["accepted"])
+                partial=request("expansion-foundations/check",{"id":"P19-C1-1","values":["8","-4","6","3","",""]})
+                self.assertEqual(["CORRECT"]*4+["FORMAT"]*2,partial["rows"])
+                self.assertFalse(partial["accepted"]);self.assertFalse(partial["eligible_evidence"])
                 request("expansion-foundations/check",{"id":"unknown","values":[]},400)
                 self.assertEqual(before,request("status"))
                 with patch.object(server.course,"active_module",return_value="M3"):

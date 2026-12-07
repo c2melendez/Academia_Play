@@ -259,6 +259,76 @@ class CourseBrowser(unittest.TestCase):
             finally:server.shutdown();thread.join(timeout=5)
 
 
+
+    def test_expansion_foundations_progressive_mobile(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base+"/ampliaciones")
+                    expect(page.locator("#family option")).to_have_count(7)
+                    before=page.request.get(base+"/api/mm110/status").json()
+                    def open_case(family,key):
+                        page.locator("#family").select_option(family)
+                        page.locator("#exercise").select_option(family+"-"+key)
+                        page.locator("#start").click()
+                        expect(page.locator("#guide-step-0")).to_be_visible()
+                        expect(page.locator("#guide-step-1")).to_be_hidden()
+                    def fill(values):
+                        for i,v in values.items():page.locator("#value-"+str(i)).fill(v)
+                    def advance():
+                        page.locator("#guide-check-0").click()
+                        expect(page.locator("#guide-step-1")).to_be_visible()
+                        expect(page.locator("#guide-title-1")).to_be_focused()
+                    def finish(values):
+                        fill(values);page.locator("#guide-check-1").click()
+                        expect(page.locator("#submit")).to_be_visible()
+                        page.locator("#submit").click()
+                        expect(page.locator("#feedback")).to_contain_text("Construcción correcta")
+                        expect(page.locator("#feedback")).to_contain_text("sin crédito")
+                    open_case("P19-C1","1")
+                    expect(page.locator(".product-grid input")).to_have_count(4)
+                    fill({0:"8",1:"-4",2:"6",3:"-3"})
+                    page.locator("#guide-check-0").click()
+                    expect(page.locator("#value-3")).to_be_focused()
+                    expect(page.locator("#guide-step-1")).to_be_hidden()
+                    fill({3:"3"});advance()
+                    fill({4:"11",5:"2"})
+                    fill({0:"7"});expect(page.locator("#guide-step-1")).to_be_hidden()
+                    fill({0:"8"});advance()
+                    finish({4:"11",5:"2"})
+                    page.locator("#guide-toggle").click()
+                    expect(page.locator("#guide-step-0")).to_have_count(0)
+                    expect(page.locator("#value-4")).to_have_value("11")
+                    expect(page.locator("#submit")).to_be_visible()
+                    page.locator("#guide-toggle").click()
+                    expect(page.locator("#guide-step-1")).to_be_hidden()
+                    expect(page.locator("#value-0")).to_have_value("8")
+                    open_case("P19-C1","2")
+                    fill({0:"9",1:"7",2:"5"});advance();finish({3:"9/5",4:"7/5"})
+                    for key,first,last in (("1","-16",{1:"3",2:"2",3:"2"}),("2","0",{1:"-2",2:"0",3:"1"})):
+                        open_case("P19-C2",key)
+                        expect(page.locator("#discriminant-graph")).to_be_hidden()
+                        fill({0:first});advance()
+                        expect(page.locator("#discriminant-graph")).to_be_visible()
+                        finish(last)
+                    for key,coef,D,last in (("1",["1","-1","-6"],"25",{1:"-2",2:"-2",3:"3",4:"3"}),("2",["1","-4","4"],"0",{1:"2",2:"4",3:"1"})):
+                        open_case("P19-S3",key)
+                        for i,v in enumerate(coef):page.locator("#difference-"+str(i)).fill(v if i!=1 else "0")
+                        fill({0:D});page.locator("#guide-check-0").click()
+                        expect(page.locator("#difference-1")).to_be_focused()
+                        expect(page.locator("#guide-step-1")).to_be_hidden()
+                        page.locator("#difference-1").fill(coef[1]);advance();finish(last)
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                        page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                        result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                        self.assertEqual([],result["violations"])
+                    self.assertEqual(before,page.request.get(base+"/api/mm110/status").json())
+                    print("MM110_P1912_GUIDED six original constructions; server partial checks; error correction; withdrawal; real graphs after D; difference coefficients; no credit; mobile axe",flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_guided_bridge_build_and_withdraw_mobile(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

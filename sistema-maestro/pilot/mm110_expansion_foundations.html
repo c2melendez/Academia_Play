@@ -1,12 +1,101 @@
 <!doctype html><html lang="es-HN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MM-110 · Fundamentos de las ampliaciones</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#142438;font:1rem/1.55 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:1rem}section{background:white;border:1px solid #bfcbd9;border-radius:.5rem;margin:1rem 0;padding:1rem}button,input,select{font:inherit;max-width:100%}button{background:#174c7c;color:white;padding:.6rem;border:0;border-radius:.4rem}button:disabled{opacity:.65}input,select{width:100%;min-width:0;padding:.45rem}a{color:#174c7c}label{display:block;margin:.4rem 0}fieldset{min-width:0;max-width:100%;border:0;padding:0}.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem}.cell{min-width:0;background:#eef3f8;padding:.6rem;overflow-wrap:anywhere}.cell p{margin:.3rem 0}input[aria-invalid=true]{border:2px solid #963019}:focus-visible{outline:3px solid #8e4200;outline-offset:3px}[hidden]{display:none!important}p,h2,legend{overflow-wrap:anywhere}</style></head><body><main><a href="/">Volver al curso MM-110</a><h1>Ampliaciones · Fundamentos y construcción</h1><p>Repaso voluntario de las siete propuestas adoptadas para Academia Play. No acredita dominio, no modifica acceso ni cuenta como examen. La ruta autónoma completa todavía no está disponible.</p><p id="status" role="status">Conectando…</p><section id="controls" hidden><label for="family">Competencia</label><select id="family"></select><p id="foundation"></p><p id="bridge"></p><label for="exercise">Construcción</label><select id="exercise"></select><button id="start" type="button">Construir</button></section><section id="activity" hidden aria-labelledby="title"><h2 id="title" tabindex="-1" aria-describedby="prompt"></h2><p id="prompt"></p><p id="format">Escribe enteros, fracciones o decimales exactos con punto. En pertenencia usa 1 o 0.</p><form id="form"><fieldset><legend>Construye cada parte</legend><div id="cells" class="cells"></div></fieldset><button id="submit" type="submit">Comprobar construcción</button></form><p id="feedback" role="status"></p><p id="error" role="alert"></p></section></main><script>
-const $=id=>document.getElementById(id);let data,current,busy=false;
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#142438;font:1rem/1.55 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:1rem}section{background:white;border:1px solid #bfcbd9;border-radius:.5rem;margin:1rem 0;padding:1rem}button,input,select{font:inherit;max-width:100%}button{background:#174c7c;color:white;padding:.6rem;border:0;border-radius:.4rem}button:disabled{opacity:.65}input,select{width:100%;min-width:0;padding:.45rem}a{color:#174c7c}label{display:block;margin:.4rem 0}fieldset{min-width:0;max-width:100%;border:0;padding:0}.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem}.cell{min-width:0;background:#eef3f8;padding:.6rem;overflow-wrap:anywhere}.cell p{margin:.3rem 0}input[aria-invalid=true]{border:2px solid #963019}:focus-visible{outline:3px solid #8e4200;outline-offset:3px}[hidden]{display:none!important}p,h2,legend{overflow-wrap:anywhere}.guide-toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.guide-toolbar button{max-width:100%;white-space:normal}.guide-step{border:1px solid #bfcbd9;border-radius:.5rem;padding:.55rem;margin:.6rem 0;min-width:0}.guide-step h3{font-size:1rem;margin:.2rem 0}.guide-step p{overflow-wrap:anywhere}.product-grid{display:grid;grid-template-columns:minmax(0,.75fr) repeat(2,minmax(0,1fr));gap:.3rem;align-items:stretch}.product-grid .cell{padding:.35rem}.product-grid .cell label{font-size:.85rem;overflow-wrap:anywhere}.product-grid input{padding:.35rem}.product-grid .factor{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;overflow-wrap:anywhere;background:#e2e9f2;padding:.25rem}.guide-step .cells{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}.guide-equation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}.guide-equation label{font-size:.85rem;overflow-wrap:anywhere}.guide-note{font-size:.9rem}.guide-plot{width:100%;max-width:260px;display:block;margin:auto;background:#fff}.guide-step button{margin-top:.4rem}</style></head><body><main><a href="/">Volver al curso MM-110</a><h1>Ampliaciones · Fundamentos y construcción</h1><p>Repaso voluntario de las siete propuestas adoptadas para Academia Play. No acredita dominio, no modifica acceso ni cuenta como examen. Las rutas autónomas y el examen independiente están disponibles por separado cuando se cumplen sus requisitos.</p><p id="status" role="status">Conectando…</p><section id="controls" hidden><label for="family">Competencia</label><select id="family"></select><p id="foundation"></p><p id="bridge"></p><label for="exercise">Construcción</label><select id="exercise"></select><button id="start" type="button">Construir</button></section><section id="activity" hidden aria-labelledby="title"><h2 id="title" tabindex="-1" aria-describedby="prompt"></h2><p id="prompt"></p><p id="format">Escribe enteros, fracciones o decimales exactos con punto. En pertenencia usa 1 o 0.</p><div id="guide-controls" class="guide-toolbar" hidden><button id="guide-toggle" type="button">Retirar guía</button><p id="guide-progress" role="status"></p></div><form id="form"><fieldset><legend>Construye cada parte</legend><div id="cells" class="cells"></div></fieldset><button id="submit" type="submit">Comprobar construcción</button></form><p id="feedback" role="status"></p><p id="error" role="alert"></p></section></main><script>
+const $=id=>document.getElementById(id);let data,current,busy=false,guide=null,plain=false;
 async function api(path,body){const r=await fetch("/api/mm110/"+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw Error("No se pudo completar la solicitud. Reintenta o vuelve al curso si hay un intento activo.");return r.json()}
 function option(value,label){const o=document.createElement("option");o.value=value;o.textContent=label;return o}
 function choose(){const f=data.families.find(f=>f.id===$("family").value);$("foundation").textContent="Fundamentos: "+f.foundation+" Apoyos: "+f.prerequisites.join(", ")+(f.dependencies.length?"; "+f.dependencies.join(", "):"");$("bridge").textContent=f.bridge;$("exercise").replaceChildren(...data.cases.filter(c=>c.family===f.id).map(c=>option(c.id,c.title)))}
-function render(){current=data.cases.find(c=>c.id===$("exercise").value);$("title").textContent=current.title;$("prompt").textContent=current.prompt;$("feedback").textContent="";$("error").textContent="";$("cells").replaceChildren();current.fields.forEach((name,i)=>{const cell=document.createElement("div"),label=document.createElement("label"),input=document.createElement("input"),status=document.createElement("p");cell.className="cell";label.htmlFor=input.id="value-"+i;label.textContent=name;input.type="text";input.required=true;input.maxLength=32;input.autocomplete="off";status.id="row-"+i;input.setAttribute("aria-describedby","format "+status.id);input.addEventListener("input",()=>{input.removeAttribute("aria-invalid");status.textContent="";$("feedback").textContent=""});cell.append(label,input,status);$("cells").append(cell)});$("activity").hidden=false;$("title").focus()}
+
+const plans={
+ "P19-C1-1":[{title:"Distribuye los cuatro términos",note:"Cruza cada término de la primera expresión con cada término de la segunda. En la última celda aplica i² = −1.",ids:[0,1,2,3],grid:true},{title:"Agrupa las componentes",note:"Reúne las contribuciones reales por separado de los coeficientes de i.",ids:[4,5]}],
+ "P19-C1-2":[{title:"Racionaliza el divisor",note:"Construye numerador y denominador multiplicando por el conjugado del divisor.",ids:[0,1,2]},{title:"Divide las dos componentes",note:"Divide cada componente del numerador por el mismo denominador real.",ids:[3,4]}],
+ "P19-C2-1":[{title:"Construye el discriminante",note:"D = b² − 4ac. Identifica a, b y c antes de sustituir.",ids:[0],plot:true},{title:"Interpreta las raíces",note:"Usa −b/(2a), el radical y los signos ±. Cuenta valores distintos, no multiplicidades.",ids:[1,2,3]}],
+ "P19-C2-2":[{title:"Construye el discriminante",note:"D = b² − 4ac. Identifica a, b y c antes de sustituir.",ids:[0],plot:true},{title:"Interpreta la multiplicidad",note:"Si los dos signos producen el mismo valor, distingue raíz distinta de multiplicidad.",ids:[1,2,3]}],
+ "P19-S3-1":[{title:"Construye la ecuación de diferencia",note:"Resta la recta a la parábola. Escribe los tres coeficientes de la ecuación igualada a cero; después calcula D.",ids:[0],difference:true},{title:"Recupera y verifica ambos pares",note:"Usa cada abscisa en la recta y comprueba la parábola; conserva el orden creciente.",ids:[1,2,3,4]}],
+ "P19-S3-2":[{title:"Construye la ecuación de diferencia",note:"Resta la recta a la parábola. Escribe los tres coeficientes de la ecuación igualada a cero; después calcula D.",ids:[0],difference:true},{title:"Comprueba el contacto",note:"Recupera la ordenada y determina cuántos pares distintos satisfacen ambas expresiones.",ids:[1,2,3]}]
+};
+const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
+function eqRat(raw){
+ const s=String(raw).trim();if(!/^[+-]?(?:[0-9]{1,10}(?:\/[1-9][0-9]{0,9}|\.[0-9]{1,10})?|\.[0-9]{1,10})$/.test(s))return null;
+ if(s.includes("/")){const [n,d]=s.split("/");return [BigInt(n),BigInt(d)]}
+ if(s.includes(".")){const [a,b]=s.split(".");return [BigInt((s.startsWith("-")?"-":"")+(a.replace(/^[+-]/,"")||"0")+b),10n**BigInt(b.length)]}
+ return [BigInt(s),1n]
+}
+function differencePanel(section){
+ // Public source equations, not hidden answers. Exact local equality checks
+ // for the optional intermediate construction; final D and pairs use server.
+ const coefficients=current.id==="P19-S3-1"?[[1,0,-6],[0,1,0]]:[[1,0,0],[0,4,-4]];
+ const panel=node("div");panel.className="guide-equation";const names=["Coeficiente de x²","Coeficiente de x","Constante"];
+ const fields=names.map((name,i)=>{const label=node("label",name),input=node("input");input.type="text";input.maxLength=32;input.autocomplete="off";input.id="difference-"+i;label.htmlFor=input.id;label.append(input);panel.append(label);return input});
+ const status=node("p");status.id="difference-status";status.className="guide-note";status.setAttribute("role","status");
+ section.append(panel,status);
+ return {fields,status,valid(){const good=fields.map((el,i)=>{const q=eqRat(el.value);return q!==null&&q[0]===BigInt(coefficients[0][i]-coefficients[1][i])*q[1]});fields.forEach((el,i)=>el.setAttribute("aria-invalid",String(!good[i])));status.textContent=good.every(Boolean)?"Ecuación de diferencia construida.":"Revisa la resta de los coeficientes indicados.";if(!good.every(Boolean))fields[good.indexOf(false)].focus();return good.every(Boolean)}}
+}
+function realGraph(section){
+ // Display the public quadratic only after the learner's D is confirmed.
+ const coeff=current.id==="P19-C2-1"?[1,-6,13]:[3,12,12], [a,b,c]=coeff,center=-b/(2*a),lo=center-3,hi=center+3,top=Math.max(a*9-b*b/(4*a)+c,4),bottom=-2;
+ const fig=node("figure");fig.id="discriminant-graph";fig.hidden=true;fig.className="guide-note";
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 260 150");svg.setAttribute("aria-hidden","true");svg.classList.add("guide-plot");
+ const px=x=>12+(x-lo)*236/(hi-lo),py=y=>138-(y-bottom)*126/(top-bottom);
+ function shape(tag,attrs){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));svg.append(e)}
+ shape("rect",{x:12,y:12,width:236,height:126,fill:"#fff",stroke:"#64748b"});
+ shape("line",{x1:12,x2:248,y1:py(0),y2:py(0),stroke:"#64748b","stroke-width":1.3});
+ if(lo<=0&&hi>=0)shape("line",{x1:px(0),x2:px(0),y1:12,y2:138,stroke:"#64748b"});
+ const path=Array.from({length:61},(_,i)=>{const x=lo+(hi-lo)*i/60;return (i?"L":"M")+px(x)+" "+py(a*x*x+b*x+c)}).join(" ");
+ shape("path",{d:path,fill:"none",stroke:"#174c7c","stroke-width":2.5});
+ fig.append(svg,node("figcaption","Gráfica real de la cuadrática: "+(b*b-4*a*c<0?"no corta el eje x; esto no excluye raíces en C.":"toca el eje x una vez; distingue multiplicidad y cantidad de raíces distintas.")));section.append(fig);return fig
+}
+function arrange(cells){
+ const plan=plans[current.id],target=$("cells");target.replaceChildren();
+ guide=null;$("guide-controls").hidden=!plan;
+ $("guide-toggle").textContent=plain?"Recuperar guía":"Retirar guía";
+ if(!plan||plain){target.className="cells";target.append(...cells);$("guide-progress").textContent="Entrada libre; sin pasos guiados.";$("submit").hidden=false;return}
+ target.className="";guide={steps:[],active:0,cells};
+ for(const [i,step] of plan.entries()){
+  const section=node("section");section.className="guide-step";section.id="guide-step-"+i;section.setAttribute("aria-labelledby","guide-title-"+i);
+  const title=node("h3",(i+1)+". "+step.title);title.id="guide-title-"+i;title.tabIndex=-1;section.append(title,node("p",step.note));
+  let difference=null,plot=null;if(step.difference)difference=differencePanel(section);
+  const group=node("div");group.className=step.grid?"product-grid":"cells";
+  if(step.grid){for(const label of ["×","2","−i","4"]){const el=node("span",label);el.className="factor";group.append(el)}group.append(cells[0],cells[1]);const side=node("span","3i");side.className="factor";group.append(side,cells[2],cells[3])}else group.append(...step.ids.map(j=>cells[j]));
+  section.append(group);
+  if(step.plot)plot=realGraph(section);
+  const button=node("button","Comprobar este paso");button.type="button";button.id="guide-check-"+i;button.onclick=()=>checkStep(i);
+  const feedback=node("p");feedback.id="guide-result-"+i;feedback.setAttribute("role","status");section.append(button,feedback);target.append(section);
+  section.hidden=i!==0;guide.steps.push({section,title,button,feedback,difference,plot,ids:step.ids})
+ }
+ $("submit").hidden=true;$("guide-progress").textContent="Paso 1 de "+plan.length+".";
+ // Editing a previously accepted step withdraws all dependent stages.
+ for(const [i,step] of guide.steps.entries()){
+  const inputs=step.ids.map(j=>cells[j].querySelector("input")).concat(step.difference?.fields||[]);
+  inputs.forEach(el=>el.addEventListener("input",()=>{
+   if(!guide||guide.cells!==cells||i>=guide.active)return;
+   guide.active=i;guide.steps.slice(i+1).forEach(s=>{s.section.hidden=true;s.feedback.textContent="";if(s.plot)s.plot.hidden=true});for(const [k,s] of guide.steps.entries())s.button.disabled=k<i;step.feedback.textContent="Paso modificado; compruébalo de nuevo.";if(step.plot)step.plot.hidden=true;
+   $("submit").hidden=true;$("guide-progress").textContent="Paso "+(i+1)+" de "+plan.length+"."
+  }))
+ }
+}
+async function checkStep(i){
+ if(busy||!guide||i!==guide.active)return;
+ const g=guide,s=g.steps[i],inputs=g.cells.map(c=>c.querySelector("input"));
+ if(s.difference&&!s.difference.valid())return;
+ if(s.ids.some(j=>!inputs[j].value.trim())){s.feedback.textContent="Completa todas las celdas de este paso.";inputs[s.ids.find(j=>!inputs[j].value.trim())].focus();return}
+ busy=true;const controls=[...document.querySelectorAll("#controls button,#controls select,#guide-controls button,#form button")];controls.forEach(e=>e.disabled=true);const locked=[...$("cells").querySelectorAll("input")];locked.forEach(e=>e.readOnly=true);
+ $("error").textContent="";let focus=null;
+ try{
+  const r=await api("expansion-foundations/check",{id:current.id,values:inputs.map((el,j)=>s.ids.includes(j)?el.value:"")});
+  if(r.status==="INCONCLUSIVE"){s.feedback.textContent=r.feedback;return}
+  for(const j of s.ids){const state=r.rows[j];inputs[j].setAttribute("aria-invalid",String(state!=="CORRECT"));$("row-"+j).textContent=state==="CORRECT"?"Correcta":state==="FORMAT"?"Formato inválido":"Revisar";if(state!=="CORRECT"&&!focus)focus=inputs[j]}
+  if(focus){s.feedback.textContent="Revisa las partes indicadas antes de avanzar.";return}
+  s.feedback.textContent="Paso correcto. Sin crédito de dominio.";if(s.plot)s.plot.hidden=false;
+  g.active++;
+  if(g.active<g.steps.length){const next=g.steps[g.active];next.section.hidden=false;focus=next.title;$("guide-progress").textContent="Paso "+(g.active+1)+" de "+g.steps.length+"."}
+  else{$("submit").hidden=false;focus=$("submit");$("guide-progress").textContent="Pasos construidos. Comprueba ahora la construcción completa."}
+ }catch(e){$("error").textContent=e.message}finally{busy=false;controls.forEach(e=>e.disabled=false);g.steps.forEach((s,k)=>s.button.disabled=k<g.active);locked.forEach(e=>e.readOnly=false);if(focus)focus.focus()}
+}
+$("guide-toggle").onclick=()=>{if(busy||!current)return;const values=[...$("cells").querySelectorAll("input[id^='value-']")].map(el=>[el.id,el.value]);plain=!plain;render();for(const [id,v] of values)$(id).value=v;$("guide-toggle").focus()};
+
+function render(){current=data.cases.find(c=>c.id===$("exercise").value);$("title").textContent=current.title;$("prompt").textContent=current.prompt;$("feedback").textContent="";$("error").textContent="";$("cells").replaceChildren();const cells=[];current.fields.forEach((name,i)=>{const cell=document.createElement("div"),label=document.createElement("label"),input=document.createElement("input"),status=document.createElement("p");cell.className="cell";label.htmlFor=input.id="value-"+i;label.textContent=name;input.type="text";input.required=true;input.maxLength=32;input.autocomplete="off";status.id="row-"+i;input.setAttribute("aria-describedby","format "+status.id);input.addEventListener("input",()=>{input.removeAttribute("aria-invalid");status.textContent="";$("feedback").textContent=""});cell.append(label,input,status);cells.push(cell)});arrange(cells);$("activity").hidden=false;$("title").focus()}
 async function check(){if(busy)return;busy=true;$("error").textContent="";$("submit").disabled=true;$("start").disabled=true;$("family").disabled=true;$("exercise").disabled=true;const inputs=[...$("cells").querySelectorAll("input")];inputs.forEach(i=>i.readOnly=true);let first=-1;
 try{const r=await api("expansion-foundations/check",{id:current.id,values:inputs.map(i=>i.value)});if(r.status==="INCONCLUSIVE"){$("error").textContent=r.feedback;return}r.rows.forEach((state,i)=>{inputs[i].setAttribute("aria-invalid",String(state!=="CORRECT"));$("row-"+i).textContent=state==="CORRECT"?"Correcta":state==="FORMAT"?"Formato inválido":"Revisar";if(state!=="CORRECT"&&first<0)first=i});$("feedback").textContent=(r.accepted?"Construcción correcta. ":"Revisa las partes indicadas. ")+r.feedback+" Repaso sin crédito de dominio.";}catch(e){$("error").textContent=e.message}finally{busy=false;$("submit").disabled=false;$("start").disabled=false;$("family").disabled=false;$("exercise").disabled=false;inputs.forEach(i=>i.readOnly=false);if(first>=0)inputs[first].focus();else $("submit").focus()}}
-$("family").onchange=()=>{choose();$("activity").hidden=true};$("exercise").onchange=()=>{$("activity").hidden=true};$("start").onclick=render;$("form").onsubmit=e=>{e.preventDefault();check()};
+$("family").onchange=()=>{choose();plain=false;$("activity").hidden=true};$("exercise").onchange=()=>{plain=false;$("activity").hidden=true};$("start").onclick=()=>{plain=false;render()};$("form").onsubmit=e=>{e.preventDefault();check()};
 (async()=>{try{await api("session",{});data=await api("expansion-foundations");$("family").replaceChildren(...data.families.map(f=>option(f.id,f.id+" · "+f.objective)));choose();$("controls").hidden=false;$("status").textContent="Selecciona una ampliación y construye sus partes."}catch(e){$("status").textContent=e.message}})();
 </script></body></html>
