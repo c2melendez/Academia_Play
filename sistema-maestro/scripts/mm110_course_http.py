@@ -18,6 +18,7 @@ from mm110_m1_store import Store as M1Store
 from mm110_m2_f08_http import Handler as M2Handler, PAGE, CUMULATIVE_PAGE
 from mm110_m2_f08 import Store as M2Store, POOLS
 from mm110_pilot_page import render_pilot_page
+import mm110_expansion_foundations as expansions
 from mm110_prerequisite_support import recovery_plan
 from mm110_direct_probes import Store as DirectProbeStore
 from mm110_guided_bridges import Store as GuidedBridgeStore
@@ -364,6 +365,13 @@ class Handler(M2Handler,F01Handler):
         if self.path=="/puentes":return self.send_data(200,HUB.with_name("mm110_guided_bridges.html").read_bytes(),"text/html")
         if self.path=="/diagnostico":return self.send_data(200,HUB.with_name("mm110_direct_probes.html").read_bytes(),"text/html")
         learner=self.learner()
+        if self.path=="/ampliaciones":
+            return self.send_data(200,HUB.with_name("mm110_expansion_foundations.html").read_bytes(),"text/html")
+        if self.path=="/api/mm110/expansion-foundations":
+            if not learner:return self.send_data(401,{"error":"session required"})
+            if self.server.course.active_module(learner):return self.send_data(403,{"error":"active module boundary"})
+            try:return self.send_data(200,expansions.catalog())
+            except (OSError,ValueError,KeyError,TypeError):return self.send_data(503,{"error":"expansion unavailable"})
         if self.path=="/api/mm110/bridges":
             if not learner:return self.send_data(401,{"error":"session required"})
             if self.server.course.active_module(learner):return self.send_data(403,{"error":"active module boundary"})
@@ -439,7 +447,10 @@ class Handler(M2Handler,F01Handler):
             if len(raw)!=n:raise ValueError("body")
             data=self._strict_json(raw)
             if not isinstance(data,dict):raise ValueError("object")
-            if self.path=="/api/mm110/bridges/start" and set(data)=={"family"}:
+            if self.path=="/api/mm110/expansion-foundations/check" and set(data)=={"id","values"}:
+                expansions.design()
+                result=expansions.check(data["id"],data["values"])
+            elif self.path=="/api/mm110/bridges/start" and set(data)=={"family"}:
                 result=course.bridges.start(learner,data["family"])
             elif self.path=="/api/mm110/bridges/submit" and set(data)=={"family","phase","data"}:
                 family,phase=data["family"],data["phase"]
@@ -462,7 +473,7 @@ class Handler(M2Handler,F01Handler):
         if not self.host_ok() or self.headers.get_all("Origin",[])!=[origin]:
             return self.send_data(403,{"error":"origin"})
         if self.path in SESSION_PATHS:return self._session()
-        if self.path in ("/api/mm110/probes/start","/api/mm110/probes/submit","/api/mm110/bridges/start","/api/mm110/bridges/submit"):
+        if self.path in ("/api/mm110/probes/start","/api/mm110/probes/submit","/api/mm110/bridges/start","/api/mm110/bridges/submit","/api/mm110/expansion-foundations/check"):
             return self._direct_probe()
         module=self._module()
         if not module or not self.path.startswith("/api/"):return self.send_data(404,{"error":"not found"})

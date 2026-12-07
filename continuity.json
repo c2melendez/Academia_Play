@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "56a0cbea9bfffa18f341d7d2c35263e2d3d5504a",
+  "repo_head_sha": "683df66cb5fe13a596e851edfe09ccb6ea1aa515",
   "last_observed_at": "2026-12-07T01:24:43Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -193,7 +193,8 @@
     "P18.6 actual graph UX defect: all five builder branches cleared independently typed answer fields on any graph edit. Track imported values using a page-local WeakMap, release ownership on manual input, invalidate stale imported values only, reset on attempt rendering. No oracle or bank change. Extend existing quadratic, rational/polynomial, piecewise, exp/log, generic tutor browser checks to verify independent manual input survives and stale imports are cleared. E2 pending exact CI. Manual accessibility and other human acceptance remain open.",
     "P19: source search rechecked institutional course identity and inspected newly retrieved Posadas Medrano CURNO thesis November 2008, printed pp 66,69–71,74–76. Historical explicit systems, two-variable inequalities, complex roots/solutions. Remote screenshot failed; textual observation only. Scope inventory now links F28 and F34 systems boundary, F16/F46 complex boundary, all three C5 questions remain REVIEW_REQUIRED, official denominator UNKNOWN and adoption pending. Add regression for nonpromotion and bounded review execution instructions; no scope expansion without authorized decision. P19 CI pending.",
     "P19.1 body inspection of attached SW13, SULAT11, ST16 matched stored SHA256; seven distinct candidate decisions with printed and physical pages, dependencies and pedagogical concepts; 2x2 proposed enrichment versus six scope extensions. F34 bank inspected relation/intersection/related_line. Explicit unknown official scope, runtime not authorized; validation rejects authority escalation and invalid references. No new exercises or deployment. Exact CI pending; owner scope decision required; Sullivan 9 unavailable, visual capture not performed.",
-    "P19.2 user explicitly authorized design of seven expansions only. New proposal 27be6f3f5733234ddd2e611da61c4a9d76927a9e901f1779b082a725fc9ae8ce contains 21 alternatives incl seven non-simulation, seven original math witnesses, foundations, bridge, stages A/B/C1/C2/T, exact oracles and accessibility. Scope remains reconstructed and official denominator unknown. Existing 67 families unchanged; no implementation, gate promotion or deployment. Await explicit APROBAR_DISEÑO revision and adoption platform-only; exact CI pending."
+    "P19.2 user explicitly authorized design of seven expansions only. New proposal 27be6f3f5733234ddd2e611da61c4a9d76927a9e901f1779b082a725fc9ae8ce contains 21 alternatives incl seven non-simulation, seven original math witnesses, foundations, bridge, stages A/B/C1/C2/T, exact oracles and accessibility. Scope remains reconstructed and official denominator unknown. Existing 67 families unchanged; no implementation, gate promotion or deployment. Await explicit APROBAR_DISEÑO revision and adoption platform-only; exact CI pending.",
+    "P19.3 direct owner approval recorded separately for exact revision 27be6f3f5733234ddd2e611da61c4a9d76927a9e901f1779b082a725fc9ae8ce; historical approved 67-family design remains intact. Implemented 14 bounded formative constructions across seven expansions, isolated rational worker, separate hub page and authenticated active-module barrier. No credit, persistence, new mandatory prerequisites, autonomous bank, full semantic oracle or exam yet. Exact CI pending including P19.2; scope nonofficial; manual/academic/empirical remain open."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -501,7 +502,7 @@
     "P19 a2280f9 exact push contracts 1003/1003 job 146315269204, Chromium 265/265 job 146315269451, PG 5/5 job 146315269238, observations 146319380516 SUCCESS. P19 scope marker and P186 graph markers observed; 1273 total. P18.6 standalone retry cancelled; superseded by full same-SHA successor, not retroactive promotion.",
     "P19.1 exact 56a0cbe contracts 1004/1004 job 146328968771 with P191 marker, PG 5/5 job 146328969447, observations 146333174784 SUCCESS; Chromium 146328968846 cancelled after 207 OK methods; single-job rerun accepted. Last full exact QA a2280f9."
   ],
-  "next_action": "Reconcile P19.2 CI. Present exact proposal 27be6f3f5733234ddd2e611da61c4a9d76927a9e901f1779b082a725fc9ae8ce for explicit APROBAR_DISEÑO and platform-only adoption; authorization for design is not approval. Do not implement expansion until approved; no deployment/Supabase.",
+  "next_action": "Reconcile P19.2/P19.3 exact CI and repair actual failures. Continue P19.3 with complete exact semantic oracles, progressive persistent A/B/C1/C2/T and dependency integration for approved expansions; preserve historical 67-family contracts. No deployment/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
