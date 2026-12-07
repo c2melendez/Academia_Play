@@ -11,7 +11,15 @@ const plans={
  "P19-C2-1":[{title:"Construye el discriminante",note:"D = b² − 4ac. Identifica a, b y c antes de sustituir.",ids:[0],plot:true},{title:"Interpreta las raíces",note:"Usa −b/(2a), el radical y los signos ±. Cuenta valores distintos, no multiplicidades.",ids:[1,2,3]}],
  "P19-C2-2":[{title:"Construye el discriminante",note:"D = b² − 4ac. Identifica a, b y c antes de sustituir.",ids:[0],plot:true},{title:"Interpreta la multiplicidad",note:"Si los dos signos producen el mismo valor, distingue raíz distinta de multiplicidad.",ids:[1,2,3]}],
  "P19-S3-1":[{title:"Construye la ecuación de diferencia",note:"Resta la recta a la parábola. Escribe los tres coeficientes de la ecuación igualada a cero; después calcula D.",ids:[0],difference:true},{title:"Recupera y verifica ambos pares",note:"Usa cada abscisa en la recta y comprueba la parábola; conserva el orden creciente.",ids:[1,2,3,4]}],
- "P19-S3-2":[{title:"Construye la ecuación de diferencia",note:"Resta la recta a la parábola. Escribe los tres coeficientes de la ecuación igualada a cero; después calcula D.",ids:[0],difference:true},{title:"Comprueba el contacto",note:"Recupera la ordenada y determina cuántos pares distintos satisfacen ambas expresiones.",ids:[1,2,3]}]
+ "P19-S3-2":[{title:"Construye la ecuación de diferencia",note:"Resta la recta a la parábola. Escribe los tres coeficientes de la ecuación igualada a cero; después calcula D.",ids:[0],difference:true},{title:"Comprueba el contacto",note:"Recupera la ordenada y determina cuántos pares distintos satisfacen ambas expresiones.",ids:[1,2,3]}],
+ "P19-C3-1":[{title:"Construye el conjugado",note:"Conserva la componente real e invierte la imaginaria.",ids:[0,1]},{title:"Construye el factor real mónico",note:"Multiplica los factores de ambos ceros. Los términos imaginarios deben cancelarse.",ids:[2,3],aux:"factor"}],
+ "P19-C3-2":[{title:"Cuenta cada cero con su multiplicidad",note:"Separa el factor repetido y el par conjugado; no confundas número de valores distintos con multiplicidad.",ids:[1,2,3]},{title:"Reconstruye el grado",note:"Suma las multiplicidades de todos los ceros y contrasta con los grados de los factores.",ids:[0]}],
+ "P19-S1-1":[{title:"Elimina una incógnita",note:"Suma las filas completas, incluida la constante, para cancelar y.",ids:[0,1],aux:"sum2"},{title:"Recupera y verifica las coordenadas",note:"Despeja x y sustituye en una ecuación. Comprueba las dos ecuaciones originales.",ids:[2,3]}],
+ "P19-S1-2":[{title:"Contrasta filas proporcionales",note:"Aplica F₁ − 2F₂. Compara también el caso en que la primera constante cambia a 9.",ids:[0,1],aux:"rank2"},{title:"Interpreta la dimensión",note:"Una fila 0=0 es redundante; una fila 0=c con c distinto de cero es incompatible. Para el sistema original, resta el rango al número de incógnitas.",ids:[2]}],
+ "P19-S2-1":[{title:"Inicia por la última incógnita",note:"Lee el valor de z en la última ecuación del sistema triangular.",ids:[2]},{title:"Sustituye en la segunda ecuación",note:"Usa el valor de z para despejar y.",ids:[1]},{title:"Completa la primera ecuación",note:"Sustituye y y z para obtener x y comprueba las tres ecuaciones.",ids:[0]}],
+ "P19-S2-2":[{title:"Construye una fila reducida",note:"Aplica F₂ − 2F₁, conservando todos los coeficientes y la constante. Contrasta el caso de una constante modificada a 13.",ids:[0,1],aux:"rank3"},{title:"Distingue pivotes de variables libres",note:"Con los rangos del sistema original, determina la dimensión del conjunto solución.",ids:[2]}],
+ "P19-S4-1":[{title:"Comprueba las fronteras",note:"Sustituye el punto (6,0) en cada restricción, conservando el comparador. Después decide la pertenencia de los dos primeros puntos.",ids:[0,1],aux:"witness1"},{title:"Interseca todos los semiplanos",note:"Para los puntos restantes, exige que todas las desigualdades se cumplan simultáneamente.",ids:[2,3]}],
+ "P19-S4-2":[{title:"Contrasta comparadores y lados",note:"Usa (2,1) como punto testigo. Comprueba las dos restricciones por separado y luego su conjunción.",ids:[0,1],aux:"witness2"},{title:"Comprueba los puntos restantes",note:"Estar sobre una frontera inclusiva no garantiza pertenecer: comprueba también la otra restricción.",ids:[2,3]}]
 };
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
 function eqRat(raw){
@@ -30,6 +38,39 @@ function differencePanel(section){
  section.append(panel,status);
  return {fields,status,valid(){const good=fields.map((el,i)=>{const q=eqRat(el.value);return q!==null&&q[0]===BigInt(coefficients[0][i]-coefficients[1][i])*q[1]});fields.forEach((el,i)=>el.setAttribute("aria-invalid",String(!good[i])));status.textContent=good.every(Boolean)?"Ecuación de diferencia construida.":"Revisa la resta de los coeficientes indicados.";if(!good.every(Boolean))fields[good.indexOf(false)].focus();return good.every(Boolean)}}
 }
+
+function auxiliarySpec(kind){
+ // Only source operands are declared; exact expected values follow from the
+ // indicated operations, not from a separate answer bank.
+ const entry=(label,want)=>({label,want:BigInt(want)});
+ const row=(a,b,k)=>a.map((v,j)=>v-k*b[j]);
+ const labels=(xs,names)=>xs.map((v,j)=>entry(names[j],v));
+ if(kind==="factor"){const a=3,b=2;return [entry("Producto de las partes reales a²",a*a),entry("Producto de las magnitudes imaginarias b²",b*b)]}
+ if(kind==="sum2")return [entry("Coeficiente de y tras sumar",1-1)];
+ if(kind==="rank2"){
+  const names=["Coef. x de F₁ − 2F₂","Coef. y de F₁ − 2F₂","Constante de F₁ − 2F₂"];
+  return [...labels(row([2,6,8],[1,3,4],2),names),entry("Constante reducida si la primera constante es 9",9-2*4)]
+ }
+ if(kind==="rank3"){
+  const names=["Coef. x de F₂ − 2F₁","Coef. y de F₂ − 2F₁","Coef. z de F₂ − 2F₁","Constante de F₂ − 2F₁"];
+  return [...labels(row([2,2,2,12],[1,1,1,6],2),names),entry("Constante reducida si la segunda constante es 13",13-2*6)]
+ }
+ if(kind==="witness1"||kind==="witness2"){
+  const point=kind==="witness1"?[6,0]:[2,1];
+  const restrictions=kind==="witness1"?[[1,0,0,">="],[0,1,0,">"],[1,1,6,"<="]]:[[1,1,3,"<"],[1,-1,1,">="]];
+  const rows=restrictions.map(([a,b,c,op])=>{const v=a*point[0]+b*point[1],ok=op===">="?v>=c:op===">"?v>c:op==="<="?v<=c:v<c;return {v,c,op,ok}});
+  return rows.flatMap(({v,c,op,ok},i)=>[entry("Valor del miembro izquierdo · restricción "+(i+1),v),entry("¿Cumple "+op+" "+c+"? (1 o 0)",Number(ok))])
+ }
+ throw Error("Construcción auxiliar desconocida")
+}
+function auxiliaryPanel(section,kind){
+ const spec=auxiliarySpec(kind),panel=node("div");panel.className="guide-equation";
+ const fields=spec.map((s,j)=>{const l=node("label",s.label),el=node("input");el.id="aux-"+j;el.type="text";el.maxLength=32;el.autocomplete="off";l.htmlFor=el.id;l.append(el);panel.append(l);return el});
+ const status=node("p");status.id="aux-status";status.setAttribute("role","status");status.className="guide-note";
+ section.append(panel,status);
+ return {fields,status,valid(){const good=fields.map((el,j)=>{const q=eqRat(el.value);return q!==null&&q[0]===spec[j].want*q[1]});fields.forEach((el,j)=>el.setAttribute("aria-invalid",String(!good[j])));status.textContent=good.every(Boolean)?"Operación auxiliar construida.":"Revisa la operación o comparación indicada.";if(!good.every(Boolean))fields[good.indexOf(false)].focus();return good.every(Boolean)}}
+}
+
 function realGraph(section){
  // Display the public quadratic only after the learner's D is confirmed.
  const coeff=current.id==="P19-C2-1"?[1,-6,13]:[3,12,12], [a,b,c]=coeff,center=-b/(2*a),lo=center-3,hi=center+3,top=Math.max(a*9-b*b/(4*a)+c,4),bottom=-2;
@@ -53,7 +94,7 @@ function arrange(cells){
  for(const [i,step] of plan.entries()){
   const section=node("section");section.className="guide-step";section.id="guide-step-"+i;section.setAttribute("aria-labelledby","guide-title-"+i);
   const title=node("h3",(i+1)+". "+step.title);title.id="guide-title-"+i;title.tabIndex=-1;section.append(title,node("p",step.note));
-  let difference=null,plot=null;if(step.difference)difference=differencePanel(section);
+  let difference=null,plot=null;if(step.difference)difference=differencePanel(section);else if(step.aux)difference=auxiliaryPanel(section,step.aux);
   const group=node("div");group.className=step.grid?"product-grid":"cells";
   if(step.grid){for(const label of ["×","2","−i","4"]){const el=node("span",label);el.className="factor";group.append(el)}group.append(cells[0],cells[1]);const side=node("span","3i");side.className="factor";group.append(side,cells[2],cells[3])}else group.append(...step.ids.map(j=>cells[j]));
   section.append(group);
@@ -68,7 +109,7 @@ function arrange(cells){
   const inputs=step.ids.map(j=>cells[j].querySelector("input")).concat(step.difference?.fields||[]);
   inputs.forEach(el=>el.addEventListener("input",()=>{
    if(!guide||guide.cells!==cells||i>=guide.active)return;
-   guide.active=i;guide.steps.slice(i+1).forEach(s=>{s.section.hidden=true;s.feedback.textContent="";if(s.plot)s.plot.hidden=true});for(const [k,s] of guide.steps.entries())s.button.disabled=k<i;step.feedback.textContent="Paso modificado; compruébalo de nuevo.";if(step.plot)step.plot.hidden=true;
+   guide.active=i;guide.steps.slice(i+1).forEach(s=>{s.section.hidden=true;s.feedback.textContent="";if(s.plot)s.plot.hidden=true});if(step.difference){step.difference.status.textContent="";step.difference.fields.forEach(el=>el.removeAttribute("aria-invalid"))}$("feedback").textContent="";for(const [k,s] of guide.steps.entries())s.button.disabled=k<i;step.feedback.textContent="Paso modificado; compruébalo de nuevo.";if(step.plot)step.plot.hidden=true;
    $("submit").hidden=true;$("guide-progress").textContent="Paso "+(i+1)+" de "+plan.length+"."
   }))
  }

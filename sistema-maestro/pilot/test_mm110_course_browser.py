@@ -242,6 +242,8 @@ class CourseBrowser(unittest.TestCase):
                     expect(page.locator("#family option")).to_have_count(7)
                     page.locator("#family").select_option("P19-S4")
                     page.locator("#start").click();expect(page.locator("#title")).to_be_focused()
+                    page.locator("#guide-toggle").click()
+                    expect(page.locator("#guide-step-0")).to_have_count(0)
                     for i,v in enumerate(("1","1","0","1")):page.locator("#value-"+str(i)).fill(v)
                     page.get_by_role("button",name="Comprobar construcción").click()
                     expect(page.locator("#value-1")).to_be_focused()
@@ -330,6 +332,83 @@ class CourseBrowser(unittest.TestCase):
                         self.assertEqual([],result["violations"])
                     self.assertEqual(before,page.request.get(base+"/api/mm110/status").json())
                     print("MM110_P1912_GUIDED six original constructions; server partial checks; error correction; withdrawal; real graphs after D; difference coefficients; no credit; mobile axe",flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
+
+    def test_expansion_foundations_remaining_guided_mobile(self):
+        sys.path.insert(0,str(ROOT/"tests"))
+        from test_mm110_expansion_foundations import ANSWERS
+        scenarios=(
+            ("P19-C3-1",((0,1),(2,3)),{1:("9","4")}),
+            ("P19-C3-2",((1,2,3),(0,)),{}),
+            ("P19-S1-1",((0,1),(2,3)),{0:("0",)}),
+            ("P19-S1-2",((0,1),(2,)),{0:("0","0","0","1")}),
+            ("P19-S2-1",((2,),(1,),(0,)),{}),
+            ("P19-S2-2",((0,1),(2,)),{0:("0","0","0","0","1")}),
+            ("P19-S4-1",((0,1),(2,3)),{0:("6","1","0","0","6","1")}),
+            ("P19-S4-2",((0,1),(2,3)),{0:("3","0","1","1")}),
+        )
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base+"/ampliaciones")
+                    expect(page.locator("#family option")).to_have_count(7)
+                    before=page.request.get(base+"/api/mm110/status").json()
+                    catalog=page.request.get(base+"/api/mm110/expansion-foundations").json()
+                    self.assertEqual(14,len(catalog["cases"]))
+                    for ident,steps,aux in scenarios:
+                        print("MM110_P1913_CASE",ident,flush=True)
+                        page.locator("#family").select_option(ident.rsplit("-",1)[0])
+                        page.locator("#exercise").select_option(ident)
+                        page.locator("#start").click()
+                        expect(page.locator("#guide-step-0")).to_be_visible()
+                        expect(page.locator("#submit")).to_be_hidden()
+                        for n,ids in enumerate(steps):
+                            expect(page.locator("#guide-step-"+str(n))).to_be_visible()
+                            if n+1<len(steps):expect(page.locator("#guide-step-"+str(n+1))).to_be_hidden()
+                            for j in ids:page.locator("#value-"+str(j)).fill(ANSWERS[ident][j])
+                            if n in aux:
+                                for j,v in enumerate(aux[n]):page.locator("#aux-"+str(j)).fill(v)
+                                # A mathematically wrong auxiliary value must prevent advance.
+                                page.locator("#aux-0").fill(str(int(aux[n][0])+1))
+                                page.locator("#guide-check-"+str(n)).click()
+                                expect(page.locator("#aux-0")).to_be_focused()
+                                expect(page.locator("#aux-status")).to_contain_text("Revisa")
+                                page.locator("#aux-0").fill(aux[n][0])
+                            else:
+                                j=ids[0];page.locator("#value-"+str(j)).fill(str(int(ANSWERS[ident][j])+1))
+                                page.locator("#guide-check-"+str(n)).click()
+                                expect(page.locator("#value-"+str(j))).to_be_focused()
+                                page.locator("#value-"+str(j)).fill(ANSWERS[ident][j])
+                            page.locator("#guide-check-"+str(n)).click()
+                            if n+1<len(steps):expect(page.locator("#guide-title-"+str(n+1))).to_be_focused()
+                            else:expect(page.locator("#submit")).to_be_focused()
+                        with page.expect_request(lambda req:req.url.endswith("/expansion-foundations/check") and req.method=="POST") as final_request:
+                            page.locator("#submit").click()
+                            expect(page.locator("#feedback")).to_contain_text("Construcción correcta")
+                        self.assertEqual(ANSWERS[ident],final_request.value.post_data_json["values"])
+                        expect(page.locator("#feedback")).to_contain_text("sin crédito")
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),ident)
+                        page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                        result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                        self.assertEqual([],result["violations"],ident)
+                        # Editing an accepted prerequisite invalidates dependent stages.
+                        first=steps[0][0]
+                        page.locator("#value-"+str(first)).fill(str(int(ANSWERS[ident][first])+1))
+                        expect(page.locator("#guide-step-1")).to_be_hidden()
+                        expect(page.locator("#submit")).to_be_hidden()
+                        expect(page.locator("#feedback")).to_have_text("")
+                        page.locator("#value-"+str(first)).fill(ANSWERS[ident][first])
+                        page.locator("#guide-toggle").click()
+                        expect(page.locator("#guide-step-0")).to_have_count(0)
+                        for j,v in enumerate(ANSWERS[ident]):expect(page.locator("#value-"+str(j))).to_have_value(v)
+                        page.locator("#submit").click()
+                        expect(page.locator("#feedback")).to_contain_text("Construcción correcta")
+                    self.assertEqual(before,page.request.get(base+"/api/mm110/status").json())
+                    print("MM110_P1913_GUIDED eight remaining foundations; exact partial checks; local auxiliary witnesses and reduction; three-stage substitution; invalidation and free entry; unchanged mastery; mobile axe",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
