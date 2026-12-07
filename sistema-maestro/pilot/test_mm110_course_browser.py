@@ -319,7 +319,11 @@ class CourseBrowser(unittest.TestCase):
                         fill({0:D});page.locator("#guide-check-0").click()
                         expect(page.locator("#difference-1")).to_be_focused()
                         expect(page.locator("#guide-step-1")).to_be_hidden()
-                        page.locator("#difference-1").fill(coef[1]);advance();finish(last)
+                        page.locator("#difference-1").fill(coef[1]);advance()
+                        with page.expect_request(lambda req: req.url.endswith("/expansion-foundations/check") and req.method=="POST" and all(v!="" for v in req.post_data_json["values"])) as final_request:
+                            finish(last)
+                        payload=final_request.value.post_data_json
+                        self.assertEqual([D]+list(last.values()),payload["values"])
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                         result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
