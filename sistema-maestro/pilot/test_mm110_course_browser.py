@@ -32,6 +32,91 @@ class CourseBrowser(unittest.TestCase):
             finally:server.shutdown();thread.join(timeout=5)
 
 
+
+    def test_expansion_route_structured_mobile(self):
+        """Real HTTP, store and oracle; isolate native readiness only.
+        P19.6 HTTP integration separately proves authentic native prerequisites.
+        Expansion dependencies are still checked from the actual persistent store.
+        """
+        from unittest.mock import patch
+        from mm110_course_http import Course
+        from mm110_expansion_route import INDEX, FAMILIES
+        sys.path.insert(0,str(ROOT/"tests"))
+        from test_mm110_expansion_route import ANS
+        original=Course.expansion_readiness
+        def expansion_only(course,learner,family):
+            return [f for f in original(course,learner,family) if f.startswith("P19-")]
+        with patch.object(Course,"expansion_readiness",expansion_only):
+            with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+                thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+                try:
+                    with sync_playwright() as pw:
+                        browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                        base="http://127.0.0.1:"+str(server.server_port);page.goto(base+"/ampliaciones-ruta")
+                        expect(page.locator("#family option")).to_have_count(7)
+                        expect(page.locator("#start")).to_be_enabled()
+                        for family in FAMILIES:
+                            page.locator("#family").select_option(family)
+                            expect(page.locator("#start")).to_be_enabled()
+                            for stage in ("A","B","C1","C2","T"):
+                                page.locator("#start").click()
+                                expect(page.locator("#heading")).to_have_text(family+" · "+stage)
+                                a=page.request.get(base+"/api/mm110/expansion-route/status").json()["active"]
+                                self.assertEqual(stage,a["stage"])
+                                self.assertNotIn("checks",a);self.assertNotIn("reason",a)
+                                if stage=="A":
+                                    page.reload()
+                                    expect(page.locator("#heading")).to_have_text(family+" · "+stage)
+                                    self.assertEqual(a["attempt_id"],page.request.get(base+"/api/mm110/expansion-route/status").json()["active"]["attempt_id"])
+                                for i,(field,answer) in enumerate(zip(a["fields"],ANS[a["id"]])):
+                                    raw=page.locator("#value-"+str(i))
+                                    kind=field["format"]
+                                    if kind=="complex":
+                                        # A structured complex entry; free text remains available for equivalent forms.
+                                        if a["id"]=="P19-C1-A-1" and i==0:
+                                            cells=[["6","2"]]
+                                        else:
+                                            raw.fill(answer);continue
+                                    elif answer=="vacío" and kind in ("affine2","affine3","pairs"):
+                                        cells=[]
+                                    else:
+                                        cells=[v.split(",") for v in answer.split(";")]
+                                    count=page.locator("#builder-count-"+str(i))
+                                    if count.count():count.select_option(str(len(cells)))
+                                    for j,row in enumerate(cells):
+                                        for k,value in enumerate(row):
+                                            cell=page.locator("#builder-"+str(i)+"-"+str(j)+"-"+str(k))
+                                            if cell.evaluate("e=>e.tagName")== "SELECT":cell.select_option(value)
+                                            else:cell.fill(value)
+                                    if family=="P19-C3" and stage=="A" and i==0:
+                                        raw.fill("1,0,1")
+                                        page.locator("#builder-0-0-0").fill("")
+                                        page.locator("#builder-apply-0").click()
+                                        expect(raw).to_have_value("1,0,1")
+                                        expect(page.locator("#builder-0 .builder-status")).to_contain_text("Completa")
+                                        page.locator("#builder-0-0-0").fill(cells[0][0])
+                                    page.locator("#builder-apply-"+str(i)).click()
+                                    expect(page.locator("#builder-"+str(i)+" .builder-status")).to_contain_text("Aún no se ha evaluado")
+                                    if kind!="complex":expect(raw).to_have_value(answer)
+                                    else:expect(raw).to_have_value("(6)+(2)*i")
+                                if stage=="A":
+                                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"),family)
+                                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                                    self.assertEqual([],result["violations"],family)
+                                reason=INDEX[a["id"]]["reason"]
+                                page.locator('input[name="reason"][value="'+str(reason)+'"]').check()
+                                page.locator("#submit").click()
+                                expect(page.locator("#feedback")).to_contain_text("Respuesta aceptada")
+                                expect(page.locator("#next")).to_be_focused()
+                                page.locator("#next").click()
+                                expect(page.locator("#setup")).to_be_visible()
+                        report=page.request.get(base+"/api/mm110/expansion-route/status").json()
+                        self.assertTrue(all(f["completed"] and f["autonomous_evidence"]==3 for f in report["families"]))
+                        print("MM110_P197_STRUCTURED_BROWSER 35 real stages; seven families; native readiness isolated; exact server grading; structured and free entry; 320px; reload and axe",flush=True)
+                        browser.close()
+                finally:server.shutdown();thread.join(timeout=5)
+
     def test_expansion_foundations_mobile(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
