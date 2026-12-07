@@ -351,7 +351,9 @@ class M8Browser(unittest.TestCase):
                     expect(page.locator("#learner-graph")).to_be_visible()
                     expect(page.locator("#piece-apply")).to_be_disabled()
                     expect(page.locator("#lab")).to_be_hidden()
+                    page.locator("#solution").fill("-5,-3,-1,-1,closed,open;2,2,4,0,closed,closed")
                     page.locator("#piece-count").select_option("2")
+                    expect(page.locator("#solution")).to_have_value("-5,-3,-1,-1,closed,open;2,2,4,0,closed,closed")
                     for i,row in enumerate([("-5","-3","-1","-1","closed","open"),("2","2","4","0","closed","closed")]):
                         for key,val in zip(("x1","y1","x2","y2","lc","hc"),row):
                             control=page.locator("#piece-"+str(i)+"-"+key)
@@ -359,6 +361,13 @@ class M8Browser(unittest.TestCase):
                             else:control.fill(val)
                     expect(page.locator("[data-piece-segment]")).to_have_count(2)
                     page.locator("#piece-apply").click()
+                    imported=page.locator("#solution").input_value()
+                    page.locator("#piece-count").select_option("3")
+                    expect(page.locator("#solution")).to_have_value("")
+                    page.locator("#solution").fill(imported)
+                    page.locator("#piece-count").select_option("2")
+                    expect(page.locator("#solution")).to_have_value(imported)
+                    print("MM110_P186_GRAPH_INPUT F56 piece count; manual preserved; stale import cleared",flush=True)
                     page.locator("#step").fill("[-5,-1) union [2,4]|[-3,-1) union [0,2]")
                     page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
                     page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))

@@ -1,5 +1,18 @@
 /* Learner-authored Cartesian marks. Tutor only; no access or mastery authority. */
+// Distinguish imported geometry from the independent typed response.
+// One delegated listener per page; no per-attempt listeners on reused inputs.
+const learnerGraphImports=new WeakMap();
+document.addEventListener("input",event=>learnerGraphImports.delete(event.target));
+function importLearnerGraphAnswer(target,value){
+  target.value=value;learnerGraphImports.set(target,value);
+}
+function invalidateLearnerGraphAnswer(target){
+  if(learnerGraphImports.has(target)&&target.value===learnerGraphImports.get(target))target.value="";
+  learnerGraphImports.delete(target);
+}
 function createLearnerGraph(host, attempt) {
+  for(const id of ["step","solution"]){const target=document.getElementById(id);if(target)learnerGraphImports.delete(target);}
+
   host.replaceChildren();host.hidden=true;
   // Full construction is also the unassisted T assessment. Never reveal a solved graph.
   const constructAllowed=!attempt.recorded&&(attempt.mode==="coverage"||(attempt.mode==="route"&&attempt.stage==="T"));
@@ -115,8 +128,8 @@ function createLearnerGraph(host, attempt) {
     return valid?cfg.format(vals):null;
   }
   const targets=(cfg.target==="both"?["step","solution"]:[cfg.target]).map(id=>document.getElementById(id));
-  for(const e of inputs)e.addEventListener("input",()=>{targets.forEach(t=>t.value="");draw()});
-  apply.addEventListener("click",()=>{const v=draw();if(v!==null){const values=Array.isArray(v)?v:[v];targets.forEach((t,i)=>t.value=values[i]);status.textContent+=". Datos trasladados; completa los otros campos y la justificación.";targets[0].focus()}});
+  for(const e of inputs)e.addEventListener("input",()=>{targets.forEach(invalidateLearnerGraphAnswer);draw()});
+  apply.addEventListener("click",()=>{const v=draw();if(v!==null){const values=Array.isArray(v)?v:[v];targets.forEach((t,i)=>importLearnerGraphAnswer(t,values[i]));status.textContent+=". Datos trasladados; completa los otros campos y la justificación.";targets[0].focus()}});
   draw();
 }
 
@@ -175,14 +188,14 @@ function createPiecewiseConstruction(host,reflection=false){
         e.id="piece-"+i+"-"+key;labelEl.htmlFor=e.id;
         if(isEnd){for(const [v,name] of [["","Selecciona"],["open","Abierto"],["closed","Cerrado"]]){const o=make("option",name);o.value=v;e.append(o)}}else{e.type="text";e.maxLength=20;e.autocomplete="off";e.style.width="100%"}
         e.value=previous[i]?.[row.length]??"";
-        e.addEventListener("input",()=>{target.value="";draw()});row.push(e);group.append(labelEl,e);
+        e.addEventListener("input",()=>{invalidateLearnerGraphAnswer(target);draw()});row.push(e);group.append(labelEl,e);
       }
       inputs.push(row);rows.append(group);
     }
-    target.value="";draw();
+    invalidateLearnerGraphAnswer(target);draw();
   }
   count.addEventListener("change",rebuild);
-  apply.addEventListener("click",()=>{const value=draw();if(value!==null){if(value.length>256){status.textContent="La representación excede el límite de 256 caracteres. Usa fracciones reducidas o menos tramos equivalentes.";return}target.value=value;target.focus()}});
+  apply.addEventListener("click",()=>{const value=draw();if(value!==null){if(value.length>256){status.textContent="La representación excede el límite de 256 caracteres. Usa fracciones reducidas o menos tramos equivalentes.";return}importLearnerGraphAnswer(target,value);target.focus()}});
   rebuild();
 }
 
@@ -226,8 +239,8 @@ function createQuadraticConstruction(host){
     const msg=valid?"Parábola con a="+vals[0]+", h="+vals[1]+", k="+vals[2]+". Vista de la curva en una ventana finita.":"Introduce tres racionales válidos y a distinto de cero.";
     desc.textContent=msg;status.textContent=msg;apply.dataset.learnerInvalid=String(!valid);apply.disabled=!valid;return valid?vals.join(","):null;
   }
-  inputs.forEach(e=>e.addEventListener("input",()=>{target.value="";draw()}));
-  apply.addEventListener("click",()=>{const v=draw();if(v!==null){target.value=v;target.focus()}});
+  inputs.forEach(e=>e.addEventListener("input",()=>{invalidateLearnerGraphAnswer(target);draw()}));
+  apply.addEventListener("click",()=>{const v=draw();if(v!==null){importLearnerGraphAnswer(target,v);target.focus()}});
   draw();
 }
 
@@ -265,8 +278,8 @@ function createExpLogConstruction(host,isLog){
     plotM9(g,opts);
     return valid?vals.join(","):null;
   }
-  inputs.forEach(e=>e.addEventListener("input",()=>{target.value="";draw()}));
-  apply.addEventListener("click",()=>{const v=draw();if(v!==null){target.value=v;target.focus()}});
+  inputs.forEach(e=>e.addEventListener("input",()=>{invalidateLearnerGraphAnswer(target);draw()}));
+  apply.addEventListener("click",()=>{const v=draw();if(v!==null){importLearnerGraphAnswer(target,v);target.focus()}});
   draw();
 }
 
@@ -301,7 +314,7 @@ function createPolyRationalConstruction(host,isRational){
     }else plotM7(g,x=>A*(x-r)**m*(x-s)**n,{span:Math.max(5,Math.abs(r)+1,Math.abs(s)+1),marks:[[r,0],[s,0]]});
     return valid?vals.join(","):null;
   }
-  inputs.forEach(e=>e.addEventListener("input",()=>{target.value="";draw()}));
-  apply.addEventListener("click",()=>{const v=draw();if(v!==null){target.value=v;target.focus()}});
+  inputs.forEach(e=>e.addEventListener("input",()=>{invalidateLearnerGraphAnswer(target);draw()}));
+  apply.addEventListener("click",()=>{const v=draw();if(v!==null){importLearnerGraphAnswer(target,v);target.focus()}});
   draw();
 }
