@@ -33,9 +33,11 @@ class ReceiptResult(unittest.TextTestResult):
     def addFailure(self, test, err):
         super().addFailure(test, err)
         self.rows[test.id()] = "FAIL"
+        print("\nIMMEDIATE_TEST_FAILURE "+test.id()+"\n"+self._exc_info_to_string(err,test), file=sys.stderr, flush=True)
     def addError(self, test, err):
         super().addError(test, err)
         self.rows[test.id()] = "ERROR"
+        print("\nIMMEDIATE_TEST_ERROR "+test.id()+"\n"+self._exc_info_to_string(err,test), file=sys.stderr, flush=True)
     def addSkip(self, test, reason):
         super().addSkip(test, reason)
         self.rows[test.id()] = "SKIPPED"
@@ -49,6 +51,7 @@ class ReceiptResult(unittest.TextTestResult):
         super().addSubTest(test, subtest, err)
         if err is not None:
             self.rows[test.id()] = "FAIL" if issubclass(err[0], test.failureException) else "ERROR"
+            print("\nIMMEDIATE_SUBTEST_FAILURE "+subtest.id()+"\n"+self._exc_info_to_string(err,test), file=sys.stderr, flush=True)
 
 def required_modules(module):
     return sorted(set(SHARED).union(
@@ -251,6 +254,16 @@ def main():
     folder, pattern = SUITES[args.suite]
     suite = unittest.defaultTestLoader.discover(str(ROOT/folder), pattern=pattern)
     planned = planned_ids(suite)
+    if args.suite == "browser":
+        # Preserve complete discovery and class/module grouping; move course
+        # tests before long family suites so diagnostics survive a time limit.
+        def priority(group):
+            ids=planned_ids(group)
+            return 0 if ids and all(i.startswith("test_mm110_course_browser.") for i in ids) else 1
+        groups=sorted(list(suite),key=priority)
+        suite=unittest.TestSuite(groups)
+        if sorted(planned_ids(suite))!=sorted(planned):raise RuntimeError("browser discovery inventory changed")
+        planned=planned_ids(suite)
     result = unittest.TextTestRunner(verbosity=2, resultclass=ReceiptResult).run(suite)
     payload = {"checkout": checkout, "suite": args.suite, "tests": result.rows,
                "planned_tests": planned, "tests_run": result.testsRun,

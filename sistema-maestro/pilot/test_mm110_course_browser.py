@@ -59,6 +59,7 @@ class CourseBrowser(unittest.TestCase):
                             page.locator("#family").select_option(family)
                             expect(page.locator("#start")).to_be_enabled()
                             for stage in ("A","B","C1","C2","T"):
+                                print("MM110_P199_BROWSER_STAGE",family,stage,flush=True)
                                 page.locator("#start").click()
                                 expect(page.locator("#heading")).to_have_text(family+" · "+stage)
                                 a=page.request.get(base+"/api/mm110/expansion-route/status").json()["active"]
@@ -153,6 +154,7 @@ class CourseBrowser(unittest.TestCase):
                         page.locator("#start").click()
                         expect(page.locator("#heading")).to_have_text("P19-C1 · E")
                         for n,family in enumerate(FAMILIES):
+                            print("MM110_P199_BROWSER_EXAM",family,flush=True)
                             expect(page.locator("#heading")).to_have_text(family+" · E")
                             state=page.request.get(base+"/api/mm110/expansion-exam/status").json()
                             self.assertIsNone(state["review"])
