@@ -1,0 +1,691 @@
+{
+  "design_revision_id": "27be6f3f5733234ddd2e611da61c4a9d76927a9e901f1779b082a725fc9ae8ce",
+  "design": {
+    "schema_version": "P19.2-design-proposal-1",
+    "course_id": "unah-mm110",
+    "baseline_sha": "56a0cbea9bfffa18f341d7d2c35263e2d3d5504a",
+    "baseline_design_revision": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
+    "authority": "DESIGN_PROPOSED_NO_GATE_PROMOTION",
+    "owner_authorization": "Autorizo el diseño de las siete ampliaciones curriculares de MM-110. Continúa con P19.2.",
+    "authorization_scope": "DESIGN_ONLY",
+    "source_status": "RECONSTRUCTED_PROPOSED_NOT_OFFICIAL",
+    "official_denominator": null,
+    "current_registered_families": 67,
+    "proposed_decisions": 7,
+    "proposed_enrichment": 1,
+    "proposed_new_scope": 6,
+    "adoption_status": "PENDING_EXPLICIT_APPROVAL",
+    "implementation_status": "NOT_AUTHORIZED",
+    "design_policy": {
+      "source_limit": "SW13, SULAT11 y ST16: páginas físicas de los cuerpos inspeccionadas por extracción local; Sullivan 11 comparativa, no equivalente verificado de la 9.ª. Sílabo adjunto no oficial mantiene complejos y sistemas pendientes; nueva autoridad solo para diseñar.",
+      "originality": "Casos testigo originales, no copiar ejercicios de libros. No licencia de reproducción inferida.",
+      "route": "A/B formativas, C1/C2/T autónomas inéditas; tutor separado, no crédito de repaso; examen diferido sin ayuda ni promoción de dominio.",
+      "accessibility": "Cada alternativa dispone de campos etiquetados, texto exacto equivalente, teclado, foco y estado anunciado; a 320 px, zoom 200/400%, sin depender de color, arrastre o 3D. Evaluación manual pendiente.",
+      "grading": "Oráculos aislados exactos, equivalencia semántica, justificación causal, error de formato separado de error conceptual, INCONCLUSIVE no consume intento ni concede evidencia. No modificar oráculos históricos.",
+      "acceptance": "Antes de implementar: aprobación exacta y adopción plataforma no oficial; después, pruebas de contrato/oráculo/lab/navegador, revisión docente, manual y empírica separadas. Sin despliegue ni Supabase.",
+      "design_decision": "B seleccionada provisionalmente por construcción activa y menor carga visual; A y C permanecen alternativas de representación; no asumir eficacia empírica."
+    },
+    "families": [
+      {
+        "id": "P19-C1",
+        "placement": "M3 después de F16, con recuperación M0/M2",
+        "prerequisites": [
+          "F01",
+          "F12",
+          "F13",
+          "F16"
+        ],
+        "objective": "Operar exactamente con a+bi; interpretar i²=-1, conjugado, suma, resta, producto y cociente con divisor distinto de cero.",
+        "foundation": "Distributividad, fracciones, potencias y raíces reales; distinguir i de una variable libre.",
+        "bridge": "Predecir i² y construir la tabla de términos antes de agrupar real e imaginario; comparar (a+bi)(a-bi) con a²+b².",
+        "alternatives": [
+          [
+            "A",
+            "MANIPULABLE",
+            "Plano complejo con campos real/imaginario, flechas de suma y tabla de productos; alternar representación sin alterar el cálculo."
+          ],
+          [
+            "B",
+            "CONSTRUCTION",
+            "Cuadrícula distributiva 2×2 de productos, sustitución de i² y conjugado para racionalizar."
+          ],
+          [
+            "C",
+            "NO_SIMULATION",
+            "Hoja de pasos editables con pares racionales y reglas de equivalencia; justificar por cálculo simbólico."
+          ]
+        ],
+        "selected": "B",
+        "route": {
+          "A": "Construir suma, producto y conjugado en tabla con ayudas.",
+          "B": "Contrastar error i²=1 y división componente a componente; retirar ayudas.",
+          "C1": "Producto exacto en forma rectangular, incluidos ceros y signos.",
+          "C2": "Cociente con conjugado; justificar denominador a²+b² no nulo.",
+          "T": "Recuperar un factor complejo desconocido de un producto y comprobarlo sin tabla."
+        },
+        "oracle": "Pares racionales exactos; equivalencia algebraica de a+bi, aceptar orden y fracciones equivalentes; divisor cero inválido. No usar complex flotante para decidir.",
+        "cases": {
+          "input": "(3-2i)/(1+2i)",
+          "expected": "-1/5-8/5i",
+          "negative": "1/5+8/5i",
+          "edge": "Divisor 0+0i: no definido."
+        },
+        "test_kind": "complex_div",
+        "data": [
+          [
+            3,
+            -2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          "-1/5",
+          "-8/5"
+        ],
+        "classification": "NUEVO_ALCANCE",
+        "dependencies": [],
+        "anchors": [
+          {
+            "book_id": "SW13",
+            "section": "2.4",
+            "printed": "87–93",
+            "pdf": "106–112"
+          },
+          {
+            "book_id": "SULAT11",
+            "section": "1.3",
+            "printed": "104–107",
+            "pdf": "142–145"
+          },
+          {
+            "book_id": "ST16",
+            "section": "1.5",
+            "printed": "126–129",
+            "pdf": "157–160"
+          }
+        ],
+        "lab_status": "DESIGN_ONLY",
+        "academic_status": "REVIEW_REQUIRED",
+        "empirical_status": "REVIEW_REQUIRED"
+      },
+      {
+        "id": "P19-C2",
+        "placement": "M3 después de C1, sin cambiar F16",
+        "prerequisites": [
+          "F16",
+          "F15"
+        ],
+        "objective": "Resolver cuadráticas con coeficientes reales en C; clasificar discriminante, multiplicidad, conjunto solución y verificar raíces.",
+        "foundation": "Fórmula cuadrática, cuadrados perfectos, discriminante real y operaciones de C1.",
+        "bridge": "Comparar la gráfica real con el conjunto de raíces complejas: ausencia de corte no implica ausencia de raíz en C.",
+        "alternatives": [
+          [
+            "A",
+            "MANIPULABLE",
+            "Control de coeficientes, discriminante y dos planos separados (gráfica real y puntos complejos)."
+          ],
+          [
+            "B",
+            "CONSTRUCTION",
+            "Cadena de decisiones dominio→discriminante→raíces→sustitución, con campos de signo y multiplicidad."
+          ],
+          [
+            "C",
+            "NO_SIMULATION",
+            "Resolver con fórmula o completar cuadrado, comparar conjuntos en R y C mediante tabla textual."
+          ]
+        ],
+        "selected": "B",
+        "route": {
+          "A": "Predecir naturaleza de raíces y construir discriminante.",
+          "B": "Contrastar par conjugado y error de omitir ±; separar R/C.",
+          "C1": "Resolver D<0 con radicales exactos.",
+          "C2": "Clasificar D=0 y D>0, indicar multiplicidad sin duplicar conjunto.",
+          "T": "Reconstruir una cuadrática real a partir de una raíz no real y un coeficiente líder, verificar."
+        },
+        "oracle": "Representación exacta racional o radical cuadrático normalizada; conjunto de raíces sin orden y multiplicidad separada, prueba por sustitución y grado. a=0 no es cuadrática; no modificar F16.",
+        "cases": {
+          "input": "2x²-4x+10=0",
+          "expected": "1±2i",
+          "negative": "Solo 1+2i o conjunto vacío en C",
+          "edge": "D=0: una raíz distinta con multiplicidad 2."
+        },
+        "test_kind": "quadratic",
+        "data": [
+          2,
+          -4,
+          10
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            -2
+          ]
+        ],
+        "classification": "NUEVO_ALCANCE",
+        "dependencies": [
+          "P19-C1"
+        ],
+        "anchors": [
+          {
+            "book_id": "SW13",
+            "section": "2.4",
+            "printed": "92–93",
+            "pdf": "111–112"
+          },
+          {
+            "book_id": "SULAT11",
+            "section": "1.3",
+            "printed": "109–110",
+            "pdf": "147–148"
+          },
+          {
+            "book_id": "ST16",
+            "section": "1.5",
+            "printed": "129",
+            "pdf": "160"
+          }
+        ],
+        "lab_status": "DESIGN_ONLY",
+        "academic_status": "REVIEW_REQUIRED",
+        "empirical_status": "REVIEW_REQUIRED"
+      },
+      {
+        "id": "P19-C3",
+        "placement": "M7 después de F46 y C2",
+        "prerequisites": [
+          "F06",
+          "F07",
+          "F45",
+          "F46"
+        ],
+        "objective": "Aplicar teorema fundamental del álgebra, multiplicidad y conjugación para construir/verificar factorizaciones completas de polinomios reales de grado acotado.",
+        "foundation": "División de polinomios, teorema del factor, grado y ceros racionales; C1/C2.",
+        "bridge": "Construir (x-z)(x-conj(z)) y observar que sus coeficientes son reales; diferenciar número de raíces distintas y grado contando multiplicidades.",
+        "alternatives": [
+          [
+            "A",
+            "MANIPULABLE",
+            "Plano complejo con pares conjugados y contador de multiplicidades ligado a factores."
+          ],
+          [
+            "B",
+            "CONSTRUCTION",
+            "Árbol factor→producto→grado→lista de ceros con multiplicidad, comprobación de coeficientes."
+          ],
+          [
+            "C",
+            "NO_SIMULATION",
+            "División exacta y tabla de factores/raíces, justificación escrita de completitud."
+          ]
+        ],
+        "selected": "B",
+        "route": {
+          "A": "Construir factor real de un par conjugado.",
+          "B": "Detectar raíz omitida o multiplicidad confundida.",
+          "C1": "Factorizar un polinomio real a partir de un cero complejo y verificar resto.",
+          "C2": "Determinar multiconjunto de ceros de producto de factores lineales/cuadráticos.",
+          "T": "Reconstruir polinomio mínimo dado multiconjunto parcial y coeficiente líder; justificar completitud."
+        },
+        "oracle": "Coeficientes racionales exactos; factor expandido equivalente hasta escala cuando proceda; multiconjunto de raíces algebraicas y multiplicidades, suma igual al grado, comprobación del producto. Límite candidato grado 4; no solver general.",
+        "cases": {
+          "input": "(x-2)^2(x²+4)",
+          "expected": "2 (m=2), 2i (m=1), -2i (m=1)",
+          "negative": "Omitir -2i o contar 2 una sola vez para grado",
+          "edge": "Conjugación de reales no genera una raíz adicional."
+        },
+        "test_kind": "poly",
+        "data": [
+          1,
+          -4,
+          8,
+          -16,
+          16
+        ],
+        "expected": [
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            -2,
+            1
+          ]
+        ],
+        "classification": "NUEVO_ALCANCE",
+        "dependencies": [
+          "P19-C1",
+          "P19-C2"
+        ],
+        "anchors": [
+          {
+            "book_id": "SW13",
+            "section": "4.4",
+            "printed": "257–260",
+            "pdf": "276–279"
+          },
+          {
+            "book_id": "SULAT11",
+            "section": "5.7",
+            "printed": "401–404",
+            "pdf": "439–442"
+          },
+          {
+            "book_id": "ST16",
+            "section": "3.5",
+            "printed": "323–326",
+            "pdf": "354–357"
+          }
+        ],
+        "lab_status": "DESIGN_ONLY",
+        "academic_status": "REVIEW_REQUIRED",
+        "empirical_status": "REVIEW_REQUIRED"
+      },
+      {
+        "id": "P19-S1",
+        "placement": "M5 después de F34; anexo de método algebraico, no sustitución",
+        "prerequisites": [
+          "F14",
+          "F32",
+          "F33",
+          "F34"
+        ],
+        "objective": "Resolver y clasificar sistemas lineales reales 2×2 por sustitución/eliminación, justificar equivalencia y expresar el conjunto solución incluso con dependencia.",
+        "foundation": "Ecuación lineal, operaciones reversibles, recta vertical y pendiente.",
+        "bridge": "Dos ecuaciones equivalentes describen el mismo conjunto; operación reversible de filas conserva intersección.",
+        "alternatives": [
+          [
+            "A",
+            "MANIPULABLE",
+            "Dos rectas con coeficientes editables, clasificación geométrica y lectura de puntos."
+          ],
+          [
+            "B",
+            "CONSTRUCTION",
+            "Tabla de ecuaciones equivalentes con combinación lineal y comprobación en originales."
+          ],
+          [
+            "C",
+            "NO_SIMULATION",
+            "Solución simbólica por eliminación o sustitución con tabla de casos (única, ninguna, infinitas)."
+          ]
+        ],
+        "selected": "B",
+        "route": {
+          "A": "Construir eliminación de una variable y comprobar punto.",
+          "B": "Contrastar rectas paralelas/coincidentes y filas 0=c.",
+          "C1": "Resolver sistema con coeficientes racionales y pivote no nulo.",
+          "C2": "Clasificar dependencia e inconsistencia, parametrizar familia.",
+          "T": "Modelar dos restricciones de contexto y resolver con unidades; verificar ambas."
+        },
+        "oracle": "Comparar rangos exactos, solución única mediante residuales, familia afín mediante punto particular y base del núcleo; aceptar parametrizaciones equivalentes y cualquier método reversible.",
+        "cases": {
+          "input": "2x+y=7; x-y=2",
+          "expected": "(3,1)",
+          "negative": "(3,2) satisface solo una relación o ninguna",
+          "edge": "2x+4y=6; x+2y=3: infinitas; cambiar 6 por 7: ninguna."
+        },
+        "test_kind": "linear",
+        "data": [
+          [
+            2,
+            1,
+            7
+          ],
+          [
+            1,
+            -1,
+            2
+          ]
+        ],
+        "expected": [
+          3,
+          1
+        ],
+        "classification": "ENRIQUECIMIENTO",
+        "dependencies": [],
+        "anchors": [
+          {
+            "book_id": "SW13",
+            "section": "9.2",
+            "printed": "597–601",
+            "pdf": "616–620"
+          },
+          {
+            "book_id": "SULAT11",
+            "section": "12.1",
+            "printed": "868–873",
+            "pdf": "906–911"
+          },
+          {
+            "book_id": "ST16",
+            "section": "10.1",
+            "printed": "716–721",
+            "pdf": "747–752"
+          }
+        ],
+        "lab_status": "DESIGN_ONLY",
+        "academic_status": "REVIEW_REQUIRED",
+        "empirical_status": "REVIEW_REQUIRED"
+      },
+      {
+        "id": "P19-S2",
+        "placement": "M5 después de S1",
+        "prerequisites": [
+          "F14",
+          "F34"
+        ],
+        "objective": "Resolver sistemas 3×3 reales con eliminación sucesiva, pivotes y retro-sustitución; distinguir inconsistencia y variables libres.",
+        "foundation": "S1, equivalencia de ecuaciones y combinaciones lineales, orden de variables.",
+        "bridge": "Triangularizar sin dividir por cero; una fila nula no prueba ausencia de soluciones.",
+        "alternatives": [
+          [
+            "A",
+            "MANIPULABLE",
+            "Tabla de filas editable con selección de pivote e intercambio; vista de planos opcional no necesaria."
+          ],
+          [
+            "B",
+            "CONSTRUCTION",
+            "Cadena de operaciones sobre ecuaciones y tabla de sustitución hacia atrás, marcar variable libre."
+          ],
+          [
+            "C",
+            "NO_SIMULATION",
+            "Sistema escrito, registrar operación equivalente y expresar solución por parámetros."
+          ]
+        ],
+        "selected": "B",
+        "route": {
+          "A": "Eliminar variable común con pivotes seguros.",
+          "B": "Contrastar pivote cero, filas 0=0 y 0=c.",
+          "C1": "Resolver sistema triangularizable con intercambio.",
+          "C2": "Clasificar dependencia e inconsistencia mediante reducción exacta.",
+          "T": "Modelar tres cantidades con tres condiciones, justificar unicidad o familia y verificar."
+        },
+        "oracle": "RREF racional o rangos independientes; comprobar equivalencia de filas y conjunto solución por núcleo/particular; no exigir una secuencia única ni una vista 3D.",
+        "cases": {
+          "input": "x+y+z=6; 2x-y+z=3; x+2y-z=2",
+          "expected": "(1,2,3)",
+          "negative": "(1,3,2)",
+          "edge": "Fila nula exige parametrización; fila 0=1 invalida sistema."
+        },
+        "test_kind": "linear",
+        "data": [
+          [
+            1,
+            1,
+            1,
+            6
+          ],
+          [
+            2,
+            -1,
+            1,
+            3
+          ],
+          [
+            1,
+            2,
+            -1,
+            2
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "classification": "NUEVO_ALCANCE",
+        "dependencies": [
+          "P19-S1"
+        ],
+        "anchors": [
+          {
+            "book_id": "SW13",
+            "section": "9.5",
+            "printed": "621–624",
+            "pdf": "640–643"
+          },
+          {
+            "book_id": "SULAT11",
+            "section": "12.1",
+            "printed": "874–877",
+            "pdf": "912–915"
+          },
+          {
+            "book_id": "ST16",
+            "section": "10.2",
+            "printed": "726–730",
+            "pdf": "757–761"
+          }
+        ],
+        "lab_status": "DESIGN_ONLY",
+        "academic_status": "REVIEW_REQUIRED",
+        "empirical_status": "REVIEW_REQUIRED"
+      },
+      {
+        "id": "P19-S3",
+        "placement": "M5/M7 después de S1 y F44 (anexo posterior a F44)",
+        "prerequisites": [
+          "F15",
+          "F16",
+          "F33",
+          "F34",
+          "F44"
+        ],
+        "objective": "Resolver intersecciones reales de recta y parábola con sustitución/eliminación y verificar todos los pares, incluida tangencia.",
+        "foundation": "Cuadráticas reales, rectas, función cuadrática, sustitución S1.",
+        "bridge": "La ecuación reducida proporciona abscisas candidatas, no pares solución completos; recuperar y y verificar originales.",
+        "alternatives": [
+          [
+            "A",
+            "MANIPULABLE",
+            "Recta y parábola ajustables, predicción de 0/1/2 intersecciones antes del cálculo."
+          ],
+          [
+            "B",
+            "CONSTRUCTION",
+            "Diagrama ecuación reducida→candidatos→pares→residuales."
+          ],
+          [
+            "C",
+            "NO_SIMULATION",
+            "Tabla simbólica de sustitución, discriminante y comprobación de pares."
+          ]
+        ],
+        "selected": "B",
+        "route": {
+          "A": "Construir ecuación de diferencia y pares.",
+          "B": "Contrastar tangencia, sin intersección y candidatos sin y.",
+          "C1": "Resolver intersección de dos puntos con fracciones.",
+          "C2": "Clasificar tangencia y ausencia real; verificar pares completos.",
+          "T": "Modelar encuentro de trayectorias con unidades y restricciones del contexto."
+        },
+        "oracle": "Conjunto exacto de pares reales; solución completa de ecuación reducida y sustitución en ambas; aceptar orden libre. Restringir alcance a recta no vertical y parábola explícita, con recta vertical como caso límite separado.",
+        "cases": {
+          "input": "y=x²-4; y=x+2",
+          "expected": "(-2,0),(3,5)",
+          "negative": "(-2,0) únicamente",
+          "edge": "y=x² y y=0: (0,0); y=-1: vacío."
+        },
+        "test_kind": "line_parabola",
+        "data": [
+          1,
+          0,
+          -4,
+          1,
+          2
+        ],
+        "expected": [
+          [
+            -2,
+            0
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "classification": "NUEVO_ALCANCE",
+        "dependencies": [
+          "P19-S1"
+        ],
+        "anchors": [
+          {
+            "book_id": "SW13",
+            "section": "9.1",
+            "printed": "588–591",
+            "pdf": "607–610"
+          },
+          {
+            "book_id": "SULAT11",
+            "section": "12.6",
+            "printed": "933–936",
+            "pdf": "971–974"
+          },
+          {
+            "book_id": "ST16",
+            "section": "10.4",
+            "printed": "740–743",
+            "pdf": "771–774"
+          }
+        ],
+        "lab_status": "DESIGN_ONLY",
+        "academic_status": "REVIEW_REQUIRED",
+        "empirical_status": "REVIEW_REQUIRED"
+      },
+      {
+        "id": "P19-S4",
+        "placement": "M5 después de S1, apoyos F28",
+        "prerequisites": [
+          "F22",
+          "F23",
+          "F28",
+          "F33",
+          "F34"
+        ],
+        "objective": "Construir intersección de semiplanos lineales en R² con fronteras abiertas/cerradas; comprobar pertenencia y reconocer vacío/no acotado.",
+        "foundation": "Inecuación real, inclusión de extremos, rectas y punto testigo.",
+        "bridge": "Una desigualdad determina semiplano; el punto testigo elige lado, la relación estricta determina frontera y Y interseca regiones.",
+        "alternatives": [
+          [
+            "A",
+            "MANIPULABLE",
+            "Plano con rectas sólidas/discontinuas y semiplanos superpuestos; elegir puntos testigo con teclado."
+          ],
+          [
+            "B",
+            "CONSTRUCTION",
+            "Tabla frontera→relación→punto testigo→conjunción de restricciones; el estudiante construye representación."
+          ],
+          [
+            "C",
+            "NO_SIMULATION",
+            "Lista de condiciones exactas, tabla de puntos interiores/exteriores/fronterizos y justificación algebraica."
+          ]
+        ],
+        "selected": "B",
+        "route": {
+          "A": "Construir fronteras y lados de dos condiciones.",
+          "B": "Contrastar estricto vs inclusivo, unión vs intersección.",
+          "C1": "Clasificar puntos y frontera con coeficientes racionales.",
+          "C2": "Describir región completa, vacía o no acotada mediante condiciones equivalentes.",
+          "T": "Modelar restricciones de presupuesto/recursos en dos variables y justificar factibilidad con unidades."
+        },
+        "oracle": "Semiplanos racionales normalizados con comparador estricto preservado, equivalencia por implicación mutua exacta (no muestreo), factibilidad y pertenencia; límite candidato 2–4 restricciones lineales, no optimización.",
+        "cases": {
+          "input": "x>=0; y>0; x+y<=5",
+          "expected": "(2,3) pertenece; (5,0) no pertenece; (4,2) no pertenece",
+          "negative": "Aceptar (5,0) por frontera cerrada incorrecta",
+          "edge": "x>2 y x<=2: vacío; región no acotada cuando falta cota."
+        },
+        "test_kind": "halfplanes",
+        "data": [
+          [
+            1,
+            0,
+            0,
+            ">="
+          ],
+          [
+            0,
+            1,
+            0,
+            ">"
+          ],
+          [
+            1,
+            1,
+            5,
+            "<="
+          ]
+        ],
+        "expected": [
+          [
+            [
+              2,
+              3
+            ],
+            true
+          ],
+          [
+            [
+              5,
+              0
+            ],
+            false
+          ],
+          [
+            [
+              4,
+              2
+            ],
+            false
+          ]
+        ],
+        "classification": "NUEVO_ALCANCE",
+        "dependencies": [
+          "P19-S1"
+        ],
+        "anchors": [
+          {
+            "book_id": "SW13",
+            "section": "9.3",
+            "printed": "606–609",
+            "pdf": "625–628"
+          },
+          {
+            "book_id": "SULAT11",
+            "section": "12.7",
+            "printed": "942–945",
+            "pdf": "980–983"
+          },
+          {
+            "book_id": "ST16",
+            "section": "10.5",
+            "printed": "745–748",
+            "pdf": "776–779"
+          }
+        ],
+        "lab_status": "DESIGN_ONLY",
+        "academic_status": "REVIEW_REQUIRED",
+        "empirical_status": "REVIEW_REQUIRED"
+      }
+    ]
+  }
+}
