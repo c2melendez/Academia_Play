@@ -89,6 +89,8 @@ class CourseBrowser(unittest.TestCase):
                                             cell=page.locator("#builder-"+str(i)+"-"+str(j)+"-"+str(k))
                                             if cell.evaluate("e=>e.tagName")== "SELECT":cell.select_option(value)
                                             else:cell.fill(value)
+                                    if stage in ("C1","C2","T"):
+                                        expect(page.locator(".math-preview")).to_have_count(0)
                                     if kind=="membership":
                                         self.assertEqual(5,len(cells))
                                         expect(page.locator("#builder-"+str(i)+" select")).to_have_count(5)
@@ -112,8 +114,47 @@ class CourseBrowser(unittest.TestCase):
                                         else:
                                             expect(preview.locator("svg")).to_be_visible()
                                             if kind=="region":
-                                                expect(preview.locator("line[stroke-dasharray='5 4']").first).to_be_visible()
+                                                # SVG horizontal/vertical lines have a zero-size
+                                                # geometric dimension despite a painted stroke.
+                                                # Check the visible SVG, actual segment length,
+                                                # computed paint and ordering, not bbox visibility.
+                                                strict=preview.locator("line[data-boundary='strict']")
+                                                inclusive=preview.locator("line[data-boundary='inclusive']")
+                                                expected_strict=sum(row[3] in ("<",">") for row in cells)
+                                                expect(strict).to_have_count(expected_strict)
+                                                expect(inclusive).to_have_count(len(cells)-expected_strict)
+                                                expect(preview.locator("line[data-boundary-underlay='strict']")).to_have_count(expected_strict)
+                                                evidence=preview.locator("svg").evaluate("""svg=>{
+                                                    const lines=[...svg.querySelectorAll("line[data-boundary]")];
+                                                    return lines.map(e=>{
+                                                        const s=getComputedStyle(e),u=e.previousElementSibling;
+                                                        return {type:e.dataset.boundary,length:e.getTotalLength(),
+                                                            horizontal:e.y1.baseVal.value===e.y2.baseVal.value,
+                                                            dash:s.strokeDasharray,stroke:s.stroke,width:parseFloat(s.strokeWidth),
+                                                            displayed:s.display!=="none"&&s.visibility==="visible"&&Number(s.opacity)>0&&Number(s.strokeOpacity)>0,
+                                                            underlay:u?.dataset.boundaryUnderlay==="strict"&&
+                                                                ["x1","x2","y1","y2"].every(k=>u.getAttribute(k)===e.getAttribute(k))&&
+                                                                getComputedStyle(u).stroke==="rgb(255, 255, 255)"&&
+                                                                parseFloat(getComputedStyle(u).strokeWidth)>parseFloat(s.strokeWidth)}
+                                                    })
+                                                }""")
+                                                self.assertEqual(["inclusive"]*(len(cells)-expected_strict)+["strict"]*expected_strict,[v["type"] for v in evidence])
+                                                for v in evidence:
+                                                    self.assertTrue(v["displayed"] and v["length"]>0 and v["width"]>0 and v["stroke"]!="none",v)
+                                                    if v["type"]=="strict":
+                                                        self.assertNotEqual("none",v["dash"])
+                                                        self.assertTrue(v["underlay"],v)
+                                                    else:self.assertEqual("none",v["dash"])
+                                                if stage=="A":
+                                                    self.assertTrue(any(v["horizontal"] and v["type"]=="strict" for v in evidence))
+                                                    expect(preview.locator("polygon")).to_have_count(1)
+                                                else:
+                                                    # Contradictory coincident boundaries have no
+                                                    # positive-area shading; strict remains on top.
+                                                    expect(preview.locator("polygon")).to_have_count(0)
+                                                    self.assertEqual("strict",evidence[-1]["type"])
                                                 expect(preview.locator(".preview-description")).to_contain_text("no decide factibilidad ni acotación")
+                                                print("MM110_P1910_REGION_PAINT",stage,evidence,flush=True)
                                             elif kind=="pairs" and cells:
                                                 expect(preview.locator("circle")).to_have_count(len(cells))
                                             elif kind=="complex":
@@ -158,6 +199,10 @@ class CourseBrowser(unittest.TestCase):
                             expect(page.locator("#heading")).to_have_text(family+" · E")
                             state=page.request.get(base+"/api/mm110/expansion-exam/status").json()
                             self.assertIsNone(state["review"])
+                            if n==3:
+                                page.reload()
+                                expect(page.locator("#heading")).to_have_text(family+" · E")
+                                self.assertEqual(state,page.request.get(base+"/api/mm110/expansion-exam/status").json())
                             a=state["exam"]["current"]
                             expect(page.locator(".math-preview")).to_have_count(0)
                             for i,value in enumerate(EXAM_ANS[a["id"]]):page.locator("#value-"+str(i)).fill(value)
@@ -169,6 +214,9 @@ class CourseBrowser(unittest.TestCase):
                             expect(page.locator("#exam-review")).to_be_hidden()
                             page.locator("#next").click()
                         expect(page.locator("#exam-finish")).to_be_visible()
+                        page.reload()
+                        expect(page.locator("#exam-finish")).to_be_visible()
+                        expect(page.locator("#exam-review")).to_be_hidden()
                         page.locator("#exam-finish").click()
                         expect(page.locator("#exam-score")).to_contain_text("6 de 7")
                         expect(page.locator("#exam-review-title")).to_be_focused()

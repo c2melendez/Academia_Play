@@ -70,15 +70,22 @@ function previewFor(kind,i,replace){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 240 240");svg.setAttribute("aria-hidden","true");svg.classList.add("math-plot");fig.append(svg);
  function shape(tag,attrs){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));svg.append(e);return e}
  function update(rows){
-  values=rows.map(r=>r.slice());svg.replaceChildren();const h=Number(zoom.value),p=([x,y])=>[120+108*x/h,120-108*y/h],line=(a,b,color,dash)=>{const [x1,y1]=p(a),[x2,y2]=p(b);shape("line",{x1,y1,x2,y2,stroke:color,"stroke-width":1.8,"stroke-dasharray":dash||"none"})};
+  values=rows.map(r=>r.slice());svg.replaceChildren();const h=Number(zoom.value),p=([x,y])=>[120+108*x/h,120-108*y/h],line=(a,b,color,dash,extra={})=>{const [x1,y1]=p(a),[x2,y2]=p(b);return shape("line",{x1,y1,x2,y2,stroke:color,"stroke-width":1.8,"stroke-dasharray":dash||"none",...extra})};
   shape("rect",{x:12,y:12,width:216,height:216,fill:"#fff",stroke:"#64748b"});line([-h,0],[h,0],"#64748b");line([0,-h],[0,h],"#64748b");
   let text=[],pts=[];
   if(region){
    let poly=[[-h,-h],[h,-h],[h,h],[-h,h]],complete=rows.length>0,limits=[];
    for(const row of rows){let [a,b,c]=row.slice(0,3).map(numberValue),op=row[3];if([a,b,c].some(v=>v===null)||!["<","<=",">",">="].includes(op)){complete=false;continue}text.push(row[0]+"x + ("+row[1]+")y "+op+" "+row[2]+(op.length===1?" (frontera estricta)":" (frontera incluida)"));if(op.startsWith(">")){a=-a;b=-b;c=-c}limits.push([a,b,c,op.length===1]);poly=clipPolygon(poly,a,b,c)}
    if(complete&&poly.length>=3){const area=Math.abs(poly.reduce((s,q,j)=>{const z=poly[(j+1)%poly.length];return s+q[0]*z[1]-q[1]*z[0]},0))/2;if(area>1e-9)shape("polygon",{points:poly.map(q=>p(q).join(",")).join(" "),fill:"#bfdbfe","fill-opacity":0.8})}
-   for(const [a,b,c,strict] of limits){const seg=boundarySegment(a,b,c,h);if(seg.length===2)line(seg[0],seg[1],"#174c7c",strict?"5 4":"")}
-   desc.textContent=(text.length?text.join("; ")+". ":"Completa las restricciones. ")+"Vista recortada a la ventana; sombreado aproximado, no decide factibilidad ni acotación. Una frontera estricta se dibuja discontinua.";return
+   // Draw inclusive constraints first. A strict constraint must retain its
+   // gaps even when another boundary or an axis shares the same line.
+   const ordered=limits.slice().sort((u,v)=>Number(u[3])-Number(v[3]));
+   for(const [a,b,c,strict] of ordered){
+    const seg=boundarySegment(a,b,c,h);if(seg.length!==2)continue;
+    if(strict)line(seg[0],seg[1],"#fff","",{"stroke-width":3.2,"data-boundary-underlay":"strict"});
+    line(seg[0],seg[1],"#174c7c",strict?"5 4":"",{"data-boundary":strict?"strict":"inclusive"})
+   }
+   desc.textContent=(text.length?text.join("; ")+". ":"Completa las restricciones. ")+"Vista recortada a la ventana; sombreado aproximado, no decide factibilidad ni acotación. Una frontera de una restricción estricta se dibuja discontinua, incluso si coincide con otra. Cumplir una frontera no garantiza pertenecer a la intersección.";return
   }
   if(!rows.length){desc.textContent="Conjunto vacío elegido por ti; aún no evaluado.";return}
   for(const [rowIndex,row] of rows.entries()){
