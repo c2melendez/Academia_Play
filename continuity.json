@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "main",
-  "repo_head_sha": "9458ed7d7f573596ac899b88979d8f866bcf582c",
-  "last_observed_at": "2026-12-06T22:01:20.174Z",
+  "repo_head_sha": "5ae9e8c7407b8ae05435bc9026e8503146ef0f2e",
+  "last_observed_at": "2026-12-07T11:20:25.488Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "SOURCE_MISSING",
@@ -15,10 +15,14 @@
     "No se ha incorporado sílabo de un curso real; aprobación pedagógica M0 pendiente."
   ],
   "last_verified_commands": [
-    "STEM v2 staged migration merged at 9458ed7d7f573596ac899b88979d8f866bcf582c; contract QA run 47707246052 IN_PROGRESS.",
-    "Prior verified CI/Render observations remain historical and are not reattributed to the new merge."
+    "2026-12-07 desde 11:10:47Z. Documentos leídos íntegros en orden; referencia de Biblioteca y SHA-256 observado, sin digest esperado independiente en la orden: STEM v2.0 8a7d88b366a48191b4a6bd8771d6af47 07cec1cf9322a012792da06444c4d87004cc2d30d9ce7fda0a0fad9e1ee35f53; UNI v5.0 ba8ed30ba17c8191b1a86b95c2f177af 59d8fcccac96ed650fed568f62a4432bdfaf2dcbdec8732d95cba278844bab68; SCI v2.0 eadbfbbf4b3481918f015c3f974d0023 3c42eeb0e49fb2046c1cb69879811ac9277eed814011a907fad1e37a5553da5e; ADM v2.0 con v1.11 c154a50eb4e48191bd36ebf4d8c6730a 85ead2b06b415834dde93afc82d035e9332e37b228ee2b8ecfaebb8a51e7fe68.",
+    "REFRESH STEM. PR127 integrado dbda092ad4e1cdc5c516c6ce94b73f3447b519c4. CI 47707246052 job 146264534086 SUCCESS en 9458ed7d7f573596ac899b88979d8f866bcf582c. Mantener distinción main SOURCE_MISSING y curriculum/mm110 DESIGN_APPROVED.",
+    "RUN UNI. curriculum/mm110 37645ffd898c191d30bf1c6b3d2a5d462c6ea5ee, 10 módulos DONE_LOCAL y 67 familias base; denominador oficial UNKNOWN. CI 47798475724/47798475666/47798475864 SUCCESS. PR133 c8c246c1c2fd2a082e2a02bc5dca65e24fef11d5 recupera anexo VI S2 y copia docente. 3 pruebas de reconciliación, 2 diseño y 35 auditoría ejecutadas sobre base más modificación, blob ecfe56f56fe90961cf05463b2671cda255a66208. Incremento de módulos aceptados 0.",
+    "DIAGNOSE SCI. Manifiestos y SHA-256 de nueve fuentes verificados por producto: Lite dfdf82f6c3b3954ef16fdc18cb42f222b6e8b780, Plus a06ab86d121942a8c5b8ff3d149d8a73f50528f3. Por producto AS229 229, AS114 114, IN309 309, IN625 625, TR324 324, LER 540, MV153 153, EDCX 638, GR519 519 = 3451 IDs. Aceptación integral UNKNOWN; ledgers abiertos, TRIG-IN-H-05 PASS_SCOPED histórico por separado. Lite census encontró 122 documentos históricos y 0 IDs con especificación estructurada válida. No adjudicar por nombre. Plus #53 conserva motores de 579d04880948bb301b097d93ab32d6e009a770a1 en 3db210f5e7d6eee02f726689c439ab415fe860f8; archivo de pruebas difiere solo en redacción/nombre local/espacio. Push dry-run: fatal: could not read Username for 'https://github.com': No such device or address. No sobrescribir historia divergente. #53 CI 46245767259 SUCCESS, S19 46245767230 CANCELLED. #81/#82 S19 cancelado. #83 93ed431382877fedd3936365d9d87ee15c74620f, 42 E2E fallidos en job 146562272805; revisar discrepancia de representación actual y doble alerta.",
+    "SAC SCI Lite #127. H1: traslado incompleto de deepmerge en candidato verde, faltaban licencia, procedencia y prueba invocada por npm test. Se recuperó subárbol original 703124da2b5998371f7633aee0313001098dc6a4; tres blobs existentes conservados idénticos. Nuevo head af3436720ad0cda1a5d7db422d164b3fcf009d6e: npm test en vendor/deepmerge 13/13. Nuevo CI 47808239088 y S25 47808238848; verificar suite completa antes de integrar. Control en cinco ventanas horarias siguientes: suite accesible y recibo exacto, no confundir con PASS de matriz.",
+    "RUN ADM. PAA build anterior 47707241659 jobs 146264519617 y 146264519849 SUCCESS, checkout 117480e96e26240c1173ecad0f47f991f760b0dd. Play #341 486d383b1f3ffc8025ff4a7b67075339767c859c -> 6f49b7f4aa9b8a87fb2458c41351a256c1c1fa5d, push 47808054645, Render dep-dcb9a1ss728c739rn9b0 LIVE. PAA #191 5187162b0f037905f5238b9c5d5da3705ea3c193 -> 73874447fb4a0d086c7673110f2d1c3928880bdd, push 47808061544, Render dep-dcb9a2i9lscs73bg4g00. Integración del puente OP-03 y cotejo bilateral de 12 identidades y 3 ecuaciones, sin admisión nueva. Mínimos: 900/40500 Juegos (loadFront v231 Operaciones y Célula); 150/13500 Estudio explícitamente separados por rol en Operaciones; 33/1800 exclusivos (24+9); 3/90 RDG_READY declarados en v231. Cohortes históricas R191+R128: 300 distintos, no sumar a Estudio/Simulacro sin rol exclusivo. Revisiones v1.11 PC/PF parciales. Delta de admisión de esta intervención 0 en los cuatro universos."
   ],
-  "next_action": "Recuperar el resultado del CI 47707246052; después incorporar sílabo y bibliografía autorizada del primer curso y presentar revisión exacta para APROBAR_DISEÑO.",
+  "next_action": "Comprobar merges y CI final de MM-110 #133 y Lite #127 y despliegues ADM por SHA. Continuar G individual en Célula y PC/PF; en SCI recuperar adjudicación por ID o aislar S19 cancelado y E2E #83. Conservar main y rama curricular separadas.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "7f98bf70141b6be076a8317ae00a77f013aacc93",
   "last_verified_deploy_at": "2026-11-24T23:33:45.158178Z",
