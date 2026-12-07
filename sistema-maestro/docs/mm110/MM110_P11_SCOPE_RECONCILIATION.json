@@ -173,6 +173,22 @@
       "provenance": "INSTITUTIONAL_REPOSITORY_ACADEMIC_DOCUMENT",
       "locator": "Posadas Medrano, tesis Estrategias didácticas en la asignatura Matemática I (MM-110), portada; páginas impresas 66, 69–71, 74–76; extracción textual, captura remota fallida.",
       "finding": "Propuesta didáctica CURNO: introduce existencia de complejos, sistemas lineales de dos/tres variables, desigualdades en dos variables, sistemas lineal-cuadrático y soluciones complejas; objetivos de raíces positivas, negativas y complejas; funciones y operaciones. Evidencia histórica de alcance más amplio, no sílabo institucional vigente ni licencia de reproducción. No equiparar fecha de indexación con fecha del documento."
+    },
+    {
+      "id": "S2-ANNEX-VI",
+      "url": "https://tzibalnaah.unah.edu.hn/bitstream/handle/123456789/4467/T-MSc00144.pdf?isAllowed=y&sequence=2#page=104",
+      "period": "Documento histórico; consulta 2026-12-07",
+      "provenance": "INSTITUTIONAL_REPOSITORY_ACADEMIC_DOCUMENT",
+      "locator": "Anexo VI, tabla de identificación, objetivo y tres bloques de contenido.",
+      "finding": "Se recuperó el anexo S2. Corrobora álgebra de expresiones, resolución en una variable real y funciones reales como núcleo histórico. No enumera sistemas multivariables ni resolución compleja. El silencio no resuelve C5; el programa reproducido puede compartir origen con P11-HIST."
+    },
+    {
+      "id": "VS-HENRIQUEZ",
+      "url": "https://www.collegesidekick.com/study-docs/14992072",
+      "period": "Copia cargada 2024-06-08; período docente no acreditado",
+      "provenance": "THIRD_PARTY_COURSE_COPY",
+      "locator": "Vista pública, primera página: descripción de MM-110, sección de las 10:00, UNAH-VS.",
+      "finding": "La descripción vincula simplificación y factorización con resolución de ecuaciones, modelación y gráficas. Corrobora la progresión propuesta de M1–M4 hacia M6 y M9; no fija profundidad, vigencia ni una distribución obligatoria por módulos."
     }
   ],
   "scope_questions": [
@@ -189,7 +205,8 @@
         "SW13",
         "ST16",
         "P14-S2026-VS",
-        "P19-CURNO-2008"
+        "P19-CURNO-2008",
+        "S2-ANNEX-VI"
       ],
       "official_scope": "UNKNOWN"
     },
@@ -207,7 +224,8 @@
         "SW13",
         "ST16",
         "P14-S2026-VS",
-        "P19-CURNO-2008"
+        "P19-CURNO-2008",
+        "S2-ANNEX-VI"
       ],
       "official_scope": "UNKNOWN"
     },
@@ -222,7 +240,9 @@
         "P11-HIST",
         "P14-S2026-VS",
         "P14-UNAH-IDENTITY",
-        "P19-CURNO-2008"
+        "P19-CURNO-2008",
+        "S2-ANNEX-VI",
+        "VS-HENRIQUEZ"
       ],
       "official_scope": "UNKNOWN"
     }
