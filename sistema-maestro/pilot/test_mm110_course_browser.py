@@ -14,7 +14,7 @@ class CourseBrowser(unittest.TestCase):
                 with sync_playwright() as pw:
                     browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
                     base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
-                    page.get_by_role("link",name="Rutas de números complejos").click()
+                    page.get_by_role("link",name="Rutas de números complejos y sistemas").click()
                     expect(page.locator("#start")).to_be_disabled()
                     expect(page.locator("#availability")).to_contain_text("F01, F12, F13, F16")
                     page.locator("#family").select_option("P19-C2")

@@ -792,6 +792,45 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(67,sum(m["completed"] for m in final["modules"].values()))
         self.assertTrue(all(m["access"]=="AVAILABLE" and m["completed"]==m["maximum"] for m in final["modules"].values()))
         self.assertEqual(final,Course(self.path).status(learner))
+        # P19.6: the same learner has now completed the native prerequisites
+        # through actual public HTTP activities. No mocked readiness or grants.
+        prefix="/api/mm110/expansion-route"
+        self.assertEqual(7,len(self.req(prefix+"/status")["families"]))
+        for family in ("P19-C3","P19-S1","P19-S2","P19-S3","P19-S4"):
+            with self.subTest(expansion=family):
+                self.req(prefix+"/start",{"family":family},403,other)
+                readiness=next(f for f in self.req(prefix+"/status")["families"] if f["family"]==family)
+                self.assertTrue(readiness["ready"],readiness)
+                for stage in ("A","B","C1","C2","T"):
+                    a=self.req(prefix+"/start",{"family":family})
+                    self.assertEqual(stage,a["stage"])
+                    self.assertFalse({"checks","reason","feedback"}&set(a))
+                    self.assertEqual(a,self.req(prefix+"/status")["active"])
+                    self.req("/api/f14/progress",expected=403)
+                    reason=EXPANSION_INDEX[a["id"]]["reason"]
+                    payload={"attempt_id":a["attempt_id"],"values":ANS[a["id"]],"reason":reason}
+                    self.req(prefix+"/submit",payload,400,other)
+                    if stage=="C1":
+                        wrong={**payload,"reason":(reason+1)%3}
+                        result=self.req(prefix+"/submit",wrong)
+                        self.assertFalse(result["accepted"])
+                        self.assertFalse(result["eligible_evidence"])
+                        first=a["id"]
+                        a=self.req(prefix+"/start",{"family":family})
+                        self.assertNotEqual(first,a["id"])
+                        payload={"attempt_id":a["attempt_id"],"values":ANS[a["id"]],"reason":EXPANSION_INDEX[a["id"]]["reason"]}
+                    result=self.req(prefix+"/submit",payload)
+                    self.assertTrue(result["accepted"],(family,stage,result))
+                    self.assertEqual(stage in ("C1","C2","T"),result["eligible_evidence"])
+                    self.assertEqual(result,self.req(prefix+"/submit",payload))
+                p=next(f for f in self.req(prefix+"/status")["families"] if f["family"]==family)
+                self.assertTrue(p["completed"])
+                self.assertEqual(3,p["autonomous_evidence"])
+                self.assertEqual(final,self.req("/api/mm110/status"))
+        self.assertTrue(all(f["completed"] for f in self.req(prefix+"/status")["families"]))
+        self.assertFalse(any(f["completed"] for f in self.req(prefix+"/status",opener=other)["families"]))
+        self.assertEqual(final,Course(self.path).status(learner))
+        print("MM110_P196_HTTP seven persistent expansions; five additional routes with authentic native prerequisites; unique retry, replay, isolation, no legacy mastery change",flush=True)
         separate=self.req("/api/mm110/status",opener=other)
         self.assertEqual(0,sum(m["completed"] for m in separate["modules"].values()))
         self.assertTrue(all(m["access"]=="LOCKED" for k,m in separate["modules"].items() if k!="M0"))

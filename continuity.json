@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "f9252ccc7634e8dc720853281217f7a1e8f475f3",
+  "repo_head_sha": "c93409e6475f109fbc49715a3988d0424a187801",
   "last_observed_at": "2026-12-07T05:12:46Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -197,7 +197,8 @@
     "P19.3 direct owner approval recorded separately for exact revision 27be6f3f5733234ddd2e611da61c4a9d76927a9e901f1779b082a725fc9ae8ce; historical approved 67-family design remains intact. Implemented 14 bounded formative constructions across seven expansions, isolated rational worker, separate hub page and authenticated active-module barrier. No credit, persistence, new mandatory prerequisites, autonomous bank, full semantic oracle or exam yet. Exact CI pending including P19.2; scope nonofficial; manual/academic/empirical remain open.",
     "P19.4 exact expansion kernel across seven family domains: safe rational complex grammar, quadratic-surd root sets/multiplicities, polynomial degree <=4, rational affine space and row equivalence, line/parabola pair completeness incl vertical, Fourier-Motzkin strict region implication and recession classification. Independent positive/negative/edge fixtures and isolated worker. Quadratic surd representation limited; no generic quartic root solver. Kernel is not yet exposed to learners; full context/model/justification, persistent route, exam, autonomous bank and prerequisite integration pending. Exact CI pending. No legacy changes.",
     "P19.5 first persistent C1/C2 routes: 16 original fixed items, A/B guided, C1/C2/T each with two distinct reservations, mandatory causal reason, exact kernel, SQLite revision/learner isolation, replay and retry semantics, actual historical prerequisites and C1 dependency. Local completion only, no mastery claim. Browser locked-path test, native tests and HTTP integration pending exact CI. Other five expansions remain formative; full UI proof and exam pending. No changes to prior bank or deployment.",
-    "P19.6 candidate: add 40 original route items across C3/S1-S4 (56 total, seven routes), exact bounded typed inputs, revision-derived native prerequisites and expansion dependencies, independent fixtures, alternate representations, negative and persistent retry checks, mobile locked-state test. Exact CI pending. No new mastery, exam bank, academic/empirical promotion or production. Full unlocked mobile exercise and authentic HTTP prerequisite progression for five new routes pending."
+    "P19.6 candidate: add 40 original route items across C3/S1-S4 (56 total, seven routes), exact bounded typed inputs, revision-derived native prerequisites and expansion dependencies, independent fixtures, alternate representations, negative and persistent retry checks, mobile locked-state test. Exact CI pending. No new mastery, exam bank, academic/empirical promotion or production. Full unlocked mobile exercise and authentic HTTP prerequisite progression for five new routes pending.",
+    "P19.6 integration follow-up: existing full native 67-family HTTP learner now exercises the five remaining expansion routes, including authentic prerequisites, autonomous unique retry, replay, account isolation, unchanged native mastery and all-seven completion; hub label updated. Test prepared, exact CI pending. Independent JS cross-check of 40 stimuli/56 fixture fields found zero mismatches (numeric tolerance for affine/intersection; region normalization, not complete exact oracle or CI). Unlocked browser paths, richer accessible organizers and exam still pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -508,7 +509,7 @@
     "P19.4 exact 62b9cd2 contracts 1015/1015 job 146406323476 with P194 exact marker, PG 5/5 job 146406323725, observations 146412746545 SUCCESS. Chromium 146406323507 cancelled after 190 OK methods; retry 146432614851 in_progress. Full exact QA remains 31bab76.",
     "P19.5 exact f9252cc push contracts 1018/1018 job 146434293069, Chromium 267/267 job 146434292840, PostgreSQL 5/5 job 146434293109, observations 146438723475 SUCCESS. P195_HTTP and P195_ROUTE observed in actual logs. 1290 total; no academic promotion."
   ],
-  "next_action": "Reconcile P19.6 exact CI and repair failures; exercise five new routes through authentic prerequisites in HTTP/browser and improve accessible guided organizers, then independent exam design. No deployment/Supabase.",
+  "next_action": "Reconcile P19.6 integration successor exact CI; repair actual failures. Then exercise unlocked mobile routes and improve accessible mathematical input organizers; design independent exam without reusing route stimuli. No deployment/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
