@@ -1124,3 +1124,35 @@ class MultiScopeGrowthIsolationTests(unittest.TestCase):
             q["exclusive_publication"]["by_scope"]["NATURALES-01"]=13
             with self.assertRaises(ValueError):
                 multi_scope_exclusive_observation(q,{},dict.fromkeys(ids,{}),SHA,{},[decisions,{}])
+
+
+class PublicationPaceConsumerTests(unittest.TestCase):
+    calendar_capture=AdmEvidenceTest.calendar_capture
+
+    def test_manual_and_authenticated_routes_have_same_publication_semantics(self):
+        from adm_evidence import publication_pace,automatic_pace,history_windows
+        from unittest.mock import patch
+        a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
+        manual=publication_pace([a,b,c],[],"CALLER_REVIEWED")
+        with patch("adm_evidence.prior_captures",return_value=([a,b],[])):
+            automatic=automatic_pace(c)
+        for field in ("members","pairs","sac","distinct_publication_windows","member_history"):
+            self.assertEqual(manual[field],automatic[field])
+        self.assertEqual(manual["distinct_publication_windows"],{PLAY:0,SIM:0})
+        self.assertEqual(manual["sac"],[])
+        self.assertNotIn("authenticated_prior_captures",manual)
+        self.assertEqual(automatic["authenticated_prior_captures"],2)
+        self.assertEqual(len(history_windows([a,b,c])),4)
+
+    def test_two_distinct_zero_progress_publications_still_trigger_sac(self):
+        from adm_evidence import publication_pace
+        a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
+        for n,row in enumerate((b,c),2):
+            row["members"][PLAY]["checkout"]=str(n)*40
+            row["members"][PLAY]["provenance"]["run_id"]=10+n
+        report=publication_pace([a,b,c],[],"CALLER_REVIEWED")
+        self.assertEqual(report["distinct_publication_windows"],{PLAY:2,SIM:0})
+        self.assertEqual(len(report["sac"]),1)
+        self.assertEqual(report["sac"][0]["repository"],PLAY)
+        self.assertIn("STALLED",report["sac"][0]["signals"])
+        self.assertEqual(report["sac"][0]["action"],"INVESTIGATE")

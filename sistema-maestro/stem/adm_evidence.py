@@ -1325,7 +1325,9 @@ def windows(before,after):
     return result
 
 def history_windows(captures):
-    """Latest consecutive comparable calendar windows per member.
+    """Calendar-only diagnostic (not publication productivity or SAC input).
+
+    Latest consecutive comparable calendar windows per member.
 
     Do not bridge missing evidence or a changed cohort; do not interpret
     calendar intervals as active work. Caller selects real execution windows.
@@ -1507,33 +1509,42 @@ def ci_timing_history(captures):
             "minimum_samples":3,"p95_method":"nearest_rank","limitations":"Bounded successful producer jobs with matching ordered step names/conclusions; workload and runner equivalence are not established. No queue, failure-rate, active-time or causal savings inference."}
 
 
+def publication_pace(captures,errors,history_source):
+    """One publication-rate path for both CLI modes; no repeated SHA windows."""
+    need(history_source in ("AUTHENTICATED_COORDINATOR","CALLER_REVIEWED"),"invalid history source")
+    data,member_history=publication_history(captures)
+    # Summarize each producer independently before bilateral comparison.
+    # Invalid windows for one producer do not suppress a valid sibling.
+    valid=[]
+    for repo in WORKFLOWS:
+        member_rows=[w for w in data if w["repository"]==repo]
+        try:
+            summarize({"windows":member_rows})
+            valid.extend(member_rows)
+        except (ValueError,KeyError,TypeError,AttributeError) as exc:
+            member_history[repo].update(status="UNKNOWN",history_boundary="INVALID_MEMBER_WINDOWS",
+                distinct_windows=0,current_net=None,reason=provider_error_reason(exc))
+    data=valid
+    report=summarize({"windows":data})
+    for row in report["members"]:
+        member_history[row["repository"]]["current_net"]=row["net"]
+    report["member_history"]=member_history
+    report["native_role_pace"]=native_role_pace(captures)
+    report["ci_timing_history"]=ci_timing_history(captures)
+    report["history_errors"]=errors
+    report["history_source"]=history_source
+    if history_source=="AUTHENTICATED_COORDINATOR":
+        report["authenticated_prior_captures"]=len(captures)-1
+    report["prior_capture_count"]=len(captures)-1
+    report["distinct_publication_windows"]={repo:sum(w["repository"]==repo for w in data) for repo in WORKFLOWS}
+    report["measurement_limit"]="Observed publication windows only; not active academic time or causal proof. Same checkout never counts as a new window."
+    return report
+
+
 def automatic_pace(result,get=get_json,fetch=get_bytes):
     try:
         earlier,errors=prior_captures(get,fetch)
-        data,member_history=publication_history(earlier+[result])
-        # Summarize each producer independently before bilateral comparison.
-        # Invalid windows for one producer do not suppress a valid sibling.
-        valid=[]
-        for repo in WORKFLOWS:
-            member_rows=[w for w in data if w["repository"]==repo]
-            try:
-                summarize({"windows":member_rows})
-                valid.extend(member_rows)
-            except (ValueError,KeyError,TypeError,AttributeError) as exc:
-                member_history[repo].update(status="UNKNOWN",history_boundary="INVALID_MEMBER_WINDOWS",
-                    distinct_windows=0,current_net=None,reason=provider_error_reason(exc))
-        data=valid
-        report=summarize({"windows":data})
-        for row in report["members"]:
-            member_history[row["repository"]]["current_net"]=row["net"]
-        report["member_history"]=member_history
-        report["native_role_pace"]=native_role_pace(earlier+[result])
-        report["ci_timing_history"]=ci_timing_history(earlier+[result])
-        report["history_errors"]=errors
-        report["authenticated_prior_captures"]=len(earlier)
-        report["distinct_publication_windows"]={repo:sum(w["repository"]==repo for w in data) for repo in WORKFLOWS}
-        report["measurement_limit"]="Observed publication windows only; not active academic time or causal proof. Same checkout never counts as a new window."
-        return report
+        return publication_pace(earlier+[result],errors,"AUTHENTICATED_COORDINATOR")
     except Exception as exc:
         return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE","decision":"MEASURE","members":[],"pairs":[],"reason":str(exc) if isinstance(exc,ValueError) else "history unavailable","native_role_pace":native_role_pace([result]),"measurement_limit":"No authenticated comparable history; active time UNKNOWN."}
 
@@ -1548,11 +1559,7 @@ def main():
         result["pace"]=automatic_pace(result)
     if args.previous:
         captures=[json.loads(path.read_text(encoding="utf-8")) for path in args.previous]+[result]
-        data=history_windows(captures)
-        result["pace"]=summarize({"windows":data})
-        result["pace"]["native_role_pace"]=native_role_pace(captures)
-        result["pace"]["measurement_limit"]="Calendar observations only; no active time or causal productivity inference."
-        result["pace"]["window_count_by_member"]={repo:sum(w["repository"]==repo for w in data) for repo in WORKFLOWS}
+        result["pace"]=publication_pace(captures,[],"CALLER_REVIEWED")
     print(json.dumps(result,ensure_ascii=False,indent=2))
     # Advisory only. Unknown evidence cannot become a certification or block unrelated work.
     return 0
