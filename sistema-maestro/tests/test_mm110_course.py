@@ -831,6 +831,34 @@ class CourseTests(unittest.TestCase):
         self.assertFalse(any(f["completed"] for f in self.req(prefix+"/status",opener=other)["families"]))
         self.assertEqual(final,Course(self.path).status(learner))
         print("MM110_P196_HTTP seven persistent expansions; five additional routes with authentic native prerequisites; unique retry, replay, isolation, no legacy mastery change",flush=True)
+        from test_mm110_expansion_exam import ANS as EXAM_ANS
+        from mm110_expansion_exam import INDEX as EXAM_INDEX
+        before_expansion=self.req(prefix+"/status")
+        exam_prefix="/api/mm110/expansion-exam"
+        self.req(exam_prefix+"/start",{},403,other)
+        self.assertTrue(self.req(exam_prefix+"/status")["available"])
+        e=self.req(exam_prefix+"/start",{});exam_id=e["exam_id"]
+        self.assertEqual({"active_module":"EXPANSION_EXAM","resume":"/ampliaciones-examen"},self.req("/api/mm110/status"))
+        self.req(prefix+"/status",expected=403)
+        self.req("/api/mm110/expansion-foundations",expected=403)
+        self.req("/api/f14/progress",expected=403)
+        self.req(exam_prefix+"/finish",{"exam_id":exam_id},400)
+        while not e["ready_to_finish"]:
+            a=e["current"]
+            self.assertFalse({"checks","reason","feedback"}&set(a))
+            payload={"exam_id":exam_id,"item_id":a["id"],"values":EXAM_ANS[a["id"]],"reason":EXAM_INDEX[a["id"]]["reason"]}
+            self.req(exam_prefix+"/submit",payload,400,other)
+            result=self.req(exam_prefix+"/submit",payload)
+            self.assertEqual({"status","exam"},set(result));self.assertEqual("RECORDED",result["status"])
+            e=result["exam"]
+            self.assertIsNone(self.req(exam_prefix+"/status")["review"])
+        review=self.req(exam_prefix+"/finish",{"exam_id":exam_id})
+        self.assertEqual(7,review["score"])
+        self.assertEqual(review,self.req(exam_prefix+"/finish",{"exam_id":exam_id}))
+        self.assertTrue(all(not r["eligible_evidence"] for r in review["reviews"]))
+        self.assertEqual(before_expansion,self.req(prefix+"/status"))
+        self.assertEqual(final,self.req("/api/mm110/status"))
+        print("MM110_P197_EXAM_HTTP authentic seven completed routes; separate no-credit exam and active boundaries",flush=True)
         separate=self.req("/api/mm110/status",opener=other)
         self.assertEqual(0,sum(m["completed"] for m in separate["modules"].values()))
         self.assertTrue(all(m["access"]=="LOCKED" for k,m in separate["modules"].items() if k!="M0"))

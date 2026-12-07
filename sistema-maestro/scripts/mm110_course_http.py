@@ -20,6 +20,7 @@ from mm110_m2_f08 import Store as M2Store, POOLS
 from mm110_pilot_page import render_pilot_page
 import mm110_expansion_foundations as expansions
 import mm110_expansion_route as expansion_route
+import mm110_expansion_exam as expansion_exam
 from mm110_prerequisite_support import recovery_plan
 from mm110_direct_probes import Store as DirectProbeStore
 from mm110_guided_bridges import Store as GuidedBridgeStore
@@ -59,6 +60,7 @@ class Course:
         self.direct_probes=DirectProbeStore(path)
         self.bridges=GuidedBridgeStore(path)
         self.expansion_routes=expansion_route.Store(path)
+        self.expansion_exam=expansion_exam.Store(path)
         self.m1=M1Store(path)
         self.m2=M2Store(path)
         self.m3=M3Store(path)
@@ -96,6 +98,7 @@ class Course:
         if self.m7_active(learner):return "M7"
         if self.m8_active(learner):return "M8"
         if self.m9_active(learner):return "M9"
+        if self.expansion_exam.active(learner):return "EXPANSION_EXAM"
         if self.expansion_routes.active(learner):return "EXPANSION"
         return None
 
@@ -210,6 +213,9 @@ class Course:
             return p["status"]=="COMPLETE" and p["mastery"]=="MASTERED"
         return [f for f in requirements if not mastered(f)]
 
+    def expansion_exam_ready(self,learner):
+        return all(self.expansion_routes.progress(learner,f)["completed"] for f in expansion_route.FAMILIES)
+
     def expansion_status(self,learner):
         active=self.expansion_routes.active(learner)
         if active:return {"active":active}
@@ -221,6 +227,7 @@ class Course:
 
     def status(self,learner):
         active=self.active_module(learner)
+        if active=="EXPANSION_EXAM":return {"active_module":active,"resume":"/ampliaciones-examen"}
         if active=="EXPANSION":return {"active_module":active,"resume":"/ampliaciones-ruta"}
         if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else self.m4_resume(learner) if active=="M4" else self.m5_resume(learner) if active=="M5" else self.m6_resume(learner) if active=="M6" else self.m7_resume(learner) if active=="M7" else self.m8_resume(learner) if active=="M8" else self.m9_resume(learner) if active=="M9" else "/m2-exam" if active=="M2" and self.m2.cumulative_active(learner) else MODULE_PAGES[active]}
         f01=self.f01.snapshot(learner)
@@ -363,6 +370,7 @@ class Handler(M2Handler,F01Handler):
         if active=="M7" and self.path!=course.m7_resume(learner):return self._redirect(course.m7_resume(learner))
         if active=="M8" and self.path!=course.m8_resume(learner):return self._redirect(course.m8_resume(learner))
         if active=="M9" and self.path!=course.m9_resume(learner):return self._redirect(course.m9_resume(learner))
+        if active=="EXPANSION_EXAM":return self._redirect("/ampliaciones-examen")
         if active=="EXPANSION":return self._redirect("/ampliaciones-ruta")
         if active and active!=module:
             return self._redirect("/m2-exam" if active=="M2" and course.m2.cumulative_active(learner) else MODULE_PAGES[active])
@@ -399,7 +407,12 @@ class Handler(M2Handler,F01Handler):
         if self.path=="/puentes":return self.send_data(200,HUB.with_name("mm110_guided_bridges.html").read_bytes(),"text/html")
         if self.path=="/diagnostico":return self.send_data(200,HUB.with_name("mm110_direct_probes.html").read_bytes(),"text/html")
         learner=self.learner()
-        if self.path=="/ampliaciones-ruta":return self.send_data(200,HUB.with_name("mm110_expansion_route.html").read_bytes(),"text/html")
+        if self.path in ("/ampliaciones-ruta","/ampliaciones-examen"):return self.send_data(200,HUB.with_name("mm110_expansion_route.html").read_bytes(),"text/html")
+        if self.path=="/api/mm110/expansion-exam/status":
+            if not learner:return self.send_data(401,{"error":"session required"})
+            course=self.server.course
+            if course.active_module(learner) not in (None,"EXPANSION_EXAM"):return self.send_data(403,{"error":"active module boundary"})
+            return self.send_data(200,course.expansion_exam.status(learner,course.expansion_exam_ready(learner)))
         if self.path=="/api/mm110/expansion-route/status":
             if not learner:return self.send_data(401,{"error":"session required"})
             if self.server.course.active_module(learner) not in (None,"EXPANSION"):return self.send_data(403,{"error":"active module boundary"})
@@ -476,7 +489,7 @@ class Handler(M2Handler,F01Handler):
         if not learner:return self.send_data(401,{"error":"session required"})
         course=self.server.course
         active=course.active_module(learner)
-        if active and not (active=="EXPANSION" and self.path.startswith("/api/mm110/expansion-route/")):return self.send_data(403,{"error":"active module boundary"})
+        if active and not (active=="EXPANSION" and self.path.startswith("/api/mm110/expansion-route/") or active=="EXPANSION_EXAM" and self.path.startswith("/api/mm110/expansion-exam/")):return self.send_data(403,{"error":"active module boundary"})
         if self.headers.get_content_type()!="application/json":return self.send_data(415,{"error":"JSON required"})
         try:
             lengths=self.headers.get_all("Content-Length",[])
@@ -487,7 +500,14 @@ class Handler(M2Handler,F01Handler):
             if len(raw)!=n:raise ValueError("body")
             data=self._strict_json(raw)
             if not isinstance(data,dict):raise ValueError("object")
-            if self.path=="/api/mm110/expansion-route/start" and set(data)=={"family"}:
+            if self.path=="/api/mm110/expansion-exam/start" and not data:
+                if not course.expansion_exam_ready(learner):return self.send_data(403,{"error":"prerequisites"})
+                result=course.expansion_exam.start(learner,True)
+            elif self.path=="/api/mm110/expansion-exam/submit" and set(data)=={"exam_id","item_id","values","reason"}:
+                result=course.expansion_exam.submit(learner,data["exam_id"],data["item_id"],data["values"],data["reason"])
+            elif self.path=="/api/mm110/expansion-exam/finish" and set(data)=={"exam_id"}:
+                result=course.expansion_exam.finish(learner,data["exam_id"])
+            elif self.path=="/api/mm110/expansion-route/start" and set(data)=={"family"}:
                 family=data["family"]
                 if type(family) is not str or family not in expansion_route.FAMILIES:raise ValueError("family")
                 if course.expansion_readiness(learner,family):return self.send_data(403,{"error":"prerequisites"})
@@ -520,7 +540,7 @@ class Handler(M2Handler,F01Handler):
         if not self.host_ok() or self.headers.get_all("Origin",[])!=[origin]:
             return self.send_data(403,{"error":"origin"})
         if self.path in SESSION_PATHS:return self._session()
-        if self.path in ("/api/mm110/probes/start","/api/mm110/probes/submit","/api/mm110/bridges/start","/api/mm110/bridges/submit","/api/mm110/expansion-foundations/check","/api/mm110/expansion-route/start","/api/mm110/expansion-route/submit"):
+        if self.path in ("/api/mm110/probes/start","/api/mm110/probes/submit","/api/mm110/bridges/start","/api/mm110/bridges/submit","/api/mm110/expansion-foundations/check","/api/mm110/expansion-route/start","/api/mm110/expansion-route/submit","/api/mm110/expansion-exam/start","/api/mm110/expansion-exam/submit","/api/mm110/expansion-exam/finish"):
             return self._direct_probe()
         module=self._module()
         if not module or not self.path.startswith("/api/"):return self.send_data(404,{"error":"not found"})

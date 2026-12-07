@@ -114,6 +114,33 @@ class CourseBrowser(unittest.TestCase):
                         report=page.request.get(base+"/api/mm110/expansion-route/status").json()
                         self.assertTrue(all(f["completed"] and f["autonomous_evidence"]==3 for f in report["families"]))
                         print("MM110_P197_STRUCTURED_BROWSER 35 real stages; seven families; native readiness isolated; exact server grading; structured and free entry; 320px; reload and axe",flush=True)
+                        from test_mm110_expansion_exam import ANS as EXAM_ANS
+                        from mm110_expansion_exam import INDEX as EXAM_INDEX
+                        page.goto(base+"/ampliaciones-examen")
+                        expect(page.locator("#start")).to_be_enabled()
+                        page.locator("#start").click()
+                        expect(page.locator("#heading")).to_have_text("P19-C1 · E")
+                        for n,family in enumerate(FAMILIES):
+                            expect(page.locator("#heading")).to_have_text(family+" · E")
+                            state=page.request.get(base+"/api/mm110/expansion-exam/status").json()
+                            self.assertIsNone(state["review"])
+                            a=state["exam"]["current"]
+                            for i,value in enumerate(EXAM_ANS[a["id"]]):page.locator("#value-"+str(i)).fill(value)
+                            reason=EXAM_INDEX[a["id"]]["reason"]
+                            if n==0:reason=(reason+1)%3
+                            page.locator('input[name="reason"][value="'+str(reason)+'"]').check()
+                            page.locator("#submit").click()
+                            expect(page.locator("#feedback")).to_have_text("Respuesta registrada. El resultado se mostrará al finalizar.")
+                            expect(page.locator("#exam-review")).to_be_hidden()
+                            page.locator("#next").click()
+                        expect(page.locator("#exam-finish")).to_be_visible()
+                        page.locator("#exam-finish").click()
+                        expect(page.locator("#exam-score")).to_contain_text("6 de 7")
+                        expect(page.locator("#exam-review-title")).to_be_focused()
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                        page.reload()
+                        expect(page.locator("#exam-score")).to_contain_text("6 de 7")
+                        print("MM110_P197_EXAM_BROWSER mobile; delayed review; incorrect reason; persisted score; no grade during exam",flush=True)
                         browser.close()
                 finally:server.shutdown();thread.join(timeout=5)
 
