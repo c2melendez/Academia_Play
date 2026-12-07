@@ -88,6 +88,31 @@ class CourseBrowser(unittest.TestCase):
                                             cell=page.locator("#builder-"+str(i)+"-"+str(j)+"-"+str(k))
                                             if cell.evaluate("e=>e.tagName")== "SELECT":cell.select_option(value)
                                             else:cell.fill(value)
+                                    if stage in ("A","B") and kind in ("complex","roots","roots4","pairs","region","affine2","rows2","rows3"):
+                                        preview=page.locator("#preview-"+str(i))
+                                        expect(preview).to_be_visible()
+                                        if kind.startswith("rows"):
+                                            table=preview.locator("table")
+                                            expect(table.locator("tbody tr")).to_have_count(len(cells))
+                                            if stage=="A":
+                                                page.locator("#matrix-op-"+str(i)).select_option("add")
+                                                page.locator("#matrix-factor-"+str(i)).fill("1/2")
+                                                page.locator("#matrix-apply-"+str(i)).click()
+                                                expect(raw).to_have_value("")
+                                                page.locator("#matrix-factor-"+str(i)).fill("-1/2")
+                                                page.locator("#matrix-apply-"+str(i)).click()
+                                                for j,row in enumerate(cells):
+                                                    for k,value in enumerate(row):
+                                                        expect(page.locator("#builder-"+str(i)+"-"+str(j)+"-"+str(k))).to_have_value(value)
+                                        else:
+                                            expect(preview.locator("svg")).to_be_visible()
+                                            if kind=="region":
+                                                expect(preview.locator("line[stroke-dasharray='5 4']").first).to_be_visible()
+                                                expect(preview.locator(".preview-description")).to_contain_text("no decide factibilidad ni acotación")
+                                            elif kind=="pairs" and cells:
+                                                expect(preview.locator("circle")).to_have_count(len(cells))
+                                            elif kind=="complex":
+                                                expect(preview.locator("circle")).to_have_count(1)
                                     if family=="P19-C3" and stage=="A" and i==0:
                                         raw.fill("1,0,1")
                                         page.locator("#builder-0-0-0").fill("")
@@ -111,9 +136,12 @@ class CourseBrowser(unittest.TestCase):
                                 expect(page.locator("#next")).to_be_focused()
                                 page.locator("#next").click()
                                 expect(page.locator("#setup")).to_be_visible()
+                                expect(page.locator("#family")).to_have_value(family)
+                                if stage!="T":expect(page.locator("#start")).to_be_enabled()
                         report=page.request.get(base+"/api/mm110/expansion-route/status").json()
                         self.assertTrue(all(f["completed"] and f["autonomous_evidence"]==3 for f in report["families"]))
                         print("MM110_P197_STRUCTURED_BROWSER 35 real stages; seven families; native readiness isolated; exact server grading; structured and free entry; 320px; reload and axe",flush=True)
+                        print("MM110_P198_PREVIEWS guided complex/roots/pairs/regions and exact reversible matrix operations; family preserved on reload; no exam previews",flush=True)
                         from test_mm110_expansion_exam import ANS as EXAM_ANS
                         from mm110_expansion_exam import INDEX as EXAM_INDEX
                         page.goto(base+"/ampliaciones-examen")
@@ -125,6 +153,7 @@ class CourseBrowser(unittest.TestCase):
                             state=page.request.get(base+"/api/mm110/expansion-exam/status").json()
                             self.assertIsNone(state["review"])
                             a=state["exam"]["current"]
+                            expect(page.locator(".math-preview")).to_have_count(0)
                             for i,value in enumerate(EXAM_ANS[a["id"]]):page.locator("#value-"+str(i)).fill(value)
                             reason=EXAM_INDEX[a["id"]]["reason"]
                             if n==0:reason=(reason+1)%3
