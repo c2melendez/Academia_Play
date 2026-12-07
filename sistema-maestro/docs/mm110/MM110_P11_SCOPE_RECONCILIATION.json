@@ -165,13 +165,21 @@
       "provenance": "INSTITUTIONAL_CATALOG_IDENTITY_ONLY",
       "locator": "Primer período, tabla inicial, fila MM110, línea 6",
       "finding": "Confirma denominación Matemática I, 5 UV, sin requisito; no enumera competencias ni determina el contenido oficial vigente."
+    },
+    {
+      "id": "P19-CURNO-2008",
+      "url": "https://tzibalnaah.unah.edu.hn/bitstream/handle/123456789/116/T-MSc00024.pdf?isAllowed=y&sequence=2",
+      "period": "Noviembre de 2008 (portada; consulta 2026-12-06, Honduras)",
+      "provenance": "INSTITUTIONAL_REPOSITORY_ACADEMIC_DOCUMENT",
+      "locator": "Posadas Medrano, tesis Estrategias didácticas en la asignatura Matemática I (MM-110), portada; páginas impresas 66, 69–71, 74–76; extracción textual, captura remota fallida.",
+      "finding": "Propuesta didáctica CURNO: introduce existencia de complejos, sistemas lineales de dos/tres variables, desigualdades en dos variables, sistemas lineal-cuadrático y soluciones complejas; objetivos de raíces positivas, negativas y complejas; funciones y operaciones. Evidencia histórica de alcance más amplio, no sílabo institucional vigente ni licencia de reproducción. No equiparar fecha de indexación con fecha del documento."
     }
   ],
   "scope_questions": [
     {
       "id": "C5-COMPLEX",
       "status": "REVIEW_REQUIRED",
-      "proposal": "Auditar profundidad del tema cuadráticas usando el texto principal comparativo y apoyo. La copia 2025 enumera cuadráticas complejas: candidato prioritario, distinguir extensión pedagógica de cambio del dominio real adoptado, diseñar y aprobar cambio contractual cuando corresponda. No modificar oráculo real sin revisión.",
+      "proposal": "Auditar profundidad del tema cuadráticas usando el texto principal comparativo y apoyo. La copia 2025 enumera cuadráticas complejas: candidato prioritario, distinguir extensión pedagógica de cambio del dominio real adoptado, diseñar y aprobar cambio contractual cuando corresponda. No modificar oráculo real sin revisión. La tesis CURNO de 2008 (pp. 66, 71 y 75) menciona números complejos, soluciones complejas de sistemas y clasificación de raíces. Distinguir introducción, resolución en C y clasificación de raíces; no inferir equivalencia entre ellas.",
       "related_objectives": [
         "mm110-f16",
         "mm110-f46"
@@ -180,37 +188,41 @@
         "P11-S2025",
         "SW13",
         "ST16",
-        "P14-S2026-VS"
+        "P14-S2026-VS",
+        "P19-CURNO-2008"
       ],
       "official_scope": "UNKNOWN"
     },
     {
       "id": "C5-SYSTEMS",
       "status": "REVIEW_REQUIRED",
-      "proposal": "Profundizar intersección de rectas y métodos pertinentes al objetivo F34 según las secciones del texto de clase; sistemas multivariable como posible enriquecimiento o nuevo alcance, no obligatorio por índice. Revisar cambios contractuales por mecanismo vigente.",
+      "proposal": "Profundizar intersección de rectas y métodos pertinentes al objetivo F34 según las secciones del texto de clase; sistemas multivariable como posible enriquecimiento o nuevo alcance, no obligatorio por índice. Revisar cambios contractuales por mecanismo vigente. La tesis CURNO de 2008 (pp. 69–71 y 74) aporta evidencia histórica explícita de sistemas lineales 2/3 variables, lineal-cuadrático y desigualdades en dos variables. F34 cubre relaciones/intersección de rectas; F28 modelación de restricciones de una variable: ambos son fronteras de alcance, no cobertura demostrada de los sistemas completos. Resolver adopción separada de cada extensión.",
       "related_objectives": [
-        "mm110-f34"
+        "mm110-f34",
+        "mm110-f28"
       ],
       "evidence": [
         "P11-S2026",
         "P11-HIST",
         "SW13",
         "ST16",
-        "P14-S2026-VS"
+        "P14-S2026-VS",
+        "P19-CURNO-2008"
       ],
       "official_scope": "UNKNOWN"
     },
     {
       "id": "C5-CURRENT",
       "status": "REVIEW_REQUIRED",
-      "proposal": "Obtener versión institucional autenticada y contrastar secciones y períodos.",
+      "proposal": "Obtener versión institucional autenticada y contrastar secciones y períodos. La consulta institucional 2026-12-06 confirmó nuevamente identidad en el catálogo IE y la adscripción a Matemática Pura; no localizó sílabo vigente autenticado. La fecha de la tesis CURNO es 2008, no la fecha de indexación.",
       "related_objectives": [],
       "evidence": [
         "P11-S2025",
         "P11-S2026",
         "P11-HIST",
         "P14-S2026-VS",
-        "P14-UNAH-IDENTITY"
+        "P14-UNAH-IDENTITY",
+        "P19-CURNO-2008"
       ],
       "official_scope": "UNKNOWN"
     }

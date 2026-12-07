@@ -22,6 +22,27 @@ class ClosureInventoryTests(unittest.TestCase):
         r["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
         print("STEM_UNI_CLOSURE "+json.dumps({k:v for k,v in r.items() if k!="families"},ensure_ascii=False),flush=True)
 
+    def test_p19_historical_scope_evidence_preserves_unknown_authority(self):
+        docs=inputs()
+        scope=docs[2]
+        source=next(s for s in scope["source_observations"] if s["id"]=="P19-CURNO-2008")
+        self.assertEqual("INSTITUTIONAL_REPOSITORY_ACADEMIC_DOCUMENT",source["provenance"])
+        self.assertIn("2008",source["period"])
+        self.assertIn("captura remota fallida",source["locator"])
+        for question in scope["scope_questions"]:
+            self.assertIn(source["id"],question["evidence"])
+            self.assertEqual("UNKNOWN",question["official_scope"])
+            self.assertEqual("REVIEW_REQUIRED",question["status"])
+        report=closure_inventory(*docs)
+        self.assertIsNone(report["accepted_curricular_units"])
+        self.assertIsNone(report["approved_competency_denominator"])
+        by_id={r["objective_id"]:r for r in report["families"]}
+        for oid in ("mm110-f28","mm110-f34"):
+            self.assertIn("C5-SYSTEMS",by_id[oid]["scope_questions"])
+        for oid in ("mm110-f16","mm110-f46"):
+            self.assertIn("C5-COMPLEX",by_id[oid]["scope_questions"])
+        print("MM110_P19_SCOPE 2008 historical evidence; four boundary families; official denominator unknown",flush=True)
+
     def test_missing_depth_not_false_acceptance(self):
         docs=inputs()
         docs[4][6]["families"]=[f for f in docs[4][6]["families"] if f["family"]!="F46"]
