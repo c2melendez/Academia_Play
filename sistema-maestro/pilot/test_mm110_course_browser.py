@@ -7,6 +7,26 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_course_http import Server
 
 class CourseBrowser(unittest.TestCase):
+    def test_expansion_route_locked_mobile(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    page.get_by_role("link",name="Rutas de números complejos").click()
+                    expect(page.locator("#start")).to_be_disabled()
+                    expect(page.locator("#availability")).to_contain_text("F01, F12, F13, F16")
+                    page.locator("#family").select_option("P19-C2")
+                    expect(page.locator("#availability")).to_contain_text("P19-C1")
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    self.assertEqual([],result["violations"])
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
+
     def test_expansion_foundations_mobile(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

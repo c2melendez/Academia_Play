@@ -1,0 +1,133 @@
+"""First persistent routes C1/C2, revision-bound; local evidence only.
+
+Single HTTPServer serializes native and expansion requests. No external deployment.
+Autonomous wrong answers consume a reserved original; exhausted stages stay open.
+"""
+import json,sqlite3,secrets
+from contextlib import closing
+from mm110_expansion_foundations import design,REVISION
+from mm110_expansion_oracle import verify,rational,Invalid
+
+STAGES=("A","B","C1","C2","T")
+FAMILIES=("P19-C1","P19-C2")
+def item(f,s,n,prompt,fields,checks,reason,distractors,feedback):
+    # Stable reasons, with different correct positions across stages.
+    choices=list(distractors);k=(STAGES.index(s)+n)%3;choices.insert(k,reason)
+    return dict(id=f+"-"+s+"-"+str(n),family=f,stage=s,prompt=prompt,fields=fields,checks=checks,choices=choices,reason=k,feedback=feedback)
+def cf(label):return {"label":label,"format":"complex"}
+def roots(label):return {"label":label,"format":"roots"}
+def coeff(label):return {"label":label,"format":"coeff"}
+def cx(op,l,r):return ("complex",{"op":op,"left":l,"right":r})
+def quad(a,b,c):return ("quadratic",[a,b,c])
+def poly(a,b,c):return ("polynomial_identity",{"coefficients":[a,b,c],"up_to_scale":False})
+C="P19-C1";D="P19-C2"
+BANK=(
+item(C,"A",1,"Sean z=2+3i y w=4−i. Construye z+w, zw y el conjugado de z. Distribuye cada producto y reduce i².",[cf("z+w"),cf("zw"),cf("Conjugado de z")],[cx("add",[2,3],[4,-1]),cx("mul",[2,3],[4,-1]),cx("mul",[2,-3],[1,0])],"i²=−1 y el conjugado invierte solo la componente imaginaria.",["i²=1 y el conjugado cambia ambas componentes.","Se multiplican solo las partes reales."],"Distribuye los cuatro términos; agrupa las partes reales e imaginarias. El conjugado conserva la parte real."),
+item(C,"B",1,"Un compañero afirma que (3+2i)/(1−i) se obtiene dividiendo las componentes por separado. Corrige el cociente.",[cf("Cociente")],[cx("div",[3,2],[1,-1])],"Multiplicar por el conjugado del divisor produce un denominador real no nulo.",["Se dividen las componentes independientemente.","La parte imaginaria del divisor se elimina sin modificar el numerador."],"Multiplica numerador y denominador por 1+i; el denominador es 1²+1²."),
+item(C,"C1",1,"Calcula (−3+2i)(4+5i).",[cf("Producto")],[cx("mul",[-3,2],[4,5])],"El término i² se reduce a −1.",["i² se reduce a 1.","Los productos cruzados se cancelan siempre."],"Distribuye y usa i²=−1; conserva ambos productos cruzados."),
+item(C,"C1",2,"Calcula (2−3i)(3+2i).",[cf("Producto")],[cx("mul",[2,-3],[3,2])],"El término i² aporta a la parte real.",["El término i² aporta a la parte imaginaria.","Solo se multiplican partes iguales."],"Agrupa los cuatro productos en sus componentes."),
+item(C,"C2",1,"Calcula (7−i)/(2+3i).",[cf("Cociente")],[cx("div",[7,-1],[2,3])],"El denominador tras conjugar es 2²+3²>0.",["El denominador tras conjugar es 2²−3².","Se divide real entre real e imaginario entre imaginario."],"El conjugado elimina el término imaginario del denominador."),
+item(C,"C2",2,"Calcula (−2+5i)/(4−i).",[cf("Cociente")],[cx("div",[-2,5],[4,-1])],"El producto del divisor con su conjugado es 4²+1².",["El conjugado del divisor es −4+i.","El denominador se conserva como 4−i."],"Multiplica arriba y abajo por 4+i."),
+item(C,"T",1,"Un factor complejo desconocido z cumple (2−i)z=5+10i. Recupera z.",[cf("Factor z")],[cx("div",[5,10],[2,-1])],"El factor conocido es no nulo; dividir y comprobar el producto recupera z.",["Se resta 2−i de ambos miembros.","Se divide solo la parte real."],"El cociente debe reproducir el producto original."),
+item(C,"T",2,"Un factor complejo desconocido z cumple (1+3i)z=−7+9i. Recupera z.",[cf("Factor z")],[cx("div",[-7,9],[1,3])],"La división por 1+3i es válida porque su norma cuadrada es positiva.",["El factor desconocido es el conjugado del producto.","La ecuación requiere dos divisiones independientes."],"Comprueba el resultado multiplicándolo por el factor conocido."),
+item(D,"A",1,"Para x²−4x+8=0, calcula las raíces en C. Usa D=b²−4ac y la fórmula cuadrática.",[roots("Raíces y multiplicidad")],[quad(1,-4,8)],"D<0 genera dos raíces conjugadas no reales.",["D<0 elimina todas las raíces en C.","D<0 significa una raíz real doble."],"En R no hay intersecciones; en C el radical negativo se representa con i."),
+item(D,"B",1,"Una solución propuesta para x²+2x+5=0 es −1+2i únicamente. Completa el conjunto en C.",[roots("Conjunto completo")],[quad(1,2,5)],"Los coeficientes reales exigen el conjugado de un cero no real.",["Basta escoger el signo positivo de la fórmula.","El discriminante negativo implica conjunto vacío en C."],"El signo ± y la conjugación producen dos raíces distintas."),
+item(D,"C1",1,"Resuelve x²−2x+7=0 en C.",[roots("Raíces y multiplicidad")],[quad(1,-2,7)],"El radical negativo admite dos signos imaginarios.",["El radical negativo se reemplaza por su valor absoluto real.","Una cuadrática no puede tener raíces no reales."],"Normaliza el radical y verifica ambas raíces."),
+item(D,"C1",2,"Resuelve 2x²+4x+7=0 en C.",[roots("Raíces y multiplicidad")],[quad(2,4,7)],"El denominador 2a divide toda la expresión de la fórmula.",["El denominador divide solo el término real.","Se omite el signo negativo de b."],"Conserva el denominador tanto en la parte real como en la imaginaria."),
+item(D,"C2",1,"Resuelve 2x²−8x+8=0 y x²−5x+6=0. Distingue multiplicidades.",[roots("Primera ecuación"),roots("Segunda ecuación")],[quad(2,-8,8),quad(1,-5,6)],"D=0 da una raíz distinta doble; D>0 da dos raíces reales distintas.",["Una raíz doble se escribe dos veces como raíces distintas.","Ambas ecuaciones tienen raíces no reales."],"La suma de multiplicidades es dos en cada ecuación."),
+item(D,"C2",2,"Resuelve 3x²+18x+27=0 y x²−8x+15=0. Distingue multiplicidades.",[roots("Primera ecuación"),roots("Segunda ecuación")],[quad(3,18,27),quad(1,-8,15)],"Una raíz doble tiene multiplicidad dos, no dos valores distintos.",["Toda cuadrática tiene dos valores distintos.","D positivo implica raíz doble."],"Comprueba discriminantes y multiplicidades por separado."),
+item(D,"T",1,"Reconstruye la cuadrática de coeficientes reales, coeficiente principal 2 y cero 3−i.",[coeff("Coeficientes a,b,c")],[poly(2,-12,20)],"El otro cero es 3+i y el coeficiente principal fija la escala.",["El otro cero es −3+i.","Se puede omitir el coeficiente principal."],"Multiplica los factores conjugados y aplica la escala pedida."),
+item(D,"T",2,"Reconstruye la cuadrática de coeficientes reales, coeficiente principal 3 y cero −2+2i.",[coeff("Coeficientes a,b,c")],[poly(3,12,24)],"Los factores conjugados generan coeficientes reales y el líder fija la escala.",["Se usa el mismo cero dos veces.","El coeficiente principal debe ser siempre 1."],"El producto conjugado tiene término constante igual al módulo cuadrado por el líder.")
+)
+INDEX={i["id"]:i for i in BANK}
+def parse(text,kind):
+    if type(text) is not str or not 0<len(text)<=160:raise ValueError("answer format")
+    if kind=="complex":return text
+    if kind=="coeff":
+        parts=text.split(",")
+        if len(parts)!=3:raise ValueError("coefficients")
+        return [str(rational(v)) for v in parts]
+    if kind=="roots":
+        out=[]
+        for entry in text.split(";"):
+            parts=entry.split(",")
+            if len(parts)!=4:raise ValueError("roots")
+            a,b,d,m=map(rational,parts)
+            if d.denominator!=1 or m.denominator!=1 or abs(d)>10**6 or not 1<=m<=2:raise ValueError("roots")
+            out.append({"root":[str(a),str(b),int(d)],"multiplicity":int(m)})
+        if not 1<=len(out)<=2:raise ValueError("roots")
+        return out
+    raise ValueError("unknown format")
+class Store:
+    def __init__(self,path):
+        self.path=path
+        with closing(self.connect()) as db:
+            db.executescript("""CREATE TABLE IF NOT EXISTS mm110_expansion_attempt(
+            learner TEXT NOT NULL, attempt_id TEXT PRIMARY KEY, revision TEXT NOT NULL,
+            family TEXT NOT NULL, item TEXT NOT NULL, stage TEXT NOT NULL, result TEXT, payload TEXT);
+            CREATE UNIQUE INDEX IF NOT EXISTS mm110_expansion_single_active
+            ON mm110_expansion_attempt(learner) WHERE result IS NULL;
+            CREATE UNIQUE INDEX IF NOT EXISTS mm110_expansion_unique_item
+            ON mm110_expansion_attempt(learner,revision,item);""")
+    def connect(self):return sqlite3.connect(self.path,timeout=10)
+    def active(self,learner):
+        with closing(self.connect()) as db:
+            row=db.execute("SELECT attempt_id,item,revision FROM mm110_expansion_attempt WHERE learner=? AND result IS NULL",(learner,)).fetchone()
+        if not row:return None
+        if row[2]!=REVISION:raise ValueError("active revision mismatch")
+        return self.public(row[0],INDEX[row[1]])
+    def public(self,attempt,i):
+        return {"attempt_id":attempt,**{k:i[k] for k in ("id","family","stage","prompt","fields","choices")}}
+    def progress(self,learner,family,db=None):
+        if family not in FAMILIES:raise ValueError("family")
+        if db is None:
+            with closing(self.connect()) as c:return self.progress(learner,family,c)
+        rows=db.execute("SELECT item,stage,result FROM mm110_expansion_attempt WHERE learner=? AND revision=? AND family=?",(learner,REVISION,family)).fetchall()
+        accepted={s for _,s,r in rows if r and json.loads(r)["accepted"]}
+        stage=next((s for s in STAGES if s not in accepted),None)
+        used={i for i,_,r in rows if r}
+        remaining=[i for i in BANK if i["family"]==family and i["stage"]==stage and i["id"] not in used]
+        return {"family":family,"stage":stage,"completed":stage is None,"autonomous_evidence":sum(s in accepted for s in ("C1","C2","T")),"exhausted":stage is not None and not remaining}
+    def start(self,learner,family,ready):
+        design()
+        if family not in FAMILIES or not ready:raise ValueError("prerequisites")
+        with closing(self.connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            old=db.execute("SELECT attempt_id,item,revision FROM mm110_expansion_attempt WHERE learner=? AND result IS NULL",(learner,)).fetchone()
+            if old:
+                if old[2]!=REVISION or INDEX[old[1]]["family"]!=family:raise ValueError("active family")
+                return self.public(old[0],INDEX[old[1]])
+            p=self.progress(learner,family,db)
+            used={r[0] for r in db.execute("SELECT item FROM mm110_expansion_attempt WHERE learner=? AND revision=?",(learner,REVISION))}
+            candidates=[i for i in BANK if i["family"]==family and i["stage"]==p["stage"] and i["id"] not in used]
+            if not candidates:raise ValueError("no new item")
+            i=candidates[0];key=secrets.token_urlsafe(24)
+            db.execute("INSERT INTO mm110_expansion_attempt VALUES (?,?,?,?,?,?,NULL,NULL)",(learner,key,REVISION,family,i["id"],i["stage"]))
+            db.commit()
+            return self.public(key,i)
+    def submit(self,learner,key,values,reason):
+        if type(key) is not str or len(key)>64 or type(values) is not list or type(reason) is not int or not 0<=reason<3:raise ValueError("submission")
+        with closing(self.connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row=db.execute("SELECT item,result,payload,revision FROM mm110_expansion_attempt WHERE learner=? AND attempt_id=?",(learner,key)).fetchone()
+            if not row or row[3]!=REVISION:raise ValueError("attempt")
+            i=INDEX[row[0]]
+            if len(values)!=len(i["fields"]) or any(type(v) is not str or len(v)>160 for v in values):raise ValueError("fields")
+            payload=json.dumps([values,reason],ensure_ascii=False,separators=(",",":"))
+            if row[1]:
+                if row[2]!=payload:raise ValueError("conflicting replay")
+                return json.loads(row[1])
+            try:claims=[parse(v,f["format"]) for v,f in zip(values,i["fields"])]
+            except (ValueError,TypeError):return {"status":"FORMAT","eligible_evidence":False,"feedback":"Revisa el formato; tu intento permanece abierto."}
+            verdicts=[verify(op,stimulus,claim) for (op,stimulus),claim in zip(i["checks"],claims)]
+            if any(v[0]=="INCONCLUSIVE" for v in verdicts):return {"status":"INCONCLUSIVE","eligible_evidence":False,"feedback":"No se pudo verificar. Reintenta sin perder el intento."}
+            if any(v[1]=="INVALID_FORMAT_OR_DOMAIN" for v in verdicts):return {"status":"FORMAT","eligible_evidence":False,"feedback":"Revisa el formato y el dominio de la respuesta."}
+            accepted=all(v[0]=="VERIFIED" for v in verdicts) and reason==i["reason"]
+            result={"status":"ASSESSED","accepted":accepted,"eligible_evidence":accepted and i["stage"] in ("C1","C2","T"),"feedback":i["feedback"]+(" Revisa también la justificación." if all(v[0]=="VERIFIED" for v in verdicts) and reason!=i["reason"] else "")}
+            # Guided stages permit retry of same construction; no autonomy credit.
+            if not accepted and i["stage"] in ("A","B"):
+                result["retry_same"]=True
+                return result
+            db.execute("UPDATE mm110_expansion_attempt SET result=?,payload=? WHERE learner=? AND attempt_id=?",(json.dumps(result,ensure_ascii=False),payload,learner,key))
+            db.commit()
+            return result

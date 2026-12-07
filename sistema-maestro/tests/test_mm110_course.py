@@ -541,6 +541,26 @@ class CourseTests(unittest.TestCase):
                 reason=a["choices"].index(ALL_INDEX[a["id"]]["choices"][k])
                 self.assertTrue(self.req("/api/"+f+"/submit",{"attempt_id":a["attempt_id"],"step":step,"solution":solution,"reason":reason})["accepted"])
             self.assertEqual(self.req("/api/mm110/status")["modules"]["M3"]["completed"],n)
+        # Exercise the two approved expansions after authentic F01/F12/F13/F15/F16 evidence.
+        from test_mm110_expansion_route import ANS
+        from mm110_expansion_route import INDEX as EXPANSION_INDEX
+        prefix="/api/mm110/expansion-route"
+        for family in ("P19-C1","P19-C2"):
+            for stage in ("A","B","C1","C2","T"):
+                a=self.req(prefix+"/start",{"family":family})
+                self.assertEqual(stage,a["stage"])
+                self.assertEqual({"active_module":"EXPANSION","resume":"/ampliaciones-ruta"},self.req("/api/mm110/status"))
+                self.req("/api/f14/progress",expected=403)
+                self.req("/api/mm110/expansion-foundations",expected=403)
+                self.assertEqual(a,self.req(prefix+"/status")["active"])
+                payload={"attempt_id":a["attempt_id"],"values":ANS[a["id"]],"reason":EXPANSION_INDEX[a["id"]]["reason"]}
+                self.req(prefix+"/submit",payload,400,other)
+                r=self.req(prefix+"/submit",payload)
+                self.assertTrue(r["accepted"],r)
+                self.assertEqual(stage in ("C1","C2","T"),r["eligible_evidence"])
+            self.assertTrue(next(f for f in self.req(prefix+"/status")["families"] if f["family"]==family)["completed"])
+        self.assertEqual(3,self.req("/api/mm110/status")["modules"]["M3"]["completed"])
+        print("MM110_P195_HTTP authentic prerequisites; ten stages; legacy progress unchanged",flush=True)
         from test_mm110_m3_f17_f18 import FIXTURES as HIGHER_FIXTURES
         self.req("/api/f18/start",{},403)
         for f,n in (("f17",4),("f18",5)):
