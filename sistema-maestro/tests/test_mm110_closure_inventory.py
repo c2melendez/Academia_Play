@@ -43,6 +43,26 @@ class ClosureInventoryTests(unittest.TestCase):
             self.assertIn("C5-COMPLEX",by_id[oid]["scope_questions"])
         print("MM110_P19_SCOPE 2008 historical evidence; four boundary families; official denominator unknown",flush=True)
 
+    def test_p191_scope_candidates_are_independent_unapproved_decisions(self):
+        docs=inputs()
+        r=closure_inventory(*docs)
+        self.assertEqual(67,r["registered_families"])
+        self.assertEqual(7,len(r["scope_candidates"]))
+        self.assertIsNone(r["approved_competency_denominator"])
+        self.assertTrue(all(c["runtime_change"]=="NOT_AUTHORIZED" for c in r["scope_candidates"]))
+        for mutate in (
+            lambda d:d[2]["scope_candidates"][0].update(runtime_change="APPROVED"),
+            lambda d:d[2]["scope_candidates"][0].update(gate_authority="PASS"),
+            lambda d:d[2]["scope_candidates"][0].update(official_scope="CONFIRMED"),
+            lambda d:d[2]["scope_candidates"][0].update(dependency_ids=["P19-C2"]),
+            lambda d:d[2]["scope_candidates"][0]["anchors"][0].update(book_id="SULLIVAN9_UNAVAILABLE"),
+            lambda d:d[2]["scope_candidates"][0].update(boundary=["mm110-f68"]),
+        ):
+            broken=inputs();mutate(broken)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
+                closure_inventory(*broken)
+        print("MM110_P191_SCOPE_DECISIONS 7 distinct candidates; 67 current families; no scope promotion",flush=True)
+
     def test_missing_depth_not_false_acceptance(self):
         docs=inputs()
         docs[4][6]["families"]=[f for f in docs[4][6]["families"] if f["family"]!="F46"]

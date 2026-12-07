@@ -1351,5 +1351,273 @@
       "ruta_tutor_practica_examen_oraculo",
       "brecha_evidencia_revision"
     ]
-  }
+  },
+  "scope_candidates": [
+    {
+      "id": "P19-C1",
+      "question": "C5-COMPLEX",
+      "title": "Aritmética de números complejos",
+      "classification": "NUEVO_ALCANCE",
+      "boundary": [
+        "mm110-f16"
+      ],
+      "anchors": [
+        {
+          "book_id": "SW13",
+          "section": "2.4",
+          "printed": "87–93",
+          "pdf": "106–112"
+        },
+        {
+          "book_id": "SULAT11",
+          "section": "1.3",
+          "printed": "104–107",
+          "pdf": "142–145"
+        },
+        {
+          "book_id": "ST16",
+          "section": "1.5",
+          "printed": "126–129",
+          "pdf": "157–160"
+        }
+      ],
+      "finding": "Introducción de i, representación a+bi, operaciones, conjugado y cociente no nulo. Prerrequisito conceptual de resolución en C.",
+      "design_candidate": "Construcción de pares real/imaginario; multiplicar y dividir con conjugado, verificar por operaciones inversas. Alternativa textual exacta.",
+      "dependency_ids": [],
+      "status": "REVIEW_REQUIRED",
+      "official_scope": "UNKNOWN",
+      "gate_authority": "NONE",
+      "runtime_change": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "P19-C2",
+      "question": "C5-COMPLEX",
+      "title": "Cuadráticas en C",
+      "classification": "NUEVO_ALCANCE",
+      "boundary": [
+        "mm110-f16"
+      ],
+      "anchors": [
+        {
+          "book_id": "SW13",
+          "section": "2.4",
+          "printed": "92–93",
+          "pdf": "111–112"
+        },
+        {
+          "book_id": "SULAT11",
+          "section": "1.3",
+          "printed": "109–110",
+          "pdf": "147–148"
+        },
+        {
+          "book_id": "ST16",
+          "section": "1.5",
+          "printed": "129",
+          "pdf": "160"
+        }
+      ],
+      "finding": "D negativo implica ausencia de raíces reales, pero dos raíces complejas conjugadas para coeficientes reales. El dominio del contrato F16 no cambia.",
+      "design_candidate": "Construir discriminante y conjunto de raíces, distinguir R de C y verificar sustitución exacta; conservar oráculo real.",
+      "dependency_ids": [
+        "P19-C1"
+      ],
+      "status": "REVIEW_REQUIRED",
+      "official_scope": "UNKNOWN",
+      "gate_authority": "NONE",
+      "runtime_change": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "P19-C3",
+      "question": "C5-COMPLEX",
+      "title": "Ceros complejos de polinomios",
+      "classification": "NUEVO_ALCANCE",
+      "boundary": [
+        "mm110-f46"
+      ],
+      "anchors": [
+        {
+          "book_id": "SW13",
+          "section": "4.4",
+          "printed": "257–260",
+          "pdf": "276–279"
+        },
+        {
+          "book_id": "SULAT11",
+          "section": "5.7",
+          "printed": "401–404",
+          "pdf": "439–442"
+        },
+        {
+          "book_id": "ST16",
+          "section": "3.5",
+          "printed": "323–326",
+          "pdf": "354–357"
+        }
+      ],
+      "finding": "Teorema fundamental del álgebra, multiplicidad y pares conjugados con coeficientes reales; no confundir cero no real con raíz racional.",
+      "design_candidate": "Construir factores conjugados, comprobar producto real y multiplicidades. No inferir que F46 ya cubre C.",
+      "dependency_ids": [
+        "P19-C1",
+        "P19-C2"
+      ],
+      "status": "REVIEW_REQUIRED",
+      "official_scope": "UNKNOWN",
+      "gate_authority": "NONE",
+      "runtime_change": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "P19-S1",
+      "question": "C5-SYSTEMS",
+      "title": "Métodos para sistemas lineales 2×2",
+      "classification": "ENRIQUECIMIENTO",
+      "boundary": [
+        "mm110-f34"
+      ],
+      "anchors": [
+        {
+          "book_id": "SW13",
+          "section": "9.2",
+          "printed": "597–601",
+          "pdf": "616–620"
+        },
+        {
+          "book_id": "SULAT11",
+          "section": "12.1",
+          "printed": "868–873",
+          "pdf": "906–911"
+        },
+        {
+          "book_id": "ST16",
+          "section": "10.1",
+          "printed": "716–721",
+          "pdf": "747–752"
+        }
+      ],
+      "finding": "El banco F34 contiene relación, intersección y construcción de recta relacionada; los cuerpos de texto distinguen sustitución, eliminación, ecuaciones equivalentes, una/ninguna/infinitas soluciones y parametrización. Profundidad de la geometría actual no equivale a cobertura integral del método algebraico.",
+      "design_candidate": "Contrastar eliminación y sustitución, representar las mismas rectas, clasificar dependencia y justificar solución paramétrica. Cualquier ampliación contractual queda fuera hasta decisión expresa.",
+      "dependency_ids": [],
+      "status": "REVIEW_REQUIRED",
+      "official_scope": "UNKNOWN",
+      "gate_authority": "NONE",
+      "runtime_change": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "P19-S2",
+      "question": "C5-SYSTEMS",
+      "title": "Sistemas lineales 3×3",
+      "classification": "NUEVO_ALCANCE",
+      "boundary": [
+        "mm110-f34"
+      ],
+      "anchors": [
+        {
+          "book_id": "SW13",
+          "section": "9.5",
+          "printed": "621–624",
+          "pdf": "640–643"
+        },
+        {
+          "book_id": "SULAT11",
+          "section": "12.1",
+          "printed": "874–877",
+          "pdf": "912–915"
+        },
+        {
+          "book_id": "ST16",
+          "section": "10.2",
+          "printed": "726–730",
+          "pdf": "757–761"
+        }
+      ],
+      "finding": "Eliminación sucesiva, sustitución hacia atrás, dependencia e inconsistencia en tres variables. No reducir a intersección de dos rectas.",
+      "design_candidate": "Tabla de ecuaciones equivalentes, triangularización y verificación en las ecuaciones originales; soluciones paramétricas y sin solución.",
+      "dependency_ids": [
+        "P19-S1"
+      ],
+      "status": "REVIEW_REQUIRED",
+      "official_scope": "UNKNOWN",
+      "gate_authority": "NONE",
+      "runtime_change": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "P19-S3",
+      "question": "C5-SYSTEMS",
+      "title": "Sistemas lineal-cuadráticos reales",
+      "classification": "NUEVO_ALCANCE",
+      "boundary": [
+        "mm110-f16",
+        "mm110-f34"
+      ],
+      "anchors": [
+        {
+          "book_id": "SW13",
+          "section": "9.1",
+          "printed": "588–591",
+          "pdf": "607–610"
+        },
+        {
+          "book_id": "SULAT11",
+          "section": "12.6",
+          "printed": "933–936",
+          "pdf": "971–974"
+        },
+        {
+          "book_id": "ST16",
+          "section": "10.4",
+          "printed": "740–743",
+          "pdf": "771–774"
+        }
+      ],
+      "finding": "Intersecciones de gráficas no lineales, sustitución/eliminación, verificación de pares. Distinguir 0, 1 o 2 intersecciones línea-parábola sin introducir soluciones complejas de sistemas por inferencia.",
+      "design_candidate": "Predicción geométrica, reducción a cuadrática, recuperación de y y verificación de ambos miembros; tangencia y ausencia de intersección.",
+      "dependency_ids": [
+        "P19-S1"
+      ],
+      "status": "REVIEW_REQUIRED",
+      "official_scope": "UNKNOWN",
+      "gate_authority": "NONE",
+      "runtime_change": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "P19-S4",
+      "question": "C5-SYSTEMS",
+      "title": "Sistemas de inecuaciones en dos variables",
+      "classification": "NUEVO_ALCANCE",
+      "boundary": [
+        "mm110-f28",
+        "mm110-f34"
+      ],
+      "anchors": [
+        {
+          "book_id": "SW13",
+          "section": "9.3",
+          "printed": "606–609",
+          "pdf": "625–628"
+        },
+        {
+          "book_id": "SULAT11",
+          "section": "12.7",
+          "printed": "942–945",
+          "pdf": "980–983"
+        },
+        {
+          "book_id": "ST16",
+          "section": "10.5",
+          "printed": "745–748",
+          "pdf": "776–779"
+        }
+      ],
+      "finding": "Regiones del plano, fronteras estrictas/no estrictas, puntos de prueba e intersección. F28 usa restricciones de una variable y no cubre regiones bidimensionales.",
+      "design_candidate": "Construir semiplanos y fronteras, representar intersección y verificar puntos testigo; alternativa mediante condiciones simbólicas.",
+      "dependency_ids": [
+        "P19-S1"
+      ],
+      "status": "REVIEW_REQUIRED",
+      "official_scope": "UNKNOWN",
+      "gate_authority": "NONE",
+      "runtime_change": "NOT_AUTHORIZED"
+    }
+  ],
+  "scope_candidates_note": "Inspección textual del cuerpo de las ediciones adjuntas el 2026-12-06 Honduras; hashes de SW13, SULAT11 y ST16 coinciden con inventario. Sullivan 11.ª es comparación, no la 9.ª asignada. Páginas físicas verificadas por extracción y numeración; no se afirma revisión visual ni licencia. Candidatos de decisión separados; no se suman al denominador actual. P19-S1 es enriquecimiento propuesto, no autorización para cambiar objetivo u oráculo."
 }

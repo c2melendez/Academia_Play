@@ -54,6 +54,19 @@ def closure_inventory(manifest,trace,scope,lab,depths):
     require(set(questions)=={"C5-COMPLEX","C5-SYSTEMS","C5-CURRENT"},"scope question inventory changed")
     for q in questions.values():
         require(q["status"]=="REVIEW_REQUIRED" and q["official_scope"]=="UNKNOWN" and set(q["related_objectives"])<=expected,"scope authority mismatch")
+    candidates=indexed(scope["scope_candidates"],"id")
+    books=indexed(scope["books"],"id")
+    seen=set()
+    for candidate in candidates.values():
+        require(candidate["status"]=="REVIEW_REQUIRED" and candidate["official_scope"]=="UNKNOWN"
+                and candidate["gate_authority"]=="NONE" and candidate["runtime_change"]=="NOT_AUTHORIZED",
+                "scope candidate authority mismatch")
+        require(candidate["classification"] in {"ENRIQUECIMIENTO","NUEVO_ALCANCE"},"invalid scope candidate classification")
+        require(candidate["question"] in questions and bool(candidate["boundary"]) and set(candidate["boundary"])<=expected,"invalid scope candidate boundary")
+        require(set(candidate["dependency_ids"])<=seen,"scope candidate dependency missing or cyclic")
+        require(bool(candidate["anchors"]) and all(a["book_id"] in books and a["section"] and a["printed"] and a["pdf"] for a in candidate["anchors"]),"scope candidate anchor missing")
+        require(bool(candidate["finding"].strip()) and bool(candidate["design_candidate"].strip()),"scope candidate rationale missing")
+        seen.add(candidate["id"])
     rows=[]
     for o in sorted(expected):
         t,s,l=tr[o],sc[o],lb[o]
@@ -77,7 +90,7 @@ def closure_inventory(manifest,trace,scope,lab,depths):
             "families":rows,"registered_families":len(rows),
             "depth_records_present":len(dd),"depth_missing":[r["family"] for r in rows if r["depth_record"]=="MISSING_RECORD"],
             "depth_record_states":dict(counts),"lab_review_required":len(rows),
-            "scope_questions_open":sorted(questions),"accepted_curricular_units":None,
+            "scope_questions_open":sorted(questions),"scope_candidates":list(candidates.values()),"accepted_curricular_units":None,
             "approved_competency_denominator":None,"portfolio_denominator":None,
             "limitations":"Historical labels are not current SHA receipts; review requirements are not a second gate ledger."}
 
@@ -412,6 +425,7 @@ def attach_review_evidence(packet, manifest, scope, lab, depths, receipts, check
                   lab_observations={k:labs[k] for k in ("browser_receipt_complete","scenarios_total","scenarios_observed_ok","families_all_scenarios_observed_ok")},
                   depth_observations={k:depth[k] for k in ("claims_total","observations","extension_claims_total","extension_observations","families_with_exact_depth_observation","families_without_exact_depth_observation")},
                   scope_review=[{k:q[k] for k in ("id","status","official_scope","proposal","related_objectives","evidence")} for q in questions.values()],
+                  scope_candidates=scope["scope_candidates"],
                   human_review_queue={kind:sorted(f for f,r in rows.items() if r["required_review"].get(kind)=="REVIEW_REQUIRED") for kind in ("source","lab","manual_accessibility","academic","empirical")},
                   limitations="Pinned navigation only. Caller authenticates logs and receipts. Technical observations do not adopt the official syllabus, approve lab applicability, certify accessibility, establish learning outcomes or verify deployment. No gate promotion.")
     return report
