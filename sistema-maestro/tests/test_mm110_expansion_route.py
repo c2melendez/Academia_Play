@@ -24,6 +24,7 @@ ANS.update(json.loads("{\"P19-C3-A-1\":[\"1,-2,10\"],\"P19-C3-B-1\":[\"-2,0,0,2;
 ANS.update({"P19-S4-C1-3":["sí;no;sí;sí;no"],"P19-S4-C1-4":["no;sí;sí;no;sí"]})
 ANS.update({"P19-C1-C1-3":["13","10i"],"P19-S1-C2-3":["-4,0;-3,1"]})
 ANS.update({"P19-S2-C1-3":["2,-1,1,3","1,2/3,5/3"],"P19-S2-C1-4":["3,-1,1,4","1,2,3"],"P19-S3-C1-3":["3,8;-1/2,1"],"P19-S3-C1-4":["2,9;-1/2,-1","0:1:2,1;0:-1:2,1"]})
+ANS.update({"P19-S3-T-3":["4,6"],"P19-S3-T-4":["3,3"]})
 class ExpansionRouteTests(unittest.TestCase):
     def test_all_originals_and_private_payload(self):
         from mm110_expansion_route import parse
@@ -101,8 +102,8 @@ class ExpansionRouteTests(unittest.TestCase):
     def test_membership_fixed_points_and_historical_replay(self):
         from mm110_expansion_oracle import verify
         self.assertEqual(56,len(ACTIVE_BANK))
-        self.assertEqual(64,len(BANK))
-        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2"},set(RETIRED))
+        self.assertEqual(66,len(BANK))
+        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2","P19-S3-T-1","P19-S3-T-2"},set(RETIRED))
         for ident in ("P19-S4-C1-3","P19-S4-C1-4"):
             i=INDEX[ident];field=i["fields"][0];op,stimulus=i["checks"][0]
             value=ANS[ident][0]
@@ -212,3 +213,49 @@ class ExpansionRouteTests(unittest.TestCase):
                 self.assertEqual(family+"-C1-4",new["id"])
                 self.assertTrue(s.submit("new",new["attempt_id"],ANS[new["id"]],INDEX[new["id"]]["reason"])["accepted"])
         print("MM110_P1911_PIVOT_FRACTIONS zero-pivot row exchanges and rational/radical pair completeness; two families; historical reservations preserved",flush=True)
+
+    def test_p1912_contextual_intersections_exact_interval(self):
+        from mm110_expansion_oracle import verify
+        from mm110_expansion_route import parse
+        for ident,good,wrong in (
+            ("P19-S3-T-3","8/2,12/2",("0,2;4,6","0,2","vacío","4,5")),
+            ("P19-S3-T-4","3,3",("vacío","3,3;3,3","3,0"))):
+            i=INDEX[ident];op,s=i["checks"][0]
+            self.assertEqual("VERIFIED",verify(op,s,parse(good,"pairs"))[0])
+            for bad in wrong:self.assertEqual("REJECTED",verify(op,s,parse(bad,"pairs"))[0],(ident,bad))
+        # Irrational boundary decisions: sqrt(2) lies strictly between 7/5 and 3/2.
+        s={"parabola":[1,0,0],"line":[0,1,2],"interval":["7/5","3/2",False,False]}
+        self.assertEqual("VERIFIED",verify("intersection_interval",s,parse("0:1:2,2","pairs"))[0])
+        self.assertEqual("REJECTED",verify("intersection_interval",s,parse("0:-1:2,2","pairs"))[0])
+        s["interval"]=["3/2",2,True,True]
+        self.assertEqual("VERIFIED",verify("intersection_interval",s,[])[0])
+        # Tangent at a boundary: closed includes, open excludes.
+        s={"parabola":[1,-6,12],"line":[0,1,3],"interval":[3,6,False,True]}
+        self.assertEqual("VERIFIED",verify("intersection_interval",s,[])[0])
+        self.assertEqual("REJECTED",verify("intersection_interval",s,parse("3,3","pairs"))[0])
+        # Negative leading coefficient and rational boundary equality.
+        s={"parabola":[-1,5,2],"line":[-1,1,2],"interval":[0,4,True,True]}
+        self.assertEqual("VERIFIED",verify("intersection_interval",s,parse("4,6;0,2","pairs"))[0])
+        s["interval"]=[0,4,False,False]
+        self.assertEqual("VERIFIED",verify("intersection_interval",s,[])[0])
+        # Existing reservations retain old exact responses, new learners get successor.
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"db.sqlite";store=Store(path);family="P19-S3"
+            for u in ("old","new"):
+                for stage in ("A","B","C1","C2"):
+                    a=store.start(u,family,True)
+                    self.assertTrue(store.submit(u,a["attempt_id"],ANS[a["id"]],INDEX[a["id"]]["reason"])["accepted"])
+            with patch("mm110_expansion_route.ACTIVE_BANK",BANK):
+                old=store.start("old",family,True)
+            self.assertEqual("P19-S3-T-1",old["id"])
+            self.assertEqual(old,Store(path).active("old"))
+            old_result=store.submit("old",old["attempt_id"],ANS[old["id"]],INDEX[old["id"]]["reason"])
+            self.assertTrue(old_result["accepted"])
+            self.assertEqual(old_result,Store(path).submit("old",old["attempt_id"],ANS[old["id"]],INDEX[old["id"]]["reason"]))
+            new=store.start("new",family,True)
+            self.assertEqual("P19-S3-T-3",new["id"])
+            self.assertFalse(store.submit("new",new["attempt_id"],["0,2;4,6"],INDEX[new["id"]]["reason"])["accepted"])
+            new=store.start("new",family,True)
+            self.assertEqual("P19-S3-T-4",new["id"])
+            self.assertTrue(store.submit("new",new["attempt_id"],ANS[new["id"]],INDEX[new["id"]]["reason"])["accepted"])
+        print("MM110_P1912_CONTEXT physical time intervals; exact rational/surd boundary count; tangent; old reservations and replay",flush=True)

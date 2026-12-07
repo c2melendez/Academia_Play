@@ -181,6 +181,46 @@ def intersection_check(stimulus,claim):
         if normalize(m*x[0]+k,m*x[1],x[2])!=y:return False
     return True
 
+def sign_surd(a,b,d):
+    # Exact sign of a+b*sqrt(d), including rational d in internal root count.
+    require(d>=0)
+    if b==0 or d==0:return (a>0)-(a<0)
+    if a==0:return (b>0)-(b<0)
+    if (a>0)==(b>0):return 1 if a>0 else -1
+    diff=a*a-b*b*d
+    return ((diff>0)-(diff<0))*(1 if a>0 else -1)
+
+def intersection_interval(stimulus,claim):
+    require(type(stimulus) is dict and set(stimulus)=={"parabola","line","interval"})
+    a,b,c=vector(stimulus["parabola"],3);require(a!=0)
+    u,v,w=vector(stimulus["line"],3);require(v!=0)
+    interval=stimulus["interval"]
+    require(type(interval) is list and len(interval)==4 and type(interval[2]) is bool and type(interval[3]) is bool)
+    lo,hi=map(rational,interval[:2]);require(lo<=hi)
+    def inside(lower,upper):
+        return (lower>0 or lower==0 and interval[2]) and (upper<0 or upper==0 and interval[3])
+    m=-u/v;k=w/v;D=(b-m)**2-4*a*(c-k)
+    # Count exactly the mathematical roots that satisfy the physical domain.
+    # Root comparison uses sign of (m-b +/- sqrt(D) - 2*a*bound)/(2*a).
+    orientation=1 if a>0 else -1
+    count=0
+    for s in ([] if D<0 else [0] if D==0 else [-1,1]):
+        lower=orientation*sign_surd(m-b-2*a*lo,Q(s),D)
+        upper=orientation*sign_surd(m-b-2*a*hi,Q(s),D)
+        count+=int(inside(lower,upper))
+    require(type(claim) is list and len(claim)<=2)
+    if len(claim)!=count:return False
+    seen=set()
+    for pair in claim:
+        require(type(pair) is list and len(pair)==2)
+        x,y=map(root,pair)
+        if x[2]<0 or y[2]<0 or x in seen:return False
+        seen.add(x)
+        if not inside(sign_surd(x[0]-lo,x[1],x[2]),sign_surd(x[0]-hi,x[1],x[2])):return False
+        if evaluate([a,b-m,c-k],x)!=(0,0):return False
+        if normalize(m*x[0]+k,m*x[1],x[2])!=y:return False
+    return True
+
 def halfplanes(rows):
     require(type(rows) is list and 1<=len(rows)<=4)
     result=[]
@@ -235,7 +275,7 @@ def region_membership(stimulus,claim):
 OPS={"complex":complex_check,"quadratic":quadratic_check,"polynomial":polynomial_check,
      "polynomial_identity":polynomial_identity,"linear2":lambda s,c:linear_check(s,c,2),
      "linear3":lambda s,c:linear_check(s,c,3),"rows2":lambda s,c:row_equivalence(s,c,2),
-     "rows3":lambda s,c:row_equivalence(s,c,3),"row4_exact":lambda s,c:vector(s,4)==vector(c,4),"intersection":intersection_check,
+     "rows3":lambda s,c:row_equivalence(s,c,3),"row4_exact":lambda s,c:vector(s,4)==vector(c,4),"intersection":intersection_check,"intersection_interval":intersection_interval,
      "region":region_check,"region_class":region_class,"membership":region_membership}
 VALID={("VERIFIED","EXACT_EQUIVALENCE"),("REJECTED","MATHEMATICAL_MISMATCH"),
        ("REJECTED","INVALID_FORMAT_OR_DOMAIN"),("INCONCLUSIVE","UNSUPPORTED_OR_LIMIT"),
