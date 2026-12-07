@@ -91,6 +91,10 @@ class CourseBrowser(unittest.TestCase):
                                             else:cell.fill(value)
                                     if stage in ("C1","C2","T"):
                                         expect(page.locator(".math-preview")).to_have_count(0)
+                                    if kind=="row4":
+                                        self.assertEqual(4,len(cells[0]))
+                                        expect(page.locator("#builder-"+str(i)+" input")).to_have_count(4)
+                                        expect(page.locator("#builder-"+str(i))).to_contain_text("Constante")
                                     if kind=="membership":
                                         self.assertEqual(5,len(cells))
                                         expect(page.locator("#builder-"+str(i)+" select")).to_have_count(5)

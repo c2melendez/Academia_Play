@@ -23,6 +23,7 @@ ANS={
 ANS.update(json.loads("{\"P19-C3-A-1\":[\"1,-2,10\"],\"P19-C3-B-1\":[\"-2,0,0,2;0,1,-1,1;0,-1,-1,1\"],\"P19-C3-C1-1\":[\"1,-4,5\",\"1,3\",\"2,1,-1,1;2,-1,-1,1;-3,0,0,1\"],\"P19-C3-C1-2\":[\"1,2,5\",\"1,-4\",\"-1,2,-1,1;-1,-2,-1,1;4,0,0,1\"],\"P19-C3-C2-1\":[\"3,0,0,2;0,2,-1,1;0,-2,-1,1\"],\"P19-C3-C2-2\":[\"1,1,-1,2;1,-1,-1,2\"],\"P19-C3-T-1\":[\"2,-12,34,-56,40\",\"2,0,0,2;1,2,-1,1;1,-2,-1,1\"],\"P19-C3-T-2\":[\"3,6,15,24,12\",\"-1,0,0,2;0,2,-1,1;0,-2,-1,1\"],\"P19-S1-A-1\":[\"3,0,9;1,-1,1\",\"3,2\"],\"P19-S1-B-1\":[\"3,0;2,1\"],\"P19-S1-C1-1\":[\"2,1\"],\"P19-S1-C1-2\":[\"2,-1\"],\"P19-S1-C2-1\":[\"3,0;2,1\"],\"P19-S1-C2-2\":[\"vacío\"],\"P19-S1-T-1\":[\"5,6\"],\"P19-S1-T-2\":[\"7,6\"],\"P19-S2-A-1\":[\"1,0,0,4;0,1,0,2;0,0,1,3\",\"4,2,3\"],\"P19-S2-B-1\":[\"6,1,0;-2,1,1\"],\"P19-S2-C1-1\":[\"1,2,3\"],\"P19-S2-C1-2\":[\"3,2,3\"],\"P19-S2-C2-1\":[\"1,3,0;1,-2,1\"],\"P19-S2-C2-2\":[\"vacío\"],\"P19-S2-T-1\":[\"4,5,3\"],\"P19-S2-T-2\":[\"4,2,4\"],\"P19-S3-A-1\":[\"-1,-1;2,2\"],\"P19-S3-B-1\":[\"1,2\"],\"P19-S3-C1-1\":[\"-1,-3;3,5\"],\"P19-S3-C1-2\":[\"0:1:3,3;0:-1:3,3\"],\"P19-S3-C2-1\":[\"vacío\"],\"P19-S3-C2-2\":[\"-2,1\"],\"P19-S3-T-1\":[\"1,5;5,5\"],\"P19-S3-T-2\":[\"2,3\"],\"P19-S4-A-1\":[\"1,0,0,>=;0,1,0,>;1,1,4,<=\",\"acotado\"],\"P19-S4-B-1\":[\"1,1,2,<;1,1,2,>=\",\"vacío\"],\"P19-S4-C1-1\":[\"-1,1,1,>=;0,1,4,<;1,0,0,>=\",\"acotado\"],\"P19-S4-C1-2\":[\"1,0,-1,<=;-2,1,0,>;0,1,3,<=\",\"no acotado\"],\"P19-S4-C2-1\":[\"1,1,3,<=;1,0,0,>;0,1,0,>=\",\"acotado\"],\"P19-S4-C2-2\":[\"1,-1,2,>;1,-1,2,<=\",\"vacío\"],\"P19-S4-T-1\":[\"1,0,0,>=;0,1,0,>;2,1,8,<=\",\"acotado\"],\"P19-S4-T-2\":[\"1,0,0,>=;0,1,0,>=;1,1,6,>=;0,1,2,<=\",\"no acotado\"]}"))
 ANS.update({"P19-S4-C1-3":["sí;no;sí;sí;no"],"P19-S4-C1-4":["no;sí;sí;no;sí"]})
 ANS.update({"P19-C1-C1-3":["13","10i"],"P19-S1-C2-3":["-4,0;-3,1"]})
+ANS.update({"P19-S2-C1-3":["2,-1,1,3","1,2/3,5/3"],"P19-S2-C1-4":["3,-1,1,4","1,2,3"],"P19-S3-C1-3":["3,8;-1/2,1"],"P19-S3-C1-4":["2,9;-1/2,-1","0:1:2,1;0:-1:2,1"]})
 class ExpansionRouteTests(unittest.TestCase):
     def test_all_originals_and_private_payload(self):
         from mm110_expansion_route import parse
@@ -100,8 +101,8 @@ class ExpansionRouteTests(unittest.TestCase):
     def test_membership_fixed_points_and_historical_replay(self):
         from mm110_expansion_oracle import verify
         self.assertEqual(56,len(ACTIVE_BANK))
-        self.assertEqual(60,len(BANK))
-        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1"},set(RETIRED))
+        self.assertEqual(64,len(BANK))
+        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2"},set(RETIRED))
         for ident in ("P19-S4-C1-3","P19-S4-C1-4"):
             i=INDEX[ident];field=i["fields"][0];op,stimulus=i["checks"][0]
             value=ANS[ident][0]
@@ -168,3 +169,46 @@ class ExpansionRouteTests(unittest.TestCase):
             self.assertEqual("P19-S1-C2-3",fresh["id"])
             self.assertTrue(s.submit("new",fresh["attempt_id"],ANS[fresh["id"]],INDEX[fresh["id"]]["reason"])["accepted"])
         print("MM110_P199_DIVERSITY zero components; unseen dependent line; alternate exact bases; retirement/replay; 56 active",flush=True)
+
+    def test_p1911_zero_pivot_and_rational_intersections(self):
+        from mm110_expansion_oracle import verify
+        for ident,wrong_row,wrong_solution in (
+            ("P19-S2-C1-3","0,1,2,4","1,2,3"),
+            ("P19-S2-C1-4","0,2,-1,1","4,2,3")):
+            i=INDEX[ident]
+            for (op,s),field,good,bad in zip(i["checks"],i["fields"],ANS[ident],[wrong_row,wrong_solution]):
+                self.assertEqual("VERIFIED",verify(op,s,parse_field(good,field))[0],ident)
+                self.assertEqual("REJECTED",verify(op,s,parse_field(bad,field))[0],ident)
+            op,s=i["checks"][0];field=i["fields"][0]
+            row=ANS[ident][0].split(",")
+            row[-1]="0"
+            self.assertEqual("REJECTED",verify(op,s,parse_field(",".join(row),field))[0])
+            self.assertEqual("VERIFIED",verify(op,s,parse_field(",".join(v+"/1" for v in ANS[ident][0].split(",")),field))[0])
+        for ident,idx,good,bad in (
+            ("P19-S3-C1-3",0,"-2/4,1;6/2,8","3,8;-1/2,0"),
+            ("P19-S3-C1-4",0,"-1/2,-1;4/2,9","2,9"),
+            ("P19-S3-C1-4",1,"0:-1:2,1;0:1:2,1","0:1:2,1")):
+            i=INDEX[ident];op,s=i["checks"][idx];field=i["fields"][idx]
+            self.assertEqual("VERIFIED",verify(op,s,parse_field(good,field))[0],ident)
+            self.assertEqual("REJECTED",verify(op,s,parse_field(bad,field))[0],ident)
+        for family in ("P19-S2","P19-S3"):
+            with tempfile.TemporaryDirectory() as tmp:
+                path=Path(tmp)/"db.sqlite";s=Store(path)
+                for u in ("old","new"):
+                    for stage in ("A","B"):
+                        a=s.start(u,family,True)
+                        self.assertTrue(s.submit(u,a["attempt_id"],ANS[a["id"]],INDEX[a["id"]]["reason"])["accepted"])
+                with patch("mm110_expansion_route.ACTIVE_BANK",BANK):
+                    old=s.start("old",family,True)
+                self.assertEqual(family+"-C1-1",old["id"])
+                self.assertEqual(old,Store(path).active("old"))
+                result=s.submit("old",old["attempt_id"],ANS[old["id"]],INDEX[old["id"]]["reason"])
+                self.assertTrue(result["accepted"])
+                self.assertEqual(result,Store(path).submit("old",old["attempt_id"],ANS[old["id"]],INDEX[old["id"]]["reason"]))
+                new=s.start("new",family,True)
+                self.assertEqual(family+"-C1-3",new["id"])
+                self.assertFalse(s.submit("new",new["attempt_id"],ANS[new["id"]],(INDEX[new["id"]]["reason"]+1)%3)["accepted"])
+                new=s.start("new",family,True)
+                self.assertEqual(family+"-C1-4",new["id"])
+                self.assertTrue(s.submit("new",new["attempt_id"],ANS[new["id"]],INDEX[new["id"]]["reason"])["accepted"])
+        print("MM110_P1911_PIVOT_FRACTIONS zero-pivot row exchanges and rational/radical pair completeness; two families; historical reservations preserved",flush=True)

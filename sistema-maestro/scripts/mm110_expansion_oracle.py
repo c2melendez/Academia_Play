@@ -235,7 +235,7 @@ def region_membership(stimulus,claim):
 OPS={"complex":complex_check,"quadratic":quadratic_check,"polynomial":polynomial_check,
      "polynomial_identity":polynomial_identity,"linear2":lambda s,c:linear_check(s,c,2),
      "linear3":lambda s,c:linear_check(s,c,3),"rows2":lambda s,c:row_equivalence(s,c,2),
-     "rows3":lambda s,c:row_equivalence(s,c,3),"intersection":intersection_check,
+     "rows3":lambda s,c:row_equivalence(s,c,3),"row4_exact":lambda s,c:vector(s,4)==vector(c,4),"intersection":intersection_check,
      "region":region_check,"region_class":region_class,"membership":region_membership}
 VALID={("VERIFIED","EXACT_EQUIVALENCE"),("REJECTED","MATHEMATICAL_MISMATCH"),
        ("REJECTED","INVALID_FORMAT_OR_DOMAIN"),("INCONCLUSIVE","UNSUPPORTED_OR_LIMIT"),
