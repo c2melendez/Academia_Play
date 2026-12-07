@@ -1381,6 +1381,7 @@ def publication_history(captures):
     result=[];states={}
     for repo in WORKFLOWS:
         chain=[];boundary="START_OF_HISTORY";last_observed=None
+        seen_checkouts={};seen_runs={}
         try:
             for snapshot in captures:
                 current=snapshot["members"].get(repo)
@@ -1388,6 +1389,12 @@ def publication_history(captures):
                     chain=[];boundary="MISSING_MEMBER"
                     continue
                 last_observed=snapshot
+                checkout=current["checkout"];run=current["provenance"]["run_id"]
+                identity={k:current[k] for k in ("accepted_ids","identity","cohort_sha256","denominator","provenance")}
+                if checkout in seen_checkouts:
+                    need(seen_checkouts[checkout]==identity,"contradictory immutable producer")
+                need(run not in seen_runs or seen_runs[run]==checkout,"run reused across different checkouts")
+                seen_checkouts[checkout]=identity;seen_runs[run]=checkout
                 if chain:
                     prior=chain[-1]["members"][repo]
                     if prior["cohort_sha256"]!=current["cohort_sha256"] or prior["denominator"]!=current["denominator"]:
@@ -1396,6 +1403,10 @@ def publication_history(captures):
                         for key in ("accepted_ids","identity","cohort_sha256","denominator","provenance"):
                             need(prior[key]==current[key],"contradictory unchanged producer")
                         continue
+                    elif any(x["members"][repo]["checkout"]==checkout for x in chain):
+                        # Returning to a previously measured immutable revision is
+                        # not another production execution. Break the rate chain.
+                        chain=[];boundary="REVISITED_CHECKOUT"
                 chain.append(snapshot)
             rows=[]
             for before,after in zip(chain,chain[1:]):

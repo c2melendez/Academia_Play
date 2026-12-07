@@ -1156,3 +1156,37 @@ class PublicationPaceConsumerTests(unittest.TestCase):
         self.assertEqual(report["sac"][0]["repository"],PLAY)
         self.assertIn("STALLED",report["sac"][0]["signals"])
         self.assertEqual(report["sac"][0]["action"],"INVESTIGATE")
+
+
+class PublicationReplayIsolationTests(unittest.TestCase):
+    calendar_capture=AdmEvidenceTest.calendar_capture
+
+    def test_nonadjacent_checkout_revisit_is_not_a_new_execution(self):
+        from adm_evidence import publication_pace
+        a,b,c,d=[self.calendar_capture(h) for h in (0,1,2,3)]
+        b["members"][PLAY]["checkout"]="2"*40
+        b["members"][PLAY]["provenance"]["run_id"]=11
+        d["members"][PLAY]["checkout"]="3"*40
+        d["members"][PLAY]["provenance"]["run_id"]=12
+        report=publication_pace([a,b,c,d],[],"CALLER_REVIEWED")
+        self.assertEqual(report["distinct_publication_windows"][PLAY],1)
+        self.assertEqual(report["member_history"][PLAY]["history_boundary"],"REVISITED_CHECKOUT")
+        self.assertNotIn("STALLED",report["sac"][0]["signals"])
+
+    def test_nonadjacent_reused_run_or_mutated_checkout_isolated(self):
+        from adm_evidence import publication_history
+        for mutation in ("reused_run","mutated_checkout"):
+            a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
+            b["members"][PLAY]["checkout"]="2"*40
+            b["members"][PLAY]["provenance"]["run_id"]=11
+            if mutation=="reused_run":
+                c["members"][PLAY]["checkout"]="3"*40
+            else:
+                c["members"][PLAY]["accepted_ids"]=["p0","p1"]
+            for n,row in enumerate((b,c),2):
+                row["members"][SIM]["checkout"]=str(n)*40
+                row["members"][SIM]["provenance"]["run_id"]=20+n
+            rows,states=publication_history([a,b,c])
+            self.assertEqual(states[PLAY]["status"],"UNKNOWN")
+            self.assertEqual(states[SIM]["distinct_windows"],2)
+            self.assertTrue(all(w["repository"]==SIM for w in rows))
