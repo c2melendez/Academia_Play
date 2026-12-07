@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "62b9cd2897aa8ee3460596b363f95f72cd0cb169",
+  "repo_head_sha": "f9252ccc7634e8dc720853281217f7a1e8f475f3",
   "last_observed_at": "2026-12-07T05:12:46Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -196,7 +196,8 @@
     "P19.2 user explicitly authorized design of seven expansions only. New proposal 27be6f3f5733234ddd2e611da61c4a9d76927a9e901f1779b082a725fc9ae8ce contains 21 alternatives incl seven non-simulation, seven original math witnesses, foundations, bridge, stages A/B/C1/C2/T, exact oracles and accessibility. Scope remains reconstructed and official denominator unknown. Existing 67 families unchanged; no implementation, gate promotion or deployment. Await explicit APROBAR_DISEÑO revision and adoption platform-only; exact CI pending.",
     "P19.3 direct owner approval recorded separately for exact revision 27be6f3f5733234ddd2e611da61c4a9d76927a9e901f1779b082a725fc9ae8ce; historical approved 67-family design remains intact. Implemented 14 bounded formative constructions across seven expansions, isolated rational worker, separate hub page and authenticated active-module barrier. No credit, persistence, new mandatory prerequisites, autonomous bank, full semantic oracle or exam yet. Exact CI pending including P19.2; scope nonofficial; manual/academic/empirical remain open.",
     "P19.4 exact expansion kernel across seven family domains: safe rational complex grammar, quadratic-surd root sets/multiplicities, polynomial degree <=4, rational affine space and row equivalence, line/parabola pair completeness incl vertical, Fourier-Motzkin strict region implication and recession classification. Independent positive/negative/edge fixtures and isolated worker. Quadratic surd representation limited; no generic quartic root solver. Kernel is not yet exposed to learners; full context/model/justification, persistent route, exam, autonomous bank and prerequisite integration pending. Exact CI pending. No legacy changes.",
-    "P19.5 first persistent C1/C2 routes: 16 original fixed items, A/B guided, C1/C2/T each with two distinct reservations, mandatory causal reason, exact kernel, SQLite revision/learner isolation, replay and retry semantics, actual historical prerequisites and C1 dependency. Local completion only, no mastery claim. Browser locked-path test, native tests and HTTP integration pending exact CI. Other five expansions remain formative; full UI proof and exam pending. No changes to prior bank or deployment."
+    "P19.5 first persistent C1/C2 routes: 16 original fixed items, A/B guided, C1/C2/T each with two distinct reservations, mandatory causal reason, exact kernel, SQLite revision/learner isolation, replay and retry semantics, actual historical prerequisites and C1 dependency. Local completion only, no mastery claim. Browser locked-path test, native tests and HTTP integration pending exact CI. Other five expansions remain formative; full UI proof and exam pending. No changes to prior bank or deployment.",
+    "P19.6 candidate: add 40 original route items across C3/S1-S4 (56 total, seven routes), exact bounded typed inputs, revision-derived native prerequisites and expansion dependencies, independent fixtures, alternate representations, negative and persistent retry checks, mobile locked-state test. Exact CI pending. No new mastery, exam bank, academic/empirical promotion or production. Full unlocked mobile exercise and authentic HTTP prerequisite progression for five new routes pending."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -504,11 +505,12 @@
     "P19 a2280f9 exact push contracts 1003/1003 job 146315269204, Chromium 265/265 job 146315269451, PG 5/5 job 146315269238, observations 146319380516 SUCCESS. P19 scope marker and P186 graph markers observed; 1273 total. P18.6 standalone retry cancelled; superseded by full same-SHA successor, not retroactive promotion.",
     "P19.1 exact 56a0cbe contracts 1004/1004 job 146328968771 with P191 marker, PG 5/5 job 146328969447, observations 146333174784 SUCCESS; Chromium 146328968846 cancelled after 207 OK methods; single-job rerun accepted. Last full exact QA a2280f9.",
     "P19.3 exact 31bab76 contracts 1008/1008 job 146387250745, Chromium 266/266 job 146387250093, PG 5/5 job 146387250251, observations 146391686595 SUCCESS; 1279 total. P192 exact revision and original witnesses and P193 foundation markers observed. Supersedes P19.2 incomplete browser run; no retroactive gate promotion.",
-    "P19.4 exact 62b9cd2 contracts 1015/1015 job 146406323476 with P194 exact marker, PG 5/5 job 146406323725, observations 146412746545 SUCCESS. Chromium 146406323507 cancelled after 190 OK methods; retry 146432614851 in_progress. Full exact QA remains 31bab76."
+    "P19.4 exact 62b9cd2 contracts 1015/1015 job 146406323476 with P194 exact marker, PG 5/5 job 146406323725, observations 146412746545 SUCCESS. Chromium 146406323507 cancelled after 190 OK methods; retry 146432614851 in_progress. Full exact QA remains 31bab76.",
+    "P19.5 exact f9252cc push contracts 1018/1018 job 146434293069, Chromium 267/267 job 146434292840, PostgreSQL 5/5 job 146434293109, observations 146438723475 SUCCESS. P195_HTTP and P195_ROUTE observed in actual logs. 1290 total; no academic promotion."
   ],
-  "next_action": "Reconcile P19.5 exact CI; repair actual failures and exercise full HTTP/browser route with real prerequisites. Extend C3/S1-S4 using same exact route contract, contextual justification and accessible organizers. No deployment/Supabase.",
+  "next_action": "Reconcile P19.6 exact CI and repair failures; exercise five new routes through authentic prerequisites in HTTP/browser and improve accessible guided organizers, then independent exam design. No deployment/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "31bab76545b7edd2f68224506106d31d1354332e"
+  "qa_ci_verified_sha": "f9252ccc7634e8dc720853281217f7a1e8f475f3"
 }

@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_expansion_route import Store,BANK,INDEX
+from mm110_expansion_route import Store,BANK,INDEX,FAMILIES
 from mm110_course_http import Course
 
 ANS={
@@ -20,6 +20,7 @@ ANS={
 "P19-C2-C2-1":["2,0,0,2","2,0,0,1;3,0,0,1"],
 "P19-C2-C2-2":["-3,0,0,2","3,0,0,1;5,0,0,1"],
 "P19-C2-T-1":["2,-12,20"],"P19-C2-T-2":["3,12,24"]}
+ANS.update(json.loads("{\"P19-C3-A-1\":[\"1,-2,10\"],\"P19-C3-B-1\":[\"-2,0,0,2;0,1,-1,1;0,-1,-1,1\"],\"P19-C3-C1-1\":[\"1,-4,5\",\"1,3\",\"2,1,-1,1;2,-1,-1,1;-3,0,0,1\"],\"P19-C3-C1-2\":[\"1,2,5\",\"1,-4\",\"-1,2,-1,1;-1,-2,-1,1;4,0,0,1\"],\"P19-C3-C2-1\":[\"3,0,0,2;0,2,-1,1;0,-2,-1,1\"],\"P19-C3-C2-2\":[\"1,1,-1,2;1,-1,-1,2\"],\"P19-C3-T-1\":[\"2,-12,34,-56,40\",\"2,0,0,2;1,2,-1,1;1,-2,-1,1\"],\"P19-C3-T-2\":[\"3,6,15,24,12\",\"-1,0,0,2;0,2,-1,1;0,-2,-1,1\"],\"P19-S1-A-1\":[\"3,0,9;1,-1,1\",\"3,2\"],\"P19-S1-B-1\":[\"3,0;2,1\"],\"P19-S1-C1-1\":[\"2,1\"],\"P19-S1-C1-2\":[\"2,-1\"],\"P19-S1-C2-1\":[\"3,0;2,1\"],\"P19-S1-C2-2\":[\"vacío\"],\"P19-S1-T-1\":[\"5,6\"],\"P19-S1-T-2\":[\"7,6\"],\"P19-S2-A-1\":[\"1,0,0,4;0,1,0,2;0,0,1,3\",\"4,2,3\"],\"P19-S2-B-1\":[\"6,1,0;-2,1,1\"],\"P19-S2-C1-1\":[\"1,2,3\"],\"P19-S2-C1-2\":[\"3,2,3\"],\"P19-S2-C2-1\":[\"1,3,0;1,-2,1\"],\"P19-S2-C2-2\":[\"vacío\"],\"P19-S2-T-1\":[\"4,5,3\"],\"P19-S2-T-2\":[\"4,2,4\"],\"P19-S3-A-1\":[\"-1,-1;2,2\"],\"P19-S3-B-1\":[\"1,2\"],\"P19-S3-C1-1\":[\"-1,-3;3,5\"],\"P19-S3-C1-2\":[\"0:1:3,3;0:-1:3,3\"],\"P19-S3-C2-1\":[\"vacío\"],\"P19-S3-C2-2\":[\"-2,1\"],\"P19-S3-T-1\":[\"1,5;5,5\"],\"P19-S3-T-2\":[\"2,3\"],\"P19-S4-A-1\":[\"1,0,0,>=;0,1,0,>;1,1,4,<=\",\"acotado\"],\"P19-S4-B-1\":[\"1,1,2,<;1,1,2,>=\",\"vacío\"],\"P19-S4-C1-1\":[\"-1,1,1,>=;0,1,4,<;1,0,0,>=\",\"acotado\"],\"P19-S4-C1-2\":[\"1,0,-1,<=;-2,1,0,>;0,1,3,<=\",\"no acotado\"],\"P19-S4-C2-1\":[\"1,1,3,<=;1,0,0,>;0,1,0,>=\",\"acotado\"],\"P19-S4-C2-2\":[\"1,-1,2,>;1,-1,2,<=\",\"vacío\"],\"P19-S4-T-1\":[\"1,0,0,>=;0,1,0,>;2,1,8,<=\",\"acotado\"],\"P19-S4-T-2\":[\"1,0,0,>=;0,1,0,>=;1,1,6,>=;0,1,2,<=\",\"no acotado\"]}"))
 class ExpansionRouteTests(unittest.TestCase):
     def test_all_originals_and_private_payload(self):
         from mm110_expansion_route import parse
@@ -34,7 +35,7 @@ class ExpansionRouteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"db.sqlite";s=Store(path);u="u"
             with self.assertRaises(ValueError):s.start(u,"P19-C1",False)
-            for f in ("P19-C1","P19-C2"):
+            for f in FAMILIES:
                 for stage in ("A","B","C1","C2","T"):
                     a=s.start(u,f,True);self.assertEqual(stage,a["stage"])
                     self.assertFalse({"checks","reason","feedback"}&set(a))
@@ -61,11 +62,35 @@ class ExpansionRouteTests(unittest.TestCase):
                 self.assertTrue(Store(path).progress(u,f)["completed"])
                 self.assertEqual(3,s.progress(u,f)["autonomous_evidence"])
             self.assertFalse(s.progress("other","P19-C1")["completed"])
-            print("MM110_P195_ROUTE two persistent five-stage routes; no assisted credit; unique retry; replay and isolation",flush=True)
+            print("MM110_P196_ROUTE seven persistent five-stage routes; no assisted credit; unique retry; replay and isolation",flush=True)
     def test_real_prerequisite_readiness(self):
         with tempfile.TemporaryDirectory() as tmp:
             c=Course(Path(tmp)/"db.sqlite");u="local"
             self.assertEqual(["F01","F12","F13","F16"],c.expansion_readiness(u,"P19-C1"))
             self.assertEqual(["F15","F16","P19-C1"],c.expansion_readiness(u,"P19-C2"))
+            self.assertEqual(["F06","F07","F45","F46","P19-C1","P19-C2"],c.expansion_readiness(u,"P19-C3"))
+            self.assertEqual(["F14","F32","F33","F34"],c.expansion_readiness(u,"P19-S1"))
+            self.assertEqual(["F14","F34","P19-S1"],c.expansion_readiness(u,"P19-S2"))
+            self.assertEqual(["F15","F16","F33","F34","F44","P19-S1"],c.expansion_readiness(u,"P19-S3"))
+            self.assertEqual(["F22","F23","F28","F33","F34","P19-S1"],c.expansion_readiness(u,"P19-S4"))
             # Native HTTP integrated test establishes actual prerequisites separately.
             self.assertIsNone(c.active_module(u))
+
+    def test_new_formats_equivalence_and_negative(self):
+        from mm110_expansion_route import parse
+        from mm110_expansion_oracle import verify
+        cases=[
+            ("P19-C3-C2-1",0,"0,-2,-1,1;3,0,0,2;0,2,-1,1","3,0,0,1;0,2,-1,1;0,-2,-1,1"),
+            ("P19-S1-C2-1",0,"5,1;-4,-2","3,0;1,1"),
+            ("P19-S2-C2-1",0,"2,1,1;2,-4,2","1,3,0;1,-1,1"),
+            ("P19-S3-C1-2",0,"0:-1:3,3;0:1:3,3","0:1:3,3"),
+            ("P19-S4-C2-1",0,"2,2,6,<=;2,0,0,>;0,2,0,>=","1,1,3,<=;1,0,0,>=;0,1,0,>="),
+        ]
+        for ident,idx,good,bad in cases:
+            i=INDEX[ident];op,s=i["checks"][idx];kind=i["fields"][idx]["format"]
+            self.assertEqual("VERIFIED",verify(op,s,parse(good,kind))[0],ident)
+            self.assertEqual("REJECTED",verify(op,s,parse(bad,kind))[0],ident)
+        for ident in ("P19-S4-C2-1","P19-S4-C2-2","P19-S4-T-2"):
+            i=INDEX[ident];op,s=i["checks"][1]
+            wrong="no acotado" if ident=="P19-S4-C2-1" else "acotado"
+            self.assertEqual("REJECTED",verify(op,s,parse(wrong,"region_class"))[0])

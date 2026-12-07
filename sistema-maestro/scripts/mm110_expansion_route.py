@@ -9,7 +9,7 @@ from mm110_expansion_foundations import design,REVISION
 from mm110_expansion_oracle import verify,rational,Invalid
 
 STAGES=("A","B","C1","C2","T")
-FAMILIES=("P19-C1","P19-C2")
+FAMILIES=("P19-C1","P19-C2","P19-C3","P19-S1","P19-S2","P19-S3","P19-S4")
 def item(f,s,n,prompt,fields,checks,reason,distractors,feedback):
     # Stable reasons, with different correct positions across stages.
     choices=list(distractors);k=(STAGES.index(s)+n)%3;choices.insert(k,reason)
@@ -39,24 +39,58 @@ item(D,"C2",2,"Resuelve 3x²+18x+27=0 y x²−8x+15=0. Distingue multiplicidades
 item(D,"T",1,"Reconstruye la cuadrática de coeficientes reales, coeficiente principal 2 y cero 3−i.",[coeff("Coeficientes a,b,c")],[poly(2,-12,20)],"El otro cero es 3+i y el coeficiente principal fija la escala.",["El otro cero es −3+i.","Se puede omitir el coeficiente principal."],"Multiplica los factores conjugados y aplica la escala pedida."),
 item(D,"T",2,"Reconstruye la cuadrática de coeficientes reales, coeficiente principal 3 y cero −2+2i.",[coeff("Coeficientes a,b,c")],[poly(3,12,24)],"Los factores conjugados generan coeficientes reales y el líder fija la escala.",["Se usa el mismo cero dos veces.","El coeficiente principal debe ser siempre 1."],"El producto conjugado tiene término constante igual al módulo cuadrado por el líder.")
 )
+from mm110_expansion_route_extra import build
+BANK+=build(item)
 INDEX={i["id"]:i for i in BANK}
 def parse(text,kind):
     if type(text) is not str or not 0<len(text)<=160:raise ValueError("answer format")
     if kind=="complex":return text
-    if kind=="coeff":
+    if kind in ("coeff","coeff2","coeff5"):
         parts=text.split(",")
-        if len(parts)!=3:raise ValueError("coefficients")
+        if len(parts)!={"coeff":3,"coeff2":2,"coeff5":5}[kind]:raise ValueError("coefficients")
         return [str(rational(v)) for v in parts]
-    if kind=="roots":
+    if kind in ("roots","roots4"):
+        limit=2 if kind=="roots" else 4
         out=[]
         for entry in text.split(";"):
             parts=entry.split(",")
             if len(parts)!=4:raise ValueError("roots")
             a,b,d,m=map(rational,parts)
-            if d.denominator!=1 or m.denominator!=1 or abs(d)>10**6 or not 1<=m<=2:raise ValueError("roots")
+            if d.denominator!=1 or m.denominator!=1 or abs(d)>10**6 or not 1<=m<=limit:raise ValueError("roots")
             out.append({"root":[str(a),str(b),int(d)],"multiplicity":int(m)})
-        if not 1<=len(out)<=2:raise ValueError("roots")
+        if not 1<=len(out)<=limit:raise ValueError("roots")
         return out
+    if kind in ("affine2","affine3","rows2","rows3"):
+        n=int(kind[-1])
+        if kind.startswith("affine") and text.strip().lower() in ("vacío","vacio","empty"):
+            return {"kind":"empty"}
+        parts=text.split(";")
+        if not 1<=len(parts)<=n+1:raise ValueError("rows")
+        a=[[str(rational(v)) for v in p.split(",")] for p in parts]
+        if kind.startswith("rows"):
+            if len(a)!=n or any(len(v)!=n+1 for v in a):raise ValueError("matrix")
+            return a
+        if any(len(v)!=n for v in a):raise ValueError("affine")
+        return {"kind":"affine","point":a[0],"basis":a[1:]}
+    if kind=="pairs":
+        if text.strip().lower() in ("vacío","vacio","empty"):return []
+        def coordinate(v):
+            p=v.split(":")
+            if len(p)==1:return str(rational(v))
+            if len(p)!=3:raise ValueError("coordinate")
+            d=rational(p[2])
+            if d.denominator!=1 or not 0<=d<=10**6:raise ValueError("radical")
+            return [str(rational(p[0])),str(rational(p[1])),int(d)]
+        a=[p.split(",") for p in text.split(";")]
+        if not 1<=len(a)<=2 or any(len(p)!=2 for p in a):raise ValueError("pairs")
+        return [[coordinate(v) for v in p] for p in a]
+    if kind=="region":
+        a=[p.split(",") for p in text.split(";")]
+        if not 1<=len(a)<=4 or any(len(p)!=4 for p in a):raise ValueError("region")
+        if any(p[3].strip() not in ("<","<=",">",">=") for p in a):raise ValueError("comparator")
+        return [[str(rational(v)) for v in p[:3]]+[p[3].strip()] for p in a]
+    if kind=="region_class":
+        return {"vacío":"empty","vacio":"empty","acotado":"bounded","no acotado":"unbounded","empty":"empty","bounded":"bounded","unbounded":"unbounded"}[text.strip().lower()]
     raise ValueError("unknown format")
 class Store:
     def __init__(self,path):
@@ -118,7 +152,7 @@ class Store:
                 if row[2]!=payload:raise ValueError("conflicting replay")
                 return json.loads(row[1])
             try:claims=[parse(v,f["format"]) for v,f in zip(values,i["fields"])]
-            except (ValueError,TypeError):return {"status":"FORMAT","eligible_evidence":False,"feedback":"Revisa el formato; tu intento permanece abierto."}
+            except (ValueError,TypeError,KeyError):return {"status":"FORMAT","eligible_evidence":False,"feedback":"Revisa el formato; tu intento permanece abierto."}
             verdicts=[verify(op,stimulus,claim) for (op,stimulus),claim in zip(i["checks"],claims)]
             if any(v[0]=="INCONCLUSIVE" for v in verdicts):return {"status":"INCONCLUSIVE","eligible_evidence":False,"feedback":"No se pudo verificar. Reintenta sin perder el intento."}
             if any(v[1]=="INVALID_FORMAT_OR_DOMAIN" for v in verdicts):return {"status":"FORMAT","eligible_evidence":False,"feedback":"Revisa el formato y el dominio de la respuesta."}

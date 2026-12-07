@@ -19,6 +19,11 @@ class CourseBrowser(unittest.TestCase):
                     expect(page.locator("#availability")).to_contain_text("F01, F12, F13, F16")
                     page.locator("#family").select_option("P19-C2")
                     expect(page.locator("#availability")).to_contain_text("P19-C1")
+                    expect(page.locator("#family option")).to_have_count(7)
+                    for family,dependency in (("P19-C3","P19-C2"),("P19-S1","F34"),("P19-S2","P19-S1"),("P19-S3","F44"),("P19-S4","F28")):
+                        page.locator("#family").select_option(family)
+                        expect(page.locator("#availability")).to_contain_text(dependency)
+                        expect(page.locator("#start")).to_be_disabled()
                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                     page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
                     result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")

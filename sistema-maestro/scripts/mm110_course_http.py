@@ -192,11 +192,21 @@ class Course:
 
     def expansion_readiness(self,learner,family):
         if family not in expansion_route.FAMILIES:raise ValueError("family")
-        requirements={"P19-C1":("F01","F12","F13","F16"),"P19-C2":("F15","F16","P19-C1")}[family]
+        f=next(x for x in expansions.design()["families"] if x["id"]==family)
+        requirements=tuple(sorted(f["prerequisites"]))+tuple(f["dependencies"])
         def mastered(f):
             if f=="F01":return bool(self.f01.snapshot(learner)["access_grants"])
-            if f=="P19-C1":return self.expansion_routes.progress(learner,f)["completed"]
-            p=self.m2.progress(learner,f) if f in ("F12","F13") else self.m3_stores[f].progress(learner)
+            if f.startswith("P19-"):return self.expansion_routes.progress(learner,f)["completed"]
+            n=int(f[1:])
+            if 2<=n<=7:
+                p=self.m1.reserved_progress(learner,f)
+                return p["status"]=="EVIDENCE_COLLECTED" and p["mastery"]=="MASTERED"
+            if 8<=n<=13:p=self.m2.progress(learner,f)
+            elif 14<=n<=21:p=self.m3_stores[f].progress(learner)
+            elif 22<=n<=28:p=self.m4_stores[f].progress(learner)
+            elif 29<=n<=35:p=self.m5_stores[f].progress(learner)
+            elif 44<=n<=51:p=self.m7_stores[f].progress(learner)
+            else:raise ValueError("unsupported prerequisite")
             return p["status"]=="COMPLETE" and p["mastery"]=="MASTERED"
         return [f for f in requirements if not mastered(f)]
 
@@ -204,7 +214,7 @@ class Course:
         active=self.expansion_routes.active(learner)
         if active:return {"active":active}
         families=[]
-        for f,title in (("P19-C1","Aritmética compleja"),("P19-C2","Cuadráticas en C")):
+        for f,title in (("P19-C1","Aritmética compleja"),("P19-C2","Cuadráticas en C"),("P19-C3","Ceros complejos"),("P19-S1","Sistemas 2 × 2"),("P19-S2","Sistemas 3 × 3"),("P19-S3","Recta y parábola"),("P19-S4","Sistemas de inecuaciones")):
             missing=self.expansion_readiness(learner,f)
             families.append({**self.expansion_routes.progress(learner,f),"title":title,"ready":not missing,"missing":missing})
         return {"active":None,"families":families,"authority":"LOCAL_PROGRESS_ONLY"}
