@@ -81,19 +81,19 @@ function previewFor(kind,i,replace){
    desc.textContent=(text.length?text.join("; ")+". ":"Completa las restricciones. ")+"Vista recortada a la ventana; sombreado aproximado, no decide factibilidad ni acotación. Una frontera estricta se dibuja discontinua.";return
   }
   if(!rows.length){desc.textContent="Conjunto vacío elegido por ti; aún no evaluado.";return}
-  for(const row of rows){
+  for(const [rowIndex,row] of rows.entries()){
    let x=null,y=null;
    if(kind==="complex"){x=numberValue(row[0]);y=numberValue(row[1])}
    else if(kind.startsWith("roots")){const a=numberValue(row[0]),b=numberValue(row[1]),d=numberValue(row[2]),m=numberValue(row[3]);if([a,b,d,m].some(z=>z===null)||!Number.isInteger(d)||!Number.isInteger(m))continue;x=d>=0?a+b*Math.sqrt(d):a;y=d>=0?0:b*Math.sqrt(-d)}
    else if(points){x=coordinateValue(row[0]);y=coordinateValue(row[1])}
    else{x=numberValue(row[0]);y=numberValue(row[1])}
    if(x===null||y===null||!Number.isFinite(x)||!Number.isFinite(y))continue;
-   text.push((affine?(pts.length===0?"Punto particular: ":"Dirección libre: "):kind.startsWith("roots")?"Raíz a,b,d,m: ":"Componentes: ")+row.join(", "));pts.push([x,y])
+   text.push((affine?(rowIndex===0?"Punto particular: ":"Dirección libre: "):kind.startsWith("roots")?"Raíz a,b,d,m: ":"Componentes: ")+row.join(", "));pts.push([x,y])
   }
   if(affine&&pts.length>1&&pts.length===rows.length){
    const base=pts[0];for(const v of pts.slice(1)){const seg=boundarySegment(-v[1],v[0],-v[1]*base[0]+v[0]*base[1],h);if(seg.length===2&&(v[0]!==0||v[1]!==0))line(seg[0],seg[1],"#174c7c","5 4")}
   }
-  for(const q of affine?pts.slice(0,1):pts){if(q.some(v=>Math.abs(v)>h))continue;const [cx,cy]=p(q);shape("circle",{cx,cy,r:4,fill:"#174c7c",stroke:"#fff","stroke-width":1})}
+  for(const q of affine?(rows.length&&rows[0].every(v=>numberValue(v)!==null)?pts.slice(0,1):[]):pts){if(q.some(v=>Math.abs(v)>h))continue;const [cx,cy]=p(q);shape("circle",{cx,cy,r:4,fill:"#174c7c",stroke:"#fff","stroke-width":1})}
   desc.textContent=(text.length?text.join("; ")+". ":"Completa las celdas. ")+(complex?"Eje horizontal real; eje vertical imaginario. ":"Ejes x e y. ")+"Ventana de −"+h+" a "+h+". "+(affine?"Las líneas ilustran las direcciones introducidas, no certifican el conjunto solución. ":"La vista es aproximada; se verifica la entrada exacta.")
  }
  zoom.onchange=()=>update(values);return {fig,update}
@@ -113,6 +113,7 @@ function makeBuilder(f,i,raw){
  else if(kind==="pairs"){cols=["x","y"];min=0;max=2;rowName="Punto"}
  else if(kind==="region"){cols=["Coef. de x","Coef. de y","Constante","Comparador"];max=4;rowName="Semiplano"}
  else if(kind==="region_class"){cols=["Tipo de región"];rowName="Clasificación"}
+ else if(kind==="membership"){cols=["¿Pertenece?"];min=max=initial=f.points.length;rowName="Punto"}
  else return null;
  const preview=previewFor(kind,i,next=>{values=next;draw(values.length);status.textContent="Construcción modificada; usa el botón para trasladarla."});
  function refresh(){if(preview)preview.update(values)}
@@ -127,14 +128,14 @@ function makeBuilder(f,i,raw){
   const old=values;values=Array.from({length:n},(_,j)=>Array.from({length:cols.length},(_,k)=>old[j]?.[k]??""));cells.replaceChildren();
   if(n===0){cells.append(node("p","Conjunto vacío seleccionado."));refresh();return}
   for(let j=0;j<n;j++){
-   const title=node("p",kind.startsWith("affine")?(j===0?"Punto particular":"Dirección libre "+j):rowName+" "+(j+1));title.className="row-title";cells.append(title);
+   const title=node("p",kind==="membership"?"Punto ("+f.points[j].join(", ")+")":kind.startsWith("affine")?(j===0?"Punto particular":"Dirección libre "+j):rowName+" "+(j+1));title.className="row-title";cells.append(title);
    const row=node("div");row.className="builder-row";row.setAttribute("role","group");row.setAttribute("aria-label",title.textContent);
    cols.forEach((col,k)=>{
     const label=node("label",col),fieldId="builder-"+i+"-"+j+"-"+k;
     let input;
-    if(kind==="region"&&k===3||kind==="region_class"){
+    if(kind==="region"&&k===3||kind==="region_class"||kind==="membership"){
      input=node("select");input.append(option("","Selecciona"));
-     const opts=kind==="region"?["<","<=",">",">="]:["vacío","acotado","no acotado"];
+     const opts=kind==="region"?["<","<=",">",">="]:kind==="membership"?["sí","no"]:["vacío","acotado","no acotado"];
      opts.forEach(v=>input.append(option(v,v)))
     }else{input=node("input");input.type="text";input.autocomplete="off";input.maxLength=32}
     input.id=fieldId;label.htmlFor=fieldId;input.value=values[j][k];input.addEventListener("input",()=>{values[j][k]=input.value;status.textContent="";refresh()});
@@ -143,7 +144,7 @@ function makeBuilder(f,i,raw){
   }refresh()
  }
  box.append(cells);if(preview)box.append(preview.fig);
- const guide=node("p",kind==="pairs"?"En cada coordenada puedes usar un racional o a:b:d para a+b√d.":kind.startsWith("roots")?"Cada fila representa a+b√d; un d negativo representa un radical imaginario. Escribe 0 en b y d si la raíz es racional.":kind==="region"?"Cada fila representa ax+by comparador c. El comparador conserva la frontera abierta o cerrada.":"Introduce valores exactos; se admiten fracciones.");
+ const guide=node("p",kind==="membership"?"Decide para cada punto, sin omitir ninguno.":kind==="pairs"?"En cada coordenada puedes usar un racional o a:b:d para a+b√d.":kind.startsWith("roots")?"Cada fila representa a+b√d; un d negativo representa un radical imaginario. Escribe 0 en b y d si la raíz es racional.":kind==="region"?"Cada fila representa ax+by comparador c. El comparador conserva la frontera abierta o cerrada.":"Introduce valores exactos; se admiten fracciones.");
  box.append(guide);
  const apply=node("button","Usar construcción");apply.type="button";apply.id="builder-apply-"+i;
  apply.addEventListener("click",()=>{
@@ -159,7 +160,7 @@ function makeBuilder(f,i,raw){
  box.append(apply,status);count.addEventListener("change",()=>{draw(Number(count.value));status.textContent=""});draw(initial);
  const details=node("details");details.open=true;details.append(node("summary","Organizador matemático opcional"),box);return details;
 }
-function render(a){current=a;$("setup").hidden=true;$("activity").hidden=false;$("form").hidden=false;$("next").hidden=true;$("feedback").textContent="";$("error").textContent="";$("heading").textContent=a.family+" · "+a.stage;$("prompt").textContent=a.prompt;$("fields").replaceChildren();a.fields.forEach((f,i)=>{const label=document.createElement("label"),input=document.createElement("input"),hint=document.createElement("p");label.htmlFor=input.id="value-"+i;label.textContent=f.label;input.type="text";input.required=true;input.maxLength=160;input.autocomplete="off";input.dataset.answer="true";hint.id="hint-"+i;hint.textContent=f.format==="complex"?"Escribe a+bi, admite fracciones y orden equivalente.":f.format.startsWith("coeff")?"Coeficientes separados por comas, en orden descendente.":f.format.startsWith("roots")?"Cada raíz: a,b,d,m representa a+b√d y multiplicidad m; d negativo representa radical imaginario. Separa raíces distintas con punto y coma. Para raíz racional usa b=0,d=0.":f.format.startsWith("affine")?"Escribe coordenadas del punto particular separadas por comas; tras punto y coma, cada vector libre de la base. Para conjunto vacío, escribe vacío.":f.format.startsWith("rows")?"Una fila ampliada por grupo de coeficientes separados por comas; separa filas con punto y coma.":f.format==="pairs"?"Escribe x,y para cada par; sepáralos con punto y coma. Una coordenada radical a+b√d se escribe a:b:d. Si no hay pares, escribe vacío.":f.format==="region"?"Cada restricción: a,b,c,comparador para ax+by comparador c; usa <, <=, > o >= y separa restricciones con punto y coma.":"Escribe vacío, acotado o no acotado.";input.setAttribute("aria-describedby",hint.id);const block=node("section");block.className="answer-block";block.setAttribute("aria-label",f.label);const builder=makeBuilder(f,i,input);if(builder)block.append(builder);label.textContent=f.label+" · respuesta algebraica";block.append(label,input,hint);$("fields").append(block)});$("reasons").replaceChildren();a.choices.forEach((c,i)=>{const l=document.createElement("label"),r=document.createElement("input");r.type="radio";r.name="reason";r.value=i;r.required=true;l.append(r,document.createTextNode(" "+c));$("reasons").append(l)});$("heading").focus()}
+function render(a){current=a;$("setup").hidden=true;$("activity").hidden=false;$("form").hidden=false;$("next").hidden=true;$("feedback").textContent="";$("error").textContent="";$("heading").textContent=a.family+" · "+a.stage;$("prompt").textContent=a.prompt;$("fields").replaceChildren();a.fields.forEach((f,i)=>{const label=document.createElement("label"),input=document.createElement("input"),hint=document.createElement("p");label.htmlFor=input.id="value-"+i;label.textContent=f.label;input.type="text";input.required=true;input.maxLength=160;input.autocomplete="off";input.dataset.answer="true";hint.id="hint-"+i;hint.textContent=f.format==="complex"?"Escribe a+bi, admite fracciones y orden equivalente.":f.format.startsWith("coeff")?"Coeficientes separados por comas, en orden descendente.":f.format.startsWith("roots")?"Cada raíz: a,b,d,m representa a+b√d y multiplicidad m; d negativo representa radical imaginario. Separa raíces distintas con punto y coma. Para raíz racional usa b=0,d=0.":f.format.startsWith("affine")?"Escribe coordenadas del punto particular separadas por comas; tras punto y coma, cada vector libre de la base. Para conjunto vacío, escribe vacío.":f.format.startsWith("rows")?"Una fila ampliada por grupo de coeficientes separados por comas; separa filas con punto y coma.":f.format==="pairs"?"Escribe x,y para cada par; sepáralos con punto y coma. Una coordenada radical a+b√d se escribe a:b:d. Si no hay pares, escribe vacío.":f.format==="region"?"Cada restricción: a,b,c,comparador para ax+by comparador c; usa <, <=, > o >= y separa restricciones con punto y coma.":f.format==="membership"?"Escribe sí o no para cada punto, en el orden indicado, separados por punto y coma.":"Escribe vacío, acotado o no acotado.";input.setAttribute("aria-describedby",hint.id);const block=node("section");block.className="answer-block";block.setAttribute("aria-label",f.label);const builder=makeBuilder(f,i,input);if(builder)block.append(builder);label.textContent=f.label+" · respuesta algebraica";block.append(label,input,hint);$("fields").append(block)});$("reasons").replaceChildren();a.choices.forEach((c,i)=>{const l=document.createElement("label"),r=document.createElement("input");r.type="radio";r.name="reason";r.value=i;r.required=true;l.append(r,document.createTextNode(" "+c));$("reasons").append(l)});$("heading").focus()}
 function examReview(review){
  $("activity").hidden=true;$("setup").hidden=true;$("exam-review").hidden=false;$("status").textContent="Examen finalizado.";
  $("exam-score").textContent=review.score+" de "+review.maximum+" respuestas aceptadas. Resultado local sin crédito de dominio.";

@@ -88,6 +88,10 @@ class CourseBrowser(unittest.TestCase):
                                             cell=page.locator("#builder-"+str(i)+"-"+str(j)+"-"+str(k))
                                             if cell.evaluate("e=>e.tagName")== "SELECT":cell.select_option(value)
                                             else:cell.fill(value)
+                                    if kind=="membership":
+                                        self.assertEqual(5,len(cells))
+                                        expect(page.locator("#builder-"+str(i)+" select")).to_have_count(5)
+                                        expect(page.locator("#preview-"+str(i))).to_have_count(0)
                                     if stage in ("A","B") and kind in ("complex","roots","roots4","pairs","region","affine2","rows2","rows3"):
                                         preview=page.locator("#preview-"+str(i))
                                         expect(preview).to_be_visible()

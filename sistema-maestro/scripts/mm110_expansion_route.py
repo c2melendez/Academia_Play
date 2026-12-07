@@ -41,6 +41,13 @@ item(D,"T",2,"Reconstruye la cuadrática de coeficientes reales, coeficiente pri
 )
 from mm110_expansion_route_extra import build
 BANK+=build(item)
+# Keep historical item identities and checks readable; issue successors only.
+BANK+=(
+    item("P19-S4","C1",3,"Para x≥−1, y<2 y x+y≤4, decide si pertenece cada punto: (−1,1), (1,2), (3,1), (0,0), (4,1). Conserva el orden.",[{"label":"Pertenencia de los cinco puntos","format":"membership","points":[[-1,1],[1,2],[3,1],[0,0],[4,1]]}],[("membership",[[1,0,-1,">="],[0,1,2,"<"],[1,1,4,"<="]])],"La pertenencia exige satisfacer cada desigualdad; la igualdad se admite solo con un comparador inclusivo.",["Basta satisfacer una de las tres desigualdades.","Todas las fronteras se incluyen por ser rectas."],"Sustituye ambas coordenadas en cada condición. Distingue frontera estricta, frontera incluida e incumplimiento de otra restricción."),
+    item("P19-S4","C1",4,"Para 2x−y>1, x+2y≤5 y y≥−1, clasifica (1/2,0), (2,3/2), (1,−1), (3,2), (2,0). Conserva el orden.",[{"label":"Pertenencia de los cinco puntos","format":"membership","points":[["1/2",0],[2,"3/2"],[1,-1],[3,2],[2,0]]}],[("membership",[[2,-1,1,">"],[1,2,5,"<="],[0,1,-1,">="]])],"La sustitución exacta permite comprobar la conjunción, incluyendo el caso de igualdad en cada restricción.",["Un punto sobre cualquier frontera queda siempre excluido.","Una desigualdad satisfecha compensa otra que no se cumple."],"Compara cada expresión con su constante sin redondear fracciones. La condición estricta excluye la igualdad."),
+)
+RETIRED=frozenset(("P19-S4-C1-1","P19-S4-C1-2"))
+ACTIVE_BANK=tuple(i for i in BANK if i["id"] not in RETIRED)
 INDEX={i["id"]:i for i in BANK}
 def parse(text,kind):
     if type(text) is not str or not 0<len(text)<=160:raise ValueError("answer format")
@@ -92,6 +99,14 @@ def parse(text,kind):
     if kind=="region_class":
         return {"vacío":"empty","vacio":"empty","acotado":"bounded","no acotado":"unbounded","empty":"empty","bounded":"bounded","unbounded":"unbounded"}[text.strip().lower()]
     raise ValueError("unknown format")
+def parse_field(text,field):
+    if field["format"]!="membership":return parse(text,field["format"])
+    if type(text) is not str or not 0<len(text)<=160:raise ValueError("membership format")
+    points=field["points"]
+    answers=[v.strip().lower() for v in text.split(";")]
+    if len(answers)!=len(points) or any(v not in ("sí","si","no") for v in answers):raise ValueError("membership requires every fixed point")
+    return [{"point":p,"belongs":v in ("sí","si")} for p,v in zip(points,answers)]
+
 class Store:
     def __init__(self,path):
         self.path=path
@@ -120,7 +135,7 @@ class Store:
         accepted={s for _,s,r in rows if r and json.loads(r)["accepted"]}
         stage=next((s for s in STAGES if s not in accepted),None)
         used={i for i,_,r in rows if r}
-        remaining=[i for i in BANK if i["family"]==family and i["stage"]==stage and i["id"] not in used]
+        remaining=[i for i in ACTIVE_BANK if i["family"]==family and i["stage"]==stage and i["id"] not in used]
         return {"family":family,"stage":stage,"completed":stage is None,"autonomous_evidence":sum(s in accepted for s in ("C1","C2","T")),"exhausted":stage is not None and not remaining}
     def start(self,learner,family,ready):
         design()
@@ -133,7 +148,7 @@ class Store:
                 return self.public(old[0],INDEX[old[1]])
             p=self.progress(learner,family,db)
             used={r[0] for r in db.execute("SELECT item FROM mm110_expansion_attempt WHERE learner=? AND revision=?",(learner,REVISION))}
-            candidates=[i for i in BANK if i["family"]==family and i["stage"]==p["stage"] and i["id"] not in used]
+            candidates=[i for i in ACTIVE_BANK if i["family"]==family and i["stage"]==p["stage"] and i["id"] not in used]
             if not candidates:raise ValueError("no new item")
             i=candidates[0];key=secrets.token_urlsafe(24)
             db.execute("INSERT INTO mm110_expansion_attempt VALUES (?,?,?,?,?,?,NULL,NULL)",(learner,key,REVISION,family,i["id"],i["stage"]))
@@ -151,7 +166,7 @@ class Store:
             if row[1]:
                 if row[2]!=payload:raise ValueError("conflicting replay")
                 return json.loads(row[1])
-            try:claims=[parse(v,f["format"]) for v,f in zip(values,i["fields"])]
+            try:claims=[parse_field(v,f) for v,f in zip(values,i["fields"])]
             except (ValueError,TypeError,KeyError):return {"status":"FORMAT","eligible_evidence":False,"feedback":"Revisa el formato; tu intento permanece abierto."}
             verdicts=[verify(op,stimulus,claim) for (op,stimulus),claim in zip(i["checks"],claims)]
             if any(v[0]=="INCONCLUSIVE" for v in verdicts):return {"status":"INCONCLUSIVE","eligible_evidence":False,"feedback":"No se pudo verificar. Reintenta sin perder el intento."}

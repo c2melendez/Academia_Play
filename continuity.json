@@ -2,7 +2,7 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "6b2ea8aead404d5b95c392b9e814313429121bfe",
+  "repo_head_sha": "9a02072117f3aa868cafd482ca6b9df45fef2f50",
   "last_observed_at": "2026-12-07T05:12:46Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
@@ -202,7 +202,8 @@
     "P19.7 candidate: optional structured response organizers for complex values, polynomial coefficients, root multiplicities, augmented matrices, affine solution sets, intersection pairs and regions/classification. Explicit construction transfer to existing raw response, no answer key or automatic evaluation; retain raw entry and existing exact server oracle. Prepared 35-stage browser test with isolated historical readiness only, actual expansion dependencies, real HTTP/SQLite/oracles, reload, 320px and axe. Authentic native readiness separately verified in P19.6 exact HTTP. Exact CI pending; independent exam and manual accessibility/academic/empirical still pending. No bank or deployment changes.",
     "P19.7 exam candidate: separate fixed seven-item initial exam (one per approved expansion), exact oracle/format reuse, one attempt per learner/revision, no correctness or feedback until finish, authenticated active boundary, replay/isolation, no route mastery, independent fixtures and existing full native HTTP plus mobile integration extended. Current exact CI pending. Scope is local pilot; no retake bank, teacher/empirical/manual approval or production.",
     "P19.7 exam pre-acceptance review: remove computed intermediate results and solution classifications from correct justification choices; retain abstract mathematical principles and same correct indices/keys. Restore finish-button focus after busy state. No bank cardinality or oracle change; exact successor CI required.",
-    "P19.8 candidate: optional learner-owned guided A/B previews of complex coordinates and roots, intersection pairs, affine directions and clipped half-plane regions (strict boundaries dashed, approximation only); exact rational elementary row operations with user-selected rows and multiplier, no automatic solution, no exam or autonomous preview. Existing fields, grading and explicit transfer retained. Ten pure JS checks executed in connector runtime, no failures; browser regression expanded for selection, operations, previews and absence in exam, exact CI pending. No bank change, new gate, source or deployment."
+    "P19.8 candidate: optional learner-owned guided A/B previews of complex coordinates and roots, intersection pairs, affine directions and clipped half-plane regions (strict boundaries dashed, approximation only); exact rational elementary row operations with user-selected rows and multiplier, no automatic solution, no exam or autonomous preview. Existing fields, grading and explicit transfer retained. Ten pure JS checks executed in connector runtime, no failures; browser regression expanded for selection, operations, previews and absence in exam, exact CI pending. No bank change, new gate, source or deployment.",
+    "P19.8 S4 coverage correction: approved C1 explicitly requires point/boundary classification; existing C1 variants only described regions. Two successor items add five fixed membership decisions each using existing exact isolated membership oracle; parse binds server-owned points, rejects omission and invalid tokens. Retire old two from issuance only; preserve historical grading and active reservations; 58 registered/56 active route items. UI structured select, raw alternative, negatives for each point and old reservation/replay tests prepared. Two independent five-point fixture checks passed in connector JS; exact CI pending. Also avoid incomplete affine preview mislabel. No new source, exam, infrastructure or gate change."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -515,7 +516,7 @@
     "P19.6 exact 834a041 push contracts 1019/1019 job 146461297840, Chromium 267/267 job 146461297906, PostgreSQL 5/5 job 146461297675, observations 146466485276 SUCCESS. P196_HTTP and P196_ROUTE observed in actual logs. Total 1291. No academic promotion.",
     "P19.7 exact 6b2ea8a push contracts 1021/1021 job 146471036566, observations 146474393759 SUCCESS, PG 5/5 job 146471036473 SUCCESS. Exam HTTP and contract markers observed. Chromium 267/268 job 146471036415 FAILED timeout at #start disabled after route reload. Last full QA remains 834a041. P19.8 root-cause candidate preserves current.family in setup after active rehydration; original regression retained."
   ],
-  "next_action": "Reconcile P19.8 exact CI, especially 35-stage structured browser and exam markers; fix verified issues and assess remaining transfer diversity/representations using existing approved design. No deployment/Supabase.",
+  "next_action": "Reconcile exact P19.8 successors CI; inspect browser navigation, preview and exam markers plus membership negative and replay checks. Resolve any real failures before further depth. No deployment/Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
