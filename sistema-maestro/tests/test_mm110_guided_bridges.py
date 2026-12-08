@@ -831,7 +831,7 @@ SUPPLEMENT_FIXTURES.update({
       "(-inf,inf)",
       "8"
     ],
-    "withdrawal": "(-inf,-6) union (-6,inf)"
+    "withdrawal": "(-inf,-37) union (-37,inf)"
   },
   "F09-producto": {
     "prediction": "[-4,-4] union [2,2]",
@@ -1619,6 +1619,8 @@ SUPPLEMENT_FIXTURES.update({"F04-productos-trinomios":{"prediction":"0","rows":[
 
 SUPPLEMENT_FIXTURES.update({"F05-identidad-residuo":{"prediction":"-374","rows":["11","17","-374","0","-289","0","-374","-374"],"withdrawal":"988"}})
 
+SUPPLEMENT_FIXTURES.update({"F08-cancelacion-parcial":{"prediction":"[-19,-19] union [23,23]","rows":["[-19,-19] union [23,23]","[-19,-19]","[23,23]","(-inf,-19) union (-19,23) union (23,inf)","38","-391","0","0"],"withdrawal":"[-29,-29] union [31,31]"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1712,7 +1714,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(86,len(SUPPLEMENTS))
+        self.assertEqual(87,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             with self.subTest(f=f):
@@ -2298,3 +2300,51 @@ class GuidedBridges(unittest.TestCase):
             done=store.submit("p208",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P208_F05 exact identity residual, 29 assessed records screened, independent withdrawal; no credit",flush=True)
+
+    def test_p209_original_domain_and_exposure(self):
+        from mm110_guided_bridges import rational_key, rational_normalize
+        from fractions import Fraction
+        f="F08-cancelacion-parcial";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+        self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+        self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+        for i,bad in ((0,"[-19,-19]"),(1,"[-19,-19] union [23,23]"),(2,"empty"),(3,"(-inf,-19) union (-19,inf)"),(4,"19"),(5,"391"),(6,"1"),(7,"-1")):
+            self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        self.assertFalse(check("[31,31]",g["withdrawal"]["expr"]))
+        a,b=rational_key("((x-23)^2*(x+17))/((x-23)*(x+19)^2)"),rational_key("((x-23)*(x+17))/(x+19)^2")
+        self.assertEqual(a[:2],b[:2]);self.assertNotEqual(a[2],b[2])
+        self.assertEqual((Fraction(-19),Fraction(23)),a[2])
+        self.assertEqual((Fraction(-19),),b[2])
+        with self.assertRaises(ValueError):exact(["rational_sign","((x-23)^2*(x+17))/((x-23)*(x+19)^2)",23])
+        with self.assertRaises(ValueError):exact(["rational_sign","((x-23)^2*(x+17))/((x-23)*(x+19)^2)",-19])
+        docs=ROOT/"docs/mm110"
+        manifest=json.loads((docs/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        activity=next(a for a in manifest["activities"] if a["activity_id"]=="m2-f08-pilot")
+        active=set().union(*map(set,activity["mode_item_ids"].values()))
+        items=[i for name in ("MM110_M2_F08_BANK.json","MM110_M2_F08_EXAM.json","MM110_M2_RECOVERY.json")
+               for i in json.loads((docs/name).read_text(encoding="utf8"))["items"]
+               if i["id"] in active and i["stage"] in ("C1","C2","T","E")]
+        self.assertEqual(16,len(items))
+        formative=[rational_key(x) for x in ["((x-23)^2*(x+17))/((x-23)*(x+19)^2)","((x-23)*(x+17))/(x+19)^2","(x+29)^2/((x+29)*(x-31))","(x^2-1369)/(x+37)"]]
+        legacy=next(i for i in items if i["id"]=="m2-f08-t-1-reserve")
+        self.assertEqual(rational_key("(x^2-36)/(x+6)"),rational_key(legacy["expression"]))
+        self.assertEqual(["difference","R",["rational_exclusions","(x^2-1369)/(x+37)"]],SUPPLEMENTS["F08-dominio-original"]["withdrawal"]["expr"])
+        for item in items:
+            with self.subTest(item=item["id"]):
+                scored=rational_key(item["expression"])
+                self.assertEqual(tuple(sorted(map(Fraction,item["expected"]))),scored[2])
+                self.assertNotIn(scored,formative)
+                self.assertNotIn(scored[2],[x[2] for x in formative])
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p209",f);store.submit("p209",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[0]="[-19,-19]"
+            bad=store.submit("p209",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p209",f,"BUILD",{"values":k["rows"]})
+            store.submit("p209",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            w=store.submit("p209",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",w["phase"]);self.assertNotIn("stimulus",w)
+            done=store.submit("p209",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P209_F08 exact original domains, 16 assessed items, prior withdrawal collision repaired, independent withdrawal; no credit",flush=True)

@@ -6465,16 +6465,16 @@
       ],
       "explanation": "A=x+8 solo para x≠8; B está definida en todos los reales.",
       "withdrawal": {
-        "prompt": "Sin tabla: dominio original de (x²−36)/(x+6).",
+        "prompt": "Sin tabla: dominio original de (x²−1369)/(x+37).",
         "expr": [
           "difference",
           "R",
           [
             "rational_exclusions",
-            "(x^2-36)/(x+6)"
+            "(x^2-1369)/(x+37)"
           ]
         ],
-        "feedback": "El factor x+6 se cancela pero x=−6 sigue excluido."
+        "feedback": "El factor x+37 se cancela pero x=−37 sigue excluido."
       },
       "route": "/m2-f08"
     },
@@ -15036,6 +15036,116 @@
         "feedback": "Al restar los cuadrados se cancelan los términos cuadráticos y constantes; el coeficiente lineal es 2·13·19−(−2·13·19)=988."
       },
       "route": "/m1#F05"
+    },
+    {
+      "family": "F08-cancelacion-parcial",
+      "parent_family": "F08",
+      "subskill": "cancelacion-parcial",
+      "title": "Conservar una exclusión aunque la regla reducida valga cero",
+      "objective": "mm110-f08",
+      "anchor": {
+        "line": 18,
+        "text": "| F08 Dominio racional | Dividir por cero y raíces de factores | Recta con puntos excluidos y tabla textual | Determinar dominio original; distinguir identidad formal de igualdad de funciones | Detectar un punto perdido al simplificar un modelo |"
+      },
+      "stimulus": "A=(x−23)²(x+17)/[(x−23)(x+19)²]. B=(x−23)(x+17)/(x+19)². Compara el dominio original de A con el de la regla reducida B. Distingue los ceros admisibles del numerador y el valor excluido aunque B valga cero.",
+      "prediction": {
+        "prompt": "Predice todas las exclusiones de A.",
+        "expr": [
+          "rational_exclusions",
+          "((x-23)^2*(x+17))/((x-23)*(x+19)^2)"
+        ]
+      },
+      "organizer": "Tabla de dominio original, reducción y ceros admisibles",
+      "rows": [
+        {
+          "label": "Exclusiones de A",
+          "expr": [
+            "rational_exclusions",
+            "((x-23)^2*(x+17))/((x-23)*(x+19)^2)"
+          ]
+        },
+        {
+          "label": "Exclusiones de B",
+          "expr": [
+            "rational_exclusions",
+            "((x-23)*(x+17))/(x+19)^2"
+          ]
+        },
+        {
+          "label": "Exclusiones perdidas al usar solo B",
+          "expr": [
+            "difference",
+            [
+              "rational_exclusions",
+              "((x-23)^2*(x+17))/((x-23)*(x+19)^2)"
+            ],
+            [
+              "rational_exclusions",
+              "((x-23)*(x+17))/(x+19)^2"
+            ]
+          ]
+        },
+        {
+          "label": "Dominio original de A",
+          "expr": [
+            "difference",
+            "R",
+            [
+              "rational_exclusions",
+              "((x-23)^2*(x+17))/((x-23)*(x+19)^2)"
+            ]
+          ]
+        },
+        {
+          "label": "Coeficiente lineal del denominador reducido",
+          "expr": [
+            "rational_coef",
+            "((x-23)^2*(x+17))/((x-23)*(x+19)^2)",
+            "d",
+            1
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "((x-23)^2*(x+17))/((x-23)*(x+19)^2)",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Signo de A en x=−17 (−1, 0, 1)",
+          "expr": [
+            "rational_sign",
+            "((x-23)^2*(x+17))/((x-23)*(x+19)^2)",
+            -17
+          ]
+        },
+        {
+          "label": "Signo de B en x=23 (−1, 0, 1)",
+          "expr": [
+            "rational_sign",
+            "((x-23)*(x+17))/(x+19)^2",
+            23
+          ]
+        }
+      ],
+      "choices": [
+        "La cancelación conserva las exclusiones del denominador original. Un cero del numerador es admisible solo si pertenece al dominio; una potencia restante del denominador sigue prohibiendo su cero.",
+        "Si la regla reducida vale cero en un punto, la expresión original también está definida allí.",
+        "Todo cero del numerador debe excluirse del dominio."
+      ],
+      "explanation": "A y B tienen la misma regla reducida, pero A excluye −19 y 23; B solo excluye −19. En x=−17, A vale cero y está definida. En x=23, B vale cero pero A no está definida. El factor (x+19)² permanece en el denominador.",
+      "withdrawal": {
+        "prompt": "Sin tabla: determina todas las exclusiones originales de (x+29)²/[(x+29)(x−31)]. Escribe la unión de puntos.",
+        "expr": [
+          "rational_exclusions",
+          "(x+29)^2/((x+29)*(x-31))"
+        ],
+        "feedback": "El denominador original se anula en −29 y 31. Cancelar x+29 no recupera −29, aunque la regla reducida valga cero allí."
+      },
+      "route": "/m2-f08"
     }
   ]
 }

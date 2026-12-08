@@ -39,7 +39,7 @@ class LabApplicabilityTests(unittest.TestCase):
                 self.assertIs(x["certification_transfer"],False)
                 self.assertTrue(x["rationale"])
                 used.extend(x["scenario_ids"])
-        self.assertEqual(153,len(used))
+        self.assertEqual(154,len(used))
         self.assertEqual(len(used),len(set(used)))
         self.assertEqual({x["family"] for x in g["groups"]+g["supplements"]},set(used))
         for key in ("engine","view","scenarios","decision_adr"):

@@ -11,7 +11,7 @@
     {
       "family": "F08",
       "anchors": "Sullivan R.7 PDF99–100 (printed61–62); SW13 §1.4 PDF59–60",
-      "finding": "Domain excludes zeros of the original denominator; cancellation valid only on original domain. Existing B item and number-line bridge cover hole; keep domain distinction.",
+      "finding": "Domain excludes zeros of the original denominator; cancellation valid only on original domain. Existing B item and number-line bridge cover hole; keep domain distinction. P20.9: Sullivan Algebra & Trigonometry 11e R.7 printed62 explanatory body consulted: cancellation only of nonzero common factors, original denominator restrictions retained, examples retain excluded zero despite reduced numerator. Original F08-cancelacion-parcial contrasts a canceled factor whose zero is a zero of the reduced rule, a retained repeated denominator factor, and an admissible numerator zero. Exact independent withdrawal. Also repaired F08-dominio-original withdrawal (x^2-36)/(x+6), identical to active m2-f08-t-1-reserve; replaced with (x^2-1369)/(x+37), no scored bank changes. Prior formative exposure cannot be undone; no session migration claimed. Separate P20.9-F08 receipt, preserve historical status.",
       "status": "EXISTING_CORE"
     },
     {

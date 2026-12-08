@@ -200,7 +200,8 @@
       "route": "/m2-f08",
       "scenario_ids": [
         "F08",
-        "F08-dominio-original"
+        "F08-dominio-original",
+        "F08-cancelacion-parcial"
       ],
       "representation": "model-svg",
       "decision": "REUSE_INTEGRATED",
