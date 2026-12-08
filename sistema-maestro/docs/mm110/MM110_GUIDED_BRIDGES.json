@@ -14741,6 +14741,92 @@
       },
       "route": "/m4-f24",
       "visual": "interval-rows"
+    },
+    {
+      "family": "F03-reconstruccion-modelo",
+      "parent_family": "F03",
+      "subskill": "reconstruccion-modelo",
+      "title": "Reconstruir un modelo a partir de una diferencia",
+      "objective": "mm110-f03",
+      "anchor": {
+        "line": 14,
+        "text": "| F03 Suma/resta | Signos y términos semejantes | Columnas por exponente con alternativa lineal | Sumas, resta con paréntesis, términos ausentes y cancelación | Diferencia de dos modelos polinómicos y justificación |"
+      },
+      "stimulus": "Dos modelos algebraicos cumplen D=P−Q. Se conoce P=(13/7)x⁴−(11/9)x²+23/11 y D=(13/7)x⁴+(17/13)x−19/11. Recupera el modelo Q y comprueba la diferencia. Los exponentes ausentes tienen coeficiente cero.",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x⁴ en Q.",
+        "expr": [
+          "poly_coef",
+          "((13/7)x^4-(11/9)x^2+23/11)-((13/7)x^4+(17/13)x-19/11)",
+          4
+        ]
+      },
+      "organizer": "Tabla de coeficientes: diferencia inversa y comprobación",
+      "rows": [
+        {
+          "label": "Coeficiente de x⁴ en Q",
+          "expr": [
+            "poly_coef",
+            "((13/7)x^4-(11/9)x^2+23/11)-((13/7)x^4+(17/13)x-19/11)",
+            4
+          ]
+        },
+        {
+          "label": "Coeficiente de x³ en Q",
+          "expr": [
+            "poly_coef",
+            "((13/7)x^4-(11/9)x^2+23/11)-((13/7)x^4+(17/13)x-19/11)",
+            3
+          ]
+        },
+        {
+          "label": "Coeficiente de x² en Q",
+          "expr": [
+            "poly_coef",
+            "((13/7)x^4-(11/9)x^2+23/11)-((13/7)x^4+(17/13)x-19/11)",
+            2
+          ]
+        },
+        {
+          "label": "Coeficiente de x en Q",
+          "expr": [
+            "poly_coef",
+            "((13/7)x^4-(11/9)x^2+23/11)-((13/7)x^4+(17/13)x-19/11)",
+            1
+          ]
+        },
+        {
+          "label": "Constante en Q",
+          "expr": [
+            "poly_coef",
+            "((13/7)x^4-(11/9)x^2+23/11)-((13/7)x^4+(17/13)x-19/11)",
+            0
+          ]
+        },
+        {
+          "label": "Coeficientes no nulos del residuo P−Q−D (deben desaparecer)",
+          "expr": [
+            "poly_count",
+            "((13/7)x^4-(11/9)x^2+23/11)-(-(11/9)x^2-(17/13)x+42/11)-((13/7)x^4+(17/13)x-19/11)"
+          ]
+        }
+      ],
+      "choices": [
+        "Si D=P−Q, entonces Q=P−D y P=D+Q; se verifica la identidad comparando todos los coeficientes.",
+        "Q=D−P; solo hay que cambiar el signo del término principal.",
+        "Comprobar un único valor de x siempre demuestra la identidad de los polinomios."
+      ],
+      "explanation": "Q=P−D=−(11/9)x²−(17/13)x+42/11. Los términos de cuarto grado se cancelan y no aparece término cúbico. Al sustituir Q, P−Q−D es el polinomio cero; la igualdad vale para todo x real.",
+      "withdrawal": {
+        "prompt": "Sin tabla: D=−(19/7)x³+(23/8)x−31/6 y Q=(19/7)x³−(11/8)x+17/6. Si D=P−Q, ¿cuál es el término constante de P?",
+        "expr": [
+          "poly_coef",
+          "(-(19/7)x^3+(23/8)x-31/6)+((19/7)x^3-(11/8)x+17/6)",
+          0
+        ],
+        "feedback": "P=D+Q. Los cúbicos se cancelan, el coeficiente lineal es 3/2 y la constante es −31/6+17/6=−7/3."
+      },
+      "route": "/m1#F03"
     }
   ]
 }

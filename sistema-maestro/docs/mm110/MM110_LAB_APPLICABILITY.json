@@ -70,7 +70,8 @@
       "route": "/m1#F03",
       "scenario_ids": [
         "F03",
-        "F03-resta-racional"
+        "F03-resta-racional",
+        "F03-reconstruccion-modelo"
       ],
       "representation": "editable-table",
       "decision": "REUSE_INTEGRATED",
