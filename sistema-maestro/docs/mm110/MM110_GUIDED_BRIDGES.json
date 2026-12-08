@@ -14172,6 +14172,443 @@
         "feedback": "Los denominadores originales se anulan en −3, 5 y −4, 1; el numerador del divisor se anula en −4 y 4. Se excluyen −4, −3, 1, 4 y 5."
       },
       "route": "/m2-f09"
+    },
+    {
+      "family": "F30-recorrido-directo",
+      "parent_family": "F30",
+      "subskill": "recorrido-directo",
+      "title": "Distancia directa frente a recorrido por tramos",
+      "objective": "mm110-f30",
+      "anchor": {
+        "line": 20,
+        "text": "| F30 Distancia: deducir y calcular la longitud exacta entre dos puntos | Desplazamientos, Pitágoras, raíz principal | Triángulo de desplazamientos con catetos y distancia | Comparar distancia euclidiana con recorrido horizontal más vertical | Calcular diferencias, suma de cuadrados y raíz exacta |"
+      },
+      "stimulus": "En un plano con la misma unidad en ambos ejes, A=(−6,8) y B=(2,−7). Compara el segmento AB con el recorrido A→H→B, primero horizontal y luego vertical. Contrasta también el recorrido de regreso y los casos de un solo desplazamiento o puntos coincidentes.",
+      "prediction": {
+        "prompt": "¿Cuántas unidades se ahorran recorriendo el segmento directo en vez de los dos catetos?",
+        "expr": [
+          "-",
+          [
+            "+",
+            [
+              "abs",
+              [
+                "geometry",
+                "delta",
+                [
+                  -6,
+                  8
+                ],
+                [
+                  2,
+                  -7
+                ],
+                0
+              ]
+            ],
+            [
+              "abs",
+              [
+                "geometry",
+                "delta",
+                [
+                  -6,
+                  8
+                ],
+                [
+                  2,
+                  -7
+                ],
+                1
+              ]
+            ]
+          ],
+          [
+            "sqrt",
+            [
+              "geometry",
+              "distance_squared",
+              [
+                -6,
+                8
+              ],
+              [
+                2,
+                -7
+              ]
+            ]
+          ]
+        ]
+      },
+      "organizer": "Construcción de desplazamientos, longitudes y casos límite",
+      "rows": [
+        {
+          "label": "Desplazamiento horizontal firmado de A a B",
+          "expr": [
+            "geometry",
+            "delta",
+            [
+              -6,
+              8
+            ],
+            [
+              2,
+              -7
+            ],
+            0
+          ]
+        },
+        {
+          "label": "Desplazamiento vertical firmado de A a B",
+          "expr": [
+            "geometry",
+            "delta",
+            [
+              -6,
+              8
+            ],
+            [
+              2,
+              -7
+            ],
+            1
+          ]
+        },
+        {
+          "label": "Longitud del tramo horizontal AH",
+          "expr": [
+            "abs",
+            [
+              "geometry",
+              "delta",
+              [
+                -6,
+                8
+              ],
+              [
+                2,
+                -7
+              ],
+              0
+            ]
+          ]
+        },
+        {
+          "label": "Longitud del tramo vertical HB",
+          "expr": [
+            "abs",
+            [
+              "geometry",
+              "delta",
+              [
+                -6,
+                8
+              ],
+              [
+                2,
+                -7
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "label": "Longitud total por los dos catetos",
+          "expr": [
+            "+",
+            [
+              "abs",
+              [
+                "geometry",
+                "delta",
+                [
+                  -6,
+                  8
+                ],
+                [
+                  2,
+                  -7
+                ],
+                0
+              ]
+            ],
+            [
+              "abs",
+              [
+                "geometry",
+                "delta",
+                [
+                  -6,
+                  8
+                ],
+                [
+                  2,
+                  -7
+                ],
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Longitud del segmento AB",
+          "expr": [
+            "sqrt",
+            [
+              "geometry",
+              "distance_squared",
+              [
+                -6,
+                8
+              ],
+              [
+                2,
+                -7
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Distancia directa de B a A",
+          "expr": [
+            "sqrt",
+            [
+              "geometry",
+              "distance_squared",
+              [
+                2,
+                -7
+              ],
+              [
+                -6,
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Distancia horizontal entre A y H",
+          "expr": [
+            "sqrt",
+            [
+              "geometry",
+              "distance_squared",
+              [
+                -6,
+                8
+              ],
+              [
+                2,
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Distancia vertical entre A y K=(−6,−7)",
+          "expr": [
+            "sqrt",
+            [
+              "geometry",
+              "distance_squared",
+              [
+                -6,
+                8
+              ],
+              [
+                -6,
+                -7
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Distancia de A a sí mismo",
+          "expr": [
+            "sqrt",
+            [
+              "geometry",
+              "distance_squared",
+              [
+                -6,
+                8
+              ],
+              [
+                -6,
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Ahorro de longitud al ir directamente",
+          "expr": [
+            "-",
+            [
+              "+",
+              [
+                "abs",
+                [
+                  "geometry",
+                  "delta",
+                  [
+                    -6,
+                    8
+                  ],
+                  [
+                    2,
+                    -7
+                  ],
+                  0
+                ]
+              ],
+              [
+                "abs",
+                [
+                  "geometry",
+                  "delta",
+                  [
+                    -6,
+                    8
+                  ],
+                  [
+                    2,
+                    -7
+                  ],
+                  1
+                ]
+              ]
+            ],
+            [
+              "sqrt",
+              [
+                "geometry",
+                "distance_squared",
+                [
+                  -6,
+                  8
+                ],
+                [
+                  2,
+                  -7
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Los desplazamientos pueden ser negativos; sus longitudes no. El segmento directo mide la raíz principal de la suma de cuadrados y la distancia no depende del sentido.",
+        "La longitud de cada tramo coincide siempre con su desplazamiento firmado.",
+        "El camino por los dos catetos mide lo mismo que el segmento diagonal en todos los casos."
+      ],
+      "explanation": "Los catetos miden 8 y 15, el recorrido por tramos mide 23 y el segmento directo mide 17. Se ahorran 6 unidades. Al invertir el sentido cambian los signos de los desplazamientos, no las distancias. Si un desplazamiento es cero, ambos caminos tienen igual longitud; si coinciden los puntos, la distancia es cero.",
+      "withdrawal": {
+        "prompt": "Sin plano ni tabla: de P=(1,9) a Q=(−4,−3), ¿cuántas unidades de longitud se ahorran con el segmento directo en lugar de ir primero horizontalmente y después verticalmente? Ambos ejes usan la misma unidad.",
+        "expr": [
+          "-",
+          [
+            "+",
+            [
+              "abs",
+              [
+                "geometry",
+                "delta",
+                [
+                  1,
+                  9
+                ],
+                [
+                  -4,
+                  -3
+                ],
+                0
+              ]
+            ],
+            [
+              "abs",
+              [
+                "geometry",
+                "delta",
+                [
+                  1,
+                  9
+                ],
+                [
+                  -4,
+                  -3
+                ],
+                1
+              ]
+            ]
+          ],
+          [
+            "sqrt",
+            [
+              "geometry",
+              "distance_squared",
+              [
+                1,
+                9
+              ],
+              [
+                -4,
+                -3
+              ]
+            ]
+          ]
+        ],
+        "feedback": "Los catetos miden 5 y 12, su suma es 17 y la distancia directa es 13. El ahorro es 4 unidades."
+      },
+      "route": "/m5-f30",
+      "visual": "cartesian-supplement",
+      "visual_spec": {
+        "points": [
+          {
+            "label": "A",
+            "xy": [
+              -6,
+              8
+            ]
+          },
+          {
+            "label": "B",
+            "origin": [
+              -6,
+              8
+            ],
+            "rows": [
+              0,
+              1
+            ]
+          },
+          {
+            "label": "H",
+            "origin": [
+              -6,
+              8
+            ],
+            "rows": [
+              0,
+              null
+            ]
+          }
+        ],
+        "segments": [
+          [
+            "A",
+            "H"
+          ],
+          [
+            "H",
+            "B"
+          ],
+          [
+            "A",
+            "B"
+          ]
+        ]
+      }
     }
   ]
 }
