@@ -26,6 +26,7 @@ ANS.update({"P19-C1-C1-3":["13","10i"],"P19-S1-C2-3":["-4,0;-3,1"]})
 ANS.update({"P19-S2-C1-3":["2,-1,1,3","1,2/3,5/3"],"P19-S2-C1-4":["3,-1,1,4","1,2,3"],"P19-S3-C1-3":["3,8;-1/2,1"],"P19-S3-C1-4":["2,9;-1/2,-1","0:1:2,1;0:-1:2,1"]})
 ANS.update({"P19-S3-T-3":["4,6"],"P19-S3-T-4":["3,3"]})
 ANS.update({"P19-C1-B-2":["2+3i","1/2+5i/2","no definido"],"P19-S1-C1-3":["4,0"],"P19-S1-C1-4":["3,2"],"P19-S3-C2-3":["2,1","vacío"],"P19-S3-C2-4":["1,3","vacío","-2,1"],"P19-S4-C2-3":["1,0,2,>=;0,1,1,>","no acotado","1,1,3,<=;1,0,0,>;0,1,0,>=","acotado"]})
+ANS.update({"P19-C2-A-2":["-16","2,2,-1,1;2,-2,-1,1"],"P19-C3-A-2":["1,-2,10","1-3i","9"],"P19-S1-A-2":["3,0,9;1,-1,1","3,2"],"P19-S2-A-2":["1,1,1,9;0,1,2,8;0,1,3,11","1,1,1,9;0,1,2,8;0,0,1,3","4,2,3"],"P19-S3-A-2":["1,-1,-2","-1,-1;2,2"]})
 class ExpansionRouteTests(unittest.TestCase):
     def test_all_originals_and_private_payload(self):
         from mm110_expansion_route import parse
@@ -103,8 +104,8 @@ class ExpansionRouteTests(unittest.TestCase):
     def test_membership_fixed_points_and_historical_replay(self):
         from mm110_expansion_oracle import verify
         self.assertEqual(56,len(ACTIVE_BANK))
-        self.assertEqual(72,len(BANK))
-        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2","P19-S3-T-1","P19-S3-T-2","P19-C1-B-1","P19-S1-C1-1","P19-S1-C1-2","P19-S3-C2-1","P19-S3-C2-2","P19-S4-C2-1"},set(RETIRED))
+        self.assertEqual(77,len(BANK))
+        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2","P19-S3-T-1","P19-S3-T-2","P19-C1-B-1","P19-S1-C1-1","P19-S1-C1-2","P19-S3-C2-1","P19-S3-C2-2","P19-S4-C2-1","P19-C2-A-1","P19-C3-A-1","P19-S1-A-1","P19-S2-A-1","P19-S3-A-1"},set(RETIRED))
         for ident in ("P19-S4-C1-3","P19-S4-C1-4"):
             i=INDEX[ident];field=i["fields"][0];op,stimulus=i["checks"][0]
             value=ANS[ident][0]
@@ -301,3 +302,38 @@ class ExpansionRouteTests(unittest.TestCase):
             self.assertTrue(store.submit("new",new["attempt_id"],wrong,INDEX[new["id"]]["reason"])["retry_same"])
             self.assertTrue(store.submit("new",new["attempt_id"],ANS[new["id"]],INDEX[new["id"]]["reason"])["accepted"])
         print("MM110_P1914_EDGES subtraction and zero divisor; fractional systems; tangency and empty intersections; unbounded region; historical guided replay",flush=True)
+
+    def test_p1915_required_guided_construction(self):
+        from mm110_expansion_oracle import verify
+        for ident,idx,bad in (
+            ("P19-C2-A-2",0,"48"),
+            ("P19-C3-A-2",1,"-1-3i"),
+            ("P19-C3-A-2",2,"-9"),
+            ("P19-S1-A-2",0,"2,1,8;1,-1,1"),
+            ("P19-S1-A-2",0,"3,0,8;1,-1,1"),
+            ("P19-S2-A-2",0,"1,1,1,9;2,3,4,26;1,2,4,20"),
+            ("P19-S2-A-2",1,"1,1,1,9;0,1,2,8;0,1,3,11"),
+            ("P19-S2-A-2",1,"1,0,0,4;0,1,0,2;0,0,1,3"),
+            ("P19-S3-A-2",0,"1,1,-2")):
+            i=INDEX[ident];op,s=i["checks"][idx];field=i["fields"][idx]
+            self.assertEqual("VERIFIED",verify(op,s,parse_field(ANS[ident][idx],field))[0])
+            self.assertEqual("REJECTED",verify(op,s,parse_field(bad,field))[0],(ident,bad))
+        # Rationally equivalent encodings of the exact intermediate matrix.
+        i=INDEX["P19-S1-A-2"];op,s=i["checks"][0]
+        self.assertEqual("VERIFIED",verify(op,s,parse_field("6/2,0,18/2;1,-1,1",i["fields"][0]))[0])
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"db.sqlite";store=Store(path)
+            for family in ("P19-C2","P19-C3","P19-S1","P19-S2","P19-S3"):
+                old_user="old"+family;new_user="new"+family
+                with patch("mm110_expansion_route.ACTIVE_BANK",BANK):
+                    old=store.start(old_user,family,True)
+                self.assertEqual(family+"-A-1",old["id"])
+                self.assertEqual(old,Store(path).active(old_user))
+                result=store.submit(old_user,old["attempt_id"],ANS[old["id"]],INDEX[old["id"]]["reason"])
+                self.assertTrue(result["accepted"]);self.assertFalse(result["eligible_evidence"])
+                self.assertEqual(result,Store(path).submit(old_user,old["attempt_id"],ANS[old["id"]],INDEX[old["id"]]["reason"]))
+                new=store.start(new_user,family,True)
+                self.assertEqual(family+"-A-2",new["id"])
+                self.assertTrue(store.submit(new_user,new["attempt_id"],ANS[new["id"]],INDEX[new["id"]]["reason"])["accepted"])
+                self.assertEqual(0,store.progress(new_user,family)["autonomous_evidence"])
+        print("MM110_P1915_GUIDED_PROCEDURE exact discriminant; ordered row operations; difference coefficients; conjugation; old reservations preserved",flush=True)

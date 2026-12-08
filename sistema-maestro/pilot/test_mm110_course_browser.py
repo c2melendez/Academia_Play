@@ -82,6 +82,29 @@ class CourseBrowser(unittest.TestCase):
                                         cells=[]
                                     else:
                                         cells=[v.split(",") for v in answer.split(";")]
+                                    if "source_rows" in field or "previous_field" in field:
+                                        page.locator("#matrix-load-"+str(i)).click()
+                                        expect(raw).to_have_value("")
+                                        if "source_rows" in field:
+                                            source=field["source_rows"]
+                                        else:
+                                            source=[r.split(",") for r in ANS[a["id"]][field["previous_field"]].split(";")]
+                                        for j,row in enumerate(source):
+                                            for k,value in enumerate(row):
+                                                expect(page.locator("#builder-"+str(i)+"-"+str(j)+"-"+str(k))).to_have_value(str(value))
+                                        # Perform the actual requested row operations via guided controls.
+                                        operations=([(0,1,"1")] if family=="P19-S1" else [(1,0,"-2"),(2,0,"-1")] if i==0 else [(2,1,"-1")])
+                                        for target,origin,factor in operations:
+                                            page.locator("#matrix-op-"+str(i)).select_option("add")
+                                            page.locator("#matrix-target-"+str(i)).select_option(str(target))
+                                            page.locator("#matrix-source-"+str(i)).select_option(str(origin))
+                                            page.locator("#matrix-factor-"+str(i)).fill(factor)
+                                            page.locator("#matrix-apply-"+str(i)).click()
+                                        for j,row in enumerate(cells):
+                                            for k,value in enumerate(row):
+                                                expect(page.locator("#builder-"+str(i)+"-"+str(j)+"-"+str(k))).to_have_value(value)
+                                        expect(raw).to_have_value("")
+                                        print("MM110_P1915_MATRIX_BUILD",family,i,flush=True)
                                     count=page.locator("#builder-count-"+str(i))
                                     if count.count():count.select_option(str(len(cells)))
                                     for j,row in enumerate(cells):
@@ -107,6 +130,8 @@ class CourseBrowser(unittest.TestCase):
                                             expect(table.locator("tbody tr")).to_have_count(len(cells))
                                             if stage=="A":
                                                 page.locator("#matrix-op-"+str(i)).select_option("add")
+                                                page.locator("#matrix-target-"+str(i)).select_option("0")
+                                                page.locator("#matrix-source-"+str(i)).select_option("1")
                                                 page.locator("#matrix-factor-"+str(i)).fill("1/2")
                                                 page.locator("#matrix-apply-"+str(i)).click()
                                                 expect(raw).to_have_value("")

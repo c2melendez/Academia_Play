@@ -160,6 +160,30 @@ def row_equivalence(stimulus,claim,n):
     a=[vector(v,n+1) for v in stimulus];b=[vector(v,n+1) for v in claim]
     return rank(a,n+1)==rank(b,n+1)==rank(a+b,n+1)
 
+def row_steps(stimulus,claim):
+    require(type(stimulus) is dict and set(stimulus)=={"rows","steps"})
+    rows=stimulus["rows"];steps=stimulus["steps"]
+    require(type(rows) is list and len(rows) in (2,3) and type(steps) is list and 1<=len(steps)<=3)
+    n=len(rows);a=[vector(row,n+1) for row in rows]
+    require(type(claim) is list and len(claim)==n)
+    for step in steps:
+        require(type(step) is list and len(step)==3)
+        target,source,factor=step
+        require(type(target) is int and type(source) is int and 0<=target<n and 0<=source<n and target!=source)
+        q=rational(factor)
+        a[target]=tuple(x+q*y for x,y in zip(a[target],a[source]))
+    return a==[vector(row,n+1) for row in claim]
+
+def discriminant_check(stimulus,claim):
+    a,b,c=vector(stimulus,3);require(a!=0)
+    return rational(claim)==b*b-4*a*c
+
+def difference_coefficients(stimulus,claim):
+    require(type(stimulus) is dict and set(stimulus)=={"parabola","line"})
+    a,b,c=vector(stimulus["parabola"],3);require(a!=0)
+    m,k=vector(stimulus["line"],2)
+    return vector(claim,3)==(a,b-m,c-k)
+
 def intersection_check(stimulus,claim):
     require(type(stimulus) is dict and set(stimulus)=={"parabola","line"})
     a,b,c=vector(stimulus["parabola"],3);require(a!=0)
@@ -277,7 +301,7 @@ def complex_defined(stimulus,claim):
     require(claim in ("defined","undefined"))
     return claim==("defined" if a*a+b*b!=0 else "undefined")
 
-OPS={"complex":complex_check,"complex_defined":complex_defined,"quadratic":quadratic_check,"polynomial":polynomial_check,
+OPS={"row_steps":row_steps,"discriminant":discriminant_check,"difference_coefficients":difference_coefficients,"rational_equal":lambda s,c:rational(s)==rational(c),"complex":complex_check,"complex_defined":complex_defined,"quadratic":quadratic_check,"polynomial":polynomial_check,
      "polynomial_identity":polynomial_identity,"linear2":lambda s,c:linear_check(s,c,2),
      "linear3":lambda s,c:linear_check(s,c,3),"rows2":lambda s,c:row_equivalence(s,c,2),
      "rows3":lambda s,c:row_equivalence(s,c,3),"row4_exact":lambda s,c:vector(s,4)==vector(c,4),"intersection":intersection_check,"intersection_interval":intersection_interval,

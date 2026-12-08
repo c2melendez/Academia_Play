@@ -13,3 +13,7 @@ Autoridad: propuesta de revisión; no cambia diseño aprobado, denominador ofici
 | S4 | Repaso punto testigo, A/B regiones, C1 pertenencia, C2 sucesor acotada/no acotada y variante vacía, T recursos | La variante C2 vacía por sí sola no cubre ambas clases no vacías; revisar muestreo y razonamiento de dirección |
 
 No inferir que el estudiante aprende por completar pruebas automatizadas. Revisión humana: claridad de enunciados, nivel MM110, equivalencia de respuestas, accesibilidad manual teclado/lector, tiempo y transferencia sin ayudas; registrar observación por ID, evidencia y decisión. Examen independiente de siete reactivos no es medición empírica ni dominio certificado. Mantener SQLite y no desplegar hasta autorización. Los 14 fundamentos no dan crédito. Inventario candidato 72 registrados/56 activos/16 históricos. Mantener reservas anteriores.
+
+## P19.15 candidate follow-up
+
+P19.14 E1 confirmed: 1301/1301 at a6fcceb. Five guided successors now require intermediate evidence (C2 D, C3 conjugate/norm term, S1 specific row operation, S2 ordered elimination, S3 difference coefficients). Exact CI pending; historic A-1 attempts preserved. S1/S2 optional matrix load copies only public source rows or the learner's own previous field. No auto-grade. C3 C1 already checks exact factor and quotient and all roots; explicit remainder witness and remaining A/B contrasts remain review points. Human evaluation remains mandatory.
