@@ -14064,6 +14064,114 @@
         "feedback": "La constante es (−4)(−7)−5=23."
       },
       "route": "/f01"
+    },
+    {
+      "family": "F09-division-desarrollada",
+      "parent_family": "F09",
+      "subskill": "division_desarrollada",
+      "title": "Descubrir factores antes de dividir",
+      "objective": "mm110-f09",
+      "anchor": {
+        "line": 19,
+        "text": "| F09 Reducción, producto y cociente | Factorización F06 y reciprocidad | Fichas de factores numerador/denominador, no cancelación de términos | Factorizar y cancelar factores no nulos, multiplicar y dividir; conservar exclusiones y ceros del divisor | Comparar dos expresiones simplificadas que difieren en dominio |"
+      },
+      "stimulus": "Divide (x²+2x−24)/(x²−7x+12) entre (x²+4x−12)/(x²+11x+30). Factoriza los cuatro polinomios antes de invertir o cancelar.",
+      "prediction": {
+        "prompt": "Predice las exclusiones totales (incluye los ceros del divisor).",
+        "expr": [
+          "rational_exclusions",
+          "((x^2+2x-24)/(x^2-7x+12))/((x^2+4x-12)/(x^2+11x+30))"
+        ]
+      },
+      "organizer": "Construcción: raíces de factores, restricciones y cociente reducido",
+      "rows": [
+        {
+          "label": "Ceros del numerador del dividendo",
+          "expr": [
+            "rational_exclusions",
+            "1/(x^2+2x-24)"
+          ]
+        },
+        {
+          "label": "Ceros del denominador del dividendo",
+          "expr": [
+            "rational_exclusions",
+            "1/(x^2-7x+12)"
+          ]
+        },
+        {
+          "label": "Ceros del numerador del divisor",
+          "expr": [
+            "rational_exclusions",
+            "1/(x^2+4x-12)"
+          ]
+        },
+        {
+          "label": "Ceros del denominador del divisor",
+          "expr": [
+            "rational_exclusions",
+            "1/(x^2+11x+30)"
+          ]
+        },
+        {
+          "label": "Coeficiente de x del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "((x^2+2x-24)/(x^2-7x+12))/((x^2+4x-12)/(x^2+11x+30))",
+            "n",
+            1
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido",
+          "expr": [
+            "rational_coef",
+            "((x^2+2x-24)/(x^2-7x+12))/((x^2+4x-12)/(x^2+11x+30))",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Coeficiente de x del denominador mónico reducido",
+          "expr": [
+            "rational_coef",
+            "((x^2+2x-24)/(x^2-7x+12))/((x^2+4x-12)/(x^2+11x+30))",
+            "d",
+            1
+          ]
+        },
+        {
+          "label": "Constante del denominador mónico reducido",
+          "expr": [
+            "rational_coef",
+            "((x^2+2x-24)/(x^2-7x+12))/((x^2+4x-12)/(x^2+11x+30))",
+            "d",
+            0
+          ]
+        },
+        {
+          "label": "Exclusiones totales de la operación original",
+          "expr": [
+            "rational_exclusions",
+            "((x^2+2x-24)/(x^2-7x+12))/((x^2+4x-12)/(x^2+11x+30))"
+          ]
+        }
+      ],
+      "choices": [
+        "Primero se factorizan los cuatro polinomios; los ceros de ambos denominadores y del numerador del divisor se excluyen antes de cancelar.",
+        "Al invertir, desaparecen las restricciones del denominador del divisor.",
+        "Los términos iguales dentro de una suma se cancelan sin factorizar."
+      ],
+      "explanation": "El dividendo es (x−4)(x+6)/[(x−4)(x−3)] y el divisor (x+6)(x−2)/[(x+6)(x+5)]. Al invertir el divisor y cancelar factores comunes resulta (x+6)(x+5)/[(x−3)(x−2)]. Las cinco exclusiones originales −6, −5, 2, 3 y 4 se conservan.",
+      "withdrawal": {
+        "prompt": "Sin tabla: determina todas las exclusiones de (x²−9)/(x²−2x−15) dividido por (x²−16)/(x²+3x−4).",
+        "expr": [
+          "rational_exclusions",
+          "((x^2-9)/(x^2-2x-15))/((x^2-16)/(x^2+3x-4))"
+        ],
+        "feedback": "Los denominadores originales se anulan en −3, 5 y −4, 1; el numerador del divisor se anula en −4 y 4. Se excluyen −4, −3, 1, 4 y 5."
+      },
+      "route": "/m2-f09"
     }
   ]
 }

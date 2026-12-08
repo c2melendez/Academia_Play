@@ -17,8 +17,8 @@
     {
       "family": "F09",
       "anchors": "Sullivan R.7 PDF100–101 (printed62–63); SW13 §1.4 PDF60–61",
-      "finding": "Factor before cancellation; invert divisor for division, with exclusions retained. Existing factor cancellation bridge and exact-operation bank; further active factor construction remains candidate.",
-      "status": "EXISTING_CORE"
+      "finding": "Factor before cancellation; invert divisor for division, with exclusions retained. Existing factor cancellation bridge and exact-operation bank; further active factor construction remains candidate. P20.1: reopened Sullivan A&T 11e R.7 printed 62–63 PDF100–101 (body cancellation property nonzero factors, product/division requires both denominators and divisor numerator nonzero; factor all polynomials first), SW13 §1.4 printed 41–42 PDF60–61 (worked polynomial products and quotients). SHA256 of uploaded copies matched existing source ledger. Existing three F09 bridges start with visible factors; added original expanded-polynomial division construction and independent withdrawal. No new scored variant or scope change. Exact CI pending.",
+      "status": "NEW_INTERACTION_PENDING_CI"
     },
     {
       "family": "F10",

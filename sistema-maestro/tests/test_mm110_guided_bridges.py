@@ -1607,6 +1607,8 @@ SUPPLEMENT_FIXTURES.update({
   }
 })
 
+SUPPLEMENT_FIXTURES.update({"F09-division-desarrollada":{"prediction":"[-6,-6] union [-5,-5] union [2,2] union [3,3] union [4,4]","rows":["[-6,-6] union [4,4]","[3,3] union [4,4]","[-6,-6] union [2,2]","[-6,-6] union [-5,-5]","11","30","-5","6","[-6,-6] union [-5,-5] union [2,2] union [3,3] union [4,4]"],"withdrawal":"[-4,-4] union [-3,-3] union [1,1] union [4,4] union [5,5]"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1700,7 +1702,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(80,len(SUPPLEMENTS))
+        self.assertEqual(81,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
@@ -2066,3 +2068,29 @@ class GuidedBridges(unittest.TestCase):
                     self.assertEqual(done,Store(path).start(learner,"F01"))
             self.assertEqual(0,probes.accepted_count("another","F01"))
             self.assertEqual(0,probes.accepted_count("after_ok","F02"))
+
+    def test_p20_expanded_rational_division_preserves_all_exclusions(self):
+        f="F09-division-desarrollada";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertTrue(check(k["prediction"],g["prediction"]["expr"]))
+        for row,value in zip(g["rows"],k["rows"]):
+            self.assertTrue(check(value,row["expr"]),(row["label"],value))
+        # The reduced expression alone excludes only 2 and 3; cancellation
+        # cannot restore -6, -5 or 4 to the original domain.
+        for wrong in ("[2,2] union [3,3]","[-5,-5] union [2,2] union [3,3] union [4,4]"):
+            self.assertFalse(check(wrong,g["rows"][-1]["expr"]))
+        self.assertFalse(check("[-3,-3] union [1,1] union [5,5]",g["withdrawal"]["expr"]))
+        self.assertTrue(check(k["withdrawal"],g["withdrawal"]["expr"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Store(Path(tmp)/"bridge.sqlite")
+            s.start("p20",f);s.submit("p20",f,"PREDICT",{"answer":k["prediction"]})
+            bad=k["rows"][:];bad[-1]="[2,2] union [3,3]"
+            result=s.submit("p20",f,"BUILD",{"values":bad})
+            self.assertEqual("BUILD",result["phase"]);self.assertFalse(result["eligible_evidence"])
+            e=s.submit("p20",f,"BUILD",{"values":k["rows"]})
+            self.assertEqual("EXPLAIN",e["phase"])
+            s.submit("p20",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            w=s.submit("p20",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",w["phase"]);self.assertNotIn("stimulus",w)
+            done=s.submit("p20",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P20_F09 four expanded polynomial factorizations; exact reduced coefficients; five original exclusions; independent withdrawal; no credit",flush=True)
