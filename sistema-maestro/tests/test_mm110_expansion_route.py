@@ -29,6 +29,7 @@ ANS.update({"P19-C1-B-2":["2+3i","1/2+5i/2","no definido"],"P19-S1-C1-3":["4,0"]
 ANS.update({"P19-C2-A-2":["-16","2,2,-1,1;2,-2,-1,1"],"P19-C3-A-2":["1,-2,10","1-3i","9"],"P19-S1-A-2":["3,0,9;1,-1,1","3,2"],"P19-S2-A-2":["1,1,1,9;0,1,2,8;0,1,3,11","1,1,1,9;0,1,2,8;0,0,1,3","4,2,3"],"P19-S3-A-2":["1,-1,-2","-1,-1;2,2"]})
 ANS.update({"P19-C3-C1-3":["1,-4,8","1,-1","0,0","2,2,-1,1;2,-2,-1,1;1,0,0,1"],"P19-C3-C1-4":["1,4,5","1,3","0,0","-2,1,-1,1;-2,-1,-1,1;-3,0,0,1"],"P19-C2-B-2":["-1,2,-1,1;-1,-2,-1,1","0"],"P19-S1-B-2":["3,0;2,1","vacío","1"],"P19-S2-B-2":["1,1,1,7","6,1,0;-2,1,1","vacío"],"P19-S3-B-2":["1,2","vacío"],"P19-S4-B-2":["1,1,2,<;1,1,2,>=","vacío","sí;sí;sí;sí;sí"]})
 ANS.update({"P19-S4-C2-4":["1,0,2,>=;0,1,1,>","no acotado","1,1,3,<=;1,0,0,>;0,1,0,>=","acotado","1,-1,3,>;1,-1,3,<=","vacío"],"P19-S4-C2-5":["1,1,0,<;1,1,1,>=","vacío","1,0,-1,>=;0,1,0,>=;1,1,2,<=","acotado","1,0,0,>;-1,1,1,>=","no acotado"]})
+ANS.update({"P19-S1-C1-5":["5,8/3"],"P19-S2-C2-3":["vacío"],"P19-S3-C2-5":["5,2","vacío"],"P19-S3-C2-6":["4,33","vacío","-2,1"]})
 class ExpansionRouteTests(unittest.TestCase):
     def test_all_originals_and_private_payload(self):
         from mm110_expansion_route import parse
@@ -106,8 +107,8 @@ class ExpansionRouteTests(unittest.TestCase):
     def test_membership_fixed_points_and_historical_replay(self):
         from mm110_expansion_oracle import verify
         self.assertEqual(56,len(ACTIVE_BANK))
-        self.assertEqual(86,len(BANK))
-        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2","P19-S3-T-1","P19-S3-T-2","P19-C1-B-1","P19-S1-C1-1","P19-S1-C1-2","P19-S3-C2-1","P19-S3-C2-2","P19-S4-C2-1","P19-C2-A-1","P19-C3-A-1","P19-S1-A-1","P19-S2-A-1","P19-S3-A-1","P19-C3-C1-1","P19-C3-C1-2","P19-C2-B-1","P19-S1-B-1","P19-S2-B-1","P19-S3-B-1","P19-S4-B-1","P19-S4-C2-2","P19-S4-C2-3"},set(RETIRED))
+        self.assertEqual(90,len(BANK))
+        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2","P19-S3-T-1","P19-S3-T-2","P19-C1-B-1","P19-S1-C1-1","P19-S1-C1-2","P19-S3-C2-1","P19-S3-C2-2","P19-S4-C2-1","P19-C2-A-1","P19-C3-A-1","P19-S1-A-1","P19-S2-A-1","P19-S3-A-1","P19-C3-C1-1","P19-C3-C1-2","P19-C2-B-1","P19-S1-B-1","P19-S2-B-1","P19-S3-B-1","P19-S4-B-1","P19-S4-C2-2","P19-S4-C2-3","P19-S1-C1-4","P19-S2-C2-2","P19-S3-C2-4","P19-S3-C2-3"},set(RETIRED))
         for ident in ("P19-S4-C1-3","P19-S4-C1-4"):
             i=INDEX[ident];field=i["fields"][0];op,stimulus=i["checks"][0]
             value=ANS[ident][0]
@@ -451,3 +452,60 @@ class ExpansionRouteTests(unittest.TestCase):
                     self.assertTrue(check(formative,ANSWERS[formative])["accepted"])
                     self.assertEqual(p,Store(path).progress(u,family))
         print("MM110_P1917_EXHAUSTION all 21 autonomous stages; two failed variants; replay, formative no credit and durable lock",flush=True)
+
+    def test_p1918_normalized_independence(self):
+        from fractions import Fraction as Q
+        from mm110_expansion_exam import BANK as exam_bank
+        from mm110_expansion_foundations import CASES
+        def monic(values):
+            a=tuple(map(Q,values));k=next((v for v in a if v),Q(1))
+            return tuple(v/k for v in a)
+        def rref(rows):
+            a=[list(map(Q,row)) for row in rows];i=0
+            for j in range(len(a[0])):
+                p=next((k for k in range(i,len(a)) if a[k][j]),None)
+                if p is None:continue
+                a[i],a[p]=a[p],a[i];pivot=a[i][j]
+                a[i]=[v/pivot for v in a[i]]
+                for k in range(len(a)):
+                    if k!=i:
+                        scale=a[k][j];a[k]=[v-scale*w for v,w in zip(a[k],a[i])]
+                i+=1
+                if i==len(a):break
+            return tuple(tuple(row) for row in a if any(row))
+        def keys(item):
+            result=set()
+            for op,s in item["checks"]:
+                if op in ("quadratic","polynomial"):
+                    result.add(("polynomial",monic(s)))
+                elif op in ("linear2","linear3","rows2","rows3","row_steps"):
+                    result.add(("system",rref(s["rows"] if op=="row_steps" else s)))
+                elif op=="complex":
+                    operands=[tuple(map(Q,s[k])) for k in ("left","right")]
+                    if s["op"] in ("add","mul"):operands.sort()
+                    result.add(("complex",s["op"],tuple(operands)))
+                elif op in ("intersection","intersection_interval"):
+                    result.add(("intersection",tuple(map(Q,s["parabola"])),monic(s["line"])))
+                    a,b,c=map(Q,s["parabola"]);u,v,w=map(Q,s["line"])
+                    if v:result.add(("difference",monic((a,b+u/v,c-w/v))))
+            return result
+        # Regression witnesses: the original comparison missed these
+        # algebraic identities (different input strings, equivalent structure).
+        for a,b in (("P19-S1-C1-4","P19-S1-A-2"),("P19-S2-C2-2","P19-S2-B-2"),("P19-S3-C2-4","P19-S3-B-2")):
+            self.assertTrue(keys(INDEX[a])&keys(INDEX[b]),(a,b))
+            self.assertIn(a,RETIRED)
+        # Include source equations from formative S3, not only persistent A/B.
+        formative=[]
+        for case in CASES:
+            if case["op"] in ("intersection","tangent"):
+                a,b,c,m,k=case["data"]
+                formative.append({"id":case["id"],"family":case["family"],"stage":"F","checks":[("intersection",{"parabola":[a,b,c],"line":[-m,1,k]})]})
+        for family in FAMILIES:
+            local=[i for i in ACTIVE_BANK if i["family"]==family]
+            other=[i for i in (*exam_bank,*formative) if i["family"]==family]
+            autonomous=[i for i in local if i["stage"] in ("C1","C2","T")]
+            for a in autonomous:
+                for b in local+other:
+                    if a["id"]!=b["id"]:
+                        self.assertFalse(keys(a)&keys(b),(a["id"],b["id"]))
+        print("MM110_P1918_NORMALIZED rational monic polynomial, RREF, commutative complex operands, line/difference fingerprints; active autonomous versus active routes/exam and S3 foundations; not full semantic equivalence",flush=True)

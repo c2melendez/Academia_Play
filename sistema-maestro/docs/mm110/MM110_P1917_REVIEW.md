@@ -14,3 +14,7 @@ Base verificada: 07d1dd8a38c2bb3a8641b19d59efcaddec8a097b (1305/1305; contratos 
 | Agotamiento | dos variantes fallidas, repaso, retorno, persistencia | suficiencia de recuperación; no habilitar dominio sin nuevos reactivos autorizados |
 
 Registrar por ID: versión/SHA, enunciado, respuesta y justificación observadas, resultado esperado, evidencia, severidad, decisión PASS/REVIEW/FAIL del revisor humano y firma/fecha. No convertir pruebas técnicas en aprobación docente. No existe evidencia de prueba con estudiantes en esta corrida. El control exacto previo no detecta todas las equivalencias algebraicas ni mide independencia cognitiva. Borrador únicamente en la pestaña, no sincroniza ni conserva organizadores sin trasladar; no se almacena borrador del examen. No despliegue ni Supabase.
+
+## P19.18 — corrective audit
+
+P19.17 contracts/PG passed; Chromium failed on query-bearing route URL, because full path matching excluded `?family=`. P19.18 corrected only two public HTML route paths. Exact successor QA required. Independent rational normalization of 56 active routes plus 7 exam items found three hidden equivalences (S1 C1-4/A-2, S2 C2-2/B-2, S3 C2-4/B-2); S3 C2-3 also shares the formative S3-2 tangent difference polynomial. Four replacements preserve historical IDs; 90 registered, 56 active, 34 historical. Regression covers monic polynomials, RREF, commutative complex operands, exact lines and differences, and S3 formative sources. This is not a complete semantic or region-equivalence audit. Human review remains open. No deploy or authority changes.
