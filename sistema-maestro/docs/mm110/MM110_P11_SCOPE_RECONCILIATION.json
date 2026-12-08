@@ -189,6 +189,14 @@
       "provenance": "THIRD_PARTY_COURSE_COPY",
       "locator": "Vista pública, primera página: descripción de MM-110, sección de las 10:00, UNAH-VS.",
       "finding": "La descripción vincula simplificación y factorización con resolución de ecuaciones, modelación y gráficas. Corrobora la progresión propuesta de M1–M4 hacia M6 y M9; no fija profundidad, vigencia ni una distribución obligatoria por módulos."
+    },
+    {
+      "id": "F07-VS-DIARIA-2026",
+      "url": "https://www.studocu.com/latam/document/universidad-nacional-autonoma-de-honduras-en-el-valle-de-sula/matematicas-i/mm-110-programacion-diaria-de-matematica-i-primera-unidad-2026/178380178",
+      "period": "III PAC 2026",
+      "provenance": "THIRD_PARTY_COURSE_COPY",
+      "locator": "Primera unidad, semana del 21 de septiembre, líneas 271–279.",
+      "finding": "La programación de Valle de Sula agrupa división sintética, residuo y factor. El alcance se circunscribe a esa programación."
     }
   ],
   "scope_questions": [
@@ -358,7 +366,24 @@
         }
       ],
       "authority": "CANDIDATE_SECTION_ALIGNMENT",
-      "depth_status": "REVIEW_REQUIRED"
+      "depth_status": "REVIEW_REQUIRED",
+      "reconstruction": {
+        "status": "RECONSTRUCTED_PROPOSED",
+        "evidence_ids": [
+          "P11-S2026",
+          "F07-VS-DIARIA-2026",
+          "P19-CURNO-2008"
+        ],
+        "historical_locator": "Anexo de T-MSc00024, líneas 2968–2980: división euclídea y sintética, factor, residuo y cero.",
+        "confidence": "Moderada para la presencia de los métodos en las secciones documentadas. Profundidad institucional y dominio de coeficientes pendientes.",
+        "learning_sequence": [
+          "Escoger división larga o sintética según la forma del divisor y conservar posiciones de coeficientes nulos.",
+          "Reconstruir dividendo = divisor × cociente + residuo. Para divisor x−a, contrastar el residuo con P(a).",
+          "Comparar una división exacta con otra de resto distinto de cero y justificar cuándo x−a es factor."
+        ],
+        "example": "Para P(x)=x³−4x+3 y a=1 se obtiene cociente x²+x−3 y residuo 0. Cambiar el término constante a 4 mantiene el cociente y eleva el residuo a 1.",
+        "scope_limit": "Secuencia propuesta para la familia existente. La evidencia histórica y las dos copias de curso no fijan un requisito nacional ni una edición prescrita."
+      }
     },
     {
       "objective_id": "mm110-f08",
