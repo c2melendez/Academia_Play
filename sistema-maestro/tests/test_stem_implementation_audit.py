@@ -1230,7 +1230,6 @@ class AdmPaceRecoveryPriorityTests(unittest.TestCase):
         sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
         for evidence in (
             {"sac_selection":{"status":"MEASURE_OR_REVIEW"}},
-            {"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"MEASURE_AND_CONTINUE"}}},
             {"native_role_selection":{"roles":{"estudio":{"status":"MEASURE_OR_REVIEW","action":"RECOVER_EVIDENCE"}}}},
         ):
             play["evidence"]=evidence
@@ -1239,6 +1238,18 @@ class AdmPaceRecoveryPriorityTests(unittest.TestCase):
             self.assertEqual(selected["next_primary"]["repository"],REPOS["PLAY"])
             self.assertFalse(selected["dispatch_authorized"])
             self.assertTrue(selected["independent"])
+        for evidence in (
+            {"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"MEASURE_AND_CONTINUE"}}},
+            {"native_role_selection":{"roles":{"estudio":{"status":"ADVISORY_SELECTED","action":"MEASURE_AND_CONTINUE"}}}},
+        ):
+            play["evidence"]=evidence
+            selected=prioritize_transversal(rows)
+            self.assertEqual(selected["next_primary"]["action"],"REVIEW_NATIVE_NEXT_ACTION")
+            measured=next(r for r in selected["primary"] if r["repository"]==REPOS["PLAY"] and r["stem"]=="STEM-08")
+            self.assertEqual(measured["action"],"MEASURE_WITH_WORK")
+            self.assertFalse(measured["dispatch_authorized"])
+            self.assertEqual(selected,prioritize_transversal(list(reversed(rows))))
+        play["evidence"]={"sac_selection":{"status":"MEASURE_OR_REVIEW"}}
         sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE"}}}
         self.assertEqual(prioritize_transversal(rows)["next_primary"]["action"],"INVESTIGATE_SIGNAL")
         sim["state"]="EN_VALIDACION"

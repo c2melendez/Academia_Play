@@ -1240,21 +1240,28 @@ def prioritize_transversal(cells):
             row["action"]="INVESTIGATE_SIGNAL"
         elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and (
                 sac.get("status")=="MEASURE_OR_REVIEW" or
-                (sac.get("status")=="ADVISORY_SELECTED" and
-                 (sac.get("diagnostic") or {}).get("action")=="MEASURE_AND_CONTINUE") or
-                any(role.get("action") in ("RECOVER_EVIDENCE","MEASURE_AND_CONTINUE")
+                any(role.get("action")=="RECOVER_EVIDENCE"
                     for role in (roles.get("roles") or {}).values())):
             # Missing comparable evidence is a concrete recovery task, not
             # a generic native next action or a zero-progress observation.
             row["action"]="RECOVER_PACE_EVIDENCE"
             row["next_action"]="Recuperar ventanas comparables y evidencia nativa faltante; mantener trabajo independiente elegible; "+row["next_action"]
+        elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and (
+                (sac.get("status")=="ADVISORY_SELECTED" and
+                 (sac.get("diagnostic") or {}).get("action")=="MEASURE_AND_CONTINUE") or
+                any(role.get("status")=="ADVISORY_SELECTED" and role.get("action")=="MEASURE_AND_CONTINUE"
+                    for role in (roles.get("roles") or {}).values())):
+            # A verified baseline requires new productive observations, not
+            # repeated recovery of the same snapshot. Keep measurement visible.
+            row["action"]="MEASURE_WITH_WORK"
+            row["next_action"]="Medir junto al trabajo correctivo elegible, sin repetir la recuperación del mismo baseline; "+row["next_action"]
         else:
             row["action"]="REVIEW_NATIVE_NEXT_ACTION"
         (primary if row["line"]=="ADM" else independent).append(row)
     # Prefer demonstrated signals and candidate recovery, then the native
     # continuity/evidence bottlenecks; no ranking by synthetic PASS counts.
     actions={"INVESTIGATE_SIGNAL":0,"RECOVER_CANDIDATE":1,
-             "RECOVER_PACE_EVIDENCE":2,"REVIEW_NATIVE_NEXT_ACTION":3,"REVIEW_BLOCKER":4}
+             "RECOVER_PACE_EVIDENCE":2,"REVIEW_NATIVE_NEXT_ACTION":3,"MEASURE_WITH_WORK":4,"REVIEW_BLOCKER":5}
     stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7))}
     def order(row):
         # The owner prioritizes PHUMA Play within equally urgent ADM work;
