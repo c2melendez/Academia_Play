@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "6638b0494b52c4226fe6801dea13ea8c671a1ffc",
-  "last_observed_at": "2026-12-08T09:52:59Z",
+  "repo_head_sha": "9416ab74ca9ef1e567a726359c078c6c8f9f9d33",
+  "last_observed_at": "2026-12-08T10:48:55Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -557,9 +557,10 @@
     "Exact P20.5 cac0c5e contracts 1036/1036 job 147312825232, Chromium 274/274 job 147312824729, PostgreSQL 5/5 job 147312825318, observations 147319039306 SUCCESS; 1315 total; exact checkout and F24 markers and formerly failing contract observed. No gate promotion.",
     "Exact P20.6 8ef9b18 contracts 1037/1037 job 147326324372, Chromium 275/275 job 147326324547, PostgreSQL 5/5 job 147326324055, observations 147331574374 SUCCESS; 1317 total; exact checkout and F03 contract/browser markers observed. No gate promotion.",
     "Exact P20.7 e22b09a contracts 1038/1038 job 147337011839, Chromium 276/276 job 147337011285, PostgreSQL 5/5 job 147337013708, observations 147341369261 SUCCESS; 1319 total, F04 contract/browser markers observed. No gate promotion.",
-    "Exact P20.8 6638b04 contracts 1039/1039 job 147357883622, Chromium 277/277 job 147357883537, PostgreSQL 5/5 job 147357884046, observations 147365238154 SUCCESS; 1321 total; exact F05 markers observed. No gate promotion."
+    "Exact P20.8 6638b04 contracts 1039/1039 job 147357883622, Chromium 277/277 job 147357883537, PostgreSQL 5/5 job 147357884046, observations 147365238154 SUCCESS; 1321 total; exact F05 markers observed. No gate promotion.",
+    "P20.9 9416ab7 contracts 1039/1040 job 147390466738 FAIL (one error in test_p209_original_domain_and_exposure, invalid interval token empty); observations 147397044365 SUCCESS; Chromium 278/278 job 147390466995 SUCCESS with P209 F08 marker; PG 5/5 job 147390466670 SUCCESS. P20.10 corrective candidate replaces invalid negative fixture with admitted empty-set symbol, retains explicit malformed-syntax exception and all exposure checks. Last full verified SHA remains 6638b04. No promotion."
   ],
-  "next_action": "Reconcile exact P20.9 CI; check F08 prior exposure repair and new exact marker; continue source-body depth for another eligible original family. No deployment/Supabase or gate promotion.",
+  "next_action": "Reconcile exact P20.10 successor CI and verify the F08 exposure test reaches all 16 active assessed items; if clean, proceed F11 complex fractions with source-body depth, atomic scenario/receipt, normalized exposure. No deployment/Supabase or gate promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

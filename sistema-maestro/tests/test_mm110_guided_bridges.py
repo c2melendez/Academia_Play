@@ -2308,8 +2308,13 @@ class GuidedBridges(unittest.TestCase):
         self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
         self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
         self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
-        for i,bad in ((0,"[-19,-19]"),(1,"[-19,-19] union [23,23]"),(2,"empty"),(3,"(-inf,-19) union (-19,inf)"),(4,"19"),(5,"391"),(6,"1"),(7,"-1")):
+        for i,bad in ((0,"[-19,-19]"),(1,"[-19,-19] union [23,23]"),(2,"∅"),(3,"(-inf,-19) union (-19,inf)"),(4,"19"),(5,"391"),(6,"1"),(7,"-1")):
             self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        # Wrong but well-formed sets are false; malformed syntax is an error.
+        for empty_alias in ("∅","vacio","vacío"):
+            self.assertFalse(check(empty_alias,g["rows"][2]["expr"]))
+        with self.assertRaisesRegex(ValueError,"interval syntax"):
+            check("empty",g["rows"][2]["expr"])
         self.assertFalse(check("[31,31]",g["withdrawal"]["expr"]))
         a,b=rational_key("((x-23)^2*(x+17))/((x-23)*(x+19)^2)"),rational_key("((x-23)*(x+17))/(x+19)^2")
         self.assertEqual(a[:2],b[:2]);self.assertNotEqual(a[2],b[2])
