@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "69c34adf4ef7d95999cf3f925f34600538263fae",
-  "last_observed_at": "2026-12-08T11:20:37Z",
+  "repo_head_sha": "a618351bcbacc4de74f0e8a69a3ba6359cd6a4e3",
+  "last_observed_at": "2026-12-08T12:31:02Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -227,7 +227,8 @@
     "P20.7 candidate F04-productos-trinomios: Sullivan A&T 11e R.4 printed42 body inspected via project file; nine partial products, cubic cancellation and distinct coefficient transfer. Independent exact BigInt coefficient convolution and comparison of 76 operands/results across 25 active C/T/E records, zero matches; 152 scenario bijection, 14 extension receipts, 38 potentially observable families. Contract/browser prepared, CI pending. No scored or scope changes.",
     "P20.8 candidate F05-identidad-residuo: Sullivan A&T 11e printed42 and50 body consulted; exact independent BigInt square/conjugate/residual/withdrawal expansions and 125 operand/source/result comparisons across 29 C/T/E items, zero matches; 153 scenario bijection, 15 extension receipts, 39 potentially observable families. Contract/browser prepared, CI pending. No scored or scope changes.",
     "P20.9 candidate F08-cancelacion-parcial: Sullivan R.7 printed62 body consulted; independent exact integer factor expansion/witnesses and 64 exclusion-set comparisons against 16 active C1/C2/T/E records, zero matches for four candidate rules. Detected exact prior F08-dominio-original withdrawal overlap with m2-f08-t-1-reserve; changed only formative withdrawal and fixture; past exposure cannot be reversed, no live session migration asserted. Exact normalized rational-key tests and browser checks prepared, CI pending. 154 scenario bijection, 16 extensions, 40 potentially observable families. No scored or scope changes.",
-    "P20.11 candidate F11-doble-metodo: Sullivan R.7 printed67–68 body and both methods consulted; exact independent BigInt branch coefficient construction, 32 reduced-rule cross-product and 32 exclusion-set comparisons against 16 active C1/C2/T/E expected records, zero matches. Exact source normalization/expected consistency and browser tests prepared, CI pending. 155 scenario bijection, 17 extensions, 41 potentially observable families. No scored or scope changes."
+    "P20.11 candidate F11-doble-metodo: Sullivan R.7 printed67–68 body and both methods consulted; exact independent BigInt branch coefficient construction, 32 reduced-rule cross-product and 32 exclusion-set comparisons against 16 active C1/C2/T/E expected records, zero matches. Exact source normalization/expected consistency and browser tests prepared, CI pending. 155 scenario bijection, 17 extensions, 41 potentially observable families. No scored or scope changes.",
+    "P20.12 candidate F13-semejantes-conjugado: Sullivan R.8 printed74–75 body/examples consulted; independent square-free BigInt inverse multiplication for 3 new values and 16 active C1/C2/T/E expected answers, 48 normalized value and 48 denominator comparisons, zero matches. Exact contract/browser tests prepared, CI pending. 156 scenario bijection, 18 extensions, 42 potentially observable families. No scored or scope changes."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -560,11 +561,12 @@
     "Exact P20.7 e22b09a contracts 1038/1038 job 147337011839, Chromium 276/276 job 147337011285, PostgreSQL 5/5 job 147337013708, observations 147341369261 SUCCESS; 1319 total, F04 contract/browser markers observed. No gate promotion.",
     "Exact P20.8 6638b04 contracts 1039/1039 job 147357883622, Chromium 277/277 job 147357883537, PostgreSQL 5/5 job 147357884046, observations 147365238154 SUCCESS; 1321 total; exact F05 markers observed. No gate promotion.",
     "P20.9 9416ab7 contracts 1039/1040 job 147390466738 FAIL (one error in test_p209_original_domain_and_exposure, invalid interval token empty); observations 147397044365 SUCCESS; Chromium 278/278 job 147390466995 SUCCESS with P209 F08 marker; PG 5/5 job 147390466670 SUCCESS. P20.10 corrective candidate replaces invalid negative fixture with admitted empty-set symbol, retains explicit malformed-syntax exception and all exposure checks. Last full verified SHA remains 6638b04. No promotion.",
-    "Exact P20.10 69c34ad contracts 1040/1040 job 147408865189, Chromium 278/278 job 147408865053, PostgreSQL 5/5 job 147408864828, observations 147414041614 SUCCESS; 1323 total, P209 F08 contract and browser markers including prior exposure repair. No gate promotion."
+    "Exact P20.10 69c34ad contracts 1040/1040 job 147408865189, Chromium 278/278 job 147408865053, PostgreSQL 5/5 job 147408864828, observations 147414041614 SUCCESS; 1323 total, P209 F08 contract and browser markers including prior exposure repair. No gate promotion.",
+    "Exact P20.11 a618351 contracts 1041/1041 job 147447754920, Chromium 279/279 job 147447755557, PostgreSQL 5/5 job 147447754923, observations 147454767312 SUCCESS; 1325 total, P2011 F11 contract and browser markers observed. No gate promotion."
   ],
-  "next_action": "Reconcile exact P20.11 CI; correct failures if any, then continue source-body depth for F13 or another eligible original family with atomic scenario/receipt and normalized exposure. No deployment/Supabase or gate promotion.",
+  "next_action": "Reconcile exact P20.12 CI; correct failures if any, then continue source-body depth for F14 or another eligible original family with atomic scenario/receipt and normalized exposure. No deployment/Supabase or gate promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "69c34adf4ef7d95999cf3f925f34600538263fae"
+  "qa_ci_verified_sha": "a618351bcbacc4de74f0e8a69a3ba6359cd6a4e3"
 }

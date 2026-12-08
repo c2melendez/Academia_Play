@@ -1623,6 +1623,8 @@ SUPPLEMENT_FIXTURES.update({"F08-cancelacion-parcial":{"prediction":"[-19,-19] u
 
 SUPPLEMENT_FIXTURES.update({"F11-doble-metodo":{"prediction":"[-23,-23] union [-3,-3] union [17,17]","rows":["6","-391","3","-11","2","6","-3","[-23,-23] union [-3,-3] union [17,17]","3/2","-11/2"],"withdrawal":"[-31,-31] union [-1,-1] union [29,29]"}})
 
+SUPPLEMENT_FIXTURES.update({"F13-semejantes-conjugado":{"prediction":"11","rows":["2","9","11","473","1/43","4","-461","-52/461","-65/461","0"],"withdrawal":"-17/188"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1716,7 +1718,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(88,len(SUPPLEMENTS))
+        self.assertEqual(89,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             with self.subTest(f=f):
@@ -2403,3 +2405,51 @@ class GuidedBridges(unittest.TestCase):
             done=store.submit("p2011",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P2011_F11 two methods, 16 assessed records screened, independent withdrawal; no credit",flush=True)
+
+    def test_p2012_choose_radical_multiplier_and_exposure(self):
+        from mm110_guided_bridges import parse_radical
+        f="F13-semejantes-conjugado";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+        self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+        self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+        for i,bad in ((0,"4"),(1,"3"),(2,"5"),(3,"43"),(4,"11/43"),(5,"2"),(6,"461"),(7,"52/461"),(8,"65/461"),(9,"13")):
+            self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        self.assertFalse(check("17/188",g["withdrawal"]["expr"]))
+        cases=[("sqrt(172)+3*sqrt(387)","sqrt(43)/43",11),("2*sqrt(116)-5*sqrt(37)","(-52*sqrt(29)-65*sqrt(37))/461",13),("sqrt(188)-2*sqrt(423)","-17*sqrt(47)/188",17)]
+        for den,result,num in cases:
+            self.assertEqual(parse_radical(str(num)),parse_radical("("+den+")*("+result+")"))
+        self.assertEqual(parse_radical("11*sqrt(43)"),parse_radical("sqrt(172)+3*sqrt(387)"))
+        self.assertEqual(parse_radical("-4*sqrt(47)"),parse_radical("sqrt(188)-2*sqrt(423)"))
+        self.assertEqual(parse_radical("-461"),parse_radical("(2*sqrt(116)-5*sqrt(37))*(4*sqrt(29)+5*sqrt(37))"))
+        docs=ROOT/"docs/mm110"
+        manifest=json.loads((docs/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        activity=next(a for a in manifest["activities"] if a["activity_id"]=="m2-f13-pilot")
+        active=set().union(*map(set,activity["mode_item_ids"].values()))
+        items=[i for name in ("MM110_M2_F13_BANK.json","MM110_M2_RECOVERY.json")
+               for i in json.loads((docs/name).read_text(encoding="utf8"))["items"]
+               if i["id"] in active and i["stage"] in ("C1","C2","T","E")]
+        self.assertEqual(16,len(items))
+        values=[parse_radical(r) for _,r,_ in cases]
+        denominators=[parse_radical(d) for d,_,_ in cases]
+        for item in items:
+            with self.subTest(item=item["id"]):
+                self.assertEqual("rationalized",item["operation"])
+                num,den=item["oracle_args"];n,d,excluded=item["expected"]
+                self.assertEqual([],excluded)
+                result="("+n+")/("+d+")"
+                self.assertEqual(parse_radical(num),parse_radical("("+den+")*("+result+")"))
+                self.assertNotIn(parse_radical(result),values)
+                self.assertNotIn(parse_radical(den),denominators)
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p2012",f);store.submit("p2012",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[6]="461"
+            bad=store.submit("p2012",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p2012",f,"BUILD",{"values":k["rows"]})
+            store.submit("p2012",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            v=store.submit("p2012",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",v["phase"]);self.assertNotIn("stimulus",v)
+            done=store.submit("p2012",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P2012_F13 appropriate multiplier, signed conjugate, 16 assessed records screened, independent withdrawal; no credit",flush=True)

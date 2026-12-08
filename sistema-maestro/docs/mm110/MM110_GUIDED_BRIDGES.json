@@ -15264,6 +15264,122 @@
         "feedback": "Los denominadores internos excluyen −31 y 29. La rama divisora se reduce a (2x+2)/[(x−29)(x+31)] y se anula en −1; también se excluye −1."
       },
       "route": "/m2-f11"
+    },
+    {
+      "family": "F13-semejantes-conjugado",
+      "parent_family": "F13",
+      "subskill": "semejantes-conjugado",
+      "title": "Elegir el racionalizante después de simplificar radicales",
+      "objective": "mm110-f13",
+      "anchor": {
+        "line": 23,
+        "text": "| F13 Racionalización | Conjugados F05, radicales F12 | Productos cruzados y tabla de diferencia de cuadrados | Racionalizar denominador monomial o binomial con radicales numéricos exactos; conservar equivalencia | Elegir y justificar conjugado, verificar forma y valor sin aproximación |"
+      },
+      "stimulus": "Compara A=11/(√172+3√387) y B=13/(2√116−5√37). Simplifica primero los radicales: decide si el denominador se convierte en monomio o conserva dos términos distintos. Racionaliza ambos sin aproximar.",
+      "prediction": {
+        "prompt": "Predice el coeficiente de √43 en el denominador simplificado de A.",
+        "expr": [
+          "radical_coef",
+          "sqrt(172)+3*sqrt(387)",
+          "sqrt(43)"
+        ]
+      },
+      "organizer": "Tabla de clasificación, multiplicador y verificación inversa",
+      "rows": [
+        {
+          "label": "Coeficiente de √43 en √172",
+          "expr": [
+            "radical_coef",
+            "sqrt(172)",
+            "sqrt(43)"
+          ]
+        },
+        {
+          "label": "Coeficiente de √43 en 3√387",
+          "expr": [
+            "radical_coef",
+            "3*sqrt(387)",
+            "sqrt(43)"
+          ]
+        },
+        {
+          "label": "Coeficiente de √43 al reunir ambos términos",
+          "expr": [
+            "radical_coef",
+            "sqrt(172)+3*sqrt(387)",
+            "sqrt(43)"
+          ]
+        },
+        {
+          "label": "Denominador de A tras multiplicar por √43, antes de reducir",
+          "expr": [
+            "radical_rational",
+            "(sqrt(172)+3*sqrt(387))*sqrt(43)"
+          ]
+        },
+        {
+          "label": "Coeficiente de √43 en A racionalizada",
+          "expr": [
+            "radical_coef",
+            "(11*sqrt(43))/((sqrt(172)+3*sqrt(387))*sqrt(43))",
+            "sqrt(43)"
+          ]
+        },
+        {
+          "label": "Coeficiente de √29 en el conjugado de B",
+          "expr": [
+            "radical_coef",
+            "4*sqrt(29)+5*sqrt(37)",
+            "sqrt(29)"
+          ]
+        },
+        {
+          "label": "Producto del denominador de B por su conjugado",
+          "expr": [
+            "radical_rational",
+            "(2*sqrt(116)-5*sqrt(37))*(4*sqrt(29)+5*sqrt(37))"
+          ]
+        },
+        {
+          "label": "Coeficiente de √29 en B racionalizada",
+          "expr": [
+            "radical_coef",
+            "(13*(4*sqrt(29)+5*sqrt(37)))/((2*sqrt(116)-5*sqrt(37))*(4*sqrt(29)+5*sqrt(37)))",
+            "sqrt(29)"
+          ]
+        },
+        {
+          "label": "Coeficiente de √37 en B racionalizada",
+          "expr": [
+            "radical_coef",
+            "(13*(4*sqrt(29)+5*sqrt(37)))/((2*sqrt(116)-5*sqrt(37))*(4*sqrt(29)+5*sqrt(37)))",
+            "sqrt(37)"
+          ]
+        },
+        {
+          "label": "Residuo al multiplicar B racionalizada por el denominador original y restar 13",
+          "expr": [
+            "radical_rational",
+            "((-52*sqrt(29)-65*sqrt(37))/461)*(2*sqrt(116)-5*sqrt(37))-13"
+          ]
+        }
+      ],
+      "choices": [
+        "Primero se simplifican y reúnen radicales semejantes. Un monomio se racionaliza con su radical; un binomio de radicales distintos requiere un conjugado no nulo. Se conserva el signo del cociente.",
+        "Todo denominador escrito como suma necesita un conjugado aunque los términos sean semejantes.",
+        "El producto de conjugados siempre es positivo; se elimina el signo negativo."
+      ],
+      "explanation": "A tiene denominador (2+9)√43=11√43 y se reduce a √43/43. B tiene denominador 4√29−5√37; su conjugado es 4√29+5√37 y el producto es 16·29−25·37=−461. B=(−52√29−65√37)/461. El producto de cada resultado con su denominador original recupera el numerador.",
+      "withdrawal": {
+        "prompt": "Sin tabla: coeficiente de √47 en la forma racionalizada de 17/(√188−2√423).",
+        "expr": [
+          "radical_coef",
+          "17/(sqrt(188)-2*sqrt(423))",
+          "sqrt(47)"
+        ],
+        "feedback": "√188=2√47 y 2√423=6√47; el denominador es −4√47. La forma racionalizada es −17√47/188; no se pierde el signo."
+      },
+      "route": "/m2-f13"
     }
   ]
 }

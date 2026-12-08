@@ -332,7 +332,8 @@
       "scenario_ids": [
         "F13",
         "F13-monomio",
-        "F13-dos-radicales"
+        "F13-dos-radicales",
+        "F13-semejantes-conjugado"
       ],
       "representation": "editable-table",
       "decision": "REUSE_INTEGRATED",
