@@ -1611,7 +1611,7 @@ SUPPLEMENT_FIXTURES.update({"F09-division-desarrollada":{"prediction":"[-6,-6] u
 
 SUPPLEMENT_FIXTURES.update({"F30-recorrido-directo":{"prediction":"10","rows":["15","-20","15","20","35","25","25","15","20","10"],"withdrawal":"18"}})
 
-SUPPLEMENT_FIXTURES.update({"F24-doble-negativa":{"prediction":"[-7,8)","rows":["(-inf,8)","[-7,inf)","[-7,8)","R","(-inf,-17/3)","[43/5,inf)","(-inf,-17/3) union [43/5,inf)"],"withdrawal":"(-21/2,19/2]"}})
+SUPPLEMENT_FIXTURES.update({"F24-doble-negativa":{"prediction":"[-7,8)","rows":["(-inf,8)","[-7,inf)","[-7,8)","(-inf,inf)","(-inf,-17/3)","[43/5,inf)","(-inf,-17/3) union [43/5,inf)"],"withdrawal":"(-21/2,19/2]"}})
 
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
@@ -1709,11 +1709,12 @@ class GuidedBridges(unittest.TestCase):
         self.assertEqual(83,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
-            self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
-            k=SUPPLEMENT_FIXTURES[f]
-            self.assertEqual(k['prediction'],answer_text(exact(g['prediction']['expr'])))
-            self.assertEqual(k['rows'],[answer_text(exact(r['expr'])) for r in g['rows']])
-            self.assertEqual(k['withdrawal'],answer_text(exact(g['withdrawal']['expr'])))
+            with self.subTest(f=f):
+                self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
+                k=SUPPLEMENT_FIXTURES[f]
+                self.assertEqual(k['prediction'],answer_text(exact(g['prediction']['expr'])))
+                self.assertEqual(k['rows'],[answer_text(exact(r['expr'])) for r in g['rows']])
+                self.assertEqual(k['withdrawal'],answer_text(exact(g['withdrawal']['expr'])))
         self.assertEqual(0,exact(['poly_count','x-x']))
         self.assertEqual(1,exact(['poly_count','x-x+2']))
         self.assertEqual(3,exact(['poly_coef','(x+1)^3',2]))
@@ -2125,6 +2126,12 @@ class GuidedBridges(unittest.TestCase):
         f="F24-doble-negativa";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
         for row,value in zip(g["rows"],k["rows"]):
             self.assertTrue(check(value,row["expr"]),(row["label"],value))
+        # Keep canonical serialization distinct from valid learner notation.
+        union_expr=g["rows"][3]["expr"]
+        self.assertEqual("(-inf,inf)",answer_text(exact(union_expr)))
+        self.assertTrue(check("R",union_expr))
+        self.assertTrue(check("(-inf,inf)",union_expr))
+        self.assertFalse(check("(-inf,0) union (0,inf)",union_expr))
         for idx,bad in ((0,"(8,inf)"),(1,"(-inf,-7]"),(2,"(-7,8]"),
                         (3,"[-7,8)"),(5,"(-inf,43/5]"),(6,"(-inf,-17/3] union (43/5,inf)")):
             self.assertFalse(check(bad,g["rows"][idx]["expr"]))

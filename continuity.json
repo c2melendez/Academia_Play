@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "8adfe1971e7a8b35b0a110b75e445af0a7a36ff2",
-  "last_observed_at": "2026-12-07T05:12:46Z",
+  "repo_head_sha": "402aeb59da328eb445d0e2335013b64fb3601ecf",
+  "last_observed_at": "2026-12-08T08:15:00Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -548,9 +548,10 @@
     "P19.19 exact 13c7b2b contracts 1033/1033 job 147226634868, Chromium 271/271 job 147226634665, PG 5/5 job 147226635152, observations 147230569832 SUCCESS; 1309 total. Guided diagnostics and recovery browser observed. P19 local acceptance recommendation confirmed; no gate/module promotion.",
     "P20.1 observed exact 31c4047: PG 5/5 job 147234927920 success; contracts run 47994637572 and Chromium run 47994637515 in progress, no full QA promotion.",
     "P20.1 31c4047 contracts 1024/1034 job 147234927915 FAIL (6 failures,4 errors), browser 272/272 job 147234927700 SUCCESS, PG 5/5 job 147234927920 SUCCESS. P20.2 2b1a27e contracts 1023/1035 job 147237166808 FAIL (8 failures,4 errors), browser 273/273 job 147237166643 SUCCESS, PG 5/5 job 147237166580 SUCCESS. F09/F30 browser markers observed; no full promotion. Last full QA 13c7b2b.",
-    "P20.3 exact 8adfe19 contracts 1035/1035 job 147247166970, Chromium 273/273 job 147247166922, PG 5/5 job 147247166917, observations 147252454917 SUCCESS; 1313 total. F09/F30 markers, 149 scenario bijection and depth receipt contract observed; previous regressions resolved at successor."
+    "P20.3 exact 8adfe19 contracts 1035/1035 job 147247166970, Chromium 273/273 job 147247166922, PG 5/5 job 147247166917, observations 147252454917 SUCCESS; 1313 total. F09/F30 markers, 149 scenario bijection and depth receipt contract observed; previous regressions resolved at successor.",
+    "P20.4 exact 402aeb5: contracts 1035/1036 job 147258808737 FAIL (single canonical serialization mismatch in F24-doble-negativa row 4: R versus (-inf,inf)); observations 147262791014 SUCCESS; Chromium 274/274 job 147258806992 SUCCESS with MM110_P204_F24_BROWSER marker; PostgreSQL 5/5 job 147258808768 SUCCESS. P20.5 corrects independent fixture serialization, retains exact assertions and adds alias and missing-point rejection, family subtest attribution. Candidate CI not yet observed; qa_ci_verified_sha remains 8adfe19."
   ],
-  "next_action": "Reconcile exact P20.4 CI including F24 and crosscourse exposure. Correct verified failures; continue source-body depth with atomic scenario/receipt registration and normalized exposure check for next eligible family. No deployment/Supabase or gate promotion.",
+  "next_action": "Reconcile exact P20.5 successor CI; verify F24 canonical fixture, alias and punctured-real rejection; if clean, resume source-body depth for next original family with atomic scenario/receipt registration and normalized exposure. No deployment/Supabase or gate promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
