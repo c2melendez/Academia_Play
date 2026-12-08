@@ -15146,6 +15146,124 @@
         "feedback": "El denominador original se anula en −29 y 31. Cancelar x+29 no recupera −29, aunque la regla reducida valga cero allí."
       },
       "route": "/m2-f08"
+    },
+    {
+      "family": "F11-doble-metodo",
+      "parent_family": "F11",
+      "subskill": "doble-metodo",
+      "title": "Construir el denominador común y comparar dos métodos",
+      "objective": "mm110-f11",
+      "anchor": {
+        "line": 21,
+        "text": "| F11 Fracciones complejas | Cociente de fracciones, F08–F10 | Árbol de subexpresiones y tabla de restricciones | Reducir numerador y denominador, invertir solo divisor no nulo; estrategia alternativa MCD | Simplificar un cociente compuesto y detectar exclusiones internas |"
+      },
+      "stimulus": "Simplifica [1/(x−17)+2/(x+23)]/[1/(x−17)+1/(x+23)]. Usa el denominador común mónico L=(x−17)(x+23); contrasta combinar las ramas por separado con multiplicar ambas por L.",
+      "prediction": {
+        "prompt": "Predice todas las exclusiones originales, incluyendo el cero del divisor externo.",
+        "expr": [
+          "rational_exclusions",
+          "(1/(x-17)+2/(x+23))/(1/(x-17)+1/(x+23))"
+        ]
+      },
+      "organizer": "Tabla de construcción de denominador común y dos ramas",
+      "rows": [
+        {
+          "label": "Coeficiente lineal de L",
+          "expr": [
+            "poly_coef",
+            "(x-17)*(x+23)",
+            1
+          ]
+        },
+        {
+          "label": "Constante de L",
+          "expr": [
+            "poly_coef",
+            "(x-17)*(x+23)",
+            0
+          ]
+        },
+        {
+          "label": "Coeficiente lineal de L por la rama numeradora",
+          "expr": [
+            "poly_coef",
+            "(x+23)+2*(x-17)",
+            1
+          ]
+        },
+        {
+          "label": "Constante de L por la rama numeradora",
+          "expr": [
+            "poly_coef",
+            "(x+23)+2*(x-17)",
+            0
+          ]
+        },
+        {
+          "label": "Coeficiente lineal de L por la rama divisora",
+          "expr": [
+            "poly_coef",
+            "(x+23)+(x-17)",
+            1
+          ]
+        },
+        {
+          "label": "Constante de L por la rama divisora",
+          "expr": [
+            "poly_coef",
+            "(x+23)+(x-17)",
+            0
+          ]
+        },
+        {
+          "label": "Cero del divisor externo (distinto de las exclusiones internas)",
+          "expr": [
+            "/",
+            -6,
+            2
+          ]
+        },
+        {
+          "label": "Exclusiones totales del cociente",
+          "expr": [
+            "rational_exclusions",
+            "(1/(x-17)+2/(x+23))/(1/(x-17)+1/(x+23))"
+          ]
+        },
+        {
+          "label": "Coeficiente lineal del numerador reducido con denominador mónico",
+          "expr": [
+            "rational_coef",
+            "(1/(x-17)+2/(x+23))/(1/(x-17)+1/(x+23))",
+            "n",
+            1
+          ]
+        },
+        {
+          "label": "Constante del numerador reducido con denominador mónico",
+          "expr": [
+            "rational_coef",
+            "(1/(x-17)+2/(x+23))/(1/(x-17)+1/(x+23))",
+            "n",
+            0
+          ]
+        }
+      ],
+      "choices": [
+        "Multiplicar las dos ramas por el mismo denominador común no nulo da el mismo cociente que combinar las fracciones por separado. También se excluye el cero del divisor externo.",
+        "Se multiplica únicamente la rama numeradora por L.",
+        "Eliminar L recupera sus ceros y solo queda excluido el cero del divisor."
+      ],
+      "explanation": "L=x²+6x−391. Por separado N=(3x−11)/L y D=(2x+6)/L; multiplicar ambas ramas por L produce los mismos numeradores. El resultado es (3x−11)/(2x+6) y excluye −23, −3 y 17. El denominador mónico es x+3 y el numerador correspondiente es (3/2)x−11/2.",
+      "withdrawal": {
+        "prompt": "Sin tabla: determina todas las exclusiones de [1/(x−29)+3/(x+31)]/[1/(x−29)+1/(x+31)].",
+        "expr": [
+          "rational_exclusions",
+          "(1/(x-29)+3/(x+31))/(1/(x-29)+1/(x+31))"
+        ],
+        "feedback": "Los denominadores internos excluyen −31 y 29. La rama divisora se reduce a (2x+2)/[(x−29)(x+31)] y se anula en −1; también se excluye −1."
+      },
+      "route": "/m2-f11"
     }
   ]
 }

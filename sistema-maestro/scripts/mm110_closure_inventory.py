@@ -134,6 +134,7 @@ DEPTH_BROWSER_SPECS = {
 # inventory. A historical marker is not a receipt for a later extension.
 # Two new families (F65, F67) have no historical CI-depth claim.
 DEPTH_EXTENSION_SPECS = {
+    "P20.11-F11": ("F11", "test_mm110_course_browser.CourseBrowser.test_guided_bridge_build_and_withdraw_mobile", "MM110_P2011_F11_BROWSER common denominator construction, external zero, independent withdrawal"),
     "P20.9-F08": ("F08", "test_mm110_course_browser.CourseBrowser.test_guided_bridge_build_and_withdraw_mobile", "MM110_P209_F08_BROWSER original exclusions, canceled zero, retained denominator, independent withdrawal"),
     "P20.8-F05": ("F05", "test_mm110_course_browser.CourseBrowser.test_guided_bridge_build_and_withdraw_mobile", "MM110_P208_F05_BROWSER inverse square recognition, false identity residual, independent withdrawal"),
     "P20.7-F04": ("F04", "test_mm110_course_browser.CourseBrowser.test_guided_bridge_build_and_withdraw_mobile", "MM110_P207_F04_BROWSER nine partial products, cubic cancellation, independent withdrawal"),

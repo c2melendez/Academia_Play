@@ -1621,6 +1621,8 @@ SUPPLEMENT_FIXTURES.update({"F05-identidad-residuo":{"prediction":"-374","rows":
 
 SUPPLEMENT_FIXTURES.update({"F08-cancelacion-parcial":{"prediction":"[-19,-19] union [23,23]","rows":["[-19,-19] union [23,23]","[-19,-19]","[23,23]","(-inf,-19) union (-19,23) union (23,inf)","38","-391","0","0"],"withdrawal":"[-29,-29] union [31,31]"}})
 
+SUPPLEMENT_FIXTURES.update({"F11-doble-metodo":{"prediction":"[-23,-23] union [-3,-3] union [17,17]","rows":["6","-391","3","-11","2","6","-3","[-23,-23] union [-3,-3] union [17,17]","3/2","-11/2"],"withdrawal":"[-31,-31] union [-1,-1] union [29,29]"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1714,7 +1716,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(87,len(SUPPLEMENTS))
+        self.assertEqual(88,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             with self.subTest(f=f):
@@ -2353,3 +2355,51 @@ class GuidedBridges(unittest.TestCase):
             done=store.submit("p209",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P209_F08 exact original domains, 16 assessed items, prior withdrawal collision repaired, independent withdrawal; no credit",flush=True)
+
+    def test_p2011_complex_fraction_two_methods_and_exposure(self):
+        from mm110_guided_bridges import rational_key
+        from fractions import Fraction
+        f="F11-doble-metodo";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+        self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+        self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+        for i,bad in ((0,"-6"),(1,"391"),(2,"2"),(3,"11"),(4,"1"),(5,"-6"),(6,"3"),(7,"[-23,-23] union [17,17]"),(8,"3"),(9,"-11")):
+            self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        self.assertFalse(check("[-31,-31] union [29,29]",g["withdrawal"]["expr"]))
+        a=rational_key("(1/(x-17)+2/(x+23))/(1/(x-17)+1/(x+23))")
+        w=rational_key("(1/(x-29)+3/(x+31))/(1/(x-29)+1/(x+31))")
+        self.assertEqual(a[:2],rational_key("(3x-11)/(2x+6)")[:2])
+        self.assertEqual(w[:2],rational_key("(2x-28)/(x+1)")[:2])
+        self.assertEqual(a[2],tuple(map(Fraction,(-23,-3,17))))
+        self.assertEqual(w[2],tuple(map(Fraction,(-31,-1,29))))
+        self.assertNotEqual(a,rational_key("(3x-11)/(2x+6)"))
+        with self.assertRaises(ValueError):exact(["rational_sign","(1/(x-17)+2/(x+23))/(1/(x-17)+1/(x+23))",-3])
+        docs=ROOT/"docs/mm110"
+        manifest=json.loads((docs/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        activity=next(a for a in manifest["activities"] if a["activity_id"]=="m2-f11-pilot")
+        active=set().union(*map(set,activity["mode_item_ids"].values()))
+        items=[i for name in ("MM110_M2_F11_BANK.json","MM110_M2_RECOVERY.json")
+               for i in json.loads((docs/name).read_text(encoding="utf8"))["items"]
+               if i["id"] in active and i["stage"] in ("C1","C2","T","E")]
+        self.assertEqual(16,len(items))
+        for item in items:
+            with self.subTest(item=item["id"]):
+                scored=rational_key(item["expression"])
+                n,d,excluded=item["expected"]
+                self.assertEqual(scored[:2],rational_key("("+n+")/("+d+")")[:2])
+                self.assertEqual(tuple(sorted(map(Fraction,excluded))),scored[2])
+                self.assertNotIn(scored[:2],[a[:2],w[:2]])
+                self.assertNotIn(scored[2],[a[2],w[2]])
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p2011",f);store.submit("p2011",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[7]="[-23,-23] union [17,17]"
+            bad=store.submit("p2011",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p2011",f,"BUILD",{"values":k["rows"]})
+            store.submit("p2011",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            v=store.submit("p2011",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",v["phase"]);self.assertNotIn("stimulus",v)
+            done=store.submit("p2011",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P2011_F11 two methods, 16 assessed records screened, independent withdrawal; no credit",flush=True)

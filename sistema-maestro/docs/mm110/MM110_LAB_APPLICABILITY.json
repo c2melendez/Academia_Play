@@ -278,7 +278,8 @@
       "route": "/m2-f11",
       "scenario_ids": [
         "F11",
-        "F11-compleja-variable"
+        "F11-compleja-variable",
+        "F11-doble-metodo"
       ],
       "representation": "model-svg",
       "decision": "REUSE_INTEGRATED",

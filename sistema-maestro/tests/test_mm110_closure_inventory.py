@@ -12,7 +12,7 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual(67,r["registered_families"])
         self.assertEqual(67,r["depth_records_present"])
         self.assertEqual([],r["depth_missing"])
-        self.assertEqual(154,sum(len(f["lab_scenario_ids"]) for f in r["families"]))
+        self.assertEqual(155,sum(len(f["lab_scenario_ids"]) for f in r["families"]))
         self.assertEqual(67,r["lab_review_required"])
         self.assertEqual(3,len(r["scope_questions_open"]))
         self.assertTrue(all(f["gate_authority"]=="NONE" and f["acceptance"]=="UNKNOWN" for f in r["families"]))
@@ -124,9 +124,9 @@ class ClosureInventoryTests(unittest.TestCase):
         docs=inputs()
         sha="a"*40
         specs=DEPTH_EXTENSION_SPECS
-        self.assertEqual(16,len(specs))
-        self.assertEqual(16,len({m for _,_,m in specs.values()}))
-        self.assertEqual({"F03","F04","F05","F08","F09","F24","F30","F65","F67"},{f for f,_,_ in specs.values()}-set(DEPTH_BROWSER_SPECS))
+        self.assertEqual(17,len(specs))
+        self.assertEqual(17,len({m for _,_,m in specs.values()}))
+        self.assertEqual({"F03","F04","F05","F08","F09","F11","F24","F30","F65","F67"},{f for f,_,_ in specs.values()}-set(DEPTH_BROWSER_SPECS))
         by_method={}
         for _,ident,marker in specs.values():
             by_method.setdefault(ident,[]).append(marker)
@@ -141,15 +141,15 @@ class ClosureInventoryTests(unittest.TestCase):
         def project(raw=log,rec=receipt):
             r=project_depth_receipts(docs[4],rec,sha,raw)
             self.assertEqual(31,r["claims_total"])
-            self.assertEqual(16,r["extension_claims_total"])
+            self.assertEqual(17,r["extension_claims_total"])
             self.assertIsNone(r["accepted_curricular_units"])
             self.assertTrue(all(e["gate_authority"]=="NONE" for e in r["extensions"]))
             return r
         r=project()
         self.assertEqual(31,r["observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
-        self.assertEqual(16,r["extension_observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
-        self.assertEqual(40,r["families_with_exact_depth_observation"])
-        self.assertEqual(27,len(r["families_without_exact_depth_observation"]))
+        self.assertEqual(17,r["extension_observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
+        self.assertEqual(41,r["families_with_exact_depth_observation"])
+        self.assertEqual(26,len(r["families_without_exact_depth_observation"]))
         self.assertEqual("NOT_CLAIMED",r["families"][64]["observation"])
         self.assertEqual("EXACT_MARKER_AND_TEST_OBSERVED",r["families"][64]["extension_observations"][0]["observation"])
         f,ident,marker=specs["P16.10-F67"]
@@ -163,10 +163,10 @@ class ClosureInventoryTests(unittest.TestCase):
             self.assertIn(f,r["families_without_exact_depth_observation"])
             self.assertEqual(31,r["observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
         r=project(log,{**receipt,"suite_success":False})
-        self.assertEqual(16,r["extension_observations"]["OPEN"])
+        self.assertEqual(17,r["extension_observations"]["OPEN"])
         self.assertEqual(0,r["families_with_exact_depth_observation"])
         with self.assertRaises(ValueError):project(log,{**receipt,"checkout":"b"*40})
-        print("MM110_P17_DEPTH_RECEIPT_CONTRACT 31 historical + 16 extension claims; 40 distinct families; fail-closed synthetic fixtures only",flush=True)
+        print("MM110_P17_DEPTH_RECEIPT_CONTRACT 31 historical + 17 extension claims; 41 distinct families; fail-closed synthetic fixtures only",flush=True)
 
     def test_reviewer_navigation_packet_all_families(self):
         r=review_packet(*review_inputs())
@@ -175,7 +175,7 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual(274,r["diagnostic_items"])
         self.assertEqual(137,r["diagnostic_components"])
         self.assertEqual(255,r["support_links"])
-        self.assertEqual(154,r["scenarios"])
+        self.assertEqual(155,r["scenarios"])
         self.assertIsNone(r["accepted_curricular_units"])
         self.assertIsNone(r["approved_competency_denominator"])
         self.assertTrue(all(f["gate_authority"]=="NONE" and f["acceptance"]=="UNKNOWN" for f in r["families"]))
@@ -296,8 +296,8 @@ class ClosureInventoryTests(unittest.TestCase):
         full=run()
         self.assertEqual("EVIDENCE_REVIEW_NAVIGATION_ONLY_NO_PASS",full["authority"])
         self.assertEqual({"contracts":"COMPLETE","browser":"COMPLETE"},full["suite_observations"])
-        self.assertEqual(154,full["lab_observations"]["scenarios_observed_ok"])
-        self.assertEqual(40,full["depth_observations"]["families_with_exact_depth_observation"])
+        self.assertEqual(155,full["lab_observations"]["scenarios_observed_ok"])
+        self.assertEqual(41,full["depth_observations"]["families_with_exact_depth_observation"])
         self.assertEqual(67,full["integrated_route"]["local_families_observed"])
         self.assertEqual(3,len(full["scope_review"]))
         self.assertTrue(all(len(v)==67 for v in full["human_review_queue"].values()))
@@ -311,7 +311,7 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual("OPEN",r["suite_observations"]["browser"])
         self.assertEqual("OPEN",r["integrated_route"]["observation"])
         self.assertFalse(r["lab_observations"]["browser_receipt_complete"])
-        self.assertEqual(153,r["lab_observations"]["scenarios_observed_ok"])
+        self.assertEqual(154,r["lab_observations"]["scenarios_observed_ok"])
         self.assertEqual(0,r["depth_observations"]["families_with_exact_depth_observation"])
         self.assertEqual(full["human_review_queue"],r["human_review_queue"])
         with self.assertRaises(ValueError):run(rs=[contracts])
