@@ -272,7 +272,12 @@ def region_membership(stimulus,claim):
         if actual!=entry["belongs"]:return False
     return True
 
-OPS={"complex":complex_check,"quadratic":quadratic_check,"polynomial":polynomial_check,
+def complex_defined(stimulus,claim):
+    a,b=vector(stimulus,2)
+    require(claim in ("defined","undefined"))
+    return claim==("defined" if a*a+b*b!=0 else "undefined")
+
+OPS={"complex":complex_check,"complex_defined":complex_defined,"quadratic":quadratic_check,"polynomial":polynomial_check,
      "polynomial_identity":polynomial_identity,"linear2":lambda s,c:linear_check(s,c,2),
      "linear3":lambda s,c:linear_check(s,c,3),"rows2":lambda s,c:row_equivalence(s,c,2),
      "rows3":lambda s,c:row_equivalence(s,c,3),"row4_exact":lambda s,c:vector(s,4)==vector(c,4),"intersection":intersection_check,"intersection_interval":intersection_interval,
