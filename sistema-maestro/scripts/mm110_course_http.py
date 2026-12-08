@@ -407,7 +407,8 @@ class Handler(M2Handler,F01Handler):
         if self.path=="/puentes":return self.send_data(200,HUB.with_name("mm110_guided_bridges.html").read_bytes(),"text/html")
         if self.path=="/diagnostico":return self.send_data(200,HUB.with_name("mm110_direct_probes.html").read_bytes(),"text/html")
         learner=self.learner()
-        if self.path in ("/ampliaciones-ruta","/ampliaciones-examen"):return self.send_data(200,HUB.with_name("mm110_expansion_route.html").read_bytes(),"text/html")
+        page_path=self.path.partition("?")[0]
+        if page_path in ("/ampliaciones-ruta","/ampliaciones-examen") and (self.path==page_path or page_path=="/ampliaciones-ruta"):return self.send_data(200,HUB.with_name("mm110_expansion_route.html").read_bytes(),"text/html")
         if self.path=="/api/mm110/expansion-exam/status":
             if not learner:return self.send_data(401,{"error":"session required"})
             course=self.server.course
@@ -417,7 +418,7 @@ class Handler(M2Handler,F01Handler):
             if not learner:return self.send_data(401,{"error":"session required"})
             if self.server.course.active_module(learner) not in (None,"EXPANSION"):return self.send_data(403,{"error":"active module boundary"})
             return self.send_data(200,self.server.course.expansion_status(learner))
-        if self.path=="/ampliaciones":
+        if page_path=="/ampliaciones":
             return self.send_data(200,HUB.with_name("mm110_expansion_foundations.html").read_bytes(),"text/html")
         if self.path=="/api/mm110/expansion-foundations":
             if not learner:return self.send_data(401,{"error":"session required"})

@@ -47,6 +47,7 @@ class CourseBrowser(unittest.TestCase):
                         browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
                         base="http://127.0.0.1:"+str(server.server_port);page.goto(base+"/ampliaciones-ruta?family=P19-S1")
                         expect(page.locator("#family")).to_have_value("P19-S1")
+                        self.assertTrue(page.request.get(base+"/api/mm110/expansion-route/status").ok)
                         for stage in ("A","B","C1","C1"):
                             page.locator("#start").click()
                             expect(page.locator("#heading")).to_have_text("P19-S1 · "+stage)
