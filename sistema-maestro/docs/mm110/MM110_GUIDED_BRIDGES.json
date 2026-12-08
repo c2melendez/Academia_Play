@@ -14183,7 +14183,7 @@
         "line": 20,
         "text": "| F30 Distancia: deducir y calcular la longitud exacta entre dos puntos | Desplazamientos, Pitágoras, raíz principal | Triángulo de desplazamientos con catetos y distancia | Comparar distancia euclidiana con recorrido horizontal más vertical | Calcular diferencias, suma de cuadrados y raíz exacta |"
       },
-      "stimulus": "En un plano con la misma unidad en ambos ejes, A=(−6,8) y B=(2,−7). Compara el segmento AB con el recorrido A→H→B, primero horizontal y luego vertical. Contrasta también el recorrido de regreso y los casos de un solo desplazamiento o puntos coincidentes.",
+      "stimulus": "En un plano con la misma unidad en ambos ejes, A=(−8,10) y B=(7,−10). Compara el segmento AB con el recorrido A→H→B, primero horizontal y luego vertical. Contrasta también el regreso y los casos de un solo desplazamiento.",
       "prediction": {
         "prompt": "¿Cuántas unidades se ahorran recorriendo el segmento directo en vez de los dos catetos?",
         "expr": [
@@ -14196,12 +14196,12 @@
                 "geometry",
                 "delta",
                 [
-                  -6,
-                  8
+                  -8,
+                  10
                 ],
                 [
-                  2,
-                  -7
+                  7,
+                  -10
                 ],
                 0
               ]
@@ -14212,12 +14212,12 @@
                 "geometry",
                 "delta",
                 [
-                  -6,
-                  8
+                  -8,
+                  10
                 ],
                 [
-                  2,
-                  -7
+                  7,
+                  -10
                 ],
                 1
               ]
@@ -14229,12 +14229,12 @@
               "geometry",
               "distance_squared",
               [
-                -6,
-                8
+                -8,
+                10
               ],
               [
-                2,
-                -7
+                7,
+                -10
               ]
             ]
           ]
@@ -14248,12 +14248,12 @@
             "geometry",
             "delta",
             [
-              -6,
-              8
+              -8,
+              10
             ],
             [
-              2,
-              -7
+              7,
+              -10
             ],
             0
           ]
@@ -14264,12 +14264,12 @@
             "geometry",
             "delta",
             [
-              -6,
-              8
+              -8,
+              10
             ],
             [
-              2,
-              -7
+              7,
+              -10
             ],
             1
           ]
@@ -14282,12 +14282,12 @@
               "geometry",
               "delta",
               [
-                -6,
-                8
+                -8,
+                10
               ],
               [
-                2,
-                -7
+                7,
+                -10
               ],
               0
             ]
@@ -14301,12 +14301,12 @@
               "geometry",
               "delta",
               [
-                -6,
-                8
+                -8,
+                10
               ],
               [
-                2,
-                -7
+                7,
+                -10
               ],
               1
             ]
@@ -14322,12 +14322,12 @@
                 "geometry",
                 "delta",
                 [
-                  -6,
-                  8
+                  -8,
+                  10
                 ],
                 [
-                  2,
-                  -7
+                  7,
+                  -10
                 ],
                 0
               ]
@@ -14338,12 +14338,12 @@
                 "geometry",
                 "delta",
                 [
-                  -6,
-                  8
+                  -8,
+                  10
                 ],
                 [
-                  2,
-                  -7
+                  7,
+                  -10
                 ],
                 1
               ]
@@ -14358,12 +14358,12 @@
               "geometry",
               "distance_squared",
               [
-                -6,
-                8
+                -8,
+                10
               ],
               [
-                2,
-                -7
+                7,
+                -10
               ]
             ]
           ]
@@ -14376,12 +14376,12 @@
               "geometry",
               "distance_squared",
               [
-                2,
-                -7
+                7,
+                -10
               ],
               [
-                -6,
-                8
+                -8,
+                10
               ]
             ]
           ]
@@ -14394,48 +14394,30 @@
               "geometry",
               "distance_squared",
               [
-                -6,
-                8
+                -8,
+                10
               ],
               [
-                2,
-                8
+                7,
+                10
               ]
             ]
           ]
         },
         {
-          "label": "Distancia vertical entre A y K=(−6,−7)",
+          "label": "Distancia vertical entre A y K=(−8,−10)",
           "expr": [
             "sqrt",
             [
               "geometry",
               "distance_squared",
               [
-                -6,
-                8
+                -8,
+                10
               ],
               [
-                -6,
-                -7
-              ]
-            ]
-          ]
-        },
-        {
-          "label": "Distancia de A a sí mismo",
-          "expr": [
-            "sqrt",
-            [
-              "geometry",
-              "distance_squared",
-              [
-                -6,
-                8
-              ],
-              [
-                -6,
-                8
+                -8,
+                -10
               ]
             ]
           ]
@@ -14452,12 +14434,12 @@
                   "geometry",
                   "delta",
                   [
-                    -6,
-                    8
+                    -8,
+                    10
                   ],
                   [
-                    2,
-                    -7
+                    7,
+                    -10
                   ],
                   0
                 ]
@@ -14468,12 +14450,12 @@
                   "geometry",
                   "delta",
                   [
-                    -6,
-                    8
+                    -8,
+                    10
                   ],
                   [
-                    2,
-                    -7
+                    7,
+                    -10
                   ],
                   1
                 ]
@@ -14485,12 +14467,12 @@
                 "geometry",
                 "distance_squared",
                 [
-                  -6,
-                  8
+                  -8,
+                  10
                 ],
                 [
-                  2,
-                  -7
+                  7,
+                  -10
                 ]
               ]
             ]
@@ -14502,9 +14484,9 @@
         "La longitud de cada tramo coincide siempre con su desplazamiento firmado.",
         "El camino por los dos catetos mide lo mismo que el segmento diagonal en todos los casos."
       ],
-      "explanation": "Los catetos miden 8 y 15, el recorrido por tramos mide 23 y el segmento directo mide 17. Se ahorran 6 unidades. Al invertir el sentido cambian los signos de los desplazamientos, no las distancias. Si un desplazamiento es cero, ambos caminos tienen igual longitud; si coinciden los puntos, la distancia es cero.",
+      "explanation": "Los catetos miden 15 y 20, el recorrido por tramos mide 35 y el segmento directo mide 25. Se ahorran 10 unidades. Al invertir el sentido cambian los signos de los desplazamientos, no las distancias. Si un desplazamiento es cero, ambos caminos tienen igual longitud.",
       "withdrawal": {
-        "prompt": "Sin plano ni tabla: de P=(1,9) a Q=(−4,−3), ¿cuántas unidades de longitud se ahorran con el segmento directo en lugar de ir primero horizontalmente y después verticalmente? Ambos ejes usan la misma unidad.",
+        "prompt": "Sin plano ni tabla: de P=(2,18) a Q=(−18,−81), ¿cuántas unidades de longitud se ahorran con el segmento directo en lugar de ir primero horizontalmente y después verticalmente? Ambos ejes usan la misma unidad.",
         "expr": [
           "-",
           [
@@ -14515,12 +14497,12 @@
                 "geometry",
                 "delta",
                 [
-                  1,
-                  9
+                  2,
+                  18
                 ],
                 [
-                  -4,
-                  -3
+                  -18,
+                  -81
                 ],
                 0
               ]
@@ -14531,12 +14513,12 @@
                 "geometry",
                 "delta",
                 [
-                  1,
-                  9
+                  2,
+                  18
                 ],
                 [
-                  -4,
-                  -3
+                  -18,
+                  -81
                 ],
                 1
               ]
@@ -14548,17 +14530,17 @@
               "geometry",
               "distance_squared",
               [
-                1,
-                9
+                2,
+                18
               ],
               [
-                -4,
-                -3
+                -18,
+                -81
               ]
             ]
           ]
         ],
-        "feedback": "Los catetos miden 5 y 12, su suma es 17 y la distancia directa es 13. El ahorro es 4 unidades."
+        "feedback": "Los catetos miden 20 y 99, su suma es 119 y la distancia directa es 101. El ahorro es 18 unidades."
       },
       "route": "/m5-f30",
       "visual": "cartesian-supplement",
@@ -14567,15 +14549,15 @@
           {
             "label": "A",
             "xy": [
-              -6,
-              8
+              -8,
+              10
             ]
           },
           {
             "label": "B",
             "origin": [
-              -6,
-              8
+              -8,
+              10
             ],
             "rows": [
               0,
@@ -14585,8 +14567,8 @@
           {
             "label": "H",
             "origin": [
-              -6,
-              8
+              -8,
+              10
             ],
             "rows": [
               0,

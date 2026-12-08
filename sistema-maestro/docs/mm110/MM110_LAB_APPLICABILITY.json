@@ -223,7 +223,8 @@
       "scenario_ids": [
         "F09",
         "F09-producto",
-        "F09-division"
+        "F09-division",
+        "F09-division-desarrollada"
       ],
       "representation": "model-svg",
       "decision": "REUSE_INTEGRATED",
@@ -754,7 +755,8 @@
       "route": "/m5-f30",
       "scenario_ids": [
         "F30",
-        "F30-distancia-irracional"
+        "F30-distancia-irracional",
+        "F30-recorrido-directo"
       ],
       "representation": "cartesian",
       "decision": "REUSE_INTEGRATED",

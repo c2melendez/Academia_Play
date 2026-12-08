@@ -1,7 +1,7 @@
 """Per-family browser observations of the integrated guided laboratory.
 
 One identity per registered scenario (67 core, 80 supplementary).
-Existing independent contract fixtures cover the same 147 scenarios. This suite checks actual browser phases, alternative text, exact
+Existing independent contract fixtures cover the same 149 scenarios. This suite checks actual browser phases, alternative text, exact
 submission and withdrawal, not academic or empirical acceptance.
 """
 import os,sys,tempfile,threading,unittest
@@ -34,7 +34,7 @@ class FamilyLabBrowser(unittest.TestCase):
         cls.url="http://127.0.0.1:"+str(cls.server.server_port)
         cls.axe=Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8")
         # One representative in each M0–M9, complementary to structural
-        # and keyboard observations on all 147 scenarios.
+        # and keyboard observations on all 149 scenarios.
         cls.axe_families={"F01","F04","F12","F19","F26","F32","F39","F48","F54","F66"}
 
     def observe_accessibility(self,page,family,phase):
