@@ -1615,6 +1615,8 @@ SUPPLEMENT_FIXTURES.update({"F24-doble-negativa":{"prediction":"[-7,8)","rows":[
 
 SUPPLEMENT_FIXTURES.update({"F03-reconstruccion-modelo":{"prediction":"0","rows":["0","0","-11/9","-17/13","42/11","0"],"withdrawal":"-7/3"}})
 
+SUPPLEMENT_FIXTURES.update({"F04-productos-trinomios":{"prediction":"0","rows":["98","42","-91","-42","-18","39","154","66","-143","0"],"withdrawal":"483"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1708,7 +1710,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(84,len(SUPPLEMENTS))
+        self.assertEqual(85,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             with self.subTest(f=f):
@@ -2195,3 +2197,51 @@ class GuidedBridges(unittest.TestCase):
             done=store.submit("p206",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P206_F03 inverse coefficients, zero residual, 22 assessed records screened, independent withdrawal; no credit",flush=True)
+
+    def test_p207_trinomial_products_and_exposure(self):
+        from mm110_guided_bridges import normalize
+        f="F04-productos-trinomios";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+        self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+        self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+        for i,bad in ((0,"21"),(2,"91"),(4,"18"),(5,"-39"),(7,"0"),(9,"84")):
+            self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        self.assertFalse(check("426",g["withdrawal"]["expr"]))
+        # Independent expected whole polynomials, not just the requested coefficient.
+        self.assertEqual(normalize("98x^4+45x^2+105x-143"),normalize("(7x^2-3x+11)(14x^2+6x-13)"))
+        self.assertEqual(normalize("-51x^4+104x^3+483x^2-18x-437"),normalize("(17x^2+5x-19)(-3x^2+7x+23)"))
+        import re
+        stimuli=[normalize(x) for x in ["7x^2-3x+11","14x^2+6x-13","98x^4+45x^2+105x-143","17x^2+5x-19","-3x^2+7x+23","-51x^4+104x^3+483x^2-18x-437"]]
+        docs=ROOT/"docs/mm110"
+        manifest=json.loads((docs/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        activity=next(a for a in manifest["activities"] if a["activity_id"]=="m1-f04-pilot")
+        active=set().union(*map(set,activity["mode_item_ids"].values()))
+        items=[i for name in ("MM110_M1_BANK.json","MM110_M1_RESERVED.json")
+               for i in json.loads((docs/name).read_text(encoding="utf8"))["items"]
+               if i["family"]=="F04" and i["id"] in active and i["stage"] in ("C","T","E")]
+        self.assertEqual(25,len(items))
+        for item in items:
+            with self.subTest(item=item["id"]):
+                self.assertEqual("equivalent",item["operation"])
+                source=item["arguments"][0]
+                parts=re.findall(r"\(([^()]+)\)",source)
+                prefix=source.split("(",1)[0]
+                self.assertTrue(parts)
+                operands=([prefix] if prefix else [])+parts
+                self.assertGreaterEqual(len(operands),2)
+                self.assertEqual(source,prefix+"".join("("+part+")" for part in parts))
+                for operand in (*operands,item["expected"]):
+                    self.assertNotIn(normalize(operand),stimuli)
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p207",f);store.submit("p207",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[5]="-39"
+            bad=store.submit("p207",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p207",f,"BUILD",{"values":k["rows"]})
+            store.submit("p207",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            w=store.submit("p207",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",w["phase"]);self.assertNotIn("stimulus",w)
+            done=store.submit("p207",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P207_F04 nine products, cancellation, 25 assessed records screened, independent withdrawal; no credit",flush=True)

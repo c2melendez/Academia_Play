@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "cac0c5e8623b763a1fdebb8cfd5969bba8b27fd0",
-  "last_observed_at": "2026-12-08T08:30:07Z",
+  "repo_head_sha": "8ef9b1866c2c26cbe6dce7f16797af6c91fade2f",
+  "last_observed_at": "2026-12-08T08:58:23Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -223,7 +223,8 @@
     "P20.2 candidate: F30 source bodies actually reread locally (Sullivan11 PDF189–190, SW13 PDF146–147, matching SHA256), original direct versus orthogonal route supplement within existing anchor; 11 fields, signed vs absolute, direct length, symmetry, horizontal/vertical/coincident and distinct withdrawal. Six independent integer witness checks, new contract and browser regression. 67 base +82 supplements=149 bridges; no scored item or new scope. Exact CI pending; P20.1 in progress. Official denominator UNKNOWN; human review and deployment deferred.",
     "P20.3 corrective candidate: synchronized lab applicability and receipt count (149 distinct scenarios), contract/course/closure projections; preserved 31 historical depth claims and registered two explicit P20 extension markers (11 extensions total, 35 distinct families potentially observable, not accepted); corrected F30 candidate to new 15/20/25 triangle and transfer 20/99/101, horizontal/vertical 15/20, removed numerical coincident case which duplicates scored bank, no bank mutation. Independent JS checked all 16 active F30 C1/C2/T/E displacements, zero matches, 149 scenario bijection, Pythagorean witnesses. Candidate not deployed; no migration of live sessions asserted. Exact CI pending; no promotion.",
     "P20.4 candidate F24-doble-negativa: Sullivan11 §1.5 printed124–125 PDF162–163 and SW13 §2.6 printed106–107 PDF125–126 bodies reread; seven exact fields reverse both comparisons, AND/OR and disjoint union, new fractional withdrawal; no scored changes. Independent six boundary checks and normalized solved branch comparison against all 17 active F24 assessed items found no collisions. Atomically registered 150 scenarios (67+83), 12 extensions preserving 31 historical claims; 36 distinct families potentially observable, not accepted. Contract/browser negatives and withdrawal added; existing crosscourse exposure test unchanged. Exact CI pending; no deployment/Supabase or gate promotion.",
-    "P20.6 candidate F03-reconstruccion-modelo: Sullivan A&T 11e R.4 printed41 body inspected via project file; new inverse difference model, cancellation, coefficient identity and new inverse addition withdrawal. Connector independent coefficient vectors checked against 22 active C/T/E records (66 operand/result comparisons, zero matches); 151 distinct scenarios, 13 extension receipts, 37 potentially observable families. Contract and Chromium prepared, CI pending. No scored change or scope expansion."
+    "P20.6 candidate F03-reconstruccion-modelo: Sullivan A&T 11e R.4 printed41 body inspected via project file; new inverse difference model, cancellation, coefficient identity and new inverse addition withdrawal. Connector independent coefficient vectors checked against 22 active C/T/E records (66 operand/result comparisons, zero matches); 151 distinct scenarios, 13 extension receipts, 37 potentially observable families. Contract and Chromium prepared, CI pending. No scored change or scope expansion.",
+    "P20.7 candidate F04-productos-trinomios: Sullivan A&T 11e R.4 printed42 body inspected via project file; nine partial products, cubic cancellation and distinct coefficient transfer. Independent exact BigInt coefficient convolution and comparison of 76 operands/results across 25 active C/T/E records, zero matches; 152 scenario bijection, 14 extension receipts, 38 potentially observable families. Contract/browser prepared, CI pending. No scored or scope changes."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -551,11 +552,12 @@
     "P20.1 31c4047 contracts 1024/1034 job 147234927915 FAIL (6 failures,4 errors), browser 272/272 job 147234927700 SUCCESS, PG 5/5 job 147234927920 SUCCESS. P20.2 2b1a27e contracts 1023/1035 job 147237166808 FAIL (8 failures,4 errors), browser 273/273 job 147237166643 SUCCESS, PG 5/5 job 147237166580 SUCCESS. F09/F30 browser markers observed; no full promotion. Last full QA 13c7b2b.",
     "P20.3 exact 8adfe19 contracts 1035/1035 job 147247166970, Chromium 273/273 job 147247166922, PG 5/5 job 147247166917, observations 147252454917 SUCCESS; 1313 total. F09/F30 markers, 149 scenario bijection and depth receipt contract observed; previous regressions resolved at successor.",
     "P20.4 exact 402aeb5: contracts 1035/1036 job 147258808737 FAIL (single canonical serialization mismatch in F24-doble-negativa row 4: R versus (-inf,inf)); observations 147262791014 SUCCESS; Chromium 274/274 job 147258806992 SUCCESS with MM110_P204_F24_BROWSER marker; PostgreSQL 5/5 job 147258808768 SUCCESS. P20.5 corrects independent fixture serialization, retains exact assertions and adds alias and missing-point rejection, family subtest attribution. Candidate CI not yet observed; qa_ci_verified_sha remains 8adfe19.",
-    "Exact P20.5 cac0c5e contracts 1036/1036 job 147312825232, Chromium 274/274 job 147312824729, PostgreSQL 5/5 job 147312825318, observations 147319039306 SUCCESS; 1315 total; exact checkout and F24 markers and formerly failing contract observed. No gate promotion."
+    "Exact P20.5 cac0c5e contracts 1036/1036 job 147312825232, Chromium 274/274 job 147312824729, PostgreSQL 5/5 job 147312825318, observations 147319039306 SUCCESS; 1315 total; exact checkout and F24 markers and formerly failing contract observed. No gate promotion.",
+    "Exact P20.6 8ef9b18 contracts 1037/1037 job 147326324372, Chromium 275/275 job 147326324547, PostgreSQL 5/5 job 147326324055, observations 147331574374 SUCCESS; 1317 total; exact checkout and F03 contract/browser markers observed. No gate promotion."
   ],
-  "next_action": "Reconcile exact P20.6 CI; correct failures if any, then continue source-body depth for another eligible original family with atomic inventory/receipt and normalized exposure. No deployment/Supabase or gate promotion.",
+  "next_action": "Reconcile exact P20.7 CI; correct failures if any, then continue source-body depth for another eligible original family with atomic inventory/receipt and normalized exposure. No deployment/Supabase or gate promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "cac0c5e8623b763a1fdebb8cfd5969bba8b27fd0"
+  "qa_ci_verified_sha": "8ef9b1866c2c26cbe6dce7f16797af6c91fade2f"
 }

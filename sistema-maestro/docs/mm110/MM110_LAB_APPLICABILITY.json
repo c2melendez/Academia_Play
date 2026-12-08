@@ -96,7 +96,8 @@
       "route": "/m1#F04",
       "scenario_ids": [
         "F04",
-        "F04-producto-racional"
+        "F04-producto-racional",
+        "F04-productos-trinomios"
       ],
       "representation": "model-svg",
       "decision": "REUSE_INTEGRATED",

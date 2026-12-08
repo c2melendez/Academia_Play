@@ -14827,6 +14827,125 @@
         "feedback": "P=D+Q. Los cúbicos se cancelan, el coeficiente lineal es 3/2 y la constante es −31/6+17/6=−7/3."
       },
       "route": "/m1#F03"
+    },
+    {
+      "family": "F04-productos-trinomios",
+      "parent_family": "F04",
+      "subskill": "productos-trinomios",
+      "title": "Construir nueve productos y detectar cancelaciones",
+      "objective": "mm110-f04",
+      "anchor": {
+        "line": 15,
+        "text": "| F04 Multiplicación | Distributividad F01 y ley de exponentes | Cuadrícula de productos parciales, tabla accesible | Monomio por polinomio, binomios, polinomios con signos y fracciones | Modelo de área con lados polinómicos y restricciones físicas explícitas |"
+      },
+      "stimulus": "Multiplica (7x²−3x+11)(14x²+6x−13). Construye los nueve productos parciales, indicando solo su coeficiente; después reúne los términos cúbicos.",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x³ después de reducir.",
+        "expr": [
+          "poly_coef",
+          "(7x^2-3x+11)(14x^2+6x-13)",
+          3
+        ]
+      },
+      "organizer": "Tabla de productos parciales por pares de términos",
+      "rows": [
+        {
+          "label": "Coeficiente del producto (7x²)(14x²)",
+          "expr": [
+            "*",
+            7,
+            14
+          ]
+        },
+        {
+          "label": "Coeficiente del producto (7x²)(6x)",
+          "expr": [
+            "*",
+            7,
+            6
+          ]
+        },
+        {
+          "label": "Coeficiente del producto (7x²)(−13)",
+          "expr": [
+            "*",
+            7,
+            -13
+          ]
+        },
+        {
+          "label": "Coeficiente del producto (−3x)(14x²)",
+          "expr": [
+            "*",
+            -3,
+            14
+          ]
+        },
+        {
+          "label": "Coeficiente del producto (−3x)(6x)",
+          "expr": [
+            "*",
+            -3,
+            6
+          ]
+        },
+        {
+          "label": "Coeficiente del producto (−3x)(−13)",
+          "expr": [
+            "*",
+            -3,
+            -13
+          ]
+        },
+        {
+          "label": "Coeficiente del producto (11)(14x²)",
+          "expr": [
+            "*",
+            11,
+            14
+          ]
+        },
+        {
+          "label": "Coeficiente del producto (11)(6x)",
+          "expr": [
+            "*",
+            11,
+            6
+          ]
+        },
+        {
+          "label": "Coeficiente del producto (11)(−13)",
+          "expr": [
+            "*",
+            11,
+            -13
+          ]
+        },
+        {
+          "label": "Coeficiente de x³ tras reunir términos semejantes",
+          "expr": [
+            "poly_coef",
+            "(7x^2-3x+11)(14x^2+6x-13)",
+            3
+          ]
+        }
+      ],
+      "choices": [
+        "Cada término de un factor multiplica a los tres del otro; los productos de igual exponente se suman y los coeficientes opuestos se cancelan.",
+        "Basta multiplicar los términos de la misma posición; los otros seis se omiten.",
+        "Si los coeficientes cúbicos se cancelan, los exponentes se suman y aparece x⁶."
+      ],
+      "explanation": "Los nueve productos son 98x⁴, 42x³, −91x², −42x³, −18x², 39x, 154x², 66x y −143. Los cúbicos se cancelan, los cuadráticos dan 45x² y los lineales 105x. Resultado: 98x⁴+45x²+105x−143.",
+      "withdrawal": {
+        "prompt": "Sin tabla: encuentra el coeficiente de x² en (17x²+5x−19)(−3x²+7x+23).",
+        "expr": [
+          "poly_coef",
+          "(17x^2+5x-19)(-3x^2+7x+23)",
+          2
+        ],
+        "feedback": "Los tres productos de grado dos aportan 17·23=391, 5·7=35 y (−19)(−3)=57. Su suma es 483."
+      },
+      "route": "/m1#F04"
     }
   ]
 }
