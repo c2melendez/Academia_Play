@@ -27,6 +27,7 @@ ANS.update({"P19-S2-C1-3":["2,-1,1,3","1,2/3,5/3"],"P19-S2-C1-4":["3,-1,1,4","1,
 ANS.update({"P19-S3-T-3":["4,6"],"P19-S3-T-4":["3,3"]})
 ANS.update({"P19-C1-B-2":["2+3i","1/2+5i/2","no definido"],"P19-S1-C1-3":["4,0"],"P19-S1-C1-4":["3,2"],"P19-S3-C2-3":["2,1","vacío"],"P19-S3-C2-4":["1,3","vacío","-2,1"],"P19-S4-C2-3":["1,0,2,>=;0,1,1,>","no acotado","1,1,3,<=;1,0,0,>;0,1,0,>=","acotado"]})
 ANS.update({"P19-C2-A-2":["-16","2,2,-1,1;2,-2,-1,1"],"P19-C3-A-2":["1,-2,10","1-3i","9"],"P19-S1-A-2":["3,0,9;1,-1,1","3,2"],"P19-S2-A-2":["1,1,1,9;0,1,2,8;0,1,3,11","1,1,1,9;0,1,2,8;0,0,1,3","4,2,3"],"P19-S3-A-2":["1,-1,-2","-1,-1;2,2"]})
+ANS.update({"P19-C3-C1-3":["1,-4,8","1,-1","0,0","2,2,-1,1;2,-2,-1,1;1,0,0,1"],"P19-C3-C1-4":["1,4,5","1,3","0,0","-2,1,-1,1;-2,-1,-1,1;-3,0,0,1"],"P19-C2-B-2":["-1,2,-1,1;-1,-2,-1,1","0"],"P19-S1-B-2":["3,0;2,1","vacío","1"],"P19-S2-B-2":["1,1,1,7","6,1,0;-2,1,1","vacío"],"P19-S3-B-2":["1,2","vacío"],"P19-S4-B-2":["1,1,2,<;1,1,2,>=","vacío","sí;sí;sí;sí;sí"]})
 class ExpansionRouteTests(unittest.TestCase):
     def test_all_originals_and_private_payload(self):
         from mm110_expansion_route import parse
@@ -104,8 +105,8 @@ class ExpansionRouteTests(unittest.TestCase):
     def test_membership_fixed_points_and_historical_replay(self):
         from mm110_expansion_oracle import verify
         self.assertEqual(56,len(ACTIVE_BANK))
-        self.assertEqual(77,len(BANK))
-        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2","P19-S3-T-1","P19-S3-T-2","P19-C1-B-1","P19-S1-C1-1","P19-S1-C1-2","P19-S3-C2-1","P19-S3-C2-2","P19-S4-C2-1","P19-C2-A-1","P19-C3-A-1","P19-S1-A-1","P19-S2-A-1","P19-S3-A-1"},set(RETIRED))
+        self.assertEqual(84,len(BANK))
+        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2","P19-S3-T-1","P19-S3-T-2","P19-C1-B-1","P19-S1-C1-1","P19-S1-C1-2","P19-S3-C2-1","P19-S3-C2-2","P19-S4-C2-1","P19-C2-A-1","P19-C3-A-1","P19-S1-A-1","P19-S2-A-1","P19-S3-A-1","P19-C3-C1-1","P19-C3-C1-2","P19-C2-B-1","P19-S1-B-1","P19-S2-B-1","P19-S3-B-1","P19-S4-B-1"},set(RETIRED))
         for ident in ("P19-S4-C1-3","P19-S4-C1-4"):
             i=INDEX[ident];field=i["fields"][0];op,stimulus=i["checks"][0]
             value=ANS[ident][0]
@@ -337,3 +338,66 @@ class ExpansionRouteTests(unittest.TestCase):
                 self.assertTrue(store.submit(new_user,new["attempt_id"],ANS[new["id"]],INDEX[new["id"]]["reason"])["accepted"])
                 self.assertEqual(0,store.progress(new_user,family)["autonomous_evidence"])
         print("MM110_P1915_GUIDED_PROCEDURE exact discriminant; ordered row operations; difference coefficients; conjugation; old reservations preserved",flush=True)
+
+    def test_p1916_remainder_and_contrasts(self):
+        from mm110_expansion_oracle import verify
+        from mm110_expansion_route import parse
+        for ident,idx,bad in (
+            ("P19-C3-C1-3",2,"0,1"),("P19-C3-C1-4",2,"1,0"),
+            ("P19-C2-B-2",1,"2"),("P19-S1-B-2",1,"3,0;2,1"),
+            ("P19-S2-B-2",0,"0,1,-1,1"),("P19-S2-B-2",2,"6,1,0;-2,1,1"),
+            ("P19-S3-B-2",0,"1,2;1,2"),("P19-S3-B-2",1,"1,2"),
+            ("P19-S4-B-2",2,"no;no;no;no;no"),("P19-S4-B-2",2,"sí;no;sí;no;sí")):
+            i=INDEX[ident];op,s=i["checks"][idx];field=i["fields"][idx]
+            self.assertEqual("VERIFIED",verify(op,s,parse_field(ANS[ident][idx],field))[0])
+            self.assertEqual("REJECTED",verify(op,s,parse_field(bad,field))[0],(ident,bad))
+        # Independent nonzero residual, fractional leading coefficient and
+        # zero-leading remainder: avoid an oracle that simply expects zero.
+        s={"dividend":[1,-5,14,-5],"divisor":[1,-4,8]}
+        self.assertEqual("VERIFIED",verify("division_remainder",s,parse("2,3","coeff2"))[0])
+        self.assertEqual("REJECTED",verify("division_remainder",s,parse("0,0","coeff2"))[0])
+        s={"dividend":[1,0,0,1],"divisor":[2,0,2]}
+        self.assertEqual("VERIFIED",verify("division_remainder",s,parse("-1,1","coeff2"))[0])
+        for coeff,n in (([1,0,1],0),([1,2,1],1),([1,0,-1],2)):
+            self.assertEqual("VERIFIED",verify("real_root_count",coeff,str(n))[0])
+        # A failed autonomous remainder consumes only that original, not mastery;
+        # next fresh variant is independent of its factor and roots.
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"db.sqlite";store=Store(path);family="P19-C3"
+            for u in ("old","new"):
+                for stage in ("A","B"):
+                    a=store.start(u,family,True)
+                    self.assertTrue(store.submit(u,a["attempt_id"],ANS[a["id"]],INDEX[a["id"]]["reason"])["accepted"])
+            with patch("mm110_expansion_route.ACTIVE_BANK",BANK):
+                old=store.start("old",family,True)
+            self.assertEqual("P19-C3-C1-1",old["id"])
+            self.assertEqual(old,Store(path).active("old"))
+            result=store.submit("old",old["attempt_id"],ANS[old["id"]],INDEX[old["id"]]["reason"])
+            self.assertTrue(result["accepted"])
+            self.assertEqual(result,Store(path).submit("old",old["attempt_id"],ANS[old["id"]],INDEX[old["id"]]["reason"]))
+            new=store.start("new",family,True)
+            self.assertEqual("P19-C3-C1-3",new["id"])
+            wrong=ANS[new["id"]].copy();wrong[2]="0,1"
+            self.assertFalse(store.submit("new",new["attempt_id"],wrong,INDEX[new["id"]]["reason"])["accepted"])
+            self.assertEqual(0,store.progress("new",family)["autonomous_evidence"])
+            new=store.start("new",family,True)
+            self.assertEqual("P19-C3-C1-4",new["id"])
+            self.assertTrue(store.submit("new",new["attempt_id"],ANS[new["id"]],INDEX[new["id"]]["reason"])["accepted"])
+            self.assertEqual(1,store.progress("new",family)["autonomous_evidence"])
+        print("MM110_P1916_REMAINDER_CONTRAST exact nonzero/zero residue; R/C; dependent/incompatible; pivots; union/intersection; fresh autonomy and historical replay",flush=True)
+
+    def test_p1916_no_exact_autonomous_stimulus_reuse(self):
+        from mm110_expansion_exam import BANK as exam_bank
+        # Count exact (operation, stimulus) identities, excluding single scalar
+        # checks and classification tokens which can legitimately recur.
+        def keys(item):
+            return {(op,json.dumps(s,sort_keys=True,ensure_ascii=False)) for op,s in item["checks"]
+                    if op not in ("rational_equal","row4_exact","real_root_count","complex_defined","region_class","membership","union_membership")}
+        for family in FAMILIES:
+            guided=[i for i in ACTIVE_BANK if i["family"]==family and i["stage"] in ("A","B")]
+            autonomous=[i for i in ACTIVE_BANK if i["family"]==family and i["stage"] in ("C1","C2","T")]
+            exam=[i for i in exam_bank if i["family"]==family]
+            for a in autonomous:
+                for b in guided+exam:
+                    self.assertFalse(keys(a)&keys(b),(a["id"],b["id"]))
+        print("MM110_P1916_INDEPENDENCE no exact check-stimulus identity between guided/autonomous/exam in each family; not semantic certification",flush=True)

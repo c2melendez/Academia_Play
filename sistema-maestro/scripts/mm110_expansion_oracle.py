@@ -128,6 +128,20 @@ def polynomial_identity(stimulus,claim):
     a=coefficients(stimulus["coefficients"]);b=coefficients(claim)
     return len(a)==len(b) and (a==b or stimulus["up_to_scale"] and all(x*b[0]==y*a[0] for x,y in zip(a,b)))
 
+def division_remainder(stimulus,claim):
+    require(type(stimulus) is dict and set(stimulus)=={"dividend","divisor"})
+    p=coefficients(stimulus["dividend"]);d=coefficients(stimulus["divisor"],3,3)
+    require(len(p)>=len(d))
+    for i in range(len(p)-len(d)+1):
+        q=p[i]/d[0]
+        for j,v in enumerate(d):p[i+j]-=q*v
+    return tuple(p[-2:])==vector(claim,2)
+
+def real_root_count(stimulus,claim):
+    a,b,c=vector(stimulus,3);require(a!=0)
+    D=b*b-4*a*c
+    return rational(claim)==(0 if D<0 else 1 if D==0 else 2)
+
 def rank(rows,n):
     a=[list(row) for row in rows];i=0
     for j in range(n):
@@ -286,13 +300,13 @@ def region_class(stimulus,claim):
     unbounded=any(feasible(cone+[(v,Q(-1),False)]) for v in ((Q(1),Q(0)),(-Q(1),Q(0)),(Q(0),Q(1)),(Q(0),-Q(1))))
     return claim==("unbounded" if unbounded else "bounded")
 
-def region_membership(stimulus,claim):
+def region_membership(stimulus,claim,union=False):
     a=halfplanes(stimulus)
     require(type(claim) is list and 1<=len(claim)<=8)
     for entry in claim:
         require(type(entry) is dict and set(entry)=={"point","belongs"} and type(entry["belongs"]) is bool)
         p=vector(entry["point"],2)
-        actual=all(dot(v,p)<c if s else dot(v,p)<=c for v,c,s in a)
+        actual=(any if union else all)(dot(v,p)<c if s else dot(v,p)<=c for v,c,s in a)
         if actual!=entry["belongs"]:return False
     return True
 
@@ -301,7 +315,7 @@ def complex_defined(stimulus,claim):
     require(claim in ("defined","undefined"))
     return claim==("defined" if a*a+b*b!=0 else "undefined")
 
-OPS={"row_steps":row_steps,"discriminant":discriminant_check,"difference_coefficients":difference_coefficients,"rational_equal":lambda s,c:rational(s)==rational(c),"complex":complex_check,"complex_defined":complex_defined,"quadratic":quadratic_check,"polynomial":polynomial_check,
+OPS={"division_remainder":division_remainder,"real_root_count":real_root_count,"union_membership":lambda s,c:region_membership(s,c,True),"row_steps":row_steps,"discriminant":discriminant_check,"difference_coefficients":difference_coefficients,"rational_equal":lambda s,c:rational(s)==rational(c),"complex":complex_check,"complex_defined":complex_defined,"quadratic":quadratic_check,"polynomial":polynomial_check,
      "polynomial_identity":polynomial_identity,"linear2":lambda s,c:linear_check(s,c,2),
      "linear3":lambda s,c:linear_check(s,c,3),"rows2":lambda s,c:row_equivalence(s,c,2),
      "rows3":lambda s,c:row_equivalence(s,c,3),"row4_exact":lambda s,c:vector(s,4)==vector(c,4),"intersection":intersection_check,"intersection_interval":intersection_interval,

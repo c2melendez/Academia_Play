@@ -17,3 +17,7 @@ No inferir que el estudiante aprende por completar pruebas automatizadas. Revisi
 ## P19.15 candidate follow-up
 
 P19.14 E1 confirmed: 1301/1301 at a6fcceb. Five guided successors now require intermediate evidence (C2 D, C3 conjugate/norm term, S1 specific row operation, S2 ordered elimination, S3 difference coefficients). Exact CI pending; historic A-1 attempts preserved. S1/S2 optional matrix load copies only public source rows or the learner's own previous field. No auto-grade. C3 C1 already checks exact factor and quotient and all roots; explicit remainder witness and remaining A/B contrasts remain review points. Human evaluation remains mandatory.
+
+## P19.16 candidate follow-up
+
+P19.15 E1 confirmed at 0fb0f22: 1302/1302, including actual matrix building in Chromium. P19.16 adds C3 exact remainder (two new polynomials), C2 R/C contrast, S1/S2 compatible vs incompatible, S2 pivot exchange, S3 tangent vs empty, S4 union vs intersection. Exact-stimulus collision test is limited to matching operation and serialized mathematical data; it cannot establish semantic independence. Pending exact CI and human review. S4 C2 sampling remains a review point. No production or authority changes.
