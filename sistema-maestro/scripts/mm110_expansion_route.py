@@ -216,6 +216,8 @@ class Store:
             # Guided stages permit retry of same construction; no autonomy credit.
             if not accepted and i["stage"] in ("A","B"):
                 result["retry_same"]=True
+                result["guided_rows"]=["CORRECT" if v[0]=="VERIFIED" else "REVIEW" for v in verdicts]
+                result["review_reason"]=all(v[0]=="VERIFIED" for v in verdicts) and reason!=i["reason"]
                 return result
             db.execute("UPDATE mm110_expansion_attempt SET result=?,payload=? WHERE learner=? AND attempt_id=?",(json.dumps(result,ensure_ascii=False),payload,learner,key))
             db.commit()

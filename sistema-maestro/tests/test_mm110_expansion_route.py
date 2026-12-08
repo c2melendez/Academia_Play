@@ -509,3 +509,37 @@ class ExpansionRouteTests(unittest.TestCase):
                     if a["id"]!=b["id"]:
                         self.assertFalse(keys(a)&keys(b),(a["id"],b["id"]))
         print("MM110_P1918_NORMALIZED rational monic polynomial, RREF, commutative complex operands, line/difference fingerprints; active autonomous versus active routes/exam and S3 foundations; not full semantic equivalence",flush=True)
+
+    def test_p1919_guided_diagnostics_do_not_leak_to_autonomy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"db.sqlite")
+            for family in FAMILIES:
+                u=family
+                for stage in ("A","B","C1"):
+                    a=store.start(u,family,True);i=INDEX[a["id"]];values=ANS[a["id"]]
+                    wrong=(i["reason"]+1)%3
+                    r=store.submit(u,a["attempt_id"],values,wrong)
+                    self.assertFalse(r["eligible_evidence"])
+                    if stage in ("A","B"):
+                        self.assertEqual(["CORRECT"]*len(values),r["guided_rows"])
+                        self.assertTrue(r["review_reason"]);self.assertTrue(r["retry_same"])
+                        self.assertEqual(a,store.active(u))
+                        self.assertEqual(0,store.progress(u,family)["autonomous_evidence"])
+                        result=store.submit(u,a["attempt_id"],values,i["reason"])
+                        self.assertNotIn("guided_rows",result)
+                        self.assertTrue(result["accepted"])
+                    else:
+                        self.assertNotIn("guided_rows",r);self.assertNotIn("review_reason",r)
+                        self.assertFalse(r["accepted"]);self.assertIsNone(store.active(u))
+            a=store.start("mixed","P19-S1",True);i=INDEX[a["id"]]
+            wrong=["2,1,8;1,-1,1",ANS[a["id"]][1]]
+            r=store.submit("mixed",a["attempt_id"],wrong,i["reason"])
+            self.assertEqual(["REVIEW","CORRECT"],r["guided_rows"]);self.assertFalse(r["review_reason"])
+            self.assertEqual(a,store.active("mixed"))
+            malformed=store.submit("mixed",a["attempt_id"],["?",ANS[a["id"]][1]],i["reason"])
+            self.assertEqual("FORMAT",malformed["status"]);self.assertNotIn("guided_rows",malformed)
+            with patch("mm110_expansion_route.verify",return_value=("INCONCLUSIVE","UNSUPPORTED_OR_LIMIT")):
+                uncertain=store.submit("mixed",a["attempt_id"],ANS[a["id"]],i["reason"])
+            self.assertEqual("INCONCLUSIVE",uncertain["status"]);self.assertNotIn("guided_rows",uncertain)
+            self.assertEqual(a,store.active("mixed"))
+        print("MM110_P1919_GUIDED_DIAGNOSTICS 14 guided stages; field-level retry; no autonomy, format or inconclusive diagnostics; no credit",flush=True)
