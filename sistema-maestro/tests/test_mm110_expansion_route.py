@@ -28,6 +28,7 @@ ANS.update({"P19-S3-T-3":["4,6"],"P19-S3-T-4":["3,3"]})
 ANS.update({"P19-C1-B-2":["2+3i","1/2+5i/2","no definido"],"P19-S1-C1-3":["4,0"],"P19-S1-C1-4":["3,2"],"P19-S3-C2-3":["2,1","vacío"],"P19-S3-C2-4":["1,3","vacío","-2,1"],"P19-S4-C2-3":["1,0,2,>=;0,1,1,>","no acotado","1,1,3,<=;1,0,0,>;0,1,0,>=","acotado"]})
 ANS.update({"P19-C2-A-2":["-16","2,2,-1,1;2,-2,-1,1"],"P19-C3-A-2":["1,-2,10","1-3i","9"],"P19-S1-A-2":["3,0,9;1,-1,1","3,2"],"P19-S2-A-2":["1,1,1,9;0,1,2,8;0,1,3,11","1,1,1,9;0,1,2,8;0,0,1,3","4,2,3"],"P19-S3-A-2":["1,-1,-2","-1,-1;2,2"]})
 ANS.update({"P19-C3-C1-3":["1,-4,8","1,-1","0,0","2,2,-1,1;2,-2,-1,1;1,0,0,1"],"P19-C3-C1-4":["1,4,5","1,3","0,0","-2,1,-1,1;-2,-1,-1,1;-3,0,0,1"],"P19-C2-B-2":["-1,2,-1,1;-1,-2,-1,1","0"],"P19-S1-B-2":["3,0;2,1","vacío","1"],"P19-S2-B-2":["1,1,1,7","6,1,0;-2,1,1","vacío"],"P19-S3-B-2":["1,2","vacío"],"P19-S4-B-2":["1,1,2,<;1,1,2,>=","vacío","sí;sí;sí;sí;sí"]})
+ANS.update({"P19-S4-C2-4":["1,0,2,>=;0,1,1,>","no acotado","1,1,3,<=;1,0,0,>;0,1,0,>=","acotado","1,-1,3,>;1,-1,3,<=","vacío"],"P19-S4-C2-5":["1,1,0,<;1,1,1,>=","vacío","1,0,-1,>=;0,1,0,>=;1,1,2,<=","acotado","1,0,0,>;-1,1,1,>=","no acotado"]})
 class ExpansionRouteTests(unittest.TestCase):
     def test_all_originals_and_private_payload(self):
         from mm110_expansion_route import parse
@@ -105,8 +106,8 @@ class ExpansionRouteTests(unittest.TestCase):
     def test_membership_fixed_points_and_historical_replay(self):
         from mm110_expansion_oracle import verify
         self.assertEqual(56,len(ACTIVE_BANK))
-        self.assertEqual(84,len(BANK))
-        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2","P19-S3-T-1","P19-S3-T-2","P19-C1-B-1","P19-S1-C1-1","P19-S1-C1-2","P19-S3-C2-1","P19-S3-C2-2","P19-S4-C2-1","P19-C2-A-1","P19-C3-A-1","P19-S1-A-1","P19-S2-A-1","P19-S3-A-1","P19-C3-C1-1","P19-C3-C1-2","P19-C2-B-1","P19-S1-B-1","P19-S2-B-1","P19-S3-B-1","P19-S4-B-1"},set(RETIRED))
+        self.assertEqual(86,len(BANK))
+        self.assertEqual({"P19-S4-C1-1","P19-S4-C1-2","P19-C1-C1-2","P19-S1-C2-1","P19-S2-C1-1","P19-S2-C1-2","P19-S3-C1-1","P19-S3-C1-2","P19-S3-T-1","P19-S3-T-2","P19-C1-B-1","P19-S1-C1-1","P19-S1-C1-2","P19-S3-C2-1","P19-S3-C2-2","P19-S4-C2-1","P19-C2-A-1","P19-C3-A-1","P19-S1-A-1","P19-S2-A-1","P19-S3-A-1","P19-C3-C1-1","P19-C3-C1-2","P19-C2-B-1","P19-S1-B-1","P19-S2-B-1","P19-S3-B-1","P19-S4-B-1","P19-S4-C2-2","P19-S4-C2-3"},set(RETIRED))
         for ident in ("P19-S4-C1-3","P19-S4-C1-4"):
             i=INDEX[ident];field=i["fields"][0];op,stimulus=i["checks"][0]
             value=ANS[ident][0]
@@ -401,3 +402,17 @@ class ExpansionRouteTests(unittest.TestCase):
                 for b in guided+exam:
                     self.assertFalse(keys(a)&keys(b),(a["id"],b["id"]))
         print("MM110_P1916_INDEPENDENCE no exact check-stimulus identity between guided/autonomous/exam in each family; not semantic certification",flush=True)
+
+    def test_p1916_each_region_variant_covers_all_classes(self):
+        from mm110_expansion_oracle import verify
+        for item in (i for i in ACTIVE_BANK if i["family"]=="P19-S4" and i["stage"]=="C2"):
+            classes=[]
+            for j,((op,s),f,value) in enumerate(zip(item["checks"],item["fields"],ANS[item["id"]])):
+                if op!="region_class":continue
+                classes.append(value)
+                for alternative in ("vacío","acotado","no acotado"):
+                    expected="VERIFIED" if alternative==value else "REJECTED"
+                    self.assertEqual(expected,verify(op,s,parse_field(alternative,f))[0])
+            self.assertEqual({"vacío","acotado","no acotado"},set(classes))
+            self.assertEqual(3,len(classes))
+        print("MM110_P1916_REGION_SAMPLING each active C2 variant covers empty, bounded and unbounded; wrong classifications rejected",flush=True)

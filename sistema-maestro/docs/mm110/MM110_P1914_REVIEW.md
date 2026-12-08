@@ -21,3 +21,5 @@ P19.14 E1 confirmed: 1301/1301 at a6fcceb. Five guided successors now require in
 ## P19.16 candidate follow-up
 
 P19.15 E1 confirmed at 0fb0f22: 1302/1302, including actual matrix building in Chromium. P19.16 adds C3 exact remainder (two new polynomials), C2 R/C contrast, S1/S2 compatible vs incompatible, S2 pivot exchange, S3 tangent vs empty, S4 union vs intersection. Exact-stimulus collision test is limited to matching operation and serialized mathematical data; it cannot establish semantic independence. Pending exact CI and human review. S4 C2 sampling remains a review point. No production or authority changes.
+
+P19.16 sampling follow-up: S4 C2 now requires all three region classes in either issued variant; 86 registered / 56 active / 30 historical, prior attempts preserved. Exact successor CI pending.
