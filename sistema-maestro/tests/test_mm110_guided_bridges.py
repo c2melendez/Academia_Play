@@ -1611,6 +1611,8 @@ SUPPLEMENT_FIXTURES.update({"F09-division-desarrollada":{"prediction":"[-6,-6] u
 
 SUPPLEMENT_FIXTURES.update({"F30-recorrido-directo":{"prediction":"10","rows":["15","-20","15","20","35","25","25","15","20","10"],"withdrawal":"18"}})
 
+SUPPLEMENT_FIXTURES.update({"F24-doble-negativa":{"prediction":"[-7,8)","rows":["(-inf,8)","[-7,inf)","[-7,8)","R","(-inf,-17/3)","[43/5,inf)","(-inf,-17/3) union [43/5,inf)"],"withdrawal":"(-21/2,19/2]"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1704,7 +1706,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(82,len(SUPPLEMENTS))
+        self.assertEqual(83,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             self.assertEqual(g['anchor'],GROUPS[g['parent_family']]['anchor'])
@@ -2118,3 +2120,26 @@ class GuidedBridges(unittest.TestCase):
             done=s.submit("p202",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P202_F30 signed displacements versus length; direct and orthogonal paths; reversal and axis limits; independent withdrawal; no credit",flush=True)
+
+    def test_p204_compound_negative_and_connectives(self):
+        f="F24-doble-negativa";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        for row,value in zip(g["rows"],k["rows"]):
+            self.assertTrue(check(value,row["expr"]),(row["label"],value))
+        for idx,bad in ((0,"(8,inf)"),(1,"(-inf,-7]"),(2,"(-7,8]"),
+                        (3,"[-7,8)"),(5,"(-inf,43/5]"),(6,"(-inf,-17/3] union (43/5,inf)")):
+            self.assertFalse(check(bad,g["rows"][idx]["expr"]))
+        self.assertFalse(check("[-21/2,19/2)",g["withdrawal"]["expr"]))
+        self.assertTrue(check(k["withdrawal"],g["withdrawal"]["expr"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p204",f);store.submit("p204",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[3]="[-7,8)"
+            bad=store.submit("p204",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p204",f,"BUILD",{"values":k["rows"]})
+            store.submit("p204",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            w=store.submit("p204",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",w["phase"]);self.assertNotIn("stimulus",w)
+            done=store.submit("p204",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P204_F24 two reversed comparisons; intersection versus union; disjoint union; exact independent withdrawal; no credit",flush=True)

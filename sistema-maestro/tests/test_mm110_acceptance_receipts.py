@@ -79,7 +79,7 @@ class ReceiptTests(unittest.TestCase):
         lab=json.loads((ROOT/"docs/mm110/MM110_LAB_APPLICABILITY.json").read_text(encoding="utf8"))
         prefix="test_mm110_family_lab_browser.FamilyLabBrowser."
         all_ids=[prefix+lab_test_method(s) for f in lab["families"] for s in f["scenario_ids"]]
-        self.assertEqual(149,len(set(all_ids)))
+        self.assertEqual(150,len(set(all_ids)))
         def browser(ids):
             return {"checkout":self.sha,"suite":"browser","authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
                     "suite_success":True,"planned_tests":ids,"tests_run":len(ids),"tests":dict.fromkeys(ids,"OK")}
@@ -87,7 +87,7 @@ class ReceiptTests(unittest.TestCase):
         partial=project_lab(lab,[browser(core)],self.sha)
         self.assertEqual(67,partial["scenarios_observed_ok"])
         full=project_lab(lab,[browser(all_ids)],self.sha)
-        self.assertEqual(149,full["scenarios_observed_ok"])
+        self.assertEqual(150,full["scenarios_observed_ok"])
         self.assertEqual(67,full["families_all_scenarios_observed_ok"])
         self.assertTrue(all(f["gate_authority"]=="NONE" and f["review_status"]=="REVIEW_REQUIRED" for f in full["families"]))
         failed=browser(all_ids)
@@ -95,7 +95,7 @@ class ReceiptTests(unittest.TestCase):
         failed["suite_success"]=False
         open_result=project_lab(lab,[failed],self.sha)
         self.assertFalse(open_result["browser_receipt_complete"])
-        self.assertEqual(148,open_result["scenarios_observed_ok"])
+        self.assertEqual(149,open_result["scenarios_observed_ok"])
         self.assertEqual(66,open_result["families_all_scenarios_observed_ok"])
         with self.assertRaises(ValueError):project_lab(lab,[browser(all_ids)],"b"*40)
         duplicate=copy.deepcopy(lab)

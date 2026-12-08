@@ -14591,6 +14591,156 @@
           ]
         ]
       }
+    },
+    {
+      "family": "F24-doble-negativa",
+      "parent_family": "F24",
+      "subskill": "doble-negativa",
+      "title": "Invertir ambos comparadores y distinguir Y de O",
+      "objective": "mm110-f24",
+      "anchor": {
+        "line": 18,
+        "text": "| F24 Inecuaciones compuestas | F22/F23; y/o, desigualdad doble | Dos rectas y superposición, elegir unión/intersección | Detectar desigualdad incompatible o lógica mal aplicada | Resolver cada parte y combinar exactamente |"
+      },
+      "stimulus": "I. Resuelve −7 < (11−4x)/3 ≤ 13. II. Usa las mismas dos condiciones, pero conectadas por O. III. Resuelve 3x+17<0 O −5x+43≤0. Distingue el sentido de cada comparador y las fronteras incluidas.",
+      "prediction": {
+        "prompt": "Predice el intervalo de I (la desigualdad doble).",
+        "expr": [
+          "intersection",
+          [
+            "affine",
+            -4,
+            32,
+            ">"
+          ],
+          [
+            "affine",
+            -4,
+            -28,
+            "<="
+          ]
+        ]
+      },
+      "organizer": "Recta de restricciones: inversión de comparadores, intersección y unión",
+      "rows": [
+        {
+          "label": "I. Solución de −7 < (11−4x)/3",
+          "expr": [
+            "affine",
+            -4,
+            32,
+            ">"
+          ]
+        },
+        {
+          "label": "I. Solución de (11−4x)/3 ≤ 13",
+          "expr": [
+            "affine",
+            -4,
+            -28,
+            "<="
+          ]
+        },
+        {
+          "label": "I. Ambas condiciones simultáneas (Y)",
+          "expr": [
+            "intersection",
+            [
+              "affine",
+              -4,
+              32,
+              ">"
+            ],
+            [
+              "affine",
+              -4,
+              -28,
+              "<="
+            ]
+          ]
+        },
+        {
+          "label": "II. Al menos una de las dos condiciones (O)",
+          "expr": [
+            "union",
+            [
+              "affine",
+              -4,
+              32,
+              ">"
+            ],
+            [
+              "affine",
+              -4,
+              -28,
+              "<="
+            ]
+          ]
+        },
+        {
+          "label": "III. Solución de 3x+17<0",
+          "expr": [
+            "affine",
+            3,
+            17,
+            "<"
+          ]
+        },
+        {
+          "label": "III. Solución de −5x+43≤0",
+          "expr": [
+            "affine",
+            -5,
+            43,
+            "<="
+          ]
+        },
+        {
+          "label": "III. Unión de ambas regiones",
+          "expr": [
+            "union",
+            [
+              "affine",
+              3,
+              17,
+              "<"
+            ],
+            [
+              "affine",
+              -5,
+              43,
+              "<="
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Al dividir por un número negativo se invierte cada comparador; Y exige intersección y O exige unión, incluyendo una frontera solo si alguna condición aplicable la admite.",
+        "Al dividir por un negativo solo se invierte el primer comparador.",
+        "La unión de dos condiciones siempre es su intervalo común."
+      ],
+      "explanation": "Multiplicar I por 3 da −21<11−4x≤39. Restar 11 da −32<−4x≤28. Dividir por −4 invierte ambos signos: 8>x≥−7. La intersección es [−7,8); con O las dos semirrectas cubren R. En III, x<−17/3 o x≥43/5; la unión deja un hueco y conserva solo la frontera derecha.",
+      "withdrawal": {
+        "prompt": "Sin recta ni tabla: resuelve −13 ≤ (5−6x)/4 < 17. Escribe el intervalo exacto de la desigualdad doble.",
+        "expr": [
+          "intersection",
+          [
+            "affine",
+            -6,
+            57,
+            ">="
+          ],
+          [
+            "affine",
+            -6,
+            -63,
+            "<"
+          ]
+        ],
+        "feedback": "Multiplica por 4 y resta 5: −57≤−6x<63. Divide por −6 e invierte ambos signos: 19/2≥x>−21/2. La solución es (−21/2,19/2]."
+      },
+      "route": "/m4-f24",
+      "visual": "interval-rows"
     }
   ]
 }

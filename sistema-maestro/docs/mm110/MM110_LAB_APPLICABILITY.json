@@ -603,7 +603,8 @@
       "route": "/m4-f24",
       "scenario_ids": [
         "F24",
-        "F24-doble"
+        "F24-doble",
+        "F24-doble-negativa"
       ],
       "representation": "intervals",
       "decision": "REUSE_INTEGRATED",
