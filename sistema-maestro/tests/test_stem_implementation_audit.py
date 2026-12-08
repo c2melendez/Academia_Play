@@ -1220,3 +1220,28 @@ class ExactNormativeReconciliationTests(unittest.TestCase):
                 row.update(state="IMPLEMENTADO",closure_authorized=True)
         self.assertIsNone(prioritize_transversal(rows)["next_primary"])
         self.assertTrue(prioritize_transversal(rows)["independent"])
+
+
+class AdmPaceRecoveryPriorityTests(unittest.TestCase):
+    def test_measurement_is_consumed_by_existing_priority_selector(self):
+        from implementation_audit import prioritize_transversal
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        play=next(r for r in rows if r["repository"]==REPOS["PLAY"] and r["stem"]=="STEM-08")
+        sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
+        for evidence in (
+            {"sac_selection":{"status":"MEASURE_OR_REVIEW"}},
+            {"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"MEASURE_AND_CONTINUE"}}},
+            {"native_role_selection":{"roles":{"estudio":{"status":"MEASURE_OR_REVIEW","action":"RECOVER_EVIDENCE"}}}},
+        ):
+            play["evidence"]=evidence
+            selected=prioritize_transversal(rows)
+            self.assertEqual(selected["next_primary"]["action"],"RECOVER_PACE_EVIDENCE")
+            self.assertEqual(selected["next_primary"]["repository"],REPOS["PLAY"])
+            self.assertFalse(selected["dispatch_authorized"])
+            self.assertTrue(selected["independent"])
+        sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE"}}}
+        self.assertEqual(prioritize_transversal(rows)["next_primary"]["action"],"INVESTIGATE_SIGNAL")
+        sim["state"]="EN_VALIDACION"
+        self.assertEqual(prioritize_transversal(rows)["next_primary"]["action"],"RECOVER_PACE_EVIDENCE")
+        play["state"]="BLOQUEADO"
+        self.assertNotEqual(prioritize_transversal(rows)["next_primary"]["action"],"RECOVER_PACE_EVIDENCE")
