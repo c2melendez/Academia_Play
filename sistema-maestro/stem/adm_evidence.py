@@ -1094,6 +1094,7 @@ def native_role_pace(captures):
                 "action":"MEASURE_AND_CONTINUE","global_certified":None,"global_percentage":None}
         try:
             chain=[];boundary="START_OF_HISTORY";previous_time=None
+            seen_checkouts={};seen_runs={}
             for snapshot in captures:
                 now=checked_capture(snapshot)
                 need(previous_time is None or now>previous_time,"nonchronological role captures")
@@ -1103,14 +1104,20 @@ def native_role_pace(captures):
                     chain=[];boundary="MISSING_ROLE_PROJECTION"
                     continue
                 p,provenance=current
+                checkout=p["checkout"];run=provenance["run_id"]
+                revisited=checkout in seen_checkouts
+                if revisited:
+                    need(seen_checkouts[checkout]==(p,provenance),"contradictory immutable native role")
+                need(run not in seen_runs or seen_runs[run]==checkout,"reused native role run")
+                seen_checkouts[checkout]=(p,provenance);seen_runs[run]=checkout
                 if chain:
                     old,oldprov,_=chain[-1]
                     if old["checkout"]==p["checkout"]:
                         need(old==p and oldprov==provenance,"contradictory immutable native role")
                         continue
-                    need(all(x["checkout"]!=p["checkout"] and pr["run_id"]!=provenance["run_id"]
-                             for x,pr,_ in chain),"reused native role checkout or run")
-                    if old["cohort_sha256"]!=p["cohort_sha256"]:
+                    if revisited:
+                        chain=[];boundary="REVISITED_CHECKOUT"
+                    elif old["cohort_sha256"]!=p["cohort_sha256"] or old["denominator"]!=p["denominator"]:
                         chain=[];boundary="COHORT_CHANGED"
                 chain.append((p,provenance,snapshot["observed_at"]))
             status["history_boundary"]=boundary
@@ -1391,7 +1398,8 @@ def publication_history(captures):
                 last_observed=snapshot
                 checkout=current["checkout"];run=current["provenance"]["run_id"]
                 identity={k:current[k] for k in ("accepted_ids","identity","cohort_sha256","denominator","provenance")}
-                if checkout in seen_checkouts:
+                revisited=checkout in seen_checkouts
+                if revisited:
                     need(seen_checkouts[checkout]==identity,"contradictory immutable producer")
                 need(run not in seen_runs or seen_runs[run]==checkout,"run reused across different checkouts")
                 seen_checkouts[checkout]=identity;seen_runs[run]=checkout
@@ -1403,7 +1411,7 @@ def publication_history(captures):
                         for key in ("accepted_ids","identity","cohort_sha256","denominator","provenance"):
                             need(prior[key]==current[key],"contradictory unchanged producer")
                         continue
-                    elif any(x["members"][repo]["checkout"]==checkout for x in chain):
+                    elif revisited:
                         # Returning to a previously measured immutable revision is
                         # not another production execution. Break the rate chain.
                         chain=[];boundary="REVISITED_CHECKOUT"

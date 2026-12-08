@@ -1190,3 +1190,30 @@ class PublicationReplayIsolationTests(unittest.TestCase):
             self.assertEqual(states[PLAY]["status"],"UNKNOWN")
             self.assertEqual(states[SIM]["distinct_windows"],2)
             self.assertTrue(all(w["repository"]==SIM for w in rows))
+
+
+class AdmHistoryReplayBoundaryTests(unittest.TestCase):
+    calendar_capture=AdmEvidenceTest.calendar_capture
+
+    def test_publication_replay_after_gap_cannot_form_false_stall(self):
+        from adm_evidence import publication_pace
+        rows=[self.calendar_capture(h) for h in range(6)]
+        del rows[1]["members"][PLAY]
+        rows[1]["errors"][PLAY]={"status":"UNKNOWN"}
+        for i,sha,run in ((2,"2"*40,11),(4,"3"*40,12),(5,"3"*40,12)):
+            rows[i]["members"][PLAY].update(checkout=sha)
+            rows[i]["members"][PLAY]["provenance"]["run_id"]=run
+        report=publication_pace(rows,[],"CALLER_REVIEWED")
+        self.assertEqual(report["member_history"][PLAY]["history_boundary"],"REVISITED_CHECKOUT")
+        self.assertEqual(report["distinct_publication_windows"][PLAY],1)
+        self.assertNotIn("STALLED",next(x for x in report["sac"] if x["repository"]==PLAY)["signals"])
+
+    def test_native_role_replay_after_missing_projection_preserves_independent_role(self):
+        from adm_evidence import native_role_pace
+        make=NativeRolePaceTests().snapshot
+        a=make(0,SHA,10);b=make(1,"2"*40,11,False,True)
+        c=make(2,"3"*40,12);d=make(3,SHA,10);e=make(4,"4"*40,13)
+        result=native_role_pace([a,b,c,d,e])["roles"]
+        self.assertEqual(result["estudio"]["history_boundary"],"REVISITED_CHECKOUT")
+        self.assertEqual(result["estudio"]["distinct_windows"],1)
+        self.assertNotIn("STALLED",result["estudio"]["diagnostic"]["signals"])
