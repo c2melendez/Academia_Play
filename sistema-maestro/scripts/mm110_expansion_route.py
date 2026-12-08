@@ -171,7 +171,7 @@ class Store:
         stage=next((s for s in STAGES if s not in accepted),None)
         used={i for i,_,r in rows if r}
         remaining=[i for i in ACTIVE_BANK if i["family"]==family and i["stage"]==stage and i["id"] not in used]
-        return {"family":family,"stage":stage,"completed":stage is None,"autonomous_evidence":sum(s in accepted for s in ("C1","C2","T")),"exhausted":stage is not None and not remaining}
+        return {"family":family,"stage":stage,"completed":stage is None,"autonomous_evidence":sum(s in accepted for s in ("C1","C2","T")),"exhausted":stage is not None and not remaining,"remaining_variants":len(remaining)}
     def start(self,learner,family,ready):
         design()
         if family not in FAMILIES or not ready:raise ValueError("prerequisites")

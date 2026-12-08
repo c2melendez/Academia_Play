@@ -416,3 +416,38 @@ class ExpansionRouteTests(unittest.TestCase):
             self.assertEqual({"vacío","acotado","no acotado"},set(classes))
             self.assertEqual(3,len(classes))
         print("MM110_P1916_REGION_SAMPLING each active C2 variant covers empty, bounded and unbounded; wrong classifications rejected",flush=True)
+
+    def test_p1917_exhaustion_is_not_mastery(self):
+        from mm110_expansion_foundations import check
+        from test_mm110_expansion_foundations import ANSWERS
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"db.sqlite";store=Store(path)
+            for family in FAMILIES:
+                for exhausted_stage in ("C1","C2","T"):
+                    u=family+exhausted_stage
+                    for stage in ("A","B","C1","C2","T"):
+                        if stage==exhausted_stage:break
+                        a=store.start(u,family,True)
+                        self.assertTrue(store.submit(u,a["attempt_id"],ANS[a["id"]],INDEX[a["id"]]["reason"])["accepted"])
+                    before=store.progress(u,family)
+                    self.assertEqual(2,before["remaining_variants"])
+                    used=[]
+                    for remaining in (1,0):
+                        a=store.start(u,family,True);used.append(a["id"])
+                        self.assertEqual(a,Store(path).active(u))
+                        wrong=(INDEX[a["id"]]["reason"]+1)%3
+                        result=store.submit(u,a["attempt_id"],ANS[a["id"]],wrong)
+                        self.assertFalse(result["accepted"]);self.assertFalse(result["eligible_evidence"])
+                        self.assertEqual(result,Store(path).submit(u,a["attempt_id"],ANS[a["id"]],wrong))
+                        self.assertEqual(remaining,store.progress(u,family)["remaining_variants"])
+                    self.assertEqual(2,len(set(used)))
+                    p=Store(path).progress(u,family)
+                    self.assertTrue(p["exhausted"]);self.assertFalse(p["completed"])
+                    self.assertEqual(exhausted_stage,p["stage"])
+                    self.assertEqual(before["autonomous_evidence"],p["autonomous_evidence"])
+                    self.assertIsNone(store.active(u))
+                    with self.assertRaises(ValueError):store.start(u,family,True)
+                    formative=family+"-1"
+                    self.assertTrue(check(formative,ANSWERS[formative])["accepted"])
+                    self.assertEqual(p,Store(path).progress(u,family))
+        print("MM110_P1917_EXHAUSTION all 21 autonomous stages; two failed variants; replay, formative no credit and durable lock",flush=True)

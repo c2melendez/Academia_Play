@@ -1,0 +1,16 @@
+# P19.17 — expediente de revisión técnica de ampliaciones MM110
+
+Base verificada: 07d1dd8a38c2bb3a8641b19d59efcaddec8a097b (1305/1305; contratos 147161725142, navegador 147161724923, PG 147161725000; observaciones 147167386732). Diseño aprobado 27be6f3f5733234ddd2e611da61c4a9d76927a9e901f1779b082a725fc9ae8ce; alcance plataforma, no sílabo oficial. Inventario: 7 competencias, 14 fundamentos, 35 etapas, 56 activos de 86 registrados, 7 examen separado. P19.17 candidato agrega recuperación sin crédito y borrador local, CI pendiente.
+
+## Protocolo de revisión humana (no ejecutado)
+
+| Unidad | Evidencia a inspeccionar | Decisión pendiente |
+|---|---|---|
+| C1/C2/C3 | suma/resta, dominio del cociente, discriminante, conjugación, multiplicidad y residuo | adecuación curricular, causalidad, dificultad |
+| S1/S2 | eliminación específica, pivotes, rango, solución completa, contexto | claridad de procedimiento, equivalencia, dificultad |
+| S3/S4 | pares exactos, tangencia y dominio físico, fronteras, unión/intersección, tres clases | fidelidad de representación, transferencia |
+| A/B y fundamentos | retirada de ayuda, error y corrección, teclado y lector | accesibilidad manual, comprensión |
+| C1/C2/T y examen | no pistas resolutivas, estímulos distintos, evidencia tras respuesta | independencia semántica, calibración, tiempo |
+| Agotamiento | dos variantes fallidas, repaso, retorno, persistencia | suficiencia de recuperación; no habilitar dominio sin nuevos reactivos autorizados |
+
+Registrar por ID: versión/SHA, enunciado, respuesta y justificación observadas, resultado esperado, evidencia, severidad, decisión PASS/REVIEW/FAIL del revisor humano y firma/fecha. No convertir pruebas técnicas en aprobación docente. No existe evidencia de prueba con estudiantes en esta corrida. El control exacto previo no detecta todas las equivalencias algebraicas ni mide independencia cognitiva. Borrador únicamente en la pestaña, no sincroniza ni conserva organizadores sin trasladar; no se almacena borrador del examen. No despliegue ni Supabase.

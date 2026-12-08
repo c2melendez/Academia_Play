@@ -33,6 +33,62 @@ class CourseBrowser(unittest.TestCase):
 
 
 
+    def test_expansion_recovery_and_draft_mobile(self):
+        from unittest.mock import patch
+        from mm110_course_http import Course
+        from mm110_expansion_route import INDEX
+        sys.path.insert(0,str(ROOT/"tests"))
+        from test_mm110_expansion_route import ANS
+        with patch.object(Course,"expansion_readiness",return_value=[]):
+            with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+                thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+                try:
+                    with sync_playwright() as pw:
+                        browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                        base="http://127.0.0.1:"+str(server.server_port);page.goto(base+"/ampliaciones-ruta?family=P19-S1")
+                        expect(page.locator("#family")).to_have_value("P19-S1")
+                        for stage in ("A","B","C1","C1"):
+                            page.locator("#start").click()
+                            expect(page.locator("#heading")).to_have_text("P19-S1 · "+stage)
+                            a=page.request.get(base+"/api/mm110/expansion-route/status").json()["active"]
+                            for i,v in enumerate(ANS[a["id"]]):page.locator("#value-"+str(i)).fill(v)
+                            reason=INDEX[a["id"]]["reason"]
+                            if stage=="C1":reason=(reason+1)%3
+                            page.locator('input[name="reason"][value="'+str(reason)+'"]').check()
+                            page.reload()
+                            expect(page.locator("#draft-note")).to_contain_text("Borrador de respuestas recuperado")
+                            self.assertEqual(a,page.request.get(base+"/api/mm110/expansion-route/status").json()["active"])
+                            for i,v in enumerate(ANS[a["id"]]):expect(page.locator("#value-"+str(i))).to_have_value(v)
+                            expect(page.locator('input[name="reason"][value="'+str(reason)+'"]')).to_be_checked()
+                            page.locator("#submit").click()
+                            expect(page.locator("#next")).to_be_focused()
+                            self.assertIsNone(page.evaluate("(key)=>sessionStorage.getItem(key)","mm110-route-draft:"+a["attempt_id"]))
+                            page.locator("#next").click()
+                            expect(page.locator("#availability")).to_be_focused()
+                        expect(page.locator("#start")).to_be_disabled()
+                        expect(page.locator("#availability")).to_contain_text("Etapa C1 sin variantes inéditas")
+                        expect(page.locator("#recovery")).to_contain_text("no repone variantes")
+                        before=page.request.get(base+"/api/mm110/expansion-route/status").json()
+                        expect(page.locator("#review-link")).to_have_attribute("href","/ampliaciones?family=P19-S1")
+                        page.locator("#review-link").click()
+                        expect(page.locator("#family")).to_have_value("P19-S1")
+                        page.locator("#start").click()
+                        page.locator("#guide-toggle").click()
+                        for i,v in enumerate(("4","12","3","2")):page.locator("#value-"+str(i)).fill(v)
+                        page.locator("#submit").click()
+                        expect(page.locator("#feedback")).to_contain_text("sin crédito")
+                        page.locator("#return-route").click()
+                        expect(page.locator("#family")).to_have_value("P19-S1")
+                        expect(page.locator("#start")).to_be_disabled()
+                        self.assertEqual(before,page.request.get(base+"/api/mm110/expansion-route/status").json())
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                        page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                        result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                        self.assertEqual([],result["violations"])
+                        print("MM110_P1917_RECOVERY tab-local draft reload; no-credit targeted review; durable exhaustion; keyboard focus; mobile axe",flush=True)
+                        browser.close()
+                finally:server.shutdown();thread.join(timeout=5)
+
     def test_expansion_route_structured_mobile(self):
         """Real HTTP, store and oracle; isolate native readiness only.
         P19.6 HTTP integration separately proves authentic native prerequisites.
