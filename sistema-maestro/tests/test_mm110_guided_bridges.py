@@ -1617,6 +1617,8 @@ SUPPLEMENT_FIXTURES.update({"F03-reconstruccion-modelo":{"prediction":"0","rows"
 
 SUPPLEMENT_FIXTURES.update({"F04-productos-trinomios":{"prediction":"0","rows":["98","42","-91","-42","-18","39","154","66","-143","0"],"withdrawal":"483"}})
 
+SUPPLEMENT_FIXTURES.update({"F05-identidad-residuo":{"prediction":"-374","rows":["11","17","-374","0","-289","0","-374","-374"],"withdrawal":"988"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1710,7 +1712,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(85,len(SUPPLEMENTS))
+        self.assertEqual(86,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             with self.subTest(f=f):
@@ -2245,3 +2247,54 @@ class GuidedBridges(unittest.TestCase):
             done=store.submit("p207",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P207_F04 nine products, cancellation, 25 assessed records screened, independent withdrawal; no credit",flush=True)
+
+    def test_p208_false_identity_and_exposure(self):
+        from mm110_guided_bridges import normalize
+        f="F05-identidad-residuo";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+        self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+        self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+        for i,bad in ((0,"121"),(1,"289"),(2,"0"),(3,"-374"),(4,"289"),(5,"1"),(6,"0"),(7,"0")):
+            self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        self.assertFalse(check("494",g["withdrawal"]["expr"]))
+        self.assertEqual(normalize("121x^2-374x+289"),normalize("(11x-17)^2"))
+        self.assertEqual(normalize("121x^2-289"),normalize("(11x-17)(11x+17)"))
+        self.assertEqual(normalize("-374x"),normalize("(11x-17)^2-(121x^2+289)"))
+        self.assertEqual(normalize("988x"),normalize("(13x+19)^2-(13x-19)^2"))
+        import re
+        stimuli=[normalize(x) for x in ["11x-17","11x+17","121x^2-374x+289","121x^2+289","121x^2-289","13x+19","13x-19","169x^2+494x+361","169x^2-494x+361","988x","-374x"]]
+        docs=ROOT/"docs/mm110"
+        manifest=json.loads((docs/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        activity=next(a for a in manifest["activities"] if a["activity_id"]=="m1-f05-pilot")
+        active=set().union(*map(set,activity["mode_item_ids"].values()))
+        items=[i for name in ("MM110_M1_BANK.json","MM110_M1_RESERVED.json")
+               for i in json.loads((docs/name).read_text(encoding="utf8"))["items"]
+               if i["family"]=="F05" and i["id"] in active and i["stage"] in ("C","T","E")]
+        self.assertEqual(29,len(items))
+        for item in items:
+            with self.subTest(item=item["id"]):
+                self.assertEqual("equivalent",item["operation"])
+                source=item["arguments"][0]
+                parts=re.findall(r"\(([^()]+)\)(?:\^([23]))?",source)
+                self.assertTrue(parts)
+                self.assertRegex(source,r"^\([^()]+\)(?:\^[23](?:-(?:\([^()]+\)\^[23]|x\^2))?|\([^()]+\))$")
+                candidates=[item["expected"],source]
+                for base,power in parts:
+                    candidates.append(base)
+                    if power:candidates.append("("+base+")^"+power)
+                if source.endswith("-x^2"):candidates.append("x^2")
+                for operand in candidates:
+                    self.assertNotIn(normalize(operand),stimuli)
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p208",f);store.submit("p208",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[6]="0"
+            bad=store.submit("p208",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p208",f,"BUILD",{"values":k["rows"]})
+            store.submit("p208",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            w=store.submit("p208",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",w["phase"]);self.assertNotIn("stimulus",w)
+            done=store.submit("p208",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P208_F05 exact identity residual, 29 assessed records screened, independent withdrawal; no credit",flush=True)

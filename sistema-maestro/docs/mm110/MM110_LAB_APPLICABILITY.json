@@ -123,7 +123,8 @@
       "scenario_ids": [
         "F05",
         "F05-conjugados",
-        "F05-cubo"
+        "F05-cubo",
+        "F05-identidad-residuo"
       ],
       "representation": "model-svg",
       "decision": "REUSE_INTEGRATED",

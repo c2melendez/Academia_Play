@@ -14946,6 +14946,96 @@
         "feedback": "Los tres productos de grado dos aportan 17·23=391, 5·7=35 y (−19)(−3)=57. Su suma es 483."
       },
       "route": "/m1#F04"
+    },
+    {
+      "family": "F05-identidad-residuo",
+      "parent_family": "F05",
+      "subskill": "identidad-residuo",
+      "title": "Reconocer el cuadrado y refutar una identidad falsa",
+      "objective": "mm110-f05",
+      "anchor": {
+        "line": 16,
+        "text": "| F05 Productos notables | Multiplicar binomios | Descomposición de áreas positivas, tabla y derivación simbólica | Cuadrado, conjugados, cubo; reparación de fórmulas falsas | Seleccionar identidad para simplificar una expresión nueva |"
+      },
+      "stimulus": "Se propone P=121x²−374x+289 como cuadrado (ax−b)² con a,b positivos. Compara A=(11x−17)², B=(11x−17)(11x+17) y C=121x²+289. ¿Qué coincide con P para todo x? A y C coinciden en x=0, pero eso no prueba identidad.",
+      "prediction": {
+        "prompt": "Predice el coeficiente lineal de A.",
+        "expr": [
+          "poly_coef",
+          "(11x-17)^2",
+          1
+        ]
+      },
+      "organizer": "Tabla de reconocimiento inverso y residuos de identidades",
+      "rows": [
+        {
+          "label": "Base positiva a (raíz de 121)",
+          "expr": 11
+        },
+        {
+          "label": "Base positiva b (raíz de 289)",
+          "expr": 17
+        },
+        {
+          "label": "Coeficiente lineal de A",
+          "expr": [
+            "poly_coef",
+            "(11x-17)^2",
+            1
+          ]
+        },
+        {
+          "label": "Coeficiente lineal de B",
+          "expr": [
+            "poly_coef",
+            "(11x-17)(11x+17)",
+            1
+          ]
+        },
+        {
+          "label": "Constante de B",
+          "expr": [
+            "poly_coef",
+            "(11x-17)(11x+17)",
+            0
+          ]
+        },
+        {
+          "label": "Coeficientes no nulos del residuo A−P",
+          "expr": [
+            "poly_count",
+            "(11x-17)^2-(121x^2-374x+289)"
+          ]
+        },
+        {
+          "label": "Coeficiente lineal del residuo A−C",
+          "expr": [
+            "poly_coef",
+            "(11x-17)^2-(121x^2+289)",
+            1
+          ]
+        },
+        {
+          "label": "Valor del residuo A−C para x=1",
+          "expr": -374
+        }
+      ],
+      "choices": [
+        "El cuadrado de una diferencia conserva el doble producto negativo; los conjugados lo cancelan. Una identidad requiere igualdad de todos los coeficientes.",
+        "El cuadrado se obtiene elevando los dos términos al cuadrado por separado.",
+        "Coincidir en x=0 demuestra que dos polinomios son idénticos."
+      ],
+      "explanation": "Las bases positivas son 11 y 17. A=121x²−374x+289=P, mientras B=121x²−289. El residuo A−C=−374x no es el polinomio cero: en x=0 vale cero, pero en x=1 vale −374. Solo A es idéntico a P.",
+      "withdrawal": {
+        "prompt": "Sin tabla: determina el coeficiente lineal de (13x+19)²−(13x−19)².",
+        "expr": [
+          "poly_coef",
+          "(13x+19)^2-(13x-19)^2",
+          1
+        ],
+        "feedback": "Al restar los cuadrados se cancelan los términos cuadráticos y constantes; el coeficiente lineal es 2·13·19−(−2·13·19)=988."
+      },
+      "route": "/m1#F05"
     }
   ]
 }
