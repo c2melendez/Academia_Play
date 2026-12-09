@@ -40,13 +40,16 @@ def inspect_primary(report,verification,checkout,shared):
             "report_version":version,
             "vitest_seconds":sum(by[k]["seconds"] for k in (ORIGIN,ALIAS))}
 
-def compare_primary(before,after):
+def compare_primary(before,after,*,reviewed_build_first=False):
     need(before["commands"]==after["commands"],"obligation commands changed")
     moved={ORIGIN,ALIAS}
     if after.get("report_version")==3:
         moved.update((MUT_ORIGIN,MUT_ALIAS))
         need(after["commands"][MUT_ORIGIN]==after["commands"][MUT_ALIAS]==MUT_CMD and
              after["order"].index(ALIAS)<after["order"].index(MUT_ORIGIN)<after["order"].index("seguridad_estatica_cliente"),"mutation checkpoint drift")
+    if reviewed_build_first:
+        need(after.get("report_version")==3 and after["order"][0]=="build","reviewed build-first order mismatch")
+        moved.add("build")
     need([x for x in before["order"] if x not in moved]==[x for x in after["order"] if x not in moved],"independent obligations reordered")
     need(before["order"].index("build")<before["order"].index(ORIGIN) and after["order"].index("build")<after["order"].index(ORIGIN),"build no longer precedes regression")
     need(after["order"].index("inventario_por_item_y_calidad")<after["order"].index(ORIGIN),"regression not after intervening checks")
@@ -73,6 +76,15 @@ PLAY_M0_V3_FILES=PLAY_PILOT_FILES|{
 PLAY_M0_V3_PREFLIGHT_FILES=PLAY_M0_V3_FILES|{
     ".github/workflows/ci.yml":"089fff82c8324729825c82bcc5f2376e5cb3219e",
     "src/test/stem-rational-pilot.test.ts":"52ec94133d3eb0b6955a6548199a3d35d8c4b679",
+}
+# Reviewed exact native successor at Play f2752f5: build moved before dependent
+# checks, exclusive output guard, stronger verifier and same-run report exports.
+# Other workflow changes are not credited by this M0-specific profile.
+PLAY_M0_V3_BUILD_FIRST_FILES=PLAY_M0_V3_PREFLIGHT_FILES|{
+    ".github/workflows/ci.yml":"512b505f8619145d96a97734136436250ded9566",
+    "scripts/qa_m0.py":"03532a5bfa15789aab7f4f58c00ec8a091a42c65",
+    "scripts/verify_m0_report.py":"0a622e36234657aa3b82161676d832f0f84da13f",
+    "scripts/audit_stem_m0_overlap.py":"6cad16cabeadb007472a6de84859e832e2a11e7b",
 }
 CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
                "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
@@ -218,7 +230,8 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     individual=tree is not None and tree.get("src/test/stem-rational-pilot.test.ts")==ADM_ID_TEST_BLOBS["PLAY"]
     reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_v3=PLAY_M0_V3_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
-    reviewed_successor=tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3,PLAY_M0_V3_PREFLIGHT_FILES))
+    reviewed_build_first=tree is not None and all(tree.get(p)==b for p,b in PLAY_M0_V3_BUILD_FIRST_FILES.items())
+    reviewed_successor=reviewed_build_first or (tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3,PLAY_M0_V3_PREFLIGHT_FILES)))
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
         need(page["total_count"]==len(page["workflow_runs"]),"incomplete native runs")
@@ -239,12 +252,12 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
         pilot=after.get("pilot_execution",{"status":"NOT_ADAPTED"})
         try:
             before,b=receipt(BEFORE,BEFORE_CHECKOUT,False,get,fetch)
-            report=compare_primary(before,after)
+            report=compare_primary(before,after,reviewed_build_first=reviewed_build_first)
             result={"status":"PRIMARY_EXECUTION_VERIFIED","before":b,"after":a,**report,
                     "authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS"}
         except Exception as exc:
             result={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,"after":a}
         need(get(PLAY,"git/ref/heads/main")["object"]["sha"]==head,"PLAY HEAD moved during M0 observation")
-        return result|{"head":head,"pilot_execution":pilot,"observed_at":datetime.now(timezone.utc).isoformat()}
+        return result|{"head":head,"pilot_execution":pilot,"current_primary":{"status":"VERIFIED_CURRENT_RECEIPT","obligations":after.get("obligations"),"actual_executions":after.get("actual_executions"),"report_version":after.get("report_version"),"provenance":a,"authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS","reuse_authorized":False},"observed_at":datetime.now(timezone.utc).isoformat()}
     except Exception as exc:
         return {"status":"UNKNOWN","head":head,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
