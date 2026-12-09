@@ -7,6 +7,11 @@ on:
       - 'sistema-maestro/scripts/mm110_pages_review.py'
       - 'sistema-maestro/pilot/mm110_teacher_review.js'
       - 'sistema-maestro/pilot/test_mm110_pages_review.py'
+      - 'sistema-maestro/scripts/**'
+      - 'sistema-maestro/docs/mm110/MM110_GUIDED_BRIDGES.json'
+      - 'sistema-maestro/docs/mm110/MM110_MANIFEST.json'
+      - 'sistema-maestro/pilot/mm110_guided_bridges.html'
+      - 'sistema-maestro/tests/test_mm110_guided_bridges.py'
   push:
     branches: [curriculum/mm110]
     paths:
@@ -14,6 +19,11 @@ on:
       - 'sistema-maestro/scripts/mm110_pages_review.py'
       - 'sistema-maestro/pilot/mm110_teacher_review.js'
       - 'sistema-maestro/pilot/test_mm110_pages_review.py'
+      - 'sistema-maestro/scripts/**'
+      - 'sistema-maestro/docs/mm110/MM110_GUIDED_BRIDGES.json'
+      - 'sistema-maestro/docs/mm110/MM110_MANIFEST.json'
+      - 'sistema-maestro/pilot/mm110_guided_bridges.html'
+      - 'sistema-maestro/tests/test_mm110_guided_bridges.py'
   workflow_dispatch:
 permissions:
   contents: read

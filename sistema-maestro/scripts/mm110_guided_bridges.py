@@ -423,6 +423,12 @@ def exact(expr,depth=0):
         p=rational_normalize("("+expr[1]+")-("+expr[2]+")")
         excluded=canonical([Interval(x,x,True,True) for x in p.excluded])
         if not p.numerator:return complement(excluded)
+        # Negative quadratic discriminant proves there are no real roots.
+        # Keep the bounded rational-root policy for every other case; an
+        # unsupported positive irrational root must not become an empty set.
+        if max(p.numerator)==2:
+            a=p.numerator[2];b=p.numerator.get(1,Fraction(0));c=p.numerator.get(0,Fraction(0))
+            if b*b-4*a*c<0:return ()
         return canonical([Interval(x,x,True,True) for x in rational_roots(p.numerator) if x not in p.excluded])
     if op=="biquadratic_solutions":
         if len(expr)!=4:raise ValueError("biquadratic arity")
