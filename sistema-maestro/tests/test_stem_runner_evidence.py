@@ -26,9 +26,19 @@ class RunnerEvidenceTests(unittest.TestCase):
             r,v=self.fixture(True);mutate(r,v)
             with self.assertRaises(ValueError):inspect_primary(r,v,SHA,True)
     def test_pending_no_historical_fallback(self):
-        r={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,"status":"in_progress","created_at":"2026-11-30T00:00:00Z"}
-        o=observe_play(SHA,lambda *args:{"total_count":1,"workflow_runs":[r]},lambda *args:self.fail("no fetch"))
-        self.assertEqual(o["status"],"CURRENT_RUN_PENDING")
+        from adm_evidence import PLAY
+        r={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,"status":"in_progress","created_at":"2026-11-30T00:00:00Z",
+           "repository":{"full_name":PLAY},"run_attempt":1,"conclusion":None}
+        def observe(row,head=SHA):
+            def get(repo,path):
+                return {"object":{"sha":head}} if path.startswith("git/ref") else {"total_count":1,"workflow_runs":[row]}
+            return observe_play(SHA,get,lambda *args:self.fail("no fetch"))
+        self.assertEqual(observe(r)["status"],"CURRENT_RUN_PENDING")
+        for mutation in (dict(status="unknown"),dict(conclusion="failure"),dict(repository={"full_name":"other/repo"}),
+                         dict(id=True),dict(run_attempt=0)):
+            with self.subTest(mutation=mutation):
+                self.assertEqual(observe(r|mutation)["status"],"UNKNOWN")
+        self.assertEqual(observe(r,"b"*40)["status"],"UNKNOWN")
 
     def test_before_and_after_ordinals_are_not_comparable(self):
         r,v=self.fixture(False)
@@ -236,3 +246,41 @@ class PlaySingleBufferSuccessorTests(unittest.TestCase):
             with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
                 observe_play(SHA,get,tree=profile|{path:"b"*40})
                 self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+
+
+class M0StrictReceiptTests(unittest.TestCase):
+    def test_authenticated_m0_archive_rejects_duplicate_keys(self):
+        import io,json,zipfile,hashlib
+        from runner_evidence import receipt,CURRENT_STEPS
+        from adm_evidence import PLAY,WORKFLOWS
+        from unittest.mock import patch
+        report,verification=RunnerEvidenceTests().fixture(True)
+        for bad in (None,"m0-evidence.json","m0-verification.json"):
+            with self.subTest(bad=bad):
+                out=io.BytesIO()
+                with zipfile.ZipFile(out,"w") as z:
+                    for name,value in (("m0-evidence.json",report),("m0-verification.json",verification)):
+                        body=json.dumps(value)
+                        if name==bad:body=body[:-1]+',"ambiguous":1,"ambiguous":2}'
+                        z.writestr(name,body)
+                raw=out.getvalue();digest="sha256:"+hashlib.sha256(raw).hexdigest()
+                run={"id":42,"workflow_id":WORKFLOWS[PLAY],"status":"completed","conclusion":"success",
+                     "run_attempt":1,"repository":{"full_name":PLAY,"id":99},"head_sha":SHA,
+                     "event":"push","head_branch":"main"}
+                job={"id":43,"name":"verificar","conclusion":"success",
+                     "steps":[{"name":name,"conclusion":"success"} for name in CURRENT_STEPS]}
+                artifact={"id":44,"name":"m0-auditoria","expired":False,"digest":digest,
+                          "workflow_run":{"id":42,"head_sha":SHA,"repository_id":99}}
+                log="git log -1 --format=%H\n"+SHA+"\ntest_verify_m0_report.py\nM0 PASS; informe: m0-evidence.json\nArtifact ID 44\nSHA256 digest of uploaded artifact zip is "+digest.removeprefix("sha256:")
+                def get(repo,path):
+                    if "/jobs?" in path:return {"total_count":1,"jobs":[job]}
+                    if "/artifacts?" in path:return {"total_count":1,"artifacts":[artifact]}
+                    return run
+                def fetch(repo,path):return log.encode() if path.endswith("/logs") else raw
+                if bad:
+                    with self.assertRaisesRegex(ValueError,"duplicate JSON"):
+                        receipt(42,SHA,True,get,fetch,reviewed_successor=True)
+                else:
+                    result,prov=receipt(42,SHA,True,get,fetch,reviewed_successor=True)
+                    self.assertEqual(result["obligations"],31)
+                    self.assertEqual(prov["digest"],digest)

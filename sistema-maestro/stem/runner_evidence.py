@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 import math
 import re
 from urllib.parse import urlencode
-from adm_evidence import PLAY,WORKFLOWS,get_json,get_bytes,read_archive,need,SHA
+from adm_evidence import PLAY,WORKFLOWS,get_json,get_bytes,read_archive,need,SHA,ACTIVE_PRODUCER_STATES
 BEFORE=46109167723
 BEFORE_CHECKOUT="0a146c06758f6f87ec6203b60fe5719286efde27"
 ORIGIN="regresion_suite_existente"
@@ -143,7 +143,7 @@ def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=
     need(a["name"]=="m0-auditoria" and not a["expired"] and ar["id"]==run and ar["head_sha"]==r["head_sha"] and ar["repository_id"]==r["repository"]["id"],"M0 artifact provenance mismatch")
     need(f"Artifact ID {a['id']}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,"M0 artifact upload mismatch")
     raw=fetch(PLAY,f"actions/artifacts/{a['id']}/zip")
-    files=read_archive(raw,a["digest"],["m0-evidence.json","m0-verification.json"])
+    files=read_archive(raw,a["digest"],["m0-evidence.json","m0-verification.json"],strict_adm_json=True)
     primary=inspect_primary(files["m0-evidence.json"],files["m0-verification.json"],checkout,shared)
     provenance={"run_id":run,"job_id":j["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
     if reviewed_successor:
@@ -221,7 +221,7 @@ def observe_reviewed_m0_retry(head,run,get,fetch):
             if p["attempt"]==1:
                 need("rdg-cell-ce01-classification.test.ts" in log and "Test timed out in 5000ms" in log,"reviewed first failure missing")
             else:need("M0 PASS; informe: m0-evidence.json" in log,"reviewed retry result missing")
-            files.append(read_archive(fetch(PLAY,f"actions/artifacts/{a['id']}/zip"),a["digest"],["m0-evidence.json","m0-verification.json"]))
+            files.append(read_archive(fetch(PLAY,f"actions/artifacts/{a['id']}/zip"),a["digest"],["m0-evidence.json","m0-verification.json"],strict_adm_json=True))
         comparison=inspect_reviewed_m0_retry(*files,head)
         need(g("git/ref/heads/main")["object"]["sha"]==head,"PLAY HEAD moved during retry observation")
         return result|{"retry_evidence":{"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE",
@@ -245,7 +245,14 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
         rows=[r for r in page["workflow_runs"] if r.get("workflow_id")==WORKFLOWS[PLAY] and r["head_sha"]==head and r["event"]=="push" and r["head_branch"]=="main"]
         if not rows:return {"status":"NO_EXACT_HEAD_RUN","head":head}
         run=max(rows,key=lambda x:(x["created_at"],x["id"]))
-        if run["status"]!="completed":return {"status":"CURRENT_RUN_PENDING","head":head,"run_id":run["id"]}
+        if run["status"]!="completed":
+            need(run["status"] in ACTIVE_PRODUCER_STATES and run.get("conclusion") is None
+                 and (run.get("repository") or {}).get("full_name")==PLAY
+                 and type(run.get("id")) is int and run["id"]>0
+                 and type(run.get("run_attempt")) is int and run["run_attempt"]>0,
+                 "invalid active M0 producer")
+            need(get(PLAY,"git/ref/heads/main")["object"]["sha"]==head,"PLAY HEAD moved during active M0 observation")
+            return {"status":"CURRENT_RUN_PENDING","head":head,"run_id":run["id"]}
         # A rerun is not attempt 1. Keep it separate, without weakening the
         # native receipt identity or granting reuse from a successful retry.
         if type(run.get("run_attempt")) is int and run["run_attempt"]>1:
