@@ -623,7 +623,26 @@ def adm_sac_selection(repo,sha,adm):
         need(pace["authority"]=="DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE","wrong pace authority")
         reports=[r for r in pace["members"] if r["repository"]==repo]
         rows=[r for r in pace["sac"] if r["repository"]==repo]
-        need(len(reports)==len(rows)==1,"missing or ambiguous SAC scope")
+        history=pace["member_history"][repo]
+        need(history["current_checkout"]==sha and history["scope"]==ADM_SCOPE and
+             history["criterion"]==current["criterion"] and
+             history["native_admissions_included"] is False,"unverified history scope")
+        kind=history["cohort_kind"]
+        need(kind==("LEGACY_BILATERAL_OPERACIONES" if repo==REPOS["SIM"] else "PLAY_NATIVE_OPERACIONES"),
+             "unknown cohort kind")
+        # A checked current producer with no comparable window is a baseline,
+        # not an unavailable receipt. Keep measuring with eligible work.
+        if history["status"]=="MEASURE":
+            need(not reports and not rows and type(history["distinct_windows"]) is int
+                 and history["distinct_windows"]==0 and history["current_net"] is None
+                 and history["last_observed_checkout"]==sha
+                 and when(history["last_observed_at"])<=when(adm["observed_at"]),
+                 "invalid current pace baseline")
+            return {"status":"ADVISORY_SELECTED","authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+                    "cohort_kind":kind,"action":"MEASURE_AND_CONTINUE","diagnostic":None,
+                    "baseline_only":True,"native_admissions_included":False}
+        need(history["status"]=="COMPARABLE_WINDOWS" and len(reports)==len(rows)==1,
+             "missing or ambiguous SAC scope")
         report=reports[0]
         need(report["line"]=="ADM" and report["scope"]==ADM_SCOPE and
              report["criterion"]==current["criterion"] and report["after_sha"]==sha and
@@ -637,14 +656,6 @@ def adm_sac_selection(repo,sha,adm):
         # A supplied causal outcome cannot silently change the next action.
         expected=sac_from_pace([report],pace["pairs"],[])[0]
         need(rows[0]==expected,"SAC action does not match measured signal")
-        history=pace["member_history"][repo]
-        need(history["current_checkout"]==sha and history["scope"]==ADM_SCOPE and
-             history["criterion"]==current["criterion"] and
-             history["status"]=="COMPARABLE_WINDOWS" and
-             history["native_admissions_included"] is False,"unverified history scope")
-        kind=history["cohort_kind"]
-        need(kind==("LEGACY_BILATERAL_OPERACIONES" if repo==REPOS["SIM"] else "PLAY_NATIVE_OPERACIONES"),
-             "unknown cohort kind")
         return {"status":"ADVISORY_SELECTED","authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
                 "cohort_kind":kind,"diagnostic":expected,
                 "native_admissions_included":False}
@@ -1174,7 +1185,7 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
                  "; preservar productor exacto y recuperar su resultado, sin nuevo despacho equivalente; trabajo independiente continúa; "+gap)
     if member in ("PLAY","SIM") and index==8 and obs:
         selection=obs.get("sac_selection",{})
-        diagnostic=selection.get("diagnostic",{})
+        diagnostic=selection.get("diagnostic") or {}
         if (selection.get("status")=="ADVISORY_SELECTED" and
                 diagnostic.get("action")=="INVESTIGATE"):
             gap=("SAC INVESTIGATE "+diagnostic["scope"]+" / "+selection["cohort_kind"]+
@@ -1277,7 +1288,8 @@ def prioritize_transversal(cells):
             row["next_action"]="Recuperar ventanas comparables y evidencia nativa faltante; mantener trabajo independiente elegible; "+row["next_action"]
         elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and (
                 (sac.get("status")=="ADVISORY_SELECTED" and
-                 (sac.get("diagnostic") or {}).get("action")=="MEASURE_AND_CONTINUE") or
+                 ((sac.get("diagnostic") or {}).get("action")=="MEASURE_AND_CONTINUE" or
+                  (sac.get("baseline_only") is True and sac.get("action")=="MEASURE_AND_CONTINUE"))) or
                 any(role.get("status")=="ADVISORY_SELECTED" and role.get("action")=="MEASURE_AND_CONTINUE"
                     for role in (roles.get("roles") or {}).values())):
             # A verified baseline requires new productive observations, not
