@@ -67,3 +67,38 @@ class LabHttpTests(unittest.TestCase):
         u=self.server.course.m2.learner_for_token(token)
         self.server.course.f01.start_exam_set(u)
         self.req(path,payload(),403)
+
+class ExtendedModelTests(unittest.TestCase):
+    def test_compound_direct_substitution(self):
+        from mm110_interval_checks import parse
+        for a,c in ((7,-5),(-3,2),(0,0),(0,3)):
+            for rel,cmp in (("<",lt),("<=",le),(">",gt),(">=",ge)):
+                for rel2,cmp2 in (("<",lt),(">=",ge)):
+                    for op in ("and","or"):
+                        for n in range(-12,13):
+                            x=Fraction(n,3);v,w=cmp(a*x-19,0),cmp2(c*x+23,0)
+                            expected=v and w if op=="and" else v or w
+                            data=dict(mode="compound",a=a,b=-19,c=c,e=23,relation=rel,relation2=rel2,connector=op,n=n,d=3,prediction="yes")
+                            result=explore(data)
+                            self.assertEqual("yes" if expected else "no",result["actual"])
+                            self.assertEqual(expected,any((i.lo is None or x>i.lo or x==i.lo and i.lc) and (i.hi is None or x<i.hi or x==i.hi and i.hc) for i in parse(result["solution"])))
+    def test_sign_and_original_domain(self):
+        from mm110_interval_checks import parse
+        for r,s,t in ((7,-9,-3),(2,-4,2),(2,2,2),(1,-1,-1)):
+            for m in (1,2):
+                for q in (0,1,2):
+                    for sign in (-1,1):
+                        for rel,cmp in (("<",lt),("<=",le),(">",gt),(">=",ge)):
+                            for n in range(-10,11):
+                                x=Fraction(n,1)
+                                data=dict(mode="sign",r=r,s=s,t=t,m=m,q=q,leading=sign,relation=rel,n=n,d=1,prediction="yes")
+                                result=explore(data)
+                                undefined=q and x==t
+                                expected=False if undefined else cmp(sign*(x-r)**m*(x-s)/((x-t)**q if q else 1),0)
+                                self.assertEqual("undefined" if undefined else "yes" if expected else "no",result["actual"])
+                                self.assertEqual(expected,any((i.lo is None or x>i.lo or x==i.lo and i.lc) and (i.hi is None or x<i.hi or x==i.hi and i.hc) for i in parse(result["solution"])))
+        data=dict(mode="sign",r=7,s=-9,t=7,m=2,q=1,leading=1,relation=">=",n=7,d=1,prediction="undefined")
+        self.assertTrue(explore(data)["prediction_matches"])
+        self.assertEqual("undefined",explore(data)["actual"])
+        for bad in (dict(data,q=3),dict(data,m=True),dict(data,extra=1),dict(data,d=0)):
+            with self.assertRaises(ValueError):explore(bad)
