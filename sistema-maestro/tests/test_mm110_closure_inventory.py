@@ -201,7 +201,8 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual(0,c.get("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES",0))
         self.assertEqual(67,sum(m["families"] for m in r["module_runtime_counts"].values()))
         self.assertEqual(1278,sum(m["active"] for m in r["module_runtime_counts"].values()))
-        self.assertEqual(19,r["transfer_counts"]["channels"]["GUIDED_ASSISTED"])
+        # Guided transfer inventory is independent of the bibliographic receipt count.
+        self.assertEqual(18,r["transfer_counts"]["channels"]["GUIDED_ASSISTED"])
         self.assertTrue(all(f["acceptance"]=="UNKNOWN" and f["gate_authority"]=="NONE" for f in r["families"]))
         for f in r["families"]:
             active=f["active_items_by_role"];retired=f["retired_items_by_role"]

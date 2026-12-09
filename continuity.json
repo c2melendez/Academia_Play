@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "db966c09da8c70127365f4812c39f23a444bc08c",
-  "last_observed_at": "2026-12-08T15:46:46Z",
+  "repo_head_sha": "7ff7e25b77aae6dea07dd889fc50961686416482",
+  "last_observed_at": "2026-12-09T03:35:19Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -564,9 +564,10 @@
     "P20.9 9416ab7 contracts 1039/1040 job 147390466738 FAIL (one error in test_p209_original_domain_and_exposure, invalid interval token empty); observations 147397044365 SUCCESS; Chromium 278/278 job 147390466995 SUCCESS with P209 F08 marker; PG 5/5 job 147390466670 SUCCESS. P20.10 corrective candidate replaces invalid negative fixture with admitted empty-set symbol, retains explicit malformed-syntax exception and all exposure checks. Last full verified SHA remains 6638b04. No promotion.",
     "Exact P20.10 69c34ad contracts 1040/1040 job 147408865189, Chromium 278/278 job 147408865053, PostgreSQL 5/5 job 147408864828, observations 147414041614 SUCCESS; 1323 total, P209 F08 contract and browser markers including prior exposure repair. No gate promotion.",
     "Exact P20.11 a618351 contracts 1041/1041 job 147447754920, Chromium 279/279 job 147447755557, PostgreSQL 5/5 job 147447754923, observations 147454767312 SUCCESS; 1325 total, P2011 F11 contract and browser markers observed. No gate promotion.",
-    "Exact P20.12 e9799bf 1042 contracts/280 Chromium/5 PG all SUCCESS; subsequent HEAD db966c0 preserved, contracts 1043/1043 job 147577317297, Chromium 280/280 job 147577316212, PostgreSQL 5/5 job 147577316550, observations 147586761622 SUCCESS; 1328 total, P2012 F13 markers observed on both. No gate promotion."
+    "Exact P20.12 e9799bf 1042 contracts/280 Chromium/5 PG all SUCCESS; subsequent HEAD db966c0 preserved, contracts 1043/1043 job 147577317297, Chromium 280/280 job 147577316212, PostgreSQL 5/5 job 147577316550, observations 147586761622 SUCCESS; 1328 total, P2012 F13 markers observed on both. No gate promotion.",
+    "P20.13 7ff7e25 contracts 1043/1044 job 148017442280 FAIL (one unrelated inventory assertion GUIDED_ASSISTED changed 18 to 19 by broad count replacement); observations 148023935398 SUCCESS; Chromium 281/281 job 148017442485 SUCCESS; PG 5/5 job 148017442353 SUCCESS; P2013 F14 contract/browser markers observed, 13 scored items screened. P20.14 restores unchanged guided-transfer count 18; depth extension count remains 19. Last full verified SHA db966c0. No promotion."
   ],
-  "next_action": "Reconcile exact P20.13 CI; repair failures if any; then continue source-body depth for next eligible original family. No deployment/Supabase or gate promotion.",
+  "next_action": "Reconcile exact P20.14 corrective CI, then continue next eligible original M3 family with source-body depth and atomic scenario/receipt plus normalized exposure. No deployment/Supabase or gate promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
