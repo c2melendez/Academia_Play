@@ -5,6 +5,13 @@ PILOT = Path(__file__).resolve().parents[1] / "pilot"
 MARKER = "/* STEM_AREA_GRID */"
 
 def render_pilot_page(name):
+    if name in ("mm110_m4_f22.html", "mm110_m4_exam.html"):
+        template=(PILOT/name).read_text(encoding="utf-8")
+        script=(PILOT/"mm110_math_input.js").read_text(encoding="utf-8")
+        marker="</body>"
+        if template.count(marker)!=1 or "</script" in script.lower():
+            raise ValueError("invalid trusted mathematical input template")
+        return template.replace(marker,"<script>"+script+"</script>"+marker).encode("utf-8")
     def add_learner_graph(template):
         marker="/* LEARNER_GRAPH */"
         if marker not in template:
