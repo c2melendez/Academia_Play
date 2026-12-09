@@ -115,6 +115,59 @@ class AdmEvidenceTest(unittest.TestCase):
         self.assertEqual(read_archive(raw,digest,["a.json"]),{"a.json":{"value":1}})
         with self.assertRaises(ValueError):read_archive(raw,digest,["missing.json"])
         with self.assertRaises(ValueError):read_archive(raw,"sha256:"+"0"*64,["a.json"])
+    def test_adm_archive_rejects_ambiguous_json_without_changing_other_readers(self):
+        def pack(name,body):
+            out=io.BytesIO()
+            with zipfile.ZipFile(out,"w") as z:z.writestr(name,body)
+            raw=out.getvalue()
+            return raw,"sha256:"+hashlib.sha256(raw).hexdigest()
+        for body in ('{"authority":"bad","authority":"good"}',
+                     '{"nested":{"id":"a","id":"b"}}',
+                     '{"seconds":NaN}','{"seconds":Infinity}',
+                     '{"seconds":-Infinity}','{"seconds":1e999}'):
+            with self.subTest(body=body):
+                raw,digest=pack("receipt.json",body)
+                self.assertIn("receipt.json",read_archive(raw,digest,["receipt.json"]))
+                with self.assertRaises(ValueError):
+                    read_archive(raw,digest,["receipt.json"],strict_adm_json=True)
+        raw,digest=pack("receipt.json",'{"nested":{"id":"a"},"seconds":0.25}')
+        self.assertEqual(read_archive(raw,digest,["receipt.json"],strict_adm_json=True),
+                         {"receipt.json":{"nested":{"id":"a"},"seconds":0.25}})
+        # Through the actual native observer, a valid digest cannot rescue an
+        # ambiguous mandatory receipt; a valid sibling remains observable.
+        for repo in (PLAY,SIM):
+            artifact_name=next(iter(FILES[repo]))
+            wanted=FILES[repo][artifact_name]
+            def mutate(run,job,meta,blobs):
+                out=io.BytesIO()
+                with zipfile.ZipFile(out,"w") as z:
+                    for name in wanted:
+                        value=json.dumps(payload(repo)[name])
+                        if name==wanted[0]:value=value[:-1]+',"schema":1,"schema":1}'
+                        z.writestr(name,value)
+                raw=out.getvalue();aid=meta[artifact_name]["id"]
+                blobs[aid]=raw;meta[artifact_name]["digest"]="sha256:"+hashlib.sha256(raw).hexdigest()
+            get,fetch=provider(repo,mutate)
+            with self.assertRaisesRegex(ValueError,"duplicate JSON"):
+                observe_member(repo,get,fetch)
+            result=capture(lambda member:observe_member(member,get,fetch) if member==repo else
+                           observe_member(member,*provider(member)))
+            self.assertNotIn(repo,result["members"])
+            self.assertEqual(len(result["members"]),1)
+            self.assertEqual(result["errors"][repo]["status"],"UNKNOWN")
+        # Optional malformed content is isolated, not admitted.
+        required="phuma-certification-continuity.json"
+        optional="adm-r184-live-projection.json"
+        out=io.BytesIO()
+        with zipfile.ZipFile(out,"w") as z:
+            z.writestr(required,'{"schema":1}')
+            z.writestr(optional,'{"new_pass":1,"new_pass":0}')
+        raw=out.getvalue();digest="sha256:"+hashlib.sha256(raw).hexdigest()
+        errors={}
+        self.assertEqual(read_archive(raw,digest,[required],optional_errors=errors,
+                         strict_adm_json=True),{required:{"schema":1}})
+        self.assertIn(optional,errors)
+
     def test_partial_provider_does_not_create_pass(self):
         def observe(repo):
             if repo==SIM:raise ValueError("no current push run")
