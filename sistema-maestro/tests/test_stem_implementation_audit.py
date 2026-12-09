@@ -824,7 +824,9 @@ class SacNativeSelectionTests(unittest.TestCase):
         pace["member_history"]={repo:{"status":"COMPARABLE_WINDOWS","current_checkout":A,
             "scope":SCOPE,"criterion":"PASS_SEMANTIC","native_admissions_included":False,
             "cohort_kind":"LEGACY_BILATERAL_OPERACIONES"}}
-        return {"members":{repo:current},"observed_at":"2026-12-03T03:00:00Z","pace":pace}
+        return {"schema":1,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                "members":{repo:current},"errors":{REPOS["PLAY"]:{"status":"UNKNOWN"}},
+                "observed_at":"2026-12-03T03:00:00Z","pace":pace}
     def cell(self,adm,member="SIM",sha=A,index=8):
         from implementation_audit import observation
         obs=observation(member,sha,adm,{},{},{})
@@ -1267,7 +1269,9 @@ class AdmActiveProducerPriorityTests(unittest.TestCase):
                 "checkout":A,"workflow_id":WORKFLOWS[repo],"run_id":42,"attempt":1,
                 "run_status":"in_progress","action":"WAIT_EXISTING"}
         def select(value):
-            obs=observation("PLAY",A,{"members":{},"errors":{repo:{"status":"UNKNOWN","active_producer":value}}},{},{},{})
+            obs=observation("PLAY",A,{"schema":1,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                "observed_at":"2026-12-09T12:00:00Z","members":{},
+                "errors":{repo:{"status":"UNKNOWN","active_producer":value},REPOS["SIM"]:{"status":"UNKNOWN"}}},{},{},{})
             rows=[derive_cell(m,i,(),{m:{}},None,obs if m=="PLAY" else None,{},A)
                   for m in REPOS for i in range(1,9)]
             return prioritize_transversal(rows),obs
@@ -1286,3 +1290,51 @@ class AdmActiveProducerPriorityTests(unittest.TestCase):
                 result,obs=select(active|mutation)
                 self.assertIsNone(obs)
                 self.assertFalse(result["preserve_active"])
+
+
+class AdmCurrentObservationIdentityTests(unittest.TestCase):
+    def test_current_sha_is_not_sufficient_and_sibling_damage_is_local(self):
+        from implementation_audit import observation
+        from copy import deepcopy
+        data=SacNativeSelectionTests().capture()
+        repo=REPOS["SIM"];sibling=REPOS["PLAY"]
+        def read(d):return observation("SIM",A,d,{},{},{})
+        self.assertEqual(read(data)["accepted_local"],0)
+        for mutate in (
+            lambda d:d.update(authority="NOT_AUTHORIZED"),
+            lambda d:d.update(schema=2),
+            lambda d:d.update(observed_at="invalid"),
+            lambda d:d["errors"].update({repo:{"status":"UNKNOWN"}}),
+            lambda d:d["members"][repo].update(repository=sibling),
+            lambda d:d["members"][repo].update(cohort_sha256="f"*64),
+            lambda d:d["members"][repo].update(accepted_ids=["not-in-cohort"]),
+            lambda d:d["members"][repo]["provenance"].update(attempt=2),
+            lambda d:d["members"][repo]["provenance"]["artifacts"][0].update(digest="bad"),
+            lambda d:d["members"][repo].update(macro=[]),
+        ):
+            bad=deepcopy(data);mutate(bad)
+            self.assertIsNone(read(bad))
+        bad=deepcopy(data);del bad["errors"][sibling]
+        bad["members"][sibling]={"checkout":A,"repository":sibling}
+        self.assertEqual(read(bad)["kind"],"ADM_NATIVE_ARTIFACT")
+        self.assertIsNone(observation("PLAY",A,bad,{},{},{}))
+
+    def test_pending_requires_valid_envelope_and_unknown_error(self):
+        from implementation_audit import observation
+        from adm_evidence import WORKFLOWS
+        from copy import deepcopy
+        repo=REPOS["PLAY"];sibling=REPOS["SIM"]
+        pending={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":repo,
+                 "checkout":A,"workflow_id":WORKFLOWS[repo],"run_id":42,"attempt":1,
+                 "run_status":"in_progress","action":"WAIT_EXISTING"}
+        data={"schema":1,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+              "observed_at":"2026-12-09T12:00:00Z","members":{},
+              "errors":{repo:{"status":"UNKNOWN","active_producer":pending},sibling:{"status":"UNKNOWN"}}}
+        def read(d):return observation("PLAY",A,d,{},{},{})
+        self.assertEqual(read(data)["kind"],"ADM_CURRENT_RUN_PENDING")
+        for mutate in (lambda d:d.update(authority="INVALID"),
+                       lambda d:d["errors"][repo].update(status="FAILED"),
+                       lambda d:d["errors"].pop(sibling),
+                       lambda d:d["members"].update({repo:{"checkout":A}})):
+            bad=deepcopy(data);mutate(bad)
+            self.assertIsNone(read(bad))

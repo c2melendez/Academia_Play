@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play
 from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history, observe_lite_current
-from adm_evidence import get_bytes, checked_projection, checked_native_role, ADM_TARGETS, SCOPE as ADM_SCOPE, read_archive, unique, HEX
+from adm_evidence import get_bytes, capture_envelope, checked_projection, checked_native_role, ADM_TARGETS, SCOPE as ADM_SCOPE, read_archive, unique, HEX
 from pace import sac_from_pace, when
 from s19_recovery import FOCUSED_FAMILIES, FOCUSED_NEW, FOCUSED_OLD, FOCUSED_EXPORT_SUCCESSOR, FOCUSED_RECEIPT_PINS, FOCUSED_PENDING_SUCCESSOR, digest_ids
 
@@ -857,17 +857,28 @@ def observation(member,sha,adm,sci,uni,s19):
                     "native_diagnostic_status":native.get("status") or ("LEGACY_RECEIPT" if receipt else "UNKNOWN"),
                     "global_accepted":v.get("global_accepted"),"global_denominator":v.get("global_denominator")}
     if member in ("PLAY","SIM"):
-        v=adm.get("members",{}).get(repo,{})
-        if v.get("checkout")==sha:
-            m=v.get("macro",{})
-            return {"kind":"ADM_NATIVE_ARTIFACT","run_id":v.get("provenance",{}).get("run_id"),"macro":{k:x for k,x in m.items() if k!="subtopics"},
-                    "accepted_local":len(v.get("accepted_ids",[])),
-                    "sac_selection":adm_sac_selection(repo,sha,adm),
-                    "native_role_selection":adm_native_role_selection(sha,adm) if member=="SIM" else None}
-        from adm_evidence import checked_active_producer
-        pending=adm.get("errors",{}).get(repo,{}).get("active_producer")
-        if checked_active_producer(repo,sha,pending):
-            return {"kind":"ADM_CURRENT_RUN_PENDING","active_producer":pending,"accepted_local":None}
+        # The same envelope and member identity checks used for history also
+        # govern the current observation. A matching SHA alone is not evidence.
+        # Do not validate the sibling projection here: its failure is independent.
+        try:
+            capture_envelope(adm)
+            if repo in adm["members"]:
+                v=checked_projection(repo,adm["members"][repo])
+                if v["checkout"]==sha:
+                    m=v.get("macro",{})
+                    need(isinstance(m,dict),"invalid ADM macro observation")
+                    return {"kind":"ADM_NATIVE_ARTIFACT","run_id":v["provenance"]["run_id"],"macro":{k:x for k,x in m.items() if k!="subtopics"},
+                            "accepted_local":len(v["accepted_ids"]),
+                            "sac_selection":adm_sac_selection(repo,sha,adm),
+                            "native_role_selection":adm_native_role_selection(sha,adm) if member=="SIM" else None}
+            else:
+                from adm_evidence import checked_active_producer
+                error=adm["errors"][repo]
+                pending=error.get("active_producer")
+                if error.get("status")=="UNKNOWN" and checked_active_producer(repo,sha,pending):
+                    return {"kind":"ADM_CURRENT_RUN_PENDING","active_producer":pending,"accepted_local":None}
+        except (ValueError,KeyError,TypeError,AttributeError,IndexError):
+            return None
     if member=="AP":
         b=next((x for x in uni.get("branches",[]) if x.get("branch")=="main" and x.get("head")==sha),None)
         if b:return {"kind":"BRANCH_OBSERVER","checkpoint":b.get("checkpoint_state"),"uni_macro":{k:v for k,v in (uni.get("uni_macro") or {}).items() if k not in ("modules","unresolved_questions")}}
