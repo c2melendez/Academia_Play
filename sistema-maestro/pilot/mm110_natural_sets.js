@@ -53,8 +53,23 @@
   const integerNow=()=>!domain&&!byId("context-kind")?.disabled&&byId("context-kind")?.value==="integer";
   function snapshot(){return rows.map(r=>({left:r.left?.value,right:r.right?.value,lo:r.lo.read(),hi:r.hi.read()}))}
   function sync(){
+   for(const r of rows)drawNotation(r);
    try{const v=serializeSet(mode.value,snapshot(),domain);if(v.length>raw.maxLength)throw Error("La respuesta supera la longitud admitida.");raw.value=lastValue=v;status.textContent="";return true}
    catch(e){raw.value=lastValue="";return false}
+  }
+  function drawNotation(r){
+   const ns="http://www.w3.org/1998/Math/MathML";
+   const m=(tag,t)=>{const e=document.createElementNS(ns,tag);if(t!==undefined)e.textContent=t;return e};
+   const math=m("math"),line=m("mrow");math.append(line);
+   function endpoint(b){
+    const q=b.read();
+    if(q.kind==="fraction"){const e=m("mfrac");e.append(m("mn",q.n||"□"),m("mn",q.d||"□"));return e}
+    if(q.kind==="minusInfinity"||q.kind==="plusInfinity")return m("mo",q.kind==="minusInfinity"?"−∞":"+∞");
+    return m("mn",q.n||"□");
+   }
+   if(integer){line.append(endpoint(r.lo),m("mo","≤"),m("mi","x"),m("mo","≤"),endpoint(r.hi),m("mo",","),m("mi","x"),m("mo","∈"),m("mi","ℤ"))}
+   else line.append(m("mo",r.left.value),endpoint(r.lo),m("mo",","),endpoint(r.hi),m("mo",r.right.value));
+   r.preview.replaceChildren(math);
   }
   function bound(side){
    const host=make("div","set-bound"),kind=select(side+" · tipo de extremo",[["integer","Número entero"],["fraction","Fracción"],["minusInfinity","−∞"],["plusInfinity","+∞"]],"set-kind");
@@ -74,7 +89,8 @@
    if(!integer){lo.host.prepend(left);hi.host.prepend(right);left.addEventListener("change",sync);right.addEventListener("change",sync)}
    else field.append(make("p",null,"x ∈ ℤ · desde el entero inferior hasta el superior, ambos incluidos."));
    field.prepend(legend);field.append(grid);
-   const row={field,left,right,lo,hi};
+   const preview=make("p","set-row-preview");preview.setAttribute("aria-hidden","true");field.append(preview);
+   const row={field,left,right,lo,hi,preview};
    if(!domain)field.append(button("Quitar "+(integer?"rango":"intervalo"),"set-remove",()=>{rows=rows.filter(r=>r!==row);layout();sync();add.focus()}));
    rows.push(row);layout();sync();
   }
@@ -107,7 +123,7 @@
    const v=visible();if(panel.hidden===v)panel.hidden=!v;
    if(!v){lastVisible=false;return}
    if(force||!lastVisible){
-    if(label&&label.htmlFor===id)originalLabel=label.textContent;
+    if(label&&(label.htmlFor===id||!["Dominio contextual","Conjunto factible de enteros","Conjunto solución exacto"].includes(label.textContent)))originalLabel=label.textContent;
     showNatural();
    }else if(integerNow()!==integer&&!usingText){
     configure();if(label)label.textContent=integer?"Conjunto factible de enteros":"Conjunto solución exacto";
