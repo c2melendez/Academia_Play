@@ -45,6 +45,10 @@
     if(path==="bridges")return [...groups.values()].map(g=>({family:g.family,title:g.title,phase:states.get(g.family)?.phase||"NOT_STARTED"}));
     const g=groups.get(payload?.family);
     if(!g)throw Error("Puente no disponible.");
+    if(path==="bridges/preview"){
+      states.set(g.family,{phase:"BUILD",order:order(),prediction_accepted:false});
+      return {...view(g,states.get(g.family)),feedback:"Inspección docente: predicción omitida expresamente; no registra evidencia."};
+    }
     if(path==="bridges/start"){
       if(!states.has(g.family))states.set(g.family,{phase:"PREDICT",order:order()});
       return view(g,states.get(g.family));
