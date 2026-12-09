@@ -276,6 +276,63 @@ class AdmEvidenceTest(unittest.TestCase):
         captures,errors=prior_captures(get,fetch)
         self.assertEqual(captures,[]);self.assertEqual(len(errors),1)
 
+    def test_history_boundary_keeps_only_authenticated_chronological_suffix(self):
+        from adm_evidence import COORDINATOR,COORDINATOR_WORKFLOW,prior_captures,automatic_pace
+        from copy import deepcopy
+        def stamp(hour):return f"2026-11-28T{hour:02d}:00:00Z"
+        def entry(run_id,created,observed,artifact_id=None):
+            row=self.calendar_capture(observed)
+            row["members"][PLAY]["checkout"]=str(run_id)*40
+            row["members"][PLAY]["provenance"]["run_id"]=10+run_id
+            raw=archive({"stem-adm-observation.json":row})
+            run={"id":run_id,"head_sha":str(run_id)*40,"head_branch":"main",
+                 "event":"push","status":"completed","conclusion":"success","run_attempt":1,
+                 "workflow_id":COORDINATOR_WORKFLOW,"repository":{"full_name":COORDINATOR},
+                 "created_at":stamp(created),"updated_at":stamp(8)}
+            artifact={"id":artifact_id if artifact_id is not None else 100+run_id,
+                      "name":"stem-adm-observation","expired":False,
+                      "digest":"sha256:"+hashlib.sha256(raw).hexdigest(),
+                      "workflow_run":{"id":run_id,"head_sha":run["head_sha"],"repository_id":99}}
+            return run,artifact,raw,row
+        newest=entry(3,3,4)
+        good_older=entry(2,2,3)
+        oldest=entry(1,1,2)
+        current=entry(4,4,6)[3]
+        def provider_for(entries):
+            by_run={e[0]["id"]:e for e in entries}
+            by_artifact={e[1]["id"]:e for e in entries}
+            def get(repo,path):
+                if path=="":return {"id":99}
+                if path.startswith("actions/runs?"):return {"workflow_runs":[e[0] for e in entries]}
+                return {"total_count":1,"artifacts":[by_run[int(path.split("/")[2])][1]]}
+            def fetch(repo,path):return by_artifact[int(path.split("/")[-2])][2]
+            return get,fetch
+        get,fetch=provider_for([newest,good_older,oldest])
+        rows,errors=prior_captures(get,fetch,before_observed=current["observed_at"])
+        self.assertEqual([r["observed_at"] for r in rows],[stamp(2),stamp(3),stamp(4)])
+        self.assertEqual(errors,[])
+        for invalid,reason in (
+            (entry(2,2,5),"nonchronological coordinator history boundary"),
+            (entry(2,2,4),"nonchronological coordinator history boundary"),
+            (newest,"duplicate coordinator history run"),
+            (entry(2,2,3,103),"duplicate coordinator history artifact"),
+        ):
+            # Keep the newest artifact bytes even in the duplicate-ID fixture.
+            get,fetch=provider_for([invalid,oldest,newest])
+            with self.subTest(reason=reason):
+                rows,errors=prior_captures(get,fetch,before_observed=current["observed_at"])
+                self.assertEqual([r["observed_at"] for r in rows],[stamp(4)])
+                self.assertEqual(errors[0]["reason"],reason)
+                report=automatic_pace(current,get,fetch)
+                self.assertEqual(report["authenticated_prior_captures"],1)
+                self.assertEqual(report["distinct_publication_windows"][PLAY],1)
+                self.assertEqual(report["history_errors"][0]["reason"],reason)
+        get,fetch=provider_for([entry(3,3,6),good_older,oldest])
+        report=automatic_pace(current,get,fetch)
+        self.assertEqual(report["authenticated_prior_captures"],0)
+        self.assertEqual(report["distinct_publication_windows"][PLAY],0)
+        self.assertEqual(report["history_errors"][0]["reason"],"nonchronological coordinator history boundary")
+
     def test_same_checkout_calendar_stall_and_no_active_time(self):
         a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
         data=history_windows([a,b,c])

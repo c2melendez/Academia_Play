@@ -1407,7 +1407,7 @@ def history_windows(captures):
 COORDINATOR="c2melendez/Academia_Play"
 COORDINATOR_WORKFLOW=425123083
 
-def prior_captures(get=get_json,fetch=get_bytes,limit=7):
+def prior_captures(get=get_json,fetch=get_bytes,limit=7,*,before_observed=None):
     """Read only bounded, authenticated prior coordinator push artifacts.
     A missing/expired artifact breaks history rather than inventing a window.
     """
@@ -1417,22 +1417,34 @@ def prior_captures(get=get_json,fetch=get_bytes,limit=7):
     runs=sorted(runs,key=lambda r:(r["created_at"],r["id"]),reverse=True)[:limit]
     repo_id=get(COORDINATOR,"")["id"]
     captures=[]; errors=[]
+    # Runs are enumerated newest first by creation, but concurrent jobs may
+    # finish and capture out of order. Never sort their observations to invent
+    # a contiguous chain, nor discard an already authenticated newer suffix.
+    upper=when(before_observed) if before_observed is not None else None
+    seen_runs=set();seen_artifacts=set()
     for run in runs:
         try:
-            need(run.get("conclusion")=="success" and run.get("run_attempt")==1,"coordinator run not eligible")
+            need(run.get("conclusion")=="success" and type(run.get("run_attempt")) is int
+                 and run["run_attempt"]==1,"coordinator run not eligible")
             run_id=run["id"]; sha=run["head_sha"]
             need(type(run_id) is int and run_id>0 and isinstance(sha,str) and SHA.fullmatch(sha),"invalid history checkout")
+            need(run_id not in seen_runs,"duplicate coordinator history run")
+            seen_runs.add(run_id)
             data=get(COORDINATOR,f"actions/runs/{run_id}/artifacts?"+urlencode({"name":"stem-adm-observation","per_page":100}))
             need(data["total_count"]==len(data["artifacts"])==1,"missing history artifact")
             a=data["artifacts"][0]; w=a["workflow_run"]
             need(a["name"]=="stem-adm-observation" and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha and w.get("repository_id")==repo_id,"history provenance mismatch")
             aid=a["id"]; need(type(aid) is int and aid>0,"invalid history artifact ID")
+            need(aid not in seen_artifacts,"duplicate coordinator history artifact")
+            seen_artifacts.add(aid)
             capture=read_archive(fetch(COORDINATOR,f"actions/artifacts/{aid}/zip"),a["digest"],["stem-adm-observation.json"],strict_adm_json=True)["stem-adm-observation.json"]
             # Archive digest and producer identity are still checked above.
             # A malformed member must not discard a valid independent producer.
             observed=capture_envelope(capture)
             need(when(run["created_at"])<=observed<=when(run["updated_at"]),"capture outside producer run")
+            need(upper is None or observed<upper,"nonchronological coordinator history boundary")
             captures.append(capture)
+            upper=observed
         except Exception as exc:
             errors.append({"run_id":run.get("id"),"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "provider or artifact unavailable"})
             break
@@ -1631,7 +1643,7 @@ def publication_pace(captures,errors,history_source):
 
 def automatic_pace(result,get=get_json,fetch=get_bytes):
     try:
-        earlier,errors=prior_captures(get,fetch)
+        earlier,errors=prior_captures(get,fetch,before_observed=result["observed_at"])
         return publication_pace(earlier+[result],errors,"AUTHENTICATED_COORDINATOR")
     except Exception as exc:
         return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE","decision":"MEASURE","members":[],"pairs":[],"reason":str(exc) if isinstance(exc,ValueError) else "history unavailable","native_role_pace":native_role_pace([result]),"measurement_limit":"No authenticated comparable history; active time UNKNOWN."}
