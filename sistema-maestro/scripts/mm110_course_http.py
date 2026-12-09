@@ -107,6 +107,11 @@ class Course:
         if self.expansion_routes.active(learner):return "EXPANSION"
         return None
 
+    def m2_resume(self,learner):
+        if self.m2.cumulative_active(learner):return "/m2-exam"
+        a=self.m2.active(learner)
+        return "/m2-"+a["family"].lower() if a else MODULE_PAGES["M2"]
+
     def m9_active(self,learner):
         if self.m9_exam.active(learner):return "M9-EXAM"
         return next((f for f,store in self.m9_stores.items() if store.active(learner)),None)
@@ -235,7 +240,7 @@ class Course:
         active=self.active_module(learner)
         if active=="EXPANSION_EXAM":return {"active_module":active,"resume":"/ampliaciones-examen"}
         if active=="EXPANSION":return {"active_module":active,"resume":"/ampliaciones-ruta"}
-        if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else self.m4_resume(learner) if active=="M4" else self.m5_resume(learner) if active=="M5" else self.m6_resume(learner) if active=="M6" else self.m7_resume(learner) if active=="M7" else self.m8_resume(learner) if active=="M8" else self.m9_resume(learner) if active=="M9" else "/m2-exam" if active=="M2" and self.m2.cumulative_active(learner) else MODULE_PAGES[active]}
+        if active:return {"active_module":active,"resume":self.m3_resume(learner) if active=="M3" else self.m4_resume(learner) if active=="M4" else self.m5_resume(learner) if active=="M5" else self.m6_resume(learner) if active=="M6" else self.m7_resume(learner) if active=="M7" else self.m8_resume(learner) if active=="M8" else self.m9_resume(learner) if active=="M9" else self.m2_resume(learner) if active=="M2" else MODULE_PAGES[active]}
         f01=self.f01.snapshot(learner)
         m0={"F01":{"subskill_coverage":self.f01.diagnostic_coverage(learner)}}
         m0_ready=bool(f01["access_grants"])
@@ -387,10 +392,9 @@ class Handler(M2Handler,F01Handler):
         if active=="M9" and self.path!=course.m9_resume(learner):return self._redirect(course.m9_resume(learner))
         if active=="EXPANSION_EXAM":return self._redirect("/ampliaciones-examen")
         if active=="EXPANSION":return self._redirect("/ampliaciones-ruta")
+        if active=="M2" and self.path!=course.m2_resume(learner):return self._redirect(course.m2_resume(learner))
         if active and active!=module:
-            return self._redirect("/m2-exam" if active=="M2" and course.m2.cumulative_active(learner) else MODULE_PAGES[active])
-        if module=="M2" and learner and course.m2.cumulative_active(learner) and self.path!="/m2-exam":
-            return self._redirect("/m2-exam")
+            return self._redirect(MODULE_PAGES[active])
         raw=render_pilot_page("mm110_m9_exam.html" if self.path=="/m9-exam" else "mm110_m9.html") if module=="M9" else render_pilot_page("mm110_m8_exam.html" if self.path=="/m8-exam" else "mm110_m8.html") if module=="M8" else render_pilot_page("mm110_m7_exam.html" if self.path=="/m7-exam" else "mm110_m7.html") if module=="M7" else render_pilot_page("mm110_m6_exam.html" if self.path=="/m6-exam" else "mm110_m6.html") if module=="M6" else (PAGE.with_name("mm110_m5_exam.html").read_bytes() if self.path=="/m5-exam" else render_pilot_page("mm110_m5.html")) if module=="M5" else render_pilot_page("mm110_m4_exam.html" if self.path=="/m4-exam" else "mm110_m4_f22.html") if module=="M4" else render_pilot_page("mm110_f01.html") if module=="M0" else render_pilot_page("mm110_m1.html") if module=="M1" else PAGE.with_name("mm110_m3_exam.html" if self.path=="/m3-exam" else "mm110_m3_f14.html").read_bytes() if module=="M3" else render_pilot_page("mm110_m2_exam.html" if self.path=="/m2-exam" else "mm110_m2_f08.html")
         # One shared entry link in the trusted local templates. No student data.
         banner=b'<nav aria-label="Curso MM-110" style="padding:0.75rem;background:white;color:#142438"><a style="color:#174c7c" href="/">Volver al curso MM-110</a></nav>'
