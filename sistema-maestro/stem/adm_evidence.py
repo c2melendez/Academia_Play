@@ -97,16 +97,35 @@ def get_bytes(repo,path):
 def get_json(repo,path):
     return json.loads(get_bytes(repo,path))
 
-def read_archive(raw,digest,wanted,*,optional_errors=None):
+def decode_adm_receipt(raw):
+    """Reject ambiguous JSON before interpreting an authenticated ADM receipt."""
+    from math import isfinite
+    def object_pairs(pairs):
+        row={}
+        for key,value in pairs:
+            need(key not in row,"duplicate JSON object key in ADM receipt")
+            row[key]=value
+        return row
+    def nonfinite(_value):
+        raise ValueError("non-finite number in ADM receipt")
+    def finite_float(value):
+        number=float(value)
+        need(isfinite(number),"non-finite number in ADM receipt")
+        return number
+    return json.loads(raw,object_pairs_hook=object_pairs,parse_constant=nonfinite,
+                      parse_float=finite_float)
+
+def read_archive(raw,digest,wanted,*,optional_errors=None,strict_adm_json=False):
     need(isinstance(digest,str) and digest=="sha256:"+hashlib.sha256(raw).hexdigest(),"artifact digest mismatch")
     result={}
+    decode=decode_adm_receipt if strict_adm_json else json.loads
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         files=z.infolist()
         need(sum(f.file_size for f in files)<=MAX_BYTES,"archive too large")
         for name in wanted:
             matches=[f for f in files if not f.is_dir() and f.filename.split("/")[-1]==name]
             need(len(matches)==1,"missing or ambiguous artifact member "+name)
-            result[name]=json.loads(z.read(matches[0]))
+            result[name]=decode(z.read(matches[0]))
         # R152 adds a native build projection to the same authenticated archive.
         # Older archives remain readable; native admissions require the member.
         if "phuma-certification-continuity.json" in wanted:
@@ -114,7 +133,7 @@ def read_archive(raw,digest,wanted,*,optional_errors=None):
                 matches=[f for f in files if not f.is_dir() and f.filename.split("/")[-1]==name]
                 try:
                     need(len(matches)<=1,"ambiguous native build projection")
-                    if matches:result[name]=json.loads(z.read(matches[0]))
+                    if matches:result[name]=decode(z.read(matches[0]))
                 except (ValueError,UnicodeError,zipfile.BadZipFile) as exc:
                     # Strict callers still reject. The authenticated producer observer
                     # can preserve required legacy receipts, never the bad projection.
@@ -978,7 +997,7 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         need(a["name"]==artifact_name and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha and w.get("repository_id")==meta["id"],"artifact provenance mismatch")
         artifact_id=a["id"]; need(type(artifact_id) is int and artifact_id>0,"invalid artifact ID")
         merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted,
-                                   optional_errors=optional_errors if repo==SIM else None))
+                                   optional_errors=optional_errors if repo==SIM else None,strict_adm_json=True))
         artifacts.append({"id":artifact_id,"name":artifact_name,"digest":a["digest"]})
     native_source_error="; ".join(optional_errors.values()) or None
     if repo==SIM and native_source_error is None and "adm-r184-live-projection.json" in merged:
@@ -1408,7 +1427,7 @@ def prior_captures(get=get_json,fetch=get_bytes,limit=7):
             a=data["artifacts"][0]; w=a["workflow_run"]
             need(a["name"]=="stem-adm-observation" and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha and w.get("repository_id")==repo_id,"history provenance mismatch")
             aid=a["id"]; need(type(aid) is int and aid>0,"invalid history artifact ID")
-            capture=read_archive(fetch(COORDINATOR,f"actions/artifacts/{aid}/zip"),a["digest"],["stem-adm-observation.json"])["stem-adm-observation.json"]
+            capture=read_archive(fetch(COORDINATOR,f"actions/artifacts/{aid}/zip"),a["digest"],["stem-adm-observation.json"],strict_adm_json=True)["stem-adm-observation.json"]
             # Archive digest and producer identity are still checked above.
             # A malformed member must not discard a valid independent producer.
             observed=capture_envelope(capture)
