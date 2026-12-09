@@ -1,0 +1,46 @@
+<!doctype html><html lang="es-HN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNI · Laboratorio de inecuaciones</title>
+<style>*{box-sizing:border-box}body{margin:0;color:#142438;background:#f4f6fa;font:1rem/1.6 system-ui}main{max-width:50rem;margin:auto;padding:1rem}section{background:white;border:1px solid #bfcbd9;border-radius:.8rem;padding:1rem;margin:1rem 0}a{color:#174c7c}h1{font-size:1.65rem}h2{font-size:1.2rem}label{display:block;font-weight:600}input,select,button{font:inherit;max-width:100%;min-width:0}input,select{width:100%;padding:.45rem;border:1px solid #52677b;border-radius:.3rem;background:white;color:#142438}button{padding:.65rem;border:1px solid #174c7c;border-radius:.4rem;background:#174c7c;color:white;cursor:pointer}button:disabled{background:#52677b}button[type=reset]{background:white;color:#174c7c}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.8rem}fieldset{min-width:0;border:1px solid #bfcbd9;margin:1rem 0}.equation{font-size:1.25rem;font-weight:650;overflow-wrap:anywhere}.actions{display:flex;gap:.6rem;flex-wrap:wrap}svg{display:block;width:100%;height:auto;max-height:140px;background:#fff}dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.35rem}dd{margin:0;overflow-wrap:anywhere}dt{font-weight:600}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #8e4200;outline-offset:3px}[hidden]{display:none!important}</style></head>
+<body><main><nav aria-label="Curso"><a href="/">Volver al curso MM-110</a></nav><h1>Laboratorio general · Inecuaciones</h1><p>Primer corte: distancia e intervalos (F27; fundamentos F22–F24). Cambia el modelo, formula una predicción y comprueba qué puntos pertenecen al conjunto. No es un examen ni otorga dominio.</p><p id="status" role="status">Conectando…</p><section id="work" hidden><h2>1. Construye y predice</h2><form id="model"><p class="equation" id="equation">|−3x + 6| ≤ 9</p><div class="grid"><div><label for="a">Coeficiente a (no cero)</label><input id="a" type="number" min="-12" max="12" step="1" value="-3" required></div><div><label for="b">Constante b</label><input id="b" type="number" min="-24" max="24" step="1" value="6" required></div><div><label for="k">Umbral k</label><input id="k" type="number" min="-24" max="24" step="1" value="9" required></div><div><label for="relation">Comparación</label><select id="relation"><option value="<">&lt;</option><option value="<=" selected>≤</option><option value=">">&gt;</option><option value=">=">≥</option></select></div></div><p>Trabajamos sobre los reales con a ≠ 0; k puede ser negativo o cero. Las fracciones de prueba son exactas.</p><fieldset><legend>Punto de prueba x = n/d</legend><div class="grid"><div><label for="n">Numerador n</label><input id="n" type="number" min="-144" max="144" step="1" value="5" required></div><div><label for="d">Denominador d</label><input id="d" type="number" min="1" max="12" step="1" value="1" required></div></div></fieldset><label for="prediction">Predice la región solución</label><select id="prediction" required><option value="">Elige antes de contrastar</option><option value="interior">Intervalo interior</option><option value="exterior">Dos regiones exteriores</option><option value="point">Solo el centro</option><option value="punctured">Todos excepto el centro</option><option value="all">Todos los reales</option><option value="empty">Ningún real</option></select><p id="error" role="alert"></p><div class="actions"><button id="contrast" type="submit">Contrastar predicción</button><button type="reset">Reiniciar modelo</button></div></form></section>
+<section id="result" hidden aria-labelledby="result-title"><h2 id="result-title">2. Observa y contrasta</h2><p id="feedback" role="status"></p><dl><dt>Centro</dt><dd id="center"></dd><dt>Radio</dt><dd id="radius"></dd><dt>Conjunto solución</dt><dd id="solution"></dd><dt>Región</dt><dd id="region"></dd><dt>Punto de prueba</dt><dd id="point"></dd><dt>Distancia |ax+b|</dt><dd id="distance"></dd><dt>¿Pertenece?</dt><dd id="membership"></dd></dl><svg id="line" viewBox="0 0 360 90" role="img" aria-label="Recta real de la región calculada; la descripción textual anterior es equivalente"></svg><p>Trazo grueso: región solución; círculo lleno: extremo incluido; círculo vacío: excluido. El triángulo señala el punto de prueba. Las regiones sin límite continúan fuera de la ventana.</p><h3>3. Desafío de descubrimiento</h3><p>Conserva a, b y k. Cambia ≤ por &gt;. Predice qué pasa con los extremos. Después prueba k = 0 y k negativo. ¿En qué caso se obtiene todo R?</p><a href="/puentes#F27">Practicar el puente F27 con retiro de ayudas</a> · <a href="/m4-f27">Volver a la ruta F27</a></section></main>
+<script>
+const $=id=>document.getElementById(id),form=$("model");
+const symbols={"<":"<","<=":"≤",">":">",">=":"≥"}, names={interior:"Intervalo interior",exterior:"Dos regiones exteriores",point:"Solo el centro",punctured:"Todos excepto el centro",all:"Todos los reales",empty:"Ningún real"};
+let revision=0,busy=false;
+function update(){const a=$("a").value,b=$("b").value,k=$("k").value; $("equation").textContent="|"+a+"x "+(Number(b)<0?"− "+Math.abs(Number(b)):"+ "+b)+"| "+symbols[$("relation").value]+" "+k}
+function invalidate(){revision++;$("result").hidden=true;$("line").replaceChildren();$("error").textContent="";update()}
+form.addEventListener("input",invalidate);
+form.addEventListener("reset",()=>{invalidate();queueMicrotask(update)});
+const ratio=s=>{const [n,d="1"]=s.split("/");return Number(n)/Number(d)};
+function draw(data){
+ const svg=$("line"),ns="http://www.w3.org/2000/svg";svg.replaceChildren();
+ function el(tag,attrs){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.append(n)}
+ const points=[ratio(data.center),ratio(data.point),...data.intervals.flatMap(i=>[i.lo,i.hi].filter(v=>v!==null).map(ratio))];
+ const low=Math.min(...points)-1,high=Math.max(...points)+1,X=x=>24+312*(x-low)/(high-low);
+ el("line",{x1:10,y1:42,x2:350,y2:42,stroke:"#52677b","stroke-width":2});
+ for(const i of data.intervals){
+  const lo=i.lo===null?10:X(ratio(i.lo)),hi=i.hi===null?350:X(ratio(i.hi));
+  if(lo!==hi)el("line",{x1:lo,y1:42,x2:hi,y2:42,stroke:"#17613b","stroke-width":6});
+  for(const [x,closed,finite] of [[lo,i.lc,i.lo!==null],[hi,i.hc,i.hi!==null]])if(finite)el("circle",{cx:x,cy:42,r:5,fill:closed?"#17613b":"white",stroke:"#17613b","stroke-width":2,"data-endpoint":closed?"closed":"open"});
+  if(i.lo===null)el("path",{d:"M 10 42 L 18 36 L 18 48 Z",fill:"#17613b"});
+  if(i.hi===null)el("path",{d:"M 350 42 L 342 36 L 342 48 Z",fill:"#17613b"});
+ }
+ const x=X(ratio(data.point));el("path",{d:"M "+x+" 52 l -6 12 h 12 Z",fill:"#174c7c","data-probe":"true"});
+}
+async function api(path,data){const r=await fetch("/api/mm110/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!r.ok)throw Error(r.status===403?"Hay un intento activo. Reanúdalo desde el curso.":"Solicitud no disponible; revisa los parámetros.");return r.json()}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();if(busy)return;invalidate();const request=revision;
+ const data=Object.fromEntries(["a","b","k","n","d"].map(id=>[id,$(id).valueAsNumber]));data.relation=$("relation").value;data.prediction=$("prediction").value;
+ if(data.a===0){$("error").textContent="a debe ser distinto de cero.";return}
+ busy=true;$("contrast").disabled=true;
+ try{const r=await api("lab/inequalities",data);if(request!==revision)return;
+ if(r.authority!=="FORMATIVE_ONLY_NO_CREDIT")throw Error("Respuesta no disponible.");
+ $("feedback").textContent=(r.prediction_matches?"Tu predicción coincide. ":"Revisa tu predicción. ")+r.reason;
+ for(const id of ["center","point","distance"])$(id).textContent=r[id];
+ $("radius").textContent=r.radius===null?"No aplicable: umbral negativo":r.radius;
+ $("solution").textContent=r.solution==="vacio"?"∅":r.solution.replaceAll(" union "," ∪ ").replaceAll("inf","∞");
+ $("region").textContent=names[r.region];$("membership").textContent=r.point_satisfies?"Sí":"No";draw(r);$("result").hidden=false;
+ }catch(err){if(request===revision)$("error").textContent=err.message}finally{busy=false;$("contrast").disabled=false}
+});
+window.addEventListener("pageshow",e=>{if(e.persisted)invalidate()});
+(async()=>{try{await api("session",{});const r=await fetch("/api/mm110/status");if(!r.ok)throw Error("Sesión no disponible.");const s=await r.json();if(s.active_module){$("status").textContent="Hay un intento activo. Reanúdalo desde el curso.";return;}$("status").textContent="Exploración libre · no cambia tu progreso.";$("work").hidden=false;update()}catch(e){$("status").textContent=e.message}})();
+</script></body></html>
