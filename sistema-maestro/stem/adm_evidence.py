@@ -97,7 +97,7 @@ def get_bytes(repo,path):
 def get_json(repo,path):
     return json.loads(get_bytes(repo,path))
 
-def read_archive(raw,digest,wanted):
+def read_archive(raw,digest,wanted,*,optional_errors=None):
     need(isinstance(digest,str) and digest=="sha256:"+hashlib.sha256(raw).hexdigest(),"artifact digest mismatch")
     result={}
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -112,8 +112,14 @@ def read_archive(raw,digest,wanted):
         if "phuma-certification-continuity.json" in wanted:
             for name in ("adm-r146-live-projection.json","adm-r184-live-projection.json"):
                 matches=[f for f in files if not f.is_dir() and f.filename.split("/")[-1]==name]
-                need(len(matches)<=1,"ambiguous native build projection")
-                if matches:result[name]=json.loads(z.read(matches[0]))
+                try:
+                    need(len(matches)<=1,"ambiguous native build projection")
+                    if matches:result[name]=json.loads(z.read(matches[0]))
+                except (ValueError,UnicodeError,zipfile.BadZipFile) as exc:
+                    # Strict callers still reject. The authenticated producer observer
+                    # can preserve required legacy receipts, never the bad projection.
+                    if optional_errors is None:raise
+                    optional_errors[name]="invalid optional native projection: "+name
     return result
 
 def unique(rows):
@@ -964,17 +970,18 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     for step in required:
         hits=[s for s in job["steps"] if s["name"]==step]
         need(len(hits)==1 and hits[0]["conclusion"]=="success","missing successful producer step")
-    artifacts=[]; merged={}
+    artifacts=[]; merged={}; optional_errors={}
     for artifact_name,wanted in FILES[repo].items():
         p=get(repo,f"actions/runs/{run_id}/artifacts?"+urlencode({"name":artifact_name,"per_page":100}))
         rows=p["artifacts"]; need(p["total_count"]==len(rows)==1,"missing/ambiguous artifact")
         a=rows[0]; w=a["workflow_run"]
         need(a["name"]==artifact_name and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha and w.get("repository_id")==meta["id"],"artifact provenance mismatch")
         artifact_id=a["id"]; need(type(artifact_id) is int and artifact_id>0,"invalid artifact ID")
-        merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted))
+        merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted,
+                                   optional_errors=optional_errors if repo==SIM else None))
         artifacts.append({"id":artifact_id,"name":artifact_name,"digest":a["digest"]})
-    native_source_error=None
-    if repo==SIM and "adm-r184-live-projection.json" in merged:
+    native_source_error="; ".join(optional_errors.values()) or None
+    if repo==SIM and native_source_error is None and "adm-r184-live-projection.json" in merged:
         try:
             merged["proportions_individual_receipt"]=proportions_source(repo,sha,get)
         except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
