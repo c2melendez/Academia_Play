@@ -33,6 +33,29 @@ class CourseTests(unittest.TestCase):
         except HTTPError as exc:
             self.assertEqual(exc.code,expected)
             return json.loads(exc.read())
+    def test_free_practice_f28_does_not_unlock_or_credit(self):
+        from test_mm110_m4_f28 import answer
+        self.req("/api/mm110/session",{},201)
+        before=self.req("/api/mm110/status")["modules"]
+        self.assertEqual("LOCKED",before["M4"]["access"])
+        self.req("/api/f28/start",{},403)
+        self.req("/api/f28/exam-start",{},403)
+        self.req("/api/f28/coverage-start",{},403)
+        for stage in ("A","B"):
+            a=self.req("/api/f28/tutor-start",{"stage":stage})
+            self.assertEqual(("tutor",stage),(a["mode"],a["stage"]))
+            self.assertFalse({"expected","model","correct_reason","feedback"}&set(a))
+            self.req("/api/mm110/bridges",expected=403)
+            self.req("/api/f27/tutor-start",{"stage":"A"},403)
+            self.req("/api/f28/exam-start",{},400)
+            p,q,k=answer(a)
+            r=self.req("/api/f28/submit",{"attempt_id":a["attempt_id"],"step":p,"solution":q,"reason":k})
+            self.assertTrue(r["accepted"])
+            self.assertFalse(r["eligible_evidence"])
+            self.assertFalse(r["coverage_evidence"])
+            self.assertEqual(before,self.req("/api/mm110/status")["modules"])
+        self.req("/api/f28/exam-start",{},403)
+
     def test_legacy_exam_security_m0_m1_m2(self):
         from test_mm110_f01_exam_bank import CASES as f01_cases
         from test_mm110_m1_bank import CASES as m1_cases
