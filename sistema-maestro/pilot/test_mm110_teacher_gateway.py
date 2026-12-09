@@ -59,6 +59,13 @@ for path in ("/puentes", "/diagnostico", "/m5-f29", "/m6-f39", "/m7-f44", "/m8-f
 assert request("POST", "/api/mm110/bridges/start", cookie=cookie,
                payload={"family": "F01"})[0] == 200
 assert request("GET", "/api/mm110/status", auth=None, cookie=cookie)[0] == 401
+# General laboratory: authenticated native model, exact result, no progress credit.
+assert request("GET", "/laboratorio-inecuaciones", auth=None)[0] == 401
+assert request("GET", "/laboratorio-inecuaciones", cookie=cookie)[0] == 200
+lab={"a":-5,"b":17,"k":6,"relation":"<=","n":23,"d":5,"prediction":"interior"}
+code, _, raw=request("POST", "/api/mm110/lab/inequalities", cookie=cookie, payload=lab)
+assert code==200 and json.loads(raw)["solution"]=="[11/5,23/5]" and json.loads(raw)["authority"]=="FORMATIVE_ONLY_NO_CREDIT"
+assert request("POST", "/api/mm110/lab/inequalities", auth=None, cookie=cookie, payload=lab)[0]==401
 def read(path, token):
     code, _, body = request("GET", path, cookie=token)
     assert code == 200, (path, code, body)
@@ -83,6 +90,7 @@ assert request("POST", "/api/mm110/teacher/reset", origin="https://other.example
 assert b'uni-review-home' in request("GET", "/m9-f67", cookie=cookie)[2]
 assert request("POST", "/api/f67/start", cookie=cookie)[0] == 200
 assert read("/api/mm110/status", cookie)["active_module"] == "M9"
+assert request("POST", "/api/mm110/lab/inequalities", cookie=cookie, payload=lab)[0]==403
 cookie = reset(cookie)
 assert read("/api/mm110/status", cookie)["active_module"] is None
 assert read("/api/f13/progress", cookie)["status"] == "IN_PROGRESS"

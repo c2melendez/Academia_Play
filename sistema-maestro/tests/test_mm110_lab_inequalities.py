@@ -9,7 +9,7 @@ from mm110_lab_inequalities import explore
 import test_mm110_course as course_fixture
 
 def payload(**kw):
-    return dict({"a":-3,"b":6,"k":9,"relation":"<=","n":5,"d":1,"prediction":"interior"},**kw)
+    return dict({"a":-5,"b":17,"k":6,"relation":"<=","n":23,"d":5,"prediction":"interior"},**kw)
 
 class ModelTests(unittest.TestCase):
     def test_exact_membership_boundaries(self):
@@ -28,15 +28,24 @@ class ModelTests(unittest.TestCase):
                                 l,h=i["lo"],i["hi"]
                                 return (l is None or x>Fraction(l) or x==Fraction(l) and i["lc"]) and (h is None or x<Fraction(h) or x==Fraction(h) and i["hc"])
                             self.assertEqual(compare(abs(a*x+b),k),any(belongs(i) for i in r["intervals"]))
-        self.assertEqual("[-1,5]",explore(payload())["solution"])
+        self.assertEqual("[11/5,23/5]",explore(payload())["solution"])
         self.assertTrue(explore(payload())["point_satisfies"])
-        self.assertEqual("(-inf,-1) union (5,inf)",explore(payload(relation=">"))["solution"])
+        self.assertEqual("(-inf,11/5) union (23/5,inf)",explore(payload(relation=">"))["solution"])
         self.assertFalse(explore(payload(relation=">"))["point_satisfies"])
         self.assertEqual("point",explore(payload(k=0))["region"])
         self.assertEqual("punctured",explore(payload(k=0,relation=">"))["region"])
         self.assertEqual("all",explore(payload(k=-1,relation=">="))["region"])
         self.assertEqual("empty",explore(payload(k=-1,relation="<"))["region"])
         self.assertFalse(explore(payload(prediction="empty"))["prediction_matches"])
+    def test_default_and_complement_do_not_reuse_active_assessed_results(self):
+        import json
+        from mm110_interval_checks import parse
+        bank=json.loads((ROOT/"docs/mm110/MM110_M4_F27_BANK.json").read_text(encoding="utf8"))
+        for relation in ("<=",">"):
+            result=parse(explore(payload(relation=relation))["solution"])
+            for item in bank["items"]:
+                if item["stage"] in ("C1","C2","T","E") and not item.get("retired_from_new_attempts"):
+                    self.assertNotEqual(result,parse(item["expected"][1]),item["id"])
     def test_reject_invalid_fields(self):
         for data in (payload(a=0),payload(a=True),payload(k=25),payload(d=0),payload(n=145),payload(relation="="),payload(prediction=""),payload(extra=1)):
             with self.assertRaises(ValueError):explore(data)
