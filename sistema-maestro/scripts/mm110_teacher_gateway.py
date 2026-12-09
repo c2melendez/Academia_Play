@@ -20,6 +20,25 @@ from mm110_course_http import Server
 MAX_BODY = 4096
 MAX_RESPONSE = 8 * 1024 * 1024
 
+# This banner is added only after the gateway verifies the teacher credential.
+# It is not a student-facing control and cannot activate review on a local server.
+REVIEW_NAV = b"""<nav aria-label="Administracion docente" style="position:sticky;top:0;z-index:1000;background:#174c7c;color:white;padding:.65rem 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.65rem">
+<strong>Revision docente - sin acreditacion</strong>
+<button type="button" id="uni-review-home" style="font:inherit;padding:.45rem .7rem;background:white;color:#174c7c;border:1px solid white;border-radius:.35rem;cursor:pointer">Salir del intento y volver a todos los modulos</button>
+<span id="uni-review-error" role="status"></span>
+</nav><script>
+document.getElementById("uni-review-home").addEventListener("click",async function(){
+ if(!confirm("Abandonar la sesion temporal de revision? Sus avances de prueba no se conservaran."))return;
+ this.disabled=true;
+ try{
+  const r=await fetch("/api/mm110/teacher/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  if(!r.ok)throw Error("No se pudo iniciar una nueva sesion de revision.");
+  location.assign("/");
+ }catch(e){document.getElementById("uni-review-error").textContent=e.message;this.disabled=false;}
+});
+</script>"""
+
+
 def configuration(env):
     origin = env.get("UNI_REVIEW_ORIGIN", "")
     parsed = urlsplit(origin)
@@ -127,6 +146,8 @@ class Gateway(BaseHTTPRequestHandler):
                     selected.append((name, value))
                 elif key in ("content-type", "content-security-policy", "x-content-type-options"):
                     selected.append((name, value))
+            if response.status == 200 and response.getheader("Content-Type","").startswith("text/html"):
+                payload = payload.replace(b"<body>", b"<body>" + REVIEW_NAV, 1)
             self.send_response(response.status)
             for name, value in selected:
                 self.send_header(name, value)
@@ -149,7 +170,7 @@ def main():
     origin, host, auth, port = configuration(os.environ)
     # Deliberately ephemeral; no external DB or volume, no real student data.
     with tempfile.TemporaryDirectory(prefix="uni-review-") as directory:
-        with Server(("127.0.0.1", 0), Path(directory) / "review.sqlite") as native:
+        with Server(("127.0.0.1", 0), Path(directory) / "review.sqlite", review_only=True) as native:
             worker = threading.Thread(target=native.serve_forever, daemon=True)
             worker.start()
             try:
