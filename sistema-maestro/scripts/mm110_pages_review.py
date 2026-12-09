@@ -106,6 +106,10 @@ def export(out, revision):
     template = template.replace('<main><a href="/">', '<main><a href="index.html">', 1)
     template = template.replace('<h1>Descubrimiento guiado</h1>', '<h1>Descubrimiento guiado · revisión docente</h1><p>Sin servidor ni base de datos. Comparación de respuestas formativas de referencia; no es el oráculo de certificación. Los intervalos se comparan en la notación canónica indicada. No hay registro de dominio.</p><button type="button" id="teacher-reset">Reiniciar la revisión</button>')
     template = template.replace('Tu fase se conserva entre sesiones.', 'La fase solo se conserva en esta pestaña hasta recargar.')
+    template = template.replace('<button id="start" type="button">Iniciar o continuar</button>', '<button id="start" type="button">Iniciar o continuar</button> <button id="teacher-preview" type="button">Inspeccionar organizador sin resolver</button>')
+    template = template.replace('$("start").onclick=()=>action(async()=>render(await api("bridges/start",{family:$("family").value})));', '$("start").onclick=()=>action(async()=>render(await api("bridges/start",{family:$("family").value}))); $("teacher-preview").onclick=()=>action(async()=>render(await api("bridges/preview",{family:$("family").value})));')
+    assert 'id="teacher-preview"' in template and 'api("bridges/preview"' in template
+
     template = template.replace('Continúa en la ruta curricular para practicar y comprobar dominio.', 'Vuelve al índice para revisar otra competencia.')
     template = template.replace('Ir a la ruta de la competencia', 'Volver al índice docente')
     template = template.replace('</main><script>', '</main><script src="teacher-review.js"></script><script>', 1)
