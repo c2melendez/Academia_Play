@@ -1256,3 +1256,33 @@ class AdmPaceRecoveryPriorityTests(unittest.TestCase):
         self.assertEqual(prioritize_transversal(rows)["next_primary"]["action"],"RECOVER_PACE_EVIDENCE")
         play["state"]="BLOQUEADO"
         self.assertNotEqual(prioritize_transversal(rows)["next_primary"]["action"],"RECOVER_PACE_EVIDENCE")
+
+
+class AdmActiveProducerPriorityTests(unittest.TestCase):
+    def test_pending_campaign_is_scoped_and_stale_or_failed_is_not_preserved(self):
+        from implementation_audit import observation,prioritize_transversal
+        from adm_evidence import WORKFLOWS
+        repo=REPOS["PLAY"]
+        active={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":repo,
+                "checkout":A,"workflow_id":WORKFLOWS[repo],"run_id":42,"attempt":1,
+                "run_status":"in_progress","action":"WAIT_EXISTING"}
+        def select(value):
+            obs=observation("PLAY",A,{"members":{},"errors":{repo:{"status":"UNKNOWN","active_producer":value}}},{},{},{})
+            rows=[derive_cell(m,i,(),{m:{}},None,obs if m=="PLAY" else None,{},A)
+                  for m in REPOS for i in range(1,9)]
+            return prioritize_transversal(rows),obs
+        result,obs=select(active)
+        self.assertEqual(obs["kind"],"ADM_CURRENT_RUN_PENDING")
+        self.assertIsNone(obs["accepted_local"])
+        self.assertEqual({r["stem"] for r in result["preserve_active"]},{"STEM-05","STEM-08"})
+        self.assertTrue(all(r["active_producer"]["run_id"]==42 and not r["dispatch_authorized"]
+                            for r in result["preserve_active"]))
+        self.assertTrue(any(r["repository"]==REPOS["SIM"] for r in result["primary"]))
+        self.assertTrue(any(r["repository"]==repo and r["stem"]=="STEM-06" for r in result["primary"]))
+        self.assertFalse(result["independent_work_blocked"])
+        for mutation in ({"checkout":"b"*40},{"run_status":"completed"},{"run_id":True},
+                         {"workflow_id":1},{"repository":REPOS["SIM"]},{"action":"RUN"}):
+            with self.subTest(mutation=mutation):
+                result,obs=select(active|mutation)
+                self.assertIsNone(obs)
+                self.assertFalse(result["preserve_active"])

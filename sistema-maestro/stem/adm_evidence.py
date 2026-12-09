@@ -37,6 +37,26 @@ ADM_LEVELS=("basico","intermedio","avanzado")
 def need(ok,message):
     if not ok: raise ValueError(message)
 
+ACTIVE_PRODUCER_STATES=frozenset(("queued","in_progress","requested","waiting","pending"))
+
+class ActiveProducerRun(ValueError):
+    """Exact active run identity, not accepted or reusable evidence."""
+    def __init__(self,repo,sha,run):
+        super().__init__("current producer run pending")
+        self.campaign={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":repo,
+            "checkout":sha,"workflow_id":WORKFLOWS[repo],"run_id":run["id"],
+            "attempt":run["run_attempt"],"run_status":run["status"],"action":"WAIT_EXISTING"}
+
+def checked_active_producer(repo,sha,value):
+    return (isinstance(value,dict) and repo in WORKFLOWS and isinstance(sha,str)
+        and SHA.fullmatch(sha) is not None and value.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+        and value.get("repository")==repo and value.get("checkout")==sha
+        and type(value.get("workflow_id")) is int and value["workflow_id"]==WORKFLOWS[repo]
+        and type(value.get("run_id")) is int and value["run_id"]>0
+        and type(value.get("attempt")) is int and value["attempt"]>0
+        and isinstance(value.get("run_status"),str) and value["run_status"] in ACTIVE_PRODUCER_STATES
+        and value.get("action")=="WAIT_EXISTING")
+
 def hash_json(x):
     return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
 
@@ -927,6 +947,11 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     rows=[r for r in runs if r.get("head_sha")==sha and r.get("head_branch")=="main" and r.get("event")=="push" and r.get("workflow_id")==WORKFLOWS[repo] and (r.get("repository") or {}).get("full_name")==repo]
     need(bool(rows),"no current push run")
     run=max(rows,key=lambda r:(r["created_at"],r["id"]))
+    if run.get("status") in ACTIVE_PRODUCER_STATES:
+        need(type(run.get("id")) is int and run["id"]>0 and type(run.get("run_attempt")) is int and run["run_attempt"]>0
+             and run.get("conclusion") is None,"invalid active producer identity")
+        need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during active run observation")
+        raise ActiveProducerRun(repo,sha,run)
     need(run.get("status")=="completed" and run.get("conclusion")=="success","current run not successful")
     run_id,attempt=run["id"],run["run_attempt"]
     need(type(run_id) is int and run_id>0 and type(attempt) is int and attempt==1,"rerun requires artifact-attempt reconciliation")
@@ -1182,6 +1207,8 @@ def capture(observe=observe_member):
                 members[repo]=row
             except Exception as exc:
                 errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":provider_error_reason(exc)}
+                if isinstance(exc,ActiveProducerRun) and checked_active_producer(repo,exc.campaign.get("checkout"),exc.campaign):
+                    errors[repo]["active_producer"]=exc.campaign
     pair_screen=None;pair_screen_error=None
     if len(members)==2:
         try:
