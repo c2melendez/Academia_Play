@@ -691,7 +691,8 @@
       "route": "/m4-f27",
       "scenario_ids": [
         "F27",
-        "F27-umbrales"
+        "F27-umbrales",
+        "F27-ramas-coeficiente-negativo"
       ],
       "representation": "distance",
       "decision": "REUSE_INTEGRATED",

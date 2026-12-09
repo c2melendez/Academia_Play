@@ -41,7 +41,7 @@
     {
       "family": "F27",
       "anchors": "Sullivan §1.6 printed130–132 (PDF168–170); SW13 §2.6 printed108–109 (PDF127–128)",
-      "finding": "Distance interior/exterior, strict and nonstrict thresholds, zero/negative boundary cases. Existing interactive radius and comparison organizer and bank cover cases.",
+      "finding": "Distance interior/exterior, strict and nonstrict thresholds, zero/negative boundary cases. Existing interactive radius and comparison organizer and bank cover cases. P20.19: Sullivan A&T 11e §1.6 printed131–132 (PDF169–170) and Swokowski13 §2.6 printed108–109 (PDF127–128) body reread. Original negative-coefficient affine distance builds each branch, center/radius, inclusive interior and strict exterior; new independent withdrawal. Existing interval organizer and exact evaluators reused. Scored bank unchanged; candidate pending CI.",
       "status": "EXISTING_CORE"
     },
     {

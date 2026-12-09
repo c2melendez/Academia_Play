@@ -1635,6 +1635,8 @@ SUPPLEMENT_FIXTURES.update({"F22-componentes-extremos":{"prediction":"[-13/4,-13
 
 SUPPLEMENT_FIXTURES.update({"F23-dos-miembros":{"prediction":"-5","rows":["-5","43","-43/5","(-inf,-43/5]","7","-29/7","(-inf,-29/7)","(-inf,inf)","vacio"],"withdrawal":"(-inf,41/11)"}})
 
+SUPPLEMENT_FIXTURES.update({"F27-ramas-coeficiente-negativo":{"prediction":"34/11","rows":["34/11","15/11","[19/11,inf)","(-inf,49/11]","[19/11,49/11]","(-inf,19/11)","(49/11,inf)","(-inf,19/11) union (49/11,inf)"],"withdrawal":"(-inf,-30/7] union [-8/7,inf)"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1728,7 +1730,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(94,len(SUPPLEMENTS))
+        self.assertEqual(95,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             with self.subTest(f=f):
@@ -2719,3 +2721,46 @@ class GuidedBridges(unittest.TestCase):
             done=store.submit("p2018",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P2018_F23 direct original inequalities, nontrivial result screen, independent withdrawal; no credit",flush=True)
+
+    def test_p2019_absolute_negative_coefficient_branches(self):
+        from fractions import Fraction
+        from mm110_interval_checks import parse as parse_interval
+        f="F27-ramas-coeficiente-negativo";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+        self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+        self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+        # Independently evaluate the original absolute constraints at endpoints and on each region.
+        for a,b,c,l,h in ((-11,34,15,Fraction(19,11),Fraction(49,11)),(-7,-19,11,Fraction(-30,7),Fraction(-8,7))):
+            for x in (l-1,l,l+Fraction(1,100),(l+h)/2,h-Fraction(1,100),h,h+1):
+                p=a*x+b
+                self.assertEqual(l<=x<=h,abs(p)<=c)
+                self.assertEqual(x<l or x>h,abs(p)>c)
+                self.assertEqual(x<=l or x>=h,abs(p)>=c)
+                self.assertEqual(l<=x<=h,p<=c and -p<=c)
+                self.assertEqual(x<l or x>h,p>c or -p>c)
+        for i,bad in ((0,"-34/11"),(1,"-15/11"),(2,"(-inf,19/11]"),(3,"[49/11,inf)"),(4,"R"),(5,"[19/11,inf)"),(6,"(-inf,49/11)"),(7,"(19/11,49/11)")):
+            self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        self.assertFalse(check("(-inf,-30/7) union (-8/7,inf)",g["withdrawal"]["expr"]))
+        docs=ROOT/"docs/mm110"
+        manifest=json.loads((docs/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        activity=next(a for a in manifest["activities"] if a["activity_id"]=="m4-f27-pilot")
+        active=set().union(*map(set,activity["mode_item_ids"].values()))
+        items=[i for i in json.loads((docs/"MM110_M4_F27_BANK.json").read_text(encoding="utf8"))["items"]
+               if i["id"] in active and i["stage"] in ("C1","C2","T","E") and not i.get("retired_from_new_attempts")]
+        self.assertTrue({"C1","C2","T","E"}<=set(i["stage"] for i in items))
+        nontrivial=[parse_interval(k["rows"][i]) for i in (4,7)]+[parse_interval(k["withdrawal"])]
+        for item in items:
+            self.assertNotIn(parse_interval(item["expected"][1]),nontrivial)
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p2019",f);store.submit("p2019",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[2]="(-inf,19/11]"
+            bad=store.submit("p2019",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p2019",f,"BUILD",{"values":k["rows"]})
+            store.submit("p2019",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            v=store.submit("p2019",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",v["phase"]);self.assertNotIn("stimulus",v)
+            done=store.submit("p2019",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P2019_F27 independent absolute branches, assessed result screen, withdrawal; no credit",flush=True)

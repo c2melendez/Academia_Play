@@ -147,12 +147,12 @@ def project_lab(applicability, receipts, checkout):
                      "observed_ok":sum(s["result"]=="OK" for s in scenarios),
                      "required":len(scenarios),"gate_authority":"NONE",
                      "review_status":"REVIEW_REQUIRED"})
-    if len(seen)!=161:raise ValueError("incomplete scenario inventory")
+    if len(seen)!=162:raise ValueError("incomplete scenario inventory")
     if any(ident.startswith(prefix) and ident not in seen for ident in planned):
         raise ValueError("unexpected scenario test identity")
     return {"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":checkout,
             "browser_receipt_complete":complete,"families":rows,
-            "families_total":67,"scenarios_total":161,
+            "families_total":67,"scenarios_total":162,
             "scenarios_observed_ok":sum(f["observed_ok"] for f in rows),
             "families_all_scenarios_observed_ok":sum(f["observed_ok"]==f["required"] for f in rows)}
 
