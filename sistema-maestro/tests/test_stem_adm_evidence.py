@@ -84,6 +84,31 @@ class AdmEvidenceTest(unittest.TestCase):
                        lambda r,j,m,z:z.update({1:b"tampered"})):
             get,fetch=provider(PLAY,mutate)
             with self.subTest(mutate=mutate),self.assertRaises(ValueError):observe_member(PLAY,get,fetch)
+    def test_active_producer_is_not_failed_or_accepted(self):
+        from adm_evidence import checked_active_producer
+        for repo in (PLAY,SIM):
+            for status in ("queued","in_progress","waiting"):
+                with self.subTest(repo=repo,status=status):
+                    get,fetch=provider(repo,lambda r,j,m,z:r.update(status=status,conclusion=None))
+                    def observe(member):
+                        if member==repo:
+                            return observe_member(member,get,lambda *args:self.fail("pending must not read archive"))
+                        g,f=provider(member)
+                        return observe_member(member,g,f)
+                    result=capture(observe)
+                    err=result["errors"][repo]
+                    self.assertEqual(err["status"],"UNKNOWN")
+                    self.assertTrue(checked_active_producer(repo,SHA,err["active_producer"]))
+                    self.assertNotIn(repo,result["members"])
+                    self.assertEqual(len(result["members"]),1)
+            for mutation in (dict(status="completed",conclusion="failure"),
+                             dict(status="queued",conclusion="success"),
+                             dict(status="queued",conclusion=None,run_attempt=True)):
+                get,fetch=provider(repo,lambda r,j,m,z:r.update(**mutation))
+                with self.assertRaises(ValueError):observe_member(repo,get,fetch)
+                result=capture(lambda member:observe_member(member,get,fetch) if member==repo else project(member,SHA,payload(member),{}))
+                self.assertNotIn("active_producer",result["errors"][repo])
+
     def test_archive_digest_and_member(self):
         raw=archive({"a.json":{"value":1}})
         digest="sha256:"+hashlib.sha256(raw).hexdigest()

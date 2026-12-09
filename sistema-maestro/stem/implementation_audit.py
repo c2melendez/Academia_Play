@@ -864,6 +864,10 @@ def observation(member,sha,adm,sci,uni,s19):
                     "accepted_local":len(v.get("accepted_ids",[])),
                     "sac_selection":adm_sac_selection(repo,sha,adm),
                     "native_role_selection":adm_native_role_selection(sha,adm) if member=="SIM" else None}
+        from adm_evidence import checked_active_producer
+        pending=adm.get("errors",{}).get(repo,{}).get("active_producer")
+        if checked_active_producer(repo,sha,pending):
+            return {"kind":"ADM_CURRENT_RUN_PENDING","active_producer":pending,"accepted_local":None}
     if member=="AP":
         b=next((x for x in uni.get("branches",[]) if x.get("branch")=="main" and x.get("head")==sha),None)
         if b:return {"kind":"BRANCH_OBSERVER","checkpoint":b.get("checkpoint_state"),"uni_macro":{k:v for k,v in (uni.get("uni_macro") or {}).items() if k not in ("modules","unresolved_questions")}}
@@ -1151,6 +1155,12 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     # successful lookup. Full authority/license/compatibility review remains.
     if index==1 and policy and not policy.get("content_compatible"):
         gap="Reconciliar referencias locales con revisión coordinadora vigente; "+gap
+    if member in ("PLAY","SIM") and index in (5,8) and obs:
+        from adm_evidence import checked_active_producer
+        pending=obs.get("active_producer")
+        if checked_active_producer(REPOS[member],head_sha,pending):
+            gap=("WAIT_EXISTING run "+str(pending["run_id"])+" attempt "+str(pending["attempt"])+
+                 "; preservar productor exacto y recuperar su resultado, sin nuevo despacho equivalente; trabajo independiente continúa; "+gap)
     if member in ("PLAY","SIM") and index==8 and obs:
         selection=obs.get("sac_selection",{})
         diagnostic=selection.get("diagnostic",{})
@@ -1225,6 +1235,14 @@ def prioritize_transversal(cells):
             active.append(row)
             continue
         evidence=cell.get("evidence") or {}
+        from adm_evidence import checked_active_producer
+        pending=evidence.get("active_producer")
+        if (row["line"]=="ADM" and cell["stem"] in ("STEM-05","STEM-08") and state!="BLOQUEADO"
+                and checked_active_producer(row["repository"],row["head"],pending)):
+            row["action"]="PRESERVE_ACTIVE"
+            row["active_producer"]=pending
+            active.append(row)
+            continue
         recovery=evidence.get("candidate_recovery") or {}
         sac=evidence.get("sac_selection") or {}
         roles=evidence.get("native_role_selection") or {}
@@ -1416,8 +1434,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
-        if member=="SIM" and obs is not None:
-            obs=obs|{"candidate_recovery":candidate_recovery}
+        if member=="SIM" and (obs is not None or (candidate_recovery or {}).get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR")):
+            obs=(obs or {"kind":"ADM_CANDIDATE_RECOVERY_ONLY"})|{"candidate_recovery":candidate_recovery}
         for index in range(1,9):
             cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
             if index==1:
