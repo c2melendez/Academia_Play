@@ -59,4 +59,45 @@ for path in ("/puentes", "/diagnostico", "/m5-f29", "/m6-f39", "/m7-f44", "/m8-f
 assert request("POST", "/api/mm110/bridges/start", cookie=cookie,
                payload={"family": "F01"})[0] == 200
 assert request("GET", "/api/mm110/status", auth=None, cookie=cookie)[0] == 401
-print("UNI_NATIVE_GATEWAY_SMOKE_OK: auth, origin, secure cookie, 10 modules, 7 pages, native guided start")
+def read(path, token):
+    code, _, body = request("GET", path, cookie=token)
+    assert code == 200, (path, code, body)
+    return json.loads(body)
+
+def reset(token):
+    code, headers, body = request("POST", "/api/mm110/teacher/reset", cookie=token)
+    assert code == 201, (code, body)
+    assert json.loads(body)["authority"] == "TEACHER_REVIEW_ONLY"
+    new = headers["Set-Cookie"].split(";", 1)[0]
+    assert new != token
+    assert request("GET", "/api/mm110/status", cookie=token)[0] == 401
+    return new
+
+s = read("/api/mm110/status", cookie)
+assert s["authority"] == "TEACHER_REVIEW_ONLY"
+assert all(m["access"] == "AVAILABLE" and m["completed"] == 0 for m in s["modules"].values())
+assert s["modules"]["M9"]["student_access"] == "LOCKED"
+assert all(s["modules"]["M9"]["family_ready"].values())
+assert request("POST", "/api/mm110/teacher/reset", auth=None, cookie=cookie)[0] == 401
+assert request("POST", "/api/mm110/teacher/reset", origin="https://other.example.test", cookie=cookie)[0] == 403
+assert b'uni-review-home' in request("GET", "/m9-f67", cookie=cookie)[2]
+assert request("POST", "/api/f67/start", cookie=cookie)[0] == 200
+assert read("/api/mm110/status", cookie)["active_module"] == "M9"
+cookie = reset(cookie)
+assert read("/api/mm110/status", cookie)["active_module"] is None
+assert read("/api/f13/progress", cookie)["status"] == "IN_PROGRESS"
+assert request("POST", "/api/f13/start", cookie=cookie)[0] == 200
+cookie = reset(cookie)
+for module in range(2,10):
+    prefix = "/api/m"+str(module)+"-exam"
+    assert request("GET", prefix+"/status", cookie=cookie)[0] == 200
+    code, _, body = request("POST", prefix+"/start", cookie=cookie)
+    assert code == 200, (prefix, code, body)
+    cookie = reset(cookie)
+assert all(f["ready"] for f in read("/api/mm110/expansion-route/status", cookie)["families"])
+assert request("POST", "/api/mm110/expansion-route/start", cookie=cookie, payload={"family":"P19-S4"})[0] == 200
+cookie = reset(cookie)
+assert request("POST", "/api/mm110/expansion-exam/start", cookie=cookie)[0] == 200
+cookie = reset(cookie)
+assert read("/api/mm110/status", cookie)["active_module"] is None
+print("UNI_NATIVE_GATEWAY_SMOKE_OK: teacher access M0-M9, F67/F13, eight cumulative exams, expansions, reset/revoke, no initial mastery")
