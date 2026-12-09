@@ -340,6 +340,22 @@ class Store:
             db.commit()
         return token
 
+    def rotate_review_token(self,old_token):
+        """Abandon only a disposable review identity; never certify or finish its attempts."""
+        if not isinstance(old_token,str) or len(old_token)!=43 or not old_token.isascii():return None
+        token=secrets.token_urlsafe(32)
+        old_digest=hashlib.sha256(old_token.encode("ascii")).hexdigest()
+        digest=hashlib.sha256(token.encode("ascii")).hexdigest()
+        now=int(time.time())
+        with closing(self.connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row=db.execute("UPDATE m1_tokens SET digest=?, learner=?, expires=? WHERE digest=? AND expires>?",(digest,uuid4().hex,now+SESSION_TTL,old_digest,now))
+            if row.rowcount!=1:
+                db.rollback()
+                return None
+            db.commit()
+        return token
+
     def learner_for_token(self,token):
         if not isinstance(token,str) or len(token)!=43 or not token.isascii():
             return None
