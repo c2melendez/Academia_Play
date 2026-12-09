@@ -33,6 +33,36 @@ class CourseTests(unittest.TestCase):
         except HTTPError as exc:
             self.assertEqual(exc.code,expected)
             return json.loads(exc.read())
+    def test_free_practice_m2_all_families_without_prerequisites(self):
+        from test_mm110_m2_f12_f13 import solve
+        self.req("/api/mm110/session",{},201)
+        token=next(c.value for c in self.jar if c.name=="mm110")
+        learner=self.server.course.m2.learner_for_token(token)
+        store=self.server.course.m2
+        before=self.req("/api/mm110/status")["modules"]
+        self.assertEqual("LOCKED",before["M2"]["access"])
+        for family in ("F08","F09","F10","F11","F12","F13"):
+            prefix="/api/"+family.lower()
+            self.req(prefix+"/start",{},403)
+            self.req(prefix+"/exam-start",{},403)
+            self.req(prefix+"/coverage-start",{},403)
+            self.req(prefix+"/tutor-start",{"stage":"E"},400)
+            for stage in ("A","B"):
+                a=self.req(prefix+"/tutor-start",{"stage":stage})
+                self.assertEqual((family,stage,True),(a["family"],a["stage"],a["tutor"]))
+                self.assertFalse({"expected","correct_reason","feedback","oracle_args"}&set(a))
+                self.assertEqual("/m2-"+family.lower(),self.req("/api/mm110/status")["resume"])
+                self.req("/api/mm110/bridges",expected=403)
+                self.req("/api/m2-exam/start",{},400)
+                self.req(prefix+"/tutor-start",{"stage":"T"},400)
+                r=solve(store,learner,a)
+                self.assertTrue(r["accepted"])
+                self.assertTrue(r["tutor"])
+                self.assertFalse(r["eligible_evidence"])
+                self.assertEqual(0,r["progress"]["completed"])
+                self.assertEqual(before,self.req("/api/mm110/status")["modules"])
+        self.req("/api/m2-exam/start",{},403)
+
     def test_free_practice_f28_does_not_unlock_or_credit(self):
         from test_mm110_m4_f28 import answer
         self.req("/api/mm110/session",{},201)

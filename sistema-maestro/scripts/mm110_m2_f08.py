@@ -202,8 +202,7 @@ class Store(SessionStore):
             raise ValueError("unknown tutor activity")
         def run(s):
             self._guard_cumulative(s)
-            if self._view(s,family,review_only=getattr(self,"review_only",False))["status"]=="LOCKED":
-                raise ValueError("prerequisite")
+            # A/B are formative only, including when the persistent route is locked.
             records=s["attempts"]
             for key,a in records.items():
                 if "result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed")):

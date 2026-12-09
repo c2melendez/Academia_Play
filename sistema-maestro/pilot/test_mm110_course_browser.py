@@ -2025,3 +2025,33 @@ class CourseBrowser(unittest.TestCase):
                     self.assertEqual(403,page.request.get(base+"/api/mm110/bridges").status)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
+
+    def test_free_practice_m2_locked_family_mobile(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base+"/#exploracion")
+                    expect(page.locator("#free-catalog")).to_be_visible()
+                    page.locator("#free-search").fill("F13")
+                    page.get_by_role("link",name="Practicar F13 (sin crédito de ruta)",exact=True).click()
+                    expect(page.locator("#free-practice-notice")).to_be_visible()
+                    expect(page.locator("#tutor-a")).to_be_visible()
+                    expect(page.locator("#start")).to_be_hidden()
+                    expect(page.locator("#exam-start")).to_be_hidden()
+                    page.locator("#tutor-a").click()
+                    expect(page.locator("#question")).to_be_visible()
+                    expect(page.locator("#stage")).to_contain_text("Repaso")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    learner=server.course.m2.learner_for_token(token)
+                    a=server.course.m2.active(learner)
+                    self.assertEqual(("F13","A",True),(a["family"],a["stage"],a["tutor"]))
+                    page.goto(base+"/#exploracion")
+                    expect(page.locator("#resume")).to_have_attribute("href","/m2-f13")
+                    page.locator("#resume").click()
+                    expect(page.locator("#question")).to_be_visible()
+                    expect(page.locator("#heading")).to_contain_text("F13")
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
