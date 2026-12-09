@@ -52,6 +52,7 @@ def _intervals(parts):
 
 def explore_extended(data):
     mode=data.get("mode")
+    if mode=="context":return explore_context(data)
     common={"mode","n","d","prediction"}
     if mode=="compound": required=common|{"a","b","c","e","relation","relation2","connector"}
     elif mode=="sign": required=common|{"r","s","t","m","q","leading","relation"}
@@ -96,7 +97,50 @@ def explore_extended(data):
         zeros=canonical([Interval(Fraction(z),Fraction(z),True,True) for z,(N,D) in factors.items() if N and not D])
         rows=[("Dominio original",complement(excluded)),("Ceros admisibles",zeros)]
         reason="Las multiplicidades impares cambian el signo; las pares lo conservan. Solo se incluyen ceros admisibles en comparaciones no estrictas; los ceros del denominador original se excluyen siempre."
-    return {"authority":"FORMATIVE_ONLY_NO_CREDIT","point":str(x),"actual":actual,
+    result={"authority":"FORMATIVE_ONLY_NO_CREDIT","point":str(x),"actual":actual,
             "prediction_matches":pred==actual,"solution":answer_text(parts),"intervals":_intervals(parts),
             "rows":[{"label":name,"solution":answer_text(p),"intervals":_intervals(p)} for name,p in rows],
             "details":details,"reason":reason}
+    if mode=="sign":
+        # Direct substitutions on each open cell; independent of interval renderer.
+        boundaries=sorted(factors);edges=[None]+boundaries+[None];cells=[]
+        for lo,hi in zip(edges,edges[1:]):
+            sample=Fraction(hi-1) if lo is None else Fraction(lo+1) if hi is None else Fraction(lo+hi,2)
+            value=leading*(sample-r)**m*(sample-s)/((sample-t)**q if q else 1)
+            cells.append({"interval":answer_text((Interval(None if lo is None else Fraction(lo),None if hi is None else Fraction(hi)),)), "sample":str(sample),"value":str(value),"sign":"+" if value>0 else "−"})
+        result["sign_cells"]=cells
+        result["critical_points"]=[{"x":str(z),"kind":("polo" if D>N else "hueco") if D else "cero admisible"} for z,(N,D) in sorted(factors.items())]
+    return result
+
+def explore_context(data):
+    """F28: exact real feasibility followed by bounded integer projection."""
+    required={"mode","rate","base","lower","upper","cap","lower_rel","upper_rel","connector","kind","n","d","prediction"}
+    if set(data)!=required:raise ValueError("context fields")
+    rate,base,lower,upper,cap=_ints(data,("rate","base","lower","upper","cap"),144)
+    n,d=_ints(data,("n","d"),144)
+    if not (1<=rate<=12 and 0<=base<=24 and 0<=lower<=144 and 0<=upper<=144 and 0<=cap<=24 and 1<=d<=12):raise ValueError("context bounds")
+    lr,ur,connector,kind,pred=(data[k] for k in ("lower_rel","upper_rel","connector","kind","prediction"))
+    if lr not in (">",">=") or ur not in ("<","<=") or connector not in ("and","or") or kind not in ("real","integer") or pred not in ("yes","no"):raise ValueError("context options")
+    domain=(Interval(Fraction(0),Fraction(cap),True,True),)
+    A=exact(["affine",rate,base-lower,lr]);B=exact(["affine",rate,base-upper,ur])
+    algebra=intersection(A,B) if connector=="and" else canonical(A+B)
+    real=intersection(algebra,domain)
+    def fits(z):
+        u=RELATIONS[lr](base+rate*z,lower);v=RELATIONS[ur](base+rate*z,upper)
+        return 0<=z<=cap and (u and v if connector=="and" else u or v)
+    integers=[i for i in range(cap+1) if fits(Fraction(i))]
+    discrete=tuple(Interval(Fraction(i),Fraction(i),True,True) for i in integers)
+    selected=real if kind=="real" else discrete
+    x=Fraction(n,d);unit="min" if kind=="real" else "ciclos"
+    actual="yes" if fits(x) and (kind=="real" or x.denominator==1) else "no"
+    integer_text="{"+", ".join(map(str,integers))+"}" if integers else "vacio"
+    details=f"x = {x} {unit}; producción acumulada = {base+rate*x} unidades. "+("Está fuera del dominio físico." if not 0<=x<=cap else "No es un número entero de ciclos." if kind=="integer" and x.denominator!=1 else "Pertenece al conjunto factible." if actual=="yes" else "No satisface las restricciones de producción.")
+    reason="Primero combina las condiciones algebraicas, luego intersecta con el dominio físico. En tiempo continuo se conservan los extremos racionales; si solo se cuentan ciclos completos, se filtran los enteros sin redondear al más cercano."
+    if real and not integers:reason+=" El conjunto real no está vacío, pero no contiene ningún entero."
+    return {"authority":"FORMATIVE_ONLY_NO_CREDIT","point":str(x),"actual":actual,
+            "prediction_matches":pred==actual,"solution":answer_text(real) if kind=="real" else integer_text,"intervals":_intervals(selected),
+            "rows":[{"label":"Restricciones algebraicas","solution":answer_text(algebra),"intervals":_intervals(algebra)},
+                    {"label":"Dominio físico","solution":answer_text(domain),"intervals":_intervals(domain)},
+                    {"label":"Factibles reales","solution":answer_text(real),"intervals":_intervals(real)},
+                    {"label":"Factibles enteros","solution":integer_text,"intervals":_intervals(discrete)}],
+            "details":details,"reason":reason,"unit":unit,"integer_count":len(integers)}
