@@ -214,3 +214,25 @@ class PlayAttemptIdentityTests(unittest.TestCase):
             result=observe_play(p["checkout"],lambda *a:{"total_count":1,"workflow_runs":[item]},tree=PLAY_M0_V3_PREFLIGHT_FILES)
             self.assertEqual(result["status"],"UNKNOWN")
             read.assert_called_once()
+
+
+class PlaySingleBufferSuccessorTests(unittest.TestCase):
+    def test_single_buffer_profile_requires_every_reviewed_blob(self):
+        from runner_evidence import PLAY_M0_V3_SINGLE_BUFFER_FILES
+        from unittest.mock import patch
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-09T12:40:00Z"}
+        def get(*args):
+            return {"object":{"sha":SHA}} if args[1].startswith("git/ref") else {"total_count":1,"workflow_runs":[run]}
+        profile=PLAY_M0_V3_SINGLE_BUFFER_FILES
+        with patch("runner_evidence.receipt",side_effect=[({"pilot_execution":{}},{"checkout":SHA}),({},{"checkout":"b"*40})]) as read,patch("runner_evidence.compare_primary",return_value={}) as compare:
+            out=observe_play(SHA,get,tree=profile)
+            self.assertTrue(read.call_args_list[0].kwargs["reviewed_successor"])
+            self.assertTrue(read.call_args_list[0].kwargs["individual"])
+            self.assertTrue(compare.call_args.kwargs["reviewed_build_first"])
+            self.assertEqual(out["status"],"PRIMARY_EXECUTION_VERIFIED")
+            self.assertFalse(out["current_primary"]["reuse_authorized"])
+        for path in profile:
+            with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+                observe_play(SHA,get,tree=profile|{path:"b"*40})
+                self.assertFalse(read.call_args.kwargs["reviewed_successor"])

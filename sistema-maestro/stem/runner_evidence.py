@@ -86,6 +86,12 @@ PLAY_M0_V3_BUILD_FIRST_FILES=PLAY_M0_V3_PREFLIGHT_FILES|{
     "scripts/verify_m0_report.py":"0a622e36234657aa3b82161676d832f0f84da13f",
     "scripts/audit_stem_m0_overlap.py":"6cad16cabeadb007472a6de84859e832e2a11e7b",
 }
+# Reviewed PR 363 successor: same verified report buffer is written exclusively.
+# Both native consumer regression blobs must match; no acceptance of arbitrary workflow drift.
+PLAY_M0_V3_SINGLE_BUFFER_FILES=PLAY_M0_V3_BUILD_FIRST_FILES|{
+    ".github/workflows/ci.yml":"baf8fa68137c500ff76d9b4eec3c624cf51b0471",
+    "scripts/test_qa_m0.py":"dab444844dbc982190cf0ccf93b5622b660da2d0",
+}
 CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
                "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
                "Guardar evidencia M0","Aplicar puerta de cierre M0")
@@ -230,7 +236,8 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     individual=tree is not None and tree.get("src/test/stem-rational-pilot.test.ts")==ADM_ID_TEST_BLOBS["PLAY"]
     reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_v3=PLAY_M0_V3_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
-    reviewed_build_first=tree is not None and all(tree.get(p)==b for p,b in PLAY_M0_V3_BUILD_FIRST_FILES.items())
+    reviewed_build_first=tree is not None and any(all(tree.get(p)==b for p,b in profile.items())
+        for profile in (PLAY_M0_V3_BUILD_FIRST_FILES,PLAY_M0_V3_SINGLE_BUFFER_FILES))
     reviewed_successor=reviewed_build_first or (tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3,PLAY_M0_V3_PREFLIGHT_FILES)))
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
