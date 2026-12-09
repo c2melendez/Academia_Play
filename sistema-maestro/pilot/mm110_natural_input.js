@@ -28,6 +28,7 @@
   for(const part of row){
    let v,structured=part.kind!=="text";
    if(!structured){
+    if(/\d\s+\d/.test(part.value))throw Error("Separa los números con una operación matemática.");
     v=normal(part.value);
     if(!/^[0-9x.+*<>=-]*$/.test(v))throw Error("Usa las casillas y las herramientas matemáticas para esa expresión.");
    }else{
@@ -87,7 +88,8 @@
   message.setAttribute("role","status");alternate.type="button";alternate.setAttribute("aria-expanded","false");
   panel.append(heading,hint,tree,tools,symbols,message,alternate);
   raw.before(panel);
-  let model=sequence(),active=null,usingText=false,lastValue="",lastVisible=false,lastFamily="",lastQuestion="",serial=0,first=null;
+  let model=sequence(),active=null,usingText=false,lastValue="",lastVisible=false,lastFamily="",lastQuestion="",serial=0,first=null,originalLabel=label?.textContent||"";
+  function naturalLabel(){const f=family();return id==="numerator"?(f==="F12"?"Respuesta exacta":f==="F13"?"Numerador simplificado":"Numerador reducido"):id==="denominator"?(f==="F13"?"Denominador racional (1 si no hay denominador)":"Denominador reducido (1 si no hay denominador)"):"Mínimo común denominador mónico"}
   function nativeVisible(){return !raw.disabled&&!raw.readOnly&&!raw.hidden&&!raw.parentElement.closest("[hidden]")}
   function reset(){model=sequence();active=null;lastValue="";message.textContent="";raw.value="";}
   function syncValue(){
@@ -131,7 +133,7 @@
     return r;
    }
    tree.append(rowView(model,heading.textContent));
-   if(label&&first&&!usingText)label.htmlFor=first.id;
+   if(label&&first&&!usingText){label.htmlFor=first.id;label.textContent=naturalLabel()}
   }
   function current(){
    if(active&&tree.contains(active.field))return active;
@@ -179,7 +181,7 @@
   }
   alternate.addEventListener("click",()=>{
    if(!usingText){
-    syncValue();usingText=true;raw.type="text";if(label)label.htmlFor=id;
+    syncValue();usingText=true;raw.type="text";if(label){label.htmlFor=id;label.textContent=originalLabel}
     tree.hidden=tools.hidden=symbols.hidden=hint.hidden=true;alternate.textContent="Volver al editor natural (nueva expresión)";alternate.setAttribute("aria-expanded","true");raw.focus();
    }else{
     // Never parse or reinterpret arbitrary textual input when switching.
@@ -193,6 +195,7 @@
    if(!visible){lastVisible=false;return}
    const newQuestion=!lastVisible||f!==lastFamily||key!==lastQuestion||(raw.value===""&&lastValue!=="");
    if(newQuestion){
+    if(label&&label.textContent!==naturalLabel())originalLabel=label.textContent;
     usingText=false;raw.type="hidden";reset();tree.hidden=tools.hidden=symbols.hidden=hint.hidden=false;alternate.textContent="Entrada textual accesible";alternate.setAttribute("aria-expanded","false");render();rebuildTools();
    }
    lastVisible=true;lastFamily=f;lastQuestion=key;

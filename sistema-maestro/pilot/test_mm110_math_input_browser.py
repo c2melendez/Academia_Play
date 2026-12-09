@@ -156,6 +156,7 @@ class MathInputBrowser(unittest.TestCase):
                     expect(editor).to_be_visible()
                     expect(page.locator("#numerator")).to_be_hidden()
                     expect(page.locator("#math-numerator")).to_be_hidden()
+                    expect(page.locator("#numerator-label")).to_have_text("Respuesta exacta")
                     editor.locator('[data-structure="cbrt"]').click()
                     editor.locator('.uni-rad input').fill("−8")
                     self.assertEqual("cbrt(-8)",page.locator("#numerator").input_value())
