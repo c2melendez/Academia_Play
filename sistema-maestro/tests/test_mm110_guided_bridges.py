@@ -2511,6 +2511,16 @@ class GuidedBridges(unittest.TestCase):
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P2013_F14 reversible constant denominator clearing, 13 assessed records screened, independent withdrawal; no credit",flush=True)
 
+    def test_negative_discriminant_rational_equation_has_no_real_roots(self):
+        from mm110_f01_oracle import Budget
+        self.assertEqual((),exact(["rational_solutions","5*(3x+17)^2","-20"]))
+        self.assertTrue(check("vacio",["rational_solutions","x^2+1","0"]))
+        self.assertTrue(check("vacio",["rational_solutions","-x^2-1","0"]))
+        self.assertTrue(check("[-17/3,-17/3]",["rational_solutions","5*(3x+17)^2","0"]))
+        self.assertTrue(check("[-2,-2] union [2,2]",["rational_solutions","x^2","4"]))
+        with self.assertRaises(Budget):
+            exact(["rational_solutions","x^2","2"])
+
     def test_p2015_zero_factor_and_square_root_choice(self):
         from mm110_guided_bridges import rational_key
         f="F15-producto-cero-eleccion";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
