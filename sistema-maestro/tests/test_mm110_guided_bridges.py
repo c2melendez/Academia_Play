@@ -1629,6 +1629,8 @@ SUPPLEMENT_FIXTURES.update({"F14-denominadores-constantes":{"prediction":"24","r
 
 SUPPLEMENT_FIXTURES.update({"F15-producto-cero-eleccion":{"prediction":"[0,0] union [29/7,29/7]","rows":["-29","0","29/7","[0,0] union [29/7,29/7]","121","11","10","21","[10,10] union [21,21]","[-17/3,-17/3]","vacio","0","0"],"withdrawal":"[-37/11,-37/11] union [0,0]"}})
 
+SUPPLEMENT_FIXTURES.update({"F20-aislar-distancia":{"prediction":"11","rows":["-33","11","31/7","11/7","20/7","6","[20/7,20/7] union [6,6]","0","[31/7,31/7]","-1","vacio","-14","-14"],"withdrawal":"[-54/5,-54/5] union [-28/5,-28/5]"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1722,7 +1724,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(91,len(SUPPLEMENTS))
+        self.assertEqual(92,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             with self.subTest(f=f):
@@ -2569,3 +2571,54 @@ class GuidedBridges(unittest.TestCase):
             done=store.submit("p2015",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P2015_F15 zero factor and square-root branches, 13 assessed records screened, independent withdrawal; no credit",flush=True)
+
+    def test_p2016_isolate_absolute_distance_and_exposure(self):
+        from fractions import Fraction
+        from mm110_guided_bridges import rational_key
+        f="F20-aislar-distancia";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+        self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+        self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+        for i,bad in ((0,"-14"),(1,"-11"),(2,"-31/7"),(3,"11"),(4,"6"),(5,"20/7"),(6,"[6,6]"),(7,"19"),(8,"vacio"),(9,"1"),(10,"[31/7,31/7]"),(11,"14"),(12,"14")):
+            self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        self.assertFalse(check("[-28/5,-28/5]",g["withdrawal"]["expr"]))
+        cases=[[-7,31,11],[-7,31,0],[-7,31,-1],[5,41,13]]
+        def key(a,b,t):
+            a,b,t=map(Fraction,(a,b,t))
+            return (-b/a,t/abs(a))
+        keys=[key(*c) for c in cases]
+        targets=[exact(["absolute_solutions",*c]) for c in cases]
+        docs=ROOT/"docs/mm110"
+        manifest=json.loads((docs/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        activity=next(a for a in manifest["activities"] if a["activity_id"]=="m3-f20-pilot")
+        active=set().union(*map(set,activity["mode_item_ids"].values()))
+        items=[i for i in json.loads((docs/"MM110_M3_F20_BANK.json").read_text(encoding="utf8"))["items"]
+               if i["id"] in active and i["stage"] in ("C1","C2","T","E") and not i.get("retired_from_new_attempts")]
+        self.assertEqual(17,len(items))
+        for item in items:
+            with self.subTest(item=item["id"]):
+                l,r=item["expression"].split("=")
+                self.assertTrue(l.startswith("abs(") and l.endswith(")"))
+                n,d,ex=rational_key(l[4:-1])
+                self.assertEqual((),ex)
+                coeff=dict(n);a,b,t=coeff[1],coeff.get(0,Fraction(0)),Fraction(r)
+                self.assertNotIn(key(a,b,t),keys)
+                target=exact(["absolute_solutions",a,b,t])
+                if item["expected"][1]=="vacio":
+                    self.assertEqual((),target)
+                else:
+                    self.assertTrue(check(" union ".join("["+v+","+v+"]" for v in item["expected"][1].split(";")),["absolute_solutions",a,b,t]))
+                    self.assertNotIn(target,[v for v in targets if v])
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p2016",f);store.submit("p2016",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[1]="-11"
+            bad=store.submit("p2016",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p2016",f,"BUILD",{"values":k["rows"]})
+            store.submit("p2016",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            v=store.submit("p2016",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",v["phase"]);self.assertNotIn("stimulus",v)
+            done=store.submit("p2016",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P2016_F20 isolate distance, 17 active assessed items screened, independent withdrawal; no credit",flush=True)

@@ -15723,6 +15723,211 @@
         "feedback": "11x²+37x=x(11x+37)=0. Las raíces son −37/11 y 0. Dividir por x descartaría indebidamente la raíz cero."
       },
       "route": "/m3-f15"
+    },
+    {
+      "family": "F20-aislar-distancia",
+      "parent_family": "F20",
+      "subskill": "aislar-distancia",
+      "title": "Aislar la distancia antes de decidir las ramas",
+      "objective": "mm110-f20",
+      "anchor": {
+        "line": 24,
+        "text": "| F20 Ecuaciones de valor absoluto | F12; distancia no negativa | Recta de distancias al centro | Refutar rama omitida o distancia negativa | Resolver dos ramas, caso cero y caso imposible |"
+      },
+      "stimulus": "Compara A: −3|−7x+31|+19=−14; B: −3|−7x+31|+19=19; C: −3|−7x+31|+19=22. Antes de construir ramas, resta 19 y divide entre −3. Interpreta la distancia sobre la recta real.",
+      "prediction": {
+        "prompt": "Predice la distancia aislada de A.",
+        "expr": [
+          "/",
+          [
+            "-",
+            -14,
+            19
+          ],
+          -3
+        ]
+      },
+      "organizer": "Tabla de aislamiento, centro, ramas y sustitución",
+      "rows": [
+        {
+          "label": "Miembro derecho de A después de restar 19",
+          "expr": [
+            "-",
+            -14,
+            19
+          ]
+        },
+        {
+          "label": "Distancia aislada de A tras dividir entre −3",
+          "expr": [
+            "/",
+            [
+              "-",
+              -14,
+              19
+            ],
+            -3
+          ]
+        },
+        {
+          "label": "Centro de la recta de distancias en x",
+          "expr": [
+            "/",
+            31,
+            7
+          ]
+        },
+        {
+          "label": "Radio de A en unidades de x",
+          "expr": [
+            "/",
+            11,
+            7
+          ]
+        },
+        {
+          "label": "Solución de la rama −7x+31=11",
+          "expr": [
+            "/",
+            [
+              "-",
+              11,
+              31
+            ],
+            -7
+          ]
+        },
+        {
+          "label": "Solución de la rama −7x+31=−11",
+          "expr": [
+            "/",
+            [
+              "-",
+              -11,
+              31
+            ],
+            -7
+          ]
+        },
+        {
+          "label": "Conjunto solución de A",
+          "expr": [
+            "absolute_solutions",
+            -7,
+            31,
+            11
+          ]
+        },
+        {
+          "label": "Distancia aislada de B",
+          "expr": [
+            "/",
+            [
+              "-",
+              19,
+              19
+            ],
+            -3
+          ]
+        },
+        {
+          "label": "Conjunto solución de B",
+          "expr": [
+            "absolute_solutions",
+            -7,
+            31,
+            0
+          ]
+        },
+        {
+          "label": "Distancia aislada de C",
+          "expr": [
+            "/",
+            [
+              "-",
+              22,
+              19
+            ],
+            -3
+          ]
+        },
+        {
+          "label": "Conjunto solución real de C",
+          "expr": [
+            "absolute_solutions",
+            -7,
+            31,
+            -1
+          ]
+        },
+        {
+          "label": "Miembro izquierdo original de A en x=20/7",
+          "expr": [
+            "+",
+            [
+              "*",
+              -3,
+              [
+                "abs",
+                [
+                  "+",
+                  [
+                    "*",
+                    -7,
+                    [
+                      "/",
+                      20,
+                      7
+                    ]
+                  ],
+                  31
+                ]
+              ]
+            ],
+            19
+          ]
+        },
+        {
+          "label": "Miembro izquierdo original de A en x=6",
+          "expr": [
+            "+",
+            [
+              "*",
+              -3,
+              [
+                "abs",
+                [
+                  "+",
+                  [
+                    "*",
+                    -7,
+                    6
+                  ],
+                  31
+                ]
+              ]
+            ],
+            19
+          ]
+        }
+      ],
+      "choices": [
+        "Primero se aísla el valor absoluto; solo entonces se decide según el signo de la distancia. Una distancia positiva genera dos ramas, cero un único centro y una negativa ninguna solución real.",
+        "Se construyen las ramas a partir de −14, 19 y 22 sin aislar el valor absoluto.",
+        "Dividir por −3 obliga a cambiar el signo de la igualdad y permite una distancia negativa."
+      ],
+      "explanation": "A queda |−7x+31|=11; centro 31/7 y radio 11/7, soluciones 20/7 y 6. B queda |−7x+31|=0 y tiene solo el centro 31/7. C queda |−7x+31|=−1 y es imposible en R. Ambas soluciones de A sustituidas en la ecuación original dan −14.",
+      "withdrawal": {
+        "prompt": "Sin tabla: resuelve 4|5x+41|−9=43. Escribe todas las soluciones reales como unión de intervalos puntuales.",
+        "expr": [
+          "absolute_solutions",
+          5,
+          41,
+          13
+        ],
+        "feedback": "Suma 9 y divide entre 4: |5x+41|=13. Las ramas 5x+41=±13 dan −54/5 y −28/5."
+      },
+      "route": "/m3-f20"
     }
   ]
 }

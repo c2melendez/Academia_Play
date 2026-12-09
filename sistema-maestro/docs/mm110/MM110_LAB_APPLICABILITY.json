@@ -511,7 +511,8 @@
       "route": "/m3-f20",
       "scenario_ids": [
         "F20",
-        "F20-cero-imposible"
+        "F20-cero-imposible",
+        "F20-aislar-distancia"
       ],
       "representation": "distance",
       "decision": "REUSE_INTEGRATED",

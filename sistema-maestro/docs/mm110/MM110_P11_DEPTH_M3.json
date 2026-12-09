@@ -47,7 +47,7 @@
     {
       "family": "F20",
       "anchors": "Sullivan §1.6 p.130 (PDF168); SW13 §2.5 p.95 (PDF114)",
-      "finding": "Absolute value as distance, isolate, distinguish positive/zero/negative right side; existing slider and branch equations cover cases.",
+      "finding": "Absolute value as distance, isolate, distinguish positive/zero/negative right side; existing slider and branch equations cover cases. P20.16: Sullivan Algebra & Trigonometry 11e §1.6 printed130 body and Example1 consulted: isolate absolute value before splitting; positive, zero and negative distances. Original F20-aislar-distancia compares three thresholds with negative external coefficient, exact center/radius, both branches, original substitution, independent affine withdrawal. Negative-distance class necessarily recurs; compare normalized signed distance constraints rather than artificial uniqueness of empty set. No scored or scope change; separate receipt.",
       "status": "EXISTING_CORE"
     },
     {
