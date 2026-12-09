@@ -90,7 +90,7 @@
  const fields=[["solution",()=>!byId("context-kind")?.disabled&&byId("context-kind").value==="integer"?"integer":"interval"],["context-domain",()=>"interval"],["constraint1",()=>"relation"],["constraint2",()=>"relation"],
  ["excluded",()=>"exclusions"],["exclusions",()=>"exclusions"],["numerator",m2Profile],["denominator",m2Profile],["lcd",()=>"polynomial"]];
  const views=[];
- function available(input){return !input.disabled&&!input.readOnly&&!input.closest("[hidden]")}
+ function available(input){return input.type!=="hidden"&&!input.disabled&&!input.readOnly&&!input.closest("[hidden]")}
  for(const [id,profile] of fields){
   const input=byId(id);if(!input)continue;
   const panel=document.createElement("details"),summary=document.createElement("summary"),keybox=document.createElement("div"),visual=document.createElement("div"),note=document.createElement("p");
@@ -124,7 +124,7 @@
  const refresh=()=>views.forEach(fn=>fn());
  byId("context-kind")?.addEventListener("change",refresh);
  // Reset stale display when the native form changes question/visibility.
- const observer=new MutationObserver(refresh);observer.observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled"]});
+ const observer=new MutationObserver(refresh);observer.observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","type"]});
  if(title)observer.observe(title,{childList:true,subtree:true,characterData:true});
  refresh();
 })();
