@@ -1338,3 +1338,41 @@ class AdmCurrentObservationIdentityTests(unittest.TestCase):
                        lambda d:d["members"].update({repo:{"checkout":A}})):
             bad=deepcopy(data);mutate(bad)
             self.assertIsNone(read(bad))
+
+
+class AdmBaselineSelectionTests(unittest.TestCase):
+    def test_current_baseline_is_measure_with_work_not_recovery(self):
+        from adm_evidence import publication_pace,PLAY,SIM
+        from test_stem_adm_evidence import AdmEvidenceTest
+        from implementation_audit import observation,prioritize_transversal,adm_sac_selection
+        from copy import deepcopy
+        data=AdmEvidenceTest().calendar_capture(0)
+        data["pace"]=publication_pace([data],[],"AUTHENTICATED_COORDINATOR")
+        for member,repo in (("PLAY",PLAY),("SIM",SIM)):
+            sha=data["members"][repo]["checkout"]
+            selected=adm_sac_selection(repo,sha,data)
+            self.assertEqual(selected["status"],"ADVISORY_SELECTED")
+            self.assertEqual(selected["action"],"MEASURE_AND_CONTINUE")
+            self.assertIs(selected["baseline_only"],True)
+            self.assertIsNone(selected["diagnostic"])
+            obs=observation(member,sha,data,{},{},{})
+            if member=="SIM":
+                # Isolate the legacy baseline decision from missing independent
+                # native role projections, which legitimately require recovery.
+                obs["native_role_selection"]=None
+            rows=[derive_cell(m,i,(),{m:{}},None,obs if m==member else None,{},sha)
+                  for m in REPOS for i in range(1,9)]
+            result=prioritize_transversal(rows)
+            measured=next(r for r in result["primary"] if r["repository"]==repo and r["stem"]=="STEM-08")
+            self.assertEqual(measured["action"],"MEASURE_WITH_WORK")
+            self.assertFalse(measured["dispatch_authorized"])
+            for change in ({"status":"UNKNOWN"},{"current_checkout":"b"*40},
+                           {"last_observed_checkout":"b"*40},{"distinct_windows":True},
+                           {"distinct_windows":1},{"current_net":0},
+                           {"last_observed_at":"2027-01-01T00:00:00Z"},
+                           {"native_admissions_included":True}):
+                bad=deepcopy(data);bad["pace"]["member_history"][repo].update(change)
+                with self.subTest(member=member,change=change):
+                    self.assertEqual(adm_sac_selection(repo,sha,bad)["status"],"MEASURE_OR_REVIEW")
+            bad=deepcopy(data);bad["pace"]["sac"].append({"repository":repo})
+            self.assertEqual(adm_sac_selection(repo,sha,bad)["status"],"MEASURE_OR_REVIEW")
