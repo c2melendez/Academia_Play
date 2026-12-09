@@ -15380,6 +15380,167 @@
         "feedback": "√188=2√47 y 2√423=6√47; el denominador es −4√47. La forma racionalizada es −17√47/188; no se pierde el signo."
       },
       "route": "/m2-f13"
+    },
+    {
+      "family": "F14-denominadores-constantes",
+      "parent_family": "F14",
+      "subskill": "denominadores-constantes",
+      "title": "Eliminar denominadores y clasificar tres ecuaciones",
+      "objective": "mm110-f14",
+      "anchor": {
+        "line": 18,
+        "text": "| F14 Ecuaciones lineales y equivalencia | F01/F03; igualdad y operaciones reversibles | Balanza algebraica con ambos miembros | Detectar división nula y distinguir identidad, contradicción y solución única | Resolver y verificar ambos miembros |"
+      },
+      "stimulus": "El miembro izquierdo común es L=(3x+11)/4−(x+7)/6. Compara A: L=(5x+13)/8−2; B: L=(7x+19)/12; C: L=(7x+23)/12. Multiplica los miembros completos por el mínimo común múltiplo de 4, 6, 8 y 12 (común a las tres ecuaciones).",
+      "prediction": {
+        "prompt": "Predice ese mínimo común múltiplo.",
+        "expr": 24
+      },
+      "organizer": "Tabla de transformación reversible y clasificación",
+      "rows": [
+        {
+          "label": "Coeficiente de x en 24L",
+          "expr": [
+            "rational_coef",
+            "24*((3x+11)/4-(x+7)/6)",
+            "n",
+            1
+          ]
+        },
+        {
+          "label": "Constante en 24L",
+          "expr": [
+            "rational_coef",
+            "24*((3x+11)/4-(x+7)/6)",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Coeficiente de x en el miembro derecho de A multiplicado por 24",
+          "expr": [
+            "rational_coef",
+            "24*((5x+13)/8-2)",
+            "n",
+            1
+          ]
+        },
+        {
+          "label": "Constante en ese miembro derecho (multiplica también −2)",
+          "expr": [
+            "rational_coef",
+            "24*((5x+13)/8-2)",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Conjunto solución de A",
+          "expr": [
+            "rational_solutions",
+            "(3x+11)/4-(x+7)/6",
+            "(5x+13)/8-2"
+          ]
+        },
+        {
+          "label": "Coeficiente neto de x en B tras multiplicar por 24 y restar ambos miembros",
+          "expr": [
+            "rational_coef",
+            "24*(((3x+11)/4-(x+7)/6)-((7x+19)/12))",
+            "n",
+            1
+          ]
+        },
+        {
+          "label": "Conjunto solución de B",
+          "expr": [
+            "rational_solutions",
+            "(3x+11)/4-(x+7)/6",
+            "(7x+19)/12"
+          ]
+        },
+        {
+          "label": "Constante neta de C (izquierdo menos derecho) tras multiplicar por 24",
+          "expr": [
+            "rational_coef",
+            "24*(((3x+11)/4-(x+7)/6)-((7x+23)/12))",
+            "n",
+            0
+          ]
+        },
+        {
+          "label": "Conjunto solución de C",
+          "expr": [
+            "rational_solutions",
+            "(3x+11)/4-(x+7)/6",
+            "(7x+23)/12"
+          ]
+        },
+        {
+          "label": "Valor del miembro izquierdo original de A para x=47",
+          "expr": [
+            "-",
+            [
+              "/",
+              [
+                "+",
+                [
+                  "*",
+                  3,
+                  47
+                ],
+                11
+              ],
+              4
+            ],
+            [
+              "/",
+              [
+                "+",
+                47,
+                7
+              ],
+              6
+            ]
+          ]
+        },
+        {
+          "label": "Valor del miembro derecho original de A para x=47",
+          "expr": [
+            "-",
+            [
+              "/",
+              [
+                "+",
+                [
+                  "*",
+                  5,
+                  47
+                ],
+                13
+              ],
+              8
+            ],
+            2
+          ]
+        }
+      ],
+      "choices": [
+        "Multiplicar todos los términos de ambos miembros por el mismo múltiplo común no nulo conserva las soluciones. Si el coeficiente neto es cero, se comparan las constantes sin dividir por cero.",
+        "Se multiplica solamente cada fracción, pero se deja sin cambiar el término entero −2.",
+        "Si se cancela x, toda ecuación tiene solución x=0."
+      ],
+      "explanation": "24L=14x+38. A se transforma en 14x+38=15x−9, por lo que x=47; al sustituir ambos miembros originales valen 29. B produce 14x+38=14x+38 y admite todos los reales. C produce 14x+38=14x+46, una contradicción. No se divide por cero.",
+      "withdrawal": {
+        "prompt": "Sin tabla: conjunto solución de (5x−13)/6+(x+9)/4=(3x−7)/8.",
+        "expr": [
+          "rational_solutions",
+          "(5x-13)/6+(x+9)/4",
+          "(3x-7)/8"
+        ],
+        "feedback": "Multiplica por 24: 26x+2=9x−21. Entonces 17x=−23 y x=−23/17. Los denominadores son constantes no nulas."
+      },
+      "route": "/m3-f14"
     }
   ]
 }

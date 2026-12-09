@@ -1625,6 +1625,8 @@ SUPPLEMENT_FIXTURES.update({"F11-doble-metodo":{"prediction":"[-23,-23] union [-
 
 SUPPLEMENT_FIXTURES.update({"F13-semejantes-conjugado":{"prediction":"11","rows":["2","9","11","473","1/43","4","-461","-52/461","-65/461","0"],"withdrawal":"-17/188"}})
 
+SUPPLEMENT_FIXTURES.update({"F14-denominadores-constantes":{"prediction":"24","rows":["14","38","15","-9","[47,47]","0","(-inf,inf)","-8","vacio","29","29"],"withdrawal":"[-23/17,-23/17]"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1718,7 +1720,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(89,len(SUPPLEMENTS))
+        self.assertEqual(90,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             with self.subTest(f=f):
@@ -2453,3 +2455,56 @@ class GuidedBridges(unittest.TestCase):
             done=store.submit("p2012",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P2012_F13 appropriate multiplier, signed conjugate, 16 assessed records screened, independent withdrawal; no credit",flush=True)
+
+    def test_p2013_constant_denominator_equivalence_and_exposure(self):
+        from mm110_guided_bridges import rational_key
+        from fractions import Fraction
+        f="F14-denominadores-constantes";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+        self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+        self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+        for i,bad in ((0,"18"),(1,"94"),(2,"5"),(3,"37"),(4,"[7,7]"),(5,"14"),(6,"[0,0]"),(7,"8"),(8,"R"),(9,"696"),(10,"696")):
+            self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        self.assertFalse(check("[23/17,23/17]",g["withdrawal"]["expr"]))
+        cases=[["(3x+11)/4-(x+7)/6","(5x+13)/8-2"],["(3x+11)/4-(x+7)/6","(7x+19)/12"],["(3x+11)/4-(x+7)/6","(7x+23)/12"],["(5x-13)/6+(x+9)/4","(3x-7)/8"]]
+        def key(s):
+            n,d,ex=rational_key(s)
+            self.assertEqual((),ex)
+            self.assertEqual({0:Fraction(1)},dict(d))
+            return n
+        def pair(l,r):return frozenset((key(l),key(r)))
+        pairs=[pair(l,r) for l,r in cases]
+        cleared=[pair("24*("+l+")","24*("+r+")") for l,r in cases]
+        for l,r in cases:
+            self.assertEqual(exact(["rational_solutions",l,r]),
+                             exact(["rational_solutions","24*("+l+")","24*("+r+")"]))
+        docs=ROOT/"docs/mm110"
+        manifest=json.loads((docs/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        activity=next(a for a in manifest["activities"] if a["activity_id"]=="m3-f14-pilot")
+        active=set().union(*map(set,activity["mode_item_ids"].values()))
+        items=[i for i in json.loads((docs/"MM110_M3_F14_BANK.json").read_text(encoding="utf8"))["items"]
+               if i["id"] in active and i["stage"] in ("C1","C2","T","E")]
+        self.assertEqual(13,len(items))
+        for item in items:
+            with self.subTest(item=item["id"]):
+                l,r=item["expression"].split("=")
+                self.assertNotIn(pair(l,r),pairs+cleared)
+                target=exact(["rational_solutions",l,r])
+                if item["expected"][1] not in ("R","vacio"):
+                    self.assertTrue(check("["+item["expected"][1]+","+item["expected"][1]+"]",["rational_solutions",l,r]))
+                    self.assertNotIn(target,[exact(["rational_solutions",*cases[0]]),exact(["rational_solutions",*cases[3]])])
+                else:
+                    self.assertTrue(check(item["expected"][1],["rational_solutions",l,r]))
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p2013",f);store.submit("p2013",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[3]="37"
+            bad=store.submit("p2013",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p2013",f,"BUILD",{"values":k["rows"]})
+            store.submit("p2013",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            v=store.submit("p2013",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",v["phase"]);self.assertNotIn("stimulus",v)
+            done=store.submit("p2013",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P2013_F14 reversible constant denominator clearing, 13 assessed records screened, independent withdrawal; no credit",flush=True)

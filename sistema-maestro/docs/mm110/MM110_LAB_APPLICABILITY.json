@@ -358,7 +358,8 @@
       "route": "/m3-f14",
       "scenario_ids": [
         "F14",
-        "F14-casos-lineales"
+        "F14-casos-lineales",
+        "F14-denominadores-constantes"
       ],
       "representation": "balance",
       "decision": "REUSE_INTEGRATED",

@@ -11,7 +11,7 @@
     {
       "family": "F14",
       "anchors": "Sullivan §1.1 pp.82–87 (PDF120–125); SW13 §2.1 pp.56–61 (PDF75–80)",
-      "finding": "Conditional equation, identity, equivalence, reversible operations, clearing constant denominators. Existing balance bridge and 13-item bank distinguish identities/contradictions; retain core.",
+      "finding": "Conditional equation, identity, equivalence, reversible operations, clearing constant denominators. Existing balance bridge and 13-item bank distinguish identities/contradictions; retain core. P20.13: Sullivan Algebra & Trigonometry 11e §1.1 printed82–83 and85 explanatory body and worked clearing-denominator example consulted. Original F14-denominadores-constantes clears every term with common nonzero LCM, contrasts three equations sharing a left member, checks original unique solution by exact substitution and withdraws with distinct fractional solution. Identity/contradiction solution classes necessarily recur; compare exact side pairs and nonzero residuals, not artificial uniqueness of R/empty. No assessed or scope changes; separate receipt.",
       "status": "EXISTING_CORE"
     },
     {
