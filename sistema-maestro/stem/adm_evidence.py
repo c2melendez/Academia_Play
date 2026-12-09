@@ -1096,7 +1096,7 @@ def native_role_pace(captures):
             chain=[];boundary="START_OF_HISTORY";previous_time=None
             seen_checkouts={};seen_runs={}
             for snapshot in captures:
-                now=checked_capture(snapshot)
+                now=capture_envelope(snapshot)
                 need(previous_time is None or now>previous_time,"nonchronological role captures")
                 previous_time=now
                 current=checked_native_role(snapshot,role)
@@ -1303,13 +1303,18 @@ def checked_projection(repo,row):
          "invalid capture artifacts")
     return row
 
-def checked_capture(capture):
+def capture_envelope(capture):
+    """Validate shared capture identity; each consumer validates its own member."""
     need(capture.get("schema")==1 and capture.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE","unsupported capture")
     need(isinstance(capture.get("members"),dict) and isinstance(capture.get("errors"),dict),"invalid capture shape")
     need(set(capture["members"]) | set(capture["errors"]) == set(WORKFLOWS)
          and not set(capture["members"]) & set(capture["errors"]),"invalid capture membership")
-    for repo,row in capture["members"].items(): checked_projection(repo,row)
     return when(capture["observed_at"])
+
+def checked_capture(capture):
+    observed=capture_envelope(capture)
+    for repo,row in capture["members"].items(): checked_projection(repo,row)
+    return observed
 
 def windows(before,after):
     start,end=checked_capture(before),checked_capture(after)
@@ -1370,7 +1375,9 @@ def prior_captures(get=get_json,fetch=get_bytes,limit=7):
             need(a["name"]=="stem-adm-observation" and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha and w.get("repository_id")==repo_id,"history provenance mismatch")
             aid=a["id"]; need(type(aid) is int and aid>0,"invalid history artifact ID")
             capture=read_archive(fetch(COORDINATOR,f"actions/artifacts/{aid}/zip"),a["digest"],["stem-adm-observation.json"])["stem-adm-observation.json"]
-            observed=checked_capture(capture)
+            # Archive digest and producer identity are still checked above.
+            # A malformed member must not discard a valid independent producer.
+            observed=capture_envelope(capture)
             need(when(run["created_at"])<=observed<=when(run["updated_at"]),"capture outside producer run")
             captures.append(capture)
         except Exception as exc:
@@ -1382,7 +1389,7 @@ def publication_history(captures):
     """Independent producer windows, never bridge a gap or count a repeated SHA."""
     previous_time=None
     for snapshot in captures:
-        now=checked_capture(snapshot)
+        now=capture_envelope(snapshot)
         need(previous_time is None or previous_time<now,"capture times must strictly increase")
         previous_time=now
     result=[];states={}
@@ -1395,6 +1402,7 @@ def publication_history(captures):
                 if current is None:
                     chain=[];boundary="MISSING_MEMBER"
                     continue
+                checked_projection(repo,current)
                 last_observed=snapshot
                 checkout=current["checkout"];run=current["provenance"]["run_id"]
                 identity={k:current[k] for k in ("accepted_ids","identity","cohort_sha256","denominator","provenance")}
@@ -1464,6 +1472,7 @@ def ci_timing_history(captures):
         p=snapshot.get("ci_profiles",{}).get(repo)
         if not member or not isinstance(p,dict) or p.get("status")!="OBSERVED_PRODUCER_JOB":
             return None
+        checked_projection(repo,member)
         provenance=member["provenance"]
         need(p.get("authority")=="CI_TIME_OBSERVATION_ONLY" and p.get("checkout")==member["checkout"]
              and p.get("run_id")==provenance["run_id"] and p.get("job_id")==provenance["job_id"]
@@ -1490,7 +1499,7 @@ def ci_timing_history(captures):
         chain=[];boundary="START_OF_HISTORY";seen={};previous=None
         try:
             for snapshot in captures:
-                now=checked_capture(snapshot)
+                now=capture_envelope(snapshot)
                 need(previous is None or previous<now,"capture times must strictly increase")
                 previous=now
                 p=profile(snapshot,repo)
