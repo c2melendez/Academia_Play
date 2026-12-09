@@ -384,7 +384,8 @@
       "route": "/m3-f15",
       "scenario_ids": [
         "F15",
-        "F15-raiz-dos-signos"
+        "F15-raiz-dos-signos",
+        "F15-producto-cero-eleccion"
       ],
       "representation": "roots",
       "decision": "REUSE_INTEGRATED",

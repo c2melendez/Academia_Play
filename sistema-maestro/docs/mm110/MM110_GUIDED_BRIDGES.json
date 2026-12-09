@@ -15541,6 +15541,188 @@
         "feedback": "Multiplica por 24: 26x+2=9x−21. Entonces 17x=−23 y x=−23/17. Los denominadores son constantes no nulas."
       },
       "route": "/m3-f14"
+    },
+    {
+      "family": "F15-producto-cero-eleccion",
+      "parent_family": "F15",
+      "subskill": "producto-cero-eleccion",
+      "title": "Elegir entre producto nulo y extracción de raíces",
+      "objective": "mm110-f15",
+      "anchor": {
+        "line": 19,
+        "text": "| F15 Cuadráticas por factorización y raíz | F05/F06/F12; producto cero y dos signos | Tarjetas de factores y recta de raíces | Comparar extracción de raíz con pérdida del signo negativo | Resolver por factorización o extracción y sustituir |"
+      },
+      "stimulus": "Compara A: 7x²=29x; B: 3(2x−31)²=363; C: 5(3x+17)²=0; D: 5(3x+17)²=−20. Trabaja en R. En A lleva todo a cero antes de factorizar; en B, C y D aísla el cuadrado.",
+      "prediction": {
+        "prompt": "Predice el conjunto completo de soluciones de A; no dividas por x.",
+        "expr": [
+          "rational_solutions",
+          "7x^2",
+          "29x"
+        ]
+      },
+      "organizer": "Tabla de elección de método y comprobación de raíces",
+      "rows": [
+        {
+          "label": "Coeficiente lineal al llevar A a cero",
+          "expr": [
+            "poly_coef",
+            "7x^2-29x",
+            1
+          ]
+        },
+        {
+          "label": "Raíz del factor x",
+          "expr": 0
+        },
+        {
+          "label": "Raíz del factor 7x−29",
+          "expr": [
+            "/",
+            29,
+            7
+          ]
+        },
+        {
+          "label": "Conjunto solución de A",
+          "expr": [
+            "rational_solutions",
+            "7x^2",
+            "29x"
+          ]
+        },
+        {
+          "label": "Cuadrado aislado (2x−31)² en B",
+          "expr": [
+            "/",
+            363,
+            3
+          ]
+        },
+        {
+          "label": "Raíz principal de 121",
+          "expr": [
+            "sqrt",
+            121
+          ]
+        },
+        {
+          "label": "Raíz de la rama 2x−31=−11",
+          "expr": [
+            "/",
+            [
+              "-",
+              31,
+              11
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Raíz de la rama 2x−31=11",
+          "expr": [
+            "/",
+            [
+              "+",
+              31,
+              11
+            ],
+            2
+          ]
+        },
+        {
+          "label": "Conjunto solución de B",
+          "expr": [
+            "rational_solutions",
+            "3*(2x-31)^2",
+            "363"
+          ]
+        },
+        {
+          "label": "Conjunto solución de C",
+          "expr": [
+            "rational_solutions",
+            "5*(3x+17)^2",
+            "0"
+          ]
+        },
+        {
+          "label": "Conjunto solución real de D",
+          "expr": [
+            "rational_solutions",
+            "5*(3x+17)^2",
+            "-20"
+          ]
+        },
+        {
+          "label": "Residuo de A al sustituir x=29/7",
+          "expr": [
+            "-",
+            [
+              "*",
+              7,
+              [
+                "pow",
+                [
+                  "/",
+                  29,
+                  7
+                ],
+                2
+              ]
+            ],
+            [
+              "*",
+              29,
+              [
+                "/",
+                29,
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "Residuo de B al sustituir x=10",
+          "expr": [
+            "-",
+            [
+              "*",
+              3,
+              [
+                "pow",
+                [
+                  "-",
+                  [
+                    "*",
+                    2,
+                    10
+                  ],
+                  31
+                ],
+                2
+              ]
+            ],
+            363
+          ]
+        }
+      ],
+      "choices": [
+        "Al llevar A a cero se aplica el producto nulo sin dividir por x. En los cuadrados aislados, un valor positivo da dos ramas, cero una sola raíz distinta y un valor negativo ninguna raíz real.",
+        "Se puede dividir A por x sin perder ninguna raíz.",
+        "Un cuadrado igual a cero tiene dos raíces distintas y uno negativo tiene dos raíces reales."
+      ],
+      "explanation": "A: x(7x−29)=0, raíces 0 y 29/7. B: (2x−31)²=121, ramas ±11, raíces 10 y 21. C: 3x+17=0, raíz repetida −17/3 (un valor distinto). D: (3x+17)²=−4, sin soluciones reales. Sustituir verifica las raíces sin aproximar.",
+      "withdrawal": {
+        "prompt": "Sin tabla: resuelve 11x²=−37x. Escribe el conjunto completo como unión de intervalos puntuales.",
+        "expr": [
+          "rational_solutions",
+          "11x^2",
+          "-37x"
+        ],
+        "feedback": "11x²+37x=x(11x+37)=0. Las raíces son −37/11 y 0. Dividir por x descartaría indebidamente la raíz cero."
+      },
+      "route": "/m3-f15"
     }
   ]
 }

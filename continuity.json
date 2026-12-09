@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "7ff7e25b77aae6dea07dd889fc50961686416482",
-  "last_observed_at": "2026-12-09T03:35:19Z",
+  "repo_head_sha": "d11a84f3f7956c9921281563f845896fbf60257f",
+  "last_observed_at": "2026-12-09T04:15:21Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -229,7 +229,8 @@
     "P20.9 candidate F08-cancelacion-parcial: Sullivan R.7 printed62 body consulted; independent exact integer factor expansion/witnesses and 64 exclusion-set comparisons against 16 active C1/C2/T/E records, zero matches for four candidate rules. Detected exact prior F08-dominio-original withdrawal overlap with m2-f08-t-1-reserve; changed only formative withdrawal and fixture; past exposure cannot be reversed, no live session migration asserted. Exact normalized rational-key tests and browser checks prepared, CI pending. 154 scenario bijection, 16 extensions, 40 potentially observable families. No scored or scope changes.",
     "P20.11 candidate F11-doble-metodo: Sullivan R.7 printed67–68 body and both methods consulted; exact independent BigInt branch coefficient construction, 32 reduced-rule cross-product and 32 exclusion-set comparisons against 16 active C1/C2/T/E expected records, zero matches. Exact source normalization/expected consistency and browser tests prepared, CI pending. 155 scenario bijection, 17 extensions, 41 potentially observable families. No scored or scope changes.",
     "P20.12 candidate F13-semejantes-conjugado: Sullivan R.8 printed74–75 body/examples consulted; independent square-free BigInt inverse multiplication for 3 new values and 16 active C1/C2/T/E expected answers, 48 normalized value and 48 denominator comparisons, zero matches. Exact contract/browser tests prepared, CI pending. 156 scenario bijection, 18 extensions, 42 potentially observable families. No scored or scope changes.",
-    "P20.13 candidate F14-denominadores-constantes: Sullivan 1.1 printed82–83,85 body consulted; independent exact scaled integer affine coefficients, substitution and 104 original/cleared side-pair comparisons across 13 active C1/C2/T/E items, zero matches; 5 unique-solution bank cases distinct from new 47 and -23/17. Identity/contradiction solution classes necessarily recur. Contract/browser tests prepared; CI pending. 157 scenarios, 19 extensions, 43 potentially observable families. No scored or scope changes."
+    "P20.13 candidate F14-denominadores-constantes: Sullivan 1.1 printed82–83,85 body consulted; independent exact scaled integer affine coefficients, substitution and 104 original/cleared side-pair comparisons across 13 active C1/C2/T/E items, zero matches; 5 unique-solution bank cases distinct from new 47 and -23/17. Identity/contradiction solution classes necessarily recur. Contract/browser tests prepared; CI pending. 157 scenarios, 19 extensions, 43 potentially observable families. No scored or scope changes.",
+    "P20.15 candidate F15-producto-cero-eleccion: Sullivan §1.2 printed93–94 body consulted; 18 independent integer coefficient and complete real-root checks, 65 proportional polynomial comparisons and 65 root-set comparisons across 13 active C1/C2/T/E and 5 formative cases, no matches. 158 scenarios, 20 extensions, 44 potentially observable families. Exact contract/browser tests prepared; CI pending. No scored or scope changes."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -565,11 +566,12 @@
     "Exact P20.10 69c34ad contracts 1040/1040 job 147408865189, Chromium 278/278 job 147408865053, PostgreSQL 5/5 job 147408864828, observations 147414041614 SUCCESS; 1323 total, P209 F08 contract and browser markers including prior exposure repair. No gate promotion.",
     "Exact P20.11 a618351 contracts 1041/1041 job 147447754920, Chromium 279/279 job 147447755557, PostgreSQL 5/5 job 147447754923, observations 147454767312 SUCCESS; 1325 total, P2011 F11 contract and browser markers observed. No gate promotion.",
     "Exact P20.12 e9799bf 1042 contracts/280 Chromium/5 PG all SUCCESS; subsequent HEAD db966c0 preserved, contracts 1043/1043 job 147577317297, Chromium 280/280 job 147577316212, PostgreSQL 5/5 job 147577316550, observations 147586761622 SUCCESS; 1328 total, P2012 F13 markers observed on both. No gate promotion.",
-    "P20.13 7ff7e25 contracts 1043/1044 job 148017442280 FAIL (one unrelated inventory assertion GUIDED_ASSISTED changed 18 to 19 by broad count replacement); observations 148023935398 SUCCESS; Chromium 281/281 job 148017442485 SUCCESS; PG 5/5 job 148017442353 SUCCESS; P2013 F14 contract/browser markers observed, 13 scored items screened. P20.14 restores unchanged guided-transfer count 18; depth extension count remains 19. Last full verified SHA db966c0. No promotion."
+    "P20.13 7ff7e25 contracts 1043/1044 job 148017442280 FAIL (one unrelated inventory assertion GUIDED_ASSISTED changed 18 to 19 by broad count replacement); observations 148023935398 SUCCESS; Chromium 281/281 job 148017442485 SUCCESS; PG 5/5 job 148017442353 SUCCESS; P2013 F14 contract/browser markers observed, 13 scored items screened. P20.14 restores unchanged guided-transfer count 18; depth extension count remains 19. Last full verified SHA db966c0. No promotion.",
+    "Exact P20.14 d11a84f contracts 1044/1044 job 148036268581, Chromium 281/281 job 148036266548, PG 5/5 job 148036272510, observations 148041084941 SUCCESS; 1330 total, F14 specific markers observed; regression corrected. No gate promotion."
   ],
-  "next_action": "Reconcile exact P20.14 corrective CI, then continue next eligible original M3 family with source-body depth and atomic scenario/receipt plus normalized exposure. No deployment/Supabase or gate promotion.",
+  "next_action": "Reconcile exact P20.15 CI; repair failures if any, then F20 absolute value depth, next eligible original M3 family. No deployment/Supabase or gate promotion.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "db966c09da8c70127365f4812c39f23a444bc08c"
+  "qa_ci_verified_sha": "d11a84f3f7956c9921281563f845896fbf60257f"
 }
