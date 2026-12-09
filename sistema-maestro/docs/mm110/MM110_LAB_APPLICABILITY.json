@@ -588,7 +588,8 @@
       "route": "/m4-f23",
       "scenario_ids": [
         "F23",
-        "F23-degeneradas"
+        "F23-degeneradas",
+        "F23-dos-miembros"
       ],
       "representation": "intervals",
       "decision": "REUSE_INTEGRATED",

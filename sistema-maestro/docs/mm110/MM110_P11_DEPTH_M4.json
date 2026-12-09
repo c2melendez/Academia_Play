@@ -17,7 +17,7 @@
     {
       "family": "F23",
       "anchors": "Sullivan §1.5 printed121–126 (PDF159–164); SW13 §2.6 printed104–107 (PDF123–126)",
-      "finding": "Preserve order when adding or scaling by positive constant; reverse under negative; do not multiply by unknown sign without cases. Existing scale demo and affine bank cover signed operations and degenerate constant comparisons.",
+      "finding": "Preserve order when adding or scaling by positive constant; reverse under negative; do not multiply by unknown sign without cases. Existing scale demo and affine bank cover signed operations and degenerate constant comparisons. P20.18: Sullivan 11e §1.5 printed121–122 (PDF159–160) and SW13 §2.6 printed104–105 (PDF123–124) body re-read. Original two-member comparison explicitly constructs translation, signed coefficient and rational boundary, and contrasts strict/non-strict equal affine expressions; independent withdrawal. Reuse integrated interval organizer and exact evaluator; no scored or scope change. Candidate until exact CI.",
       "status": "EXISTING_CORE"
     },
     {
