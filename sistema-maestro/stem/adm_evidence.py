@@ -1531,6 +1531,9 @@ def ci_timing_history(captures):
     reports={}
     for repo in WORKFLOWS:
         chain=[];boundary="START_OF_HISTORY";seen={};previous=None
+        # Identity is immutable across missing observations and signature changes.
+        # A gap resets statistics, never the provenance already witnessed.
+        by_checkout={};by_run={};by_job={}
         try:
             for snapshot in captures:
                 now=capture_envelope(snapshot)
@@ -1540,6 +1543,10 @@ def ci_timing_history(captures):
                 if p is None:
                     chain=[];boundary="MISSING_TIMING";continue
                 key=(p["checkout"],p["run_id"],p["job_id"])
+                for index,identity in ((by_checkout,key[0]),(by_run,key[1]),(by_job,key[2])):
+                    need(identity not in index or index[identity]==key,
+                         "contradictory CI timing producer identity")
+                    index[identity]=key
                 if key in seen:
                     need(seen[key]==p,"contradictory repeated producer timing")
                     if chain and chain[-1]==p:continue
