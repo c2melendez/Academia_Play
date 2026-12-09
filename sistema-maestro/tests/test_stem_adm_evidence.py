@@ -786,6 +786,51 @@ class AdmEvidenceTest(unittest.TestCase):
         p=duplicate["ci_profiles"][PLAY];p["job_seconds"]=120;p["unattributed_seconds"]=60
         self.assertEqual(ci_timing_history([r,duplicate])["members"][PLAY]["status"],"UNKNOWN")
 
+    def test_dep10_producer_identity_survives_gaps_and_signature_changes(self):
+        from adm_evidence import ci_timing_history
+        from copy import deepcopy
+        def snapshot(hour,checkout,run,job_id,name="audit"):
+            r=self.calendar_capture(hour)
+            member=r["members"][PLAY]
+            member["checkout"]=checkout
+            member["provenance"].update(run_id=run,job_id=job_id)
+            job={"id":job_id,"name":JOBS[PLAY][0],"started_at":"2026-11-28T00:00:00Z",
+                 "completed_at":"2026-11-28T00:01:00Z",
+                 "steps":[{"number":1,"name":name,"conclusion":"success",
+                           "started_at":"2026-11-28T00:00:00Z",
+                           "completed_at":"2026-11-28T00:01:00Z"}]}
+            r["ci_profiles"][PLAY]=ci_step_profile(job,checkout,run)
+            # Independent sibling has its own valid timing history.
+            other=r["members"][SIM]
+            other["checkout"]=str(hour+4)*40
+            other["provenance"].update(run_id=100+hour,job_id=200+hour)
+            r["ci_profiles"][SIM]=ci_step_profile({**job,"id":200+hour,"name":JOBS[SIM][0],
+                "steps":[{**job["steps"][0],"name":"sim audit"}]},other["checkout"],100+hour)
+            return r
+        a=snapshot(0,"1"*40,10,20)
+        middle=snapshot(1,"2"*40,11,21,"new signature")
+        missing=deepcopy(middle);del missing["ci_profiles"][PLAY]
+        for boundary in (middle,missing):
+            for sha,run,job in (("3"*40,10,22),("3"*40,12,20),("1"*40,12,22),("1"*40,10,22)):
+                with self.subTest(boundary=boundary["ci_profiles"].get(PLAY),identity=(sha,run,job)):
+                    last=snapshot(2,sha,run,job,"new signature")
+                    report=ci_timing_history([a,boundary,last])["members"]
+                    self.assertEqual(report[PLAY]["status"],"UNKNOWN")
+                    self.assertEqual(report[PLAY]["samples"],0)
+                    self.assertEqual(report[PLAY]["reason"],"contradictory CI timing producer identity")
+                    self.assertEqual(report[SIM]["status"],"DESCRIPTIVE_BASELINE")
+                    self.assertEqual(report[SIM]["samples"],3)
+        fresh=snapshot(2,"3"*40,12,22,"new signature")
+        self.assertEqual(ci_timing_history([a,middle,fresh])["members"][PLAY]["samples"],2)
+        self.assertEqual(ci_timing_history([a,missing,fresh])["members"][PLAY]["samples"],1)
+        replay=deepcopy(a);replay["observed_at"]=fresh["observed_at"]
+        replay["members"][SIM]=fresh["members"][SIM]
+        replay["ci_profiles"][SIM]=fresh["ci_profiles"][SIM]
+        result=ci_timing_history([a,missing,replay])["members"][PLAY]
+        self.assertEqual((result["samples"],result["history_boundary"]),(1,"REPEATED_JOB_AFTER_GAP"))
+        self.assertIsNone(result["p95_seconds"])
+        self.assertIsNone(result["active_hours"])
+
     def test_ci_profile_does_not_modify_immutable_ledger_projection(self):
         a,b=self.calendar_capture(0),self.calendar_capture(1)
         self.assertEqual(set(a["ci_profiles"]),{PLAY,SIM})
