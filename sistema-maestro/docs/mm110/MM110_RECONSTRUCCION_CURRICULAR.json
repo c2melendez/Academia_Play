@@ -14,10 +14,10 @@
       "source_type": "INSTITUTIONAL",
       "origin_id": "UNAH-IE",
       "inspected_sections": [
-        "Identidad, UV y requisitos; observación registrada en corrida anterior"
+        "Plan de estudios de Ingeniería Eléctrica, primer período del año 1: MM110, Matemática I, 5 UV, sin requisito. MM111 figura como asignatura separada. La tabla no detalla contenidos de MM110."
       ],
       "access_status": "PARTIAL",
-      "observed_at": "2026-11-25",
+      "observed_at": "2026-12-09",
       "publication_period": null
     },
     {
@@ -40,11 +40,25 @@
       "source_type": "COURSE_DOCUMENT",
       "origin_id": "VS-2024",
       "inspected_sections": [
-        "Competencias 16–32 y bibliografía según registro previo"
+        "Vista textual pública, sección de competencias: el numeral 22 enumera desigualdades lineales, cuadráticas, racionales y con valor absoluto. La copia corresponde a una sección de UNAH-VS en 2024 y no acredita vigencia institucional."
       ],
       "access_status": "PARTIAL",
-      "observed_at": "2026-11-25",
+      "observed_at": "2026-12-09",
       "publication_period": "I PAC 2024"
+    },
+    {
+      "source_id": "S4",
+      "title": "Programa histórico MM-110 y propuesta de jornalización, repositorio Tz'ibal Naah",
+      "url": "https://tzibalnaah.unah.edu.hn/bitstream/handle/123456789/116/T-MSc00024.pdf?isAllowed=y&sequence=2",
+      "source_type": "ACADEMIC",
+      "origin_id": "CURNO-T-MSc00024",
+      "inspected_sections": [
+        "Páginas impresas 69–70, Unidad II: plantear e interpretar desigualdades de primero o segundo grado en una variable, con representación del intervalo solución.",
+        "Página impresa 74, matriz de la Unidad II: desigualdades lineales, cuadráticas, racionales y con valor absoluto. Es una jornalización histórica; no confirma el programa vigente."
+      ],
+      "access_status": "PARTIAL",
+      "observed_at": "2026-12-09",
+      "publication_period": null
     }
   ],
   "claims": [
@@ -56,7 +70,7 @@
         "S1"
       ],
       "is_core": true,
-      "confidence_rationale": "Registro previo del plan institucional.",
+      "confidence_rationale": "Comprobación directa de la fila MM110 del plan institucional de Ingeniería Eléctrica, limitada al código, nombre, UV y requisito.",
       "contradictions": []
     },
     {
@@ -105,6 +119,30 @@
       "is_core": false,
       "confidence_rationale": "No se ha confirmado su alcance actual.",
       "contradictions": []
+    },
+    {
+      "claim_id": "C6",
+      "text": "M4 incluye la resolución de desigualdades lineales, cuadráticas, racionales y con valor absoluto.",
+      "classification": "DOCUMENT_CORROBORATED",
+      "source_ids": [
+        "S3",
+        "S4"
+      ],
+      "is_core": true,
+      "confidence_rationale": "La competencia 22 de la copia UNAH-VS de 2024 y la jornalización histórica de CURNO enumeran las mismas cuatro familias de desigualdades. El cotejo no determina la profundidad, carga horaria ni exigencia institucional actuales.",
+      "contradictions": []
+    },
+    {
+      "claim_id": "C7",
+      "text": "Propuesta F28: modelar una restricción en una variable, resolver en reales y justificar el conjunto factible en el dominio de la situación.",
+      "classification": "ACADEMICALLY_INFERRED",
+      "source_ids": [
+        "S3",
+        "S4"
+      ],
+      "is_core": false,
+      "confidence_rationale": "El programa histórico sustenta planteamiento e interpretación contextual. La copia de 2024 corrobora los tipos algebraicos, no explicita una distinción entre dominio continuo y entero. Esa distinción y su orden de enseñanza se proponen como diseño.",
+      "contradictions": []
     }
   ],
   "units": [
@@ -144,9 +182,11 @@
       "unit_id": "M4",
       "title": "Inecuaciones",
       "claim_ids": [
-        "C2"
+        "C2",
+        "C6",
+        "C7"
       ],
-      "foundation_notes": "Orden, intervalos y signos"
+      "foundation_notes": "F22–F27: interpretar orden y extremos, resolver desigualdades afines, compuestas, polinómicas, racionales y de valor absoluto, y verificar el signo con ceros y exclusiones. F28: formular en una variable con unidades, obtener el conjunto real y luego aplicar el dominio contextual. Probar un límite estricto con extremo entero para distinguir intervalo real de cantidades factibles."
     },
     {
       "unit_id": "M5",
@@ -201,5 +241,5 @@
   "books_pending": [
     "Cotejo por sección de ediciones alternativas y derechos de reutilización."
   ],
-  "research_notes": "Borrador consolidado de observaciones de corridas anteriores; fuentes externas no reabiertas en esta corrida. Revisión documental pendiente antes de aprobación."
+  "research_notes": "Cotejo del 2026-12-09: plan institucional (identidad), copia pública UNAH-VS 2024 y programa histórico CURNO (contenido de M4). Se conserva la condición de propuesta. Falta el programa oficial vigente y la revisión humana."
 }
