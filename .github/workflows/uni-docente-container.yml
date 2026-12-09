@@ -1,0 +1,31 @@
+name: UNI - contenedor docente nativo
+on:
+  pull_request:
+    branches: [curriculum/mm110]
+    paths:
+      - 'Dockerfile.uni-docente*'
+      - 'sistema-maestro/scripts/**'
+      - 'sistema-maestro/pilot/**'
+      - 'sistema-maestro/docs/mm110/**'
+      - 'sistema-maestro/schemas/**'
+      - '.github/workflows/uni-docente-container.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build native UNI review container
+        run: docker build -f Dockerfile.uni-docente -t uni-docente:test .
+      - name: Validate restricted native course
+        shell: bash
+        run: |
+          export UNI_REVIEW_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(36))')"
+          echo "::add-mask::$UNI_REVIEW_PASSWORD"
+          docker run -d --rm --name uni-review -p 127.0.0.1:8080:8080 -e UNI_REVIEW_PASSWORD -e UNI_REVIEW_ORIGIN=https://uni-review.example.test uni-docente:test
+          trap 'docker logs uni-review; docker stop uni-review || true' EXIT
+          python sistema-maestro/pilot/test_mm110_teacher_gateway.py
