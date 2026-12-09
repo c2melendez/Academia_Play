@@ -34,18 +34,48 @@
     if(!names[part.kind]||part.args.length!==names[part.kind].length)throw Error("Estructura incompleta.");
     const x=part.args.map(r=>serialize(r,level+1));
     if(x.some(s=>s==="no real"))throw Error("Selecciona la respuesta no real por separado.");
-    if(part.kind==="frac")v="(("+x[0]+")/("+x[1]+"))";
+    if(part.kind==="frac"){
+     // Simple rational coefficients use the existing exact rational
+     // grammar. Relocate signs across the bar; never reduce or evaluate.
+     const n=x[0].match(/^([+-]?)(\d+)$/),d=x[1].match(/^([+-]?)(\d+)$/);
+     if(n&&d)v=((n[1]==="-")!==(d[1]==="-")?"-":"")+n[2]+"/"+d[2];
+     else v="(("+x[0]+")/("+x[1]+"))";
+    }
     else if(part.kind==="power")v="(("+x[0]+")^("+x[1]+"))";
     else if(part.kind==="group")v="("+x[0]+")";
     else v=part.kind+"("+x[0]+")";
    }
    if(!v)continue;
-   if(out&&(structured||prevStructure)&&/[0-9x)]$/.test(out)&&/^[0-9x(a-z]/.test(v))out+="*";
+   if(out&&(structured||prevStructure)&&/[0-9x)]$/.test(out)){
+    if(structured&&v.startsWith("-"))v="("+v+")";
+    if(/^[0-9x(a-z]/.test(v))out+="*";
+   }
    out+=v;prevStructure=structured;
   }
   if(!out&&!allowEmpty)throw Error("Completa las casillas de la expresión.");
   if(out.length>256)throw Error("La expresión supera la longitud admitida.");
   return out;
+ }
+ // Structural syntax check only: no value, domain, or correctness judgment.
+ function syntaxReady(s){
+  if(s==="no real")return true;
+  const t=s.match(/sqrt|cbrt|abs|(?:\d+(?:\.\d+)?|\.\d+)|x|<=|>=|[+\-*/^()=<>]/g)||[];
+  if(t.join("")!==s||t.length>256)return false;
+  let i=0,depth=0;
+  const operand=()=>/^(?:\d|\.\d|x$|sqrt$|cbrt$|abs$|\($)/.test(t[i]||"");
+  function atom(){
+   if(++depth>32)throw Error("depth");
+   const q=t[i++];
+   if(q==="("){sum();if(t[i++]!==")")throw Error("group")}
+   else if(["sqrt","cbrt","abs"].includes(q)){if(t[i++]!=="(")throw Error("function");sum();if(t[i++]!==")")throw Error("group")}
+   else if(!/^(?:\d+(?:\.\d+)?|\.\d+|x)$/.test(q||""))throw Error("operand");
+   depth--;
+  }
+  function power(){atom();if(t[i]==="^"){i++;unary()}}
+  function unary(){let n=0;while(t[i]==="+"||t[i]==="-"){i++;if(++n>8)throw Error("sign")}power()}
+  function product(){unary();while(t[i]==="*"||t[i]==="/"||operand()){if(t[i]==="*"||t[i]==="/")i++;unary()}}
+  function sum(){product();while(t[i]==="+"||t[i]==="-"){i++;product()}}
+  try{sum();if(["<",">","<=",">=","="].includes(t[i])){i++;sum()}return i===t.length}catch(e){return false}
  }
  const controllers=[];
  for(const id of ["numerator","denominator","lcd"]){
@@ -90,7 +120,10 @@
       const wrap=make("span","uni-"+(part.kind==="sqrt"||part.kind==="cbrt"?"rad":part.kind));wrap.setAttribute("role","group");wrap.setAttribute("aria-label",({frac:"Fracción",power:"Potencia",sqrt:"Raíz cuadrada",cbrt:"Raíz cúbica",abs:"Valor absoluto",group:"Agrupación"})[part.kind]);
       if(part.kind==="sqrt"||part.kind==="cbrt")wrap.append(make("span",null,part.kind==="sqrt"?"√":"∛"));
       if(part.kind==="abs"||part.kind==="group")wrap.append(make("span",null,part.kind==="abs"?"|":"("));
-      part.args.forEach((sub,i)=>wrap.append(rowView(sub,names[part.kind][i],{row,part},depth+1)));
+      part.args.forEach((sub,i)=>{
+       const child=rowView(sub,names[part.kind][i],{row,part},depth+1);
+       if(part.kind==="power"&&i===0){const base=make("span",null);base.append(make("span",null,"("),child,make("span",null,")"));wrap.append(base)}else wrap.append(child);
+      });
       if(part.kind==="abs"||part.kind==="group")wrap.append(make("span",null,part.kind==="abs"?"|":")"));
       r.append(wrap);
      }
@@ -166,7 +199,7 @@
   }
   function validate(){
    if(!nativeVisible()||usingText)return true;
-   try{raw.value=serialize(model);lastValue=raw.value;message.textContent="";return true}
+   try{const value=serialize(model);if(!syntaxReady(value))throw Error("Completa la estructura o el operador pendiente.");raw.value=value;lastValue=raw.value;message.textContent="";return true}
    catch(e){message.textContent=e.message+" No se ha registrado ni consumido el intento.";current()?.field.focus();return false}
   }
   controllers.push({update,validate});
