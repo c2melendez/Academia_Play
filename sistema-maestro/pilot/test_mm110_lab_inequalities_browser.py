@@ -84,6 +84,8 @@ class LabInequalitiesBrowser(unittest.TestCase):
                     expect(page.locator("#ext-feedback")).to_contain_text("Tu predicción coincide")
                     expect(page.locator("#ext-rows")).to_contain_text("(46/11,51/11)")
                     expect(page.locator("#ext-line")).to_have_attribute("viewBox","0 0 360 290")
+                    expect(page.locator("#ext-line text")).to_have_count(5)
+                    self.assertGreater(page.locator("#ext-line").bounding_box()["height"],180)
                     page.locator("#ext-kind").select_option("integer")
                     expect(page.locator("#ext-result")).to_be_hidden()
                     page.locator("#ext-prediction").select_option("no");page.locator("#ext-submit").click()

@@ -126,6 +126,10 @@ class ContextModelTests(unittest.TestCase):
                                 self.assertEqual("yes" if expected else "no",result["actual"])
                                 parts=[i for i in result["intervals"] if (i["lo"] is None or x>Fraction(i["lo"]) or x==Fraction(i["lo"]) and i["lc"]) and (i["hi"] is None or x<Fraction(i["hi"]) or x==Fraction(i["hi"]) and i["hc"])]
                                 self.assertEqual(expected,bool(parts))
+        points=explore(dict(default,lower=24,upper=57,lower_rel=">=",upper_rel="<=",kind="integer"))
+        self.assertEqual("{2, 3, 4, 5}",points["solution"])
+        self.assertEqual(4,points["integer_count"])
+        self.assertTrue(all(i["lo"]==i["hi"] and i["lc"] and i["hc"] for i in points["intervals"]))
         for bad in (dict(default,rate=0),dict(default,cap=25),dict(default,kind="anything"),dict(default,prediction="undefined"),dict(default,base=True)):
             with self.assertRaises(ValueError):explore(bad)
     def test_sign_table_and_critical_types(self):
