@@ -1376,3 +1376,57 @@ class AdmBaselineSelectionTests(unittest.TestCase):
                     self.assertEqual(adm_sac_selection(repo,sha,bad)["status"],"MEASURE_OR_REVIEW")
             bad=deepcopy(data);bad["pace"]["sac"].append({"repository":repo})
             self.assertEqual(adm_sac_selection(repo,sha,bad)["status"],"MEASURE_OR_REVIEW")
+
+
+class AdmDominantCampaignContinuityTests(unittest.TestCase):
+    def test_existing_pr_identity_successor_and_integrated_residual(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin,recover_play_evidence_campaign
+        from copy import deepcopy
+        repo=REPOS["PLAY"]
+        p={"number":369,"state":"open","merged":False,
+           "head":{"sha":pin["initial_head"],"ref":pin["branch"],"repo":{"full_name":repo}},
+           "base":{"sha":A,"ref":"main","repo":{"full_name":repo}}}
+        def recover(pr,head=A,ancestor=True):
+            def get(repository,path):
+                self.assertEqual(repository,repo)
+                if path=="pulls/369":return pr
+                left=path.split("/")[-1].split("...")[0]
+                return {"merge_base_commit":{"sha":left if ancestor else "0"*40},"behind_by":0 if ancestor else 1}
+            return recover_play_evidence_campaign(get,head)
+        self.assertEqual(recover(p)["status"],"RECOVER_EXISTING")
+        self.assertEqual(recover(p,"b"*40)["status"],"RECONCILE_HEAD")
+        successor=deepcopy(p);successor["head"]["sha"]="b"*40
+        self.assertEqual(recover(successor)["status"],"RECOVER_EXISTING")
+        self.assertEqual(recover(successor,ancestor=False)["status"],"RECOVER_REFERENCE")
+        merged=deepcopy(successor);merged.update(state="closed",merged=True,merge_commit_sha="c"*40)
+        self.assertEqual(recover(merged)["status"],"CONTINUE_RESIDUAL")
+        for bad in (p|{"number":370},p|{"state":"closed"},merged|{"merge_commit_sha":"invalid"}):
+            self.assertEqual(recover(bad)["status"],"RECOVER_REFERENCE")
+        self.assertEqual(recover(merged,ancestor=False)["status"],"RECOVER_REFERENCE")
+
+    def test_dominant_residual_persists_without_hiding_regression_or_independent_work(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin,prioritize_transversal
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        target=next(r for r in rows if r["repository"]==REPOS["PLAY"] and r["stem"]=="STEM-05")
+        sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
+        sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE","signals":["STALLED"]}}}
+        campaign={**pin,"head":A,"authority":"ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","dispatch_authorized":False}
+        for status in ("RECOVER_REFERENCE","RECOVER_EXISTING","RECONCILE_HEAD","CONTINUE_RESIDUAL"):
+            report=prioritize_transversal(rows,campaign|{"status":status})
+            self.assertEqual(report["next_primary"]["action"],"CONTINUE_DOMINANT")
+            self.assertEqual(report["next_primary"]["stem"],"STEM-05")
+            self.assertEqual(report["dominant_campaign"]["state"],"OPEN")
+            self.assertTrue(report["independent"])
+            self.assertFalse(report["dispatch_authorized"])
+        campaign["status"]="CONTINUE_RESIDUAL"
+        sim["evidence"]["sac_selection"]["diagnostic"]["signals"]=["REVOCATION"]
+        report=prioritize_transversal(rows,campaign)
+        self.assertEqual(report["next_primary"]["action"],"INVESTIGATE_SIGNAL")
+        self.assertEqual(report["dominant_campaign"]["state"],"TEMPORARY_REGRESSION_PRIORITY")
+        sim["evidence"]={}
+        target["state"]="BLOQUEADO"
+        self.assertEqual(prioritize_transversal(rows,campaign)["dominant_campaign"]["state"],"BLOCKER_REVIEW_REQUIRED")
+        target.update(state="IMPLEMENTADO",closure_authorized=True)
+        self.assertIsNone(prioritize_transversal(rows,campaign)["dominant_campaign"])
+        target.update(state="PARCIAL",closure_authorized=False)
+        self.assertIsNone(prioritize_transversal(rows,campaign|{"head":"b"*40})["dominant_campaign"])
