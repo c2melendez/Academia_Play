@@ -49,6 +49,32 @@ def main():
         expect(page.locator("#phase")).to_contain_text("Predicción")
         page.locator("#teacher-reset").click()
         expect(page.locator("#selector")).to_be_visible()
+        # Inspect a graphic without completing the learner sequence.
+        page.locator("#family").select_option("F39")
+        page.locator("#teacher-preview").click()
+        expect(page.locator("#fields .diagram svg")).to_be_visible()
+        page.locator("#text-only").check()
+        expect(page.locator("#fields .diagram")).to_be_hidden()
+        page.locator("#text-only").uncheck()
+        expect(page.locator("#fields .diagram svg")).to_be_visible()
+        page.goto(base+"vista-visual.html")
+        expect(page.get_by_role("heading",name="Vista previa visual · UNI MM-110")).to_be_visible()
+        links=page.locator("main section a").evaluate_all("(els)=>els.map(a=>a.href)")
+        assert len(links)==39 and len(set(links))==39
+        for url in links:
+            page.goto(url)
+            expect(page.locator("#lab")).to_be_visible()
+            expect(page.locator("#manipulation")).to_be_visible()
+            expect(page.locator("#visual-review-open")).to_be_visible()
+            assert page.locator("#lab svg").count()>0, url
+            expect(page.locator("#controls")).to_be_hidden()
+            expect(page.locator("#question")).to_be_hidden()
+        page.goto(base+"m7-f44.html")
+        sliders=page.locator("#controls-demo input[type=range]")
+        assert sliders.count()>0
+        before=page.locator("#lab svg").first.inner_html()
+        sliders.first.evaluate("(e)=>{e.value=e.value===e.max?e.min:e.max;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+        assert page.locator("#lab svg").first.inner_html()!=before
         assert not errors and not external and not failed, (errors,external,failed)
         browser.close()
     print("MM110_PAGES_BROWSER_OK: 10 modules, 67 family links, formative cycle, correction, withdrawal, reset, no external requests")
