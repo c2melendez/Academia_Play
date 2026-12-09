@@ -116,10 +116,10 @@ class Store(SessionStore):
                 "not_observed":sorted(missing),"review_after_attempt":sorted(review-observed),"available":len(candidates),"exhausted":sorted(missing-recoverable)}
 
     @staticmethod
-    def _view(s,family="F08"):
+    def _view(s,family="F08",*,review_only=False):
         if family not in POOLS:
             raise ValueError("unknown family")
-        if family in PREVIOUS and mastery(s,PREVIOUS[family])!="MASTERED":
+        if not review_only and family in PREVIOUS and mastery(s,PREVIOUS[family])!="MASTERED":
             return {"status":"LOCKED","stage":None,"completed":0,"mastery":"UNASSESSED","active":False,"subskill_coverage":Store._coverage(s,family)}
         records={k:a for k,a in s["attempts"].items() if family_of(a["item"])==family and ALL_INDEX[a["item"]]["stage"]!="E" and not a.get("tutor") and not a.get("coverage_only")}
         passed={ALL_INDEX[a["item"]]["stage"] for a in records.values() if a.get("result",{}).get("accepted") is True}
@@ -140,7 +140,7 @@ class Store(SessionStore):
     def progress(self,learner,family="F08"):
         def run(s):
             self._guard_cumulative(s)
-            return self._view(s,family)
+            return self._view(s,family,review_only=getattr(self,"review_only",False))
         return self._run(learner,run)
     def active(self,learner):
         def run(s):
@@ -156,7 +156,7 @@ class Store(SessionStore):
                     if a.get("tutor") or a.get("coverage_only") or family_of(a["item"])!=family or (ALL_INDEX[a["item"]]["stage"]=="E")!=exam:
                         raise ValueError("complete active attempt")
                     return {**self._public(key,a),"recorded":"result" in a} if exam else self._public(key,a)
-            view=self._view(s,family)
+            view=self._view(s,family,review_only=getattr(self,"review_only",False))
             if len(records)>=100 or (view["status"]!="COMPLETE" if exam else view["status"]!="IN_PROGRESS"):
                 raise ValueError("route locked, complete, exhausted or attempt limit")
             used={a["item"] for a in records.values() if ALL_INDEX[a["item"]]["stage"] not in ("A","B")}
@@ -177,7 +177,7 @@ class Store(SessionStore):
             raise ValueError("unknown subskill")
         def run(s):
             self._guard_cumulative(s)
-            if family not in POOLS or self._view(s,family)["status"]!="COMPLETE":
+            if family not in POOLS or self._view(s,family,review_only=getattr(self,"review_only",False))["status"]!="COMPLETE":
                 raise ValueError("complete primary route first")
             records=s["attempts"]
             for key,a in records.items():
@@ -202,7 +202,7 @@ class Store(SessionStore):
             raise ValueError("unknown tutor activity")
         def run(s):
             self._guard_cumulative(s)
-            if self._view(s,family)["status"]=="LOCKED":
+            if self._view(s,family,review_only=getattr(self,"review_only",False))["status"]=="LOCKED":
                 raise ValueError("prerequisite")
             records=s["attempts"]
             for key,a in records.items():
@@ -253,7 +253,7 @@ class Store(SessionStore):
                 a.update(submission=submission,result=r)
                 if exam:
                     return {"status":"RECORDED"}
-                r["progress"]=self._view(s,family)
+                r["progress"]=self._view(s,family,review_only=getattr(self,"review_only",False))
                 if a.get("tutor"):
                     r["tutor"]=True
             return dict(r)
@@ -295,13 +295,13 @@ class Store(SessionStore):
         return {a["item"] for e in s.get("cumulative_exams",{}).values() for a in e["questions"]}
 
     @classmethod
-    def _cumulative_availability(cls,s):
+    def _cumulative_availability(cls,s,*,review_only=False):
         used={a["item"] for a in s["attempts"].values()} | cls._cumulative_used(s)
         counts={f:sum(i["stage"]=="E" and i["id"] not in used for i in pool) for f,pool in POOLS.items()}
         complete=all(cls._view(s,f)["status"]=="COMPLETE" and mastery(s,f)=="MASTERED" for f in POOLS)
         pending=any("result" not in a or (ALL_INDEX[a["item"]]["stage"]=="E" and not a.get("reviewed")) for a in s["attempts"].values())
         return {"remaining_by_family":counts,"balanced_remaining":min(counts.values()),
-                "route_ready":complete,"individual_pending":pending}
+                "route_ready":review_only or complete,"individual_pending":pending}
 
     @classmethod
     def _cumulative_view(cls,s,key):
@@ -327,7 +327,7 @@ class Store(SessionStore):
             if key:return self._cumulative_view(s,key)
             exams=s.get("cumulative_exams",{})
             last=next(reversed(exams),None)
-            return {"status":"AVAILABLE",**self._cumulative_availability(s),
+            return {"status":"AVAILABLE",**self._cumulative_availability(s,review_only=getattr(self,"review_only",False)),
                     "last_review":self._cumulative_view(s,last)["review"] if last else None}
         return self._run(learner,run)
 
@@ -335,7 +335,7 @@ class Store(SessionStore):
         def run(s):
             key=self._cumulative_active(s)
             if key:return self._cumulative_view(s,key)
-            available=self._cumulative_availability(s)
+            available=self._cumulative_availability(s,review_only=getattr(self,"review_only",False))
             if not available["route_ready"] or available["individual_pending"] or not available["balanced_remaining"]:
                 raise ValueError("route incomplete, individual attempt pending or balanced bank exhausted")
             used={a["item"] for a in s["attempts"].values()} | self._cumulative_used(s)
