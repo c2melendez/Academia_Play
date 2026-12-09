@@ -1631,6 +1631,8 @@ SUPPLEMENT_FIXTURES.update({"F15-producto-cero-eleccion":{"prediction":"[0,0] un
 
 SUPPLEMENT_FIXTURES.update({"F20-aislar-distancia":{"prediction":"11","rows":["-33","11","31/7","11/7","20/7","6","[20/7,20/7] union [6,6]","0","[31/7,31/7]","-1","vacio","-14","-14"],"withdrawal":"[-54/5,-54/5] union [-28/5,-28/5]"}})
 
+SUPPLEMENT_FIXTURES.update({"F22-componentes-extremos":{"prediction":"[-13/4,-13/4]","rows":["[-13/4,-13/4]","(-inf,inf)","(-inf,-13/4) union (17/3,29/4)","(-13/4,17/3] union [29/4,inf)","(-13/4,17/3] union [29/4,inf)","(-inf,-13/4) union (17/3,29/4)","(-inf,-13/4) union (-13/4,inf)","vacio"],"withdrawal":"[-19/5,-19/5] union [23/7,23/7]"}})
+
 class GuidedBridges(unittest.TestCase):
     def test_composition_exponential_supplement_mutants(self):
         self.assertFalse(check('[0,1]',['composition_exact','finite_domain',[[1,4],[2,1],[4,6]],[[0,2],[1,4],[3,7]]]))
@@ -1724,7 +1726,7 @@ class GuidedBridges(unittest.TestCase):
         with self.assertRaises(ValueError):exact(["radical_coef","sqrt(8)","sqrt(2)+1"])
 
     def test_supplement_exact_design_and_mutants(self):
-        self.assertEqual(92,len(SUPPLEMENTS))
+        self.assertEqual(93,len(SUPPLEMENTS))
         self.assertEqual(set(SUPPLEMENT_FIXTURES),set(SUPPLEMENTS))
         for f,g in SUPPLEMENTS.items():
             with self.subTest(f=f):
@@ -2622,3 +2624,49 @@ class GuidedBridges(unittest.TestCase):
             done=store.submit("p2016",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
         print("MM110_P2016_F20 isolate distance, 17 active assessed items screened, independent withdrawal; no credit",flush=True)
+
+    def test_p2017_multi_component_interval_endpoints(self):
+        from mm110_interval_checks import parse as parse_interval
+        f="F22-componentes-extremos";g=SUPPLEMENTS[f];k=SUPPLEMENT_FIXTURES[f]
+        self.assertEqual(k["prediction"],answer_text(exact(g["prediction"]["expr"])))
+        self.assertEqual(k["rows"],[answer_text(exact(r["expr"])) for r in g["rows"]])
+        self.assertEqual(k["withdrawal"],answer_text(exact(g["withdrawal"]["expr"])))
+        for i,bad in ((0,"vacio"),(1,"(-inf,-13/4) union (-13/4,inf)"),(2,"(-inf,-13/4] union (17/3,29/4)"),(3,"[-13/4,17/3] union [29/4,inf)"),(4,"[-13/4,17/3] union [29/4,inf)"),(5,"(-inf,-13/4] union (17/3,29/4)"),(6,"R"),(7,"[-13/4,-13/4]")):
+            self.assertFalse(check(bad,g["rows"][i]["expr"]))
+        self.assertFalse(check("[-19/5,23/7]",g["withdrawal"]["expr"]))
+        self.assertFalse(check("[-19/5,-19/5]",g["withdrawal"]["expr"]))
+        docs=ROOT/"docs/mm110"
+        manifest=json.loads((docs/"MM110_MANIFEST.json").read_text(encoding="utf8"))
+        activity=next(a for a in manifest["activities"] if a["activity_id"]=="m4-f22-pilot")
+        active=set().union(*map(set,activity["mode_item_ids"].values()))
+        items=[i for i in json.loads((docs/"MM110_M4_F22_BANK.json").read_text(encoding="utf8"))["items"]
+               if i["id"] in active and i["stage"] in ("C1","C2","T","E") and not i.get("retired_from_new_attempts")]
+        self.assertEqual(15,len(items))
+        novel_operands=[parse_interval(v) for v in ("(-inf,-13/4] union (17/3,29/4)","[-13/4,17/3] union [29/4,inf)","[-19/5,23/7]","(-inf,-19/5] union [23/7,31/6)")]
+        novel_targets=[parse_interval(v) for v in k["rows"]+[k["withdrawal"]] if v not in ("vacio","(-inf,inf)")]
+        for item in items:
+            with self.subTest(item=item["id"]):
+                self.assertNotIn(parse_interval(item["left"]),novel_operands)
+                if item["right"]:
+                    self.assertNotIn(parse_interval(item["right"]),novel_operands)
+                target=parse_interval(item["expected"])
+                op=item["operation"]
+                expr=(["difference","R",item["left"]] if op=="complement" else
+                      ["union",item["left"],"vacio"] if op=="equivalence" else
+                      [op,item["left"],item["right"]])
+                self.assertTrue(check(item["expected"],expr))
+                if target and target!=parse_interval("R"):
+                    self.assertNotIn(target,novel_targets)
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"bridge.sqlite")
+            store.start("p2017",f);store.submit("p2017",f,"PREDICT",{"answer":k["prediction"]})
+            wrong=k["rows"][:];wrong[0]="vacio"
+            bad=store.submit("p2017",f,"BUILD",{"values":wrong})
+            self.assertEqual("BUILD",bad["phase"]);self.assertFalse(bad["eligible_evidence"])
+            e=store.submit("p2017",f,"BUILD",{"values":k["rows"]})
+            store.submit("p2017",f,"EXPLAIN",{"reason":e["choices"].index(g["choices"][0])})
+            v=store.submit("p2017",f,"REFLECT",{})
+            self.assertEqual("WITHDRAW",v["phase"]);self.assertNotIn("stimulus",v)
+            done=store.submit("p2017",f,"WITHDRAW",{"answer":k["withdrawal"]})
+            self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
+        print("MM110_P2017_F22 multi-component endpoint sets, 15 assessed records screened, independent withdrawal; no credit",flush=True)

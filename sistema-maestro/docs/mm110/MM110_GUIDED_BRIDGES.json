@@ -15928,6 +15928,110 @@
         "feedback": "Suma 9 y divide entre 4: |5x+41|=13. Las ramas 5x+41=±13 dan −54/5 y −28/5."
       },
       "route": "/m3-f20"
+    },
+    {
+      "family": "F22-componentes-extremos",
+      "parent_family": "F22",
+      "subskill": "componentes-extremos",
+      "title": "Reconstruir conjuntos con varias componentes y extremos racionales",
+      "objective": "mm110-f22",
+      "anchor": {
+        "line": 16,
+        "text": "| F22 Orden, intervalos y conjuntos | F01/F20; punto, extremo, unión e intersección | Recta con puntos abiertos/cerrados y dos intervalos | Detectar extremo mal incluido o unir en vez de intersectar | Traducir notaciones y calcular conjuntos |"
+      },
+      "stimulus": "En el universo R, A=(−∞,−13/4] ∪ (17/3,29/4) y B=[−13/4,17/3] ∪ [29/4,∞). Compara sus extremos exactos, sin redondear. Construye los conjuntos resultantes; un intervalo puntual [a,a] representa el singleton.",
+      "prediction": {
+        "prompt": "Predice A∩B. ¿Existe un extremo común incluido por ambos?",
+        "expr": [
+          "intersection",
+          "(-inf,-13/4] union (17/3,29/4)",
+          "[-13/4,17/3] union [29/4,inf)"
+        ]
+      },
+      "organizer": "Tabla de rectas y operaciones con extremos",
+      "visual": "interval-rows",
+      "rows": [
+        {
+          "label": "Intersección de A y B",
+          "expr": [
+            "intersection",
+            "(-inf,-13/4] union (17/3,29/4)",
+            "[-13/4,17/3] union [29/4,inf)"
+          ]
+        },
+        {
+          "label": "Unión de A y B",
+          "expr": [
+            "union",
+            "(-inf,-13/4] union (17/3,29/4)",
+            "[-13/4,17/3] union [29/4,inf)"
+          ]
+        },
+        {
+          "label": "Diferencia A menos B",
+          "expr": [
+            "difference",
+            "(-inf,-13/4] union (17/3,29/4)",
+            "[-13/4,17/3] union [29/4,inf)"
+          ]
+        },
+        {
+          "label": "Diferencia B menos A",
+          "expr": [
+            "difference",
+            "[-13/4,17/3] union [29/4,inf)",
+            "(-inf,-13/4] union (17/3,29/4)"
+          ]
+        },
+        {
+          "label": "Complemento de A en R",
+          "expr": [
+            "difference",
+            "R",
+            "(-inf,-13/4] union (17/3,29/4)"
+          ]
+        },
+        {
+          "label": "Complemento de B en R",
+          "expr": [
+            "difference",
+            "R",
+            "[-13/4,17/3] union [29/4,inf)"
+          ]
+        },
+        {
+          "label": "Complemento de la intersección",
+          "expr": [
+            "difference",
+            "R",
+            "[-13/4,-13/4]"
+          ]
+        },
+        {
+          "label": "Intersección de las dos diferencias",
+          "expr": [
+            "intersection",
+            "(-inf,-13/4) union (17/3,29/4)",
+            "(-13/4,17/3] union [29/4,inf)"
+          ]
+        }
+      ],
+      "choices": [
+        "La unión exige pertenecer al menos a uno, la intersección a ambos y la diferencia al primero pero no al segundo. Un punto compartido cerrado puede ser la única intersección aunque la unión sea todo R.",
+        "La unión rellena todos los huecos incluso si ningún conjunto incluye el punto.",
+        "La diferencia A menos B es siempre igual a B menos A."
+      ],
+      "explanation": "El único punto común es −13/4. Los conjuntos juntos cubren todos los reales; 17/3 y 29/4 pertenecen solo a B. A menos B y B menos A son disjuntos. El complemento de cada conjunto conserva los puntos no incluidos por él, sin incluir infinito como número.",
+      "withdrawal": {
+        "prompt": "Sin tabla: determina la intersección de [−19/5,23/7] y (−∞,−19/5] ∪ [23/7,31/6). Escribe ambos puntos mediante intervalos puntuales.",
+        "expr": [
+          "intersection",
+          "[-19/5,23/7]",
+          "(-inf,-19/5] union [23/7,31/6)"
+        ],
+        "feedback": "La intersección tiene exactamente dos puntos aislados: −19/5 y 23/7. No contiene los valores intermedios."
+      },
+      "route": "/m4-f22"
     }
   ]
 }

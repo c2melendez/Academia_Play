@@ -11,7 +11,7 @@
     {
       "family": "F22",
       "anchors": "Sullivan §1.5 printed120–121 (PDF158–159); SW13 §2.6 printed103–104,108 (PDF122–123,127)",
-      "finding": "Order and finite/infinite interval notation, endpoint inclusion, union/intersection. Existing interval organizer varies common endpoint; bank includes complement, singleton, rational endpoints. Further generalized construction possible.",
+      "finding": "Order and finite/infinite interval notation, endpoint inclusion, union/intersection. Existing interval organizer varies common endpoint; bank includes complement, singleton, rational endpoints. Further generalized construction possible. P20.17: Sullivan Algebra & Trigonometry 11e R.1 printed2 and §1.5 printed120 body consulted: membership, union/intersection and exact open/closed/infinite endpoint notation. Original F22-componentes-extremos combines multicomponent intervals, a singleton intersection and whole-line union, differences and complements; independent two-singleton withdrawal. Complements/differences are original exercises under existing objective, not quoted examples. No assessed or scope changes; separate receipt.",
       "status": "EXISTING_CORE"
     },
     {

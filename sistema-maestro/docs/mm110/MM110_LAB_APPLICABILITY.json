@@ -562,7 +562,8 @@
       "route": "/m4-f22",
       "scenario_ids": [
         "F22",
-        "F22-diferencia-complemento"
+        "F22-diferencia-complemento",
+        "F22-componentes-extremos"
       ],
       "representation": "intervals",
       "decision": "REUSE_INTEGRATED",
