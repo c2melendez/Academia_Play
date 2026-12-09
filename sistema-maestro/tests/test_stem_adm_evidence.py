@@ -421,6 +421,45 @@ class AdmEvidenceTest(unittest.TestCase):
             "structural_ids":0,"cosmetic_ids":0,"numeric_reuse":2}]}
         return data
 
+    def test_optional_archive_damage_preserves_only_authenticated_legacy_scope(self):
+        required=FILES[SIM]["m0-verification"]
+        for optional in ("adm-r146-live-projection.json","adm-r184-live-projection.json"):
+            for damage in ("json","encoding","duplicate"):
+                with self.subTest(optional=optional,damage=damage):
+                    data=self.sim_macro_fixture()
+                    data["phuma-certification-continuity.json"]["published_native_admissions"]={"authority":"NATIVE_PUBLISHED_SEMANTIC_ADMISSION"}
+                    out=io.BytesIO()
+                    with zipfile.ZipFile(out,"w") as z:
+                        for name in required:z.writestr(name,json.dumps(data[name]))
+                        if damage=="duplicate":
+                            z.writestr("a/"+optional,"{}");z.writestr("b/"+optional,"{}")
+                        else:z.writestr(optional,b"{" if damage=="json" else b"\xff")
+                    raw=out.getvalue();digest="sha256:"+hashlib.sha256(raw).hexdigest()
+                    with self.assertRaises(ValueError):read_archive(raw,digest,required)
+                    errors={}
+                    decoded=read_archive(raw,digest,required,optional_errors=errors)
+                    self.assertEqual(set(decoded),set(required))
+                    self.assertIn(optional,errors)
+                    def mutate(run,job,meta,blobs):
+                        blobs[1]=raw;meta["m0-verification"]["digest"]=digest
+                    get,fetch=provider(SIM,mutate)
+                    row=observe_member(SIM,get,fetch)
+                    self.assertEqual(row["denominator"],2)
+                    self.assertEqual(row["accepted_ids"],[])
+                    self.assertEqual(row["macro"]["legacy_inventory_observed"],2)
+                    self.assertIsNone(row["macro"]["certified_in_observed_inventory"])
+                    self.assertIsNone(row["macro"]["inventory_observed"])
+                    self.assertEqual(row["macro"]["native_publication_status"]["status"],"UNKNOWN")
+                    self.assertIn(optional,row["macro"]["native_publication_status"]["reason"])
+                    with self.assertRaises(ValueError):
+                        read_archive(raw,"sha256:"+"0"*64,required,optional_errors={})
+        # Required JSON corruption is never isolated as optional.
+        out=io.BytesIO()
+        with zipfile.ZipFile(out,"w") as z:z.writestr(required[0],b"{")
+        raw=out.getvalue()
+        with self.assertRaises(ValueError):
+            read_archive(raw,"sha256:"+hashlib.sha256(raw).hexdigest(),required,optional_errors={})
+
     def test_sim_macro_reconciles_native_strata_without_exporting_keys(self):
         row=project(SIM,SHA,self.sim_macro_fixture(),{})
         m=row["macro"]
