@@ -101,6 +101,35 @@ class RunnerEvidenceTests(unittest.TestCase):
                 self.assertFalse(read.call_args.kwargs["individual"])
 
 
+    def test_build_first_profile_is_exact_and_other_reordering_rejected(self):
+        from runner_evidence import PLAY_M0_V3_BUILD_FIRST_FILES
+        from unittest.mock import patch
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-09T12:00:00Z"}
+        def get(*args):return {"total_count":1,"workflow_runs":[run]}
+        tree=PLAY_M0_V3_BUILD_FIRST_FILES
+        with patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+            observe_play(SHA,get,tree=tree)
+            self.assertTrue(read.call_args.kwargs["reviewed_successor"])
+        for path in tree:
+            with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+                observe_play(SHA,get,tree=tree|{path:"b"*40})
+                self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+        from runner_evidence import MUT_ORIGIN,MUT_ALIAS,MUT_CMD
+        before=inspect_primary(*self.fixture(False),SHA,False)
+        before["commands"][MUT_ORIGIN]=before["commands"][MUT_ALIAS]=MUT_CMD
+        before["order"].remove("build");before["order"].insert(1,"build")
+        after=dict(before,report_version=3,actual_executions=29)
+        after["order"]=[x for x in before["order"] if x not in ("build",MUT_ORIGIN,MUT_ALIAS)]
+        after["order"].insert(0,"build")
+        pos=after["order"].index(ALIAS)+1
+        after["order"][pos:pos]=[MUT_ORIGIN,MUT_ALIAS]
+        self.assertEqual(compare_primary(before,after,reviewed_build_first=True)["removed_invocations"],2)
+        with self.assertRaises(ValueError):compare_primary(before,after)
+        after["order"][1],after["order"][2]=after["order"][2],after["order"][1]
+        with self.assertRaises(ValueError):compare_primary(before,after,reviewed_build_first=True)
+
+
 class PlayPilotReceiptTests(unittest.TestCase):
     def test_reviewed_file_result_and_scope(self):
         from runner_evidence import inspect_play_pilot_log
