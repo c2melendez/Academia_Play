@@ -794,6 +794,22 @@ class IndependentPublicationHistoryTests(unittest.TestCase):
         self.assertEqual(states[SIM]["status"],"UNKNOWN")
         self.assertEqual(states[SIM]["history_boundary"],"CONTRADICTORY_MEMBER_HISTORY")
 
+    def test_invalid_member_projection_isolated_in_publication_history(self):
+        from adm_evidence import publication_history,checked_capture
+        for invalid,valid in ((PLAY,SIM),(SIM,PLAY)):
+            with self.subTest(invalid=invalid):
+                a,b=[self.calendar_capture(h) for h in (0,1)]
+                b["members"][valid]["checkout"]="2"*40
+                b["members"][valid]["provenance"]["run_id"]=11
+                b["members"][invalid]["cohort_sha256"]="f"*64
+                with self.assertRaises(ValueError):checked_capture(b)
+                rows,states=publication_history([a,b])
+                self.assertEqual([r["repository"] for r in rows],[valid])
+                self.assertEqual(states[invalid]["status"],"UNKNOWN")
+                self.assertEqual(states[valid]["status"],"COMPARABLE_WINDOWS")
+                b["authority"]="INVALID"
+                with self.assertRaises(ValueError):publication_history([a,b])
+
     def test_reused_run_across_checkouts_is_not_a_productivity_window(self):
         from adm_evidence import publication_history
         a,b=[self.calendar_capture(h) for h in (0,1)]
@@ -1022,6 +1038,19 @@ class NativeRolePaceTests(unittest.TestCase):
         r=native_role_pace([a,b,c])["roles"]
         self.assertEqual(r["simulacro"]["history_boundary"],"COHORT_CHANGED")
         self.assertEqual(r["simulacro"]["distinct_windows"],0)
+    def test_invalid_play_projection_does_not_erase_sim_native_role_windows(self):
+        from adm_evidence import native_role_pace
+        a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11)
+        b["members"][PLAY]["cohort_sha256"]="f"*64
+        r=native_role_pace([a,b])["roles"]
+        for role in ("estudio","simulacro"):
+            self.assertEqual(r[role]["status"],"COMPARABLE_WINDOWS")
+            self.assertEqual(r[role]["distinct_windows"],1)
+        b["members"][SIM]["cohort_sha256"]="f"*64
+        r=native_role_pace([a,b])["roles"]
+        for role in ("estudio","simulacro"):
+            self.assertEqual(r[role]["status"],"UNKNOWN")
+
     def test_tamper_or_contradictory_checkout_does_not_invalidate_sibling(self):
         from adm_evidence import native_role_pace
         from copy import deepcopy
