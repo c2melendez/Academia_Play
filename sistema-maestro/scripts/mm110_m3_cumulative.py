@@ -60,7 +60,7 @@ class Cumulative:
         def run(m,s):
             a=self._active(m)
             if a:return {"active":self._view(*a,s)}
-            ready=all(self.stores[f]._view(v)["status"]=="COMPLETE" and self.stores[f]._view(v)["mastery"]=="MASTERED" and not self._pending(self.stores[f],v) and len(v["attempts"])<100 for f,v in s.items())
+            ready=all((getattr(self,"review_only",False) or (self.stores[f]._view(v)["status"]=="COMPLETE" and self.stores[f]._view(v)["mastery"]=="MASTERED")) and not self._pending(self.stores[f],v) and len(v["attempts"])<100 for f,v in s.items())
             return {"active":None,"ready":ready,"balanced_remaining":min(len(self._fresh(f,v)) for f,v in s.items()) if ready else 0,"last_review_id":next(reversed(m["exams"]),None)}
         return self._run(u,run)
     def start(self,u):
@@ -70,7 +70,7 @@ class Cumulative:
             picks=[]
             for f,v in s.items():
                 p=self.stores[f]._view(v)
-                if p["status"]!="COMPLETE" or p["mastery"]!="MASTERED" or self._pending(self.stores[f],v) or len(v["attempts"])>=100:raise ValueError("route or attempt boundary")
+                if (not getattr(self,"review_only",False) and (p["status"]!="COMPLETE" or p["mastery"]!="MASTERED")) or self._pending(self.stores[f],v) or len(v["attempts"])>=100:raise ValueError("route or attempt boundary")
                 fresh=self._fresh(f,v)
                 if not fresh:raise ValueError("balanced bank exhausted")
                 picks.append((f,secrets.SystemRandom().choice(fresh)))
