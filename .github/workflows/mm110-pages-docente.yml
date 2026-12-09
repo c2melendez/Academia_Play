@@ -1,0 +1,77 @@
+name: UNI MM110 - GitHub Pages docente
+on:
+  pull_request:
+    branches: [curriculum/mm110]
+    paths:
+      - '.github/workflows/mm110-pages-docente.yml'
+      - 'sistema-maestro/scripts/mm110_pages_review.py'
+      - 'sistema-maestro/pilot/mm110_teacher_review.js'
+      - 'sistema-maestro/pilot/test_mm110_pages_review.py'
+  push:
+    branches: [curriculum/mm110]
+    paths:
+      - '.github/workflows/mm110-pages-docente.yml'
+      - 'sistema-maestro/scripts/mm110_pages_review.py'
+      - 'sistema-maestro/pilot/mm110_teacher_review.js'
+      - 'sistema-maestro/pilot/test_mm110_pages_review.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uni-pages-docente-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exportar únicamente revisión formativa
+        run: |
+          python sistema-maestro/scripts/mm110_pages_review.py --output pages-dist --revision "$GITHUB_SHA"
+          test -s pages-dist/index.html
+          test -s pages-dist/puentes.html
+          test -s pages-dist/review-data.json
+          test "$(find pages-dist -type f | wc -l)" -eq 7
+          test "$(cat pages-dist/revision-docente.txt)" = "$GITHUB_SHA"
+      - name: Validar navegación bajo prefijo real sin servidor de aplicación
+        run: |
+          python -m pip install 'playwright>=1.51,<2'
+          python -m playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/pages-root/Academia_Play"
+          cp -a pages-dist/. "$RUNNER_TEMP/pages-root/Academia_Play/"
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/pages-root" &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in {1..20}; do curl --fail --silent http://127.0.0.1:8765/Academia_Play/ >/dev/null && break; sleep 1; done
+          MM110_PAGES_TEST_URL=http://127.0.0.1:8765/Academia_Play/ python sistema-maestro/pilot/test_mm110_pages_review.py
+      - name: Artefacto verificable de revisión
+        uses: actions/upload-artifact@v4
+        with:
+          name: uni-mm110-review
+          path: pages-dist
+          include-hidden-files: true
+      - name: Preparar Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/curriculum/mm110'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-dist
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/curriculum/mm110'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar revisión docente
+        id: deployment
+        uses: actions/deploy-pages@v4
