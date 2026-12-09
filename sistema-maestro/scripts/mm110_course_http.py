@@ -55,7 +55,8 @@ SESSION_PATHS={"/api/mm110/session","/api/f01/session","/api/m1/session","/api/f
 REVISION="mm110-local-course-access-r1"
 
 class Course:
-    def __init__(self,path):
+    def __init__(self,path,*,review_only=False):
+        self.review_only=review_only
         self.f01=F01Store(path)
         self.direct_probes=DirectProbeStore(path)
         self.bridges=GuidedBridgeStore(path)
@@ -79,6 +80,9 @@ class Course:
         self.m7_exam=M7Cumulative(self.m7_stores)
         self.m8_exam=M8Cumulative(self.m8_stores)
         self.m9_exam=M9Cumulative(self.m9_stores)
+        self.m2.review_only=review_only
+        for exam in (self.m3_exam,self.m4_exam,self.m5_exam,self.m6_exam,self.m7_exam,self.m8_exam,self.m9_exam):
+            exam.review_only=review_only
         with closing(self.m1.connect()) as db:
             db.execute("CREATE TABLE IF NOT EXISTS mm110_access (learner TEXT NOT NULL, module TEXT NOT NULL, revision TEXT NOT NULL, PRIMARY KEY(learner,module))")
 
@@ -195,6 +199,7 @@ class Course:
 
     def expansion_readiness(self,learner,family):
         if family not in expansion_route.FAMILIES:raise ValueError("family")
+        if self.review_only:return []
         f=next(x for x in expansions.design()["families"] if x["id"]==family)
         requirements=tuple(sorted(f["prerequisites"]))+tuple(f["dependencies"])
         def mastered(f):
@@ -214,7 +219,7 @@ class Course:
         return [f for f in requirements if not mastered(f)]
 
     def expansion_exam_ready(self,learner):
-        return all(self.expansion_routes.progress(learner,f)["completed"] for f in expansion_route.FAMILIES)
+        return self.review_only or all(self.expansion_routes.progress(learner,f)["completed"] for f in expansion_route.FAMILIES)
 
     def expansion_status(self,learner):
         active=self.expansion_routes.active(learner)
@@ -223,7 +228,7 @@ class Course:
         for f,title in (("P19-C1","Aritmética compleja"),("P19-C2","Cuadráticas en C"),("P19-C3","Ceros complejos"),("P19-S1","Sistemas 2 × 2"),("P19-S2","Sistemas 3 × 3"),("P19-S3","Recta y parábola"),("P19-S4","Sistemas de inecuaciones")):
             missing=self.expansion_readiness(learner,f)
             families.append({**self.expansion_routes.progress(learner,f),"title":title,"ready":not missing,"missing":missing})
-        return {"active":None,"families":families,"authority":"LOCAL_PROGRESS_ONLY"}
+        return {"active":None,"families":families,"authority":"TEACHER_REVIEW_ONLY" if self.review_only else "LOCAL_PROGRESS_ONLY"}
 
     def status(self,learner):
         active=self.active_module(learner)
@@ -296,12 +301,21 @@ class Course:
                 "fully_observed_families":sum(bool(d["required"]) and set(d["required"])<=set(d["observed"]) for d in known),
                 "exhausted":sum(len(d.get("exhausted",[])) for d in known)}
         options=self.f01.foundation_recovery_options(learner)
+        if self.review_only:
+            result["authority"]="TEACHER_REVIEW_ONLY"
+            for module in result["modules"].values():
+                module["student_access"]=module["access"]
+                module["access"]="AVAILABLE"
+                if "family_ready" in module:
+                    module["student_family_ready"]=module["family_ready"]
+                    module["family_ready"]={family:True for family in module["family_ready"]}
         result["prerequisite_support"]=recovery_plan({**m0,**m1,**m2,**m3,**m4,**m5,**m6,**m7,**m8,**m9},options,self.direct_probes.report(learner))
         return result
 
     def permitted(self,learner,module,path):
         active=self.active_module(learner)
         if active:return active==module
+        if self.review_only:return module in MODULE_PAGES
         if module=="M0":return True
         # Formative support remains accessible without granting route credit.
         if module=="M1" and path in ("/api/m1/predict","/api/m1/assess"):return True
@@ -467,7 +481,7 @@ class Handler(M2Handler,F01Handler):
         if not isinstance(data,dict):raise ValueError("object")
         return data
 
-    def _session(self):
+    def _session(self,*,reset_review=False):
         if self.headers.get_content_type()!="application/json":return self.send_data(415,{"error":"JSON required"})
         try:
             lengths=self.headers.get_all("Content-Length",[])
@@ -481,6 +495,11 @@ class Handler(M2Handler,F01Handler):
         except TimeoutError:
             self.close_connection=True
             return self.send_data(408,{"error":"timeout"})
+        if reset_review:
+            if not self.server.course.review_only:return self.send_data(403,{"error":"teacher review only"})
+            old=unambiguous_cookie(self.headers,self.session_cookie)
+            token=self.server.course.m2.rotate_review_token(old) if self.learner() else self.server.course.m2.create_token()
+            return self.send_data(201,{"status":"new disposable review session","authority":"TEACHER_REVIEW_ONLY"},token=token) if token else self.send_data(503,{"error":"session limit"})
         if self.learner():return self.send_data(200,{"status":"session active"})
         token=self.server.course.m2.create_token()
         return self.send_data(201,{"status":"session active"},token=token) if token else self.send_data(503,{"error":"session limit"})
@@ -540,6 +559,7 @@ class Handler(M2Handler,F01Handler):
         origin="http://127.0.0.1:"+str(self.server.server_port)
         if not self.host_ok() or self.headers.get_all("Origin",[])!=[origin]:
             return self.send_data(403,{"error":"origin"})
+        if self.path=="/api/mm110/teacher/reset":return self._session(reset_review=True)
         if self.path in SESSION_PATHS:return self._session()
         if self.path in ("/api/mm110/probes/start","/api/mm110/probes/submit","/api/mm110/bridges/start","/api/mm110/bridges/submit","/api/mm110/expansion-foundations/check","/api/mm110/expansion-route/start","/api/mm110/expansion-route/submit","/api/mm110/expansion-exam/start","/api/mm110/expansion-exam/submit","/api/mm110/expansion-exam/finish"):
             return self._direct_probe()
@@ -582,9 +602,9 @@ class Handler(M2Handler,F01Handler):
         finally:self.rfile=original
 
 class Server(HTTPServer):
-    def __init__(self,address,path):
+    def __init__(self,address,path,*,review_only=False):
         if address[0]!="127.0.0.1":raise ValueError("loopback only")
-        self.course=Course(path)
+        self.course=Course(path,review_only=review_only)
         self.store=self.course.m2
         self.staging_origin=None
         self.staging_access=None
