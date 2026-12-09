@@ -10,7 +10,8 @@ on:
       - 'sistema-maestro/scripts/**'
       - 'sistema-maestro/docs/mm110/MM110_GUIDED_BRIDGES.json'
       - 'sistema-maestro/docs/mm110/MM110_MANIFEST.json'
-      - 'sistema-maestro/pilot/mm110_guided_bridges.html'
+      - 'sistema-maestro/pilot/mm110_*.html'
+      - 'sistema-maestro/pilot/mm110_*graph.js'
       - 'sistema-maestro/tests/test_mm110_guided_bridges.py'
   push:
     branches: [curriculum/mm110]
@@ -22,7 +23,8 @@ on:
       - 'sistema-maestro/scripts/**'
       - 'sistema-maestro/docs/mm110/MM110_GUIDED_BRIDGES.json'
       - 'sistema-maestro/docs/mm110/MM110_MANIFEST.json'
-      - 'sistema-maestro/pilot/mm110_guided_bridges.html'
+      - 'sistema-maestro/pilot/mm110_*.html'
+      - 'sistema-maestro/pilot/mm110_*graph.js'
       - 'sistema-maestro/tests/test_mm110_guided_bridges.py'
   workflow_dispatch:
 permissions:
@@ -47,7 +49,7 @@ jobs:
           test -s pages-dist/index.html
           test -s pages-dist/puentes.html
           test -s pages-dist/review-data.json
-          test "$(find pages-dist -type f | wc -l)" -eq 7
+          test "$(find pages-dist -type f | wc -l)" -eq 47
           test "$(cat pages-dist/revision-docente.txt)" = "$GITHUB_SHA"
       - name: Validar navegación bajo prefijo real sin servidor de aplicación
         run: |
