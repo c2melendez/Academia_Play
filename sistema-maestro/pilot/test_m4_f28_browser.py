@@ -1,6 +1,7 @@
 import json,os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
+from mm110_set_test_support import fill_set
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
@@ -84,10 +85,10 @@ class ContextBrowser(unittest.TestCase):
                     self.assertNotIn("model",a)
                     proof,q,k=answer(a);m=json.loads(proof)
                     page.locator("#constraint1").fill(m["constraints"][0])
-                    page.locator("#context-domain").fill(m["domain"])
+                    fill_set(page,"context-domain",m["domain"])
                     page.locator("#context-kind").select_option(m["kind"])
                     page.locator("#context-unit").fill(m["unit"])
-                    page.locator("#solution").fill(q)
+                    fill_set(page,"solution",q)
                     page.locator("input[name=reason]").nth(k).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
                     expect(page.locator("#feedback")).to_be_focused()

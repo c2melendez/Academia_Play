@@ -10,6 +10,8 @@ def render_pilot_page(name):
         script=(PILOT/"mm110_math_input.js").read_text(encoding="utf-8")
         if name in ("mm110_m2_f08.html", "mm110_m2_exam.html"):
             script+="\n"+(PILOT/"mm110_natural_input.js").read_text(encoding="utf-8")
+        else:
+            script+="\n"+(PILOT/"mm110_natural_sets.js").read_text(encoding="utf-8")
         marker="</body>"
         if template.count(marker)!=1 or "</script" in script.lower():
             raise ValueError("invalid trusted mathematical input template")

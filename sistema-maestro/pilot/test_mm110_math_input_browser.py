@@ -17,6 +17,7 @@ class MathInputBrowser(unittest.TestCase):
                     browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
                     base="http://127.0.0.1:"+str(server.server_port);page.goto(base+"/m4-f22")
                     page.locator("#tutor-a").click()
+                    page.locator("#natural-set-solution .set-alt").click()
                     expect(page.locator("#math-solution summary")).to_be_visible()
                     page.locator("#math-solution summary").click()
                     field=page.locator("#solution");field.fill("(-inf,3/2)")
@@ -36,6 +37,7 @@ class MathInputBrowser(unittest.TestCase):
                     expect(page.locator("#feedback")).to_contain_text("Correcto")
                     self.assertEqual(0,server.course.m4_stores["F22"].progress(learner)["completed"])
                     page.goto(base+"/m4-f28");page.locator("#tutor-a").click()
+                    page.locator("#natural-set-solution .set-alt").click()
                     expect(page.locator("#math-solution summary")).to_be_visible()
                     page.locator("#math-solution summary").click()
                     expect(page.locator('#math-solution button[data-literal=":"]')).to_be_visible()
@@ -53,6 +55,7 @@ class MathInputBrowser(unittest.TestCase):
                     server.course.m4_stores["F28"].submit(learner,active["attempt_id"],q,k,p)
                     complete(server.course.m4_stores,learner)
                     page.goto(base+"/m4-exam");page.locator("#start").click()
+                    page.locator("#natural-set-solution .set-alt").click()
                     expect(page.locator("#math-solution summary")).to_be_visible()
                     page.locator("#math-solution summary").click()
                     page.locator("#solution").fill("3/0")
@@ -125,8 +128,11 @@ class MathInputBrowser(unittest.TestCase):
                     self.assertEqual([],result["violations"])
                     solve(server.course.m2,learner,server.course.m2.active(learner))
                     page.goto(base+"/m2-exam");page.locator("#start").click()
+                    expect(page.locator("#question")).to_be_visible()
+                    expect(page.locator("#question-title")).to_contain_text("Pregunta 1 de 6")
                     for n in range(6):
                         expect(page.locator("#progress")).to_have_attribute("value",str(n))
+                        expect(page.locator("#question-title")).to_contain_text("Pregunta "+str(n+1)+" de 6")
                         exam=server.course.m2.cumulative_status(learner)
                         family=exam["question"]["family"]
                         target="#math-exclusions" if family=="F08" else "#math-numerator"
