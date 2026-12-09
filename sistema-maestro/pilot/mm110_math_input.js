@@ -62,7 +62,7 @@
   }
   if(level===0&&ops.length===1){
    const i=ops[0],left=text.slice(0,i),right=text.slice(i+1);
-   if(atom(left)&&atom(right)){
+   if(atom(left)&&atom(right)&&!(text[i]==="^"&&/^[+-]/.test(left))){
     const n=node(text[i]==="/"?"mfrac":"msup");n.append(mathExpression(left,depth+1),mathExpression(right,depth+1));return n
    }
   }

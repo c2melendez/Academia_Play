@@ -84,6 +84,9 @@ class MathInputBrowser(unittest.TestCase):
                     expect(panel.locator("msup")).to_have_count(1)
                     expect(panel.locator("mroot")).to_have_count(0)
                     self.assertEqual("(-8)^(1/3)",field.input_value())
+                    field.fill("-8^2")
+                    expect(panel.locator("msup")).to_have_count(0)
+                    self.assertEqual("-8^2",field.input_value())
                     field.fill("sqrt(x^2)")
                     expect(panel.locator("msqrt msup")).to_have_count(1)
                     field.fill("abs(x)")
@@ -119,7 +122,8 @@ class MathInputBrowser(unittest.TestCase):
                     self.assertEqual([],result["violations"])
                     solve(server.course.m2,learner,server.course.m2.active(learner))
                     page.goto(base+"/m2-exam");page.locator("#start").click()
-                    for _ in range(6):
+                    for n in range(6):
+                        expect(page.locator("#progress")).to_have_attribute("value",str(n))
                         exam=server.course.m2.cumulative_status(learner)
                         family=exam["question"]["family"]
                         target="#math-exclusions" if family=="F08" else "#math-numerator"
@@ -130,6 +134,7 @@ class MathInputBrowser(unittest.TestCase):
                         self.assertEqual(403,page.request.get(base+"/api/mm110/bridges").status)
                         expect(page.locator("#review")).to_be_hidden()
                         page.locator("#skip").click()
+                        expect(page.locator("#progress")).to_have_attribute("value",str(n+1))
                     expect(page.locator("#finish-panel")).to_be_visible()
                     expect(page.locator("#review")).to_be_hidden()
                     browser.close()
