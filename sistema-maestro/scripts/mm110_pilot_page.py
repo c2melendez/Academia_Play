@@ -5,7 +5,7 @@ PILOT = Path(__file__).resolve().parents[1] / "pilot"
 MARKER = "/* STEM_AREA_GRID */"
 
 def render_pilot_page(name):
-    if name in ("mm110_m4_f22.html", "mm110_m4_exam.html"):
+    if name in ("mm110_m4_f22.html", "mm110_m4_exam.html", "mm110_m2_f08.html", "mm110_m2_exam.html"):
         template=(PILOT/name).read_text(encoding="utf-8")
         script=(PILOT/"mm110_math_input.js").read_text(encoding="utf-8")
         marker="</body>"
