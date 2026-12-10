@@ -171,7 +171,7 @@
       ],
       "prompt": "Compara el modelo original y el simplificado mediante su dominio.",
       "choices": [
-        "El dominio original excluye también −9",
+        "Los ceros de factores cancelados que estaban en el denominador original siguen excluidos del dominio.",
         "Los modelos tienen dominio R",
         "El cero del numerador siempre se excluye"
       ],
