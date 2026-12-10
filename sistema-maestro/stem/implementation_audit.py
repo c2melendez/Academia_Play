@@ -1457,7 +1457,16 @@ def prioritize_transversal(cells,dominant=None):
                         "RECONCILE_HEAD":"Reconciliar PR #369 con HEAD vigente sin sustituirlo",
                         "CONTINUE_RESIDUAL":"Completar obligaciones residuales STEM-05 tras integración del PR #369"}
                 row["action"]="CONTINUE_DOMINANT"
-                row["next_action"]=labels[dominant["status"]]+"; "+row["next_action"]
+                label=labels[dominant["status"]]
+                residual=dominant.get("residual")
+                if dominant["status"]=="CONTINUE_RESIDUAL" and isinstance(residual,dict) and residual.get("pr")==376 and residual.get("branch")=="stem/play05-dependency-snapshot-20261210":
+                    residual_status=residual.get("status")
+                    if residual_status in ("RECOVER_EXISTING","RECONCILE_HEAD") and isinstance(residual.get("head"),str) and SHA.fullmatch(residual["head"]):
+                        verb="Recuperar y verificar" if residual_status=="RECOVER_EXISTING" else "Reconciliar con HEAD vigente"
+                        label=f"{verb} candidato residual PR #376 ({residual['head']}) sin duplicarlo"
+                    else:
+                        label="Recuperar referencia verificable del candidato residual PR #376 sin crear campaña equivalente"
+                row["next_action"]=label+"; "+row["next_action"]
                 next_primary=row
                 primary.remove(row);primary.insert(0,row)
             else:
