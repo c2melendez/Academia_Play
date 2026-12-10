@@ -41,7 +41,7 @@
   else{if(raw.value&&!window.confirm("¿Comenzar una nueva lista de exclusiones?"))return;natural();mode.focus()}
  }
  function update(force=false){const v=visible();if(panel.hidden===v)panel.hidden=!v;if(!v){lastVisible=false;return}if(force||!lastVisible)natural();lastVisible=true}
- form.addEventListener("submit",e=>{if(!visible()||usingText)return;try{const v=serializeExclusions(mode.value,snapshot());if(v.length>raw.maxLength)throw Error("La respuesta supera la longitud admitida.");raw.value=v;status.textContent=""}catch(err){status.textContent=err.message+" No se ha registrado ni consumido el intento.";mode.focus();e.preventDefault();e.stopImmediatePropagation()}},true);
+ form.addEventListener("submit",e=>{if(!visible()||usingText)return;try{const v=serializeExclusions(mode.value,snapshot());if(v.length>raw.maxLength)throw Error("La respuesta supera la longitud admitida.");raw.value=v;status.textContent=""}catch(err){status.textContent=err.message+" No se ha registrado ni consumido el intento.";const invalid=err.message==="El denominador no puede ser cero."&&rows.find(r=>r.kind.value==="fraction"&&/^[+-]?0+$/.test(r.d.value.trim()));(invalid?invalid.d:mode).focus();e.preventDefault();e.stopImmediatePropagation()}},true);
  new MutationObserver(()=>update()).observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled"]});
  const choices=byId("choices");if(choices)new MutationObserver(()=>update(true)).observe(choices,{childList:true});
  update();
