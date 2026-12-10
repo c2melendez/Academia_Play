@@ -39,6 +39,14 @@ def solve(store,learner,a):
     return store.submit(learner,a["attempt_id"],[],reason,p,q)
 
 class F12F13Tests(unittest.TestCase):
+    def test_f13_transfer_conjugate_must_be_constructed_by_student(self):
+        item=ALL_INDEX["m2-f13-t-2"]
+        self.assertEqual(["3-sqrt(5)","2",[]],item["expected"])
+        self.assertEqual(1,item["correct_reason"])
+        for phrase in ("3−sqrt(5)","3-sqrt(5)","9−5"):
+            self.assertNotIn(phrase," ".join(item["choices"]))
+        self.assertTrue(assess("m2-f13-t-2",[],1,"3-sqrt(5)","2")["accepted"])
+        self.assertFalse(assess("m2-f13-t-2",[],0,"3-sqrt(5)","2")["accepted"])
     def test_all_variants(self):
         for ident,(p,q,key) in FIXTURES.items():
             with self.subTest(ident=ident):
