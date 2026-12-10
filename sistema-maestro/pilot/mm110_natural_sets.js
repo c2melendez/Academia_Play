@@ -78,10 +78,11 @@
  let factorGroups=[],factorActive=false,factorText=false;
  const factorStatus=make("p",null,"");factorStatus.setAttribute("role","status");
  const factorAlt=button("Entrada textual accesible","factor-alt",()=>{
-  factorText=!factorText;step.type=factorText?"text":"hidden";
+  factorText=!factorText;step.type=factorText?"text":"hidden";stepLabel.hidden=!factorText;
+  factorAlt.setAttribute("aria-expanded",String(factorText));
   factorGroups.forEach(g=>g.host.hidden=factorText);
   factorAlt.textContent=factorText?"Volver a las casillas":"Entrada textual accesible";
-  if(factorText)step.focus();else factorGroups[0]?.rows[0]?.focus();
+  if(factorText)step.focus();else (factorGroups[0]?.rows[0]||factorGroups[0]?.host.querySelector("button"))?.focus();
  });
  if(step)step.before(factorHost);
  function factorGroup(caption,optional=false){
@@ -105,7 +106,7 @@
    if(active){
     step.type="hidden";stepLabel.hidden=true;step.value="";factorHost.replaceChildren();
     factorGroups=f==="F25"?[factorGroup("Factores completos")]:[factorGroup("Exclusiones originales",true),factorGroup("Factores del numerador"),factorGroup("Factores del denominador")];
-    factorHost.append(factorStatus,factorAlt);factorStatus.textContent="";factorAlt.textContent="Entrada textual accesible";
+    factorHost.append(factorStatus,factorAlt);factorStatus.textContent="";factorAlt.textContent="Entrada textual accesible";factorAlt.setAttribute("aria-expanded","false");
    }else if(!procedureActive){step.type="text";stepLabel.hidden=false}
   }
  }
@@ -126,7 +127,7 @@
  for(const id of ["step","constraint1","constraint2"]){
   const raw=byId(id);if(!raw)continue;
   const host=make("div","uni-set relation-keys");host.hidden=true;
-  host.setAttribute("role","group");host.setAttribute("aria-label","Símbolos de relación para "+id);
+  host.setAttribute("role","group");host.setAttribute("aria-label","Símbolos de relación para "+({step:"el paso reversible",constraint1:"la primera restricción",constraint2:"la segunda restricción"}[id]));
   for(const [symbol,wire] of [["<","<"],["≤","<="],[">",">"],["≥",">="],["−","-"]]){
    const key=button(symbol,"relation-key",()=>{
     const a=raw.selectionStart??raw.value.length,b=raw.selectionEnd??a;
