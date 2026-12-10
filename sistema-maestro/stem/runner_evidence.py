@@ -148,6 +148,7 @@ def check_m0_steps(job,names,*,closure_conclusion="success"):
              and matches[0].get("conclusion")==expected,"M0 step evidence mismatch: "+name)
 
 def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=False):
+    need(not shared or reviewed_successor,"unreviewed current M0 producer profile")
     r=get(PLAY,f"actions/runs/{run}")
     need(r["id"]==run and r["workflow_id"]==WORKFLOWS[PLAY] and r["status"]=="completed" and r["conclusion"]=="success" and type(r["run_attempt"]) is int and r["run_attempt"]==1 and r["repository"]["full_name"]==PLAY,"run provenance mismatch")
     if shared:need(r["head_sha"]==checkout and r["event"]=="push" and r["head_branch"]=="main","not current main push")
@@ -156,7 +157,7 @@ def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=
     # On a pull request, the provider's head and the checkout logged by CI
     # are distinct identities. The log still has to match the actual checkout.
     j=checked_m0_job(page,run,1,r["head_sha"],"success")
-    check_m0_steps(j,CURRENT_STEPS if reviewed_successor else HISTORICAL_STEPS)
+    check_m0_steps(j,CURRENT_STEPS if shared else HISTORICAL_STEPS)
     log=fetch(PLAY,f"actions/jobs/{j['id']}/logs").decode()
     ls=log.splitlines()
     hits=[ls[i+1].split()[-1] for i,l in enumerate(ls[:-1]) if "git log -1 --format=%H" in l]
@@ -281,9 +282,12 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
                 return observe_reviewed_m0_retry(head,run,get,fetch)
             return {"status":"UNKNOWN","head":head,"run_id":run["id"],"run_attempt":run["run_attempt"],
                     "reason":"native run attempt > 1; review attempt-specific receipt without crediting attempt 1"}
+        if not reviewed_successor:
+            return {"status":"UNKNOWN","head":head,"run_id":run["id"],
+                    "reason":"unreviewed current M0 producer profile"}
         # Current receipt first. Its verified pilot need not depend on the
         # availability or comparability of the historical efficiency baseline.
-        after,a=receipt(run["id"],head,True,get,fetch,reviewed_successor=reviewed_successor,individual=individual and reviewed_successor)
+        after,a=receipt(run["id"],head,True,get,fetch,reviewed_successor=True,individual=individual)
         pilot=after.get("pilot_execution",{"status":"NOT_ADAPTED"})
         try:
             before,b=receipt(BEFORE,BEFORE_CHECKOUT,False,get,fetch)

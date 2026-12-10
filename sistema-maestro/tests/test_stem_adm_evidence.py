@@ -1245,6 +1245,44 @@ class NativeRolePaceTests(unittest.TestCase):
         self.assertEqual(r["simulacro"]["net"],0)
         self.assertEqual(r["simulacro"]["action"],"CONTINUE")
         self.assertIsNone(r["simulacro"]["global_certified"])
+    def test_native_causal_projection_is_scoped_and_cannot_hide_revocation(self):
+        from copy import deepcopy
+        from adm_evidence import native_role_pace
+        a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11)
+        b["members"][SIM]["native_role_cohorts"]["simulacro"]["accepted_ids"].pop()
+        role=b["contractual_adm"]["roles"]["simulacro"]
+        role["confirmed_minimum"]=23
+        role["native_publication"]["observed_native_admissions"]=23
+        baseline=native_role_pace([a,b])["roles"]
+        self.assertEqual(baseline["simulacro"]["action"],"INVESTIGATE")
+        observed=baseline["simulacro"]["diagnostic"]
+        keys=("line","repository","scope","criterion","cohort_sha256",
+              "before_sha","after_sha","start","end","evidence_ref")
+        reviewed={k:observed[k] for k in keys}
+        reviewed.update(source_kind="REVIEWED_CAUSAL_PROJECTION",
+                        material_insufficiency=False,independent_work=True,
+                        authorized=True,cause_state="NEW",
+                        reviewed_cause_evidence=True,cause_evidence_ref="synthetic:role-review",
+                        active_equivalent_intervention=True,outcome="NOT_EXECUTED",
+                        alternatives_exhausted=False)
+        result=native_role_pace([a,b],[reviewed])
+        self.assertEqual(result["roles"]["simulacro"]["action"],"RECOVER_EXISTING")
+        self.assertIn("REVOCATION",result["roles"]["simulacro"]["sac"]["signals"])
+        self.assertEqual(result["roles"]["estudio"]["action"],"CONTINUE")
+        self.assertIsNone(result["roles"]["simulacro"]["global_certified"])
+        for mutation in (
+            lambda x:x.update(after_sha="f"*40),
+            lambda x:x.update(scope="MAT-ARIT-01/unknown"),
+            lambda x:x.update(source_kind="UNREVIEWED"),
+        ):
+            invalid=deepcopy(reviewed);mutation(invalid)
+            with self.assertRaises(ValueError):
+                native_role_pace([a,b],[invalid])
+        with self.assertRaises(ValueError):
+            native_role_pace([a,b],[reviewed,deepcopy(reviewed)])
+        with self.assertRaises(ValueError):
+            native_role_pace([a,b],{"invalid":"shape"})
+
     def test_missing_role_and_changed_cohort_reset_only_affected_history(self):
         from adm_evidence import native_role_pace,hash_json
         a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11,False,True);c=self.snapshot(2,"3"*40,12)
@@ -1391,6 +1429,44 @@ class PublicationPaceConsumerTests(unittest.TestCase):
         self.assertNotIn("authenticated_prior_captures",manual)
         self.assertEqual(automatic["authenticated_prior_captures"],2)
         self.assertEqual(len(history_windows([a,b,c])),4)
+
+    def test_reviewed_causal_projection_flows_through_existing_publication_pace(self):
+        from copy import deepcopy
+        from adm_evidence import publication_pace,automatic_pace
+        from unittest.mock import patch
+        a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
+        for n,row in enumerate((b,c),2):
+            row["members"][PLAY]["checkout"]=str(n)*40
+            row["members"][PLAY]["provenance"]["run_id"]=10+n
+        base=publication_pace([a,b,c],[],"CALLER_REVIEWED")
+        self.assertEqual(base["sac"][0]["action"],"INVESTIGATE")
+        report=base["members"][0]
+        fields=("line","repository","scope","criterion","cohort_sha256",
+                "before_sha","after_sha","start","end","evidence_ref")
+        projection={key:report[key] for key in fields}
+        projection.update(source_kind="REVIEWED_CAUSAL_PROJECTION",
+                          material_insufficiency=True,independent_work=True,
+                          authorized=True,cause_state="NEW",
+                          reviewed_cause_evidence=True,cause_evidence_ref="synthetic:causal",
+                          active_equivalent_intervention=True,
+                          outcome="NOT_EXECUTED",alternatives_exhausted=False)
+        revised=publication_pace([a,b,c],[],"CALLER_REVIEWED",[projection])
+        self.assertEqual(revised["causal_projections"],[projection])
+        self.assertEqual(revised["sac"][0]["action"],"RECOVER_EXISTING")
+        self.assertEqual(revised["sac"][0]["signals"],["STALLED"])
+        self.assertEqual(revised["members"],base["members"])
+        with patch("adm_evidence.prior_captures",return_value=([a,b],[])):
+            automatic=automatic_pace(c,causal_projections=[projection])
+            self.assertEqual(automatic["sac"],revised["sac"])
+        for changes in ({"after_sha":"f"*40},{"source_kind":"UNREVIEWED"}):
+            bad=dict(projection,**changes)
+            with self.assertRaises(ValueError):
+                publication_pace([a,b,c],[],"CALLER_REVIEWED",[bad])
+        with self.assertRaises(ValueError):
+            publication_pace([a,b,c],[],"CALLER_REVIEWED",[projection,deepcopy(projection)])
+        with patch("adm_evidence.prior_captures",return_value=([a,b],[])):
+            with self.assertRaises(ValueError):
+                automatic_pace(c,causal_projections=[dict(projection,after_sha="f"*40)])
 
     def test_two_distinct_zero_progress_publications_still_trigger_sac(self):
         from adm_evidence import publication_pace

@@ -150,10 +150,17 @@ def sac_action(case):
     states = {"UNKNOWN","NEW","DETECTADA","ABIERTA","CORREGIDA_CANDIDATA","INTEGRADA",
               "VERIFICADA_EN_ALCANCE","MITIGADA","SUPERADA","RECURRENTE"}
     require(cause in states, "invalid cause state")
+    # Even a nonmaterial reviewed projection cannot introduce a fabricated
+    # outcome token and silently obtain CONTINUE.
+    allowed_outcomes={"NOT_EXECUTED","PENDING","REGRESSION","INSUFFICIENT","FAVORABLE"}
+    if "outcome" in case:
+        require(case["outcome"] in allowed_outcomes, "invalid outcome")
     def result(action):
         return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
                 "scope":case["scope"],"action":action,"continue_independent":independent}
-    if not material:
+    # A reviewed regression is itself material; a false shortfall flag
+    # must not erase it before authority and evidence checks.
+    if not material and case.get("outcome") != "REGRESSION":
         return result("CONTINUE")
     def ref(k):
         return isinstance(case.get(k),str) and bool(case[k].strip())
@@ -163,10 +170,10 @@ def sac_action(case):
         return result("REOPEN_AND_INVESTIGATE")
     if not auth:
         return result("ESCALATE_RESERVED_DECISION" if ref("owner_decision_ref") else "REVIEW_AUTHORITY")
+    # Preserve the existing exclusive-writer obligation before considering
+    # regression dispatch; an active equivalent intervention is recovered.
     if flag("active_equivalent_intervention"):
         return result("RECOVER_EXISTING")
-    # A reviewed regression takes precedence over routine verification.
-    # Existing intervention and authority checks above remain binding.
     if cause in {"CORREGIDA_CANDIDATA", "INTEGRADA"} and case.get("outcome") == "REGRESSION":
         return result("REVERT_AND_DIAGNOSE")
     if cause == "CORREGIDA_CANDIDATA":
@@ -220,6 +227,7 @@ def sac_from_pace(reports, pairs, projections):
         index[identity]=projection
     rows=[]
     identities={key(report) for report in reports}
+    require(len(identities)==len(reports),"duplicate measured report identity")
     require(set(index)<=identities,"stale or unmatched causal projection")
     for report in reports:
         identity=key(report)
@@ -242,6 +250,8 @@ def sac_from_pace(reports, pairs, projections):
             independent=decision["continue_independent"]
             if signals and action=="CONTINUE":
                 action="REOPEN_AND_INVESTIGATE"
+            elif action=="CONTINUE" and report["decision"]=="MEASURE":
+                action="MEASURE_AND_CONTINUE"
         rows.append({**dict(zip(fields,identity)),"signals":signals,"action":action,
                      "continue_independent":independent,
                      "authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"})

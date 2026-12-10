@@ -106,9 +106,9 @@ class RunnerEvidenceTests(unittest.TestCase):
             self.assertTrue(read.call_args.kwargs["individual"])
         for path in tree:
             with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
-                observe_play(SHA,get,tree=tree|{path:"b"*40})
-                self.assertFalse(read.call_args.kwargs["reviewed_successor"])
-                self.assertFalse(read.call_args.kwargs["individual"])
+                result=observe_play(SHA,get,tree=tree|{path:"b"*40})
+                self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+                read.assert_not_called()
 
 
     def test_build_first_profile_is_exact_and_other_reordering_rejected(self):
@@ -123,8 +123,9 @@ class RunnerEvidenceTests(unittest.TestCase):
             self.assertTrue(read.call_args.kwargs["reviewed_successor"])
         for path in tree:
             with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
-                observe_play(SHA,get,tree=tree|{path:"b"*40})
-                self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+                result=observe_play(SHA,get,tree=tree|{path:"b"*40})
+                self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+                read.assert_not_called()
         from runner_evidence import MUT_ORIGIN,MUT_ALIAS,MUT_CMD
         before=inspect_primary(*self.fixture(False),SHA,False)
         before["commands"][MUT_ORIGIN]=before["commands"][MUT_ALIAS]=MUT_CMD
@@ -166,16 +167,19 @@ class PlayPilotReceiptTests(unittest.TestCase):
             self.assertEqual(result["pilot_execution"]["status"],"NATIVE_PILOT_EXECUTION_VERIFIED")
             self.assertTrue(read.call_args_list[0].kwargs["reviewed_successor"])
 
-    def test_unreviewed_tree_does_not_select_new_step_profile(self):
+    def test_unreviewed_current_producer_cannot_use_the_historical_profile(self):
         from unittest.mock import patch
         from runner_evidence import PLAY_PILOT_FILES
         run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
              "status":"completed","created_at":"2026-12-03T08:00:00Z"}
         tree=dict(PLAY_PILOT_FILES);tree["scripts/qa_m0.py"]="b"*40
-        with patch("runner_evidence.receipt",side_effect=ValueError("missing step")) as read:
-            result=observe_play(SHA,lambda *args:{"total_count":1,"workflow_runs":[run]},tree=tree)
-            self.assertEqual(result["status"],"UNKNOWN")
-            self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+        with patch("runner_evidence.receipt") as read:
+            for candidate in (tree, None):
+                with self.subTest(tree=candidate):
+                    result=observe_play(SHA,lambda *args:{"total_count":1,"workflow_runs":[run]},tree=candidate)
+                    self.assertEqual(result["status"],"UNKNOWN")
+                    self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+            read.assert_not_called()
 
 
     def test_individual_play_stdout_headers_are_not_file_results(self):
@@ -246,9 +250,13 @@ class PlaySingleBufferSuccessorTests(unittest.TestCase):
                ("verifier drift",reviewed|{"scripts/verify_m0_report.py":"b"*40},False)]
         for label,tree,expected in cases:
             with self.subTest(label=label),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
-                observe_play(SHA,get,tree=tree)
-                self.assertEqual(read.call_args.kwargs["reviewed_successor"],expected)
-                self.assertEqual(read.call_args.kwargs["individual"],expected)
+                result=observe_play(SHA,get,tree=tree)
+                if expected:
+                    self.assertTrue(read.call_args.kwargs["reviewed_successor"])
+                    self.assertTrue(read.call_args.kwargs["individual"])
+                else:
+                    self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+                    read.assert_not_called()
 
     def test_single_buffer_profile_requires_every_reviewed_blob(self):
         from runner_evidence import PLAY_M0_V3_SINGLE_BUFFER_FILES
@@ -267,8 +275,9 @@ class PlaySingleBufferSuccessorTests(unittest.TestCase):
             self.assertFalse(out["current_primary"]["reuse_authorized"])
         for path in profile:
             with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
-                observe_play(SHA,get,tree=profile|{path:"b"*40})
-                self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+                result=observe_play(SHA,get,tree=profile|{path:"b"*40})
+                self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+                read.assert_not_called()
 
 
 class M0StrictReceiptTests(unittest.TestCase):
