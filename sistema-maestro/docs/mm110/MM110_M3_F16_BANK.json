@@ -215,7 +215,7 @@
         "(-3-sqrt(53))/2;(-3+sqrt(53))/2"
       ],
       "choices": [
-        "D=53 es positivo y no es cuadrado perfecto; la fórmula da dos raíces reales irracionales distintas.",
+        "Calcula b²−4ac: si el discriminante es positivo y no es un cuadrado perfecto, hay dos raíces reales irracionales distintas.",
         "Un discriminante que no es cuadrado perfecto excluye todas las raíces reales.",
         "La fórmula solo conserva el signo positivo."
       ],
