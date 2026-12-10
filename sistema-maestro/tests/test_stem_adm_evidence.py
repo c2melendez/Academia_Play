@@ -988,6 +988,22 @@ class ProviderFailureClassificationTests(unittest.TestCase):
 class IndependentPublicationHistoryTests(unittest.TestCase):
     calendar_capture=AdmEvidenceTest.calendar_capture
 
+    def test_artifact_digest_conflict_across_gap_does_not_produce_a_window(self):
+        from adm_evidence import publication_history
+        a,gap,b,c=[self.calendar_capture(h) for h in range(4)]
+        del gap["members"][PLAY]
+        gap["errors"][PLAY]={"status":"UNKNOWN"}
+        for n,snapshot in enumerate((b,c),2):
+            snapshot["members"][PLAY].update(checkout=str(n)*40)
+            snapshot["members"][PLAY]["provenance"]["run_id"]=10+n
+        b["members"][PLAY]["provenance"]["artifacts"][0]["digest"]="sha256:"+"f"*64
+        c["members"][SIM].update(checkout="4"*40)
+        c["members"][SIM]["provenance"]["run_id"]=24
+        rows,states=publication_history([a,gap,b,c])
+        self.assertEqual([r["repository"] for r in rows],[SIM])
+        self.assertEqual(states[PLAY]["status"],"UNKNOWN")
+        self.assertEqual(states[PLAY]["reason"],"contradictory history artifact identity")
+
     def test_other_member_diagnostic_addition_does_not_erase_distinct_window(self):
         from adm_evidence import publication_history
         a,b=[self.calendar_capture(h) for h in (0,1)]
@@ -1535,6 +1551,17 @@ class PublicationReplayIsolationTests(unittest.TestCase):
 
 class AdmHistoryReplayBoundaryTests(unittest.TestCase):
     calendar_capture=AdmEvidenceTest.calendar_capture
+
+    def test_native_role_artifact_conflict_survives_missing_projection(self):
+        from adm_evidence import native_role_pace
+        make=NativeRolePaceTests().snapshot
+        a=make(0,SHA,10); gap=make(1,"2"*40,11,False,False)
+        b=make(2,"3"*40,12); c=make(3,"4"*40,13)
+        b["members"][SIM]["provenance"]["artifacts"][0]["digest"]="sha256:"+"f"*64
+        roles=native_role_pace([a,gap,b,c])["roles"]
+        for role in roles.values():
+            self.assertEqual(role["status"],"UNKNOWN")
+            self.assertEqual(role["distinct_windows"],0)
 
     def test_publication_replay_after_gap_cannot_form_false_stall(self):
         from adm_evidence import publication_pace

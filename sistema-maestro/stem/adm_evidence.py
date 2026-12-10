@@ -1139,6 +1139,14 @@ def checked_native_role(snapshot,role):
     return projection,member["provenance"]
 
 
+def check_history_artifacts(provenance,seen):
+    for artifact in provenance["artifacts"]:
+        ident=artifact["id"]
+        fingerprint=(artifact["name"],artifact["digest"])
+        need(ident not in seen or seen[ident]==fingerprint,"contradictory history artifact identity")
+        seen[ident]=fingerprint
+
+
 def native_role_pace(captures,causal_projections=None):
     """Independent fixed-cohort publication histories, not global productivity.
     Legacy artifacts without role IDs start a new baseline, never a zero.
@@ -1150,7 +1158,7 @@ def native_role_pace(captures,causal_projections=None):
                 "action":"MEASURE_AND_CONTINUE","global_certified":None,"global_percentage":None}
         try:
             chain=[];boundary="START_OF_HISTORY";previous_time=None
-            seen_checkouts={};seen_runs={}
+            seen_checkouts={};seen_runs={};seen_artifacts={}
             for snapshot in captures:
                 now=capture_envelope(snapshot)
                 need(previous_time is None or now>previous_time,"nonchronological role captures")
@@ -1160,6 +1168,7 @@ def native_role_pace(captures,causal_projections=None):
                     chain=[];boundary="MISSING_ROLE_PROJECTION"
                     continue
                 p,provenance=current
+                check_history_artifacts(provenance,seen_artifacts)
                 checkout=p["checkout"];run=provenance["run_id"]
                 revisited=checkout in seen_checkouts
                 if revisited:
@@ -1477,7 +1486,7 @@ def publication_history(captures):
     result=[];states={}
     for repo in WORKFLOWS:
         chain=[];boundary="START_OF_HISTORY";last_observed=None
-        seen_checkouts={};seen_runs={}
+        seen_checkouts={};seen_runs={};seen_artifacts={}
         try:
             for snapshot in captures:
                 current=snapshot["members"].get(repo)
@@ -1485,6 +1494,7 @@ def publication_history(captures):
                     chain=[];boundary="MISSING_MEMBER"
                     continue
                 checked_projection(repo,current)
+                check_history_artifacts(current["provenance"],seen_artifacts)
                 last_observed=snapshot
                 checkout=current["checkout"];run=current["provenance"]["run_id"]
                 identity={k:current[k] for k in ("accepted_ids","identity","cohort_sha256","denominator","provenance")}
