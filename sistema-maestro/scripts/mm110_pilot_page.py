@@ -29,6 +29,7 @@ def render_pilot_page(name):
     if name in ("mm110_m9.html","mm110_m9_exam.html"):
         template=(PILOT/name).read_text(encoding="utf-8")
         script=(PILOT/"mm110_m9_graph.js").read_text(encoding="utf-8")
+        script+="\n"+(PILOT/"mm110_m9_log_input.js").read_text(encoding="utf-8")
         marker="/* M9_GRAPH_STIMULUS */"
         if template.count(marker)!=1 or "</script" in script.lower():raise ValueError("invalid M9 graph template")
         return add_learner_graph(template.replace(marker,script)).encode("utf-8")
