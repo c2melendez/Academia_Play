@@ -947,6 +947,54 @@ class SacNativeRoleQueueTests(unittest.TestCase):
         self.assertIn("SAC INVESTIGATE MAT-ARIT-01/simulacro: investigar REVOCATION",c["next_action"])
         self.assertLess(c["next_action"].index("/simulacro"),c["next_action"].index("/estudio"))
         self.assertFalse(c["closure_authorized"])
+    def test_reviewed_native_causal_recovery_changes_existing_priority(self):
+        from copy import deepcopy
+        from pace import sac_from_pace
+        from implementation_audit import adm_native_role_selection,prioritize_transversal
+        d=self.adm(True)
+        pace=d["pace"]["native_role_pace"]
+        measured=pace["roles"]["simulacro"]["diagnostic"]
+        keys=("line","repository","scope","criterion","cohort_sha256",
+              "before_sha","after_sha","start","end","evidence_ref")
+        case={k:measured[k] for k in keys}
+        case.update(source_kind="REVIEWED_CAUSAL_PROJECTION",
+                    material_insufficiency=True,independent_work=True,
+                    authorized=True,cause_state="NEW",
+                    reviewed_cause_evidence=True,cause_evidence_ref="synthetic:native-review",
+                    active_equivalent_intervention=True,outcome="NOT_EXECUTED",
+                    alternatives_exhausted=False)
+        pace["causal_projections"]=[case]
+        diagnostics=[pace["roles"][role]["diagnostic"] for role in ("estudio","simulacro")]
+        selected=sac_from_pace(diagnostics,[],[case])
+        pace["roles"]["simulacro"]["sac"]=next(x for x in selected if x["scope"]==case["scope"])
+        pace["roles"]["simulacro"]["action"]="RECOVER_EXISTING"
+        role_selection=adm_native_role_selection(A,d)
+        self.assertEqual(role_selection["roles"]["simulacro"]["action"],"RECOVER_EXISTING")
+        self.assertEqual(role_selection["roles"]["estudio"]["action"],"CONTINUE")
+        self.assertEqual(role_selection["order"][0],"simulacro")
+        cell=self.cell(d)
+        self.assertIn("SAC RECOVER_EXISTING MAT-ARIT-01/simulacro",cell["next_action"])
+        self.assertIn("sin despacho ni PASS",cell["next_action"])
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        sim=next(x for x in rows if x["repository"]==REPOS["SIM"] and x["stem"]=="STEM-08")
+        sim["evidence"]={"native_role_selection":role_selection}
+        result=prioritize_transversal(rows)
+        self.assertEqual(sim["evidence"]["native_role_selection"]["roles"]["simulacro"]["action"],
+                         "RECOVER_EXISTING")
+        self.assertEqual(next(x for x in result["primary"] if x["repository"]==REPOS["SIM"]
+                              and x["stem"]=="STEM-08")["action"],"REVIEW_SAC_CAUSAL")
+        self.assertFalse(result["dispatch_authorized"])
+        for update in (
+            lambda x:x["pace"]["native_role_pace"]["causal_projections"][0].update(after_sha=B),
+            lambda x:x["pace"]["native_role_pace"]["roles"]["simulacro"].update(action="CONTINUE"),
+            lambda x:x["pace"]["native_role_pace"]["causal_projections"].append(deepcopy(case)),
+        ):
+            invalid=deepcopy(d);update(invalid)
+            self.assertEqual(adm_native_role_selection(A,invalid)["roles"]["simulacro"]["action"],
+                             "RECOVER_EVIDENCE")
+        self.assertEqual(adm_native_role_selection(B,d)["roles"]["simulacro"]["action"],
+                         "RECOVER_EVIDENCE")
+
     def test_wrong_role_action_or_stale_checkout_is_not_selected(self):
         from implementation_audit import adm_native_role_selection
         d=self.adm(True)
