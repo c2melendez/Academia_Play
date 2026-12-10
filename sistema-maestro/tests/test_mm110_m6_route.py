@@ -19,6 +19,24 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M6Routes(unittest.TestCase):
+    def test_revised_transfer_options_leave_the_calculation_to_the_learner(self):
+        cases = {
+            "m6-f37-t-3": ("5 L", "todos los instantes"),
+            "m6-f38-t-3": ("5/2",),
+            "m6-f39-t-3": ("un solo valor", "no se alcanza"),
+            "m6-f39-t-4": ("segmento inclinado", "punto aislado"),
+            "m6-f40-t-2": ("satisface ambas",),
+            "m6-f40-t-4": ("tramo horizontal",),
+            "m6-f42-t-5": ("3−u", "1−2v", "u+3"),
+        }
+        for ident, reveals in cases.items():
+            with self.subTest(item=ident):
+                item = ALL_INDEX[ident]
+                self.assertEqual("T", item["stage"])
+                self.assertFalse(item.get("retired_from_new_attempts", False))
+                for reveal in reveals:
+                    self.assertNotIn(reveal, " ".join(item["choices"]))
+
     def test_f41_transfer_parity_and_range_not_solved_in_choices(self):
         from mm110_m6_assess import assess
         item=ALL_INDEX["m6-f41-t-3"]
