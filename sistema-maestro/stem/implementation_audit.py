@@ -716,7 +716,13 @@ def adm_native_role_selection(sha,adm):
                      and when(d["start"])<when(d["end"])==when(row["observed_at"])
                      and isinstance(d["evidence_ref"],str) and d["evidence_ref"].strip(),
                      "native role measured window mismatch")
-                diagnostic=sac_from_pace([d],[],[])[0]
+                reviewed=pace.get("causal_projections",[])
+                measured=[r["diagnostic"] for r in pace["roles"].values()
+                          if r.get("status")=="COMPARABLE_WINDOWS"]
+                candidates=sac_from_pace(measured,[],reviewed)
+                need(len({r["scope"] for r in candidates})==len(candidates),
+                     "ambiguous native role SAC scopes")
+                diagnostic=next(r for r in candidates if r["scope"]==d["scope"])
                 need(diagnostic==row["sac"] and diagnostic["action"]==row["action"],
                      "native role action mismatch")
                 action=diagnostic["action"]
@@ -728,7 +734,13 @@ def adm_native_role_selection(sha,adm):
             roles[role]=fallback
     # Rank actual native signals first, then measurement/recovery, then
     # continuing local coverage. Independent fronts are never blocked.
-    rank={"INVESTIGATE":0,"RECOVER_EVIDENCE":1,"MEASURE_AND_CONTINUE":2,"CONTINUE":3}
+    rank={"INVESTIGATE":0,"REOPEN_AND_INVESTIGATE":0,
+          "RECOVER_EVIDENCE":1,"RECOVER_EXISTING":1,"REVERT_AND_DIAGNOSE":1,
+          "VERIFY_CANDIDATE":1,"VERIFY_CONSUMPTION":1,"APPLY_FEEDBACK":1,
+          "INTERVENE":1,"CHANGE_METHOD":1,"REVIEW_AUTHORITY":1,
+          "VERIFY_OUTCOME":1,"ESCALATE_RESERVED_DECISION":1,
+          "INVESTIGATE_ALTERNATIVES":1,"ESCALATE_EXHAUSTED":1,
+          "MEASURE_AND_CONTINUE":2,"CONTINUE":3}
     order=sorted(roles,key=lambda k:(rank.get(roles[k]["action"],1),k))
     return {"authority":authority,"roles":roles,"order":order,
             "native_projection_present":bool(adm.get("members",{}).get(REPOS["SIM"],{}).get("native_role_cohorts")),
@@ -1211,8 +1223,10 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
                 selected=native["roles"][role]
                 action=selected["action"]
                 label="SAC "+action+" "+selected["scope"]
-                if action=="INVESTIGATE":
+                if action in ("INVESTIGATE","REOPEN_AND_INVESTIGATE"):
                     label+=": investigar "+", ".join(selected["diagnostic"]["signals"])
+                elif action in SAC_CAUSAL_FOLLOWUP:
+                    label+=": revisar decisión causal y fuentes en continuidad nativa, sin despacho ni PASS"
                 elif action=="RECOVER_EVIDENCE":
                     label+=": recuperar evidencia nativa vigente"
                 else:
@@ -1287,7 +1301,7 @@ def prioritize_transversal(cells):
         roles=evidence.get("native_role_selection") or {}
         sac_action=(sac.get("diagnostic") or {}).get("action") if sac.get("status")=="ADVISORY_SELECTED" else None
         signal=(sac_action in ("INVESTIGATE","REOPEN_AND_INVESTIGATE")) or any(
-                role.get("status")=="ADVISORY_SELECTED" and role.get("action")=="INVESTIGATE"
+                role.get("status")=="ADVISORY_SELECTED" and role.get("action") in ("INVESTIGATE","REOPEN_AND_INVESTIGATE")
                 for role in (roles.get("roles") or {}).values())
         if state=="BLOQUEADO":
             row["action"]="REVIEW_BLOCKER"
@@ -1295,7 +1309,10 @@ def prioritize_transversal(cells):
             row["action"]="RECOVER_CANDIDATE"
         elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and signal:
             row["action"]="INVESTIGATE_SIGNAL"
-        elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and sac_action in SAC_CAUSAL_FOLLOWUP:
+        elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and (
+                sac_action in SAC_CAUSAL_FOLLOWUP or
+                any(role.get("status")=="ADVISORY_SELECTED" and role.get("action") in SAC_CAUSAL_FOLLOWUP
+                    for role in (roles.get("roles") or {}).values())):
             # A reviewed causal recommendation changes advisory ordering;
             # no operator action, authority or native PASS is inferred.
             row["action"]="REVIEW_SAC_CAUSAL"
