@@ -72,6 +72,51 @@
    step.value=value;branchStatus.textContent="";return true;
   }catch(e){branchStatus.textContent=e.message+" No se ha registrado ni consumido el intento.";if(!branchMode.hidden)branchMode.focus();return false}
  }
+ // Explicit relation keys preserve the learner's chosen direction.
+ for(const id of ["step","constraint1","constraint2"]){
+  const raw=byId(id);if(!raw)continue;
+  const host=make("div","uni-set relation-keys");host.hidden=true;
+  host.setAttribute("role","group");host.setAttribute("aria-label","Símbolos de relación para "+({step:"el paso reversible",constraint1:"la primera restricción",constraint2:"la segunda restricción"}[id]));
+  for(const [symbol,wire] of [["<","<"],["≤","<="],[">",">"],["≥",">="],["−","-"]]){
+   const key=button(symbol,"relation-key",()=>{
+    const a=raw.selectionStart??raw.value.length,b=raw.selectionEnd??a;
+    if(raw.value.length-(b-a)+wire.length>raw.maxLength)return;
+    raw.setRangeText(wire,a,b,"end");raw.dispatchEvent(new Event("input",{bubbles:true}));raw.focus();
+   });host.append(key);
+  }
+  raw.after(host);
+  const update=()=>{const hide=raw.disabled||raw.type==="hidden"||!!raw.parentElement.closest("[hidden]")||(id==="step"&&family()!=="F23");if(host.hidden!==hide)host.hidden=hide};
+  new MutationObserver(update).observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","type"]});
+  update();
+ }
+
+ // F28: optional structured relation composer, retaining the existing text entry.
+ for(const id of ["constraint1","constraint2"]){
+  const raw=byId(id);if(!raw)continue;
+  const panel=make("fieldset","uni-set");panel.id="relation-builder-"+id;
+  panel.append(make("legend",null,id==="constraint1"?"Construir primera restricción":"Construir segunda restricción"));
+  const left=make("input"),right=make("input");
+  for(const [field,label] of [[left,"Expresión izquierda"],[right,"Expresión derecha"]]){
+   field.type="text";field.maxLength=80;field.setAttribute("aria-label",label);
+  }
+  const rel=select("Relación",[["","Selecciona"],["<","<"],["<=","≤"],[">",">"],[">=","≥"]],"relation-operator");
+  const status=make("p",null,"");status.setAttribute("role","status");
+  const insert=button("Insertar restricción","relation-apply",()=>{
+   if(!left.value.trim()||!right.value.trim()||!rel.value){status.textContent="Completa las dos expresiones y la relación.";return}
+   const value=normal(left.value)+rel.value+normal(right.value);
+   if(value.length>raw.maxLength){status.textContent="La restricción supera la longitud admitida.";return}
+   raw.value=value;raw.dispatchEvent(new Event("input",{bubbles:true}));status.textContent="Restricción insertada.";raw.focus();
+  });
+  panel.addEventListener("keydown",event=>{
+   if(event.key!=="Enter"||event.isComposing||(event.target!==left&&event.target!==right))return;
+   event.preventDefault();
+   if(!event.repeat)insert.click();
+  });
+  panel.append(left,rel,right,insert,status);
+  (raw.nextElementSibling?.classList.contains('relation-keys')?raw.nextElementSibling:raw).after(panel);
+  const reset=()=>{left.value=right.value=rel.value="";status.textContent=""};
+  const choices=byId("choices");if(choices)new MutationObserver(reset).observe(choices,{childList:true});
+ }
  const controllers=[];
  for(const id of ["solution","context-domain","branch-one","branch-two"]){
   const raw=byId(id);if(!raw)continue;
