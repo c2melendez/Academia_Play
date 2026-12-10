@@ -890,6 +890,17 @@ class SacNativeSelectionTests(unittest.TestCase):
                               if row["repository"]==REPOS["SIM"] and row["stem"]=="STEM-08")["action"],
                          "REVIEW_SAC_CAUSAL")
         self.assertFalse(selected["dispatch_authorized"])
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN
+        campaign = {
+            **PLAY_EVIDENCE_CAMPAIGN, "head": A, "status": "RECONCILE_HEAD",
+            "authority": "ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH", "dispatch_authorized": False,
+        }
+        with_campaign = prioritize_transversal(rows, campaign)
+        self.assertEqual(with_campaign["next_primary"]["action"], "REVIEW_SAC_CAUSAL")
+        self.assertEqual(with_campaign["dominant_campaign"]["state"], "TEMPORARY_REGRESSION_PRIORITY")
+        self.assertFalse(with_campaign["dispatch_authorized"])
+        sim["evidence"] = {"sac_selection": adm_sac_selection(REPOS["SIM"], A, data)}
+        self.assertEqual(prioritize_transversal(rows, campaign)["next_primary"]["action"], "CONTINUE_DOMINANT")
         for mutation in (
             lambda d:d["pace"]["causal_projections"][0].update(after_sha=B),
             lambda d:d["pace"]["causal_projections"][0].update(source_kind="UNREVIEWED"),
@@ -967,6 +978,29 @@ class SacNativeRoleQueueTests(unittest.TestCase):
         self.assertIn("SAC INVESTIGATE MAT-ARIT-01/simulacro: investigar REVOCATION",c["next_action"])
         self.assertLess(c["next_action"].index("/simulacro"),c["next_action"].index("/estudio"))
         self.assertFalse(c["closure_authorized"])
+
+    def test_reviewed_native_regression_precedes_another_roles_investigation(self):
+        from implementation_audit import adm_native_role_selection
+        from pace import sac_from_pace
+
+        adm = self.adm(True)
+        pace = adm["pace"]["native_role_pace"]
+        estudio = pace["roles"]["estudio"]
+        diagnostics = [role["diagnostic"] for role in pace["roles"].values()]
+        projection = {**estudio["diagnostic"], "source_kind": "REVIEWED_CAUSAL_PROJECTION",
+                      "material_insufficiency": True, "independent_work": True, "authorized": True,
+                      "cause_state": "INTEGRADA", "reviewed_cause_evidence": True,
+                      "cause_evidence_ref": "synthetic:regression", "active_equivalent_intervention": False,
+                      "outcome": "REGRESSION"}
+        pace["causal_projections"] = [projection]
+        estudio["sac"] = next(row for row in sac_from_pace(diagnostics, [], [projection])
+                              if row["scope"] == estudio["scope"])
+        estudio["action"] = "REVERT_AND_DIAGNOSE"
+        selected = adm_native_role_selection(A, adm)
+        self.assertEqual(selected["roles"]["simulacro"]["action"], "INVESTIGATE")
+        self.assertEqual(selected["roles"]["estudio"]["action"], "REVERT_AND_DIAGNOSE")
+        self.assertEqual(selected["order"], ["estudio", "simulacro"])
+
     def test_reviewed_native_causal_recovery_changes_existing_priority(self):
         from copy import deepcopy
         from pace import sac_from_pace
@@ -1501,3 +1535,200 @@ class AdmBaselineSelectionTests(unittest.TestCase):
                     self.assertEqual(adm_sac_selection(repo,sha,bad)["status"],"MEASURE_OR_REVIEW")
             bad=deepcopy(data);bad["pace"]["sac"].append({"repository":repo})
             self.assertEqual(adm_sac_selection(repo,sha,bad)["status"],"MEASURE_OR_REVIEW")
+
+
+class AdmDominantCampaignContinuityTests(unittest.TestCase):
+    def test_sac_priority_keeps_actions_bound_to_their_own_signals(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN, prioritize_transversal
+
+        campaign = {
+            **PLAY_EVIDENCE_CAMPAIGN, "head": A, "status": "RECONCILE_HEAD",
+            "authority": "ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH", "dispatch_authorized": False,
+        }
+        rows = [derive_cell(member, i, (), {member: {}}, None, None, {}, A)
+                for member in REPOS for i in range(1, 9)]
+        sim = next(row for row in rows if row["repository"] == REPOS["SIM"] and row["stem"] == "STEM-08")
+        sim["evidence"] = {
+            "sac_selection": {
+                "status": "ADVISORY_SELECTED",
+                "diagnostic": {"action": "INVESTIGATE", "signals": ["STALLED"]},
+            },
+            "native_role_selection": {
+                "roles": {"simulacro": {
+                    "status": "ADVISORY_SELECTED", "action": "REVERT_AND_DIAGNOSE",
+                    "diagnostic": {"action": "REVERT_AND_DIAGNOSE", "signals": []},
+                }},
+            },
+        }
+        role = sim["evidence"]["native_role_selection"]["roles"]["simulacro"]
+        for action, signals, expected, state in (
+            ("REVERT_AND_DIAGNOSE", [], "REVIEW_SAC_CAUSAL", "TEMPORARY_REGRESSION_PRIORITY"),
+            ("RECOVER_EXISTING", ["REVOCATION"], "CONTINUE_DOMINANT", "OPEN"),
+            ("INVESTIGATE", ["REVOCATION"], "INVESTIGATE_SIGNAL", "TEMPORARY_REGRESSION_PRIORITY"),
+        ):
+            with self.subTest(action=action):
+                role.update(action=action, diagnostic={"action": action, "signals": signals})
+                result = prioritize_transversal(rows, campaign)
+                self.assertEqual(result["next_primary"]["action"], expected)
+                self.assertEqual(result["dominant_campaign"]["state"], state)
+                self.assertFalse(result["dispatch_authorized"])
+
+    def test_open_campaign_uses_commit_ancestry_instead_of_pr_base_metadata(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin, recover_play_evidence_campaign
+        repo=REPOS["PLAY"]
+        live=pin["initial_head"]
+        older="b"*40
+        pr={"number":pin["pr"],"state":"open","merged":False,
+            "head":{"sha":live,"ref":pin["branch"],"repo":{"full_name":repo}},
+            "base":{"sha":A,"ref":"main","repo":{"full_name":repo}}}
+        for reported_base, merge_base, behind, expected in (
+            (A, older, 6, "RECONCILE_HEAD"),
+            (older, A, 0, "RECOVER_EXISTING"),
+            (A, older, 0, "RECOVER_REFERENCE"),
+            (A, A, True, "RECOVER_REFERENCE"),
+        ):
+            with self.subTest(merge_base=merge_base, behind=behind):
+                responses={
+                    "pulls/369":pr|{"base":pr["base"]|{"sha":reported_base}},
+                    f"compare/{A}...{live}":{
+                        "base_commit":{"sha":A}, "merge_base_commit":{"sha":merge_base}, "behind_by":behind,
+                    },
+                }
+                result=recover_play_evidence_campaign(lambda repository,path: responses[path],A)
+                self.assertEqual(result["status"],expected)
+                self.assertFalse(result["dispatch_authorized"])
+
+    def test_existing_pr_identity_successor_and_integrated_residual(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin,recover_play_evidence_campaign
+        from copy import deepcopy
+        repo=REPOS["PLAY"]
+        p={"number":369,"state":"open","merged":False,
+           "head":{"sha":pin["initial_head"],"ref":pin["branch"],"repo":{"full_name":repo}},
+           "base":{"sha":A,"ref":"main","repo":{"full_name":repo}}}
+        def recover(pr,head=A,ancestor=True):
+            def get(repository,path):
+                self.assertEqual(repository,repo)
+                if path=="pulls/369":return pr
+                left=path.split("/")[-1].split("...")[0]
+                behind=1 if not ancestor or (left==head and head!=A) else 0
+                return {"base_commit":{"sha":left},
+                        "merge_base_commit":{"sha":"0"*40 if behind else left},"behind_by":behind}
+            return recover_play_evidence_campaign(get,head)
+        self.assertEqual(recover(p)["status"],"RECOVER_EXISTING")
+        self.assertEqual(recover(p,"b"*40)["status"],"RECONCILE_HEAD")
+        successor=deepcopy(p);successor["head"]["sha"]="b"*40
+        self.assertEqual(recover(successor)["status"],"RECOVER_EXISTING")
+        self.assertEqual(recover(successor,ancestor=False)["status"],"RECOVER_REFERENCE")
+        merged=deepcopy(successor);merged.update(state="closed",merged=True,merge_commit_sha="c"*40)
+        self.assertEqual(recover(merged)["status"],"CONTINUE_RESIDUAL")
+        for bad in (p|{"number":370},p|{"state":"closed"},merged|{"merge_commit_sha":"invalid"}):
+            self.assertEqual(recover(bad)["status"],"RECOVER_REFERENCE")
+        self.assertEqual(recover(merged,ancestor=False)["status"],"RECOVER_REFERENCE")
+
+    def test_successor_and_integration_reject_misattributed_ancestry(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin, recover_play_evidence_campaign
+        repo = pin["repository"]
+        live, integrated, unrelated = "b"*40, "c"*40, "d"*40
+        pr = {
+            "number": pin["pr"], "state": "open", "merged": False,
+            "head": {"sha": live, "ref": pin["branch"], "repo": {"full_name": repo}},
+            "base": {"ref": "main", "repo": {"full_name": repo}},
+        }
+
+        def comparison(base, behind=0):
+            return {"base_commit": {"sha": base}, "merge_base_commit": {"sha": base}, "behind_by": behind}
+
+        successor_path = f"compare/{pin['initial_head']}...{live}"
+        integration_path = f"compare/{integrated}...{A}"
+        for lifecycle, path in (("successor", successor_path), ("integration", integration_path)):
+            for invalid in ("wrong base", "boolean distance", "float distance"):
+                with self.subTest(lifecycle=lifecycle, invalid=invalid):
+                    current_pr = pr if lifecycle == "successor" else {
+                        **pr, "state": "closed", "merged": True, "merge_commit_sha": integrated,
+                    }
+                    responses = {
+                        "pulls/369": current_pr,
+                        successor_path: comparison(pin["initial_head"]),
+                        f"compare/{A}...{live}": comparison(A),
+                        integration_path: comparison(integrated),
+                    }
+                    if invalid == "wrong base":
+                        responses[path]["base_commit"]["sha"] = unrelated
+                    else:
+                        responses[path]["behind_by"] = False if invalid == "boolean distance" else 0.0
+                    result = recover_play_evidence_campaign(lambda _, key: responses[key], A)
+                    self.assertEqual(result["status"], "RECOVER_REFERENCE")
+                    self.assertFalse(result["dispatch_authorized"])
+
+    def test_reviewed_residual_is_recovered_and_consumed_without_losing_sac_priority(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin, recover_play_evidence_campaign, prioritize_transversal
+        repo=pin["repository"]
+        integrated, successor="c"*40,"d"*40
+        branch="stem/play05-dependency-snapshot-20261210"
+        original={"number":369,"state":"closed","merged":True,"merge_commit_sha":integrated,
+                  "head":{"sha":pin["initial_head"],"ref":pin["branch"],"repo":{"full_name":repo}},
+                  "base":{"ref":"main","repo":{"full_name":repo}}}
+        residual={"number":376,"state":"open","merged":False,
+                  "head":{"sha":successor,"ref":branch,"repo":{"full_name":repo}},
+                  "base":{"ref":"main","repo":{"full_name":repo}}}
+        def compare(base,behind=0):
+            return {"base_commit":{"sha":base},"merge_base_commit":{"sha":base if not behind else integrated},"behind_by":behind}
+        def recover(candidate,behind=0,lineage=True):
+            responses={"pulls/369":original,"pulls/376":candidate,
+                       f"compare/{integrated}...{A}":compare(integrated),
+                       f"compare/{integrated}...{successor}":compare(integrated) if lineage else compare(A),
+                       f"compare/{A}...{successor}":compare(A,behind)}
+            return recover_play_evidence_campaign(lambda _,path:responses[path],A)
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
+        for behind,expected in ((0,"RECOVER_EXISTING"),(3,"RECONCILE_HEAD")):
+            campaign=recover(residual,behind)
+            self.assertEqual(campaign["status"],"CONTINUE_RESIDUAL")
+            self.assertEqual(campaign["residual"]["status"],expected)
+            self.assertEqual(campaign["residual"]["head"],successor)
+            report=prioritize_transversal(rows,campaign)
+            self.assertEqual(report["next_primary"]["action"],"CONTINUE_DOMINANT")
+            self.assertIn("#376",report["next_primary"]["next_action"])
+            self.assertIn(successor,report["next_primary"]["next_action"])
+            self.assertTrue(report["independent"])
+            self.assertFalse(report["dispatch_authorized"])
+        for candidate,lineage in ((residual|{"number":999},True),(residual,False),(residual|{"state":"closed"},True)):
+            campaign=recover(candidate,lineage=lineage)
+            self.assertEqual(campaign["residual"]["status"],"RECOVER_REFERENCE")
+            report=prioritize_transversal(rows,campaign)
+            self.assertIn("Recuperar referencia verificable",report["next_primary"]["next_action"])
+            self.assertFalse(report["dispatch_authorized"])
+        sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE","signals":["REVOCATION"]}}}
+        report=prioritize_transversal(rows,recover(residual))
+        self.assertEqual(report["next_primary"]["action"],"INVESTIGATE_SIGNAL")
+        self.assertEqual(report["dominant_campaign"]["state"],"TEMPORARY_REGRESSION_PRIORITY")
+        self.assertEqual(report["dominant_campaign"]["residual"]["head"],successor)
+        self.assertTrue(report["independent"])
+        self.assertFalse(report["dispatch_authorized"])
+
+    def test_dominant_residual_persists_without_hiding_regression_or_independent_work(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin,prioritize_transversal
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        target=next(r for r in rows if r["repository"]==REPOS["PLAY"] and r["stem"]=="STEM-05")
+        sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
+        sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE","signals":["STALLED"]}}}
+        campaign={**pin,"head":A,"authority":"ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH","dispatch_authorized":False}
+        for status in ("RECOVER_REFERENCE","RECOVER_EXISTING","RECONCILE_HEAD","CONTINUE_RESIDUAL"):
+            report=prioritize_transversal(rows,campaign|{"status":status})
+            self.assertEqual(report["next_primary"]["action"],"CONTINUE_DOMINANT")
+            self.assertEqual(report["next_primary"]["stem"],"STEM-05")
+            self.assertEqual(report["dominant_campaign"]["state"],"OPEN")
+            self.assertTrue(report["independent"])
+            self.assertFalse(report["dispatch_authorized"])
+        campaign["status"]="CONTINUE_RESIDUAL"
+        sim["evidence"]["sac_selection"]["diagnostic"]["signals"]=["REVOCATION"]
+        report=prioritize_transversal(rows,campaign)
+        self.assertEqual(report["next_primary"]["action"],"INVESTIGATE_SIGNAL")
+        self.assertEqual(report["dominant_campaign"]["state"],"TEMPORARY_REGRESSION_PRIORITY")
+        sim["evidence"]={}
+        target["state"]="BLOQUEADO"
+        self.assertEqual(prioritize_transversal(rows,campaign)["dominant_campaign"]["state"],"BLOCKER_REVIEW_REQUIRED")
+        target.update(state="IMPLEMENTADO",closure_authorized=True)
+        self.assertIsNone(prioritize_transversal(rows,campaign)["dominant_campaign"])
+        target.update(state="PARCIAL",closure_authorized=False)
+        self.assertIsNone(prioritize_transversal(rows,campaign|{"head":"b"*40})["dominant_campaign"])
