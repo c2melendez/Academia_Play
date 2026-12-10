@@ -1,7 +1,7 @@
 import os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
-from mm110_set_test_support import fill_set
+from mm110_set_test_support import fill_set,fill_step
 from mm110_svg_contrast import assert_sign_table_contrast
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -67,7 +67,20 @@ class SignBrowser(unittest.TestCase):
                     expect(page).to_have_url(url+"/m4-f25")
                     a=page.evaluate("async()=>await(await fetch('/api/f25/active')).json()")
                     p,q,k=answer(a)
-                    page.locator("#step").fill(p);fill_set(page,"solution",q)
+                    fill_step(page,"F25",p);fill_set(page,"solution",q)
+                    panel=page.locator("#natural-factors")
+                    alternate=panel.locator(".factor-alt")
+                    structured_proof=page.locator("#step").input_value()
+                    alternate.click()
+                    expect(alternate).to_have_attribute("aria-expanded","true")
+                    expect(page.locator("#step-label")).to_be_visible()
+                    expect(page.locator("#step")).to_be_focused()
+                    expect(page.locator("#step")).to_have_value(structured_proof)
+                    alternate.click()
+                    expect(alternate).to_have_attribute("aria-expanded","false")
+                    expect(page.locator("#step-label")).to_be_hidden()
+                    expect(panel.locator(".factor-n").first).to_be_focused()
+                    expect(page.locator("#step")).to_have_value(structured_proof)
                     page.locator("input[name=reason]").nth(k).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
                     expect(page.locator("#feedback")).to_be_focused()
