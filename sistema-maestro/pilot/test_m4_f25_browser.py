@@ -67,7 +67,17 @@ class SignBrowser(unittest.TestCase):
                     expect(page).to_have_url(url+"/m4-f25")
                     a=page.evaluate("async()=>await(await fetch('/api/f25/active')).json()")
                     p,q,k=answer(a)
-                    page.locator("#step").fill(p);fill_set(page,"solution",q)
+                    panel=page.locator("#natural-factors")
+                    expect(panel).to_be_visible()
+                    groups=p.split("|")
+                    for i,group in enumerate(groups):
+                        fieldset=panel.locator("fieldset").nth(i)
+                        values=group.split(";") if group else []
+                        for j,value in enumerate(values):
+                            if fieldset.locator("input").count()<=j:
+                                fieldset.get_by_role("button",name="Añadir",exact=True).click()
+                            fieldset.locator("input").nth(j).fill(value)
+                    fill_set(page,"solution",q)
                     page.locator("input[name=reason]").nth(k).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
                     expect(page.locator("#feedback")).to_be_focused()
