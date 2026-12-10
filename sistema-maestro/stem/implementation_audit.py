@@ -901,11 +901,14 @@ def observation(member,sha,adm,sci,uni,s19):
                             "sac_selection":adm_sac_selection(repo,sha,adm),
                             "native_role_selection":adm_native_role_selection(sha,adm) if member=="SIM" else None}
             else:
-                from adm_evidence import checked_active_producer
+                from adm_evidence import checked_active_producer, checked_unsuccessful_producer
                 error=adm["errors"][repo]
                 pending=error.get("active_producer")
                 if error.get("status")=="UNKNOWN" and checked_active_producer(repo,sha,pending):
                     return {"kind":"ADM_CURRENT_RUN_PENDING","active_producer":pending,"accepted_local":None}
+                unsuccessful=error.get("unsuccessful_producer")
+                if error.get("status")=="UNKNOWN" and checked_unsuccessful_producer(repo,sha,unsuccessful):
+                    return {"kind":"ADM_CURRENT_RUN_UNSUCCESSFUL","unsuccessful_producer":unsuccessful,"accepted_local":None}
         except (ValueError,KeyError,TypeError,AttributeError,IndexError):
             return None
     if member=="AP":
@@ -1361,13 +1364,21 @@ def prioritize_transversal(cells,dominant=None):
             active.append(row)
             continue
         evidence=cell.get("evidence") or {}
-        from adm_evidence import checked_active_producer
+        from adm_evidence import checked_active_producer, checked_unsuccessful_producer
         pending=evidence.get("active_producer")
         if (row["line"]=="ADM" and cell["stem"] in ("STEM-05","STEM-08") and state!="BLOQUEADO"
                 and checked_active_producer(row["repository"],row["head"],pending)):
             row["action"]="PRESERVE_ACTIVE"
             row["active_producer"]=pending
             active.append(row)
+            continue
+        failed=evidence.get("unsuccessful_producer")
+        if row["line"]=="ADM" and cell["stem"]=="STEM-05" and state!="BLOQUEADO" and checked_unsuccessful_producer(row["repository"],row["head"],failed):
+            row["action"]="DIAGNOSE_PRODUCER"
+            row["unsuccessful_producer"]=failed
+            row["next_action"]=(f"DIAGNOSE ejecución {failed['run_id']}, intento {failed['attempt']} "
+                                f"({failed['conclusion']}); recuperar el diagnóstico antes de repetir; "+row["next_action"])
+            primary.append(row)
             continue
         recovery=evidence.get("candidate_recovery") or {}
         sac=evidence.get("sac_selection") or {}
@@ -1418,7 +1429,7 @@ def prioritize_transversal(cells,dominant=None):
         (primary if row["line"]=="ADM" else independent).append(row)
     # Prefer demonstrated signals and candidate recovery, then the native
     # continuity/evidence bottlenecks; no ranking by synthetic PASS counts.
-    actions={"INVESTIGATE_SIGNAL":0,"REVIEW_SAC_CAUSAL":1,"RECOVER_CANDIDATE":2,
+    actions={"INVESTIGATE_SIGNAL":0,"REVIEW_SAC_CAUSAL":1,"RECOVER_CANDIDATE":2,"DIAGNOSE_PRODUCER":2,
              "RECOVER_PACE_EVIDENCE":3,"REVIEW_NATIVE_NEXT_ACTION":4,"MEASURE_WITH_WORK":5,"REVIEW_BLOCKER":6}
     stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7))}
     def is_urgent(row):
