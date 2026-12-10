@@ -23,7 +23,7 @@
  let rows=[],usingText=false,lastVisible=false;
  const visible=()=>!raw.hidden&&!raw.disabled&&!raw.parentElement.closest("[hidden]");
  function snapshot(){return rows.map(r=>({kind:r.kind.value,n:r.n.value,d:r.d.value}))}
- function sync(){try{const v=serializeExclusions(mode.value,snapshot());if(v.length>raw.maxLength)throw Error("La respuesta supera la longitud admitida.");raw.value=v;status.textContent="";return true}catch(e){raw.value="";return false}}
+ function sync(){try{const v=serializeExclusions(mode.value,snapshot());if(v.length>raw.maxLength)throw Error("La respuesta supera la longitud admitida.");raw.value=v;status.textContent="";return true}catch(e){raw.value="";status.textContent=e.message==="El denominador no puede ser cero."?e.message:"";return false}}
  function layout(){list.replaceChildren();rows.forEach(r=>list.append(r.field));add.hidden=mode.value!=="values"||rows.length>=16}
  function addRow(){
   if(rows.length>=16)return;
