@@ -89,6 +89,15 @@ class SacTest(unittest.TestCase):
                         evidence_ref="synthetic:window",start=f"2026-11-01T{n-1:02d}:00:00Z",
                         end=f"2026-11-01T{n:02d}:00:00Z",accepted_before=[],accepted_after=[])
         return [w(1),w(2)]
+    def test_duplicate_measured_identity_is_rejected(self):
+        from pace import sac_from_pace
+        report = summarize({"windows": self.pace_windows()})["members"][0]
+        self.assertEqual(len(sac_from_pace([report], [], [])), 1)
+        with self.assertRaisesRegex(ValueError, "duplicate measured report identity"):
+            sac_from_pace([report, dict(report)], [], [])
+        with self.assertRaisesRegex(ValueError, "duplicate measured report identity"):
+            sac_from_pace([report, dict(report, signals=[])], [], [])
+
     def test_native_pace_signal_requires_causal_investigation(self):
         w=self.pace_windows()
         r=summarize({"windows":w})
