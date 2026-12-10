@@ -338,7 +338,9 @@ class MathInputBrowser(unittest.TestCase):
                     # Invalid fraction input must be rejected without grading or consuming the attempt.
                     row.locator(".ex-d").fill("-000")
                     self.assertEqual("",page.locator("#excluded").input_value())
+                    expect(panel.get_by_role("status")).to_have_text("El denominador no puede ser cero.")
                     row.locator(".ex-d").fill("3")
+                    expect(panel.get_by_role("status")).to_be_empty()
                     self.assertEqual("-7/3;2",page.locator("#excluded").input_value())
                     row.locator(".ex-d").fill("")
                     token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
@@ -415,10 +417,12 @@ class MathInputBrowser(unittest.TestCase):
                     # A zero denominator is not a rational coefficient; fail before submitting.
                     coefficient.locator(".factor-d").fill("+000")
                     self.assertEqual("",page.locator("#step").input_value())
+                    expect(panel.get_by_role("status")).to_have_text("El denominador no puede ser cero.")
                     page.locator("#answer button[type=submit]").click()
                     expect(panel.get_by_role("status")).to_contain_text("denominador no puede ser cero")
                     self.assertEqual(active,store.active(learner))
                     coefficient.locator(".factor-d").fill("-2")
+                    expect(panel.get_by_role("status")).to_be_empty()
                     self.assertEqual("-(3/2)*x-2;x+4",page.locator("#step").input_value())
                     # Reload resets unsent input, not the underlying attempt.
                     page.reload();expect(panel).to_be_visible()
