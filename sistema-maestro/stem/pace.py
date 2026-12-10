@@ -168,9 +168,10 @@ def sac_action(case):
     # A reviewed regression must not be hidden by a recoverable intervention:
     # safety response takes precedence over routine recovery/verification.
     # Evidence and reserved authority have already been checked above.
+    active_equivalent=flag("active_equivalent_intervention")
     if case.get("outcome") == "REGRESSION":
         return result("REVERT_AND_DIAGNOSE")
-    if flag("active_equivalent_intervention"):
+    if active_equivalent:
         return result("RECOVER_EXISTING")
     if cause == "CORREGIDA_CANDIDATA":
         return result("VERIFY_CANDIDATE")
