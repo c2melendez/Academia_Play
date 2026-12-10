@@ -134,7 +134,7 @@
  function sync(){
   if(!active||usingText||!numerator||currentFamily==="F26"&&(!denominator||!exclusions))return;
   try{const v=value();if(v.length>step.maxLength)throw Error("El procedimiento supera la longitud admitida.");step.value=v;status.textContent=""}
-  catch(e){step.value=""}
+  catch(e){step.value="";status.textContent=e.message==="El denominador no puede ser cero."?e.message:""}
  }
  function build(){
   usingText=false;textDraft=null;step.type="hidden";if(label)label.hidden=true;
