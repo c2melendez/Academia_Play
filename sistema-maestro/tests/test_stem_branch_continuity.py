@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"sistema-maestro/scripts"))
-from branch_continuity import audit,CONTRACTS,REPOSITORY,uni_projection,observe_uni,UNI_PATHS,read_pinned_json
+from branch_continuity import audit,CONTRACTS,REPOSITORY,uni_projection,observe_uni,UNI_PATHS,read_pinned_json,uni_work_selection
 A="a"*40
 B="b"*40
 class BranchContinuityTests(unittest.TestCase):
@@ -36,6 +36,9 @@ class BranchContinuityTests(unittest.TestCase):
         self.assertEqual("CURRENT_POINTER",result["branches"][0]["checkpoint_state"])
         self.assertEqual("HISTORICAL_OR_STALE_POINTER",result["branches"][1]["checkpoint_state"])
         self.assertFalse(result["certification_transfer"])
+        self.assertEqual("MEASURE_AND_CONTINUE", result["uni_work_selection"]["action"])
+        self.assertEqual(B, result["uni_work_selection"]["checkout"])
+        self.assertFalse(result["uni_work_selection"]["dispatch_authorized"])
     def test_one_missing_main_commit(self):
         self.behind=1
         self.assertEqual("RECONCILE_REQUIRED",audit(self.get)["status"])
@@ -102,6 +105,26 @@ class UniMacroTests(unittest.TestCase):
         self.assertEqual(bad["status"],"UNKNOWN")
         self.assertNotIn("proposed_modules",bad)
         self.assertIsNone(bad["accepted_competencies"])
+
+    def test_current_revocation_changes_selection_without_promotion(self):
+        window = {"line": "UNI", "repository": REPOSITORY, "scope": "unah-mm110",
+                  "criterion": "synthetic", "cohort_sha256": "a" * 64, "denominator": 1,
+                  "before_sha": A, "after_sha": B, "source_kind": "REVIEWED_LOCAL_LEDGER",
+                  "start": "2026-11-27T00:00:00Z", "end": "2026-11-27T01:00:00Z",
+                  "evidence_ref": "fixture", "accepted_before": ["fixture"], "accepted_after": []}
+        macro = {"source_blobs": {"manifest": A}, "accepted_competencies": None}
+        result = uni_work_selection(B, macro, {"windows": [window]})
+        self.assertEqual("REVIEW_SAC", result["action"])
+        self.assertEqual(["REVOCATION"], result["sac"][0]["signals"])
+        self.assertEqual("INVESTIGATE", result["sac"][0]["action"])
+        self.assertFalse(result["dispatch_authorized"])
+        self.assertIsNone(macro["accepted_competencies"])
+        for bad in (dict(window, after_sha=A), dict(window, scope="another-course")):
+            with self.subTest(window=bad):
+                result = uni_work_selection(B, macro, {"windows": [bad]})
+                self.assertEqual("REVIEW_INPUT", result["action"])
+                self.assertEqual([], result["sac"])
+        self.assertEqual("REVIEW_INPUT", uni_work_selection(B, {}, {"windows": [window]})["action"])
 
     def test_git_blob_against_independent_git_hash_object(self):
         # printf '{"x":1}\\n' | git hash-object --stdin

@@ -22,6 +22,24 @@ class ImplementationAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):summarize_cells(rows[:-1])
         with self.assertRaises(ValueError):summarize_cells(rows[:-1]+[rows[0]])
 
+    def test_uni_sac_drives_advisory_work_only_for_the_observed_head(self):
+        from implementation_audit import observation
+
+        capture = {"branches": [{"branch": "main", "head": A}],
+                   "uni_work_selection": {"checkout": B, "course": "unah-mm110",
+                                          "dispatch_authorized": False}}
+        for action, expected in (("MEASURE_AND_CONTINUE", "Recuperar ventanas"),
+                                 ("REVIEW_SAC", "Revisar las acciones SAC")):
+            capture["uni_work_selection"]["action"] = action
+            current = observation("AP", A, {}, {}, capture, {}, B)
+            cell = derive_cell("AP", 8, (), {"AP": {}}, None, current, {}, A)
+            self.assertTrue(cell["next_action"].startswith(expected))
+            self.assertFalse(cell["closure_authorized"])
+        stale = observation("AP", A, {}, {}, capture, {}, A)
+        self.assertNotIn("uni_work_selection", stale)
+        self.assertEqual("Automatizar ventanas auténticas y medir suficiencia macro",
+                         derive_cell("AP", 8, (), {"AP": {}}, None, stale, {}, A)["next_action"])
+
     def test_missing_pilot_vs_unverified_consolidation_and_active_campaign(self):
         p=derive_cell("PLUS",2,(),{"PLUS":{}},None,None,{},A)
         self.assertEqual(p["state"],"PENDIENTE")
