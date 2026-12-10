@@ -6,12 +6,12 @@ Plataforma de aprendizaje STEM lúdica, modular y rigurosa, adaptable a asignatu
 
 ## Fuente canónica de instrucciones
 - [Prompt de entrada para agentes](PROMPT_EJECUTOR_REPOSITORIO.md)
-- [Sistema Maestro v4.3](sistema-maestro/PROMPT_MAESTRO.md)
+- [Mensaje 0 de UNI para la rama curricular](sistema-maestro/PROMPT_MAESTRO.md)
 - [Constitución](sistema-maestro/CONSTITUCION.md)
 - [Runbook](sistema-maestro/RUNBOOK.md)
 - [Gates](sistema-maestro/GATES.md)
 
-El agente debe consultar la rama predeterminada y el HEAD actuales en GitHub antes de trabajar. Los documentos históricos no tienen carácter normativo.
+El agente debe consultar `curriculum/mm110` para UNI y la rama predeterminada para coordinación transversal, con sus HEAD actuales en GitHub. Los documentos históricos no tienen carácter normativo.
 
 ## Ejecución
 1. Adjuntar sílabo y bibliografía autorizada de la asignatura.
