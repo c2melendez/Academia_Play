@@ -2,6 +2,7 @@
 Distinct from semantic productivity, publication and academic active hours.
 """
 import json
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from urllib.parse import urlencode
@@ -104,7 +105,13 @@ def report(observe_fn=observe):
     def summary(repo):
         runs=members.get(repo,{}).get("runs",[])
         if not runs:return None
-        return {"observed_runs":len(runs),"distinct_heads":len({r["head_sha"] for r in runs}),"failed_runs":sum(r["conclusion"]=="failure" for r in runs),
+        run_outcomes=Counter(r["conclusion"] for r in runs)
+        job_seconds=Counter()
+        for run in runs:
+            for job in run["jobs"]:
+                job_seconds[job["conclusion"]]+=job["runner_seconds"]
+        return {"observed_runs":len(runs),"distinct_heads":len({r["head_sha"] for r in runs}),"failed_runs":run_outcomes["failure"],
+                "run_outcomes":dict(run_outcomes),"job_runner_seconds_by_outcome":dict(job_seconds),
                 "runner_seconds":sum(r["runner_seconds"] for r in runs),"failed_job_seconds":sum(r["failed_job_seconds"] for r in runs),
                 "non_success_run_runner_seconds":sum(r["runner_seconds"] for r in runs if r["conclusion"]!="success"),
                 "active_academic_hours":None}

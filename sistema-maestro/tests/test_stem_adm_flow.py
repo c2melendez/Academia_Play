@@ -64,3 +64,14 @@ class FlowTests(unittest.TestCase):
         self.assertIsNone(x["adm_cross_member_runner_overlap_seconds"])
         self.assertEqual(x["summary"][PLAY]["failed_runs"],1)
         self.assertIsNone(x["summary"][COORDINATOR]["active_academic_hours"])
+
+    def test_summary_preserves_cancelled_run_and_successful_sibling_job(self):
+        run,jobs=fixture(SIM,conclusion="cancelled")
+        jobs[0]["conclusion"]="cancelled"
+        observation=measure_run(SIM,run,jobs)
+        result=report(lambda repo:{"runs":[observation] if repo==SIM else [],"errors":[]})
+        summary=result["summary"][SIM]
+        self.assertEqual(summary["run_outcomes"],{"cancelled":1})
+        self.assertEqual(summary["job_runner_seconds_by_outcome"],{"cancelled":17,"success":20})
+        self.assertEqual(summary["non_success_run_runner_seconds"],37)
+        self.assertEqual(summary["failed_job_seconds"],0)
