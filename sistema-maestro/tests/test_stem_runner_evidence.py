@@ -272,6 +272,47 @@ class PlaySingleBufferSuccessorTests(unittest.TestCase):
 
 
 class M0StrictReceiptTests(unittest.TestCase):
+    def test_receipt_rejects_foreign_job_before_reading_log(self):
+        from adm_evidence import PLAY,WORKFLOWS
+        from runner_evidence import CURRENT_STEPS,receipt
+
+        run={"id":42,"workflow_id":WORKFLOWS[PLAY],"status":"completed","conclusion":"success",
+             "run_attempt":1,"repository":{"full_name":PLAY,"id":99},"head_sha":SHA,
+             "event":"push","head_branch":"main"}
+        job={"id":43,"name":"verificar","status":"completed","conclusion":"success",
+             "run_id":42,"run_attempt":1,"head_sha":SHA,
+             "steps":[{"name":name,"conclusion":"success"} for name in CURRENT_STEPS]}
+        for changes in (dict(run_id=41),dict(run_attempt=2),dict(run_attempt=True),
+                        dict(head_sha="b"*40),dict(status="in_progress"),dict(id=True)):
+            def get(repo,path):
+                if "/jobs?" in path:return {"total_count":1,"jobs":[job|changes]}
+                return run
+            with self.subTest(changes=changes),self.assertRaisesRegex(ValueError,"M0 job provenance mismatch"):
+                receipt(42,SHA,True,get,lambda *args:self.fail("foreign job must not read log"),reviewed_successor=True)
+
+    def test_reviewed_retry_rejects_wrong_attempt_before_reading_log(self):
+        from adm_evidence import PLAY,WORKFLOWS
+        from runner_evidence import CURRENT_STEPS,M0_RETRY,observe_reviewed_m0_retry
+
+        pin=M0_RETRY
+        run={"id":pin["run"],"workflow_id":WORKFLOWS[PLAY],"status":"completed","conclusion":"success",
+             "run_attempt":2,"repository":{"full_name":PLAY,"id":99},"head_sha":pin["checkout"],
+             "event":"push","head_branch":"main"}
+        first=pin["attempts"][0]
+        job={"id":first["job"],"name":"verificar","status":"completed","conclusion":"failure",
+             "run_id":pin["run"],"run_attempt":2,"head_sha":pin["checkout"],
+             "steps":[{"name":name,"conclusion":"failure" if name=="Aplicar puerta de cierre M0" else "success"}
+                      for name in CURRENT_STEPS]}
+        def get(repo,path):
+            if "/jobs?" in path:return {"total_count":1,"jobs":[job]}
+            if "/artifacts?" in path:return {"total_count":2,"artifacts":[{"id":p["artifact"]} for p in pin["attempts"]]}
+            return run
+        def fetch(*args):
+            self.fail("wrong attempt must not read log")
+
+        result=observe_reviewed_m0_retry(pin["checkout"],run,get,fetch)
+        self.assertEqual(result["retry_evidence"],{"status":"UNKNOWN","reason":"M0 job provenance mismatch"})
+
     def test_authenticated_m0_archive_rejects_duplicate_keys(self):
         import io,json,zipfile,hashlib
         from runner_evidence import receipt,CURRENT_STEPS
@@ -290,7 +331,8 @@ class M0StrictReceiptTests(unittest.TestCase):
                 run={"id":42,"workflow_id":WORKFLOWS[PLAY],"status":"completed","conclusion":"success",
                      "run_attempt":1,"repository":{"full_name":PLAY,"id":99},"head_sha":SHA,
                      "event":"push","head_branch":"main"}
-                job={"id":43,"name":"verificar","conclusion":"success",
+                job={"id":43,"name":"verificar","status":"completed","conclusion":"success",
+                     "run_id":42,"run_attempt":1,"head_sha":SHA,
                      "steps":[{"name":name,"conclusion":"success"} for name in CURRENT_STEPS]}
                 artifact={"id":44,"name":"m0-auditoria","expired":False,"digest":digest,
                           "workflow_run":{"id":42,"head_sha":SHA,"repository_id":99}}

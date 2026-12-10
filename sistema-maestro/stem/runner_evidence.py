@@ -125,16 +125,27 @@ def inspect_play_pilot_log(log,*,individual=False):
     else:result["individual_evidence"]={"status":"NOT_EMITTED_BY_REVIEWED_REVISION"}
     return result
 
+def checked_m0_job(page,run_id,attempt,head_sha,conclusion):
+    need(page["total_count"]==len(page["jobs"]),"incomplete jobs")
+    jobs=[j for j in page["jobs"] if j["name"]=="verificar"]
+    need(len(jobs)==1 and jobs[0]["conclusion"]==conclusion,"missing native M0 job")
+    job=jobs[0]
+    need(type(job.get("id")) is int and job["id"]>0
+         and type(job.get("run_id")) is int and job["run_id"]==run_id
+         and type(job.get("run_attempt")) is int and job["run_attempt"]==attempt
+         and isinstance(head_sha,str) and SHA.fullmatch(head_sha) and job.get("head_sha")==head_sha
+         and job.get("status")=="completed","M0 job provenance mismatch")
+    return job
+
 def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=False):
     r=get(PLAY,f"actions/runs/{run}")
-    need(r["id"]==run and r["workflow_id"]==WORKFLOWS[PLAY] and r["status"]=="completed" and r["conclusion"]=="success" and r["run_attempt"]==1 and r["repository"]["full_name"]==PLAY,"run provenance mismatch")
+    need(r["id"]==run and r["workflow_id"]==WORKFLOWS[PLAY] and r["status"]=="completed" and r["conclusion"]=="success" and type(r["run_attempt"]) is int and r["run_attempt"]==1 and r["repository"]["full_name"]==PLAY,"run provenance mismatch")
     if shared:need(r["head_sha"]==checkout and r["event"]=="push" and r["head_branch"]=="main","not current main push")
     else:need(run==BEFORE and checkout==BEFORE_CHECKOUT and r["event"]=="pull_request","unexpected historical baseline")
     page=get(PLAY,f"actions/runs/{run}/attempts/1/jobs?per_page=100")
-    need(page["total_count"]==len(page["jobs"]),"incomplete jobs")
-    jobs=[x for x in page["jobs"] if x["name"]=="verificar"]
-    need(len(jobs)==1 and jobs[0]["conclusion"]=="success","missing native M0 job")
-    j=jobs[0]
+    # On a pull request, the provider's head and the checkout logged by CI
+    # are distinct identities. The log still has to match the actual checkout.
+    j=checked_m0_job(page,run,1,r["head_sha"],"success")
     steps=CURRENT_STEPS if reviewed_successor else ("Obtener código","Validar inventario y grafo de módulos","Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0","Guardar evidencia M0","Aplicar puerta de cierre M0")
     for name in steps:
         need(len([s for s in j["steps"] if s["name"]==name and s["conclusion"]=="success"])==1,"missing successful M0 step: "+name)
@@ -208,10 +219,8 @@ def observe_reviewed_m0_retry(head,run,get,fetch):
         files=[]
         for p in pin["attempts"]:
             jpage=g(f"actions/runs/{pin['run']}/attempts/{p['attempt']}/jobs?per_page=100")
-            jobs=[j for j in jpage["jobs"] if j["name"]=="verificar"]
-            need(jpage["total_count"]==len(jpage["jobs"]) and len(jobs)==1
-                 and jobs[0]["id"]==p["job"] and jobs[0]["conclusion"]==p["conclusion"],"retry job mismatch")
-            j=jobs[0]
+            j=checked_m0_job(jpage,pin["run"],p["attempt"],r["head_sha"],p["conclusion"])
+            need(j["id"]==p["job"],"retry job mismatch")
             for step in CURRENT_STEPS:
                 expected=p["conclusion"] if step=="Aplicar puerta de cierre M0" else "success"
                 need(len([s for s in j["steps"] if s["name"]==step and s["conclusion"]==expected])==1,"retry step mismatch")
