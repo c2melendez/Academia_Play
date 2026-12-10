@@ -33,6 +33,16 @@ class SacTest(unittest.TestCase):
         self.assertEqual(self.action(),"INTERVENE")
         self.assertEqual(self.action(outcome="REGRESSION"),"REVERT_AND_DIAGNOSE")
         self.assertEqual(self.action(outcome="INSUFFICIENT"),"CHANGE_METHOD")
+    def test_regression_is_material_even_without_shortfall_flag(self):
+        self.assertEqual(self.action(material_insufficiency=False, outcome="REGRESSION"),
+                         "REVERT_AND_DIAGNOSE")
+        self.assertEqual(self.action(material_insufficiency=False, outcome="REGRESSION",
+                                     reviewed_cause_evidence=False), "INVESTIGATE")
+        self.assertEqual(self.action(material_insufficiency=False, outcome="REGRESSION",
+                                     authorized=False), "REVIEW_AUTHORITY")
+        self.assertEqual(self.action(material_insufficiency=False, outcome="FAVORABLE"),
+                         "CONTINUE")
+
     def test_feedback_not_report(self):
         self.assertEqual(self.action(outcome="FAVORABLE",no_regression_verified=False),"VERIFY_OUTCOME")
         self.assertEqual(self.action(outcome="FAVORABLE",no_regression_verified=True,
