@@ -278,7 +278,7 @@
       ],
       "choices": [
         "La desviación en x es 3",
-        "La desviación en x es 3/2 respecto a 5",
+        "Para convertir la distancia absoluta escalada a una distancia sobre x, divide la tolerancia por el valor absoluto del coeficiente.",
         "Solo hay una frontera"
       ],
       "correct_reason": 1,
