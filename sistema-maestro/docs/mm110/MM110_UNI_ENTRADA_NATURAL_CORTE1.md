@@ -24,3 +24,7 @@ Este expediente documenta una decisión de interfaz candidata; no activa UNI v6.
 ## Ampliación M4
 
 Constructor visual de conjuntos solución F22–F28 y dominio contextual F28 en práctica y simulacro: casillas separadas para extremos enteros y fraccionarios, infinitos, corchetes/paréntesis seleccionables, uniones, conjunto vacío, todos los reales y rangos de enteros. Representación natural inmediata y serialización al contrato existente sin ordenar, fusionar ni decidir inclusión. Las estructuras incompletas no se registran. Se actualizan las pruebas de navegador existentes para utilizar controles reales, no para introducir respuestas en campos internos. La alternativa textual sigue disponible. Pendientes: editor de procedimientos (F23–F27), restricciones de modelación, exclusiones M2, logaritmos M9, generalización, CI exacta y despliegue.
+
+## Ampliación de procedimientos: ramas y exclusiones
+
+F24/F27: cada rama usa el constructor de conjuntos ya integrado, con elección explícita del caso de umbral negativo en F27. F08–F11: lista natural de exclusiones racionales con opción explícita de ausencia de exclusiones. La interfaz conserva multiplicidad de entradas y no infiere raíces ni valores excluidos. Se preservan los contratos `rama1;rama2`, `negativo` y lista de exclusiones. No se implementan aún listas visuales de factores F25/F26 ni las restricciones de F23/F28. Pruebas de navegador y CI exacta pendientes.
