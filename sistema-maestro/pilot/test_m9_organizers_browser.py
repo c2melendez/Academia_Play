@@ -3,6 +3,7 @@ import os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 from mm110_svg_contrast import assert_svg_label_contrast
+from test_m9_cumulative_browser import fill_m9_answer
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
@@ -54,8 +55,8 @@ class M9Browser(unittest.TestCase):
                             expect(page.locator("#solution")).to_have_value(z)
                         else:
                             expect(page.locator("#learner-graph")).to_be_hidden()
-                            page.locator("#solution").fill(z)
-                        page.locator("#step").fill(p)
+                            fill_m9_answer(page, a, "solution", z)
+                        fill_m9_answer(page, a, "step", p)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
@@ -105,7 +106,8 @@ class M9Browser(unittest.TestCase):
                                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                                 if family=="F62":p,z="49/4|9/16","2/7|4/3"
                                 else:p="-3:x-29;1:37-x;2:x-31"
-                            page.locator("#step").fill(p);page.locator("#solution").fill(wrong if n=="3" else z)
+                            fill_m9_answer(page, a, "step", p)
+                            fill_m9_answer(page, a, "solution", wrong if n=="3" else z, log_form="base")
                             page.get_by_label(a["choices"][k],exact=True).check()
                             page.get_by_role("button",name="Registrar respuesta").click()
                             expect(page.locator("#feedback")).to_contain_text("Revisa" if n=="3" else "Correcto.")
@@ -241,7 +243,8 @@ class M9Browser(unittest.TestCase):
                                 page.set_viewport_size({"width":width,"height":844})
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         p,z,k=values(a)
-                        page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
+                        fill_m9_answer(page, a, "step", p)
+                        fill_m9_answer(page, a, "solution", z if wrong is None else wrong)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
@@ -602,7 +605,8 @@ class M9Browser(unittest.TestCase):
                             page.locator("#"+("solution" if target=="step" else "step")).fill(z if target=="step" else p)
                         else:
                             expect(page.locator("#learner-graph")).to_be_hidden()
-                            page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                            fill_m9_answer(page, a, "step", p)
+                            fill_m9_answer(page, a, "solution", z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")

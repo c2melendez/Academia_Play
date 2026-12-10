@@ -402,6 +402,11 @@ class MathInputBrowser(unittest.TestCase):
                     self.assertEqual("VERIFIED",verify_isolated("polynomial_sign","(x-2)^2(x+4)<=0",proof,"(-inf,-4] union [2,2]").status)
                     row.locator(".factor-repeat").select_option("1")
                     self.assertEqual("REJECTED",verify_isolated("polynomial_sign","(x-2)^2(x+4)<=0",page.locator("#step").input_value(),"(-inf,-4] union [2,2]").status)
+                    coefficient=row.locator(".factor-term").first
+                    fill_rational(coefficient,"3/-2")
+                    self.assertEqual("-(3/2)*x-2;x+4",page.locator("#step").input_value())
+                    expect(row.locator(".factor-d").first).to_have_value("-2")
+                    expect(page.locator("#factor-numerator math mo").filter(has_text="−")).to_have_count(2)
                     # Reload resets unsent input, not the underlying attempt.
                     page.reload();expect(panel).to_be_visible()
                     self.assertEqual(active,store.active(learner))
@@ -416,6 +421,11 @@ class MathInputBrowser(unittest.TestCase):
                     fill_step(page,"F26","3|x-3;x+3|x-3")
                     proof=page.locator("#step").input_value()
                     self.assertEqual("3|x-3;x+3|x-3",proof)
+                    panel.locator(".factor-alt").click()
+                    expect(page.locator("#step")).to_be_focused()
+                    panel.locator(".factor-alt").click()
+                    expect(page.locator("#factor-exclusions .factor-ex-mode")).to_be_focused()
+                    expect(page.locator("#step")).to_have_value(proof)
                     self.assertEqual("VERIFIED",verify_isolated("rational_sign","(x^2-9)/(x-3)>=0",proof,"[-3,3) union (3,inf)").status)
                     page.locator("#factor-exclusions .factor-ex-mode").select_option("none")
                     self.assertEqual("REJECTED",verify_isolated("rational_sign","(x^2-9)/(x-3)>=0",page.locator("#step").input_value(),"[-3,3) union (3,inf)").status)

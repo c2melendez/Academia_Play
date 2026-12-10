@@ -53,20 +53,25 @@
  const body=make("div"),status=make("p",null,"");status.setAttribute("role","status");
  const alternate=btn("Entrada textual accesible","factor-alt",toggle);alternate.setAttribute("aria-expanded","false");
  panel.append(title,note,body,status,alternate);step.before(panel);
- let active=false,usingText=false,currentFamily="",originalLabel=label?.textContent||"",numerator=null,denominator=null,exclusions=null;
+ let active=false,usingText=false,currentFamily="",textDraft=null,numerator=null,denominator=null,exclusions=null;
  const ns="http://www.w3.org/1998/Math/MathML";
  const m=(tag,text)=>{const e=document.createElementNS(ns,tag);if(text!==undefined)e.textContent=text;return e};
- function coefficientNode(r){
-  if(r.kind==="fraction"){const f=m("mfrac");f.append(m("mn",r.n||"□"),m("mn",r.d||"□"));return f}
-  return m("mn",r.n||"□");
+ function coefficientNode(magnitude){
+  if(magnitude.includes("/")){
+   const [n,d]=magnitude.split("/"),fraction=m("mfrac");
+   fraction.append(m("mn",n),m("mn",d));
+   return fraction;
+  }
+  return m("mn",magnitude);
  }
  function polynomialNode(terms){
   const row=m("mrow");
   terms.forEach((t,i)=>{
-   // Display the entered sign, never silently change the math.
-   const neg=t.n.trim().startsWith("-")||t.n.trim().startsWith("−");
-   if(i&&!neg)row.append(m("mo","+"));
-   if(t.power==="0"||t.kind==="fraction"||t.n!=="1")row.append(coefficientNode(t));
+   let coefficient;
+   try{coefficient=rational(t)}catch{coefficient="□"}
+   const negative=coefficient.startsWith("-"),magnitude=coefficient.replace(/^-/,"");
+   if(negative||i)row.append(m("mo",negative?"−":"+"));
+   if(t.power==="0"||magnitude!=="1")row.append(coefficientNode(magnitude));
    if(t.power!=="0"){if(t.power==="1")row.append(m("mi","x"));else{const e=m("msup");e.append(m("mi","x"),m("mn",t.power));row.append(e)}}
   });return row;
  }
@@ -132,7 +137,7 @@
   catch(e){step.value=""}
  }
  function build(){
-  usingText=false;step.type="hidden";if(label)label.hidden=true;
+  usingText=false;textDraft=null;step.type="hidden";if(label)label.hidden=true;
   body.replaceChildren();body.hidden=note.hidden=false;status.textContent="";step.value="";
   numerator=denominator=exclusions=null;
   if(currentFamily==="F26"){exclusions=exclusionEditor();body.append(exclusions.host)}
@@ -140,21 +145,38 @@
   if(currentFamily==="F26"){denominator=productEditor("Factores del denominador","factor-denominator");body.append(denominator.host)}
   alternate.textContent="Entrada textual accesible";alternate.setAttribute("aria-expanded","false");sync();
  }
+ function focusEditor(){
+  const first=currentFamily==="F26"?".factor-ex-mode":".factor-n";
+  body.querySelector(first)?.focus();
+ }
  function toggle(){
-  if(!usingText){sync();usingText=true;step.type="text";if(label){label.hidden=false;label.textContent=originalLabel}body.hidden=note.hidden=true;alternate.textContent="Volver al editor natural (nuevo procedimiento)";alternate.setAttribute("aria-expanded","true");step.focus()}
-  else{if(step.value&&!window.confirm("¿Comenzar un nuevo procedimiento?"))return;build();body.querySelector("input")?.focus()}
+  if(!usingText){
+   sync();
+   step.value=textDraft??step.value;
+  }else{
+   textDraft=step.value;
+  }
+  usingText=!usingText;
+  step.type=usingText?"text":"hidden";
+  if(label)label.hidden=!usingText;
+  body.hidden=note.hidden=usingText;
+  alternate.textContent=usingText?"Volver a las casillas":"Entrada textual accesible";
+  alternate.setAttribute("aria-expanded",String(usingText));
+  status.textContent="";
+  if(usingText)step.focus();
+  else{sync();focusEditor()}
  }
  function update(force=false){
   const f=family(),v=["F25","F26"].includes(f)&&!step.disabled&&!field.closest("[hidden]");
   if(v===active&&(!v||!force&&f===currentFamily))return;
   const was=active;active=v;currentFamily=f;panel.hidden=!v;
-  if(v){originalLabel=label?.textContent||"";build()}
+  if(v)build();
   else if(was&&!["F24","F27"].includes(f)){step.type="text";if(label)label.hidden=false}
  }
  form.addEventListener("submit",e=>{
   if(!active||usingText)return;
   try{const v=value();if(v.length>step.maxLength)throw Error("El procedimiento supera la longitud admitida.");step.value=v;status.textContent=""}
-  catch(err){status.textContent=err.message+" No se ha registrado ni consumido el intento.";e.preventDefault();e.stopImmediatePropagation();body.querySelector("input")?.focus()}
+  catch(err){status.textContent=err.message+" No se ha registrado ni consumido el intento.";e.preventDefault();e.stopImmediatePropagation();focusEditor()}
  },true);
  new MutationObserver(()=>update()).observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled"]});
  const choices=byId("choices");if(choices)new MutationObserver(()=>update(true)).observe(choices,{childList:true});
