@@ -1609,7 +1609,7 @@ def ci_timing_history(captures):
             "minimum_samples":3,"p95_method":"nearest_rank","limitations":"Bounded successful producer jobs with matching ordered step names/conclusions; workload and runner equivalence are not established. No queue, failure-rate, active-time or causal savings inference."}
 
 
-def publication_pace(captures,errors,history_source):
+def publication_pace(captures,errors,history_source,causal_projections=None):
     """One publication-rate path for both CLI modes; no repeated SHA windows."""
     need(history_source in ("AUTHENTICATED_COORDINATOR","CALLER_REVIEWED"),"invalid history source")
     data,member_history=publication_history(captures)
@@ -1625,7 +1625,13 @@ def publication_pace(captures,errors,history_source):
             member_history[repo].update(status="UNKNOWN",history_boundary="INVALID_MEMBER_WINDOWS",
                 distinct_windows=0,current_net=None,reason=provider_error_reason(exc))
     data=valid
-    report=summarize({"windows":data})
+    # Causal inputs must be reviewed by the caller; this instrument validates
+    # their linkage, not their source authenticity or authority to dispatch.
+    reviewed=[] if causal_projections is None else causal_projections
+    need(isinstance(reviewed,list),"invalid reviewed causal projection list")
+    report=summarize({"windows":data,"causal_projections":reviewed})
+    if reviewed:
+        report["causal_projections"]=reviewed
     for row in report["members"]:
         member_history[row["repository"]]["current_net"]=row["net"]
     report["member_history"]=member_history
@@ -1641,25 +1647,32 @@ def publication_pace(captures,errors,history_source):
     return report
 
 
-def automatic_pace(result,get=get_json,fetch=get_bytes):
+def automatic_pace(result,get=get_json,fetch=get_bytes,causal_projections=None):
     try:
         earlier,errors=prior_captures(get,fetch,before_observed=result["observed_at"])
-        return publication_pace(earlier+[result],errors,"AUTHENTICATED_COORDINATOR")
+        return publication_pace(earlier+[result],errors,"AUTHENTICATED_COORDINATOR",causal_projections)
     except Exception as exc:
+        if causal_projections:
+            # A rejected reviewed input must never be disguised as missing history.
+            raise
         return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE","decision":"MEASURE","members":[],"pairs":[],"reason":str(exc) if isinstance(exc,ValueError) else "history unavailable","native_role_pace":native_role_pace([result]),"measurement_limit":"No authenticated comparable history; active time UNKNOWN."}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--previous",type=Path,action="append",help="Independently verified capture; repeat in chronological order for comparable execution windows")
     parser.add_argument("--history",action="store_true",help="Authenticate bounded prior coordinator observations and compare distinct producer checkouts")
+    parser.add_argument("--causal-projections",type=Path,help="Caller-reviewed causal projection list (not self-authenticating); requires --history or --previous")
     args=parser.parse_args()
     need(not (args.history and args.previous),"select one history source")
+    need(args.causal_projections is None or args.history or args.previous,
+         "causal projections require historical observations")
+    reviewed=None if args.causal_projections is None else json.loads(args.causal_projections.read_text(encoding="utf-8"))
     result=capture()
     if args.history:
-        result["pace"]=automatic_pace(result)
+        result["pace"]=automatic_pace(result,causal_projections=reviewed)
     if args.previous:
         captures=[json.loads(path.read_text(encoding="utf-8")) for path in args.previous]+[result]
-        result["pace"]=publication_pace(captures,[],"CALLER_REVIEWED")
+        result["pace"]=publication_pace(captures,[],"CALLER_REVIEWED",reviewed)
     print(json.dumps(result,ensure_ascii=False,indent=2))
     # Advisory only. Unknown evidence cannot become a certification or block unrelated work.
     return 0
