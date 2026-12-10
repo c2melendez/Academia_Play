@@ -28,3 +28,7 @@ Constructor visual de conjuntos solución F22–F28 y dominio contextual F28 en 
 ## Ampliación de procedimientos: ramas y exclusiones
 
 F24/F27: cada rama usa el constructor de conjuntos ya integrado, con elección explícita del caso de umbral negativo en F27. F08–F11: lista natural de exclusiones racionales con opción explícita de ausencia de exclusiones. La interfaz conserva multiplicidad de entradas y no infiere raíces ni valores excluidos. Se preservan los contratos `rama1;rama2`, `negativo` y lista de exclusiones. No se implementan aún listas visuales de factores F25/F26 ni las restricciones de F23/F28. Pruebas de navegador y CI exacta pendientes.
+
+## Factorización natural F25/F26
+
+Constructor de productos por factores y términos, coeficientes enteros/fraccionarios, exponentes de x y multiplicidad explícita; representación MathML sin calcular. F26 exige exclusiones originales, factores del numerador y del denominador por separado. La multiplicidad se serializa como repeticiones del factor para el contrato vigente, sin cancelación, simplificación, combinación de términos ni inferencia de raíces. Admite factores polinómicos por suma de términos y conserva alternativa textual para expresiones no representables en este corte. Pruebas adaptadas de práctica y simulacro, y regresión de multiplicidad y dominio original. CI exacta pendiente.

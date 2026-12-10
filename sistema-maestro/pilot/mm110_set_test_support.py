@@ -37,6 +37,8 @@ def fill_set(page,ident,value):
                 side.locator(".set-num").fill(x)
 
 def fill_step(page,family,value):
+    if family in ("F25","F26"):
+        fill_factor_proof(page,family,value);return
     if family not in ("F24","F27"):
         page.locator("#step").fill(value);return
     panel=page.locator("#natural-branches")
@@ -47,3 +49,48 @@ def fill_step(page,family,value):
     first,second=value.split(";")
     fill_set(page,"branch-one",first)
     fill_set(page,"branch-two",second)
+
+def fill_rational(control,value):
+    if "/" in value:
+        n,d=value.split("/")
+        control.locator(".factor-kind").select_option("fraction")
+        control.locator(".factor-n").fill(n);control.locator(".factor-d").fill(d)
+    else:
+        control.locator(".factor-kind").select_option("integer")
+        control.locator(".factor-n").fill(value)
+
+def fill_factor_product(page,ident,proof):
+    panel=page.locator("#"+ident)
+    # Fixtures use signed rational coefficients and polynomial terms.
+    # Enter through visible controls, not through the hidden wire field.
+    for i,f in enumerate(proof.split(";")):
+        if i:panel.locator(".factor-add").click()
+        row=panel.locator(".factor-row").nth(i)
+        terms=re.findall(r"[+-]?[^+-]+",f)
+        assert "".join(terms)==f,f
+        for j,t in enumerate(terms):
+            if j:row.locator(".term-add").click()
+            term=row.locator(".factor-term").nth(j)
+            if "x" in t:
+                c,p=t.split("x")
+                c={"":"1","+":"1","-":"-1"}.get(c,c)
+                power=p.removeprefix("^") if p else "1"
+            else:c,power=t,"0"
+            fill_rational(term,c)
+            term.locator(".term-power").select_option(power)
+
+def fill_factor_proof(page,family,proof):
+    expect(page.locator("#natural-factors")).to_be_visible()
+    if family=="F25":
+        fill_factor_product(page,"factor-numerator",proof);return
+    ex,n,d=proof.split("|")
+    panel=page.locator("#factor-exclusions")
+    if ex in ("ninguno","vacio","vacío"):
+        panel.locator(".factor-ex-mode").select_option("none")
+    else:
+        panel.locator(".factor-ex-mode").select_option("values")
+        for i,v in enumerate(ex.split(";")):
+            if i:panel.locator(".factor-ex-add").click()
+            fill_rational(panel.locator(".factor-ex-row").nth(i),v)
+    fill_factor_product(page,"factor-numerator",n)
+    fill_factor_product(page,"factor-denominator",d)
