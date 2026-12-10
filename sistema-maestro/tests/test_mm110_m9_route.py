@@ -22,6 +22,23 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M9Routes(unittest.TestCase):
+    def test_f60_f65_transfer_must_infer_sign_and_level(self):
+        from mm110_m9_assess import assess
+        forbidden={
+            "m9-f60-t-4":("menor que uno","factor es positivo"),
+            "m9-f65-t-5":("su cociente es positivo","ambos niveles sean negativos"),
+        }
+        for ident,leaks in forbidden.items():
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                preview=" ".join(item["choices"])
+                for leak in leaks:
+                    self.assertNotIn(leak,preview)
+                proof,solution=item["expected"]
+                key=item["correct_reason"]
+                self.assertTrue(assess(ident,solution,key,proof)["accepted"])
+                self.assertFalse(assess(ident,solution,(key+1)%3,proof)["accepted"])
+                self.assertFalse(assess(ident,"garbage",key,proof).get("accepted",False))
     def test_f62_transfer_exponent_sign_must_be_inferred(self):
         from mm110_m9_assess import assess
         item=ALL_INDEX["m9-f62-t-4"]
