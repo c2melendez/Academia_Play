@@ -42,6 +42,9 @@ class CompoundTests(unittest.TestCase):
         for i in POOLS["F24"]:
             ident=i["id"];p,q=FIXTURES[ident.removeprefix("m4-f24-")];k=i["correct_reason"]
             with self.subTest(ident=ident):
+                if ident=="m4-f24-t-3":
+                    for choice in i["choices"]:
+                        self.assertNotRegex(choice,r"[0-9]|vacía")
                 self.assertTrue(assess(ident,q,k,p)["accepted"])
                 self.assertFalse(assess(ident,q,(k+1)%3,p)["accepted"])
                 self.assertFalse(assess(ident,"[999,999]",k,p)["accepted"])

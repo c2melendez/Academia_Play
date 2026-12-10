@@ -116,7 +116,7 @@
       ],
       "prompt": "Un modelo de costo medio se escribe (x²−16)/(x−4). Considera solo su dominio matemático. ¿Qué valor excluye aunque el modelo se reduzca a x+4?",
       "choices": [
-        "La fórmula original no está definida cuando x−4=0",
+        "El cero del denominador original queda fuera del dominio tras la simplificación",
         "El modelo reducido permite recuperar ese valor",
         "El numerador nunca puede valer cero"
       ],
@@ -135,8 +135,8 @@
       "prompt": "Un índice se define por este cociente de dos expresiones. Determina todos los valores excluidos en R.",
       "choices": [
         "Hay que excluir ceros de denominadores internos y del divisor externo",
-        "Solo se excluye x=2",
-        "Solo se excluye x=0"
+        "Solo se excluyen los ceros del divisor externo",
+        "Solo se excluyen los ceros de los denominadores internos"
       ],
       "correct_reason": 0,
       "feedback": "Las fracciones internas excluyen 0; el divisor externo vale cero en 2."

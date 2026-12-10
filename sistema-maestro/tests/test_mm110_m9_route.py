@@ -46,6 +46,13 @@ class M9Routes(unittest.TestCase):
                     self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
                     self.assertEqual("T",s.progress("u")["stage"])
                     s=Store(db,f);a=s.start("u");self.assertEqual(fallback,a["id"])
+                    if f=="F66":
+                        for choice in a["choices"]:
+                            for key in ("x>36","92/3","(x−32)/(x−36)","mayor que 1","no puede ser −1"):
+                                self.assertNotIn(key,choice)
+                        proof="(36,inf)|3/4*x-23|92/3"
+                        self.assertFalse(s.grade(a["id"],"vacio",1,proof)["eligible_evidence"])
+                        self.assertFalse(s.grade(a["id"],"92/3",0,proof)["eligible_evidence"])
                     good=answer(s,"u",a);self.assertTrue(good["accepted"]);self.assertTrue(good["eligible_evidence"])
                     self.assertEqual("MASTERED",s.progress("u")["mastery"])
                     self.assertEqual("COMPLETE",s.progress("u")["status"])

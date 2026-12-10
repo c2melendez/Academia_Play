@@ -22,6 +22,9 @@ class F08Tests(unittest.TestCase):
         self.assertEqual(set(INDEX),set(CASES))
         for item,answer in CASES.items():
             with self.subTest(item=item):
+                if item in ("m2-f08-t-1","m2-f08-t-2"):
+                    for choice in INDEX[item]["choices"]:
+                        self.assertNotRegex(choice,r"[0-9]")
                 self.assertTrue(assess(item,answer,0)["accepted"])
                 self.assertFalse(assess(item,["999"],0)["accepted"])
                 self.assertFalse(assess(item,answer,1)["accepted"])

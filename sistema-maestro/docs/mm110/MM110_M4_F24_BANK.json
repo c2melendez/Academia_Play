@@ -300,7 +300,7 @@
       "connective": "AND",
       "prompt": "Un equipo exige simultáneamente una lectura 4x+1 de al menos 26 y una lectura 2x−3 menor que 9. Escribe los conjuntos de cada condición por separado y su intersección; decide si existe algún ajuste real.",
       "choices": [
-        "La intersección es vacía porque la cota inferior 25/4 supera la cota superior 6.",
+        "Un ajuste admisible debe pertenecer a los dos conjuntos, respetando la inclusión de cada extremo.",
         "Al cumplir una sola lectura, se satisfacen automáticamente ambas.",
         "Se toma el intervalo entre las dos cotas aunque las condiciones no coincidan."
       ],

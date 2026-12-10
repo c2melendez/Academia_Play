@@ -209,13 +209,13 @@
       "subskill": "Filtrar u negativo",
       "expression": "x^4-8x^2-33=0",
       "method": "substitution",
-      "prompt": "Un modelo simétrico en un parámetro real x se anula con la ecuación indicada. Sustituye u=x² y escribe el polinomio en u igualado a cero usando x como variable de entrada. Lista todos los valores reales originales, sin convertir un valor negativo de u en una raíz real.",
+      "prompt": "Un modelo simétrico en un parámetro real x se anula con la ecuación indicada. Plantea la ecuación auxiliar con u=x² (usa la letra x en el campo de entrada). Lista los valores reales que anulan el modelo original.",
       "expected": [
         "x^2-8x-33",
         "-sqrt(11);sqrt(11)"
       ],
       "choices": [
-        "Resolver (u−11)(u+3)=0 y conservar únicamente u≥0 al recuperar x.",
+        "Un candidato de la ecuación auxiliar es admisible si puede escribirse como el cuadrado de un número real.",
         "Tomar las raíces de los valores absolutos de ambos candidatos de u.",
         "Conservar únicamente la raíz positiva de x."
       ],
@@ -235,9 +235,9 @@
         "0;-sqrt(7);sqrt(7)"
       ],
       "choices": [
-        "Descartar u=0",
-        "u=0 genera una raíz y u=7 genera dos",
-        "Listar cuatro valores distintos"
+        "Solo los candidatos estrictamente positivos pueden ser cuadrados reales.",
+        "Solo un valor real tiene cuadrado cero. Cada candidato positivo es el cuadrado de dos valores reales distintos.",
+        "Cada candidato no negativo produce siempre dos valores reales distintos."
       ],
       "correct_reason": 1,
       "feedback": "u(u−7)=0; x=0 o ±√7."
@@ -255,9 +255,9 @@
         "-sqrt(3);sqrt(3)"
       ],
       "choices": [
-        "Solo x=3",
-        "La raíz doble u=3 produce cuatro valores distintos",
-        "La raíz doble u=3 produce dos valores distintos de x"
+        "Un candidato positivo solo admite el valor de la raíz cuadrada principal.",
+        "Una raíz auxiliar de multiplicidad doble duplica la cantidad de valores distintos en el modelo original.",
+        "La multiplicidad de una raíz auxiliar no cambia el conjunto de valores reales cuyo cuadrado es esa raíz."
       ],
       "correct_reason": 2,
       "feedback": "(u−3)^2=0; x=±√3."
