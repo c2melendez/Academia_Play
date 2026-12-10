@@ -46,6 +46,11 @@ def respond(s,u,a):
     return s.submit(u,a["attempt_id"],p,q,a["choices"].index(ALL_INDEX[a["id"]]["choices"][k]))
 class QuadraticTests(unittest.TestCase):
     def test_f16_transfer_does_not_precompute_discriminant(self):
+        double=ALL_INDEX["m3-f15-t-2"]
+        self.assertEqual(0,double["correct_reason"])
+        self.assertNotIn("x=11"," ".join(double["choices"]))
+        p0,q0,k0=FIXTURES["m3-f15-t-2"]
+        self.assertTrue(assess("m3-f15-t-2",p0,q0,k0)["accepted"])
         item=ALL_INDEX["m3-f16-t-3"]
         self.assertEqual(0,item["correct_reason"])
         self.assertNotIn("53"," ".join(item["choices"]))
