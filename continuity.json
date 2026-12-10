@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "1a57550715617126b4678d9411146621c3dec1cb",
-  "last_observed_at": "2026-12-09T10:33:00Z",
+  "repo_head_sha": "0da2a860d849df602ec6da9a33ddb5cc87a6c810",
+  "last_observed_at": "2026-12-10T12:58:26.784Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -574,9 +574,10 @@
     "Exact P20.14 d11a84f contracts 1044/1044 job 148036268581, Chromium 281/281 job 148036266548, PG 5/5 job 148036272510, observations 148041084941 SUCCESS; 1330 total, F14 specific markers observed; regression corrected. No gate promotion.",
     "P20.15 9c43918 initial contract/browser failed for negative-discriminant root proof; intervening PR146 repaired fail-closed real root handling; exact later HEAD 9f01864 contracts 1046/1046 job 148090651492, Chromium 282/282 job 148090651389, PG 5/5 job 148090652094, observations 148096317153 SUCCESS; 1333 total; F15 specific markers observed. Pages run 48241874323 build/deploy SUCCESS (existing teacher-only static deployment). Preserve PR145–147. No gate promotion.",
     "P20.16 e4fb846 1047 contracts/283 Chromium/5 PG all SUCCESS, Pages SUCCESS; later HEAD c2ffb2c preserved PR148–150, contracts 1047/1047 job 148157536095, Chromium 283/283 job 148157535962, PG 5/5 job 148157536410, observations 148164115729 SUCCESS; 1335 total; F20 specific markers observed. Pages run 48261881938 SUCCESS. No gate promotion.",
-    "P20.17 exact 0efecae1147c1d6a8a9f890ce0193bb0abd96406: contracts 1048/1048 job 148179894572, Chromium 284/284 job 148179894580, PostgreSQL 5/5 job 148179894935 SUCCESS; observations job 148187435479 SUCCESS. Exact checkout and F22 contract/browser markers observed in logs. Pages build 148179894154 and deploy 148180288095 SUCCESS. 1337 tests, 160 scenarios, 1278 active items, 232 active E. No academic promotion."
+    "P20.17 exact 0efecae1147c1d6a8a9f890ce0193bb0abd96406: contracts 1048/1048 job 148179894572, Chromium 284/284 job 148179894580, PostgreSQL 5/5 job 148179894935 SUCCESS; observations job 148187435479 SUCCESS. Exact checkout and F22 contract/browser markers observed in logs. Pages build 148179894154 and deploy 148180288095 SUCCESS. 1337 tests, 160 scenarios, 1278 active items, 232 active E. No academic promotion.",
+    "UNI v6.0 integration reconciled: PR #173 merge d4e65f6d0a340d56f368ef4d86bd64ad3446a987, PR #151 merge 0da2a860d849df602ec6da9a33ddb5cc87a6c810. Exact 0da2a860: contracts, chromium, postgres, build, observations, deploy GitHub check-runs SUCCESS; run IDs 48548304469, 48548304493, 48548304465, 48548304524 all SUCCESS. Deploy check is GitHub Pages docente, NOT Render. SAC PR #176 merged main 3aca6670c7986604ca678615f426fb47b644c4ce. No new academic/empirical/Render PASS. Observed provider snapshot prior to this checkpoint commit."
   ],
-  "next_action": "Verify exact P20.18 base CI, P20.19 candidate contracts/Chromium/PG and independent F27 marker; repair if needed and integrate only after green exact SHA and base reconciliation. Continue next eligible depth family. No Supabase or production Render.",
+  "next_action": "Reconcile UNI v6.0 post-activation candidate wording with pinned mandate/authority consumers without breaking exact-blob sentinel; validate SAC and policy_sentinel against integrated curriculum HEAD. Continue next eligible MM-110 fundamental/transfer family with independent oracle and tests. Verify Render separately only when curricular publication gate/authorization applies; no Supabase migration or production Render claim.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

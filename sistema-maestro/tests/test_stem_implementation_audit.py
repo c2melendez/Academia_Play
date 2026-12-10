@@ -22,6 +22,58 @@ class ImplementationAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):summarize_cells(rows[:-1])
         with self.assertRaises(ValueError):summarize_cells(rows[:-1]+[rows[0]])
 
+    def test_uni_sac_drives_advisory_work_only_for_the_observed_head(self):
+        from implementation_audit import observation
+
+        capture = {"branches": [{"branch": "main", "head": A}],
+                   "uni_work_selection": {"checkout": B, "course": "unah-mm110",
+                                          "dispatch_authorized": False}}
+        for action, expected in (("MEASURE_AND_CONTINUE", "Recuperar ventanas"),
+                                 ("REVIEW_SAC", "Revisar las acciones SAC")):
+            capture["uni_work_selection"]["action"] = action
+            current = observation("AP", A, {}, {}, capture, {}, B)
+            cell = derive_cell("AP", 8, (), {"AP": {}}, None, current, {}, A)
+            self.assertTrue(cell["next_action"].startswith(expected))
+            self.assertFalse(cell["closure_authorized"])
+        stale = observation("AP", A, {}, {}, capture, {}, A)
+        self.assertNotIn("uni_work_selection", stale)
+        self.assertEqual("Automatizar ventanas auténticas y medir suficiencia macro",
+                         derive_cell("AP", 8, (), {"AP": {}}, None, stale, {}, A)["next_action"])
+
+    def test_uni_v6_accepts_exact_pins_only_for_the_curricular_profile(self):
+        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_SAC
+
+        root = Path(__file__).resolve().parents[2]
+        canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
+        tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A}
+        entry = blob((root / PROMPT).read_text(encoding="utf-8"))
+        stale = False
+
+        def get(repo, path):
+            if path.startswith("compare/"):
+                return {"merge_base_commit": {"sha": A if stale else path[8:].split("...")[0]}}
+            name = path.removeprefix("contents/").split("?", 1)[0]
+            if name == PROMPT:
+                return entry
+            return blob((root / name).read_text(encoding="utf-8"))
+
+        policy = policy_check(get, "UNI", REPOS["AP"], B, UNI_V6_SAC, canonical)
+        self.assertEqual("UNI_V6", policy["profile"])
+        self.assertNotIn("profile", policy_check(get, "AP", REPOS["AP"], B, UNI_V6_SAC, canonical))
+
+        def review(local=tree, upstream=canonical, current_policy=policy):
+            return contract_review(get, "UNI", B, UNI_V6_SAC, local, upstream, current_policy, {})
+
+        success = review()
+        self.assertEqual("INTEROPERABILITY_VERIFIED", success["status"])
+        self.assertEqual("UNI_V6_EXACT_SCOPE", success["review_profile"])
+        self.assertEqual("REVIEW_REQUIRED", review({**tree, MASTER: A, PACE: A})["status"])
+        self.assertEqual("REVIEW_REQUIRED", review(upstream={**canonical, PACE: A})["status"])
+        self.assertEqual("REVIEW_REQUIRED", review({**tree, "sistema-maestro/RUNBOOK.md": A})["status"])
+        self.assertEqual("REVIEW_REQUIRED", review(current_policy={**policy, "entry_blob": A})["status"])
+        stale = True
+        self.assertEqual("REVIEW_REQUIRED", review()["status"])
+
     def test_missing_pilot_vs_unverified_consolidation_and_active_campaign(self):
         p=derive_cell("PLUS",2,(),{"PLUS":{}},None,None,{},A)
         self.assertEqual(p["state"],"PENDIENTE")

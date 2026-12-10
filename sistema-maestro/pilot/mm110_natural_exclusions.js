@@ -12,7 +12,7 @@
  function serializeExclusions(mode,rows){
   if(mode==="none")return "";
   if(mode!=="values"||!rows.length||rows.length>16)throw Error("Indica los valores excluidos o elige que no hay exclusiones.");
-  return rows.map(r=>{const n=signed(r.n);if(r.kind==="integer")return n;if(r.kind!=="fraction")throw Error("Tipo de valor no disponible.");const d=signed(r.d);return (n.startsWith("-")!==d.startsWith("-")?"-":"")+n.replace(/^[+-]/,"")+"/"+d.replace(/^[+-]/,"")}).join(";");
+  return rows.map(r=>{const n=signed(r.n);if(r.kind==="integer")return n;if(r.kind!=="fraction")throw Error("Tipo de valor no disponible.");const d=signed(r.d);if(/^0+$/.test(d.replace(/^[+-]/,"")))throw Error("El denominador no puede ser cero.");return (n.startsWith("-")!==d.startsWith("-")?"-":"")+n.replace(/^[+-]/,"")+"/"+d.replace(/^[+-]/,"")}).join(";");
  }
  const panel=make("div","uni-ex");panel.id="natural-exclusions";
  const mode=select("Valores excluidos",[["","Elige una opción"],["values","Indicar valores excluidos"],["none","No hay valores excluidos"]],"ex-mode");mode.id="ex-mode";
@@ -23,7 +23,7 @@
  let rows=[],usingText=false,lastVisible=false;
  const visible=()=>!raw.hidden&&!raw.disabled&&!raw.parentElement.closest("[hidden]");
  function snapshot(){return rows.map(r=>({kind:r.kind.value,n:r.n.value,d:r.d.value}))}
- function sync(){try{const v=serializeExclusions(mode.value,snapshot());if(v.length>raw.maxLength)throw Error("La respuesta supera la longitud admitida.");raw.value=v;status.textContent="";return true}catch(e){raw.value="";return false}}
+ function sync(){try{const v=serializeExclusions(mode.value,snapshot());if(v.length>raw.maxLength)throw Error("La respuesta supera la longitud admitida.");raw.value=v;status.textContent="";return true}catch(e){raw.value="";status.textContent=e.message==="El denominador no puede ser cero."?e.message:"";return false}}
  function layout(){list.replaceChildren();rows.forEach(r=>list.append(r.field));add.hidden=mode.value!=="values"||rows.length>=16}
  function addRow(){
   if(rows.length>=16)return;
