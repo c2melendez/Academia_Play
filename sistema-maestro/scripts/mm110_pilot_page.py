@@ -9,7 +9,7 @@ def render_pilot_page(name):
         template=(PILOT/name).read_text(encoding="utf-8")
         script=(PILOT/"mm110_math_input.js").read_text(encoding="utf-8")
         if name in ("mm110_m2_f08.html", "mm110_m2_exam.html"):
-            script+="\n"+(PILOT/"mm110_natural_input.js").read_text(encoding="utf-8")
+            script+="\n"+(PILOT/"mm110_natural_input.js").read_text(encoding="utf-8")+"\n"+(PILOT/"mm110_natural_exclusions.js").read_text(encoding="utf-8")
         else:
             script+="\n"+(PILOT/"mm110_natural_sets.js").read_text(encoding="utf-8")
         marker="</body>"

@@ -37,12 +37,48 @@
   };
   return rows.map(r=>mode==="integer"?signed(r.lo.n)+":"+signed(r.hi.n):r.left+endpoint(r.lo)+","+endpoint(r.hi)+r.right).join(mode==="integer"?";":" union ");
  }
+ // F24/F27 use the identical set composer for each independent branch.
+ const step=byId("step"),stepLabel=byId("step-label"),stepField=byId("step-field");
+ const family=()=>location.pathname.match(/\/m4-(f2[2-8])$/i)?.[1]?.toUpperCase()||byId("heading")?.textContent.match(/\bF2[2-8]\b/)?.[0]||"";
+ let branchHost,branchMode,branchBody,branchStatus,branchInputs=[],procedureActive=false,procedureFamily="";
+ if(step&&stepField){
+  branchHost=make("div","uni-set");branchHost.id="natural-branches";branchHost.hidden=true;
+  branchHost.append(make("h3",null,"Conjuntos de las ramas"));
+  branchMode=select("Caso del umbral",[["","Selecciona el caso"],["branches","Resolver las dos ramas"],["negative","Umbral negativo"]],"branch-mode");branchMode.id="branch-mode";
+  branchBody=make("div","branch-body");branchStatus=make("p",null,"");branchStatus.setAttribute("role","status");
+  for(const [id,caption] of [["branch-one","Conjunto de la primera rama"],["branch-two","Conjunto de la segunda rama"]]){
+   const group=make("div","branch-group"),lab=make("label",null,caption),raw=make("input");raw.id=id;raw.type="text";raw.maxLength=256;lab.htmlFor=id;group.append(lab,raw);branchBody.append(group);branchInputs.push(raw);
+  }
+  branchHost.append(branchMode,branchBody,branchStatus);step.before(branchHost);
+  branchMode.addEventListener("change",()=>{branchBody.hidden=branchMode.value!=="branches";branchStatus.textContent="";step.value="";refresh()});
+ }
+ function updateProcedure(force=false){
+  if(!step)return;
+  const f=family(),active=["F24","F27"].includes(f)&&!step.disabled&&!stepField.closest("[hidden]");
+  if(active!==procedureActive||active&&f!==procedureFamily||force&&active){
+   procedureActive=active;procedureFamily=f;branchHost.hidden=!active;
+   step.type=active?"hidden":"text";if(stepLabel)stepLabel.hidden=active;
+   if(active){
+    branchMode.hidden=f==="F24";branchMode.value=f==="F24"?"branches":"";
+    branchBody.hidden=branchMode.value!=="branches";branchStatus.textContent="";step.value="";
+   }
+  }
+ }
+ function validateProcedure(){
+  if(!procedureActive)return true;
+  try{
+   const value=branchMode.value==="negative"?"negativo":branchMode.value==="branches"&&branchInputs.every(r=>r.value.trim())?branchInputs.map(r=>r.value.trim()).join(";"):"";
+   if(!value||value.length>step.maxLength)throw Error("Completa las ramas o selecciona el caso del umbral.");
+   step.value=value;branchStatus.textContent="";return true;
+  }catch(e){branchStatus.textContent=e.message+" No se ha registrado ni consumido el intento.";if(!branchMode.hidden)branchMode.focus();return false}
+ }
  const controllers=[];
- for(const id of ["solution","context-domain"]){
+ for(const id of ["solution","context-domain","branch-one","branch-two"]){
   const raw=byId(id);if(!raw)continue;
-  const domain=id==="context-domain",label=document.querySelector('label[for="'+id+'"]');
+  const domain=id==="context-domain",branch=id.startsWith("branch-"),label=document.querySelector('label[for="'+id+'"]');
+  const caption=branch?(id==="branch-one"?"Conjunto de la primera rama":"Conjunto de la segunda rama"):"Conjunto solución exacto";
   const panel=make("div","uni-set");panel.id="natural-set-"+id;
-  const mode=select(domain?"Tipo de dominio":"Tipo de conjunto solución",[],"set-mode");mode.id="set-mode-"+id;
+  const mode=select(domain?"Tipo de dominio":branch?caption:"Tipo de conjunto solución",[],"set-mode");mode.id="set-mode-"+id;
   const list=make("div","set-list"),status=make("p","set-message","");status.setAttribute("role","status");
   const note=make("p",null,"Elige el conjunto y completa sus extremos. Tú decides qué valores se incluyen; no se calcula la solución.");
   const alt=button("Entrada textual accesible","set-alt",toggle);
@@ -50,7 +86,7 @@
   panel.append(mode,note,list,add,status,alt);raw.before(panel);
   let rows=[],integer=false,usingText=false,lastVisible=false,lastValue="",originalLabel=label?.textContent||"";
   const visible=()=>!raw.disabled&&!raw.hidden&&!raw.parentElement.closest("[hidden]");
-  const integerNow=()=>!domain&&!byId("context-kind")?.disabled&&byId("context-kind")?.value==="integer";
+  const integerNow=()=>id==="solution"&&!byId("context-kind")?.disabled&&byId("context-kind")?.value==="integer";
   function snapshot(){return rows.map(r=>({left:r.left?.value,right:r.right?.value,lo:r.lo.read(),hi:r.hi.read()}))}
   function sync(){
    for(const r of rows)drawNotation(r);
@@ -110,7 +146,7 @@
   }
   function showNatural(){
    usingText=false;raw.type="hidden";mode.hidden=note.hidden=list.hidden=false;alt.textContent="Entrada textual accesible";alt.setAttribute("aria-expanded","false");
-   if(label){label.htmlFor=mode.id;label.textContent=domain?"Dominio contextual":integer?"Conjunto factible de enteros":"Conjunto solución exacto"}
+   if(label){label.htmlFor=mode.id;label.textContent=domain?"Dominio contextual":integer?"Conjunto factible de enteros":caption}
    configure();
   }
   function toggle(){
@@ -138,8 +174,8 @@
   }
   controllers.push({update,validate});
  }
- form.addEventListener("submit",e=>{for(const c of controllers)if(!c.validate()){e.preventDefault();e.stopImmediatePropagation();return}},true);
- const refresh=(force=false)=>controllers.forEach(c=>c.update(force));
+ form.addEventListener("submit",e=>{for(const c of controllers)if(!c.validate()){e.preventDefault();e.stopImmediatePropagation();return}if(!validateProcedure()){e.preventDefault();e.stopImmediatePropagation()}},true);
+ const refresh=(force=false)=>{updateProcedure(force);controllers.forEach(c=>c.update(force))};
  byId("context-kind")?.addEventListener("change",()=>refresh());
  const observer=new MutationObserver(()=>refresh());
  observer.observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled"]});

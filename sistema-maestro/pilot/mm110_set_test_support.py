@@ -35,3 +35,15 @@ def fill_set(page,ident,value):
             else:
                 if not integer:side.locator(".set-kind").select_option("integer")
                 side.locator(".set-num").fill(x)
+
+def fill_step(page,family,value):
+    if family not in ("F24","F27"):
+        page.locator("#step").fill(value);return
+    panel=page.locator("#natural-branches")
+    expect(panel).to_be_visible()
+    if family=="F27":
+        panel.locator(".branch-mode").select_option("negative" if value=="negativo" else "branches")
+        if value=="negativo":return
+    first,second=value.split(";")
+    fill_set(page,"branch-one",first)
+    fill_set(page,"branch-two",second)

@@ -1,7 +1,7 @@
 import json,os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
-from mm110_set_test_support import fill_set
+from mm110_set_test_support import fill_set,fill_step
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 sys.path.insert(0,str(ROOT/"tests"))
@@ -39,7 +39,7 @@ class CumulativeBrowser(unittest.TestCase):
                             fill_set(page,"context-domain",m["domain"])
                             page.locator("#context-kind").select_option(m["kind"])
                             page.locator("#context-unit").fill(m["unit"])
-                        elif a["family"]!="F22":page.locator("#step").fill(p)
+                        elif a["family"]!="F22":fill_step(page,a["family"],p)
                         else:expect(page.locator("#step")).to_be_hidden()
                         fill_set(page,"solution",q)
                         page.get_by_label(a["choices"][k],exact=True).check()
@@ -101,7 +101,7 @@ class CumulativeBrowser(unittest.TestCase):
                             fill_set(page,"context-domain","[0,14]")
                             page.locator("#context-kind").select_option("integer")
                             page.locator("#context-unit").fill("cajas")
-                        elif n!=22:page.locator("#step").fill(p)
+                        elif n!=22:fill_step(page,family,p)
                         else:expect(page.locator("#step-field")).to_be_hidden()
                         fill_set(page,"solution",z)
                         page.get_by_label(a["choices"][k],exact=True).check()

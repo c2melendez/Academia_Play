@@ -137,6 +137,7 @@ class MathInputBrowser(unittest.TestCase):
                         family=exam["question"]["family"]
                         target="#math-exclusions" if family=="F08" else "#math-numerator"
                         if family!="F08":page.locator("#natural-numerator .uni-alt").click()
+                        else:page.locator("#natural-exclusions .ex-alt").click()
                         expect(page.locator(target+" summary")).to_be_visible()
                         if family=="F12":
                             page.locator(target+" summary").click()
@@ -267,5 +268,87 @@ class MathInputBrowser(unittest.TestCase):
                     page.locator("#answer button[type=submit]").click()
                     expect(page.locator("#feedback")).to_contain_text("Correcto")
                     self.assertEqual(0,store.progress(learner)["completed"])
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
+    def test_natural_branch_sets_and_negative_threshold(self):
+        from mm110_set_test_support import fill_set,fill_step
+        from test_mm110_m4_f24 import answer as branch_answer
+        from test_mm110_m4_f27 import answer as absolute_answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite",review_only=True) as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base+"/m4-f24")
+                    page.locator("#tutor-a").click()
+                    expect(page.locator("#natural-branches")).to_be_visible()
+                    expect(page.locator("#step")).to_be_hidden()
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    learner=server.course.m2.learner_for_token(token)
+                    store=server.course.m4_stores["F24"];active=store.active(learner);p,q,k=branch_answer(active)
+                    page.locator('input[name="reason"][value="'+str(k)+'"]').check()
+                    fill_set(page,"solution",q)
+                    page.locator("#answer button[type=submit]").click()
+                    expect(page.locator("#natural-set-branch-one .set-message")).to_contain_text("No se ha registrado")
+                    self.assertEqual(active,store.active(learner))
+                    fill_step(page,"F24",p)
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    self.assertEqual([],result["violations"])
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    page.locator("#answer button[type=submit]").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto")
+                    self.assertEqual(0,store.progress(learner)["completed"])
+                    page.goto(base+"/m4-f27");page.locator("#tutor-a").click()
+                    panel=page.locator("#natural-branches");expect(panel).to_be_visible()
+                    panel.locator(".branch-mode").select_option("negative")
+                    expect(page.locator("#natural-set-branch-one")).to_be_hidden()
+                    panel.locator(".branch-mode").select_option("branches")
+                    expect(page.locator("#natural-set-branch-one")).to_be_visible()
+                    store=server.course.m4_stores["F27"];active=store.active(learner);p,q,k=absolute_answer(active)
+                    fill_step(page,"F27",p);fill_set(page,"solution",q)
+                    page.locator('input[name="reason"][value="'+str(k)+'"]').check()
+                    page.locator("#answer button[type=submit]").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto")
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
+    def test_m2_natural_exclusion_list_preserves_values(self):
+        from mm110_polynomial_worker import verify_isolated
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite",review_only=True) as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base+"/m2-f08")
+                    page.locator("#tutor-a").click()
+                    panel=page.locator("#natural-exclusions");expect(panel).to_be_visible()
+                    expect(page.locator("#excluded")).to_be_hidden()
+                    expect(page.locator("#format")).to_be_hidden()
+                    panel.locator(".ex-mode").select_option("values")
+                    row=panel.locator(".ex-row").first
+                    row.locator(".ex-kind").select_option("fraction")
+                    row.locator(".ex-n").fill("−7");row.locator(".ex-d").fill("3")
+                    panel.locator(".ex-add").click()
+                    panel.locator(".ex-row").nth(1).locator(".ex-n").fill("2")
+                    self.assertEqual("-7/3;2",page.locator("#excluded").input_value())
+                    self.assertEqual("VERIFIED",verify_isolated("domain","1/((3*x+7)*(x-2))",["-7/3","2"]).status)
+                    self.assertEqual("REJECTED",verify_isolated("domain","1/((3*x+7)*(x-2))",["2"]).status)
+                    row.locator(".ex-d").fill("")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    learner=server.course.m2.learner_for_token(token);active=server.course.m2.active(learner)
+                    page.locator("input[name=reason]").first.check()
+                    page.locator("#answer button[type=submit]").click()
+                    expect(panel.get_by_role("status")).to_contain_text("No se ha registrado")
+                    self.assertEqual(active,server.course.m2.active(learner))
+                    panel.locator(".ex-mode").select_option("none")
+                    self.assertEqual("",page.locator("#excluded").input_value())
+                    panel.locator(".ex-mode").select_option("values")
+                    row=panel.locator(".ex-row").first;row.locator(".ex-n").fill("3")
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    self.assertEqual([],result["violations"])
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
