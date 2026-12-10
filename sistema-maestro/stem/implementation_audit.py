@@ -1323,7 +1323,7 @@ def prioritize_transversal(cells):
     # Prefer demonstrated signals and candidate recovery, then the native
     # continuity/evidence bottlenecks; no ranking by synthetic PASS counts.
     actions={"INVESTIGATE_SIGNAL":0,"REVIEW_SAC_CAUSAL":1,"RECOVER_CANDIDATE":2,
-             "RECOVER_PACE_EVIDENCE":2,"REVIEW_NATIVE_NEXT_ACTION":3,"MEASURE_WITH_WORK":4,"REVIEW_BLOCKER":5}
+             "RECOVER_PACE_EVIDENCE":3,"REVIEW_NATIVE_NEXT_ACTION":4,"MEASURE_WITH_WORK":5,"REVIEW_BLOCKER":6}
     stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7))}
     def order(row):
         # The owner prioritizes PHUMA Play within equally urgent ADM work;
