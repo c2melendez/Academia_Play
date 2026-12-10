@@ -27,12 +27,23 @@ def overlap_seconds(a,b):
     intersections=[(max(x,u),min(y,v)) for x,y in a for u,v in b if max(x,u)<min(y,v)]
     return union_seconds(intersections)
 
-def measure_run(repo,run,jobs):
+def measure_run(repo,run,jobs,*,attempt_run=None):
     need(repo in REPOS and run["workflow_id"]==REPOS[repo] and run["repository"]["full_name"]==repo,"run scope")
     need(run["event"] in ("push","pull_request") and run["status"]=="completed" and run["conclusion"] in OUTCOMES,"run not complete")
     need(type(run["id"]) is int and run["id"]>0 and type(run["run_attempt"]) is int and run["run_attempt"]>0 and SHA.fullmatch(run["head_sha"]),"run identity")
     created,ended=span(run["created_at"],run["updated_at"])
-    rows=[];ids=set()
+    attempt_created=created
+    retry_started=None
+    if run["run_attempt"]>1:
+        identity=("id","run_attempt","workflow_id","head_sha","event","status","conclusion")
+        need(attempt_run is not None and all(attempt_run.get(k)==run[k] for k in identity)
+             and (attempt_run.get("repository") or {}).get("full_name")==repo,"retry attempt identity")
+        retry_started,attempt_ended=span(attempt_run["run_started_at"],attempt_run["updated_at"])
+        attempt_created=when(attempt_run["created_at"])
+        need(created<=retry_started<=attempt_ended<=ended and created<=attempt_created<=attempt_ended,
+             "retry interval outside run")
+        ended=attempt_ended
+    rows=[];ids=set();inherited_jobs=0
     for j in jobs:
         need(j["run_id"]==run["id"] and j["run_attempt"]==run["run_attempt"] and j["head_sha"]==run["head_sha"],"job provenance")
         need(type(j["id"]) is int and j["id"]>0 and j["id"] not in ids,"duplicate job")
@@ -41,11 +52,20 @@ def measure_run(repo,run,jobs):
         if not j.get("started_at") and not j.get("completed_at") and j["conclusion"]=="skipped":continue
         a,b=span(j["started_at"],j["completed_at"])
         need(created<=a<=b<=ended,"job outside run")
+        if retry_started is not None and a<retry_started:
+            # A partial rerun can list a carried-forward job under the new
+            # attempt number even though its execution ended before the retry.
+            need(b<=retry_started,"job crosses retry boundary")
+            inherited_jobs+=1
+            continue
         rows.append({"job_id":j["id"],"name":j["name"],"conclusion":j["conclusion"],"start":j["started_at"],"end":j["completed_at"],"runner_seconds":(b-a).total_seconds()})
     need(bool(rows),"no measured jobs")
     intervals=[span(j["start"],j["end"]) for j in rows]
+    first_job=min(a for a,b in intervals)
     return {"repository":repo,"run_id":run["id"],"attempt":run["run_attempt"],"head_sha":run["head_sha"],"event":run["event"],"conclusion":run["conclusion"],"created_at":run["created_at"],"updated_at":run["updated_at"],"jobs":rows,
-            "time_to_first_job_seconds":(min(a for a,b in intervals)-created).total_seconds(),
+            "attempt_created_at":attempt_run["created_at"] if retry_started is not None else run["created_at"],
+            "inherited_jobs":inherited_jobs,
+            "time_to_first_job_seconds":(first_job-attempt_created).total_seconds() if first_job>=attempt_created else None,
             "runner_seconds":sum(j["runner_seconds"] for j in rows),"job_union_seconds":union_seconds(intervals),
             "failed_job_seconds":sum(j["runner_seconds"] for j in rows if j["conclusion"] in ("failure","timed_out")),
             "academic_active_hours":None}
@@ -60,9 +80,11 @@ def observe(repo,get=get_json,limit=5):
             identity=(r["id"],r["run_attempt"])
             need(identity not in seen,"duplicate run");seen.add(identity)
             # Latest attempt only; do not claim completeness of earlier reruns.
-            data=get(repo,f"actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100")
+            path=f"actions/runs/{r['id']}/attempts/{r['run_attempt']}"
+            attempt=get(repo,path) if r["run_attempt"]>1 else None
+            data=get(repo,path+"/jobs?per_page=100")
             need(data["total_count"]==len(data["jobs"]),"incomplete jobs page")
-            rows.append(measure_run(repo,r,data["jobs"]))
+            rows.append(measure_run(repo,r,data["jobs"],attempt_run=attempt))
         except Exception as exc:
             errors.append({"run_id":r.get("id"),"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "provider unavailable or inconsistent"})
     return {"runs":rows,"errors":errors}
@@ -90,7 +112,7 @@ def report(observe_fn=observe):
     a,b=intervals(PLAY),intervals(SIM)
     return {"schema":1,"authority":"OBSERVED_CI_FLOW_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),"members":members,"errors":errors,"summary":{r:summary(r) for r in REPOS},
             "adm_cross_member_runner_overlap_seconds":overlap_seconds(a,b) if a and b else None,
-            "limits":"Latest five completed push/PR runs per repo; newest attempt only; runner interval overlap is not simultaneous academic editing. UNI contracts and ADM item certification are not equivalent. No active academic hours, causal speedup or semantic PASS inferred."}
+            "limits":"Latest five completed push/PR runs per repo; newest attempt only, excluding jobs carried over from earlier attempts. Time to first job starts at creation of the measured attempt when observable. Runner overlap measures CI activity only. Academic active time, causal speedup and semantic PASS are outside this report."}
 
 if __name__=="__main__":
     print(json.dumps(report(),ensure_ascii=False,indent=2))

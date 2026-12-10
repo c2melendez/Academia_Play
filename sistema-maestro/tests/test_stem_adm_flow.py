@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from adm_flow import measure_run, union_seconds, overlap_seconds, span, report, PLAY, SIM, COORDINATOR, REPOS
+from adm_flow import measure_run, union_seconds, overlap_seconds, span, report, observe, PLAY, SIM, COORDINATOR, REPOS
 def at(n):return f"2026-12-01T12:00:{n:02d}Z"
 def fixture(repo=PLAY,conclusion="failure"):
     r={"id":1,"run_attempt":1,"head_sha":"a"*40,"workflow_id":REPOS[repo],"repository":{"full_name":repo},"event":"pull_request","status":"completed","conclusion":conclusion,"created_at":at(0),"updated_at":at(30)}
@@ -16,6 +16,35 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(m["failed_job_seconds"],17)
         self.assertEqual(m["time_to_first_job_seconds"],3)
         self.assertIsNone(m["academic_active_hours"])
+    def test_partial_retry_excludes_jobs_carried_over_with_the_latest_attempt_number(self):
+        run,jobs=fixture(conclusion="success")
+        run.update(run_attempt=2,run_started_at=at(24),updated_at=at(45))
+        attempt=run|{"created_at":at(25)}
+        inherited=jobs[0]|{"run_attempt":2,"conclusion":"success","created_at":at(25)}
+        executed=jobs[1]|{"run_attempt":2,"created_at":at(26),"started_at":at(28),"completed_at":at(43)}
+
+        def get(repo,path):
+            self.assertEqual(repo,PLAY)
+            if path.startswith("actions/workflows/"):
+                return {"workflow_runs":[run]}
+            if path=="actions/runs/1/attempts/2/jobs?per_page=100":
+                return {"total_count":2,"jobs":[inherited,executed]}
+            self.assertEqual(path,"actions/runs/1/attempts/2")
+            return attempt
+
+        out=observe(PLAY,get)
+        self.assertEqual(out["errors"],[])
+        result,=out["runs"]
+        self.assertEqual([j["job_id"] for j in result["jobs"]],[executed["id"]])
+        self.assertEqual(result["time_to_first_job_seconds"],3)
+        self.assertEqual(result["runner_seconds"],15)
+        self.assertEqual(result["job_union_seconds"],15)
+        self.assertEqual(result["inherited_jobs"],1)
+        self.assertEqual(result["attempt_created_at"],at(25))
+        with self.assertRaisesRegex(ValueError,"retry attempt identity"):
+            measure_run(PLAY,run,[executed],attempt_run=attempt|{"run_attempt":1})
+        with self.assertRaisesRegex(ValueError,"job crosses retry boundary"):
+            measure_run(PLAY,run,[inherited|{"completed_at":at(27)},executed],attempt_run=attempt)
     def test_reject_wrong_sha_duplicate_or_outside(self):
         r,j=fixture()
         for mutation in ({**j[0],"head_sha":"b"*40},{**j[0],"id":j[1]["id"]},{**j[0],"completed_at":at(31)}):
