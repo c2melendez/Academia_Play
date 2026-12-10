@@ -217,7 +217,7 @@
       "choices": [
         "Los factores repetidos producen una sola raíz distinta",
         "La multiplicidad exige listar dos valores distintos",
-        "x=11"
+        "Resolver dos factores idénticos produce necesariamente dos raíces de signos opuestos."
       ],
       "correct_reason": 0,
       "feedback": "(x+11)^2=0, x=−11."

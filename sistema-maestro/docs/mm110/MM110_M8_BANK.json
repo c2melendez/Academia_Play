@@ -265,7 +265,7 @@
       "expression": "Dos estaciones trabajan solo con sus registros autorizados. f: −3→6, 6→0, 0→4; g: 6→−2, −2→0, 4→6. Se recibe −3. Un técnico afirma que ambos órdenes fallan porque −3 no figura en la segunda tabla. Compara ambos órdenes y distingue la ausencia de entrada inicial de una salida intermedia.",
       "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
       "choices": [
-        "Cada orden comienza en su propia función interior: aunque g(−3) no existe, f(−3)=6 sí permite evaluar g(6).",
+        "Cada composición comienza en su función interior y solo continúa si la salida intermedia pertenece al dominio de la función exterior.",
         "La ausencia de −3 en una tabla invalida ambos órdenes.",
         "Una entrada no registrada se interpreta como salida cero."
       ],

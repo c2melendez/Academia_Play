@@ -244,7 +244,7 @@
       "model": "{\"constraints\":[\"4x>=27\",\"3x<29\"],\"connective\":\"AND\",\"domain\":\"[0,14]\",\"kind\":\"integer\",\"unit\":\"cajas\"}",
       "prompt": "Plantea ambas restricciones originales, su conexión, el dominio, tipo de variable y unidad; determina el conjunto factible y justifica.",
       "choices": [
-        "Se intersectan las restricciones 4x≥27 y 3x<29 y se conservan solo los enteros del dominio físico.",
+        "Se construyen las dos restricciones a partir del relato, se intersectan y luego se filtran los enteros del dominio físico.",
         "Se toma la unión de las dos condiciones.",
         "Se admiten fracciones de caja porque las restricciones algebraicas son continuas."
       ],
@@ -307,7 +307,7 @@
       "model": "{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}",
       "prompt": "Plantea ambas restricciones originales, conexión, dominio, tipo de variable y unidad. Determina el conjunto factible de lotes enteros; si no existe ninguno, escribe vacio. Justifica por qué un intervalo real no vacío puede no contener enteros.",
       "choices": [
-        "La intersección real es (36/5,39/5); ningún entero pertenece a ella.",
+        "Primero intersecta las restricciones estrictas en los reales; después comprueba qué enteros del dominio físico pertenecen a esa intersección.",
         "Redondear 36/5 hacia abajo permite 7 lotes.",
         "La existencia de un intervalo real no vacío garantiza una cantidad entera."
       ],

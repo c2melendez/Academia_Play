@@ -49,9 +49,9 @@
       ],
       "prompt": "Indica todas las exclusiones del dominio original.",
       "choices": [
-        "Excluir x=0 y el cero del divisor compuesto",
-        "Excluir solo −7",
-        "Excluir solo cero"
+        "Conservar las restricciones internas y excluir los ceros del divisor compuesto",
+        "Revisar solo los ceros del divisor compuesto",
+        "Revisar solo los denominadores internos"
       ],
       "correct_reason": 0,
       "feedback": "Las fracciones internas excluyen 0 y el divisor se anula en −7."
@@ -454,9 +454,9 @@
       ],
       "prompt": "Indica todas las exclusiones del dominio original.",
       "choices": [
-        "Se excluye 6",
+        "Se excluye cualquier valor que anule el numerador",
         "La identidad admite todo real",
-        "La forma reducida conserva el hueco en −6"
+        "La igualdad con la forma reducida conserva las restricciones del denominador original"
       ],
       "correct_reason": 2,
       "feedback": "La igualdad con x−6 es válida solo cuando x es distinto de −6."

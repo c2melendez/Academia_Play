@@ -76,6 +76,7 @@ class RationalHigherTests(unittest.TestCase):
             s=Store(db,"F17");a=s.start("u");self.assertEqual("m3-f17-t-4",a["id"])
             self.assertEqual(a,s.start("u"))
             self.assertFalse({"expected","model","correct_reason","feedback"}&set(a))
+            self.assertTrue(all("13" not in choice for choice in a["choices"]))
             k=a["choices"].index(ALL_INDEX[a["id"]]["choices"][0])
             result=s.submit("u",a["attempt_id"],proof,solution,k)
             self.assertTrue(result["accepted"]);self.assertTrue(result["eligible_evidence"])
@@ -95,6 +96,8 @@ class RationalHigherTests(unittest.TestCase):
             for _ in range(4):self.assertTrue(respond(s,"u",s.start("u"))["accepted"])
             for suffix in ("3","1","2"):
                 item=s.start("u");self.assertEqual("m3-f18-t-"+suffix,item["id"])
+                for choice in item["choices"]:
+                    self.assertNotRegex(choice,r"[0-9√]")
                 p,q,k=FIXTURES[item["id"]]
                 bad=s.submit("u",item["attempt_id"],p,q,item["choices"].index(ALL_INDEX[item["id"]]["choices"][(k+1)%3]))
                 self.assertFalse(bad["eligible_evidence"])

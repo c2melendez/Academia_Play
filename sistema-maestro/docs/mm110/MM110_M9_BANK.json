@@ -2677,9 +2677,9 @@
       "expression": "Dos indicadores de margen se comparan mediante log₄(x−32)−log₄(x−36)=−1. Un programa informa que la ecuación transformada tiene una raíz y concluye que existe una lectura válida. Determina el dominio original, todos los candidatos y las soluciones realmente admisibles.",
       "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
       "choices": [
-        "Cada argumento debe ser positivo antes de condensar; para x>36 el cociente (x−32)/(x−36) es mayor que 1, de modo que su logaritmo de base 4 no puede ser −1.",
-        "Si el cociente es positivo, los logaritmos originales existen aunque ambos argumentos sean negativos.",
-        "Toda ecuación lineal obtenida al eliminar logaritmos tiene una solución válida."
+        "La conclusión depende de si los dos logaritmos originales existen en el candidato.",
+        "La conclusión depende solo del signo del cociente de los argumentos en el candidato.",
+        "La existencia de una raíz de la ecuación transformada basta para validar la conclusión."
       ],
       "correct_reason": 0,
       "expected": [

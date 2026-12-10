@@ -21,6 +21,14 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M8Routes(unittest.TestCase):
+    def test_f52_transfer_options_do_not_supply_composition_intermediates(self):
+        item=ALL_INDEX["m8-f52-t-4"]
+        self.assertEqual(["fuera,6","fuera,-2"],item["expected"])
+        self.assertEqual(0,item["correct_reason"])
+        joined=" ".join(item["choices"])
+        for leaked in ("g(−3)","f(−3)","g(6)","=6","=−2"):
+            self.assertNotIn(leaked,joined)
+        self.assertIn("g(6)=−2",item["feedback"])
     def test_p1411_contextual_transfer_recovery(self):
         cases=[
             ("F52","m8-f52-t-3","m8-f52-t-1","4,0"),

@@ -217,7 +217,7 @@
       "choices": [
         "Conservar las exclusiones originales y multiplicar por el denominador común antes de verificar la raíz.",
         "Sumar los denominadores sin modificar los numeradores.",
-        "Aceptar x=7 porque anula un denominador."
+        "Aceptar como solución cualquier valor que anule un denominador."
       ],
       "correct_reason": 0,
       "feedback": "Se excluyen 7 y −5. Al multiplicar por (x−7)(x+5), resulta 3(x+5)+2(x−7)=5x+1=0; x=−1/5 es admisible."
@@ -237,7 +237,7 @@
       "choices": [
         "Aceptar solo la raíz positiva",
         "Resolver la cuadrática y filtrar ambos candidatos",
-        "Excluir 1"
+        "Excluir los valores que hacen que la suma valga uno."
       ],
       "correct_reason": 1,
       "feedback": "El modelo de suma de aportes con parámetro real da x²−2x−9=0; ninguna raíz coincide con ±3."
@@ -255,7 +255,7 @@
         "2-2*sqrt(5);2+2*sqrt(5)"
       ],
       "choices": [
-        "Recuperar ±4",
+        "Tomar los ceros del denominador común como soluciones.",
         "Desechar automáticamente la raíz negativa",
         "Comprobar ambas raíces respecto a las exclusiones"
       ],
@@ -275,9 +275,9 @@
         "vacio"
       ],
       "choices": [
-        "El denominador común conserva la multiplicidad dos y el único candidato, 13, está excluido.",
-        "Cancelar el factor x−13 recupera el valor 13.",
-        "Basta usar x−13 como denominador común aunque el original sea cuadrado."
+        "El denominador común debe conservar la multiplicidad del factor y cada candidato debe verificarse en la ecuación original.",
+        "Una cancelación basta para admitir los ceros del denominador original.",
+        "Una sola copia de cada factor siempre basta para eliminar los denominadores."
       ],
       "correct_reason": 0,
       "feedback": "El denominador original excluye 13. Al multiplicar por (x−13)², queda x²−169−(x−13)²=26x−338; su única raíz es 13. No existe solución en el dominio original."

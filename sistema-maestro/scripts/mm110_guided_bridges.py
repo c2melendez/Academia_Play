@@ -649,9 +649,17 @@ class Store(SessionStore):
         def run(s):
             a=s[f];g=ALL_GROUPS[f]
             if a["phase"]!=phase:raise ValueError("stale phase")
-            if phase=="PREDICT" and set(data)=={"answer"}:
-                a["prediction_accepted"]=check(data["answer"],g["prediction"]["expr"])
-                a["phase"]="BUILD"
+            if phase in ("PREDICT","WITHDRAW") and set(data)=={"answer"}:
+                value=data["answer"]
+                if not isinstance(value,str) or len(value)>1024:raise ValueError("answer format")
+                predicting=phase=="PREDICT"
+                target=exact(g["prediction" if predicting else "withdrawal"]["expr"])
+                try:
+                    accepted=parsed(value,target)==target
+                except ValueError:
+                    return {**self._view(f,a),"answer_status":"FORMAT"}
+                a["prediction_accepted" if predicting else "withdrawal_accepted"]=accepted
+                a["phase"]="BUILD" if predicting else "DONE"
             elif phase=="BUILD" and set(data)=={"values"}:
                 values=data["values"]
                 if not isinstance(values,list) or len(values)!=len(g["rows"]):raise ValueError("row count")
@@ -702,9 +710,6 @@ class Store(SessionStore):
                 a["phase"]="REFLECT"
             elif phase=="REFLECT" and not data:
                 a["phase"]="WITHDRAW"
-            elif phase=="WITHDRAW" and set(data)=={"answer"}:
-                a["withdrawal_accepted"]=check(data["answer"],g["withdrawal"]["expr"])
-                a["phase"]="DONE"
             else:raise ValueError("invalid phase or payload")
             return self._view(f,a)
         return self._run(u,run)

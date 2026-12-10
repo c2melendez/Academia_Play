@@ -34,6 +34,20 @@ def respond(s,a):
     return s.submit("u",a["attempt_id"],q,k,p)
 
 class RationalSignTests(unittest.TestCase):
+    def test_transfer_reasons_do_not_supply_cancellation_or_exact_exclusions(self):
+        for ident,forbidden in (
+            ("m4-f26-t-3",("x+11","distinto de 11","valor 11")),
+            ("m4-f26-t-4",("−7","9 y 12","solo su cero")),
+        ):
+            with self.subTest(ident=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual(0,item["correct_reason"])
+                correct=item["choices"][0]
+                for phrase in forbidden:
+                    self.assertNotIn(phrase,correct)
+                proof,solution=FIXTURES[ident.removeprefix("m4-f26-")]
+                self.assertTrue(assess(ident,solution,0,proof)["accepted"])
+                self.assertFalse(assess(ident,solution,1,proof)["accepted"])
     def test_p153_distinct_reasoning_and_recovery(self):
         original="((x-12)*(x+7)^2)/((x-12)*(x-9)^2)<=0"
         proof="12;9|x-12;x+7;x+7|x-12;x-9;x-9"
