@@ -35,7 +35,7 @@ UNI_V6_DEPS = {
 }
 UNI_V6_LOCAL = {
     PROMPT: UNI_V6_ENTRY,
-    "sistema-maestro/PROMPT_MAESTRO.md": "698372521b81bc56041885964da1bbdc6e2dc9b7",
+    "sistema-maestro/PROMPT_MAESTRO.md": "eae0d080764af03d3795071df7462c8cdb7fa386",
     "sistema-maestro/AGENTS.md": "7d1cf682a5a38eae5d373d96ec852bbeaa38c94b",
     "sistema-maestro/CONSTITUCION.md": "5f5f6352b97dc269071190424a623dcb92c7342c",
     "sistema-maestro/RUNBOOK.md": "c576ec23824d22d7450e94200ee3c6041045ae64",
