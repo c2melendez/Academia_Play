@@ -307,7 +307,7 @@
       "model": "{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}",
       "prompt": "Plantea ambas restricciones originales, conexión, dominio, tipo de variable y unidad. Determina el conjunto factible de lotes enteros; si no existe ninguno, escribe vacio. Justifica por qué un intervalo real no vacío puede no contener enteros.",
       "choices": [
-        "La intersección real es (36/5,39/5); ningún entero pertenece a ella.",
+        "Primero intersecta las restricciones estrictas en los reales; después comprueba qué enteros del dominio físico pertenecen a esa intersección.",
         "Redondear 36/5 hacia abajo permite 7 lotes.",
         "La existencia de un intervalo real no vacío garantiza una cantidad entera."
       ],
