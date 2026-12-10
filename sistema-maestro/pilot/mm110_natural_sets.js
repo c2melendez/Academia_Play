@@ -124,7 +124,7 @@
   const caption=branch?(id==="branch-one"?"Conjunto de la primera rama":"Conjunto de la segunda rama"):"Conjunto solución exacto";
   const panel=make("div","uni-set");panel.id="natural-set-"+id;
   const mode=select(domain?"Tipo de dominio":branch?caption:"Tipo de conjunto solución",[],"set-mode");mode.id="set-mode-"+id;
-  const list=make("div","set-list"),status=make("p","set-message","");status.setAttribute("role","status");
+  const list=make("div","set-list"),status=make("p","set-message","");status.setAttribute("role","status");status.id="set-status-"+id;
   const note=make("p",null,"Elige el conjunto y completa sus extremos. Tú decides qué valores se incluyen; no se calcula la solución.");
   const alt=button("Entrada textual accesible","set-alt",toggle);
   const add=button("Añadir intervalo","set-add",()=>addRow());
@@ -132,9 +132,31 @@
   let rows=[],integer=false,usingText=false,lastVisible=false,lastValue="",originalLabel=label?.textContent||"";
   const visible=()=>!raw.disabled&&!raw.hidden&&!raw.parentElement.closest("[hidden]");
   const integerNow=()=>id==="solution"&&!byId("context-kind")?.disabled&&byId("context-kind")?.value==="integer";
+  let invalidDenominator;
+  function clearDenominatorError(){
+   if(!invalidDenominator)return;
+   invalidDenominator.removeAttribute("aria-invalid");
+   invalidDenominator.removeAttribute("aria-describedby");
+   invalidDenominator=undefined;
+   status.textContent="";
+  }
+  function checkDenominator(){
+   const invalid=rows.flatMap(row=>[row.lo.denominator,row.hi.denominator])
+    .find(field=>!field.hidden&&/^[+-]?0{1,12}$/.test(normal(field.value)));
+   if(invalid===invalidDenominator)return invalid;
+   clearDenominatorError();
+   if(invalid){
+    invalidDenominator=invalid;
+    invalid.setAttribute("aria-invalid","true");
+    invalid.setAttribute("aria-describedby",status.id);
+    status.textContent="El denominador de una fracción no puede ser cero.";
+   }
+   return invalid;
+  }
   function snapshot(){return rows.map(r=>({left:r.left?.value,right:r.right?.value,lo:r.lo.read(),hi:r.hi.read()}))}
   function sync(){
    for(const r of rows)drawNotation(r);
+   if(checkDenominator()){raw.value=lastValue="";return false}
    try{const v=serializeSet(mode.value,snapshot(),domain);if(v.length>raw.maxLength)throw Error("La respuesta supera la longitud admitida.");raw.value=lastValue=v;status.textContent="";return true}
    catch(e){raw.value=lastValue="";return false}
   }
@@ -159,7 +181,7 @@
    kind.hidden=integer;d.hidden=true;
    function change(){const k=integer?"integer":kind.value;frac.hidden=k==="minusInfinity"||k==="plusInfinity";d.hidden=k!=="fraction";sync()}
    kind.addEventListener("change",change);n.addEventListener("input",sync);d.addEventListener("input",sync);
-   return {host,read:()=>({kind:integer?"integer":kind.value,n:n.value,d:d.value})};
+   return {host,denominator:d,read:()=>({kind:integer?"integer":kind.value,n:n.value,d:d.value})};
   }
   function addRow(){
    if(rows.length>=16||domain&&rows.length)return;
@@ -182,6 +204,7 @@
   function choose(){rows=[];if(mode.value==="interval"||mode.value==="integer")addRow();else layout();sync()}
   mode.addEventListener("change",choose);
   function configure(reset=true){
+   clearDenominatorError();
    integer=integerNow();mode.replaceChildren();
    const opts=[["","Elige una representación"],[integer?"integer":"interval",integer?"Rangos de enteros":"Intervalos"]];
    if(!domain){opts.push(["empty","∅  Conjunto vacío"]);if(!integer)opts.push(["all","ℝ  Todos los reales"])}
@@ -196,7 +219,7 @@
   }
   function toggle(){
    if(!usingText){
-    sync();usingText=true;raw.type="text";if(label){label.htmlFor=id;label.textContent=originalLabel}
+    sync();clearDenominatorError();usingText=true;raw.type="text";if(label){label.htmlFor=id;label.textContent=originalLabel}
     mode.hidden=note.hidden=list.hidden=add.hidden=true;alt.textContent="Volver al editor natural (nuevo conjunto)";alt.setAttribute("aria-expanded","true");raw.focus();
    }else{if(raw.value&&!window.confirm("¿Comenzar un nuevo conjunto?"))return;showNatural();mode.focus()}
   }
@@ -214,6 +237,8 @@
   }
   function validate(){
    if(!visible()||usingText)return true;
+   const invalid=checkDenominator();
+   if(invalid){invalid.focus();return false}
    try{const v=serializeSet(mode.value,snapshot(),domain);if(v.length>raw.maxLength)throw Error("La respuesta supera la longitud admitida.");raw.value=v;status.textContent="";return true}
    catch(e){status.textContent=e.message+" No se ha registrado ni consumido el intento.";mode.focus();return false}
   }
