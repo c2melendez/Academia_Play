@@ -1427,7 +1427,7 @@
       "expression": "En una prueba de enfriamiento, se anotó primero la medición de 5 °C a los 10 minutos y después se recuperó del registro una medición de 18 °C a los 3 minutos. Representa el tiempo en el eje horizontal y la temperatura en el vertical.",
       "prompt": "Toma A como la primera medición anotada y B como la segunda. Escribe Δx,Δy (B−A), separados por coma; registra la pendiente exacta de la recta secante, en °C/min, como fracción reducida.",
       "choices": [
-        "El cambio de temperatura se divide entre el cambio de tiempo en el mismo orden; una tasa negativa indica descenso al aumentar el tiempo.",
+        "Calcula la razón de los cambios firmados en el mismo orden para inferir la dirección y magnitud de la tasa.",
         "La pendiente es positiva porque la segunda medición anotada tiene mayor temperatura.",
         "Se divide el cambio de tiempo entre el cambio de temperatura."
       ],
@@ -1806,7 +1806,7 @@
       "expression": "En un plano cartesiano de un taller, una guía horizontal sigue la ecuación 2y=−11. Las coordenadas se miden en metros.",
       "prompt": "Escribe una tripleta equivalente A,B,C para Ax+By=C; después los cortes x;y (racional, todo o ninguno). No prolongues ni cambies la ecuación dada.",
       "choices": [
-        "Al anular y para el eje x se obtiene una igualdad imposible; al anular x para el eje y queda una coordenada fija.",
+        "Para hallar cada corte, sustituye por cero la coordenada correspondiente y comprueba si la igualdad resultante tiene solución.",
         "Toda recta tiene un corte único con cada eje.",
         "El coeficiente de x igual a cero obliga a que el corte x sea cero."
       ],
@@ -2273,7 +2273,7 @@
       "expression": "Dos guías rectas de un plano se representan por L₁: 7x−5y=13 y L₂: −21x+15y=−38.",
       "prompt": "Escribe el determinante de las normales y su producto escalar, en ese orden y separados por coma. Clasifica las rectas: coincidentes, paralelas, perpendiculares o secantes.",
       "choices": [
-        "Las normales son proporcionales, pero las constantes no guardan la misma proporción; las rectas son paralelas distintas.",
+        "Compara el determinante, la proporcionalidad de las normales y los términos independientes antes de clasificar la relación entre rectas.",
         "Las normales proporcionales siempre determinan la misma recta.",
         "El signo negativo de los coeficientes hace que las rectas sean perpendiculares."
       ],
