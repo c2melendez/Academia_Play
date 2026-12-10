@@ -121,6 +121,24 @@
    step.value=value;factorStatus.textContent="";return true;
   }catch(e){factorStatus.textContent=e.message+" No se ha registrado ni consumido el intento.";return false}
  }
+
+ // Explicit relation keys preserve the learner's chosen direction.
+ for(const id of ["step","constraint1","constraint2"]){
+  const raw=byId(id);if(!raw)continue;
+  const host=make("div","uni-set relation-keys");host.hidden=true;
+  host.setAttribute("role","group");host.setAttribute("aria-label","Símbolos de relación para "+id);
+  for(const [symbol,wire] of [["<","<"],["≤","<="],[">",">"],["≥",">="],["−","-"]]){
+   const key=button(symbol,"relation-key",()=>{
+    const a=raw.selectionStart??raw.value.length,b=raw.selectionEnd??a;
+    if(raw.value.length-(b-a)+wire.length>raw.maxLength)return;
+    raw.setRangeText(wire,a,b,"end");raw.dispatchEvent(new Event("input",{bubbles:true}));raw.focus();
+   });host.append(key);
+  }
+  raw.after(host);
+  const update=()=>{host.hidden=raw.disabled||raw.type==="hidden"||!!raw.parentElement.closest("[hidden]")||(id==="step"&&family()!=="F23")};
+  new MutationObserver(update).observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","type"]});
+  update();
+ }
  const controllers=[];
  for(const id of ["solution","context-domain","branch-one","branch-two"]){
   const raw=byId(id);if(!raw)continue;
