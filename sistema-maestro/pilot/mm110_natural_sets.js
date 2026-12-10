@@ -101,12 +101,18 @@
   }
   const rel=select("Relación",[["","Selecciona"],["<","<"],["<=","≤"],[">",">"],[">=","≥"]],"relation-operator");
   const status=make("p",null,"");status.setAttribute("role","status");
-  panel.append(left,rel,right,button("Insertar restricción","relation-apply",()=>{
+  const insert=button("Insertar restricción","relation-apply",()=>{
    if(!left.value.trim()||!right.value.trim()||!rel.value){status.textContent="Completa las dos expresiones y la relación.";return}
    const value=normal(left.value)+rel.value+normal(right.value);
    if(value.length>raw.maxLength){status.textContent="La restricción supera la longitud admitida.";return}
    raw.value=value;raw.dispatchEvent(new Event("input",{bubbles:true}));status.textContent="Restricción insertada.";raw.focus();
-  }),status);
+  });
+  panel.addEventListener("keydown",event=>{
+   if(event.key!=="Enter"||event.isComposing||(event.target!==left&&event.target!==right))return;
+   event.preventDefault();
+   if(!event.repeat)insert.click();
+  });
+  panel.append(left,rel,right,insert,status);
   (raw.nextElementSibling?.classList.contains('relation-keys')?raw.nextElementSibling:raw).after(panel);
   const reset=()=>{left.value=right.value=rel.value="";status.textContent=""};
   const choices=byId("choices");if(choices)new MutationObserver(reset).observe(choices,{childList:true});

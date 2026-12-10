@@ -1,4 +1,4 @@
-import json,os,sys,tempfile,threading,unittest
+import json,os,re,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 from mm110_set_test_support import fill_set
@@ -93,7 +93,21 @@ class ContextBrowser(unittest.TestCase):
                         expect(field).to_have_value("x>=")
                         expect(field).to_be_focused()
                         field.fill("")
-                    page.locator("#constraint1").fill(m["constraints"][0])
+                    first = page.locator("#constraint1")
+                    builder = page.locator("#relation-builder-constraint1")
+                    left, operator, right = re.fullmatch(r"(.+?)(<=|>=|<|>)(.+)", m["constraints"][0]).groups()
+                    builder.get_by_role("textbox", name="Expresión izquierda").fill(left)
+                    builder.get_by_role("combobox", name="Relación").select_option(operator)
+                    right_field = builder.get_by_role("textbox", name="Expresión derecha")
+                    right_field.press("Enter")
+                    expect(builder.get_by_role("status")).to_have_text("Completa las dos expresiones y la relación.")
+                    expect(first).to_have_value("")
+                    right_field.fill(right)
+                    right_field.press("Enter")
+                    expect(builder.get_by_role("status")).to_have_text("Restricción insertada.")
+                    expect(first).to_have_value(m["constraints"][0])
+                    expect(first).to_be_focused()
+                    self.assertEqual(a, page.evaluate("async()=>await(await fetch('/api/f28/active')).json()"))
                     if len(m["constraints"])>1:
                         page.locator("#constraint2").fill(m["constraints"][1])
                     page.locator("#context-connective").select_option(m["connective"])
