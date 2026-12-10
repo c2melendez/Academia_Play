@@ -5,6 +5,17 @@ PILOT = Path(__file__).resolve().parents[1] / "pilot"
 MARKER = "/* STEM_AREA_GRID */"
 
 def render_pilot_page(name):
+    if name in ("mm110_m4_f22.html", "mm110_m4_exam.html", "mm110_m2_f08.html", "mm110_m2_exam.html"):
+        template=(PILOT/name).read_text(encoding="utf-8")
+        script=(PILOT/"mm110_math_input.js").read_text(encoding="utf-8")
+        if name in ("mm110_m2_f08.html", "mm110_m2_exam.html"):
+            script+="\n"+(PILOT/"mm110_natural_input.js").read_text(encoding="utf-8")+"\n"+(PILOT/"mm110_natural_exclusions.js").read_text(encoding="utf-8")
+        else:
+            script+="\n"+(PILOT/"mm110_natural_sets.js").read_text(encoding="utf-8")
+        marker="</body>"
+        if template.count(marker)!=1 or "</script" in script.lower():
+            raise ValueError("invalid trusted mathematical input template")
+        return template.replace(marker,"<script>"+script+"</script>"+marker).encode("utf-8")
     def add_learner_graph(template):
         marker="/* LEARNER_GRAPH */"
         if marker not in template:
@@ -18,6 +29,7 @@ def render_pilot_page(name):
     if name in ("mm110_m9.html","mm110_m9_exam.html"):
         template=(PILOT/name).read_text(encoding="utf-8")
         script=(PILOT/"mm110_m9_graph.js").read_text(encoding="utf-8")
+        script+="\n"+(PILOT/"mm110_m9_log_input.js").read_text(encoding="utf-8")
         marker="/* M9_GRAPH_STIMULUS */"
         if template.count(marker)!=1 or "</script" in script.lower():raise ValueError("invalid M9 graph template")
         return add_learner_graph(template.replace(marker,script)).encode("utf-8")

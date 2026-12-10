@@ -16032,6 +16032,237 @@
         "feedback": "La intersección tiene exactamente dos puntos aislados: −19/5 y 23/7. No contiene los valores intermedios."
       },
       "route": "/m4-f22"
+    },
+    {
+      "family": "F23-dos-miembros",
+      "parent_family": "F23",
+      "subskill": "dos-miembros",
+      "title": "Comparar expresiones afines sin perder el orden",
+      "objective": "mm110-f23",
+      "anchor": {
+        "line": 17,
+        "text": "| F23 Inecuaciones afines | F14; operación equivalente con orden | Balanza de orden: escalar por valor positivo/negativo | Reparar signo no invertido, identidad y contradicción | Resolver ax+b rel 0 y verificar intervalo |"
+      },
+      "stimulus": "Compara cuatro restricciones sobre x real. A: 7x−19 ≥ 12x+24. B: 4x+17 < −3x−12. C: 11x−17 ≤ 11x−17. D: 11x−17 < 11x−17. Traslada los términos variables a la izquierda y los constantes a la derecha. Construye las fronteras y los conjuntos solución.",
+      "prediction": {
+        "prompt": "Predice el coeficiente de x en A tras restar 12x a ambos lados.",
+        "expr": [
+          "-",
+          7,
+          12
+        ]
+      },
+      "organizer": "Tabla de comparación y rectas de solución",
+      "visual": "interval-rows",
+      "rows": [
+        {
+          "label": "A: coeficiente de x después de trasladar",
+          "expr": [
+            "-",
+            7,
+            12
+          ]
+        },
+        {
+          "label": "A: miembro derecho después de trasladar",
+          "expr": [
+            "+",
+            24,
+            19
+          ]
+        },
+        {
+          "label": "A: frontera exacta",
+          "expr": [
+            "/",
+            43,
+            -5
+          ]
+        },
+        {
+          "label": "A: conjunto solución",
+          "expr": [
+            "affine",
+            -5,
+            -43,
+            ">="
+          ]
+        },
+        {
+          "label": "B: coeficiente de x después de trasladar",
+          "expr": [
+            "-",
+            4,
+            -3
+          ]
+        },
+        {
+          "label": "B: frontera exacta",
+          "expr": [
+            "/",
+            -29,
+            7
+          ]
+        },
+        {
+          "label": "B: conjunto solución",
+          "expr": [
+            "affine",
+            7,
+            29,
+            "<"
+          ]
+        },
+        {
+          "label": "C: conjunto solución",
+          "expr": [
+            "affine",
+            0,
+            0,
+            "<="
+          ]
+        },
+        {
+          "label": "D: conjunto solución",
+          "expr": [
+            "affine",
+            0,
+            0,
+            "<"
+          ]
+        }
+      ],
+      "choices": [
+        "Restar la misma expresión conserva el orden; dividir por un coeficiente negativo lo invierte. Si el coeficiente se cancela, se decide la comparación constante.",
+        "Dividir por un negativo conserva la dirección y abre el extremo.",
+        "Cuando se cancela la variable, la única solución es x=0."
+      ],
+      "explanation": "A queda −5x≥43: el signo se invierte y la frontera −43/5 se incluye. B queda 7x<−29: el signo se conserva y −29/7 se excluye. C es verdadera para todo real; D es falsa para todo real. La cancelación no permite dividir entre cero.",
+      "withdrawal": {
+        "prompt": "Sin tabla: 3x+26 > 14x−15. Determina el intervalo de soluciones reales.",
+        "expr": [
+          "affine",
+          -11,
+          41,
+          ">"
+        ],
+        "feedback": "Al restar 14x y 26 queda −11x>−41. Dividir por −11 invierte el sentido; x<41/11, con frontera excluida."
+      },
+      "route": "/m4-f23"
+    },
+    {
+      "family": "F27-ramas-coeficiente-negativo",
+      "parent_family": "F27",
+      "subskill": "ramas-coeficiente-negativo",
+      "title": "Construir y combinar ramas con coeficiente negativo",
+      "objective": "mm110-f27",
+      "anchor": {
+        "line": 21,
+        "text": "| F27 Valor absoluto e inecuaciones | F20/F22–F24; distancia, interior/exterior | Recta de radio y centro, elegir regiones y extremos | Comparar menor/mayor, cero/umbral negativo | Resolver por ramas equivalentes y combinar |"
+      },
+      "stimulus": "Sea p=34−11x, con x real. Compara A: |p|≤15 y B: |p|>15. Construye primero las ramas p rel 15 y −p rel 15 en ese orden; luego decide cómo combinarlas. El centro y el radio se expresan en unidades de x.",
+      "prediction": {
+        "prompt": "Predice el centro de la distancia, es decir, el valor de x que hace p=0.",
+        "expr": [
+          "/",
+          34,
+          11
+        ]
+      },
+      "organizer": "Tabla de ramas y rectas de solución",
+      "visual": "interval-rows",
+      "rows": [
+        {
+          "label": "Centro",
+          "expr": [
+            "/",
+            34,
+            11
+          ]
+        },
+        {
+          "label": "Radio en unidades de x",
+          "expr": [
+            "/",
+            15,
+            11
+          ]
+        },
+        {
+          "label": "A: p≤15",
+          "expr": [
+            "affine",
+            -11,
+            19,
+            "<="
+          ]
+        },
+        {
+          "label": "A: −p≤15",
+          "expr": [
+            "affine",
+            11,
+            -49,
+            "<="
+          ]
+        },
+        {
+          "label": "A: intersección de las ramas",
+          "expr": [
+            "absolute_inequality",
+            -11,
+            34,
+            15,
+            "<="
+          ]
+        },
+        {
+          "label": "B: p>15",
+          "expr": [
+            "affine",
+            -11,
+            19,
+            ">"
+          ]
+        },
+        {
+          "label": "B: −p>15",
+          "expr": [
+            "affine",
+            11,
+            -49,
+            ">"
+          ]
+        },
+        {
+          "label": "B: unión de las ramas",
+          "expr": [
+            "absolute_inequality",
+            -11,
+            34,
+            15,
+            ">"
+          ]
+        }
+      ],
+      "choices": [
+        "Con un coeficiente negativo se invierte el orden al dividir; para distancia interior se intersectan las ramas y para distancia exterior se unen.",
+        "Como el coeficiente es negativo, el valor absoluto también es negativo.",
+        "Las dos ramas siempre se unen, incluso para una distancia máxima."
+      ],
+      "explanation": "El centro es 34/11 y el radio 15/11. A exige simultáneamente x≥19/11 y x≤49/11; sus fronteras se incluyen. B exige x<19/11 o x>49/11, sin fronteras. Las dos regiones son complementarias. La inversión del orden pertenece al paso de dividir por −11, no al valor absoluto.",
+      "withdrawal": {
+        "prompt": "Sin tabla: resuelve |−7x−19|≥11 para x real; expresa la unión de intervalos.",
+        "expr": [
+          "absolute_inequality",
+          -7,
+          -19,
+          11,
+          ">="
+        ],
+        "feedback": "El centro es −19/7 y el radio 11/7. La distancia es al menos ese radio si x≤−30/7 o x≥−8/7; ambos extremos pertenecen a la solución."
+      },
+      "route": "/m4-f27"
     }
   ]
 }

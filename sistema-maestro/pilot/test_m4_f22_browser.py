@@ -1,6 +1,7 @@
 import os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
+from mm110_set_test_support import fill_set
 from mm110_svg_contrast import assert_svg_label_contrast
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -33,7 +34,7 @@ class IntervalBrowser(unittest.TestCase):
                     expect(page.locator("#explore")).to_be_visible()
                     a=page.evaluate("async()=>await(await fetch('/api/f22/active')).json()")
                     sol,k=answer(a)
-                    page.locator("#solution").fill(sol)
+                    fill_set(page,"solution",sol)
                     page.locator("input[name=reason]").nth(k).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
                     expect(page.locator("#feedback")).to_be_focused()

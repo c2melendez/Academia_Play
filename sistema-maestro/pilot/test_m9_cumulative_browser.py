@@ -6,6 +6,33 @@ sys.path.insert(0,str(ROOT/"scripts"))
 sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m9_route import complete,values
+def fill_m9_answer(page, item, field, value, log_form="ratio"):
+    if item["operation"] == "log_eq":
+        names = ("domain", "polynomial", "candidates") if field == "step" else ("solutions",)
+        for name, part in zip(names, value.split("|", 2), strict=True):
+            page.locator("#log-equation-" + name).fill(
+                part.replace("vacio", "∅").replace("inf", "∞").replace("^2", "²")
+            )
+        return
+    if item["operation"] != "log_value" and not (item["operation"] == "log_rounded" and field == "step"):
+        page.locator("#" + field).fill(value)
+        return
+    if "|" in value:
+        form, parts = log_form, value.split("|")
+        if form == "base":
+            parts.reverse()
+    elif value.startswith("ln("):
+        form, parts = "natural", [value[3:-1]]
+    elif "/" in value:
+        form, parts = "fraction", value.split("/")
+    else:
+        form, parts = "integer", [value]
+    page.locator(f"#{field}-exact-form").select_option(form)
+    fields = page.locator(f"#{field}-exact-form").locator("..").get_by_role("textbox")
+    for n, part in enumerate(parts):
+        fields.nth(n).fill(part)
+
+
 class CumulativeBrowser(unittest.TestCase):
     def test_balanced_exam_mobile(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
@@ -37,9 +64,32 @@ class CumulativeBrowser(unittest.TestCase):
                             expect(page.locator("#assessment-graph")).to_be_hidden()
                         self.assertFalse({"expected","correct_reason","feedback","stimulus"}&set(a))
                         p,q,k=values(a)
-                        page.locator("#step").fill(p);page.locator("#solution").fill(q)
                         page.get_by_label(a["choices"][k],exact=True).check()
-                        page.get_by_role("button",name="Registrar y continuar").click()
+                        submit = page.get_by_role("button",name="Registrar y continuar")
+                        if a["operation"] == "log_value":
+                            expect(page.locator("#step-exact-form")).to_have_value("")
+                            expect(page.locator("#prompt")).not_to_contain_text("n|d")
+                            submit.click()
+                            expect(page.get_by_text("Completa la forma de la respuesta. El intento sigue abierto.", exact=True)).to_be_visible()
+                            expect(page.locator("#step-exact-form")).to_be_focused()
+                            expect(page.locator("#status")).to_contain_text(str(n)+" de 8")
+                        if a["operation"] == "log_eq":
+                            expect(page.locator("#step")).to_be_hidden()
+                            expect(page.locator("#solution")).to_be_hidden()
+                            expect(page.locator("#prompt")).not_to_contain_text("|")
+                            page.get_by_role("button", name="Usar entrada textual").click()
+                            expect(page.locator("#step")).to_be_focused()
+                            expect(page.locator("#solution")).to_be_visible()
+                            page.get_by_role("button", name="Volver a las casillas").click()
+                            expect(page.locator("#log-equation-domain")).to_be_focused()
+                            fill_m9_answer(page, a, "step", p)
+                            submit.click()
+                            expect(page.locator("#log-equation-solutions")).to_be_focused()
+                            expect(page.locator("#status")).to_contain_text(str(n)+" de 8")
+                            expect(page.locator("#review")).to_be_hidden()
+                        fill_m9_answer(page, a, "step", p)
+                        fill_m9_answer(page, a, "solution", q, log_form="base")
+                        submit.click()
                         expect(page.locator("#status")).to_contain_text(str(n+1)+" de 8")
                         expect(page.locator("#review")).to_be_hidden()
                         if n==3:page.reload();expect(page.locator("#status")).to_contain_text("4 de 8")

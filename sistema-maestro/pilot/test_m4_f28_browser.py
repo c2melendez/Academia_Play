@@ -1,6 +1,7 @@
-import json,os,sys,tempfile,threading,unittest
+import json,os,re,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
+from mm110_set_test_support import fill_set
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
@@ -83,11 +84,37 @@ class ContextBrowser(unittest.TestCase):
                     a=page.evaluate("async()=>await(await fetch('/api/f28/active')).json()")
                     self.assertNotIn("model",a)
                     proof,q,k=answer(a);m=json.loads(proof)
-                    page.locator("#constraint1").fill(m["constraints"][0])
-                    page.locator("#context-domain").fill(m["domain"])
+                    for ident in ("constraint1","constraint2"):
+                        field=page.locator("#"+ident)
+                        keys=page.locator("#"+ident+" + .relation-keys")
+                        expect(keys).to_be_visible()
+                        field.fill("x")
+                        keys.get_by_role("button",name="≥",exact=True).click()
+                        expect(field).to_have_value("x>=")
+                        expect(field).to_be_focused()
+                        field.fill("")
+                    first = page.locator("#constraint1")
+                    builder = page.locator("#relation-builder-constraint1")
+                    left, operator, right = re.fullmatch(r"(.+?)(<=|>=|<|>)(.+)", m["constraints"][0]).groups()
+                    builder.get_by_role("textbox", name="Expresión izquierda").fill(left)
+                    builder.get_by_role("combobox", name="Relación").select_option(operator)
+                    right_field = builder.get_by_role("textbox", name="Expresión derecha")
+                    right_field.press("Enter")
+                    expect(builder.get_by_role("status")).to_have_text("Completa las dos expresiones y la relación.")
+                    expect(first).to_have_value("")
+                    right_field.fill(right)
+                    right_field.press("Enter")
+                    expect(builder.get_by_role("status")).to_have_text("Restricción insertada.")
+                    expect(first).to_have_value(m["constraints"][0])
+                    expect(first).to_be_focused()
+                    self.assertEqual(a, page.evaluate("async()=>await(await fetch('/api/f28/active')).json()"))
+                    if len(m["constraints"])>1:
+                        page.locator("#constraint2").fill(m["constraints"][1])
+                    page.locator("#context-connective").select_option(m["connective"])
+                    fill_set(page,"context-domain",m["domain"])
                     page.locator("#context-kind").select_option(m["kind"])
                     page.locator("#context-unit").fill(m["unit"])
-                    page.locator("#solution").fill(q)
+                    fill_set(page,"solution",q)
                     page.locator("input[name=reason]").nth(k).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
                     expect(page.locator("#feedback")).to_be_focused()

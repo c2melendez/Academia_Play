@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "c2ffb2c0f57a6e9a26f64e78f122433d6dbe0114",
-  "last_observed_at": "2026-12-09T08:44:58Z",
+  "repo_head_sha": "1a57550715617126b4678d9411146621c3dec1cb",
+  "last_observed_at": "2026-12-09T10:33:00Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -232,7 +232,9 @@
     "P20.13 candidate F14-denominadores-constantes: Sullivan 1.1 printed82–83,85 body consulted; independent exact scaled integer affine coefficients, substitution and 104 original/cleared side-pair comparisons across 13 active C1/C2/T/E items, zero matches; 5 unique-solution bank cases distinct from new 47 and -23/17. Identity/contradiction solution classes necessarily recur. Contract/browser tests prepared; CI pending. 157 scenarios, 19 extensions, 43 potentially observable families. No scored or scope changes.",
     "P20.15 candidate F15-producto-cero-eleccion: Sullivan §1.2 printed93–94 body consulted; 18 independent integer coefficient and complete real-root checks, 65 proportional polynomial comparisons and 65 root-set comparisons across 13 active C1/C2/T/E and 5 formative cases, no matches. 158 scenarios, 20 extensions, 44 potentially observable families. Exact contract/browser tests prepared; CI pending. No scored or scope changes.",
     "P20.16 candidate F20-aislar-distancia: Sullivan 1.6 printed130 body consulted; exact independent rational center/radius and root-set verification for 4 formative and 17 active assessed items (3 retired excluded), 68 normalized signed-distance constraint comparisons and 52 nonempty bank root-set comparisons, no matches. Negative distance empty solution class necessarily recurs. 159 scenarios, 21 extensions, 45 potentially observable families, M3 all 8 families have claims. Contract/browser tests prepared; CI pending. No scored or scope changes.",
-    "P20.17 candidate F22-componentes-extremos: Sullivan R.1 printed2 and 1.5 printed120 body consulted. Independent exact endpoint partition 69 atoms, 24 set-operation checks (1656 membership decisions); 100 operand and 91 nontrivial result comparisons across 15 active scored items, zero matches. Empty and R results can recur. 160 scenarios, 22 extensions, 46 potentially observable families. Contract/browser tests prepared; CI pending. No scored or scope changes."
+    "P20.17 candidate F22-componentes-extremos: Sullivan R.1 printed2 and 1.5 printed120 body consulted. Independent exact endpoint partition 69 atoms, 24 set-operation checks (1656 membership decisions); 100 operand and 91 nontrivial result comparisons across 15 active scored items, zero matches. Empty and R results can recur. 160 scenarios, 22 extensions, 46 potentially observable families. Contract/browser tests prepared; CI pending. No scored or scope changes.",
+    "P20.18 candidate F23: two-sided affine comparisons with rational boundaries, strict versus non-strict constant cases and distinct withdrawal. Sullivan11 §1.5 printed121–122 and SW13 §2.6 printed104–105 consulted. Existing evaluator reused, independent direct-substitution witnesses and nontrivial assessed-result screen, 161 scenarios, 23 extensions; new exact CI pending. No assessed bank, scope or gate change.",
+    "P20.19 candidate F27: negative-coefficient absolute affine branches, interior intersection and exterior union, center/radius and independent withdrawal; Sullivan A&T 11e §1.6 printed131–132 and SW13 §2.6 printed108–109 reread. Connector independent integer-scaled witnesses 90 checks and 51 exact canonical result-string comparisons against 17 active scored records, zero collisions; semantic independence not certified. 162 scenarios (67+95), 24 extension claims, 48 potentially observable families. Contract and browser tests prepared, not executed; no scope, scored bank, gate or deployment change."
   ],
   "last_verified_commands": [
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
@@ -571,11 +573,12 @@
     "P20.13 7ff7e25 contracts 1043/1044 job 148017442280 FAIL (one unrelated inventory assertion GUIDED_ASSISTED changed 18 to 19 by broad count replacement); observations 148023935398 SUCCESS; Chromium 281/281 job 148017442485 SUCCESS; PG 5/5 job 148017442353 SUCCESS; P2013 F14 contract/browser markers observed, 13 scored items screened. P20.14 restores unchanged guided-transfer count 18; depth extension count remains 19. Last full verified SHA db966c0. No promotion.",
     "Exact P20.14 d11a84f contracts 1044/1044 job 148036268581, Chromium 281/281 job 148036266548, PG 5/5 job 148036272510, observations 148041084941 SUCCESS; 1330 total, F14 specific markers observed; regression corrected. No gate promotion.",
     "P20.15 9c43918 initial contract/browser failed for negative-discriminant root proof; intervening PR146 repaired fail-closed real root handling; exact later HEAD 9f01864 contracts 1046/1046 job 148090651492, Chromium 282/282 job 148090651389, PG 5/5 job 148090652094, observations 148096317153 SUCCESS; 1333 total; F15 specific markers observed. Pages run 48241874323 build/deploy SUCCESS (existing teacher-only static deployment). Preserve PR145–147. No gate promotion.",
-    "P20.16 e4fb846 1047 contracts/283 Chromium/5 PG all SUCCESS, Pages SUCCESS; later HEAD c2ffb2c preserved PR148–150, contracts 1047/1047 job 148157536095, Chromium 283/283 job 148157535962, PG 5/5 job 148157536410, observations 148164115729 SUCCESS; 1335 total; F20 specific markers observed. Pages run 48261881938 SUCCESS. No gate promotion."
+    "P20.16 e4fb846 1047 contracts/283 Chromium/5 PG all SUCCESS, Pages SUCCESS; later HEAD c2ffb2c preserved PR148–150, contracts 1047/1047 job 148157536095, Chromium 283/283 job 148157535962, PG 5/5 job 148157536410, observations 148164115729 SUCCESS; 1335 total; F20 specific markers observed. Pages run 48261881938 SUCCESS. No gate promotion.",
+    "P20.17 exact 0efecae1147c1d6a8a9f890ce0193bb0abd96406: contracts 1048/1048 job 148179894572, Chromium 284/284 job 148179894580, PostgreSQL 5/5 job 148179894935 SUCCESS; observations job 148187435479 SUCCESS. Exact checkout and F22 contract/browser markers observed in logs. Pages build 148179894154 and deploy 148180288095 SUCCESS. 1337 tests, 160 scenarios, 1278 active items, 232 active E. No academic promotion."
   ],
-  "next_action": "Reconcile exact P20.17 CI and Pages workflow; repair failures if any, then F23 (verify canonical objective) or next eligible M4 family. No Supabase, production Render or gate promotion.",
+  "next_action": "Verify exact P20.18 base CI, P20.19 candidate contracts/Chromium/PG and independent F27 marker; repair if needed and integrate only after green exact SHA and base reconciliation. Continue next eligible depth family. No Supabase or production Render.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "c2ffb2c0f57a6e9a26f64e78f122433d6dbe0114"
+  "qa_ci_verified_sha": "0efecae1147c1d6a8a9f890ce0193bb0abd96406"
 }
