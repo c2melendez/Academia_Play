@@ -275,9 +275,9 @@
         "vacio"
       ],
       "choices": [
-        "Ambos candidatos producen raíz principal 5, no −5; ninguno satisface la ecuación original.",
-        "El candidato negativo de x hace negativa la raíz principal.",
-        "Elevar al cuadrado conserva siempre todas las soluciones."
+        "La raíz principal es no negativa; comprueba los candidatos obtenidos al cuadrar en la igualdad original.",
+        "Una variable negativa vuelve negativa la raíz principal.",
+        "Elevar al cuadrado conserva necesariamente todas las soluciones."
       ],
       "correct_reason": 0,
       "feedback": "Cuadrar da x²−121=0, con candidatos −11 y 11. En ambos, el radicando vale 25 y la raíz principal vale 5, nunca −5. El conjunto solución original es vacío."
