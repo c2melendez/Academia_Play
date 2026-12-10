@@ -289,6 +289,20 @@ FIXTURES.update({
 })
 
 class DirectProbes(unittest.TestCase):
+    def test_foundation_probe_formula_is_recalled_not_shown_as_a_choice(self):
+        fixtures=(
+            ("probe-f16-foundation-1","9","b²−4ac"),
+            ("probe-f16-foundation-2","-44","b²−4ac"),
+            ("probe-f45-foundation-1","6","n−1"),
+            ("probe-f45-foundation-2","9","n−1"),
+        )
+        for ident,answer,formula in fixtures:
+            with self.subTest(ident=ident):
+                item=INDEX[ident]
+                self.assertNotIn(formula," ".join(item["choices"]))
+                self.assertIn(formula,item["feedback"])
+                self.assertTrue(grade(item,answer,0)["accepted"])
+                self.assertFalse(grade(item,"999",0)["accepted"])
     def test_foundation_probes_do_not_show_final_answer_before_response(self):
         zero=INDEX["probe-f15-zero-product-2"]
         for choice in zero["choices"]:
