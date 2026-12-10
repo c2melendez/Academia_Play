@@ -18,6 +18,108 @@ const m9LogInput = (() => {
     .m9-log-input [hidden] { display:none!important }
   `;
   document.head.append(style);
+  let equation;
+
+  function createEquationFields() {
+    const step = document.getElementById("step");
+    const solution = document.getElementById("solution");
+    const rawFields = [step, solution];
+    const labels = rawFields.map(raw => document.querySelector('label[for="' + raw.id + '"]'));
+    const panel = document.createElement("fieldset");
+    panel.className = "m9-log-input";
+    const legend = document.createElement("legend");
+    legend.textContent = "Resolución de la ecuación";
+    const editor = document.createElement("div");
+    panel.append(legend, editor);
+
+    function field(id, caption) {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.id = "log-equation-" + id;
+      input.type = "text";
+      input.maxLength = 96;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.setAttribute("aria-describedby", "prompt log-equation-status");
+      label.htmlFor = input.id;
+      label.textContent = caption;
+      editor.append(label, input);
+      return input;
+    }
+
+    const domain = field("domain", "Dominio original en notación de intervalos");
+    const polynomial = field("polynomial", "Polinomio del lado izquierdo al igualar a cero");
+    const candidates = field("candidates", "Candidatos algebraicos, separados por comas");
+    const solutions = field("solutions", "Soluciones en el dominio original, separadas por comas");
+    const message = document.createElement("p");
+    message.id = "log-equation-status";
+    message.setAttribute("role", "status");
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    const help = document.createElement("p");
+    panel.append(message, toggle, help);
+    step.before(panel);
+    let active = false;
+    let textual = false;
+
+    function setTextual(useText) {
+      textual = useText;
+      editor.hidden = useText;
+      help.hidden = !useText;
+      toggle.textContent = useText ? "Volver a las casillas" : "Usar entrada textual";
+      toggle.setAttribute("aria-expanded", String(useText));
+      rawFields.forEach((raw, index) => {
+        raw.type = useText ? "text" : "hidden";
+        raw.required = useText;
+        labels[index].hidden = !useText;
+      });
+      message.textContent = "";
+    }
+
+    toggle.addEventListener("click", () => {
+      setTextual(!textual);
+      (textual ? step : domain).focus();
+    });
+
+    return {
+      reset(enabled, prompt) {
+        panel.hidden = !enabled;
+        if (enabled) {
+          editor.querySelectorAll("input").forEach(input => { input.value = ""; });
+          help.textContent = prompt;
+          setTextual(false);
+        } else if (active) {
+          setTextual(true);
+        }
+        active = enabled;
+      },
+      validate() {
+        if (!active || textual) return true;
+        const inputs = [domain, polynomial, candidates, solutions];
+        const values = inputs.map(input => input.value.trim().replaceAll("−", "-"));
+        const invalid = values.findIndex(value => !value || value.includes("|"));
+        if (invalid !== -1) {
+          message.textContent = "Completa cada casilla por separado. El intento sigue abierto.";
+          inputs[invalid].focus();
+          return false;
+        }
+        const setNotation = value => value.replace(/^(?:∅|vac[ií]o)$/iu, "vacio");
+        const interval = setNotation(values[0])
+          .replaceAll("ℝ", "R").replaceAll("∞", "inf").replaceAll("+inf", "inf");
+        const expression = values[1].replaceAll("²", "^2").replace(/[·×]/g, "*");
+        const procedure = [interval, expression, setNotation(values[2])].join("|");
+        if (procedure.length > step.maxLength) {
+          message.textContent = "El procedimiento supera la longitud admitida. El intento sigue abierto.";
+          polynomial.focus();
+          return false;
+        }
+        step.value = procedure;
+        solution.value = setNotation(values[3]);
+        message.textContent = "";
+        return true;
+      }
+    };
+  }
 
   function createField(raw) {
     const label = document.querySelector('label[for="' + raw.id + '"]');
@@ -161,10 +263,16 @@ const m9LogInput = (() => {
 
   function reset(item) {
     const operation = item.operation;
+    if (operation !== "log_eq") equation?.reset(false);
     for (const id of ["step", "solution"]) {
       const enabled = operation === "log_value" || (id === "step" && operation === "log_rounded");
       if (enabled && !fields.has(id)) fields.set(id, createField(document.getElementById(id)));
       fields.get(id)?.reset(enabled);
+    }
+    if (operation === "log_eq") {
+      equation ??= createEquationFields();
+      equation.reset(true, item.prompt);
+      return "Determina el dominio original, escribe el polinomio igualado a cero y distingue los candidatos de las soluciones válidas. Escribe ∅ si un conjunto está vacío.";
     }
     if (operation === "log_value") {
       return "Escribe el exponente que satisface la potencia equivalente y luego el valor exacto del logaritmo.";
@@ -178,7 +286,7 @@ const m9LogInput = (() => {
 
   const form = document.getElementById("step").form;
   form.addEventListener("submit", event => {
-    for (const field of fields.values()) {
+    for (const field of [...fields.values(), ...(equation ? [equation] : [])]) {
       if (!field.validate()) {
         event.preventDefault();
         event.stopImmediatePropagation();

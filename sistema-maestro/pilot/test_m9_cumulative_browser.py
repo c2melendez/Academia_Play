@@ -7,6 +7,13 @@ sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m9_route import complete,values
 def fill_m9_answer(page, item, field, value, log_form="ratio"):
+    if item["operation"] == "log_eq":
+        names = ("domain", "polynomial", "candidates") if field == "step" else ("solutions",)
+        for name, part in zip(names, value.split("|", 2), strict=True):
+            page.locator("#log-equation-" + name).fill(
+                part.replace("vacio", "∅").replace("inf", "∞").replace("^2", "²")
+            )
+        return
     if item["operation"] != "log_value" and not (item["operation"] == "log_rounded" and field == "step"):
         page.locator("#" + field).fill(value)
         return
@@ -66,6 +73,20 @@ class CumulativeBrowser(unittest.TestCase):
                             expect(page.get_by_text("Completa la forma de la respuesta. El intento sigue abierto.", exact=True)).to_be_visible()
                             expect(page.locator("#step-exact-form")).to_be_focused()
                             expect(page.locator("#status")).to_contain_text(str(n)+" de 8")
+                        if a["operation"] == "log_eq":
+                            expect(page.locator("#step")).to_be_hidden()
+                            expect(page.locator("#solution")).to_be_hidden()
+                            expect(page.locator("#prompt")).not_to_contain_text("|")
+                            page.get_by_role("button", name="Usar entrada textual").click()
+                            expect(page.locator("#step")).to_be_focused()
+                            expect(page.locator("#solution")).to_be_visible()
+                            page.get_by_role("button", name="Volver a las casillas").click()
+                            expect(page.locator("#log-equation-domain")).to_be_focused()
+                            fill_m9_answer(page, a, "step", p)
+                            submit.click()
+                            expect(page.locator("#log-equation-solutions")).to_be_focused()
+                            expect(page.locator("#status")).to_contain_text(str(n)+" de 8")
+                            expect(page.locator("#review")).to_be_hidden()
                         fill_m9_answer(page, a, "step", p)
                         fill_m9_answer(page, a, "solution", q, log_form="base")
                         submit.click()
