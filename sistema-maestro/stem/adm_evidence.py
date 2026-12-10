@@ -1162,6 +1162,15 @@ def checked_native_role(snapshot,role):
     return projection,member["provenance"]
 
 
+def check_history_job(checkout,provenance,seen):
+    # A producer job remains bound to one run, attempt and checkout across gaps.
+    # A repeated observation of the same identity is not a new execution.
+    job=provenance["job_id"]
+    fingerprint=(provenance["run_id"],provenance["attempt"],checkout)
+    need(job not in seen or seen[job]==fingerprint,"contradictory history producer job identity")
+    seen[job]=fingerprint
+
+
 def check_history_artifacts(provenance,seen):
     for artifact in provenance["artifacts"]:
         ident=artifact["id"]
@@ -1181,7 +1190,7 @@ def native_role_pace(captures,causal_projections=None):
                 "action":"MEASURE_AND_CONTINUE","global_certified":None,"global_percentage":None}
         try:
             chain=[];boundary="START_OF_HISTORY";previous_time=None
-            seen_checkouts={};seen_runs={};seen_artifacts={}
+            seen_checkouts={};seen_runs={};seen_jobs={};seen_artifacts={}
             for snapshot in captures:
                 now=capture_envelope(snapshot)
                 need(previous_time is None or now>previous_time,"nonchronological role captures")
@@ -1197,6 +1206,7 @@ def native_role_pace(captures,causal_projections=None):
                 if revisited:
                     need(seen_checkouts[checkout]==(p,provenance),"contradictory immutable native role")
                 need(run not in seen_runs or seen_runs[run]==checkout,"reused native role run")
+                check_history_job(checkout,provenance,seen_jobs)
                 seen_checkouts[checkout]=(p,provenance);seen_runs[run]=checkout
                 if chain:
                     old,oldprov,_=chain[-1]
@@ -1511,7 +1521,7 @@ def publication_history(captures):
     result=[];states={}
     for repo in WORKFLOWS:
         chain=[];boundary="START_OF_HISTORY";last_observed=None
-        seen_checkouts={};seen_runs={};seen_artifacts={}
+        seen_checkouts={};seen_runs={};seen_jobs={};seen_artifacts={}
         try:
             for snapshot in captures:
                 current=snapshot["members"].get(repo)
@@ -1527,6 +1537,7 @@ def publication_history(captures):
                 if revisited:
                     need(seen_checkouts[checkout]==identity,"contradictory immutable producer")
                 need(run not in seen_runs or seen_runs[run]==checkout,"run reused across different checkouts")
+                check_history_job(checkout,current["provenance"],seen_jobs)
                 seen_checkouts[checkout]=identity;seen_runs[run]=checkout
                 if chain:
                     prior=chain[-1]["members"][repo]
