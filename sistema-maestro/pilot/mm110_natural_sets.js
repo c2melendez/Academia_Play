@@ -135,7 +135,7 @@
    });host.append(key);
   }
   raw.after(host);
-  const update=()=>{host.hidden=raw.disabled||raw.type==="hidden"||!!raw.parentElement.closest("[hidden]")||(id==="step"&&family()!=="F23")};
+  const update=()=>{const hide=raw.disabled||raw.type==="hidden"||!!raw.parentElement.closest("[hidden]")||(id==="step"&&family()!=="F23");if(host.hidden!==hide)host.hidden=hide};
   new MutationObserver(update).observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","type"]});
   update();
  }
