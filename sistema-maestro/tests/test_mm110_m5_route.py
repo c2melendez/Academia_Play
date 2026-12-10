@@ -14,6 +14,25 @@ def complete(stores,u):
         for _ in range(5):
             a=s.start(u);r=answer(s,u,a);assert r.get("accepted"),r
 class M5Route(unittest.TestCase):
+    def test_transfer_previews_require_independent_slope_and_line_classification(self):
+        from mm110_m5_assess import assess
+        forbidden={
+            "m5-f32-t-3":("tasa negativa","pendiente es negativa","−13/7"),
+            "m5-f33-t-5":("igualdad imposible","no hay corte","−11/2"),
+            "m5-f34-t-4":("paralelas distintas","son paralelas","−222"),
+        }
+        for ident,leaks in forbidden.items():
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual("T",item["stage"])
+                preview=" ".join(item["choices"])
+                for leaked in leaks:
+                    self.assertNotIn(leaked,preview)
+                step,solution,key=values(item)
+                self.assertEqual(key,item["correct_reason"])
+                self.assertTrue(assess(ident,solution,key,step)["accepted"])
+                self.assertFalse(assess(ident,solution,(key+1)%3,step)["accepted"])
+                self.assertFalse(assess(ident,"garbage",key,step).get("accepted",False))
     def test_f29_transfer_choices_do_not_disclose_point_classification(self):
         item=ALL_INDEX["m5-f29-t-4"]
         self.assertEqual(["0,-19/2","eje y"],item["expected"])
