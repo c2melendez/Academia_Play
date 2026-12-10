@@ -192,7 +192,7 @@
       "right": "[5/2,13)",
       "prompt": "Dos equipos pueden operar en las franjas de temperatura indicadas, en °C. Se requiere que ambos funcionen a la misma temperatura. Determina el conjunto exacto común, incluso si contiene un solo valor.",
       "choices": [
-        "El único extremo compartido pertenece a ambos intervalos porque ambos lo incluyen.",
+        "Para hallar la intersección, compara las cotas de ambas franjas y comprueba cuáles extremos están incluidos antes de escribir el conjunto.",
         "La intersección debe tener longitud positiva para existir.",
         "Se unen las franjas aunque no coincidan."
       ],
