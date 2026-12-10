@@ -24,6 +24,14 @@ F08={"m2-f08-a":["7"],"m2-f08-b":["5"],"m2-f08-c1-1":["-1/2","3"],"m2-f08-c2-1":
 E08={"m2-f08-e-1":["-8","2/3"],"m2-f08-e-2":["-11"],"m2-f08-e-3":["0","5"]}
 
 class F09Tests(unittest.TestCase):
+    def test_transfer_domain_exclusions_are_not_given_before_submission(self):
+        item=ALL_INDEX["m2-f09-t-2"]
+        self.assertEqual(0,item["correct_reason"])
+        self.assertNotIn("−9"," ".join(item["choices"]))
+        self.assertNotIn("-9"," ".join(item["choices"]))
+        self.assertIn("−9",item["feedback"])
+        self.assertTrue(assess(item["id"],["-9","4"],0,"x-2","x-4")["accepted"])
+        self.assertFalse(assess(item["id"],["4"],0,"x-2","x-4")["accepted"])
     def setUp(self):
         t=tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
