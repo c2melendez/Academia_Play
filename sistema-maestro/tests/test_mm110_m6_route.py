@@ -19,6 +19,18 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M6Routes(unittest.TestCase):
+    def test_f41_transfer_parity_and_range_not_solved_in_choices(self):
+        from mm110_m6_assess import assess
+        item=ALL_INDEX["m6-f41-t-3"]
+        self.assertEqual(0,item["correct_reason"])
+        correct=item["choices"][item["correct_reason"]]
+        self.assertNotIn("9",correct)
+        self.assertNotIn("36",correct)
+        self.assertNotIn("f(−x)=f(x)",correct)
+        self.assertIn("(9,36]",item["feedback"])
+        p,z=item["expected"]
+        self.assertTrue(assess(item["id"],z,0,p)["accepted"])
+        self.assertFalse(assess(item["id"],z,1,p)["accepted"])
     def test_all_routes_coverage_and_balanced_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"local.sqlite"
