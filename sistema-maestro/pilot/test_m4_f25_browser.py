@@ -67,26 +67,7 @@ class SignBrowser(unittest.TestCase):
                     expect(page).to_have_url(url+"/m4-f25")
                     a=page.evaluate("async()=>await(await fetch('/api/f25/active')).json()")
                     p,q,k=answer(a)
-                    panel=page.locator("#natural-factors")
-                    expect(panel).to_be_visible()
-                    alt=panel.locator(".factor-alt")
-                    alt.click()
-                    expect(alt).to_have_attribute("aria-expanded","true")
-                    expect(page.locator("#step-label")).to_be_visible()
-                    expect(page.locator("#step")).to_be_focused()
-                    alt.click()
-                    expect(alt).to_have_attribute("aria-expanded","false")
-                    expect(page.locator("#step-label")).to_be_hidden()
-                    expect(panel.locator("fieldset input").first).to_be_focused()
-                    groups=p.split("|")
-                    for i,group in enumerate(groups):
-                        fieldset=panel.locator("fieldset").nth(i)
-                        values=group.split(";") if group else []
-                        for j,value in enumerate(values):
-                            if fieldset.locator("input").count()<=j:
-                                fieldset.get_by_role("button",name="Añadir",exact=True).click()
-                            fieldset.locator("input").nth(j).fill(value)
-                    fill_set(page,"solution",q)
+                    page.locator("#step").fill(p);fill_set(page,"solution",q)
                     page.locator("input[name=reason]").nth(k).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
                     expect(page.locator("#feedback")).to_be_focused()

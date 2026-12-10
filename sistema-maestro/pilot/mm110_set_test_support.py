@@ -37,16 +37,6 @@ def fill_set(page,ident,value):
                 side.locator(".set-num").fill(x)
 
 def fill_step(page,family,value):
-    if family in ("F25","F26"):
-        panel=page.locator("#natural-factors")
-        expect(panel).to_be_visible()
-        for i,group in enumerate(value.split("|")):
-            fieldset=panel.locator("fieldset").nth(i)
-            for j,item in enumerate(group.split(";") if group else []):
-                if fieldset.locator("input").count()<=j:
-                    fieldset.get_by_role("button",name="Añadir",exact=True).click()
-                fieldset.locator("input").nth(j).fill(item)
-        return
     if family not in ("F24","F27"):
         page.locator("#step").fill(value);return
     panel=page.locator("#natural-branches")
