@@ -1245,6 +1245,44 @@ class NativeRolePaceTests(unittest.TestCase):
         self.assertEqual(r["simulacro"]["net"],0)
         self.assertEqual(r["simulacro"]["action"],"CONTINUE")
         self.assertIsNone(r["simulacro"]["global_certified"])
+    def test_native_causal_projection_is_scoped_and_cannot_hide_revocation(self):
+        from copy import deepcopy
+        from adm_evidence import native_role_pace
+        a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11)
+        b["members"][SIM]["native_role_cohorts"]["simulacro"]["accepted_ids"].pop()
+        role=b["contractual_adm"]["roles"]["simulacro"]
+        role["confirmed_minimum"]=23
+        role["native_publication"]["observed_native_admissions"]=23
+        baseline=native_role_pace([a,b])["roles"]
+        self.assertEqual(baseline["simulacro"]["action"],"INVESTIGATE")
+        observed=baseline["simulacro"]["diagnostic"]
+        keys=("line","repository","scope","criterion","cohort_sha256",
+              "before_sha","after_sha","start","end","evidence_ref")
+        reviewed={k:observed[k] for k in keys}
+        reviewed.update(source_kind="REVIEWED_CAUSAL_PROJECTION",
+                        material_insufficiency=False,independent_work=True,
+                        authorized=True,cause_state="NEW",
+                        reviewed_cause_evidence=True,cause_evidence_ref="synthetic:role-review",
+                        active_equivalent_intervention=True,outcome="NOT_EXECUTED",
+                        alternatives_exhausted=False)
+        result=native_role_pace([a,b],[reviewed])
+        self.assertEqual(result["roles"]["simulacro"]["action"],"RECOVER_EXISTING")
+        self.assertIn("REVOCATION",result["roles"]["simulacro"]["sac"]["signals"])
+        self.assertEqual(result["roles"]["estudio"]["action"],"CONTINUE")
+        self.assertIsNone(result["roles"]["simulacro"]["global_certified"])
+        for mutation in (
+            lambda x:x.update(after_sha="f"*40),
+            lambda x:x.update(scope="MAT-ARIT-01/unknown"),
+            lambda x:x.update(source_kind="UNREVIEWED"),
+        ):
+            invalid=deepcopy(reviewed);mutation(invalid)
+            with self.assertRaises(ValueError):
+                native_role_pace([a,b],[invalid])
+        with self.assertRaises(ValueError):
+            native_role_pace([a,b],[reviewed,deepcopy(reviewed)])
+        with self.assertRaises(ValueError):
+            native_role_pace([a,b],{"invalid":"shape"})
+
     def test_missing_role_and_changed_cohort_reset_only_affected_history(self):
         from adm_evidence import native_role_pace,hash_json
         a=self.snapshot(0,SHA,10);b=self.snapshot(1,"2"*40,11,False,True);c=self.snapshot(2,"3"*40,12)
