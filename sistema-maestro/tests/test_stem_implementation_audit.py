@@ -881,6 +881,21 @@ class SacNativeSelectionTests(unittest.TestCase):
                              "MEASURE_OR_REVIEW")
         self.assertEqual(adm_sac_selection(REPOS["SIM"],B,data)["status"],
                          "MEASURE_OR_REVIEW")
+        # A reviewed sibling report may coexist; selection must validate the
+        # full bilateral envelope without misclassifying sibling identity.
+        both=deepcopy(data)
+        sibling=dict(report,repository=REPOS["PLAY"])
+        sibling_projection=dict(reviewed,repository=REPOS["PLAY"])
+        both["pace"]["members"].append(sibling)
+        both["pace"]["causal_projections"].append(sibling_projection)
+        both["pace"]["sac"]=sac_from_pace(both["pace"]["members"],both["pace"]["pairs"],
+                                           both["pace"]["causal_projections"])
+        self.assertEqual(adm_sac_selection(REPOS["SIM"],A,both)["diagnostic"]["action"],
+                         "RECOVER_EXISTING")
+        both["pace"]["causal_projections"][1]["after_sha"]=B
+        self.assertEqual(adm_sac_selection(REPOS["SIM"],A,both)["status"],
+                         "MEASURE_OR_REVIEW")
+
 
     def test_stale_ambiguous_or_incompatible_diagnostic_cannot_select(self):
         from copy import deepcopy
