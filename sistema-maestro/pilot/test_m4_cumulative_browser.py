@@ -1,6 +1,7 @@
 import json,os,sys,tempfile,threading,unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
+from mm110_set_test_support import fill_set
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 sys.path.insert(0,str(ROOT/"tests"))
@@ -35,12 +36,12 @@ class CumulativeBrowser(unittest.TestCase):
                             page.locator("#constraint1").fill(m["constraints"][0])
                             if len(m["constraints"])==2:page.locator("#constraint2").fill(m["constraints"][1])
                             page.locator("#context-connective").select_option(m["connective"])
-                            page.locator("#context-domain").fill(m["domain"])
+                            fill_set(page,"context-domain",m["domain"])
                             page.locator("#context-kind").select_option(m["kind"])
                             page.locator("#context-unit").fill(m["unit"])
                         elif a["family"]!="F22":page.locator("#step").fill(p)
                         else:expect(page.locator("#step")).to_be_hidden()
-                        page.locator("#solution").fill(q)
+                        fill_set(page,"solution",q)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar y continuar").click()
                         expect(page.locator("#status")).to_contain_text(str(n+1)+" de 7")
@@ -97,12 +98,12 @@ class CumulativeBrowser(unittest.TestCase):
                             page.locator("#constraint1").fill("4x>=27")
                             page.locator("#constraint2").fill("3x<29")
                             page.locator("#context-connective").select_option("AND")
-                            page.locator("#context-domain").fill("[0,14]")
+                            fill_set(page,"context-domain","[0,14]")
                             page.locator("#context-kind").select_option("integer")
                             page.locator("#context-unit").fill("cajas")
                         elif n!=22:page.locator("#step").fill(p)
                         else:expect(page.locator("#step-field")).to_be_hidden()
-                        page.locator("#solution").fill(z)
+                        fill_set(page,"solution",z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
