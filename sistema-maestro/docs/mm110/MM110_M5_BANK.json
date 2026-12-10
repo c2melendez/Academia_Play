@@ -264,7 +264,7 @@
       "expression": "En un plano de un almacén, el este y el norte son positivos. Una marca está 9,5 metros al sur del origen, sin desplazamiento hacia el este ni el oeste.",
       "prompt": "Escribe el par ordenado exacto (x,y), usando enteros o fracciones y una coma. Clasifica su ubicación: I, II, III, IV, eje x, eje y u origen.",
       "choices": [
-        "La coordenada horizontal es cero y la vertical es negativa; el punto pertenece al eje vertical, no a un cuadrante.",
+        "Para clasificar un punto, comprueba si alguna coordenada es cero; un cuadrante requiere ambas coordenadas distintas de cero.",
         "Todo desplazamiento hacia el sur pertenece al tercer cuadrante.",
         "La primera coordenada indica el desplazamiento hacia el norte o el sur."
       ],
