@@ -22,6 +22,18 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M9Routes(unittest.TestCase):
+    def test_f62_transfer_exponent_sign_must_be_inferred(self):
+        from mm110_m9_assess import assess
+        item=ALL_INDEX["m9-f62-t-4"]
+        self.assertEqual(0,item["correct_reason"])
+        preview=" ".join(item["choices"])
+        self.assertNotIn("exponente es negativo",preview)
+        self.assertNotIn("ln(7/2)/ln(3/4)",preview)
+        self.assertIn("negativo",item["feedback"])
+        procedure,solution=item["expected"]
+        self.assertTrue(assess(item["id"],solution,0,procedure)["eligible_evidence"])
+        self.assertFalse(assess(item["id"],"3",0,procedure)["accepted"])
+        self.assertFalse(assess(item["id"],solution,1,procedure)["accepted"])
     def test_p1412_contextual_transfer_recovery(self):
         cases=[
             ("F60","m9-f60-t-3","m9-f60-t-1","geometrica|102"),

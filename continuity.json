@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "0da2a860d849df602ec6da9a33ddb5cc87a6c810",
-  "last_observed_at": "2026-12-10T12:58:26.784Z",
+  "repo_head_sha": "dba67c8b8e2942ee4493c3abdc3a21597c09e63a",
+  "last_observed_at": "2026-12-10T20:54:39.101Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -576,9 +576,10 @@
     "P20.16 e4fb846 1047 contracts/283 Chromium/5 PG all SUCCESS, Pages SUCCESS; later HEAD c2ffb2c preserved PR148–150, contracts 1047/1047 job 148157536095, Chromium 283/283 job 148157535962, PG 5/5 job 148157536410, observations 148164115729 SUCCESS; 1335 total; F20 specific markers observed. Pages run 48261881938 SUCCESS. No gate promotion.",
     "P20.17 exact 0efecae1147c1d6a8a9f890ce0193bb0abd96406: contracts 1048/1048 job 148179894572, Chromium 284/284 job 148179894580, PostgreSQL 5/5 job 148179894935 SUCCESS; observations job 148187435479 SUCCESS. Exact checkout and F22 contract/browser markers observed in logs. Pages build 148179894154 and deploy 148180288095 SUCCESS. 1337 tests, 160 scenarios, 1278 active items, 232 active E. No academic promotion.",
     "UNI v6.0 integration reconciled: PR #173 merge d4e65f6d0a340d56f368ef4d86bd64ad3446a987, PR #151 merge 0da2a860d849df602ec6da9a33ddb5cc87a6c810. Exact 0da2a860: contracts, chromium, postgres, build, observations, deploy GitHub check-runs SUCCESS; run IDs 48548304469, 48548304493, 48548304465, 48548304524 all SUCCESS. Deploy check is GitHub Pages docente, NOT Render. SAC PR #176 merged main 3aca6670c7986604ca678615f426fb47b644c4ce. No new academic/empirical/Render PASS. Observed provider snapshot prior to this checkpoint commit.",
-    "UNI v6.0 U03/U16 internal review on base 93f54623722af10c13ebce976a643ebd3007867d: M0–M9, 67 families, 137 diagnostic components, 274 probes, 162 bridges and 261 autonomous transfer candidates. Module review and representative cases recorded in MM110_AUDITORIA_INTEGRAL_2026-12-01.md. Corrected accessible format retry at prediction/withdrawal and premature answer cues in F08/F17/F18/F24/F66. Local selected contracts and Chromium regressions passed; remote candidate CI and human reviews pending."
+    "UNI v6.0 U03/U16 internal review on base 93f54623722af10c13ebce976a643ebd3007867d: M0–M9, 67 families, 137 diagnostic components, 274 probes, 162 bridges and 261 autonomous transfer candidates. Module review and representative cases recorded in MM110_AUDITORIA_INTEGRAL_2026-12-01.md. Corrected accessible format retry at prediction/withdrawal and premature answer cues in F08/F17/F18/F24/F66. Local selected contracts and Chromium regressions passed; remote candidate CI and human reviews pending.",
+    "UNI v6.0 U03/U16 post-activation snapshot: PR #192 merged e953971e27a62bd7e525c99a17234d5eb9d2bd31; PR #193 merged 86bb0aafff4561387bbde7025ca5034c0358e7eb (exact PR head 37ee76c check-runs contracts, chromium, postgres, smoke, build, observations SUCCESS, deploy skipped); PR #186 merged ff1d2a6, #187 619de52, #188 f1c9f2f, #189 59aeed0, #190 6610f23, #191 dba67c8, each PR head had technical checks SUCCESS, GitHub reviews recorded; cumulative integrated HEAD CI not yet established as PASS. U03/U16 rubric remains 2/4 per module; no academic, empirical, Render PASS. This is observed predecessor HEAD snapshot prior to new PR."
   ],
-  "next_action": "Reconcile UNI v6.0 post-activation candidate wording with pinned mandate/authority consumers without breaking exact-blob sentinel; validate SAC and policy_sentinel against integrated curriculum HEAD. Continue next eligible MM-110 fundamental/transfer family with independent oracle and tests. Verify Render separately only when curricular publication gate/authorization applies; no Supabase migration or production Render claim.",
+  "next_action": "Finish CI and review of U16 M1/F02-F06 and M9/F62 removal of pre-solved reasoning; merge only if exact-head checks pass. Continue semantic audit of remaining U03/U16 variants and independent oracle / Chromium regressions. Verify cumulative curriculum HEAD CI after integrations. Keep U03/U16 2/4 pending empirical/teacher evidence. Render docente and Supabase unchanged; reconcile normative candidate heading separately under STEM authority guard.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",

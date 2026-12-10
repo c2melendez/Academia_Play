@@ -763,7 +763,7 @@
       "explanation": "El producto de conjugados es x^2-4; el coeficiente lineal es 3.",
       "reasoning_prompt": "¿Qué ocurre con los productos cruzados?",
       "choices": [
-        "Se cancelan; el término lineal procede de 3x",
+        "En binomios conjugados, los productos cruzados son opuestos y se cancelan.",
         "Se suman para obtener 4x",
         "Se convierten en un término cuadrático"
       ],
@@ -819,11 +819,11 @@
       ],
       "expected": "2x^3-3x+10",
       "explanation": "Se resta cada término: 2x^3-3x+10.",
-      "reasoning_prompt": "¿Qué ocurre con -6 al restar el segundo modelo?",
+      "reasoning_prompt": "¿Qué regla permite restar un modelo completo sin omitir términos?",
       "choices": [
         "Se conserva como -6",
         "Se multiplica por x",
-        "Se convierte en +6"
+        "Distribuye el signo menos a cada término del segundo modelo antes de combinar términos semejantes."
       ],
       "correct_reason": 2
     },
@@ -895,9 +895,9 @@
       ],
       "expected": "3x^2+11x+6",
       "explanation": "El área es 3x^2+2x+9x+6.",
-      "reasoning_prompt": "¿Qué representa 11x?",
+      "reasoning_prompt": "¿De dónde procede el término lineal al multiplicar las dimensiones?",
       "choices": [
-        "La suma de los productos cruzados 2x y 9x",
+        "Se combinan los dos productos cruzados de grado uno obtenidos al multiplicar cada lado.",
         "El perímetro del rectángulo",
         "El producto de las constantes"
       ],
@@ -971,11 +971,11 @@
       ],
       "expected": "12x+36",
       "explanation": "(x+6)^2-x^2=12x+36.",
-      "reasoning_prompt": "¿Por qué aparece el término 12x?",
+      "reasoning_prompt": "¿De dónde procede el término lineal al restar las dos áreas?",
       "choices": [
         "Es el perímetro del cuadrado interior",
-        "Se eleva 6x al cuadrado",
-        "Hay dos regiones rectangulares de área 6x"
+        "El término lineal aparece por elevar al cuadrado uno de los productos mixtos.",
+        "Proviene de los dos productos mixtos del cuadrado mayor; los términos cuadrados comunes se cancelan."
       ],
       "correct_reason": 2
     },
@@ -1072,9 +1072,9 @@
         "x-4"
       ],
       "explanation": "3x(x-4) recupera la expresión.",
-      "reasoning_prompt": "¿Qué permite extraer el factor 3x?",
+      "reasoning_prompt": "¿Cómo identificas el factor monomial común antes de escribir los factores?",
       "choices": [
-        "Ambos términos son divisibles por 3x",
+        "Compara los coeficientes y el menor exponente de la variable compartido entre ambos términos.",
         "Solo el término cuadrático contiene x",
         "Los términos son cuadrados perfectos"
       ],
