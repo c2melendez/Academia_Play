@@ -43,6 +43,29 @@ class SacTest(unittest.TestCase):
         self.assertEqual(self.action(material_insufficiency=False, outcome="FAVORABLE"),
                          "CONTINUE")
 
+    def test_reviewed_regression_precedes_equivalent_active_intervention(self):
+        # DEP-09: recovery cannot hide deterioration of an active correction.
+        for cause_state in ("NEW", "CORREGIDA_CANDIDATA", "INTEGRADA"):
+            with self.subTest(cause_state=cause_state):
+                self.assertEqual(self.action(cause_state=cause_state,
+                                             active_equivalent_intervention=True,
+                                             outcome="REGRESSION"),
+                                 "REVERT_AND_DIAGNOSE")
+        # Preserve independent-work continuity and the authority/evidence gates.
+        self.assertEqual(self.action(active_equivalent_intervention=True,
+                                     outcome="REGRESSION",authorized=False),
+                         "REVIEW_AUTHORITY")
+        self.assertEqual(self.action(active_equivalent_intervention=True,
+                                     outcome="REGRESSION",reviewed_cause_evidence=False),
+                         "INVESTIGATE")
+        self.assertEqual(self.action(active_equivalent_intervention=True,
+                                     outcome="NOT_EXECUTED"),
+                         "RECOVER_EXISTING")
+        self.assertEqual(self.action(cause_state="SUPERADA",
+                                     active_equivalent_intervention=True,
+                                     outcome="REGRESSION"),
+                         "REOPEN_AND_INVESTIGATE")
+
     def test_feedback_not_report(self):
         self.assertEqual(self.action(outcome="FAVORABLE",no_regression_verified=False),"VERIFY_OUTCOME")
         self.assertEqual(self.action(outcome="FAVORABLE",no_regression_verified=True,
