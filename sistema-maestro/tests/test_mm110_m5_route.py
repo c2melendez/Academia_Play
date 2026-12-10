@@ -14,6 +14,15 @@ def complete(stores,u):
         for _ in range(5):
             a=s.start(u);r=answer(s,u,a);assert r.get("accepted"),r
 class M5Route(unittest.TestCase):
+    def test_f29_transfer_choices_do_not_disclose_point_classification(self):
+        item=ALL_INDEX["m5-f29-t-4"]
+        self.assertEqual(["0,-19/2","eje y"],item["expected"])
+        self.assertEqual(0,item["correct_reason"])
+        joined=" ".join(item["choices"])
+        for leaked in ("eje vertical","horizontal es cero","vertical es negativa","-19/2"):
+            self.assertNotIn(leaked,joined)
+        self.assertTrue(all("0" not in c for c in item["choices"]))
+        self.assertIn("eje y",item["feedback"])
     def test_each_family_recovery_coverage_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"db.sqlite"
