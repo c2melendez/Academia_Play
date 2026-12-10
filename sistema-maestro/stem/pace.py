@@ -150,6 +150,11 @@ def sac_action(case):
     states = {"UNKNOWN","NEW","DETECTADA","ABIERTA","CORREGIDA_CANDIDATA","INTEGRADA",
               "VERIFICADA_EN_ALCANCE","MITIGADA","SUPERADA","RECURRENTE"}
     require(cause in states, "invalid cause state")
+    # Even a nonmaterial reviewed projection cannot introduce a fabricated
+    # outcome token and silently obtain CONTINUE.
+    allowed_outcomes={"NOT_EXECUTED","PENDING","REGRESSION","INSUFFICIENT","FAVORABLE"}
+    if "outcome" in case:
+        require(case["outcome"] in allowed_outcomes, "invalid outcome")
     def result(action):
         return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
                 "scope":case["scope"],"action":action,"continue_independent":independent}
@@ -165,14 +170,12 @@ def sac_action(case):
         return result("REOPEN_AND_INVESTIGATE")
     if not auth:
         return result("ESCALATE_RESERVED_DECISION" if ref("owner_decision_ref") else "REVIEW_AUTHORITY")
-    # A reviewed regression must not be hidden by a recoverable intervention:
-    # safety response takes precedence over routine recovery/verification.
-    # Evidence and reserved authority have already been checked above.
-    active_equivalent=flag("active_equivalent_intervention")
-    if case.get("outcome") == "REGRESSION":
-        return result("REVERT_AND_DIAGNOSE")
-    if active_equivalent:
+    # Preserve the existing exclusive-writer obligation before considering
+    # regression dispatch; an active equivalent intervention is recovered.
+    if flag("active_equivalent_intervention"):
         return result("RECOVER_EXISTING")
+    if cause in {"CORREGIDA_CANDIDATA", "INTEGRADA"} and case.get("outcome") == "REGRESSION":
+        return result("REVERT_AND_DIAGNOSE")
     if cause == "CORREGIDA_CANDIDATA":
         return result("VERIFY_CANDIDATE")
     if cause == "INTEGRADA":
