@@ -870,10 +870,15 @@ class SacNativeSelectionTests(unittest.TestCase):
                               if row["repository"]==REPOS["SIM"] and row["stem"]=="STEM-08")["action"],
                          "REVIEW_SAC_CAUSAL")
         self.assertFalse(ranked["dispatch_authorized"])
-        # A verified regression must override active-candidate recovery
-        # and propagate to the same native next-action queue.
+        # The existing writer remains exclusive. Once no equivalent writer
+        # is active, a reviewed regression reaches the same native queue.
         regression=deepcopy(data)
         regression["pace"]["causal_projections"][0]["outcome"]="REGRESSION"
+        regression["pace"]["sac"]=sac_from_pace([report],regression["pace"]["pairs"],
+                                                regression["pace"]["causal_projections"])
+        self.assertEqual(adm_sac_selection(REPOS["SIM"],A,regression)["diagnostic"]["action"],
+                         "RECOVER_EXISTING")
+        regression["pace"]["causal_projections"][0]["active_equivalent_intervention"]=False
         regression["pace"]["sac"]=sac_from_pace([report],regression["pace"]["pairs"],
                                                 regression["pace"]["causal_projections"])
         worsening=adm_sac_selection(REPOS["SIM"],A,regression)
