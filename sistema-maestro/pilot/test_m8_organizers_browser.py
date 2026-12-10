@@ -519,6 +519,19 @@ class M8Browser(unittest.TestCase):
                             expect(page.locator('#marks circle[data-boundary="threshold"][fill="#174c7c"]')).to_have_count(2)
                         elif n==55:
                             expect(page.locator("#marks circle")).to_have_count(2)
+                            vertex = page.locator("#u")
+                            for key, left_y, right_y in (("Home", 4, 16), ("End", 16, 4)):
+                                vertex.press(key)
+                                endpoints = page.locator("#marks path").evaluate("""path => {
+                                    const start = path.getPointAtLength(0);
+                                    const end = path.getPointAtLength(path.getTotalLength());
+                                    return [start.x, start.y, end.x, end.y];
+                                }""")
+                                expected = [160 - 300/17, 130 - 100*left_y/17,
+                                            160 + 300/17, 130 - 100*right_y/17]
+                                for observed, coordinate in zip(endpoints, expected):
+                                    self.assertAlmostEqual(coordinate, observed, delta=0.02)
+                                expect(page.locator("#representation-values")).to_contain_text("[-3,3]")
                             page.locator("#case").select_option("1")
                             expect(page.locator("#marks circle")).to_have_count(1)
                             expect(page.locator("#lab-result")).to_contain_text("rama restringida inyectiva")
