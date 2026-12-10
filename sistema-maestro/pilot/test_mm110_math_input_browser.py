@@ -350,5 +350,23 @@ class MathInputBrowser(unittest.TestCase):
                     result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
                     self.assertEqual([],result["violations"])
                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    from test_mm110_m2_f08 import CASES
+                    from mm110_m2_f08 import INDEX
+                    values=CASES[active["id"]]
+                    panel.locator(".ex-mode").select_option("none")
+                    panel.locator(".ex-mode").select_option("values")
+                    for i,v in enumerate(values):
+                        if i:panel.locator(".ex-add").click()
+                        r=panel.locator(".ex-row").nth(i)
+                        if "/" in v:
+                            r.locator(".ex-kind").select_option("fraction")
+                            n,d=v.split("/")
+                            r.locator(".ex-n").fill(n);r.locator(".ex-d").fill(d)
+                        else:r.locator(".ex-n").fill(v)
+                    key=active["choices"].index(INDEX[active["id"]]["choices"][0])
+                    page.locator('input[name="reason"][value="'+str(key)+'"]').check()
+                    page.locator("#answer button[type=submit]").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto")
+                    self.assertEqual(0,server.course.m2.progress(learner,"F08")["completed"])
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
