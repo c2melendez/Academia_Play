@@ -35,6 +35,14 @@ def respond(s,a):
     p,q,k=answer(a)
     return s.submit("u",a["attempt_id"],q,k,p)
 class ContextBank(unittest.TestCase):
+    def test_f28_transfer_does_not_disclose_feasible_interval(self):
+        item=ALL_INDEX["m4-f28-t-4"]
+        self.assertEqual(0,item["correct_reason"])
+        for leaked in ("36/5","39/5","ningún entero pertenece"):
+            self.assertNotIn(leaked,item["choices"][0])
+        self.assertIn("7,2<x<7,8",item["feedback"])
+        self.assertTrue(assess(item["id"],"vacio",0,item["model"])["accepted"])
+        self.assertFalse(assess(item["id"],"7:7",0,item["model"])["accepted"])
     def test_p153_distinct_reasoning_and_recovery(self):
         original="{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}"
         proof="{\"constraints\":[\"5x>36\",\"5x<39\"],\"connective\":\"AND\",\"domain\":\"[0,16]\",\"kind\":\"integer\",\"unit\":\"lotes\"}"
