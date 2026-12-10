@@ -1394,9 +1394,9 @@
                 0
               ],
               "choices": [
-                "No: cuando un factor es cero, el producto es cero para cualquier otro factor.",
-                "Sí: un producto cero obliga a ambos factores a ser cero.",
-                "Sí: la igualdad permite dividir entre el factor cero."
+                "Un factor nulo hace cero el producto sin imponer que el otro factor también se anule.",
+                "Un producto cero exige que ambos factores sean cero.",
+                "Para despejar el otro factor se puede dividir por el factor que ya es cero."
               ],
               "feedback": "El producto es cero si al menos un factor es cero. Si ya sabes que a=0, b puede ser cualquier número real."
             }
@@ -1484,7 +1484,7 @@
                 ]
               ],
               "choices": [
-                "El discriminante de ax²+bx+c es b²−4ac.",
+                "El discriminante combina los tres coeficientes de la cuadrática y exige conservar sus signos antes de clasificar las raíces.",
                 "El discriminante es b−4ac.",
                 "El discriminante usa b²+4ac."
               ],
@@ -1514,7 +1514,7 @@
                 ]
               ],
               "choices": [
-                "El discriminante de ax²+bx+c es b²−4ac.",
+                "El discriminante combina los tres coeficientes de la cuadrática y exige conservar sus signos antes de clasificar las raíces.",
                 "El discriminante es b−4ac.",
                 "El discriminante usa b²+4ac."
               ],
@@ -4573,7 +4573,7 @@
                 ]
               ],
               "choices": [
-                "Un polinomio de grado n tiene como máximo n−1 giros.",
+                "El grado acota el número de cambios de sentido posibles de una gráfica polinómica, pero puede haber menos.",
                 "Tiene exactamente n giros.",
                 "El término constante determina la cota."
               ],
@@ -4591,7 +4591,7 @@
                 ]
               ],
               "choices": [
-                "Un polinomio de grado n tiene como máximo n−1 giros.",
+                "El grado acota el número de cambios de sentido posibles de una gráfica polinómica, pero puede haber menos.",
                 "Tiene exactamente n giros.",
                 "El término constante determina la cota."
               ],
@@ -5157,7 +5157,7 @@
                 ]
               ],
               "choices": [
-                "Con tres lados y cerca L, el área es x(L−2x); el ancho óptimo es L/4.",
+                "Con tres lados cercados, la longitud disponible se reparte entre dos anchos y un largo; el máximo se determina con el vértice del área.",
                 "El ancho óptimo es L/2.",
                 "El área es igual a la longitud de cerca."
               ],
@@ -5191,7 +5191,7 @@
                 ]
               ],
               "choices": [
-                "Con tres lados y cerca L, el área es x(L−2x); el ancho óptimo es L/4.",
+                "Con tres lados cercados, la longitud disponible se reparte entre dos anchos y un largo; el máximo se determina con el vértice del área.",
                 "El ancho óptimo es L/2.",
                 "El área es igual a la longitud de cerca."
               ],

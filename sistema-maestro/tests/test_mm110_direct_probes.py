@@ -289,6 +289,45 @@ FIXTURES.update({
 })
 
 class DirectProbes(unittest.TestCase):
+    def test_foundation_probe_formula_is_recalled_not_shown_as_a_choice(self):
+        fixtures=(
+            ("probe-f16-foundation-1","9","b²−4ac"),
+            ("probe-f16-foundation-2","-44","b²−4ac"),
+            ("probe-f45-foundation-1","6","n−1"),
+            ("probe-f45-foundation-2","9","n−1"),
+        )
+        for ident,answer,formula in fixtures:
+            with self.subTest(ident=ident):
+                item=INDEX[ident]
+                self.assertNotIn(formula," ".join(item["choices"]))
+                self.assertIn(formula,item["feedback"])
+                self.assertTrue(grade(item,answer,0)["accepted"])
+                self.assertFalse(grade(item,"999",0)["accepted"])
+    def test_foundation_probes_do_not_show_final_answer_before_response(self):
+        zero=INDEX["probe-f15-zero-product-2"]
+        for choice in zero["choices"]:
+            self.assertNotRegex(choice,r"^(?:Sí|No):")
+        self.assertTrue(grade(zero,"no",0)["accepted"])
+        self.assertFalse(grade(zero,"si",0)["accepted"])
+        for ident,expected in (("probe-f51-foundation-1","13"),("probe-f51-foundation-2","162")):
+            with self.subTest(ident=ident):
+                item=INDEX[ident]
+                correct=item["choices"][0]
+                self.assertNotIn("L/4",correct)
+                self.assertNotIn("x(L−2x)",correct)
+                self.assertIn("L/4",item["feedback"])
+                self.assertTrue(grade(item,expected,0)["accepted"])
+                self.assertFalse(grade(item,"999",0)["accepted"])
+    def test_invalid_input_keeps_foundation_probe_active_and_nonpunitive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"probe.sqlite")
+            item=store.start("foundation","F62")
+            prior=store.report("foundation")["F62"]
+            result=store.submit("foundation",item["attempt_id"],"1/0",0)
+            self.assertEqual("INVALID_INPUT",result["status"])
+            self.assertFalse(result.get("eligible_evidence",False))
+            self.assertEqual(prior,store.report("foundation")["F62"])
+            self.assertEqual(item,Store(Path(tmp)/"probe.sqlite").start("foundation","F62"))
 
     def test_exposure_repair_preserves_history_without_current_observation(self):
         from mm110_guided_bridges import GROUPS as BRIDGES, SUPPLEMENTS
