@@ -98,6 +98,9 @@ PLAY_M0_V3_SHARED_REVIEW_FILES=PLAY_M0_V3_SINGLE_BUFFER_FILES|{
     ".github/workflows/ci.yml":"ea37d0780f7f98df9a6dbf52e03463674a30cc23",
     "scripts/test_qa_m0.py":"9602e1361581fae8a151743e2f282a0d9b007fc5",
 }
+HISTORICAL_STEPS=("Obtener código","Validar inventario y grafo de módulos",
+                  "Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0",
+                  "Guardar evidencia M0","Aplicar puerta de cierre M0")
 CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
                "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
                "Guardar evidencia M0","Aplicar puerta de cierre M0")
@@ -137,6 +140,13 @@ def checked_m0_job(page,run_id,attempt,head_sha,conclusion):
          and job.get("status")=="completed","M0 job provenance mismatch")
     return job
 
+def check_m0_steps(job,names,*,closure_conclusion="success"):
+    for name in names:
+        expected=closure_conclusion if name=="Aplicar puerta de cierre M0" else "success"
+        matches=[step for step in job["steps"] if step["name"]==name]
+        need(len(matches)==1 and matches[0].get("status")=="completed"
+             and matches[0].get("conclusion")==expected,"M0 step evidence mismatch: "+name)
+
 def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=False):
     r=get(PLAY,f"actions/runs/{run}")
     need(r["id"]==run and r["workflow_id"]==WORKFLOWS[PLAY] and r["status"]=="completed" and r["conclusion"]=="success" and type(r["run_attempt"]) is int and r["run_attempt"]==1 and r["repository"]["full_name"]==PLAY,"run provenance mismatch")
@@ -146,9 +156,7 @@ def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=
     # On a pull request, the provider's head and the checkout logged by CI
     # are distinct identities. The log still has to match the actual checkout.
     j=checked_m0_job(page,run,1,r["head_sha"],"success")
-    steps=CURRENT_STEPS if reviewed_successor else ("Obtener código","Validar inventario y grafo de módulos","Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0","Guardar evidencia M0","Aplicar puerta de cierre M0")
-    for name in steps:
-        need(len([s for s in j["steps"] if s["name"]==name and s["conclusion"]=="success"])==1,"missing successful M0 step: "+name)
+    check_m0_steps(j,CURRENT_STEPS if reviewed_successor else HISTORICAL_STEPS)
     log=fetch(PLAY,f"actions/jobs/{j['id']}/logs").decode()
     ls=log.splitlines()
     hits=[ls[i+1].split()[-1] for i,l in enumerate(ls[:-1]) if "git log -1 --format=%H" in l]
@@ -221,9 +229,7 @@ def observe_reviewed_m0_retry(head,run,get,fetch):
             jpage=g(f"actions/runs/{pin['run']}/attempts/{p['attempt']}/jobs?per_page=100")
             j=checked_m0_job(jpage,pin["run"],p["attempt"],r["head_sha"],p["conclusion"])
             need(j["id"]==p["job"],"retry job mismatch")
-            for step in CURRENT_STEPS:
-                expected=p["conclusion"] if step=="Aplicar puerta de cierre M0" else "success"
-                need(len([s for s in j["steps"] if s["name"]==step and s["conclusion"]==expected])==1,"retry step mismatch")
+            check_m0_steps(j,CURRENT_STEPS,closure_conclusion=p["conclusion"])
             log=fetch(PLAY,f"actions/jobs/{p['job']}/logs").decode()
             ls=log.splitlines()
             need([ls[i+1].split()[-1] for i,l in enumerate(ls[:-1]) if "git log -1 --format=%H" in l]==[head],"retry checkout mismatch")
