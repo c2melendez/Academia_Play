@@ -222,6 +222,7 @@ def sac_from_pace(reports, pairs, projections):
         index[identity]=projection
     rows=[]
     identities={key(report) for report in reports}
+    require(len(identities)==len(reports),"duplicate measured report identity")
     require(set(index)<=identities,"stale or unmatched causal projection")
     for report in reports:
         identity=key(report)
