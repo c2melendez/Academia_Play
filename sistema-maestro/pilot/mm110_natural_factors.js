@@ -182,7 +182,7 @@
  form.addEventListener("submit",e=>{
   if(!active||usingText)return;
   try{const v=value();if(v.length>step.maxLength)throw Error("El procedimiento supera la longitud admitida.");step.value=v;status.textContent=""}
-  catch(err){status.textContent=err.message+" No se ha registrado ni consumido el intento.";e.preventDefault();e.stopImmediatePropagation();focusEditor()}
+  catch(err){status.textContent=err.message+" No se ha registrado ni consumido el intento.";e.preventDefault();e.stopImmediatePropagation();focusEditor(err.message==="El denominador no puede ser cero.")}
  },true);
  new MutationObserver(()=>update()).observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled"]});
  const choices=byId("choices");if(choices)new MutationObserver(()=>update(true)).observe(choices,{childList:true});
