@@ -291,7 +291,8 @@ FIXTURES.update({
 class DirectProbes(unittest.TestCase):
     def test_foundation_probes_do_not_show_final_answer_before_response(self):
         zero=INDEX["probe-f15-zero-product-2"]
-        self.assertNotRegex(zero["choices"][0],r"^(?:Sí|No):")
+        for choice in zero["choices"]:
+            self.assertNotRegex(choice,r"^(?:Sí|No):")
         self.assertTrue(grade(zero,"no",0)["accepted"])
         self.assertFalse(grade(zero,"si",0)["accepted"])
         for ident,expected in (("probe-f51-foundation-1","13"),("probe-f51-foundation-2","162")):
