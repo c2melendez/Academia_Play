@@ -1431,6 +1431,41 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
             self.assertEqual(recover(bad)["status"],"RECOVER_REFERENCE")
         self.assertEqual(recover(merged,ancestor=False)["status"],"RECOVER_REFERENCE")
 
+    def test_successor_and_integration_reject_misattributed_ancestry(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin, recover_play_evidence_campaign
+        repo = pin["repository"]
+        live, integrated, unrelated = "b"*40, "c"*40, "d"*40
+        pr = {
+            "number": pin["pr"], "state": "open", "merged": False,
+            "head": {"sha": live, "ref": pin["branch"], "repo": {"full_name": repo}},
+            "base": {"ref": "main", "repo": {"full_name": repo}},
+        }
+
+        def comparison(base, behind=0):
+            return {"base_commit": {"sha": base}, "merge_base_commit": {"sha": base}, "behind_by": behind}
+
+        successor_path = f"compare/{pin['initial_head']}...{live}"
+        integration_path = f"compare/{integrated}...{A}"
+        for lifecycle, path in (("successor", successor_path), ("integration", integration_path)):
+            for invalid in ("wrong base", "boolean distance", "float distance"):
+                with self.subTest(lifecycle=lifecycle, invalid=invalid):
+                    current_pr = pr if lifecycle == "successor" else {
+                        **pr, "state": "closed", "merged": True, "merge_commit_sha": integrated,
+                    }
+                    responses = {
+                        "pulls/369": current_pr,
+                        successor_path: comparison(pin["initial_head"]),
+                        f"compare/{A}...{live}": comparison(A),
+                        integration_path: comparison(integrated),
+                    }
+                    if invalid == "wrong base":
+                        responses[path]["base_commit"]["sha"] = unrelated
+                    else:
+                        responses[path]["behind_by"] = False if invalid == "boolean distance" else 0.0
+                    result = recover_play_evidence_campaign(lambda _, key: responses[key], A)
+                    self.assertEqual(result["status"], "RECOVER_REFERENCE")
+                    self.assertFalse(result["dispatch_authorized"])
+
     def test_dominant_residual_persists_without_hiding_regression_or_independent_work(self):
         from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin,prioritize_transversal
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]

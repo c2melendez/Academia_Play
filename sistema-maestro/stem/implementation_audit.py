@@ -1238,6 +1238,15 @@ PLAY_EVIDENCE_CAMPAIGN={"pr":369,"branch":"stem/play-05-evidence-closure-batch-2
                         "initial_head":"98e46f108927c9d0a61bf095829f858a34b25efd",
                         "repository":REPOS["PLAY"],"stem":"STEM-05"}
 
+def campaign_commits_behind(get, repository, base, candidate):
+    comparison = get(repository, f"compare/{base}...{candidate}")
+    merge_base = comparison["merge_base_commit"]["sha"]
+    behind = comparison["behind_by"]
+    need(comparison["base_commit"]["sha"] == base and SHA.fullmatch(merge_base)
+         and type(behind) is int and behind >= 0 and (behind == 0) == (merge_base == base),
+         "campaign commit comparison inconsistent")
+    return behind
+
 def recover_play_evidence_campaign(get,head):
     pin=PLAY_EVIDENCE_CAMPAIGN
     result={**pin,"head":head,"authority":"ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
@@ -1251,26 +1260,19 @@ def recover_play_evidence_campaign(get,head):
              and pr["base"]["repo"]["full_name"]==pin["repository"] and pr["base"]["ref"]=="main",
              "campaign identity mismatch")
         if live!=pin["initial_head"]:
-            cmp=get(pin["repository"],"compare/"+pin["initial_head"]+"..."+live)
-            need(cmp["merge_base_commit"]["sha"]==pin["initial_head"] and cmp["behind_by"]==0,
+            need(campaign_commits_behind(get, pin["repository"], pin["initial_head"], live) == 0,
                  "campaign successor lineage not verified")
         if pr["state"]=="open":
             need(pr.get("merged") is False,"inconsistent open campaign")
             # The PR's base metadata does not establish candidate ancestry.
-            comparison=get(pin["repository"],f"compare/{head}...{live}")
-            merge_base=comparison["merge_base_commit"]["sha"]
-            behind=comparison["behind_by"]
-            need(comparison["base_commit"]["sha"]==head and SHA.fullmatch(merge_base)
-                 and type(behind) is int and behind>=0 and (behind==0)==(merge_base==head),
-                 "campaign current base comparison inconsistent")
+            behind = campaign_commits_behind(get, pin["repository"], head, live)
             status="RECOVER_EXISTING" if behind==0 else "RECONCILE_HEAD"
         else:
             need(pr["state"]=="closed" and pr.get("merged") is True,"campaign closed without integration; review residual")
             merged=pr["merge_commit_sha"]
             need(isinstance(merged,str) and SHA.fullmatch(merged),"invalid campaign integration")
             if merged!=head:
-                cmp=get(pin["repository"],"compare/"+merged+"..."+head)
-                need(cmp["merge_base_commit"]["sha"]==merged and cmp["behind_by"]==0,
+                need(campaign_commits_behind(get, pin["repository"], merged, head) == 0,
                      "campaign integration not present in current main")
             status="CONTINUE_RESIDUAL"
         return {**result,"status":status,"candidate_head":live}
