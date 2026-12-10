@@ -45,6 +45,23 @@ def respond(s,u,a):
     p,q,k=FIXTURES[a["id"]]
     return s.submit(u,a["attempt_id"],p,q,a["choices"].index(ALL_INDEX[a["id"]]["choices"][k]))
 class QuadraticTests(unittest.TestCase):
+    def test_f16_transfer_no_root_classification_before_work(self):
+        forbidden={
+            "m3-f16-t-1":("D<0 impide","D=−47","conjunto vacío"),
+            "m3-f16-t-2":("(x−1)^2+9","D=−36","estrictamente positivo para todo real"),
+        }
+        for ident,leaks in forbidden.items():
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual("T",item["stage"])
+                preview=" ".join(item["choices"])
+                for leaked in leaks:
+                    self.assertNotIn(leaked,preview)
+                p,q,k=FIXTURES[ident]
+                self.assertEqual(k,item["correct_reason"])
+                self.assertTrue(assess(ident,p,q,k)["accepted"])
+                self.assertFalse(assess(ident,p,q,(k+1)%3)["accepted"])
+                self.assertFalse(assess(ident,p,"999",k)["accepted"])
     def test_f16_transfer_does_not_precompute_discriminant(self):
         double=ALL_INDEX["m3-f15-t-2"]
         self.assertEqual(0,double["correct_reason"])
