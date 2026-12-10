@@ -38,6 +38,7 @@ def need(ok,message):
     if not ok: raise ValueError(message)
 
 ACTIVE_PRODUCER_STATES=frozenset(("queued","in_progress","requested","waiting","pending"))
+UNSUCCESSFUL_PRODUCER_CONCLUSIONS=("failure","cancelled","timed_out","startup_failure","action_required")
 
 class ActiveProducerRun(ValueError):
     """Exact active run identity, not accepted or reusable evidence."""
@@ -46,6 +47,14 @@ class ActiveProducerRun(ValueError):
         self.campaign={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":repo,
             "checkout":sha,"workflow_id":WORKFLOWS[repo],"run_id":run["id"],
             "attempt":run["run_attempt"],"run_status":run["status"],"action":"WAIT_EXISTING"}
+
+class UnsuccessfulProducerRun(ValueError):
+    """Current native run metadata for diagnosis only."""
+    def __init__(self,repo,sha,run):
+        super().__init__("current run not successful")
+        self.observation={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":repo,
+            "checkout":sha,"workflow_id":WORKFLOWS[repo],"run_id":run["id"],
+            "attempt":run["run_attempt"],"conclusion":run["conclusion"],"action":"DIAGNOSE"}
 
 def checked_active_producer(repo,sha,value):
     return (isinstance(value,dict) and repo in WORKFLOWS and isinstance(sha,str)
@@ -56,6 +65,15 @@ def checked_active_producer(repo,sha,value):
         and type(value.get("attempt")) is int and value["attempt"]>0
         and isinstance(value.get("run_status"),str) and value["run_status"] in ACTIVE_PRODUCER_STATES
         and value.get("action")=="WAIT_EXISTING")
+
+def checked_unsuccessful_producer(repo,sha,value):
+    return (isinstance(value,dict) and repo in WORKFLOWS and isinstance(sha,str)
+        and SHA.fullmatch(sha) is not None and value.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+        and value.get("repository")==repo and value.get("checkout")==sha
+        and type(value.get("workflow_id")) is int and value["workflow_id"]==WORKFLOWS[repo]
+        and type(value.get("run_id")) is int and value["run_id"]>0
+        and type(value.get("attempt")) is int and value["attempt"]>0
+        and value.get("conclusion") in UNSUCCESSFUL_PRODUCER_CONCLUSIONS and value.get("action")=="DIAGNOSE")
 
 def hash_json(x):
     return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
@@ -977,6 +995,11 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
              and run.get("conclusion") is None,"invalid active producer identity")
         need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during active run observation")
         raise ActiveProducerRun(repo,sha,run)
+    if run.get("status")=="completed" and run.get("conclusion") in UNSUCCESSFUL_PRODUCER_CONCLUSIONS:
+        need(type(run.get("id")) is int and run["id"]>0 and type(run.get("run_attempt")) is int
+             and run["run_attempt"]>0,"invalid unsuccessful producer identity")
+        need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during unsuccessful run observation")
+        raise UnsuccessfulProducerRun(repo,sha,run)
     need(run.get("status")=="completed" and run.get("conclusion")=="success","current run not successful")
     run_id,attempt=run["id"],run["run_attempt"]
     need(type(run_id) is int and run_id>0 and type(attempt) is int and attempt==1,"rerun requires artifact-attempt reconciliation")
@@ -986,6 +1009,11 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     jobs=[j for j in p["jobs"] if j["name"]==name]
     need(len(jobs)==1 and jobs[0]["conclusion"]=="success","missing successful producer")
     job=jobs[0]
+    need(type(job.get("id")) is int and job["id"]>0
+         and type(job.get("run_id")) is int and job["run_id"]==run_id
+         and type(job.get("run_attempt")) is int and job["run_attempt"]==attempt
+         and job.get("head_sha")==sha and job.get("status")=="completed",
+         "producer job provenance mismatch")
     for step in required:
         hits=[s for s in job["steps"] if s["name"]==step]
         need(len(hits)==1 and hits[0]["conclusion"]=="success","missing successful producer step")
@@ -1134,6 +1162,23 @@ def checked_native_role(snapshot,role):
     return projection,member["provenance"]
 
 
+def check_history_job(checkout,provenance,seen):
+    # A producer job remains bound to one run, attempt and checkout across gaps.
+    # A repeated observation of the same identity is not a new execution.
+    job=provenance["job_id"]
+    fingerprint=(provenance["run_id"],provenance["attempt"],checkout)
+    need(job not in seen or seen[job]==fingerprint,"contradictory history producer job identity")
+    seen[job]=fingerprint
+
+
+def check_history_artifacts(provenance,seen):
+    for artifact in provenance["artifacts"]:
+        ident=artifact["id"]
+        fingerprint=(artifact["name"],artifact["digest"])
+        need(ident not in seen or seen[ident]==fingerprint,"contradictory history artifact identity")
+        seen[ident]=fingerprint
+
+
 def native_role_pace(captures,causal_projections=None):
     """Independent fixed-cohort publication histories, not global productivity.
     Legacy artifacts without role IDs start a new baseline, never a zero.
@@ -1145,7 +1190,7 @@ def native_role_pace(captures,causal_projections=None):
                 "action":"MEASURE_AND_CONTINUE","global_certified":None,"global_percentage":None}
         try:
             chain=[];boundary="START_OF_HISTORY";previous_time=None
-            seen_checkouts={};seen_runs={}
+            seen_checkouts={};seen_runs={};seen_jobs={};seen_artifacts={}
             for snapshot in captures:
                 now=capture_envelope(snapshot)
                 need(previous_time is None or now>previous_time,"nonchronological role captures")
@@ -1155,11 +1200,13 @@ def native_role_pace(captures,causal_projections=None):
                     chain=[];boundary="MISSING_ROLE_PROJECTION"
                     continue
                 p,provenance=current
+                check_history_artifacts(provenance,seen_artifacts)
                 checkout=p["checkout"];run=provenance["run_id"]
                 revisited=checkout in seen_checkouts
                 if revisited:
                     need(seen_checkouts[checkout]==(p,provenance),"contradictory immutable native role")
                 need(run not in seen_runs or seen_runs[run]==checkout,"reused native role run")
+                check_history_job(checkout,provenance,seen_jobs)
                 seen_checkouts[checkout]=(p,provenance);seen_runs[run]=checkout
                 if chain:
                     old,oldprov,_=chain[-1]
@@ -1247,6 +1294,8 @@ def capture(observe=observe_member):
                 errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":provider_error_reason(exc)}
                 if isinstance(exc,ActiveProducerRun) and checked_active_producer(repo,exc.campaign.get("checkout"),exc.campaign):
                     errors[repo]["active_producer"]=exc.campaign
+                elif isinstance(exc,UnsuccessfulProducerRun) and exc.observation["repository"]==repo:
+                    errors[repo]["unsuccessful_producer"]=exc.observation
     pair_screen=None;pair_screen_error=None
     if len(members)==2:
         try:
@@ -1472,7 +1521,7 @@ def publication_history(captures):
     result=[];states={}
     for repo in WORKFLOWS:
         chain=[];boundary="START_OF_HISTORY";last_observed=None
-        seen_checkouts={};seen_runs={}
+        seen_checkouts={};seen_runs={};seen_jobs={};seen_artifacts={}
         try:
             for snapshot in captures:
                 current=snapshot["members"].get(repo)
@@ -1480,6 +1529,7 @@ def publication_history(captures):
                     chain=[];boundary="MISSING_MEMBER"
                     continue
                 checked_projection(repo,current)
+                check_history_artifacts(current["provenance"],seen_artifacts)
                 last_observed=snapshot
                 checkout=current["checkout"];run=current["provenance"]["run_id"]
                 identity={k:current[k] for k in ("accepted_ids","identity","cohort_sha256","denominator","provenance")}
@@ -1487,6 +1537,7 @@ def publication_history(captures):
                 if revisited:
                     need(seen_checkouts[checkout]==identity,"contradictory immutable producer")
                 need(run not in seen_runs or seen_runs[run]==checkout,"run reused across different checkouts")
+                check_history_job(checkout,current["provenance"],seen_jobs)
                 seen_checkouts[checkout]=identity;seen_runs[run]=checkout
                 if chain:
                     prior=chain[-1]["members"][repo]
@@ -1552,6 +1603,7 @@ def ci_timing_history(captures):
         checked_projection(repo,member)
         provenance=member["provenance"]
         need(p.get("authority")=="CI_TIME_OBSERVATION_ONLY" and p.get("checkout")==member["checkout"]
+             and type(p.get("run_id")) is int and type(p.get("job_id")) is int
              and p.get("run_id")==provenance["run_id"] and p.get("job_id")==provenance["job_id"]
              and p.get("job_name")==JOBS[repo][0] and p.get("active_hours") is None,
              "CI timing provenance mismatch")
@@ -1582,6 +1634,17 @@ def ci_timing_history(captures):
                 now=capture_envelope(snapshot)
                 need(previous is None or previous<now,"capture times must strictly increase")
                 previous=now
+                # Ledger producer identity survives even when timing is absent.
+                # A later timing receipt must not repurpose an already observed job.
+                member=snapshot["members"].get(repo)
+                if member is not None:
+                    checked_projection(repo,member)
+                    provenance=member["provenance"]
+                    ledger_key=(member["checkout"],provenance["run_id"],provenance["job_id"])
+                    for index,identity in ((by_checkout,ledger_key[0]),(by_run,ledger_key[1]),(by_job,ledger_key[2])):
+                        need(identity not in index or index[identity]==ledger_key,
+                             "contradictory CI timing producer identity")
+                        index[identity]=ledger_key
                 p=profile(snapshot,repo)
                 if p is None:
                     chain=[];boundary="MISSING_TIMING";continue

@@ -41,7 +41,8 @@ def provider(repo,mutate=None):
                     "workflow_run":{"id":10,"head_sha":SHA,"repository_id":99}}
     run={"id":10,"head_sha":SHA,"head_branch":"main","event":"push","workflow_id":WORKFLOWS[repo],"repository":{"full_name":repo},
          "created_at":"2026-11-28T00:00:00Z","status":"completed","conclusion":"success","run_attempt":1}
-    job={"id":20,"name":JOBS[repo][0],"conclusion":"success","steps":[{"name":n,"conclusion":"success"} for n in JOBS[repo][1]]}
+    job={"id":20,"name":JOBS[repo][0],"run_id":10,"run_attempt":1,"head_sha":SHA,
+         "status":"completed","conclusion":"success","steps":[{"name":n,"conclusion":"success"} for n in JOBS[repo][1]]}
     if mutate:mutate(run,job,meta,raw)
     def get(r,path):
         if path=="":return {"full_name":r,"default_branch":"main","id":99}
@@ -84,6 +85,22 @@ class AdmEvidenceTest(unittest.TestCase):
                        lambda r,j,m,z:z.update({1:b"tampered"})):
             get,fetch=provider(PLAY,mutate)
             with self.subTest(mutate=mutate),self.assertRaises(ValueError):observe_member(PLAY,get,fetch)
+    def test_producer_job_requires_exact_run_attempt_and_checkout_before_reading_artifacts(self):
+        mutations=(dict(run_id=11),dict(run_attempt=2),dict(run_attempt=True),
+                   dict(head_sha="2"*40),dict(id=True),dict(status="in_progress"))
+        for repo in (PLAY,SIM):
+            for changes in mutations:
+                raw_get,_=provider(repo,lambda r,j,m,z:j.update(changes))
+                def get(member,path):
+                    self.assertNotIn("/artifacts?",path,"jobs must match before reading artifact metadata")
+                    return raw_get(member,path)
+                with self.subTest(repo=repo,changes=changes),self.assertRaisesRegex(ValueError,"producer job provenance"):
+                    observe_member(repo,get,lambda *args:self.fail("mismatched job must not read archive"))
+
+        get,fetch=provider(PLAY,lambda r,j,m,z:j.update(run_attempt=2))
+        result=capture(lambda repo:observe_member(repo,get,fetch) if repo==PLAY else observe_member(repo,*provider(repo)))
+        self.assertEqual(set(result["members"]),{SIM})
+        self.assertEqual(result["errors"][PLAY]["status"],"UNKNOWN")
     def test_active_producer_is_not_failed_or_accepted(self):
         from adm_evidence import checked_active_producer
         for repo in (PLAY,SIM):
@@ -108,6 +125,34 @@ class AdmEvidenceTest(unittest.TestCase):
                 with self.assertRaises(ValueError):observe_member(repo,get,fetch)
                 result=capture(lambda member:observe_member(member,get,fetch) if member==repo else project(member,SHA,payload(member),{}))
                 self.assertNotIn("active_producer",result["errors"][repo])
+
+    def test_failed_current_producer_preserves_diagnostic_run_without_opening_artifacts(self):
+        for conclusion in ("failure","cancelled","timed_out"):
+            with self.subTest(conclusion=conclusion):
+                raw_get,_=provider(PLAY,lambda r,j,m,z:r.update(conclusion=conclusion,run_attempt=2))
+                def get(repo,path):
+                    self.assertNotIn("/artifacts?",path)
+                    self.assertNotIn("/jobs?",path)
+                    return raw_get(repo,path)
+                def observe(repo):
+                    if repo==PLAY:return observe_member(repo,get,lambda *args:self.fail("failed run must not read archive"))
+                    return observe_member(repo,*provider(repo))
+                result=capture(observe)
+                self.assertEqual(set(result["members"]),{SIM})
+                self.assertEqual(result["errors"][PLAY]["status"],"UNKNOWN")
+                self.assertEqual(result["errors"][PLAY]["unsuccessful_producer"],{
+                    "authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":PLAY,"checkout":SHA,
+                    "workflow_id":WORKFLOWS[PLAY],"run_id":10,"attempt":2,"conclusion":conclusion,"action":"DIAGNOSE"})
+
+        raw_get,fetch=provider(PLAY,lambda r,j,m,z:r.update(conclusion="failure"))
+        resolved=[]
+        def moved(repo,path):
+            if path=="git/ref/heads/main":
+                resolved.append(path)
+                if len(resolved)>1:return {"object":{"sha":"2"*40}}
+            return raw_get(repo,path)
+        result=capture(lambda repo:observe_member(repo,moved,fetch) if repo==PLAY else observe_member(repo,*provider(repo)))
+        self.assertNotIn("unsuccessful_producer",result["errors"][PLAY])
 
     def test_archive_digest_and_member(self):
         raw=archive({"a.json":{"value":1}})
@@ -243,7 +288,7 @@ class AdmEvidenceTest(unittest.TestCase):
         a,b,c,d=[self.calendar_capture(h) for h in range(4)]
         for n,row in enumerate((c,d),2):
             row["members"][PLAY]["checkout"]=str(n)*40
-            row["members"][PLAY]["provenance"]["run_id"]=10+n
+            row["members"][PLAY]["provenance"].update(run_id=10+n,job_id=1000+(10+n))
         result=distinct_publication_windows([a,b,c,d])
         self.assertEqual(len(result),2)
         self.assertTrue(all(w["repository"]==PLAY and w["before_sha"]!=w["after_sha"] for w in result))
@@ -256,7 +301,7 @@ class AdmEvidenceTest(unittest.TestCase):
         from adm_evidence import COORDINATOR, COORDINATOR_WORKFLOW, automatic_pace, prior_captures
         old=self.calendar_capture(0);new=self.calendar_capture(1)
         new["members"][PLAY]["checkout"]="2"*40
-        new["members"][PLAY]["provenance"]["run_id"]=11
+        new["members"][PLAY]["provenance"].update(run_id=11,job_id=1000+(11))
         new["members"][PLAY]["accepted_ids"]=["p0","p1"]
         raw=archive({"stem-adm-observation.json":old})
         run={"id":9,"head_sha":"3"*40,"head_branch":"main","event":"push","status":"completed","conclusion":"success","run_attempt":1,"workflow_id":COORDINATOR_WORKFLOW,"repository":{"full_name":COORDINATOR},"created_at":"2026-11-27T23:59:00Z","updated_at":"2026-11-28T00:01:00Z"}
@@ -283,7 +328,7 @@ class AdmEvidenceTest(unittest.TestCase):
         def entry(run_id,created,observed,artifact_id=None):
             row=self.calendar_capture(observed)
             row["members"][PLAY]["checkout"]=str(run_id)*40
-            row["members"][PLAY]["provenance"]["run_id"]=10+run_id
+            row["members"][PLAY]["provenance"].update(run_id=10+run_id,job_id=1000+(10+run_id))
             raw=archive({"stem-adm-observation.json":row})
             run={"id":run_id,"head_sha":str(run_id)*40,"head_branch":"main",
                  "event":"push","status":"completed","conclusion":"success","run_attempt":1,
@@ -347,7 +392,7 @@ class AdmEvidenceTest(unittest.TestCase):
         for n,snapshot in enumerate(rows):
             row=snapshot["members"][PLAY]
             row["checkout"]=str(n+1)*40
-            row["provenance"]["run_id"]=10+n
+            row["provenance"].update(run_id=10+n,job_id=1000+(10+n))
             row["accepted_ids"]=[f"p{i}" for i in range(1+min(n,3))]
         report=summarize({"windows":history_windows(rows)})
         play=next(r for r in report["members"] if r["repository"]==PLAY)
@@ -385,7 +430,7 @@ class AdmEvidenceTest(unittest.TestCase):
         for index,snapshot in enumerate((b,c),2):
             row=snapshot["members"][SIM]
             row["checkout"]=str(index)*40
-            row["provenance"]["run_id"]=10+index
+            row["provenance"].update(run_id=10+index,job_id=1000+(10+index))
             row["identity"].pop()
             row["denominator"]=1
             from adm_evidence import hash_json
@@ -930,6 +975,22 @@ class AdmEvidenceTest(unittest.TestCase):
                     self.assertEqual(report[PLAY]["reason"],"contradictory CI timing producer identity")
                     self.assertEqual(report[SIM]["status"],"DESCRIPTIVE_BASELINE")
                     self.assertEqual(report[SIM]["samples"],3)
+        # The middle ledger exists, but its timing profile is absent. Its
+        # identity must nevertheless constrain a later timing observation.
+        for sha,run,job in (("3"*40,11,22),("3"*40,12,21),("2"*40,12,22)):
+            with self.subTest(missing_timing_identity=(sha,run,job)):
+                last=snapshot(2,sha,run,job,"new signature")
+                report=ci_timing_history([a,missing,last])["members"]
+                self.assertEqual(report[PLAY]["status"],"UNKNOWN")
+                self.assertEqual(report[PLAY]["reason"],"contradictory CI timing producer identity")
+                self.assertEqual(report[SIM]["samples"],3)
+        for field in ("run_id","job_id"):
+            last=snapshot(2,"3"*40,12,22,"new signature")
+            last["ci_profiles"][PLAY][field]=float(last["ci_profiles"][PLAY][field])
+            report=ci_timing_history([a,missing,last])["members"]
+            self.assertEqual(report[PLAY]["status"],"UNKNOWN")
+            self.assertEqual(report[PLAY]["reason"],"CI timing provenance mismatch")
+            self.assertEqual(report[SIM]["samples"],3)
         fresh=snapshot(2,"3"*40,12,22,"new signature")
         self.assertEqual(ci_timing_history([a,middle,fresh])["members"][PLAY]["samples"],2)
         self.assertEqual(ci_timing_history([a,missing,fresh])["members"][PLAY]["samples"],1)
@@ -971,11 +1032,27 @@ class ProviderFailureClassificationTests(unittest.TestCase):
 class IndependentPublicationHistoryTests(unittest.TestCase):
     calendar_capture=AdmEvidenceTest.calendar_capture
 
+    def test_artifact_digest_conflict_across_gap_does_not_produce_a_window(self):
+        from adm_evidence import publication_history
+        a,gap,b,c=[self.calendar_capture(h) for h in range(4)]
+        del gap["members"][PLAY]
+        gap["errors"][PLAY]={"status":"UNKNOWN"}
+        for n,snapshot in enumerate((b,c),2):
+            snapshot["members"][PLAY].update(checkout=str(n)*40)
+            snapshot["members"][PLAY]["provenance"].update(run_id=10+n,job_id=1000+(10+n))
+        b["members"][PLAY]["provenance"]["artifacts"][0]["digest"]="sha256:"+"f"*64
+        c["members"][SIM].update(checkout="4"*40)
+        c["members"][SIM]["provenance"].update(run_id=24,job_id=1000+(24))
+        rows,states=publication_history([a,gap,b,c])
+        self.assertEqual([r["repository"] for r in rows],[SIM])
+        self.assertEqual(states[PLAY]["status"],"UNKNOWN")
+        self.assertEqual(states[PLAY]["reason"],"contradictory history artifact identity")
+
     def test_other_member_diagnostic_addition_does_not_erase_distinct_window(self):
         from adm_evidence import publication_history
         a,b=[self.calendar_capture(h) for h in (0,1)]
         b["members"][PLAY]["checkout"]="2"*40
-        b["members"][PLAY]["provenance"]["run_id"]=11
+        b["members"][PLAY]["provenance"].update(run_id=11,job_id=1000+(11))
         b["members"][SIM]["macro"]["new_diagnostic"]="not a ledger change"
         rows,states=publication_history([a,b])
         self.assertEqual(len(rows),1)
@@ -988,7 +1065,7 @@ class IndependentPublicationHistoryTests(unittest.TestCase):
         a,b,c,d=[self.calendar_capture(h) for h in range(4)]
         for index,snapshot in enumerate((b,c,d),2):
             snapshot["members"][PLAY]["checkout"]=str(index)*40
-            snapshot["members"][PLAY]["provenance"]["run_id"]=10+index
+            snapshot["members"][PLAY]["provenance"].update(run_id=10+index,job_id=1000+(10+index))
         del b["members"][SIM]
         b["errors"][SIM]={"status":"UNKNOWN"}
         del d["members"][SIM]
@@ -1006,7 +1083,7 @@ class IndependentPublicationHistoryTests(unittest.TestCase):
         from adm_evidence import publication_history
         a,b=[self.calendar_capture(h) for h in (0,1)]
         b["members"][PLAY]["checkout"]="2"*40
-        b["members"][PLAY]["provenance"]["run_id"]=11
+        b["members"][PLAY]["provenance"].update(run_id=11,job_id=1000+(11))
         b["members"][SIM]["accepted_ids"]=["s0"]
         rows,states=publication_history([a,b])
         self.assertEqual([r["repository"] for r in rows],[PLAY])
@@ -1019,7 +1096,7 @@ class IndependentPublicationHistoryTests(unittest.TestCase):
             with self.subTest(invalid=invalid):
                 a,b=[self.calendar_capture(h) for h in (0,1)]
                 b["members"][valid]["checkout"]="2"*40
-                b["members"][valid]["provenance"]["run_id"]=11
+                b["members"][valid]["provenance"].update(run_id=11,job_id=1000+(11))
                 b["members"][invalid]["cohort_sha256"]="f"*64
                 with self.assertRaises(ValueError):checked_capture(b)
                 rows,states=publication_history([a,b])
@@ -1208,7 +1285,7 @@ class NativeRolePaceTests(unittest.TestCase):
         s=capture(observe)
         s["observed_at"]=f"2026-12-04T{hour:02d}:00:00Z"
         member=s["members"][SIM]
-        member["checkout"]=checkout;member["provenance"]["run_id"]=run
+        member["checkout"]=checkout;member["provenance"].update(run_id=run,job_id=20 if run==10 else 1000+run)
         member["native_role_cohorts"]={}
         for role,enabled in (("estudio",study),("simulacro",sim)):
             if not enabled:continue
@@ -1437,7 +1514,7 @@ class PublicationPaceConsumerTests(unittest.TestCase):
         a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
         for n,row in enumerate((b,c),2):
             row["members"][PLAY]["checkout"]=str(n)*40
-            row["members"][PLAY]["provenance"]["run_id"]=10+n
+            row["members"][PLAY]["provenance"].update(run_id=10+n,job_id=1000+(10+n))
         base=publication_pace([a,b,c],[],"CALLER_REVIEWED")
         self.assertEqual(base["sac"][0]["action"],"INVESTIGATE")
         report=base["members"][0]
@@ -1473,7 +1550,7 @@ class PublicationPaceConsumerTests(unittest.TestCase):
         a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
         for n,row in enumerate((b,c),2):
             row["members"][PLAY]["checkout"]=str(n)*40
-            row["members"][PLAY]["provenance"]["run_id"]=10+n
+            row["members"][PLAY]["provenance"].update(run_id=10+n,job_id=1000+(10+n))
         report=publication_pace([a,b,c],[],"CALLER_REVIEWED")
         self.assertEqual(report["distinct_publication_windows"],{PLAY:2,SIM:0})
         self.assertEqual(len(report["sac"]),1)
@@ -1489,9 +1566,9 @@ class PublicationReplayIsolationTests(unittest.TestCase):
         from adm_evidence import publication_pace
         a,b,c,d=[self.calendar_capture(h) for h in (0,1,2,3)]
         b["members"][PLAY]["checkout"]="2"*40
-        b["members"][PLAY]["provenance"]["run_id"]=11
+        b["members"][PLAY]["provenance"].update(run_id=11,job_id=1000+(11))
         d["members"][PLAY]["checkout"]="3"*40
-        d["members"][PLAY]["provenance"]["run_id"]=12
+        d["members"][PLAY]["provenance"].update(run_id=12,job_id=1000+(12))
         report=publication_pace([a,b,c,d],[],"CALLER_REVIEWED")
         self.assertEqual(report["distinct_publication_windows"][PLAY],1)
         self.assertEqual(report["member_history"][PLAY]["history_boundary"],"REVISITED_CHECKOUT")
@@ -1502,14 +1579,14 @@ class PublicationReplayIsolationTests(unittest.TestCase):
         for mutation in ("reused_run","mutated_checkout"):
             a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
             b["members"][PLAY]["checkout"]="2"*40
-            b["members"][PLAY]["provenance"]["run_id"]=11
+            b["members"][PLAY]["provenance"].update(run_id=11,job_id=1000+(11))
             if mutation=="reused_run":
                 c["members"][PLAY]["checkout"]="3"*40
             else:
                 c["members"][PLAY]["accepted_ids"]=["p0","p1"]
             for n,row in enumerate((b,c),2):
                 row["members"][SIM]["checkout"]=str(n)*40
-                row["members"][SIM]["provenance"]["run_id"]=20+n
+                row["members"][SIM]["provenance"].update(run_id=20+n,job_id=1000+(20+n))
             rows,states=publication_history([a,b,c])
             self.assertEqual(states[PLAY]["status"],"UNKNOWN")
             self.assertEqual(states[SIM]["distinct_windows"],2)
@@ -1519,6 +1596,53 @@ class PublicationReplayIsolationTests(unittest.TestCase):
 class AdmHistoryReplayBoundaryTests(unittest.TestCase):
     calendar_capture=AdmEvidenceTest.calendar_capture
 
+
+    def test_producer_job_identity_survives_publication_gap(self):
+        from adm_evidence import publication_history
+        a,gap,b,c=[self.calendar_capture(h) for h in range(4)]
+        del gap["members"][PLAY]
+        gap["errors"][PLAY]={"status":"UNKNOWN"}
+        for n,row in enumerate((b,c),2):
+            row["members"][PLAY].update(checkout=str(n)*40)
+            row["members"][PLAY]["provenance"].update(run_id=10+n,job_id=20+n)
+            row["members"][SIM].update(checkout=str(n)*40)
+            row["members"][SIM]["provenance"].update(run_id=30+n,job_id=40+n)
+        rows,states=publication_history([a,gap,b,c])
+        self.assertEqual(states[PLAY]["distinct_windows"],1)
+        self.assertEqual(states[SIM]["distinct_windows"],2)
+        b["members"][PLAY]["provenance"]["job_id"]=a["members"][PLAY]["provenance"]["job_id"]
+        rows,states=publication_history([a,gap,b,c])
+        self.assertEqual(states[PLAY]["status"],"UNKNOWN")
+        self.assertEqual(states[PLAY]["reason"],"contradictory history producer job identity")
+        self.assertEqual(states[SIM]["distinct_windows"],2)
+        self.assertTrue(all(w["repository"]==SIM for w in rows))
+
+    def test_producer_job_identity_survives_native_role_gap(self):
+        from adm_evidence import native_role_pace
+        make=NativeRolePaceTests().snapshot
+        a=make(0,SHA,10);gap=make(1,"2"*40,11,False,False)
+        b=make(2,"3"*40,12);c=make(3,"4"*40,13)
+        roles=native_role_pace([a,gap,b,c])["roles"]
+        self.assertTrue(all(role["distinct_windows"]==1 for role in roles.values()))
+        b["members"][SIM]["provenance"]["job_id"]=a["members"][SIM]["provenance"]["job_id"]
+        roles=native_role_pace([a,gap,b,c])["roles"]
+        for role in roles.values():
+            self.assertEqual(role["status"],"UNKNOWN")
+            self.assertEqual(role["distinct_windows"],0)
+            self.assertEqual(role["reason"],"contradictory history producer job identity")
+            self.assertIsNone(role["net"])
+
+    def test_native_role_artifact_conflict_survives_missing_projection(self):
+        from adm_evidence import native_role_pace
+        make=NativeRolePaceTests().snapshot
+        a=make(0,SHA,10); gap=make(1,"2"*40,11,False,False)
+        b=make(2,"3"*40,12); c=make(3,"4"*40,13)
+        b["members"][SIM]["provenance"]["artifacts"][0]["digest"]="sha256:"+"f"*64
+        roles=native_role_pace([a,gap,b,c])["roles"]
+        for role in roles.values():
+            self.assertEqual(role["status"],"UNKNOWN")
+            self.assertEqual(role["distinct_windows"],0)
+
     def test_publication_replay_after_gap_cannot_form_false_stall(self):
         from adm_evidence import publication_pace
         rows=[self.calendar_capture(h) for h in range(6)]
@@ -1526,7 +1650,7 @@ class AdmHistoryReplayBoundaryTests(unittest.TestCase):
         rows[1]["errors"][PLAY]={"status":"UNKNOWN"}
         for i,sha,run in ((2,"2"*40,11),(4,"3"*40,12),(5,"3"*40,12)):
             rows[i]["members"][PLAY].update(checkout=sha)
-            rows[i]["members"][PLAY]["provenance"]["run_id"]=run
+            rows[i]["members"][PLAY]["provenance"].update(run_id=run,job_id=20 if run==10 else 1000+run)
         report=publication_pace(rows,[],"CALLER_REVIEWED")
         self.assertEqual(report["member_history"][PLAY]["history_boundary"],"REVISITED_CHECKOUT")
         self.assertEqual(report["distinct_publication_windows"][PLAY],1)
