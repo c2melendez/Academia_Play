@@ -335,6 +335,11 @@ class MathInputBrowser(unittest.TestCase):
                     self.assertEqual("-7/3;2",page.locator("#excluded").input_value())
                     self.assertEqual("VERIFIED",verify_isolated("domain","1/((3*x+7)*(x-2))",["-7/3","2"]).status)
                     self.assertEqual("REJECTED",verify_isolated("domain","1/((3*x+7)*(x-2))",["2"]).status)
+                    # Invalid fraction input must be rejected without grading or consuming the attempt.
+                    row.locator(".ex-d").fill("-000")
+                    self.assertEqual("",page.locator("#excluded").input_value())
+                    row.locator(".ex-d").fill("3")
+                    self.assertEqual("-7/3;2",page.locator("#excluded").input_value())
                     row.locator(".ex-d").fill("")
                     token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
                     learner=server.course.m2.learner_for_token(token);active=server.course.m2.active(learner)
@@ -407,6 +412,14 @@ class MathInputBrowser(unittest.TestCase):
                     self.assertEqual("-(3/2)*x-2;x+4",page.locator("#step").input_value())
                     expect(row.locator(".factor-d").first).to_have_value("-2")
                     expect(page.locator("#factor-numerator math mo").filter(has_text="−")).to_have_count(2)
+                    # A zero denominator is not a rational coefficient; fail before submitting.
+                    coefficient.locator(".factor-d").fill("+000")
+                    self.assertEqual("",page.locator("#step").input_value())
+                    page.locator("#answer button[type=submit]").click()
+                    expect(panel.get_by_role("status")).to_contain_text("denominador no puede ser cero")
+                    self.assertEqual(active,store.active(learner))
+                    coefficient.locator(".factor-d").fill("-2")
+                    self.assertEqual("-(3/2)*x-2;x+4",page.locator("#step").input_value())
                     # Reload resets unsent input, not the underlying attempt.
                     page.reload();expect(panel).to_be_visible()
                     self.assertEqual(active,store.active(learner))
