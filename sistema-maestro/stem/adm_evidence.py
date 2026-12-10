@@ -15,7 +15,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from pace import summarize, when
+from pace import summarize, sac_from_pace, when
 
 PLAY="c2melendez/desafio-gramatical"
 SIM="c2melendez/academia-paa-phuma"
