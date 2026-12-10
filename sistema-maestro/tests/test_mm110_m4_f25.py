@@ -34,6 +34,23 @@ def respond(s,a):
     return s.submit("u",a["attempt_id"],q,k,p)
 
 class SignTests(unittest.TestCase):
+    def test_transfer_sign_regions_not_preannounced_in_reasoning(self):
+        forbidden={
+            "m4-f25-t-1":("región entre raíces",),
+            "m4-f25-t-2":("fuera del intervalo",),
+            "m4-f25-t-3":("aunque esté aislado",),
+        }
+        for ident,leaks in forbidden.items():
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                preview=" ".join(item["choices"])
+                for leak in leaks:
+                    self.assertNotIn(leak,preview)
+                factors,solution=FIXTURES[ident.removeprefix("m4-f25-")]
+                self.assertEqual(0,item["correct_reason"])
+                self.assertTrue(assess(ident,solution,0,factors)["accepted"])
+                self.assertFalse(assess(ident,solution,1,factors)["accepted"])
+                self.assertFalse(assess(ident,"R",0,factors)["accepted"])
     def test_polynomial_bank(self):
         self.assertEqual({"m4-f25-"+k for k in FIXTURES},{i["id"] for i in POOLS["F25"]})
         for i in POOLS["F25"]:
