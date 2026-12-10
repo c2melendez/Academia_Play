@@ -840,6 +840,48 @@ class SacNativeSelectionTests(unittest.TestCase):
         self.assertFalse(cell["closure_authorized"])
         self.assertNotIn("SAC INVESTIGATE",self.cell(data,index=6)["next_action"])
         self.assertNotIn("SAC INVESTIGATE",self.cell(data,member="PLAY")["next_action"])
+    def test_reviewed_causal_recovery_reaches_existing_priority_queue(self):
+        from copy import deepcopy
+        from pace import sac_from_pace
+        from implementation_audit import adm_sac_selection,prioritize_transversal
+        data=self.capture()
+        report=data["pace"]["members"][0]
+        fields=("line","repository","scope","criterion","cohort_sha256",
+                "before_sha","after_sha","start","end","evidence_ref")
+        reviewed={k:report[k] for k in fields}
+        reviewed.update(source_kind="REVIEWED_CAUSAL_PROJECTION",
+                        material_insufficiency=True,independent_work=True,
+                        authorized=True,cause_state="NEW",
+                        reviewed_cause_evidence=True,cause_evidence_ref="synthetic:review",
+                        active_equivalent_intervention=True,outcome="NOT_EXECUTED",
+                        alternatives_exhausted=False)
+        data["pace"]["causal_projections"]=[reviewed]
+        data["pace"]["sac"]=sac_from_pace([report],data["pace"]["pairs"],[reviewed])
+        selected=adm_sac_selection(REPOS["SIM"],A,data)
+        self.assertEqual(selected["status"],"ADVISORY_SELECTED")
+        self.assertEqual(selected["diagnostic"]["action"],"RECOVER_EXISTING")
+        cell=self.cell(data)
+        self.assertIn("SAC REVISAR RECOVER_EXISTING",cell["next_action"])
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        sim=next(row for row in rows if row["repository"]==REPOS["SIM"] and row["stem"]=="STEM-08")
+        sim["evidence"]={"sac_selection":selected}
+        ranked=prioritize_transversal(rows)
+        self.assertEqual(next(row for row in ranked["primary"]
+                              if row["repository"]==REPOS["SIM"] and row["stem"]=="STEM-08")["action"],
+                         "REVIEW_SAC_CAUSAL")
+        self.assertFalse(ranked["dispatch_authorized"])
+        for mutation in (
+            lambda d:d["pace"]["causal_projections"][0].update(after_sha=B),
+            lambda d:d["pace"]["causal_projections"][0].update(source_kind="UNREVIEWED"),
+            lambda d:d["pace"]["causal_projections"].append(deepcopy(reviewed)),
+            lambda d:d["pace"]["sac"][0].update(action="CONTINUE"),
+        ):
+            bad=deepcopy(data);mutation(bad)
+            self.assertEqual(adm_sac_selection(REPOS["SIM"],A,bad)["status"],
+                             "MEASURE_OR_REVIEW")
+        self.assertEqual(adm_sac_selection(REPOS["SIM"],B,data)["status"],
+                         "MEASURE_OR_REVIEW")
+
     def test_stale_ambiguous_or_incompatible_diagnostic_cannot_select(self):
         from copy import deepcopy
         original=self.capture()
