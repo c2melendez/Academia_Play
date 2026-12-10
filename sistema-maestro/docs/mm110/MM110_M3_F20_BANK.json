@@ -257,9 +257,9 @@
         "13/5;21/5"
       ],
       "choices": [
-        "Dividir la desviación entre la escala 5 y considerar las dos fronteras alrededor de 17/5.",
-        "La tolerancia de x es 4 sin tener en cuenta la escala.",
-        "Solo se necesita la frontera mayor."
+        "Convierte el umbral a unidades de la variable dividiéndolo entre su escala antes de encontrar las fronteras.",
+        "La tolerancia de x siempre coincide con la tolerancia del instrumento.",
+        "Basta una frontera porque el valor absoluto tiene un signo fijo."
       ],
       "correct_reason": 0,
       "feedback": "5x−17=±4; x=(17±4)/5, es decir 13/5 y 21/5. La tolerancia en x es 4/5."
@@ -297,9 +297,9 @@
         "-5/2;-3/2"
       ],
       "choices": [
-        "La desviación en x es 2",
-        "El centro es 2",
-        "La desviación en x es 1/2 respecto a −2"
+        "La tolerancia de x siempre coincide con el umbral del instrumento.",
+        "El centro es la tolerancia positiva por sí sola.",
+        "Para hallar ambas fronteras, divide el umbral por la escala absoluta y considera ambos sentidos."
       ],
       "correct_reason": 2,
       "feedback": "Las fronteras son −2±1/2."
