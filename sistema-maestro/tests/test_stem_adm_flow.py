@@ -121,3 +121,36 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(summaries[PLAY]["runner_seconds"],37)
         self.assertEqual(summaries[SIM],{"coverage_status":"UNKNOWN","observed_runs":0,"unobserved_runs":1})
         self.assertEqual(summaries[COORDINATOR]["coverage_status"],"COMPLETE_SAMPLE")
+
+    def test_cross_member_overlap_distinguishes_disjoint_partial_and_zero_windows(self):
+        play,pjobs=fixture(PLAY)
+        sim,sjobs=fixture(SIM)
+        p=measure_run(PLAY,play,pjobs)
+        def result(s,errors=()):
+            return report(lambda repo: {"runs":[p] if repo==PLAY else [s] if repo==SIM else [],
+                                        "errors":list(errors) if repo==SIM else []})
+        # Two complete samples with disjoint time envelopes cannot measure concurrency.
+        later=sim|{"created_at":at(30),"updated_at":at(59)}
+        latejobs=[j|{"started_at":at(35),"completed_at":at(45)} for j in sjobs]
+        disjoint=result(measure_run(SIM,later,latejobs))
+        self.assertEqual(disjoint["adm_cross_member_overlap_coverage"],"NO_COMMON_WINDOW")
+        self.assertIsNone(disjoint["adm_cross_member_runner_overlap_seconds"])
+        self.assertIsNone(disjoint["adm_cross_member_common_window_seconds"])
+        # Positive overlap from incomplete observations is not a complete measurement.
+        overlap=result(measure_run(SIM,sim,sjobs),[{"run_id":99,"status":"UNKNOWN"}])
+        self.assertEqual(overlap["adm_cross_member_overlap_coverage"],"PARTIAL")
+        self.assertEqual(overlap["adm_cross_member_runner_overlap_seconds"],22)
+        self.assertEqual(overlap["adm_cross_member_common_window_seconds"],22)
+        # Touching boundaries do not establish a positive common window.
+        boundary=sim|{"created_at":at(25),"updated_at":at(59)}
+        boundaryjobs=[j|{"started_at":at(25),"completed_at":at(45)} for j in sjobs]
+        touching=result(measure_run(SIM,boundary,boundaryjobs))
+        self.assertEqual(touching["adm_cross_member_overlap_coverage"],"NO_COMMON_WINDOW")
+        self.assertIsNone(touching["adm_cross_member_runner_overlap_seconds"])
+        # Overlapping envelopes can have no concurrent jobs.
+        p_gap=measure_run(PLAY,play,[pjobs[0]|{"started_at":at(1),"completed_at":at(4)},pjobs[1]|{"started_at":at(20),"completed_at":at(25)}])
+        s_gap=measure_run(SIM,sim,[sjobs[0]|{"started_at":at(6),"completed_at":at(10)},sjobs[1]|{"started_at":at(12),"completed_at":at(16)}])
+        zero=report(lambda repo:{"runs":[p_gap] if repo==PLAY else [s_gap] if repo==SIM else [],"errors":[]})
+        self.assertEqual(zero["adm_cross_member_overlap_coverage"],"COMPLETE_SAMPLE")
+        self.assertEqual(zero["adm_cross_member_runner_overlap_seconds"],0)
+        self.assertEqual(zero["adm_cross_member_common_window_seconds"],10)
