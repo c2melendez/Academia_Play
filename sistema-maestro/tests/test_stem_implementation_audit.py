@@ -1660,6 +1660,52 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
                     self.assertEqual(result["status"], "RECOVER_REFERENCE")
                     self.assertFalse(result["dispatch_authorized"])
 
+    def test_reviewed_residual_is_recovered_and_consumed_without_losing_sac_priority(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin, recover_play_evidence_campaign, prioritize_transversal
+        repo=pin["repository"]
+        integrated, successor="c"*40,"d"*40
+        branch="stem/play05-dependency-snapshot-20261210"
+        original={"number":369,"state":"closed","merged":True,"merge_commit_sha":integrated,
+                  "head":{"sha":pin["initial_head"],"ref":pin["branch"],"repo":{"full_name":repo}},
+                  "base":{"ref":"main","repo":{"full_name":repo}}}
+        residual={"number":376,"state":"open","merged":False,
+                  "head":{"sha":successor,"ref":branch,"repo":{"full_name":repo}},
+                  "base":{"ref":"main","repo":{"full_name":repo}}}
+        def compare(base,behind=0):
+            return {"base_commit":{"sha":base},"merge_base_commit":{"sha":base if not behind else integrated},"behind_by":behind}
+        def recover(candidate,behind=0,lineage=True):
+            responses={"pulls/369":original,"pulls/376":candidate,
+                       f"compare/{integrated}...{A}":compare(integrated),
+                       f"compare/{integrated}...{successor}":compare(integrated) if lineage else compare(A),
+                       f"compare/{A}...{successor}":compare(A,behind)}
+            return recover_play_evidence_campaign(lambda _,path:responses[path],A)
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
+        sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
+        for behind,expected in ((0,"RECOVER_EXISTING"),(3,"RECONCILE_HEAD")):
+            campaign=recover(residual,behind)
+            self.assertEqual(campaign["status"],"CONTINUE_RESIDUAL")
+            self.assertEqual(campaign["residual"]["status"],expected)
+            self.assertEqual(campaign["residual"]["head"],successor)
+            report=prioritize_transversal(rows,campaign)
+            self.assertEqual(report["next_primary"]["action"],"CONTINUE_DOMINANT")
+            self.assertIn("#376",report["next_primary"]["next_action"])
+            self.assertIn(successor,report["next_primary"]["next_action"])
+            self.assertTrue(report["independent"])
+            self.assertFalse(report["dispatch_authorized"])
+        for candidate,lineage in ((residual|{"number":999},True),(residual,False),(residual|{"state":"closed"},True)):
+            campaign=recover(candidate,lineage=lineage)
+            self.assertEqual(campaign["residual"]["status"],"RECOVER_REFERENCE")
+            report=prioritize_transversal(rows,campaign)
+            self.assertIn("Recuperar referencia verificable",report["next_primary"]["next_action"])
+            self.assertFalse(report["dispatch_authorized"])
+        sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE","signals":["REVOCATION"]}}}
+        report=prioritize_transversal(rows,recover(residual))
+        self.assertEqual(report["next_primary"]["action"],"INVESTIGATE_SIGNAL")
+        self.assertEqual(report["dominant_campaign"]["state"],"TEMPORARY_REGRESSION_PRIORITY")
+        self.assertEqual(report["dominant_campaign"]["residual"]["head"],successor)
+        self.assertTrue(report["independent"])
+        self.assertFalse(report["dispatch_authorized"])
+
     def test_dominant_residual_persists_without_hiding_regression_or_independent_work(self):
         from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin,prioritize_transversal
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
