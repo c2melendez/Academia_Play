@@ -342,6 +342,7 @@ class MathInputBrowser(unittest.TestCase):
                     token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
                     learner=server.course.m2.learner_for_token(token)
                     prior=server.course.m2.active(learner)
+                    page.locator("input[name=reason]").first.check()
                     page.locator("#answer button[type=submit]").click()
                     expect(row.locator(".ex-d")).to_be_focused()
                     self.assertEqual(prior,server.course.m2.active(learner))
