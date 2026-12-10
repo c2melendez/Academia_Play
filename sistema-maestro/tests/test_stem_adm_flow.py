@@ -75,3 +75,22 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(summary["job_runner_seconds_by_outcome"],{"cancelled":17,"success":20})
         self.assertEqual(summary["non_success_run_runner_seconds"],37)
         self.assertEqual(summary["failed_job_seconds"],0)
+
+    def test_summary_exposes_incomplete_receipt_coverage_without_losing_observed_time(self):
+        run,jobs=fixture(PLAY)
+        observed=measure_run(PLAY,run,jobs)
+        missing={"run_id":99,"status":"UNKNOWN","reason":"incomplete jobs page"}
+
+        def sample(repo):
+            if repo==PLAY:return {"runs":[observed],"errors":[missing]}
+            if repo==SIM:return {"runs":[],"errors":[missing]}
+            sibling,sibling_jobs=fixture(repo)
+            return {"runs":[measure_run(repo,sibling,sibling_jobs)],"errors":[]}
+
+        summaries=report(sample)["summary"]
+        self.assertEqual(summaries[PLAY]["coverage_status"],"PARTIAL")
+        self.assertEqual(summaries[PLAY]["observed_runs"],1)
+        self.assertEqual(summaries[PLAY]["unobserved_runs"],1)
+        self.assertEqual(summaries[PLAY]["runner_seconds"],37)
+        self.assertEqual(summaries[SIM],{"coverage_status":"UNKNOWN","observed_runs":0,"unobserved_runs":1})
+        self.assertEqual(summaries[COORDINATOR]["coverage_status"],"COMPLETE_SAMPLE")

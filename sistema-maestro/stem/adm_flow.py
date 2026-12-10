@@ -103,14 +103,19 @@ def report(observe_fn=observe):
     def intervals(repo):
         return [span(j["start"],j["end"]) for r in members.get(repo,{}).get("runs",[]) for j in r["jobs"]]
     def summary(repo):
-        runs=members.get(repo,{}).get("runs",[])
-        if not runs:return None
+        member=members.get(repo)
+        if member is None:return None
+        runs=member["runs"]
+        unobserved=len(member["errors"])
+        status="UNKNOWN" if not runs else "PARTIAL" if unobserved else "COMPLETE_SAMPLE"
+        coverage={"coverage_status":status,"observed_runs":len(runs),"unobserved_runs":unobserved}
+        if not runs:return coverage
         run_outcomes=Counter(r["conclusion"] for r in runs)
         job_seconds=Counter()
         for run in runs:
             for job in run["jobs"]:
                 job_seconds[job["conclusion"]]+=job["runner_seconds"]
-        return {"observed_runs":len(runs),"distinct_heads":len({r["head_sha"] for r in runs}),"failed_runs":run_outcomes["failure"],
+        return {**coverage,"distinct_heads":len({r["head_sha"] for r in runs}),"failed_runs":run_outcomes["failure"],
                 "run_outcomes":dict(run_outcomes),"job_runner_seconds_by_outcome":dict(job_seconds),
                 "runner_seconds":sum(r["runner_seconds"] for r in runs),"failed_job_seconds":sum(r["failed_job_seconds"] for r in runs),
                 "non_success_run_runner_seconds":sum(r["runner_seconds"] for r in runs if r["conclusion"]!="success"),
@@ -119,7 +124,7 @@ def report(observe_fn=observe):
     a,b=intervals(PLAY),intervals(SIM)
     return {"schema":1,"authority":"OBSERVED_CI_FLOW_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),"members":members,"errors":errors,"summary":{r:summary(r) for r in REPOS},
             "adm_cross_member_runner_overlap_seconds":overlap_seconds(a,b) if a and b else None,
-            "limits":"Latest five completed push/PR runs per repo; newest attempt only, excluding jobs carried over from earlier attempts. Time to first job starts at creation of the measured attempt when observable. Runner overlap measures CI activity only. Academic active time, causal speedup and semantic PASS are outside this report."}
+            "limits":"Latest five completed push/PR runs per repo; newest attempt only, excluding jobs carried over from earlier attempts. Coverage counts apply to this sample. Timing totals and runner overlap use observed jobs only. Time to first job starts at creation of the measured attempt when observable. Academic active time, causal speedup and semantic PASS are outside this report."}
 
 if __name__=="__main__":
     print(json.dumps(report(),ensure_ascii=False,indent=2))
