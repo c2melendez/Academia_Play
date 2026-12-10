@@ -824,7 +824,7 @@
       ],
       "prompt": "Racionaliza el denominador sin modificar el valor.",
       "choices": [
-        "En el conjugado se cambia el signo del término radical y se mantiene el del término racional.",
+        "El conjugado cambia el signo que separa los dos términos, y su producto elimina los términos mixtos.",
         "El producto de conjugados suma los cuadrados.",
         "Multiplicar por el mismo binomio deja el denominador sin racionalizar."
       ],
