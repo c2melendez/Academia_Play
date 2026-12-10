@@ -72,6 +72,55 @@
    step.value=value;branchStatus.textContent="";return true;
   }catch(e){branchStatus.textContent=e.message+" No se ha registrado ni consumido el intento.";if(!branchMode.hidden)branchMode.focus();return false}
  }
+
+ // F25/F26: separate factor entries preserve order, multiplicity and original domain.
+ const factorHost=make("div","uni-set");factorHost.id="natural-factors";factorHost.hidden=true;
+ let factorGroups=[],factorActive=false,factorText=false;
+ const factorStatus=make("p",null,"");factorStatus.setAttribute("role","status");
+ const factorAlt=button("Entrada textual accesible","factor-alt",()=>{
+  factorText=!factorText;step.type=factorText?"text":"hidden";
+  factorGroups.forEach(g=>g.host.hidden=factorText);
+  factorAlt.textContent=factorText?"Volver a las casillas":"Entrada textual accesible";
+  if(factorText)step.focus();else factorGroups[0]?.rows[0]?.focus();
+ });
+ if(step)step.before(factorHost);
+ function factorGroup(caption,optional=false){
+  const host=make("fieldset"),list=make("div"),rows=[];
+  host.append(make("legend",null,caption),list);
+  function add(){
+   if(rows.length>=16)return;
+   const row=make("div"),field=make("input");field.type="text";field.maxLength=80;field.autocomplete="off";
+   field.setAttribute("aria-label",caption+" · valor "+(rows.length+1));
+   rows.push(field);row.append(field,button("Quitar","factor-remove",()=>{rows.splice(rows.indexOf(field),1);row.remove();addButton.focus()}));list.append(row);
+  }
+  const addButton=button("Añadir","factor-add",()=>{add();rows[rows.length-1]?.focus()});
+  host.append(addButton);if(!optional)add();
+  factorHost.append(host);return {host,rows,optional};
+ }
+ function refreshFactors(force=false){
+  if(!step)return;
+  const f=family(),active=["F25","F26"].includes(f)&&!step.disabled&&!stepField.closest("[hidden]");
+  if(active!==factorActive||active&&force){
+   factorActive=active;factorHost.hidden=!active;factorText=false;
+   if(active){
+    step.type="hidden";stepLabel.hidden=true;step.value="";factorHost.replaceChildren();
+    factorGroups=f==="F25"?[factorGroup("Factores completos")]:[factorGroup("Exclusiones originales",true),factorGroup("Factores del numerador"),factorGroup("Factores del denominador")];
+    factorHost.append(factorStatus,factorAlt);factorStatus.textContent="";factorAlt.textContent="Entrada textual accesible";
+   }else if(!procedureActive){step.type="text";stepLabel.hidden=false}
+  }
+ }
+ function validateFactors(){
+  if(!factorActive||factorText)return true;
+  try{
+   const groups=factorGroups.map(g=>{
+    const values=g.rows.map(r=>r.value.trim().replace(/−/g,"-").replace(/×|·/g,"*").replace(/²/g,"^2").replace(/³/g,"^3"));
+    if((!g.optional&&!values.length)||values.some(v=>!v||/[;|]/.test(v)))throw Error("Completa cada casilla por separado.");
+    return values.join(";");
+   });
+   const value=groups.join("|");if(value.length>step.maxLength)throw Error("La respuesta supera la longitud admitida.");
+   step.value=value;factorStatus.textContent="";return true;
+  }catch(e){factorStatus.textContent=e.message+" No se ha registrado ni consumido el intento.";return false}
+ }
  const controllers=[];
  for(const id of ["solution","context-domain","branch-one","branch-two"]){
   const raw=byId(id);if(!raw)continue;
@@ -174,8 +223,8 @@
   }
   controllers.push({update,validate});
  }
- form.addEventListener("submit",e=>{for(const c of controllers)if(!c.validate()){e.preventDefault();e.stopImmediatePropagation();return}if(!validateProcedure()){e.preventDefault();e.stopImmediatePropagation()}},true);
- const refresh=(force=false)=>{updateProcedure(force);controllers.forEach(c=>c.update(force))};
+ form.addEventListener("submit",e=>{for(const c of controllers)if(!c.validate()){e.preventDefault();e.stopImmediatePropagation();return}if(!validateProcedure()||!validateFactors()){e.preventDefault();e.stopImmediatePropagation()}},true);
+ const refresh=(force=false)=>{updateProcedure(force);refreshFactors(force);controllers.forEach(c=>c.update(force))};
  byId("context-kind")?.addEventListener("change",()=>refresh());
  const observer=new MutationObserver(()=>refresh());
  observer.observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled"]});
