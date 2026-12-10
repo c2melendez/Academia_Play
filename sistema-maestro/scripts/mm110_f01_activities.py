@@ -65,22 +65,22 @@ ITEMS = (
          (("5x-4","f01-omit"),("5x+20","f01-sign")),"expanded"),
     Item("f01-route-transfer","learning_path","contextual",
          "Se cobra 8 lempiras por unidad de un pedido de x unidades y por 6 unidades adicionales. Escribe el costo total como suma de dos términos.","8x+48",
-         "¿Por qué las formas 8(x+6) y tu suma representan el mismo costo?",
-         ("Solo coinciden cuando x vale 6","El precio se aplica a cada grupo de unidades","Las seis unidades adicionales no tienen costo"),1,
+         "¿Cómo se aplica la tarifa a las unidades del pedido?",
+         ("Las unidades adicionales se suman directamente al precio unitario","La misma tarifa se aplica a cada grupo de unidades","Las unidades adicionales no tienen costo"),1,
          ("Separa los dos grupos de unidades.","Calcula cada costo con la tarifa común."),
          "El costo de x unidades es 8x y el de seis unidades es 48; ambos se suman.",
          (("8x+6","f01-omit"),("8x-48","f01-sign")),"expanded"),
     Item("f01-transfer-perimeter","learning_path","contextual",
          "Un rectángulo mide x+5 metros de largo y 3 metros de ancho. Escribe su perímetro como suma de dos términos.","2x+16",
-         "¿Por qué se multiplica por 2 la suma de largo y ancho?",
+         "¿Qué longitudes deben contarse para obtener el perímetro?",
          ("Porque hay dos lados de cada longitud","Porque se calcula el área","Porque solo se cuentan los lados largos"),0,
          ("Recuerda qué mide el perímetro.","Suma las cuatro longitudes y agrupa términos."),
          "El perímetro es 2(x+5)+2(3)=2x+16 metros.",
          (("2x+8","f01-omit"),("2x+10","f01-omit")),"expanded"),
     Item("f01-transfer-discount","learning_path","contextual",
          "Una tienda aplica un descuento de la cuarta parte al precio de un paquete de x lempiras más un accesorio de 12 lempiras. Escribe el importe final como suma de dos términos.","3/4x+9",
-         "¿Qué parte del precio original paga el cliente?",
-         ("Una cuarta parte","Tres cuartas partes de ambos componentes","Tres cuartas partes únicamente del paquete"),1,
+         "¿Cómo se obtiene el importe final después del descuento?",
+         ("Se paga únicamente la parte descontada","Se aplica la fracción que queda por pagar a todo el precio original","El descuento solo modifica el precio del paquete"),1,
          ("Si se descuenta 1/4, ¿qué fracción permanece?","Aplica esa fracción al precio total."),
          "Se paga 3/4 del total: (3/4)(x+12)=3/4x+9.",
          (("3/4x+12","f01-omit"),("1/4x+3","f01-identity")),"expanded"),
@@ -334,7 +334,7 @@ def assess(item_id, answer, reason_choice, assisted=False):
     if verdict.status == "INCONCLUSIVE":
         feedback = "No se pudo comprobar la respuesta. Intenta nuevamente; no se registra un error conceptual."
     elif verdict.reason == "INVALID_FORMAT_OR_DOMAIN":
-        feedback = "Revisa el formato: usa x, enteros o fracciones y operaciones admitidas. No se infiere una brecha conceptual."
+        feedback = "Revisa el formato: usa x, enteros o fracciones con denominador distinto de cero y operaciones admitidas."
     elif verdict.status == "VERIFIED":
         if not _form_ok(i,answer):
             feedback = "La expresión es equivalente, pero aún no tiene la forma solicitada."
