@@ -242,6 +242,8 @@ def sac_from_pace(reports, pairs, projections):
             independent=decision["continue_independent"]
             if signals and action=="CONTINUE":
                 action="REOPEN_AND_INVESTIGATE"
+            elif action=="CONTINUE" and report["decision"]=="MEASURE":
+                action="MEASURE_AND_CONTINUE"
         rows.append({**dict(zip(fields,identity)),"signals":signals,"action":action,
                      "continue_independent":independent,
                      "authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"})
