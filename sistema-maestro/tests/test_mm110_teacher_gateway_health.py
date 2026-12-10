@@ -31,12 +31,15 @@ class GatewayHealthTest(unittest.TestCase):
         self.server.server_close()
 
     def request(self, method, path, host="review.example.test"):
-        with http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=3) as conn:
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=3)
+        try:
             conn.putrequest(method, path, skip_host=True)
             conn.putheader("Host", host)
             conn.endheaders()
             res = conn.getresponse()
             return res.status, dict(res.getheaders()), res.read()
+        finally:
+            conn.close()
 
     def test_health_is_minimal(self):
         status, headers, body = self.request("GET", "/healthz")
