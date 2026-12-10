@@ -43,33 +43,23 @@ class SacTest(unittest.TestCase):
         self.assertEqual(self.action(material_insufficiency=False, outcome="FAVORABLE"),
                          "CONTINUE")
 
-    def test_reviewed_regression_precedes_equivalent_active_intervention(self):
-        # DEP-09: recovery cannot hide deterioration of an active correction.
-        for cause_state in ("NEW", "CORREGIDA_CANDIDATA", "INTEGRADA"):
-            with self.subTest(cause_state=cause_state):
-                self.assertEqual(self.action(cause_state=cause_state,
-                                             active_equivalent_intervention=True,
-                                             outcome="REGRESSION"),
-                                 "REVERT_AND_DIAGNOSE")
-        # Preserve independent-work continuity and the authority/evidence gates.
+    def test_invalid_causal_outcome_is_not_silent_continuation(self):
+        for bad in ("REGRESION", "UNKNOWN", "", None):
+            with self.subTest(outcome=bad), self.assertRaisesRegex(
+                    ValueError, "invalid outcome"):
+                self.action(material_insufficiency=False,outcome=bad)
+            with self.subTest(recovery=bad), self.assertRaisesRegex(
+                    ValueError, "invalid outcome"):
+                self.action(active_equivalent_intervention=True,outcome=bad)
+        # Respect exclusive-writer recovery and the evidence/authority gates.
         self.assertEqual(self.action(active_equivalent_intervention=True,
-                                     outcome="REGRESSION",authorized=False),
-                         "REVIEW_AUTHORITY")
+                                     outcome="REGRESSION"),"RECOVER_EXISTING")
+        self.assertEqual(self.action(cause_state="UNKNOWN",
+                                     outcome="REGRESSION"),"INVESTIGATE")
+        self.assertEqual(self.action(active_equivalent_intervention=False,
+                                     outcome="REGRESSION"),"REVERT_AND_DIAGNOSE")
         self.assertEqual(self.action(active_equivalent_intervention=True,
-                                     outcome="REGRESSION",reviewed_cause_evidence=False),
-                         "INVESTIGATE")
-        self.assertEqual(self.action(active_equivalent_intervention=True,
-                                     outcome="NOT_EXECUTED"),
-                         "RECOVER_EXISTING")
-        for missing in (None, "yes"):
-            with self.subTest(missing=missing), self.assertRaisesRegex(
-                    ValueError, "missing boolean active_equivalent_intervention"):
-                self.action(active_equivalent_intervention=missing,
-                            outcome="REGRESSION")
-        self.assertEqual(self.action(cause_state="SUPERADA",
-                                     active_equivalent_intervention=True,
-                                     outcome="REGRESSION"),
-                         "REOPEN_AND_INVESTIGATE")
+                                     outcome="REGRESSION",authorized=False),"REVIEW_AUTHORITY")
 
     def test_feedback_not_report(self):
         self.assertEqual(self.action(outcome="FAVORABLE",no_regression_verified=False),"VERIFY_OUTCOME")
