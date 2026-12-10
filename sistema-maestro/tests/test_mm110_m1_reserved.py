@@ -104,6 +104,49 @@ def key_for(item):
     return correct,wrong,item["choices"].index(RESERVED_INDEX[item["id"]]["choices"][canonical])
 
 class ReservedTests(unittest.TestCase):
+    def test_reserved_transfer_previews_do_not_supply_solved_intermediates(self):
+        from mm110_m1_activities import reserved_public_item
+        # Contract: the student must still calculate the value or factor,
+        # not read it from the pre-submit reasoning options.
+        leaks={
+            "m1-f02-reserve-t-1":("queda 5",),
+            "m1-f02-reserve-t-7":("−5","−10"),
+            "m1-f02-reserve-t-8":("−19/7","19/7"),
+            "m1-f04-reserve-t-1":("8x","5x"),
+            "m1-f04-reserve-t-4":("21x","4x"),
+            "m1-f05-reserve-t-3":("8x",),
+            "m1-f06-reserve-t-2":("2x",),
+            "m1-f06-reserve-t-3":("−7 y 5",),
+            "m1-f06-reserve-t-4":("−5 y 4","5 y −4","−2 y 10"),
+            "m1-f06-reserve-t-5":("6x",),
+            "m1-f06-reserve-t-7":("7x−2",),
+            "m1-f06-reserve-t-8":("15 no es divisible","MCD total es 1"),
+            "m1-f06-reserve-t-9":("15x","28x","−420"),
+            "m1-f07-reserve-t-3":("P(−2)=0",),
+            "m1-f07-reserve-t-4":("(x−1)(3x²","−4"),
+            "m1-f07-reserve-t-5":("2x+1",),
+            "m1-f07-reserve-t-6":("P(3)=0",),
+            "m1-f07-reserve-t-8":("2,0,0,−5,9",),
+            "m1-f07-reserve-t-9":("−4, porque",),
+            "m1-f07-reserve-t-10":("−45",),
+        }
+        self.assertEqual(20,len(leaks))
+        for item_id,forbidden in leaks.items():
+            with self.subTest(item=item_id):
+                item=RESERVED_INDEX[item_id]
+                self.assertEqual("T",item["slot"])
+                preview=reserved_public_item(item_id)
+                self.assertNotIn("expected",preview)
+                self.assertNotIn("explanation",preview)
+                text=preview["reasoning_prompt"]+" "+" ".join(preview["choices"])
+                for snippet in forbidden:
+                    self.assertNotIn(snippet,text)
+                right,wrong,key=key_for(item)
+                self.assertEqual(item["expected"],right)
+                self.assertEqual(item["correct_reason"],key)
+                self.assertTrue(assess_reserved(item_id,right,key)["accepted"])
+                self.assertFalse(assess_reserved(item_id,wrong,key).get("accepted",False))
+                self.assertFalse(assess_reserved(item_id,right,(key+1)%3).get("accepted",False))
     def test_inventory_and_isolation(self):
         self.assertEqual(len(RESERVED),107)
         self.assertEqual(len(RESERVED_INDEX),107)
