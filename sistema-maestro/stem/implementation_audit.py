@@ -1231,7 +1231,55 @@ def summarize_cells(cells):
     counts=Counter(x["state"] for x in cells)
     return {k:counts[k] for k in STATES}
 
-def prioritize_transversal(cells):
+# Reviewed campaign identity from the owner's concentrated ADM correction
+# request. The native PR is the continuity record, not a second ledger.
+# A merged PR does not close STEM-05; only the existing cell closure can.
+PLAY_EVIDENCE_CAMPAIGN={"pr":369,"branch":"stem/play-05-evidence-closure-batch-20261209",
+                        "initial_head":"98e46f108927c9d0a61bf095829f858a34b25efd",
+                        "repository":REPOS["PLAY"],"stem":"STEM-05"}
+
+def campaign_commits_behind(get, repository, base, candidate):
+    comparison = get(repository, f"compare/{base}...{candidate}")
+    merge_base = comparison["merge_base_commit"]["sha"]
+    behind = comparison["behind_by"]
+    need(comparison["base_commit"]["sha"] == base and SHA.fullmatch(merge_base)
+         and type(behind) is int and behind >= 0 and (behind == 0) == (merge_base == base),
+         "campaign commit comparison inconsistent")
+    return behind
+
+def recover_play_evidence_campaign(get,head):
+    pin=PLAY_EVIDENCE_CAMPAIGN
+    result={**pin,"head":head,"authority":"ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "status":"RECOVER_REFERENCE","dispatch_authorized":False}
+    try:
+        need(isinstance(head,str) and SHA.fullmatch(head),"unknown campaign producer HEAD")
+        pr=get(pin["repository"],"pulls/"+str(pin["pr"]))
+        live=pr["head"]["sha"]
+        need(pr["number"]==pin["pr"] and pr["head"]["ref"]==pin["branch"] and SHA.fullmatch(live)
+             and pr["head"]["repo"]["full_name"]==pin["repository"]
+             and pr["base"]["repo"]["full_name"]==pin["repository"] and pr["base"]["ref"]=="main",
+             "campaign identity mismatch")
+        if live!=pin["initial_head"]:
+            need(campaign_commits_behind(get, pin["repository"], pin["initial_head"], live) == 0,
+                 "campaign successor lineage not verified")
+        if pr["state"]=="open":
+            need(pr.get("merged") is False,"inconsistent open campaign")
+            # The PR's base metadata does not establish candidate ancestry.
+            behind = campaign_commits_behind(get, pin["repository"], head, live)
+            status="RECOVER_EXISTING" if behind==0 else "RECONCILE_HEAD"
+        else:
+            need(pr["state"]=="closed" and pr.get("merged") is True,"campaign closed without integration; review residual")
+            merged=pr["merge_commit_sha"]
+            need(isinstance(merged,str) and SHA.fullmatch(merged),"invalid campaign integration")
+            if merged!=head:
+                need(campaign_commits_behind(get, pin["repository"], merged, head) == 0,
+                     "campaign integration not present in current main")
+            status="CONTINUE_RESIDUAL"
+        return {**result,"status":status,"candidate_head":live}
+    except Exception as exc:
+        return {**result,"reason":provider_error_reason(exc)}
+
+def prioritize_transversal(cells,dominant=None):
     """Owner decision 2026-12-05: ADM first for transversal intervention.
     Consume the existing matrix, without creating a ledger or dispatching work.
     Native security, regressions and active campaigns retain precedence locally.
@@ -1321,7 +1369,40 @@ def prioritize_transversal(cells):
     next_primary=next((row for row in primary if row["action"]!="REVIEW_BLOCKER"),None)
     if next_primary is None:
         next_primary=next((row for row in unobserved if row["line"]=="ADM"),None)
+    campaign=None
+    if isinstance(dominant,dict) and all(dominant.get(k)==v for k,v in PLAY_EVIDENCE_CAMPAIGN.items()) and dominant.get("authority")=="ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH" and dominant.get("dispatch_authorized") is False and dominant.get("status") in ("RECOVER_REFERENCE","RECOVER_EXISTING","RECONCILE_HEAD","CONTINUE_RESIDUAL"):
+        target=next(c for c in cells if c["repository"]==dominant["repository"] and c["stem"]==dominant["stem"])
+        if target.get("head")==dominant.get("head") and not (target["state"] in ("IMPLEMENTADO","NO_APLICA") and target.get("closure_authorized") is True):
+            campaign={**dominant,"state":"OPEN"}
+            row=next((x for x in primary if x["repository"]==target["repository"] and x["stem"]==target["stem"]),None)
+            # Revocations have a material regression priority. Ordinary pace
+            # signals and other eligible work remain visible, not discarded.
+            urgent=[]
+            for cell in cells:
+                if cell["repository"] not in (REPOS["PLAY"],REPOS["SIM"]) or cell["stem"]!="STEM-08":continue
+                evidence=cell.get("evidence") or {}
+                sac=evidence.get("sac_selection") or {}
+                roles=(evidence.get("native_role_selection") or {}).get("roles") or {}
+                if (sac.get("status")=="ADVISORY_SELECTED" and "REVOCATION" in ((sac.get("diagnostic") or {}).get("signals") or [])) or any(role.get("status")=="ADVISORY_SELECTED" and "REVOCATION" in ((role.get("diagnostic") or {}).get("signals") or []) for role in roles.values()):
+                    urgent.append(cell["repository"])
+            urgent_row=next((x for x in primary if x["repository"] in urgent and x["stem"]=="STEM-08" and x["action"]=="INVESTIGATE_SIGNAL"),None)
+            if target["state"]=="BLOQUEADO":
+                campaign["state"]="BLOCKER_REVIEW_REQUIRED"
+            elif urgent_row:
+                campaign["state"]="TEMPORARY_REGRESSION_PRIORITY";next_primary=urgent_row
+            elif row:
+                labels={"RECOVER_REFERENCE":"Recuperar identidad y continuidad del PR #369",
+                        "RECOVER_EXISTING":"Recuperar y verificar candidato vigente PR #369 sin duplicarlo",
+                        "RECONCILE_HEAD":"Reconciliar PR #369 con HEAD vigente sin sustituirlo",
+                        "CONTINUE_RESIDUAL":"Completar obligaciones residuales STEM-05 tras integración del PR #369"}
+                row["action"]="CONTINUE_DOMINANT"
+                row["next_action"]=labels[dominant["status"]]+"; "+row["next_action"]
+                next_primary=row
+                primary.remove(row);primary.insert(0,row)
+            else:
+                campaign["state"]="PRESERVE_OR_RECOVER_CURRENT"
     return {"authority":"ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "dominant_campaign":campaign,
             "owner_decision":"ADM_PRIORITY_2026-12-05",
             "primary_line":"ADM","primary":primary,
             "next_primary":next_primary,
@@ -1496,10 +1577,11 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                     cell["closure_authorized"]=True
                     cell["next_action"]="Conservar verificación M0 y reevaluar ante cambios; otras suites independientes"
             cells.append(cell)
+    dominant=recover_play_evidence_campaign(get,heads.get("PLAY"))
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells,dominant),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":
