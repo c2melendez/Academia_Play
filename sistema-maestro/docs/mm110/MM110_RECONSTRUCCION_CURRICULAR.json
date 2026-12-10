@@ -27,10 +27,10 @@
       "source_type": "ACADEMIC",
       "origin_id": "CURC-2008",
       "inspected_sections": [
-        "Tres bloques; consulta textual registrada anteriormente, captura no recuperada"
+        "Anexo VI, líneas 1833–1863. Identidad, créditos, distribución horaria y tres bloques conceptuales."
       ],
       "access_status": "PARTIAL",
-      "observed_at": "2026-11-25",
+      "observed_at": "2026-12-07",
       "publication_period": "2008"
     },
     {
@@ -45,6 +45,19 @@
       "access_status": "PARTIAL",
       "observed_at": "2026-11-25",
       "publication_period": "I PAC 2024"
+    },
+    {
+      "source_id": "S4",
+      "title": "Mercadal Tejada, propuesta curricular de Ingeniería Agroforestal, CURNO",
+      "url": "https://tzibalnaah.unah.edu.hn/bitstream/handle/123456789/121/T-MSc00021.pdf?isAllowed=y&sequence=2#page=143",
+      "source_type": "ACADEMIC",
+      "origin_id": "CURNO-AGROFORESTAL-2008",
+      "inspected_sections": [
+        "Portada y ficha MM-110, líneas 3306–3354. La ficha propone gráficos como procedimiento y una distribución de 4 horas teóricas y 1 práctica."
+      ],
+      "access_status": "PARTIAL",
+      "observed_at": "2026-12-07",
+      "publication_period": "noviembre de 2008"
     }
   ],
   "claims": [
@@ -65,10 +78,11 @@
       "classification": "DOCUMENT_CORROBORATED",
       "source_ids": [
         "S2",
-        "S3"
+        "S3",
+        "S4"
       ],
       "is_core": true,
-      "confidence_rationale": "Coincidencia general registrada en corridas anteriores; no acredita vigencia.",
+      "confidence_rationale": "Los dos anexos históricos documentan trabajo algebraico y resolución de ecuaciones e inecuaciones de una variable. La copia de curso S3 aporta el contraste por sección. La similitud textual entre anexos limita su independencia.",
       "contradictions": []
     },
     {
@@ -162,7 +176,7 @@
       "claim_ids": [
         "C4"
       ],
-      "foundation_notes": "Dominio, rango y gráficas"
+      "foundation_notes": "Dominio, rango y gráficas. Secuencia propuesta: obtener valores de f(x)=2x−3, representarlos en el plano y justificar si (3,3) pertenece a la gráfica. Generalizar la comprobación mediante y=f(x)."
     },
     {
       "unit_id": "M7",
@@ -190,7 +204,8 @@
     }
   ],
   "variations": [
-    "Organización por bloques y parciales variable."
+    "Organización por bloques y parciales variable.",
+    "CURC (S2) registra 3 horas de teoría y 3 de práctica. La propuesta agroforestal de CURNO (S4) distribuye 4 y 1. Ambas indican 5 UV. La carga horaria vigente queda abierta."
   ],
   "unresolved_questions": [
     "Sílabo vigente único; sistemas y complejos; cotejo de fuentes primarias."
@@ -201,5 +216,5 @@
   "books_pending": [
     "Cotejo por sección de ediciones alternativas y derechos de reutilización."
   ],
-  "research_notes": "Borrador consolidado de observaciones de corridas anteriores; fuentes externas no reabiertas en esta corrida. Revisión documental pendiente antes de aprobación."
+  "research_notes": "El 7 de diciembre de 2026 se cotejaron los pasajes S2 y S4. La vista pública de College Sidekick 14992072 confirma identidad y 5 UV de una sección VS, sin establecer la distribución horaria. Se conservan ediciones, vigencia y adopción pendientes."
 }
