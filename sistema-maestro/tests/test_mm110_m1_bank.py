@@ -111,6 +111,30 @@ CASES = (
 )
 
 class M1BankTests(unittest.TestCase):
+    def test_transfer_prompts_do_not_expose_intermediate_results(self):
+        leaked={
+            "m1-f02-t-v3":("3x",),
+            "m1-f03-t-v2":("+6",),
+            "m1-f04-t-v2":("11x","2x","9x"),
+            "m1-f05-t-v2":("12x","6x"),
+            "m1-f06-t-v3":("3x",),
+        }
+        independent={ident:(correct,incorrect) for ident,correct,incorrect in CASES}
+        for ident,forbidden in leaked.items():
+            with self.subTest(item=ident):
+                item=INDEX[ident]
+                public=public_item(ident)
+                self.assertEqual("T",item["stage"])
+                self.assertNotIn("expected",public)
+                self.assertNotIn("explanation",public)
+                preview=public["reasoning_prompt"]+" "+" ".join(public["choices"])
+                for phrase in forbidden:
+                    self.assertNotIn(phrase,preview)
+                good,bad=independent[ident]
+                key=item["correct_reason"]
+                self.assertTrue(assess(ident,good,key)["eligible_evidence"])
+                self.assertFalse(assess(ident,bad,key)["accepted"])
+                self.assertFalse(assess(ident,good,(key+1)%3)["accepted"])
     def test_inventory(self):
         self.assertEqual(len(ITEMS),99)
         self.assertEqual(set(INDEX),{x[0] for x in CASES})
