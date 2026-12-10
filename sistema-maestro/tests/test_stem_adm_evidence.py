@@ -41,7 +41,8 @@ def provider(repo,mutate=None):
                     "workflow_run":{"id":10,"head_sha":SHA,"repository_id":99}}
     run={"id":10,"head_sha":SHA,"head_branch":"main","event":"push","workflow_id":WORKFLOWS[repo],"repository":{"full_name":repo},
          "created_at":"2026-11-28T00:00:00Z","status":"completed","conclusion":"success","run_attempt":1}
-    job={"id":20,"name":JOBS[repo][0],"conclusion":"success","steps":[{"name":n,"conclusion":"success"} for n in JOBS[repo][1]]}
+    job={"id":20,"name":JOBS[repo][0],"run_id":10,"run_attempt":1,"head_sha":SHA,
+         "status":"completed","conclusion":"success","steps":[{"name":n,"conclusion":"success"} for n in JOBS[repo][1]]}
     if mutate:mutate(run,job,meta,raw)
     def get(r,path):
         if path=="":return {"full_name":r,"default_branch":"main","id":99}
@@ -84,6 +85,22 @@ class AdmEvidenceTest(unittest.TestCase):
                        lambda r,j,m,z:z.update({1:b"tampered"})):
             get,fetch=provider(PLAY,mutate)
             with self.subTest(mutate=mutate),self.assertRaises(ValueError):observe_member(PLAY,get,fetch)
+    def test_producer_job_requires_exact_run_attempt_and_checkout_before_reading_artifacts(self):
+        mutations=(dict(run_id=11),dict(run_attempt=2),dict(run_attempt=True),
+                   dict(head_sha="2"*40),dict(id=True),dict(status="in_progress"))
+        for repo in (PLAY,SIM):
+            for changes in mutations:
+                raw_get,_=provider(repo,lambda r,j,m,z:j.update(changes))
+                def get(member,path):
+                    self.assertNotIn("/artifacts?",path,"jobs must match before reading artifact metadata")
+                    return raw_get(member,path)
+                with self.subTest(repo=repo,changes=changes),self.assertRaisesRegex(ValueError,"producer job provenance"):
+                    observe_member(repo,get,lambda *args:self.fail("mismatched job must not read archive"))
+
+        get,fetch=provider(PLAY,lambda r,j,m,z:j.update(run_attempt=2))
+        result=capture(lambda repo:observe_member(repo,get,fetch) if repo==PLAY else observe_member(repo,*provider(repo)))
+        self.assertEqual(set(result["members"]),{SIM})
+        self.assertEqual(result["errors"][PLAY]["status"],"UNKNOWN")
     def test_active_producer_is_not_failed_or_accepted(self):
         from adm_evidence import checked_active_producer
         for repo in (PLAY,SIM):

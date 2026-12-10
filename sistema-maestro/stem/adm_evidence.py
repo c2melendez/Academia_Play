@@ -986,6 +986,11 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     jobs=[j for j in p["jobs"] if j["name"]==name]
     need(len(jobs)==1 and jobs[0]["conclusion"]=="success","missing successful producer")
     job=jobs[0]
+    need(type(job.get("id")) is int and job["id"]>0
+         and type(job.get("run_id")) is int and job["run_id"]==run_id
+         and type(job.get("run_attempt")) is int and job["run_attempt"]==attempt
+         and job.get("head_sha")==sha and job.get("status")=="completed",
+         "producer job provenance mismatch")
     for step in required:
         hits=[s for s in job["steps"] if s["name"]==step]
         need(len(hits)==1 and hits[0]["conclusion"]=="success","missing successful producer step")
