@@ -56,6 +56,14 @@ def respond(s,u,a):
     p,q,k=FIXTURES[a["id"]]
     return s.submit(u,a["attempt_id"],p,q,a["choices"].index(ALL_INDEX[a["id"]]["choices"][k]))
 class RadicalAbsoluteTests(unittest.TestCase):
+    def test_f20_transfer_does_not_precompute_scaled_distance(self):
+        item=ALL_INDEX["m3-f20-t-1"]
+        self.assertEqual(1,item["correct_reason"])
+        self.assertNotIn("3/2"," ".join(item["choices"]))
+        self.assertIn("3/2",item["feedback"])
+        p,q,k=FIXTURES[item["id"]]
+        self.assertTrue(assess(item["id"],p,q,k)["accepted"])
+        self.assertFalse(assess(item["id"],p,q,0)["accepted"])
     def test_p153_distinct_reasoning_and_recovery(self):
         original="sqrt(x^2-96)=-5"
         proof="x^2-121|-11;11"
