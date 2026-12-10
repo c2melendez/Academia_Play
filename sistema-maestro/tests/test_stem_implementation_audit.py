@@ -1704,11 +1704,12 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
                   "base":{"ref":"main","repo":{"full_name":repo}}}
         def compare(base,behind=0):
             return {"base_commit":{"sha":base},"merge_base_commit":{"sha":base if not behind else integrated},"behind_by":behind}
-        def recover(candidate,behind=0,lineage=True):
+        def recover(candidate,behind=0,lineage=True,integration_behind=0):
             responses={"pulls/369":original,"pulls/376":candidate,
                        f"compare/{integrated}...{A}":compare(integrated),
                        f"compare/{integrated}...{successor}":compare(integrated) if lineage else compare(A),
-                       f"compare/{A}...{successor}":compare(A,behind)}
+                       f"compare/{A}...{successor}":compare(A,behind),
+                       f"compare/{'e'*40}...{A}":compare("e"*40,integration_behind)}
             return recover_play_evidence_campaign(lambda _,path:responses[path],A)
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
         sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
@@ -1729,8 +1730,18 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
             report=prioritize_transversal(rows,campaign)
             self.assertIn("Recuperar referencia verificable",report["next_primary"]["next_action"])
             self.assertFalse(report["dispatch_authorized"])
+        merged=residual|{"state":"closed","merged":True,"merge_commit_sha":"e"*40}
+        campaign=recover(merged)
+        self.assertEqual(campaign["residual"]["status"],"INTEGRATED")
+        self.assertEqual(campaign["residual"]["merge_commit"],"e"*40)
+        self.assertEqual(campaign["status"],"CONTINUE_RESIDUAL")
+        report=prioritize_transversal(rows,campaign)
+        self.assertIn("tras integrar #376",report["next_primary"]["next_action"])
+        self.assertFalse(report["dispatch_authorized"])
+        self.assertEqual(recover(merged,integration_behind=1)["residual"]["status"],"RECOVER_REFERENCE")
+        self.assertEqual(recover(merged|{"merge_commit_sha":"invalid"})["residual"]["status"],"RECOVER_REFERENCE")
         sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE","signals":["REVOCATION"]}}}
-        report=prioritize_transversal(rows,recover(residual))
+        report=prioritize_transversal(rows,campaign)
         self.assertEqual(report["next_primary"]["action"],"INVESTIGATE_SIGNAL")
         self.assertEqual(report["dominant_campaign"]["state"],"TEMPORARY_REGRESSION_PRIORITY")
         self.assertEqual(report["dominant_campaign"]["residual"]["head"],successor)

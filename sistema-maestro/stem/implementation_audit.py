@@ -1323,6 +1323,15 @@ def recover_play_evidence_campaign(get,head):
                      and residual["base"]["ref"]=="main","residual identity mismatch")
                 need(campaign_commits_behind(get,pin["repository"],merged,successor)==0,
                      "residual lineage not verified")
+                if residual["state"]=="closed" and residual.get("merged") is True:
+                    residual_merge=residual.get("merge_commit_sha")
+                    need(isinstance(residual_merge,str) and SHA.fullmatch(residual_merge),"invalid residual integration")
+                    if residual_merge!=head:
+                        need(campaign_commits_behind(get,pin["repository"],residual_merge,head)==0,
+                             "residual integration not present in current main")
+                    return {**result,"status":status,"candidate_head":live,
+                            "residual":{"pr":residual_pr,"branch":residual_branch,"head":successor,
+                                        "status":"INTEGRATED","merge_commit":residual_merge}}
                 need(residual["state"]=="open" and residual.get("merged") is False,
                      "residual lifecycle requires review")
                 behind=campaign_commits_behind(get,pin["repository"],head,successor)
@@ -1475,6 +1484,8 @@ def prioritize_transversal(cells,dominant=None):
                     if residual_status in ("RECOVER_EXISTING","RECONCILE_HEAD") and isinstance(residual.get("head"),str) and SHA.fullmatch(residual["head"]):
                         verb="Recuperar y verificar" if residual_status=="RECOVER_EXISTING" else "Reconciliar con HEAD vigente"
                         label=f"{verb} candidato residual PR #376 ({residual['head']}) sin duplicarlo"
+                    elif residual_status=="INTEGRATED" and isinstance(residual.get("merge_commit"),str) and SHA.fullmatch(residual["merge_commit"]):
+                        label=f"Completar obligaciones residuales STEM-05 tras integrar #376 ({residual['merge_commit']})"
                     else:
                         label="Recuperar referencia verificable del candidato residual PR #376 sin crear campaña equivalente"
                 row["next_action"]=label+"; "+row["next_action"]
