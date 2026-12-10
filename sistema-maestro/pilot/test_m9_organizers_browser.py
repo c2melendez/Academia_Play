@@ -604,7 +604,8 @@ class M9Browser(unittest.TestCase):
                             page.locator("#"+("solution" if target=="step" else "step")).fill(z if target=="step" else p)
                         else:
                             expect(page.locator("#learner-graph")).to_be_hidden()
-                            page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                            fill_m9_answer(page, a, "step", p)
+                            fill_m9_answer(page, a, "solution", z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
