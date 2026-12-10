@@ -61,6 +61,11 @@ class SacTest(unittest.TestCase):
         self.assertEqual(self.action(active_equivalent_intervention=True,
                                      outcome="NOT_EXECUTED"),
                          "RECOVER_EXISTING")
+        for missing in (None, "yes"):
+            with self.subTest(missing=missing), self.assertRaisesRegex(
+                    ValueError, "missing boolean active_equivalent_intervention"):
+                self.action(active_equivalent_intervention=missing,
+                            outcome="REGRESSION")
         self.assertEqual(self.action(cause_state="SUPERADA",
                                      active_equivalent_intervention=True,
                                      outcome="REGRESSION"),
