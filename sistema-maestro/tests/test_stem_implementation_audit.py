@@ -870,6 +870,21 @@ class SacNativeSelectionTests(unittest.TestCase):
                               if row["repository"]==REPOS["SIM"] and row["stem"]=="STEM-08")["action"],
                          "REVIEW_SAC_CAUSAL")
         self.assertFalse(ranked["dispatch_authorized"])
+        # A verified regression must override active-candidate recovery
+        # and propagate to the same native next-action queue.
+        regression=deepcopy(data)
+        regression["pace"]["causal_projections"][0]["outcome"]="REGRESSION"
+        regression["pace"]["sac"]=sac_from_pace([report],regression["pace"]["pairs"],
+                                                regression["pace"]["causal_projections"])
+        worsening=adm_sac_selection(REPOS["SIM"],A,regression)
+        self.assertEqual(worsening["diagnostic"]["action"],"REVERT_AND_DIAGNOSE")
+        self.assertIn("SAC REVISAR REVERT_AND_DIAGNOSE",self.cell(regression)["next_action"])
+        sim["evidence"]={"sac_selection":worsening}
+        selected=prioritize_transversal(rows)
+        self.assertEqual(next(row for row in selected["primary"]
+                              if row["repository"]==REPOS["SIM"] and row["stem"]=="STEM-08")["action"],
+                         "REVIEW_SAC_CAUSAL")
+        self.assertFalse(selected["dispatch_authorized"])
         for mutation in (
             lambda d:d["pace"]["causal_projections"][0].update(after_sha=B),
             lambda d:d["pace"]["causal_projections"][0].update(source_kind="UNREVIEWED"),
