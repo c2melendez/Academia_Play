@@ -133,7 +133,7 @@ class SacTest(unittest.TestCase):
         # A material shortfall still takes precedence even with favorable evidence.
         projection["material_insufficiency"] = True
         observed = summarize({"windows": w, "causal_projections": [projection]})
-        self.assertEqual(observed["sac"][0]["action"], "CONTINUE")
+        self.assertEqual(observed["sac"][0]["action"], "MEASURE_AND_CONTINUE")
 
         # Without reviewed feedback the SAC recommendation is not CONTINUE.
         projection["material_insufficiency"] = False
