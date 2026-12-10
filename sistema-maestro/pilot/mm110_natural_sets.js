@@ -158,7 +158,7 @@
    if(value.length>raw.maxLength){status.textContent="La restricción supera la longitud admitida.";return}
    raw.value=value;raw.dispatchEvent(new Event("input",{bubbles:true}));status.textContent="Restricción insertada.";raw.focus();
   }),status);
-  raw.after(panel);
+  (raw.nextElementSibling?.classList.contains('relation-keys')?raw.nextElementSibling:raw).after(panel);
   const reset=()=>{left.value=right.value=rel.value="";status.textContent=""};
   const choices=byId("choices");if(choices)new MutationObserver(reset).observe(choices,{childList:true});
  }
