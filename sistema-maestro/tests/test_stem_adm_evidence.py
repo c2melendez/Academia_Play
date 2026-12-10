@@ -975,6 +975,22 @@ class AdmEvidenceTest(unittest.TestCase):
                     self.assertEqual(report[PLAY]["reason"],"contradictory CI timing producer identity")
                     self.assertEqual(report[SIM]["status"],"DESCRIPTIVE_BASELINE")
                     self.assertEqual(report[SIM]["samples"],3)
+        # The middle ledger exists, but its timing profile is absent. Its
+        # identity must nevertheless constrain a later timing observation.
+        for sha,run,job in (("3"*40,11,22),("3"*40,12,21),("2"*40,12,22)):
+            with self.subTest(missing_timing_identity=(sha,run,job)):
+                last=snapshot(2,sha,run,job,"new signature")
+                report=ci_timing_history([a,missing,last])["members"]
+                self.assertEqual(report[PLAY]["status"],"UNKNOWN")
+                self.assertEqual(report[PLAY]["reason"],"contradictory CI timing producer identity")
+                self.assertEqual(report[SIM]["samples"],3)
+        for field in ("run_id","job_id"):
+            last=snapshot(2,"3"*40,12,22,"new signature")
+            last["ci_profiles"][PLAY][field]=float(last["ci_profiles"][PLAY][field])
+            report=ci_timing_history([a,missing,last])["members"]
+            self.assertEqual(report[PLAY]["status"],"UNKNOWN")
+            self.assertEqual(report[PLAY]["reason"],"CI timing provenance mismatch")
+            self.assertEqual(report[SIM]["samples"],3)
         fresh=snapshot(2,"3"*40,12,22,"new signature")
         self.assertEqual(ci_timing_history([a,middle,fresh])["members"][PLAY]["samples"],2)
         self.assertEqual(ci_timing_history([a,missing,fresh])["members"][PLAY]["samples"],1)
