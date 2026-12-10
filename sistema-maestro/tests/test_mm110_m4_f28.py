@@ -36,6 +36,11 @@ def respond(s,a):
     return s.submit("u",a["attempt_id"],q,k,p)
 class ContextBank(unittest.TestCase):
     def test_f28_transfer_does_not_disclose_feasible_interval(self):
+        other=ALL_INDEX["m4-f28-t-3"]
+        self.assertEqual(0,other["correct_reason"])
+        self.assertNotIn("4x≥27"," ".join(other["choices"]))
+        self.assertNotIn("3x<29"," ".join(other["choices"]))
+        self.assertTrue(assess(other["id"],"7:9",0,other["model"])["accepted"])
         item=ALL_INDEX["m4-f28-t-4"]
         self.assertEqual(0,item["correct_reason"])
         for leaked in ("36/5","39/5","ningún entero pertenece"):
