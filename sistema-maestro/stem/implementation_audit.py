@@ -1256,7 +1256,14 @@ def recover_play_evidence_campaign(get,head):
                  "campaign successor lineage not verified")
         if pr["state"]=="open":
             need(pr.get("merged") is False,"inconsistent open campaign")
-            status="RECOVER_EXISTING" if pr["base"]["sha"]==head else "RECONCILE_HEAD"
+            # The PR's base metadata does not establish candidate ancestry.
+            comparison=get(pin["repository"],f"compare/{head}...{live}")
+            merge_base=comparison["merge_base_commit"]["sha"]
+            behind=comparison["behind_by"]
+            need(comparison["base_commit"]["sha"]==head and SHA.fullmatch(merge_base)
+                 and type(behind) is int and behind>=0 and (behind==0)==(merge_base==head),
+                 "campaign current base comparison inconsistent")
+            status="RECOVER_EXISTING" if behind==0 else "RECONCILE_HEAD"
         else:
             need(pr["state"]=="closed" and pr.get("merged") is True,"campaign closed without integration; review residual")
             merged=pr["merge_commit_sha"]

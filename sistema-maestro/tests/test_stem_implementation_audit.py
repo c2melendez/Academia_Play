@@ -1379,6 +1379,31 @@ class AdmBaselineSelectionTests(unittest.TestCase):
 
 
 class AdmDominantCampaignContinuityTests(unittest.TestCase):
+    def test_open_campaign_uses_commit_ancestry_instead_of_pr_base_metadata(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin, recover_play_evidence_campaign
+        repo=REPOS["PLAY"]
+        live=pin["initial_head"]
+        older="b"*40
+        pr={"number":pin["pr"],"state":"open","merged":False,
+            "head":{"sha":live,"ref":pin["branch"],"repo":{"full_name":repo}},
+            "base":{"sha":A,"ref":"main","repo":{"full_name":repo}}}
+        for reported_base, merge_base, behind, expected in (
+            (A, older, 6, "RECONCILE_HEAD"),
+            (older, A, 0, "RECOVER_EXISTING"),
+            (A, older, 0, "RECOVER_REFERENCE"),
+            (A, A, True, "RECOVER_REFERENCE"),
+        ):
+            with self.subTest(merge_base=merge_base, behind=behind):
+                responses={
+                    "pulls/369":pr|{"base":pr["base"]|{"sha":reported_base}},
+                    f"compare/{A}...{live}":{
+                        "base_commit":{"sha":A}, "merge_base_commit":{"sha":merge_base}, "behind_by":behind,
+                    },
+                }
+                result=recover_play_evidence_campaign(lambda repository,path: responses[path],A)
+                self.assertEqual(result["status"],expected)
+                self.assertFalse(result["dispatch_authorized"])
+
     def test_existing_pr_identity_successor_and_integrated_residual(self):
         from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin,recover_play_evidence_campaign
         from copy import deepcopy
@@ -1391,7 +1416,9 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
                 self.assertEqual(repository,repo)
                 if path=="pulls/369":return pr
                 left=path.split("/")[-1].split("...")[0]
-                return {"merge_base_commit":{"sha":left if ancestor else "0"*40},"behind_by":0 if ancestor else 1}
+                behind=1 if not ancestor or (left==head and head!=A) else 0
+                return {"base_commit":{"sha":left},
+                        "merge_base_commit":{"sha":"0"*40 if behind else left},"behind_by":behind}
             return recover_play_evidence_campaign(get,head)
         self.assertEqual(recover(p)["status"],"RECOVER_EXISTING")
         self.assertEqual(recover(p,"b"*40)["status"],"RECONCILE_HEAD")
