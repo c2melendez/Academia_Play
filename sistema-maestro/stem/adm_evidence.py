@@ -1603,6 +1603,7 @@ def ci_timing_history(captures):
         checked_projection(repo,member)
         provenance=member["provenance"]
         need(p.get("authority")=="CI_TIME_OBSERVATION_ONLY" and p.get("checkout")==member["checkout"]
+             and type(p.get("run_id")) is int and type(p.get("job_id")) is int
              and p.get("run_id")==provenance["run_id"] and p.get("job_id")==provenance["job_id"]
              and p.get("job_name")==JOBS[repo][0] and p.get("active_hours") is None,
              "CI timing provenance mismatch")
@@ -1633,6 +1634,17 @@ def ci_timing_history(captures):
                 now=capture_envelope(snapshot)
                 need(previous is None or previous<now,"capture times must strictly increase")
                 previous=now
+                # Ledger producer identity survives even when timing is absent.
+                # A later timing receipt must not repurpose an already observed job.
+                member=snapshot["members"].get(repo)
+                if member is not None:
+                    checked_projection(repo,member)
+                    provenance=member["provenance"]
+                    ledger_key=(member["checkout"],provenance["run_id"],provenance["job_id"])
+                    for index,identity in ((by_checkout,ledger_key[0]),(by_run,ledger_key[1]),(by_job,ledger_key[2])):
+                        need(identity not in index or index[identity]==ledger_key,
+                             "contradictory CI timing producer identity")
+                        index[identity]=ledger_key
                 p=profile(snapshot,repo)
                 if p is None:
                     chain=[];boundary="MISSING_TIMING";continue
