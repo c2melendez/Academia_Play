@@ -2081,7 +2081,7 @@
       "expression": "Un modelo f(x)=x² se autoriza únicamente para entradas de [−6,−3) o (3,6]. No se autoriza ninguna entrada entre −3 y 3, incluidos ambos extremos.",
       "prompt": "Escribe dominio;rango separados por ; y clasifica par, impar, ambas o ninguna.",
       "choices": [
-        "El dominio es simétrico y f(−x)=f(x); el rango no incluye 9 porque ±3 están excluidos.",
+        "Para comprobar paridad, verifica la simetría del dominio y compara f(−x) con f(x); al obtener el rango conserva los extremos abiertos.",
         "El rango incluye cero porque toda cuadrática x² pasa por el origen.",
         "La existencia de un hueco impide que una función sea par."
       ],
