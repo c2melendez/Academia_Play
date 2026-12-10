@@ -289,6 +289,20 @@ FIXTURES.update({
 })
 
 class DirectProbes(unittest.TestCase):
+    def test_foundation_probes_do_not_show_final_answer_before_response(self):
+        zero=INDEX["probe-f15-zero-product-2"]
+        self.assertNotRegex(zero["choices"][0],r"^(?:Sí|No):")
+        self.assertTrue(grade(zero,"no",0)["accepted"])
+        self.assertFalse(grade(zero,"si",0)["accepted"])
+        for ident,expected in (("probe-f51-foundation-1","13"),("probe-f51-foundation-2","162")):
+            with self.subTest(ident=ident):
+                item=INDEX[ident]
+                correct=item["choices"][0]
+                self.assertNotIn("L/4",correct)
+                self.assertNotIn("x(L−2x)",correct)
+                self.assertIn("L/4",item["feedback"])
+                self.assertTrue(grade(item,expected,0)["accepted"])
+                self.assertFalse(grade(item,"999",0)["accepted"])
     def test_invalid_input_keeps_foundation_probe_active_and_nonpunitive(self):
         with tempfile.TemporaryDirectory() as tmp:
             store=Store(Path(tmp)/"probe.sqlite")
