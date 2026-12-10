@@ -40,7 +40,7 @@ const m9LogInput = (() => {
       input.maxLength = 96;
       input.autocomplete = "off";
       input.spellcheck = false;
-      input.setAttribute("aria-describedby", "prompt log-equation-status");
+      input.setAttribute("aria-describedby", "prompt");
       label.htmlFor = input.id;
       label.textContent = caption;
       editor.append(label, input);
@@ -61,6 +61,33 @@ const m9LogInput = (() => {
     step.before(panel);
     let active = false;
     let textual = false;
+    let invalidField;
+    const inputs = [domain, polynomial, candidates, solutions];
+    const normalize = input => input.value.trim().replaceAll("−", "-");
+
+    function clearError() {
+      if (invalidField) {
+        invalidField.removeAttribute("aria-invalid");
+        invalidField.setAttribute("aria-describedby", "prompt");
+        invalidField = undefined;
+      }
+      message.textContent = "";
+    }
+
+    function showError(input, description) {
+      invalidField = input;
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "prompt log-equation-status");
+      message.textContent = description + " El intento sigue abierto.";
+      input.focus();
+      return false;
+    }
+
+    editor.addEventListener("input", event => {
+      if (event.target !== invalidField) return;
+      const value = normalize(invalidField);
+      if (value && !value.includes("|")) clearError();
+    });
 
     function setTextual(useText) {
       textual = useText;
@@ -73,7 +100,7 @@ const m9LogInput = (() => {
         raw.required = useText;
         labels[index].hidden = !useText;
       });
-      message.textContent = "";
+      clearError();
     }
 
     toggle.addEventListener("click", () => {
@@ -95,13 +122,12 @@ const m9LogInput = (() => {
       },
       validate() {
         if (!active || textual) return true;
-        const inputs = [domain, polynomial, candidates, solutions];
-        const values = inputs.map(input => input.value.trim().replaceAll("−", "-"));
+        clearError();
+        const values = inputs.map(normalize);
         const invalid = values.findIndex(value => !value || value.includes("|"));
         if (invalid !== -1) {
-          message.textContent = "Completa cada casilla por separado. El intento sigue abierto.";
-          inputs[invalid].focus();
-          return false;
+          const description = values[invalid] ? "Escribe el contenido de una sola casilla." : "Completa esta casilla.";
+          return showError(inputs[invalid], description);
         }
         const setNotation = value => value.replace(/^(?:∅|vac[ií]o)$/iu, "vacio");
         const interval = setNotation(values[0])
@@ -109,13 +135,10 @@ const m9LogInput = (() => {
         const expression = values[1].replaceAll("²", "^2").replace(/[·×]/g, "*");
         const procedure = [interval, expression, setNotation(values[2])].join("|");
         if (procedure.length > step.maxLength) {
-          message.textContent = "El procedimiento supera la longitud admitida. El intento sigue abierto.";
-          polynomial.focus();
-          return false;
+          return showError(polynomial, "El procedimiento supera la longitud admitida.");
         }
         step.value = procedure;
         solution.value = setNotation(values[3]);
-        message.textContent = "";
         return true;
       }
     };
