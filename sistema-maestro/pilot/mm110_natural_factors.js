@@ -145,7 +145,13 @@
   if(currentFamily==="F26"){denominator=productEditor("Factores del denominador","factor-denominator");body.append(denominator.host)}
   alternate.textContent="Entrada textual accesible";alternate.setAttribute("aria-expanded","false");sync();
  }
- function focusEditor(){
+ function focusEditor(invalidDenominator=false){
+  if(invalidDenominator){
+   const bad=Array.from(body.querySelectorAll(".factor-coef")).find(w=>
+    w.querySelector(".factor-kind")?.value==="fraction" &&
+    /^[+-]?0+$/.test(w.querySelector(".factor-d")?.value.trim()||""));
+   if(bad){bad.querySelector(".factor-d").focus();return}
+  }
   const first=currentFamily==="F26"?".factor-ex-mode":".factor-n";
   body.querySelector(first)?.focus();
  }
