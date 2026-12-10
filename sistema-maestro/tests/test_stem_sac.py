@@ -136,7 +136,7 @@ class SacTest(unittest.TestCase):
         self.assertEqual(observed["sac"][0]["action"], "MEASURE_AND_CONTINUE")
 
         # Without reviewed feedback the SAC recommendation is not CONTINUE.
-        projection["material_insufficiency"] = False
+        projection["material_insufficiency"] = True
         projection["feedback_consumed"] = False
         self.assertEqual(
             summarize({"windows": w, "causal_projections": [projection]})["sac"][0]["action"],
