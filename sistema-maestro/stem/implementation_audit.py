@@ -734,8 +734,8 @@ def adm_native_role_selection(sha,adm):
             roles[role]=fallback
     # Rank actual native signals first, then measurement/recovery, then
     # continuing local coverage. Independent fronts are never blocked.
-    rank={"INVESTIGATE":0,"REOPEN_AND_INVESTIGATE":0,
-          "RECOVER_EVIDENCE":1,"RECOVER_EXISTING":1,"REVERT_AND_DIAGNOSE":1,
+    rank={"REVERT_AND_DIAGNOSE":-1,"INVESTIGATE":0,"REOPEN_AND_INVESTIGATE":0,
+          "RECOVER_EVIDENCE":1,"RECOVER_EXISTING":1,
           "VERIFY_CANDIDATE":1,"VERIFY_CONSUMPTION":1,"APPLY_FEEDBACK":1,
           "INTERVENE":1,"CHANGE_METHOD":1,"REVIEW_AUTHORITY":1,
           "VERIFY_OUTCOME":1,"ESCALATE_RESERVED_DECISION":1,
@@ -1318,6 +1318,7 @@ def prioritize_transversal(cells,dominant=None):
     summarize_cells(cells)
     member_by_repo={repo:member for member,repo in REPOS.items()}
     primary=[];independent=[];active=[];unobserved=[]
+    urgent_sac=set()
     for cell in cells:
         member=member_by_repo[cell["repository"]]
         state=cell["state"]
@@ -1347,24 +1348,35 @@ def prioritize_transversal(cells,dominant=None):
         recovery=evidence.get("candidate_recovery") or {}
         sac=evidence.get("sac_selection") or {}
         roles=evidence.get("native_role_selection") or {}
-        sac_action=(sac.get("diagnostic") or {}).get("action") if sac.get("status")=="ADVISORY_SELECTED" else None
-        signal=(sac_action in ("INVESTIGATE","REOPEN_AND_INVESTIGATE")) or any(
-                role.get("status")=="ADVISORY_SELECTED" and role.get("action") in ("INVESTIGATE","REOPEN_AND_INVESTIGATE")
-                for role in (roles.get("roles") or {}).values())
+        advice=[]
+        for selected in (sac, *(roles.get("roles") or {}).values()):
+            if selected.get("status")=="ADVISORY_SELECTED":
+                diagnostic=selected.get("diagnostic") or {}
+                action=diagnostic.get("action")
+                if selected is not sac or selected.get("baseline_only") is True:
+                    action=selected.get("action")
+                advice.append((action, diagnostic.get("signals") or []))
+        investigations=("INVESTIGATE","REOPEN_AND_INVESTIGATE")
+        regression=any(action=="REVERT_AND_DIAGNOSE" for action,_ in advice)
+        # A different scope's investigation cannot inherit this revocation.
+        revocation=any(action in investigations and "REVOCATION" in signals for action,signals in advice)
+        adm_sac=row["line"]=="ADM" and cell["stem"]=="STEM-08"
         if state=="BLOQUEADO":
             row["action"]="REVIEW_BLOCKER"
         elif row["line"]=="ADM" and cell["stem"]=="STEM-06" and recovery.get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR"):
             row["action"]="RECOVER_CANDIDATE"
-        elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and signal:
+        elif adm_sac and regression:
+            row["action"]="REVIEW_SAC_CAUSAL"
+            urgent_sac.add(row["repository"])
+        elif adm_sac and any(action in investigations for action,_ in advice):
             row["action"]="INVESTIGATE_SIGNAL"
-        elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and (
-                sac_action in SAC_CAUSAL_FOLLOWUP or
-                any(role.get("status")=="ADVISORY_SELECTED" and role.get("action") in SAC_CAUSAL_FOLLOWUP
-                    for role in (roles.get("roles") or {}).values())):
+            if revocation:
+                urgent_sac.add(row["repository"])
+        elif adm_sac and any(action in SAC_CAUSAL_FOLLOWUP for action,_ in advice):
             # A reviewed causal recommendation changes advisory ordering;
             # no operator action, authority or native PASS is inferred.
             row["action"]="REVIEW_SAC_CAUSAL"
-        elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and (
+        elif adm_sac and (
                 sac.get("status")=="MEASURE_OR_REVIEW" or
                 any(role.get("action")=="RECOVER_EVIDENCE"
                     for role in (roles.get("roles") or {}).values())):
@@ -1372,12 +1384,7 @@ def prioritize_transversal(cells,dominant=None):
             # a generic native next action or a zero-progress observation.
             row["action"]="RECOVER_PACE_EVIDENCE"
             row["next_action"]="Recuperar ventanas comparables y evidencia nativa faltante; mantener trabajo independiente elegible; "+row["next_action"]
-        elif row["line"]=="ADM" and cell["stem"]=="STEM-08" and (
-                (sac.get("status")=="ADVISORY_SELECTED" and
-                 ((sac.get("diagnostic") or {}).get("action")=="MEASURE_AND_CONTINUE" or
-                  (sac.get("baseline_only") is True and sac.get("action")=="MEASURE_AND_CONTINUE"))) or
-                any(role.get("status")=="ADVISORY_SELECTED" and role.get("action")=="MEASURE_AND_CONTINUE"
-                    for role in (roles.get("roles") or {}).values())):
+        elif adm_sac and any(action=="MEASURE_AND_CONTINUE" for action,_ in advice):
             # A verified baseline requires new productive observations, not
             # repeated recovery of the same snapshot. Keep measurement visible.
             row["action"]="MEASURE_WITH_WORK"
@@ -1390,10 +1397,13 @@ def prioritize_transversal(cells,dominant=None):
     actions={"INVESTIGATE_SIGNAL":0,"REVIEW_SAC_CAUSAL":1,"RECOVER_CANDIDATE":2,
              "RECOVER_PACE_EVIDENCE":3,"REVIEW_NATIVE_NEXT_ACTION":4,"MEASURE_WITH_WORK":5,"REVIEW_BLOCKER":6}
     stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7))}
+    def is_urgent(row):
+        return row["stem"]=="STEM-08" and row["repository"] in urgent_sac
+
     def order(row):
         # The owner prioritizes PHUMA Play within equally urgent ADM work;
         # a measured SIM signal or recoverable candidate still takes precedence.
-        return (actions.get(row["action"],4),stem_order[row["stem"]],
+        return (not is_urgent(row),actions.get(row["action"],4),stem_order[row["stem"]],
                 row["repository"]!=REPOS["PLAY"],row["repository"])
     primary.sort(key=order)
     independent.sort(key=order)
@@ -1413,29 +1423,10 @@ def prioritize_transversal(cells,dominant=None):
         if target.get("head")==dominant.get("head") and not (target["state"] in ("IMPLEMENTADO","NO_APLICA") and target.get("closure_authorized") is True):
             campaign={**dominant,"state":"OPEN"}
             row=next((x for x in primary if x["repository"]==target["repository"] and x["stem"]==target["stem"]),None)
-            # Measured revocations and reviewed regressions can temporarily
-            # take priority over the open campaign.
-            urgent=set()
-            for cell in cells:
-                if cell["repository"] not in (REPOS["PLAY"],REPOS["SIM"]) or cell["stem"]!="STEM-08":continue
-                evidence=cell.get("evidence") or {}
-                sac=evidence.get("sac_selection") or {}
-                roles=(evidence.get("native_role_selection") or {}).get("roles") or {}
-                for selection in (sac, *roles.values()):
-                    if selection.get("status") != "ADVISORY_SELECTED":
-                        continue
-                    diagnostic = selection.get("diagnostic") or {}
-                    action = selection.get("action") or diagnostic.get("action")
-                    if "REVOCATION" in (diagnostic.get("signals") or []):
-                        urgent.add((cell["repository"], "INVESTIGATE_SIGNAL"))
-                    if action == "REVERT_AND_DIAGNOSE":
-                        urgent.add((cell["repository"], "REVIEW_SAC_CAUSAL"))
-            urgent_row=next((x for x in primary if x["stem"]=="STEM-08"
-                             and (x["repository"], x["action"]) in urgent),None)
             if target["state"]=="BLOQUEADO":
                 campaign["state"]="BLOCKER_REVIEW_REQUIRED"
-            elif urgent_row:
-                campaign["state"]="TEMPORARY_REGRESSION_PRIORITY";next_primary=urgent_row
+            elif next_primary and is_urgent(next_primary):
+                campaign["state"]="TEMPORARY_REGRESSION_PRIORITY"
             elif row:
                 labels={"RECOVER_REFERENCE":"Recuperar identidad y continuidad del PR #369",
                         "RECOVER_EXISTING":"Recuperar y verificar candidato vigente PR #369 sin duplicarlo",

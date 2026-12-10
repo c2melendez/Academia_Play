@@ -978,6 +978,29 @@ class SacNativeRoleQueueTests(unittest.TestCase):
         self.assertIn("SAC INVESTIGATE MAT-ARIT-01/simulacro: investigar REVOCATION",c["next_action"])
         self.assertLess(c["next_action"].index("/simulacro"),c["next_action"].index("/estudio"))
         self.assertFalse(c["closure_authorized"])
+
+    def test_reviewed_native_regression_precedes_another_roles_investigation(self):
+        from implementation_audit import adm_native_role_selection
+        from pace import sac_from_pace
+
+        adm = self.adm(True)
+        pace = adm["pace"]["native_role_pace"]
+        estudio = pace["roles"]["estudio"]
+        diagnostics = [role["diagnostic"] for role in pace["roles"].values()]
+        projection = {**estudio["diagnostic"], "source_kind": "REVIEWED_CAUSAL_PROJECTION",
+                      "material_insufficiency": True, "independent_work": True, "authorized": True,
+                      "cause_state": "INTEGRADA", "reviewed_cause_evidence": True,
+                      "cause_evidence_ref": "synthetic:regression", "active_equivalent_intervention": False,
+                      "outcome": "REGRESSION"}
+        pace["causal_projections"] = [projection]
+        estudio["sac"] = next(row for row in sac_from_pace(diagnostics, [], [projection])
+                              if row["scope"] == estudio["scope"])
+        estudio["action"] = "REVERT_AND_DIAGNOSE"
+        selected = adm_native_role_selection(A, adm)
+        self.assertEqual(selected["roles"]["simulacro"]["action"], "INVESTIGATE")
+        self.assertEqual(selected["roles"]["estudio"]["action"], "REVERT_AND_DIAGNOSE")
+        self.assertEqual(selected["order"], ["estudio", "simulacro"])
+
     def test_reviewed_native_causal_recovery_changes_existing_priority(self):
         from copy import deepcopy
         from pace import sac_from_pace
@@ -1515,6 +1538,41 @@ class AdmBaselineSelectionTests(unittest.TestCase):
 
 
 class AdmDominantCampaignContinuityTests(unittest.TestCase):
+    def test_sac_priority_keeps_actions_bound_to_their_own_signals(self):
+        from implementation_audit import PLAY_EVIDENCE_CAMPAIGN, prioritize_transversal
+
+        campaign = {
+            **PLAY_EVIDENCE_CAMPAIGN, "head": A, "status": "RECONCILE_HEAD",
+            "authority": "ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH", "dispatch_authorized": False,
+        }
+        rows = [derive_cell(member, i, (), {member: {}}, None, None, {}, A)
+                for member in REPOS for i in range(1, 9)]
+        sim = next(row for row in rows if row["repository"] == REPOS["SIM"] and row["stem"] == "STEM-08")
+        sim["evidence"] = {
+            "sac_selection": {
+                "status": "ADVISORY_SELECTED",
+                "diagnostic": {"action": "INVESTIGATE", "signals": ["STALLED"]},
+            },
+            "native_role_selection": {
+                "roles": {"simulacro": {
+                    "status": "ADVISORY_SELECTED", "action": "REVERT_AND_DIAGNOSE",
+                    "diagnostic": {"action": "REVERT_AND_DIAGNOSE", "signals": []},
+                }},
+            },
+        }
+        role = sim["evidence"]["native_role_selection"]["roles"]["simulacro"]
+        for action, signals, expected, state in (
+            ("REVERT_AND_DIAGNOSE", [], "REVIEW_SAC_CAUSAL", "TEMPORARY_REGRESSION_PRIORITY"),
+            ("RECOVER_EXISTING", ["REVOCATION"], "CONTINUE_DOMINANT", "OPEN"),
+            ("INVESTIGATE", ["REVOCATION"], "INVESTIGATE_SIGNAL", "TEMPORARY_REGRESSION_PRIORITY"),
+        ):
+            with self.subTest(action=action):
+                role.update(action=action, diagnostic={"action": action, "signals": signals})
+                result = prioritize_transversal(rows, campaign)
+                self.assertEqual(result["next_primary"]["action"], expected)
+                self.assertEqual(result["dominant_campaign"]["state"], state)
+                self.assertFalse(result["dispatch_authorized"])
+
     def test_open_campaign_uses_commit_ancestry_instead_of_pr_base_metadata(self):
         from implementation_audit import PLAY_EVIDENCE_CAMPAIGN as pin, recover_play_evidence_campaign
         repo=REPOS["PLAY"]
