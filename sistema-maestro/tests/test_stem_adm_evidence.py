@@ -1392,6 +1392,44 @@ class PublicationPaceConsumerTests(unittest.TestCase):
         self.assertEqual(automatic["authenticated_prior_captures"],2)
         self.assertEqual(len(history_windows([a,b,c])),4)
 
+    def test_reviewed_causal_projection_flows_through_existing_publication_pace(self):
+        from copy import deepcopy
+        from adm_evidence import publication_pace,automatic_pace
+        from unittest.mock import patch
+        a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
+        for n,row in enumerate((b,c),2):
+            row["members"][PLAY]["checkout"]=str(n)*40
+            row["members"][PLAY]["provenance"]["run_id"]=10+n
+        base=publication_pace([a,b,c],[],"CALLER_REVIEWED")
+        self.assertEqual(base["sac"][0]["action"],"INVESTIGATE")
+        report=base["members"][0]
+        fields=("line","repository","scope","criterion","cohort_sha256",
+                "before_sha","after_sha","start","end","evidence_ref")
+        projection={key:report[key] for key in fields}
+        projection.update(source_kind="REVIEWED_CAUSAL_PROJECTION",
+                          material_insufficiency=True,independent_work=True,
+                          authorized=True,cause_state="NEW",
+                          reviewed_cause_evidence=True,cause_evidence_ref="synthetic:causal",
+                          active_equivalent_intervention=True,
+                          outcome="NOT_EXECUTED",alternatives_exhausted=False)
+        revised=publication_pace([a,b,c],[],"CALLER_REVIEWED",[projection])
+        self.assertEqual(revised["causal_projections"],[projection])
+        self.assertEqual(revised["sac"][0]["action"],"RECOVER_EXISTING")
+        self.assertEqual(revised["sac"][0]["signals"],["STALLED"])
+        self.assertEqual(revised["members"],base["members"])
+        with patch("adm_evidence.prior_captures",return_value=([a,b],[])):
+            automatic=automatic_pace(c,causal_projections=[projection])
+            self.assertEqual(automatic["sac"],revised["sac"])
+        for changes in ({"after_sha":"f"*40},{"source_kind":"UNREVIEWED"}):
+            bad=dict(projection,**changes)
+            with self.assertRaises(ValueError):
+                publication_pace([a,b,c],[],"CALLER_REVIEWED",[bad])
+        with self.assertRaises(ValueError):
+            publication_pace([a,b,c],[],"CALLER_REVIEWED",[projection,deepcopy(projection)])
+        with patch("adm_evidence.prior_captures",return_value=([a,b],[])):
+            with self.assertRaises(ValueError):
+                automatic_pace(c,causal_projections=[dict(projection,after_sha="f"*40)])
+
     def test_two_distinct_zero_progress_publications_still_trigger_sac(self):
         from adm_evidence import publication_pace
         a,b,c=[self.calendar_capture(h) for h in (0,1,2)]
