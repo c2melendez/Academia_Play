@@ -130,11 +130,27 @@ def report(observe_fn=observe):
                 "runner_seconds":sum(r["runner_seconds"] for r in runs),"failed_job_seconds":sum(r["failed_job_seconds"] for r in runs),
                 "non_success_run_runner_seconds":sum(r["runner_seconds"] for r in runs if r["conclusion"]!="success"),
                 "active_academic_hours":None}
-    # Non-overlap never implies serial orchestration: bounded samples may miss jobs.
+    # Compare only the shared observed time envelope, not disjoint sample windows.
+    # This is coverage of observations, not continuous runner or academic activity.
     a,b=intervals(PLAY),intervals(SIM)
-    return {"schema":1,"authority":"OBSERVED_CI_FLOW_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),"members":members,"errors":errors,"summary":{r:summary(r) for r in REPOS},
-            "adm_cross_member_runner_overlap_seconds":overlap_seconds(a,b) if a and b else None,
-            "limits":"Latest five completed push/PR runs per repo; newest attempt only, excluding jobs carried over from earlier attempts. Coverage counts apply to this sample. Timing totals and runner overlap use observed jobs only. Time to first job starts at creation of the measured attempt when observable. Academic active time, causal speedup and semantic PASS are outside this report."}
+    common=None
+    if a and b:
+        start=max(min(x for x,y in a),min(x for x,y in b))
+        end=min(max(y for x,y in a),max(y for x,y in b))
+        if start<end:
+            common=(start,end)
+    summaries={r:summary(r) for r in REPOS}
+    overlap_coverage="UNKNOWN"
+    if common is not None:
+        overlap_coverage=("COMPLETE_SAMPLE" if all(summaries[r]["coverage_status"]=="COMPLETE_SAMPLE"
+                           for r in (PLAY,SIM)) else "PARTIAL")
+    elif a and b:
+        overlap_coverage="NO_COMMON_WINDOW"
+    return {"schema":1,"authority":"OBSERVED_CI_FLOW_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),"members":members,"errors":errors,"summary":summaries,
+            "adm_cross_member_runner_overlap_seconds":overlap_seconds(a,b) if common is not None else None,
+            "adm_cross_member_overlap_coverage":overlap_coverage,
+            "adm_cross_member_common_window_seconds":(common[1]-common[0]).total_seconds() if common else None,
+            "limits":"Latest five completed push/PR runs per repo; newest attempt only, excluding jobs carried over from earlier attempts. Coverage counts apply to this sample. Timing totals and runner overlap use observed jobs only; overlap is unknown without a common observation window and partial when either sample has missing receipts. Time to first job starts at creation of the measured attempt when observable. Academic active time, causal speedup and semantic PASS are outside this report."}
 
 if __name__=="__main__":
     print(json.dumps(report(),ensure_ascii=False,indent=2))
