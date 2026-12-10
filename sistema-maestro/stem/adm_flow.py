@@ -74,12 +74,21 @@ def measure_run(repo,run,jobs,*,attempt_run=None):
 def observe(repo,get=get_json,limit=5):
     need(type(limit) is int and 1<=limit<=5,"bounded history")
     payload=get(repo,"actions/workflows/"+str(REPOS[repo])+"/runs?"+urlencode({"per_page":20}))
-    selected=[r for r in payload["workflow_runs"] if r.get("status")=="completed" and r.get("event") in ("push","pull_request")][:limit]
-    rows=[];errors=[];seen=set()
-    for r in selected:
+    by_run={}
+    for index,r in enumerate(payload["workflow_runs"]):
+        if r.get("status")!="completed" or r.get("event") not in ("push","pull_request"):
+            continue
+        run_id=r.get("id")
+        key=run_id if type(run_id) is int and run_id>0 else ("invalid",index)
+        by_run.setdefault(key,[]).append(r)
+    rows=[];errors=[]
+    for candidates in list(by_run.values())[:limit]:
+        r=candidates[0]
+        if len(candidates)!=1:
+            errors.append({"run_id":r["id"],"status":"UNKNOWN","reason":"ambiguous workflow run listing",
+                           "attempts":[candidate.get("run_attempt") for candidate in candidates]})
+            continue
         try:
-            identity=(r["id"],r["run_attempt"])
-            need(identity not in seen,"duplicate run");seen.add(identity)
             # Latest attempt only; do not claim completeness of earlier reruns.
             path=f"actions/runs/{r['id']}/attempts/{r['run_attempt']}"
             attempt=get(repo,path) if r["run_attempt"]>1 else None
@@ -87,7 +96,8 @@ def observe(repo,get=get_json,limit=5):
             need(data["total_count"]==len(data["jobs"]),"incomplete jobs page")
             rows.append(measure_run(repo,r,data["jobs"],attempt_run=attempt))
         except Exception as exc:
-            errors.append({"run_id":r.get("id"),"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "provider unavailable or inconsistent"})
+            errors.append({"run_id":r.get("id"),"attempt":r.get("run_attempt"),"status":"UNKNOWN",
+                           "reason":str(exc) if isinstance(exc,ValueError) else "provider unavailable or inconsistent"})
     return {"runs":rows,"errors":errors}
 
 def report(observe_fn=observe):

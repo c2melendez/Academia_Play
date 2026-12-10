@@ -33,6 +33,34 @@ class SacTest(unittest.TestCase):
         self.assertEqual(self.action(),"INTERVENE")
         self.assertEqual(self.action(outcome="REGRESSION"),"REVERT_AND_DIAGNOSE")
         self.assertEqual(self.action(outcome="INSUFFICIENT"),"CHANGE_METHOD")
+    def test_regression_is_material_even_without_shortfall_flag(self):
+        self.assertEqual(self.action(material_insufficiency=False, outcome="REGRESSION"),
+                         "REVERT_AND_DIAGNOSE")
+        self.assertEqual(self.action(material_insufficiency=False, outcome="REGRESSION",
+                                     reviewed_cause_evidence=False), "INVESTIGATE")
+        self.assertEqual(self.action(material_insufficiency=False, outcome="REGRESSION",
+                                     authorized=False), "REVIEW_AUTHORITY")
+        self.assertEqual(self.action(material_insufficiency=False, outcome="FAVORABLE"),
+                         "CONTINUE")
+
+    def test_invalid_causal_outcome_is_not_silent_continuation(self):
+        for bad in ("REGRESION", "UNKNOWN", "", None):
+            with self.subTest(outcome=bad), self.assertRaisesRegex(
+                    ValueError, "invalid outcome"):
+                self.action(material_insufficiency=False,outcome=bad)
+            with self.subTest(recovery=bad), self.assertRaisesRegex(
+                    ValueError, "invalid outcome"):
+                self.action(active_equivalent_intervention=True,outcome=bad)
+        # Respect exclusive-writer recovery and the evidence/authority gates.
+        self.assertEqual(self.action(active_equivalent_intervention=True,
+                                     outcome="REGRESSION"),"RECOVER_EXISTING")
+        self.assertEqual(self.action(cause_state="UNKNOWN",
+                                     outcome="REGRESSION"),"INVESTIGATE")
+        self.assertEqual(self.action(active_equivalent_intervention=False,
+                                     outcome="REGRESSION"),"REVERT_AND_DIAGNOSE")
+        self.assertEqual(self.action(active_equivalent_intervention=True,
+                                     outcome="REGRESSION",authorized=False),"REVIEW_AUTHORITY")
+
     def test_feedback_not_report(self):
         self.assertEqual(self.action(outcome="FAVORABLE",no_regression_verified=False),"VERIFY_OUTCOME")
         self.assertEqual(self.action(outcome="FAVORABLE",no_regression_verified=True,
@@ -79,6 +107,15 @@ class SacTest(unittest.TestCase):
                         evidence_ref="synthetic:window",start=f"2026-11-01T{n-1:02d}:00:00Z",
                         end=f"2026-11-01T{n:02d}:00:00Z",accepted_before=[],accepted_after=[])
         return [w(1),w(2)]
+    def test_duplicate_measured_identity_is_rejected(self):
+        from pace import sac_from_pace
+        report = summarize({"windows": self.pace_windows()})["members"][0]
+        self.assertEqual(len(sac_from_pace([report], [], [])), 1)
+        with self.assertRaisesRegex(ValueError, "duplicate measured report identity"):
+            sac_from_pace([report, dict(report)], [], [])
+        with self.assertRaisesRegex(ValueError, "duplicate measured report identity"):
+            sac_from_pace([report, dict(report, signals=[])], [], [])
+
     def test_native_pace_signal_requires_causal_investigation(self):
         w=self.pace_windows()
         r=summarize({"windows":w})
@@ -111,6 +148,51 @@ class SacTest(unittest.TestCase):
         projection=case()
         projection.update({k:w[k] for k in fields})
         self.assertEqual(summarize({"windows":[w],"causal_projections":[projection]})["sac"][0]["action"],"INTERVENE")
+
+    def test_favorable_projection_preserves_missing_baseline_measurement(self):
+        # Regression for ADM DEP-11 / STEM-DEP-09: reviewed feedback
+        # cannot erase an outstanding measurement obligation.
+        w = self.pace_windows()[:1]
+        fields = ("line", "repository", "scope", "criterion", "cohort_sha256",
+                  "before_sha", "after_sha", "start", "end", "evidence_ref")
+        projection = case()
+        projection.update({k: w[-1][k] for k in fields})
+        projection.update(material_insufficiency=False, outcome="FAVORABLE",
+                          no_regression_verified=True, comparison_verified=True,
+                          comparison_ref="synthetic:comparison",
+                          regression_ref="synthetic:regression",
+                          feedback_consumed=True, feedback_ref="synthetic:feedback")
+        observed = summarize({"windows": w, "causal_projections": [projection]})
+        self.assertEqual(observed["members"][0]["decision"], "MEASURE")
+        self.assertEqual(observed["sac"][0]["action"], "MEASURE_AND_CONTINUE")
+        self.assertEqual(observed["sac"][0]["signals"], [])
+
+        # A material shortfall still takes precedence even with favorable evidence.
+        projection["material_insufficiency"] = True
+        observed = summarize({"windows": w, "causal_projections": [projection]})
+        self.assertEqual(observed["sac"][0]["action"], "MEASURE_AND_CONTINUE")
+
+        # Without reviewed feedback the SAC recommendation is not CONTINUE.
+        projection["material_insufficiency"] = True
+        projection["feedback_consumed"] = False
+        self.assertEqual(
+            summarize({"windows": w, "causal_projections": [projection]})["sac"][0]["action"],
+            "APPLY_FEEDBACK"
+        )
+
+    def test_favorable_projection_cannot_suppress_measured_stall(self):
+        w = self.pace_windows()
+        fields = ("line", "repository", "scope", "criterion", "cohort_sha256",
+                  "before_sha", "after_sha", "start", "end", "evidence_ref")
+        projection = case()
+        projection.update({k: w[-1][k] for k in fields})
+        projection.update(outcome="FAVORABLE", no_regression_verified=True,
+                          comparison_verified=True, comparison_ref="synthetic:comparison",
+                          regression_ref="synthetic:regression", feedback_consumed=True,
+                          feedback_ref="synthetic:feedback")
+        row = summarize({"windows": w, "causal_projections": [projection]})["sac"][0]
+        self.assertEqual(row["signals"], ["STALLED"])
+        self.assertEqual(row["action"], "REOPEN_AND_INVESTIGATE")
 
     def test_causal_projection_requires_full_window_and_checkout_identity(self):
         w=self.pace_windows()[0]

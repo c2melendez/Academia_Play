@@ -45,6 +45,33 @@ class FlowTests(unittest.TestCase):
             measure_run(PLAY,run,[executed],attempt_run=attempt|{"run_attempt":1})
         with self.assertRaisesRegex(ValueError,"job crosses retry boundary"):
             measure_run(PLAY,run,[inherited|{"completed_at":at(27)},executed],attempt_run=attempt)
+    def test_ambiguous_run_counts_once_as_unobserved_and_other_runs_keep_their_time(self):
+        run,jobs=fixture()
+        retry=run|{"run_attempt":2,"run_started_at":at(1)}
+        sibling=run|{"id":4}
+        paths=[]
+
+        def get(repo,path):
+            paths.append(path)
+            if path.startswith("actions/workflows/"):
+                return {"workflow_runs":[run,retry,sibling]}
+            if path=="actions/runs/1/attempts/2":
+                return retry
+            run_id=4 if path.startswith("actions/runs/4/") else 1
+            attempt=2 if "/attempts/2/" in path else 1
+            return {"total_count":2,"jobs":[j|{"run_id":run_id,"run_attempt":attempt} for j in jobs]}
+
+        out=observe(PLAY,get,limit=2)
+        self.assertEqual([r["run_id"] for r in out["runs"]],[4])
+        error,=out["errors"]
+        self.assertEqual(error["run_id"],1)
+        self.assertEqual(error["attempts"],[1,2])
+        self.assertFalse(any(path.startswith("actions/runs/1/") for path in paths))
+        summary=report(lambda repo:out if repo==PLAY else {"runs":[],"errors":[]})["summary"][PLAY]
+        self.assertEqual(summary["coverage_status"],"PARTIAL")
+        self.assertEqual(summary["unobserved_runs"],1)
+        self.assertEqual(summary["runner_seconds"],37)
+
     def test_reject_wrong_sha_duplicate_or_outside(self):
         r,j=fixture()
         for mutation in ({**j[0],"head_sha":"b"*40},{**j[0],"id":j[1]["id"]},{**j[0],"completed_at":at(31)}):
