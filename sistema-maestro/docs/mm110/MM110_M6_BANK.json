@@ -579,7 +579,7 @@
       "expression": "Un depósito comienza con 1 L y gana 2 L por minuto desde t=0 hasta t=2 inclusive. Después permanece con 5 L hasta t=6 inclusive. No hay registro fuera de ese periodo.",
       "prompt": "Escribe el dominio completo y todos los instantes en que contiene exactamente 5 L, como intervalos (R, vacio, -inf, inf, union).",
       "choices": [
-        "Además del instante en que llega a 5 L, todos los instantes de la meseta son preimágenes de 5.",
+        "Obtén las preimágenes en cada tramo a partir de su regla y dominio, y reúne solo los instantes admisibles.",
         "Solo el instante inicial de la meseta puede ser preimagen.",
         "Una salida constante no admite preimágenes."
       ],
@@ -1296,7 +1296,7 @@
       "expression": "Una gráfica de registro consta de un tramo sobre el eje horizontal desde (−8,0) cerrado hasta (−5,0) abierto; un segmento desde (−2,−1) hasta (1,5), ambos cerrados; y un punto aislado (2,0). No hay otros puntos.",
       "prompt": "Escribe el conjunto completo de ceros como unión de intervalos (usa [a,a] para un cero aislado). Después escribe f(0), la ordenada del corte con el eje vertical, o fuera si no existe.",
       "choices": [
-        "Cada abscisa del tramo incluido sobre el eje horizontal es un cero, además del cruce del segmento inclinado y el punto aislado; el corte vertical se lee en x=0.",
+        "Busca por separado los puntos con ordenada cero en cada tramo, comprueba extremos abiertos y calcula f(0) solo si pertenece al dominio.",
         "Solo son ceros los puntos aislados y los extremos visibles, aunque estén abiertos.",
         "El corte vertical debe ser cero porque hay puntos sobre el eje horizontal."
       ],
