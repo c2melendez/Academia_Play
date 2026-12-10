@@ -56,6 +56,24 @@ def respond(s,u,a):
     p,q,k=FIXTURES[a["id"]]
     return s.submit(u,a["attempt_id"],p,q,a["choices"].index(ALL_INDEX[a["id"]]["choices"][k]))
 class RadicalAbsoluteTests(unittest.TestCase):
+    def test_f19_f20_transfer_must_calculate_unassisted(self):
+        forbidden={
+            "m3-f19-t-4":("ninguno satisface","raíz principal 5, no −5"),
+            "m3-f20-t-2":("1/2 respecto","−2±1/2"),
+            "m3-f20-t-3":("17/5","13/5","21/5"),
+        }
+        for ident,leaks in forbidden.items():
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual("T",item["stage"])
+                preview=" ".join(item["choices"])
+                for leaked in leaks:
+                    self.assertNotIn(leaked,preview)
+                p,q,k=FIXTURES[ident]
+                self.assertEqual(k,item["correct_reason"])
+                self.assertTrue(assess(ident,p,q,k)["accepted"])
+                self.assertFalse(assess(ident,p,q,(k+1)%3)["accepted"])
+                self.assertFalse(assess(ident,p,"999",k)["accepted"])
     def test_f20_transfer_does_not_precompute_scaled_distance(self):
         item=ALL_INDEX["m3-f20-t-1"]
         self.assertEqual(1,item["correct_reason"])
