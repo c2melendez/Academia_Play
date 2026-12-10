@@ -112,6 +112,37 @@ class SacTest(unittest.TestCase):
         projection.update({k:w[k] for k in fields})
         self.assertEqual(summarize({"windows":[w],"causal_projections":[projection]})["sac"][0]["action"],"INTERVENE")
 
+    def test_favorable_projection_preserves_missing_baseline_measurement(self):
+        # Regression for ADM DEP-11 / STEM-DEP-09: reviewed feedback
+        # cannot erase an outstanding measurement obligation.
+        w = self.pace_windows()[:1]
+        fields = ("line", "repository", "scope", "criterion", "cohort_sha256",
+                  "before_sha", "after_sha", "start", "end", "evidence_ref")
+        projection = case()
+        projection.update({k: w[-1][k] for k in fields})
+        projection.update(material_insufficiency=False, outcome="FAVORABLE",
+                          no_regression_verified=True, comparison_verified=True,
+                          comparison_ref="synthetic:comparison",
+                          regression_ref="synthetic:regression",
+                          feedback_consumed=True, feedback_ref="synthetic:feedback")
+        observed = summarize({"windows": w, "causal_projections": [projection]})
+        self.assertEqual(observed["members"][0]["decision"], "MEASURE")
+        self.assertEqual(observed["sac"][0]["action"], "MEASURE_AND_CONTINUE")
+        self.assertEqual(observed["sac"][0]["signals"], [])
+
+        # A material shortfall still takes precedence even with favorable evidence.
+        projection["material_insufficiency"] = True
+        observed = summarize({"windows": w, "causal_projections": [projection]})
+        self.assertEqual(observed["sac"][0]["action"], "CONTINUE")
+
+        # Without reviewed feedback the SAC recommendation is not CONTINUE.
+        projection["material_insufficiency"] = False
+        projection["feedback_consumed"] = False
+        self.assertEqual(
+            summarize({"windows": w, "causal_projections": [projection]})["sac"][0]["action"],
+            "APPLY_FEEDBACK"
+        )
+
     def test_causal_projection_requires_full_window_and_checkout_identity(self):
         w=self.pace_windows()[0]
         fields=("line","repository","scope","criterion","cohort_sha256","before_sha","after_sha","start","end","evidence_ref")
