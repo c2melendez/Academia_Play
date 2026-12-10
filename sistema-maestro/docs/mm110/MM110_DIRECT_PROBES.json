@@ -1394,7 +1394,7 @@
                 0
               ],
               "choices": [
-                "No: cuando un factor es cero, el producto es cero para cualquier otro factor.",
+                "Un factor nulo hace cero el producto sin imponer que el otro factor también se anule.",
                 "Sí: un producto cero obliga a ambos factores a ser cero.",
                 "Sí: la igualdad permite dividir entre el factor cero."
               ],
@@ -5157,7 +5157,7 @@
                 ]
               ],
               "choices": [
-                "Con tres lados y cerca L, el área es x(L−2x); el ancho óptimo es L/4.",
+                "Con tres lados cercados, la longitud disponible se reparte entre dos anchos y un largo; el máximo se determina con el vértice del área.",
                 "El ancho óptimo es L/2.",
                 "El área es igual a la longitud de cerca."
               ],
@@ -5191,7 +5191,7 @@
                 ]
               ],
               "choices": [
-                "Con tres lados y cerca L, el área es x(L−2x); el ancho óptimo es L/4.",
+                "Con tres lados cercados, la longitud disponible se reparte entre dos anchos y un largo; el máximo se determina con el vértice del área.",
                 "El ancho óptimo es L/2.",
                 "El área es igual a la longitud de cerca."
               ],
