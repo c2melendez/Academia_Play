@@ -1306,6 +1306,30 @@ def recover_play_evidence_campaign(get,head):
                 need(campaign_commits_behind(get, pin["repository"], merged, head) == 0,
                      "campaign integration not present in current main")
             status="CONTINUE_RESIDUAL"
+            # The reviewed residual candidate is part of the same campaign.
+            # Keep the original campaign identity and never infer dispatch.
+            residual_pr=376
+            residual_branch="stem/play05-dependency-snapshot-20261210"
+            try:
+                residual=get(pin["repository"],"pulls/"+str(residual_pr))
+                successor=residual["head"]["sha"]
+                need(residual["number"]==residual_pr and residual["head"]["ref"]==residual_branch
+                     and SHA.fullmatch(successor)
+                     and residual["head"]["repo"]["full_name"]==pin["repository"]
+                     and residual["base"]["repo"]["full_name"]==pin["repository"]
+                     and residual["base"]["ref"]=="main","residual identity mismatch")
+                need(campaign_commits_behind(get,pin["repository"],merged,successor)==0,
+                     "residual lineage not verified")
+                need(residual["state"]=="open" and residual.get("merged") is False,
+                     "residual lifecycle requires review")
+                behind=campaign_commits_behind(get,pin["repository"],head,successor)
+                return {**result,"status":status,"candidate_head":live,
+                        "residual":{"pr":residual_pr,"branch":residual_branch,"head":successor,
+                                    "status":"RECOVER_EXISTING" if behind==0 else "RECONCILE_HEAD"}}
+            except Exception as exc:
+                return {**result,"status":status,"candidate_head":live,
+                        "residual":{"pr":residual_pr,"branch":residual_branch,
+                                    "status":"RECOVER_REFERENCE","reason":provider_error_reason(exc)}}
         return {**result,"status":status,"candidate_head":live}
     except Exception as exc:
         return {**result,"reason":provider_error_reason(exc)}
