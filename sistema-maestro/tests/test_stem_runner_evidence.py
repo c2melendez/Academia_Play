@@ -106,9 +106,9 @@ class RunnerEvidenceTests(unittest.TestCase):
             self.assertTrue(read.call_args.kwargs["individual"])
         for path in tree:
             with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
-                observe_play(SHA,get,tree=tree|{path:"b"*40})
-                self.assertFalse(read.call_args.kwargs["reviewed_successor"])
-                self.assertFalse(read.call_args.kwargs["individual"])
+                result=observe_play(SHA,get,tree=tree|{path:"b"*40})
+                self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+                read.assert_not_called()
 
 
     def test_build_first_profile_is_exact_and_other_reordering_rejected(self):
@@ -123,8 +123,9 @@ class RunnerEvidenceTests(unittest.TestCase):
             self.assertTrue(read.call_args.kwargs["reviewed_successor"])
         for path in tree:
             with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
-                observe_play(SHA,get,tree=tree|{path:"b"*40})
-                self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+                result=observe_play(SHA,get,tree=tree|{path:"b"*40})
+                self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+                read.assert_not_called()
         from runner_evidence import MUT_ORIGIN,MUT_ALIAS,MUT_CMD
         before=inspect_primary(*self.fixture(False),SHA,False)
         before["commands"][MUT_ORIGIN]=before["commands"][MUT_ALIAS]=MUT_CMD
@@ -166,16 +167,19 @@ class PlayPilotReceiptTests(unittest.TestCase):
             self.assertEqual(result["pilot_execution"]["status"],"NATIVE_PILOT_EXECUTION_VERIFIED")
             self.assertTrue(read.call_args_list[0].kwargs["reviewed_successor"])
 
-    def test_unreviewed_tree_does_not_select_new_step_profile(self):
+    def test_unreviewed_current_producer_cannot_use_the_historical_profile(self):
         from unittest.mock import patch
         from runner_evidence import PLAY_PILOT_FILES
         run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
              "status":"completed","created_at":"2026-12-03T08:00:00Z"}
         tree=dict(PLAY_PILOT_FILES);tree["scripts/qa_m0.py"]="b"*40
-        with patch("runner_evidence.receipt",side_effect=ValueError("missing step")) as read:
-            result=observe_play(SHA,lambda *args:{"total_count":1,"workflow_runs":[run]},tree=tree)
-            self.assertEqual(result["status"],"UNKNOWN")
-            self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+        with patch("runner_evidence.receipt") as read:
+            for candidate in (tree, None):
+                with self.subTest(tree=candidate):
+                    result=observe_play(SHA,lambda *args:{"total_count":1,"workflow_runs":[run]},tree=candidate)
+                    self.assertEqual(result["status"],"UNKNOWN")
+                    self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+            read.assert_not_called()
 
 
     def test_individual_play_stdout_headers_are_not_file_results(self):
@@ -227,6 +231,33 @@ class PlayAttemptIdentityTests(unittest.TestCase):
 
 
 class PlaySingleBufferSuccessorTests(unittest.TestCase):
+    def test_shared_review_browser_successor_selects_current_m0_and_requires_both_changes(self):
+        from unittest.mock import patch
+        from runner_evidence import PLAY_M0_V3_SINGLE_BUFFER_FILES
+
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-10T11:02:00Z"}
+        def get(*args):
+            return {"object":{"sha":SHA}} if args[1].startswith("git/ref") else {"total_count":1,"workflow_runs":[run]}
+
+        changes={".github/workflows/ci.yml":"ea37d0780f7f98df9a6dbf52e03463674a30cc23",
+                 "scripts/test_qa_m0.py":"9602e1361581fae8a151743e2f282a0d9b007fc5"}
+        prior=PLAY_M0_V3_SINGLE_BUFFER_FILES
+        reviewed=prior|changes
+        cases=[("exact successor",reviewed,True),
+               ("workflow only",prior|{".github/workflows/ci.yml":changes[".github/workflows/ci.yml"]},False),
+               ("test only",prior|{"scripts/test_qa_m0.py":changes["scripts/test_qa_m0.py"]},False),
+               ("verifier drift",reviewed|{"scripts/verify_m0_report.py":"b"*40},False)]
+        for label,tree,expected in cases:
+            with self.subTest(label=label),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+                result=observe_play(SHA,get,tree=tree)
+                if expected:
+                    self.assertTrue(read.call_args.kwargs["reviewed_successor"])
+                    self.assertTrue(read.call_args.kwargs["individual"])
+                else:
+                    self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+                    read.assert_not_called()
+
     def test_single_buffer_profile_requires_every_reviewed_blob(self):
         from runner_evidence import PLAY_M0_V3_SINGLE_BUFFER_FILES
         from unittest.mock import patch
@@ -244,11 +275,57 @@ class PlaySingleBufferSuccessorTests(unittest.TestCase):
             self.assertFalse(out["current_primary"]["reuse_authorized"])
         for path in profile:
             with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
-                observe_play(SHA,get,tree=profile|{path:"b"*40})
-                self.assertFalse(read.call_args.kwargs["reviewed_successor"])
+                result=observe_play(SHA,get,tree=profile|{path:"b"*40})
+                self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+                read.assert_not_called()
 
 
 class M0StrictReceiptTests(unittest.TestCase):
+    def test_receipt_rejects_incompatible_job_or_steps_before_reading_log(self):
+        from adm_evidence import PLAY,WORKFLOWS
+        from runner_evidence import CURRENT_STEPS,receipt
+
+        run={"id":42,"workflow_id":WORKFLOWS[PLAY],"status":"completed","conclusion":"success",
+             "run_attempt":1,"repository":{"full_name":PLAY,"id":99},"head_sha":SHA,
+             "event":"push","head_branch":"main"}
+        job={"id":43,"name":"verificar","status":"completed","conclusion":"success",
+             "run_id":42,"run_attempt":1,"head_sha":SHA,
+             "steps":[{"name":name,"status":"completed","conclusion":"success"} for name in CURRENT_STEPS]}
+        for changes in (dict(run_id=41),dict(run_attempt=2),dict(run_attempt=True),
+                        dict(head_sha="b"*40),dict(status="in_progress"),dict(id=True),
+                        dict(steps=job["steps"]+[job["steps"][-1]|{"conclusion":"failure"}]),
+                        dict(steps=job["steps"][:-1]+[job["steps"][-1]|{"status":"in_progress"}])):
+            def get(repo,path):
+                if "/jobs?" in path:return {"total_count":1,"jobs":[job|changes]}
+                return run
+            reason="M0 step evidence mismatch" if "steps" in changes else "M0 job provenance mismatch"
+            with self.subTest(changes=changes),self.assertRaisesRegex(ValueError,reason):
+                receipt(42,SHA,True,get,lambda *args:self.fail("incompatible receipt must not read log"),reviewed_successor=True)
+
+    def test_reviewed_retry_rejects_wrong_attempt_and_ambiguous_closure(self):
+        from adm_evidence import PLAY,WORKFLOWS
+        from runner_evidence import CURRENT_STEPS,M0_RETRY,observe_reviewed_m0_retry
+
+        pin=M0_RETRY
+        run={"id":pin["run"],"workflow_id":WORKFLOWS[PLAY],"status":"completed","conclusion":"success",
+             "run_attempt":2,"repository":{"full_name":PLAY,"id":99},"head_sha":pin["checkout"],
+             "event":"push","head_branch":"main"}
+        first=pin["attempts"][0]
+        job={"id":first["job"],"name":"verificar","status":"completed","conclusion":"failure",
+             "run_id":pin["run"],"run_attempt":1,"head_sha":pin["checkout"],
+             "steps":[{"name":name,"status":"completed","conclusion":"failure" if name=="Aplicar puerta de cierre M0" else "success"}
+                      for name in CURRENT_STEPS]}
+        duplicate=job["steps"][-1]|{"conclusion":"success"}
+        for changes,reason in (({"run_attempt":2},"M0 job provenance mismatch"),
+                               ({"steps":job["steps"]+[duplicate]},"M0 step evidence mismatch: Aplicar puerta de cierre M0")):
+            def get(repo,path):
+                if "/jobs?" in path:return {"total_count":1,"jobs":[job|changes]}
+                if "/artifacts?" in path:return {"total_count":2,"artifacts":[{"id":p["artifact"]} for p in pin["attempts"]]}
+                return run
+            with self.subTest(reason=reason):
+                result=observe_reviewed_m0_retry(pin["checkout"],run,get,lambda *args:self.fail("incompatible receipt must not read log"))
+                self.assertEqual(result["retry_evidence"],{"status":"UNKNOWN","reason":reason})
+
     def test_authenticated_m0_archive_rejects_duplicate_keys(self):
         import io,json,zipfile,hashlib
         from runner_evidence import receipt,CURRENT_STEPS
@@ -267,8 +344,9 @@ class M0StrictReceiptTests(unittest.TestCase):
                 run={"id":42,"workflow_id":WORKFLOWS[PLAY],"status":"completed","conclusion":"success",
                      "run_attempt":1,"repository":{"full_name":PLAY,"id":99},"head_sha":SHA,
                      "event":"push","head_branch":"main"}
-                job={"id":43,"name":"verificar","conclusion":"success",
-                     "steps":[{"name":name,"conclusion":"success"} for name in CURRENT_STEPS]}
+                job={"id":43,"name":"verificar","status":"completed","conclusion":"success",
+                     "run_id":42,"run_attempt":1,"head_sha":SHA,
+                     "steps":[{"name":name,"status":"completed","conclusion":"success"} for name in CURRENT_STEPS]}
                 artifact={"id":44,"name":"m0-auditoria","expired":False,"digest":digest,
                           "workflow_run":{"id":42,"head_sha":SHA,"repository_id":99}}
                 log="git log -1 --format=%H\n"+SHA+"\ntest_verify_m0_report.py\nM0 PASS; informe: m0-evidence.json\nArtifact ID 44\nSHA256 digest of uploaded artifact zip is "+digest.removeprefix("sha256:")

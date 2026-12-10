@@ -92,6 +92,15 @@ PLAY_M0_V3_SINGLE_BUFFER_FILES=PLAY_M0_V3_BUILD_FIRST_FILES|{
     ".github/workflows/ci.yml":"baf8fa68137c500ff76d9b4eec3c624cf51b0471",
     "scripts/test_qa_m0.py":"dab444844dbc982190cf0ccf93b5622b660da2d0",
 }
+# Play #369 adds the shared review browser audit and its artifact in M4.
+# The native regression now names required M4 audits and checks uniqueness.
+PLAY_M0_V3_SHARED_REVIEW_FILES=PLAY_M0_V3_SINGLE_BUFFER_FILES|{
+    ".github/workflows/ci.yml":"ea37d0780f7f98df9a6dbf52e03463674a30cc23",
+    "scripts/test_qa_m0.py":"9602e1361581fae8a151743e2f282a0d9b007fc5",
+}
+HISTORICAL_STEPS=("Obtener código","Validar inventario y grafo de módulos",
+                  "Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0",
+                  "Guardar evidencia M0","Aplicar puerta de cierre M0")
 CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
                "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
                "Guardar evidencia M0","Aplicar puerta de cierre M0")
@@ -119,19 +128,36 @@ def inspect_play_pilot_log(log,*,individual=False):
     else:result["individual_evidence"]={"status":"NOT_EMITTED_BY_REVIEWED_REVISION"}
     return result
 
+def checked_m0_job(page,run_id,attempt,head_sha,conclusion):
+    need(page["total_count"]==len(page["jobs"]),"incomplete jobs")
+    jobs=[j for j in page["jobs"] if j["name"]=="verificar"]
+    need(len(jobs)==1 and jobs[0]["conclusion"]==conclusion,"missing native M0 job")
+    job=jobs[0]
+    need(type(job.get("id")) is int and job["id"]>0
+         and type(job.get("run_id")) is int and job["run_id"]==run_id
+         and type(job.get("run_attempt")) is int and job["run_attempt"]==attempt
+         and isinstance(head_sha,str) and SHA.fullmatch(head_sha) and job.get("head_sha")==head_sha
+         and job.get("status")=="completed","M0 job provenance mismatch")
+    return job
+
+def check_m0_steps(job,names,*,closure_conclusion="success"):
+    for name in names:
+        expected=closure_conclusion if name=="Aplicar puerta de cierre M0" else "success"
+        matches=[step for step in job["steps"] if step["name"]==name]
+        need(len(matches)==1 and matches[0].get("status")=="completed"
+             and matches[0].get("conclusion")==expected,"M0 step evidence mismatch: "+name)
+
 def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=False):
+    need(not shared or reviewed_successor,"unreviewed current M0 producer profile")
     r=get(PLAY,f"actions/runs/{run}")
-    need(r["id"]==run and r["workflow_id"]==WORKFLOWS[PLAY] and r["status"]=="completed" and r["conclusion"]=="success" and r["run_attempt"]==1 and r["repository"]["full_name"]==PLAY,"run provenance mismatch")
+    need(r["id"]==run and r["workflow_id"]==WORKFLOWS[PLAY] and r["status"]=="completed" and r["conclusion"]=="success" and type(r["run_attempt"]) is int and r["run_attempt"]==1 and r["repository"]["full_name"]==PLAY,"run provenance mismatch")
     if shared:need(r["head_sha"]==checkout and r["event"]=="push" and r["head_branch"]=="main","not current main push")
     else:need(run==BEFORE and checkout==BEFORE_CHECKOUT and r["event"]=="pull_request","unexpected historical baseline")
     page=get(PLAY,f"actions/runs/{run}/attempts/1/jobs?per_page=100")
-    need(page["total_count"]==len(page["jobs"]),"incomplete jobs")
-    jobs=[x for x in page["jobs"] if x["name"]=="verificar"]
-    need(len(jobs)==1 and jobs[0]["conclusion"]=="success","missing native M0 job")
-    j=jobs[0]
-    steps=CURRENT_STEPS if reviewed_successor else ("Obtener código","Validar inventario y grafo de módulos","Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0","Guardar evidencia M0","Aplicar puerta de cierre M0")
-    for name in steps:
-        need(len([s for s in j["steps"] if s["name"]==name and s["conclusion"]=="success"])==1,"missing successful M0 step: "+name)
+    # On a pull request, the provider's head and the checkout logged by CI
+    # are distinct identities. The log still has to match the actual checkout.
+    j=checked_m0_job(page,run,1,r["head_sha"],"success")
+    check_m0_steps(j,CURRENT_STEPS if shared else HISTORICAL_STEPS)
     log=fetch(PLAY,f"actions/jobs/{j['id']}/logs").decode()
     ls=log.splitlines()
     hits=[ls[i+1].split()[-1] for i,l in enumerate(ls[:-1]) if "git log -1 --format=%H" in l]
@@ -202,13 +228,9 @@ def observe_reviewed_m0_retry(head,run,get,fetch):
         files=[]
         for p in pin["attempts"]:
             jpage=g(f"actions/runs/{pin['run']}/attempts/{p['attempt']}/jobs?per_page=100")
-            jobs=[j for j in jpage["jobs"] if j["name"]=="verificar"]
-            need(jpage["total_count"]==len(jpage["jobs"]) and len(jobs)==1
-                 and jobs[0]["id"]==p["job"] and jobs[0]["conclusion"]==p["conclusion"],"retry job mismatch")
-            j=jobs[0]
-            for step in CURRENT_STEPS:
-                expected=p["conclusion"] if step=="Aplicar puerta de cierre M0" else "success"
-                need(len([s for s in j["steps"] if s["name"]==step and s["conclusion"]==expected])==1,"retry step mismatch")
+            j=checked_m0_job(jpage,pin["run"],p["attempt"],r["head_sha"],p["conclusion"])
+            need(j["id"]==p["job"],"retry job mismatch")
+            check_m0_steps(j,CURRENT_STEPS,closure_conclusion=p["conclusion"])
             log=fetch(PLAY,f"actions/jobs/{p['job']}/logs").decode()
             ls=log.splitlines()
             need([ls[i+1].split()[-1] for i,l in enumerate(ls[:-1]) if "git log -1 --format=%H" in l]==[head],"retry checkout mismatch")
@@ -237,7 +259,7 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_v3=PLAY_M0_V3_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_build_first=tree is not None and any(all(tree.get(p)==b for p,b in profile.items())
-        for profile in (PLAY_M0_V3_BUILD_FIRST_FILES,PLAY_M0_V3_SINGLE_BUFFER_FILES))
+        for profile in (PLAY_M0_V3_BUILD_FIRST_FILES,PLAY_M0_V3_SINGLE_BUFFER_FILES,PLAY_M0_V3_SHARED_REVIEW_FILES))
     reviewed_successor=reviewed_build_first or (tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3,PLAY_M0_V3_PREFLIGHT_FILES)))
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
@@ -260,9 +282,12 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
                 return observe_reviewed_m0_retry(head,run,get,fetch)
             return {"status":"UNKNOWN","head":head,"run_id":run["id"],"run_attempt":run["run_attempt"],
                     "reason":"native run attempt > 1; review attempt-specific receipt without crediting attempt 1"}
+        if not reviewed_successor:
+            return {"status":"UNKNOWN","head":head,"run_id":run["id"],
+                    "reason":"unreviewed current M0 producer profile"}
         # Current receipt first. Its verified pilot need not depend on the
         # availability or comparability of the historical efficiency baseline.
-        after,a=receipt(run["id"],head,True,get,fetch,reviewed_successor=reviewed_successor,individual=individual and reviewed_successor)
+        after,a=receipt(run["id"],head,True,get,fetch,reviewed_successor=True,individual=individual)
         pilot=after.get("pilot_execution",{"status":"NOT_ADAPTED"})
         try:
             before,b=receipt(BEFORE,BEFORE_CHECKOUT,False,get,fetch)
