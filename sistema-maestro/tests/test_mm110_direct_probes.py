@@ -289,6 +289,16 @@ FIXTURES.update({
 })
 
 class DirectProbes(unittest.TestCase):
+    def test_invalid_input_keeps_foundation_probe_active_and_nonpunitive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"probe.sqlite")
+            item=store.start("foundation","F62")
+            prior=store.report("foundation")["F62"]
+            result=store.submit("foundation",item["attempt_id"],"1/0",0)
+            self.assertEqual("INVALID_INPUT",result["status"])
+            self.assertFalse(result.get("eligible_evidence",False))
+            self.assertEqual(prior,store.report("foundation")["F62"])
+            self.assertEqual(item,Store(Path(tmp)/"probe.sqlite").start("foundation","F62"))
 
     def test_exposure_repair_preserves_history_without_current_observation(self):
         from mm110_guided_bridges import GROUPS as BRIDGES, SUPPLEMENTS
