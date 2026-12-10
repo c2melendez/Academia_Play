@@ -227,6 +227,29 @@ class PlayAttemptIdentityTests(unittest.TestCase):
 
 
 class PlaySingleBufferSuccessorTests(unittest.TestCase):
+    def test_shared_review_browser_successor_selects_current_m0_and_requires_both_changes(self):
+        from unittest.mock import patch
+        from runner_evidence import PLAY_M0_V3_SINGLE_BUFFER_FILES
+
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-10T11:02:00Z"}
+        def get(*args):
+            return {"object":{"sha":SHA}} if args[1].startswith("git/ref") else {"total_count":1,"workflow_runs":[run]}
+
+        changes={".github/workflows/ci.yml":"ea37d0780f7f98df9a6dbf52e03463674a30cc23",
+                 "scripts/test_qa_m0.py":"9602e1361581fae8a151743e2f282a0d9b007fc5"}
+        prior=PLAY_M0_V3_SINGLE_BUFFER_FILES
+        reviewed=prior|changes
+        cases=[("exact successor",reviewed,True),
+               ("workflow only",prior|{".github/workflows/ci.yml":changes[".github/workflows/ci.yml"]},False),
+               ("test only",prior|{"scripts/test_qa_m0.py":changes["scripts/test_qa_m0.py"]},False),
+               ("verifier drift",reviewed|{"scripts/verify_m0_report.py":"b"*40},False)]
+        for label,tree,expected in cases:
+            with self.subTest(label=label),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+                observe_play(SHA,get,tree=tree)
+                self.assertEqual(read.call_args.kwargs["reviewed_successor"],expected)
+                self.assertEqual(read.call_args.kwargs["individual"],expected)
+
     def test_single_buffer_profile_requires_every_reviewed_blob(self):
         from runner_evidence import PLAY_M0_V3_SINGLE_BUFFER_FILES
         from unittest.mock import patch

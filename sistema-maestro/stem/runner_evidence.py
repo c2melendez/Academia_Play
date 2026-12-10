@@ -92,6 +92,12 @@ PLAY_M0_V3_SINGLE_BUFFER_FILES=PLAY_M0_V3_BUILD_FIRST_FILES|{
     ".github/workflows/ci.yml":"baf8fa68137c500ff76d9b4eec3c624cf51b0471",
     "scripts/test_qa_m0.py":"dab444844dbc982190cf0ccf93b5622b660da2d0",
 }
+# Play #369 adds the shared review browser audit and its artifact in M4.
+# The native regression now names required M4 audits and checks uniqueness.
+PLAY_M0_V3_SHARED_REVIEW_FILES=PLAY_M0_V3_SINGLE_BUFFER_FILES|{
+    ".github/workflows/ci.yml":"ea37d0780f7f98df9a6dbf52e03463674a30cc23",
+    "scripts/test_qa_m0.py":"9602e1361581fae8a151743e2f282a0d9b007fc5",
+}
 CURRENT_STEPS=("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
                "Validaciones adicionales no incluidas en runner M0","Verificar integridad independiente del resultado M0",
                "Guardar evidencia M0","Aplicar puerta de cierre M0")
@@ -237,7 +243,7 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_v3=PLAY_M0_V3_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_build_first=tree is not None and any(all(tree.get(p)==b for p,b in profile.items())
-        for profile in (PLAY_M0_V3_BUILD_FIRST_FILES,PLAY_M0_V3_SINGLE_BUFFER_FILES))
+        for profile in (PLAY_M0_V3_BUILD_FIRST_FILES,PLAY_M0_V3_SINGLE_BUFFER_FILES,PLAY_M0_V3_SHARED_REVIEW_FILES))
     reviewed_successor=reviewed_build_first or (tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3,PLAY_M0_V3_PREFLIGHT_FILES)))
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
