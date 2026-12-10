@@ -299,9 +299,16 @@ class M9Browser(unittest.TestCase):
                         expect(page.locator("#lab")).to_be_hidden()
                         expect(page.locator("#curve-apply")).to_be_disabled()
                         expect(page.locator("#curve-status")).to_contain_text("Completa parámetros")
-                        for key,val in params.items():page.locator("#curve-"+key).fill(val)
+                        for key, value in params.items():
+                            page.locator("#curve-" + key).fill(value.replace("-", "−"))
+                        expect(page.locator("#curve-scale")).to_have_value("−3")
+                        if f == "F63":
+                            expect(page.locator("#curve-side")).to_have_value("−1")
                         expect(page.locator("#curve-apply")).to_be_enabled()
                         expect(page.locator("#curve-apply")).to_have_attribute("data-learner-invalid","false")
+                        expect(page.locator("#curve-status")).to_contain_text("Escala A: −3")
+                        if f == "F63":
+                            expect(page.locator("#curve-status")).to_contain_text("Signo B (1 o −1): −1")
                         page.locator("#solution").fill(",".join(params.values()))
                         page.locator("#curve-base").fill("0")
                         expect(page.locator("#solution")).to_have_value(",".join(params.values()))

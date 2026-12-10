@@ -264,7 +264,9 @@ function createExpLogConstruction(host,isLog){
   const target=document.getElementById("solution");
   function q(s){if(!/^[+-]?\d{1,6}(?:\/[1-9]\d{0,5})?$/.test(s))return NaN;const [a,b="1"]=s.split("/");const n=Number(a)/Number(b);return Math.abs(n)<=10000?n:NaN}
   function draw(){
-    const vals=inputs.map(e=>e.value.trim()),v=vals.map(q),[a,A]=v;
+    const entered=inputs.map(e=>e.value.trim());
+    const vals=entered.map(value=>value.replaceAll("−","-"));
+    const v=vals.map(q),[a,A]=v;
     const valid=v.every(Number.isFinite)&&a>0&&a!==1&&A!==0&&(!isLog||[1,-1].includes(v[2]));
     const opts={};
     if(valid){
@@ -273,7 +275,7 @@ function createExpLogConstruction(host,isLog){
     }
     // Set the accessible control state before any optional visual work.
     apply.dataset.learnerInvalid=String(!valid);apply.disabled=!valid;
-    const msg=valid?"Modelo introducido: "+fields.map((f,i)=>f[1]+": "+vals[i]).join("; ")+". Curva ilustrativa, no corregida.":"Completa parámetros racionales válidos, base positiva distinta de 1 y escala no nula.";
+    const msg=valid?"Modelo introducido: "+fields.map((f,i)=>f[1]+": "+entered[i]).join("; ")+". Curva ilustrativa, no corregida.":"Completa parámetros racionales válidos, base positiva distinta de 1 y escala no nula.";
     status.textContent=msg;desc.textContent=msg;
     plotM9(g,opts);
     return valid?vals.join(","):null;
