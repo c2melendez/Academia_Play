@@ -1729,6 +1729,17 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
             report=prioritize_transversal(rows,campaign)
             self.assertIn("Recuperar referencia verificable",report["next_primary"]["next_action"])
             self.assertFalse(report["dispatch_authorized"])
+        merged_residual=residual|{"state":"closed","merged":True,"merge_commit_sha":A}
+        campaign=recover(merged_residual)
+        self.assertEqual(campaign["residual"]["status"],"INTEGRATED")
+        self.assertEqual(campaign["residual"]["integration"],A)
+        report=prioritize_transversal(rows,campaign)
+        self.assertIn("PR #376 integrado",report["next_primary"]["next_action"])
+        self.assertIn("sin repetir la integración",report["next_primary"]["next_action"])
+        self.assertFalse(report["dispatch_authorized"])
+        self.assertTrue(report["independent"])
+        for invalid in (merged_residual|{"merge_commit_sha":"bad"},merged_residual|{"merge_commit_sha":"e"*40},merged_residual|{"merged":False}):
+            self.assertEqual(recover(invalid)["residual"]["status"],"RECOVER_REFERENCE")
         sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE","signals":["REVOCATION"]}}}
         report=prioritize_transversal(rows,recover(residual))
         self.assertEqual(report["next_primary"]["action"],"INVESTIGATE_SIGNAL")
