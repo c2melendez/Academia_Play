@@ -143,6 +143,20 @@ class SacTest(unittest.TestCase):
             "APPLY_FEEDBACK"
         )
 
+    def test_favorable_projection_cannot_suppress_measured_stall(self):
+        w = self.pace_windows()
+        fields = ("line", "repository", "scope", "criterion", "cohort_sha256",
+                  "before_sha", "after_sha", "start", "end", "evidence_ref")
+        projection = case()
+        projection.update({k: w[-1][k] for k in fields})
+        projection.update(outcome="FAVORABLE", no_regression_verified=True,
+                          comparison_verified=True, comparison_ref="synthetic:comparison",
+                          regression_ref="synthetic:regression", feedback_consumed=True,
+                          feedback_ref="synthetic:feedback")
+        row = summarize({"windows": w, "causal_projections": [projection]})["sac"][0]
+        self.assertEqual(row["signals"], ["STALLED"])
+        self.assertEqual(row["action"], "REOPEN_AND_INVESTIGATE")
+
     def test_causal_projection_requires_full_window_and_checkout_identity(self):
         w=self.pace_windows()[0]
         fields=("line","repository","scope","criterion","cohort_sha256","before_sha","after_sha","start","end","evidence_ref")
