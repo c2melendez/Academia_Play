@@ -1,6 +1,6 @@
 # Academia Play — Sistema Maestro v4.3
 
-**Fuente normativa vigente de Academia Play.** El repositorio GitHub `c2melendez/Academia_Play` y su rama predeterminada prevalecen sobre adjuntos de chats y archivos históricos.
+**Fuente normativa vigente de Academia Play.** Verificar el HEAD de `curriculum/mm110` para UNI y el HEAD de la rama coordinadora para las dependencias STEM de `c2melendez/Academia_Play`.
 
 ## Lectura obligatoria para un agente
 
@@ -34,7 +34,7 @@ python sistema-maestro/scripts/validate_academia_play.py sistema-maestro/example
 
 La aprobación estructural no demuestra exactitud de un motor científico, resultados de aprendizaje, validez académica ni despliegue.
 
-## Prioridad pedagógica v4.3
+## Prioridad pedagógica UNI
 Consultar [arquitectura de fundamentos](docs/ARQUITECTURA_PEDAGOGICA_FUNDACIONAL_v4_2.md) y [registro de evidencia](docs/EVIDENCE_REGISTER.md). Primero sílabo y fundamentos, luego experiencia interactiva vertical; los controles técnicos se mantienen proporcionales y no sustituyen el producto.
 
 ## Currículo reconstruido v4.3

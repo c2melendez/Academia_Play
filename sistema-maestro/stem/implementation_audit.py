@@ -24,6 +24,23 @@ PACE=ROOT+"pace.py"
 PAIR=ROOT+"PHUMA_PAIR_MASTER.md"
 PROMPT="PROMPT_EJECUTOR_REPOSITORIO.md"
 SCI_PROMPT="qa/certification/CONTINUATION_PROMPT.md"
+# §10 pins the UNI profile independently of the historical sibling prompts.
+UNI_V6_ENTRY = "b8681be26b5ce7636f364d86c167eb7719a372f1"
+UNI_V6_COORDINATOR = "372cce2ff1d16cc8c06756ad954c654c74bf1dcf"
+UNI_V6_SAC = "3aca6670c7986604ca678615f426fb47b644c4ce"
+UNI_V6_DEPS = {
+    ROOT + "v2/PROMPT_MAESTRO.md": (UNI_V6_COORDINATOR, "de8dc8c90c4afc9d36c3df5ccc8db3a34de5c3ba"),
+    ROOT + "v2/PROMPT_UNI.md": (UNI_V6_COORDINATOR, "6fcc91f8c096c63ed52ea19ba68c24f139d20a3f"),
+    PACE: (UNI_V6_SAC, "b1f1ab0c195d565b355eccb407c5b22665915333"),
+}
+UNI_V6_LOCAL = {
+    PROMPT: UNI_V6_ENTRY,
+    "sistema-maestro/PROMPT_MAESTRO.md": "698372521b81bc56041885964da1bbdc6e2dc9b7",
+    "sistema-maestro/AGENTS.md": "7d1cf682a5a38eae5d373d96ec852bbeaa38c94b",
+    "sistema-maestro/CONSTITUCION.md": "5f5f6352b97dc269071190424a623dcb92c7342c",
+    "sistema-maestro/RUNBOOK.md": "c576ec23824d22d7450e94200ee3c6041045ae64",
+    "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
+}
 STATES=("NO_VERIFICADO","PENDIENTE","PARCIAL","EN_VALIDACION","IMPLEMENTADO","BLOQUEADO","NO_APLICA")
 # Evidence pointers only, not a new acceptance registry. Each tuple identifies
 # the existing mechanism and the unresolved obligation from master section 5.
@@ -165,6 +182,9 @@ def tree_at(get,repo,sha):
 def policy_check(get,member,repo,sha,master_sha,canonical):
     path=SCI_PROMPT if member in ("LITE","PLUS") else PROMPT
     text,blob=read_text(get,repo,sha,path)
+    if member == "UNI" and text.startswith("# Academia Play — entrada UNI v6.0\n"):
+        return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
+                "content_compatible": blob == UNI_V6_ENTRY}
     local_macro="Enmienda STEM-08 v1.2" in text
     result={"entry":path,"entry_blob":blob,"local_macro_v12":local_macro,"links":{}}
     wanted=[MASTER,PACE]+([PAIR] if member in ("PLAY","SIM") else [])
@@ -416,11 +436,35 @@ def license_scope(tree,meta):
             "redistribution_authorized":False,
             "status":"UNDECLARED_RESTRICTED" if declared is None and not root else "REVIEW_DECLARATION"}
 
+def review_uni_v6(get, main_sha, tree, canonical, policy, result):
+    repo = REPOS["AP"]
+    need(policy.get("entry_blob") == UNI_V6_ENTRY, "UNI v6 entry differs from the reviewed entry")
+    need(all(tree.get(path) == blob for path, blob in UNI_V6_LOCAL.items()),
+         "UNI v6 local authority differs from the reviewed tree")
+    need("continuity.json" in tree, "missing UNI continuity")
+    need(result["license"]["status"] == "UNDECLARED_RESTRICTED", "license declaration requires scope review")
+    links = {}
+    for path, (revision, expected) in UNI_V6_DEPS.items():
+        need(canonical.get(path) == tree.get(path) == expected, "UNI v6 dependency differs: " + path)
+        _, pinned = read_text(get, repo, revision, path)
+        need(pinned == expected, "UNI v6 pin content differs: " + path)
+        if revision != main_sha:
+            comparison = get(repo, "compare/" + revision + "..." + main_sha)
+            need(comparison["merge_base_commit"]["sha"] == revision, "UNI v6 pin not integrated: " + path)
+        links[path] = {"revision": revision, "blob": expected}
+    result.update(status="INTEROPERABILITY_VERIFIED", review_profile="UNI_V6_EXACT_SCOPE",
+                  reviewed_entry_blob=UNI_V6_ENTRY, local_authority_blobs=dict(UNI_V6_LOCAL),
+                  supplementary_links=links)
+    return result
+
+
 def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     result={"status":"REVIEW_REQUIRED","role":ROLES[member],"license":license_scope(tree,meta),
             "reviewed_entry_blob":REVIEWED_ENTRIES[member],"canonical_revision":main_sha,
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
     try:
+        if member == "UNI" and policy.get("profile") == "UNI_V6":
+            return review_uni_v6(get, main_sha, tree, canonical, policy, result)
         scoped=CONTRACT_PATHS[member]
         master_v19=canonical.get(MASTER)==ADM_V19_MASTER
         master_reviewed=canonical.get(MASTER)==SCI_SUCCESSOR_MASTER or master_v19
@@ -789,7 +833,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             errors[member+"_RUNS"]=provider_error_reason(exc)
     if "AP" in heads:
         canonical={}
-        for dest in REVIEWED_CANONICAL:
+        for dest in dict.fromkeys((*REVIEWED_CANONICAL, *UNI_V6_DEPS)):
             try:
                 _,blob=read_text(get,REPOS["AP"],heads["AP"],dest)
                 need(trees["AP"].get(dest)==blob,"canonical contract tree identity drift")
