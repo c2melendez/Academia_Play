@@ -153,7 +153,9 @@ def sac_action(case):
     def result(action):
         return {"authority":"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
                 "scope":case["scope"],"action":action,"continue_independent":independent}
-    if not material:
+    # A reviewed regression is itself material; a false shortfall flag
+    # must not erase it before authority and evidence checks.
+    if not material and case.get("outcome") != "REGRESSION":
         return result("CONTINUE")
     def ref(k):
         return isinstance(case.get(k),str) and bool(case[k].strip())
