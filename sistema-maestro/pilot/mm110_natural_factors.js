@@ -18,7 +18,7 @@
  function rational(r){
   const n=signed(r.n);if(r.kind==="integer")return n.replace(/^\+/,"");
   if(r.kind!=="fraction")throw Error("Forma de coeficiente no disponible.");
-  const d=signed(r.d);return (n.startsWith("-")!==d.startsWith("-")?"-":"")+n.replace(/^[+-]/,"")+"/"+d.replace(/^[+-]/,"");
+  const d=signed(r.d);if(/^0+$/.test(d.replace(/^[+-]/,"")))throw Error("El denominador no puede ser cero.");return (n.startsWith("-")!==d.startsWith("-")?"-":"")+n.replace(/^[+-]/,"")+"/"+d.replace(/^[+-]/,"");
  }
  function factorText(terms){
   if(!terms.length||terms.length>9)throw Error("Completa los términos del factor.");
