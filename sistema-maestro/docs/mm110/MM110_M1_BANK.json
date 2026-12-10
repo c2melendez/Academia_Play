@@ -974,7 +974,7 @@
       "reasoning_prompt": "¿De dónde procede el término lineal al restar las dos áreas?",
       "choices": [
         "Es el perímetro del cuadrado interior",
-        "Se eleva 6x al cuadrado",
+        "El término lineal aparece por elevar al cuadrado uno de los productos mixtos.",
         "Proviene de los dos productos mixtos del cuadrado mayor; los términos cuadrados comunes se cancelan."
       ],
       "correct_reason": 2
