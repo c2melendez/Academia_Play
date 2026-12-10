@@ -235,9 +235,9 @@
         "vacio"
       ],
       "choices": [
-        "D<0 exige tomar valor absoluto",
-        "D<0 impide raíces reales",
-        "Existe una raíz real"
+        "Tomar valor absoluto del discriminante permite raíces reales incluso si es negativo.",
+        "Calcula el discriminante original: una ecuación cuadrática tiene raíces reales solo cuando no es negativo.",
+        "Un coeficiente principal positivo garantiza una raíz real."
       ],
       "correct_reason": 1,
       "feedback": "D=9−56=−47, conjunto vacío real."
@@ -255,9 +255,9 @@
         "vacio"
       ],
       "choices": [
-        "La raíz es x=1",
-        "D=36",
-        "El polinomio (x−1)^2+9 es estrictamente positivo para todo real"
+        "Una ecuación cuadrática siempre tiene dos raíces reales.",
+        "Un término independiente positivo garantiza que el discriminante es positivo.",
+        "Al completar el cuadrado, verifica si la expresión resultante puede llegar a cero en los reales."
       ],
       "correct_reason": 2,
       "feedback": "El polinomio tiene mínimo 9, por lo que no se anula; (x−1)^2=−9 es imposible en R."

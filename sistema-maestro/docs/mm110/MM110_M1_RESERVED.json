@@ -98,7 +98,7 @@
       "reasoning_prompt": "¿Por qué es una constante no nula?",
       "choices": [
         "Se suman los términos de cuarto grado",
-        "Se cancelan las potencias positivas y queda 5",
+        "Después de combinar términos semejantes se identifica la mayor potencia con coeficiente no nulo.",
         "Toda diferencia tiene grado uno"
       ],
       "correct_reason": 1,
@@ -338,7 +338,7 @@
       "reasoning_prompt": "¿Qué representan los productos cruzados?",
       "choices": [
         "El perímetro completo",
-        "Dos regiones rectangulares de áreas 8x y 5x",
+        "Son los productos entre una parte variable y la constante del otro factor.",
         "La constante del área"
       ],
       "correct_reason": 1,
@@ -613,11 +613,11 @@
         "x+5"
       ],
       "prompt": "Un modelo de área se expresa como 2x^2+10x. Escribe dos factores no constantes.",
-      "reasoning_prompt": "¿Por qué es posible extraer 2x?",
+      "reasoning_prompt": "¿Cómo determinas un factor monomial común antes de factorizar?",
       "choices": [
-        "Ambos términos son divisibles por 2x",
-        "El término lineal no contiene x",
-        "Los términos tienen distinto signo"
+        "Examina el divisor común de los coeficientes y la menor potencia compartida de la variable.",
+        "El término lineal no contiene x.",
+        "Los términos tienen distinto signo."
       ],
       "correct_reason": 0,
       "explanation": "2x(x+5) reproduce el área."
@@ -845,9 +845,9 @@
       "prompt": "Un modelo de cantidades 18x²−42x+30 debe expresarse como un múltiplo entero positivo máximo de un polinomio con coeficientes enteros. Escribe ambos.",
       "reasoning_prompt": "¿Cómo sabes que no queda un factor entero común mayor que uno?",
       "choices": [
-        "Los coeficientes 3, −7 y 5 tienen máximo común divisor uno",
-        "Todos los coeficientes reducidos son pares",
-        "El polinomio reducido tiene grado dos"
+        "Después de extraer el máximo divisor común, los coeficientes restantes no deben compartir otro divisor entero mayor que uno.",
+        "Todos los coeficientes reducidos son pares.",
+        "El polinomio reducido tiene grado dos."
       ],
       "correct_reason": 0,
       "explanation": "Los coeficientes iniciales tienen máximo común divisor 6; los reducidos son coprimos en conjunto."
@@ -891,11 +891,11 @@
         "0"
       ],
       "prompt": "Un modelo P(x)=2x³−8x tiene una posible raíz en −2. Divide entre x+2 y decide si es factor mediante el residuo. Escribe cociente y residuo.",
-      "reasoning_prompt": "¿Qué conclusión permite el residuo?",
+      "reasoning_prompt": "¿Qué criterio determina si el divisor lineal es un factor?",
       "choices": [
-        "El divisor no puede ser factor",
-        "El grado del divisor basta para probar que es factor",
-        "Como P(−2)=0, x+2 es factor"
+        "El divisor nunca puede ser factor del polinomio.",
+        "Basta conocer el grado del divisor para probar que es factor.",
+        "El divisor es factor si y solo si el residuo de la división es cero."
       ],
       "correct_reason": 2,
       "explanation": "P(−2)=−16+16=0. La división exacta confirma que x+2 es factor."
@@ -1165,7 +1165,7 @@
       "choices": [
         "El área restante siempre es constante",
         "Los cuadrados de x se suman",
-        "Hay dos rectángulos de área 8x"
+        "Los términos mixtos del cuadrado mayor permanecen cuando se resta el cuadrado interior."
       ],
       "correct_reason": 2,
       "explanation": "Al restar x² queda 16x+64."
@@ -1326,11 +1326,11 @@
       ],
       "expected": "6x^2+25x+14",
       "prompt": "Un rectángulo tiene lados 3x+2 y 2x+7, con x>0. Escribe su área reducida.",
-      "reasoning_prompt": "¿Qué áreas aportan los productos cruzados?",
+      "reasoning_prompt": "¿Cómo contribuyen los productos cruzados al término lineal?",
       "choices": [
-        "21x y 4x",
-        "6x² y 14",
-        "3x y 2x"
+        "Provienen de multiplicar la parte variable de un factor por la constante del otro, en ambos sentidos.",
+        "Provienen únicamente del producto de las partes variables.",
+        "Provienen de sumar las dimensiones sin multiplicarlas."
       ],
       "correct_reason": 0,
       "explanation": "Las regiones cruzadas miden 21x y 4x; su suma es 25x."
@@ -1498,11 +1498,11 @@
         "x+4"
       ],
       "prompt": "Un área se expresa como x²−x−20, con x>5. Escribe dos factores no constantes.",
-      "reasoning_prompt": "¿Qué pareja de constantes suma −1 y multiplica −20?",
+      "reasoning_prompt": "¿Qué condición deben cumplir los dos términos constantes de los factores?",
       "choices": [
-        "−2 y 10",
-        "5 y −4",
-        "−5 y 4"
+        "Basta elegir dos números cuya diferencia sea el coeficiente principal.",
+        "Se eligen dos constantes iguales para cualquier trinomio.",
+        "En un trinomio mónico deben sumar el coeficiente lineal y multiplicar el término independiente."
       ],
       "correct_reason": 2,
       "explanation": "Los factores representan lados positivos bajo la condición x>5."
@@ -1665,9 +1665,9 @@
       "prompt": "Un total algebraico 3x³−2x²+4x−9 se reparte entre x−1. Escribe cociente y residuo.",
       "reasoning_prompt": "¿Cómo verificas el total?",
       "choices": [
-        "(x−1)(3x²+x+5)−4",
-        "(x−1)+(3x²+x+5)−4",
-        "(x−1)(3x²+x+5)+4"
+        "Multiplica divisor por cociente y agrega el residuo para reconstruir el dividendo.",
+        "Suma divisor y cociente sin multiplicarlos.",
+        "Multiplica también el residuo por el divisor antes de agregarlo."
       ],
       "correct_reason": 0,
       "explanation": "La reconstrucción exige sumar el residuo con su signo."
@@ -1687,11 +1687,11 @@
         "2x+1"
       ],
       "prompt": "Divide 2x⁴+2x³+3x²+5x+1 entre x²+x. Escribe cociente y residuo reducidos.",
-      "reasoning_prompt": "¿Por qué 2x+1 puede ser residuo?",
+      "reasoning_prompt": "¿Qué condición de grado debe cumplir un residuo en una división polinómica?",
       "choices": [
-        "Todo residuo lineal es inválido",
-        "Su grado uno es menor que el grado dos del divisor",
-        "Tiene mayor grado que el divisor"
+        "Todo residuo lineal es inválido.",
+        "El grado del residuo no nulo debe ser estrictamente menor que el del divisor.",
+        "El grado del residuo debe superar el del divisor."
       ],
       "correct_reason": 1,
       "explanation": "El residuo cumple la identidad y su grado es estrictamente menor."
@@ -1735,11 +1735,11 @@
         "0"
       ],
       "prompt": "Un modelo P(x)=3x³−27x podría tener un factor x−3. Divide y escribe cociente y residuo.",
-      "reasoning_prompt": "¿Qué confirma el residuo cero?",
+      "reasoning_prompt": "¿Qué criterio establece que una división polinómica es exacta?",
       "choices": [
-        "P(3)=0 y x−3 es factor",
-        "El cociente es cero",
-        "x−3 no puede ser factor"
+        "El residuo nulo demuestra divisibilidad por el divisor.",
+        "Un cociente nulo es imprescindible.",
+        "El grado del divisor impide que sea un factor."
       ],
       "correct_reason": 0,
       "explanation": "P(3)=81−81=0; la división es exacta."
@@ -1821,7 +1821,7 @@
       "prompt": "El área de una placa cuadrada para x>0 es 36x²+84x+49. Factoriza el área como producto de dos factores no constantes para reconocer su estructura de cuadrado perfecto.",
       "reasoning_prompt": "¿Qué permite identificar el lado?",
       "choices": [
-        "Los extremos son cuadrados y el término central es 2(6x)(7).",
+        "Los extremos son cuadrados y el término central debe ser el doble producto de sus raíces.",
         "El término central es la suma de los extremos.",
         "Toda área cuadrática tiene dimensiones iguales."
       ],
@@ -1869,7 +1869,7 @@
       "choices": [
         "Porque la resta de volúmenes se convierte en suma de cubos.",
         "Porque el hueco tiene volumen negativo.",
-        "Para cancelar los términos cruzados al multiplicar por 7x−2."
+        "La identidad de diferencia de cubos incorpora un término mixto positivo para cancelar los productos cruzados."
       ],
       "correct_reason": 2,
       "explanation": "La diferencia de cubos es (7x−2)(49x²+14x+4)."
@@ -1913,11 +1913,11 @@
         "51"
       ],
       "prompt": "Para verificar un modelo P(x)=2x⁴−5x+9 en x=−2, un compañero omite los coeficientes de x³ y x² en la división sintética. Corrige su cálculo: divide P(x) por x+2 y escribe cociente y residuo.",
-      "reasoning_prompt": "¿Qué lista de entrada preserva los grados?",
+      "reasoning_prompt": "¿Cómo representas en la división sintética las potencias intermedias ausentes?",
       "choices": [
-        "2,−5,9",
-        "2,0,0,−5,9",
-        "2,0,−5,9,0"
+        "Se omiten los coeficientes de los grados faltantes.",
+        "Se incluyen ceros en las posiciones de las potencias ausentes para conservar el orden.",
+        "Se agrega un solo cero al final, independientemente del grado."
       ],
       "correct_reason": 1,
       "explanation": "Con a=−2 se usan 2,0,0,−5,9; las sumas sucesivas dan 2,−4,8,−21,51."
@@ -1937,11 +1937,11 @@
         "-220"
       ],
       "prompt": "Para comprobar P(−4) mediante división sintética, divide P(x)=3x³−2x²+x+8 entre x+4. Escribe cociente y residuo.",
-      "reasoning_prompt": "¿Qué número debe colocarse en la tabla sintética?",
+      "reasoning_prompt": "¿Cómo obtienes el valor de la tabla sintética a partir de un divisor lineal mónico?",
       "choices": [
-        "4, porque aparece +4.",
-        "8, porque es el término constante.",
-        "−4, porque x+4=x−(−4)."
+        "Se copia sin cambio el término independiente del divisor.",
+        "Se utiliza el término independiente del polinomio dividendo.",
+        "Se usa el opuesto del término independiente del divisor de forma x−r."
       ],
       "correct_reason": 2,
       "explanation": "El cociente es 3x²−14x+57 y el residuo P(−4)=−192−32−4+8=−220."
@@ -2006,11 +2006,11 @@
         "8x^3-14x+15"
       ],
       "prompt": "Se quiere repartir un modelo entero 8x³−14x+15 en el mayor número entero positivo de lotes algebraicos idénticos con coeficientes enteros. Escribe el número y el modelo de cada lote.",
-      "reasoning_prompt": "¿Por qué no es posible repartirlo en dos lotes enteros iguales?",
+      "reasoning_prompt": "¿Cómo se determina el número máximo de lotes enteros de un modelo polinómico?",
       "choices": [
-        "Porque el término lineal es negativo.",
-        "Porque el grado es impar.",
-        "Porque 15 no es divisible por 2 y el MCD total es 1."
+        "Depende solo de que el grado del modelo sea impar.",
+        "Depende del signo de su coeficiente lineal.",
+        "El número de lotes debe ser divisor común de todos los coeficientes."
       ],
       "correct_reason": 2,
       "explanation": "El factor común de 8,14,15 es 1; no existe una escala entera común mayor."
@@ -2078,11 +2078,11 @@
         "-45"
       ],
       "prompt": "Un modelo P(x)=2x³−3x²+5x−7 se propone como múltiplo de x+2. Comprueba esa hipótesis dividiendo y escribiendo cociente y residuo.",
-      "reasoning_prompt": "¿Qué decisión justifica el residuo calculado?",
+      "reasoning_prompt": "¿Qué criterio permite aceptar o rechazar una hipótesis de factor?",
       "choices": [
-        "Aceptar el modelo porque el cociente es cuadrático.",
-        "Aceptar porque P(2) es distinto de cero.",
-        "Rechazar la hipótesis: P(−2)=−45, distinto de cero."
+        "El cociente cuadrático demuestra divisibilidad por sí solo.",
+        "Una evaluación del polinomio en un valor ajeno al divisor decide el factor.",
+        "El residuo se calcula en la raíz del divisor: la división es exacta únicamente si vale cero."
       ],
       "correct_reason": 2,
       "explanation": "Con a=−2, el cociente es 2x²−7x+19 y el residuo −45; x+2 no es factor."
@@ -2161,9 +2161,9 @@
       "prompt": "Un modelo de calibración se define por (2x²+10x)/(x+5). ¿Puede reemplazarse por 2x como función con dominio R, sin modificar el modelo? Responde sí o no.",
       "reasoning_prompt": "¿Qué dato debe conservarse?",
       "choices": [
-        "La exclusión de x=−5, aun cuando la regla reducida dé −10.",
-        "La inclusión de −5 porque 2x existe allí.",
-        "La exclusión de todos los números negativos."
+        "La regla simplificada no restaura entradas que anulaban el denominador original.",
+        "Toda simplificación conserva necesariamente el dominio de la regla reducida.",
+        "Se excluyen por igual todos los valores negativos."
       ],
       "correct_reason": 0,
       "explanation": "2x(x+5)/(x+5)=2x solo si x≠−5. Una extensión a −5 cambia el dominio original; no se autoriza por cancelación."
@@ -2201,9 +2201,9 @@
       "prompt": "Un modelo de sensibilidad utiliza 1/(7x+19). ¿Puede ser una función polinómica definida para todo x real? Responde sí o no.",
       "reasoning_prompt": "¿Qué restricción impone el denominador original?",
       "choices": [
-        "Se excluye x=−19/7; la función polinómica sobre R no tiene esa exclusión.",
-        "Se excluye x=19/7.",
-        "Todo denominador lineal define una función polinómica."
+        "Una fracción no está definida en los ceros de su denominador, aunque el numerador exista.",
+        "Solo se excluyen los ceros del numerador.",
+        "Cualquier cociente de polinomios es polinómico sobre todos los reales."
       ],
       "correct_reason": 0,
       "explanation": "7x+19=0 cuando x=−19/7; el dominio original no es todo R."
@@ -2262,11 +2262,11 @@
         "7x+3"
       ],
       "prompt": "Una placa rectangular de área 35x²−13x−12, para x>4/5, debe expresarse como producto de dos factores lineales no constantes. Factoriza.",
-      "reasoning_prompt": "¿Qué descomposición del término central permite agrupar?",
+      "reasoning_prompt": "¿Qué condiciones deben cumplir las partes de la descomposición del término lineal?",
       "choices": [
-        "15x−28x, cuyo producto de coeficientes es −420 y suma −13.",
-        "5x−7x, porque los coeficientes principales son 5 y 7.",
-        "−12x−x, porque solo importa sumar −13."
+        "La suma reconstruye el coeficiente lineal y el producto el producto de los coeficientes extremos.",
+        "Basta que los coeficientes sumen el término lineal; su producto es irrelevante.",
+        "La factorización se logra sumando el mismo monomio a los dos factores."
       ],
       "correct_reason": 0,
       "explanation": "35x²+15x−28x−12=5x(7x+3)−4(7x+3)=(5x−4)(7x+3)."
