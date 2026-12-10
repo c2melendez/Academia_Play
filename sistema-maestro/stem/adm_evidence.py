@@ -66,6 +66,15 @@ def checked_active_producer(repo,sha,value):
         and isinstance(value.get("run_status"),str) and value["run_status"] in ACTIVE_PRODUCER_STATES
         and value.get("action")=="WAIT_EXISTING")
 
+def checked_unsuccessful_producer(repo,sha,value):
+    return (isinstance(value,dict) and repo in WORKFLOWS and isinstance(sha,str)
+        and SHA.fullmatch(sha) is not None and value.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+        and value.get("repository")==repo and value.get("checkout")==sha
+        and type(value.get("workflow_id")) is int and value["workflow_id"]==WORKFLOWS[repo]
+        and type(value.get("run_id")) is int and value["run_id"]>0
+        and type(value.get("attempt")) is int and value["attempt"]>0
+        and value.get("conclusion") in UNSUCCESSFUL_PRODUCER_CONCLUSIONS and value.get("action")=="DIAGNOSE")
+
 def hash_json(x):
     return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
 

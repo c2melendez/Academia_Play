@@ -1465,6 +1465,37 @@ class AdmCurrentObservationIdentityTests(unittest.TestCase):
             self.assertIsNone(read(bad))
 
 
+class AdmProducerDiagnosisTests(unittest.TestCase):
+    def test_exact_failed_producer_becomes_advisory_diagnosis(self):
+        from adm_evidence import WORKFLOWS
+        from implementation_audit import observation, prioritize_transversal
+
+        repo=REPOS["PLAY"]
+        failed={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":repo,"checkout":A,
+                "workflow_id":WORKFLOWS[repo],"run_id":42,"attempt":2,"conclusion":"failure","action":"DIAGNOSE"}
+        capture={"schema":1,"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":"2026-12-10T10:00:00Z",
+                 "members":{},"errors":{repo:{"status":"UNKNOWN","unsuccessful_producer":failed},
+                                         REPOS["SIM"]:{"status":"UNKNOWN"}}}
+        observed=observation("PLAY",A,capture,{},{},{})
+        self.assertEqual(observed["kind"],"ADM_CURRENT_RUN_UNSUCCESSFUL")
+        self.assertIsNone(observed["accepted_local"])
+        rows=[derive_cell(m,i,(),{m:{}},None,observed if m=="PLAY" else None,{},A)
+              for m in REPOS for i in range(1,9)]
+        selected=prioritize_transversal(rows)
+        self.assertEqual(selected["next_primary"]["action"],"DIAGNOSE_PRODUCER")
+        self.assertIn("42",selected["next_primary"]["next_action"])
+        self.assertFalse(selected["dispatch_authorized"])
+        self.assertTrue(any(row["repository"]==REPOS["SIM"] for row in selected["primary"]))
+        self.assertTrue(selected["independent"])
+        target=next(row for row in rows if row["repository"]==repo and row["stem"]=="STEM-05")
+        target["state"]="EN_VALIDACION"
+        self.assertEqual(prioritize_transversal(rows)["preserve_active"][0]["action"],"PRESERVE_ACTIVE")
+        for changes in (dict(checkout=B),dict(attempt=True),dict(repository=REPOS["SIM"]),dict(conclusion="success")):
+            with self.subTest(changes=changes):
+                capture["errors"][repo]["unsuccessful_producer"]=failed|changes
+                self.assertIsNone(observation("PLAY",A,capture,{},{},{}))
+
+
 class AdmBaselineSelectionTests(unittest.TestCase):
     def test_current_baseline_is_measure_with_work_not_recovery(self):
         from adm_evidence import publication_pace,PLAY,SIM
