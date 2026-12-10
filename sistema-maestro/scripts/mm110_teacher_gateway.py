@@ -76,6 +76,18 @@ class Gateway(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        # Minimal unauthenticated liveness probe for the hosting platform.
+        # No session state, credentials, user data or upstream internals exposed.
+        if self.path == "/healthz":
+            if self.headers.get_all("Host", []) != [self.server.public_host]:
+                return self.reject(403)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            self.wfile.write(b"ok")
+            return
         self.forward()
 
     def do_POST(self):
