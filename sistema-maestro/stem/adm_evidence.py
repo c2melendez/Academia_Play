@@ -38,6 +38,7 @@ def need(ok,message):
     if not ok: raise ValueError(message)
 
 ACTIVE_PRODUCER_STATES=frozenset(("queued","in_progress","requested","waiting","pending"))
+UNSUCCESSFUL_PRODUCER_CONCLUSIONS=("failure","cancelled","timed_out","startup_failure","action_required")
 
 class ActiveProducerRun(ValueError):
     """Exact active run identity, not accepted or reusable evidence."""
@@ -46,6 +47,14 @@ class ActiveProducerRun(ValueError):
         self.campaign={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":repo,
             "checkout":sha,"workflow_id":WORKFLOWS[repo],"run_id":run["id"],
             "attempt":run["run_attempt"],"run_status":run["status"],"action":"WAIT_EXISTING"}
+
+class UnsuccessfulProducerRun(ValueError):
+    """Current native run metadata for diagnosis only."""
+    def __init__(self,repo,sha,run):
+        super().__init__("current run not successful")
+        self.observation={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":repo,
+            "checkout":sha,"workflow_id":WORKFLOWS[repo],"run_id":run["id"],
+            "attempt":run["run_attempt"],"conclusion":run["conclusion"],"action":"DIAGNOSE"}
 
 def checked_active_producer(repo,sha,value):
     return (isinstance(value,dict) and repo in WORKFLOWS and isinstance(sha,str)
@@ -977,6 +986,11 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
              and run.get("conclusion") is None,"invalid active producer identity")
         need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during active run observation")
         raise ActiveProducerRun(repo,sha,run)
+    if run.get("status")=="completed" and run.get("conclusion") in UNSUCCESSFUL_PRODUCER_CONCLUSIONS:
+        need(type(run.get("id")) is int and run["id"]>0 and type(run.get("run_attempt")) is int
+             and run["run_attempt"]>0,"invalid unsuccessful producer identity")
+        need(get(repo,"git/ref/heads/main")["object"]["sha"]==sha,"head moved during unsuccessful run observation")
+        raise UnsuccessfulProducerRun(repo,sha,run)
     need(run.get("status")=="completed" and run.get("conclusion")=="success","current run not successful")
     run_id,attempt=run["id"],run["run_attempt"]
     need(type(run_id) is int and run_id>0 and type(attempt) is int and attempt==1,"rerun requires artifact-attempt reconciliation")
@@ -1261,6 +1275,8 @@ def capture(observe=observe_member):
                 errors[repo]={"type":type(exc).__name__,"status":"UNKNOWN","reason":provider_error_reason(exc)}
                 if isinstance(exc,ActiveProducerRun) and checked_active_producer(repo,exc.campaign.get("checkout"),exc.campaign):
                     errors[repo]["active_producer"]=exc.campaign
+                elif isinstance(exc,UnsuccessfulProducerRun) and exc.observation["repository"]==repo:
+                    errors[repo]["unsuccessful_producer"]=exc.observation
     pair_screen=None;pair_screen_error=None
     if len(members)==2:
         try:

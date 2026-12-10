@@ -126,6 +126,34 @@ class AdmEvidenceTest(unittest.TestCase):
                 result=capture(lambda member:observe_member(member,get,fetch) if member==repo else project(member,SHA,payload(member),{}))
                 self.assertNotIn("active_producer",result["errors"][repo])
 
+    def test_failed_current_producer_preserves_diagnostic_run_without_opening_artifacts(self):
+        for conclusion in ("failure","cancelled","timed_out"):
+            with self.subTest(conclusion=conclusion):
+                raw_get,_=provider(PLAY,lambda r,j,m,z:r.update(conclusion=conclusion,run_attempt=2))
+                def get(repo,path):
+                    self.assertNotIn("/artifacts?",path)
+                    self.assertNotIn("/jobs?",path)
+                    return raw_get(repo,path)
+                def observe(repo):
+                    if repo==PLAY:return observe_member(repo,get,lambda *args:self.fail("failed run must not read archive"))
+                    return observe_member(repo,*provider(repo))
+                result=capture(observe)
+                self.assertEqual(set(result["members"]),{SIM})
+                self.assertEqual(result["errors"][PLAY]["status"],"UNKNOWN")
+                self.assertEqual(result["errors"][PLAY]["unsuccessful_producer"],{
+                    "authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","repository":PLAY,"checkout":SHA,
+                    "workflow_id":WORKFLOWS[PLAY],"run_id":10,"attempt":2,"conclusion":conclusion,"action":"DIAGNOSE"})
+
+        raw_get,fetch=provider(PLAY,lambda r,j,m,z:r.update(conclusion="failure"))
+        resolved=[]
+        def moved(repo,path):
+            if path=="git/ref/heads/main":
+                resolved.append(path)
+                if len(resolved)>1:return {"object":{"sha":"2"*40}}
+            return raw_get(repo,path)
+        result=capture(lambda repo:observe_member(repo,moved,fetch) if repo==PLAY else observe_member(repo,*provider(repo)))
+        self.assertNotIn("unsuccessful_producer",result["errors"][PLAY])
+
     def test_archive_digest_and_member(self):
         raw=archive({"a.json":{"value":1}})
         digest="sha256:"+hashlib.sha256(raw).hexdigest()
