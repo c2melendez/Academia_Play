@@ -339,6 +339,14 @@ class M7Routes(unittest.TestCase):
             self.assertEqual(Q(75,77),height)
             self.assertNotEqual(Q(1),height)
             self.assertEqual([["8",str(height)]],a["graph_spec"]["open_points"])
+            _, _, reason = values(a)
+            before = s.progress("u")
+            self.assertEqual({"status": "INVALID_INPUT"}, s.submit(
+                "u", a["attempt_id"], "@@@", reason, "0|-x^3+15*x^2-56*x",
+            ))
+            s = Store(path, "F50")
+            self.assertEqual(before, s.progress("u"))
+            self.assertEqual(a, s.start("u"))
             self.assertTrue(answer(s,"u",a)["eligible_evidence"])
             self.assertEqual("MASTERED",s.progress("u")["mastery"])
             self.assertEqual("A",s.progress("other")["stage"])
