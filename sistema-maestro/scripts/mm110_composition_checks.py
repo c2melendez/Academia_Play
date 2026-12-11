@@ -59,11 +59,12 @@ def quad_image(a,h,k,d):
 def noninjective_quad(h,d):
     reflected=affine(d,-1,2*h)
     return intersection(intersection(d,reflected),complement((singleton(h),)))
-def quad_witness(a,h,k,d,s):
-    bad=noninjective_quad(h,d)
-    if not bad:return s=="vacio"
-    u,v=vec(s,2)
-    return u!=v and includes(d,u) and includes(d,v) and a*(u-h)**2+k==a*(v-h)**2+k
+def quad_witness(a, h, k, domain, claim, has_collision):
+    if claim == "vacio":
+        return not has_collision
+    u, v = vec(claim, 2)
+    return (has_collision and u != v and includes(domain, u) and includes(domain, v)
+            and a * (u - h)**2 + k == a * (v - h)**2 + k)
 def mobius_image(a,b,c,d,domain):
     if not c or a*d==b*c:raise Budget("nondegenerate Mobius")
     pole=-d/c
@@ -100,6 +101,8 @@ def verify(op,stim,step,sol):
         if not all(isinstance(v,str) for v in (op,stim,step,sol)):raise Invalid("strings")
         if any(len(v)>256 for v in (op,stim,step,sol)):raise Budget("length")
         p,z=step.strip(),sol.strip()
+        if op in ("inject_table", "inject_quad", "inject_affine", "inject_mobius") and z not in ("si", "no"):
+            raise Invalid("injectivity decision format")
         if op=="chain":
             f,g,x=stim.split("|");f,g,x=poly(f),poly(g),q(x)
             return verdict(vec(p,2)==(at(g,x),at(f,x)) and vec(z,2)==(at(f,at(g,x)),at(g,at(f,x))))
@@ -149,8 +152,8 @@ def verify(op,stim,step,sol):
         if op=="inject_quad":
             ahk,ds=stim.split("|");a,h,k=vec(ahk,3);d=parse(ds)
             if not a:raise Budget("quadratic")
-            bad=noninjective_quad(h,d)
-            return verdict(quad_witness(a,h,k,d,p) and z==("no" if bad else "si"))
+            bad = bool(noninjective_quad(h, d))
+            return verdict(quad_witness(a, h, k, d, p, bad) and z == ("no" if bad else "si"))
         if op=="inject_affine":
             ab,ds=stim.split("|");a,b=vec(ab,2);d=parse(ds)
             single=not d or len(d)==1 and d[0].lo is not None and d[0].lo==d[0].hi
