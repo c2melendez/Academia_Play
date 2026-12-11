@@ -13,6 +13,16 @@ def answer(a):
     return ANSWERS[a["id"].removeprefix("m4-f22-")],a["choices"].index(i["choices"][i["correct_reason"]])
 
 class F22Tests(unittest.TestCase):
+    def test_transfer_singleton_must_be_determined_by_learner(self):
+        item=INDEX["m4-f22-t-3"]
+        self.assertEqual(0,item["correct_reason"])
+        preview=" ".join(item["choices"])
+        for leak in ("único extremo compartido","pertenece a ambos","conjunto unitario"):
+            self.assertNotIn(leak,preview)
+        self.assertIn("conjunto unitario",item["feedback"])
+        self.assertTrue(assess(item["id"],"[5/2,5/2]",0)["accepted"])
+        self.assertFalse(assess(item["id"],"vacio",0)["accepted"])
+        self.assertFalse(assess(item["id"],"[5/2,5/2]",1)["accepted"])
     def test_bank(self):
         self.assertEqual(set(INDEX),{"m4-f22-"+k for k in ANSWERS})
         for ident,i in INDEX.items():
