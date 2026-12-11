@@ -110,9 +110,46 @@ $("predict").onclick=()=>{if(!$("prediction").value.trim()){$("lab-msg").textCon
 $("reset-lab").onclick=()=>{resetM9Depth();for(const [i,value] of initialControls)i.value=value;$("prediction").value="";$("lab-msg").textContent="";$("manipulation").hidden=true;$("prediction").focus()};
 async function refresh(){const a=await api("active");if(a){render(a);return}const c=await fetch("/api/mm110/status").then(r=>r.json()),p=await api("progress"),access=c.modules?.M9?.access==="AVAILABLE"&&c.modules.M9.family_ready[family];$("question").hidden=true;$("controls").hidden=false;$("lab").hidden=false;$("progress").value=p.completed;$("status").textContent=p.completed+" de 5 etapas · "+(access?p.status+" · Dominio local: "+p.mastery:"Ruta bloqueada por prerrequisitos; repaso disponible.");$("start").hidden=!access||p.status!=="IN_PROGRESS";$("exam").hidden=!access||p.status!=="COMPLETE"||!p.exam_available;$("coverage-start").hidden=!access||p.status!=="COMPLETE"||!p.coverage.available;$("coverage-choice").hidden=$("coverage-start").hidden;const sel=$("coverage-skill"),prior=sel.value;sel.replaceChildren();const any=document.createElement("option");any.value="";any.textContent="Cualquier subhabilidad pendiente";sel.append(any);for(const skill of p.coverage.missing.filter(x=>!p.coverage.exhausted.includes(x))){const o=document.createElement("option");o.value=skill;o.textContent=skill;sel.append(o)}let desired="";try{desired=decodeURIComponent(location.hash.slice(1))}catch(e){}if(Array.from(sel.options).some(o=>o.value===(prior||desired)))sel.value=prior||desired;$("coverage").textContent=p.coverage.observed.length+" de "+p.coverage.required.length+" subhabilidades observadas; pendientes: "+(p.coverage.missing.join(", ")||"ninguna")}
 /* LEARNER_GRAPH */
-function render(a){current=a;createLearnerGraph($("learner-graph"),a);$("controls").hidden=true;$("question").hidden=false;$("stage").textContent=a.mode+" · "+a.stage;$("expression").textContent=a.expression;renderM9Graph(a.exp_log_spec);$("step").value="";$("solution").value="";$("prompt").textContent=m9LogInput.reset(a);$("choices").replaceChildren();a.choices.forEach((v,i)=>{const l=document.createElement("label"),input=document.createElement("input");input.type="radio";input.name="reason";input.value=i;input.required=true;l.append(input,document.createTextNode(" "+v));$("choices").append(l)});$("feedback").textContent="";$("answer").hidden=a.recorded;$("finish").hidden=!a.recorded;$("next").hidden=true;if(a.recorded){$("learner-graph").hidden=true;$("feedback").textContent="Respuesta registrada; corrección al finalizar.";}$("lab").hidden=!(a.mode==="tutor"||a.stage==="A"||a.stage==="B");(a.recorded?$("feedback"):$("stage")).focus()}
+function render(a){current=a;createLearnerGraph($("learner-graph"),a);$("controls").hidden=true;$("question").hidden=false;$("stage").textContent=a.mode+" · "+a.stage;$("expression").textContent=a.expression;renderM9Graph(a.exp_log_spec);$("step").value="";$("solution").value="";$("prompt").textContent=m9LogInput.reset(a, { describeRetry: a.stage !== "E" });$("choices").replaceChildren();a.choices.forEach((v,i)=>{const l=document.createElement("label"),input=document.createElement("input");input.type="radio";input.name="reason";input.value=i;input.required=true;l.append(input,document.createTextNode(" "+v));$("choices").append(l)});$("feedback").textContent="";$("answer").hidden=a.recorded;$("finish").hidden=!a.recorded;$("next").hidden=true;if(a.recorded){$("learner-graph").hidden=true;$("feedback").textContent="Respuesta registrada; corrección al finalizar.";}$("lab").hidden=!(a.mode==="tutor"||a.stage==="A"||a.stage==="B");(a.recorded?$("feedback"):$("stage")).focus()}
 for(const [id,path,data] of [["start","start",{}],["tutor-a","tutor-start",{stage:"A"}],["tutor-b","tutor-start",{stage:"B"}],["coverage-start","coverage-start",{}],["exam","exam-start",{}]])$(id).onclick=()=>action(async()=>render(await api(path,id==="coverage-start"&&$("coverage-skill").value?{skill:$("coverage-skill").value}:data)));
-$("answer").onsubmit=e=>{e.preventDefault();action(async()=>{const r=await api("submit",{attempt_id:current.attempt_id,step:$("step").value.trim(),solution:$("solution").value.trim(),reason:Number(document.querySelector("input[name=reason]:checked").value)});if(r.status==="RECORDED"){$("answer").hidden=true;$("finish").hidden=false;$("learner-graph").hidden=true;$("feedback").textContent="Respuesta registrada; corrección al finalizar.";$("feedback").focus();return}if(r.status!=="ASSESSED"){$("feedback").textContent="Entrada inválida o comprobación inconclusa. Verifica el formato exacto.";$("step").focus();return}$("feedback").textContent=(r.accepted?"Correcto. ":"Revisa tu respuesta. ")+r.feedback;$("answer").hidden=true;$("learner-graph").hidden=true;$("next").hidden=false;$("progress").value=r.progress.completed;$("feedback").focus()})};
+$("answer").onsubmit = event => {
+    event.preventDefault();
+    action(async () => {
+        const r = await api("submit", {
+            attempt_id: current.attempt_id,
+            step: $("step").value.trim(),
+            solution: $("solution").value.trim(),
+            reason: Number(document.querySelector("input[name=reason]:checked").value)
+        });
+        const feedback = $("feedback");
+        if (r.status === "RECORDED") {
+            $("answer").hidden = true;
+            $("finish").hidden = false;
+            $("learner-graph").hidden = true;
+            feedback.textContent = "Respuesta registrada; corrección al finalizar.";
+            feedback.focus();
+            return;
+        }
+        if (r.status === "INVALID_INPUT") {
+            feedback.textContent = "Revisa el formato indicado para el procedimiento y el resultado. El intento sigue abierto.";
+            const fields = Array.from($("answer").querySelectorAll('input[type="text"]'));
+            const firstVisible = fields.find(field => field.getClientRects().length > 0);
+            (firstVisible || feedback).focus();
+            return;
+        }
+        if (r.status !== "ASSESSED") {
+            feedback.textContent = "No se pudo comprobar la respuesta. Puedes volver a enviarla. El intento sigue abierto.";
+            feedback.focus();
+            return;
+        }
+        feedback.textContent = (r.accepted ? "Correcto. " : "Revisa tu respuesta. ") + r.feedback;
+        $("answer").hidden = true;
+        $("learner-graph").hidden = true;
+        $("next").hidden = false;
+        $("progress").value = r.progress.completed;
+        feedback.focus();
+    });
+};
 $("finish").onclick=()=>action(async()=>{const r=await api("exam-finish",{attempt_id:current.attempt_id});$("finish").hidden=true;$("next").hidden=false;$("feedback").textContent=(r.accepted?"Correcto. ":r.status==="RETRY"?"Inconcluso. ":"No aceptado. ")+r.feedback+" Solución: "+r.expected.join(" ; ")+". No concede dominio.";$("feedback").focus()});
 $("next").onclick=()=>action(async()=>{await refresh();if($("question").hidden)$("status").focus()});action(async()=>{await api("session",{});await refresh()});
 

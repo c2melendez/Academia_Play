@@ -62,13 +62,14 @@ const m9LogInput = (() => {
     let active = false;
     let textual = false;
     let invalidField;
+    let describedBy = "prompt";
     const inputs = [domain, polynomial, candidates, solutions];
     const normalize = input => input.value.trim().replaceAll("−", "-");
 
     function clearError() {
       if (invalidField) {
         invalidField.removeAttribute("aria-invalid");
-        invalidField.setAttribute("aria-describedby", "prompt");
+        invalidField.setAttribute("aria-describedby", describedBy);
         invalidField = undefined;
       }
       message.textContent = "";
@@ -109,9 +110,11 @@ const m9LogInput = (() => {
     });
 
     return {
-      reset(enabled, prompt) {
+      reset(enabled, prompt, describeRetry) {
         panel.hidden = !enabled;
         if (enabled) {
+          describedBy = describeRetry ? "prompt feedback" : "prompt";
+          for (const input of inputs) input.setAttribute("aria-describedby", describedBy);
           editor.querySelectorAll("input").forEach(input => { input.value = ""; });
           help.textContent = prompt;
           setTextual(false);
@@ -284,7 +287,7 @@ const m9LogInput = (() => {
     };
   }
 
-  function reset(item) {
+  function reset(item, { describeRetry = false } = {}) {
     const operation = item.operation;
     if (operation !== "log_eq") equation?.reset(false);
     for (const id of ["step", "solution"]) {
@@ -294,7 +297,7 @@ const m9LogInput = (() => {
     }
     if (operation === "log_eq") {
       equation ??= createEquationFields();
-      equation.reset(true, item.prompt);
+      equation.reset(true, item.prompt, describeRetry);
       return "Determina el dominio original, escribe el polinomio igualado a cero y distingue los candidatos de las soluciones válidas. Escribe ∅ si un conjunto está vacío.";
     }
     if (operation === "log_value") {

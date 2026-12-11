@@ -1,6 +1,8 @@
 """M9 browser interaction and keyboard, no mastery from voluntary tutor."""
 import os,sys,tempfile,threading,unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 from playwright.sync_api import sync_playwright,expect
 from mm110_svg_contrast import assert_svg_label_contrast
 from test_m9_cumulative_browser import fill_m9_answer
@@ -262,7 +264,35 @@ class M9Browser(unittest.TestCase):
                         fill_m9_answer(page, a, "step", p)
                         fill_m9_answer(page, a, "solution", z if wrong is None else wrong)
                         page.get_by_label(a["choices"][k],exact=True).check()
-                        page.get_by_role("button",name="Registrar respuesta").click()
+                        submit = page.get_by_role("button", name="Registrar respuesta")
+                        if wrong is None:
+                            feedback = page.locator("#feedback")
+                            domain = page.locator("#log-equation-domain")
+                            solution = page.locator("#log-equation-solutions")
+                            prior = store.progress(u)
+                            solution.fill("1/0")
+                            with page.expect_response("**/api/f66/submit") as malformed:
+                                submit.click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, malformed.value.json())
+                            expect(feedback).to_contain_text("Revisa el formato")
+                            expect(domain).to_be_focused()
+                            expect(domain).to_have_attribute("aria-describedby", "prompt feedback")
+                            expect(solution).to_have_value("1/0")
+                            self.assertEqual(prior, store.progress(u))
+
+                            fill_m9_answer(page, a, "solution", z)
+                            with patch("mm110_m9_assess.verify_isolated",
+                                       return_value=SimpleNamespace(status="INCONCLUSIVE")):
+                                with page.expect_response("**/api/f66/submit") as inconclusive:
+                                    submit.click()
+                                self.assertEqual({"status": "RETRY"}, inconclusive.value.json())
+                            expect(feedback).to_contain_text("No se pudo comprobar la respuesta")
+                            expect(feedback).to_be_focused()
+                            expect(solution).to_have_value("∅")
+                            self.assertEqual(prior, store.progress(u))
+                            active = page.evaluate("async()=>await(await fetch('/api/f66/active')).json()")
+                            self.assertEqual(a["attempt_id"], active["attempt_id"])
+                        submit.click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
                         if wrong is None:
                             expect(page.locator("#feedback")).to_contain_text("los logaritmos originales no existen")
