@@ -7,7 +7,9 @@ from mm110_guided_bridges import (GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answ
     BUILD_REVIEW_HINTS,BUILD_REVIEW_OVERRIDES,WITHDRAWAL_REVISIONS,build_review_hint)
 REVISED_WITHDRAWAL_ANSWERS={
     "F11":"[-4,-4] union [-1,-1] union [7,7]",
+    "F26":"(-inf,-3] union (2,7) union (7,inf)",
     "F37":"[-8,-8] union [2,2]",
+    "F40":"[-2,4)",
     "F45":"2",
     "F50":"[-4,-4] union [1,1]",
     "F58":"9/2",
@@ -1931,8 +1933,12 @@ class GuidedBridges(unittest.TestCase):
         cases=(
             ("F11",("[-4,-4] union [7,7]", "[-1,-1] union [7,7]"),
              ("exclusiones","1−3/(x+4)"),"vale cero en −2","−1"),
+            ("F26",("(-inf,-3] union (2,inf)", "(-inf,-3) union (2,7) union (7,inf)"),
+             ("(x−7)(x+3)","≥ 0"),"sigue excluido","hueco 7"),
             ("F37",("[2,2]", "[-8,-8] union [2,2] union [5,5]"),
              ("todas las entradas","[−8,2]"),"f(x)=8","−8 y 2"),
+            ("F40",("[6,6]", "[-2,4]"),
+             ("entradas donde se alcanza","(4,6) excluido"),"altura extrema","entrada 4 está excluida"),
             ("F45",("5","3"),("−8x⁴","cota máxima"),"término de cuarto grado se cancela","dos giros"),
             ("F50",("[1,1]", "[-4,-4] union [1,1] union [7,7]"),
              ("corta o toca","(x−7)(x−5)"),"3 sigue siendo un hueco","7 queda excluido"),
