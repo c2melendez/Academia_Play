@@ -1,6 +1,7 @@
 """M9 bounded exact exponential/logarithmic contracts. No bank keys, eval or float scoring."""
 from fractions import Fraction as Q
 from math import isqrt
+import re
 from mm110_f01_oracle import Verdict,Invalid,Budget,add,mul
 from mm110_cartesian_checks import q,vec,Limit
 from mm110_polygraph_checks import poly,degree,ONE
@@ -58,6 +59,25 @@ def logval(a,y,s):
     if y<=0:raise Invalid("log argument")
     if a=="e":return s=="0" if y==1 else s.replace(" ","")=="ln("+str(y)+")"
     return logclaim(logs(y),logs(a),s)
+
+def validate_exp_level_form(base_value, claim):
+    """Validate the exact forms offered by the exponential-level prompt."""
+    if claim in ("R", "vacio"):
+        return
+    if base_value == "e":
+        natural = re.fullmatch(r"\(ln\(([^()]*)\)-([^()]*)\)/([^()]*)", claim.replace(" ", ""))
+        if natural:
+            argument, _, slope = map(q, natural.groups())
+            if argument <= 0 or not slope:
+                raise Invalid("logarithmic expression domain")
+            return
+        q(claim)
+        return
+    parts = claim.split("|")
+    if len(parts) > 2:
+        raise Invalid("log quotient format")
+    for part in parts:
+        q(part)
 def _ln_series(a):
     # 1 <= a <= 2: ln(a)=2*atanh((a-1)/(a+1)).
     u=(a-1)/(a+1);u2=u*u;term=u;total=Q(0)
@@ -74,7 +94,6 @@ def ln_bounds(a):
     lo,hi=_ln_series(a);l2,h2=_ln_series(Q(2))
     return lo+min(k*l2,k*h2),hi+max(k*l2,k*h2)
 def rounded_interval(lo,hi,digits,z):
-    import re
     if digits not in ("2","3","4"):raise Invalid("decimal places")
     n=int(digits)
     if not re.fullmatch(r"-?[0-9]+[.,][0-9]{"+str(n)+r"}",z):raise Invalid("rounded decimal format")
@@ -291,6 +310,7 @@ def verify(op,stim,step,sol):
             a,coef=stim.split("|");a=base(a);A,m,n,c=vec(coef,4)
             if not A:raise Budget("nonzero amplitude")
             t=c/A
+            validate_exp_level_form(a, z)
             if q(p)!=t:return verdict(False)
             if t<=0:return verdict(z=="vacio")
             if not m:
