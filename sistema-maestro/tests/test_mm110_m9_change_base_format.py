@@ -13,6 +13,7 @@ class ChangeBaseFormat(TestCase):
         cases = (
             ("2/6|18/2|6/2", "-2/4", "EXACT_EXP_LOG"),
             ("1/3|9|3", "1/3|9", "EXACT_EXP_LOG"),
+            ("1/3|9|3", "1/3|1", "EXP_LOG_MISMATCH"),
             ("1/3|9|2", "-1/2", "EXP_LOG_MISMATCH"),
             ("1/3|9|3", "1/2", "EXP_LOG_MISMATCH"),
             ("1/3|9|3", "@@@", "INVALID_FORMAT_OR_DOMAIN"),

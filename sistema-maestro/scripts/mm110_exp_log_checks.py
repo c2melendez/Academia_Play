@@ -263,7 +263,7 @@ def verify(op,stim,step,sol):
             argument, original_base, target_base = map(q, p.split("|"))
             if "|" in z:
                 numerator, denominator = map(q, z.split("|"))
-                if numerator <= 0 or denominator <= 0 or denominator == 1:
+                if numerator <= 0 or denominator <= 0:
                     raise Invalid("logarithmic quotient domain")
             else:
                 q(z)
