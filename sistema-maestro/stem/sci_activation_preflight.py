@@ -3,11 +3,13 @@ import argparse
 from hashlib import sha256
 import json
 import os
+import re
 from pathlib import Path
 
 from implementation_audit import (
     AuditReads, MASTER, PACE, REPOS, SCI_MANDATE_BLOB, SCI_MANDATE_PATH,
-    SCI_PROMPT, get_json, head, read_text, resolve_science,
+    SCI_PROMPT, get_json, head, policy_check, read_text, resolve_science,
+    reviewed_entry, sci_mandate_identity, tree_at,
 )
 
 PIN = "372cce2ff1d16cc8c06756ad954c654c74bf1dcf"
@@ -19,7 +21,13 @@ V2_HASHES = {
 }
 PULLS = {"LITE": 146, "PLUS": 85}
 ALLOWED_CHANGES = {SCI_PROMPT, SCI_MANDATE_PATH}
-URL = f"https://github.com/{REPOS['AP']}/blob/{PIN}/"
+COORDINATOR = f"https://github.com/{REPOS['AP']}/blob/"
+URL = COORDINATOR + PIN + "/"
+POLICY_PATHS = (MASTER, PACE, V2_MASTER, V2_SCI, "sistema-maestro/stem/PROMPT_SCI.md")
+POLICY_LINK = re.compile(
+    re.escape(COORDINATOR) + r"([^/\s)]+)/(?:"
+    + "|".join(re.escape(path) for path in POLICY_PATHS) + r")(?![A-Za-z0-9_./-])"
+)
 CANDIDATE_NOTE = (
     f"\nReferencia coordinada exacta: {URL}{V2_SCI}. "
     "Copia de consumo candidata; autoridad central única, comprobar igualdad de contenido normativo y activación.\n"
@@ -38,8 +46,9 @@ def validate_candidate(active_blob, frozen_mandate, local_mandate, entry, change
         "Local candidate differs from pinned normative content",
     )
     require(entry.startswith("**CANDIDATO DE MIGRACIÓN"), "Missing candidate-only guard")
-    for path in (V2_MASTER, V2_SCI, PACE):
-        require(entry.count(URL + path) == 1, f"Missing or duplicate pinned link: {path}")
+    expected = sorted(URL + path for path in (V2_MASTER, V2_SCI, PACE))
+    links = sorted(match.group(0) for match in POLICY_LINK.finditer(entry))
+    require(links == expected, "Missing, ambiguous, or competing coordinate policy reference")
     require(set(changes) == ALLOWED_CHANGES, "Candidate changes scientific controls or is incomplete")
 
 
@@ -49,6 +58,8 @@ def negative_controls(active_blob, frozen, local, entry, changes):
         ("normative_content_changed", (active_blob, frozen, local.replace("M1–M6", "M1–M5"), entry, changes)),
         ("candidate_guard_removed", (active_blob, frozen, local, entry.removeprefix("**"), changes)),
         ("foreign_pin", (active_blob, frozen, local, entry.replace(PIN, "0" * 40), changes)),
+        ("competing_legacy_master", (active_blob, frozen, local, entry + "\n" + URL + MASTER, changes)),
+        ("competing_frozen_pace", (active_blob, frozen, local, entry + "\n" + COORDINATOR + "1" * 40 + "/" + PACE, changes)),
         ("gate_changed", (active_blob, frozen, local, entry, {*changes, ".github/workflows/certification-runner.yml"})),
     )
     verified = []
@@ -61,6 +72,42 @@ def negative_controls(active_blob, frozen, local, entry, changes):
         else:
             raise ValueError(f"{name}: invalid activation input was accepted")
     return verified
+
+
+
+def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_tree):
+    active_identity = sci_mandate_identity(get, member, base, main_sha, tree_at(get, repo, base))
+    candidate_identity = sci_mandate_identity(get, member, candidate, main_sha, tree_at(get, repo, candidate))
+    require(active_identity["status"] == "EXACT_REVIEWED_MANDATE_CONTENT",
+            f"{member}: integrated v1.3 no longer passes the live mandate-identity reader")
+    require(candidate_identity["status"] == "REVIEW_REQUIRED" and
+            "SCI mandate differs or not reviewed" in candidate_identity.get("reason", ""),
+            f"{member}: candidate did not produce the expected identity mismatch")
+
+    active_entry, active_entry_blob = read_text(get, repo, base, SCI_PROMPT)
+    candidate_entry, candidate_entry_blob = read_text(get, repo, candidate, SCI_PROMPT)
+    active_policy = policy_check(get, member, repo, base, main_sha, coordinator_tree)
+    candidate_policy = policy_check(get, member, repo, candidate, main_sha, coordinator_tree)
+    require(candidate_policy["links"][MASTER]["status"] == "MISSING_OR_AMBIGUOUS_PIN",
+            f"{member}: the candidate unexpectedly satisfied the v1.3 master reader")
+    require(candidate_policy["links"][PACE]["revision"] == PIN,
+            f"{member}: the live PACE reader did not resolve the candidate pin")
+    require(reviewed_entry(member, candidate_entry, candidate_entry_blob, candidate_policy, coordinator_tree) is None,
+            f"{member}: the candidate was silently classified as the reviewed entry")
+
+    return {
+        "active": {
+            "mandate_identity": active_identity["status"],
+            "entry_disposition": reviewed_entry(member, active_entry, active_entry_blob, active_policy, coordinator_tree) or "REVIEW_REQUIRED",
+            "links": active_policy["links"],
+        },
+        "candidate": {
+            "mandate_identity": candidate_identity["status"],
+            "entry_disposition": "REVIEW_REQUIRED",
+            "links": candidate_policy["links"],
+        },
+        "required_migration": ["SCI_MANDATE_IDENTITY", "MASTER_PATH", "REVIEWED_ENTRY_LINEAGE"],
+    }
 
 
 def preflight(get):
@@ -79,6 +126,7 @@ def preflight(get):
     canonical_mandate, canonical_blob = read_text(get, coordinator, main_sha, "sistema-maestro/stem/PROMPT_SCI.md")
     require(canonical_blob == SCI_MANDATE_BLOB and "ejecución y certificación v1.3" in canonical_mandate, "Coordinator still requires an authority review")
 
+    coordinator_tree = tree_at(get, coordinator, main_sha)
     consumers = {}
     for member, number in PULLS.items():
         repo = REPOS[member]
@@ -107,6 +155,7 @@ def preflight(get):
             "candidate_mandate_blob": local_blob, "candidate_entry_blob": entry_blob,
             "candidate_changed_paths": sorted(changes),
             "negative_controls": negative_controls(active_blob, frozen, local, entry, changes),
+            "live_readers": reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_tree),
         }
 
     return {
@@ -121,8 +170,8 @@ def preflight(get):
         "pins": {path: {key: value for key, value in evidence.items() if key != "content"} for path, evidence in pins.items()},
         "consumers": consumers,
         "reader_scope": {
-            "existing_implementation_audit": "The live v1.3 identity and existing master/pace reader remain effective",
-            "remaining": ["review compatibility of active readers", "demonstrate SAC in actual selection and continuity", "obtain formal SCI authority", "verify each canonical consumer after integration"],
+            "existing_implementation_audit": "Executed against both live authorities and both candidate snapshots",
+            "remaining": ["reconcile the evidenced reader gaps", "demonstrate SAC in actual selection and continuity", "obtain formal SCI authority", "verify each canonical consumer after integration"],
         },
     }
 
