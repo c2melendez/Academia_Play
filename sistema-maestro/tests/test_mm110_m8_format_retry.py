@@ -24,6 +24,15 @@ class InverseFormatRetry(TestCase):
                 self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify(op, stimulus, step, "@@@").reason)
                 self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify(op, stimulus, wrong_step, "@@@").reason)
 
+    def test_both_compositions_parse_even_if_the_first_identity_is_wrong(self):
+        stimulus = "3,-4,0,1|1,4,0,3|R|[0,inf)"
+        self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify(
+            "verify_inverse", stimulus, "3,1,0,3|@@@", "dominio",
+        ).reason)
+        self.assertEqual("COMPOSITION_MISMATCH", verify(
+            "verify_inverse", stimulus, "3,1,0,3|3,0,0,3", "dominio",
+        ).reason)
+
     def test_format_recovery_preserves_f58_transfer_on_reopen(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "mm110.sqlite"
