@@ -14,7 +14,7 @@
       "prompt": "Indica todas las exclusiones del dominio original.",
       "choices": [
         "El numerador determina el dominio",
-        "Factorizar x²+x−12 como (x+4)(x−3)",
+        "Factorizar el denominador original y excluir todos sus ceros.",
         "Solo se excluye 0"
       ],
       "correct_reason": 1,
@@ -72,8 +72,8 @@
       "prompt": "Simplifica y conserva todas las exclusiones originales.",
       "choices": [
         "Cancelar términos de la suma",
-        "Factorizar antes de cancelar x−5",
-        "Recuperar x=5"
+        "Factorizar antes de cancelar factores comunes, conservando las restricciones originales.",
+        "Una cancelación recupera siempre el dominio completo."
       ],
       "correct_reason": 1,
       "feedback": "3x(x−5)/((x−5)(x−2)); ambas exclusiones permanecen."
@@ -95,8 +95,8 @@
       "prompt": "Simplifica y conserva todas las exclusiones originales.",
       "choices": [
         "Invertir el dividendo",
-        "Excluir solo 1 y 4",
-        "Invertir el divisor después de excluir su cero −6"
+        "Solo importa el denominador reducido.",
+        "Invertir el divisor después de asegurar que existe y no se anula."
       ],
       "correct_reason": 2,
       "feedback": "Se conserva el cero del divisor original además de los denominadores internos."
@@ -116,9 +116,9 @@
       ],
       "prompt": "Simplifica y conserva todas las exclusiones originales.",
       "choices": [
-        "El factor cancelado x−7 conserva su restricción",
-        "El factor cancelado permite x=7",
-        "El producto exige excluir −5"
+        "Los factores cancelados mantienen las restricciones de los denominadores y del divisor completo.",
+        "Cancelar factores restablece el dominio completo.",
+        "Basta excluir ceros del numerador."
       ],
       "correct_reason": 0,
       "feedback": "La identidad reducida vale sobre el dominio de ambos factores."
@@ -191,9 +191,9 @@
       ],
       "prompt": "Combina y reduce. Indica el mínimo común denominador mónico y todas las exclusiones.",
       "choices": [
-        "Los aportes se cancelan sin recuperar −9",
-        "El cero admite todo real",
-        "Excluir cero"
+        "Si los aportes se cancelan, la expresión reducida puede ser cero sin recuperar entradas prohibidas.",
+        "El cero admite todo real.",
+        "Se excluye solamente cero."
       ],
       "correct_reason": 0,
       "feedback": "El resultado cero conserva la restricción original.",
@@ -217,9 +217,9 @@
       ],
       "prompt": "Simplifica y conserva todas las exclusiones originales.",
       "choices": [
-        "Combinar como 7/x",
-        "Combinar el numerador como (3x+4)/x",
-        "Recuperar x=0"
+        "Sumar directamente los denominadores internos.",
+        "Unificar primero los términos de la razón interior y luego dividir por la razón externa.",
+        "Recuperar automáticamente el dominio al cancelar."
       ],
       "correct_reason": 1,
       "feedback": "Al multiplicar por x/5 queda (3x+4)/5 con x distinto de cero."
@@ -239,9 +239,9 @@
       ],
       "prompt": "Simplifica y conserva todas las exclusiones originales.",
       "choices": [
-        "Solo se excluye 3",
-        "El divisor equivale a 1/(x−7)",
-        "El divisor equivale a (7−x)/(4(x−3))"
+        "Solo importa el numerador principal.",
+        "El divisor compuesto no necesita comprobarse antes de invertir.",
+        "Unificar el divisor como una fracción antes de invertir; conservar todas las restricciones originales."
       ],
       "correct_reason": 2,
       "feedback": "El divisor no existe en 3 y se anula en 7."
@@ -261,9 +261,9 @@
       ],
       "prompt": "Simplifica y conserva todas las exclusiones originales.",
       "choices": [
-        "Excluir −4 y el cero −7 del divisor",
-        "Excluir solo −7",
-        "Excluir solo −4"
+        "Antes de invertir el divisor compuesto verifica que todas las razones existen y el divisor no vale cero.",
+        "Solo importan los ceros del divisor compuesto.",
+        "Solo importan los ceros del denominador reducido."
       ],
       "correct_reason": 0,
       "feedback": "El divisor compuesto es (x+7)/(x+4)."
@@ -280,9 +280,9 @@
       ],
       "prompt": "Escribe la respuesta exacta real o no real según corresponda.",
       "choices": [
-        "El signo del exponente hace negativo el valor",
-        "La raíz cúbica es 4/3 y se toma su recíproco al cuadrado",
-        "Se multiplica por −2/3"
+        "Un exponente negativo siempre produce un valor negativo.",
+        "Una raíz de índice impar conserva el signo de la base y el exponente negativo invierte la potencia.",
+        "Se multiplica por el denominador del exponente."
       ],
       "correct_reason": 1,
       "feedback": "(4/3)^−2=9/16.",
@@ -373,9 +373,9 @@
       ],
       "prompt": "Racionaliza el denominador conservando el valor.",
       "choices": [
-        "El conjugado tiene dos signos positivos",
-        "El producto es 17+5",
-        "El producto de conjugados es 17−5"
+        "El conjugado debe mantener los dos signos.",
+        "El producto de conjugados es una suma de cuadrados.",
+        "Al multiplicar conjugados desaparecen los productos mixtos y queda una diferencia de cuadrados."
       ],
       "correct_reason": 2,
       "feedback": "4(√17−√5)/12=(√17−√5)/3.",
@@ -397,9 +397,9 @@
       ],
       "prompt": "Racionaliza el denominador conservando el valor.",
       "choices": [
-        "El conjugado produce 16−7",
-        "El producto es 16+7",
-        "Restar el radical solo del denominador"
+        "El producto con el conjugado elimina términos mixtos y produce una diferencia de cuadrados.",
+        "El conjugado forma siempre una suma de cuadrados.",
+        "Se resta el radical únicamente del denominador."
       ],
       "correct_reason": 0,
       "feedback": "3(4−√7)/9=(4−√7)/3.",
@@ -437,9 +437,9 @@
       ],
       "prompt": "Indica todas las exclusiones del dominio original.",
       "choices": [
-        "Cancelar x−13 no recupera 13",
-        "La forma lineal admite todo real",
-        "Se excluye −13"
+        "Cancelar un factor no recupera los valores que anulaban el denominador original.",
+        "La forma simplificada admite siempre todos los reales.",
+        "Todo factor cancelado deja de restringir la función."
       ],
       "correct_reason": 0,
       "feedback": "La expresión inicial no existe en 13; la igualdad con x+13 solo vale en el dominio original."
@@ -476,9 +476,9 @@
       ],
       "prompt": "Simplifica y conserva todas las exclusiones originales.",
       "choices": [
-        "Factorizar ambos cuadráticos y cancelar x+4",
-        "Cancelar términos x²",
-        "Excluir solo 4"
+        "Factorizar los polinomios y cancelar únicamente factores completos no nulos.",
+        "Cancelar términos del polinomio sin factorizar.",
+        "La simplificación restaura los puntos antes excluidos."
       ],
       "correct_reason": 0,
       "feedback": "(x−7)(x+4)/((x+4)(x−4)) conserva −4 y 4."
@@ -666,9 +666,9 @@
       ],
       "prompt": "Simplifica y conserva todas las exclusiones originales.",
       "choices": [
-        "Se excluye solo −9",
-        "Multiplicar por x recupera cero",
-        "Multiplicar por x elimina denominadores internos sin recuperar cero"
+        "Solo importa el dominio de la primera razón.",
+        "Multiplicar por una variable recupera los ceros antes prohibidos.",
+        "Se conservan las restricciones de las razones originales y del divisor antes de invertirlo."
       ],
       "correct_reason": 2,
       "feedback": "La forma original no existe en 0 y el divisor se anula en 7."
@@ -685,9 +685,9 @@
       ],
       "prompt": "Escribe la respuesta exacta real, la condición del dominio o no real, según la expresión.",
       "choices": [
-        "La raíz cúbica de −216 es −6 y se eleva al cuadrado",
-        "Toda base negativa es no real",
-        "La raíz cúbica es 6"
+        "La raíz de índice impar de una base negativa conserva el signo; una potencia par posterior lo elimina.",
+        "Toda base negativa produce un resultado no real.",
+        "La raíz de índice impar de una base negativa es positiva."
       ],
       "correct_reason": 0,
       "feedback": "(−6)²=36.",
@@ -824,9 +824,9 @@
       ],
       "prompt": "Racionaliza el denominador sin modificar el valor.",
       "choices": [
-        "Usar el conjugado sqrt(8)+1",
-        "El producto vale 9",
-        "Multiplicar por el mismo binomio"
+        "El conjugado cambia el signo que separa los dos términos, y su producto elimina los términos mixtos.",
+        "El producto de conjugados suma los cuadrados.",
+        "Multiplicar por el mismo binomio deja el denominador sin racionalizar."
       ],
       "correct_reason": 0,
       "feedback": "El denominador es 8−1=7 y √8=2√2.",
@@ -848,9 +848,9 @@
       ],
       "prompt": "Racionaliza el denominador sin modificar el valor.",
       "choices": [
-        "El conjugado produce 14+9",
-        "El conjugado produce 14−9 y se cancela 5",
-        "Se cancela un sumando"
+        "Un conjugado forma una suma de cuadrados.",
+        "El producto con el conjugado es una diferencia de cuadrados, que puede simplificarse sin alterar el valor.",
+        "Se cancela un sumando de una diferencia."
       ],
       "correct_reason": 1,
       "feedback": "5(√14+3)/5=√14+3.",
@@ -875,9 +875,9 @@
       ],
       "prompt": "Construye el mínimo común denominador mónico antes de reducir la diferencia de aportes. Indica la fracción reducida y todas las exclusiones originales.",
       "choices": [
-        "El común requiere el factor cuadrado, pero el numerador combinado cancela un factor sin recuperar exclusiones.",
-        "El común inicial pierde el cuadrado si el resultado lo pierde.",
-        "La cancelación recupera 15."
+        "El común requiere la multiplicidad máxima de cada factor; cancelar no recupera exclusiones.",
+        "El común inicial pierde un factor cuando desaparece en el resultado.",
+        "Cancelar un factor elimina todas las restricciones originales."
       ],
       "correct_reason": 0,
       "feedback": "El común mónico es (x−15)²(x+17); el numerador combinado es x+17−32=x−15. El resultado es 1/((x−15)(x+17)); siguen excluidos 15 y −17.",
@@ -903,8 +903,8 @@
       "prompt": "Un indicador es el cociente de una diferencia de aportes iguales entre un divisor compuesto. Reduce e identifica dónde existe, incluso si el numerador es cero.",
       "choices": [
         "Deben existir las fracciones internas y el divisor externo no puede ser cero.",
-        "Cero en el numerador garantiza dominio R.",
-        "Solo se excluye 9."
+        "Un numerador nulo garantiza dominio R.",
+        "Solo importa el dominio de la expresión simplificada."
       ],
       "correct_reason": 0,
       "feedback": "El numerador vale cero para x≠14; el divisor es (x−9)/(x−14). También se excluye 9. El cociente vale cero solo en su dominio."
