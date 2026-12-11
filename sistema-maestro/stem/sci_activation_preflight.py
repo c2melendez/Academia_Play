@@ -24,6 +24,9 @@ V2_HASHES = {
     V2_SCI: "c03cace8212dcc4aff16b69976946ec255a7113cec1ae5732ad43ecd08044088",
 }
 PINNED_PACE_SHA256 = "4fc782427fe1163c58ccbea1b9f5ac7cfe2a845afdf99127b498ca98855daf01"
+PACE_REMEDIATION_REF = "d25f3aeff480bdd9ba7a04f3f39a27c964cfaf62"
+PACE_REMEDIATION_BLOB = "b1f1ab0c195d565b355eccb407c5b22665915333"
+PACE_REMEDIATION_SHA256 = "649421aba27386d9c670ac14a6bb653fa5979aa47ef7034562224194c53bdc36"
 PULLS = {"LITE": 146, "PLUS": 85}
 ALLOWED_CHANGES = {SCI_PROMPT, SCI_MANDATE_PATH}
 COORDINATOR = f"https://github.com/{REPOS['AP']}/blob/"
@@ -31,7 +34,7 @@ URL = COORDINATOR + PIN + "/"
 POLICY_PATHS = (MASTER, PACE, V2_MASTER, V2_SCI, "sistema-maestro/stem/PROMPT_SCI.md")
 POLICY_LINK = re.compile(
     re.escape(COORDINATOR) + r"([^/\s)]+)/(?:"
-    + "|".join(re.escape(path) for path in POLICY_PATHS) + r")(?![A-Za-z0-9_./-])"
+    + "|".join(re.escape(path) for path in POLICY_PATHS) + r")(?:[?#][^\s)>]+)?(?=$|[\s)>\]])"
 )
 CANDIDATE_NOTE = (
     f"\nReferencia coordinada exacta: {URL}{V2_SCI}. "
@@ -51,10 +54,13 @@ def validate_candidate(active_blob, frozen_mandate, local_mandate, entry, change
         "Local candidate differs from pinned normative content",
     )
     require(entry.startswith("**CANDIDATO DE MIGRACIÓN"), "Missing candidate-only guard")
-    expected = sorted(URL + path for path in (V2_MASTER, V2_SCI, PACE))
+    normative = [URL + path for path in (V2_MASTER, V2_SCI)]
     links = sorted(match.group(0) for match in POLICY_LINK.finditer(entry))
-    require(links == expected, "Missing, ambiguous, or competing coordinate policy reference")
     require(set(changes) == ALLOWED_CHANGES, "Candidate changes scientific controls or is incomplete")
+    for revision in (PIN, PACE_REMEDIATION_REF):
+        if links == sorted([*normative, COORDINATOR + revision + "/" + PACE]):
+            return revision
+    raise ValueError("Missing, ambiguous, or competing coordinate policy reference")
 
 
 def negative_controls(active_blob, frozen, local, entry, changes):
@@ -65,6 +71,8 @@ def negative_controls(active_blob, frozen, local, entry, changes):
         ("foreign_pin", (active_blob, frozen, local, entry.replace(PIN, "0" * 40), changes)),
         ("competing_legacy_master", (active_blob, frozen, local, entry + "\n" + URL + MASTER, changes)),
         ("competing_frozen_pace", (active_blob, frozen, local, entry + "\n" + COORDINATOR + "1" * 40 + "/" + PACE, changes)),
+        ("unpinned_pace", (active_blob, frozen, local, entry.replace("/" + PACE, "/" + PACE + "?raw=1"), changes)),
+        ("duplicated_url_suffix", (active_blob, frozen, local, entry + "\n" + URL + PACE + "#L1", changes)),
         ("gate_changed", (active_blob, frozen, local, entry, {*changes, ".github/workflows/certification-runner.yml"})),
     )
     verified = []
@@ -80,7 +88,7 @@ def negative_controls(active_blob, frozen, local, entry, changes):
 
 
 
-def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_tree):
+def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_tree, pace_revision):
     active_identity = sci_mandate_identity(get, member, base, main_sha, tree_at(get, repo, base))
     candidate_identity = sci_mandate_identity(get, member, candidate, main_sha, tree_at(get, repo, candidate))
     require(active_identity["status"] == "EXACT_REVIEWED_MANDATE_CONTENT",
@@ -95,8 +103,13 @@ def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_
     candidate_policy = policy_check(get, member, repo, candidate, main_sha, coordinator_tree)
     require(candidate_policy["links"][MASTER]["status"] == "MISSING_OR_AMBIGUOUS_PIN",
             f"{member}: the candidate unexpectedly satisfied the v1.3 master reader")
-    require(candidate_policy["links"][PACE]["revision"] == PIN,
+    candidate_pace = candidate_policy["links"][PACE]
+    require(candidate_pace["revision"] == pace_revision,
             f"{member}: the live PACE reader did not resolve the candidate pin")
+    if pace_revision == PACE_REMEDIATION_REF:
+        require(candidate_pace["status"] == "COMPATIBLE_CONTENT" and
+                candidate_pace["revision_ancestor_of_main"] is True,
+                f"{member}: remediated PACE differs from integrated coordination")
     require(reviewed_entry(member, candidate_entry, candidate_entry_blob, candidate_policy, coordinator_tree) is None,
             f"{member}: the candidate was silently classified as the reviewed entry")
 
@@ -192,6 +205,13 @@ def preflight(get):
     frozen_pace, frozen_pace_blob = read_text(get, coordinator, PIN, PACE)
     current_pace, current_pace_blob = read_text(get, coordinator, main_sha, PACE)
     require(current_pace_blob == coordinator_tree.get(PACE), "Integrated PACE tree mismatch")
+    repaired_pace, repaired_blob = read_text(get, coordinator, PACE_REMEDIATION_REF, PACE)
+    comparison = get(coordinator, f"compare/{PACE_REMEDIATION_REF}...{main_sha}")
+    require(comparison["merge_base_commit"]["sha"] == PACE_REMEDIATION_REF,
+            "Remediated PACE reference is outside coordinator main")
+    require(repaired_blob == PACE_REMEDIATION_BLOB == current_pace_blob and
+            sha256(repaired_pace.encode("utf-8")).hexdigest() == PACE_REMEDIATION_SHA256,
+            "Remediated PACE bytes are unverified or differ from integrated coordination")
     pace_controls = verify_pace_compatibility(read_pace_baseline(frozen_pace, current_pace))
     consumers = {}
     for member, number in PULLS.items():
@@ -214,14 +234,25 @@ def preflight(get):
         require(len(files) == len({f["filename"] for f in files}), "Ambiguous changed paths")
         changes = {f["filename"] for f in files}
         frozen = pins[V2_SCI]["content"]
-        validate_candidate(active_blob, frozen, local, entry, changes)
+        pace_revision = validate_candidate(active_blob, frozen, local, entry, changes)
+        current_link = COORDINATOR + pace_revision + "/" + PACE
+        verified_link = COORDINATOR + PACE_REMEDIATION_REF + "/" + PACE
+        remedied_entry = entry.replace(current_link, verified_link)
+        require(validate_candidate(active_blob, frozen, local, remedied_entry, changes) == PACE_REMEDIATION_REF,
+                f"{member}: replacing only PACE did not preserve approved normative identity")
         consumers[member] = {
             "repo": repo, "branch": branch, "canonical_sha": base,
             "candidate_sha": candidate, "pr": number, "active_authority_blob": active_blob,
             "candidate_mandate_blob": local_blob, "candidate_entry_blob": entry_blob,
             "candidate_changed_paths": sorted(changes),
             "negative_controls": negative_controls(active_blob, frozen, local, entry, changes),
-            "live_readers": reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_tree),
+            "pace_revision_observed": pace_revision,
+            "pace_revision_tested_for_migration": PACE_REMEDIATION_REF,
+            "pace_remediation_negative_controls": negative_controls(
+                active_blob, frozen, local, remedied_entry, changes
+            ),
+            "live_readers": reconcile_readers(get, member, repo, base, candidate, main_sha,
+                                               coordinator_tree, pace_revision),
         }
 
     return {
@@ -231,6 +262,13 @@ def preflight(get):
             "disposition": "REVIEW_DIVERGENT_SAC_BEHAVIOR",
             "candidate_pin_blob": frozen_pace_blob,
             "integrated_blob": current_pace_blob,
+            "verified_remediation": {
+                "revision": PACE_REMEDIATION_REF,
+                "sha256": PACE_REMEDIATION_SHA256,
+                "state": "LIVE_CANDIDATES_ALIGNED" if all(
+                    c["pace_revision_observed"] == PACE_REMEDIATION_REF for c in consumers.values()
+                ) else "CANDIDATE_CONSUMERS_REQUIRE_REPIN",
+            },
             "controls": pace_controls,
         },
         "active_authority": "SCI v1.3",
