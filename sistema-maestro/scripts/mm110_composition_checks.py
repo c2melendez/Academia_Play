@@ -203,6 +203,8 @@ def verify(op,stim,step,sol):
             branch,hh,kk,aa,domain=z.split("|")
             return verdict(vec(p,3)==(a,h,k) and (branch=="+" and right or branch=="-" and left) and (q(hh),q(kk),q(aa))==(h,k,a) and parse(domain)==quad_image(a,h,k,d))
         if op=="verify_inverse":
+            if z not in ("si", "algebra", "dominio"):
+                raise Invalid("inverse decision format")
             fs,gs,fd,gd=stim.split("|");f,g=matrix(fs),matrix(gs);df,dg=parse(fd),parse(gd)
             if intersection(df,natural(f))!=df or intersection(dg,natural(g))!=dg:raise Invalid("domain")
             fg,gf=matmul(f,g),matmul(g,f);a,b=p.split("|")
@@ -215,6 +217,8 @@ def verify(op,stim,step,sol):
             target="si" if algebra and domains else "dominio" if algebra else "algebra"
             return verdict(proportional(vec(a,4),fg) and proportional(vec(b,4),gf) and z==target)
         if op=="verify_branch":
+            if p not in ("x-h>=0", "x-h<=0") or z not in ("si", "rama", "dominio"):
+                raise Invalid("inverse branch condition or decision format")
             ahk,ds,branch,ids=stim.split("|");a,h,k=vec(ahk,3);d=parse(ds);inv=parse(ids)
             if not a or not d or branch not in ("+","-"):raise Budget("branch")
             side=intersection(d,(Interval(h,None,True,False),) if branch=="+" else (Interval(None,h,False,True),))==d
