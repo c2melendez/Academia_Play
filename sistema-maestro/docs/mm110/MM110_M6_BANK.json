@@ -579,7 +579,7 @@
       "expression": "Un depósito comienza con 1 L y gana 2 L por minuto desde t=0 hasta t=2 inclusive. Después permanece con 5 L hasta t=6 inclusive. No hay registro fuera de ese periodo.",
       "prompt": "Escribe el dominio completo y todos los instantes en que contiene exactamente 5 L, como intervalos (R, vacio, -inf, inf, union).",
       "choices": [
-        "Además del instante en que llega a 5 L, todos los instantes de la meseta son preimágenes de 5.",
+        "Hay que comprobar la salida pedida en todos los tramos del registro y respetar sus fronteras.",
         "Solo el instante inicial de la meseta puede ser preimagen.",
         "Una salida constante no admite preimágenes."
       ],
@@ -896,7 +896,7 @@
       "prompt": "Escribe los ajustes de la lista que satisfacen el radicando no negativo, separados por comas; luego los ajustes donde existe la expresión original, también separados por comas.",
       "choices": [
         "Primero se filtran las entradas discretas por el radicando y luego se elimina el cero del denominador.",
-        "Se admiten todos los valores reales mayores que 5/2, aunque no estén en la lista.",
+        "Se admite cualquier valor real que satisfaga la fórmula, aunque el equipo no permita ese ajuste.",
         "El denominador puede valer cero si el radicando es positivo."
       ],
       "correct_reason": 0,
@@ -1253,7 +1253,7 @@
       "expression": "Un registro gráfico tiene un tramo descendente desde (−3,7) cerrado hasta (−1,3) abierto, y un tramo horizontal desde (2,−4) hasta (4,−4), ambos cerrados.",
       "prompt": "Escribe dominio y rango completos como uniones de intervalos; usa [a,a] para puntos aislados. No rellenes los huecos entre los tramos.",
       "choices": [
-        "La proyección vertical del tramo horizontal es un solo valor; el extremo abierto del tramo descendente no se alcanza.",
+        "El rango reúne las alturas que la gráfica alcanza en alguna entrada de su dominio.",
         "El rango es el intervalo entre la menor y la mayor altura, aunque haya un salto.",
         "Un extremo abierto se incluye siempre en el rango."
       ],
@@ -1296,7 +1296,7 @@
       "expression": "Una gráfica de registro consta de un tramo sobre el eje horizontal desde (−8,0) cerrado hasta (−5,0) abierto; un segmento desde (−2,−1) hasta (1,5), ambos cerrados; y un punto aislado (2,0). No hay otros puntos.",
       "prompt": "Escribe el conjunto completo de ceros como unión de intervalos (usa [a,a] para un cero aislado). Después escribe f(0), la ordenada del corte con el eje vertical, o fuera si no existe.",
       "choices": [
-        "Cada abscisa del tramo incluido sobre el eje horizontal es un cero, además del cruce del segmento inclinado y el punto aislado; el corte vertical se lee en x=0.",
+        "Los ceros son las abscisas de todos los puntos sobre el eje horizontal. El corte vertical se obtiene en la entrada cero si está en el dominio.",
         "Solo son ceros los puntos aislados y los extremos visibles, aunque estén abiertos.",
         "El corte vertical debe ser cero porque hay puntos sobre el eje horizontal."
       ],
@@ -1696,7 +1696,7 @@
       "expression": "Un registro por tramos tiene un segmento de (−7,6) cerrado a (−3,14) abierto y otro horizontal de (1,−3) a (4,−3), ambos extremos cerrados. No hay datos en los demás puntos.",
       "prompt": "Escribe los conjuntos de abscisas donde se alcanzan el mínimo y el máximo absolutos, separados por ; (vacio si no existe). Luego escribe los valores mínimo;máximo (ninguno si no existe).",
       "choices": [
-        "Un extremo absoluto debe alcanzarse en el dominio. El tramo horizontal alcanza su altura en todos sus puntos; una cota abierta no es por sí sola un máximo.",
+        "Compara las alturas de toda la gráfica y comprueba si alguna entrada alcanza cada cota.",
         "El supremo siempre se alcanza, aunque el extremo esté abierto.",
         "El mínimo de un tramo constante solo se alcanza en su extremo izquierdo."
       ],
@@ -1717,7 +1717,7 @@
       "expression": "Registro de y=x en [0,1] y dato aislado (3,10). Extremo local no estricto en x=3.",
       "prompt": "Escribe el valor f(x); luego minimo, maximo, ambos o ninguno. Extremos no estrictos respecto al dominio.",
       "choices": [
-        "Compara con las salidas cercanas del dominio, no con todo el gráfico; un punto aislado satisface ambas desigualdades.",
+        "Para clasificar un extremo local, compara con las salidas de las entradas del dominio en una vecindad del punto.",
         "Un mínimo local tiene que ser mínimo absoluto.",
         "Todo punto donde cambia un tramo es un máximo."
       ],
@@ -2395,8 +2395,8 @@
       "operation": "construct_transform",
       "prompt": "Escribe el dominio total y cada segmento transformado con x1,y1,x2,y2,open/closed,open/closed; separa segmentos con ;. Para un punto aislado repite el par con ambos extremos cerrados. Ordena cada tramo de izquierda a derecha.",
       "choices": [
-        "Cada punto (u,v) pasa a (3−u,1−2v); la reflexión horizontal invierte el orden de los extremos y conserva su inclusión original.",
-        "La abscisa se transforma a u+3 y la ordenada no cambia de signo.",
+        "Se busca la nueva entrada que produce la abscisa original y se transforma la altura según la regla externa. Cada punto conserva su inclusión original.",
+        "Se aplica la misma transformación externa a la abscisa y a la altura.",
         "El dato aislado debe unirse al segmento para completar el gráfico."
       ],
       "correct_reason": 0,
