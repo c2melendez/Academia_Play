@@ -754,6 +754,60 @@ class AdmPilotPublicationTests(unittest.TestCase):
         self.assertEqual(publication_match(data,"PLAY",A,native)["status"],"UNKNOWN")
 
 
+class AdmPagesPublicationTests(unittest.TestCase):
+    def fixture(self,member):
+        from implementation_audit import PAGES_WORKFLOWS,PAGES_NATIVE_PATH,PAGES_STEPS
+        from adm_evidence import WORKFLOWS
+        repo=REPOS[member]
+        common={"head_sha":A,"head_branch":"main","repository":{"full_name":repo},"head_repository":{"full_name":repo},
+                "status":"completed","conclusion":"success","run_attempt":1}
+        ci=common|{"id":10,"event":"push","path":PAGES_NATIVE_PATH[member],"workflow_id":WORKFLOWS[repo],"updated_at":"2026-12-10T10:00:00Z"}
+        pages=common|{"id":11,"event":"workflow_run","path":".github/workflows/pages-docente.yml","workflow_id":PAGES_WORKFLOWS[member],"created_at":"2026-12-10T10:01:00Z"}
+        marker,browser,deploy=PAGES_STEPS[member]
+        def job(name,ident,steps):
+            return {"name":name,"id":ident,"run_id":11,"run_attempt":1,"head_sha":A,"status":"completed","conclusion":"success",
+                    "steps":[{"name":n,"status":"completed","conclusion":"success"} for n in steps]}
+        page={"total_count":2,"workflow_runs":[ci,pages]}
+        jobs={"total_count":2,"jobs":[job("build",20,["Verificar revisión exacta y CI de main",marker,browser,"Preparar artefacto Pages"]),
+                  job("deploy",21,["Reconfirmar main y CI antes de publicar",deploy])]}
+        return page,jobs
+    def observe(self,member,page,jobs,marker=None,main=A):
+        from implementation_audit import observe_adm_pages
+        def get(repo,path):
+            self.assertEqual(repo,REPOS[member])
+            if path=="git/ref/heads/main":return {"object":{"sha":main}}
+            self.assertEqual(path,"actions/runs/11/attempts/1/jobs?per_page=100")
+            return jobs
+        return observe_adm_pages(get,member,A,page,lambda _: (A+"\\n").encode() if marker is None else marker)
+    def test_both_native_publications_are_observations_only(self):
+        from implementation_audit import adm_pilot_scope
+        for member in ("PLAY","SIM"):
+            page,jobs=self.fixture(member);p=self.observe(member,page,jobs)
+            self.assertEqual(p["status"],"PAGES_NATIVE_CI_AND_MARKER_SHA_MATCH")
+            self.assertTrue(p["current_live_verified"])
+            self.assertFalse(p["closure_authorized"])
+            self.assertFalse(p["certification_transfer"])
+            native={"status":"NATIVE_PILOT_EXECUTION_VERIFIED","checkout":A,"run_id":10,
+                    "individual_evidence":{"status":"INDIVIDUAL_RECEIPTS_VERIFIED"},
+                    "scoring_evidence":{"status":"NATIVE_SCORING_ORACLE_VERIFIED","contract_status":"REVIEWED_PAIR_BLOB_MATCHES"}}
+            contract={"status":"INTEROPERABILITY_VERIFIED"}
+            self.assertEqual(adm_pilot_scope(member,native,contract,p,[])["status"],"QA_SCOPE_EVIDENCE_RECONCILED")
+            self.assertEqual(adm_pilot_scope(member,native|{"run_id":99},contract,p,[])["status"],"REVIEW_REQUIRED")
+    def test_pages_failure_wrong_sha_missing_step_and_stale_main(self):
+        from copy import deepcopy
+        page,jobs=self.fixture("PLAY")
+        for key,value in (("conclusion","failure"),("head_sha",B),("workflow_id",1),("run_attempt",True),("head_branch","other")):
+            bad=deepcopy(page);bad["workflow_runs"][1][key]=value
+            self.assertEqual(self.observe("PLAY",bad,jobs)["status"],"UNKNOWN")
+        for key,value in (("conclusion","skipped"),("run_id",12),("head_sha",B),("run_attempt",2)):
+            bad=deepcopy(jobs);bad["jobs"][1][key]=value
+            self.assertEqual(self.observe("PLAY",page,bad)["status"],"UNKNOWN")
+        bad=deepcopy(jobs);bad["jobs"][1]["steps"].pop()
+        self.assertEqual(self.observe("PLAY",page,bad)["status"],"UNKNOWN")
+        self.assertEqual(self.observe("PLAY",page,jobs,marker=(B+"\\n").encode())["status"],"UNKNOWN")
+        self.assertEqual(self.observe("PLAY",page,jobs,main=B)["status"],"UNKNOWN")
+
+
 class ReviewedAdmPilotClosureTests(unittest.TestCase):
     def evidence(self,member):
         from implementation_audit import ADM_PILOT_REVIEW,ADM_PILOT_REVIEW_CONTRACTS,ADM_PILOT_REVIEW_CAPTURE

@@ -948,6 +948,71 @@ def publication_match(data,member,checkout,native):
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"UNKNOWN","reason":str(exc)}
 
+PAGES_WORKFLOWS={"PLAY":445614231,"SIM":445611513}
+PAGES_NATIVE_PATH={"PLAY":".github/workflows/ci.yml","SIM":".github/workflows/deploy.yml"}
+PAGES_STEPS={"PLAY":("Preparar únicamente salida cliente","Prueba navegador sin servidor de aplicación","Run actions/deploy-pages@v4"),
+             "SIM":("Verificar salida pública y registrar revisión","Verificar acceso docente directo e inspección por ID en Chromium","Publicar revisión docente")}
+
+def read_pages_marker(member):
+    """Read only the fixed public revision marker, without API credentials."""
+    import urllib.request
+    url="https://c2melendez.github.io/"+REPOS[member].split("/")[-1]+"/revision-docente.txt"
+    request=urllib.request.Request(url,headers={"User-Agent":"stem-adm-pages-observer","Cache-Control":"no-cache"})
+    with urllib.request.urlopen(request,timeout=15) as response:
+        need(response.geturl()==url,"unexpected Pages marker URL")
+        return response.read(81)
+
+def observe_adm_pages(get,member,checkout,page,read_marker=read_pages_marker):
+    """Current technical publication observation, not acceptance or a historical receipt."""
+    from adm_evidence import WORKFLOWS
+    base={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","provider":"GITHUB_PAGES",
+          "current_live_verified":False,"certification_transfer":False,"closure_authorized":False}
+    try:
+        need(member in PAGES_WORKFLOWS and isinstance(checkout,str) and SHA.fullmatch(checkout),"unknown Pages checkout")
+        repo=REPOS[member]
+        rows=page["workflow_runs"]
+        need(page["total_count"]==len(rows),"incomplete Pages run inventory")
+        def positive(value):
+            return type(value) is int and value>0
+        def exact(r,path,workflow,events):
+            return (r.get("path")==path and r.get("workflow_id")==workflow
+                    and r.get("event") in events and r.get("head_sha")==checkout and r.get("head_branch")=="main"
+                    and r.get("repository",{}).get("full_name")==repo
+                    and r.get("head_repository",{}).get("full_name")==repo)
+        def latest(path,workflow,events):
+            candidates=[r for r in rows if r.get("path")==path and r.get("event") in events]
+            need(candidates and all(exact(r,path,workflow,events) and positive(r.get("id")) and positive(r.get("run_attempt")) for r in candidates),
+                 "missing or inconsistent Pages producer identity")
+            need(len({r["id"] for r in candidates})==len(candidates),"duplicate producer run")
+            r=max(candidates,key=lambda r:r["id"])
+            need(r.get("status")=="completed" and r.get("conclusion")=="success","latest producer not successful")
+            return r
+        ci=latest(PAGES_NATIVE_PATH[member],WORKFLOWS[repo],("push",))
+        pages=latest(".github/workflows/pages-docente.yml",PAGES_WORKFLOWS[member],("workflow_run","workflow_dispatch"))
+        need(ci["id"]!=pages["id"] and when(ci["updated_at"])<=when(pages["created_at"]),"publication precedes native CI")
+        jobs=get(repo,f"actions/runs/{pages['id']}/attempts/{pages['run_attempt']}/jobs?per_page=100")
+        need(jobs["total_count"]==len(jobs["jobs"])==2,"incomplete or unexpected Pages jobs")
+        by_name={j["name"]:j for j in jobs["jobs"]}
+        need(set(by_name)=={"build","deploy"} and len({j["id"] for j in jobs["jobs"]})==2,"ambiguous Pages jobs")
+        for j in by_name.values():
+            need(positive(j.get("id")) and j.get("run_id")==pages["id"] and j.get("run_attempt")==pages["run_attempt"]
+                 and j.get("head_sha")==checkout and j.get("status")=="completed" and j.get("conclusion")=="success","Pages job identity or result mismatch")
+        def step(job,name):
+            matches=[x for x in job["steps"] if x["name"]==name]
+            need(len(matches)==1 and matches[0].get("status")=="completed" and matches[0].get("conclusion")=="success","missing successful Pages step: "+name)
+        marker_step,browser_step,deploy_step=PAGES_STEPS[member]
+        for name in ("Verificar revisión exacta y CI de main",marker_step,browser_step,"Preparar artefacto Pages"):
+            step(by_name["build"],name)
+        for name in ("Reconfirmar main y CI antes de publicar",deploy_step):
+            step(by_name["deploy"],name)
+        need(read_marker(member)==(checkout+"\\n").encode("ascii"),"public Pages marker differs from expected checkout")
+        need(head(get,repo,"main")==checkout,"main moved during Pages observation")
+        return base|{"status":"PAGES_NATIVE_CI_AND_MARKER_SHA_MATCH","checkout":checkout,
+                     "current_live_verified":True,"run_id":ci["id"],"pages_run":pages["id"],
+                     "pages_attempt":pages["run_attempt"],"deploy_job":by_name["deploy"]["id"]}
+    except Exception as exc:
+        return base|{"status":"UNKNOWN","reason":provider_error_reason(exc)}
+
 def adm_pilot_scope(member,native,contract,publication,missing):
     """Adjudicate only the frozen QA pilot, not product certification or licensing."""
     base={"scope":"FROZEN_QA_PILOT_AND_SIM_SCORING_WHERE_APPLICABLE","certification_transfer":False,
@@ -961,7 +1026,11 @@ def adm_pilot_scope(member,native,contract,publication,missing):
         scoring=native.get("scoring_evidence",{})
         if scoring.get("status")!="NATIVE_SCORING_ORACLE_VERIFIED" or scoring.get("contract_status")!="REVIEWED_PAIR_BLOB_MATCHES":
             gaps.append("independent scoring and contract")
-    if publication.get("status")!="RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH":gaps.append("matching recorded publication")
+    pages_match=(publication.get("status")=="PAGES_NATIVE_CI_AND_MARKER_SHA_MATCH"
+                 and publication.get("current_live_verified") is True
+                 and publication.get("checkout")==native.get("checkout")
+                 and publication.get("run_id")==native.get("run_id"))
+    if publication.get("status")!="RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH" and not pages_match:gaps.append("matching recorded publication")
     return base|{"status":"QA_SCOPE_EVIDENCE_RECONCILED" if not gaps else "REVIEW_REQUIRED",
                  "gaps":gaps,"publication":publication,
                  "remaining_authority":"External publication record is not independently authenticated by this CI; no automatic cell closure."}
@@ -1507,7 +1576,7 @@ def prioritize_transversal(cells,dominant=None):
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     get=AuditReads(get)
     adm=adm or {};sci=sci or {};uni=uni or {};s19=s19 or {}
-    heads={};branches={};trees={};policies={};errors={};runs={};metadata={};contracts={}
+    heads={};branches={};trees={};policies={};errors={};runs={};metadata={};contracts={};run_pages={}
     # Resolve provider defaults and the bilateral scientific pointer, rather
     # than silently choosing one side if the pointers disagree.
     defaults={}
@@ -1535,6 +1604,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         try:
             page=get(repo,"actions/runs?"+urlencode({"head_sha":h,"branch":branch,"per_page":100}))
             need(page["total_count"]==len(page["workflow_runs"]),"incomplete exact-head run page")
+            run_pages[member]=page
             runs[member]=[{k:r.get(k) for k in ("id","path","event","status","conclusion","run_attempt")} for r in page["workflow_runs"] if r.get("head_sha")==h and r.get("head_branch")==branch]
         except Exception as exc:
             # Unknown executions are not an empty run list.
@@ -1623,7 +1693,11 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         except Exception as exc:
             capture_blob=None
             errors["RENDER_CAPTURE"]=provider_error_reason(exc)
-    publication={m:publication_match(publication_data,m,heads.get(m),pilot_execution.get(m,{})) for m in ("PLAY","SIM")}
+    historical_publication={m:publication_match(publication_data,m,heads.get(m),pilot_execution.get(m,{})) for m in ("PLAY","SIM")}
+    current_pages={m:observe_adm_pages(get,m,heads.get(m),run_pages.get(m,{})) for m in ("PLAY","SIM")}
+    # Preserve the exact reviewed historical pilot; never report Render as current Pages.
+    publication={m:(historical_publication[m] if historical_publication[m]["status"]=="RECORDED_LIVE_AND_NATIVE_CI_SHA_MATCH"
+                    else current_pages[m]) for m in ("PLAY","SIM")}
     if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
         scoring["publication_status"]=publication["SIM"]["status"]
     candidate_recovery=recover_cell_candidate(get,heads["SIM"]) if "SIM" in heads else None
@@ -1673,6 +1747,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
+            "adm_pages_publication":current_pages,"adm_historical_publication":historical_publication,
             "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells,dominant),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
