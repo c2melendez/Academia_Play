@@ -135,7 +135,7 @@ class M9Browser(unittest.TestCase):
             finally:server.shutdown();thread.join(timeout=5)
 
     def test_f64_equivalent_change_base_mobile(self):
-        from test_mm110_m9_route import answer
+        from test_mm110_m9_route import Store, answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
             try:
@@ -169,6 +169,18 @@ class M9Browser(unittest.TestCase):
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
                         page.get_by_label(a["choices"][k],exact=True).check()
+                        if ident == "2":
+                            before = store.progress(u)
+                            page.locator("#solution").fill("@@@")
+                            with page.expect_response("**/api/f64/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            expect(page.locator("#solution")).to_have_value("@@@")
+                            expect(page.locator("#lab")).to_be_hidden()
+                            persisted = Store(Path(tmp) / "db.sqlite", "F64")
+                            self.assertEqual(before, persisted.progress(u))
+                            self.assertEqual(a["attempt_id"], persisted.start(u)["attempt_id"])
+                            page.locator("#solution").fill(z)
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
                         page.locator("#next").click()
