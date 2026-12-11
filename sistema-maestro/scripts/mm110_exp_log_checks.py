@@ -260,8 +260,14 @@ def verify(op,stim,step,sol):
             if b<=0:raise Invalid("positive argument")
             # Compare exact rational values, not the spelling of fractions.
             # Preserve argument, original base and requested target base in order.
-            claim=tuple(map(q,p.split("|")))
-            return verdict(claim==(b,a,c) and logval(a,b,z))
+            argument, original_base, target_base = map(q, p.split("|"))
+            if "|" in z:
+                numerator, denominator = map(q, z.split("|"))
+                if numerator <= 0 or denominator <= 0:
+                    raise Invalid("logarithmic quotient domain")
+            else:
+                q(z)
+            return verdict((argument, original_base, target_base) == (b, a, c) and logval(a, b, z))
         if op=="log_square":
             expr=stim;f=poly(expr);nz=canonical([singleton(x) for x in roots(f)])
             from mm110_interval_checks import complement
