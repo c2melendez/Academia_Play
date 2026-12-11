@@ -50,7 +50,8 @@ class FamilyLabBrowser(unittest.TestCase):
 
     def exercise(self,family):
         g=ALL_GROUPS[family];fixture=(FIXTURES if family in GROUPS else SUPPLEMENT_FIXTURES)[family]
-        exercise=WITHDRAWAL_REVISIONS.get(family,g["withdrawal"])
+        revision=WITHDRAWAL_REVISIONS.get(family,g["withdrawal"])
+        exercise=revision.get("successor",revision)
         correct=REVISED_WITHDRAWAL_ANSWERS.get(family,fixture["withdrawal"])
         page=self.browser.new_page(viewport={"width":320,"height":844})
         self.addCleanup(page.close)
@@ -166,7 +167,7 @@ class FamilyLabBrowser(unittest.TestCase):
         self.assertEqual("REFLECT",submit()["phase"])
         expect(page.locator("#phase")).to_contain_text("Contraste")
         if family in WITHDRAWAL_REVISIONS:
-            expect(page.locator("#fields")).to_contain_text(exercise["reflection"])
+            expect(page.locator("#fields")).to_contain_text(revision["reflection"])
         self.observe_accessibility(page,family,"REFLECT")
         withdrawn=submit()
         self.assertEqual("WITHDRAW",withdrawn["phase"])
@@ -177,7 +178,7 @@ class FamilyLabBrowser(unittest.TestCase):
         expect(page.locator("#recovery-result")).to_be_hidden()
         expect(page.locator("label[for=answer]")).to_have_text(exercise["prompt"])
         if family in WITHDRAWAL_REVISIONS:
-            expect(page.locator("#fields")).not_to_contain_text(exercise["reflection"])
+            expect(page.locator("#fields")).not_to_contain_text(revision["reflection"])
         expect(page.locator("#answer")).to_have_attribute("aria-describedby","answer-format")
         expect(page.locator("#answer-format")).to_contain_text("Formato:")
         if withdrawn["answer_kind"]=="rational":

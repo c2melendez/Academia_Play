@@ -45,7 +45,12 @@
     "reflection": "Las dos composiciones muestran cómo una inversa recupera la entrada. Si f(t)=t² y solo se admiten t≤0, una lectura de 9 debe devolver −3. El valor 3 produce la misma lectura en el cuadrado, pero cae fuera de la rama autorizada.",
     "prompt": "Sin tabla: f(t)=4(t−7)²+2 con dominio t≤7. Calcula el valor exacto de la inversa de f en 27.",
     "expr": ["-", 7, ["sqrt", ["/", ["-", 27, 2], 4]]],
-    "feedback": "La ecuación f(t)=27 da t=7±5/2. La rama t≤7 admite 9/2 y excluye 19/2."
+    "feedback": "La ecuación f(t)=27 da t=7±5/2. La rama t≤7 admite 9/2 y excluye 19/2.",
+    "successor": {
+      "prompt": "Sin organizador: f(t)=3(t−2)²+5 se define en [−2,2]. g(y)=2−√((y−5)/3) se define en [5,b], con b≥5. Halla b para que f(g(y))=y en todo [5,b] y g(f(t))=t en todo [−2,2]. Cada composición debe estar definida en todo el dominio indicado.",
+      "expr": ["function_exact", "poly_value", "3*(x-2)^2+5", -2],
+      "feedback": "Para g∘f, la imagen de f debe quedar en [5,b]; la lectura del extremo izquierdo es 53, así que b≥53. Para f∘g, todas las salidas de g deben pertenecer a [−2,2], lo que exige b≤53. Con b=53, el signo de t−2 en el dominio garantiza g(f(t))=t, y elevar la raíz al cuadrado da f(g(y))=y."
+    }
   },
   "F64": {
     "reflection": "La regla del producto se aplica cuando los dos logaritmos separados existen. Por ejemplo, un producto de dos factores negativos da un argumento positivo, pero no se puede descomponer en los logaritmos reales de esos factores.",

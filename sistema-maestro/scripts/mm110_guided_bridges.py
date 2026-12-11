@@ -22,8 +22,11 @@ if len(ALL_GROUPS)!=len(GROUPS)+len(SUPPLEMENTS):raise ValueError("bridge identi
 if not WITHDRAWAL_REVISIONS.keys()<=GROUPS.keys():raise ValueError("withdrawal revision family")
 REVISION="mm110-guided-bridges-r1"
 WITHDRAWAL_REVISION="foundation-v2"
+WITHDRAWAL_SUCCESSOR="foundation-v3"
 
 def withdrawal_spec(family, attempt):
+    if attempt.get("withdrawal_revision")==WITHDRAWAL_SUCCESSOR:
+        return WITHDRAWAL_REVISIONS[family]["successor"]
     if attempt.get("withdrawal_revision")==WITHDRAWAL_REVISION:
         return WITHDRAWAL_REVISIONS[family]
     return ALL_GROUPS[family]["withdrawal"]
@@ -725,7 +728,11 @@ class Store(SessionStore):
                 a["phase"]="REFLECT"
             elif phase=="REFLECT" and not data:
                 # Keep the exercise already shown to an in-progress or finished learner.
-                if f in WITHDRAWAL_REVISIONS:a["withdrawal_revision"]=WITHDRAWAL_REVISION
+                if f in WITHDRAWAL_REVISIONS:
+                    a["withdrawal_revision"] = (
+                        WITHDRAWAL_SUCCESSOR if "successor" in WITHDRAWAL_REVISIONS[f]
+                        else WITHDRAWAL_REVISION
+                    )
                 a["phase"]="WITHDRAW"
             else:raise ValueError("invalid phase or payload")
             return self._view(f,a)

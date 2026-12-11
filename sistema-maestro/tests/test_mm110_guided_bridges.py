@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_guided_bridges import (GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answer_text,check,
-    BUILD_REVIEW_HINTS,BUILD_REVIEW_OVERRIDES,WITHDRAWAL_REVISIONS,build_review_hint)
+    BUILD_REVIEW_HINTS,BUILD_REVIEW_OVERRIDES,WITHDRAWAL_REVISIONS,WITHDRAWAL_REVISION,build_review_hint)
 REVISED_WITHDRAWAL_ANSWERS={
     "F11":"[-4,-4] union [-1,-1] union [7,7]",
     "F26":"(-inf,-3] union (2,7) union (7,inf)",
@@ -13,7 +13,7 @@ REVISED_WITHDRAWAL_ANSWERS={
     "F45":"2",
     "F50":"[-4,-4] union [1,1]",
     "F55":"[-6,-6] union [2,2]",
-    "F58":"9/2",
+    "F58":"53",
     "F64":"(8,inf)",
 }
 FIXTURES={
@@ -1922,6 +1922,7 @@ class GuidedBridges(unittest.TestCase):
                     self.assertEqual(w,Store(path).start("u",f))
                     answer=REVISED_WITHDRAWAL_ANSWERS.get(f,k["withdrawal"])
                     exercise=WITHDRAWAL_REVISIONS.get(f,g["withdrawal"])
+                    exercise=exercise.get("successor",exercise)
                     d=s.submit("u",f,"WITHDRAW",{"answer":answer})
                     self.assertEqual("DONE",d["phase"]);self.assertTrue(d["withdrawal_accepted"])
                     self.assertTrue(exercise["feedback"].strip())
@@ -1946,7 +1947,7 @@ class GuidedBridges(unittest.TestCase):
              ("corta o toca","(x−7)(x−5)"),"3 sigue siendo un hueco","7 queda excluido"),
             ("F55",("[2,2]", "[-6,2]"),
              ("conjunto completo","[−8,−4] ∪ [1,5]"),"dos preimágenes distintas","refuta la inyectividad"),
-            ("F58",("19/2","5/2"),("dominio t≤7","27"),"fuera de la rama","excluye 19/2"),
+            ("F58",("32","80"),("en todo [5,b]","en todo [−2,2]"),"fuera de la rama","b≤53"),
             ("F64",("(-inf,-6) union (8,inf)", "[8,inf)"),
              ("ambos lados","log₃(x−8)+log₃(x+6)"),"dos factores negativos","no existen los logaritmos separados"),
         )
@@ -1961,8 +1962,10 @@ class GuidedBridges(unittest.TestCase):
                     for fragment in required:
                         self.assertIn(fragment,w["prompt"])
                     self.assertTrue({"organizer","rows","choices","explanation","withdrawal_feedback"}.isdisjoint(w))
+                    exercise=WITHDRAWAL_REVISIONS[f]
+                    exercise=exercise.get("successor",exercise)
                     for wrong in wrong_answers:
-                        self.assertFalse(check(wrong,WITHDRAWAL_REVISIONS[f]["expr"]))
+                        self.assertFalse(check(wrong,exercise["expr"]))
                     store=Store(path)
                     self.assertEqual(w,store.start("fresh",f))
                     d=store.submit("fresh",f,"WITHDRAW",{"answer":wrong_answers[0]})
@@ -1976,6 +1979,21 @@ class GuidedBridges(unittest.TestCase):
                     done=store.submit("legacy",f,"WITHDRAW",{"answer":FIXTURES[f]["withdrawal"]})
                     self.assertTrue(done["withdrawal_accepted"])
                     self.assertEqual(original["feedback"],Store(path).start("legacy",f)["withdrawal_feedback"])
+
+    def test_f58_successor_preserves_already_issued_branch_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"f58.sqlite"
+            store=Store(path)
+            legacy=WITHDRAWAL_REVISIONS["F58"]
+            store._run("legacy",lambda groups:groups.update({
+                "F58":{"phase":"WITHDRAW","withdrawal_revision":WITHDRAWAL_REVISION}
+            }))
+            view=Store(path).start("legacy","F58")
+            self.assertEqual(legacy["prompt"],view["prompt"])
+            reply=Store(path).submit("legacy","F58","WITHDRAW",{"answer":"9/2"})
+            self.assertTrue(reply["withdrawal_accepted"])
+            self.assertEqual(legacy["feedback"],reply["withdrawal_feedback"])
+            self.assertFalse(reply["eligible_evidence"])
 
     def test_foundational_withdrawal_feedback_after_rejected_answer(self):
         # Distinct transfer stimulus and error; never award curricular credit.
