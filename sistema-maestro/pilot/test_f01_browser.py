@@ -159,7 +159,9 @@ class BrowserF01(unittest.TestCase):
         with self.page.expect_response(lambda response: response.url.endswith("/api/f01/submit")) as rejected:
             submit.click()
         self.assertEqual(attempt_id, rejected.value.request.post_data_json["attempt_id"])
-        self.assertEqual("INVALID_INPUT", rejected.value.json()["status"])
+        invalid = rejected.value.json()
+        self.assertEqual("INVALID_INPUT", invalid["status"])
+        self.assertNotIn("reasoning_correct", invalid)
         expect(field).to_have_value("1/0")
         expect(field).to_be_focused()
         expect(field).to_have_attribute("aria-invalid", "true")
