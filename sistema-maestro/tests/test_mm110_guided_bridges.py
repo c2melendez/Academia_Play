@@ -8,6 +8,8 @@ from mm110_guided_bridges import (GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answ
 REVISED_WITHDRAWAL_ANSWERS={
     "F11":"[-4,-4] union [-1,-1] union [7,7]",
     "F37":"[-8,-8] union [2,2]",
+    "F45":"2",
+    "F50":"[-4,-4] union [1,1]",
     "F58":"9/2",
 }
 FIXTURES={
@@ -1931,6 +1933,9 @@ class GuidedBridges(unittest.TestCase):
              ("exclusiones","1−3/(x+4)"),"vale cero en −2","−1"),
             ("F37",("[2,2]", "[-8,-8] union [2,2] union [5,5]"),
              ("todas las entradas","[−8,2]"),"f(x)=8","−8 y 2"),
+            ("F45",("5","3"),("−8x⁴","cota máxima"),"término de cuarto grado se cancela","dos giros"),
+            ("F50",("[1,1]", "[-4,-4] union [1,1] union [7,7]"),
+             ("corta o toca","(x−7)(x−5)"),"3 sigue siendo un hueco","7 queda excluido"),
             ("F58",("19/2","5/2"),("dominio t≤7","27"),"fuera de la rama","excluye 19/2"),
         )
         with tempfile.TemporaryDirectory() as tmp:

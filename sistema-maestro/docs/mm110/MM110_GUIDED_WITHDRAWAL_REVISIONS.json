@@ -11,6 +11,18 @@
     "expr": ["intersection", ["function_exact", "preimage", "(x+8)*(x-2)*(x-5)+27", 27], ["interval", "[-8,2]"]],
     "feedback": "El producto se anula en −8, 2 y 5. Solo −8 y 2 son entradas del dominio; sus dos extremos están incluidos."
   },
+  "F45": {
+    "reflection": "La cota de giros depende del grado del polinomio reducido. Por ejemplo, en (x²+1)²−x⁴ el término de cuarto grado se cancela. Queda 2x²+1, de grado dos, así que la cota es un giro.",
+    "prompt": "Sin esquema: q(x)=(x³+4x)²−x⁶−8x⁴+2x³−1. ¿Cuál es la cota máxima de giros que se deduce del grado de q?",
+    "expr": ["-", ["polynomial_exact", "degree", "(x^3+4*x)^2-x^6-8*x^4+2*x^3-1"], 1],
+    "feedback": "Al desarrollar se cancelan los términos de grados seis y cuatro. Queda 2x³+16x²−1, de grado tres; la cota es dos giros."
+  },
+  "F50": {
+    "reflection": "Un corte con el eje horizontal debe pertenecer al dominio original. En (x−3)(x+1)/[(x−3)(x−2)], cancelar x−3 deja visible el cero −1. La entrada 3 sigue siendo un hueco y la entrada 2 es un polo.",
+    "prompt": "Sin dibujo: indica todas las abscisas donde la función r(x)=(x−7)(x+4)²(x−1)/[(x−7)(x−5)] corta o toca el eje horizontal. Escribe cada abscisa como intervalo puntual.",
+    "expr": ["rational_solutions", "(x-7)*(x+4)^2*(x-1)/((x-7)*(x-5))", "0"],
+    "feedback": "−4 y 1 son ceros admisibles. El factor cuadrado en −4 toca el eje sin atravesarlo. El 7 queda excluido por el denominador original y el 5 es un polo."
+  },
   "F58": {
     "reflection": "Las dos composiciones muestran cómo una inversa recupera la entrada. Si f(t)=t² y solo se admiten t≤0, una lectura de 9 debe devolver −3. El valor 3 produce la misma lectura en el cuadrado, pero cae fuera de la rama autorizada.",
     "prompt": "Sin tabla: f(t)=4(t−7)²+2 con dominio t≤7. Calcula el valor exacto de la inversa de f en 27.",
