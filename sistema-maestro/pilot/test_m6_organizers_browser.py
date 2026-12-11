@@ -472,10 +472,13 @@ class M6Browser(unittest.TestCase):
                         if n in (39,40,42):expect(page.locator("#assessment-graph")).to_be_visible()
                         p,z,k=values(a)
                         if n==37:
+                            expect(page.locator("#choices")).not_to_contain_text("5 L")
+                            expect(page.locator("#feedback")).to_have_text("")
                             page.locator("#step").fill(p);page.locator("#solution").fill("[2,2]")
                             page.get_by_label(a["choices"][k],exact=True).check()
                             page.get_by_role("button",name="Registrar respuesta").click()
                             expect(page.locator("#feedback")).to_contain_text("Revisa")
+                            expect(page.locator("#feedback")).to_contain_text("[2,6]")
                             page.locator("#next").click();page.locator("#start").click()
                             a=page.evaluate("async()=>await(await fetch('/api/f37/active')).json()")
                             self.assertEqual("m6-f37-t-4",a["id"])
@@ -513,6 +516,9 @@ class M6Browser(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                             p,z,k=values(a)
+                        if n==42:
+                            expect(page.locator("#choices")).not_to_contain_text("3−u")
+                            expect(page.locator("#choices")).not_to_contain_text("1−2v")
                         page.locator("#step").fill(p);page.locator("#solution").fill(z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()

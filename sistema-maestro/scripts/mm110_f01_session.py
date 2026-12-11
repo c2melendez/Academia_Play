@@ -221,6 +221,10 @@ class Session:
         result["previously_exposed"] = exposed
         if result["oracle_status"] == "INCONCLUSIVE":
             return {"status":"RETRY","feedback":"No se pudo comprobar; intenta nuevamente."}
+        if item.mode != "exam_preparation" and result["oracle_reason"] == "INVALID_FORMAT_OR_DOMAIN":
+            # Correcting syntax must not reveal whether the chosen reasoning was right.
+            result.pop("reasoning_correct")
+            return {**result, "status":"INVALID_INPUT"}
         if item.mode == "exam_preparation":
             # No correctness or explanation disclosed before exam review.
             public = {"status":"RECORDED"}
