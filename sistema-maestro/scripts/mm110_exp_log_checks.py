@@ -59,25 +59,6 @@ def logval(a,y,s):
     if y<=0:raise Invalid("log argument")
     if a=="e":return s=="0" if y==1 else s.replace(" ","")=="ln("+str(y)+")"
     return logclaim(logs(y),logs(a),s)
-
-def validate_exp_level_form(base_value, claim):
-    """Validate the exact forms offered by the exponential-level prompt."""
-    if claim in ("R", "vacio"):
-        return
-    if base_value == "e":
-        natural = re.fullmatch(r"\(ln\(([^()]*)\)-([^()]*)\)/([^()]*)", claim.replace(" ", ""))
-        if natural:
-            argument, _, slope = map(q, natural.groups())
-            if argument <= 0 or not slope:
-                raise Invalid("logarithmic expression domain")
-            return
-        q(claim)
-        return
-    parts = claim.split("|")
-    if len(parts) > 2:
-        raise Invalid("log quotient format")
-    for part in parts:
-        q(part)
 def _ln_series(a):
     # 1 <= a <= 2: ln(a)=2*atanh((a-1)/(a+1)).
     u=(a-1)/(a+1);u2=u*u;term=u;total=Q(0)
@@ -156,6 +137,27 @@ def rounded_recovery(A,b,T,d,y,digits,z):
         if not overlap:return z=="fuera"
         if overlap!=enclosed:raise Budget("recovery domain unresolved")
     return rounded_interval(lo,hi,digits,z)
+
+
+def parse_exp_level_form(base_value, claim):
+    """Validate the offered exact forms and return the rational claim, if any."""
+    if claim in ("R", "vacio"):
+        return None
+    if base_value == "e":
+        natural = re.fullmatch(r"\(ln\(([^()]*)\)-([^()]*)\)/([^()]*)", claim.replace(" ", ""))
+        if natural:
+            argument, _, slope = map(q, natural.groups())
+            if argument <= 0 or not slope:
+                raise Invalid("logarithmic expression domain")
+            return None
+    elif "|" in claim:
+        numerator, denominator = claim.split("|")
+        q(numerator)
+        q(denominator)
+        return None
+    return q(claim)
+
+
 def increasing(a):return a=="e" or a>1
 def pos_domain(p):
     if not p:return ()
@@ -310,7 +312,7 @@ def verify(op,stim,step,sol):
             a,coef=stim.split("|");a=base(a);A,m,n,c=vec(coef,4)
             if not A:raise Budget("nonzero amplitude")
             t=c/A
-            validate_exp_level_form(a, z)
+            rational_claim = parse_exp_level_form(a, z)
             if q(p)!=t:return verdict(False)
             if t<=0:return verdict(z=="vacio")
             if not m:
@@ -318,7 +320,7 @@ def verify(op,stim,step,sol):
                 if a=="e":ok=t==1
                 else:ok=radical(str(t))==radical(valpow(a,n))
                 return verdict(z==("R" if ok else "vacio"))
-            if a=="e":return verdict(q(z)==-n/m) if t==1 else verdict(z.replace(" ","")=="(ln("+str(t)+")-"+str(n)+")/"+str(m))
+            if a=="e":return verdict(rational_claim==-n/m) if t==1 else verdict(z.replace(" ","")=="(ln("+str(t)+")-"+str(n)+")/"+str(m))
             N=plus(logs(t),logs(a),-n);D=scale(logs(a),m)
             return verdict(logclaim(N,D,z))
         if op=="log_eq":
