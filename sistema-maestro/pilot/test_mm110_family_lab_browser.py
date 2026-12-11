@@ -12,8 +12,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
-from mm110_guided_bridges import GROUPS,ALL_GROUPS,build_review_hint
-from test_mm110_guided_bridges import FIXTURES,SUPPLEMENT_FIXTURES
+from mm110_guided_bridges import GROUPS,ALL_GROUPS,WITHDRAWAL_REVISIONS,build_review_hint
+from test_mm110_guided_bridges import FIXTURES,REVISED_WITHDRAWAL_ANSWERS,SUPPLEMENT_FIXTURES
 from mm110_acceptance_receipts import lab_test_method
 
 class FamilyLabBrowser(unittest.TestCase):
@@ -50,6 +50,8 @@ class FamilyLabBrowser(unittest.TestCase):
 
     def exercise(self,family):
         g=ALL_GROUPS[family];fixture=(FIXTURES if family in GROUPS else SUPPLEMENT_FIXTURES)[family]
+        exercise=WITHDRAWAL_REVISIONS.get(family,g["withdrawal"])
+        correct=REVISED_WITHDRAWAL_ANSWERS.get(family,fixture["withdrawal"])
         page=self.browser.new_page(viewport={"width":320,"height":844})
         self.addCleanup(page.close)
         errors=[]
@@ -163,6 +165,8 @@ class FamilyLabBrowser(unittest.TestCase):
         page.get_by_label(g["choices"][0],exact=True).check()
         self.assertEqual("REFLECT",submit()["phase"])
         expect(page.locator("#phase")).to_contain_text("Contraste")
+        if family in WITHDRAWAL_REVISIONS:
+            expect(page.locator("#fields")).to_contain_text(exercise["reflection"])
         self.observe_accessibility(page,family,"REFLECT")
         withdrawn=submit()
         self.assertEqual("WITHDRAW",withdrawn["phase"])
@@ -171,7 +175,9 @@ class FamilyLabBrowser(unittest.TestCase):
         expect(page.locator("#fields .diagram")).to_have_count(0)
         expect(page.locator("#fields .cells")).to_have_count(0)
         expect(page.locator("#recovery-result")).to_be_hidden()
-        expect(page.locator("label[for=answer]")).to_have_text(g["withdrawal"]["prompt"])
+        expect(page.locator("label[for=answer]")).to_have_text(exercise["prompt"])
+        if family in WITHDRAWAL_REVISIONS:
+            expect(page.locator("#fields")).not_to_contain_text(exercise["reflection"])
         expect(page.locator("#answer")).to_have_attribute("aria-describedby","answer-format")
         expect(page.locator("#answer-format")).to_contain_text("Formato:")
         if withdrawn["answer_kind"]=="rational":
@@ -182,14 +188,24 @@ class FamilyLabBrowser(unittest.TestCase):
         page.locator("#title").focus()
         page.keyboard.press("Tab")
         expect(page.locator("#answer")).to_be_focused()
-        page.locator("#answer").fill(fixture["withdrawal"])
+        if family in WITHDRAWAL_REVISIONS:
+            invalid="[0,1/0]" if withdrawn["answer_kind"]=="interval" else "1/0"
+            page.locator("#answer").fill(invalid)
+            rejected=submit()
+            self.assertEqual("WITHDRAW",rejected["phase"])
+            self.assertEqual("FORMAT",rejected["answer_status"])
+            self.assertNotIn("withdrawal_feedback",rejected)
+            expect(page.locator("#answer")).to_have_value(invalid)
+            expect(page.locator("#answer")).to_be_focused()
+            expect(page.locator("#fields .diagram")).to_have_count(0)
+        page.locator("#answer").fill(correct)
         done=submit()
         self.assertEqual("DONE",done["phase"])
         self.assertIs(done["withdrawal_accepted"],True)
         expect(page.locator("#route")).to_have_attribute("href",g["route"])
         expect(page.locator("#feedback")).to_contain_text("Caso nuevo aceptado")
-        self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
-        expect(page.locator("#feedback")).to_contain_text(g["withdrawal"]["feedback"])
+        self.assertEqual(exercise["feedback"],done["withdrawal_feedback"])
+        expect(page.locator("#feedback")).to_contain_text(exercise["feedback"])
         if family=="F26":
             self.assertEqual("NEW_ACCEPTED_PROBE",done["recovery_observation"]["probe"])
             self.assertEqual("ACCEPTED",done["recovery_observation"]["transfer"])
