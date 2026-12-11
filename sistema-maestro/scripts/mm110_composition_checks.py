@@ -203,9 +203,13 @@ def verify(op,stim,step,sol):
             branch,hh,kk,aa,domain=z.split("|")
             return verdict(vec(p,3)==(a,h,k) and (branch=="+" and right or branch=="-" and left) and (q(hh),q(kk),q(aa))==(h,k,a) and parse(domain)==quad_image(a,h,k,d))
         if op=="verify_inverse":
+            if z not in ("si", "algebra", "dominio"):
+                raise Invalid("inverse decision format")
+            first_claim, second_claim = p.split("|")
+            claimed_fg, claimed_gf = vec(first_claim, 4), vec(second_claim, 4)
             fs,gs,fd,gd=stim.split("|");f,g=matrix(fs),matrix(gs);df,dg=parse(fd),parse(gd)
             if intersection(df,natural(f))!=df or intersection(dg,natural(g))!=dg:raise Invalid("domain")
-            fg,gf=matmul(f,g),matmul(g,f);a,b=p.split("|")
+            fg,gf=matmul(f,g),matmul(g,f)
             # Check claimed matrices of both compositions up to nonzero scale.
             def proportional(m,n):
                 j=next(i for i,x in enumerate(n) if x)
@@ -213,8 +217,10 @@ def verify(op,stim,step,sol):
             algebra=ident(fg) and ident(gf)
             domains=map_image(f,df)==dg and map_image(g,dg)==df
             target="si" if algebra and domains else "dominio" if algebra else "algebra"
-            return verdict(proportional(vec(a,4),fg) and proportional(vec(b,4),gf) and z==target)
+            return verdict(proportional(claimed_fg,fg) and proportional(claimed_gf,gf) and z==target)
         if op=="verify_branch":
+            if p not in ("x-h>=0", "x-h<=0") or z not in ("si", "rama", "dominio"):
+                raise Invalid("inverse branch condition or decision format")
             ahk,ds,branch,ids=stim.split("|");a,h,k=vec(ahk,3);d=parse(ds);inv=parse(ids)
             if not a or not d or branch not in ("+","-"):raise Budget("branch")
             side=intersection(d,(Interval(h,None,True,False),) if branch=="+" else (Interval(None,h,False,True),))==d
