@@ -296,6 +296,14 @@ class M8Routes(unittest.TestCase):
             p,z=s.index[old]["expected"]
             self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
             for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            active = s.start("u")
+            self.assertEqual("m8-f55-t-3", active["id"])
+            p, _, k = values(active)
+            before = s.progress("u")
+            self.assertEqual({"status": "INVALID_INPUT"}, s.submit("u", active["attempt_id"], "@@@", k, p))
+            s = Store(path, "F55")
+            self.assertEqual(before, s.progress("u"))
+            self.assertEqual(active["attempt_id"], s.start("u")["attempt_id"])
             for ident,wrong in (("m8-f55-t-3","no"),("m8-f55-t-1","si")):
                 a=s.start("u");self.assertEqual(ident,a["id"])
                 p,z,k=values(a)

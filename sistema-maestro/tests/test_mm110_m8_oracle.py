@@ -48,6 +48,26 @@ CASES=[
 ("compose","x^8|x^2","x^16","x^16","INCONCLUSIVE"),
 ]
 class CompositionOracle(unittest.TestCase):
+    def test_injectivity_distinguishes_malformed_from_incorrect(self):
+        cases = (
+            ("inject_table", "1,2;3,2", "2", "no"),
+            ("inject_quad", "1,2,0|[2,4]", "vacio", "si"),
+            ("inject_affine", "0,8|[1,1]", "0", "si"),
+            ("inject_mobius", "3,6,1,2|(-inf,-2) union (-2,inf)", "0", "no"),
+        )
+        for op, stimulus, step, decision in cases:
+            with self.subTest(operation=op):
+                opposite = "no" if decision == "si" else "si"
+                self.assertEqual("EXACT_COMPOSITION", verify(op, stimulus, step, decision).reason)
+                self.assertEqual("COMPOSITION_MISMATCH", verify(op, stimulus, step, opposite).reason)
+                for malformed in ("@@@", "quizá", ""):
+                    self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify(op, stimulus, step, malformed).reason)
+        injective = "1,2,0|[2,4]"
+        noninjective = "1,2,0|[0,4]"
+        self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify("inject_quad", injective, "@@@", "si").reason)
+        self.assertEqual("COMPOSITION_MISMATCH", verify("inject_quad", injective, "2,3", "si").reason)
+        self.assertEqual("COMPOSITION_MISMATCH", verify("inject_quad", noninjective, "vacio", "no").reason)
+
     def test_p1411_contextual_transfer_independent_fixtures(self):
         cases=[
             ("m8-f52-t-3","table_chain","2,7;7,11;11,4|2,11;11,9;4,2|2","11,7","4,fuera","7,11","4,0"),
