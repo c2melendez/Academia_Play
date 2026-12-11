@@ -223,9 +223,16 @@ def verify(op,stim,step,sol):
         if op=="calibrate":
             coeff,ds,ys,units=stim.split("|");a,b,c,d=vec(coeff,4);domain=parse(ds);y=q(ys)
             if not a*c:raise Budget("nonzero chain")
-            m,n=a*c,c*b+d;model,rg,ux,uy=p.split("|")
-            expected=affine(domain,m,n);x=(y-n)/m
-            return verdict(poly(model)==clean({1:m,0:n}) and parse(rg)==expected and ux+","+uy==units and value_claim(z,x if includes(domain,x) else None))
+            model, rg, ux, uy = p.split("|")
+            claimed_model = poly(model)
+            claimed_range = parse(rg)
+            claimed_input = None if z == "fuera" else q(z)
+            m, n = a * c, c * b + d
+            x = (y - n) / m
+            expected_input = x if includes(domain, x) else None
+            return verdict(claimed_model == clean({1: m, 0: n})
+                           and claimed_range == affine(domain, m, n)
+                           and f"{ux},{uy}" == units and claimed_input == expected_input)
         if op=="recover_quad":
             ahk,ds,ys,units=stim.split("|");a,h,k=vec(ahk,3);d=parse(ds);y=q(ys)
             target=intersection(d,quad_pre(a,h,k,(singleton(y),)))

@@ -101,6 +101,12 @@ class M8Routes(unittest.TestCase):
             for ident,wrong in (("m8-f59-t-3","[6,6]"),("m8-f59-t-1","0")):
                 a=s.start("u");self.assertEqual(ident,a["id"])
                 p,z,k=values(a)
+                if ident == "m8-f59-t-1":
+                    before = s.progress("u")
+                    self.assertEqual({"status": "INVALID_INPUT"}, s.submit("u", a["attempt_id"], "@@@", k, p))
+                    s = Store(db, "F59")
+                    self.assertEqual(before, s.progress("u"))
+                    self.assertEqual(a, s.start("u"))
                 bad=s.submit("u",a["attempt_id"],wrong,k,p)
                 self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
                 self.assertEqual("T",s.progress("u")["stage"])

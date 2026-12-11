@@ -129,6 +129,18 @@ class CompositionOracle(unittest.TestCase):
                 self.assertEqual(want,verify(op,stim,p,z).status)
                 self.assertEqual(want,verify_isolated("composition",op,stim,p,z).status)
 
+    def test_calibration_format_is_independent_of_the_physical_domain(self):
+        step = "6*x+24|[24,144]|C|L"
+        for measured, expected, wrong in (("60", "6", "fuera"), ("150", "fuera", "21")):
+            with self.subTest(measured=measured):
+                stimulus = f"2,10,3,-6|[0,20]|{measured}|C,L"
+                self.assertEqual("EXACT_COMPOSITION", verify("calibrate", stimulus, step, expected).reason)
+                self.assertEqual("COMPOSITION_MISMATCH", verify("calibrate", stimulus, step, wrong).reason)
+                self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify("calibrate", stimulus, step, "@@@").reason)
+                self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify(
+                    "calibrate", stimulus, "x+24|[24,144]|C|L", "@@@",
+                ).reason)
+
     def test_p08_full_curve_transfer_exact_fixtures(self):
         cases=[
             ["construct_inverse","[-5,-2)|-2|1;[1,3]|1|-4","[-3,-1] union (5,11]|[-5,-2) union [1,3]","-3,1,-1,3,closed,closed;5,-2,11,-5,open,closed","VERIFIED"],
