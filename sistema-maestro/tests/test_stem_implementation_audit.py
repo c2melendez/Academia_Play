@@ -15,6 +15,54 @@ def blob(s):
             "encoding":"base64","content":base64.b64encode(raw).decode()}
 
 class ImplementationAuditTests(unittest.TestCase):
+    def test_uni_v6_recovers_exact_curricular_authority_without_granting_acceptance(self):
+        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_ENTRY
+
+        root = Path(__file__).resolve().parents[2]
+        entry = blob("""# Academia Play — entrada UNI v6.0
+
+En `curriculum/mm110`, seguir el [Mensaje 0 de UNI v6.0](sistema-maestro/PROMPT_MAESTRO.md) y el orden canónico de la [Constitución](sistema-maestro/CONSTITUCION.md). Esta entrada se vuelve operativa al integrarse en esa rama tras la revisión de STEM §10. Hasta la integración rige la entrada del HEAD curricular vigente.
+
+Resolver el repositorio `c2melendez/Academia_Play`, la rama, HEAD, PR, escritor exclusivo y evidencias del proveedor antes de actuar. Aplicar la semántica de `sistema-maestro/RUNBOOK.md`. Usar `ESTADO` por defecto, `INICIAR` si se aporta un primer curso con sus fuentes y `CONTINUAR`/`AVANZA` cuando se solicite ejecución. Consultar `continuity.json`, conservar IDs y exigir `APROBAR_DISEÑO` exacto cuando corresponda.
+
+Usar la directiva transversal y `sistema-maestro/stem/pace.py` bajo los pins del Mensaje 0. Continuidad y selección consultan SAC solo para el alcance y SHA verificados. Priorizar MM-110 y las mejoras elegibles del currículo adoptado. Conservar las evidencias y permisos por producto. La publicación docente requiere cierre de módulo, CI exacta y revisión del despliegue conforme a UNI §13.
+""")
+        self.assertEqual(UNI_V6_ENTRY, entry["sha"])
+        canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
+        tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A}
+
+        def get(repo, path):
+            self.assertEqual("c2melendez/Academia_Play", repo)
+            if path.startswith("compare/"):
+                return {"merge_base_commit": {"sha": path.removeprefix("compare/").split("...")[0]}}
+            name = path.removeprefix("contents/").split("?", 1)[0]
+            if name == PROMPT:
+                return entry
+            return blob((root / name).read_text(encoding="utf-8"))
+
+        policy = policy_check(get, "UNI", REPOS["AP"], A, B, canonical)
+        self.assertEqual("UNI_V6", policy["profile"])
+        self.assertNotIn("profile", policy_check(get, "AP", REPOS["AP"], A, B, canonical))
+        result = contract_review(get, "UNI", A, B, tree, canonical, policy, {})
+        self.assertEqual("UNI_V6_EXACT_SCOPE", result.get("review_profile"))
+        self.assertEqual("INTEROPERABILITY_VERIFIED", result["status"])
+        self.assertEqual("STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS", result["authority"])
+        for path in (PACE, "sistema-maestro/RUNBOOK.md", "sistema-maestro/PROMPT_MAESTRO.md"):
+            with self.subTest(path=path):
+                changed = {**tree, path: A}
+                denied = contract_review(get, "UNI", A, B, changed, canonical, policy, {})
+                self.assertEqual("REVIEW_REQUIRED", denied["status"])
+
+        def unintegrated(repo, path):
+            if path.startswith("compare/"):
+                return {"merge_base_commit": {"sha": A}}
+            return get(repo, path)
+
+        self.assertEqual(
+            "REVIEW_REQUIRED",
+            contract_review(unintegrated, "UNI", A, B, tree, canonical, policy, {})["status"],
+        )
+
     def test_complete_matrix_and_no_closure_by_filename(self):
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
         self.assertEqual(sum(summarize_cells(rows).values()),40)
