@@ -4,7 +4,12 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_guided_bridges import (GROUPS,SUPPLEMENTS,ALL_GROUPS,Store,exact,answer_text,check,
-    BUILD_REVIEW_HINTS,BUILD_REVIEW_OVERRIDES,build_review_hint)
+    BUILD_REVIEW_HINTS,BUILD_REVIEW_OVERRIDES,WITHDRAWAL_REVISIONS,build_review_hint)
+REVISED_WITHDRAWAL_ANSWERS={
+    "F11":"[-4,-4] union [-1,-1] union [7,7]",
+    "F37":"[-8,-8] union [2,2]",
+    "F58":"9/2",
+}
 FIXTURES={
   "F01": {
     "prediction": "21",
@@ -1909,14 +1914,51 @@ class GuidedBridges(unittest.TestCase):
                     self.assertNotIn("explanation",malformed_transfer)
                     self.assertFalse(malformed_transfer["eligible_evidence"])
                     self.assertEqual(w,Store(path).start("u",f))
-                    d=s.submit("u",f,"WITHDRAW",{"answer":k["withdrawal"]})
+                    answer=REVISED_WITHDRAWAL_ANSWERS.get(f,k["withdrawal"])
+                    exercise=WITHDRAWAL_REVISIONS.get(f,g["withdrawal"])
+                    d=s.submit("u",f,"WITHDRAW",{"answer":answer})
                     self.assertEqual("DONE",d["phase"]);self.assertTrue(d["withdrawal_accepted"])
-                    self.assertTrue(g["withdrawal"]["feedback"].strip())
-                    self.assertEqual(g["withdrawal"]["feedback"],d["withdrawal_feedback"])
+                    self.assertTrue(exercise["feedback"].strip())
+                    self.assertEqual(exercise["feedback"],d["withdrawal_feedback"])
                     self.assertFalse(d["eligible_evidence"]);self.assertTrue(d["training_only"])
                     self.assertEqual(d,Store(path).start("u",f))
                     self.assertEqual("PREDICT",s.start("other",f)["phase"])
-                    with self.assertRaises(ValueError):s.submit("u",f,"WITHDRAW",{"answer":k["withdrawal"]})
+                    with self.assertRaises(ValueError):s.submit("u",f,"WITHDRAW",{"answer":answer})
+
+    def test_revised_withdrawals_reject_missing_exclusions_preimages_and_wrong_branch(self):
+        cases=(
+            ("F11",("[-4,-4] union [7,7]", "[-1,-1] union [7,7]"),
+             ("exclusiones","1−3/(x+4)"),"vale cero en −2","−1"),
+            ("F37",("[2,2]", "[-8,-8] union [2,2] union [5,5]"),
+             ("todas las entradas","[−8,2]"),"f(x)=8","−8 y 2"),
+            ("F58",("19/2","5/2"),("dominio t≤7","27"),"fuera de la rama","excluye 19/2"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"withdrawal.sqlite"
+            for f,wrong_answers,required,reason,feedback in cases:
+                with self.subTest(family=f):
+                    store=Store(path)
+                    store._run("fresh",lambda groups:groups.update({f:{"phase":"REFLECT"}}))
+                    self.assertIn(reason,store.start("fresh",f)["explanation"])
+                    w=store.submit("fresh",f,"REFLECT",{})
+                    for fragment in required:
+                        self.assertIn(fragment,w["prompt"])
+                    self.assertTrue({"organizer","rows","choices","explanation","withdrawal_feedback"}.isdisjoint(w))
+                    for wrong in wrong_answers:
+                        self.assertFalse(check(wrong,WITHDRAWAL_REVISIONS[f]["expr"]))
+                    store=Store(path)
+                    self.assertEqual(w,store.start("fresh",f))
+                    d=store.submit("fresh",f,"WITHDRAW",{"answer":wrong_answers[0]})
+                    self.assertFalse(d["withdrawal_accepted"])
+                    self.assertFalse(d["eligible_evidence"])
+                    self.assertIn(feedback,d["withdrawal_feedback"])
+
+                    store._run("legacy",lambda groups:groups.update({f:{"phase":"WITHDRAW"}}))
+                    original=GROUPS[f]["withdrawal"]
+                    self.assertEqual(original["prompt"],store.start("legacy",f)["prompt"])
+                    done=store.submit("legacy",f,"WITHDRAW",{"answer":FIXTURES[f]["withdrawal"]})
+                    self.assertTrue(done["withdrawal_accepted"])
+                    self.assertEqual(original["feedback"],Store(path).start("legacy",f)["withdrawal_feedback"])
 
     def test_foundational_withdrawal_feedback_after_rejected_answer(self):
         # Distinct transfer stimulus and error; never award curricular credit.
@@ -1935,13 +1977,15 @@ class GuidedBridges(unittest.TestCase):
                     w=store.submit("rejected",f,"REFLECT",{})
                     self.assertEqual("WITHDRAW",w["phase"])
                     self.assertNotIn("withdrawal_feedback",w)
-                    self.assertFalse(check("999",g["withdrawal"]["expr"]))
-                    done=store.submit("rejected",f,"WITHDRAW",{"answer":"999"})
+                    wrong="[999,999]" if w["answer_kind"]=="interval" else "999"
+                    exercise=WITHDRAWAL_REVISIONS.get(f,g["withdrawal"])
+                    self.assertFalse(check(wrong,exercise["expr"]))
+                    done=store.submit("rejected",f,"WITHDRAW",{"answer":wrong})
                     self.assertEqual("DONE",done["phase"])
                     self.assertFalse(done["withdrawal_accepted"])
                     self.assertIs(done["training_only"],True)
                     self.assertIs(done["eligible_evidence"],False)
-                    self.assertEqual(g["withdrawal"]["feedback"],done["withdrawal_feedback"])
+                    self.assertEqual(exercise["feedback"],done["withdrawal_feedback"])
                     self.assertNotEqual(g["explanation"],done["withdrawal_feedback"])
                     self.assertEqual(done,Store(path).start("rejected",f))
             self.assertIn("mínimo común denominador",GROUPS["F10"]["withdrawal"]["prompt"])
