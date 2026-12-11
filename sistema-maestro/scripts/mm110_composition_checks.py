@@ -32,6 +32,13 @@ def value_claim(s,x):
 def chain(f,g,x):
     mid=g.get(x)
     return mid,f.get(mid) if mid is not None else None
+
+
+def table_claim_pair(claim):
+    first, second = claim.split(",")
+    return tuple(None if cell == "fuera" else q(cell) for cell in (first, second))
+
+
 def aff_pre(a,b,d):
     if a==0:return R if includes(d,b) else ()
     return affine(d,1/a,-b/a)
@@ -106,8 +113,8 @@ def verify(op,stim,step,sol):
         if op=="table_chain":
             f,g,x=stim.split("|");f,g,x=rows(f),rows(g),q(x)
             m,n=chain(f,g,x);u,v=chain(g,f,x)
-            a,b=p.split(",");c,d=z.split(",")
-            return verdict(value_claim(a,m) and value_claim(b,u) and value_claim(c,n) and value_claim(d,v))
+            intermediate, final = table_claim_pair(p), table_claim_pair(z)
+            return verdict(intermediate == (m, u) and final == (n, v))
         if op=="compose":
             f,g=map(poly,stim.split("|"))
             return verdict(poly(p)==compose(f,g) and poly(z)==compose(g,f))
