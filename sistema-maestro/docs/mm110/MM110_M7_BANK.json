@@ -898,7 +898,7 @@
       "expression": "Modelo x²(x−5)(x²+4): multiplicidades reales.",
       "prompt": "Escribe el producto de factores equivalente como expresión; luego raíz:multiplicidad separadas por ; o vacio.",
       "choices": [
-        "Cada factor lineal aporta su multiplicidad; una cuadrática con discriminante negativo no aporta raíces reales.",
+        "Determina qué ceros de cada factor son reales y cómo aparece cada uno en la factorización completa.",
         "Cada factor aporta una raíz distinta.",
         "Las multiplicidades se suman aunque las raíces sean distintas."
       ],

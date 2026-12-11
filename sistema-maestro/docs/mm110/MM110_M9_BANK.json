@@ -3162,9 +3162,9 @@
       "operation": "recover",
       "stimulus": "12,1,1|[0,8]|12|h,g",
       "expression": "Modelo constante 12 g en [0,8] h, recupera tiempo de lectura 12 g.",
-      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida; luego tiempo recuperado, fuera o todo si constante.",
+      "prompt": "Escribe A0,b,T del modelo A0*b^(t/T)|dominio|unidad tiempo|unidad salida. Luego anota el tiempo recuperado, fuera o todo, según corresponda.",
       "choices": [
-        "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única.",
+        "Compara la salida pedida con la regla del modelo y determina qué tiempos del horizonte satisfacen esa igualdad.",
         "Se divide el valor final por el tiempo de duplicación.",
         "Toda salida positiva es alcanzable en cualquier horizonte."
       ],

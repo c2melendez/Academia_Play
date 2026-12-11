@@ -1446,9 +1446,9 @@
       "operation": "slope",
       "stimulus": "3,3|3,3",
       "expression": "A=(3,3); B=(3,3)",
-      "prompt": "Escribe dx,dy (B−A); solución m=dy/dx, vertical o indeterminada si coinciden.",
+      "prompt": "Escribe dx,dy (B−A). Después da m=dy/dx si está definida, o escribe vertical o indeterminada según corresponda.",
       "choices": [
-        "La razón de cambios firmados exige dx distinto de cero; dos puntos coincidentes no determinan recta.",
+        "Calcula los cambios firmados y verifica si la razón entre ellos está definida antes de clasificar la pendiente.",
         "Pendiente es la altura de B.",
         "Una recta vertical tiene pendiente cero."
       ],
