@@ -1,0 +1,48 @@
+name: Auditoría STEM horaria
+
+# Cuenta lo que GitHub acredita en cada ventana horaria (commits, runs,
+# integraciones, comentarios) sin depender del informe del agente.
+# Ventana automática: de HH-1:55 a HH:55 UTC. Solo lectura del repo;
+# su única escritura es un comentario en el issue "Auditoría STEM horaria".
+
+on:
+  schedule:
+    - cron: "57 * * * *"
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Inicio UTC (AAAA-MM-DDTHH:MM:SSZ); vacío = última ventana"
+        required: false
+      until:
+        description: "Fin UTC (AAAA-MM-DDTHH:MM:SSZ)"
+        required: false
+      post:
+        description: "Comentar el resultado en el issue de auditoría"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  issues: write
+
+concurrency:
+  group: stem-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Auditar ventana
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_SINCE: ${{ inputs.since }}
+          AUDIT_UNTIL: ${{ inputs.until }}
+          AUDIT_POST: ${{ (github.event_name == 'schedule' || inputs.post) && '1' || '0' }}
+        run: python3 .github/scripts/stem_audit.py
