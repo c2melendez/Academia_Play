@@ -35,10 +35,22 @@
     "expr": ["rational_solutions", "(x-7)*(x+4)^2*(x-1)/((x-7)*(x-5))", "0"],
     "feedback": "−4 y 1 son ceros admisibles. El factor cuadrado en −4 toca el eje sin atravesarlo. El 7 queda excluido por el denominador original y el 5 es un polo."
   },
+  "F55": {
+    "reflection": "La salida 4 del ejemplo corresponde tanto a −1 como a 3. Una función deja de ser inyectiva si una sola salida tiene dos preimágenes distintas en el dominio declarado. Cuando el dominio tiene varias partes, se deben comprobar los candidatos en todas ellas.",
+    "prompt": "Sin gráfica: h(x)=(x+2)²+3, con dominio [−8,−4] ∪ [1,5]. Para comprobar si la lectura 19 identifica una única entrada, escribe el conjunto completo de sus preimágenes.",
+    "expr": ["intersection", ["function_exact", "preimage", "(x+2)^2+3", 19], ["interval", "[-8,-4] union [1,5]"]],
+    "feedback": "Al resolver (x+2)²=16 se obtiene −6 y 2. Cada entrada pertenece a una parte distinta del dominio y ambas producen 19, lo que refuta la inyectividad."
+  },
   "F58": {
     "reflection": "Las dos composiciones muestran cómo una inversa recupera la entrada. Si f(t)=t² y solo se admiten t≤0, una lectura de 9 debe devolver −3. El valor 3 produce la misma lectura en el cuadrado, pero cae fuera de la rama autorizada.",
     "prompt": "Sin tabla: f(t)=4(t−7)²+2 con dominio t≤7. Calcula el valor exacto de la inversa de f en 27.",
     "expr": ["-", 7, ["sqrt", ["/", ["-", 27, 2], 4]]],
     "feedback": "La ecuación f(t)=27 da t=7±5/2. La rama t≤7 admite 9/2 y excluye 19/2."
+  },
+  "F64": {
+    "reflection": "La regla del producto se aplica cuando los dos logaritmos separados existen. Por ejemplo, un producto de dos factores negativos da un argumento positivo, pero no se puede descomponer en los logaritmos reales de esos factores.",
+    "prompt": "Sin bloques: indica para qué valores reales de x están definidos ambos lados de log₃((x−8)(x+6))=log₃(x−8)+log₃(x+6).",
+    "expr": ["intersection", ["affine", 1, -8, ">"], ["affine", 1, 6, ">"]],
+    "feedback": "El lado derecho exige x−8>0 y x+6>0, de modo que el dominio común es (8,∞). Para x<−6 los dos factores son negativos: existe el logaritmo del producto, pero no existen los logaritmos separados."
   }
 }

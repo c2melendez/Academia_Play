@@ -12,7 +12,9 @@ REVISED_WITHDRAWAL_ANSWERS={
     "F40":"[-2,4)",
     "F45":"2",
     "F50":"[-4,-4] union [1,1]",
+    "F55":"[-6,-6] union [2,2]",
     "F58":"9/2",
+    "F64":"(8,inf)",
 }
 FIXTURES={
   "F01": {
@@ -1942,7 +1944,11 @@ class GuidedBridges(unittest.TestCase):
             ("F45",("5","3"),("−8x⁴","cota máxima"),"término de cuarto grado se cancela","dos giros"),
             ("F50",("[1,1]", "[-4,-4] union [1,1] union [7,7]"),
              ("corta o toca","(x−7)(x−5)"),"3 sigue siendo un hueco","7 queda excluido"),
+            ("F55",("[2,2]", "[-6,2]"),
+             ("conjunto completo","[−8,−4] ∪ [1,5]"),"dos preimágenes distintas","refuta la inyectividad"),
             ("F58",("19/2","5/2"),("dominio t≤7","27"),"fuera de la rama","excluye 19/2"),
+            ("F64",("(-inf,-6) union (8,inf)", "[8,inf)"),
+             ("ambos lados","log₃(x−8)+log₃(x+6)"),"dos factores negativos","no existen los logaritmos separados"),
         )
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"withdrawal.sqlite"
