@@ -20,6 +20,25 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M7Routes(unittest.TestCase):
+    def test_transfer_polynomial_degree_and_cost_optimum_not_given(self):
+        from mm110_m7_assess import assess
+        forbidden={
+            "m7-f45-t-4":("queda una constante no nula","grado es cero"),
+            "m7-f51-t-2":("costo medio decrece","el costo medio decrece"),
+            "m7-f51-t-3":("costo medio decrece","el costo medio decrece"),
+        }
+        for ident,leaks in forbidden.items():
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual("T",item["stage"])
+                preview=" ".join(item["choices"])
+                for leaked in leaks:
+                    self.assertNotIn(leaked,preview)
+                proof,answer=item["expected"]
+                key=item["correct_reason"]
+                self.assertTrue(assess(ident,answer,key,proof)["accepted"])
+                self.assertFalse(assess(ident,answer,(key+1)%3,proof)["accepted"])
+                self.assertFalse(assess(ident,"garbage",key,proof).get("accepted",False))
     def test_p1410_contextual_transfer_recovery(self):
         cases=[
             ("F44","m7-f44-t-5","m7-f44-t-3","3,2,16"),

@@ -560,7 +560,7 @@
       "expression": "Dos modelos de calibración se restan: P(x)=(x+5/2)²−x²−5x−19/2. Un técnico afirma que la discrepancia es cuadrática. Determina si depende de x y clasifica el polinomio efectivo.",
       "prompt": "Escribe grado (0 o indefinido); luego valor constante exacto como entero o fracción.",
       "choices": [
-        "Al cancelar todos los términos con x queda una constante no nula, cuyo grado es cero.",
+        "Reduce por completo los términos semejantes antes de clasificar el grado; distingue el polinomio cero de una constante no nula.",
         "El grado es dos porque aparece un cuadrado antes de simplificar.",
         "Al cancelar las potencias de x el resultado debe ser el polinomio cero."
       ],
@@ -2612,7 +2612,7 @@
       "expression": "Un taller paga 84 lempiras por preparar una máquina y 5 lempiras adicionales por pieza. Por capacidad solo admite lotes de 4, 6, 12 o 21 piezas. Construye el costo medio por pieza y elige el lote de menor costo medio; no optimices sobre tamaños no permitidos.",
       "prompt": "Escribe modelo (F+v*x)/x|entradas separadas por comas|unidad entrada|unidad salida; luego (entrada,costo) del mínimo.",
       "choices": [
-        "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido.",
+        "Calcula el costo medio dividiendo el costo total entre el tamaño del lote, y compara únicamente los tamaños permitidos.",
         "El mínimo siempre ocurre en cero.",
         "La asíntota horizontal es un valor alcanzado."
       ],
@@ -2654,7 +2654,7 @@
       "expression": "Un taller admite lotes {3,5,9,15}; costo fijo 45 L, variable 1 L/pieza.",
       "prompt": "Escribe modelo (F+v*x)/x|entradas separadas por comas|unidad entrada|unidad salida; luego (entrada,costo) del mínimo.",
       "choices": [
-        "Con costo fijo positivo, el costo medio decrece en lotes positivos; se compara solo el conjunto permitido.",
+        "Calcula el costo medio dividiendo el costo total entre el tamaño del lote, y compara únicamente los tamaños permitidos.",
         "El mínimo siempre ocurre en cero.",
         "La asíntota horizontal es un valor alcanzado."
       ],
