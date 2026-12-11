@@ -258,7 +258,8 @@ def verify(op,stim,step,sol):
         if op=="transform_point":
             a,b,h,k,u,v=vec(stim,6)
             if not a or not b:raise Limit("nonzero scales only")
-            return verdict(q(p)==u/b+h and vec(z,2)==(u/b+h,a*v+k))
+            claimed_abscissa, claimed_point = q(p), vec(z,2)
+            return verdict(claimed_abscissa==u/b+h and claimed_point==(u/b+h,a*v+k))
         if op=="construct_transform":
             coeff,rs=stim.split("#");a,b,h,k=vec(coeff,4)
             if not a or not b:raise Limit("nonzero scales only")
@@ -266,11 +267,13 @@ def verify(op,stim,step,sol):
             # u=b(x-h), so transform each entire affine piece, not just its endpoints.
             if any(i.lo is None or i.hi is None for d,m,c in source for i in d):raise Limit("finite construction only")
             transformed=[(affine(d,1/b,h),a*m*b,a*(c-m*b*h)+k) for d,m,c in source]
-            return verdict(parse(p)==domain(transformed) and same_graph(transformed,endpoint_graph(z)))
+            claimed_domain, claimed_graph = parse(p), endpoint_graph(z)
+            return verdict(claimed_domain==domain(transformed) and same_graph(transformed,claimed_graph))
         if op=="transform_sets":
             coeff,ds,rs=stim.split("#");a,b,h,k=vec(coeff,4)
             if not a or not b:raise Limit("nonzero scales only")
-            return verdict(parse(p)==affine(parse(ds),1/b,h) and parse(z)==affine(parse(rs),a,k))
+            claimed_domain, claimed_range = parse(p), parse(z)
+            return verdict(claimed_domain==affine(parse(ds),1/b,h) and claimed_range==affine(parse(rs),a,k))
         if op=="discrete_piecewise":
             rs,ds,xs,ux,uy=stim.split("#");rr=rules(rs);d=finite(ds);x=q(xs)
             if not d or any(len(values(rr,t))!=1 for t in d):raise Limit("invalid discrete model")
