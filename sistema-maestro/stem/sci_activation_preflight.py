@@ -4,6 +4,10 @@ from hashlib import sha256
 import json
 import os
 import re
+from runpy import run_path
+from tempfile import TemporaryDirectory
+
+import pace
 from pathlib import Path
 
 from implementation_audit import (
@@ -19,6 +23,7 @@ V2_HASHES = {
     V2_MASTER: "9cbac8f2fe3aeb3eb480944bdc114b25ba06759e3b6ba7869f163a86a35a44a8",
     V2_SCI: "c03cace8212dcc4aff16b69976946ec255a7113cec1ae5732ad43ecd08044088",
 }
+PINNED_PACE_SHA256 = "4fc782427fe1163c58ccbea1b9f5ac7cfe2a845afdf99127b498ca98855daf01"
 PULLS = {"LITE": 146, "PLUS": 85}
 ALLOWED_CHANGES = {SCI_PROMPT, SCI_MANDATE_PATH}
 COORDINATOR = f"https://github.com/{REPOS['AP']}/blob/"
@@ -110,6 +115,63 @@ def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_
     }
 
 
+
+def read_pace_baseline(source, current):
+    """Execute only the frozen coordinator source and verify the working copy."""
+    raw = source.encode("utf-8")
+    require(sha256(raw).hexdigest() == PINNED_PACE_SHA256, "Unreviewed candidate PACE bytes")
+    require(Path(pace.__file__).read_bytes() == current.encode("utf-8"),
+            "The tested PACE file differs from the integrated coordinator")
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp) / "frozen_pace.py"
+        path.write_bytes(raw)
+        return run_path(str(path))
+
+
+def verify_pace_compatibility(frozen):
+    # These local case shapes exercise routing only. They cannot dispatch jobs
+    # or prove acceptance, authority or an observed regression in either product.
+    control = {
+        "source_kind": "REVIEWED_CAUSAL_PROJECTION",
+        "scope": "SCI / receipt safety",
+        "material_insufficiency": False,
+        "authorized": True,
+        "independent_work": True,
+        "cause_state": "INTEGRADA",
+        "reviewed_cause_evidence": True,
+        "cause_evidence_ref": "fixture-reviewed-witness",
+        "active_equivalent_intervention": False,
+        "outcome": "PENDING",
+    }
+    controls = (
+        ("ordinary", {}, "CONTINUE", "CONTINUE"),
+        ("reviewed_regression", {"outcome": "REGRESSION", "material_insufficiency": True},
+         "REVERT_AND_DIAGNOSE", "REVERT_AND_DIAGNOSE"),
+        ("retains_regression_without_shortfall_flag", {"outcome": "REGRESSION"},
+         "CONTINUE", "REVERT_AND_DIAGNOSE"),
+        ("preserves_active_writer", {"outcome": "REGRESSION", "active_equivalent_intervention": True},
+         "CONTINUE", "RECOVER_EXISTING"),
+    )
+    results = []
+    for name, patch, old_expected, current_expected in controls:
+        projection = control | patch
+        old = frozen["sac_action"](projection)["action"]
+        current = pace.sac_action(projection)["action"]
+        require((old, current) == (old_expected, current_expected), f"PACE changed: {name}")
+        results.append({"case": name, "candidate_pin": old, "integrated": current})
+
+    invalid = control | {"outcome": "UNREVIEWED_TOKEN"}
+    require(frozen["sac_action"](invalid)["action"] == "CONTINUE", "Frozen PACE behavior changed")
+    try:
+        pace.sac_action(invalid)
+    except ValueError as exc:
+        require(str(exc) == "invalid outcome", "Unrelated PACE failure")
+    else:
+        raise ValueError("Unknown outcome passed the integrated PACE reader")
+    results.append({"case": "unknown_outcome", "candidate_pin": "CONTINUE", "integrated": "REJECTED"})
+    return results
+
+
 def preflight(get):
     get = AuditReads(get)
     coordinator = REPOS["AP"]
@@ -127,6 +189,10 @@ def preflight(get):
     require(canonical_blob == SCI_MANDATE_BLOB and "ejecución y certificación v1.3" in canonical_mandate, "Coordinator still requires an authority review")
 
     coordinator_tree = tree_at(get, coordinator, main_sha)
+    frozen_pace, frozen_pace_blob = read_text(get, coordinator, PIN, PACE)
+    current_pace, current_pace_blob = read_text(get, coordinator, main_sha, PACE)
+    require(current_pace_blob == coordinator_tree.get(PACE), "Integrated PACE tree mismatch")
+    pace_controls = verify_pace_compatibility(read_pace_baseline(frozen_pace, current_pace))
     consumers = {}
     for member, number in PULLS.items():
         repo = REPOS[member]
@@ -159,7 +225,14 @@ def preflight(get):
         }
 
     return {
-        "status": "CANDIDATE_COMPATIBILITY_VERIFIED",
+        "status": "CANDIDATE_POLICY_COMPATIBILITY_REVIEW_REQUIRED",
+        "candidate_normative_content": "VERIFIED",
+        "pace_compatibility": {
+            "disposition": "REVIEW_DIVERGENT_SAC_BEHAVIOR",
+            "candidate_pin_blob": frozen_pace_blob,
+            "integrated_blob": current_pace_blob,
+            "controls": pace_controls,
+        },
         "active_authority": "SCI v1.3",
         "activation": "PENDING_FORMAL_DECISION_AND_POST_INTEGRATION_EVIDENCE",
         "authority": "STEM_DIAGNOSTIC_ONLY",
@@ -182,7 +255,7 @@ def main():
     output = parser.parse_args().output
     record = preflight(get_json)
     output.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({key: record[key] for key in ("status", "active_authority", "activation", "consumers")}))
+    print(json.dumps({key: record[key] for key in ("status", "active_authority", "activation", "pace_compatibility", "consumers")}))
 
 
 if __name__ == "__main__":
