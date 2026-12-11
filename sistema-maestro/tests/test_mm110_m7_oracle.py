@@ -319,3 +319,7 @@ class PolyGraphOracle(unittest.TestCase):
             with self.subTest(step=step,answer=answer):
                 self.assertEqual(want,verify("crossing",model,step,answer).status)
                 self.assertEqual(want,verify_isolated("polygraph","crossing",model,step,answer).status)
+
+        for step, answer in (("0|-x^3+15*x^2-56*x", "@@@"), ("0|@@@", z)):
+            with self.subTest(step=step, answer=answer):
+                self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify("crossing", model, step, answer).reason)

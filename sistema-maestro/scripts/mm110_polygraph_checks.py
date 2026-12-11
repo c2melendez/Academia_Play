@@ -223,11 +223,14 @@ def verify(op,stim,step,sol):
         if op=="crossing":
             n,d,nr,dr=rational(stim);quo,rem=division(n,d)
             if degree(quo)>1:raise Budget("line asymptote only")
-            a,b=p.split("|")
-            if not rem:return verdict(poly(a)==quo and poly(b)==rem and parse(z)==exclusions(dr))
+            claimed_quotient, claimed_remainder = map(poly, p.split("|"))
+            claimed_crossings = parse(z)
+            matching_division = (claimed_quotient, claimed_remainder) == (quo, rem)
+            if not rem:return verdict(matching_division and claimed_crossings == exclusions(dr))
             if degree(rem)==2 and rem.get(1,Q(0))**2-4*rem[2]*rem.get(0,Q(0))<0:roots=set()
             else:roots=rational_roots(rem)
-            return verdict(poly(a)==quo and poly(b)==rem and parse(z)==canonical([singleton(x) for x in roots if x not in dr]))
+            crossings = canonical([singleton(x) for x in roots if x not in dr])
+            return verdict(matching_division and claimed_crossings == crossings)
         if op=="cost":
             fixed,variable,ds,ux,uy=stim.split("|");fixed,variable=q(fixed),q(variable);d=finite(ds)
             if fixed<=0 or variable<0 or not d or any(x<=0 or x.denominator!=1 for x in d):raise Budget("positive integer lots")
