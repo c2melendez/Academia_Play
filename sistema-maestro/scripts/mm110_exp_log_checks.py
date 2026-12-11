@@ -58,6 +58,22 @@ def logval(a,y,s):
     if y<=0:raise Invalid("log argument")
     if a=="e":return s=="0" if y==1 else s.replace(" ","")=="ln("+str(y)+")"
     return logclaim(logs(y),logs(a),s)
+def validate_log_value_form(base_value, claim):
+    """Distinguish malformed submissions from incorrect exact values."""
+    if base_value == "e":
+        natural_claim = claim.replace(" ", "")
+        if natural_claim.startswith("ln(") and natural_claim.endswith(")"):
+            q(natural_claim[3:-1])
+            return
+        q(claim)
+        return
+    terms = claim.split("|")
+    if len(terms) > 2:
+        raise Invalid("log quotient format")
+    for term in terms:
+        q(term)
+
+
 def _ln_series(a):
     # 1 <= a <= 2: ln(a)=2*atanh((a-1)/(a+1)).
     u=(a-1)/(a+1);u2=u*u;term=u;total=Q(0)
@@ -228,7 +244,9 @@ def verify(op,stim,step,sol):
             return verdict(logval(a,y,p) and rounded_log(a,y,digits,z))
         if op=="log_value":
             a,y=stim.split("|");a=base(a);y=q(y)
-            # Step claims exponent for the equivalent power; same proof checked independently.
+            # Check both fields before comparing either exact value.
+            validate_log_value_form(a, p)
+            validate_log_value_form(a, z)
             return verdict(logval(a,y,p) and logval(a,y,z))
         if op=="log_identity":
             kind,ds=stim.split("|");d=parse(ds)
