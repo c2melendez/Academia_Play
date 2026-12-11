@@ -2504,7 +2504,7 @@
       "expression": "Una calibración usa f(t)=2(t−7)²+1 solo en [8,9] ∪ (10,12]. El técnico propone g(y)=7−sqrt((y−1)/2) con dominio [3,9] ∪ (19,51]. Afirma que basta que ese dominio coincida con la imagen de f. Comprueba si también recupera todas las entradas originales.",
       "prompt": "Escribe la condición x-h>=0 o x-h<=0 que exige la rama propuesta; luego si, rama o dominio según el defecto.",
       "choices": [
-        "La raíz cuadrada principal es no negativa; aunque la imagen sea exacta, la rama propuesta exige t−7≤0 y las entradas permitidas están a la derecha de 7.",
+        "Una rama inversa de una cuadrática debe devolver cada entrada del dominio original; comprueba qué signo de la raíz es compatible con esa rama.",
         "Si el dominio de g coincide con la imagen de f, g siempre es la inversa.",
         "Como el dominio de f tiene dos intervalos, ninguna rama puede ser inversa."
       ],

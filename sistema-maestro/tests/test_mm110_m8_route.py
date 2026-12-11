@@ -21,6 +21,18 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M8Routes(unittest.TestCase):
+    def test_branch_inverse_condition_is_not_given_before_transfer(self):
+        from mm110_m8_assess import assess
+        item=ALL_INDEX["m8-f58-t-5"]
+        self.assertEqual(0,item["correct_reason"])
+        preview=" ".join(item["choices"])
+        for leak in ("t−7≤0","están a la derecha de 7","exige x-h<=0"):
+            self.assertNotIn(leak,preview)
+        self.assertIn("g(3)=6≠8",item["feedback"])
+        step,solution=item["expected"]
+        self.assertTrue(assess(item["id"],solution,0,step)["accepted"])
+        self.assertFalse(assess(item["id"],solution,1,step)["accepted"])
+        self.assertFalse(assess(item["id"],"si",0,step)["accepted"])
     def test_f52_transfer_options_do_not_supply_composition_intermediates(self):
         item=ALL_INDEX["m8-f52-t-4"]
         self.assertEqual(["fuera,6","fuera,-2"],item["expected"])
