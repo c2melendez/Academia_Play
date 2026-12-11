@@ -6,6 +6,7 @@ import os
 import re
 from runpy import run_path
 from tempfile import TemporaryDirectory
+from urllib.parse import urlencode
 
 import pace
 from pathlib import Path
@@ -185,6 +186,79 @@ def verify_pace_compatibility(frozen):
     return results
 
 
+
+def classify_candidate_checks(envelope, repo, number, branch, candidate, canonical):
+    """Summarize provider declarations without claiming the job checkout or acceptance."""
+    result = {"expected_canonical_base": canonical, "runs": [], "scope": "DECLARED_PR_METADATA_ONLY"}
+    if not isinstance(envelope, dict):
+        return result | {"status": "REVIEW_INCOMPLETE_RUN_LIST"}
+    runs = envelope.get("workflow_runs")
+    if not isinstance(runs, list) or envelope.get("total_count") != len(runs):
+        return result | {"status": "REVIEW_INCOMPLETE_RUN_LIST"}
+    if not runs:
+        return result | {"status": "REVIEW_NO_PR_CHECKS"}
+
+    run_ids = set()
+    for run in runs:
+        if not isinstance(run, dict) or not isinstance(run.get("pull_requests"), list):
+            return result | {"status": "REVIEW_UNVERIFIED_RUN_IDENTITY"}
+        links = [pr for pr in run["pull_requests"] if isinstance(pr, dict)
+                 and pr.get("number") == number and (pr.get("base") or {}).get("ref") == branch]
+        run_id = run.get("id")
+        if not (type(run_id) is int and run_id > 0 and run_id not in run_ids
+                and run.get("event") == "pull_request" and run.get("head_sha") == candidate
+                and (run.get("head_repository") or {}).get("full_name") == repo
+                and len(links) == 1 and (links[0].get("head") or {}).get("sha") == candidate
+                and type(run.get("run_attempt")) is int and run["run_attempt"] == 1):
+            return result | {"status": "REVIEW_UNVERIFIED_RUN_IDENTITY"}
+        run_ids.add(run_id)
+        declared_base = (links[0].get("base") or {}).get("sha")
+        if not isinstance(declared_base, str) or not re.fullmatch(r"[0-9a-f]{40}", declared_base):
+            return result | {"status": "REVIEW_UNVERIFIED_RUN_IDENTITY"}
+        result["runs"].append({
+            "run": run_id, "attempt": 1, "base_sha": declared_base, "head_sha": candidate,
+            "workflow": run.get("path"), "status": run.get("status"),
+            "conclusion": run.get("conclusion"),
+        })
+    if any(run["base_sha"] != canonical for run in result["runs"]):
+        return result | {"status": "REVIEW_STALE_CANONICAL_BASE"}
+    if any(run["status"] == "completed" and run["conclusion"] != "success" for run in result["runs"]):
+        return result | {"status": "REVIEW_UNSUCCESSFUL_CHECK"}
+    if any(run["status"] != "completed" for run in result["runs"]):
+        return result | {"status": "CHECKS_PENDING"}
+    return result | {"status": "DECLARED_CHECKS_GREEN"}
+
+
+def candidate_check_controls():
+    repo = REPOS["LITE"]
+    candidate, base, stale = ("a" * 40, "b" * 40, "c" * 40)
+    branch, number = ("qa/science", 1)
+    run = {
+        "id": 100, "event": "pull_request", "run_attempt": 1, "status": "completed",
+        "conclusion": "success", "head_sha": candidate, "head_repository": {"full_name": repo},
+        "pull_requests": [{"number": number, "head": {"sha": candidate},
+                           "base": {"ref": branch, "sha": base}}],
+    }
+    foreign_base = run | {"pull_requests": [
+        {"number": number, "head": {"sha": candidate}, "base": {"ref": branch, "sha": stale}}]}
+    cases = (
+        ("exact_declarations", [run], 1, "DECLARED_CHECKS_GREEN"),
+        ("current_run_pending", [run | {"status": "in_progress", "conclusion": None}], 1, "CHECKS_PENDING"),
+        ("green_against_old_base", [foreign_base], 1, "REVIEW_STALE_CANONICAL_BASE"),
+        ("duplicate_identity", [run, run], 2, "REVIEW_UNVERIFIED_RUN_IDENTITY"),
+        ("retry", [run | {"run_attempt": 2}], 1, "REVIEW_UNVERIFIED_RUN_IDENTITY"),
+        ("skipped_run", [run | {"conclusion": "skipped"}], 1, "REVIEW_UNSUCCESSFUL_CHECK"),
+        ("missing_page", [run], 2, "REVIEW_INCOMPLETE_RUN_LIST"),
+    )
+    controls = []
+    for name, rows, total, expected in cases:
+        report = classify_candidate_checks({"workflow_runs": rows, "total_count": total},
+                                           repo, number, branch, candidate, base)
+        require(report["status"] == expected, f"Unexpected candidate check classification: {name}")
+        controls.append({"case": name, "status": expected})
+    return controls
+
+
 def preflight(get):
     get = AuditReads(get)
     coordinator = REPOS["AP"]
@@ -240,6 +314,8 @@ def preflight(get):
         remedied_entry = entry.replace(current_link, verified_link)
         require(validate_candidate(active_blob, frozen, local, remedied_entry, changes) == PACE_REMEDIATION_REF,
                 f"{member}: replacing only PACE did not preserve approved normative identity")
+        query = urlencode({"head_sha": candidate, "event": "pull_request", "per_page": 100})
+        checks = get(repo, f"actions/runs?{query}")
         consumers[member] = {
             "repo": repo, "branch": branch, "canonical_sha": base,
             "candidate_sha": candidate, "pr": number, "active_authority_blob": active_blob,
@@ -247,6 +323,7 @@ def preflight(get):
             "candidate_changed_paths": sorted(changes),
             "negative_controls": negative_controls(active_blob, frozen, local, entry, changes),
             "pace_revision_observed": pace_revision,
+            "declared_pr_checks": classify_candidate_checks(checks, repo, number, branch, candidate, base),
             "pace_revision_tested_for_migration": PACE_REMEDIATION_REF,
             "pace_remediation_negative_controls": negative_controls(
                 active_blob, frozen, local, remedied_entry, changes
@@ -274,6 +351,7 @@ def preflight(get):
         "active_authority": "SCI v1.3",
         "activation": "PENDING_FORMAL_DECISION_AND_POST_INTEGRATION_EVIDENCE",
         "authority": "STEM_DIAGNOSTIC_ONLY",
+        "candidate_check_controls": candidate_check_controls(),
         "workflow_checkout": os.environ.get("GITHUB_SHA"),
         "run": os.environ.get("GITHUB_RUN_ID"),
         "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
