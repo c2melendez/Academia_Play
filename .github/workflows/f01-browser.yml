@@ -8,6 +8,15 @@ on:
       - 'sistema-maestro/pilot/**'
       - 'sistema-maestro/scripts/**'
       - 'sistema-maestro/docs/mm110/MM110_M1_BANK.json'
+      - 'sistema-maestro/docs/mm110/MM110_M2_RECOVERY.json'
+      - 'sistema-maestro/docs/mm110/MM110_M4_F22_BANK.json'
+      - 'sistema-maestro/docs/mm110/MM110_M4_F25_BANK.json'
+      - 'sistema-maestro/docs/mm110/MM110_M4_F27_BANK.json'
+      - 'sistema-maestro/docs/mm110/MM110_M5_BANK.json'
+      - 'sistema-maestro/docs/mm110/MM110_M6_BANK.json'
+      - 'sistema-maestro/docs/mm110/MM110_M7_BANK.json'
+      - 'sistema-maestro/docs/mm110/MM110_M8_BANK.json'
+      - 'sistema-maestro/docs/mm110/MM110_M9_BANK.json'
       - '.github/workflows/f01-browser.yml'
 permissions:
   contents: read
