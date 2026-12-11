@@ -40,7 +40,7 @@ const m9LogInput = (() => {
       input.maxLength = 96;
       input.autocomplete = "off";
       input.spellcheck = false;
-      input.setAttribute("aria-describedby", "prompt");
+      input.setAttribute("aria-describedby", "prompt feedback");
       label.htmlFor = input.id;
       label.textContent = caption;
       editor.append(label, input);
@@ -68,7 +68,7 @@ const m9LogInput = (() => {
     function clearError() {
       if (invalidField) {
         invalidField.removeAttribute("aria-invalid");
-        invalidField.setAttribute("aria-describedby", "prompt");
+        invalidField.setAttribute("aria-describedby", "prompt feedback");
         invalidField = undefined;
       }
       message.textContent = "";
