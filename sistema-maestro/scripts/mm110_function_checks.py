@@ -154,7 +154,8 @@ def verify(op,stim,step,sol):
             va,vb=values(rr,a),values(rr,b)
             if not va or not vb:raise Limit("outside domain")
             dy=next(iter(vb))-next(iter(va));dx=b-a
-            return verdict(vec(p,2)==(dx,dy) and q(z)==dy/dx)
+            claimed_differences, claimed_rate = vec(p,2), q(z)
+            return verdict(claimed_differences==(dx,dy) and claimed_rate==dy/dx)
         if op=="variation":
             # One affine piece: classification on its stated non-singleton interval.
             rr=graph(stim)
@@ -178,10 +179,11 @@ def verify(op,stim,step,sol):
             # Report attained absolute minimum and maximum VALUES; step is location sets.
             minimum=lo if im[0].lc else None;maximum=hi if im[-1].hc else None
             low,high=z.split(";");loc1,loc2=p.split(";")
-            check=lambda s,v:s=="ninguno" if v is None else q(s)==v
-            return verdict(check(low,minimum) and check(high,maximum) and
-                parse(loc1)==(() if minimum is None else preimages(rr,minimum)) and
-                parse(loc2)==(() if maximum is None else preimages(rr,maximum)))
+            claimed_min, claimed_max = (None if v=="ninguno" else q(v) for v in (low,high))
+            claimed_min_locations, claimed_max_locations = parse(loc1), parse(loc2)
+            return verdict(claimed_min==minimum and claimed_max==maximum and
+                claimed_min_locations==(() if minimum is None else preimages(rr,minimum)) and
+                claimed_max_locations==(() if maximum is None else preimages(rr,maximum)))
         if op=="local_extremum":
             rs,xs=stim.split("#");rr=graph(rs);x=q(xs);vv=values(rr,x)
             if not vv:raise Limit("point outside domain")
