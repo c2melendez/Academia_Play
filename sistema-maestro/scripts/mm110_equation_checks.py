@@ -86,23 +86,25 @@ def verify_quadratic(original,method,proof,answer):
         if delta>=0:
             rad=_mul(_r(1/(2*a)),_power(_r(delta),Fraction(1,2)))
             target={_key(_add(_r(center),rad)),_key(_add(_r(center),rad,-1))}
-        if _root_set(answer)!=target:return Verdict("REJECTED","QUADRATIC_ROOT_SET_MISMATCH")
-        fields=proof.split(";")
+        roots_claim = _root_set(answer)
+        fields = proof.split(";")
         if method=="factor":
             if len(fields)!=2:raise Invalid("two linear factors")
             u,v=map(normalize,fields)
-            if max(u,default=0)!=1 or max(v,default=0)!=1 or mul(u,v)!=d:
-                return Verdict("REJECTED","QUADRATIC_FACTOR_MISMATCH")
+            proof_matches = max(u,default=0)==1 and max(v,default=0)==1 and mul(u,v)==d
+            proof_error = "QUADRATIC_FACTOR_MISMATCH"
         elif method=="square":
             if len(fields)!=2:raise Invalid("h;k required for (x+h)^2=k")
             h,k=map(_number,fields)
-            if h!=b/(2*a) or k!=delta/(4*a*a):
-                return Verdict("REJECTED","QUADRATIC_SQUARE_MISMATCH")
+            proof_matches = (h,k)==(b/(2*a),delta/(4*a*a))
+            proof_error = "QUADRATIC_SQUARE_MISMATCH"
         elif method=="formula":
             if len(fields)!=4:raise Invalid("a;b;c;D required")
-            if tuple(map(_number,fields))!=(a,b,c,delta):
-                return Verdict("REJECTED","QUADRATIC_DISCRIMINANT_MISMATCH")
+            proof_matches = tuple(map(_number,fields))==(a,b,c,delta)
+            proof_error = "QUADRATIC_DISCRIMINANT_MISMATCH"
         else:raise Invalid("method")
+        if roots_claim!=target:return Verdict("REJECTED","QUADRATIC_ROOT_SET_MISMATCH")
+        if not proof_matches:return Verdict("REJECTED",proof_error)
         return Verdict("VERIFIED","EXACT_QUADRATIC_METHOD_AND_SET")
     return _guard(run)
 
