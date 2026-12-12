@@ -64,12 +64,17 @@ class M9Browser(unittest.TestCase):
                             expect(page.locator("#choices")).not_to_contain_text("mayor que 1")
                             expect(page.locator("#feedback")).to_have_text("")
                         p,z,k=values(a)
-                        if f == "F63":
+                        malformed = {
+                            "F61": ("(0,inf)|@@@", z),
+                            "F63": ("R|@@@", z),
+                            "F64": ("31-x|26-x", "@@@"),
+                        }.get(f)
+                        if malformed:
                             before = store.progress(u)
-                            fill_m9_answer(page, a, "step", "R|@@@")
-                            fill_m9_answer(page, a, "solution", z)
+                            fill_m9_answer(page, a, "step", malformed[0])
+                            fill_m9_answer(page, a, "solution", malformed[1])
                             page.get_by_label(a["choices"][k],exact=True).check()
-                            with page.expect_response("**/api/f63/submit") as response:
+                            with page.expect_response(f"**/api/{f.lower()}/submit") as response:
                                 page.get_by_role("button",name="Registrar respuesta").click()
                             self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
                             self.assertEqual(before, store.progress(u))

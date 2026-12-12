@@ -231,7 +231,8 @@ def verify(op,stim,step,sol):
             if a<=0 or a==1:raise Budget("invalid construction stimulus")
             claimed_a,claimed_A,claimed_k=vec(z,3)
             ds,rs=p.split("|");target=(Interval(k,None),) if A>0 else (Interval(None,k),)
-            return verdict(parse(ds)==R and parse(rs)==target and (claimed_a,claimed_A,claimed_k)==(a,A,k))
+            claimed_domain, claimed_range = parse(ds), parse(rs)
+            return verdict(claimed_domain==R and claimed_range==target and (claimed_a,claimed_A,claimed_k)==(a,A,k))
         if op=="construct_log":
             bs,landmarks=stim.split("|");a=base(bs);h,B,y1,ya=vec(landmarks,4)
             if B not in (-1,1) or y1==ya or a=="e":raise Budget("bounded canonical log construction")
@@ -245,7 +246,11 @@ def verify(op,stim,step,sol):
             if not A:raise Budget("nonconstant")
             dom,rg=p.split("|");direction,asym,anchor=z.split("|")
             target=(Interval(k,None),) if A>0 else (Interval(None,k),)
-            return verdict(parse(dom)==R and parse(rg)==target and direction==("crece" if (A>0)==increasing(a) else "decrece") and q(asym)==k and q(anchor)==A+k)
+            claimed_domain, claimed_range = parse(dom), parse(rg)
+            claimed_asymptote, claimed_anchor = q(asym), q(anchor)
+            return verdict(claimed_domain==R and claimed_range==target
+                and direction==("crece" if (A>0)==increasing(a) else "decrece")
+                and claimed_asymptote==k and claimed_anchor==A+k)
         if op=="exp_rounded":
             a,params,digits=stim.split("|");a=base(a);A,h,k,x=vec(params,4)
             if q(p)!=x-h:return verdict(False)
@@ -298,11 +303,14 @@ def verify(op,stim,step,sol):
         if op=="log_laws":
             a,terms=stim.split("|");base(a);n,d,domain=product_terms(terms)
             pn,pd=p.split("|")
-            return verdict(poly(pn)==n and poly(pd)==d and parse(z)==domain)
+            claimed_numerator, claimed_denominator = poly(pn), poly(pd)
+            claimed_domain = parse(z)
+            return verdict(claimed_numerator==n and claimed_denominator==d and claimed_domain==domain)
         if op=="log_expand":
             a,ns,ds,domain=stim.split("|");base(a);n,d=poly(ns),poly(ds)
             pn,pd,actual=product_terms(p)
-            return verdict(mul(pn,d)==mul(n,pd) and actual==parse(domain)==parse(z))
+            claimed_domain = parse(z)
+            return verdict(mul(pn,d)==mul(n,pd) and actual==parse(domain)==claimed_domain)
         if op=="change_base":
             a,b,c=map(q,stim.split("|"));base(str(a));base(str(c))
             if b<=0:raise Invalid("positive argument")
