@@ -54,7 +54,7 @@ jobs:
           git hash-object "$RUNNER_TEMP/preflight-before.py" > preflight-legacy-identity.txt
           result=0
           PYTHONPATH=sistema-maestro/stem python "$RUNNER_TEMP/preflight-before.py" --output "$RUNNER_TEMP/before.json" > "$RUNNER_TEMP/preflight-before.log" 2>&1 || result=$?
-          if [ "$result" != 1 ] || ! grep -F 'Unexpected migration PR identity: LITE' "$RUNNER_TEMP/preflight-before.log"; then
+          if [ "$result" != 1 ] || ! grep -Fx 'ValueError: Unexpected migration PR identity: c2melendez/precision-lab-lite' "$RUNNER_TEMP/preflight-before.log"; then
             tail -n 12 "$RUNNER_TEMP/preflight-before.log"
             exit 1
           fi
