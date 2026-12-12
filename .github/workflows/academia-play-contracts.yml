@@ -29,31 +29,6 @@ jobs:
           git diff --exit-code -- sistema-maestro/schemas
       - name: Run positive and negative contract tests
         run: python -m unittest discover -s sistema-maestro/tests -v
-      - name: Reproduce the legacy rejection of an integrated SCI candidate
-        if: github.event_name == 'pull_request' && github.head_ref == 'stem/sci-v21-integrated-snapshot-20261212' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          GITHUB_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          test "$(git rev-parse HEAD^1)" = "$BASE"
-          path=sistema-maestro/stem/sci_activation_preflight.py
-          git show "$BASE:$path" > "$RUNNER_TEMP/preflight-before.py"
-          result=0
-          PYTHONPATH=sistema-maestro/stem python "$RUNNER_TEMP/preflight-before.py" --output "$RUNNER_TEMP/before.json" > "$RUNNER_TEMP/preflight-before.log" 2>&1 || result=$?
-          test "$result" = 1
-          grep -F 'Unexpected migration PR identity: LITE' "$RUNNER_TEMP/preflight-before.log"
-          git hash-object "$RUNNER_TEMP/preflight-before.py" > preflight-legacy-identity.txt
-      - name: Preserve SCI legacy rejection evidence
-        if: always() && hashFiles('preflight-legacy-identity.txt') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: sci-v21-legacy-candidate-rejection
-          path: |
-            preflight-legacy-identity.txt
-            ${{ runner.temp }}/preflight-before.log
-          if-no-files-found: error
-          retention-days: 30
       - name: Verify both SCI v2.1 candidate consumers
         if: (github.event_name == 'pull_request' && startsWith(github.head_ref, 'stem/sci-v21-') && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         env:
@@ -65,6 +40,33 @@ jobs:
         with:
           name: sci-v21-consumer-preflight
           path: sci-activation-preflight.json
+          retention-days: 30
+      - name: Reproduce the legacy rejection of an integrated SCI candidate
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'stem/sci-v21-integrated-snapshot-20261212' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD^1)" = "$BASE"
+          path=sistema-maestro/stem/sci_activation_preflight.py
+          git show "$BASE:$path" > "$RUNNER_TEMP/preflight-before.py"
+          git hash-object "$RUNNER_TEMP/preflight-before.py" > preflight-legacy-identity.txt
+          result=0
+          PYTHONPATH=sistema-maestro/stem python "$RUNNER_TEMP/preflight-before.py" --output "$RUNNER_TEMP/before.json" > "$RUNNER_TEMP/preflight-before.log" 2>&1 || result=$?
+          if [ "$result" != 1 ] || ! grep -F 'Unexpected migration PR identity: LITE' "$RUNNER_TEMP/preflight-before.log"; then
+            tail -n 12 "$RUNNER_TEMP/preflight-before.log"
+            exit 1
+          fi
+      - name: Preserve SCI legacy rejection evidence
+        if: always() && hashFiles('preflight-legacy-identity.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sci-v21-legacy-candidate-rejection
+          path: |
+            preflight-legacy-identity.txt
+            ${{ runner.temp }}/preflight-before.log
+          if-no-files-found: error
           retention-days: 30
       - name: Observe policy drift without adding a gate
         run: python sistema-maestro/stem/policy_sentinel.py --github-warnings --output stem-policy-drift.json
