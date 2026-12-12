@@ -266,7 +266,7 @@
       "prompt": "Escribe g(x),f(x); luego f(g(x)),g(f(x)). Usa fuera si una entrada no existe.",
       "choices": [
         "Cada composición comienza en su función interior y solo continúa si la salida intermedia pertenece al dominio de la función exterior.",
-        "La ausencia de −3 en una tabla invalida ambos órdenes.",
+        "Si una tabla no admite la entrada inicial, ninguno de los dos órdenes puede comenzar.",
         "Una entrada no registrada se interpreta como salida cero."
       ],
       "correct_reason": 0,
