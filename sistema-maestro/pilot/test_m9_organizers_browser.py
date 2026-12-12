@@ -46,6 +46,10 @@ class M9Browser(unittest.TestCase):
                         a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",f.lower())
                         self.assertEqual(ident,a["id"])
                         self.assertFalse({"expected","stimulus","feedback","correct_reason","exp_log_spec"}&set(a))
+                        if f == "F61":
+                            expect(page.locator("#choices")).not_to_contain_text("A=f(0)")
+                        if f == "F63":
+                            expect(page.locator("#choices")).not_to_contain_text("argumentos 1 y a")
                         expect(page.locator("#expression")).to_have_text(a["expression"])
                         if f=="F66":
                             p,_,k=values(a)
@@ -134,7 +138,9 @@ class M9Browser(unittest.TestCase):
                                 for width in (320,390):
                                     page.set_viewport_size({"width":width,"height":844})
                                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
-                                if family=="F62":p,z="49/4|9/16","2/7|4/3"
+                                if family=="F62":
+                                    expect(page.locator("#choices")).not_to_contain_text("(7/2)/(3/4)")
+                                    p,z="49/4|9/16","2/7|4/3"
                                 else:p="-3:x-29;1:37-x;2:x-31"
                             fill_m9_answer(page, a, "step", p)
                             fill_m9_answer(page, a, "solution", wrong if n=="3" else z, log_form="base")

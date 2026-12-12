@@ -578,7 +578,7 @@
       "operation": "construct_exp",
       "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
       "choices": [
-        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "Una misma curva debe respetar el nivel límite y las dos lecturas.",
         "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
         "El rango contiene el valor de la asíntota."
       ],
@@ -599,7 +599,7 @@
       "operation": "construct_exp",
       "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
       "choices": [
-        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "Una misma curva debe respetar el nivel límite y las dos lecturas.",
         "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
         "El rango contiene el valor de la asíntota."
       ],
@@ -642,7 +642,7 @@
       "operation": "construct_exp",
       "prompt": "Construye y=A·a^x+k con a>0, a≠1, A≠0. Escribe dominio|rango como procedimiento; en resultado, a,A,k separados por comas. Deduce los tres parámetros de las condiciones, no de una aproximación gráfica.",
       "choices": [
-        "La asíntota fija k; A=f(0)−k y a=(f(1)−k)/A fijan toda la curva.",
+        "Una misma curva debe respetar el nivel límite y las dos lecturas.",
         "El cociente f(1)/f(0) es siempre la base aunque k no sea cero.",
         "El rango contiene el valor de la asíntota."
       ],
@@ -984,7 +984,7 @@
       "choices": [
         "Para hallar el exponente exacto con base positiva distinta de uno, relaciona la monotonía de la potencia con la definición inversa del logaritmo.",
         "El exponente es positivo porque el argumento es mayor que uno.",
-        "El exponente es el cociente ordinario (7/2)/(3/4)."
+        "El exponente es un cociente ordinario entre el argumento y la base."
       ],
       "correct_reason": 0,
       "expected": [
@@ -1318,7 +1318,7 @@
       "operation": "construct_log",
       "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
       "choices": [
-        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "La curva debe reproducir las dos lecturas en el lado admisible de la asíntota.",
         "El argumento puede ser cero en el extremo del dominio.",
         "Cambiar la base o reflejar el dominio no afecta la función."
       ],
@@ -1339,7 +1339,7 @@
       "operation": "construct_log",
       "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
       "choices": [
-        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "La curva debe reproducir las dos lecturas en el lado admisible de la asíntota.",
         "El argumento puede ser cero en el extremo del dominio.",
         "Cambiar la base o reflejar el dominio no afecta la función."
       ],
@@ -1382,7 +1382,7 @@
       "operation": "construct_log",
       "prompt": "Construye y=A·log_a(B(x−h))+k con la base indicada, B=1 o B=−1 según el dominio y A≠0. Escribe dominio|rango como procedimiento; en resultado a,A,B,h,k separados por comas. Conserva el dominio estricto.",
       "choices": [
-        "La asíntota fija h y el lado del dominio fija B; las imágenes de los argumentos 1 y a fijan k y A.",
+        "La curva debe reproducir las dos lecturas en el lado admisible de la asíntota.",
         "El argumento puede ser cero en el extremo del dominio.",
         "Cambiar la base o reflejar el dominio no afecta la función."
       ],

@@ -240,6 +240,7 @@ class M7Browser(unittest.TestCase):
                     expect(page.locator("#stage")).to_have_text("route · T")
                     a=page.evaluate("async()=>await(await fetch(\x27/api/f51/active\x27)).json()")
                     self.assertEqual("m7-f51-t-4",a["id"])
+                    expect(page.locator("#choices")).not_to_contain_text("ancho 11 m")
                     expect(page.locator("#expression")).to_contain_text("restricciones de construcción")
                     self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
                     for sel in ("#lab","#learner-graph","#assessment-graph"):
