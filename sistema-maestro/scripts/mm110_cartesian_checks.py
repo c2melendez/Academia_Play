@@ -104,8 +104,11 @@ def verify(op,stim,step,sol):
             if a[0]==b[0] or lo>hi or not(lo<=a[0]<=hi and lo<=b[0]<=hi):raise Limit("stimulus domain")
             m=(b[1]-a[1])/(b[0]-a[0]);bias=a[1]-m*a[0]
             coeff,domain,ux,uy=p.split("|")
-            proof=vec(coeff,2)==(m,bias) and vec(domain,2)==(lo,hi) and ux==parts[4] and uy==parts[5]
-            ok=proof and (q(z)==m*ask+bias if lo<=ask<=hi else z=="fuera")
+            claimed_coefficients, claimed_domain = vec(coeff,2), vec(domain,2)
+            claimed_prediction = None if z=="fuera" else q(z)
+            prediction = m*ask+bias if lo<=ask<=hi else None
+            proof=claimed_coefficients==(m,bias) and claimed_domain==(lo,hi) and ux==parts[4] and uy==parts[5]
+            ok=proof and claimed_prediction==prediction
         else:return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
         return Verdict("VERIFIED","EXACT_CARTESIAN") if ok else Verdict("REJECTED","CARTESIAN_MISMATCH")
     except Limit:return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
