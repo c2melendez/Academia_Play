@@ -29,9 +29,19 @@ PACE_REMEDIATION_REF = "d25f3aeff480bdd9ba7a04f3f39a27c964cfaf62"
 PACE_REMEDIATION_BLOB = "b1f1ab0c195d565b355eccb407c5b22665915333"
 PACE_REMEDIATION_SHA256 = "649421aba27386d9c670ac14a6bb653fa5979aa47ef7034562224194c53bdc36"
 PULLS = {"LITE": 146, "PLUS": 85}
-PRECEDENCE_PULLS = {"LITE": 156, "PLUS": 90}
+PRECEDENCE_PULLS = {"LITE": 163, "PLUS": 92}
 PRECEDENCE_WORKFLOW = ".github/workflows/sci-v21-authority-precedence.yml"
 PRECEDENCE_STEP = "Verify base red, candidate green and fail-closed negatives"
+S19_SCOPE_CASE = {
+    "pr": 91,
+    "candidate": "ee7336769da9e07b25f78c265e7d05b42e34a719",
+    "run": 48961636364,
+    "attempt": 1,
+    "classifier": 150591990885,
+    "backend": 150592020653,
+}
+S19_WORKFLOW = ".github/workflows/s19-mutation.yml"
+LITE_EV_D_BRANCH = "sci/tr324-evd-family-browser-20261212"
 ALLOWED_CHANGES = {SCI_PROMPT, SCI_MANDATE_PATH}
 COORDINATOR = f"https://github.com/{REPOS['AP']}/blob/"
 URL = COORDINATOR + PIN + "/"
@@ -401,6 +411,118 @@ def precedence_check_controls():
     return evidence
 
 
+def classify_s19_scope(pr, run, jobs, independent):
+    """Apply SAC to the reviewed incident only, with no dispatch authority."""
+    case = S19_SCOPE_CASE
+    repo = REPOS["PLUS"]
+    identity = {"case": case, "authority": "DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"}
+    valid_pr = (pr.get("number") == case["pr"] and pr.get("state") == "open"
+                and pr["head"]["repo"]["full_name"] == repo and pr["head"]["sha"] == case["candidate"])
+    links = run.get("pull_requests") or []
+    valid_run = (run["id"] == case["run"] and run["run_attempt"] == case["attempt"]
+                 and run["repository"]["full_name"] == repo and run["head_sha"] == case["candidate"]
+                 and run["event"] == "pull_request" and run["path"] == S19_WORKFLOW
+                 and len(links) == 1 and links[0]["number"] == case["pr"]
+                 and links[0]["head"]["sha"] == case["candidate"])
+    require(valid_pr and valid_run, "Reviewed S19 case no longer matches the PR or run")
+    require(jobs["total_count"] == len(jobs["jobs"]), "Incomplete S19 jobs")
+    relevant = {case["classifier"]: "change-scope", case["backend"]: "plus-backend-mutmut"}
+    verified = {}
+    for job in jobs["jobs"]:
+        if job["id"] not in relevant:
+            continue
+        require(job["id"] not in verified and job["name"] == relevant[job["id"]]
+                and job["run_id"] == case["run"] and job["run_attempt"] == case["attempt"]
+                and job["head_sha"] == case["candidate"], "S19 job identity differs")
+        verified[job["id"]] = job
+    require(verified.keys() == relevant.keys(), "Missing S19 classifier or backend job")
+    classifier = verified[case["classifier"]]
+    require(classifier["status"] == "completed" and classifier["conclusion"] == "success",
+            "S19 scope classifier evidence is incomplete")
+    backend = verified[case["backend"]]
+    if backend["status"] == "completed":
+        return identity | {"status": "REVIEW_TERMINAL_OUTCOME", "backend_conclusion": backend["conclusion"]}
+    require(run["status"] != "completed" and backend["status"] in {"in_progress", "queued", "waiting", "pending"},
+            "S19 backend state is unverified")
+
+    projection = {
+        "source_kind": "REVIEWED_CAUSAL_PROJECTION",
+        "scope": "Plus/S19/PR91/mutation-scope",
+        "material_insufficiency": True,
+        "independent_work": independent,
+        "authorized": True,
+        "cause_state": "DETECTADA",
+        "outcome": "PENDING",
+        "reviewed_cause_evidence": True,
+        "cause_evidence_ref": classifier["html_url"],
+        "active_equivalent_intervention": True,
+    }
+    return identity | {"status": "NATIVE_CASE_OBSERVED", "projection": projection,
+                       "sac": pace.sac_action(projection)}
+
+
+def observe_s19_scope(get):
+    case = S19_SCOPE_CASE
+    plus = REPOS["PLUS"]
+    independent_status = "UNKNOWN"
+    try:
+        query = urlencode({"branch": LITE_EV_D_BRANCH, "status": "in_progress", "per_page": 100})
+        lite_runs = get(REPOS["LITE"], f"actions/runs?{query}")
+        require(lite_runs["total_count"] == len(lite_runs["workflow_runs"]), "Incomplete Lite run list")
+        if any(row["head_branch"] == LITE_EV_D_BRANCH and row["status"] == "in_progress"
+               and row["head_repository"]["full_name"] == REPOS["LITE"]
+               and row["path"] in {".github/workflows/sci-tr324-evd-literal-ui.yml",
+                                   ".github/workflows/playwright.yml"}
+               for row in lite_runs["workflow_runs"]):
+            independent_status = "LITE_WORK_OBSERVED"
+        else:
+            independent_status = "LITE_WORK_NOT_OBSERVED"
+    except (KeyError, TypeError, ValueError, OSError):
+        pass
+    try:
+        pr = get(plus, f"pulls/{case['pr']}")
+        run = get(plus, f"actions/runs/{case['run']}")
+        jobs = get(plus, f"actions/runs/{case['run']}/attempts/{case['attempt']}/jobs?per_page=100")
+        result = classify_s19_scope(pr, run, jobs, independent_status == "LITE_WORK_OBSERVED")
+        return result | {"independent_status": independent_status}
+    except (KeyError, TypeError, ValueError, OSError) as error:
+        return {"status": "REVIEW", "reason": str(error), "case": case,
+                "authority": "DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"}
+
+
+def s19_scope_controls():
+    case = S19_SCOPE_CASE
+    repo = REPOS["PLUS"]
+    head = {"sha": case["candidate"], "repo": {"full_name": repo}}
+    pr = {"number": case["pr"], "state": "open", "head": head}
+    run = {"id": case["run"], "run_attempt": case["attempt"], "repository": {"full_name": repo},
+           "head_sha": case["candidate"], "event": "pull_request", "path": S19_WORKFLOW,
+           "status": "in_progress", "pull_requests": [pr]}
+    shared = {"run_id": case["run"], "run_attempt": case["attempt"], "head_sha": case["candidate"]}
+    classifier = shared | {"id": case["classifier"], "name": "change-scope",
+                           "status": "completed", "conclusion": "success",
+                           "html_url": f"https://github.com/{repo}/actions/runs/{case['run']}/job/{case['classifier']}"}
+    backend = shared | {"id": case["backend"], "name": "plus-backend-mutmut", "status": "in_progress"}
+    evidence = {"total_count": 2, "jobs": [classifier, backend]}
+    active = classify_s19_scope(pr, run, evidence, True)
+    require(active["sac"]["action"] == "RECOVER_EXISTING" and active["sac"]["continue_independent"],
+            "Active case must wait and preserve independent work")
+    terminal = evidence | {"jobs": [classifier, backend | {"status": "completed", "conclusion": "success"}]}
+    require(classify_s19_scope(pr, run, terminal, True)["status"] == "REVIEW_TERMINAL_OUTCOME",
+            "A terminal result must be reviewed")
+    for name, p, r, j in (
+        ("moved_head", pr | {"head": head | {"sha": "a" * 40}}, run, evidence),
+        ("wrong_attempt", pr, run | {"run_attempt": 2}, evidence),
+        ("missing_backend", pr, run, {"total_count": 1, "jobs": [classifier]}),
+    ):
+        try:
+            classify_s19_scope(p, r, j, True)
+        except ValueError:
+            continue
+        raise ValueError(f"Invalid S19 scope accepted: {name}")
+    return ["recover_active", "review_terminal", "reject_moved_head", "reject_wrong_attempt", "reject_missing_backend"]
+
+
 def preflight(get):
     get = AuditReads(get)
     coordinator = REPOS["AP"]
@@ -497,6 +619,8 @@ def preflight(get):
         "authority": "STEM_DIAGNOSTIC_ONLY",
         "candidate_check_controls": candidate_check_controls(),
         "precedence_check_controls": precedence_check_controls(),
+        "s19_scope_routing": observe_s19_scope(get),
+        "s19_scope_controls": s19_scope_controls(),
         "workflow_checkout": os.environ.get("GITHUB_SHA"),
         "run": os.environ.get("GITHUB_RUN_ID"),
         "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
