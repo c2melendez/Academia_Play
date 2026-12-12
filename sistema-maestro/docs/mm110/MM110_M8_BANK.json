@@ -981,8 +981,8 @@
       "expression": "Un sensor devuelve g(x)=1/(x−5) dentro de la ventana física [1,8], siempre que el denominador no sea cero. El proceso siguiente admite lecturas en (−1/2,1/3]. Determina primero todas las entradas reales compatibles con ese intervalo de lecturas y luego las que permite la ventana física. Incluye las entradas aisladas si existen.",
       "prompt": "Escribe la preimagen del dominio exterior por la recíproca; luego el dominio compuesto con el contexto.",
       "choices": [
-        "Se separan las dos ramas de la recíproca, se descarta la lectura cero porque no se alcanza y se intersecta con la ventana física conservando cualquier punto aislado.",
-        "Como el intervalo de lecturas contiene cero, el polo x=5 debe admitirse.",
+        "Determina en qué entradas las lecturas son compatibles y después aplica el intervalo físico, comprobando la inclusión de sus fronteras.",
+        "Una entrada de la ventana física es admisible aunque la recíproca no esté definida allí.",
         "Si solo queda un punto de una rama tras la intersección, debe eliminarse."
       ],
       "correct_reason": 0,
@@ -2906,9 +2906,9 @@
       "expression": "Un sensor registra la distancia A(t)=2(t−4)²+5 metros únicamente durante las ventanas de tiempo [1,3] ∪ (5,8] segundos. Registra 7 m. Un operador sostiene que la posición temporal no puede recuperarse de forma única porque la ecuación tiene dos raíces. Determina el rango exacto y todas las entradas admisibles.",
       "prompt": "Escribe expresión|rango|unidad entrada|unidad salida; luego todas las preimágenes como intervalos de un punto o vacio.",
       "choices": [
-        "Dos raíces algebraicas no implican dos entradas físicas: hay que comprobar cada una, incluidos los extremos abiertos.",
+        "Resuelve la ecuación de la lectura y comprueba cada solución en el dominio declarado antes de decidir si la recuperación es única.",
         "Se conservan las dos raíces porque ambas producen la misma lectura en la parábola completa.",
-        "La existencia de una sola entrada para esta lectura demuestra que toda la función es inyectiva."
+        "Resolver una sola lectura basta para decidir la inyectividad del modelo en todo su dominio."
       ],
       "correct_reason": 0,
       "expected": [
