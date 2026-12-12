@@ -169,9 +169,9 @@
       ],
       "prompt": "Identifica las restricciones que no aparecen en el resultado. Simplifica la fracción compleja, indica todas las exclusiones y justifica.",
       "choices": [
-        "Excluir solo 1",
-        "Excluir tanto 3 como el cero del divisor, 1",
-        "Excluir solo 3"
+        "Excluir solo los ceros del divisor completo",
+        "Excluir los ceros de los denominadores internos y del divisor completo",
+        "Excluir solo los ceros de los denominadores internos"
       ],
       "correct_reason": 1,
       "feedback": "El divisor compuesto es (x−1)/(x−3)."

@@ -203,8 +203,8 @@
       "prompt": "Identifica las restricciones que no aparecen en el resultado. Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
       "choices": [
         "El cero recupera el dominio R",
-        "El cero conserva la exclusión x=8",
-        "Excluir x=0"
+        "El cero obtenido conserva las restricciones de los denominadores originales",
+        "Excluir cualquier valor que anule el resultado reducido"
       ],
       "correct_reason": 1,
       "feedback": "Los aportes se cancelan, pero el cociente original no existe en 8.",

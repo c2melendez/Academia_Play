@@ -37,6 +37,8 @@ class BrowserF12F13(unittest.TestCase):
                                 self.assertNotIn(p,page.locator("#numerator-label").inner_text())
                                 self.assertTrue(page.locator("#radical-worked").is_hidden())
                                 self.assertTrue(page.locator("#conjugate-worked").is_hidden())
+                            if a["id"] == "m2-f13-t-1":
+                                expect(page.locator("#choices")).not_to_contain_text("10−4")
                             page.locator("#numerator").fill(p)
                             if f=="F13":page.locator("#denominator").fill(q)
                             page.get_by_label(ALL_INDEX[a["id"]]["choices"][key],exact=True).check()

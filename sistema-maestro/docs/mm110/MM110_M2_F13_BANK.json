@@ -163,7 +163,7 @@
       ],
       "prompt": "Una razón de magnitudes contiene este denominador. Escribe su forma racionalizada.",
       "choices": [
-        "El conjugado es no nulo y el producto vale 10−4",
+        "El producto con el conjugado elimina los términos mixtos; comprueba que el multiplicador no sea cero",
         "El conjugado se anula",
         "Se puede cancelar un sumando"
       ],
