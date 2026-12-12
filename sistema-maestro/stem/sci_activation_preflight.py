@@ -411,19 +411,21 @@ def precedence_check_controls():
     return evidence
 
 
-def classify_s19_scope(pr, run, jobs, independent):
+def classify_s19_scope(pr, run, jobs, independent, historical_lineage=False):
     """Apply SAC to the reviewed incident only, with no dispatch authority."""
     case = S19_SCOPE_CASE
     repo = REPOS["PLUS"]
     identity = {"case": case, "authority": "DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"}
-    valid_pr = (pr.get("number") == case["pr"] and pr.get("state") == "open"
-                and pr["head"]["repo"]["full_name"] == repo and pr["head"]["sha"] == case["candidate"])
+    valid_pr = pr.get("number") == case["pr"] and pr["head"]["repo"]["full_name"] == repo
+    current_scope = pr.get("state") == "open" and pr["head"]["sha"] == case["candidate"]
     links = run.get("pull_requests") or []
+    linked = (len(links) == 1 and links[0]["number"] == case["pr"]
+              and links[0]["head"]["sha"] == case["candidate"])
+    historical = not links and historical_lineage and not current_scope and run["status"] == "completed"
     valid_run = (run["id"] == case["run"] and run["run_attempt"] == case["attempt"]
                  and run["repository"]["full_name"] == repo and run["head_sha"] == case["candidate"]
                  and run["event"] == "pull_request" and run["path"] == S19_WORKFLOW
-                 and len(links) == 1 and links[0]["number"] == case["pr"]
-                 and links[0]["head"]["sha"] == case["candidate"])
+                 and (linked or historical))
     require(valid_pr and valid_run, "Reviewed S19 case no longer matches the PR or run")
     require(jobs["total_count"] == len(jobs["jobs"]), "Incomplete S19 jobs")
     relevant = {case["classifier"]: "change-scope", case["backend"]: "plus-backend-mutmut"}
@@ -441,7 +443,13 @@ def classify_s19_scope(pr, run, jobs, independent):
             "S19 scope classifier evidence is incomplete")
     backend = verified[case["backend"]]
     if backend["status"] == "completed":
-        return identity | {"status": "REVIEW_TERMINAL_OUTCOME", "backend_conclusion": backend["conclusion"]}
+        require(backend["conclusion"] in {"success", "failure", "cancelled", "timed_out"},
+                "Expected a terminal outcome from the reviewed backend job")
+        require(current_scope or run["status"] == "completed",
+                "Run is still active on an earlier pull request revision")
+        return identity | {"status": "REVIEW_TERMINAL_OUTCOME", "backend_conclusion": backend["conclusion"],
+                           "current_scope": current_scope}
+    require(current_scope, "Reviewed run is outside the current pull request scope")
     require(run["status"] != "completed" and backend["status"] in {"in_progress", "queued", "waiting", "pending"},
             "S19 backend state is unverified")
 
@@ -459,6 +467,23 @@ def classify_s19_scope(pr, run, jobs, independent):
     }
     return identity | {"status": "NATIVE_CASE_OBSERVED", "projection": projection,
                        "sac": pace.sac_action(projection)}
+
+
+def s19_historical_lineage(get, pr, run):
+    """Verify the native PR lineage if GitHub omits a completed run's PR link."""
+    case = S19_SCOPE_CASE
+    repo = REPOS["PLUS"]
+    if (run.get("pull_requests") or run.get("status") != "completed"
+            or pr.get("state") != "closed" or not pr.get("merged_at")
+            or pr.get("number") != case["pr"]):
+        return False
+    head = pr["head"]
+    if (run.get("head_branch") != head["ref"] or head["repo"]["full_name"] != repo
+            or run["head_repository"]["full_name"] != repo
+            or not re.fullmatch(r"[0-9a-f]{40}", head["sha"])):
+        return False
+    comparison = get(repo, f"compare/{case['candidate']}...{head['sha']}")
+    return comparison["merge_base_commit"]["sha"] == case["candidate"]
 
 
 def observe_s19_scope(get):
@@ -483,7 +508,8 @@ def observe_s19_scope(get):
         pr = get(plus, f"pulls/{case['pr']}")
         run = get(plus, f"actions/runs/{case['run']}")
         jobs = get(plus, f"actions/runs/{case['run']}/attempts/{case['attempt']}/jobs?per_page=100")
-        result = classify_s19_scope(pr, run, jobs, independent_status == "LITE_WORK_OBSERVED")
+        lineage = s19_historical_lineage(get, pr, run)
+        result = classify_s19_scope(pr, run, jobs, independent_status == "LITE_WORK_OBSERVED", lineage)
         return result | {"independent_status": independent_status}
     except (KeyError, TypeError, ValueError, OSError) as error:
         return {"status": "REVIEW", "reason": str(error), "case": case,
@@ -493,11 +519,13 @@ def observe_s19_scope(get):
 def s19_scope_controls():
     case = S19_SCOPE_CASE
     repo = REPOS["PLUS"]
-    head = {"sha": case["candidate"], "repo": {"full_name": repo}}
+    branch = "sci/reviewed-native-run"
+    head = {"sha": case["candidate"], "repo": {"full_name": repo}, "ref": branch}
     pr = {"number": case["pr"], "state": "open", "head": head}
     run = {"id": case["run"], "run_attempt": case["attempt"], "repository": {"full_name": repo},
            "head_sha": case["candidate"], "event": "pull_request", "path": S19_WORKFLOW,
-           "status": "in_progress", "pull_requests": [pr]}
+           "status": "in_progress", "pull_requests": [pr], "head_branch": branch,
+           "head_repository": {"full_name": repo}}
     shared = {"run_id": case["run"], "run_attempt": case["attempt"], "head_sha": case["candidate"]}
     classifier = shared | {"id": case["classifier"], "name": "change-scope",
                            "status": "completed", "conclusion": "success",
@@ -510,17 +538,46 @@ def s19_scope_controls():
     terminal = evidence | {"jobs": [classifier, backend | {"status": "completed", "conclusion": "success"}]}
     require(classify_s19_scope(pr, run, terminal, True)["status"] == "REVIEW_TERMINAL_OUTCOME",
             "A terminal result must be reviewed")
-    for name, p, r, j in (
-        ("moved_head", pr | {"head": head | {"sha": "a" * 40}}, run, evidence),
-        ("wrong_attempt", pr, run | {"run_attempt": 2}, evidence),
-        ("missing_backend", pr, run, {"total_count": 1, "jobs": [classifier]}),
+    moved = pr | {"state": "closed", "merged_at": "2026-12-12T21:03:27Z", "head": head | {"sha": "a" * 40}}
+    ended = terminal | {"jobs": [classifier, backend | {"status": "completed", "conclusion": "cancelled"}]}
+    history = classify_s19_scope(moved, run | {"status": "completed"}, ended, True)
+    require(history["status"] == "REVIEW_TERMINAL_OUTCOME" and history["current_scope"] is False
+            and history["backend_conclusion"] == "cancelled" and "sac" not in history,
+            "Historical outcome must not restart the reviewed scope")
+    detached = run | {"status": "completed", "pull_requests": []}
+
+    def compare(repository, endpoint):
+        require(repository == repo and endpoint == f"compare/{case['candidate']}...{moved['head']['sha']}",
+                "Comparison must use the exact reviewed and merged PR revisions")
+        return {"merge_base_commit": {"sha": case["candidate"]}}
+
+    lineage = s19_historical_lineage(compare, moved, detached)
+    require(lineage and classify_s19_scope(moved, detached, ended, True, lineage) == history,
+            "A verified detached run must retain the same diagnostic outcome")
+    require(not s19_historical_lineage(compare, moved, detached | {"head_branch": "sci/foreign"})
+            and not s19_historical_lineage(lambda *_: {"merge_base_commit": {"sha": "b" * 40}}, moved, detached),
+            "An unrelated branch or divergent ancestor cannot replace the native PR link")
+    for name, p, r, j, confirmed in (
+        ("moved_head", moved, run, evidence, False),
+        ("moved_active_run", moved, run, ended, False),
+        ("detached_unverified", moved, detached, ended, False),
+        ("detached_active", moved, detached | {"status": "in_progress"}, ended, True),
+        ("explicit_wrong_pr", moved, detached | {"pull_requests": [pr | {"number": 99}]}, ended, True),
+        ("skipped_backend", pr, run, terminal | {"jobs": [classifier, backend | {
+            "status": "completed", "conclusion": "skipped",
+        }]}, False),
+        ("wrong_attempt", pr, run | {"run_attempt": 2}, evidence, False),
+        ("missing_backend", pr, run, {"total_count": 1, "jobs": [classifier]}, False),
     ):
         try:
-            classify_s19_scope(p, r, j, True)
+            classify_s19_scope(p, r, j, True, confirmed)
         except ValueError:
             continue
         raise ValueError(f"Invalid S19 scope accepted: {name}")
-    return ["recover_active", "review_terminal", "reject_moved_head", "reject_wrong_attempt", "reject_missing_backend"]
+    return ["recover_active", "review_terminal", "review_historical_terminal", "review_detached_terminal",
+            "reject_foreign_branch", "reject_divergent_ancestor", "reject_moved_head", "reject_moved_active_run",
+            "reject_detached_unverified", "reject_detached_active", "reject_explicit_wrong_pr",
+            "reject_skipped_backend", "reject_wrong_attempt", "reject_missing_backend"]
 
 
 def preflight(get):
