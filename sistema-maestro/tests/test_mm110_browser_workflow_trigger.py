@@ -29,6 +29,16 @@ class BrowserWorkflowTrigger(TestCase):
                     self.assertTrue((ROOT / bank).is_file())
                     self.assertTrue(any(fnmatchcase(bank, pattern) for pattern in paths), paths)
 
+    def test_loaded_family_banks_trigger_chromium_when_they_are_the_only_change(self):
+        paths = load(WORKFLOW.read_text(encoding="utf-8"), Loader=BaseLoader)["on"]["pull_request"]["paths"]
+        modules = {2: range(8, 14), 3: range(14, 22), 4: range(22, 29)}
+        for module, families in modules.items():
+            for family in families:
+                bank = BANK_ROOT + f"MM110_M{module}_F{family:02d}_BANK.json"
+                with self.subTest(bank=bank):
+                    self.assertTrue((ROOT / bank).is_file())
+                    self.assertTrue(any(fnmatchcase(bank, pattern) for pattern in paths), bank)
+
     def test_preserve_existing_trigger_scope_and_non_ui_negative_controls(self):
         workflow = load(WORKFLOW.read_text(encoding="utf-8"), Loader=BaseLoader)
         paths = workflow["on"]["pull_request"]["paths"]
@@ -37,6 +47,8 @@ class BrowserWorkflowTrigger(TestCase):
             with self.subTest(existing=existing):
                 self.assertTrue(any(fnmatchcase(existing, pattern) for pattern in paths))
         for unrelated in (BANK_ROOT + "MM110_M8_DISENO_PROPUESTO.md",
+                          BANK_ROOT + "MM110_M2_DISENO_PROPUESTO.md",
+                          BANK_ROOT + "MM110_M3_PROFUNDIDAD.json",
                           "sistema-maestro/stem/v2/PROMPT_MAESTRO.md", "README.md"):
             with self.subTest(unrelated=unrelated):
                 self.assertFalse(any(fnmatchcase(unrelated, pattern) for pattern in paths))
