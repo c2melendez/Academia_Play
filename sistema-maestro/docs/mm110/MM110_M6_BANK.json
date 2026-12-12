@@ -1653,7 +1653,7 @@
       "expression": "La altura registrada es 12−2t entre t=1 y 4 inclusive, y t entre t>4 y 9 inclusive. Calcula la tasa promedio desde t=2 hasta t=8.",
       "prompt": "Escribe Δx,Δy (segunda observación menos primera); luego la tasa promedio exacta.",
       "choices": [
-        "La tasa promedio depende de los dos valores extremos; puede ser cero aunque la función varíe entre ellos.",
+        "Lee las alturas en los dos instantes y relaciona el cambio de altura con el tiempo transcurrido.",
         "Si hay un tramo decreciente, la tasa promedio de cualquier intervalo es negativa.",
         "La tasa promedio es la suma de las pendientes de todos los tramos."
       ],

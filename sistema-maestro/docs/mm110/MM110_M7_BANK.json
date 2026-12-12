@@ -1598,7 +1598,7 @@
       "prompt": "Escribe dominio en intervalos; luego huecos x,y separados por ; o vacio|polos como lista|ceros como lista|corte vertical (valor o fuera). Listas vacías: vacio.",
       "choices": [
         "Cada factor cancelado conserva su exclusión; solo los ceros admitidos son intersecciones y el corte vertical exige que 0 pertenezca al dominio.",
-        "Cancelar ambos factores permite recuperar las lecturas en 0 y 4.",
+        "Cancelar factores comunes permite recuperar las lecturas en las entradas excluidas.",
         "Todos los ceros del denominador original son polos, sin importar sus factores comunes."
       ],
       "correct_reason": 0,
@@ -1958,7 +1958,7 @@
       "choices": [
         "El cociente de la división fija la tendencia lejana; tras distinguir factores cancelados, el orden neto y el signo local determinan cada lado del polo.",
         "Toda exclusión original es un polo y obliga a cambiar el signo entre sus dos lados.",
-        "El factor cancelado en x=7 cambia el cociente de la división a cero."
+        "Si se cancela un factor común, el cociente que describe la tendencia lejana se vuelve cero."
       ],
       "correct_reason": 0,
       "expected": [
