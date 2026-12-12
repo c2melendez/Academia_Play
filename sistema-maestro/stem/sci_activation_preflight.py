@@ -1,6 +1,6 @@
 """Read-only STEM §10 compatibility evidence for the two SCI consumers."""
 import argparse
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 import os
 import re
@@ -29,6 +29,12 @@ PACE_REMEDIATION_REF = "d25f3aeff480bdd9ba7a04f3f39a27c964cfaf62"
 PACE_REMEDIATION_BLOB = "b1f1ab0c195d565b355eccb407c5b22665915333"
 PACE_REMEDIATION_SHA256 = "649421aba27386d9c670ac14a6bb653fa5979aa47ef7034562224194c53bdc36"
 PULLS = {"LITE": 146, "PLUS": 85}
+# Complete continuation entries from the reviewed migration PRs. These pins
+# classify candidate evidence only. The live v1.3 reader remains authoritative.
+REVIEWED_CANDIDATE_ENTRIES = {
+    "LITE": "586d2a80ac408a37087f7378808545acb851d47d",
+    "PLUS": "5dffbc272c7d35cd4ef53b2a2a7a71f230681988",
+}
 PRECEDENCE_PULLS = {"LITE": 163, "PLUS": 92}
 PRECEDENCE_WORKFLOW = ".github/workflows/sci-v21-authority-precedence.yml"
 PRECEDENCE_STEP = "Verify base red, candidate green and fail-closed negatives"
@@ -101,6 +107,36 @@ def negative_controls(active_blob, frozen, local, entry, changes):
     return verified
 
 
+def candidate_entry_lineage(member, entry, observed_blob):
+    raw = entry.encode("utf-8")
+    content_blob = sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
+    reviewed_blob = REVIEWED_CANDIDATE_ENTRIES[member]
+    verified = observed_blob == content_blob == reviewed_blob
+    return {
+        "status": "VERIFIED_CANDIDATE_ENTRY" if verified else "REVIEW_UNVERIFIED_CANDIDATE_ENTRY",
+        "observed_blob": observed_blob,
+        "reviewed_blob": reviewed_blob,
+        "reviewed_migration_pr": PULLS[member],
+    }
+
+
+def candidate_lineage_controls(member, entry, entry_blob, active_blob, frozen, local, changes):
+    exact = candidate_entry_lineage(member, entry, entry_blob)
+    edited = entry + "\nTexto de continuidad sin revisión de autoridad.\n"
+    require(validate_candidate(active_blob, frozen, local, edited, changes)
+            == validate_candidate(active_blob, frozen, local, entry, changes),
+            "Lineage control must isolate local prose from existing pin checks")
+    replacements = (
+        ("changed_entry", member, edited, entry_blob),
+        ("forged_blob", member, entry, "0" * 40),
+        ("other_product", "PLUS" if member == "LITE" else "LITE", entry, entry_blob),
+    )
+    for name, consumer, text, blob in replacements:
+        require(candidate_entry_lineage(consumer, text, blob)["status"] == "REVIEW_UNVERIFIED_CANDIDATE_ENTRY",
+                f"{member}: unexpected candidate entry lineage for {name}")
+    return {"exact_entry": exact["status"], "rejected": [sample[0] for sample in replacements]}
+
+
 
 def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_tree, pace_revision):
     active_identity = sci_mandate_identity(get, member, base, main_sha, tree_at(get, repo, base))
@@ -136,6 +172,7 @@ def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_
         "candidate": {
             "mandate_identity": candidate_identity["status"],
             "entry_disposition": "REVIEW_REQUIRED",
+            "reviewed_entry_lineage": candidate_entry_lineage(member, candidate_entry, candidate_entry_blob),
             "links": candidate_policy["links"],
         },
         "required_migration": ["SCI_MANDATE_IDENTITY", "MASTER_PATH", "REVIEWED_ENTRY_LINEAGE"],
@@ -644,6 +681,9 @@ def preflight(get):
             "candidate_mandate_blob": local_blob, "candidate_entry_blob": entry_blob,
             "candidate_changed_paths": sorted(changes),
             "negative_controls": negative_controls(active_blob, frozen, local, entry, changes),
+            "candidate_entry_lineage_controls": candidate_lineage_controls(
+                member, entry, entry_blob, active_blob, frozen, local, changes
+            ),
             "pace_revision_observed": pace_revision,
             "declared_pr_checks": classify_candidate_checks(checks, repo, number, branch, candidate, legacy_base),
             "integrated_precedence": integrated_precedence(get, repo, branch, base, PRECEDENCE_PULLS[member]),
@@ -658,6 +698,10 @@ def preflight(get):
     return {
         "status": "CANDIDATE_POLICY_COMPATIBILITY_REVIEW_REQUIRED",
         "candidate_normative_content": "VERIFIED",
+        "candidate_entry_lineage_state": "VERIFIED" if all(
+            c["live_readers"]["candidate"]["reviewed_entry_lineage"]["status"] == "VERIFIED_CANDIDATE_ENTRY"
+            for c in consumers.values()
+        ) else "REVIEW",
         "pace_compatibility": {
             "disposition": "REVIEW_DIVERGENT_SAC_BEHAVIOR",
             "candidate_pin_blob": frozen_pace_blob,
