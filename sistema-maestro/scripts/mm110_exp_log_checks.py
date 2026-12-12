@@ -181,7 +181,12 @@ def verify(op,stim,step,sol):
             elif arith:kind="aritmetica"
             else:kind="ninguna"
             rat,diff=p.split("|");k,v=z.split("|")
-            return verdict((q(rat)==b/a if a else rat=="fuera") and q(diff)==b-a and k==kind and (v=="fuera" if kind=="ninguna" else q(v)==(d*b/a if geo else d+b-a)))
+            ratio_claim=None if rat=="fuera" else q(rat)
+            difference_claim=q(diff)
+            term_claim=None if v=="fuera" else q(v)
+            if k not in ("geometrica","aritmetica","ambas","ninguna"):raise Invalid("sequence kind")
+            return verdict(ratio_claim==(b/a if a else None) and difference_claim==b-a
+                and k==kind and term_claim==(None if kind=="ninguna" else d*b/a if geo else d+b-a))
         if op=="construct_exp":
             k,y0,y1=vec(stim,3);A=y0-k
             if not A:raise Budget("nonconstant exponential")
@@ -323,13 +328,15 @@ def verify(op,stim,step,sol):
             params,ds,y,units=stim.split("|");A,b,T=vec(params,3);d=parse(ds);y=q(y)
             if A<=0 or b<=0 or T<=0:raise Budget("valid model")
             model,dom,ux,uy=p.split("|")
-            if vec(model,3)!=(A,b,T) or parse(dom)!=d or ux+","+uy!=units:return verdict(False)
-            if y<=0:return verdict(z=="fuera")
-            if b==1:return verdict(z=="todo" if y==A and d else z=="fuera")
+            model_claim,domain_claim=vec(model,3),parse(dom)
+            recovery_claim=z if z in ("fuera","todo") else q(z)
+            if model_claim!=(A,b,T) or domain_claim!=d or ux+","+uy!=units:return verdict(False)
+            if y<=0:return verdict(recovery_claim=="fuera")
+            if b==1:return verdict(recovery_claim==("todo" if y==A and d else "fuera"))
             rr=ratio(logs(y/A),logs(b))
             if rr is None:raise Budget("irrational recovery domain")
             x=rr*T
-            return verdict(q(z)==x if includes(d,x) else z=="fuera")
+            return verdict(recovery_claim==(x if includes(d,x) else "fuera"))
         if op in ("discrete_model","discrete_recover"):
             params,ds,target,units=stim.split("|");A,b,T=vec(params,3);d=finite(ds);target=q(target)
             if A<=0 or b<=0 or T<=0 or any(t<0 or (t/T).denominator!=1 for t in d):raise Budget("discrete periods")
@@ -342,7 +349,8 @@ def verify(op,stim,step,sol):
             P,r,n,t=vec(stim,4)
             if P<=0 or n<=0 or n.denominator!=1 or (n*t).denominator!=1 or t<0 or 1+r/n<=0:raise Budget("capitalization contract")
             factor,periods=vec(p,2)
-            return verdict((factor,periods)==(1+r/n,n*t) and q(z)==P*power(factor,int(periods)))
+            amount=q(z)
+            return verdict((factor,periods)==(1+r/n,n*t) and amount==P*power(factor,int(periods)))
         if op=="continuous":
             P,r,t=vec(stim,3)
             if P<=0 or t<0:raise Budget("positive principal")

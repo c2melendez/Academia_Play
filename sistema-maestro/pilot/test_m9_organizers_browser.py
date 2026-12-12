@@ -386,6 +386,64 @@ class M9Browser(unittest.TestCase):
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
+    def test_numeric_format_recovery_mobile(self):
+        from test_mm110_m9_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M9","mm110-local-course-access-r1"))
+                    cases={
+                        60:(("3","1|10","geometrica|@@@",None),),
+                        67:(("3","1,2","@@@","2544"),("1","11,1,1|[0,8]|h|g","@@@",None)),
+                    }
+                    for n in range(60,68):
+                        store=server.course.m9_stores["F"+str(n)]
+                        for _ in range(4 if n in cases else 5):
+                            self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        if n not in cases:
+                            continue
+                        route=f"/m9-f{n}"
+                        api=f"/api/f{n}/"
+                        page.goto(base+route)
+                        for ident,bad_step,bad_solution,conceptual in cases[n]:
+                            page.locator("#start").click()
+                            expect(page.locator("#stage")).to_have_text("route · T")
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#assessment-graph")).to_be_hidden()
+                            a=page.evaluate("async path=>(await fetch(path+'active')).json()",api)
+                            self.assertEqual(f"m9-f{n}-t-{ident}",a["id"])
+                            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                            step,solution,reason=values(a)
+                            before=store.progress(u)
+                            page.locator("#step").fill(bad_step)
+                            page.locator("#solution").fill(bad_solution)
+                            page.get_by_label(a["choices"][reason],exact=True).check()
+                            submit=page.get_by_role("button",name="Registrar respuesta")
+                            with page.expect_response("**"+api+"submit") as response:
+                                submit.click()
+                            self.assertEqual({"status":"INVALID_INPUT"},response.value.json())
+                            self.assertEqual(before,store.progress(u))
+                            self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
+                            page.locator("#step").fill(step)
+                            page.locator("#solution").fill(solution if conceptual is None else conceptual)
+                            submit.click()
+                            expect(page.locator("#feedback")).to_contain_text("Correcto." if conceptual is None else "Revisa")
+                            page.locator("#next").click()
+                    browser.close()
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
+
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
