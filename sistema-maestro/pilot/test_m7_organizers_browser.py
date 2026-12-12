@@ -77,6 +77,18 @@ class M7Browser(unittest.TestCase):
                             self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
                             page.locator("#"+prefix+"-apply").click()
                             expect(solution).to_have_value(z)
+                        if f=="F46":
+                            before=store.progress(u)
+                            solution.fill("@@@")
+                            step.fill("0")
+                            with page.expect_response("**/api/f46/submit") as response:
+                                submit.click()
+                            self.assertEqual({"status":"INVALID_INPUT"},response.value.json())
+                            self.assertEqual(before,store.progress(u))
+                            self.assertEqual(a,store.active(u))
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#assessment-graph")).to_be_hidden()
+                            solution.fill(z)
                         step.fill(p)
                         submit.click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")

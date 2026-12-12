@@ -182,10 +182,11 @@ def verify(op,stim,step,sol):
             # Existing radical oracle verifies complete real root set.
             f=poly(stim);a,h,k=vertex(f)
             b=f.get(1,Q(0));c=f.get(0,Q(0));delta=b*b-4*a*c
-            if q(p)!=delta:return verdict(False)
+            claimed_delta=q(p)
             v=verify_quadratic(stim+"=0","formula",";".join(map(str,(a,b,c,delta))),z)
+            if v.reason=="INVALID_FORMAT_OR_DOMAIN":return v
             if v.status=="INCONCLUSIVE":return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
-            return verdict(v.status=="VERIFIED")
+            return verdict(claimed_delta==delta and v.status=="VERIFIED")
         if op=="quad_interval":
             f,ds=stim.split("|");f=poly(f);a,h,k=vertex(f)
             return verdict(vec(p,2)==(h,k) and parse(z)==quad_range(f,parse(ds)))
@@ -199,16 +200,21 @@ def verify(op,stim,step,sol):
             return verdict(p==("indefinido" if not f else "0") and q(z)==f.get(0,Q(0)))
         if op=="multiplicity":
             f,fs=stim.split("|");target=poly(f);prod,counts=factors(fs)
-            return verdict(poly(p)==target==prod and orders(z)==counts)
+            claimed_product, claimed_orders = poly(p), orders(z)
+            return verdict(claimed_product==target==prod and claimed_orders==counts)
         if op=="candidates":
             f=poly(stim);cs=candidates(f)
-            return verdict(finite(p)==cs and finite(z)=={x for x in cs if at(f,x)==0})
+            claimed_candidates, claimed_roots = finite(p), finite(z)
+            return verdict(claimed_candidates==cs and claimed_roots=={x for x in cs if at(f,x)==0})
         if op=="residue":
             f,x=stim.split("|");f=poly(f);x=q(x);val=at(f,x)
             return verdict(q(p)==val and z==("si" if not val else "no"))
         if op=="poly_sign":
             f,roots=factors(stim);pos,neg=z.split("|")
-            return verdict(orders(p)==roots and parse(pos)==sign_regions(f,ONE,roots,(),">") and parse(neg)==sign_regions(f,ONE,roots,(),"<"))
+            claimed_orders = orders(p)
+            claimed_positive, claimed_negative = parse(pos), parse(neg)
+            return verdict(claimed_orders==roots and claimed_positive==sign_regions(f,ONE,roots,(),">")
+                and claimed_negative==sign_regions(f,ONE,roots,(),"<"))
         if op=="ivt":
             f,xs=stim.split("|");f=poly(f);x,y=vec(xs,2)
             if x>=y:raise Invalid("ordered endpoints")
@@ -234,7 +240,10 @@ def verify(op,stim,step,sol):
                 and claimed_line==line and claimed_sides==sides(n,d,nr,dr))
         if op=="rational_sign":
             n,d,nr,dr=rational(stim);pos,neg=z.split("|")
-            return verdict(parse(p)==exclusions(dr) and parse(pos)==sign_regions(n,d,nr,dr,">") and parse(neg)==sign_regions(n,d,nr,dr,"<"))
+            claimed_domain = parse(p)
+            claimed_positive, claimed_negative = parse(pos), parse(neg)
+            return verdict(claimed_domain==exclusions(dr) and claimed_positive==sign_regions(n,d,nr,dr,">")
+                and claimed_negative==sign_regions(n,d,nr,dr,"<"))
         if op=="crossing":
             n,d,nr,dr=rational(stim);quo,rem=division(n,d)
             if degree(quo)>1:raise Budget("line asymptote only")
