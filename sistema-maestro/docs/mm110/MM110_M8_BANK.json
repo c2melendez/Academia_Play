@@ -2059,7 +2059,7 @@
       "prompt": "Escribe coeficientes a,b,c,d de la expresión inversa (ax+b)/(cx+d); luego los mismos coeficientes|dominio inverso. Para afín usa c=0,d=1 o escala equivalente.",
       "choices": [
         "Despeja la variable y calcula la imagen de cada intervalo permitido, invirtiendo el orden de los extremos cuando la función decrece.",
-        "El dominio inverso es todo R excepto 3, aunque la calibración limite las entradas.",
+        "El dominio inverso coincide con todo el dominio algebraico de la fórmula obtenida.",
         "Basta usar el menor y el mayor valor límite para formar un solo intervalo de lecturas."
       ],
       "correct_reason": 0,

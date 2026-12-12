@@ -2676,7 +2676,7 @@
       "expression": "Para diseñar un terreno rectangular, el ancho x y el largo suman 22 metros. Por restricciones de construcción, el ancho puede estar entre 3 m y 9 m (9 excluido), o entre 13 m y 17 m (ambos incluidos). Determina el mayor área que realmente se puede alcanzar.",
       "prompt": "Escribe expresión|dominio (usa union para los dos intervalos)|unidad entrada|unidad salida; luego (entrada,área) de máximo o ninguno si no se alcanza.",
       "choices": [
-        "Hay que comparar los dos intervalos: un extremo excluido no es admisible, pero el mismo valor puede alcanzarse en otro punto permitido.",
+        "Compara los valores alcanzados y los límites en los extremos de cada tramo. Decide si algún ancho admisible alcanza el mayor valor.",
         "El ancho 11 m maximiza el área aunque no esté permitido.",
         "Si el mayor valor límite procede de un extremo excluido, nunca existe máximo en todo el dominio."
       ],
