@@ -126,23 +126,28 @@ def verify(op,stim,step,sol):
             return verdict(compose(f,g)==target==poly(claimed) and actual==d==parse(domain))
         if op=="affine_domain":
             ab,gd,fd=stim.split("|");a,b=vec(ab,2);pre=aff_pre(a,b,parse(fd))
-            return verdict(parse(p)==pre and parse(z)==intersection(parse(gd),pre))
+            claimed_preimage, claimed_domain = parse(p), parse(z)
+            return verdict(claimed_preimage==pre and claimed_domain==intersection(parse(gd),pre))
         if op=="sqrt_domain":
             ab,excluded,ctx=stim.split("|");a,b=vec(ab,2);e=q(excluded)
             root=aff_pre(a,b,(Interval(Q(0),None,True,False),))
             bad=aff_pre(a,b,(singleton(e*e),)) if e>=0 else ()
-            return verdict(parse(p)==root and parse(z)==intersection(intersection(root,complement(bad)),parse(ctx)))
+            claimed_root, claimed_domain = parse(p), parse(z)
+            return verdict(claimed_root==root and claimed_domain==intersection(intersection(root,complement(bad)),parse(ctx)))
         if op=="reciprocal_domain":
             c,gd,fd=stim.split("|");c=q(c);m=(Q(0),Q(1),Q(1),-c)
             outer=intersection(parse(fd),natural(inverse_matrix(m)))
             pre=map_image(inverse_matrix(m),outer)
-            return verdict(parse(p)==pre and parse(z)==intersection(intersection(pre,natural(m)),parse(gd)))
+            claimed_preimage, claimed_domain = parse(p), parse(z)
+            return verdict(claimed_preimage==pre and claimed_domain==intersection(intersection(pre,natural(m)),parse(gd)))
         if op=="quad_domain":
             ahk,gd,fd=stim.split("|");a,h,k=vec(ahk,3);pre=quad_pre(a,h,k,parse(fd))
-            return verdict(parse(p)==pre and parse(z)==intersection(parse(gd),pre))
+            claimed_preimage, claimed_domain = parse(p), parse(z)
+            return verdict(claimed_preimage==pre and claimed_domain==intersection(parse(gd),pre))
         if op=="table_domain":
             f,g=map(rows,stim.split("|"));target={x for x,y in g.items() if y in f}
-            return verdict(finite(p)==set(g) and finite(z)==target)
+            claimed_inputs, claimed_domain = finite(p), finite(z)
+            return verdict(claimed_inputs==set(g) and claimed_domain==target)
         if op=="inject_table":
             t=rows(stim);bad={y for y in t.values() if sum(v==y for v in t.values())>1}
             return verdict(finite(p)==bad and z==("no" if bad else "si"))
