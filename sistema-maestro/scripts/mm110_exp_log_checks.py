@@ -307,7 +307,10 @@ def verify(op,stim,step,sol):
             n,d,domain=product_terms(terms);f=add(n,mul({0:power(a,int(r))},d),-1)
             cand=roots(f);good={x for x in cand if includes(domain,x)}
             ds,expr,cs=p.split("|")
-            return verdict(parse(ds)==domain and poly(expr)==f and finite(cs)==cand and finite(z)==good)
+            claimed_domain, claimed_polynomial = parse(ds), poly(expr)
+            claimed_candidates, claimed_solutions = finite(cs), finite(z)
+            return verdict(claimed_domain==domain and claimed_polynomial==f
+                and claimed_candidates==cand and claimed_solutions==good)
         if op=="model":
             params,ds,t,units=stim.split("|");A,b,T=vec(params,3);d=parse(ds);t=q(t)
             if A<=0 or b<=0 or T<=0:raise Budget("valid model")

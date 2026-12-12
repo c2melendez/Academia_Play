@@ -259,6 +259,17 @@ class M9Browser(unittest.TestCase):
                                 page.set_viewport_size({"width":width,"height":844})
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         p,z,k=values(a)
+                        if ident == "7" and wrong is None:
+                            before = store.progress(u)
+                            fill_m9_answer(page, a, "step", "R|3/4*x-23|92/3")
+                            fill_m9_answer(page, a, "solution", "@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f66/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
                         fill_m9_answer(page, a, "step", p)
                         fill_m9_answer(page, a, "solution", z if wrong is None else wrong)
                         page.get_by_label(a["choices"][k],exact=True).check()
