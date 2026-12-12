@@ -38,6 +38,17 @@ class M8Browser(unittest.TestCase):
                             self.assertEqual(3,len(a["source_segments"]))
                             expect(page.locator("#assessment-graph")).to_be_visible()
                             expect(page.locator("#learner-graph")).to_be_visible()
+                            before = store.progress(u)
+                            page.locator("#step").fill("R|R")
+                            page.locator("#solution").fill("0,0,0,0,closed,@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f56/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#assessment-graph")).to_be_visible()
                             expect(page.locator("#piece-apply")).to_be_disabled()
                             page.locator("#piece-count").select_option("3")
                             for i,row in enumerate([("-5","2","-1","4","closed","closed"),("1","6","1","6","closed","closed"),("5","-1","14","-4","open","closed")]):
