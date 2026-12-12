@@ -143,9 +143,11 @@ def verify(op,stim,step,sol):
             for root,count in ((r,m),(s,n)):
                 for _ in range(int(count)):f=mul(f,{1:Q(1),0:-root})
             end,pos,neg=p.split("|")
+            positive,negative=parse(pos),parse(neg)
+            if end not in ("++","+-","-+","--"):raise Invalid("end signs")
             return verdict((ca,cr,cm,cs,cn)==(A,r,m,s,n) and end==end_behavior(f)
-                and parse(pos)==sign_regions(f,ONE,(r,s),(),">")
-                and parse(neg)==sign_regions(f,ONE,(r,s),(),"<"))
+                and positive==sign_regions(f,ONE,(r,s),(),">")
+                and negative==sign_regions(f,ONE,(r,s),(),"<"))
         if op=="construct_rational":
             A,zr,pole,h=vec(stim,4)
             if not A or len({zr,pole,h})!=3:raise Budget("distinct zero pole hole")
@@ -155,20 +157,23 @@ def verify(op,stim,step,sol):
             den=mul({1:Q(1),0:-pole},{1:Q(1),0:-h})
             nr={zr:1,h:1};dr={pole:1,h:1}
             ds,hy,lateral,pos,neg=p.split("|")
-            return verdict(claimed==(A,zr,pole,h) and parse(ds)==exclusions(dr)
-                and q(hy)==holes(num,den,nr,dr)[h] and lateral==sides(num,den,nr,dr)[pole]
-                and parse(pos)==sign_regions(num,den,nr,dr,">")
-                and parse(neg)==sign_regions(num,den,nr,dr,"<"))
+            domain,hole=(parse(ds),q(hy))
+            positive,negative=parse(pos),parse(neg)
+            if lateral not in ("++","+-","-+","--"):raise Invalid("side signs")
+            return verdict(claimed==(A,zr,pole,h) and domain==exclusions(dr)
+                and hole==holes(num,den,nr,dr)[h] and lateral==sides(num,den,nr,dr)[pole]
+                and positive==sign_regions(num,den,nr,dr,">")
+                and negative==sign_regions(num,den,nr,dr,"<"))
         if op=="construct_quadratic":
             target=poly(stim)
             vertex(target)  # reject nonquadratic target
             a,h,k=vec(z,3)
-            if not a:return verdict(False)
+            ds,rs=p.split("|")
+            domain,range_claim=parse(ds),parse(rs)
             # Exact coefficient identity of the student's entire quadratic,
             # not just equality of a vertex or several sampled points.
             claimed=clean({2:a,1:-2*a*h,0:a*h*h+k})
-            ds,rs=p.split("|")
-            return verdict(claimed==target and parse(ds)==R and parse(rs)==quad_range(target,R))
+            return verdict(claimed==target and domain==R and range_claim==quad_range(target,R))
         if op=="vertex":
             f=poly(stim);a,h,k=vertex(f)
             v,axis,rng=z.split("|")
