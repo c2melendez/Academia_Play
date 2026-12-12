@@ -315,6 +315,32 @@
       "feedback": "75x=150; x=2 h."
     },
     {
+      "id": "m3-f21-t-5",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Comparar planes",
+      "spec": [
+        "plans",
+        33,
+        21,
+        108
+      ],
+      "expression": "Dos talleres cobran una tarifa constante por cada pieza. A cobra solo por pieza: el recibo de 2 piezas es de L66. B suma un cargo fijo por pedido: sus recibos de 2 y 5 piezas son de L150 y L213, respectivamente. ¿Para qué cantidad x de piezas coinciden los cobros?",
+      "method": "context-model",
+      "prompt": "Escribe ecuación en x | unidad (unidades, m, h) | dominio (entero>=0, real>0, real>=0). Indica todas las soluciones admisibles separadas por ; o vacío y selecciona la justificación.",
+      "expected": [
+        "33x=108+21x|unidades|entero>=0",
+        "9"
+      ],
+      "choices": [
+        "El cargo fijo se aplica por cada pieza del pedido.",
+        "El cargo fijo es el mismo en ambos recibos de B y se cuenta una vez por pedido.",
+        "Se pueden comparar los importes de los dos talleres aunque correspondan a cantidades distintas."
+      ],
+      "correct_reason": 1,
+      "feedback": "En A, 66/2=33 lempiras por pieza. En B, (213−150)/(5−2)=21 lempiras por pieza y 150−2·21=108 lempiras de cargo fijo. La igualdad 33x=108+21x da x=9 piezas. Se cobran L297 en ambos talleres."
+    },
+    {
       "id": "m3-f21-t-2",
       "stage": "T",
       "family": "transfer-contextual",
@@ -338,7 +364,8 @@
         "Sumar velocidades y conservar unidades de tiempo"
       ],
       "correct_reason": 2,
-      "feedback": "40x=100; x=5/2 h."
+      "feedback": "40x=100; x=5/2 h.",
+      "retired_from_new_attempts": true
     },
     {
       "id": "m3-f21-t-4",

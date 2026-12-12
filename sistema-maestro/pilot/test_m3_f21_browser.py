@@ -74,3 +74,52 @@ class ModelBrowser(unittest.TestCase):
                     expect(page.locator("#status")).to_contain_text("0 de 5")
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
+
+    def test_receipt_transfer_requires_an_independent_model(self):
+        from test_mm110_m3_f21 import respond
+        with tempfile.TemporaryDirectory() as tmp, Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":390,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url+"/m3-f21")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    learner=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(learner,"M3","mm110-local-course-access-r1"))
+                    store=server.course.m3_stores["F21"]
+                    for _ in range(4):
+                        self.assertTrue(respond(store,learner,store.start(learner))["accepted"])
+                    for ident in ("m3-f21-t-3","m3-f21-t-1"):
+                        item=store.start(learner)
+                        self.assertEqual(ident,item["id"])
+                        step,_,index=FIXTURES[ident]
+                        chosen=item["choices"].index(ALL_INDEX[ident]["choices"][index])
+                        self.assertFalse(store.submit(learner,item["attempt_id"],step,"999",chosen)["accepted"])
+                    page.reload()
+                    page.locator("#start").click()
+                    expect(page.locator("#stage")).to_have_text("Ruta · T")
+                    expect(page.locator("#expression")).to_contain_text("L213")
+                    for hint in ("#model-panel","#context-build"):
+                        expect(page.locator(hint)).to_be_hidden()
+                    expect(page.locator("#choices")).not_to_contain_text("L108")
+                    expect(page.locator("#choices")).not_to_contain_text("L21")
+                    attempt=store.active(learner)
+                    self.assertEqual("m3-f21-t-5",attempt["id"])
+                    page.reload()
+                    expect(page.locator("#stage")).to_have_text("Ruta · T")
+                    self.assertEqual(attempt,store.active(learner))
+                    step,answer,reason=FIXTURES[attempt["id"]]
+                    page.locator("#step").fill(step)
+                    page.locator("#solution").fill(answer)
+                    page.get_by_label(ALL_INDEX[attempt["id"]]["choices"][reason],exact=True).check()
+                    page.get_by_role("button",name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    self.assertEqual("MASTERED",store.progress(learner)["mastery"])
+                    browser.close()
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
