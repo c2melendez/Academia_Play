@@ -83,6 +83,27 @@ class F01HTTPTests(unittest.TestCase):
             self.assertTrue(self.submit(c,body["attempt_id"],answer,reason)[1]["accepted"])
         self.assertTrue(self.request("/api/f01/progress",cookie=c)[1]["access_granted"])
         self.assertEqual("COMPLETE",self.request("/api/f01/guided",cookie=c)[1]["stage"])
+    def test_guided_format_feedback_is_independent_of_justification(self):
+        cookie = self.session()
+        status, attempt, _ = self.request(
+            "/api/f01/guided/start", {"item_id": "f01-a-sign-positive"}, cookie
+        )
+        self.assertEqual(200, status)
+        key = attempt["attempt_id"]
+        before = self.request("/api/f01/guided", cookie=cookie)[1]
+        responses = []
+        for reason in range(len(attempt["choices"])):
+            status, response, _ = self.submit(cookie, key, "1/0", reason)
+            self.assertEqual(200, status)
+            self.assertEqual("INVALID_INPUT", response["status"])
+            responses.append(response)
+
+        self.assertTrue(all(response == responses[0] for response in responses))
+        self.assertNotIn("reasoning_correct", responses[0])
+        self.assertIsNone(responses[0]["diagnostic_hypothesis"])
+        self.assertEqual(before, self.request("/api/f01/guided", cookie=cookie)[1])
+        self.assertTrue(self.submit(cookie, key, "15", 0)[1]["accepted"])
+
     def test_hint_and_replay(self):
         c=self.session()
         key=self.start(c)

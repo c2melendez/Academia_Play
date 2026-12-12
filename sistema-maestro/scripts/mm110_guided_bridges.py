@@ -12,12 +12,24 @@ from mm110_rational_checks import rational_normalize,_remainder,rational_roots,_
 from mm110_semantic_screen import rational_key
 from mm110_radical_checks import parse as parse_radical,NonReal
 
-SPEC=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+DOCS=Path(__file__).resolve().parents[1]/"docs/mm110"
+SPEC=json.loads((DOCS/"MM110_GUIDED_BRIDGES.json").read_text(encoding="utf8"))
+WITHDRAWAL_REVISIONS=json.loads((DOCS/"MM110_GUIDED_WITHDRAWAL_REVISIONS.json").read_text(encoding="utf8"))
 GROUPS={g["family"]:g for g in SPEC["groups"]}
 SUPPLEMENTS={g["family"]:g for g in SPEC.get("supplements",[])}
 ALL_GROUPS={**GROUPS,**SUPPLEMENTS}
 if len(ALL_GROUPS)!=len(GROUPS)+len(SUPPLEMENTS):raise ValueError("bridge identity")
+if not WITHDRAWAL_REVISIONS.keys()<=GROUPS.keys():raise ValueError("withdrawal revision family")
 REVISION="mm110-guided-bridges-r1"
+WITHDRAWAL_REVISION="foundation-v2"
+WITHDRAWAL_SUCCESSOR="foundation-v3"
+
+def withdrawal_spec(family, attempt):
+    if attempt.get("withdrawal_revision")==WITHDRAWAL_SUCCESSOR:
+        return WITHDRAWAL_REVISIONS[family]["successor"]
+    if attempt.get("withdrawal_revision")==WITHDRAWAL_REVISION:
+        return WITHDRAWAL_REVISIONS[family]
+    return ALL_GROUPS[family]["withdrawal"]
 
 # Method prompts, not diagnoses or expected values. The family-level rule is
 # applicable to the related supplementary routes; distinct emphases override it.
@@ -618,15 +630,20 @@ class Store(SessionStore):
         if phase=="PREDICT":view.update(stimulus=g["stimulus"],prompt=g["prediction"]["prompt"],answer_kind="interval" if isinstance(exact(g["prediction"]["expr"]),tuple) else "rational")
         elif phase=="BUILD":view.update(stimulus=g["stimulus"],organizer=g["organizer"],rows=[r["label"] for r in g["rows"]],prediction_accepted=a["prediction_accepted"])
         elif phase=="EXPLAIN":view.update(stimulus=g["stimulus"],organizer=g["organizer"],rows=[r["label"] for r in g["rows"]],values=a["values"],choices=[g["choices"][i] for i in a["order"]])
-        elif phase=="REFLECT":view.update(explanation=g["explanation"])
-        elif phase=="WITHDRAW":view.update(prompt=g["withdrawal"]["prompt"],answer_kind="interval" if isinstance(exact(g["withdrawal"]["expr"]),tuple) else "rational")
+        elif phase=="REFLECT":
+            reflection=WITHDRAWAL_REVISIONS.get(f,{}).get("reflection")
+            view.update(explanation=g["explanation"]+" "+reflection if reflection else g["explanation"])
+        elif phase=="WITHDRAW":
+            exercise=withdrawal_spec(f,a)
+            view.update(prompt=exercise["prompt"],answer_kind="interval" if isinstance(exact(exercise["expr"]),tuple) else "rational")
         elif phase=="DONE":view.update(withdrawal_accepted=a["withdrawal_accepted"],route=g["route"],explanation=g["explanation"])
         if phase in ("BUILD","EXPLAIN"):
             view["row_kinds"]=["interval" if isinstance(exact(r["expr"]),tuple) else "rational" for r in g["rows"]]
             if g.get("visual"):view["visual"]=g["visual"]
             if g.get("visual_spec"):view["visual_spec"]=g["visual_spec"]
         if phase=="DONE":
-            if g["withdrawal"].get("feedback"):view["withdrawal_feedback"]=g["withdrawal"]["feedback"]
+            feedback=withdrawal_spec(f,a).get("feedback")
+            if feedback:view["withdrawal_feedback"]=feedback
             if a.get("recovery_probe_observation") in ("NEW_ACCEPTED_PROBE","NO_NEW_ACCEPTED_PROBE"):
                 view["recovery_observation"]={"authority":"FORMATIVE_ONLY",
                     "probe":a["recovery_probe_observation"],"construction_corrected":True,
@@ -653,7 +670,8 @@ class Store(SessionStore):
                 value=data["answer"]
                 if not isinstance(value,str) or len(value)>1024:raise ValueError("answer format")
                 predicting=phase=="PREDICT"
-                target=exact(g["prediction" if predicting else "withdrawal"]["expr"])
+                exercise=g["prediction"] if predicting else withdrawal_spec(f,a)
+                target=exact(exercise["expr"])
                 try:
                     accepted=parsed(value,target)==target
                 except ValueError:
@@ -709,6 +727,12 @@ class Store(SessionStore):
                 if a["order"][n]!=0:return {**self._view(f,a),"feedback":"Revisa la justificación: los resultados de la tabla deben corresponder a la regla general."}
                 a["phase"]="REFLECT"
             elif phase=="REFLECT" and not data:
+                # Keep the exercise already shown to an in-progress or finished learner.
+                if f in WITHDRAWAL_REVISIONS:
+                    a["withdrawal_revision"] = (
+                        WITHDRAWAL_SUCCESSOR if "successor" in WITHDRAWAL_REVISIONS[f]
+                        else WITHDRAWAL_REVISION
+                    )
                 a["phase"]="WITHDRAW"
             else:raise ValueError("invalid phase or payload")
             return self._view(f,a)

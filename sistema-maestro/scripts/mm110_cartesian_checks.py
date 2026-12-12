@@ -70,7 +70,8 @@ def verify(op,stim,step,sol):
             a,b=map(lambda x:vec(x,2),parts)
             proof=tuple(x+y for x,y in zip(a,b)) if op=="midpoint" else delta(a,b)
             target=tuple(x/2 for x in proof) if op=="midpoint" else tuple(y+x for x,y in zip(proof,b))
-            ok=vec(p,2)==proof and vec(z,2)==target
+            proof_claim,point_claim=vec(p,2),vec(z,2)
+            ok=proof_claim==proof and point_claim==target
         elif op=="slope":
             a,b=map(lambda x:vec(x,2),parts);dx,dy=delta(a,b)
             correct=z=="indeterminada" if dx==dy==0 else z=="vertical" if dx==0 else q(z)==dy/dx
@@ -84,9 +85,10 @@ def verify(op,stim,step,sol):
             ok=q(p)==m*point[0] and l[1]!=0 and -l[0]/l[1]==m and val(l,point)==l[2]
         elif op=="line_cuts":
             l=line(parts[0]);sx,sy=intercept(l,"x"),intercept(l,"y")
-            def check(token,v):return token==v if isinstance(v,str) else q(token)==v
             a,b=z.split(";")
-            ok=same(line(p),l) and check(a,sx) and check(b,sy)
+            x_claim=a if a in ("todo","ninguno") else q(a)
+            y_claim=b if b in ("todo","ninguno") else q(b)
+            ok=same(line(p),l) and x_claim==sx and y_claim==sy
         elif op=="relation":
             a,b=map(line,parts);det=a[0]*b[1]-a[1]*b[0];dot=a[0]*b[0]+a[1]*b[1]
             ok=vec(p,2)==(det,dot) and z==rel(a,b)
@@ -104,8 +106,11 @@ def verify(op,stim,step,sol):
             if a[0]==b[0] or lo>hi or not(lo<=a[0]<=hi and lo<=b[0]<=hi):raise Limit("stimulus domain")
             m=(b[1]-a[1])/(b[0]-a[0]);bias=a[1]-m*a[0]
             coeff,domain,ux,uy=p.split("|")
-            proof=vec(coeff,2)==(m,bias) and vec(domain,2)==(lo,hi) and ux==parts[4] and uy==parts[5]
-            ok=proof and (q(z)==m*ask+bias if lo<=ask<=hi else z=="fuera")
+            claimed_coefficients, claimed_domain = vec(coeff,2), vec(domain,2)
+            claimed_prediction = None if z=="fuera" else q(z)
+            prediction = m*ask+bias if lo<=ask<=hi else None
+            proof=claimed_coefficients==(m,bias) and claimed_domain==(lo,hi) and ux==parts[4] and uy==parts[5]
+            ok=proof and claimed_prediction==prediction
         else:return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
         return Verdict("VERIFIED","EXACT_CARTESIAN") if ok else Verdict("REJECTED","CARTESIAN_MISMATCH")
     except Limit:return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")

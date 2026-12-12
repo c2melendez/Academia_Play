@@ -1,6 +1,7 @@
 """M9 bounded exact exponential/logarithmic contracts. No bank keys, eval or float scoring."""
 from fractions import Fraction as Q
 from math import isqrt
+import re
 from mm110_f01_oracle import Verdict,Invalid,Budget,add,mul
 from mm110_cartesian_checks import q,vec,Limit
 from mm110_polygraph_checks import poly,degree,ONE
@@ -58,6 +59,22 @@ def logval(a,y,s):
     if y<=0:raise Invalid("log argument")
     if a=="e":return s=="0" if y==1 else s.replace(" ","")=="ln("+str(y)+")"
     return logclaim(logs(y),logs(a),s)
+def validate_log_value_form(base_value, claim):
+    """Distinguish malformed submissions from incorrect exact values."""
+    if base_value == "e":
+        natural_claim = claim.replace(" ", "")
+        if natural_claim.startswith("ln(") and natural_claim.endswith(")"):
+            q(natural_claim[3:-1])
+            return
+        q(claim)
+        return
+    terms = claim.split("|")
+    if len(terms) > 2:
+        raise Invalid("log quotient format")
+    for term in terms:
+        q(term)
+
+
 def _ln_series(a):
     # 1 <= a <= 2: ln(a)=2*atanh((a-1)/(a+1)).
     u=(a-1)/(a+1);u2=u*u;term=u;total=Q(0)
@@ -74,7 +91,6 @@ def ln_bounds(a):
     lo,hi=_ln_series(a);l2,h2=_ln_series(Q(2))
     return lo+min(k*l2,k*h2),hi+max(k*l2,k*h2)
 def rounded_interval(lo,hi,digits,z):
-    import re
     if digits not in ("2","3","4"):raise Invalid("decimal places")
     n=int(digits)
     if not re.fullmatch(r"-?[0-9]+[.,][0-9]{"+str(n)+r"}",z):raise Invalid("rounded decimal format")
@@ -137,6 +153,27 @@ def rounded_recovery(A,b,T,d,y,digits,z):
         if not overlap:return z=="fuera"
         if overlap!=enclosed:raise Budget("recovery domain unresolved")
     return rounded_interval(lo,hi,digits,z)
+
+
+def parse_exp_level_form(base_value, claim):
+    """Validate the offered exact forms and return the rational claim, if any."""
+    if claim in ("R", "vacio"):
+        return None
+    if base_value == "e":
+        natural = re.fullmatch(r"\(ln\(([^()]*)\)-([^()]*)\)/([^()]*)", claim.replace(" ", ""))
+        if natural:
+            argument, _, slope = map(q, natural.groups())
+            if argument <= 0 or not slope:
+                raise Invalid("logarithmic expression domain")
+            return None
+    elif "|" in claim:
+        numerator, denominator = claim.split("|")
+        q(numerator)
+        q(denominator)
+        return None
+    return q(claim)
+
+
 def increasing(a):return a=="e" or a>1
 def pos_domain(p):
     if not p:return ()
@@ -181,7 +218,12 @@ def verify(op,stim,step,sol):
             elif arith:kind="aritmetica"
             else:kind="ninguna"
             rat,diff=p.split("|");k,v=z.split("|")
-            return verdict((q(rat)==b/a if a else rat=="fuera") and q(diff)==b-a and k==kind and (v=="fuera" if kind=="ninguna" else q(v)==(d*b/a if geo else d+b-a)))
+            ratio_claim=None if rat=="fuera" else q(rat)
+            difference_claim=q(diff)
+            term_claim=None if v=="fuera" else q(v)
+            if k not in ("geometrica","aritmetica","ambas","ninguna"):raise Invalid("sequence kind")
+            return verdict(ratio_claim==(b/a if a else None) and difference_claim==b-a
+                and k==kind and term_claim==(None if kind=="ninguna" else d*b/a if geo else d+b-a))
         if op=="construct_exp":
             k,y0,y1=vec(stim,3);A=y0-k
             if not A:raise Budget("nonconstant exponential")
@@ -196,7 +238,8 @@ def verify(op,stim,step,sol):
             A=ya-y1;k=y1
             ca,cA,cB,ch,ck=vec(z,5)
             ds,rs=p.split("|");target=(Interval(h,None),) if B>0 else (Interval(None,h),)
-            return verdict(parse(ds)==target and parse(rs)==R and (ca,cA,cB,ch,ck)==(a,A,B,h,k))
+            claimed_domain, claimed_range = parse(ds), parse(rs)
+            return verdict(claimed_domain==target and claimed_range==R and (ca,cA,cB,ch,ck)==(a,A,B,h,k))
         if op=="exp_graph":
             a,params=stim.split("|");a=base(a);A,h,k=vec(params,3)
             if not A:raise Budget("nonconstant")
@@ -228,7 +271,9 @@ def verify(op,stim,step,sol):
             return verdict(logval(a,y,p) and rounded_log(a,y,digits,z))
         if op=="log_value":
             a,y=stim.split("|");a=base(a);y=q(y)
-            # Step claims exponent for the equivalent power; same proof checked independently.
+            # Check both fields before comparing either exact value.
+            validate_log_value_form(a, p)
+            validate_log_value_form(a, z)
             return verdict(logval(a,y,p) and logval(a,y,z))
         if op=="log_identity":
             kind,ds=stim.split("|");d=parse(ds)
@@ -243,10 +288,13 @@ def verify(op,stim,step,sol):
             if a=="e" and k:raise Budget("symbolic cut outside rational contract")
             v=h+Q(1)/B if not k else h+power(a,int(-k/A))/B if (-k/A).denominator==1 else None
             if v is None:raise Budget("irrational cut")
-            return verdict(parse(dom)==d and parse(rg)==R and direction==("crece" if (A*B>0)==increasing(a) else "decrece") and q(asym)==h and q(cut)==v)
+            claimed_domain, claimed_range = parse(dom), parse(rg)
+            claimed_asymptote, claimed_cut = q(asym), q(cut)
+            return verdict(claimed_domain==d and claimed_range==R and direction==("crece" if (A*B>0)==increasing(a) else "decrece") and claimed_asymptote==h and claimed_cut==v)
         if op=="log_domain":
             a,expr=stim.split("|");base(a);f=poly(expr)
-            return verdict(poly(p)==f and parse(z)==pos_domain(f))
+            claimed_argument, claimed_domain = poly(p), parse(z)
+            return verdict(claimed_argument==f and claimed_domain==pos_domain(f))
         if op=="log_laws":
             a,terms=stim.split("|");base(a);n,d,domain=product_terms(terms)
             pn,pd=p.split("|")
@@ -260,8 +308,14 @@ def verify(op,stim,step,sol):
             if b<=0:raise Invalid("positive argument")
             # Compare exact rational values, not the spelling of fractions.
             # Preserve argument, original base and requested target base in order.
-            claim=tuple(map(q,p.split("|")))
-            return verdict(claim==(b,a,c) and logval(a,b,z))
+            argument, original_base, target_base = map(q, p.split("|"))
+            if "|" in z:
+                numerator, denominator = map(q, z.split("|"))
+                if numerator <= 0 or denominator <= 0:
+                    raise Invalid("logarithmic quotient domain")
+            else:
+                q(z)
+            return verdict((argument, original_base, target_base) == (b, a, c) and logval(a, b, z))
         if op=="log_square":
             expr=stim;f=poly(expr);nz=canonical([singleton(x) for x in roots(f)])
             from mm110_interval_checks import complement
@@ -291,6 +345,7 @@ def verify(op,stim,step,sol):
             a,coef=stim.split("|");a=base(a);A,m,n,c=vec(coef,4)
             if not A:raise Budget("nonzero amplitude")
             t=c/A
+            rational_claim = parse_exp_level_form(a, z)
             if q(p)!=t:return verdict(False)
             if t<=0:return verdict(z=="vacio")
             if not m:
@@ -298,7 +353,7 @@ def verify(op,stim,step,sol):
                 if a=="e":ok=t==1
                 else:ok=radical(str(t))==radical(valpow(a,n))
                 return verdict(z==("R" if ok else "vacio"))
-            if a=="e":return verdict(q(z)==-n/m) if t==1 else verdict(z.replace(" ","")=="(ln("+str(t)+")-"+str(n)+")/"+str(m))
+            if a=="e":return verdict(rational_claim==-n/m) if t==1 else verdict(z.replace(" ","")=="(ln("+str(t)+")-"+str(n)+")/"+str(m))
             N=plus(logs(t),logs(a),-n);D=scale(logs(a),m)
             return verdict(logclaim(N,D,z))
         if op=="log_eq":
@@ -307,7 +362,10 @@ def verify(op,stim,step,sol):
             n,d,domain=product_terms(terms);f=add(n,mul({0:power(a,int(r))},d),-1)
             cand=roots(f);good={x for x in cand if includes(domain,x)}
             ds,expr,cs=p.split("|")
-            return verdict(parse(ds)==domain and poly(expr)==f and finite(cs)==cand and finite(z)==good)
+            claimed_domain, claimed_polynomial = parse(ds), poly(expr)
+            claimed_candidates, claimed_solutions = finite(cs), finite(z)
+            return verdict(claimed_domain==domain and claimed_polynomial==f
+                and claimed_candidates==cand and claimed_solutions==good)
         if op=="model":
             params,ds,t,units=stim.split("|");A,b,T=vec(params,3);d=parse(ds);t=q(t)
             if A<=0 or b<=0 or T<=0:raise Budget("valid model")
@@ -323,13 +381,15 @@ def verify(op,stim,step,sol):
             params,ds,y,units=stim.split("|");A,b,T=vec(params,3);d=parse(ds);y=q(y)
             if A<=0 or b<=0 or T<=0:raise Budget("valid model")
             model,dom,ux,uy=p.split("|")
-            if vec(model,3)!=(A,b,T) or parse(dom)!=d or ux+","+uy!=units:return verdict(False)
-            if y<=0:return verdict(z=="fuera")
-            if b==1:return verdict(z=="todo" if y==A and d else z=="fuera")
+            model_claim,domain_claim=vec(model,3),parse(dom)
+            recovery_claim=z if z in ("fuera","todo") else q(z)
+            if model_claim!=(A,b,T) or domain_claim!=d or ux+","+uy!=units:return verdict(False)
+            if y<=0:return verdict(recovery_claim=="fuera")
+            if b==1:return verdict(recovery_claim==("todo" if y==A and d else "fuera"))
             rr=ratio(logs(y/A),logs(b))
             if rr is None:raise Budget("irrational recovery domain")
             x=rr*T
-            return verdict(q(z)==x if includes(d,x) else z=="fuera")
+            return verdict(recovery_claim==(x if includes(d,x) else "fuera"))
         if op in ("discrete_model","discrete_recover"):
             params,ds,target,units=stim.split("|");A,b,T=vec(params,3);d=finite(ds);target=q(target)
             if A<=0 or b<=0 or T<=0 or any(t<0 or (t/T).denominator!=1 for t in d):raise Budget("discrete periods")
@@ -342,7 +402,8 @@ def verify(op,stim,step,sol):
             P,r,n,t=vec(stim,4)
             if P<=0 or n<=0 or n.denominator!=1 or (n*t).denominator!=1 or t<0 or 1+r/n<=0:raise Budget("capitalization contract")
             factor,periods=vec(p,2)
-            return verdict((factor,periods)==(1+r/n,n*t) and q(z)==P*power(factor,int(periods)))
+            amount=q(z)
+            return verdict((factor,periods)==(1+r/n,n*t) and amount==P*power(factor,int(periods)))
         if op=="continuous":
             P,r,t=vec(stim,3)
             if P<=0 or t<0:raise Budget("positive principal")

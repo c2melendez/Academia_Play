@@ -21,6 +21,18 @@ def values(a):
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
 class M8Routes(unittest.TestCase):
+    def test_branch_inverse_condition_is_not_given_before_transfer(self):
+        from mm110_m8_assess import assess
+        item=ALL_INDEX["m8-f58-t-5"]
+        self.assertEqual(0,item["correct_reason"])
+        preview=" ".join(item["choices"])
+        for leak in ("t−7≤0","están a la derecha de 7","exige x-h<=0"):
+            self.assertNotIn(leak,preview)
+        self.assertIn("g(3)=6≠8",item["feedback"])
+        step,solution=item["expected"]
+        self.assertTrue(assess(item["id"],solution,0,step)["accepted"])
+        self.assertFalse(assess(item["id"],solution,1,step)["accepted"])
+        self.assertFalse(assess(item["id"],"si",0,step)["accepted"])
     def test_f52_transfer_options_do_not_supply_composition_intermediates(self):
         item=ALL_INDEX["m8-f52-t-4"]
         self.assertEqual(["fuera,6","fuera,-2"],item["expected"])
@@ -101,6 +113,12 @@ class M8Routes(unittest.TestCase):
             for ident,wrong in (("m8-f59-t-3","[6,6]"),("m8-f59-t-1","0")):
                 a=s.start("u");self.assertEqual(ident,a["id"])
                 p,z,k=values(a)
+                if ident == "m8-f59-t-1":
+                    before = s.progress("u")
+                    self.assertEqual({"status": "INVALID_INPUT"}, s.submit("u", a["attempt_id"], "@@@", k, p))
+                    s = Store(db, "F59")
+                    self.assertEqual(before, s.progress("u"))
+                    self.assertEqual(a, s.start("u"))
                 bad=s.submit("u",a["attempt_id"],wrong,k,p)
                 self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
                 self.assertEqual("T",s.progress("u")["stage"])
@@ -296,6 +314,14 @@ class M8Routes(unittest.TestCase):
             p,z=s.index[old]["expected"]
             self.assertTrue(s.grade(old,z,s.index[old]["correct_reason"],p)["accepted"])
             for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+            active = s.start("u")
+            self.assertEqual("m8-f55-t-3", active["id"])
+            p, _, k = values(active)
+            before = s.progress("u")
+            self.assertEqual({"status": "INVALID_INPUT"}, s.submit("u", active["attempt_id"], "@@@", k, p))
+            s = Store(path, "F55")
+            self.assertEqual(before, s.progress("u"))
+            self.assertEqual(active["attempt_id"], s.start("u")["attempt_id"])
             for ident,wrong in (("m8-f55-t-3","no"),("m8-f55-t-1","si")):
                 a=s.start("u");self.assertEqual(ident,a["id"])
                 p,z,k=values(a)

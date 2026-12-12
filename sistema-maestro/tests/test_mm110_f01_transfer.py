@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from mm110_f01_activities import assess
+from mm110_f01_activities import assess, public_item
 from mm110_f01_store import Store
 
 PRE = [
@@ -50,6 +50,15 @@ class TransferTests(unittest.TestCase):
                 self.assertTrue(assess(item,answer,reason)["accepted"])
                 self.assertFalse(assess(item,wrong,reason)["accepted"])
                 self.assertFalse(assess(item,answer,(reason+1)%3)["accepted"])
+    def test_contextual_reasoning_does_not_supply_the_setup(self):
+        for item, premature in (
+            ("f01-route-transfer", "8(x+6)"),
+            ("f01-transfer-perimeter", "se multiplica por 2"),
+            ("f01-transfer-discount", "Tres cuartas partes"),
+        ):
+            with self.subTest(item=item):
+                public=public_item(item)
+                self.assertNotIn(premature, " ".join([public["reasoning_prompt"], *public["choices"]]))
     def test_exposure_in_free_practice_replaces_item(self):
         item,answer,reason,wrong=TRANSFER[0]
         key=self.s.start(self.user,item,"learning_path")["attempt_id"]
@@ -67,6 +76,33 @@ class TransferTests(unittest.TestCase):
         self.assertEqual([item],self.s.guided_progress(self.user)["pending"])
         key=self.s.start_guided(self.user,item)["attempt_id"]
         self.assertTrue(self.s.submit(self.user,key,answer,reason)["eligible_evidence"])
+        self.assertEqual("COMPLETE",self.s.guided_progress(self.user)["stage"])
+    def test_invalid_format_preserves_foundation_and_first_transfer(self):
+        item,answer,reason=PRE[0]
+        key=self.s.start_guided(self.user,item)["attempt_id"]
+        before=self.s.guided_progress(self.user)
+        diagnostic=self.s.diagnostic_coverage(self.user)
+        invalid=self.s.submit(self.user,key,"1/0",reason)
+        self.assertEqual("INVALID_INPUT",invalid["status"])
+        self.assertIsNone(invalid["diagnostic_hypothesis"])
+        self.s=Store(self.path)
+        self.assertEqual(before,self.s.guided_progress(self.user))
+        self.assertEqual(diagnostic,self.s.diagnostic_coverage(self.user))
+        self.assertTrue(self.s.submit(self.user,key,answer,reason)["accepted"])
+        for item,answer,reason in PRE[1:]:
+            key=self.s.start_guided(self.user,item)["attempt_id"]
+            self.assertTrue(self.s.submit(self.user,key,answer,reason)["accepted"])
+        item,answer,reason,_=TRANSFER[0]
+        before=self.s.guided_progress(self.user)
+        key=self.s.start_guided(self.user,item)["attempt_id"]
+        invalid=self.s.submit(self.user,key,"8x+48/0",reason)
+        self.assertEqual("INVALID_INPUT",invalid["status"])
+        self.assertFalse(invalid["eligible_evidence"])
+        self.s=Store(self.path)
+        self.assertEqual(before,self.s.guided_progress(self.user))
+        accepted=self.s.submit(self.user,key,answer,reason)
+        self.assertFalse(accepted["previously_exposed"])
+        self.assertTrue(accepted["eligible_evidence"])
         self.assertEqual("COMPLETE",self.s.guided_progress(self.user)["stage"])
     def test_parallel_attempts_do_not_reuse_exposure(self):
         self.prep()

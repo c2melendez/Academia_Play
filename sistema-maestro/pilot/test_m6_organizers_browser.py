@@ -57,6 +57,20 @@ class M6Browser(unittest.TestCase):
                         expect(page.locator("#solution")).to_have_value(z)
                         page.locator("#step").fill(proof)
                         page.get_by_label(a["choices"][reason],exact=True).check()
+                        if f == "F42":
+                            before = store.progress(u)
+                            page.locator("#step").fill("[1,6]")
+                            page.locator("#solution").fill("1,9,1,9,closed,@@@")
+                            with page.expect_response("**/api/f42/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#step")).to_be_focused()
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#assessment-graph")).to_be_visible()
+                            page.locator("#step").fill(proof)
+                            page.locator("#solution").fill(z)
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
                         self.assertEqual("MASTERED",store.progress(u)["mastery"])
@@ -472,10 +486,13 @@ class M6Browser(unittest.TestCase):
                         if n in (39,40,42):expect(page.locator("#assessment-graph")).to_be_visible()
                         p,z,k=values(a)
                         if n==37:
+                            expect(page.locator("#choices")).not_to_contain_text("5 L")
+                            expect(page.locator("#feedback")).to_have_text("")
                             page.locator("#step").fill(p);page.locator("#solution").fill("[2,2]")
                             page.get_by_label(a["choices"][k],exact=True).check()
                             page.get_by_role("button",name="Registrar respuesta").click()
                             expect(page.locator("#feedback")).to_contain_text("Revisa")
+                            expect(page.locator("#feedback")).to_contain_text("[2,6]")
                             page.locator("#next").click();page.locator("#start").click()
                             a=page.evaluate("async()=>await(await fetch('/api/f37/active')).json()")
                             self.assertEqual("m6-f37-t-4",a["id"])
@@ -485,6 +502,20 @@ class M6Browser(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                             p,z,k=values(a)
+                        if n in (38,39):
+                            prior = store.progress(u)
+                            invalid_step = "3,6" if n==38 else "R"
+                            page.locator("#step").fill(invalid_step)
+                            page.locator("#solution").fill("@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response(f"**/api/f{n}/submit") as invalid:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status":"INVALID_INPUT"},invalid.value.json())
+                            self.assertEqual(prior,store.progress(u))
+                            self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
+                            if n==39:
+                                expect(page.locator("#assessment-graph")).to_be_visible()
                         if n==39:
                             page.locator("#step").fill(p);page.locator("#solution").fill("[-4,7]")
                             page.get_by_label(a["choices"][k],exact=True).check()
@@ -500,6 +531,17 @@ class M6Browser(unittest.TestCase):
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                             p,z,k=values(a)
                         if n==40:
+                            before = store.progress(u)
+                            page.locator("#step").fill("9,0")
+                            page.locator("#solution").fill("@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f40/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#assessment-graph")).to_be_visible()
+                            expect(page.locator("#lab")).to_be_hidden()
                             page.locator("#step").fill(p);page.locator("#solution").fill("-1")
                             page.get_by_label(a["choices"][k],exact=True).check()
                             page.get_by_role("button",name="Registrar respuesta").click()
@@ -513,6 +555,9 @@ class M6Browser(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                             p,z,k=values(a)
+                        if n==42:
+                            expect(page.locator("#choices")).not_to_contain_text("3−u")
+                            expect(page.locator("#choices")).not_to_contain_text("1−2v")
                         page.locator("#step").fill(p);page.locator("#solution").fill(z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()

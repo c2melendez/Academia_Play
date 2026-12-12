@@ -102,18 +102,25 @@ def verify_context_inequality(original,proof,answer):
     def run():
         expected,domain=specification(original)
         learner,claimed_domain=specification(proof)
+        submitted=[constraint(c) for c in learner["constraints"]]
+        # A well-formed answer in either domain still exposes a domain error.
+        readers={"integer":claimed_integers,"real":intervals}
+        try:
+            claimed=readers[expected["kind"]](answer)
+        except Invalid:
+            if learner["kind"]==expected["kind"]:raise
+            claimed=readers[learner["kind"]](answer)
         if learner["unit"]!=expected["unit"]:
             return Verdict("REJECTED","CONTEXT_UNIT_MISMATCH")
         if learner["kind"]!=expected["kind"] or claimed_domain!=domain:
             return Verdict("REJECTED","CONTEXT_DOMAIN_MISMATCH")
         target=[constraint(c) for c in expected["constraints"]]
-        submitted=[constraint(c) for c in learner["constraints"]]
         if learner["connective"]!=expected["connective"] or sorted(x[0] for x in target)!=sorted(x[0] for x in submitted):
             return Verdict("REJECTED","CONTEXT_MODEL_MISMATCH")
         feasible=target[0][1]
         if len(target)==2:
             feasible=intersection(feasible,target[1][1]) if expected["connective"]=="AND" else canonical(feasible+target[1][1])
         feasible=intersection(feasible,domain)
-        matches=(claimed_integers(answer)==integer_ranges(feasible)) if expected["kind"]=="integer" else intervals(answer)==feasible
+        matches=claimed==(integer_ranges(feasible) if expected["kind"]=="integer" else feasible)
         return Verdict("VERIFIED","EXACT_CONTEXT_INEQUALITY") if matches else Verdict("REJECTED","CONTEXT_SOLUTION_MISMATCH")
     return _guard(run)

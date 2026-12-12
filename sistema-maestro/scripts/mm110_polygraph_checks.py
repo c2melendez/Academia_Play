@@ -143,9 +143,11 @@ def verify(op,stim,step,sol):
             for root,count in ((r,m),(s,n)):
                 for _ in range(int(count)):f=mul(f,{1:Q(1),0:-root})
             end,pos,neg=p.split("|")
+            positive,negative=parse(pos),parse(neg)
+            if end not in ("++","+-","-+","--"):raise Invalid("end signs")
             return verdict((ca,cr,cm,cs,cn)==(A,r,m,s,n) and end==end_behavior(f)
-                and parse(pos)==sign_regions(f,ONE,(r,s),(),">")
-                and parse(neg)==sign_regions(f,ONE,(r,s),(),"<"))
+                and positive==sign_regions(f,ONE,(r,s),(),">")
+                and negative==sign_regions(f,ONE,(r,s),(),"<"))
         if op=="construct_rational":
             A,zr,pole,h=vec(stim,4)
             if not A or len({zr,pole,h})!=3:raise Budget("distinct zero pole hole")
@@ -155,20 +157,23 @@ def verify(op,stim,step,sol):
             den=mul({1:Q(1),0:-pole},{1:Q(1),0:-h})
             nr={zr:1,h:1};dr={pole:1,h:1}
             ds,hy,lateral,pos,neg=p.split("|")
-            return verdict(claimed==(A,zr,pole,h) and parse(ds)==exclusions(dr)
-                and q(hy)==holes(num,den,nr,dr)[h] and lateral==sides(num,den,nr,dr)[pole]
-                and parse(pos)==sign_regions(num,den,nr,dr,">")
-                and parse(neg)==sign_regions(num,den,nr,dr,"<"))
+            domain,hole=(parse(ds),q(hy))
+            positive,negative=parse(pos),parse(neg)
+            if lateral not in ("++","+-","-+","--"):raise Invalid("side signs")
+            return verdict(claimed==(A,zr,pole,h) and domain==exclusions(dr)
+                and hole==holes(num,den,nr,dr)[h] and lateral==sides(num,den,nr,dr)[pole]
+                and positive==sign_regions(num,den,nr,dr,">")
+                and negative==sign_regions(num,den,nr,dr,"<"))
         if op=="construct_quadratic":
             target=poly(stim)
             vertex(target)  # reject nonquadratic target
             a,h,k=vec(z,3)
-            if not a:return verdict(False)
+            ds,rs=p.split("|")
+            domain,range_claim=parse(ds),parse(rs)
             # Exact coefficient identity of the student's entire quadratic,
             # not just equality of a vertex or several sampled points.
             claimed=clean({2:a,1:-2*a*h,0:a*h*h+k})
-            ds,rs=p.split("|")
-            return verdict(claimed==target and parse(ds)==R and parse(rs)==quad_range(target,R))
+            return verdict(claimed==target and domain==R and range_claim==quad_range(target,R))
         if op=="vertex":
             f=poly(stim);a,h,k=vertex(f)
             v,axis,rng=z.split("|")
@@ -211,42 +216,60 @@ def verify(op,stim,step,sol):
             return verdict(vec(p,2)==(u,v) and z==("si" if u*v<0 else "no"))
         if op=="rational_structure":
             n,d,nr,dr=rational(stim);hs,ps,zeros,cut=z.split("|")
-            return verdict(parse(p)==exclusions(dr) and pairs(hs)==holes(n,d,nr,dr) and finite(ps)==set(sides(n,d,nr,dr)) and finite(zeros)==set(nr)-set(dr) and (cut=="fuera" if Q(0) in dr else q(cut)==at(n,Q(0))/at(d,Q(0))))
+            claimed_domain, claimed_holes = parse(p), pairs(hs)
+            claimed_poles, claimed_zeros = finite(ps), finite(zeros)
+            claimed_cut = None if cut=="fuera" else q(cut)
+            cut_at_zero = None if Q(0) in dr else at(n,Q(0))/at(d,Q(0))
+            return verdict(claimed_domain==exclusions(dr) and claimed_holes==holes(n,d,nr,dr)
+                and claimed_poles==set(sides(n,d,nr,dr)) and claimed_zeros==set(nr)-set(dr)
+                and claimed_cut==cut_at_zero)
         if op=="asymptote":
             n,d,nr,dr=rational(stim);quo,rem=division(n,d)
             a,b=p.split("|");horizontal,side=z.split("|")
-            good=horizontal=="ninguna" if degree(quo)>1 else poly(horizontal)==quo
-            return verdict(poly(a)==quo and poly(b)==rem and good and side_claim(side)==sides(n,d,nr,dr))
+            claimed_quotient, claimed_remainder = poly(a), poly(b)
+            claimed_line = None if horizontal=="ninguna" else poly(horizontal)
+            claimed_sides = side_claim(side)
+            line = None if degree(quo)>1 else quo
+            return verdict(claimed_quotient==quo and claimed_remainder==rem
+                and claimed_line==line and claimed_sides==sides(n,d,nr,dr))
         if op=="rational_sign":
             n,d,nr,dr=rational(stim);pos,neg=z.split("|")
             return verdict(parse(p)==exclusions(dr) and parse(pos)==sign_regions(n,d,nr,dr,">") and parse(neg)==sign_regions(n,d,nr,dr,"<"))
         if op=="crossing":
             n,d,nr,dr=rational(stim);quo,rem=division(n,d)
             if degree(quo)>1:raise Budget("line asymptote only")
-            a,b=p.split("|")
-            if not rem:return verdict(poly(a)==quo and poly(b)==rem and parse(z)==exclusions(dr))
+            claimed_quotient, claimed_remainder = map(poly, p.split("|"))
+            claimed_crossings = parse(z)
+            matching_division = (claimed_quotient, claimed_remainder) == (quo, rem)
+            if not rem:return verdict(matching_division and claimed_crossings == exclusions(dr))
             if degree(rem)==2 and rem.get(1,Q(0))**2-4*rem[2]*rem.get(0,Q(0))<0:roots=set()
             else:roots=rational_roots(rem)
-            return verdict(poly(a)==quo and poly(b)==rem and parse(z)==canonical([singleton(x) for x in roots if x not in dr]))
+            crossings = canonical([singleton(x) for x in roots if x not in dr])
+            return verdict(matching_division and claimed_crossings == crossings)
         if op=="cost":
             fixed,variable,ds,ux,uy=stim.split("|");fixed,variable=q(fixed),q(variable);d=finite(ds)
             if fixed<=0 or variable<0 or not d or any(x<=0 or x.denominator!=1 for x in d):raise Budget("positive integer lots")
             model,inputs,unitx,unity=p.split("|")
             # Exact model identity: numerator over n with original n!=0.
             n,dn=model.split("/")
-            if poly(n.strip().removeprefix("(").removesuffix(")"))!={k:v for k,v in [(0,fixed),(1,variable)] if v} or poly(dn)!={1:Q(1)}:return verdict(False)
+            numerator = poly(n.strip().removeprefix("(").removesuffix(")"))
+            denominator, claimed_inputs = poly(dn), finite(inputs)
             x=max(d);count,cost=vec(z,2)
-            return verdict(finite(inputs)==d and unitx==ux and unity==uy and (count,cost)==(x,fixed/x+variable))
+            expected_numerator = {k:v for k,v in [(0,fixed),(1,variable)] if v}
+            return verdict(numerator==expected_numerator and denominator=={1:Q(1)}
+                and claimed_inputs==d and unitx==ux and unity==uy and (count,cost)==(x,fixed/x+variable))
         if op=="area":
             f,ds,ux,uy=stim.split("|");f=poly(f);a,h,k=vertex(f);d=parse(ds)
             model,domain,unitx,unity=p.split("|");rng=quad_range(f,d)
             if not rng or a>=0:raise Budget("concave area")
             hi=rng[-1].hi
             if hi is None:raise Budget("bounded area")
-            if not rng[-1].hc:good=z=="ninguno"
-            else:
-                x,y=vec(z,2);good=includes(d,x) and y==hi==at(f,x)
-            return verdict(poly(model)==f and parse(domain)==d and unitx==ux and unity==uy and good)
+            claimed_model, claimed_domain = poly(model), parse(domain)
+            optimum = None if z=="ninguno" else vec(z,2)
+            good = optimum is None if not rng[-1].hc else (
+                optimum is not None and includes(d,optimum[0]) and optimum[1]==hi==at(f,optimum[0])
+            )
+            return verdict(claimed_model==f and claimed_domain==d and unitx==ux and unity==uy and good)
         return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (Budget,Limit):return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (Invalid,ValueError,TypeError,IndexError,ZeroDivisionError):return Verdict("REJECTED","INVALID_FORMAT_OR_DOMAIN")

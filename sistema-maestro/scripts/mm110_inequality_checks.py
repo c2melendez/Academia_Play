@@ -78,14 +78,16 @@ def verify_compound_branches(left,right,connective,proof,answer):
     A double inequality is represented as adjacent ordered comparisons.
     """
     def run():
+        claimed=_claimed(answer)
         if connective not in ("AND","OR"):raise Invalid("connective")
         fields=proof.split(";")
         if len(fields)!=2:raise Invalid("two branch sets required")
         a=solutions(*sides(left));b=solutions(*sides(right))
-        if _claimed(fields[0])!=a:return Verdict("REJECTED","COMPOUND_LEFT_MISMATCH")
-        if _claimed(fields[1])!=b:return Verdict("REJECTED","COMPOUND_RIGHT_MISMATCH")
+        left_set,right_set=map(_claimed,fields)
+        if left_set!=a:return Verdict("REJECTED","COMPOUND_LEFT_MISMATCH")
+        if right_set!=b:return Verdict("REJECTED","COMPOUND_RIGHT_MISMATCH")
         target=intersection(a,b) if connective=="AND" else canonical(a+b)
-        if _claimed(answer)!=target:return Verdict("REJECTED","INEQUALITY_SET_MISMATCH")
+        if claimed!=target:return Verdict("REJECTED","INEQUALITY_SET_MISMATCH")
         return Verdict("VERIFIED","EXACT_COMPOUND_BRANCHES")
     return _guard(run)
 
@@ -110,14 +112,15 @@ def verify_absolute_inequality(original,proof,answer):
     or 'negativo' when threshold is negative. Zero uses both branches.
     """
     def run():
+        claimed=_claimed(answer)
         a,b,target=absolute_sets(original)
         if a is None:
             if proof.strip().lower()!="negativo":return Verdict("REJECTED","ABS_THRESHOLD_MISMATCH")
         else:
             fields=proof.split(";")
             if len(fields)!=2:raise Invalid("two branch sets required")
-            if _claimed(fields[0])!=a or _claimed(fields[1])!=b:
+            if tuple(map(_claimed,fields))!=(a,b):
                 return Verdict("REJECTED","ABS_BRANCH_SET_MISMATCH")
-        if _claimed(answer)!=target:return Verdict("REJECTED","INEQUALITY_SET_MISMATCH")
+        if claimed!=target:return Verdict("REJECTED","INEQUALITY_SET_MISMATCH")
         return Verdict("VERIFIED","EXACT_ABSOLUTE_INEQUALITY")
     return _guard(run)

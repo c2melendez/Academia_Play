@@ -1,6 +1,8 @@
 """M9 browser interaction and keyboard, no mastery from voluntary tutor."""
 import os,sys,tempfile,threading,unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 from playwright.sync_api import sync_playwright,expect
 from mm110_svg_contrast import assert_svg_label_contrast
 from test_m9_cumulative_browser import fill_m9_answer
@@ -62,6 +64,18 @@ class M9Browser(unittest.TestCase):
                             expect(page.locator("#choices")).not_to_contain_text("mayor que 1")
                             expect(page.locator("#feedback")).to_have_text("")
                         p,z,k=values(a)
+                        if f == "F63":
+                            before = store.progress(u)
+                            fill_m9_answer(page, a, "step", "R|@@@")
+                            fill_m9_answer(page, a, "solution", z)
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f63/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#assessment-graph")).to_be_hidden()
                         if params:
                             expect(page.locator("#learner-graph")).to_be_visible()
                             expect(page.locator("#curve-apply")).to_be_disabled()
@@ -135,7 +149,7 @@ class M9Browser(unittest.TestCase):
             finally:server.shutdown();thread.join(timeout=5)
 
     def test_f64_equivalent_change_base_mobile(self):
-        from test_mm110_m9_route import answer
+        from test_mm110_m9_route import Store, answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
             try:
@@ -169,6 +183,18 @@ class M9Browser(unittest.TestCase):
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
                         page.get_by_label(a["choices"][k],exact=True).check()
+                        if ident == "2":
+                            before = store.progress(u)
+                            page.locator("#solution").fill("@@@")
+                            with page.expect_response("**/api/f64/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            expect(page.locator("#solution")).to_have_value("@@@")
+                            expect(page.locator("#lab")).to_be_hidden()
+                            persisted = Store(Path(tmp) / "db.sqlite", "F64")
+                            self.assertEqual(before, persisted.progress(u))
+                            self.assertEqual(a["attempt_id"], persisted.start(u)["attempt_id"])
+                            page.locator("#solution").fill(z)
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
                         page.locator("#next").click()
@@ -215,8 +241,20 @@ class M9Browser(unittest.TestCase):
                                     page.set_viewport_size({"width":width,"height":844})
                                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                                 z=z.replace(".",",")
-                            page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
+                            page.locator("#step").fill(p)
                             page.get_by_label(a["choices"][k],exact=True).check()
+                            if n==65 and ident=="3":
+                                before = store.progress(u)
+                                expect(page.locator("#lab")).to_be_hidden()
+                                page.locator("#solution").fill("@@@")
+                                with page.expect_response("**/api/f65/submit") as response:
+                                    page.get_by_role("button",name="Registrar respuesta").click()
+                                self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                                expect(page.locator("#solution")).to_have_value("@@@")
+                                expect(page.locator("#lab")).to_be_hidden()
+                                self.assertEqual(before, store.progress(u))
+                                self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            page.locator("#solution").fill(z if wrong is None else wrong)
                             page.get_by_role("button",name="Registrar respuesta").click()
                             expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
                             page.locator("#next").click()
@@ -259,10 +297,49 @@ class M9Browser(unittest.TestCase):
                                 page.set_viewport_size({"width":width,"height":844})
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         p,z,k=values(a)
+                        if ident == "7" and wrong is None:
+                            before = store.progress(u)
+                            fill_m9_answer(page, a, "step", "R|3/4*x-23|92/3")
+                            fill_m9_answer(page, a, "solution", "@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f66/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
                         fill_m9_answer(page, a, "step", p)
                         fill_m9_answer(page, a, "solution", z if wrong is None else wrong)
                         page.get_by_label(a["choices"][k],exact=True).check()
-                        page.get_by_role("button",name="Registrar respuesta").click()
+                        submit = page.get_by_role("button", name="Registrar respuesta")
+                        if wrong is None:
+                            feedback = page.locator("#feedback")
+                            domain = page.locator("#log-equation-domain")
+                            solution = page.locator("#log-equation-solutions")
+                            prior = store.progress(u)
+                            solution.fill("1/0")
+                            with page.expect_response("**/api/f66/submit") as malformed:
+                                submit.click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, malformed.value.json())
+                            expect(feedback).to_contain_text("Revisa el formato")
+                            expect(domain).to_be_focused()
+                            expect(domain).to_have_attribute("aria-describedby", "prompt feedback")
+                            expect(solution).to_have_value("1/0")
+                            self.assertEqual(prior, store.progress(u))
+
+                            fill_m9_answer(page, a, "solution", z)
+                            with patch("mm110_m9_assess.verify_isolated",
+                                       return_value=SimpleNamespace(status="INCONCLUSIVE")):
+                                with page.expect_response("**/api/f66/submit") as inconclusive:
+                                    submit.click()
+                                self.assertEqual({"status": "RETRY"}, inconclusive.value.json())
+                            expect(feedback).to_contain_text("No se pudo comprobar la respuesta")
+                            expect(feedback).to_be_focused()
+                            expect(solution).to_have_value("∅")
+                            self.assertEqual(prior, store.progress(u))
+                            active = page.evaluate("async()=>await(await fetch('/api/f66/active')).json()")
+                            self.assertEqual(a["attempt_id"], active["attempt_id"])
+                        submit.click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
                         if wrong is None:
                             expect(page.locator("#feedback")).to_contain_text("los logaritmos originales no existen")
@@ -385,6 +462,64 @@ class M9Browser(unittest.TestCase):
                     expect(page.locator("#progress")).to_have_attribute("value","0")
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
+
+    def test_numeric_format_recovery_mobile(self):
+        from test_mm110_m9_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M9","mm110-local-course-access-r1"))
+                    cases={
+                        60:(("3","1|10","geometrica|@@@",None),),
+                        67:(("3","1,2","@@@","2544"),("1","11,1,1|[0,8]|h|g","@@@",None)),
+                    }
+                    for n in range(60,68):
+                        store=server.course.m9_stores["F"+str(n)]
+                        for _ in range(4 if n in cases else 5):
+                            self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        if n not in cases:
+                            continue
+                        route=f"/m9-f{n}"
+                        api=f"/api/f{n}/"
+                        page.goto(base+route)
+                        for ident,bad_step,bad_solution,conceptual in cases[n]:
+                            page.locator("#start").click()
+                            expect(page.locator("#stage")).to_have_text("route · T")
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#assessment-graph")).to_be_hidden()
+                            a=page.evaluate("async path=>(await fetch(path+'active')).json()",api)
+                            self.assertEqual(f"m9-f{n}-t-{ident}",a["id"])
+                            self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
+                            step,solution,reason=values(a)
+                            before=store.progress(u)
+                            page.locator("#step").fill(bad_step)
+                            page.locator("#solution").fill(bad_solution)
+                            page.get_by_label(a["choices"][reason],exact=True).check()
+                            submit=page.get_by_role("button",name="Registrar respuesta")
+                            with page.expect_response("**"+api+"submit") as response:
+                                submit.click()
+                            self.assertEqual({"status":"INVALID_INPUT"},response.value.json())
+                            self.assertEqual(before,store.progress(u))
+                            self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
+                            page.locator("#step").fill(step)
+                            page.locator("#solution").fill(solution if conceptual is None else conceptual)
+                            submit.click()
+                            expect(page.locator("#feedback")).to_contain_text("Correcto." if conceptual is None else "Revisa")
+                            page.locator("#next").click()
+                    browser.close()
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
 
     def test_eight_organizers_and_tutor(self):
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:

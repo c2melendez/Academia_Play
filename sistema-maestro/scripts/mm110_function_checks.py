@@ -131,30 +131,37 @@ def verify(op,stim,step,sol):
             a,b,c,ctx=stim.split("|");a,b,c=q(a),q(b),q(c)
             rad=R if a==0 and b>=0 else () if a==0 else (Interval(-b/a,None,True,False),) if a>0 else (Interval(None,-b/a,False,True),)
             restricted=intersection(intersection(rad,complement((singleton(c),))),parse(ctx))
-            return verdict(parse(p)==rad and parse(z)==restricted)
+            domain_claim,result_claim=parse(p),parse(z)
+            return verdict(domain_claim==rad and result_claim==restricted)
         if op=="discrete_domain":
             a,b,c,ds=stim.split("|");a,b,c=q(a),q(b),q(c);d=finite(ds)
             root_ok={x for x in d if a*x+b>=0}
-            return verdict(finite(p)==root_ok and finite(z)==root_ok-{c})
+            root_claim,result_claim=finite(p),finite(z)
+            return verdict(root_claim==root_ok and result_claim==root_ok-{c})
         if op=="hole_domain":
             excluded,ctx=stim.split("|");c=q(excluded)
-            return verdict(q(p)==c and parse(z)==intersection(complement((singleton(c),)),parse(ctx)))
+            exclusion_claim,domain_claim=q(p),parse(z)
+            return verdict(exclusion_claim==c and domain_claim==intersection(complement((singleton(c),)),parse(ctx)))
         if op=="construct_piecewise":
             rr=graph(stim);claimed=endpoint_graph(z)
             return verdict(parse(p)==domain(rr) and same_graph(rr,claimed))
         if op=="projection":
             rr=graph(stim)
-            return verdict(parse(p)==domain(rr) and parse(z)==image(rr))
+            domain_claim,image_claim=parse(p),parse(z)
+            return verdict(domain_claim==domain(rr) and image_claim==image(rr))
         if op=="graph_read":
             rs,xs=stim.split("#");rr=graph(rs);x=q(xs);v=values(rr,x)
-            return verdict(parse(p)==preimages(rr,Q(0)) and (z=="fuera" if not v else q(z)==next(iter(v))))
+            zeros_claim=parse(p)
+            value_claim=None if z=="fuera" else q(z)
+            return verdict(zeros_claim==preimages(rr,Q(0)) and value_claim==(next(iter(v)) if v else None))
         if op=="rate":
             rs,xs=stim.split("#");rr=graph(rs);a,b=vec(xs,2)
             if a==b:raise Limit("same abscissa")
             va,vb=values(rr,a),values(rr,b)
             if not va or not vb:raise Limit("outside domain")
             dy=next(iter(vb))-next(iter(va));dx=b-a
-            return verdict(vec(p,2)==(dx,dy) and q(z)==dy/dx)
+            claimed_differences, claimed_rate = vec(p,2), q(z)
+            return verdict(claimed_differences==(dx,dy) and claimed_rate==dy/dx)
         if op=="variation":
             # One affine piece: classification on its stated non-singleton interval.
             rr=graph(stim)
@@ -178,10 +185,11 @@ def verify(op,stim,step,sol):
             # Report attained absolute minimum and maximum VALUES; step is location sets.
             minimum=lo if im[0].lc else None;maximum=hi if im[-1].hc else None
             low,high=z.split(";");loc1,loc2=p.split(";")
-            check=lambda s,v:s=="ninguno" if v is None else q(s)==v
-            return verdict(check(low,minimum) and check(high,maximum) and
-                parse(loc1)==(() if minimum is None else preimages(rr,minimum)) and
-                parse(loc2)==(() if maximum is None else preimages(rr,maximum)))
+            claimed_min, claimed_max = (None if v=="ninguno" else q(v) for v in (low,high))
+            claimed_min_locations, claimed_max_locations = parse(loc1), parse(loc2)
+            return verdict(claimed_min==minimum and claimed_max==maximum and
+                claimed_min_locations==(() if minimum is None else preimages(rr,minimum)) and
+                claimed_max_locations==(() if maximum is None else preimages(rr,maximum)))
         if op=="local_extremum":
             rs,xs=stim.split("#");rr=graph(rs);x=q(xs);vv=values(rr,x)
             if not vv:raise Limit("point outside domain")
@@ -258,7 +266,8 @@ def verify(op,stim,step,sol):
         if op=="transform_point":
             a,b,h,k,u,v=vec(stim,6)
             if not a or not b:raise Limit("nonzero scales only")
-            return verdict(q(p)==u/b+h and vec(z,2)==(u/b+h,a*v+k))
+            claimed_abscissa, claimed_point = q(p), vec(z,2)
+            return verdict(claimed_abscissa==u/b+h and claimed_point==(u/b+h,a*v+k))
         if op=="construct_transform":
             coeff,rs=stim.split("#");a,b,h,k=vec(coeff,4)
             if not a or not b:raise Limit("nonzero scales only")
@@ -266,11 +275,13 @@ def verify(op,stim,step,sol):
             # u=b(x-h), so transform each entire affine piece, not just its endpoints.
             if any(i.lo is None or i.hi is None for d,m,c in source for i in d):raise Limit("finite construction only")
             transformed=[(affine(d,1/b,h),a*m*b,a*(c-m*b*h)+k) for d,m,c in source]
-            return verdict(parse(p)==domain(transformed) and same_graph(transformed,endpoint_graph(z)))
+            claimed_domain, claimed_graph = parse(p), endpoint_graph(z)
+            return verdict(claimed_domain==domain(transformed) and same_graph(transformed,claimed_graph))
         if op=="transform_sets":
             coeff,ds,rs=stim.split("#");a,b,h,k=vec(coeff,4)
             if not a or not b:raise Limit("nonzero scales only")
-            return verdict(parse(p)==affine(parse(ds),1/b,h) and parse(z)==affine(parse(rs),a,k))
+            claimed_domain, claimed_range = parse(p), parse(z)
+            return verdict(claimed_domain==affine(parse(ds),1/b,h) and claimed_range==affine(parse(rs),a,k))
         if op=="discrete_piecewise":
             rs,ds,xs,ux,uy=stim.split("#");rr=rules(rs);d=finite(ds);x=q(xs)
             if not d or any(len(values(rr,t))!=1 for t in d):raise Limit("invalid discrete model")
