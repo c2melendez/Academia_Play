@@ -3143,7 +3143,7 @@
       "expression": "Un fondo de ejemplo contiene 2400 L y aplica una tasa nominal anual del 6 %, capitalizable trimestralmente, durante seis meses completos. Sin comisiones ni aportaciones adicionales, determina el factor por trimestre, el número de capitalizaciones y el monto exacto.",
       "prompt": "Escribe factor por periodo, número de periodos; luego monto exacto racional.",
       "choices": [
-        "El factor es 1+r/n y el exponente es nt, con r expresada como fracción anual.",
+        "Expresa la tasa y el plazo en periodos de capitalización y aplica el cambio durante los periodos calculados.",
         "La tasa anual se aplica completa en cada capitalización.",
         "Se multiplica el principal por nt sin exponenciar."
       ],
