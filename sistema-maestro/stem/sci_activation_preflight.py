@@ -29,6 +29,9 @@ PACE_REMEDIATION_REF = "d25f3aeff480bdd9ba7a04f3f39a27c964cfaf62"
 PACE_REMEDIATION_BLOB = "b1f1ab0c195d565b355eccb407c5b22665915333"
 PACE_REMEDIATION_SHA256 = "649421aba27386d9c670ac14a6bb653fa5979aa47ef7034562224194c53bdc36"
 PULLS = {"LITE": 146, "PLUS": 85}
+PRECEDENCE_PULLS = {"LITE": 156, "PLUS": 90}
+PRECEDENCE_WORKFLOW = ".github/workflows/sci-v21-authority-precedence.yml"
+PRECEDENCE_STEP = "Verify base red, candidate green and fail-closed negatives"
 ALLOWED_CHANGES = {SCI_PROMPT, SCI_MANDATE_PATH}
 COORDINATOR = f"https://github.com/{REPOS['AP']}/blob/"
 URL = COORDINATOR + PIN + "/"
@@ -299,6 +302,105 @@ def migration_snapshot(get, repo, branch, canonical, pr):
     }
 
 
+def verify_precedence_checks(runs, repo, branch, merged, read_jobs):
+    rows = runs["workflow_runs"]
+    require(runs["total_count"] == len(rows), "Incomplete precedence run list")
+    matching = [row for row in rows if row["path"] == PRECEDENCE_WORKFLOW]
+    require(len(matching) == 1, "Expected exactly one canonical precedence run")
+    run = matching[0]
+    require(run["event"] == "push" and run["head_branch"] == branch
+            and run["head_sha"] == merged and run["head_repository"]["full_name"] == repo
+            and run["status"] == "completed" and run["conclusion"] == "success",
+            "Precedence run is unverified or unsuccessful")
+    attempt = run["run_attempt"]
+    require(type(attempt) is int and attempt > 0, "Invalid precedence attempt")
+    result = read_jobs(run["id"], attempt)
+    jobs = result["jobs"]
+    require(result["total_count"] == len(jobs), "Incomplete precedence job list")
+    matches = [job for job in jobs if job["name"] == "authority-precedence"]
+    require(len(matches) == 1, "Expected exactly one precedence job")
+    job = matches[0]
+    require(job["run_id"] == run["id"] and job["run_attempt"] == attempt
+            and job["head_sha"] == merged and job["status"] == "completed"
+            and job["conclusion"] == "success", "Precedence job identity or result differs")
+    passed_steps = {step["name"] for step in job["steps"]
+                    if step["status"] == "completed" and step["conclusion"] == "success"}
+    require({"Run actions/checkout@v4", PRECEDENCE_STEP} <= passed_steps,
+            "Checkout or precedence controls did not execute successfully")
+    return {"run": run["id"], "attempt": attempt, "job": job["id"], "step": PRECEDENCE_STEP}
+
+
+def integrated_precedence(get, repo, branch, canonical, number):
+    """Corroborate the scoped consumer controls without changing authority."""
+    evidence = {"pr": number, "status": "REVIEW"}
+    try:
+        pr = get(repo, f"pulls/{number}")
+        require(pr["number"] == number and pr["base"]["ref"] == branch
+                and pr["head"]["repo"]["full_name"] == repo and pr["state"] == "closed"
+                and pr["merged"] is True and pr["merged_at"], "Precedence PR not integrated")
+        merged = pr["merge_commit_sha"]
+        require(re.fullmatch(r"[0-9a-f]{40}", merged), "Invalid precedence merge SHA")
+        evidence["merge_sha"] = merged
+        if canonical != merged:
+            history = get(repo, f"compare/{merged}...{canonical}")
+            require(history["merge_base_commit"]["sha"] == merged,
+                    "Precedence merge not in canonical ancestry")
+        for path in (PRECEDENCE_WORKFLOW, SCI_PROMPT, SCI_MANDATE_PATH):
+            _, before = read_text(get, repo, merged, path)
+            _, current = read_text(get, repo, canonical, path)
+            require(before == current, f"Canonical control inputs changed: {path}")
+            if path == PRECEDENCE_WORKFLOW:
+                evidence["workflow_blob"] = current
+        query = urlencode({"head_sha": merged, "branch": branch, "event": "push", "per_page": 100})
+        check = verify_precedence_checks(
+            get(repo, f"actions/runs?{query}"), repo, branch, merged,
+            lambda run, attempt: get(repo, f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100"),
+        )
+    except (KeyError, TypeError, ValueError, OSError) as error:
+        return evidence | {"reason": str(error)}
+    return evidence | check | {"status": "INTEGRATED_PRECEDENCE_VERIFIED"}
+
+
+def precedence_check_controls():
+    repo, branch, sha = "owner/product", "qa/canonical", "a" * 40
+    run = {
+        "id": 100, "path": PRECEDENCE_WORKFLOW, "event": "push", "head_branch": branch,
+        "head_sha": sha, "head_repository": {"full_name": repo}, "run_attempt": 1,
+        "status": "completed", "conclusion": "success",
+    }
+    steps = [{"name": name, "status": "completed", "conclusion": "success"}
+             for name in ("Run actions/checkout@v4", PRECEDENCE_STEP)]
+    job = {
+        "id": 200, "name": "authority-precedence", "run_id": 100, "run_attempt": 1,
+        "head_sha": sha, "status": "completed", "conclusion": "success", "steps": steps,
+    }
+    cases = [
+        ("exact_push", [run], 1, [job], 1, None),
+        ("incomplete_runs", [run], 2, [job], 1, "Incomplete precedence run list"),
+        ("foreign_workflow", [run | {"path": ".github/workflows/ci.yml"}], 1, [job], 1,
+         "Expected exactly one canonical precedence run"),
+        ("wrong_checkout", [run | {"head_sha": "b" * 40}], 1, [job], 1,
+         "Precedence run is unverified or unsuccessful"),
+        ("skipped_step", [run], 1, [job | {"steps": steps[:1]}], 1,
+         "Checkout or precedence controls did not execute successfully"),
+        ("wrong_attempt", [run], 1, [job | {"run_attempt": 2}], 1,
+         "Precedence job identity or result differs"),
+    ]
+    evidence = []
+    for case, rows, count, jobs, job_count, failure in cases:
+        try:
+            verify_precedence_checks(
+                {"workflow_runs": rows, "total_count": count}, repo, branch, sha,
+                lambda _, __: {"jobs": jobs, "total_count": job_count},
+            )
+        except ValueError as error:
+            require(str(error) == failure, f"Unexpected precedence result: {case}")
+        else:
+            require(failure is None, f"Invalid precedence receipt accepted: {case}")
+        evidence.append({"case": case, "result": "REVIEW" if failure else "VERIFIED"})
+    return evidence
+
+
 def preflight(get):
     get = AuditReads(get)
     coordinator = REPOS["AP"]
@@ -365,6 +467,7 @@ def preflight(get):
             "negative_controls": negative_controls(active_blob, frozen, local, entry, changes),
             "pace_revision_observed": pace_revision,
             "declared_pr_checks": classify_candidate_checks(checks, repo, number, branch, candidate, legacy_base),
+            "integrated_precedence": integrated_precedence(get, repo, branch, base, PRECEDENCE_PULLS[member]),
             "pace_revision_tested_for_migration": PACE_REMEDIATION_REF,
             "pace_remediation_negative_controls": negative_controls(
                 active_blob, frozen, local, remedied_entry, changes
@@ -393,6 +496,7 @@ def preflight(get):
         "activation": "PENDING_FORMAL_DECISION_AND_POST_INTEGRATION_EVIDENCE",
         "authority": "STEM_DIAGNOSTIC_ONLY",
         "candidate_check_controls": candidate_check_controls(),
+        "precedence_check_controls": precedence_check_controls(),
         "workflow_checkout": os.environ.get("GITHUB_SHA"),
         "run": os.environ.get("GITHUB_RUN_ID"),
         "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
