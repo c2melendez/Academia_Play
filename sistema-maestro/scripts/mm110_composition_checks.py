@@ -193,7 +193,8 @@ def verify(op,stim,step,sol):
             claim,domain=z.split("|");inv=matrix(claim)
             # Step is actual swap and solve coefficients, up to nonzero scale.
             proof=matrix(p)
-            return verdict(ident(matmul(m,proof)) and ident(matmul(proof,m)) and ident(matmul(m,inv)) and ident(matmul(inv,m)) and parse(domain)==map_image(m,d))
+            claimed_domain = parse(domain)
+            return verdict(ident(matmul(m,proof)) and ident(matmul(proof,m)) and ident(matmul(m,inv)) and ident(matmul(inv,m)) and claimed_domain==map_image(m,d))
         if op=="inverse_quad":
             ahk,ds=stim.split("|");a,h,k=vec(ahk,3);d=parse(ds)
             if not a or not d:raise Budget("quadratic branch")
@@ -201,7 +202,11 @@ def verify(op,stim,step,sol):
             left=intersection(d,(Interval(None,h,False,True),))==d
             if not (right or left):raise Budget("restricted branch required")
             branch,hh,kk,aa,domain=z.split("|")
-            return verdict(vec(p,3)==(a,h,k) and (branch=="+" and right or branch=="-" and left) and (q(hh),q(kk),q(aa))==(h,k,a) and parse(domain)==quad_image(a,h,k,d))
+            proof = vec(p,3)
+            vertex_and_scale = (q(hh),q(kk),q(aa))
+            claimed_domain = parse(domain)
+            return verdict(proof==(a,h,k) and (branch=="+" and right or branch=="-" and left)
+                and vertex_and_scale==(h,k,a) and claimed_domain==quad_image(a,h,k,d))
         if op=="verify_inverse":
             fs,gs,fd,gd=stim.split("|");f,g=matrix(fs),matrix(gs);df,dg=parse(fd),parse(gd)
             if intersection(df,natural(f))!=df or intersection(dg,natural(g))!=dg:raise Invalid("domain")
