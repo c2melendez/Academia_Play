@@ -38,6 +38,17 @@ class M8Browser(unittest.TestCase):
                             self.assertEqual(3,len(a["source_segments"]))
                             expect(page.locator("#assessment-graph")).to_be_visible()
                             expect(page.locator("#learner-graph")).to_be_visible()
+                            before = store.progress(u)
+                            page.locator("#step").fill("R|R")
+                            page.locator("#solution").fill("0,0,0,0,closed,@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f56/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#assessment-graph")).to_be_visible()
                             expect(page.locator("#piece-apply")).to_be_disabled()
                             page.locator("#piece-count").select_option("3")
                             for i,row in enumerate([("-5","2","-1","4","closed","closed"),("1","6","1","6","closed","closed"),("5","-1","14","-4","open","closed")]):
@@ -65,7 +76,7 @@ class M8Browser(unittest.TestCase):
             finally:server.shutdown();thread.join(timeout=5)
 
     def test_f58_wrong_branch_disconnected_image_mobile(self):
-        from test_mm110_m8_route import answer
+        from test_mm110_m8_route import Store, answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
             try:
@@ -96,8 +107,25 @@ class M8Browser(unittest.TestCase):
                                 page.set_viewport_size({"width":width,"height":844})
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         p,z,k=values(a)
-                        page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
+                        page.locator("#step").fill(p)
                         page.get_by_label(a["choices"][k],exact=True).check()
+                        if wrong is not None:
+                            before = store.progress(u)
+                            for entered_step, entered_decision in (("@@@", z), (p, "@@@")):
+                                page.locator("#step").fill(entered_step)
+                                page.locator("#solution").fill(entered_decision)
+                                with page.expect_response("**/api/f58/submit") as response:
+                                    page.get_by_role("button",name="Registrar respuesta").click()
+                                self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                                expect(page.locator("#step")).to_be_focused()
+                                expect(page.locator("#step")).to_have_value(entered_step)
+                                expect(page.locator("#solution")).to_have_value(entered_decision)
+                                expect(page.locator("#lab")).to_be_hidden()
+                                persisted = Store(Path(tmp) / "db.sqlite", "F58")
+                                self.assertEqual(before, persisted.progress(u))
+                                self.assertEqual(a["attempt_id"], persisted.start(u)["attempt_id"])
+                            page.locator("#step").fill(p)
+                        page.locator("#solution").fill(z if wrong is None else wrong)
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
                         if wrong is None:
@@ -151,6 +179,16 @@ class M8Browser(unittest.TestCase):
                         page.set_viewport_size({"width":width,"height":844})
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                     p,z,k=values(a)
+                    before = store.progress(u)
+                    page.locator("#step").fill("1,0,0,1")
+                    page.locator("#solution").fill("2,5,1,-3|@@@")
+                    page.get_by_label(a["choices"][k],exact=True).check()
+                    with page.expect_response("**/api/f57/submit") as response:
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                    self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                    self.assertEqual(before, store.progress(u))
+                    self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                    expect(page.locator("#lab")).to_be_hidden()
                     page.locator("#step").fill(p);page.locator("#solution").fill(z)
                     page.get_by_label(a["choices"][k],exact=True).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
@@ -205,6 +243,7 @@ class M8Browser(unittest.TestCase):
                     a=page.evaluate("async()=>await(await fetch(\x27/api/f54/active\x27)).json()")
                     self.assertEqual("m8-f54-t-4",a["id"])
                     expect(page.locator("#expression")).to_contain_text("entradas aisladas")
+                    expect(page.locator("#choices")).not_to_contain_text("x=5")
                     self.assertFalse({"expected","stimulus","feedback","correct_reason","source_segments"}&set(a))
                     for sel in ("#lab","#assessment-graph","#learner-graph"):
                         expect(page.locator(sel)).to_be_hidden()
@@ -212,6 +251,16 @@ class M8Browser(unittest.TestCase):
                         page.set_viewport_size({"width":width,"height":844})
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                     p,z,k=values(a)
+                    before = store.progress(u)
+                    page.locator("#step").fill("R")
+                    page.locator("#solution").fill("[1,3) union [8,@@@]")
+                    page.get_by_label(a["choices"][k],exact=True).check()
+                    with page.expect_response("**/api/f54/submit") as response:
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                    self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                    self.assertEqual(before, store.progress(u))
+                    self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                    expect(page.locator("#lab")).to_be_hidden()
                     page.locator("#step").fill(p);page.locator("#solution").fill(z)
                     page.get_by_label(a["choices"][k],exact=True).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
@@ -248,8 +297,20 @@ class M8Browser(unittest.TestCase):
                     a=page.evaluate("async()=>await(await fetch('/api/f55/active')).json()")
                     self.assertEqual("m8-f55-t-3",a["id"])
                     p,z,k=values(a)
-                    page.locator("#step").fill(p);page.locator("#solution").fill("no")
+                    before = store.progress(u)
+                    for selector in ("#lab", "#assessment-graph", "#learner-graph"):
+                        expect(page.locator(selector)).to_be_hidden()
+                    page.locator("#step").fill(p);page.locator("#solution").fill("@@@")
                     page.get_by_label(a["choices"][k],exact=True).check()
+                    with page.expect_response("**/api/f55/submit") as malformed:
+                        page.get_by_role("button",name="Registrar respuesta").click()
+                    self.assertEqual({"status": "INVALID_INPUT"}, malformed.value.json())
+                    expect(page.locator("#feedback")).to_contain_text("Verifica el formato exacto")
+                    expect(page.locator("#solution")).to_have_value("@@@")
+                    expect(page.locator("#step")).to_be_focused()
+                    self.assertEqual(before, store.progress(u))
+                    self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                    page.locator("#solution").fill("no")
                     page.get_by_role("button",name="Registrar respuesta").click()
                     expect(page.locator("#feedback")).to_contain_text("Revisa")
                     page.locator("#next").click();page.locator("#start").click()
@@ -273,10 +334,29 @@ class M8Browser(unittest.TestCase):
                         page.set_viewport_size({"width":width,"height":844})
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                     p,z,k=values(a)
-                    page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                    step = page.locator("#step")
+                    feedback = page.locator("#feedback")
+                    submit = page.get_by_role("button", name="Registrar respuesta")
+                    page.locator("#solution").fill(z)
                     page.get_by_label(a["choices"][k],exact=True).check()
-                    page.get_by_role("button",name="Registrar respuesta").click()
-                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    before = store.progress(u)
+                    for entry, status, message in (
+                        ("@@@", "INVALID_INPUT", "Verifica el formato exacto. Puedes editar tu respuesta."),
+                        ("1000000001", "RETRY", "La comprobación no concluyó. Puedes volver a intentar."),
+                    ):
+                        step.fill(entry)
+                        with page.expect_response("**/api/f55/submit") as response:
+                            submit.click()
+                        self.assertEqual({"status": status}, response.value.json())
+                        expect(feedback).to_have_text(message)
+                        expect(step).to_have_value(entry)
+                        expect(step).to_be_focused()
+                        expect(page.locator("#lab")).to_be_hidden()
+                        self.assertEqual(before, store.progress(u))
+                        self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                    step.fill(p)
+                    submit.click()
+                    expect(feedback).to_contain_text("Correcto.")
                     expect(page.locator("#feedback")).to_be_focused()
                     self.assertEqual("MASTERED",store.progress(u)["mastery"])
                     page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
@@ -285,7 +365,7 @@ class M8Browser(unittest.TestCase):
             finally:server.shutdown();thread.join(timeout=5)
 
     def test_f52_f53_composition_recovery_mobile(self):
-        from test_mm110_m8_route import answer
+        from test_mm110_m8_route import Store, answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
             try:
@@ -313,6 +393,16 @@ class M8Browser(unittest.TestCase):
                             p,z,k=values(a)
                             if wrong is None:
                                 expect(page.locator("#expression")).to_contain_text(phrase)
+                                if family == "F53":
+                                    before = store.progress(u)
+                                    page.locator("#step").fill("x|x|R|[-1,1) union (3,5]")
+                                    page.locator("#solution").fill("x|@@@")
+                                    page.get_by_label(a["choices"][k],exact=True).check()
+                                    with page.expect_response("**/api/f53/submit") as response:
+                                        page.get_by_role("button",name="Registrar respuesta").click()
+                                    self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                                    self.assertEqual(before, store.progress(u))
+                                    self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
                                 for sel in ("#lab","#assessment-graph","#learner-graph"):
                                     expect(page.locator(sel)).to_be_hidden()
                                 for width in (320,390):
@@ -321,6 +411,18 @@ class M8Browser(unittest.TestCase):
                                 if family=="F53":p="x^2+3|(5-2*x)^2|R|[-1,1) union (3,5]"
                             page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
                             page.get_by_label(a["choices"][k],exact=True).check()
+                            if family == "F52" and n == "3":
+                                before = store.progress(u)
+                                page.locator("#solution").fill("4,@@@")
+                                with page.expect_response("**/api/f52/submit") as response:
+                                    page.get_by_role("button",name="Registrar respuesta").click()
+                                self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                                expect(page.locator("#solution")).to_have_value("4,@@@")
+                                expect(page.locator("#lab")).to_be_hidden()
+                                persisted = Store(Path(tmp) / "db.sqlite", "F52")
+                                self.assertEqual(before, persisted.progress(u))
+                                self.assertEqual(a["attempt_id"], persisted.start(u)["attempt_id"])
+                                page.locator("#solution").fill(wrong)
                             page.get_by_role("button",name="Registrar respuesta").click()
                             expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
                             page.locator("#next").click()
@@ -381,7 +483,7 @@ class M8Browser(unittest.TestCase):
             finally:server.shutdown();thread.join(timeout=5)
 
     def test_f59_physical_filter_transfer_mobile(self):
-        from test_mm110_m8_route import answer
+        from test_mm110_m8_route import Store, answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
             try:
@@ -412,8 +514,20 @@ class M8Browser(unittest.TestCase):
                                 page.set_viewport_size({"width":width,"height":844})
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         p,z,k=values(a)
-                        page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
+                        page.locator("#step").fill(p)
                         page.get_by_label(a["choices"][k],exact=True).check()
+                        if ident == "1":
+                            before = store.progress(u)
+                            page.locator("#solution").fill("@@@")
+                            with page.expect_response("**/api/f59/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            expect(page.locator("#solution")).to_have_value("@@@")
+                            expect(page.locator("#lab")).to_be_hidden()
+                            persisted = Store(Path(tmp) / "db.sqlite", "F59")
+                            self.assertEqual(before, persisted.progress(u))
+                            self.assertEqual(a["attempt_id"], persisted.start(u)["attempt_id"])
+                        page.locator("#solution").fill(z if wrong is None else wrong)
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")
                         if wrong is None:

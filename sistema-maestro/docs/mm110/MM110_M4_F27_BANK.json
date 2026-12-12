@@ -332,7 +332,7 @@
       "expression": "abs(-6x+17)>0",
       "prompt": "Un detector activa una alarma cuando la desviación absoluta de la lectura −6x+17 es estrictamente mayor que cero. Escribe en orden los conjuntos de las ramas p>0 y −p>0, y su unión.",
       "choices": [
-        "La alarma excluye únicamente los ajustes que anulan la lectura; las ramas estrictas se unen.",
+        "Resuelve por separado las dos ramas de la desigualdad absoluta estricta y combina sus conjuntos según el conector pedido.",
         "Una tolerancia cero hace que toda desviación sea aceptable, incluida cero.",
         "La condición requiere satisfacer simultáneamente ambas ramas."
       ],

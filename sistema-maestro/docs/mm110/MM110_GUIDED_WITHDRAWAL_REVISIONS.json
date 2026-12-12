@@ -1,0 +1,61 @@
+{
+  "F11": {
+    "reflection": "El árbol muestra por qué solo se invierte la rama divisora. Si hay una variable, anota primero dónde dejan de existir ambas ramas. Por ejemplo, en [1/(x−2)]/[1−1/(x+3)] las ramas excluyen 2 y −3. Además, la rama divisora vale cero en −2, donde tampoco se puede dividir.",
+    "prompt": "Sin árbol: indica todas las exclusiones del cociente [2/(x−7)]/[1−3/(x+4)]. Escribe cada valor excluido como un intervalo puntual.",
+    "expr": ["rational_exclusions", "(2/(x-7))/(1-3/(x+4))"],
+    "feedback": "Las ramas internas excluyen 7 y −4. La rama divisora es (x+1)/(x+4); se anula en −1 y tampoco admite ese valor como divisor."
+  },
+  "F26": {
+    "reflection": "El hueco original sigue excluido aunque el factor desaparezca del cálculo de signos. En el ejemplo del organizador, la expresión reducida es no positiva a ambos lados de x=1, pero la solución debe quedar separada en ese punto.",
+    "prompt": "Sin tabla: resuelve (x−7)(x+3)/[(x−7)(x−2)] ≥ 0. Escribe el conjunto solución en intervalos.",
+    "expr": ["rational_inequality", "(x-7)*(x+3)/((x-7)*(x-2))", ">="],
+    "feedback": "El cero −3 se incluye. El polo 2 y el hueco 7 quedan fuera. La solución es (−∞,−3] ∪ (2,7) ∪ (7,∞)."
+  },
+  "F37": {
+    "reflection": "La tabla da la misma salida 8 para las entradas −2 y 3+1. Para encontrar todas las preimágenes se iguala la regla a la salida: f(x)=8 lleva a (x+2)(x−4)=0. Se comprueba cada candidato en el dominio; mirar una sola fila no asegura haber encontrado todas las entradas.",
+    "prompt": "Sin tabla: h(t)=(t+8)(t−2)(t−5)+27 está definida en [−8,2]. Escribe el conjunto de todas las entradas t para las que h(t)=27.",
+    "expr": ["intersection", ["function_exact", "preimage", "(x+8)*(x-2)*(x-5)+27", 27], ["interval", "[-8,2]"]],
+    "feedback": "El producto se anula en −8, 2 y 5. Solo −8 y 2 son entradas del dominio; sus dos extremos están incluidos."
+  },
+  "F40": {
+    "reflection": "En el caso anterior, la ordenada mínima es −4 y se alcanza en la entrada 1. Si un tramo horizontal alcanza la altura extrema, todas sus entradas incluidas son parte de la respuesta. La altura extrema y el conjunto de entradas son objetos distintos.",
+    "prompt": "Sin gráfica: un registro consta del segmento de (−7,3) a (−2,6), ambos incluidos, y del tramo horizontal desde (−2,6) incluido hasta (4,6) excluido. Escribe el conjunto de entradas donde se alcanza el máximo.",
+    "expr": ["function_exact", "extrema_places", [[-7,3,-2,6,true,true],[-2,6,4,6,true,false]], "max"],
+    "feedback": "La altura máxima es 6 y se alcanza desde −2 hasta 4. La entrada −2 está incluida, la entrada 4 está excluida y todos los puntos intermedios alcanzan esa altura. El conjunto es [−2,4)."
+  },
+  "F45": {
+    "reflection": "La cota de giros depende del grado del polinomio reducido. Por ejemplo, en (x²+1)²−x⁴ el término de cuarto grado se cancela. Queda 2x²+1, de grado dos, así que la cota es un giro.",
+    "prompt": "Sin esquema: q(x)=(x³+4x)²−x⁶−8x⁴+2x³−1. ¿Cuál es la cota máxima de giros que se deduce del grado de q?",
+    "expr": ["-", ["polynomial_exact", "degree", "(x^3+4*x)^2-x^6-8*x^4+2*x^3-1"], 1],
+    "feedback": "Al desarrollar se cancelan los términos de grados seis y cuatro. Queda 2x³+16x²−1, de grado tres; la cota es dos giros."
+  },
+  "F50": {
+    "reflection": "Un corte con el eje horizontal debe pertenecer al dominio original. En (x−3)(x+1)/[(x−3)(x−2)], cancelar x−3 deja visible el cero −1. La entrada 3 sigue siendo un hueco y la entrada 2 es un polo.",
+    "prompt": "Sin dibujo: indica todas las abscisas donde la función r(x)=(x−7)(x+4)²(x−1)/[(x−7)(x−5)] corta o toca el eje horizontal. Escribe cada abscisa como intervalo puntual.",
+    "expr": ["rational_solutions", "(x-7)*(x+4)^2*(x-1)/((x-7)*(x-5))", "0"],
+    "feedback": "−4 y 1 son ceros admisibles. El factor cuadrado en −4 toca el eje sin atravesarlo. El 7 queda excluido por el denominador original y el 5 es un polo."
+  },
+  "F55": {
+    "reflection": "La salida 4 del ejemplo corresponde tanto a −1 como a 3. Una función deja de ser inyectiva si una sola salida tiene dos preimágenes distintas en el dominio declarado. Cuando el dominio tiene varias partes, se deben comprobar los candidatos en todas ellas.",
+    "prompt": "Sin gráfica: h(x)=(x+2)²+3, con dominio [−8,−4] ∪ [1,5]. Para comprobar si la lectura 19 identifica una única entrada, escribe el conjunto completo de sus preimágenes.",
+    "expr": ["intersection", ["function_exact", "preimage", "(x+2)^2+3", 19], ["interval", "[-8,-4] union [1,5]"]],
+    "feedback": "Al resolver (x+2)²=16 se obtiene −6 y 2. Cada entrada pertenece a una parte distinta del dominio y ambas producen 19, lo que refuta la inyectividad."
+  },
+  "F58": {
+    "reflection": "Las dos composiciones muestran cómo una inversa recupera la entrada. Si f(t)=t² y solo se admiten t≤0, una lectura de 9 debe devolver −3. El valor 3 produce la misma lectura en el cuadrado, pero cae fuera de la rama autorizada.",
+    "prompt": "Sin tabla: f(t)=4(t−7)²+2 con dominio t≤7. Calcula el valor exacto de la inversa de f en 27.",
+    "expr": ["-", 7, ["sqrt", ["/", ["-", 27, 2], 4]]],
+    "feedback": "La ecuación f(t)=27 da t=7±5/2. La rama t≤7 admite 9/2 y excluye 19/2.",
+    "successor": {
+      "prompt": "Sin organizador: f(t)=3(t−2)²+5 se define en [−2,2]. g(y)=2−√((y−5)/3) se define en [5,b], con b≥5. Halla b para que f(g(y))=y en todo [5,b] y g(f(t))=t en todo [−2,2]. Cada composición debe estar definida en todo el dominio indicado.",
+      "expr": ["function_exact", "poly_value", "3*(x-2)^2+5", -2],
+      "feedback": "Para g∘f, la imagen de f debe quedar en [5,b]; la lectura del extremo izquierdo es 53, así que b≥53. Para f∘g, todas las salidas de g deben pertenecer a [−2,2], lo que exige b≤53. Con b=53, el signo de t−2 en el dominio garantiza g(f(t))=t, y elevar la raíz al cuadrado da f(g(y))=y."
+    }
+  },
+  "F64": {
+    "reflection": "La regla del producto se aplica cuando los dos logaritmos separados existen. Por ejemplo, un producto de dos factores negativos da un argumento positivo, pero no se puede descomponer en los logaritmos reales de esos factores.",
+    "prompt": "Sin bloques: indica para qué valores reales de x están definidos ambos lados de log₃((x−8)(x+6))=log₃(x−8)+log₃(x+6).",
+    "expr": ["intersection", ["affine", 1, -8, ">"], ["affine", 1, 6, ">"]],
+    "feedback": "El lado derecho exige x−8>0 y x+6>0, de modo que el dominio común es (8,∞). Para x<−6 los dos factores son negativos: existe el logaritmo del producto, pero no existen los logaritmos separados."
+  }
+}

@@ -353,6 +353,19 @@ class M5Organizers(unittest.TestCase):
                             self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
                             p,z,k=values(a)
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                        if family in ("F31","F33"):
+                            prior = store.progress(u)
+                            bad_step = "0,0" if family=="F31" else "0,1,1"
+                            malformed = "1,@@@" if family=="F31" else "ninguno;@@@"
+                            page.locator("#step").fill(bad_step)
+                            page.locator("#solution").fill(malformed)
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/"+family.lower()+"/submit") as invalid:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status":"INVALID_INPUT"},invalid.value.json())
+                            self.assertEqual(prior,store.progress(u))
+                            self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
                         if family=="F34":
                             for ident,wrong in (("m5-f34-t-3","1,-1"),("m5-f34-t-1","0,1,5")):
                                 self.assertEqual(ident,a["id"])
@@ -370,6 +383,18 @@ class M5Organizers(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                        if family == "F35":
+                            before = store.progress(u)
+                            page.locator("#step").fill("0,1|2,9|min|L")
+                            page.locator("#solution").fill("@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f35/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#line-builder")).to_be_hidden()
                         page.locator("#step").fill(p);page.locator("#solution").fill(z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()

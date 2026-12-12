@@ -273,6 +273,27 @@ class ExpLogOracle(unittest.TestCase):
                 self.assertEqual(want,verify("log_value",stim,step,z).status)
                 self.assertEqual(want,verify_isolated("exp_log","log_value",stim,step,z).status)
 
+    def test_f62_log_value_validates_both_fields_before_math(self):
+        cases = (
+            ("2|8", "3", "@@@", "INVALID_FORMAT_OR_DOMAIN"),
+            ("2|8", "2", "@@@", "INVALID_FORMAT_OR_DOMAIN"),
+            ("2|8", "@@@", "3", "INVALID_FORMAT_OR_DOMAIN"),
+            ("2|8", "3", "8|2|1", "INVALID_FORMAT_OR_DOMAIN"),
+            ("2|8", "3", "1/0", "INVALID_FORMAT_OR_DOMAIN"),
+            ("2|8", "3", "2", "EXP_LOG_MISMATCH"),
+            ("2|8", "3", "8|2", "EXACT_EXP_LOG"),
+            ("2|7", "7|2", "3", "EXP_LOG_MISMATCH"),
+            ("e|2", "ln(2)", "ln()", "INVALID_FORMAT_OR_DOMAIN"),
+            ("e|2", "ln(2)", "ln(3)", "EXP_LOG_MISMATCH"),
+            ("e|2", "ln(2)", "ln( 2 )", "EXACT_EXP_LOG"),
+        )
+        for stimulus, step, answer, expected_reason in cases:
+            with self.subTest(stimulus=stimulus, step=step, answer=answer):
+                self.assertEqual(expected_reason, verify("log_value", stimulus, step, answer).reason)
+                self.assertEqual(
+                    expected_reason, verify_isolated("exp_log", "log_value", stimulus, step, answer).reason
+                )
+
     def test_f64_expand_preserving_calibrated_domain(self):
         from fractions import Fraction as Q
         from mm110_interval_checks import parse

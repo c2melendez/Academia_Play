@@ -77,6 +77,42 @@ def respond(s,u,a,wrong=False):
     return s.submit(u,a["attempt_id"],ex,reason,p,q,lcd)
 
 class M2CoverageTests(unittest.TestCase):
+    def test_recovery_previews_do_not_give_foundation_or_transfer_answers(self):
+        # Explicit regression fixtures: the mathematical answer belongs to the
+        # assessment and retrospective feedback, not the pre-submit choices.
+        forbidden={
+            "m2-f08-c1-recovery":("(x+4)(x−3)",),
+            "m2-f09-c1-recovery":("x−5",),
+            "m2-f09-c2-recovery":("−6",),
+            "m2-f11-c1-recovery":("(3x+4)/x",),
+            "m2-f11-c2-recovery":("(7−x)/(4(x−3))",),
+            "m2-f12-c1-recovery":("4/3",),
+            "m2-f12-c1-1-reserve":("−6",),
+            "m2-f13-c2-recovery":("17−5","17+5"),
+            "m2-f13-c2-1-reserve":("sqrt(8)+1",),
+            "m2-f08-c2-1-reserve":("x−13",),
+            "m2-f09-c1-1-reserve":("x+4",),
+            "m2-f09-t-recovery":("x−7","x=7"),
+            "m2-f10-t-recovery":("−9",),
+            "m2-f11-t-recovery":("−4","−7"),
+            "m2-f13-t-recovery":("16−7",),
+            "m2-f11-t-1-reserve":("Se excluye solo −9",),
+            "m2-f13-t-1-reserve":("14−9","cancela 5"),
+            "m2-f10-t-2-reserve":("recupera 15",),
+            "m2-f11-t-2-reserve":("Solo se excluye 9",),
+        }
+        self.assertEqual(19,len(forbidden))
+        for ident,leaks in forbidden.items():
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertIn(item["stage"],("C1","C2","T"))
+                preview=" ".join(item["choices"])
+                for leaked in leaks:
+                    self.assertNotIn(leaked,preview)
+                excluded,numerator,denominator,lcd,key=values(ident)
+                self.assertEqual(key,item["correct_reason"])
+                self.assertTrue(assess(ident,excluded,key,numerator,denominator,lcd)["accepted"])
+                self.assertFalse(assess(ident,excluded,(key+1)%3,numerator,denominator,lcd).get("accepted",False))
     def test_recovery_exact(self):
         self.assertEqual(len(RECOVERY),44)
         from collections import Counter

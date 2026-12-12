@@ -39,7 +39,7 @@ const stages={A:"Fundamentos",B:"Puente conceptual",C:"Competencia",T:"Transfere
 function node(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
 async function api(path,body){const options=body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};const r=await fetch(path,options);if(r.status===409)throw new Error("No quedan evaluaciones inéditas en el banco actual.");if(!r.ok)throw new Error("No se pudo completar la solicitud ("+r.status+").");return r.json();}
 function lock(on){busy=on;document.querySelectorAll("button,select,input").forEach(e=>e.disabled=on);if(!on&&step>=revealRows.length)$("next-step").disabled=true;if(!on&&guidedState?.stage==="COMPLETE"){$("activity").disabled=true;$("next-activity").disabled=true;}}
-async function action(fn){if(busy)return;lock(true);$("notice").textContent="";try{await fn();}catch(e){$("notice").textContent=e.message||"No se pudo completar la operación.";$("notice").focus();}finally{lock(false);}}
+async function action(fn){if(busy)return;lock(true);$("notice").textContent="";try{return await fn();}catch(e){$("notice").textContent=e.message||"No se pudo completar la operación.";$("notice").focus();}finally{lock(false);}}
 function choices(container,name,values){container.replaceChildren();values.forEach((v,i)=>{const l=node("label");l.className="option";const input=node("input");input.type="radio";input.name=name;input.value=String(i);input.required=true;l.append(input,node("span",v));container.append(l);});}
 function choice(name){const e=document.querySelector('input[name="'+name+'"]:checked');if(!e)throw new Error("Selecciona una opción.");return Number(e.value);}
 function feedback(el,good,text){el.hidden=false;el.className="feedback "+(good?"ok":"bad");el.textContent=(good?"Correcto. ":"Revisa el procedimiento. ")+text;}
@@ -90,7 +90,65 @@ $("synthetic-toggle").addEventListener("click",()=>action(async()=>{if(family!==
 $("prediction").addEventListener("submit",e=>{e.preventDefault();action(async()=>{const result=await api("/api/m1/predict",{family:organizerKey,choice:choice("prediction-choice")});feedback($("review-feedback"),result.correct,result.feedback);$("worked").hidden=false;revealRows=result.rows;step=0;$("rows").replaceChildren();const tr=node("tr");organizer.columns.forEach(c=>{const th=node("th",c);th.scope="col";tr.append(th);});$("columns").replaceChildren(tr);showStep();});});
 $("next-step").addEventListener("click",showStep);$("activity").addEventListener("change",renderItem);
 $("next-activity").addEventListener("click",()=>{const s=$("activity");s.selectedIndex=(s.selectedIndex+1)%s.options.length;renderItem();$("ans0").focus();});
-$("assessment").addEventListener("submit",e=>{e.preventDefault();action(async()=>{let answer=$("ans0").value.trim();if(item.operation==="degree"){if($("undefined-degree").checked)answer=null;else if(/^\d{1,2}$/.test(answer))answer=Number(answer);else throw new Error("Escribe un grado entero no negativo.");}if(item.operation==="division"||item.operation==="factor_product"||item.operation==="constant_factor")answer=[answer,$("ans1").value.trim()];const key=choice("reason");let result;if($("practice-mode").value==="guided"){const a=await api("/api/m1/guided/start",{family,item_id:item.id});result=await api("/api/m1/submit",{attempt_id:a.attempt_id,answer,reason_choice:key});}else result=await api("/api/m1/assess",{item_id:item.id,answer,reason_choice:key});if(result.status==="ASSESSED")feedback($("result"),result.accepted,result.feedback);else feedback($("result"),false,result.status==="RETRY"?"La comprobación no concluyó. Intenta nuevamente.":"Revisa el formato de la respuesta.");await refreshProgress();if($("practice-mode").value==="guided"&&result.status==="ASSESSED"&&result.accepted){await refreshActivities();feedback($("result"),true,result.feedback);}$("result").focus();});});
+function studyAnswer(operation,fieldPrefix,undefinedId){
+    const value=$(fieldPrefix+"0").value.trim();
+    if(operation==="degree"){
+        if($(undefinedId).checked)return null;
+        if(!/^\d{1,2}$/.test(value)||Number(value)>16)return undefined;
+        return Number(value);
+    }
+    if(["division","factor_product","constant_factor"].includes(operation))
+        return [value,$(fieldPrefix+"1").value.trim()];
+    return value;
+}
+function studyFormatError(containerId,feedbackId,operation){
+    const fields=[...$(containerId).querySelectorAll('input[type="text"]')];
+    const messages={
+        degree:"Escribe un grado entero entre 0 y 16 o marca la opción de grado indefinido.",
+        classification:"Escribe sí o no.",
+        coefficient:"Escribe un número entero o una fracción con denominador distinto de cero."
+    };
+    const message=messages[operation]||"Revisa la expresión: usa x, números enteros o fracciones con denominador distinto de cero y las operaciones indicadas.";
+    feedback($(feedbackId),false,message);
+    for(const field of fields){
+        field.setAttribute("aria-describedby",feedbackId);
+        if(fields.length===1)field.setAttribute("aria-invalid","true");
+    }
+    return fields.find(field=>!field.readOnly);
+}
+for(const [containerId,feedbackId] of [["answer","result"],["reserved-answer","reserved-feedback"]]){
+    $(containerId).addEventListener("input",()=>{
+        const marked=$(containerId).querySelectorAll('input[aria-describedby="'+feedbackId+'"]');
+        if(!marked.length)return;
+        for(const field of marked){
+            field.removeAttribute("aria-describedby");
+            field.removeAttribute("aria-invalid");
+        }
+        $(feedbackId).hidden=true;
+    });
+}
+$("assessment").addEventListener("submit",e=>{
+    e.preventDefault();
+    action(async()=>{
+        const answer=studyAnswer(item.operation,"ans","undefined-degree");
+        if(answer===undefined)return studyFormatError("answer","result",item.operation);
+        const reason_choice=choice("reason");
+        let result;
+        if($("practice-mode").value==="guided"){
+            const a=await api("/api/m1/guided/start",{family,item_id:item.id});
+            result=await api("/api/m1/submit",{attempt_id:a.attempt_id,answer,reason_choice});
+        }else result=await api("/api/m1/assess",{item_id:item.id,answer,reason_choice});
+        if(result.status==="INVALID_INPUT")return studyFormatError("answer","result",item.operation);
+        if(result.status==="ASSESSED")feedback($("result"),result.accepted,result.feedback);
+        else feedback($("result"),false,"La comprobación no concluyó. Intenta nuevamente.");
+        await refreshProgress();
+        if($("practice-mode").value==="guided"&&result.status==="ASSESSED"&&result.accepted){
+            await refreshActivities();
+            feedback($("result"),true,result.feedback);
+        }
+        $("result").focus();
+    }).then(field=>field?.focus());
+});
 async function loadStudy(preferredFamily,guided=true){
     $("reserved").hidden=true;
     $("exam").hidden=true;$("exam-review").hidden=true;$("families").hidden=false;$("progress").hidden=false;
@@ -149,11 +207,11 @@ $("start-coverage").addEventListener("click",()=>action(async()=>renderReserved(
 $("reserved-next").addEventListener("click",()=>action(async()=>renderReserved(await api(reservedItem.coverage_only?"/api/m1/reserved/coverage-start":"/api/m1/reserved/start",{family:reservedFamily}))));
 $("reserved-back").addEventListener("click",()=>action(()=>loadStudy(reservedFamily)));
 $("reserved-form").addEventListener("submit",e=>{e.preventDefault();action(async()=>{
-    let answer=$("reserved-ans0").value.trim();
-    if(reservedItem.operation==="degree"){if($("reserved-undefined").checked)answer=null;else if(/^\d{1,2}$/.test(answer))answer=Number(answer);else throw new Error("Escribe un grado entero no negativo.");}
-    if(reservedItem.operation==="division"||reservedItem.operation==="factor_product"||reservedItem.operation==="constant_factor")answer=[answer,$("reserved-ans1").value.trim()];
+    const answer=studyAnswer(reservedItem.operation,"reserved-ans","reserved-undefined");
+    if(answer===undefined)return studyFormatError("reserved-answer","reserved-feedback",reservedItem.operation);
     const r=await api("/api/m1/reserved/submit",{attempt_id:reservedItem.attempt_id,answer,reason_choice:choice("reserved-reason")});
-    if(r.status!=="ASSESSED"){feedback($("reserved-feedback"),false,r.status==="RETRY"?"Comprobación inconclusa; intenta nuevamente.":"Revisa el formato de la respuesta.");$("reserved-feedback").focus();return;}
+    if(r.status==="INVALID_INPUT")return studyFormatError("reserved-answer","reserved-feedback",reservedItem.operation);
+    if(r.status!=="ASSESSED"){feedback($("reserved-feedback"),false,"Comprobación inconclusa; intenta nuevamente.");$("reserved-feedback").focus();return;}
     $("reserved-form").hidden=true;feedback($("reserved-feedback"),r.accepted,r.feedback);
     const p=await api("/api/m1/reserved/progress/"+reservedFamily);
     $("reserved-status").textContent="Evidencias autónomas: "+p.credited_slots.length+" de 3. "+(p.status==="EVIDENCE_COLLECTED"?"Evidencia recogida; "+(p.mastery==="MASTERED"?"dominio local estimado.":"en desarrollo.")+" No equivale a certificación académica.":p.status==="EXHAUSTED"?"Banco agotado; se necesitan nuevas variantes.":"Continúa con otra actividad inédita.");
@@ -161,6 +219,6 @@ $("reserved-form").addEventListener("submit",e=>{e.preventDefault();action(async
     $("reserved-next").hidden=reservedItem.coverage_only?p.subskill_coverage?.status!=="AVAILABLE":p.status!=="IN_PROGRESS";
     $("reserved-next").textContent=reservedItem.coverage_only?"Siguiente subhabilidad pendiente":"Siguiente actividad inédita";
     $("reserved-back").hidden=false;$("reserved-feedback").focus();
-});});
+}).then(field=>field?.focus());});
 action(async()=>{await api("/api/m1/session",{});const pending=await api("/api/m1/exam/active");if(pending)renderExam(pending);else{const r=await api("/api/m1/reserved/active");if(r)renderReserved(r);else {const [preferred,rawSkill]=location.hash.slice(1).split("/");if(preferred==="examenes"){$("start-exam").hidden=false;$("families").hidden=true;$("progress").hidden=true;$("notice").textContent="Evaluación independiente M1. Inicia únicamente cuando estés preparado. Se conservan las restricciones de acceso.";return;}let skill="";try{skill=decodeURIComponent(rawSkill||"")}catch(e){}await loadStudy(/^F0[2-7]$/.test(preferred)?preferred:undefined,!!skill);if(skill&&Array.from($("coverage-skill").options).some(o=>o.value===skill))$("coverage-skill").value=skill;}}});
 </script></body></html>

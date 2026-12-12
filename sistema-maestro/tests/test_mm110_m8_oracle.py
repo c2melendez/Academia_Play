@@ -48,6 +48,26 @@ CASES=[
 ("compose","x^8|x^2","x^16","x^16","INCONCLUSIVE"),
 ]
 class CompositionOracle(unittest.TestCase):
+    def test_injectivity_distinguishes_malformed_from_incorrect(self):
+        cases = (
+            ("inject_table", "1,2;3,2", "2", "no"),
+            ("inject_quad", "1,2,0|[2,4]", "vacio", "si"),
+            ("inject_affine", "0,8|[1,1]", "0", "si"),
+            ("inject_mobius", "3,6,1,2|(-inf,-2) union (-2,inf)", "0", "no"),
+        )
+        for op, stimulus, step, decision in cases:
+            with self.subTest(operation=op):
+                opposite = "no" if decision == "si" else "si"
+                self.assertEqual("EXACT_COMPOSITION", verify(op, stimulus, step, decision).reason)
+                self.assertEqual("COMPOSITION_MISMATCH", verify(op, stimulus, step, opposite).reason)
+                for malformed in ("@@@", "quizá", ""):
+                    self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify(op, stimulus, step, malformed).reason)
+        injective = "1,2,0|[2,4]"
+        noninjective = "1,2,0|[0,4]"
+        self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify("inject_quad", injective, "@@@", "si").reason)
+        self.assertEqual("COMPOSITION_MISMATCH", verify("inject_quad", injective, "2,3", "si").reason)
+        self.assertEqual("COMPOSITION_MISMATCH", verify("inject_quad", noninjective, "vacio", "no").reason)
+
     def test_p1411_contextual_transfer_independent_fixtures(self):
         cases=[
             ("m8-f52-t-3","table_chain","2,7;7,11;11,4|2,11;11,9;4,2|2","11,7","4,fuera","7,11","4,0"),
@@ -128,6 +148,18 @@ class CompositionOracle(unittest.TestCase):
             with self.subTest(op=op,stim=stim,z=z):
                 self.assertEqual(want,verify(op,stim,p,z).status)
                 self.assertEqual(want,verify_isolated("composition",op,stim,p,z).status)
+
+    def test_calibration_format_is_independent_of_the_physical_domain(self):
+        step = "6*x+24|[24,144]|C|L"
+        for measured, expected, wrong in (("60", "6", "fuera"), ("150", "fuera", "21")):
+            with self.subTest(measured=measured):
+                stimulus = f"2,10,3,-6|[0,20]|{measured}|C,L"
+                self.assertEqual("EXACT_COMPOSITION", verify("calibrate", stimulus, step, expected).reason)
+                self.assertEqual("COMPOSITION_MISMATCH", verify("calibrate", stimulus, step, wrong).reason)
+                self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify("calibrate", stimulus, step, "@@@").reason)
+                self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify(
+                    "calibrate", stimulus, "x+24|[24,144]|C|L", "@@@",
+                ).reason)
 
     def test_p08_full_curve_transfer_exact_fixtures(self):
         cases=[

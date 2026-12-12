@@ -141,6 +141,46 @@ class BrowserF01(unittest.TestCase):
         expect(self.page.locator("#progress")).to_contain_text("Acceso conservado")
         expect(self.page.locator("#start")).to_be_disabled()
 
+    def test_guided_foundation_format_retry_keeps_attempt_and_focus(self):
+        self.page.locator("#mode").select_option("guided")
+        stage = self.page.locator("#guided-status")
+        expect(stage).to_contain_text("Etapa A · 0/8")
+        with self.page.expect_response(lambda response: response.url.endswith("/api/f01/guided/start")) as started:
+            self.choose("f01-a-sign-positive")
+        attempt_id = started.value.json()["attempt_id"]
+        prompt = self.page.locator("#prompt").inner_text()
+        field = self.page.locator("#answer")
+        feedback = self.page.locator("#feedback")
+        reason = self.page.locator('input[name="reason"]').first
+        submit = self.page.locator("#submit")
+
+        field.fill("1/0")
+        reason.check()
+        with self.page.expect_response(lambda response: response.url.endswith("/api/f01/submit")) as rejected:
+            submit.click()
+        self.assertEqual(attempt_id, rejected.value.request.post_data_json["attempt_id"])
+        invalid = rejected.value.json()
+        self.assertEqual("INVALID_INPUT", invalid["status"])
+        self.assertNotIn("reasoning_correct", invalid)
+        expect(field).to_have_value("1/0")
+        expect(field).to_be_focused()
+        expect(field).to_have_attribute("aria-invalid", "true")
+        expect(field).to_have_attribute("aria-describedby", "feedback")
+        expect(feedback).to_contain_text("denominador")
+        expect(stage).to_contain_text("Etapa A · 0/8")
+        expect(self.page.locator("#prompt")).to_have_text(prompt)
+        expect(reason).to_be_checked()
+        expect(submit).to_be_enabled()
+
+        field.fill("15")
+        expect(field).not_to_have_attribute("aria-invalid", "true")
+        expect(feedback).to_be_empty()
+        with self.page.expect_response(lambda response: response.url.endswith("/api/f01/submit")) as corrected:
+            submit.click()
+        self.assertEqual(attempt_id, corrected.value.request.post_data_json["attempt_id"])
+        self.assertTrue(corrected.value.json()["accepted"])
+        expect(stage).to_contain_text("Etapa A · 1/8")
+
     def test_guided_assistance_does_not_unlock(self):
         self.page.locator("#mode").select_option("guided")
         self.choose("f01-a-sign-positive")

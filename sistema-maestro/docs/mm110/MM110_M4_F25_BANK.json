@@ -251,7 +251,7 @@
       "expression": "(x-11)^2(x+4)<=0",
       "prompt": "Un indicador de calibración debe ser no positivo. La expresión tiene un factor repetido: escribe todos los factores con multiplicidad y el conjunto exacto de ajustes reales, incluyendo cualquier punto aislado que satisfaga la condición.",
       "choices": [
-        "El factor cuadrado no cambia de signo, pero su cero satisface la condición no estricta aunque esté aislado.",
+        "Un factor de multiplicidad par conserva el signo al atravesar su cero; examina aparte si ese valor cumple la desigualdad no estricta.",
         "Todas las raíces producen cambio de signo.",
         "El cero de un factor repetido nunca se incluye."
       ],
@@ -271,7 +271,7 @@
       "expression": "(x-2)(x-6)<=0",
       "prompt": "Un indicador de desviación (x-2)(x-6) debe ser no positivo. Determina los ajustes reales permitidos.",
       "choices": [
-        "La restricción no positiva exige la región entre raíces.",
+        "Localiza los ceros del producto, estudia su signo en los intervalos que delimitan y verifica qué extremos se admiten.",
         "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
         "Toda raíz real cambia el signo, independientemente de su multiplicidad."
       ],
@@ -291,7 +291,7 @@
       "expression": "(x+3)(x-7)>=0",
       "prompt": "Un indicador (x+3)(x-7) debe ser no negativo. Determina las regiones reales permitidas.",
       "choices": [
-        "El indicador es no negativo fuera del intervalo entre raíces.",
+        "Separa la recta por los ceros de los factores y comprueba el signo del producto en cada región, incluyendo las fronteras cuando corresponda.",
         "El producto solo puede satisfacer una desigualdad cuando uno de los factores es cero.",
         "Toda raíz real cambia el signo, independientemente de su multiplicidad."
       ],

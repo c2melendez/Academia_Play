@@ -36,6 +36,17 @@ def respond(s,a):
     return s.submit("u",a["attempt_id"],q,k,p)
 
 class AbsoluteInequalityTests(unittest.TestCase):
+    def test_transfer_zero_threshold_shape_not_announced(self):
+        ident="m4-f27-t-4"
+        item=ALL_INDEX[ident]
+        preview=" ".join(item["choices"])
+        self.assertNotIn("excluye únicamente",preview)
+        self.assertNotIn("ajustes que anulan la lectura",preview)
+        proof,solution=FIXTURES["t-4"]
+        self.assertEqual(0,item["correct_reason"])
+        self.assertTrue(assess(ident,solution,0,proof)["accepted"])
+        self.assertFalse(assess(ident,"R",0,proof)["accepted"])
+        self.assertFalse(assess(ident,solution,1,proof)["accepted"])
     def test_bank(self):
         self.assertEqual({"m4-f27-"+k for k in FIXTURES},{i["id"] for i in POOLS["F27"]})
         self.assertEqual(set(Counter(i["subskill"] for i in POOLS["F27"] if i["subskill"] and not i.get("retired_from_new_attempts")).values()),{2,4})
