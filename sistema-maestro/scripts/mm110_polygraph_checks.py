@@ -211,12 +211,22 @@ def verify(op,stim,step,sol):
             return verdict(vec(p,2)==(u,v) and z==("si" if u*v<0 else "no"))
         if op=="rational_structure":
             n,d,nr,dr=rational(stim);hs,ps,zeros,cut=z.split("|")
-            return verdict(parse(p)==exclusions(dr) and pairs(hs)==holes(n,d,nr,dr) and finite(ps)==set(sides(n,d,nr,dr)) and finite(zeros)==set(nr)-set(dr) and (cut=="fuera" if Q(0) in dr else q(cut)==at(n,Q(0))/at(d,Q(0))))
+            claimed_domain, claimed_holes = parse(p), pairs(hs)
+            claimed_poles, claimed_zeros = finite(ps), finite(zeros)
+            claimed_cut = None if cut=="fuera" else q(cut)
+            cut_at_zero = None if Q(0) in dr else at(n,Q(0))/at(d,Q(0))
+            return verdict(claimed_domain==exclusions(dr) and claimed_holes==holes(n,d,nr,dr)
+                and claimed_poles==set(sides(n,d,nr,dr)) and claimed_zeros==set(nr)-set(dr)
+                and claimed_cut==cut_at_zero)
         if op=="asymptote":
             n,d,nr,dr=rational(stim);quo,rem=division(n,d)
             a,b=p.split("|");horizontal,side=z.split("|")
-            good=horizontal=="ninguna" if degree(quo)>1 else poly(horizontal)==quo
-            return verdict(poly(a)==quo and poly(b)==rem and good and side_claim(side)==sides(n,d,nr,dr))
+            claimed_quotient, claimed_remainder = poly(a), poly(b)
+            claimed_line = None if horizontal=="ninguna" else poly(horizontal)
+            claimed_sides = side_claim(side)
+            line = None if degree(quo)>1 else quo
+            return verdict(claimed_quotient==quo and claimed_remainder==rem
+                and claimed_line==line and claimed_sides==sides(n,d,nr,dr))
         if op=="rational_sign":
             n,d,nr,dr=rational(stim);pos,neg=z.split("|")
             return verdict(parse(p)==exclusions(dr) and parse(pos)==sign_regions(n,d,nr,dr,">") and parse(neg)==sign_regions(n,d,nr,dr,"<"))
