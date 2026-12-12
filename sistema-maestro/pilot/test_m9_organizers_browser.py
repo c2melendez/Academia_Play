@@ -62,6 +62,18 @@ class M9Browser(unittest.TestCase):
                             expect(page.locator("#choices")).not_to_contain_text("mayor que 1")
                             expect(page.locator("#feedback")).to_have_text("")
                         p,z,k=values(a)
+                        if f == "F63":
+                            before = store.progress(u)
+                            fill_m9_answer(page, a, "step", "R|@@@")
+                            fill_m9_answer(page, a, "solution", z)
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f63/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#assessment-graph")).to_be_hidden()
                         if params:
                             expect(page.locator("#learner-graph")).to_be_visible()
                             expect(page.locator("#curve-apply")).to_be_disabled()

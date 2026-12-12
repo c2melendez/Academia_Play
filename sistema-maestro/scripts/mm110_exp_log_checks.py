@@ -196,7 +196,8 @@ def verify(op,stim,step,sol):
             A=ya-y1;k=y1
             ca,cA,cB,ch,ck=vec(z,5)
             ds,rs=p.split("|");target=(Interval(h,None),) if B>0 else (Interval(None,h),)
-            return verdict(parse(ds)==target and parse(rs)==R and (ca,cA,cB,ch,ck)==(a,A,B,h,k))
+            claimed_domain, claimed_range = parse(ds), parse(rs)
+            return verdict(claimed_domain==target and claimed_range==R and (ca,cA,cB,ch,ck)==(a,A,B,h,k))
         if op=="exp_graph":
             a,params=stim.split("|");a=base(a);A,h,k=vec(params,3)
             if not A:raise Budget("nonconstant")
@@ -243,10 +244,13 @@ def verify(op,stim,step,sol):
             if a=="e" and k:raise Budget("symbolic cut outside rational contract")
             v=h+Q(1)/B if not k else h+power(a,int(-k/A))/B if (-k/A).denominator==1 else None
             if v is None:raise Budget("irrational cut")
-            return verdict(parse(dom)==d and parse(rg)==R and direction==("crece" if (A*B>0)==increasing(a) else "decrece") and q(asym)==h and q(cut)==v)
+            claimed_domain, claimed_range = parse(dom), parse(rg)
+            claimed_asymptote, claimed_cut = q(asym), q(cut)
+            return verdict(claimed_domain==d and claimed_range==R and direction==("crece" if (A*B>0)==increasing(a) else "decrece") and claimed_asymptote==h and claimed_cut==v)
         if op=="log_domain":
             a,expr=stim.split("|");base(a);f=poly(expr)
-            return verdict(poly(p)==f and parse(z)==pos_domain(f))
+            claimed_argument, claimed_domain = poly(p), parse(z)
+            return verdict(claimed_argument==f and claimed_domain==pos_domain(f))
         if op=="log_laws":
             a,terms=stim.split("|");base(a);n,d,domain=product_terms(terms)
             pn,pd=p.split("|")
