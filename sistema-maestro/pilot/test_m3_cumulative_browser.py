@@ -81,9 +81,28 @@ class CumulativeBrowser(unittest.TestCase):
                         a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",family.lower())
                         self.assertEqual("m3-f"+str(n)+"-t-3",a["id"])
                         self.assertFalse({"expected","spec","feedback","correct_reason"}&set(a))
-                        p,z,k=values(a);page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                        p,z,k=values(a)
+                        step=page.locator("#step")
+                        solution=page.locator("#solution")
+                        submit=page.get_by_role("button",name="Registrar respuesta")
                         page.get_by_label(a["choices"][k],exact=True).check()
-                        page.get_by_role("button",name="Registrar respuesta").click()
+                        malformed_after_wrong_proof={
+                            17:"7|(x-7)*(x+5)|5x+1",18:"x^2-8x-32",
+                            19:"-x^2+9x+9|-1;10",20:"5x-20;5x-13",
+                        }.get(n)
+                        if malformed_after_wrong_proof:
+                            prior=store.progress(u)
+                            step.fill(malformed_after_wrong_proof)
+                            solution.fill("@@@")
+                            with page.expect_response(f"**/api/{family.lower()}/submit") as malformed:
+                                submit.click()
+                            self.assertEqual({"status":"INVALID_INPUT"},malformed.value.json())
+                            self.assertEqual(prior,store.progress(u))
+                            self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
+                            for panel in ("domain","substitution","radical","absolute"):
+                                expect(page.locator("#"+panel+"-panel")).to_be_hidden()
+                        step.fill(p);solution.fill(z)
+                        submit.click()
                         expect(page.locator("#feedback")).to_be_focused()
                         expect(page.locator("#next")).to_be_visible()
                         self.assertEqual("MASTERED",store.progress(u)["mastery"])

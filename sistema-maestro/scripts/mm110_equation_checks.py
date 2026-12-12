@@ -174,9 +174,12 @@ def verify_rational_equation(original,proof,answer):
         if len(fields)!=3:raise Invalid("exclusions | LCD | polynomial")
         ex,lcd,cleared=map(str.strip,fields)
         declared=_excluded([] if ex.lower() in ("ninguno","ninguna","vacio","vacío") else ex.split(";"))
+        m=normalize(lcd)
+        cleared_claim=normalize(cleared)
+        identity=answer.strip().lower() in ("r","reales","todos","ℝ")
+        root_claim=None if identity else _root_set(answer)
         actual=a.excluded|b.excluded
         if declared!=actual:return Verdict("REJECTED","EQUATION_DOMAIN_MISMATCH")
-        m=normalize(lcd)
         if not m or m[max(m)]!=1: return Verdict("REJECTED","EQUATION_LCD_MISMATCH")
         # Verify monic LCM of the normalized denominators by exact divisibility
         # and degree via polynomial Euclid. Preserve original holes separately.
@@ -184,13 +187,12 @@ def verify_rational_equation(original,proof,answer):
             return Verdict("REJECTED","EQUATION_LCD_MISMATCH")
         d=add(mul(a.numerator,_quotient(m,a.denominator)),
               mul(b.numerator,_quotient(m,b.denominator)),-1)
-        if normalize(cleared)!=d:return Verdict("REJECTED","EQUATION_CLEARED_MISMATCH")
-        identity=answer.strip().lower() in ("r","reales","todos","ℝ")
+        if cleared_claim!=d:return Verdict("REJECTED","EQUATION_CLEARED_MISMATCH")
         if not d:
             return Verdict("VERIFIED","EXACT_RATIONAL_EQUATION") if identity else Verdict("REJECTED","EQUATION_ROOT_SET_MISMATCH")
         if identity:return Verdict("REJECTED","EQUATION_ROOT_SET_MISMATCH")
         target=_poly_roots(d)-{_key(_r(x)) for x in actual}
-        return Verdict("VERIFIED","EXACT_RATIONAL_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","EQUATION_ROOT_SET_MISMATCH")
+        return Verdict("VERIFIED","EXACT_RATIONAL_EQUATION") if root_claim==target else Verdict("REJECTED","EQUATION_ROOT_SET_MISMATCH")
     return _guard(run)
 
 def verify_higher_equation(original,method,proof,answer):
@@ -198,6 +200,7 @@ def verify_higher_equation(original,method,proof,answer):
         a,b=_difference(original)
         d=add(a,b,-1)
         if not d or not 3<=max(d)<=8:raise Budget("degree 3 to 8")
+        root_claim=_root_set(answer)
         if method=="poly-factor":
             fields=proof.split(";")
             if not 2<=len(fields)<=8:raise Invalid("complete factor list")
@@ -221,7 +224,7 @@ def verify_higher_equation(original,method,proof,answer):
                     z=_power(_r(r),Fraction(1,2))
                     target|={_key(z),_key(_mul(_r(-1),z))}
         else:raise Invalid("method")
-        return Verdict("VERIFIED","EXACT_HIGHER_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","HIGHER_ROOT_SET_MISMATCH")
+        return Verdict("VERIFIED","EXACT_HIGHER_EQUATION") if root_claim==target else Verdict("REJECTED","HIGHER_ROOT_SET_MISMATCH")
     return _guard(run)
 
 
@@ -244,16 +247,19 @@ def verify_radical_equation(original,proof,answer):
         if not d:raise Budget("identity after squaring requires interval analysis")
         parts=proof.split("|")
         if len(parts)!=2:raise Invalid("polynomial | candidates")
-        if normalize(parts[0])!=d:return Verdict("REJECTED","RADICAL_SQUARED_MISMATCH")
+        squared_claim=normalize(parts[0])
+        candidate_claim=_root_set(parts[1])
+        root_claim=_root_set(answer)
+        if squared_claim!=d:return Verdict("REJECTED","RADICAL_SQUARED_MISMATCH")
         candidates=_poly_roots(d)
         rational=[]
         for k in candidates:
             if any(basis for basis,_ in k):raise Budget("nonrational candidate")
             rational.append(dict(k).get((),Fraction(0)))
-        if _root_set(parts[1])!=candidates:return Verdict("REJECTED","RADICAL_CANDIDATE_MISMATCH")
+        if candidate_claim!=candidates:return Verdict("REJECTED","RADICAL_CANDIDATE_MISMATCH")
         # P=Q² is already proved for these candidates; Q>=0 is essential.
         target={_key(_r(x)) for x in rational if _at(p,x)>=0 and _at(q,x)>=0 and _at(p,x)==_at(q,x)**2}
-        return Verdict("VERIFIED","EXACT_RADICAL_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","RADICAL_SOLUTION_MISMATCH")
+        return Verdict("VERIFIED","EXACT_RADICAL_EQUATION") if root_claim==target else Verdict("REJECTED","RADICAL_SOLUTION_MISMATCH")
     return _guard(run)
 
 def verify_absolute_equation(original,proof,answer):
@@ -262,6 +268,7 @@ def verify_absolute_equation(original,proof,answer):
         p,q=_isolated_function(original,"abs")
         if max(p,default=0)!=1 or max(q,default=0)>0:raise Budget("affine absolute value and constant required")
         v=q.get(0,Fraction(0))
+        root_claim=_root_set(answer)
         if v<0:
             if proof.strip().lower()!="imposible":return Verdict("REJECTED","ABSOLUTE_BRANCH_MISMATCH")
             target=set()
@@ -273,7 +280,7 @@ def verify_absolute_equation(original,proof,answer):
             if claimed!=branches and claimed!=branches[::-1]:return Verdict("REJECTED","ABSOLUTE_BRANCH_MISMATCH")
             target=set()
             for f in branches:target|=_poly_roots(f)
-        return Verdict("VERIFIED","EXACT_ABSOLUTE_EQUATION") if _root_set(answer)==target else Verdict("REJECTED","ABSOLUTE_SOLUTION_MISMATCH")
+        return Verdict("VERIFIED","EXACT_ABSOLUTE_EQUATION") if root_claim==target else Verdict("REJECTED","ABSOLUTE_SOLUTION_MISMATCH")
     return _guard(run)
 
 
