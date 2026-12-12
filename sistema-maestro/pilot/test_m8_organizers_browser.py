@@ -273,10 +273,29 @@ class M8Browser(unittest.TestCase):
                         page.set_viewport_size({"width":width,"height":844})
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                     p,z,k=values(a)
-                    page.locator("#step").fill(p);page.locator("#solution").fill(z)
+                    step = page.locator("#step")
+                    feedback = page.locator("#feedback")
+                    submit = page.get_by_role("button", name="Registrar respuesta")
+                    page.locator("#solution").fill(z)
                     page.get_by_label(a["choices"][k],exact=True).check()
-                    page.get_by_role("button",name="Registrar respuesta").click()
-                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    before = store.progress(u)
+                    for entry, status, message in (
+                        ("@@@", "INVALID_INPUT", "Verifica el formato exacto. Puedes editar tu respuesta."),
+                        ("1000000001", "RETRY", "La comprobación no concluyó. Puedes volver a intentar."),
+                    ):
+                        step.fill(entry)
+                        with page.expect_response("**/api/f55/submit") as response:
+                            submit.click()
+                        self.assertEqual({"status": status}, response.value.json())
+                        expect(feedback).to_have_text(message)
+                        expect(step).to_have_value(entry)
+                        expect(step).to_be_focused()
+                        expect(page.locator("#lab")).to_be_hidden()
+                        self.assertEqual(before, store.progress(u))
+                        self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                    step.fill(p)
+                    submit.click()
+                    expect(feedback).to_contain_text("Correcto.")
                     expect(page.locator("#feedback")).to_be_focused()
                     self.assertEqual("MASTERED",store.progress(u)["mastery"])
                     page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
