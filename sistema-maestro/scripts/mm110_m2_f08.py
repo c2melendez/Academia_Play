@@ -45,8 +45,10 @@ def assess(item_id,exclusions,reason,numerator=None,denominator=None,lcd=None):
         verdict=verify_isolated("reduced_rational",item["expression"],numerator,denominator,exclusions)
     else:
         verdict=verify_isolated("domain",item["expression"],exclusions)
-    if verdict.status=="VERIFIED" and "lcd_inputs" in item:
-        verdict=verify_isolated("lcd",*item["lcd_inputs"],lcd)
+    if "lcd_inputs" in item and verdict.status != "INCONCLUSIVE" and verdict.reason != "INVALID_FORMAT_OR_DOMAIN":
+        lcd_verdict = verify_isolated("lcd", *item["lcd_inputs"], lcd)
+        if verdict.status == "VERIFIED" or lcd_verdict.reason == "INVALID_FORMAT_OR_DOMAIN":
+            verdict = lcd_verdict
     if family_of(item_id) in ("F12","F13") and exclusions:
         raise ValueError("no separate exclusion list for radical items")
     if family_of(item_id)=="F12" and denominator!="1":
