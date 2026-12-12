@@ -259,6 +259,46 @@ def candidate_check_controls():
     return controls
 
 
+
+def migration_snapshot(get, repo, branch, canonical, pr):
+    """Identify the historical comparison and keep the live candidate separate."""
+    require(pr["base"]["ref"] == branch and pr["head"]["repo"]["full_name"] == repo,
+            "Unexpected migration PR identity")
+    head_sha = pr["head"]["sha"]
+    require(re.fullmatch(r"[0-9a-f]{40}", head_sha), "Invalid migration candidate")
+    if pr["state"] == "open":
+        return {
+            "phase": "OPEN_CANDIDATE", "before": canonical, "evidence_head": head_sha,
+            "content_head": head_sha, "merge": None,
+            "comparison": get(repo, f"compare/{canonical}...{head_sha}"),
+        }
+
+    require(pr["state"] == "closed" and pr.get("merged") is True and pr.get("merged_at"),
+            "Closed migration PR has no verified integration")
+    merged = pr["merge_commit_sha"]
+    require(re.fullmatch(r"[0-9a-f]{40}", merged), "Invalid migration merge")
+    commit = get(repo, f"git/commits/{merged}")
+    require(commit.get("sha") == merged and commit["parents"],
+            "Migration merge has no verified parent")
+    prior = commit["parents"][0]["sha"]
+    require(re.fullmatch(r"[0-9a-f]{40}", prior), "Invalid pre-migration parent")
+    if canonical != merged:
+        history = get(repo, f"compare/{merged}...{canonical}")
+        require(history["merge_base_commit"]["sha"] == merged,
+                "Migration merge is outside the canonical branch")
+
+    for path in (SCI_MANDATE_PATH, SCI_PROMPT):
+        _, expected = read_text(get, repo, head_sha, path)
+        _, at_merge = read_text(get, repo, merged, path)
+        _, live = read_text(get, repo, canonical, path)
+        require(expected == at_merge == live, f"Migration bytes differ from the canonical candidate: {path}")
+    return {
+        "phase": "INTEGRATED_CANDIDATE", "before": prior, "evidence_head": head_sha,
+        "content_head": canonical, "merge": merged,
+        "comparison": get(repo, f"compare/{prior}...{merged}"),
+    }
+
+
 def preflight(get):
     get = AuditReads(get)
     coordinator = REPOS["AP"]
@@ -292,18 +332,16 @@ def preflight(get):
         repo = REPOS[member]
         branch = resolve_science(get, repo, "main")
         base = head(get, repo, branch)
-        _, active_blob = read_text(get, repo, base, SCI_MANDATE_PATH)
         pr = get(repo, f"pulls/{number}")
-        require(
-            pr["state"] == "open" and pr["base"]["ref"] == branch
-            and pr["head"]["repo"]["full_name"] == repo,
-            f"Unexpected migration PR identity: {repo}",
-        )
-        candidate = pr["head"]["sha"]
-        local, local_blob = read_text(get, repo, candidate, SCI_MANDATE_PATH)
-        entry, entry_blob = read_text(get, repo, candidate, SCI_PROMPT)
-        comparison = get(repo, f"compare/{base}...{candidate}")
-        require(comparison["base_commit"]["sha"] == base, "Wrong comparison base")
+        snapshot = migration_snapshot(get, repo, branch, base, pr)
+        legacy_base = snapshot["before"]
+        candidate = snapshot["evidence_head"]
+        current = snapshot["content_head"]
+        _, active_blob = read_text(get, repo, legacy_base, SCI_MANDATE_PATH)
+        local, local_blob = read_text(get, repo, current, SCI_MANDATE_PATH)
+        entry, entry_blob = read_text(get, repo, current, SCI_PROMPT)
+        comparison = snapshot["comparison"]
+        require(comparison["base_commit"]["sha"] == legacy_base, "Wrong comparison base")
         files = comparison["files"]
         require(len(files) == len({f["filename"] for f in files}), "Ambiguous changed paths")
         changes = {f["filename"] for f in files}
@@ -319,16 +357,19 @@ def preflight(get):
         consumers[member] = {
             "repo": repo, "branch": branch, "canonical_sha": base,
             "candidate_sha": candidate, "pr": number, "active_authority_blob": active_blob,
+            "migration_phase": snapshot["phase"],
+            "migration_merge_sha": snapshot["merge"],
+            "legacy_authority_sha": legacy_base,
             "candidate_mandate_blob": local_blob, "candidate_entry_blob": entry_blob,
             "candidate_changed_paths": sorted(changes),
             "negative_controls": negative_controls(active_blob, frozen, local, entry, changes),
             "pace_revision_observed": pace_revision,
-            "declared_pr_checks": classify_candidate_checks(checks, repo, number, branch, candidate, base),
+            "declared_pr_checks": classify_candidate_checks(checks, repo, number, branch, candidate, legacy_base),
             "pace_revision_tested_for_migration": PACE_REMEDIATION_REF,
             "pace_remediation_negative_controls": negative_controls(
                 active_blob, frozen, local, remedied_entry, changes
             ),
-            "live_readers": reconcile_readers(get, member, repo, base, candidate, main_sha,
+            "live_readers": reconcile_readers(get, member, repo, legacy_base, current, main_sha,
                                                coordinator_tree, pace_revision),
         }
 
@@ -359,7 +400,7 @@ def preflight(get):
         "pins": {path: {key: value for key, value in evidence.items() if key != "content"} for path, evidence in pins.items()},
         "consumers": consumers,
         "reader_scope": {
-            "existing_implementation_audit": "Executed against both live authorities and both candidate snapshots",
+            "existing_implementation_audit": "Executed against each verified v1.3 reference and the live candidate snapshots",
             "remaining": ["reconcile the evidenced reader gaps", "demonstrate SAC in actual selection and continuity", "obtain formal SCI authority", "verify each canonical consumer after integration"],
         },
     }
