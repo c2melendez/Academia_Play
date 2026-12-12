@@ -234,19 +234,24 @@ def verify(op,stim,step,sol):
             model,inputs,unitx,unity=p.split("|")
             # Exact model identity: numerator over n with original n!=0.
             n,dn=model.split("/")
-            if poly(n.strip().removeprefix("(").removesuffix(")"))!={k:v for k,v in [(0,fixed),(1,variable)] if v} or poly(dn)!={1:Q(1)}:return verdict(False)
+            numerator = poly(n.strip().removeprefix("(").removesuffix(")"))
+            denominator, claimed_inputs = poly(dn), finite(inputs)
             x=max(d);count,cost=vec(z,2)
-            return verdict(finite(inputs)==d and unitx==ux and unity==uy and (count,cost)==(x,fixed/x+variable))
+            expected_numerator = {k:v for k,v in [(0,fixed),(1,variable)] if v}
+            return verdict(numerator==expected_numerator and denominator=={1:Q(1)}
+                and claimed_inputs==d and unitx==ux and unity==uy and (count,cost)==(x,fixed/x+variable))
         if op=="area":
             f,ds,ux,uy=stim.split("|");f=poly(f);a,h,k=vertex(f);d=parse(ds)
             model,domain,unitx,unity=p.split("|");rng=quad_range(f,d)
             if not rng or a>=0:raise Budget("concave area")
             hi=rng[-1].hi
             if hi is None:raise Budget("bounded area")
-            if not rng[-1].hc:good=z=="ninguno"
-            else:
-                x,y=vec(z,2);good=includes(d,x) and y==hi==at(f,x)
-            return verdict(poly(model)==f and parse(domain)==d and unitx==ux and unity==uy and good)
+            claimed_model, claimed_domain = poly(model), parse(domain)
+            optimum = None if z=="ninguno" else vec(z,2)
+            good = optimum is None if not rng[-1].hc else (
+                optimum is not None and includes(d,optimum[0]) and optimum[1]==hi==at(f,optimum[0])
+            )
+            return verdict(claimed_model==f and claimed_domain==d and unitx==ux and unity==uy and good)
         return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (Budget,Limit):return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (Invalid,ValueError,TypeError,IndexError,ZeroDivisionError):return Verdict("REJECTED","INVALID_FORMAT_OR_DOMAIN")
