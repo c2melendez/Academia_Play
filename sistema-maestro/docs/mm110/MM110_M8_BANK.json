@@ -982,7 +982,7 @@
       "prompt": "Escribe la preimagen del dominio exterior por la recíproca; luego el dominio compuesto con el contexto.",
       "choices": [
         "Determina en qué entradas las lecturas son compatibles y después aplica el intervalo físico, comprobando la inclusión de sus fronteras.",
-        "Como el intervalo de lecturas contiene cero, el polo x=5 debe admitirse.",
+        "Una entrada de la ventana física es admisible aunque la recíproca no esté definida allí.",
         "Si solo queda un punto de una rama tras la intersección, debe eliminarse."
       ],
       "correct_reason": 0,

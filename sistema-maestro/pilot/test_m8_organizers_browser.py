@@ -205,6 +205,7 @@ class M8Browser(unittest.TestCase):
                     a=page.evaluate("async()=>await(await fetch(\x27/api/f54/active\x27)).json()")
                     self.assertEqual("m8-f54-t-4",a["id"])
                     expect(page.locator("#expression")).to_contain_text("entradas aisladas")
+                    expect(page.locator("#choices")).not_to_contain_text("x=5")
                     self.assertFalse({"expected","stimulus","feedback","correct_reason","source_segments"}&set(a))
                     for sel in ("#lab","#assessment-graph","#learner-graph"):
                         expect(page.locator(sel)).to_be_hidden()
