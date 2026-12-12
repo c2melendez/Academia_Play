@@ -131,23 +131,29 @@ def verify(op,stim,step,sol):
             a,b,c,ctx=stim.split("|");a,b,c=q(a),q(b),q(c)
             rad=R if a==0 and b>=0 else () if a==0 else (Interval(-b/a,None,True,False),) if a>0 else (Interval(None,-b/a,False,True),)
             restricted=intersection(intersection(rad,complement((singleton(c),))),parse(ctx))
-            return verdict(parse(p)==rad and parse(z)==restricted)
+            domain_claim,result_claim=parse(p),parse(z)
+            return verdict(domain_claim==rad and result_claim==restricted)
         if op=="discrete_domain":
             a,b,c,ds=stim.split("|");a,b,c=q(a),q(b),q(c);d=finite(ds)
             root_ok={x for x in d if a*x+b>=0}
-            return verdict(finite(p)==root_ok and finite(z)==root_ok-{c})
+            root_claim,result_claim=finite(p),finite(z)
+            return verdict(root_claim==root_ok and result_claim==root_ok-{c})
         if op=="hole_domain":
             excluded,ctx=stim.split("|");c=q(excluded)
-            return verdict(q(p)==c and parse(z)==intersection(complement((singleton(c),)),parse(ctx)))
+            exclusion_claim,domain_claim=q(p),parse(z)
+            return verdict(exclusion_claim==c and domain_claim==intersection(complement((singleton(c),)),parse(ctx)))
         if op=="construct_piecewise":
             rr=graph(stim);claimed=endpoint_graph(z)
             return verdict(parse(p)==domain(rr) and same_graph(rr,claimed))
         if op=="projection":
             rr=graph(stim)
-            return verdict(parse(p)==domain(rr) and parse(z)==image(rr))
+            domain_claim,image_claim=parse(p),parse(z)
+            return verdict(domain_claim==domain(rr) and image_claim==image(rr))
         if op=="graph_read":
             rs,xs=stim.split("#");rr=graph(rs);x=q(xs);v=values(rr,x)
-            return verdict(parse(p)==preimages(rr,Q(0)) and (z=="fuera" if not v else q(z)==next(iter(v))))
+            zeros_claim=parse(p)
+            value_claim=None if z=="fuera" else q(z)
+            return verdict(zeros_claim==preimages(rr,Q(0)) and value_claim==(next(iter(v)) if v else None))
         if op=="rate":
             rs,xs=stim.split("#");rr=graph(rs);a,b=vec(xs,2)
             if a==b:raise Limit("same abscissa")

@@ -485,6 +485,20 @@ class M6Browser(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                             p,z,k=values(a)
+                        if n in (38,39):
+                            prior = store.progress(u)
+                            invalid_step = "3,6" if n==38 else "R"
+                            page.locator("#step").fill(invalid_step)
+                            page.locator("#solution").fill("@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response(f"**/api/f{n}/submit") as invalid:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status":"INVALID_INPUT"},invalid.value.json())
+                            self.assertEqual(prior,store.progress(u))
+                            self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
+                            if n==39:
+                                expect(page.locator("#assessment-graph")).to_be_visible()
                         if n==39:
                             page.locator("#step").fill(p);page.locator("#solution").fill("[-4,7]")
                             page.get_by_label(a["choices"][k],exact=True).check()
