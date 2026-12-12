@@ -70,7 +70,8 @@ def verify(op,stim,step,sol):
             a,b=map(lambda x:vec(x,2),parts)
             proof=tuple(x+y for x,y in zip(a,b)) if op=="midpoint" else delta(a,b)
             target=tuple(x/2 for x in proof) if op=="midpoint" else tuple(y+x for x,y in zip(proof,b))
-            ok=vec(p,2)==proof and vec(z,2)==target
+            proof_claim,point_claim=vec(p,2),vec(z,2)
+            ok=proof_claim==proof and point_claim==target
         elif op=="slope":
             a,b=map(lambda x:vec(x,2),parts);dx,dy=delta(a,b)
             correct=z=="indeterminada" if dx==dy==0 else z=="vertical" if dx==0 else q(z)==dy/dx
@@ -84,9 +85,10 @@ def verify(op,stim,step,sol):
             ok=q(p)==m*point[0] and l[1]!=0 and -l[0]/l[1]==m and val(l,point)==l[2]
         elif op=="line_cuts":
             l=line(parts[0]);sx,sy=intercept(l,"x"),intercept(l,"y")
-            def check(token,v):return token==v if isinstance(v,str) else q(token)==v
             a,b=z.split(";")
-            ok=same(line(p),l) and check(a,sx) and check(b,sy)
+            x_claim=a if a in ("todo","ninguno") else q(a)
+            y_claim=b if b in ("todo","ninguno") else q(b)
+            ok=same(line(p),l) and x_claim==sx and y_claim==sy
         elif op=="relation":
             a,b=map(line,parts);det=a[0]*b[1]-a[1]*b[0];dot=a[0]*b[0]+a[1]*b[1]
             ok=vec(p,2)==(det,dot) and z==rel(a,b)
