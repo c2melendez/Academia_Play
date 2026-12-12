@@ -370,6 +370,18 @@ class M5Organizers(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                        if family == "F35":
+                            before = store.progress(u)
+                            page.locator("#step").fill("0,1|2,9|min|L")
+                            page.locator("#solution").fill("@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f35/submit") as response:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                            self.assertEqual(before, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#line-builder")).to_be_hidden()
                         page.locator("#step").fill(p);page.locator("#solution").fill(z)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         page.get_by_role("button",name="Registrar respuesta").click()
