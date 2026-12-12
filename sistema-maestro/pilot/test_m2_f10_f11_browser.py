@@ -43,7 +43,7 @@ class BrowserF10F11(unittest.TestCase):
                                 expect(page.locator("#lcd-worked")).to_be_hidden()
                                 page.locator("#numerator").fill("0")
                                 page.locator("#lcd").fill("@@@")
-                                with page.expect_response("**/api/f08/submit") as malformed:
+                                with page.expect_response("**/api/f10/submit") as malformed:
                                     submit.click()
                                 self.assertEqual({"status": "INVALID_INPUT"}, malformed.value.json())
                                 expect(page.locator("#feedback")).to_contain_text("Formato inválido")
