@@ -110,20 +110,22 @@ def verify(op,stim,step,sol):
             return verdict(value_claim(a,m) and value_claim(b,u) and value_claim(c,n) and value_claim(d,v))
         if op=="compose":
             f,g=map(poly,stim.split("|"))
-            return verdict(poly(p)==compose(f,g) and poly(z)==compose(g,f))
+            forward, reverse = poly(p), poly(z)
+            return verdict(forward==compose(f,g) and reverse==compose(g,f))
         if op=="decompose":
             expr,ds=stim.split("|");target=poly(expr);d=parse(ds)
             f,g,fd,gd=p.split("|");f,g=poly(f),poly(g)
+            df,dg=parse(fd),parse(gd)
+            claimed,domain=z.split("|")
+            claimed_model, claimed_domain = poly(claimed), parse(domain)
             # nontrivial decomposition into two nonconstant nonidentity maps.
             if degree(f)<1 or degree(g)<1 or f=={1:Q(1)} or g=={1:Q(1)}:return verdict(False)
             # For polynomial components require unrestricted outer function
             # or affine inner with exact interval preimage.
-            df,dg=parse(fd),parse(gd)
             if df==R:actual=dg
             elif degree(g)==1:actual=intersection(dg,aff_pre(g[1],g.get(0,Q(0)),df))
             else:raise Budget("non-affine domain preimage")
-            claimed,domain=z.split("|")
-            return verdict(compose(f,g)==target==poly(claimed) and actual==d==parse(domain))
+            return verdict(compose(f,g)==target==claimed_model and actual==d==claimed_domain)
         if op=="affine_domain":
             ab,gd,fd=stim.split("|");a,b=vec(ab,2);pre=aff_pre(a,b,parse(fd))
             return verdict(parse(p)==pre and parse(z)==intersection(parse(gd),pre))

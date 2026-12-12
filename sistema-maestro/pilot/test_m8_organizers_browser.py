@@ -313,6 +313,16 @@ class M8Browser(unittest.TestCase):
                             p,z,k=values(a)
                             if wrong is None:
                                 expect(page.locator("#expression")).to_contain_text(phrase)
+                                if family == "F53":
+                                    before = store.progress(u)
+                                    page.locator("#step").fill("x|x|R|[-1,1) union (3,5]")
+                                    page.locator("#solution").fill("x|@@@")
+                                    page.get_by_label(a["choices"][k],exact=True).check()
+                                    with page.expect_response("**/api/f53/submit") as response:
+                                        page.get_by_role("button",name="Registrar respuesta").click()
+                                    self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
+                                    self.assertEqual(before, store.progress(u))
+                                    self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
                                 for sel in ("#lab","#assessment-graph","#learner-graph"):
                                     expect(page.locator(sel)).to_be_hidden()
                                 for width in (320,390):
