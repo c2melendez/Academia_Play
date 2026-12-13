@@ -115,7 +115,7 @@ class FunctionOracle(unittest.TestCase):
     def test_bank_review_keys_against_independent_oracle(self):
         # Stored keys are review data, not oracle input beyond submitted answers.
         self.assertEqual(len(POOLS),8)
-        self.assertEqual(len(ALL_INDEX),149)
+        self.assertEqual(len(ALL_INDEX),151)
         for f,pool in POOLS.items():
             skills={}
             for i in pool:

@@ -2273,7 +2273,7 @@ class RecentFormativeExposureAudit(unittest.TestCase):
         self.assertEqual({Q(3,2)},{x for x in candidates if ((2*x-3)*x-10)*x+15==0})
         self.assertEqual(monic("8*x^3-2*x"),monic("4*x^3-x"))
         self.assertNotEqual(monic("4*x^3-x"),monic("4*x^3+x"))
-        counts=Counter();other=[];collisions=[]
+        counts=Counter();other=[];collisions=[];discrete_transfer43=set()
         for f,pool in (("F28",M4["F28"]),("F43",M6["F43"]),("F46",M7["F46"])):
             for i in pool:
                 if i.get("retired_from_new_attempts") or i["stage"] not in ("T","E"):continue
@@ -2286,6 +2286,8 @@ class RecentFormativeExposureAudit(unittest.TestCase):
                     matched=k in exposed28
                 elif f=="F43":
                     op=i["operation"];p=i["stimulus"].split("#")
+                    if op=="discrete_piecewise" and i["stage"]=="T":
+                        discrete_transfer43.add(i["id"])
                     if op=="relation_graph":rs=p[1]
                     elif op in ("piecewise","discrete_piecewise","construct_piecewise"):rs=p[0]
                     else:raise ValueError("unmapped F43 task")
@@ -2295,7 +2297,8 @@ class RecentFormativeExposureAudit(unittest.TestCase):
                     matched=monic(i["stimulus"].split("|")[0]) in exposed46
                 counts[f]+=1
                 if matched:collisions.append(i["id"])
-        self.assertEqual({"F28":6,"F43":6,"F46":6},dict(counts))
+        self.assertEqual({"F28":6,"F43":8,"F46":6},dict(counts))
+        self.assertEqual({"m6-f43-t-6","m6-f43-t-7"},discrete_transfer43)
         # Include F43 practice as well as transfer and exam in the bounded
         # native context exposure comparison. Preserve every existing ID.
         practice43={}
