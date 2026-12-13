@@ -223,6 +223,8 @@ def verify(op,stim,step,sol):
             left=intersection(d,(Interval(None,h,False,True),))==d
             if not (right or left):raise Budget("restricted branch required")
             branch,hh,kk,aa,domain=z.split("|")
+            if branch not in ("+", "-"):
+                raise Invalid("quadratic inverse branch")
             proof = vec(p,3)
             vertex_and_scale = (q(hh),q(kk),q(aa))
             claimed_domain = parse(domain)
