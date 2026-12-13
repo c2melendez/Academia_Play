@@ -88,7 +88,13 @@ class QuadraticBrowser(unittest.TestCase):
                     learner=server.course.m2.learner_for_token(token)
                     with server.course.m1.connect() as db:
                         db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(learner,"M3","mm110-local-course-access-r1"))
+                    predecessor=server.course.m3_stores["F14"]
+                    self.assertFalse(server.course.m3_ready(learner,"F15"))
+                    for _ in range(5):
+                        prior=predecessor.start(learner)
+                        self.assertTrue(predecessor.submit(learner,prior["attempt_id"],*values(prior))["accepted"])
                     for family,invalid in (("F15","-13;@@@"),("F16","1;3;-11;@@@")):
+                        self.assertTrue(server.course.m3_ready(learner,family))
                         store=server.course.m3_stores[family]
                         for _ in range(4):
                             a=store.start(learner)
