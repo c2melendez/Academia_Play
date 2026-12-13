@@ -88,6 +88,36 @@ class F12F13Tests(unittest.TestCase):
         for op,args,status in cases:
             with self.subTest(op=op,args=args):
                 self.assertEqual(verify_isolated(op,*args).status,status)
+    def test_rationalization_does_not_grade_unreadable_fraction_fields(self):
+        ident="m2-f13-t-1"
+        for p,q in (("@@@","sqrt(10)-2"),("6","sqrt("),("6","sqrt(4)-2")):
+            with self.subTest(numerator=p,denominator=q):
+                self.assertEqual({"status":"INVALID_INPUT"},assess(ident,[],0,p,q))
+        misconception=assess(ident,[],0,"6","sqrt(10)-2")
+        self.assertEqual("ASSESSED",misconception["status"])
+        self.assertFalse(misconception["accepted"])
+        self.assertIn("debe ser racional",misconception["feedback"])
+        self.assertTrue(assess(ident,[],0,"sqrt(10)+2","1")["eligible_evidence"])
+
+    def test_rationalization_format_retry_survives_sqlite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/"m2.sqlite"
+            store=Store(db)
+            for family in ("F08","F09","F10","F11","F12","F13"):
+                for _ in range(4 if family=="F13" else 5):
+                    self.assertTrue(solve(store,"u",store.start("u",family))["accepted"])
+            item=store.start("u","F13")
+            self.assertEqual("m2-f13-t-1",item["id"])
+            prior=store.progress("u","F13")
+            reason=item["choices"].index(ALL_INDEX[item["id"]]["choices"][0])
+            self.assertEqual({"status":"INVALID_INPUT"},store.submit(
+                "u",item["attempt_id"],[],reason,"@@@","sqrt(10)-2"
+            ))
+            reopened=Store(db)
+            self.assertEqual(prior,reopened.progress("u","F13"))
+            self.assertEqual(item,reopened.start("u","F13"))
+            self.assertTrue(solve(reopened,"u",item)["eligible_evidence"])
+
     def test_route_boundaries(self):
         with tempfile.TemporaryDirectory() as tmp:
             store=Store(Path(tmp)/"m2.sqlite")
