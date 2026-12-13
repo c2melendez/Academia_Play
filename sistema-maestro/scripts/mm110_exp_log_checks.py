@@ -90,14 +90,17 @@ def ln_bounds(a):
     while a>=2:a/=2;k+=1
     lo,hi=_ln_series(a);l2,h2=_ln_series(Q(2))
     return lo+min(k*l2,k*h2),hi+max(k*l2,k*h2)
-def rounded_interval(lo,hi,digits,z):
+def rounded_decimal(digits,z):
     if digits not in ("2","3","4"):raise Invalid("decimal places")
     n=int(digits)
     if not re.fullmatch(r"-?[0-9]+[.,][0-9]{"+str(n)+r"}",z):raise Invalid("rounded decimal format")
-    scale10=10**n
+    return Q(z.replace(",","."))
+def rounded_interval(lo,hi,digits,z):
+    claim=rounded_decimal(digits,z)
+    scale10=10**int(digits)
     lower,upper=round(lo*scale10),round(hi*scale10)
     if lower!=upper:raise Budget("rounding unresolved")
-    return Q(z.replace(",","."))==Q(lower,scale10)
+    return claim==Q(lower,scale10)
 def log_bounds(a,y):
     if y<=0:raise Invalid("positive log argument")
     if a=="e":return ln_bounds(y)
@@ -152,7 +155,7 @@ def rounded_recovery(A,b,T,d,y,digits,z):
         overlap=intersection(d,enclosed)
         if not overlap:return z=="fuera"
         if overlap!=enclosed:raise Budget("recovery domain unresolved")
-    return rounded_interval(lo,hi,digits,z)
+    return z not in ("fuera","todo") and rounded_interval(lo,hi,digits,z)
 
 
 def parse_exp_level_form(base_value, claim):
@@ -370,12 +373,18 @@ def verify(op,stim,step,sol):
             params,ds,t,units=stim.split("|");A,b,T=vec(params,3);d=parse(ds);t=q(t)
             if A<=0 or b<=0 or T<=0:raise Budget("valid model")
             model,dom,ux,uy=p.split("|")
-            return verdict(vec(model,3)==(A,b,T) and parse(dom)==d and ux+","+uy==units and (radical(z)==radical(str(A)+"*"+valpow(b,t/T)) if includes(d,t) else z=="fuera"))
+            model_claim,domain_claim=vec(model,3),parse(dom)
+            answer_claim=None if z=="fuera" else radical(z)
+            if model_claim!=(A,b,T) or domain_claim!=d or ux+","+uy!=units:return verdict(False)
+            expected=radical(str(A)+"*"+valpow(b,t/T)) if includes(d,t) else None
+            return verdict(answer_claim==expected)
         if op=="recover_rounded":
             params,ds,y,units,digits=stim.split("|");A,b,T=vec(params,3);d=parse(ds);y=q(y)
             model,dom,ux,uy=p.split("|")
-            if vec(model,3)!=(A,b,T) or parse(dom)!=d or ux+","+uy!=units:return verdict(False)
+            model_claim,domain_claim=vec(model,3),parse(dom)
             if digits not in ("2","3","4"):raise Invalid("decimal places")
+            if z not in ("fuera","todo"):rounded_decimal(digits,z)
+            if model_claim!=(A,b,T) or domain_claim!=d or ux+","+uy!=units:return verdict(False)
             return verdict(rounded_recovery(A,b,T,d,y,digits,z))
         if op=="recover":
             params,ds,y,units=stim.split("|");A,b,T=vec(params,3);d=parse(ds);y=q(y)
@@ -394,10 +403,12 @@ def verify(op,stim,step,sol):
             params,ds,target,units=stim.split("|");A,b,T=vec(params,3);d=finite(ds);target=q(target)
             if A<=0 or b<=0 or T<=0 or any(t<0 or (t/T).denominator!=1 for t in d):raise Budget("discrete periods")
             model,dom,ux,uy=p.split("|")
-            if vec(model,3)!=(A,b,T) or finite(dom)!=d or ux+","+uy!=units:return verdict(False)
-            if op=="discrete_model":return verdict(q(z)==A*power(b,int(target/T)) if target in d else z=="fuera")
+            model_claim,domain_claim=vec(model,3),finite(dom)
+            output_claim=(None if z=="fuera" else q(z)) if op=="discrete_model" else finite(z)
+            if model_claim!=(A,b,T) or domain_claim!=d or ux+","+uy!=units:return verdict(False)
+            if op=="discrete_model":return verdict(output_claim==(A*power(b,int(target/T)) if target in d else None))
             found={t for t in d if A*power(b,int(t/T))==target}
-            return verdict(finite(z)==found)
+            return verdict(output_claim==found)
         if op=="compound":
             P,r,n,t=vec(stim,4)
             if P<=0 or n<=0 or n.denominator!=1 or (n*t).denominator!=1 or t<0 or 1+r/n<=0:raise Budget("capitalization contract")
@@ -411,7 +422,8 @@ def verify(op,stim,step,sol):
         if op=="effective":
             r,n=vec(stim,2)
             if n<=0 or n.denominator!=1 or 1+r/n<=0:raise Budget("capitalization")
-            return verdict(q(p)==1+r/n and q(z)==power(1+r/n,int(n))-1)
+            factor,rate=q(p),q(z)
+            return verdict(factor==1+r/n and rate==power(1+r/n,int(n))-1)
         return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (Budget,Limit):return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (Invalid,ValueError,TypeError,IndexError,ZeroDivisionError):return Verdict("REJECTED","INVALID_FORMAT_OR_DOMAIN")
