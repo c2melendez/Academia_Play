@@ -10,6 +10,21 @@ from test_mm110_m6_route import Store, answer, values
 
 
 class EvaluationFormat(unittest.TestCase):
+    def test_discrete_transfer_distinguishes_membership_and_evaluation(self):
+        cases = (
+            ("m6-f43-t-6", "3,6,10,14|cajas|L", "fuera", "29", "3,6,8,10,14|cajas|L"),
+            ("m6-f43-t-7", "2,7,9,13|piezas|L", "37/4", "7/2", "2,7,9,13|L|piezas"),
+        )
+        for ident, proof, answer_value, wrong_value, wrong_proof in cases:
+            with self.subTest(item=ident):
+                item = ALL_INDEX[ident]
+                self.assertEqual("T", item["stage"])
+                self.assertEqual("discrete_piecewise", item["operation"])
+                self.assertTrue(assess(ident, answer_value, 0, proof)["eligible_evidence"])
+                self.assertFalse(assess(ident, wrong_value, 0, proof)["accepted"])
+                self.assertFalse(assess(ident, answer_value, 0, wrong_proof)["accepted"])
+                self.assertFalse(assess(ident, answer_value, 1, proof)["accepted"])
+                self.assertNotIn(answer_value, " ".join(item["choices"]))
     def test_all_fields_distinguish_notation_from_wrong_evaluation(self):
         cases=(
             ("m6-f37-t-3","R","[2,2]"),

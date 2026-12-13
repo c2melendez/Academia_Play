@@ -13602,6 +13602,20 @@
           "item_id": "m6-f43-t-4"
         },
         {
+          "variant_id": "m6-f43-t-6-variant",
+          "family": "transfer-discreto",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f43-t-6"
+        },
+        {
+          "variant_id": "m6-f43-t-7-variant",
+          "family": "transfer-discreto",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f43-t-7"
+        },
+        {
           "variant_id": "m6-f43-e-1-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -13666,6 +13680,8 @@
           "m6-f43-t-3",
           "m6-f43-t-2",
           "m6-f43-t-4",
+          "m6-f43-t-6",
+          "m6-f43-t-7",
           "m6-f43-c2-5",
           "m6-f43-c2-6",
           "m6-f43-c2-graph-1",

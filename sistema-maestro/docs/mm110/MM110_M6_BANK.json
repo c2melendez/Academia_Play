@@ -2812,6 +2812,42 @@
       "feedback": "En x=0 solo está incluido el punto (0,6); los extremos (0,2) y (0,−2) permanecen abiertos."
     },
     {
+      "id": "m6-f43-t-6",
+      "stage": "T",
+      "family": "transfer-discreto",
+      "subskill": null,
+      "operation": "discrete_piecewise",
+      "stimulus": "[3,6]|0|24;(6,14]|5/2|9#3,6,10,14#8#cajas#L",
+      "expression": "Un servicio admite pedidos de 3, 6, 10 o 14 cajas. Cobra L24 por pedidos de hasta 6 cajas. Para pedidos mayores aplica L2.50 por caja y L9 por preparación del pedido. Determina el cargo para una solicitud de 8 cajas.",
+      "prompt": "Escribe las cantidades admitidas separadas por comas|unidad de entrada|unidad de salida. Indica el cargo solicitado o escribe fuera y justifica tu decisión.",
+      "choices": [
+        "Una regla de cobro solo se aplica a los pedidos admitidos que corresponden a su tramo.",
+        "Una cantidad intermedia se puede equiparar al menor pedido admitido que la supera.",
+        "El intervalo entre el pedido mínimo y el máximo determina por sí solo la admisión."
+      ],
+      "correct_reason": 0,
+      "expected": ["3,6,10,14|cajas|L", "fuera"],
+      "feedback": "Ocho está entre los extremos, pero no es una cantidad admitida. La segunda tarifa no amplía el conjunto de pedidos del servicio."
+    },
+    {
+      "id": "m6-f43-t-7",
+      "stage": "T",
+      "family": "transfer-discreto",
+      "subskill": null,
+      "operation": "discrete_piecewise",
+      "stimulus": "[2,7]|0|7/2;(7,13]|3/4|5/2#2,7,9,13#9#piezas#L",
+      "expression": "Un equipo de enjuague admite lotes de 2, 7, 9 o 13 piezas. Para los lotes de hasta 7 piezas usa 3.5 L en total. Para los lotes mayores usa 0.75 L por cada pieza más 2.5 L una vez por lote. Determina el volumen para un lote de 9 piezas.",
+      "prompt": "Escribe las cantidades admitidas separadas por comas|unidad de entrada|unidad de salida. Indica el volumen solicitado o escribe fuera y justifica tu decisión.",
+      "choices": [
+        "Tras verificar la admisión, la cantidad de piezas determina una sola regla para el lote completo.",
+        "Se calcula el lote en dos partes y se suman las dos reglas de consumo.",
+        "El ajuste se decide por la distancia hasta el tamaño de lote admitido más cercano."
+      ],
+      "correct_reason": 0,
+      "expected": ["2,7,9,13|piezas|L", "37/4"],
+      "feedback": "Nueve es un tamaño admitido y supera siete. Se usa la segunda regla para las nueve piezas: 9·(3/4)+5/2=37/4 L."
+    },
+    {
       "id": "m6-f43-e-1",
       "stage": "E",
       "family": "exam",
