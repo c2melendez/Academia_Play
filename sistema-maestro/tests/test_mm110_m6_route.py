@@ -67,6 +67,32 @@ class M6Routes(unittest.TestCase):
         p,z=item["expected"]
         self.assertTrue(assess(item["id"],z,0,p)["accepted"])
         self.assertFalse(assess(item["id"],z,1,p)["accepted"])
+    def test_f41_reads_range_and_parity_before_grading_the_claimed_domain(self):
+        from mm110_m6_assess import assess
+        ident = "m6-f41-t-3"
+        for malformed, output in (("[-6,6];@@@", "par"), ("[-6,6];(9,36]", "@@@")):
+            with self.subTest(proof=malformed, parity=output):
+                self.assertEqual({"status": "INVALID_INPUT"}, assess(ident, output, 0, malformed))
+        incorrect = assess(ident, "ninguna", 0, "[-6,6];[0,36]")
+        self.assertEqual("ASSESSED", incorrect["status"])
+        self.assertFalse(incorrect["accepted"])
+        with tempfile.TemporaryDirectory() as tmp:
+            database = Path(tmp) / "f41.sqlite"
+            store = Store(database, "F41")
+            for _ in range(4):
+                self.assertTrue(answer(store, "learner", store.start("learner"))["accepted"])
+            attempt = store.start("learner")
+            self.assertEqual(ident, attempt["id"])
+            before = store.progress("learner")
+            _, _, reason = values(attempt)
+            self.assertEqual({"status": "INVALID_INPUT"}, store.submit(
+                "learner", attempt["attempt_id"], "par", reason, "[-6,6];@@@",
+            ))
+            reopened = Store(database, "F41")
+            self.assertEqual(before, reopened.progress("learner"))
+            self.assertEqual(attempt, reopened.start("learner"))
+            self.assertTrue(answer(reopened, "learner", attempt)["eligible_evidence"])
+
     def test_all_routes_coverage_and_balanced_exam(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=Path(tmp)/"local.sqlite"

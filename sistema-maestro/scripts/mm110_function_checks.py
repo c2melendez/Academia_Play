@@ -262,7 +262,9 @@ def verify(op,stim,step,sol):
             only_zero=d==(singleton(Q(0)),)
             parity="ninguna" if not symmetric else "ambas" if name=="cero" or only_zero and name!="constante_no_nula" else "impar" if name in ("cubica","identidad","reciproca") else "par"
             ds_answer,rs_answer=p.split(";")
-            return verdict(parse(ds_answer)==d and parse(rs_answer)==result and z==parity)
+            domain_claim,range_claim=parse(ds_answer),parse(rs_answer)
+            if z not in ("par","impar","ambas","ninguna"):raise ValueError("parity format")
+            return verdict(domain_claim==d and range_claim==result and z==parity)
         if op=="transform_point":
             a,b,h,k,u,v=vec(stim,6)
             if not a or not b:raise Limit("nonzero scales only")
