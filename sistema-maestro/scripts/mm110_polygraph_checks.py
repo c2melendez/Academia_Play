@@ -102,6 +102,7 @@ def vertex(p):
     a=p[2];h=-p.get(1,Q(0))/(2*a);return a,h,at(p,h)
 def square_form(s,p):
     # Explicit completed-square form, not a copy of the expanded original.
+    normalized = poly(s)
     t=re.sub(r"\s+","",s).replace("−","-").replace("²","^2")
     m=re.fullmatch(r"([+-]?(?:\d+(?:/\d+)?)?\*?)(?:\(([^()]+)\)|(x))\^2([+-]\d+(?:/\d+)?)?",t)
     if not m:return False
@@ -109,7 +110,7 @@ def square_form(s,p):
     scale=Q(-1) if prefix=="-" else Q(1) if prefix in ("","+") else q(prefix)
     inner=poly(m.group(2) or m.group(3))
     a,h,k=vertex(p)
-    return degree(inner)==1 and inner.get(1)==1 and inner.get(0,Q(0))==-h and scale==a and q(m.group(4) or "0")==k and poly(s)==p
+    return degree(inner)==1 and inner.get(1)==1 and inner.get(0,Q(0))==-h and scale==a and q(m.group(4) or "0")==k and normalized==p
 def quad_range(p,d):
     a,h,k=vertex(p);out=[]
     for half,reverse in ((Interval(None,h,False,True),a>0),(Interval(h,None,True,False),a<0)):
@@ -177,7 +178,9 @@ def verify(op,stim,step,sol):
         if op=="vertex":
             f=poly(stim);a,h,k=vertex(f)
             v,axis,rng=z.split("|")
-            return verdict(square_form(p,f) and vec(v,2)==(h,k) and q(axis)==h and parse(rng)==quad_range(f,R))
+            claimed_vertex, claimed_axis, claimed_range = vec(v, 2), q(axis), parse(rng)
+            return verdict(square_form(p,f) and claimed_vertex==(h,k)
+                           and claimed_axis==h and claimed_range==quad_range(f,R))
         if op=="quad_zeros":
             # Existing radical oracle verifies complete real root set.
             f=poly(stim);a,h,k=vertex(f)
@@ -188,7 +191,8 @@ def verify(op,stim,step,sol):
             return verdict(v.status=="VERIFIED")
         if op=="quad_interval":
             f,ds=stim.split("|");f=poly(f);a,h,k=vertex(f)
-            return verdict(vec(p,2)==(h,k) and parse(z)==quad_range(f,parse(ds)))
+            claimed_vertex, claimed_range = vec(p, 2), parse(z)
+            return verdict(claimed_vertex==(h,k) and claimed_range==quad_range(f,parse(ds)))
         if op=="end":
             f=poly(stim);n=degree(f)
             if n<1:raise Budget("nonconstant")
