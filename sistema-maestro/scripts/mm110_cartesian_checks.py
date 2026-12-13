@@ -29,6 +29,14 @@ def same(a,b):
 
 def delta(a,b):return tuple(y-x for x,y in zip(a,b))
 def val(l,p):return l[0]*p[0]+l[1]*p[1]
+
+REGIONS = {"I", "II", "III", "IV", "eje x", "eje y", "origen"}
+
+def category(answer, options):
+    if answer not in options:
+        raise ValueError("unrecognized category")
+    return answer
+
 def quad(p):
     x,y=p
     return "origen" if x==y==0 else "eje y" if x==0 else "eje x" if y==0 else "I" if x>0 and y>0 else "II" if y>0 else "III" if x<0 else "IV"
@@ -47,15 +55,19 @@ def verify(op,stim,step,sol):
         if any(len(x)>256 for x in (op,stim,step,sol)):raise Limit("size")
         parts=stim.split("|");p=step.strip();z=sol.strip()
         if op=="locate":
-            point=vec(parts[0],2);ok=vec(p,2)==point and z==quad(point)
+            point=vec(parts[0],2)
+            claimed_point, claimed_region = vec(p,2), category(z,REGIONS)
+            ok=claimed_point==point and claimed_region==quad(point)
         elif op=="reflect":
             point=vec(parts[0],2);axis=parts[1];x,y=point
             if axis not in ("x","y","origen"):raise ValueError("axis")
             target=(x,-y) if axis=="x" else (-x,y) if axis=="y" else (-x,-y)
-            ok=p==quad(point) and vec(z,2)==target
+            claimed_region, claimed_image = category(p,REGIONS), vec(z,2)
+            ok=claimed_region==quad(point) and claimed_image==target
         elif op=="member":
             point=vec(parts[0],2);l=line(parts[1]);v=val(l,point)
-            ok=q(p)==v and z==("si" if v==l[2] else "no")
+            claimed_value, claimed_membership = q(p), category(z,{"si","no"})
+            ok=claimed_value==v and claimed_membership==("si" if v==l[2] else "no")
         elif op=="distance":
             a,b=map(lambda x:vec(x,2),parts);dx,dy=delta(a,b);sq=dx*dx+dy*dy
             radical=re.fullmatch(r"(?:(\d+(?:/\d+)?)\*?)?sqrt\(([^()]+)\)",z)
@@ -74,8 +86,10 @@ def verify(op,stim,step,sol):
             ok=proof_claim==proof and point_claim==target
         elif op=="slope":
             a,b=map(lambda x:vec(x,2),parts);dx,dy=delta(a,b)
-            correct=z=="indeterminada" if dx==dy==0 else z=="vertical" if dx==0 else q(z)==dy/dx
-            ok=vec(p,2)==(dx,dy) and correct
+            claimed_change = vec(p,2)
+            claimed_slope = z if z in {"indeterminada","vertical"} else q(z)
+            expected_slope = "indeterminada" if dx==dy==0 else "vertical" if dx==0 else dy/dx
+            ok=claimed_change==(dx,dy) and claimed_slope==expected_slope
         elif op=="line_points":
             a,b=map(lambda x:vec(x,2),parts);dx,dy=delta(a,b)
             if dx==dy==0:raise Limit("coincident stimulus")
@@ -91,7 +105,9 @@ def verify(op,stim,step,sol):
             ok=same(line(p),l) and x_claim==sx and y_claim==sy
         elif op=="relation":
             a,b=map(line,parts);det=a[0]*b[1]-a[1]*b[0];dot=a[0]*b[0]+a[1]*b[1]
-            ok=vec(p,2)==(det,dot) and z==rel(a,b)
+            claimed_invariants = vec(p,2)
+            claimed_relation = category(z,{"coincidentes","paralelas","perpendiculares","secantes"})
+            ok=claimed_invariants==(det,dot) and claimed_relation==rel(a,b)
         elif op=="related_line":
             l=line(parts[0]);point=vec(parts[1],2);wanted=parts[2];answer=line(z)
             if wanted not in ("paralelas","perpendiculares"):raise ValueError("relation")
