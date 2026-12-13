@@ -516,8 +516,10 @@ class M8Browser(unittest.TestCase):
                         p,z,k=values(a)
                         page.locator("#step").fill(p)
                         page.get_by_label(a["choices"][k],exact=True).check()
-                        if ident == "1":
+                        if ident in ("1","3"):
                             before = store.progress(u)
+                            if ident=="3":
+                                page.locator("#step").fill("0|[12,30]|m|m2")
                             page.locator("#solution").fill("@@@")
                             with page.expect_response("**/api/f59/submit") as response:
                                 page.get_by_role("button",name="Registrar respuesta").click()
@@ -527,6 +529,7 @@ class M8Browser(unittest.TestCase):
                             persisted = Store(Path(tmp) / "db.sqlite", "F59")
                             self.assertEqual(before, persisted.progress(u))
                             self.assertEqual(a["attempt_id"], persisted.start(u)["attempt_id"])
+                            page.locator("#step").fill(p)
                         page.locator("#solution").fill(z if wrong is None else wrong)
                         page.get_by_role("button",name="Registrar respuesta").click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")

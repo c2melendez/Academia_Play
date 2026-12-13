@@ -270,11 +270,15 @@ def verify(op,stim,step,sol):
             target=intersection(d,quad_pre(a,h,k,(singleton(y),)))
             model,rg,ux,uy=p.split("|")
             f=clean({2:a,1:-2*a*h,0:a*h*h+k})
-            return verdict(poly(model)==f and parse(rg)==quad_image(a,h,k,d) and ux+","+uy==units and parse(z)==target)
+            claimed_model, claimed_range, claimed_solution = poly(model), parse(rg), parse(z)
+            return verdict(claimed_model==f and claimed_range==quad_image(a,h,k,d)
+                and ux+","+uy==units and claimed_solution==target)
         if op=="recover_discrete":
             coeff,ds,ys,units=stim.split("|");a,b=vec(coeff,2);d=finite(ds);y=q(ys)
             model,rg,ux,uy=p.split("|")
-            return verdict(poly(model)==clean({1:a,0:b}) and finite(rg)=={a*x+b for x in d} and ux+","+uy==units and finite(z)=={x for x in d if a*x+b==y})
+            claimed_model, claimed_range, claimed_solution = poly(model), finite(rg), finite(z)
+            return verdict(claimed_model==clean({1:a,0:b}) and claimed_range=={a*x+b for x in d}
+                and ux+","+uy==units and claimed_solution=={x for x in d if a*x+b==y})
         return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (Budget,Limit):return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (Invalid,ValueError,TypeError,IndexError,ZeroDivisionError):return Verdict("REJECTED","INVALID_FORMAT_OR_DOMAIN")
