@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlencode
 
 import pace
+from adm_evidence import get_bytes
 from pathlib import Path
 
 from implementation_audit import (
@@ -245,7 +246,103 @@ def verify_pace_compatibility(frozen):
 
 
 
-def classify_candidate_checks(envelope, repo, number, branch, candidate, canonical):
+def diagnostic_merge_checkout(log, number):
+    expected_ref = f"refs/remotes/pull/{number}/merge"
+    lines = [line.partition(" ")[2] for line in log.splitlines()]
+    refs = [line.rsplit(" ", 1)[-1] for line in lines
+            if re.fullmatch(r"\[command\].*/git checkout --progress --force refs/remotes/pull/\d+/merge", line)]
+    require(refs == [expected_ref], "Wrong or ambiguous diagnostic PR merge ref")
+    checkouts = [lines[index + 1] for index, line in enumerate(lines[:-1])
+                 if re.fullmatch(r"\[command\].*/git log -1 --format=%H", line)]
+    require(len(checkouts) == 1 and re.fullmatch(r"[0-9a-f]{40}", checkouts[0]),
+            "Missing or ambiguous diagnostic checkout")
+    return checkouts[0]
+
+
+def recover_candidate_checkout(get, fetch, repo, number, head_ref, candidate, base, run):
+    require(run["head_branch"] == head_ref, "Diagnostic run candidate branch differs")
+    require(run["status"] == "completed" and run["conclusion"] == "success",
+            "Diagnostic run has no successful execution to recover")
+    workflow = run["path"]
+    require(re.fullmatch(r"\.github/workflows/[A-Za-z0-9_-]+\.ya?ml", workflow),
+            "Unexpected diagnostic workflow path")
+    run_id, attempt = run["id"], run["run_attempt"]
+    listing = get(repo, f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+    jobs = listing["jobs"]
+    require(jobs and listing["total_count"] == len(jobs), "Incomplete attempt-specific job list")
+    job_ids = set()
+    checkouts = set()
+    for job in jobs:
+        job_id = job["id"]
+        require(type(job_id) is int and job_id > 0 and job_id not in job_ids
+                and job["run_id"] == run_id and job["run_attempt"] == attempt
+                and job["head_sha"] == candidate and job["status"] == "completed"
+                and job["conclusion"] == "success", "Unverified diagnostic job")
+        checkout_steps = [step for step in job["steps"]
+                          if step["name"].startswith("Run actions/checkout@")]
+        require(len(checkout_steps) == 1 and checkout_steps[0]["conclusion"] == "success",
+                "Diagnostic checkout step did not succeed")
+        data = fetch(repo, f"actions/jobs/{job_id}/logs")
+        checkouts.add(diagnostic_merge_checkout(data.decode("utf-8"), number))
+        job_ids.add(job_id)
+    require(len(checkouts) == 1, "Diagnostic jobs used different checkouts")
+    tested = checkouts.pop()
+    require(tested not in {base, candidate}, "Diagnostic checkout is not a merge")
+    commit = get(repo, f"git/commits/{tested}")
+    require(commit["sha"] == tested and [parent["sha"] for parent in commit["parents"]] == [base, candidate],
+            "Diagnostic merge parents differ from the reviewed base and candidate")
+    _, workflow_blob = read_text(get, repo, tested, workflow)
+    return {"evidence": "DIAGNOSTIC_JOB_CHECKOUT_AND_PARENTS", "tested_sha": tested,
+            "workflow_blob": workflow_blob, "jobs": sorted(job_ids),
+            "base_sha": base, "head_sha": candidate}
+
+
+def recovered_checkout_controls():
+    number, candidate, base, tested = 146, "a" * 40, "b" * 40, "c" * 40
+    repo, head_ref = REPOS["LITE"], "governance/stem-2-1-multilateral"
+    workflow = ".github/workflows/diagnostic.yml"
+    run = {"id": 100, "run_attempt": 1, "status": "completed", "conclusion": "success",
+           "head_branch": head_ref, "path": workflow}
+    job = {"id": 9, "run_id": 100, "run_attempt": 1, "head_sha": candidate,
+           "status": "completed", "conclusion": "success",
+           "steps": [{"name": "Run actions/checkout@v7", "conclusion": "success"}]}
+    log = (f"t [command]/usr/bin/git checkout --progress --force refs/remotes/pull/{number}/merge\n"
+           f"t [command]/usr/bin/git log -1 --format=%H\nt {tested}\n")
+
+    def verified(checkout_log, parents, observed_job):
+        def get(repository, path):
+            require(repository == repo, "Wrong control repository")
+            if path == "actions/runs/100/attempts/1/jobs?per_page=100":
+                return {"jobs": [observed_job], "total_count": 1}
+            if path == f"git/commits/{tested}":
+                return {"sha": tested, "parents": [{"sha": value} for value in parents]}
+            if path.startswith(f"contents/{workflow}?ref="):
+                return {"sha": sha1(b"blob 1\0x").hexdigest(), "encoding": "base64", "content": "eA=="}
+            raise ValueError("Unexpected diagnostic evidence path")
+        return recover_candidate_checkout(get, lambda _repo, _path: checkout_log.encode(),
+                                           repo, number, head_ref, candidate, base, run)
+
+    require(verified(log, [base, candidate], job)["tested_sha"] == tested,
+            "Exact diagnostic checkout was not recovered")
+    cases = (
+        ("wrong_pr_ref", log.replace(f"/{number}/", "/999/"), [base, candidate], job, "Wrong or ambiguous diagnostic PR merge ref"),
+        ("duplicate_checkout", log + log, [base, candidate], job, "Wrong or ambiguous diagnostic PR merge ref"),
+        ("wrong_base_parent", log, [tested, candidate], job, "Diagnostic merge parents differ"),
+        ("direct_head_checkout", log.replace(tested, candidate), [base, candidate], job, "Diagnostic checkout is not a merge"),
+        ("skipped_checkout", log, [base, candidate], job | {"steps": []}, "Diagnostic checkout step did not succeed"),
+        ("wrong_attempt", log, [base, candidate], job | {"run_attempt": 2}, "Unverified diagnostic job"),
+    )
+    for name, checkout_log, parents, observed_job, reason in cases:
+        try:
+            verified(checkout_log, parents, observed_job)
+        except ValueError as exc:
+            require(str(exc).startswith(reason), f"Unexpected diagnostic control result: {name}")
+        else:
+            raise ValueError(f"Invalid diagnostic evidence accepted: {name}")
+    return {"verified": "exact_job_checkout_and_parents", "rejected": [case[0] for case in cases]}
+
+
+def classify_candidate_checks(envelope, repo, number, branch, candidate, canonical, recover=None):
     """Summarize provider declarations without claiming the job checkout or acceptance."""
     result = {"expected_canonical_base": canonical, "runs": [], "scope": "DECLARED_PR_METADATA_ONLY"}
     if not isinstance(envelope, dict):
@@ -266,10 +363,23 @@ def classify_candidate_checks(envelope, repo, number, branch, candidate, canonic
         if not (type(run_id) is int and run_id > 0 and run_id not in run_ids
                 and run.get("event") == "pull_request" and run.get("head_sha") == candidate
                 and (run.get("head_repository") or {}).get("full_name") == repo
-                and len(links) == 1 and (links[0].get("head") or {}).get("sha") == candidate
                 and type(run.get("run_attempt")) is int and run["run_attempt"] == 1):
             return result | {"status": "REVIEW_UNVERIFIED_RUN_IDENTITY"}
         run_ids.add(run_id)
+        if not run["pull_requests"] and recover is not None:
+            try:
+                verified = recover(run)
+            except (KeyError, TypeError, ValueError, OSError) as error:
+                return result | {"status": "REVIEW_UNVERIFIED_RUN_IDENTITY", "failed_run": run_id,
+                                 "reason": str(error)}
+            result["scope"] = "PR_METADATA_AND_DIAGNOSTIC_CHECKOUTS_ONLY"
+            result["runs"].append(verified | {
+                "run": run_id, "attempt": 1, "workflow": run.get("path"),
+                "status": run.get("status"), "conclusion": run.get("conclusion"),
+            })
+            continue
+        if len(links) != 1 or (links[0].get("head") or {}).get("sha") != candidate:
+            return result | {"status": "REVIEW_UNVERIFIED_RUN_IDENTITY"}
         declared_base = (links[0].get("base") or {}).get("sha")
         if not isinstance(declared_base, str) or not re.fullmatch(r"[0-9a-f]{40}", declared_base):
             return result | {"status": "REVIEW_UNVERIFIED_RUN_IDENTITY"}
@@ -284,6 +394,8 @@ def classify_candidate_checks(envelope, repo, number, branch, candidate, canonic
         return result | {"status": "REVIEW_UNSUCCESSFUL_CHECK"}
     if any(run["status"] != "completed" for run in result["runs"]):
         return result | {"status": "CHECKS_PENDING"}
+    if any("tested_sha" in run for run in result["runs"]):
+        return result | {"status": "DIAGNOSTIC_CHECKOUTS_VERIFIED"}
     return result | {"status": "DECLARED_CHECKS_GREEN"}
 
 
@@ -746,7 +858,7 @@ def s19_scope_controls():
             "reject_skipped_backend", "reject_wrong_attempt", "reject_missing_backend"]
 
 
-def preflight(get):
+def preflight(get, fetch=get_bytes):
     get = AuditReads(get)
     coordinator = REPOS["AP"]
     main_sha = head(get, coordinator, "main")
@@ -814,7 +926,12 @@ def preflight(get):
                 member, entry, entry_blob, active_blob, frozen, local, changes
             ),
             "pace_revision_observed": pace_revision,
-            "declared_pr_checks": classify_candidate_checks(checks, repo, number, branch, candidate, legacy_base),
+            "declared_pr_checks": classify_candidate_checks(
+                checks, repo, number, branch, candidate, legacy_base,
+                lambda run: recover_candidate_checkout(
+                    get, fetch, repo, number, pr["head"]["ref"], candidate, legacy_base, run
+                ),
+            ),
             "integrated_precedence": consumer_precedence(get, member, repo, branch, base),
             "pace_revision_tested_for_migration": PACE_REMEDIATION_REF,
             "pace_remediation_negative_controls": negative_controls(
@@ -848,6 +965,7 @@ def preflight(get):
         "activation": "PENDING_FORMAL_DECISION_AND_POST_INTEGRATION_EVIDENCE",
         "authority": "STEM_DIAGNOSTIC_ONLY",
         "candidate_check_controls": candidate_check_controls(),
+        "recovered_checkout_controls": recovered_checkout_controls(),
         "precedence_check_controls": precedence_check_controls(),
         "precedence_successor_controls": precedence_successor_controls(),
         "precedence_selection_controls": precedence_selection_controls(),
