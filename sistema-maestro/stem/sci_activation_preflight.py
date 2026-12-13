@@ -35,7 +35,10 @@ REVIEWED_CANDIDATE_ENTRIES = {
     "LITE": "586d2a80ac408a37087f7378808545acb851d47d",
     "PLUS": "5dffbc272c7d35cd4ef53b2a2a7a71f230681988",
 }
-PRECEDENCE_PULLS = {"LITE": 163, "PLUS": 92}
+PRECEDENCE_PULLS = {"LITE": 163, "PLUS": 94}
+PRECEDENCE_SUCCESSORS = {
+    ("c2melendez/precision-lab-plus", 94): "f7403062aed523ba4d0c79066e420cb755d88c0b",
+}
 PRECEDENCE_WORKFLOW = ".github/workflows/sci-v21-authority-precedence.yml"
 PRECEDENCE_STEP = "Verify base red, candidate green and fail-closed negatives"
 S19_SCOPE_CASE = {
@@ -377,6 +380,25 @@ def verify_precedence_checks(runs, repo, branch, merged, read_jobs):
     return {"run": run["id"], "attempt": attempt, "job": job["id"], "step": PRECEDENCE_STEP}
 
 
+def verify_precedence_successor(get, repo, number, merged):
+    predecessor = PRECEDENCE_SUCCESSORS.get((repo, number))
+    if predecessor is None:
+        return {}
+    history = get(repo, f"compare/{predecessor}...{merged}")
+    require(history["merge_base_commit"]["sha"] == predecessor,
+            "Reviewed precedence predecessor is outside successor ancestry")
+    files = get(repo, f"pulls/{number}/files?per_page=100")
+    require(len(files) == 1 and files[0]["filename"] == PRECEDENCE_WORKFLOW,
+            "Successor changes a path outside the reviewed precedence control")
+    for path in (SCI_PROMPT, SCI_MANDATE_PATH):
+        _, reviewed = read_text(get, repo, predecessor, path)
+        _, current = read_text(get, repo, merged, path)
+        require(reviewed == current, f"Successor changes SCI authority input: {path}")
+    _, workflow = read_text(get, repo, merged, PRECEDENCE_WORKFLOW)
+    require(workflow == files[0]["sha"], "Integrated successor workflow differs from reviewed PR")
+    return {"reviewed_predecessor_sha": predecessor, "successor_workflow_blob": workflow}
+
+
 def integrated_precedence(get, repo, branch, canonical, number):
     """Corroborate the scoped consumer controls without changing authority."""
     evidence = {"pr": number, "status": "REVIEW"}
@@ -388,6 +410,7 @@ def integrated_precedence(get, repo, branch, canonical, number):
         merged = pr["merge_commit_sha"]
         require(re.fullmatch(r"[0-9a-f]{40}", merged), "Invalid precedence merge SHA")
         evidence["merge_sha"] = merged
+        evidence.update(verify_precedence_successor(get, repo, number, merged))
         if canonical != merged:
             history = get(repo, f"compare/{merged}...{canonical}")
             require(history["merge_base_commit"]["sha"] == merged,
@@ -446,6 +469,52 @@ def precedence_check_controls():
             require(failure is None, f"Invalid precedence receipt accepted: {case}")
         evidence.append({"case": case, "result": "REVIEW" if failure else "VERIFIED"})
     return evidence
+
+
+def precedence_successor_controls():
+    repo, number, merged = "c2melendez/precision-lab-plus", 94, "a" * 40
+    predecessor = PRECEDENCE_SUCCESSORS[repo, number]
+
+    # Use the real private read helper with correctly encoded Git blobs.
+    from base64 import b64encode
+
+    def item(value):
+        raw = value.encode("utf-8")
+        return {"encoding": "base64", "content": b64encode(raw).decode("ascii"),
+                "sha": sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()}
+
+    workflow = item("successor workflow")
+    paths = [{"filename": PRECEDENCE_WORKFLOW, "sha": workflow["sha"]}]
+
+    def check(ancestor, scope, mandate):
+        def read(provider_repo, path):
+            require(provider_repo == repo, "Unexpected successor provider")
+            if path == f"compare/{predecessor}...{merged}":
+                return {"merge_base_commit": {"sha": ancestor}}
+            if path == f"pulls/{number}/files?per_page=100":
+                return scope
+            if path.startswith(f"contents/{PRECEDENCE_WORKFLOW}?"):
+                return workflow
+            if path == f"contents/{SCI_MANDATE_PATH}?ref={merged}":
+                return item(mandate)
+            return item("same reviewed authority")
+        return verify_precedence_successor(read, repo, number, merged)
+
+    require(check(predecessor, paths, "same reviewed authority")["successor_workflow_blob"] == workflow["sha"],
+            "Exact reviewed precedence successor rejected")
+    controls = [
+        ("wrong_ancestry", "b" * 40, paths, "same reviewed authority"),
+        ("extra_authority_path", predecessor, paths + [{"filename": SCI_PROMPT}], "same reviewed authority"),
+        ("changed_authority_bytes", predecessor, paths, "changed authority"),
+        ("wrong_workflow_blob", predecessor, [paths[0] | {"sha": "b" * 40}], "same reviewed authority"),
+    ]
+    for name, base, scope, mandate in controls:
+        try:
+            check(base, scope, mandate)
+        except ValueError:
+            continue
+        raise ValueError(f"Invalid precedence successor accepted: {name}")
+    return ["exact_successor", *[c[0] for c in controls]]
 
 
 def classify_s19_scope(pr, run, jobs, independent, historical_lineage=False):
@@ -720,6 +789,7 @@ def preflight(get):
         "authority": "STEM_DIAGNOSTIC_ONLY",
         "candidate_check_controls": candidate_check_controls(),
         "precedence_check_controls": precedence_check_controls(),
+        "precedence_successor_controls": precedence_successor_controls(),
         "s19_scope_routing": observe_s19_scope(get),
         "s19_scope_controls": s19_scope_controls(),
         "workflow_checkout": os.environ.get("GITHUB_SHA"),
