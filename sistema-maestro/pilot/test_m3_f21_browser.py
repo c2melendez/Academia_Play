@@ -76,6 +76,7 @@ class ModelBrowser(unittest.TestCase):
             finally:server.shutdown();thread.join(timeout=5)
 
     def test_receipt_transfer_requires_an_independent_model(self):
+        from test_mm110_m3_cumulative import values
         from test_mm110_m3_f21 import respond
         with tempfile.TemporaryDirectory() as tmp, Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True)
@@ -90,6 +91,12 @@ class ModelBrowser(unittest.TestCase):
                     learner=server.course.m2.learner_for_token(token)
                     with server.course.m1.connect() as db:
                         db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(learner,"M3","mm110-local-course-access-r1"))
+                    predecessor=server.course.m3_stores["F20"]
+                    self.assertFalse(server.course.m3_ready(learner,"F21"))
+                    for _ in range(5):
+                        prior=predecessor.start(learner)
+                        self.assertTrue(predecessor.submit(learner,prior["attempt_id"],*values(prior))["accepted"])
+                    self.assertTrue(server.course.m3_ready(learner,"F21"))
                     store=server.course.m3_stores["F21"]
                     for _ in range(4):
                         self.assertTrue(respond(store,learner,store.start(learner))["accepted"])
