@@ -411,17 +411,21 @@ class M8Browser(unittest.TestCase):
                                 if family=="F53":p="x^2+3|(5-2*x)^2|R|[-1,1) union (3,5]"
                             page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
                             page.get_by_label(a["choices"][k],exact=True).check()
-                            if family == "F52" and n == "3":
+                            if family == "F52" and n in ("3", "1"):
                                 before = store.progress(u)
-                                page.locator("#solution").fill("4,@@@")
+                                malformed = "4,@@@" if n == "3" else "25,@@@"
+                                if n == "1":
+                                    page.locator("#step").fill("0,0")
+                                page.locator("#solution").fill(malformed)
                                 with page.expect_response("**/api/f52/submit") as response:
                                     page.get_by_role("button",name="Registrar respuesta").click()
                                 self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
-                                expect(page.locator("#solution")).to_have_value("4,@@@")
+                                expect(page.locator("#solution")).to_have_value(malformed)
                                 expect(page.locator("#lab")).to_be_hidden()
                                 persisted = Store(Path(tmp) / "db.sqlite", "F52")
                                 self.assertEqual(before, persisted.progress(u))
                                 self.assertEqual(a["attempt_id"], persisted.start(u)["attempt_id"])
+                                page.locator("#step").fill(p)
                                 page.locator("#solution").fill(wrong)
                             page.get_by_role("button",name="Registrar respuesta").click()
                             expect(page.locator("#feedback")).to_contain_text("Correcto." if wrong is None else "Revisa")

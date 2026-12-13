@@ -112,7 +112,9 @@ def verify(op,stim,step,sol):
             raise Invalid("injectivity decision format")
         if op=="chain":
             f,g,x=stim.split("|");f,g,x=poly(f),poly(g),q(x)
-            return verdict(vec(p,2)==(at(g,x),at(f,x)) and vec(z,2)==(at(f,at(g,x)),at(g,at(f,x))))
+            intermediate,final=vec(p,2),vec(z,2)
+            gx,fx=at(g,x),at(f,x)
+            return verdict(intermediate==(gx,fx) and final==(at(f,gx),at(g,fx)))
         if op=="table_chain":
             f,g,x=stim.split("|");f,g,x=rows(f),rows(g),q(x)
             m,n=chain(f,g,x);u,v=chain(g,f,x)
