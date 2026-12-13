@@ -488,6 +488,16 @@ class M6Browser(unittest.TestCase):
                         if n==37:
                             expect(page.locator("#choices")).not_to_contain_text("5 L")
                             expect(page.locator("#feedback")).to_have_text("")
+                            before=store.progress(u)
+                            page.locator("#step").fill("R")
+                            page.locator("#solution").fill("@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f37/submit") as invalid:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status":"INVALID_INPUT"},invalid.value.json())
+                            self.assertEqual(before,store.progress(u))
+                            self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
                             page.locator("#step").fill(p);page.locator("#solution").fill("[2,2]")
                             page.get_by_label(a["choices"][k],exact=True).check()
                             page.get_by_role("button",name="Registrar respuesta").click()
