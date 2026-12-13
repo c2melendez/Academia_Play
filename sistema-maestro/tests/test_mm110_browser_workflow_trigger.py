@@ -1,5 +1,6 @@
 """Protect the Chromium trigger for MM-110 data that the pilot renders."""
 
+from ast import ImportFrom, parse, walk
 from fnmatch import fnmatchcase
 from pathlib import Path
 from unittest import TestCase
@@ -13,6 +14,25 @@ BANK_ROOT = "sistema-maestro/docs/mm110/"
 
 
 class BrowserWorkflowTrigger(TestCase):
+    def test_imported_geometry_and_function_fixtures_trigger_chromium(self):
+        paths = load(WORKFLOW.read_text(encoding="utf-8"), Loader=BaseLoader)["on"]["pull_request"]["paths"]
+        browser_fixtures = {
+            "test_m5_organizers_browser.py": {"test_mm110_m5_oracle", "test_mm110_m5_route"},
+            "test_m6_organizers_browser.py": {"test_mm110_m6_route"},
+        }
+        for consumer, fixtures in browser_fixtures.items():
+            source = (ROOT / "sistema-maestro/pilot" / consumer).read_text(encoding="utf-8")
+            imported = {node.module for node in walk(parse(source)) if isinstance(node, ImportFrom)}
+            self.assertTrue(fixtures <= imported, consumer)
+            for module in sorted(fixtures):
+                path = f"sistema-maestro/tests/{module}.py"
+                with self.subTest(consumer=consumer, fixture=path):
+                    self.assertTrue((ROOT / path).is_file())
+                    self.assertTrue(any(fnmatchcase(path, pattern) for pattern in paths), path)
+        for contract_only in ("test_mm110_closure_inventory.py", "test_mm110_m5_geometry_format.py"):
+            path = f"sistema-maestro/tests/{contract_only}"
+            self.assertFalse(any(fnmatchcase(path, pattern) for pattern in paths), path)
+
     def test_data_paths_from_mm110_pull_requests_trigger_browser(self):
         paths = load(WORKFLOW.read_text(encoding="utf-8"), Loader=BaseLoader)["on"]["pull_request"]["paths"]
         previously_missed = {

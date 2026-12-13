@@ -7,6 +7,9 @@ on:
     paths:
       - 'sistema-maestro/pilot/**'
       - 'sistema-maestro/scripts/**'
+      - 'sistema-maestro/tests/test_mm110_m5_oracle.py'
+      - 'sistema-maestro/tests/test_mm110_m5_route.py'
+      - 'sistema-maestro/tests/test_mm110_m6_route.py'
       - 'sistema-maestro/docs/mm110/MM110_M1_BANK.json'
       - 'sistema-maestro/docs/mm110/MM110_M2_RECOVERY.json'
       - 'sistema-maestro/docs/mm110/MM110_M4_F22_BANK.json'
