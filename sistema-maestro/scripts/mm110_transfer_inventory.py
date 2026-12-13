@@ -81,6 +81,11 @@ def transfer_inventory(manifest,runtime,m0_transfer,m1_reserved):
                     if i.get("method")!="context-model" or kind not in ("cost","plans","perimeter","area","travel"):
                         raise ValueError("unknown F21 model form")
                     operation=kind
+                elif f in ("mm110-f15","mm110-f16"):
+                    method=i.get("method")
+                    if method not in ("factor","square","formula"):
+                        raise ValueError("unknown quadratic method")
+                    operation=method
                 row["task_operations"][operation]+=1
                 if autonomous:row["autonomous_operations"][operation]+=1
             except (ValueError,ArithmeticError,TypeError,IndexError,KeyError):
