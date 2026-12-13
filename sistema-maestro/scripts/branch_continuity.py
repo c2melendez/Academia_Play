@@ -1,15 +1,21 @@
 """Read-only STEM-06 extension to provider reconciliation (branch-local evidence).
 Never updates checkpoints, merges, deploys, skips tests or assigns PASS.
 """
+import argparse
 import base64
 import hashlib
 import json
 import os
 import re
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 from urllib.parse import quote, urlencode
 from provider_evidence import REPOSITORY, get_json
 from validate_academia_play import validate_continuity
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "stem"))
+from pace import summarize
 
 BRANCHES=("main","curriculum/mm110")
 SHA=re.compile(r"[0-9a-f]{40}")
@@ -136,7 +142,38 @@ def observe_uni(get,sha,cp):
         return {"status":"UNKNOWN","checkout":sha,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,
                 "approved_competency_denominator":None,"accepted_competencies":None,"decision":"MEASURE"}
 
-def audit(get):
+def uni_work_selection(head, macro, reviewed_pace=None):
+    """Select advisory UNI work from reviewed windows, without adjudicating them."""
+    result = {"checkout": head, "course": "unah-mm110", "dispatch_authorized": False,
+              "authority": "DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"}
+    try:
+        if reviewed_pace is None:
+            reviewed_pace = {"windows": []}
+        windows = reviewed_pace["windows"]
+        if not isinstance(windows, list) or any(
+            w.get("line") != "UNI" or w.get("repository") != REPOSITORY
+            or w.get("scope") != result["course"] for w in windows
+        ):
+            raise ValueError("ventanas ajenas al alcance UNI de MM-110")
+        diagnosis = summarize(reviewed_pace)
+        if any(report["after_sha"] != head for report in diagnosis["members"]):
+            raise ValueError("la ventana más reciente no termina en el HEAD curricular")
+        if windows and "source_blobs" not in macro:
+            raise ValueError("identidad curricular sin verificar")
+        actions = diagnosis["sac"]
+        if any(row["action"] not in {"CONTINUE", "MEASURE_AND_CONTINUE"} for row in actions):
+            action = "REVIEW_SAC"
+        elif not actions or any(row["action"] == "MEASURE_AND_CONTINUE" for row in actions):
+            action = "MEASURE_AND_CONTINUE"
+        else:
+            action = "CONTINUE"
+        return {**result, "action": action, "sac": actions, "pace_decision": diagnosis["decision"]}
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        return {**result, "action": "REVIEW_INPUT", "sac": [],
+                "reason": str(exc) if isinstance(exc, ValueError) else type(exc).__name__}
+
+
+def audit(get, reviewed_uni_pace=None):
     heads={b:branch_head(get,b) for b in BRANCHES}
     main,work=(heads[b] for b in BRANCHES)
     compare=get("compare/"+main+"..."+work)
@@ -152,12 +189,24 @@ def audit(get):
         branch_reports.append({"branch":branch,"head":sha,"checkpoint_branch":cp["active_branch"],"checkpoint_sha":cp["repo_head_sha"],"checkpoint_state":"CURRENT_POINTER" if cp["active_branch"]==branch and cp["repo_head_sha"]==sha else "HISTORICAL_OR_STALE_POINTER","qa_evidence_sha":cp["qa_ci_verified_sha"],"qa_pointer_matches_head":cp["qa_ci_verified_sha"]==sha,"deployment_evidence_sha":cp["last_verified_deploy_sha"],"course_design_status":cp["course_design_status"],"active_module_id":cp["active_module_id"],"module_states":cp["module_states"],"runs":run_report(get,sha,branch)})
     if any(branch_head(get,b)!=sha for b,sha in heads.items()):
         return {"status":"INCONCLUSIVE","reason":"branch moved during observation","certification_transfer":False}
-    return {"status":"RECONCILE_REQUIRED" if behind else "CURRICULUM_CONTAINS_MAIN","main_commits_missing":behind,"curriculum_commits_ahead":ahead,"branches":branch_reports,"uni_macro":uni,"certification_transfer":False,"render_status":"NOT_QUERIED_USE_EXISTING_P0_PROVIDER_RECONCILIATION","observed_at":datetime.now(timezone.utc).isoformat()}
+    return {"status":"RECONCILE_REQUIRED" if behind else "CURRICULUM_CONTAINS_MAIN","main_commits_missing":behind,"curriculum_commits_ahead":ahead,"branches":branch_reports,"uni_macro":uni,"uni_work_selection":uni_work_selection(work,uni,reviewed_uni_pace),"certification_transfer":False,"render_status":"NOT_QUERIED_USE_EXISTING_P0_PROVIDER_RECONCILIATION","observed_at":datetime.now(timezone.utc).isoformat()}
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reviewed-uni-pace", type=Path,
+                        help="Ventanas UNI y proyecciones SAC previamente revisadas")
+    args = parser.parse_args()
+    reviewed_pace = None
+    if args.reviewed_uni_pace is not None:
+        try:
+            reviewed_pace = json.loads(args.reviewed_uni_pace.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            reviewed_pace = {}
+        if not isinstance(reviewed_pace, dict):
+            reviewed_pace = {}
     token=os.environ.get("GITHUB_TOKEN")
     try:
-        result=audit(lambda path:get_json("https://api.github.com/repos/"+REPOSITORY+"/"+path,token))
+        result=audit(lambda path:get_json("https://api.github.com/repos/"+REPOSITORY+"/"+path,token), reviewed_pace)
     except Exception as exc:
         result={"status":"INCONCLUSIVE","reason":type(exc).__name__,"certification_transfer":False}
     output=json.dumps(result,indent=2,ensure_ascii=False)
