@@ -333,9 +333,9 @@
         "9"
       ],
       "choices": [
-        "El cargo fijo se aplica por cada pieza del pedido.",
-        "El cargo fijo es el mismo en ambos recibos de B y se cuenta una vez por pedido.",
-        "Se pueden comparar los importes de los dos talleres aunque correspondan a cantidades distintas."
+        "La diferencia de importes incluye el cargo fijo del pedido mayor.",
+        "La diferencia de importes corresponde al cobro por las piezas añadidas.",
+        "El importe medio por pieza es igual en los dos recibos de B."
       ],
       "correct_reason": 1,
       "feedback": "En A, 66/2=33 lempiras por pieza. En B, (213−150)/(5−2)=21 lempiras por pieza y 150−2·21=108 lempiras de cargo fijo. La igualdad 33x=108+21x da x=9 piezas. Se cobran L297 en ambos talleres."

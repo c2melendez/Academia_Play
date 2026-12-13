@@ -114,6 +114,8 @@ class ModelBrowser(unittest.TestCase):
                         expect(page.locator(hint)).to_be_hidden()
                     expect(page.locator("#choices")).not_to_contain_text("L108")
                     expect(page.locator("#choices")).not_to_contain_text("L21")
+                    expect(page.locator("#choices")).not_to_contain_text("L297")
+                    expect(page.locator("#choices")).to_contain_text("las piezas añadidas")
                     attempt=store.active(learner)
                     self.assertEqual("m3-f21-t-5",attempt["id"])
                     page.reload()

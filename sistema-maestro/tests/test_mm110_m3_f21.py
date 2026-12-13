@@ -96,6 +96,9 @@ class ModelTests(unittest.TestCase):
         ident="m3-f21-t-5"
         step,solution,reason=FIXTURES[ident]
         self.assertTrue(assess(ident,step,solution,reason)["accepted"])
+        self.assertIn("las piezas añadidas", ALL_INDEX[ident]["choices"][reason])
+        for distractor in (0,2):
+            self.assertFalse(assess(ident,step,solution,distractor)["eligible_evidence"])
         for wrong in ("33x=21x|unidades|entero>=0",
                       "33x=108+21x|unidades|real>=0","x=9|unidades|entero>=0"):
             with self.subTest(proof=wrong):
