@@ -36,7 +36,12 @@ REVIEWED_CANDIDATE_ENTRIES = {
     "PLUS": "5dffbc272c7d35cd4ef53b2a2a7a71f230681988",
 }
 PRECEDENCE_PULLS = {"LITE": 163, "PLUS": 94}
+# These controls can supersede evidence only after their native integration.
+# They do not replace the mandates selected by the live SCI readers.
+PRECEDENCE_PENDING_SUCCESSORS = {"LITE": (170,), "PLUS": (96,)}
 PRECEDENCE_SUCCESSORS = {
+    ("c2melendez/precision-lab-lite", 170): "6603a197d3b57294ba6637045f6ea844786d05a0",
+    ("c2melendez/precision-lab-plus", 96): "870e8429c9d230fca9a7a33f7c80c57c78fc3510",
     ("c2melendez/precision-lab-plus", 94): "f7403062aed523ba4d0c79066e420cb755d88c0b",
 }
 PRECEDENCE_WORKFLOW = ".github/workflows/sci-v21-authority-precedence.yml"
@@ -431,6 +436,61 @@ def integrated_precedence(get, repo, branch, canonical, number):
     return evidence | check | {"status": "INTEGRATED_PRECEDENCE_VERIFIED"}
 
 
+def select_precedence_pull(get, member, repo, branch):
+    pending = []
+    for number in reversed(PRECEDENCE_PENDING_SUCCESSORS.get(member, ())):
+        pr = get(repo, f"pulls/{number}")
+        require(pr["number"] == number and pr["base"]["ref"] == branch
+                and pr["head"]["repo"]["full_name"] == repo,
+                "Precedence candidate repository or base differs")
+        if pr.get("merged") is True:
+            require(pr["state"] == "closed" and pr.get("merged_at"),
+                    "Precedence candidate has inconsistent merge state")
+            return number, pending
+        require(pr["state"] in {"open", "closed"} and not pr.get("merged_at"),
+                "Precedence candidate state is unverified")
+        if pr["state"] == "open":
+            pending.append(number)
+    return PRECEDENCE_PULLS[member], pending
+
+
+def consumer_precedence(get, member, repo, branch, canonical):
+    try:
+        number, pending = select_precedence_pull(get, member, repo, branch)
+    except (KeyError, TypeError, ValueError, OSError) as error:
+        return {"status": "REVIEW", "reason": str(error)}
+    return integrated_precedence(get, repo, branch, canonical, number) | {"pending_successor_prs": pending}
+
+
+def precedence_selection_controls():
+    branch = "qa/syntax-audit-in625-a1"
+    repo = REPOS["PLUS"]
+    row = {"number": 96, "base": {"ref": branch}, "head": {"repo": {"full_name": repo}}}
+
+    def read(**changes):
+        return lambda requested_repo, path: row | changes
+
+    assert select_precedence_pull(read(state="open", merged=False), "PLUS", repo, branch) == (94, [96])
+    assert select_precedence_pull(read(state="closed", merged=False), "PLUS", repo, branch) == (94, [])
+    assert select_precedence_pull(
+        read(state="closed", merged=True, merged_at="2026-12-13T08:00:00Z"), "PLUS", repo, branch
+    ) == (96, [])
+    for invalid in (
+        read(state="open", merged=True, merged_at="2026-12-13T08:00:00Z"),
+        read(state="open", merged=False, base={"ref": "main"}),
+    ):
+        result = consumer_precedence(invalid, "PLUS", repo, branch, "0" * 40)
+        require(result["status"] == "REVIEW" and "pr" not in result,
+                "Mismatched candidate cannot inherit predecessor evidence")
+    lite = REPOS["LITE"]
+    lite_candidate = row | {"number": 170, "head": {"repo": {"full_name": lite}},
+                            "state": "open", "merged": False}
+    assert select_precedence_pull(lambda *_: lite_candidate, "LITE", lite, branch) == (163, [170])
+    return ["open_retains_integrated", "closed_without_merge_retains_integrated",
+            "merged_selects_new_evidence", "inconsistent_state_review", "wrong_branch_review",
+            "independent_lite_lineage"]
+
+
 def precedence_check_controls():
     repo, branch, sha = "owner/product", "qa/canonical", "a" * 40
     run = {
@@ -755,7 +815,7 @@ def preflight(get):
             ),
             "pace_revision_observed": pace_revision,
             "declared_pr_checks": classify_candidate_checks(checks, repo, number, branch, candidate, legacy_base),
-            "integrated_precedence": integrated_precedence(get, repo, branch, base, PRECEDENCE_PULLS[member]),
+            "integrated_precedence": consumer_precedence(get, member, repo, branch, base),
             "pace_revision_tested_for_migration": PACE_REMEDIATION_REF,
             "pace_remediation_negative_controls": negative_controls(
                 active_blob, frozen, local, remedied_entry, changes
@@ -790,6 +850,7 @@ def preflight(get):
         "candidate_check_controls": candidate_check_controls(),
         "precedence_check_controls": precedence_check_controls(),
         "precedence_successor_controls": precedence_successor_controls(),
+        "precedence_selection_controls": precedence_selection_controls(),
         "s19_scope_routing": observe_s19_scope(get),
         "s19_scope_controls": s19_scope_controls(),
         "workflow_checkout": os.environ.get("GITHUB_SHA"),
