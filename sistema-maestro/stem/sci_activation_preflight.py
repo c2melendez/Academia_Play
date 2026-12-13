@@ -38,8 +38,9 @@ REVIEWED_CANDIDATE_ENTRIES = {
 PRECEDENCE_PULLS = {"LITE": 163, "PLUS": 94}
 # These controls can supersede evidence only after their native integration.
 # They do not replace the mandates selected by the live SCI readers.
-PRECEDENCE_PENDING_SUCCESSORS = {"PLUS": (96,)}
+PRECEDENCE_PENDING_SUCCESSORS = {"LITE": (170,), "PLUS": (96,)}
 PRECEDENCE_SUCCESSORS = {
+    ("c2melendez/precision-lab-lite", 170): "6603a197d3b57294ba6637045f6ea844786d05a0",
     ("c2melendez/precision-lab-plus", 96): "870e8429c9d230fca9a7a33f7c80c57c78fc3510",
     ("c2melendez/precision-lab-plus", 94): "f7403062aed523ba4d0c79066e420cb755d88c0b",
 }
@@ -481,8 +482,13 @@ def precedence_selection_controls():
         result = consumer_precedence(invalid, "PLUS", repo, branch, "0" * 40)
         require(result["status"] == "REVIEW" and "pr" not in result,
                 "Mismatched candidate cannot inherit predecessor evidence")
+    lite = REPOS["LITE"]
+    lite_candidate = row | {"number": 170, "head": {"repo": {"full_name": lite}},
+                            "state": "open", "merged": False}
+    assert select_precedence_pull(lambda *_: lite_candidate, "LITE", lite, branch) == (163, [170])
     return ["open_retains_integrated", "closed_without_merge_retains_integrated",
-            "merged_selects_new_evidence", "inconsistent_state_review", "wrong_branch_review"]
+            "merged_selects_new_evidence", "inconsistent_state_review", "wrong_branch_review",
+            "independent_lite_lineage"]
 
 
 def precedence_check_controls():
