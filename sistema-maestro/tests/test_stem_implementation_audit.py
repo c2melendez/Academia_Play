@@ -15,6 +15,54 @@ def blob(s):
             "encoding":"base64","content":base64.b64encode(raw).decode()}
 
 class ImplementationAuditTests(unittest.TestCase):
+    def test_uni_v6_recovers_exact_curricular_authority_without_granting_acceptance(self):
+        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_ENTRY
+
+        root = Path(__file__).resolve().parents[2]
+        entry = blob("""# Academia Play — entrada UNI v6.0
+
+En `curriculum/mm110`, seguir el [Mensaje 0 de UNI v6.0](sistema-maestro/PROMPT_MAESTRO.md) y el orden canónico de la [Constitución](sistema-maestro/CONSTITUCION.md). Esta entrada se vuelve operativa al integrarse en esa rama tras la revisión de STEM §10. Hasta la integración rige la entrada del HEAD curricular vigente.
+
+Resolver el repositorio `c2melendez/Academia_Play`, la rama, HEAD, PR, escritor exclusivo y evidencias del proveedor antes de actuar. Aplicar la semántica de `sistema-maestro/RUNBOOK.md`. Usar `ESTADO` por defecto, `INICIAR` si se aporta un primer curso con sus fuentes y `CONTINUAR`/`AVANZA` cuando se solicite ejecución. Consultar `continuity.json`, conservar IDs y exigir `APROBAR_DISEÑO` exacto cuando corresponda.
+
+Usar la directiva transversal y `sistema-maestro/stem/pace.py` bajo los pins del Mensaje 0. Continuidad y selección consultan SAC solo para el alcance y SHA verificados. Priorizar MM-110 y las mejoras elegibles del currículo adoptado. Conservar las evidencias y permisos por producto. La publicación docente requiere cierre de módulo, CI exacta y revisión del despliegue conforme a UNI §13.
+""")
+        self.assertEqual(UNI_V6_ENTRY, entry["sha"])
+        canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
+        tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A}
+
+        def get(repo, path):
+            self.assertEqual("c2melendez/Academia_Play", repo)
+            if path.startswith("compare/"):
+                return {"merge_base_commit": {"sha": path.removeprefix("compare/").split("...")[0]}}
+            name = path.removeprefix("contents/").split("?", 1)[0]
+            if name == PROMPT:
+                return entry
+            return blob((root / name).read_text(encoding="utf-8"))
+
+        policy = policy_check(get, "UNI", REPOS["AP"], A, B, canonical)
+        self.assertEqual("UNI_V6", policy["profile"])
+        self.assertNotIn("profile", policy_check(get, "AP", REPOS["AP"], A, B, canonical))
+        result = contract_review(get, "UNI", A, B, tree, canonical, policy, {})
+        self.assertEqual("UNI_V6_EXACT_SCOPE", result.get("review_profile"))
+        self.assertEqual("INTEROPERABILITY_VERIFIED", result["status"])
+        self.assertEqual("STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS", result["authority"])
+        for path in (PACE, "sistema-maestro/RUNBOOK.md", "sistema-maestro/PROMPT_MAESTRO.md"):
+            with self.subTest(path=path):
+                changed = {**tree, path: A}
+                denied = contract_review(get, "UNI", A, B, changed, canonical, policy, {})
+                self.assertEqual("REVIEW_REQUIRED", denied["status"])
+
+        def unintegrated(repo, path):
+            if path.startswith("compare/"):
+                return {"merge_base_commit": {"sha": A}}
+            return get(repo, path)
+
+        self.assertEqual(
+            "REVIEW_REQUIRED",
+            contract_review(unintegrated, "UNI", A, B, tree, canonical, policy, {})["status"],
+        )
+
     def test_complete_matrix_and_no_closure_by_filename(self):
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
         self.assertEqual(sum(summarize_cells(rows).values()),40)
@@ -568,7 +616,7 @@ class PaceSuccessorCompatibilityTests(unittest.TestCase):
                  "revision_ancestor_of_main":True}}}
         self.assertTrue(module.pace_refreshed_entry(member,new,expected,policy))
         self.assertFalse(module.pace_refreshed_entry(member,new.replace("Preserve","Skip"),expected,policy))
-        self.assertFalse(module.pace_refreshed_entry(member,new+"\\n"+new,expected,policy))
+        self.assertFalse(module.pace_refreshed_entry(member,new+"\n"+new,expected,policy))
         for key,value in (("revision",A),("blob",A),("same_content_as_main",False),
                           ("revision_ancestor_of_main",False)):
             bad=deepcopy(policy);bad["links"][PACE][key]=value
@@ -670,7 +718,7 @@ class AdmV19CompatibilityTests(unittest.TestCase):
         canonical={MASTER:m.ADM_V19_MASTER,PACE:m.PACE_SUCCESSOR_BLOB}
         for member in ("LITE","PLUS","UNI"):
             url="https://github.com/c2melendez/Academia_Play/blob/"+m.SCI_SUCCESSOR_REF+"/"
-            txt="Enmienda STEM-08 v1.2\\n"+url+MASTER+"\\n"+url+PACE
+            txt="Enmienda STEM-08 v1.2\\n"+url+MASTER+"\n"+url+PACE
             def read(get,repo,sha,path):
                 if path in (PROMPT,m.SCI_PROMPT):return txt,A
                 return ("",m.SCI_SUCCESSOR_MASTER if path==MASTER else m.PACE_SUCCESSOR_BLOB)
@@ -778,7 +826,7 @@ class AdmPagesPublicationTests(unittest.TestCase):
             if path=="git/ref/heads/main":return {"object":{"sha":main}}
             self.assertEqual(path,"actions/runs/11/attempts/1/jobs?per_page=100")
             return jobs
-        return observe_adm_pages(get,member,A,page,lambda _: (A+"\\n").encode() if marker is None else marker)
+        return observe_adm_pages(get,member,A,page,lambda _: (A+"\n").encode() if marker is None else marker)
     def test_both_native_publications_are_observations_only(self):
         from implementation_audit import adm_pilot_scope
         for member in ("PLAY","SIM"):
@@ -804,7 +852,7 @@ class AdmPagesPublicationTests(unittest.TestCase):
             self.assertEqual(self.observe("PLAY",page,bad)["status"],"UNKNOWN")
         bad=deepcopy(jobs);bad["jobs"][1]["steps"].pop()
         self.assertEqual(self.observe("PLAY",page,bad)["status"],"UNKNOWN")
-        self.assertEqual(self.observe("PLAY",page,jobs,marker=(B+"\\n").encode())["status"],"UNKNOWN")
+        self.assertEqual(self.observe("PLAY",page,jobs,marker=(B+"\n").encode())["status"],"UNKNOWN")
         self.assertEqual(self.observe("PLAY",page,jobs,main=B)["status"],"UNKNOWN")
 
 
@@ -1758,11 +1806,12 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
                   "base":{"ref":"main","repo":{"full_name":repo}}}
         def compare(base,behind=0):
             return {"base_commit":{"sha":base},"merge_base_commit":{"sha":base if not behind else integrated},"behind_by":behind}
-        def recover(candidate,behind=0,lineage=True):
+        def recover(candidate,behind=0,lineage=True,integration_behind=0):
             responses={"pulls/369":original,"pulls/376":candidate,
                        f"compare/{integrated}...{A}":compare(integrated),
                        f"compare/{integrated}...{successor}":compare(integrated) if lineage else compare(A),
-                       f"compare/{A}...{successor}":compare(A,behind)}
+                       f"compare/{A}...{successor}":compare(A,behind),
+                       f"compare/{'e'*40}...{A}":compare("e"*40,integration_behind)}
             return recover_play_evidence_campaign(lambda _,path:responses[path],A)
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
         sim=next(r for r in rows if r["repository"]==REPOS["SIM"] and r["stem"]=="STEM-08")
@@ -1783,19 +1832,18 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
             report=prioritize_transversal(rows,campaign)
             self.assertIn("Recuperar referencia verificable",report["next_primary"]["next_action"])
             self.assertFalse(report["dispatch_authorized"])
-        merged_residual=residual|{"state":"closed","merged":True,"merge_commit_sha":A}
-        campaign=recover(merged_residual)
+        merged=residual|{"state":"closed","merged":True,"merge_commit_sha":"e"*40}
+        campaign=recover(merged)
         self.assertEqual(campaign["residual"]["status"],"INTEGRATED")
-        self.assertEqual(campaign["residual"]["integration"],A)
+        self.assertEqual(campaign["residual"]["merge_commit"],"e"*40)
+        self.assertEqual(campaign["status"],"CONTINUE_RESIDUAL")
         report=prioritize_transversal(rows,campaign)
-        self.assertIn("PR #376 integrado",report["next_primary"]["next_action"])
-        self.assertIn("sin repetir la integración",report["next_primary"]["next_action"])
+        self.assertIn("tras integrar #376",report["next_primary"]["next_action"])
         self.assertFalse(report["dispatch_authorized"])
-        self.assertTrue(report["independent"])
-        for invalid in (merged_residual|{"merge_commit_sha":"bad"},merged_residual|{"merge_commit_sha":"e"*40},merged_residual|{"merged":False}):
-            self.assertEqual(recover(invalid)["residual"]["status"],"RECOVER_REFERENCE")
+        self.assertEqual(recover(merged,integration_behind=1)["residual"]["status"],"RECOVER_REFERENCE")
+        self.assertEqual(recover(merged|{"merge_commit_sha":"invalid"})["residual"]["status"],"RECOVER_REFERENCE")
         sim["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED","diagnostic":{"action":"INVESTIGATE","signals":["REVOCATION"]}}}
-        report=prioritize_transversal(rows,recover(residual))
+        report=prioritize_transversal(rows,campaign)
         self.assertEqual(report["next_primary"]["action"],"INVESTIGATE_SIGNAL")
         self.assertEqual(report["dominant_campaign"]["state"],"TEMPORARY_REGRESSION_PRIORITY")
         self.assertEqual(report["dominant_campaign"]["residual"]["head"],successor)
