@@ -1,7 +1,12 @@
 """Exercise only the Academia Play handoff from UNI continuity to STEM-08."""
+import io
+import json
 import sys
 import unittest
+from contextlib import redirect_stdout
+from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import test_stem_branch_continuity as continuity_tests
@@ -14,6 +19,7 @@ from implementation_audit import derive_cell, observation
 
 MAIN = continuity_tests.A
 CURRICULUM = continuity_tests.B
+REPOSITORY_PREFIX = branch_continuity.REPOSITORY + "/"
 
 
 class Mm110SacConsumers(unittest.TestCase):
@@ -70,3 +76,37 @@ class Mm110SacConsumers(unittest.TestCase):
         self.assertNotIn(
             "uni_work_selection", observation("AP", MAIN, {}, {}, current, {}, uni_head=CURRICULUM)
         )
+
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "synthetic-reviewed.json"
+            def invoke(args):
+                output = io.StringIO()
+                with (patch.object(sys, "argv", ["branch_continuity.py", *args]),
+                      patch.object(branch_continuity, "get_json",
+                                   side_effect=lambda url, _: provider.get(url.split(REPOSITORY_PREFIX, 1)[1])),
+                      patch.object(branch_continuity, "observe_uni", return_value=macro),
+                      redirect_stdout(output)):
+                    self.assertEqual(0, branch_continuity.main())
+                return json.loads(output.getvalue())["uni_work_selection"]
+
+            missing = invoke([])
+            self.assertEqual({"state": "NOT_SUPPLIED", "sha256": None}, missing["reviewed_input"])
+            args = ["--reviewed-uni-pace", str(path)]
+            unreadable = invoke(args)
+            self.assertEqual("UNREADABLE", unreadable["reviewed_input"]["state"])
+            self.assertEqual("REVIEW_INPUT", unreadable["action"])
+            for raw, state, action in (
+                (b"\xff", "INVALID", "REVIEW_INPUT"),
+                (b'{"windows": []}', "EMPTY", "MEASURE_AND_CONTINUE"),
+                (json.dumps({"windows": [dict(window, after_sha=MAIN)]}).encode(),
+                 "REJECTED", "REVIEW_INPUT"),
+                (json.dumps({"windows": [window]}, indent=2).encode(),
+                 "CONSUMED", "REVIEW_SAC"),
+            ):
+                with self.subTest(reviewed_input=state):
+                    path.write_bytes(raw)
+                    read = invoke(args)
+                    self.assertEqual(action, read["action"])
+                    self.assertEqual({"state": state, "sha256": sha256(raw).hexdigest()},
+                                     read["reviewed_input"])
+                    self.assertFalse(read["dispatch_authorized"])

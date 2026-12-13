@@ -197,18 +197,39 @@ def main():
                         help="Ventanas UNI y proyecciones SAC previamente revisadas")
     args = parser.parse_args()
     reviewed_pace = None
+    input_receipt = {"state": "NOT_SUPPLIED", "sha256": None}
     if args.reviewed_uni_pace is not None:
         try:
-            reviewed_pace = json.loads(args.reviewed_uni_pace.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            raw = args.reviewed_uni_pace.read_bytes()
+            input_receipt["sha256"] = hashlib.sha256(raw).hexdigest()
+            reviewed_pace = json.loads(raw.decode("utf-8"))
+            input_receipt["state"] = "SUPPLIED"
+        except OSError:
+            input_receipt["state"] = "UNREADABLE"
+            reviewed_pace = {}
+        except ValueError:
+            input_receipt["state"] = "INVALID"
             reviewed_pace = {}
         if not isinstance(reviewed_pace, dict):
+            input_receipt["state"] = "INVALID"
             reviewed_pace = {}
     token=os.environ.get("GITHUB_TOKEN")
     try:
         result=audit(lambda path:get_json("https://api.github.com/repos/"+REPOSITORY+"/"+path,token), reviewed_pace)
     except Exception as exc:
         result={"status":"INCONCLUSIVE","reason":type(exc).__name__,"certification_transfer":False}
+    selection = result.get("uni_work_selection")
+    if input_receipt["state"] == "SUPPLIED":
+        if selection is None:
+            input_receipt["state"] = "NOT_EVALUATED"
+        elif selection["action"] == "REVIEW_INPUT":
+            input_receipt["state"] = "REJECTED"
+        else:
+            input_receipt["state"] = "CONSUMED" if reviewed_pace["windows"] else "EMPTY"
+    if selection is None:
+        result["reviewed_uni_input"] = input_receipt
+    else:
+        selection["reviewed_input"] = input_receipt
     output=json.dumps(result,indent=2,ensure_ascii=False)
     print(output)
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
