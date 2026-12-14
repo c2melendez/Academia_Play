@@ -681,6 +681,51 @@ class AdmV18CompatibilityTests(unittest.TestCase):
                 self.assertEqual(contract_review(None,member,A,B,dict(tree,**{authority:A}),canonical,policy,{})["status"],"REVIEW_REQUIRED")
 
 
+class AdmPlayPagesCompatibilityTests(unittest.TestCase):
+    def test_operational_pages_scope_requires_exact_dependencies_authority_and_pins(self):
+        import implementation_audit as m
+        from copy import deepcopy
+        member="PLAY"
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.ADM_PAGES_MASTER,PAIR:m.ADM_PAGES_PAIR,
+                       PACE:m.ADM_PAGES_PACE})
+        entry=m.ADM_PAGES_PLAY_ENTRY
+        tree={PROMPT:entry,**m.ADM_PAGES_PLAY_AUTHORITY,
+              "qa/certification/rdg/continuity-v80.json":A}
+        policy={"entry":PROMPT,"entry_blob":entry,"content_compatible":True,
+                "links":{d:{"revision":m.ADM_PAGES_REF,"blob":canonical[d],
+                            "same_content_as_main":True,"revision_ancestor_of_main":True}
+                         for d in (MASTER,PAIR,PACE)}}
+        text="https://github.com/c2melendez/Academia_Play/blob/"+B+"/"+DIRECTIVE
+        with patch.object(m,"read_text",return_value=(text,entry)),patch.object(m,"verify_supplementary_pin",return_value={"scope":"fixture"}):
+            def review(tree=tree,canonical=canonical,policy=policy,meta={}):
+                return contract_review(None,member,A,B,tree,canonical,policy,meta)
+            r=review()
+            self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED")
+            self.assertEqual(r["review_profile"],"ADM_PLAY_PAGES_OPERATIVE_EXACT")
+            self.assertFalse(r["migration_v21_activated"])
+            self.assertFalse(r["license"]["redistribution_authorized"])
+            self.assertEqual(r["authority"],"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS")
+            # OVERLAP is outside this member's contractual scope.
+            self.assertEqual(review(canonical=canonical|{m.OVERLAP:A})["status"],"INTEROPERABILITY_VERIFIED")
+            for dest in CONTRACT_PATHS[member]:
+                bad=canonical|{dest:A}
+                self.assertEqual(review(canonical=bad)["status"],"REVIEW_REQUIRED")
+            for dest in (MASTER,PAIR,PACE):
+                for field,value in (("revision",A),("blob",A),("same_content_as_main",False),
+                                    ("revision_ancestor_of_main",False)):
+                    bad=deepcopy(policy);bad["links"][dest][field]=value
+                    self.assertEqual(review(policy=bad)["status"],"REVIEW_REQUIRED")
+            for path in (PROMPT,*m.ADM_PAGES_PLAY_AUTHORITY):
+                self.assertEqual(review(tree=tree|{path:A})["status"],"REVIEW_REQUIRED")
+            self.assertEqual(review(meta={"license":{"spdx_id":"MIT"}})["status"],"REVIEW_REQUIRED")
+            self.assertEqual(review(policy=policy|{"content_compatible":False})["status"],"REVIEW_REQUIRED")
+            # Neither a candidate SIM entry nor another member inherits Play's review.
+            for other in ("SIM","UNI","LITE","PLUS","AP"):
+                r=contract_review(None,other,A,B,{},canonical,{}, {})
+                self.assertNotEqual(r.get("review_profile"),"ADM_PLAY_PAGES_OPERATIVE_EXACT")
+                self.assertEqual(r["status"],"REVIEW_REQUIRED")
+
+
 class AdmV19CompatibilityTests(unittest.TestCase):
     def test_exact_adm_only_master_preserves_independent_scope(self):
         import implementation_audit as m

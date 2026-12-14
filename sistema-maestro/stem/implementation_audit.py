@@ -327,6 +327,20 @@ ADM_V19_PLAY_RDG="50e3af9a3da8f87f3795ac3db7a950aa0840a8c1"
 SCI_V13_REF="51fe2d77b6b5fe0d4a04530dddd40fa43c9ef34d"
 SCI_V13_MASTER="301b7d9a7d186be9aaf6ef02a06cc9f0cff1f5f4"
 
+# Scoped review of the integrated ADM v1.11 / Pages operational contract
+# (coordinator 4b81f5c9). Play bc4aa5df consumes this revision, not the
+# inactive v2.1 migration candidate. Other members require their own review.
+ADM_PAGES_REF="4b81f5c9c0b20b1fa1f68a5def30b14c11750cfe"
+ADM_PAGES_MASTER="53dc626dad55facd0b2447f6302a3e44139d168f"
+ADM_PAGES_PAIR="6bb86ebbed09c158dce79d75492f47dbdd502ad5"
+ADM_PAGES_PACE="b1f1ab0c195d565b355eccb407c5b22665915333"
+ADM_PAGES_PLAY_ENTRY="3a96bf4e032850f0c952acdcb57fd86d1a644d22"
+ADM_PAGES_PLAY_AUTHORITY={
+    "docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md":"722197c1df8fbb55dfc20fff6d0d073d057fb888",
+    "qa/certification/rdg/README.md":ADM_V19_PLAY_RDG,
+}
+
+
 def sci_v13_independent_scope(member,canonical):
     return member in ("PLAY","SIM","UNI") and canonical.get(MASTER)==SCI_V13_MASTER
 
@@ -540,7 +554,15 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
                     "predecessor_blob":ADM_V19_MASTER,"current_blob":SCI_V13_MASTER,
                     "integrated_revision":SCI_V13_REF}
             result["reviewed_authority_blobs"]=successor["authority"]
-        pace_successor=bool(successor and canonical.get(PACE)==PACE_SUCCESSOR_BLOB)
+        pages_play=member=="PLAY" and canonical.get(MASTER)==ADM_PAGES_MASTER
+        if pages_play:
+            successor={"entry":ADM_PAGES_PLAY_ENTRY,"authority":ADM_PAGES_PLAY_AUTHORITY}
+            reviewed.update({MASTER:ADM_PAGES_MASTER,PAIR:ADM_PAGES_PAIR,PACE:ADM_PAGES_PACE})
+            result["reviewed_entry_blob"]=successor["entry"]
+            result["reviewed_authority_blobs"]=successor["authority"]
+            result["review_profile"]="ADM_PLAY_PAGES_OPERATIVE_EXACT"
+            result["migration_v21_activated"]=False
+        pace_successor=bool(not pages_play and successor and canonical.get(PACE)==PACE_SUCCESSOR_BLOB)
         if pace_successor:
             reviewed[PACE]=PACE_SUCCESSOR_BLOB
             result["pace_successor"]={"predecessor_blob":REVIEWED_CANONICAL[PACE],
@@ -617,6 +639,8 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             if successor:
                 prefix="SCI" if sci else "ADM/UNI"
                 need(row.get("blob")==reviewed[dest] or scoped_predecessor,prefix+" successor pin identity mismatch")
+                if pages_play:
+                    need(row.get("revision")==ADM_PAGES_REF,"ADM Play operational Pages pin revision mismatch")
                 if sci and dest==MASTER:
                     need(row.get("revision")==SCI_SUCCESSOR_REF,"SCI successor revision mismatch")
                 if adm_uni and member in ("PLAY","SIM") and dest in (MASTER,PAIR):
