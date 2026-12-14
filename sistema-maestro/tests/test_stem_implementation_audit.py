@@ -46,7 +46,11 @@ class ImplementationAuditTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
         tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A}
-        entry = blob((root / PROMPT).read_text(encoding="utf-8"))
+        # The old positive witness is the exact reviewed v6.0 entry, not the evolving consumer.
+        # Preserve its strict SHA and negative controls when a later candidate is present.
+        from implementation_audit import UNI_V6_ENTRY
+        entry = blob("# Academia Play — entrada UNI v6.0\n\nEn `curriculum/mm110`, seguir el [Mensaje 0 de UNI v6.0](sistema-maestro/PROMPT_MAESTRO.md) y el orden canónico de la [Constitución](sistema-maestro/CONSTITUCION.md). Esta entrada se vuelve operativa al integrarse en esa rama tras la revisión de STEM §10. Hasta la integración rige la entrada del HEAD curricular vigente.\n\nResolver el repositorio `c2melendez/Academia_Play`, la rama, HEAD, PR, escritor exclusivo y evidencias del proveedor antes de actuar. Aplicar la semántica de `sistema-maestro/RUNBOOK.md`. Usar `ESTADO` por defecto, `INICIAR` si se aporta un primer curso con sus fuentes y `CONTINUAR`/`AVANZA` cuando se solicite ejecución. Consultar `continuity.json`, conservar IDs y exigir `APROBAR_DISEÑO` exacto cuando corresponda.\n\nUsar la directiva transversal y `sistema-maestro/stem/pace.py` bajo los pins del Mensaje 0. Continuidad y selección consultan SAC solo para el alcance y SHA verificados. Priorizar MM-110 y las mejoras elegibles del currículo adoptado. Conservar las evidencias y permisos por producto. La publicación docente requiere cierre de módulo, CI exacta y revisión del despliegue conforme a UNI §13.\n")
+        self.assertEqual(UNI_V6_ENTRY, entry["sha"])
         stale = False
 
         def get(repo, path):
@@ -73,6 +77,34 @@ class ImplementationAuditTests(unittest.TestCase):
         self.assertEqual("REVIEW_REQUIRED", review(current_policy={**policy, "entry_blob": A})["status"])
         stale = True
         self.assertEqual("REVIEW_REQUIRED", review()["status"])
+
+    def test_uni_v61_candidate_has_exact_pins_and_does_not_grant_legacy_closure(self):
+        # The owner-approved deployment policy is operative in its subject.
+        # The consolidated mandate still requires a separately reviewed §10 migration.
+        root = Path(__file__).resolve().parents[2]
+        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL
+        entry = blob((root / PROMPT).read_text(encoding="utf-8"))
+        master = blob((root / "sistema-maestro/PROMPT_MAESTRO.md").read_text(encoding="utf-8"))
+        self.assertEqual("09e6fefde998baf4926a9c8ad1ee203d3bb7389f", entry["sha"])
+        self.assertEqual("ff1eeac0833db252f92f718922e44885642629c3", master["sha"])
+        for path in ("PROMPT_UNI.md", "PROMPT_MAESTRO.md"):
+            url = "https://github.com/c2melendez/Academia_Play/blob/ba4666a5089d04dafd6d1309e2ecab790452e775/sistema-maestro/stem/v2.2/" + path
+            self.assertIn(url, (root / PROMPT).read_text(encoding="utf-8"))
+            self.assertIn(url, (root / "sistema-maestro/PROMPT_MAESTRO.md").read_text(encoding="utf-8"))
+        def get(repo, path):
+            name = path.removeprefix("contents/").split("?", 1)[0]
+            if name == PROMPT:
+                return entry
+            if path.startswith("compare/"):
+                return {"merge_base_commit": {"sha": A}}
+            return blob((root / name).read_text(encoding="utf-8"))
+        canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
+        policy = policy_check(get, "UNI", REPOS["AP"], A, B, canonical)
+        self.assertFalse(policy.get("content_compatible"))
+        local = {**UNI_V6_LOCAL, **canonical, PROMPT: entry["sha"],
+                 "sistema-maestro/PROMPT_MAESTRO.md": master["sha"], "continuity.json": A}
+        self.assertNotEqual("INTEROPERABILITY_VERIFIED",
+                            contract_review(get, "UNI", A, B, local, canonical, policy, {})["status"])
 
     def test_missing_pilot_vs_unverified_consolidation_and_active_campaign(self):
         p=derive_cell("PLUS",2,(),{"PLUS":{}},None,None,{},A)
