@@ -188,9 +188,10 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
         return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
                 "content_compatible": blob == UNI_V6_ENTRY}
     local_macro="Enmienda STEM-08 v1.2" in text
-    if member=="SIM" and blob==ADM_PAGES_SIM_ENTRY:
+    if member=="SIM" and blob in (ADM_PAGES_SIM_ENTRY,ADM_V22_LOCAL["SIM"][PROMPT]):
         try:
-            adm_sim_legacy(get,sha,text)
+            if blob==ADM_PAGES_SIM_ENTRY:adm_sim_legacy(get,sha,text)
+            else:adm_sim_legacy(get,sha,text,version="2.2")
             local_macro=True
         except Exception:
             local_macro=False
@@ -364,13 +365,13 @@ ADM_SIM_CANDIDATE_DEPS={
     ROOT+"v2/PROMPT_UNI.md":("372cce2ff1d16cc8c06756ad954c654c74bf1dcf","6fcc91f8c096c63ed52ea19ba68c24f139d20a3f"),
 }
 
-def adm_sim_legacy(get,sha,entry):
+def adm_sim_legacy(get,sha,entry,*,version="2.1"):
     repo=REPOS["SIM"]
     refs=re.findall(r"https://github\.com/c2melendez/academia-paa-phuma/blob/([0-9a-f]{40})/"+re.escape(PROMPT)+r"(?![A-Za-z0-9_.-])",entry)
     need(refs==[ADM_SIM_LEGACY_REF],"PAA operative reference changed or ambiguous")
     for guard in ("Hasta la activación expresa por ámbito, aplica el",
                   "Esta rama prepara la sustitución, no activa mandatos.",
-                  "Esta corrección documental no activa el candidato ADM v2.1."):
+                  "Esta corrección documental no activa el candidato ADM v"+version+"."):
         need(guard in entry,"PAA activation guard missing")
     text,actual=read_text(get,repo,ADM_SIM_LEGACY_REF,PROMPT)
     need(actual==ADM_SIM_LEGACY_BLOB,"PAA operative executor changed")
@@ -425,6 +426,107 @@ def review_adm_sim_pages(get,sha,main_sha,tree,canonical,policy,result):
                   candidate_pins=candidate,supplementary_links=extras)
     return result
 
+
+# Exact ADM authority successor reviewed at owner cut #295. Candidate pins
+# survive a squash merge only through the exact integrated content witness.
+# This profile verifies interoperability only; v2.2 activation is separate.
+ADM_V22_MASTER="6023acff082de404bb2eedd234bea9c3b0c3f95a"
+ADM_V22_PIN="ba4666a5089d04dafd6d1309e2ecab790452e775"
+ADM_V22_INTEGRATED="3c02bc3fcff83de420e654c46953ea7105d82a6c"
+ADM_V22_CUT=ROOT+"CORTE_2026-12-14.md"
+ADM_V22_UNI=ROOT+"v2.2/PROMPT_UNI.md"
+ADM_V22_DEPS={
+    ROOT+"v2.2/PROMPT_MAESTRO.md":"3891d1ce4b2904a4a1a823402912497d1a64e7d2",
+    ROOT+"v2.2/PROMPT_ADM.md":"4f7efbedfbc3f390f76f69ac0ad053d5b202815d",
+    ADM_V22_CUT:"05ccf4559df3f99240e584215e2ca60b4168bcd5",
+    ADM_V22_UNI:"eaa16102b43677aef28f2b669f5bc5973fd8d94a",
+}
+ADM_V22_LOCAL={
+    "PLAY":{PROMPT:"78b2b082b9c24b155bc41d15b76d2b8401375c3d",
+            "docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md":"780feae49798b16b4d25875f540cc1b62d35a57c",
+            "qa/certification/rdg/README.md":ADM_PAGES_PLAY_RDG_SUCCESSOR,
+            "docs/CORTE_STEM_2026-12-14.md":"f72e53766100331405b98655fdb7d76766a53cc5"},
+    "SIM":{PROMPT:"bac098c5e383aaae035493254bdad8cd4c755369",
+           **ADM_PAGES_SIM_AUTHORITY,
+           "tests/stem-v21-authority-precedence.test.js":"1034c4d8cbd91f84ae47b06b922cf7729ecbe9bf",
+           "docs/CORTE_STEM_2026-12-14.md":"fd505ef57905ec9d0632301605aa00abb159c8d2"},
+}
+
+def review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result):
+    """Reconcile the reviewed operative predecessors and owner amendment.
+    Never identify the inactive v2.2 candidate as active local authority.
+    """
+    local=ADM_V22_LOCAL[member]
+    need(policy.get("entry_blob")==local[PROMPT] and all(tree.get(p)==b for p,b in local.items()),
+         "ADM v2.2 local authority not integrated or changed")
+    need(all(p in tree for p in LOCAL_AUTHORITY[member]),"ADM local continuity or authority missing")
+    need(result["license"]["status"]=="UNDECLARED_RESTRICTED","license declaration requires scope review")
+    need(policy.get("content_compatible") is True,"ADM v2.2 operative pins incompatible")
+    expected={MASTER:ADM_V22_MASTER,PAIR:ADM_PAGES_PAIR,PACE:ADM_PAGES_PACE,
+              DIRECTIVE:REVIEWED_CANONICAL[DIRECTIVE],PAIR_SOURCES:REVIEWED_CANONICAL[PAIR_SOURCES]}
+    need(set(policy["links"])=={MASTER,PAIR,PACE},"ADM operative pin inventory incomplete")
+    checks={}
+    for dest,b in expected.items():
+        need(canonical.get(dest)==b,"ADM operative dependency changed: "+dest)
+        if dest in (MASTER,PAIR,PACE):
+            row=policy["links"][dest]
+            linked=ADM_PAGES_MASTER if dest==MASTER else b
+            need(row.get("revision")==ADM_PAGES_REF and row.get("blob")==linked and
+                 row.get("revision_ancestor_of_main") is True and
+                 row.get("same_content_as_main") is (dest!=MASTER) and
+                 row.get("status")==("SCOPED_COMPATIBLE_PREDECESSOR" if dest==MASTER else "COMPATIBLE_CONTENT"),
+                 "ADM operative pin identity mismatch: "+dest)
+            checks[dest]=dict(row)
+    # The PR head is not a main ancestor after squash. Authenticate the
+    # precise PR/merge identity and the integrated tree witness instead.
+    pr=get(REPOS["AP"],"pulls/295")
+    need(pr.get("number")==295 and pr.get("merged") is True and
+         pr.get("head",{}).get("sha")==ADM_V22_PIN and
+         pr.get("base",{}).get("ref")=="main" and pr.get("merge_commit_sha")==ADM_V22_INTEGRATED,
+         "ADM owner cut integration identity mismatch")
+    if main_sha!=ADM_V22_INTEGRATED:
+        need(get(REPOS["AP"],"compare/"+ADM_V22_INTEGRATED+"..."+main_sha)["merge_base_commit"]["sha"]==ADM_V22_INTEGRATED,
+             "ADM owner cut not integrated in current coordinator")
+    repo=REPOS[member]
+    text,actual=read_text(get,repo,sha,PROMPT)
+    need(actual==local[PROMPT],"ADM local entry identity drift")
+    legacy=adm_sim_legacy(get,sha,text,version="2.2") if member=="SIM" else None
+    paths={p:b for p,b in ADM_V22_DEPS.items() if member=="SIM" or p!=ADM_V22_UNI}
+    candidate={}
+    for dest,b in paths.items():
+        refs=re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([^/\s)]+)/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])",text)
+        count=2 if member=="SIM" and dest in (ROOT+"v2.2/PROMPT_MAESTRO.md",ROOT+"v2.2/PROMPT_ADM.md") else 1
+        need(refs==[ADM_V22_PIN]*count,"ADM candidate pin changed or ambiguous: "+dest)
+        need(canonical.get(dest)==b,"ADM candidate dependency changed: "+dest)
+        _,pinned=read_text(get,REPOS["AP"],ADM_V22_PIN,dest)
+        _,integrated=read_text(get,REPOS["AP"],ADM_V22_INTEGRATED,dest)
+        need(pinned==integrated==b,"ADM candidate integrated witness differs: "+dest)
+        candidate[dest]={"revision":ADM_V22_PIN,"blob":b,"integrated_witness":ADM_V22_INTEGRATED,
+                         "scope":"CANDIDATE_IDENTITY_AND_OWNER_CUT_ONLY_NO_ACTIVATION"}
+    extras={}
+    for dest,b in EXTRA_LINKS[member].items():
+        refs=set(re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([0-9a-f]{40})/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])",text))
+        need(len(refs)==1,"ADM supplementary pin missing or ambiguous")
+        extras[dest]=verify_supplementary_pin(get,member,dest,next(iter(refs)),b,main_sha)
+    if member=="SIM":
+        need("https://github.com/c2melendez/desafio-gramatical/blob/"+PLAY_RUBRIC_REF+"/"+PROMPT in legacy,
+             "PAA inherited frozen sibling rubric missing")
+        _,rubric=read_text(get,REPOS["PLAY"],PLAY_RUBRIC_REF,PROMPT)
+        need(rubric==PLAY_RUBRIC_BLOB,"PAA inherited frozen sibling rubric changed")
+        extras["PLAY_RUBRIC"]={"revision":PLAY_RUBRIC_REF,"blob":rubric,"scope":"FROZEN_V8_RUBRIC_NOT_BANK_OR_PASS"}
+        result["operative_executor"]={"revision":ADM_SIM_LEGACY_REF,"blob":ADM_SIM_LEGACY_BLOB,
+                                      "scope":"OPERATIVE_AUTHORITY_WITH_OWNER_CUT"}
+    result.update(status="INTEROPERABILITY_VERIFIED",review_profile="ADM_"+member+"_V22_OWNER_CUT_EXACT",
+                  reviewed_entry_blob=local[PROMPT],migration_v21_activated=False,migration_v22_activated=False,
+                  reviewed_dependency_blobs=expected|paths,changed_dependencies=[],unverified_dependencies=[],
+                  dependency_checks=checks,scope_compatible_dependencies=[MASTER],
+                  local_authority_blobs={p:tree[p] for p in LOCAL_AUTHORITY[member]},
+                  reviewed_authority_blobs=dict(local),candidate_pins=candidate,supplementary_links=extras,
+                  owner_cut={"pr":295,"candidate":ADM_V22_PIN,"integrated":ADM_V22_INTEGRATED,
+                             "authority":"EXACT_OWNER_AMENDMENT_NO_PRODUCT_PASS_NO_REUSE"})
+    return result
+
+
 def sci_v13_independent_scope(member,canonical):
     return member in ("PLAY","SIM","UNI") and canonical.get(MASTER)==SCI_V13_MASTER
 
@@ -433,7 +535,8 @@ def adm_v19_unaffected_master(member,canonical,linked_blob):
             canonical.get(MASTER)==ADM_V19_MASTER and linked_blob==SCI_SUCCESSOR_MASTER)
 
 def scoped_master_predecessor(member,canonical,linked_blob):
-    return (adm_v19_unaffected_master(member,canonical,linked_blob) or
+    return ((member in ("PLAY","SIM") and canonical.get(MASTER)==ADM_V22_MASTER and linked_blob==ADM_PAGES_MASTER) or
+            adm_v19_unaffected_master(member,canonical,linked_blob) or
             (sci_v13_independent_scope(member,canonical) and
              (linked_blob==ADM_V19_MASTER or
               (member=="UNI" and linked_blob==SCI_SUCCESSOR_MASTER))))
@@ -599,6 +702,8 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     if member in ("LITE","PLUS") and canonical.get(MASTER)==SCI_V13_MASTER:
         result["sci_mandate_identity"]=sci_mandate_identity(get,member,sha,main_sha,tree)
     try:
+        if member in ADM_V22_LOCAL and policy.get("entry_blob")==ADM_V22_LOCAL[member][PROMPT]:
+            return review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result)
         if member == "UNI" and policy.get("profile") == "UNI_V6":
             return review_uni_v6(get, main_sha, tree, canonical, policy, result)
         if member=="SIM" and policy.get("entry_blob")==ADM_PAGES_SIM_ENTRY:
@@ -1735,6 +1840,7 @@ def prioritize_transversal(cells,dominant=None):
 
 
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
+    live_vigence = get is get_json
     get=AuditReads(get)
     adm=adm or {};sci=sci or {};uni=uni or {};s19=s19 or {}
     heads={};branches={};trees={};policies={};errors={};runs={};metadata={};contracts={};run_pages={}
@@ -1779,6 +1885,14 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                 canonical[dest]=blob
             except Exception as exc:
                 errors["CANONICAL_POLICY:"+dest]=provider_error_reason(exc)
+        if canonical.get(MASTER)==ADM_V22_MASTER:
+            for dest in ADM_V22_DEPS:
+                try:
+                    _,blob=read_text(get,REPOS["AP"],heads["AP"],dest)
+                    need(trees["AP"].get(dest)==blob,"canonical owner cut tree identity drift")
+                    canonical[dest]=blob
+                except Exception as exc:
+                    errors["CANONICAL_POLICY:"+dest]=provider_error_reason(exc)
         # Do not erase independent contracts when one canonical file is
         # unavailable. Each member still requires its complete scoped set.
         for member,h in heads.items():
@@ -1915,12 +2029,17 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                     cell["next_action"]="Recuperar ejecución nativa existente, no relanzar: "+str(sim_runner["run_id"])
             cells.append(cell)
     dominant=recover_play_evidence_campaign(get,heads.get("PLAY"))
-    return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
+    report = {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
             "adm_pages_publication":current_pages,"adm_historical_publication":historical_publication,
             "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells,dominant),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
+
+    from closure_vigence import annotate
+    annotate(report, trees, REPOS, get if live_vigence else None, get_bytes if live_vigence else None)
+    report["provider_reads"] = get.metrics()
+    return report
 
 if __name__=="__main__":
     print(json.dumps(audit(adm=observed_payload("stem-adm-observation.json"),sci=observed_payload("stem-sci-observation.json"),

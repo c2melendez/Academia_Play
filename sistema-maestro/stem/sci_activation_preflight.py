@@ -30,6 +30,14 @@ PACE_REMEDIATION_REF = "d25f3aeff480bdd9ba7a04f3f39a27c964cfaf62"
 PACE_REMEDIATION_BLOB = "b1f1ab0c195d565b355eccb407c5b22665915333"
 PACE_REMEDIATION_SHA256 = "649421aba27386d9c670ac14a6bb653fa5979aa47ef7034562224194c53bdc36"
 PULLS = {"LITE": 146, "PLUS": 85}
+# Explicit owner cut 2026-12-14. These are exact reviewed append-only successors,
+# not replacement acceptance criteria and not authorization to activate v2.2.
+LEGACY_COORDINATOR_REF = "4b81f5c9c0b20b1fa1f68a5def30b14c11750cfe"
+COORDINATOR_CUT_BLOB = "0d2241bf28c6777d0a04b425b68bc45a1d1fe9d9"
+REVIEWED_CUT_ENTRIES = {
+    "LITE": "9eabf628349309bd1b2ed2b433c151ec7dda1d73",
+    "PLUS": "cc643e44ee99a8c115de9cbf0d4ab1166f55254c",
+}
 # Complete continuation entries from the reviewed migration PRs. These pins
 # classify candidate evidence only. The live v1.3 reader remains authoritative.
 REVIEWED_CANDIDATE_ENTRIES = {
@@ -74,6 +82,39 @@ CANDIDATE_NOTE = (
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def git_blob(text):
+    raw = text.encode("utf-8")
+    return sha1(f"blob {len(raw)}".encode("ascii") + bytes(1) + raw).hexdigest()
+
+
+def review_exact_append(before, before_blob, current, current_blob, expected_before, expected_cut):
+    """Validate bytes as well as provider identity; an unknown suffix stays rejected."""
+    require(git_blob(before) == before_blob == expected_before, "Unverified predecessor")
+    require(git_blob(current) == current_blob, "Unverified successor bytes")
+    if current_blob == before_blob:
+        require(current == before, "Predecessor bytes differ")
+        return "EXACT_PREDECESSOR"
+    require(current_blob == expected_cut and current.startswith(before)
+            and len(current) > len(before), "Unreviewed successor authority")
+    return "EXACT_OWNER_CUT_APPEND"
+
+
+def coordinator_authority_review(get, coordinator, main_sha):
+    path = "sistema-maestro/stem/PROMPT_SCI.md"
+    before, before_blob = read_text(get, coordinator, LEGACY_COORDINATOR_REF, path)
+    current, current_blob = read_text(get, coordinator, main_sha, path)
+    require(get(coordinator, f"compare/{LEGACY_COORDINATOR_REF}...{main_sha}")
+            ["merge_base_commit"]["sha"] == LEGACY_COORDINATOR_REF,
+            "Legacy coordinator authority outside main ancestry")
+    status = review_exact_append(before, before_blob, current, current_blob,
+                                 SCI_MANDATE_BLOB, COORDINATOR_CUT_BLOB)
+    require("ejecución y certificación v1.3" in before, "Unverified v1.3 core")
+    return {"status": status, "historical_revision": LEGACY_COORDINATOR_REF,
+            "historical_blob": before_blob, "observed_revision": main_sha,
+            "observed_blob": current_blob, "scope": "HISTORICAL_V21_COMPATIBILITY_AND_OWNER_CUT_ONLY",
+            "migration_activated": False}
 
 
 def validate_candidate(active_blob, frozen_mandate, local_mandate, entry, changes):
@@ -147,11 +188,21 @@ def candidate_lineage_controls(member, entry, entry_blob, active_blob, frozen, l
 
 
 
-def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_tree, pace_revision):
-    active_identity = sci_mandate_identity(get, member, base, main_sha, tree_at(get, repo, base))
+def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_tree, pace_revision,
+                      authority_review):
+    base_tree = tree_at(get, repo, base)
+    active_identity = sci_mandate_identity(get, member, base, authority_review["historical_revision"], base_tree)
+    active_live_identity = sci_mandate_identity(get, member, base, main_sha, base_tree)
     candidate_identity = sci_mandate_identity(get, member, candidate, main_sha, tree_at(get, repo, candidate))
     require(active_identity["status"] == "EXACT_REVIEWED_MANDATE_CONTENT",
-            f"{member}: integrated v1.3 no longer passes the live mandate-identity reader")
+            f"{member}: historical v1.3 no longer passes the mandate-identity reader")
+    if authority_review["status"] == "EXACT_PREDECESSOR":
+        require(active_live_identity["status"] == "EXACT_REVIEWED_MANDATE_CONTENT",
+                f"{member}: unchanged authority is not verified live")
+    else:
+        require(active_live_identity["status"] == "REVIEW_REQUIRED"
+                and "SCI mandate differs or not reviewed" in active_live_identity.get("reason", ""),
+                f"{member}: owner cut unexpectedly promoted the legacy mandate")
     require(candidate_identity["status"] == "REVIEW_REQUIRED" and
             "SCI mandate differs or not reviewed" in candidate_identity.get("reason", ""),
             f"{member}: candidate did not produce the expected identity mismatch")
@@ -174,7 +225,8 @@ def reconcile_readers(get, member, repo, base, candidate, main_sha, coordinator_
 
     return {
         "active": {
-            "mandate_identity": active_identity["status"],
+            "mandate_identity": active_live_identity["status"],
+            "historical_mandate_identity": active_identity["status"],
             "entry_disposition": reviewed_entry(member, active_entry, active_entry_blob, active_policy, coordinator_tree) or "REVIEW_REQUIRED",
             "links": active_policy["links"],
         },
@@ -439,7 +491,8 @@ def migration_snapshot(get, repo, branch, canonical, pr):
     if pr["state"] == "open":
         return {
             "phase": "OPEN_CANDIDATE", "before": canonical, "evidence_head": head_sha,
-            "content_head": head_sha, "merge": None,
+            "content_head": head_sha, "live_head": head_sha, "merge": None,
+            "live_entry_review": "OPEN_CANDIDATE_ONLY",
             "comparison": get(repo, f"compare/{canonical}...{head_sha}"),
         }
 
@@ -457,14 +510,26 @@ def migration_snapshot(get, repo, branch, canonical, pr):
         require(history["merge_base_commit"]["sha"] == merged,
                 "Migration merge is outside the canonical branch")
 
+    member = next((m for m in PULLS if REPOS[m] == repo), None)
+    require(member is not None, "Unexpected migration consumer")
+    live_entry_review = None
     for path in (SCI_MANDATE_PATH, SCI_PROMPT):
-        _, expected = read_text(get, repo, head_sha, path)
-        _, at_merge = read_text(get, repo, merged, path)
-        _, live = read_text(get, repo, canonical, path)
-        require(expected == at_merge == live, f"Migration bytes differ from the canonical candidate: {path}")
+        expected_text, expected = read_text(get, repo, head_sha, path)
+        merged_text, at_merge = read_text(get, repo, merged, path)
+        live_text, live = read_text(get, repo, canonical, path)
+        require(expected == at_merge and expected_text == merged_text,
+                f"Migration bytes differ at integration: {path}")
+        if path == SCI_MANDATE_PATH:
+            require(expected == live and expected_text == live_text,
+                    f"Migration mandate bytes changed: {path}")
+        else:
+            live_entry_review = review_exact_append(
+                expected_text, expected, live_text, live,
+                REVIEWED_CANDIDATE_ENTRIES[member], REVIEWED_CUT_ENTRIES[member])
     return {
         "phase": "INTEGRATED_CANDIDATE", "before": prior, "evidence_head": head_sha,
-        "content_head": canonical, "merge": merged,
+        "content_head": merged, "live_head": canonical, "merge": merged,
+        "live_entry_review": live_entry_review,
         "comparison": get(repo, f"compare/{prior}...{merged}"),
     }
 
@@ -871,8 +936,7 @@ def preflight(get, fetch=get_bytes):
         require(integrated_blob == blob, f"Integrated candidate differs: {path}")
         pins[path] = {"content": text, "sha256": digest, "blob": blob}
     require("## 10. Transición y activación" in pins[V2_MASTER]["content"], "Missing §10")
-    canonical_mandate, canonical_blob = read_text(get, coordinator, main_sha, "sistema-maestro/stem/PROMPT_SCI.md")
-    require(canonical_blob == SCI_MANDATE_BLOB and "ejecución y certificación v1.3" in canonical_mandate, "Coordinator still requires an authority review")
+    authority_review = coordinator_authority_review(get, coordinator, main_sha)
 
     coordinator_tree = tree_at(get, coordinator, main_sha)
     frozen_pace, frozen_pace_blob = read_text(get, coordinator, PIN, PACE)
@@ -896,6 +960,7 @@ def preflight(get, fetch=get_bytes):
         legacy_base = snapshot["before"]
         candidate = snapshot["evidence_head"]
         current = snapshot["content_head"]
+        live_head = snapshot["live_head"]
         _, active_blob = read_text(get, repo, legacy_base, SCI_MANDATE_PATH)
         local, local_blob = read_text(get, repo, current, SCI_MANDATE_PATH)
         entry, entry_blob = read_text(get, repo, current, SCI_PROMPT)
@@ -918,6 +983,9 @@ def preflight(get, fetch=get_bytes):
             "candidate_sha": candidate, "pr": number, "active_authority_blob": active_blob,
             "migration_phase": snapshot["phase"],
             "migration_merge_sha": snapshot["merge"],
+            "historical_candidate_content_sha": current,
+            "live_entry_review": snapshot["live_entry_review"],
+            "live_entry_blob": read_text(get, repo, live_head, SCI_PROMPT)[1],
             "legacy_authority_sha": legacy_base,
             "candidate_mandate_blob": local_blob, "candidate_entry_blob": entry_blob,
             "candidate_changed_paths": sorted(changes),
@@ -937,15 +1005,17 @@ def preflight(get, fetch=get_bytes):
             "pace_remediation_negative_controls": negative_controls(
                 active_blob, frozen, local, remedied_entry, changes
             ),
-            "live_readers": reconcile_readers(get, member, repo, legacy_base, current, main_sha,
-                                               coordinator_tree, pace_revision),
+            "historical_entry_lineage": candidate_entry_lineage(member, entry, entry_blob),
+            "live_readers": reconcile_readers(get, member, repo, legacy_base, live_head, main_sha,
+                                               coordinator_tree, pace_revision, authority_review),
         }
 
     return {
         "status": "CANDIDATE_POLICY_COMPATIBILITY_REVIEW_REQUIRED",
         "candidate_normative_content": "VERIFIED",
         "candidate_entry_lineage_state": "VERIFIED" if all(
-            c["live_readers"]["candidate"]["reviewed_entry_lineage"]["status"] == "VERIFIED_CANDIDATE_ENTRY"
+            c["historical_entry_lineage"]["status"] == "VERIFIED_CANDIDATE_ENTRY"
+            and c["live_entry_review"] in ("EXACT_PREDECESSOR", "OPEN_CANDIDATE_ONLY")
             for c in consumers.values()
         ) else "REVIEW",
         "pace_compatibility": {
@@ -962,6 +1032,7 @@ def preflight(get, fetch=get_bytes):
             "controls": pace_controls,
         },
         "active_authority": "SCI v1.3",
+        "coordinator_authority_review": authority_review,
         "activation": "PENDING_FORMAL_DECISION_AND_POST_INTEGRATION_EVIDENCE",
         "authority": "STEM_DIAGNOSTIC_ONLY",
         "candidate_check_controls": candidate_check_controls(),
@@ -978,7 +1049,7 @@ def preflight(get, fetch=get_bytes):
         "pins": {path: {key: value for key, value in evidence.items() if key != "content"} for path, evidence in pins.items()},
         "consumers": consumers,
         "reader_scope": {
-            "existing_implementation_audit": "Executed against each verified v1.3 reference and the live candidate snapshots",
+            "existing_implementation_audit": "Historical v1.3 and current reader observations are separate; an owner cut never grants live v2.2 activation",
             "remaining": ["reconcile the evidenced reader gaps", "demonstrate SAC in actual selection and continuity", "obtain formal SCI authority", "verify each canonical consumer after integration"],
         },
     }

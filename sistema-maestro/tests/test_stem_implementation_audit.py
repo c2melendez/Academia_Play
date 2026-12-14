@@ -784,6 +784,84 @@ class AdmSimPagesCompatibilityTests(unittest.TestCase):
             self.assertEqual(review()["status"],"REVIEW_REQUIRED")
 
 
+
+class AdmV22OwnerCutTests(unittest.TestCase):
+    def test_exact_squash_witness_and_scoped_operative_predecessor(self):
+        import implementation_audit as m
+        from copy import deepcopy
+        canonical=dict(m.REVIEWED_CANONICAL,**{m.MASTER:m.ADM_V22_MASTER,m.PAIR:m.ADM_PAGES_PAIR,m.PACE:m.ADM_PAGES_PACE})
+        canonical.update(m.ADM_V22_DEPS)
+        self.assertTrue(m.scoped_master_predecessor("PLAY",canonical,m.ADM_PAGES_MASTER))
+        self.assertTrue(m.scoped_master_predecessor("SIM",canonical,m.ADM_PAGES_MASTER))
+        for member in ("LITE","PLUS","UNI","AP"):
+            self.assertFalse(m.scoped_master_predecessor(member,canonical,m.ADM_PAGES_MASTER))
+        for member in ("PLAY","SIM"):
+            with self.subTest(member=member):
+                local=m.ADM_V22_LOCAL[member]
+                tree={**{p:A for p in m.LOCAL_AUTHORITY[member]},**local}
+                policy={"entry":m.PROMPT,"entry_blob":local[m.PROMPT],"content_compatible":True,
+                        "links":{p:{"revision":m.ADM_PAGES_REF,
+                                    "blob":m.ADM_PAGES_MASTER if p==m.MASTER else canonical[p],
+                                    "same_content_as_main":p!=m.MASTER,
+                                    "revision_ancestor_of_main":True,
+                                    "status":"SCOPED_COMPATIBLE_PREDECESSOR" if p==m.MASTER else "COMPATIBLE_CONTENT"}
+                                 for p in (m.MASTER,m.PAIR,m.PACE)}}
+                deps={p:b for p,b in m.ADM_V22_DEPS.items() if member=="SIM" or p!=m.ADM_V22_UNI}
+                urls=[]
+                for p in deps:
+                    n=2 if member=="SIM" and p not in (m.ADM_V22_CUT,m.ADM_V22_UNI) else 1
+                    urls.extend(["https://github.com/c2melendez/Academia_Play/blob/"+m.ADM_V22_PIN+"/"+p]*n)
+                urls.extend("https://github.com/c2melendez/Academia_Play/blob/"+B+"/"+p for p in m.EXTRA_LINKS[member])
+                entry="\n".join(urls)
+                if member=="SIM":
+                    entry+="\nHasta la activación expresa por ámbito, aplica el https://github.com/c2melendez/academia-paa-phuma/blob/"+m.ADM_SIM_LEGACY_REF+"/"+m.PROMPT
+                    entry+="\nEsta rama prepara la sustitución, no activa mandatos.\nEsta corrección documental no activa el candidato ADM v2.2."
+                legacy="Enmienda STEM-08 v1.2\nADM v1.11\nhttps://github.com/c2melendez/desafio-gramatical/blob/"+m.PLAY_RUBRIC_REF+"/"+m.PROMPT
+                pr={"number":295,"merged":True,"head":{"sha":m.ADM_V22_PIN},
+                    "base":{"ref":"main"},"merge_commit_sha":m.ADM_V22_INTEGRATED}
+                def get(repo,path):
+                    if path=="pulls/295":return pr
+                    if path.startswith("compare/"):
+                        return {"merge_base_commit":{"sha":path[8:].split("...")[0]}}
+                    raise AssertionError(path)
+                def read(_,repo,sha,path):
+                    if repo==m.REPOS["SIM"] and sha==m.ADM_SIM_LEGACY_REF:
+                        return legacy,m.ADM_SIM_LEGACY_BLOB
+                    if repo==m.REPOS["PLAY"] and sha==m.PLAY_RUBRIC_REF:
+                        return "frozen rubric",m.PLAY_RUBRIC_BLOB
+                    if repo==m.REPOS[member]:return entry,local[m.PROMPT]
+                    return "exact policy",canonical[path]
+                with patch.object(m,"read_text",side_effect=read),patch.object(m,"verify_supplementary_pin",return_value={"scope":"fixture"}):
+                    def review(tree=tree,canonical=canonical,policy=policy,meta={},getter=get):
+                        return m.contract_review(getter,member,A,B,tree,canonical,policy,meta)
+                    r=review()
+                    self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED",r)
+                    self.assertFalse(r["migration_v22_activated"])
+                    self.assertFalse(r["license"]["redistribution_authorized"])
+                    self.assertEqual(r["scope_compatible_dependencies"],[m.MASTER])
+                    for p in local:
+                        self.assertEqual(review(tree=tree|{p:A})["status"],"REVIEW_REQUIRED")
+                    for p in (*deps,*m.CONTRACT_PATHS[member]):
+                        self.assertEqual(review(canonical=canonical|{p:A})["status"],"REVIEW_REQUIRED")
+                    for field,value in (("status","STALE_OR_DIFFERENT_CONTENT"),("revision_ancestor_of_main",False),
+                                        ("same_content_as_main",True),("blob",A)):
+                        bad=deepcopy(policy);bad["links"][m.MASTER][field]=value
+                        self.assertEqual(review(policy=bad)["status"],"REVIEW_REQUIRED")
+                    self.assertEqual(review(meta={"license":{"spdx_id":"MIT"}})["status"],"REVIEW_REQUIRED")
+                    self.assertEqual(review(getter=lambda repo,path: pr|{"merged":False} if path=="pulls/295" else get(repo,path))["status"],"REVIEW_REQUIRED")
+                    self.assertEqual(review(getter=lambda repo,path: {"merge_base_commit":{"sha":A}} if path.startswith("compare/"+m.ADM_V22_INTEGRATED) else get(repo,path))["status"],"REVIEW_REQUIRED")
+                    saved=entry
+                    entry=entry.replace(m.ADM_V22_PIN,"main",1)
+                    self.assertEqual(review()["status"],"REVIEW_REQUIRED")
+                    entry=saved
+                    def bad_witness(g,repo,sha,path):
+                        if repo==m.REPOS["AP"] and sha==m.ADM_V22_INTEGRATED and path==m.ADM_V22_CUT:
+                            return "wrong integrated content",A
+                        return read(g,repo,sha,path)
+                    with patch.object(m,"read_text",side_effect=bad_witness):
+                        self.assertEqual(review()["status"],"REVIEW_REQUIRED")
+
+
 class AdmV19CompatibilityTests(unittest.TestCase):
     def test_exact_adm_only_master_preserves_independent_scope(self):
         import implementation_audit as m

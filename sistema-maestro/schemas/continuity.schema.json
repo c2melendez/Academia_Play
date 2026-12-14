@@ -123,6 +123,26 @@
         "string",
         "null"
       ]
+    },
+    "stem_vigence_checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "events"
+      ],
+      "properties": {
+        "schema": {
+          "const": "STEM_CONTINUITY_1"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 1
+        }
+      }
     }
   },
   "required": [

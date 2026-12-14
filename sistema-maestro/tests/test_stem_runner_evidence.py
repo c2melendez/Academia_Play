@@ -456,3 +456,65 @@ class SimNativeConsolidationTests(unittest.TestCase):
         for field,value in (("sharedSyntaxFrom",None),("syntaxExecutions",2),("buildCommands",[])):
             bad=deepcopy(report);bad["results"][-1][field]=value
             with self.assertRaises(ValueError):inspect_sim_primary(bad,log,SHA,True)
+
+    def test_exact_sim_controls_require_executed_positives_and_negatives(self):
+        from runner_evidence import inspect_sim_controls,SIM_NATIVE_CONTROLS
+        from hashlib import sha256
+        rows=[]
+        for number,name in enumerate(SIM_NATIVE_CONTROLS,1):
+            rows.extend(["# Subtest: "+name,"ok "+str(number)+" - "+name])
+        rows.extend(["# tests 13","# pass 8","# fail 0","# cancelled 0","# skipped 5","# todo 0"])
+        log="\n".join(rows)
+        result=inspect_sim_controls(log)
+        self.assertEqual(result["status"],"NATIVE_CONTROLS_VERIFIED")
+        self.assertEqual(result["tap_summary"]["skipped"],5)
+        self.assertEqual(len(result["cases"]),8)
+        self.assertEqual(result["job_log_sha256"],sha256(log.encode()).hexdigest())
+        name=SIM_NATIVE_CONTROLS[0]
+        for bad in (
+            log.replace("# Subtest: "+name+"\n","",1),
+            log.replace("ok 1 - "+name,"not ok 1 - "+name,1),
+            log.replace("ok 1 - "+name,"ok 1 - "+name+" # SKIP",1),
+            log+"\nok 1 - "+name,
+            log.replace("ok 2 - ","ok 1 - ",1),
+            log.replace("# pass 8","# pass 13",1),
+            log.replace("# fail 0","# fail 1",1),
+            log.replace("# skipped 5","# skipped 0",1),
+        ):
+            self.assertNotEqual(bad,log)
+            with self.assertRaises(ValueError):
+                inspect_sim_controls(bad)
+
+
+
+
+class RuntimeContextTests(unittest.TestCase):
+    def test_setup_witnesses_and_ambiguity_do_not_authorize_reuse(self):
+        from runner_evidence import inspect_runtime_context
+        lines=[
+            "Current runner version: '2.338.2'",
+            "##[group]Runner Image Provisioner","Version: 20261111.635","##[endgroup]",
+            "##[group]Runner Image","Image: ubuntu-26.04","Version: 20261129.15.1","##[endgroup]",
+            "Download action repository 'actions/checkout@v4' (SHA:"+"a"*40+")",
+            "Download action repository 'actions/setup-node@v4' (SHA:"+"b"*40+")",
+            "Complete job name: verificar",
+            "##[group]Environment details","node: v24.22.3","npm: 11.19.1","##[endgroup]",
+            "[command]/home/runner/.bun/bin/bun --revision","1.4.5+a7733435c",
+            "##[group]Run bun install --frozen-lockfile","node: v99.99.99",
+        ]
+        log="\n".join("2026-12-14T19:33:38.1094020Z "+l for l in lines)
+        r=inspect_runtime_context(log,("node","npm","bun"))
+        self.assertEqual(r["status"],"SETUP_CONTEXT_OBSERVED")
+        self.assertEqual(r["observed"]["node"],"v24.22.3")
+        self.assertEqual(r["observed"]["bun"],"1.4.5+a7733435c")
+        self.assertEqual(r["observed"]["resolved_actions"]["actions/checkout@v4"],"a"*40)
+        self.assertFalse(r["reuse_authorized"])
+        self.assertFalse(r["complete_acceptance_boundary"])
+        for bad in (log.replace("node: v24.22.3","node: v24.22.3\nnode: v23.1.0"),
+                    log.replace("Version: 20261129.15.1","unavailable"),
+                    log.replace("Complete job name: verificar","unavailable"),
+                    log.replace("##[group]Run bun install --frozen-lockfile","unavailable"),
+                    log.replace("1.4.5+a7733435c","unavailable")):
+            self.assertEqual(inspect_runtime_context(bad,("node","npm","bun"))["status"],"PARTIAL_RUNTIME_CONTEXT")
+        changed=inspect_runtime_context(log.replace("20261129.15.1","20261129.16.1"),("node","npm","bun"))
+        self.assertNotEqual(changed["observed_sha256"],r["observed_sha256"])

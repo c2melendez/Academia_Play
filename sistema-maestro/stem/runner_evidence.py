@@ -156,6 +156,70 @@ def check_m0_steps(job,names,*,closure_conclusion="success"):
         need(len(matches)==1 and matches[0].get("status")=="completed"
              and matches[0].get("conclusion")==expected,"M0 step evidence mismatch: "+name)
 
+
+def inspect_runtime_context(log, required_tools=()):
+    """Selected setup witnesses from the authenticated job log.
+
+    Actual resolved action revisions and setup versions are not an exhaustive
+    runtime boundary or proof that later commands used exactly these binaries.
+    Never publish raw setup environment values, paths, tokens or log excerpts.
+    """
+    import hashlib
+    import json
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\ufeff?\d{4}-\d{2}-\d{2}T\S+Z ","",l)).strip()
+           for l in log.splitlines()]
+    def unique_match(pattern, source):
+        values=[m[1] for l in source if (m:=re.fullmatch(pattern,l))]
+        return values[0] if len(values)==1 else None
+    def group(name, source):
+        starts=[i for i,l in enumerate(source) if l=="##[group]"+name]
+        if len(starts)!=1:return []
+        start=starts[0]
+        end=next((i for i in range(start+1,len(source)) if source[i]=="##[endgroup]"),None)
+        return source[start+1:end] if end is not None else []
+    ends=[i for i,l in enumerate(lines) if l.startswith("Complete job name:")]
+    header=lines[:ends[0]] if len(ends)==1 else []
+    image=group("Runner Image",header)
+    provisioner=group("Runner Image Provisioner",header)
+    # Restrict version witnesses to setup before the native job's first install
+    # or M0 command. Test output later in the log cannot supply missing setup.
+    stops=("##[group]Run bun install --frozen-lockfile","##[group]Run npm run qa:m0",
+           "##[group]Run python -m pip install -r sistema-maestro/requirements-dev.txt")
+    stop=next((i for i,l in enumerate(lines) if l in stops),None)
+    setup=lines[ends[0]+1:stop] if len(ends)==1 and stop is not None and stop>ends[0] else []
+    env=group("Environment details",setup)
+    actions={}
+    ambiguous=set()
+    for line in header:
+        m=re.fullmatch(r"Download action repository '([A-Za-z0-9_.@/-]+)' \(SHA:([0-9a-f]{40})\)",line)
+        if m:
+            name,revision=m.groups()
+            if name in actions:ambiguous.add(name)
+            actions[name]=revision
+    for name in ambiguous:actions.pop(name,None)
+    bun=[setup[i+1] for i,l in enumerate(setup[:-1]) if re.fullmatch(r"\[command\]\S+/bun --revision",l)
+         and re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.+-]+)?",setup[i+1])]
+    observed={"runner_version":unique_match(r"Current runner version: '([0-9.]+)'",header),
+              "image":unique_match(r"Image: ([A-Za-z0-9_.-]+)",image),
+              "image_version":unique_match(r"Version: ([0-9.]+)",image),
+              "image_provisioner_version":unique_match(r"Version: ([0-9.]+)",provisioner),
+              "resolved_actions":dict(sorted(actions.items())),
+              "node":unique_match(r"node: (v[0-9]+\.[0-9]+\.[0-9]+)",env),
+              "npm":unique_match(r"npm: ([0-9]+\.[0-9]+\.[0-9]+)",env),
+              "bun":bun[0] if len(bun)==1 else None,
+              "python":unique_match(r"Successfully set up CPython \(([0-9]+\.[0-9]+\.[0-9]+)\)",setup)}
+    required=("runner_version","image","image_version","image_provisioner_version","resolved_actions")+tuple(required_tools)
+    missing=sorted(k for k in set(required) if not observed.get(k))
+    if ambiguous:missing.append("ambiguous_action_resolution")
+    fingerprint=hashlib.sha256(json.dumps(observed,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+    return {"status":"PARTIAL_RUNTIME_CONTEXT" if missing else "SETUP_CONTEXT_OBSERVED",
+            "observed":observed,"observed_sha256":fingerprint,"missing":missing,
+            "job_log_sha256":hashlib.sha256(log.encode("utf-8")).hexdigest(),
+            "unresolved_boundary":["effective_environment_during_every_command","resolved_dependency_bytes_and_external_inputs",
+                                   "complete_oracle_and_fixture_boundary"],
+            "complete_acceptance_boundary":False,"reuse_authorized":False}
+
+
 def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=False):
     need(not shared or reviewed_successor,"unreviewed current M0 producer profile")
     r=get(PLAY,f"actions/runs/{run}")
@@ -182,6 +246,7 @@ def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=
     raw=fetch(PLAY,f"actions/artifacts/{a['id']}/zip")
     files=read_archive(raw,a["digest"],["m0-evidence.json","m0-verification.json"],strict_adm_json=True)
     primary=inspect_primary(files["m0-evidence.json"],files["m0-verification.json"],checkout,shared)
+    primary["runtime_context"]=inspect_runtime_context(log,("node","npm","bun"))
     provenance={"run_id":run,"job_id":j["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
     if reviewed_successor:
         try:
@@ -412,6 +477,47 @@ def inspect_sim_primary(report,log,checkout,shared):
     return {"obligations":len(rows),"syntax_invocations":len(counts),"checked_files":counts[0]["checked"],
             "syntax_ms":rows[0]["durationMs"],"build_ms":rows[-1]["durationMs"]}
 
+
+# Exact TAP cases from the reviewed SIM_CURRENT_FILES test blobs. The native
+# receipt must prove that the relevant controls ran, not merely that npm exited
+# zero (other unrelated tests can legitimately be skipped).
+SIM_NATIVE_CONTROLS=(
+    "CI usa una sola invocacion del runner nativo y conserva los siete controles",
+    "STEM-04 preserves all seven obligations with one equivalent syntax invocation",
+    "syntax failure blocks expensive downstream stages without granting PASS",
+    "changed or unavailable fingerprint restores full original build",
+    "shared build fails closed on M1 or build failure",
+    "real tracked bytes and package semantics invalidate consolidation",
+    "bounded syntax checks every path once, preserves deterministic failure order, and limits concurrency",
+    "empty scope or failed subprocess never yields PASS",
+)
+
+def inspect_sim_controls(log):
+    import hashlib
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",l)).strip() for l in log.splitlines()]
+    cases=[]
+    for name in SIM_NATIVE_CONTROLS:
+        need(lines.count("# Subtest: "+name)==1,"missing or ambiguous SIM native control: "+name)
+        rows=[re.fullmatch(r"(not ok|ok) (\d+) - "+re.escape(name)+r"(.*)",l) for l in lines]
+        matches=[m for m in rows if m is not None]
+        need(len(matches)==1 and matches[0][1]=="ok" and not matches[0][3],
+             "failed, skipped, or ambiguous SIM native control: "+name)
+        cases.append({"name":name,"number":int(matches[0][2])})
+    need(len({c["number"] for c in cases})==len(cases),"duplicate SIM native TAP number")
+    summary={}
+    for field in ("tests","pass","fail","cancelled","skipped","todo"):
+        values=[int(m[1]) for l in lines if (m:=re.fullmatch(r"# "+field+r" (\d+)",l))]
+        need(len(values)==1,"missing or ambiguous SIM TAP summary: "+field)
+        summary[field]=values[0]
+    need(summary["tests"]==sum(summary[k] for k in ("pass","fail","cancelled","skipped","todo"))
+         and summary["fail"]==summary["cancelled"]==summary["todo"]==0
+         and summary["pass"]>=len(cases) and all(0<c["number"]<=summary["tests"] for c in cases),
+         "invalid SIM native TAP summary")
+    return {"status":"NATIVE_CONTROLS_VERIFIED","authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS",
+            "cases":cases,"tap_summary":summary,
+            "job_log_sha256":hashlib.sha256(log.encode("utf-8")).hexdigest()}
+
+
 def observe_sim(head,get=get_json,fetch=get_bytes,*,tree=None):
     try:
         page=get(SIM,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
@@ -429,6 +535,8 @@ def observe_sim(head,get=get_json,fetch=get_bytes,*,tree=None):
         need(tree is not None and all(tree.get(p)==b for p,b in SIM_CURRENT_FILES.items()),"unreviewed SIM native producer profile")
         files,log,after=checked_archive(get,fetch,SIM,run["id"],head,WORKFLOWS[SIM],"validate",SIM_STEPS,"m0-verification",["qa-m0.json"])
         current=inspect_sim_primary(files["qa-m0.json"],log,head,True)
+        current["native_controls"]=inspect_sim_controls(log)
+        current["runtime_context"]=inspect_runtime_context(log,("node","npm"))
         verify_producer_tree(get,SIM,SIM_BASELINE["checkout"],SIM_BASELINE_FILES)
         files,log,before=checked_archive(get,fetch,SIM,SIM_BASELINE["run_id"],SIM_BASELINE["checkout"],WORKFLOWS[SIM],
             "validate",SIM_STEPS,"m0-verification",["qa-m0.json"])
@@ -495,6 +603,6 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
         except Exception as exc:
             result={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,"after":a}
         need(get(PLAY,"git/ref/heads/main")["object"]["sha"]==head,"PLAY HEAD moved during M0 observation")
-        return result|{"head":head,"pilot_execution":pilot,"current_primary":{"status":"VERIFIED_CURRENT_RECEIPT","obligations":after.get("obligations"),"actual_executions":after.get("actual_executions"),"report_version":after.get("report_version"),"provenance":a,"authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS","reuse_authorized":False},"observed_at":datetime.now(timezone.utc).isoformat()}
+        return result|{"head":head,"pilot_execution":pilot,"current_primary":{"status":"VERIFIED_CURRENT_RECEIPT","obligations":after.get("obligations"),"actual_executions":after.get("actual_executions"),"report_version":after.get("report_version"),"runtime_context":after.get("runtime_context",{"status":"NOT_OBSERVED"}),"provenance":a,"authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS","reuse_authorized":False},"observed_at":datetime.now(timezone.utc).isoformat()}
     except Exception as exc:
         return {"status":"UNKNOWN","head":head,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
