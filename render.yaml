@@ -1,10 +1,12 @@
+# LEGACY bootstrap blueprint; not the current UNI teacher service. Do not import/sync.
+# Owner decision 2026-12-14: no automatic deployments; verified Render service via release/uni-docente only at internal module closure.
 services:
   - type: web
     name: academia-play
     runtime: static
     buildCommand: mkdir -p dist && cp -R web/. dist/
     staticPublishPath: dist
-    autoDeployTrigger: commit
+    autoDeployTrigger: off
     routes:
       - type: rewrite
         source: /*
