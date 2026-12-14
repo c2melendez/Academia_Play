@@ -89,7 +89,7 @@ SCOPE={
 ],
 "SIM":[
  ("Contrato PHUMA Pair", (PROMPT,),"Verificar revisión integrada y límites de licencia"),
- ("Piloto QA y oráculo de puntuación", ("qa/stem/arithmetic-pilot.json","tests/stem-rational-pilot.test.js","tests/stem-scoring-oracle.test.js"),"Verificar recibos por ID, negativos y puntuación separada; comprobar Render y autoridad local"),
+ ("Piloto QA y oráculo de puntuación", ("qa/stem/arithmetic-pilot.json","tests/stem-rational-pilot.test.js","tests/stem-scoring-oracle.test.js"),"Verificar recibos por ID, negativos y puntuación separada; comprobar publicación vigente de GitHub Pages y autoridad local; conservar Render solo como evidencia histórica"),
  ("Originalidad banco y formas", ("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Adjudicar señales semánticas y capacidad inédita"),
  ("Consolidación runner", (),"No se ha probado solapamiento equivalente en SIM; observar antes de consolidar"),
  ("Índice por criterio", ("qa/certification/incremental-index.mjs","tests/incremental-certification.test.js"),"Ampliar recibos semánticos y revalidación por ID"),
@@ -1083,7 +1083,7 @@ def adm_pilot_scope(member,native,contract,publication,missing):
 
 # Technical STEM-02 adjudication of the exact native pilot executions reviewed
 # after #105. The external connector independently confirmed both deployments
-# live at review; this is a frozen review, not a live Render assertion in CI.
+# live at review; this is a frozen review, not a live historical Render assertion in CI. Current GitHub Pages publication is checked separately.
 # Never infer a review for a successor, or change any local certification.
 ADM_PILOT_REVIEW_CAPTURE="eba9022b457278980cacada569cda822abd862d2"
 ADM_PILOT_REVIEW_CONTRACTS={
@@ -1141,7 +1141,7 @@ def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canoni
                      "reviewed_provenance":dict(review),"reviewed_capture_blob":capture_blob,
                      "reviewed_contracts":dict(ADM_PILOT_REVIEW_CONTRACTS),
                      "reference_audit_run":review.get("reference_audit_run",47091687139),
-                     "limits":"No certification of the bank, whole engine, general domain, learning, teacher or empirical acceptance. Publication observed externally at review; fresh Render read not performed by this audit."}
+                     "limits":"No certification of the bank, whole engine, general domain, learning, teacher or empirical acceptance. Historical publication observed externally at review; fresh Render read not performed by this audit. Current GitHub Pages publication is verified separately."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
