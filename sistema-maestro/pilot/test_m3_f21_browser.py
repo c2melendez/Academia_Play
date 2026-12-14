@@ -86,9 +86,14 @@ class ModelBrowser(unittest.TestCase):
                     browser=pw.chromium.launch()
                     page=browser.new_page(viewport={"width":390,"height":844})
                     url="http://127.0.0.1:"+str(server.server_port)
-                    page.goto(url+"/m3-f21")
-                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
-                    learner=server.course.m2.learner_for_token(token)
+                    with page.expect_response("**/api/mm110/session") as initialized:
+                        page.goto(url+"/m3-f21")
+                    self.assertTrue(initialized.value.ok, initialized.value.status)
+                    expect(page.locator("#status")).to_contain_text("repaso disponible.")
+                    tokens=[c["value"] for c in page.context.cookies([url]) if c["name"]=="mm110"]
+                    self.assertEqual(1,len(tokens),"Session initialization must set exactly one mm110 cookie")
+                    learner=server.course.m2.learner_for_token(tokens[0])
+                    self.assertIsNotNone(learner,"Session cookie must resolve to a learner")
                     with server.course.m1.connect() as db:
                         db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(learner,"M3","mm110-local-course-access-r1"))
                     predecessor=server.course.m3_stores["F20"]
@@ -107,7 +112,11 @@ class ModelBrowser(unittest.TestCase):
                         chosen=item["choices"].index(ALL_INDEX[ident]["choices"][index])
                         self.assertFalse(store.submit(learner,item["attempt_id"],step,"999",chosen)["accepted"])
                     page.reload()
-                    page.locator("#start").click()
+                    expect(page.locator("#start")).to_be_visible()
+                    expect(page.locator("#start")).to_be_enabled()
+                    with page.expect_response("**/api/f21/start") as started:
+                        page.locator("#start").click()
+                    self.assertTrue(started.value.ok,started.value.status)
                     expect(page.locator("#stage")).to_have_text("Ruta · T")
                     expect(page.locator("#expression")).to_contain_text("L213")
                     for hint in ("#model-panel","#context-build"):
@@ -117,6 +126,8 @@ class ModelBrowser(unittest.TestCase):
                     expect(page.locator("#choices")).not_to_contain_text("L297")
                     expect(page.locator("#choices")).to_contain_text("las piezas añadidas")
                     attempt=store.active(learner)
+                    self.assertIsNotNone(attempt,"Successful start must persist the attempt")
+                    self.assertEqual(started.value.json(),attempt)
                     self.assertEqual("m3-f21-t-5",attempt["id"])
                     page.reload()
                     expect(page.locator("#stage")).to_have_text("Ruta · T")
