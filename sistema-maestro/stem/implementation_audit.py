@@ -341,6 +341,7 @@ ADM_PAGES_MASTER="53dc626dad55facd0b2447f6302a3e44139d168f"
 ADM_PAGES_PAIR="6bb86ebbed09c158dce79d75492f47dbdd502ad5"
 ADM_PAGES_PACE="b1f1ab0c195d565b355eccb407c5b22665915333"
 ADM_PAGES_PLAY_ENTRY="3a96bf4e032850f0c952acdcb57fd86d1a644d22"
+ADM_PAGES_PLAY_RDG_SUCCESSOR="eeb809d56c12cde97cfcfd77f0ff5c303fb8551b"
 ADM_PAGES_PLAY_AUTHORITY={
     "docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md":"722197c1df8fbb55dfc20fff6d0d073d057fb888",
     "qa/certification/rdg/README.md":ADM_V19_PLAY_RDG,
@@ -641,7 +642,14 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             result["reviewed_authority_blobs"]=successor["authority"]
         pages_play=member=="PLAY" and canonical.get(MASTER)==ADM_PAGES_MASTER
         if pages_play:
-            successor={"entry":ADM_PAGES_PLAY_ENTRY,"authority":ADM_PAGES_PLAY_AUTHORITY}
+            authority=dict(ADM_PAGES_PLAY_AUTHORITY)
+            # Reviewed RDG README successor at Play 3ab4429e: only two
+            # publication clauses changed from Render to the Pages contract.
+            # Other authorities, entry, and dependencies remain exact.
+            rdg_path="qa/certification/rdg/README.md"
+            if tree.get(rdg_path)==ADM_PAGES_PLAY_RDG_SUCCESSOR:
+                authority[rdg_path]=ADM_PAGES_PLAY_RDG_SUCCESSOR
+            successor={"entry":ADM_PAGES_PLAY_ENTRY,"authority":authority}
             reviewed.update({MASTER:ADM_PAGES_MASTER,PAIR:ADM_PAGES_PAIR,PACE:ADM_PAGES_PACE})
             result["reviewed_entry_blob"]=successor["entry"]
             result["reviewed_authority_blobs"]=successor["authority"]
