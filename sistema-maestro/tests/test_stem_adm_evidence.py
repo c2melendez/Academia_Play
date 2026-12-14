@@ -21,7 +21,7 @@ def payload(repo):
         entries=[{"id":i,"queue":"EVIDENCIA_VIGENTE" if n==0 else "REVISION_SEMANTICA","content_sha256":"c"*64,
                   "live_content_sha256":"c"*64,"reasons":[] if n==0 else ["NO_PASS_RECORD"],"ledger":"ledger.json" if n==0 else None} for n,i in enumerate(ids)]
         return {"phuma-pair-operations-index.json":identity(repo,ids),
-                "qa-rdg-work-queue.json":{"fronts":[{"block_id":SCOPE,"entries":entries,"counts":{"selected":450,"registered_pass":1,"new_pass":0,"reusable":1,"review":449,"revalidation":0}}]}}
+                "qa-rdg-work-queue.json":{"fronts":[{"block_id":SCOPE,"scope":{"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones"},"entries":entries,"counts":{"selected":450,"registered_pass":1,"new_pass":0,"reusable":1,"review":449,"revalidation":0}}]}}
     ids=["s0","s1"]
     return {"phuma-pair-baseline.json":{},"phuma-pair-operations-index.json":identity(repo,ids),"phuma-certification-continuity.json":{"schema":1,"checkout":SHA,
         "semanticPromotionAuthorized":False,"counts":{"selected":2,"semantic_pass":0},"entries":[{"id":i,"area":"matematicas","topic":"Aritmética","subtopic":"Operaciones",
@@ -460,7 +460,7 @@ class AdmEvidenceTest(unittest.TestCase):
                                   "selected":target if n==0 else 0,"current_positions":target if n==0 else 0,
                                   "confirmed_minimum":int(n==0 and not cells),
                                   "status":"OBSERVED" if n==0 else "UNKNOWN"})
-            subs.append({"area":"fixture","topic":"fixture","subtopic":str(n),"block_id":SCOPE if n==0 else None,
+            subs.append({"area":"matematicas" if n==0 else "fixture","topic":"Aritmética" if n==0 else "fixture","subtopic":"Operaciones" if n==0 else str(n),"block_id":SCOPE if n==0 else None,
                          "phase":"P2" if n==0 else "UNKNOWN","rdg_status":"RDG_READY" if n==0 else "UNKNOWN",
                          "target":450,"status":"OBSERVED" if n==0 else "UNKNOWN","confirmed_minimum":int(n==0),
                          "certified":1 if n==0 else None,"cells":cells})
@@ -476,13 +476,74 @@ class AdmEvidenceTest(unittest.TestCase):
         self.assertEqual(result["subtopics_observed"],1)
         self.assertIsNone(result["percentage"])
 
+    def test_macro_front_identity_uses_full_scope_when_block_id_is_shared(self):
+        q=self.macro_fixture()
+        for index,name in ((1,"Idea principal"),(2,"Vocabulario en contexto")):
+            sub=q["macro"]["subtopics"][index]
+            sub.update(area="espanol",topic="Comprensión lectora",subtopic=name,
+                       block_id="ESPANOL-01",phase="P2",rdg_status="RDG_READY")
+            for cell in sub["cells"]:
+                cell.update(selected=cell["target"],current_positions=0,
+                            confirmed_minimum=0,status="UNKNOWN")
+            entries=[{"id":f"{name}-{n}","queue":"REVISION_SEMANTICA",
+                      "content_sha256":"c"*64,"live_content_sha256":"c"*64,
+                      "reasons":["NO_PASS_RECORD"],"ledger":None} for n in range(450)]
+            q["fronts"].append({"block_id":"ESPANOL-01",
+                "scope":{"area":"espanol","topic":"Comprensión lectora","subtopic":name},
+                "entries":entries,"counts":{"selected":450,"registered_pass":0,
+                "new_pass":0,"reusable":0,"review":450,"revalidation":0}})
+        result=play_macro(q,["p0"])
+        self.assertEqual(result["confirmed_minimum"],1)
+        self.assertEqual(result["subtopics_observed"],1)
+        self.assertIsNone(result["certified"])
+        self.assertEqual(
+            [s["subtopic"] for s in result["subtopics"] if s["block_id"]=="ESPANOL-01"],
+            ["Idea principal","Vocabulario en contexto"])
+
+    def test_macro_front_scope_rejects_duplicate_crossed_and_ambiguous_bindings(self):
+        from copy import deepcopy
+        q=self.macro_fixture()
+        duplicate=deepcopy(q["fronts"][0])
+        for n,row in enumerate(duplicate["entries"]):
+            row["id"]=f"duplicate-{n}"
+        q["fronts"].append(duplicate)
+        with self.assertRaisesRegex(ValueError,"duplicate macro producer front scope"):
+            play_macro(q,["p0"])
+
+        q=self.macro_fixture()
+        q["macro"]["subtopics"][1].update(area="espanol",topic="Comprensión lectora",
+                                          subtopic="Vocabulario en contexto")
+        q["fronts"][0]["scope"]={"area":"espanol","topic":"Comprensión lectora",
+                                 "subtopic":"Vocabulario en contexto"}
+        with self.assertRaisesRegex(ValueError,"macro producer front block/scope mismatch"):
+            play_macro(q,["p0"])
+
+        q=self.macro_fixture()
+        sub=q["macro"]["subtopics"][1]
+        sub.update(area="espanol",topic="Comprensión lectora",subtopic="Vocabulario en contexto",
+                   block_id="ESPANOL-01",phase="P2",rdg_status="RDG_READY")
+        for cell in sub["cells"]:
+            cell.update(selected=cell["target"],current_positions=0,
+                        confirmed_minimum=0,status="UNKNOWN")
+        entries=[{"id":f"vocab-{n}","queue":"REVISION_SEMANTICA",
+                  "content_sha256":"c"*64,"live_content_sha256":"c"*64,
+                  "reasons":["NO_PASS_RECORD"],"ledger":None} for n in range(450)]
+        entries[0]["id"]=q["fronts"][0]["entries"][0]["id"]
+        q["fronts"].append({"block_id":"ESPANOL-01",
+            "scope":{"area":"espanol","topic":"Comprensión lectora",
+                     "subtopic":"Vocabulario en contexto"},
+            "entries":entries,"counts":{"selected":450,"registered_pass":0,
+            "new_pass":0,"reusable":0,"review":450,"revalidation":0}})
+        with self.assertRaisesRegex(ValueError,"duplicate macro producer ID"):
+            play_macro(q,["p0"])
+
     def test_macro_rejects_inflation_shortened_denominator_and_unobserved_pass(self):
         for alter in (lambda q:q["macro"].update(denominator=450),
                       lambda q:q["macro"]["subtopics"].pop(),
                       lambda q:q["macro"].update(confirmed_minimum=2),
                       lambda q:q["macro"]["subtopics"][1]["cells"][0].update(confirmed_minimum=1),
                       lambda q:q["macro"]["subtopics"][0]["cells"][0].update(confirmed_minimum=2),
-                      lambda q:q["macro"]["subtopics"][1].update(subtopic="0")):
+                      lambda q:q["macro"]["subtopics"][1].update(area="matematicas",topic="Aritmética",subtopic="Operaciones")):
             queue=self.macro_fixture();alter(queue)
             with self.subTest(alter=alter),self.assertRaises(ValueError):play_macro(queue,["p0"])
 
