@@ -15,6 +15,17 @@ def blob(s):
             "encoding":"base64","content":base64.b64encode(raw).decode()}
 
 class ImplementationAuditTests(unittest.TestCase):
+    def test_adm_v21_publication_provider_is_unambiguous(self):
+        profile = (Path(__file__).resolve().parents[1] / "stem/v2/PROMPT_ADM.md").read_text(encoding="utf-8")
+        self.assertIn("actualmente en GitHub Pages, no en Render:", profile)
+        self.assertIn("Las referencias históricas a Render no describen el destino vigente.", profile)
+        self.assertNotIn("GitHub Pages, no en GitHub Pages", profile)
+        for site in ("desafio-gramatical", "academia-paa-phuma"):
+            self.assertIn("https://c2melendez.github.io/" + site + "/", profile)
+        self.assertIn("CI nativa SUCCESS, build/deploy de Pages SUCCESS", profile)
+        self.assertIn("revision-docente.txt", profile)
+        self.assertIn("no activa ADM v2.1", profile)
+
     def test_uni_v6_recovers_exact_curricular_authority_without_granting_acceptance(self):
         from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_ENTRY
 
