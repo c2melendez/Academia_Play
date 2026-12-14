@@ -98,6 +98,12 @@ PLAY_M0_V3_SHARED_REVIEW_FILES=PLAY_M0_V3_SINGLE_BUFFER_FILES|{
     ".github/workflows/ci.yml":"ea37d0780f7f98df9a6dbf52e03463674a30cc23",
     "scripts/test_qa_m0.py":"9602e1361581fae8a151743e2f282a0d9b007fc5",
 }
+# Reviewed Play Cell R4 successor at bc4aa5df: only the public Cell M4
+# browser command and its additional artifact path changed in ci.yml.
+# M0 producer, independent verifier, regressions and pilot remain identical.
+PLAY_M0_V3_CELL_R4_FILES=PLAY_M0_V3_SHARED_REVIEW_FILES|{
+    ".github/workflows/ci.yml":"150a5bddb33609a82f36bb27be4af009320b38d6",
+}
 HISTORICAL_STEPS=("Obtener código","Validar inventario y grafo de módulos",
                   "Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0",
                   "Guardar evidencia M0","Aplicar puerta de cierre M0")
@@ -259,7 +265,7 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_v3=PLAY_M0_V3_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_build_first=tree is not None and any(all(tree.get(p)==b for p,b in profile.items())
-        for profile in (PLAY_M0_V3_BUILD_FIRST_FILES,PLAY_M0_V3_SINGLE_BUFFER_FILES,PLAY_M0_V3_SHARED_REVIEW_FILES))
+        for profile in (PLAY_M0_V3_BUILD_FIRST_FILES,PLAY_M0_V3_SINGLE_BUFFER_FILES,PLAY_M0_V3_SHARED_REVIEW_FILES,PLAY_M0_V3_CELL_R4_FILES))
     reviewed_successor=reviewed_build_first or (tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3,PLAY_M0_V3_PREFLIGHT_FILES)))
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
