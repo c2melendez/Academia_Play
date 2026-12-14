@@ -705,6 +705,12 @@ class AdmPlayPagesCompatibilityTests(unittest.TestCase):
             self.assertFalse(r["migration_v21_activated"])
             self.assertFalse(r["license"]["redistribution_authorized"])
             self.assertEqual(r["authority"],"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS")
+            rdg="qa/certification/rdg/README.md"
+            reviewed=review(tree=tree|{rdg:m.ADM_PAGES_PLAY_RDG_SUCCESSOR})
+            self.assertEqual(reviewed["status"],"INTEROPERABILITY_VERIFIED")
+            self.assertEqual(reviewed["reviewed_authority_blobs"][rdg],m.ADM_PAGES_PLAY_RDG_SUCCESSOR)
+            self.assertEqual(review(tree=tree|{rdg:m.ADM_PAGES_PLAY_RDG_SUCCESSOR,PROMPT:A})["status"],"REVIEW_REQUIRED")
+            self.assertEqual(review(tree=tree|{rdg:"c"*40})["status"],"REVIEW_REQUIRED")
             # OVERLAP is outside this member's contractual scope.
             self.assertEqual(review(canonical=canonical|{m.OVERLAP:A})["status"],"INTEROPERABILITY_VERIFIED")
             for dest in CONTRACT_PATHS[member]:
