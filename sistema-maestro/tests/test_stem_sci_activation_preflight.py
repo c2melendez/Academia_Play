@@ -9,20 +9,23 @@ import sci_activation_preflight as p
 
 
 class OwnerCutAuthorityTests(unittest.TestCase):
+    def test_git_blob_matches_git_object_identity(self):
+        self.assertEqual(p.git_blob(""), "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")
+
     def test_exact_append_and_unchanged_predecessor(self):
-        old = "old contract\\n"
-        cut = old + "reviewed owner cut\\n"
+        old = "old contract\n"
+        cut = old + "reviewed owner cut\n"
         a, b = p.git_blob(old), p.git_blob(cut)
         self.assertEqual(p.review_exact_append(old, a, old, a, a, b), "EXACT_PREDECESSOR")
         self.assertEqual(p.review_exact_append(old, a, cut, b, a, b), "EXACT_OWNER_CUT_APPEND")
 
     def test_unknown_suffix_core_mutation_and_forged_bytes_rejected(self):
-        old = "old contract\\n"
-        cut = old + "reviewed owner cut\\n"
+        old = "old contract\n"
+        cut = old + "reviewed owner cut\n"
         a, b = p.git_blob(old), p.git_blob(cut)
         for changed, claimed, predecessor in (
             (cut + "unreviewed", p.git_blob(cut + "unreviewed"), a),
-            ("altered contract\\n" + cut, p.git_blob("altered contract\\n" + cut), a),
+            ("altered contract\n" + cut, p.git_blob("altered contract\n" + cut), a),
             (cut + "forged", b, a),
             (cut, b, "0" * 40),
         ):
@@ -31,8 +34,8 @@ class OwnerCutAuthorityTests(unittest.TestCase):
                     p.review_exact_append(old, a, changed, claimed, predecessor, b)
 
     def test_coordinator_append_requires_verified_ancestry_and_does_not_activate(self):
-        old = "ejecución y certificación v1.3\\n"
-        cut = old + "reviewed publication cut\\n"
+        old = "ejecución y certificación v1.3\n"
+        cut = old + "reviewed publication cut\n"
         old_blob, new_blob = p.git_blob(old), p.git_blob(cut)
         def read(get, repo, revision, path):
             return (old, old_blob) if revision == p.LEGACY_COORDINATOR_REF else (cut, new_blob)
@@ -52,7 +55,7 @@ class OwnerCutAuthorityTests(unittest.TestCase):
         member = "LITE"
         repo, branch = p.REPOS[member], "qa/canonical"
         base, head, merged, live = ("a" * 40, "b" * 40, "c" * 40, "d" * 40)
-        old, new, mandate = "old candidate\\n", "old candidate\\nowner cut\\n", "mandate\\n"
+        old, new, mandate = "old candidate\n", "old candidate\nowner cut\n", "mandate\n"
         a, b = p.git_blob(old), p.git_blob(new)
         pr = {"base": {"ref": branch}, "head": {"repo": {"full_name": repo}, "sha": head},
               "state": "closed", "merged": True, "merged_at": "t", "merge_commit_sha": merged}

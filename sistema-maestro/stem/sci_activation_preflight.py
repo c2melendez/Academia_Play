@@ -86,7 +86,7 @@ def require(condition, message):
 
 def git_blob(text):
     raw = text.encode("utf-8")
-    return sha1(f"blob {len(raw)}\\0".encode("ascii") + raw).hexdigest()
+    return sha1(f"blob {len(raw)}".encode("ascii") + bytes(1) + raw).hexdigest()
 
 
 def review_exact_append(before, before_blob, current, current_blob, expected_before, expected_cut):
