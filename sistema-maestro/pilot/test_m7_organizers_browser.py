@@ -483,6 +483,8 @@ class M7Browser(unittest.TestCase):
 
     def test_f44_retries_unreadable_range_without_new_help(self):
         from test_mm110_m7_route import answer
+        from test_mm110_m5_route import complete as complete_m5
+        from test_mm110_m6_route import answer as answer_m6
         with tempfile.TemporaryDirectory() as tmp, Server(("127.0.0.1", 0), Path(tmp)/"db.sqlite") as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
@@ -498,6 +500,14 @@ class M7Browser(unittest.TestCase):
                     with server.course.m1.connect() as db:
                         db.execute("INSERT INTO mm110_access VALUES (?,?,?)",
                                    (learner, "M7", "mm110-local-course-access-r1"))
+                    # Seed actual prerequisite mastery: module access alone must not
+                    # bypass M5/M6 evidence required by the M7 family route.
+                    complete_m5(server.course.m5_stores, learner)
+                    for prerequisite in server.course.m6_stores.values():
+                        for _ in range(5):
+                            self.assertTrue(answer_m6(prerequisite, learner,
+                                                      prerequisite.start(learner))["accepted"])
+                    self.assertTrue(server.course.m7_ready(learner, "F44"))
                     store = server.course.m7_stores["F44"]
                     for _ in range(2):
                         self.assertTrue(answer(store, learner, store.start(learner))["accepted"])
