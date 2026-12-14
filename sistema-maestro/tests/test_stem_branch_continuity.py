@@ -26,7 +26,8 @@ class BranchContinuityTests(unittest.TestCase):
         if path.startswith("compare/"):
             return {"ahead_by":197,"behind_by":self.behind,"base_commit":{"sha":A},"merge_base_commit":{"sha":A}}
         if path.startswith("contents/"):
-            return {"encoding":"base64","content":base64.b64encode(json.dumps(self.cp).encode()).decode()}
+            raw=json.dumps(self.cp).encode()
+            return {"encoding":"base64","content":base64.b64encode(raw).decode(),"sha":hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()}
         if path.startswith("actions/runs?"):
             return {"total_count":len(self.runs) if self.run_count is None else self.run_count,"workflow_runs":self.runs}
         raise AssertionError(path)

@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from urllib.parse import quote, urlencode
 from provider_evidence import REPOSITORY, get_json
 from validate_academia_play import validate_continuity
+from stem_continuity import FIELD, checkpoint_summary, git_blob
 
 BRANCHES=("main","curriculum/mm110")
 SHA=re.compile(r"[0-9a-f]{40}")
@@ -28,7 +29,10 @@ def checkpoint(get,sha):
     item=get("contents/continuity.json?"+urlencode({"ref":sha}))
     if item["encoding"]!="base64":
         raise ValueError("unsupported checkpoint encoding")
-    data=json.loads(base64.b64decode(item["content"]).decode("utf-8"))
+    raw=base64.b64decode("".join(item["content"].split()),validate=True)
+    data=json.loads(raw.decode("utf-8"))
+    if FIELD in data and item.get("sha")!=git_blob(raw):
+        raise ValueError("STEM continuity checkpoint blob identity mismatch")
     if validate_continuity(data) or data["repository_full_name"]!=REPOSITORY:
         raise ValueError("invalid checkpoint identity")
     return data
@@ -145,14 +149,15 @@ def audit(get):
         raise ValueError("invalid comparison")
     valid_sha(compare["merge_base_commit"]["sha"])
     branch_reports=[]
-    uni=None
+    uni=None;stem=None
     for branch,sha in heads.items():
         cp=checkpoint(get,sha)
         if branch=="curriculum/mm110":uni=observe_uni(get,sha,cp)
+        elif branch=="main":stem=checkpoint_summary(cp)
         branch_reports.append({"branch":branch,"head":sha,"checkpoint_branch":cp["active_branch"],"checkpoint_sha":cp["repo_head_sha"],"checkpoint_state":"CURRENT_POINTER" if cp["active_branch"]==branch and cp["repo_head_sha"]==sha else "HISTORICAL_OR_STALE_POINTER","qa_evidence_sha":cp["qa_ci_verified_sha"],"qa_pointer_matches_head":cp["qa_ci_verified_sha"]==sha,"deployment_evidence_sha":cp["last_verified_deploy_sha"],"course_design_status":cp["course_design_status"],"active_module_id":cp["active_module_id"],"module_states":cp["module_states"],"runs":run_report(get,sha,branch)})
     if any(branch_head(get,b)!=sha for b,sha in heads.items()):
         return {"status":"INCONCLUSIVE","reason":"branch moved during observation","certification_transfer":False}
-    return {"status":"RECONCILE_REQUIRED" if behind else "CURRICULUM_CONTAINS_MAIN","main_commits_missing":behind,"curriculum_commits_ahead":ahead,"branches":branch_reports,"uni_macro":uni,"certification_transfer":False,"render_status":"NOT_QUERIED_USE_EXISTING_P0_PROVIDER_RECONCILIATION","observed_at":datetime.now(timezone.utc).isoformat()}
+    return {"status":"RECONCILE_REQUIRED" if behind else "CURRICULUM_CONTAINS_MAIN","main_commits_missing":behind,"curriculum_commits_ahead":ahead,"branches":branch_reports,"uni_macro":uni,"stem_vigence_checkpoint":stem,"certification_transfer":False,"render_status":"NOT_QUERIED_USE_EXISTING_P0_PROVIDER_RECONCILIATION","observed_at":datetime.now(timezone.utc).isoformat()}
 
 def main():
     token=os.environ.get("GITHUB_TOKEN")

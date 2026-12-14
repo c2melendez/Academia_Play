@@ -7,6 +7,7 @@ import argparse, json
 from pathlib import Path
 from jsonschema import Draft202012Validator
 from progress_policy import derive_mastery, validate_invariants, merge_progress as _merge_progress, ProgressConflict
+from stem_continuity import validate_checkpoint
 
 ROOT=Path(__file__).resolve().parents[1]
 SC=ROOT/'schemas'
@@ -144,6 +145,7 @@ def validate_continuity(obj):
  if errors:return errors
  if obj['course_design_status']=='DESIGN_APPROVED' and not obj['approved_design_revision']:errors.append('approved design requires exact revision')
  if obj['bootstrap_status']=='PROVISIONED' and not obj['render_service_id']:errors.append('provisioned record requires verified Render service')
+ errors.extend(validate_checkpoint(obj))
  return errors
 
 def validate_event(obj):
