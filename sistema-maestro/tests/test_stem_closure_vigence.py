@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stem"))
 from closure_vigence import (
     AUTHORITY, CURRENT, IMPLEMENTED, PENDING, REGRESSION, REQUIREMENTS,
     PLAY, SIM, AP, SEEDS, VerifiedGraph, VerifiedRegression, annotate,
-    classify, complete_contract, digest, impact, native_record, seed_records,
+    classify, common_scope_review, complete_contract, digest, impact, native_record, seed_records,
 )
 
 A, B, C = "a"*40, "b"*40, "c"*40
@@ -147,6 +147,28 @@ class ClosureVigenceTests(unittest.TestCase):
         c["closure_authorized"] = False
         self.assertIsNone(native_record(c, A, {}))
 
+    def test_live_common_contract_is_checked_and_fail_closed_even_for_legacy_runner(self):
+        c = cell()
+        c.update(state=IMPLEMENTED, closure_authorized=True, observed_blobs={"runner": A},
+            evidence={"status": "PRIMARY_EXECUTION_VERIFIED",
+                      "authority": "STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS",
+                      "scope": "M0_INTERNAL_VITEST_AND_MUTATION", "head": B,
+                      "obligations": 31, "reuse_authorized": False,
+                      "after": {"checkout": B, "run_id": 10, "job_id": 11, "artifact_id": 12,
+                                "digest": "sha256:" + D}})
+        proof = native_record(c, A, {"PLAY": B})
+        self.assertIsNotNone(proof)
+        r = common_scope_review(c, proof, {"PLAY": B}, {"PLAY": {"runner": A}}, "PLAY", {})
+        self.assertEqual(r["checks"]["integration"]["status"], "VERIFIED")
+        self.assertEqual(r["checks"]["native_execution"]["status"], "VERIFIED")
+        self.assertEqual(r["checks"]["publication"]["status"], "NOT_APPLICABLE")
+        self.assertEqual(r["checks"]["transitive_impact"]["status"], "REVIEW_REQUIRED")
+        self.assertIn("continuity", r["missing_requirements"])
+        self.assertFalse(r["uniform_contract_verified"])
+        self.assertTrue(c["closure_authorized"])  # legacy adjudication untouched
+        bad = common_scope_review(c, proof, {"PLAY": B}, {"PLAY": {"runner": C}}, "PLAY", {})
+        self.assertEqual(bad["checks"]["integration"]["status"], "REVIEW_REQUIRED")
+
     def test_matrix_keeps_legacy_and_seed_history_without_promotion(self):
         repos = {"PLAY": PLAY, "SIM": SIM, "AP": AP, "LITE": "c2melendez/precision-lab-lite",
                  "PLUS": "c2melendez/precision-lab-plus"}
@@ -160,6 +182,8 @@ class ClosureVigenceTests(unittest.TestCase):
         self.assertEqual(report["counts"], {"PARCIAL": 40})
         self.assertEqual(report["vigence"]["historical_implementations"], 3)
         self.assertEqual(report["vigence"]["current_scope_verified"], 0)
+        self.assertEqual(report["vigence"]["uniform_contract_verified"], 0)
+        self.assertTrue(all(set(c["vigence"]["common_contract"]["checks"]) == set(REQUIREMENTS) for c in rows))
         self.assertEqual(report["vigence"]["counts"][PENDING], 3)
         self.assertEqual(sum(report["vigence"]["counts"].values()), 40)
         self.assertEqual(report["vigence"]["authority"], AUTHORITY)

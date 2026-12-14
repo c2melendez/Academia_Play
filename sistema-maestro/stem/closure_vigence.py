@@ -256,6 +256,72 @@ def native_record(cell, coordinator_head, heads):
             "origin": "NATIVE_SCOPE_REVIEW"}
 
 
+def common_scope_review(cell, native, heads, trees, member, lifecycle):
+    """Evaluate the same mandatory contract for every actual audit cell.
+
+    Native adapters above establish narrowly reviewed legacy proof; they do
+    not yet certify the complete v2.2 contract. Only credit checks that their
+    verified results establish. The common gate is fail-closed and cannot
+    authorize the legacy state, product PASS, REUSE, or dispatch.
+    """
+    checks = {name: {"status": "REVIEW_REQUIRED"} for name in REQUIREMENTS}
+
+    def verified(name, proof):
+        checks[name] = {"status": "VERIFIED", "evidence_sha256": digest(proof)}
+
+    def not_applicable(name, reason, proof):
+        checks[name] = {"status": "NOT_APPLICABLE", "reason": reason,
+                        "evidence_sha256": digest(proof)}
+
+    if native is not None and valid_record(native, cell) and native["head"] == cell["head"]:
+        evidence = cell["evidence"]
+        verified("authority", {"scope": cell["scope"], "authority": evidence["authority"]
+                              if "authority" in evidence else evidence.get("implementation_review", {}).get("authority"),
+                              "record": native})
+        verified("review", native)
+        observed = cell.get("observed_blobs") or {}
+        if (observed and heads.get(member) == cell["head"] and isinstance(trees.get(member), dict)
+                and all((trees.get("UNI", {}).get(path[4:]) if path.startswith("UNI:")
+                         else trees[member].get(path)) == blob
+                        for path, blob in observed.items())
+                and not cell.get("missing_paths")):
+            verified("integration", {"repository": cell["repository"], "head": cell["head"],
+                                     "blobs": observed})
+        if cell["stem"] == "STEM-04":
+            # Existing runner verifiers already authenticate the exact native
+            # checkout/run/job/archive, stage outcomes and fail-closed witnesses.
+            verified("native_execution", evidence)
+            verified("authentic_receipt", evidence["after"])
+            verified("positive_negative", {"scope": evidence["scope"], "receipt": evidence["after"],
+                                            "verifier": evidence["authority"]})
+            verified("coverage_equivalence", {"before": evidence.get("before"),
+                                               "after": evidence["after"],
+                                               "obligations": evidence["obligations"],
+                                               "scope": evidence["scope"]})
+            not_applicable("publication", "This reviewed M0 internal runner optimization is not product publication.",
+                           {"scope": evidence["scope"], "authority": evidence["authority"]})
+        elif cell["stem"] == "STEM-02":
+            review = evidence["implementation_review"]
+            native_execution = evidence["native_execution"]
+            verified("native_execution", native_execution)
+            verified("authentic_receipt", review["reviewed_provenance"])
+            # Preserve the native review, not an extrapolation to all domains.
+            verified("positive_negative", {"review": review, "native": native_execution})
+            # Publication and coverage are not inferred from a historical
+            # captured deployment or a fixed pilot; they remain REVIEW.
+    # No complete dependency or durable continuity adapter is connected yet.
+    # In particular, do not credit a partial hash comparison or the presence
+    # of an artifact as proof of these obligations.
+    missing = [name for name in REQUIREMENTS if checks[name]["status"] == "REVIEW_REQUIRED"]
+    satisfied = complete_contract(checks)
+    return {"status": "VERIFIED" if satisfied else "REVIEW_REQUIRED",
+            "checks": checks, "missing_requirements": missing,
+            "uniform_contract_verified": satisfied,
+            "legacy_state_changed": False, "product_pass": False,
+            "reuse_authorized": False, "dispatch_authorized": False,
+            "limits": "Reviewed native scope only; complete transitive impact and durable continuity require verified adapters."}
+
+
 def classify(cell, initial=None, accepted=None, native=None, *, before_graph=None,
              after_graph=None, historical_evidence_live=False, regression=None,
              previous_regression=None, last_regression=None):
@@ -439,11 +505,15 @@ def annotate(report, trees, repos, get=None, fetch=None):
         # material regression receipt yet. Do not promote through either route.
         result["complete_graph_adapter"] = False
         result["regression_adapter"] = False
+        result["common_contract"] = common_scope_review(
+            cell, native, report["heads"], trees, members[cell["repository"]], result)
         cell["vigence"] = result
     counts = Counter(c["vigence"]["status"] for c in report["cells"])
     report["vigence"] = {"schema": SCHEMA, "authority": AUTHORITY, "counts": dict(sorted(counts.items())),
         "historical_implementations": sum(c["vigence"]["historical_implementation"] for c in report["cells"]),
         "current_scope_verified": sum(c["vigence"]["current_scope_verified"] for c in report["cells"]),
+        "uniform_contract_verified": sum(c["vigence"]["common_contract"]["uniform_contract_verified"]
+                                         for c in report["cells"]),
         "seed_status": seed_status, "seed_source": deepcopy(SEED_SOURCE),
         "previous_status": previous_status, "previous_source": previous_source,
         "legacy_counts_unchanged": True, "product_pass": False, "reuse_authorized": False,
