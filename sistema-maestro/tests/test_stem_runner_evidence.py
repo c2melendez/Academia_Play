@@ -231,6 +231,30 @@ class PlayAttemptIdentityTests(unittest.TestCase):
 
 
 class PlaySingleBufferSuccessorTests(unittest.TestCase):
+    def test_cell_r4_m4_successor_preserves_exact_m0_receipt(self):
+        from unittest.mock import patch
+        from runner_evidence import PLAY_M0_V3_CELL_R4_FILES, PLAY_M0_V3_SHARED_REVIEW_FILES
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-14T15:40:00Z"}
+        def get(*args):
+            return {"object":{"sha":SHA}} if args[1].startswith("git/ref") else {"total_count":1,"workflow_runs":[run]}
+        profile=PLAY_M0_V3_CELL_R4_FILES
+        self.assertEqual({k:v for k,v in profile.items() if k!=".github/workflows/ci.yml"},
+                         {k:v for k,v in PLAY_M0_V3_SHARED_REVIEW_FILES.items() if k!=".github/workflows/ci.yml"})
+        current={"obligations":31,"actual_executions":29,"report_version":3}
+        with patch("runner_evidence.receipt",side_effect=[(current,{"checkout":SHA}),({},{"checkout":"b"*40})]) as read,patch("runner_evidence.compare_primary",return_value={}) as compare:
+            out=observe_play(SHA,get,tree=profile)
+            self.assertTrue(read.call_args_list[0].kwargs["reviewed_successor"])
+            self.assertTrue(compare.call_args.kwargs["reviewed_build_first"])
+            self.assertEqual(out["status"],"PRIMARY_EXECUTION_VERIFIED")
+            self.assertEqual(out["current_primary"]["actual_executions"],29)
+            self.assertFalse(out["current_primary"]["reuse_authorized"])
+        for path in profile:
+            with self.subTest(path=path),patch("runner_evidence.receipt",side_effect=ValueError("fixture stop")) as read:
+                result=observe_play(SHA,get,tree=profile|{path:"b"*40})
+                self.assertEqual(result["reason"],"unreviewed current M0 producer profile")
+                read.assert_not_called()
+
     def test_shared_review_browser_successor_selects_current_m0_and_requires_both_changes(self):
         from unittest.mock import patch
         from runner_evidence import PLAY_M0_V3_SINGLE_BUFFER_FILES
