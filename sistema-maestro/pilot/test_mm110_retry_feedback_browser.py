@@ -12,7 +12,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 
 from mm110_course_http import Server
 from test_mm110_m6_route import answer as answer_m6, values as values_m6
-from test_mm110_m7_route import answer as answer_m7, values as values_m7
+from test_mm110_m7_route import answer as answer_m7, values as values_m7, enter_original_f44_transfer_recovery
 
 
 class RetryFeedbackBrowser(unittest.TestCase):
@@ -45,6 +45,10 @@ class RetryFeedbackBrowser(unittest.TestCase):
                             store = stores[family]
                             for _ in range(4):
                                 self.assertTrue(answer(store, learner, store.start(learner))["accepted"])
+                            if family == "F44":
+                                # Preserve the original construction retry test after a real
+                                # conceptual rejection of the new first transfer T6.
+                                enter_original_f44_transfer_recovery(store, learner)
                             path = f"/api/{family.lower()}/"
                             page.goto(base + f"/m{module}-{family.lower()}")
                             page.locator("#start").click()
