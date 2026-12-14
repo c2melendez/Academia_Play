@@ -188,6 +188,12 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
         return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
                 "content_compatible": blob == UNI_V6_ENTRY}
     local_macro="Enmienda STEM-08 v1.2" in text
+    if member=="SIM" and blob==ADM_PAGES_SIM_ENTRY:
+        try:
+            adm_sim_legacy(get,sha,text)
+            local_macro=True
+        except Exception:
+            local_macro=False
     result={"entry":path,"entry_blob":blob,"local_macro_v12":local_macro,"links":{}}
     wanted=[MASTER,PACE]+([PAIR] if member in ("PLAY","SIM") else [])
     for dest in wanted:
@@ -340,6 +346,83 @@ ADM_PAGES_PLAY_AUTHORITY={
     "qa/certification/rdg/README.md":ADM_V19_PLAY_RDG,
 }
 
+
+# PAA #268 keeps the v1.11 native executor operative while the v2.1
+# profile remains a candidate. Review these two authorities separately.
+ADM_PAGES_SIM_ENTRY="88d3549aa8866c50d90c2ccee30859c57f419a35"
+ADM_SIM_LEGACY_REF="68a90fe98960736c01f0f2c5b2c02536ee538f5f"
+ADM_SIM_LEGACY_BLOB="7f3c921a619b2322204cee481611bb50f683deb9"
+ADM_PAGES_SIM_AUTHORITY={
+    "scripts/qa-module.mjs":"096f7c534220dcf979e8bebe99a914bafa3c37f5",
+    "qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json":"b26b3e523c7f1bae63496100a7c8799870192a21",
+    "tests/stem-v21-authority-precedence.test.js":"c2d64031d613aafe2c6c0ea790b3a5636164302e",
+}
+ADM_SIM_CANDIDATE_DEPS={
+    ROOT+"v2/PROMPT_MAESTRO.md":("372cce2ff1d16cc8c06756ad954c654c74bf1dcf","de8dc8c90c4afc9d36c3df5ccc8db3a34de5c3ba"),
+    ROOT+"v2/PROMPT_ADM.md":("71f3b17fc27d2d28fdc274918f0e204afd662229","015aca02f44c3a523fbee03956a1285164f44a68"),
+    ROOT+"v2/PROMPT_UNI.md":("372cce2ff1d16cc8c06756ad954c654c74bf1dcf","6fcc91f8c096c63ed52ea19ba68c24f139d20a3f"),
+}
+
+def adm_sim_legacy(get,sha,entry):
+    repo=REPOS["SIM"]
+    refs=re.findall(r"https://github\.com/c2melendez/academia-paa-phuma/blob/([0-9a-f]{40})/"+re.escape(PROMPT)+r"(?![A-Za-z0-9_.-])",entry)
+    need(refs==[ADM_SIM_LEGACY_REF],"PAA operative reference changed or ambiguous")
+    for guard in ("Hasta la activación expresa por ámbito, aplica el",
+                  "Esta rama prepara la sustitución, no activa mandatos.",
+                  "Esta corrección documental no activa el candidato ADM v2.1."):
+        need(guard in entry,"PAA activation guard missing")
+    text,actual=read_text(get,repo,ADM_SIM_LEGACY_REF,PROMPT)
+    need(actual==ADM_SIM_LEGACY_BLOB,"PAA operative executor changed")
+    need(get(repo,"compare/"+ADM_SIM_LEGACY_REF+"..."+sha)["merge_base_commit"]["sha"]==ADM_SIM_LEGACY_REF,
+         "PAA operative executor not integrated")
+    need("Enmienda STEM-08 v1.2" in text and "ADM v1.11" in text,"PAA operative amendments missing")
+    return text
+
+def review_adm_sim_pages(get,sha,main_sha,tree,canonical,policy,result):
+    need(policy.get("entry_blob")==ADM_PAGES_SIM_ENTRY==tree.get(PROMPT),"PAA guarded entry changed")
+    need(policy.get("content_compatible") is True,"PAA operative pin incompatible")
+    need(all(tree.get(p)==b for p,b in ADM_PAGES_SIM_AUTHORITY.items()),"PAA native authority changed")
+    need(all(p in tree for p in LOCAL_AUTHORITY["SIM"]),"PAA local authority or continuity missing")
+    need(result["license"]["status"]=="UNDECLARED_RESTRICTED","license declaration requires scope review")
+    text,actual=read_text(get,REPOS["SIM"],sha,PROMPT)
+    need(actual==ADM_PAGES_SIM_ENTRY,"PAA local entry identity drift")
+    legacy=adm_sim_legacy(get,sha,text)
+    expected={MASTER:ADM_PAGES_MASTER,PAIR:ADM_PAGES_PAIR,PACE:ADM_PAGES_PACE,
+              DIRECTIVE:REVIEWED_CANONICAL[DIRECTIVE],PAIR_SOURCES:REVIEWED_CANONICAL[PAIR_SOURCES]}
+    need(set(policy["links"])=={MASTER,PAIR,PACE},"PAA operative pin inventory incomplete")
+    for dest,digest in expected.items():
+        need(canonical.get(dest)==digest,"PAA operative dependency changed: "+dest)
+        if dest in (MASTER,PAIR,PACE):
+            row=policy["links"][dest]
+            need(row.get("revision")==ADM_PAGES_REF and row.get("blob")==digest and
+                 row.get("same_content_as_main") is True and row.get("revision_ancestor_of_main") is True,
+                 "PAA operative pin identity mismatch: "+dest)
+    candidate={}
+    for dest,(ref,digest) in ADM_SIM_CANDIDATE_DEPS.items():
+        refs=re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([0-9a-f]{40})/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])",text)
+        need(refs==[ref],"PAA candidate pin changed or ambiguous: "+dest)
+        need(canonical.get(dest)==digest,"PAA candidate dependency changed: "+dest)
+        candidate[dest]=verify_supplementary_pin(get,"SIM",dest,ref,digest,main_sha)
+        candidate[dest]["scope"]="CANDIDATE_IDENTITY_ONLY_NO_ACTIVATION"
+    extras={}
+    for dest,digest in EXTRA_LINKS["SIM"].items():
+        refs=re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([0-9a-f]{40})/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])",text)
+        need(len(refs)==1,"PAA supplementary pin missing or ambiguous")
+        extras[dest]=verify_supplementary_pin(get,"SIM",dest,refs[0],digest,main_sha)
+    need("https://github.com/c2melendez/desafio-gramatical/blob/"+PLAY_RUBRIC_REF+"/"+PROMPT in legacy,
+         "PAA inherited frozen sibling rubric missing")
+    _,rubric=read_text(get,REPOS["PLAY"],PLAY_RUBRIC_REF,PROMPT)
+    need(rubric==PLAY_RUBRIC_BLOB,"PAA inherited frozen sibling rubric changed")
+    extras["PLAY_RUBRIC"]={"revision":PLAY_RUBRIC_REF,"blob":rubric,"scope":"FROZEN_V8_RUBRIC_NOT_BANK_OR_PASS"}
+    result.update(status="INTEROPERABILITY_VERIFIED",review_profile="ADM_SIM_PAGES_OPERATIVE_EXACT",
+                  reviewed_entry_blob=ADM_PAGES_SIM_ENTRY,migration_v21_activated=False,
+                  operative_executor={"revision":ADM_SIM_LEGACY_REF,"blob":ADM_SIM_LEGACY_BLOB,
+                                      "scope":"OPERATIVE_AUTHORITY_WITH_PAGES_OVERRIDE"},
+                  reviewed_dependency_blobs=expected,changed_dependencies=[],unverified_dependencies=[],
+                  local_authority_blobs={p:tree[p] for p in LOCAL_AUTHORITY["SIM"]},
+                  reviewed_authority_blobs=dict(ADM_PAGES_SIM_AUTHORITY),
+                  candidate_pins=candidate,supplementary_links=extras)
+    return result
 
 def sci_v13_independent_scope(member,canonical):
     return member in ("PLAY","SIM","UNI") and canonical.get(MASTER)==SCI_V13_MASTER
@@ -517,6 +600,8 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     try:
         if member == "UNI" and policy.get("profile") == "UNI_V6":
             return review_uni_v6(get, main_sha, tree, canonical, policy, result)
+        if member=="SIM" and policy.get("entry_blob")==ADM_PAGES_SIM_ENTRY:
+            return review_adm_sim_pages(get,sha,main_sha,tree,canonical,policy,result)
         scoped=CONTRACT_PATHS[member]
         sci_v13_scoped=sci_v13_independent_scope(member,canonical)
         # AP consumes the actual integrated SCI delta, unlike the independent
@@ -1679,7 +1764,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             errors[member+"_RUNS"]=provider_error_reason(exc)
     if "AP" in heads:
         canonical={}
-        for dest in dict.fromkeys((*REVIEWED_CANONICAL, *UNI_V6_DEPS)):
+        for dest in dict.fromkeys((*REVIEWED_CANONICAL, *UNI_V6_DEPS, *ADM_SIM_CANDIDATE_DEPS)):
             try:
                 _,blob=read_text(get,REPOS["AP"],heads["AP"],dest)
                 need(trees["AP"].get(dest)==blob,"canonical contract tree identity drift")
