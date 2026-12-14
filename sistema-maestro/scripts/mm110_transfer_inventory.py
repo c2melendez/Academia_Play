@@ -73,8 +73,21 @@ def transfer_inventory(manifest,runtime,m0_transfer,m1_reserved):
                 row["autonomous_representations"][roles[key]["representation"]]+=1
             try:
                 sig=signature(mod,i)
-                row["task_operations"][str(sig[0])]+=1
-                if autonomous:row["autonomous_operations"][str(sig[0])]+=1
+                operation=str(sig[0])
+                if f=="mm110-f21":
+                    # F21's exact-signature key retains the family for collision
+                    # screening. The review count needs the model form within it.
+                    kind=sig[2][0]
+                    if i.get("method")!="context-model" or kind not in ("cost","plans","perimeter","area","travel"):
+                        raise ValueError("unknown F21 model form")
+                    operation=kind
+                elif f in ("mm110-f15","mm110-f16"):
+                    method=i.get("method")
+                    if method not in ("factor","square","formula"):
+                        raise ValueError("unknown quadratic method")
+                    operation=method
+                row["task_operations"][operation]+=1
+                if autonomous:row["autonomous_operations"][operation]+=1
             except (ValueError,ArithmeticError,TypeError,IndexError,KeyError):
                 unresolved.append(key)
     if seen!=set(roles):raise ValueError("missing runtime item")
