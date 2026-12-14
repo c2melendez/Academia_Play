@@ -11,6 +11,68 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m9_route import values
 class M9Browser(unittest.TestCase):
+    def test_f67_rounded_recovery_keeps_the_unassisted_attempt(self):
+        from test_mm110_m9_route import Store, answer
+
+        with tempfile.TemporaryDirectory() as tmp:
+            database = Path(tmp) / "m9.sqlite"
+            with Server(("127.0.0.1", 0), database) as server:
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    with sync_playwright() as pw:
+                        browser = pw.chromium.launch()
+                        page = browser.new_page(viewport={"width": 390, "height": 844})
+                        base = "http://127.0.0.1:" + str(server.server_port)
+                        page.goto(base)
+                        expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                        token = next(c["value"] for c in page.context.cookies() if c["name"] == "mm110")
+                        learner = server.course.m2.learner_for_token(token)
+                        with server.course.m1.connect() as db:
+                            db.execute("INSERT INTO mm110_access VALUES (?,?,?)", (learner, "M9", "mm110-local-course-access-r1"))
+                        for number in range(60, 67):
+                            previous = server.course.m9_stores[f"F{number}"]
+                            for _ in range(5):
+                                self.assertTrue(answer(previous, learner, previous.start(learner))["accepted"])
+                        store = server.course.m9_stores["F67"]
+                        for _ in range(4):
+                            self.assertTrue(answer(store, learner, store.start(learner))["accepted"])
+                        for ident, wrong in (("m9-f67-t-3", "2544"), ("m9-f67-t-1", "0")):
+                            previous = store.start(learner)
+                            self.assertEqual(ident, previous["id"])
+                            step, _, reason = values(previous)
+                            self.assertFalse(store.submit(learner, previous["attempt_id"], wrong, reason, step)["accepted"])
+
+                        page.goto(base + "/m9-f67")
+                        page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        expect(page.locator("#lab")).to_be_hidden()
+                        active = page.evaluate("async () => (await fetch('/api/f67/active')).json()")
+                        self.assertEqual("m9-f67-t-4", active["id"])
+                        self.assertFalse({"expected", "stimulus", "feedback", "correct_reason"} & set(active))
+                        step, solution, reason = values(active)
+                        before = store.progress(learner)
+                        page.get_by_label(active["choices"][reason], exact=True).check()
+                        fill_m9_answer(page, active, "step", "151,1/2,5|(837/100,9]|h|g")
+                        fill_m9_answer(page, active, "solution", "8.3")
+                        submit = page.get_by_role("button", name="Registrar respuesta")
+                        with page.expect_response("**/api/f67/submit") as invalid:
+                            submit.click()
+                        self.assertEqual({"status": "INVALID_INPUT"}, invalid.value.json())
+                        expect(page.locator("#lab")).to_be_hidden()
+                        reopened = Store(database, "F67")
+                        self.assertEqual(before, reopened.progress(learner))
+                        self.assertEqual(active, reopened.active(learner))
+                        fill_m9_answer(page, active, "step", step)
+                        fill_m9_answer(page, active, "solution", solution)
+                        with page.expect_response("**/api/f67/submit") as response:
+                            submit.click()
+                        self.assertTrue(response.value.json()["eligible_evidence"])
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                finally:
+                    server.shutdown()
+                    thread.join(timeout=5)
+
     def test_p1412_contextual_transfer_mobile(self):
         from test_mm110_m9_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
@@ -68,12 +130,17 @@ class M9Browser(unittest.TestCase):
                             expect(page.locator("#choices")).not_to_contain_text("mayor que 1")
                             expect(page.locator("#feedback")).to_have_text("")
                         p,z,k=values(a)
-                        if f == "F63":
+                        malformed = {
+                            "F61": ("(0,inf)|@@@", z),
+                            "F63": ("R|@@@", z),
+                            "F64": ("31-x|26-x", "@@@"),
+                        }.get(f)
+                        if malformed:
                             before = store.progress(u)
-                            fill_m9_answer(page, a, "step", "R|@@@")
-                            fill_m9_answer(page, a, "solution", z)
+                            fill_m9_answer(page, a, "step", malformed[0])
+                            fill_m9_answer(page, a, "solution", malformed[1])
                             page.get_by_label(a["choices"][k],exact=True).check()
-                            with page.expect_response("**/api/f63/submit") as response:
+                            with page.expect_response(f"**/api/{f.lower()}/submit") as response:
                                 page.get_by_role("button",name="Registrar respuesta").click()
                             self.assertEqual({"status": "INVALID_INPUT"}, response.value.json())
                             self.assertEqual(before, store.progress(u))

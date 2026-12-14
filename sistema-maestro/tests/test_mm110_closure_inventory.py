@@ -174,7 +174,7 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual(1392,r["registered_variants"])
         self.assertEqual(274,r["diagnostic_items"])
         self.assertEqual(137,r["diagnostic_components"])
-        self.assertEqual(258,r["support_links"])
+        self.assertEqual(260,r["support_links"])
         self.assertEqual(162,r["scenarios"])
         self.assertIsNone(r["accepted_curricular_units"])
         self.assertIsNone(r["approved_competency_denominator"])

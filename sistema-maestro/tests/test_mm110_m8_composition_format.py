@@ -7,6 +7,34 @@ from unittest import TestCase
 from test_mm110_m8_route import Store, answer, values
 
 
+class NumericCompositionFormat(TestCase):
+    def test_wrong_intermediate_pair_does_not_hide_malformed_composition(self):
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "f52.sqlite"
+            store = Store(path, "F52")
+            for _ in range(4):
+                self.assertTrue(answer(store, "student", store.start("student"))["accepted"])
+            table = store.start("student")
+            self.assertEqual("m8-f52-t-3", table["id"])
+            step, _, reason = values(table)
+            self.assertFalse(store.submit("student", table["attempt_id"], "4,0", reason, step)["accepted"])
+            active = store.start("student")
+            self.assertEqual("m8-f52-t-1", active["id"])
+            before = store.progress("student")
+            _, _, reason = values(active)
+            self.assertEqual({"status": "INVALID_INPUT"}, store.submit(
+                "student", active["attempt_id"], "25,@@@", reason, "0,0",
+            ))
+            reopened = Store(path, "F52")
+            self.assertEqual(before, reopened.progress("student"))
+            self.assertEqual(active, reopened.start("student"))
+            index = reopened.index[active["id"]]["correct_reason"]
+            wrong = reopened.grade(active["id"], "25,15", index, "0,0")
+            self.assertEqual("ASSESSED", wrong["status"])
+            self.assertFalse(wrong["accepted"])
+            self.assertTrue(answer(reopened, "student", active)["eligible_evidence"])
+
+
 class PolynomialCompositionFormat(TestCase):
     def test_malformed_result_takes_precedence_over_a_bad_calculation(self):
         with TemporaryDirectory() as temporary:

@@ -42,9 +42,25 @@ class InversionFormat(TestCase):
             self.assertEqual("m8-f57-t-2", current["id"])
             _, _, k = values(current)
             before = store.progress("student")
-            self.assertEqual({"status": "INVALID_INPUT"}, store.submit(
-                "student", current["attempt_id"], "-|3|2|1|@@@", k, "1,2,3"))
+            for malformed in ("-|3|2|1|@@@", "@@@|3|2|1|[2,11]"):
+                self.assertEqual({"status": "INVALID_INPUT"}, store.submit(
+                    "student", current["attempt_id"], malformed, k, "1,2,3"))
             fresh = Store(path, "F57")
             self.assertEqual(before, fresh.progress("student"))
             self.assertEqual(current, fresh.start("student"))
             self.assertTrue(answer(fresh, "student", current)["eligible_evidence"])
+
+    def test_quadratic_branch_symbol_is_not_an_opposite_branch(self):
+        with TemporaryDirectory() as temporary:
+            store = Store(Path(temporary) / "f57.sqlite", "F57")
+            item_id = "m8-f57-t-2"
+            item = store.index[item_id]
+            step, solution = item["expected"]
+            reason = item["correct_reason"]
+            for claim in (step, "1,2,3"):
+                bad = store.grade(item_id, "@@@|3|2|1|[2,11]", reason, claim)
+                self.assertEqual({"status": "INVALID_INPUT"}, bad)
+            wrong = store.grade(item_id, "+|3|2|1|[2,11]", reason, step)
+            self.assertEqual("ASSESSED", wrong["status"])
+            self.assertFalse(wrong["accepted"])
+            self.assertTrue(store.grade(item_id, solution, reason, step)["accepted"])
