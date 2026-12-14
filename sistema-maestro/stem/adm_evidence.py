@@ -20,6 +20,7 @@ from pace import summarize, sac_from_pace, when
 PLAY="c2melendez/desafio-gramatical"
 SIM="c2melendez/academia-paa-phuma"
 SCOPE="MAT-ARIT-01"
+PLAY_SCOPE=("matematicas","Aritmética","Operaciones")
 IDENTITY="d85040f0457a6411b3e1e9e44b42ed78d11ad4b6"
 WORKFLOWS={PLAY:419377167,SIM:420101178}
 JOBS={PLAY:("verificar",("STEM-05 - conservar cola incremental por ID y hash","STEM PHUMA Pair - exportar huellas MAT-ARIT-01","Conservar índice PHUMA Pair sin claves")),SIM:("validate",("Measure PHUMA pair baseline without granting semantic PASS",))}
@@ -178,7 +179,7 @@ def identity_index(data,repo,sha):
 
 
 def play_macro(queue,accepted,checkout=None):
-    """Project current producer coverage; a legacy local observation is only a lower bound."""
+    """Project current producer coverage by full curriculum scope, never by block ID."""
     raw=queue.get("macro")
     if raw is None:
         return {"status":"UNKNOWN","denominator":40500,"certified":None,
@@ -187,25 +188,52 @@ def play_macro(queue,accepted,checkout=None):
                 "reason":"macro producer not available; MAT-ARIT-01 only"}
     need(raw.get("schema")==1 and raw.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
          and raw.get("denominator")==40500 and raw.get("subtopic_target")==90,"invalid macro producer contract")
-    scopes=set();blocks=set();minimum=0;observed=0;technical_positions=0
+    minimum=0;observed=0;technical_positions=0
     quotas={"principiante":30,"intermedio":50,"avanzado":70}
     expected={(mode,level) for mode in ("clasificar","quiz","construir") for level in quotas}
+    need(isinstance(raw.get("subtopics"),list) and len(raw["subtopics"])==90,
+         "macro inventory not 90 subtopics")
+    macro_scopes={}
+    for sub in raw["subtopics"]:
+        scope=tuple(sub.get(k) for k in ("area","topic","subtopic"))
+        need(all(isinstance(k,str) and k.strip() for k in scope)
+             and scope not in macro_scopes and sub.get("target")==450,
+             "invalid or duplicate macro scope")
+        macro_scopes[scope]=sub
+
+    # A block may contain several subtopics. Its ID is descriptive metadata,
+    # not a primary key for either the producer front or the macro projection.
     fronts={};ids=set()
-    for f in queue["fronts"]:
-        block=f["block_id"];need(block not in fronts,"duplicate macro producer front")
-        rows=unique(f["entries"]);need(not ids.intersection(rows),"duplicate macro producer ID");ids.update(rows)
+    for front in queue["fronts"]:
+        scope_data=front.get("scope")
+        need(isinstance(scope_data,dict),"missing macro producer front scope")
+        scope=tuple(scope_data.get(k) for k in ("area","topic","subtopic"))
+        need(all(isinstance(k,str) and k.strip() for k in scope),
+             "invalid macro producer front scope")
+        need(scope in macro_scopes,"unknown macro producer front scope")
+        need(scope not in fronts,"duplicate macro producer front scope")
+        block=front.get("block_id")
+        need(isinstance(block,str) and block.strip()
+             and macro_scopes[scope].get("block_id")==block,
+             "macro producer front block/scope mismatch")
+        rows=unique(front["entries"])
+        need(not ids.intersection(rows),"duplicate macro producer ID")
+        ids.update(rows)
         valid=[]
         for item in rows.values():
-            need(item["queue"] in ("EVIDENCIA_VIGENTE","REVALIDACION","REVISION_SEMANTICA"),"unknown macro queue state")
+            need(item["queue"] in ("EVIDENCIA_VIGENTE","REVALIDACION","REVISION_SEMANTICA"),
+                 "unknown macro queue state")
             if item["queue"]=="EVIDENCIA_VIGENTE":
                 need(isinstance(item["content_sha256"],str) and HEX.fullmatch(item["content_sha256"])
-                     and item["content_sha256"]==item["live_content_sha256"] and item["reasons"]==[] and item["ledger"],
+                     and item["content_sha256"]==item["live_content_sha256"]
+                     and item["reasons"]==[] and item["ledger"],
                      "invalid macro current evidence")
                 valid.append(item["id"])
-        need(f["counts"]["selected"]==len(rows) and f["counts"]["reusable"]==len(valid)
-             and f["counts"]["new_pass"]==0,"macro producer count mismatch")
-        fronts[block]=(len(rows),len(valid))
-    need(isinstance(raw.get("subtopics"),list) and len(raw["subtopics"])==90,"macro inventory not 90 subtopics")
+        need(front["counts"]["selected"]==len(rows)
+             and front["counts"]["reusable"]==len(valid)
+             and front["counts"]["new_pass"]==0,"macro producer count mismatch")
+        fronts[scope]=(block,len(rows),len(valid))
+
     # The live producer distinguishes frozen selection from current positions.
     # Older unbound receipts may lack this field; they retain their historical
     # lower bound, never proof of complete current coverage.
@@ -216,22 +244,23 @@ def play_macro(queue,accepted,checkout=None):
     if "checkout" in raw:
         need(positions_verified,"missing current positions in checkout-bound macro")
     for s in raw["subtopics"]:
-        scope=tuple(s.get(k) for k in ("area","topic","subtopic"))
-        need(all(isinstance(k,str) and k.strip() for k in scope) and scope not in scopes
-             and s.get("target")==450,"invalid or duplicate macro scope")
-        scopes.add(scope);block=s.get("block_id")
+        scope=tuple(s[k] for k in ("area","topic","subtopic"))
+        block=s.get("block_id")
         if block is not None:
-            need(isinstance(block,str) and block not in blocks,"duplicate macro scope block");blocks.add(block)
+            need(isinstance(block,str) and block.strip(),"invalid macro scope block")
         cells=set();confirmed=0;selected=0;complete=True
         need(isinstance(s["cells"],list),"invalid macro cells")
         for cell in s["cells"]:
-            key=(cell["mode"],cell["level"]);need(key in expected and key not in cells,"invalid or duplicate macro cell")
+            key=(cell["mode"],cell["level"])
+            need(key in expected and key not in cells,"invalid or duplicate macro cell")
             cells.add(key);target=quotas[key[1]];n=cell["confirmed_minimum"];count=cell["selected"]
             need(cell["target"]==target and type(n) is int and type(count) is int and 0<=n<=count<=target
-                 and type(cell["technical_records"]) is int and cell["technical_records"]>=count,"invalid macro cell count")
+                 and type(cell["technical_records"]) is int and cell["technical_records"]>=count,
+                 "invalid macro cell count")
             technical_positions+=cell["technical_records"]
             seen=cell["status"]=="OBSERVED"
-            need(cell["status"] in ("OBSERVED","UNKNOWN") and (not seen or count==target),"invalid macro cell status")
+            need(cell["status"] in ("OBSERVED","UNKNOWN") and (not seen or count==target),
+                 "invalid macro cell status")
             if positions_verified:
                 live=cell["current_positions"]
                 need(type(live) is int and n<=live<=count,"invalid current macro positions")
@@ -241,17 +270,25 @@ def play_macro(queue,accepted,checkout=None):
                 need(not seen or cell["technical_records"]==target,
                      "legacy observed cell has incompatible technical count")
             complete=complete and seen;confirmed+=n;selected+=count
-        need(cells==expected and s["confirmed_minimum"]==confirmed,"macro stratum count mismatch")
+        need(cells==expected and s["confirmed_minimum"]==confirmed,
+             "macro stratum count mismatch")
         need(s["status"]==("OBSERVED" if complete else "UNKNOWN")
              and s["certified"]==(confirmed if complete else None),"macro subtopic status mismatch")
-        if block in fronts:
-            total,current=fronts[block]
-            need(selected<=total and confirmed==current and s["phase"]=="P2" and s["rdg_status"]=="RDG_READY","macro front evidence mismatch")
+        front=fronts.get(scope)
+        if front is not None:
+            front_block,total,current=front
+            need(front_block==block and selected<=total and confirmed==current
+                 and s["phase"]=="P2" and s["rdg_status"]=="RDG_READY",
+                 "macro front evidence mismatch")
             if complete:need(selected==total,"macro complete cohort mismatch")
         else:
-            need(selected==confirmed==0 and not complete,"macro acceptance outside indexed front")
+            need(selected==confirmed==0 and not complete,
+                 "macro acceptance outside indexed front")
         minimum+=confirmed;observed+=int(complete)
-    need(set(fronts)<=blocks and fronts.get(SCOPE,(0,-1))[1]==len(accepted),"macro local projection mismatch")
+    local_front=fronts.get(PLAY_SCOPE)
+    need(set(fronts)<=set(macro_scopes) and local_front is not None
+         and local_front[0]==SCOPE and local_front[2]==len(accepted),
+         "macro local projection mismatch")
     known=observed==90
     need(raw["confirmed_minimum"]==minimum and raw["subtopics_observed"]==observed
          and raw["status"]==("OBSERVED" if known else "UNKNOWN")
