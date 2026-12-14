@@ -292,8 +292,16 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
             # checkout/run/job/archive, stage outcomes and fail-closed witnesses.
             verified("native_execution", evidence)
             verified("authentic_receipt", evidence["after"])
-            verified("positive_negative", {"scope": evidence["scope"], "receipt": evidence["after"],
-                                            "verifier": evidence["authority"]})
+            if cell["repository"] == SIM:
+                # Explicit current native TAP proof from the runner adapter;
+                # generic CI success does not prove required negatives ran.
+                controls = evidence.get("after_primary", {}).get("native_controls")
+                if isinstance(controls, dict) and controls.get("status") == "NATIVE_CONTROLS_VERIFIED":
+                    verified("positive_negative", {"scope": evidence["scope"], "receipt": evidence["after"],
+                                                    "controls": controls})
+            else:
+                verified("positive_negative", {"scope": evidence["scope"], "receipt": evidence["after"],
+                                                "verifier": evidence["authority"]})
             verified("coverage_equivalence", {"before": evidence.get("before"),
                                                "after": evidence["after"],
                                                "obligations": evidence["obligations"],

@@ -169,6 +169,27 @@ class ClosureVigenceTests(unittest.TestCase):
         bad = common_scope_review(c, proof, {"PLAY": B}, {"PLAY": {"runner": C}}, "PLAY", {})
         self.assertEqual(bad["checks"]["integration"]["status"], "REVIEW_REQUIRED")
 
+    def test_sim_common_contract_requires_explicit_native_controls(self):
+        c = cell()
+        c.update(repository=SIM, state=IMPLEMENTED, closure_authorized=True, observed_blobs={"runner": A},
+            evidence={"status": "PRIMARY_EXECUTION_VERIFIED",
+                      "authority": "STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS",
+                      "scope": "SIM_M0_INTERNAL_SYNTAX_ONLY", "head": B,
+                      "obligations": 7, "reuse_authorized": False,
+                      "after": {"checkout": B, "run_id": 10, "job_id": 11, "artifact_id": 12,
+                                "digest": "sha256:" + D}})
+        heads, trees = {"SIM": B}, {"SIM": {"runner": A}}
+        proof = native_record(c, A, heads)
+        self.assertIsNotNone(proof)
+        r = common_scope_review(c, proof, heads, trees, "SIM", {})
+        self.assertEqual(r["checks"]["positive_negative"]["status"], "REVIEW_REQUIRED")
+        c["evidence"]["after_primary"] = {"native_controls": {
+            "status": "NATIVE_CONTROLS_VERIFIED", "job_log_sha256": D}}
+        proof = native_record(c, A, heads)
+        r = common_scope_review(c, proof, heads, trees, "SIM", {})
+        self.assertEqual(r["checks"]["positive_negative"]["status"], "VERIFIED")
+        self.assertFalse(r["uniform_contract_verified"])
+
     def test_matrix_keeps_legacy_and_seed_history_without_promotion(self):
         repos = {"PLAY": PLAY, "SIM": SIM, "AP": AP, "LITE": "c2melendez/precision-lab-lite",
                  "PLUS": "c2melendez/precision-lab-plus"}

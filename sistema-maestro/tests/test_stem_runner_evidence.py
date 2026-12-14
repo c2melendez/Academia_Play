@@ -456,3 +456,32 @@ class SimNativeConsolidationTests(unittest.TestCase):
         for field,value in (("sharedSyntaxFrom",None),("syntaxExecutions",2),("buildCommands",[])):
             bad=deepcopy(report);bad["results"][-1][field]=value
             with self.assertRaises(ValueError):inspect_sim_primary(bad,log,SHA,True)
+
+    def test_exact_sim_controls_require_executed_positives_and_negatives(self):
+        from runner_evidence import inspect_sim_controls,SIM_NATIVE_CONTROLS
+        from hashlib import sha256
+        rows=[]
+        for number,name in enumerate(SIM_NATIVE_CONTROLS,1):
+            rows.extend(["# Subtest: "+name,"ok "+str(number)+" - "+name])
+        rows.extend(["# tests 13","# pass 8","# fail 0","# cancelled 0","# skipped 5","# todo 0"])
+        log="\n".join(rows)
+        result=inspect_sim_controls(log)
+        self.assertEqual(result["status"],"NATIVE_CONTROLS_VERIFIED")
+        self.assertEqual(result["tap_summary"]["skipped"],5)
+        self.assertEqual(len(result["cases"]),8)
+        self.assertEqual(result["job_log_sha256"],sha256(log.encode()).hexdigest())
+        name=SIM_NATIVE_CONTROLS[0]
+        for bad in (
+            log.replace("# Subtest: "+name+"\n","",1),
+            log.replace("ok 1 - "+name,"not ok 1 - "+name,1),
+            log.replace("ok 1 - "+name,"ok 1 - "+name+" # SKIP",1),
+            log+"\nok 1 - "+name,
+            log.replace("ok 2 - ","ok 1 - ",1),
+            log.replace("# pass 8","# pass 13",1),
+            log.replace("# fail 0","# fail 1",1),
+            log.replace("# skipped 5","# skipped 0",1),
+        ):
+            self.assertNotEqual(bad,log)
+            with self.assertRaises(ValueError):
+                inspect_sim_controls(bad)
+

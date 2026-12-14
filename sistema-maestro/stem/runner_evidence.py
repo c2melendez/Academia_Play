@@ -412,6 +412,47 @@ def inspect_sim_primary(report,log,checkout,shared):
     return {"obligations":len(rows),"syntax_invocations":len(counts),"checked_files":counts[0]["checked"],
             "syntax_ms":rows[0]["durationMs"],"build_ms":rows[-1]["durationMs"]}
 
+
+# Exact TAP cases from the reviewed SIM_CURRENT_FILES test blobs. The native
+# receipt must prove that the relevant controls ran, not merely that npm exited
+# zero (other unrelated tests can legitimately be skipped).
+SIM_NATIVE_CONTROLS=(
+    "CI usa una sola invocacion del runner nativo y conserva los siete controles",
+    "STEM-04 preserves all seven obligations with one equivalent syntax invocation",
+    "syntax failure blocks expensive downstream stages without granting PASS",
+    "changed or unavailable fingerprint restores full original build",
+    "shared build fails closed on M1 or build failure",
+    "real tracked bytes and package semantics invalidate consolidation",
+    "bounded syntax checks every path once, preserves deterministic failure order, and limits concurrency",
+    "empty scope or failed subprocess never yields PASS",
+)
+
+def inspect_sim_controls(log):
+    import hashlib
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",l)).strip() for l in log.splitlines()]
+    cases=[]
+    for name in SIM_NATIVE_CONTROLS:
+        need(lines.count("# Subtest: "+name)==1,"missing or ambiguous SIM native control: "+name)
+        rows=[re.fullmatch(r"(not ok|ok) (\d+) - "+re.escape(name)+r"(.*)",l) for l in lines]
+        matches=[m for m in rows if m is not None]
+        need(len(matches)==1 and matches[0][1]=="ok" and not matches[0][3],
+             "failed, skipped, or ambiguous SIM native control: "+name)
+        cases.append({"name":name,"number":int(matches[0][2])})
+    need(len({c["number"] for c in cases})==len(cases),"duplicate SIM native TAP number")
+    summary={}
+    for field in ("tests","pass","fail","cancelled","skipped","todo"):
+        values=[int(m[1]) for l in lines if (m:=re.fullmatch(r"# "+field+r" (\d+)",l))]
+        need(len(values)==1,"missing or ambiguous SIM TAP summary: "+field)
+        summary[field]=values[0]
+    need(summary["tests"]==sum(summary[k] for k in ("pass","fail","cancelled","skipped","todo"))
+         and summary["fail"]==summary["cancelled"]==summary["todo"]==0
+         and summary["pass"]>=len(cases) and all(0<c["number"]<=summary["tests"] for c in cases),
+         "invalid SIM native TAP summary")
+    return {"status":"NATIVE_CONTROLS_VERIFIED","authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS",
+            "cases":cases,"tap_summary":summary,
+            "job_log_sha256":hashlib.sha256(log.encode("utf-8")).hexdigest()}
+
+
 def observe_sim(head,get=get_json,fetch=get_bytes,*,tree=None):
     try:
         page=get(SIM,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
@@ -429,6 +470,7 @@ def observe_sim(head,get=get_json,fetch=get_bytes,*,tree=None):
         need(tree is not None and all(tree.get(p)==b for p,b in SIM_CURRENT_FILES.items()),"unreviewed SIM native producer profile")
         files,log,after=checked_archive(get,fetch,SIM,run["id"],head,WORKFLOWS[SIM],"validate",SIM_STEPS,"m0-verification",["qa-m0.json"])
         current=inspect_sim_primary(files["qa-m0.json"],log,head,True)
+        current["native_controls"]=inspect_sim_controls(log)
         verify_producer_tree(get,SIM,SIM_BASELINE["checkout"],SIM_BASELINE_FILES)
         files,log,before=checked_archive(get,fetch,SIM,SIM_BASELINE["run_id"],SIM_BASELINE["checkout"],WORKFLOWS[SIM],
             "validate",SIM_STEPS,"m0-verification",["qa-m0.json"])
