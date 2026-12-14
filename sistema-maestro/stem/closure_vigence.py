@@ -466,6 +466,216 @@ def diagnostic_dependencies(cell, history_cell, trees, member):
             "unknown": sorted(set(unknown)), "complete": False}
 
 
+
+# Native ADM tracked-input adapter. A complete Git-tree observation of a
+# bounded group is not a complete execution/acceptance boundary. The groups
+# below route review; the lifecycle classifier must not consume them as a
+# full equivalent graph until runtime, external inputs and receipts are bound.
+GRAPH_SCHEMA = "ADM_STEM_TRACKED_GRAPH_1"
+ROOT = "sistema-maestro/stem/"
+COMMON_AUTHORITY = (
+    ROOT+"PROMPT_MAESTRO_STEM.md", ROOT+"PHUMA_PAIR_MASTER.md", ROOT+"pace.py",
+    ROOT+"DIRECTIVA.md", ROOT+"phuma-pair-sources.json",
+)
+CUT_AUTHORITY = (
+    ROOT+"v2.2/PROMPT_MAESTRO.md", ROOT+"v2.2/PROMPT_ADM.md",
+    ROOT+"CORTE_2026-12-14.md",
+)
+AUTHORITY_LOCAL = {
+    "PLAY": (
+        "PROMPT_EJECUTOR_REPOSITORIO.md", "docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md",
+        "qa/certification/rdg/README.md", "docs/CORTE_STEM_2026-12-14.md",
+    ),
+    "SIM": (
+        "PROMPT_EJECUTOR_REPOSITORIO.md", "docs/CORTE_STEM_2026-12-14.md",
+        "qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json",
+        "tests/stem-v21-authority-precedence.test.js", "scripts/qa-module.mjs",
+    ),
+}
+CONTINUITY_LOCAL = {
+    "PLAY": ("qa/certification/rdg/continuity-v80.json",),
+    "SIM": ("qa/certification/verified-checks.json",),
+}
+RUNNER_GROUPS = {
+    "PLAY": {
+        "runner": ("scripts/qa_m0.py","scripts/verify_m0_report.py","scripts/audit_stem_m0_overlap.py"),
+        "native_controls": ("scripts/test_qa_m0.py","scripts/test_verify_m0_report.py"),
+        "workflow": (".github/workflows/ci.yml",),
+        "toolchain": ("package.json","bun.lock","tsconfig.json","vite.config.ts","vitest.config.ts"),
+    },
+    "SIM": {
+        "runner": ("scripts/qa-module.mjs","scripts/check-syntax.mjs"),
+        "native_controls": ("tests/qa-module.test.js","tests/check-syntax.test.js"),
+        "workflow": (".github/workflows/deploy.yml",),
+        "toolchain": ("package.json","package-lock.json"),
+        "build_consumers": ("scripts/build-current.mjs","scripts/publish-study-c09.mjs","scripts/m0-reconcile.mjs"),
+    },
+}
+
+
+def read_graph_tree(get, repo, checkout):
+    """Immutable Git tree identity; no cache of branch heads or provider state."""
+    require(valid_sha(checkout), "invalid dependency checkout")
+    commit = get(repo, "git/commits/"+checkout)
+    require(commit.get("sha")==checkout and valid_sha(commit.get("tree",{}).get("sha")),
+            "dependency commit identity mismatch")
+    tree_sha = commit["tree"]["sha"]
+    result = get(repo, "git/trees/"+tree_sha+"?recursive=1")
+    require(result.get("sha")==tree_sha and result.get("truncated") is False,
+            "incomplete dependency tree")
+    rows = result["tree"]
+    require(isinstance(rows,list) and all(isinstance(r,dict) and isinstance(r.get("path"),str)
+            and r.get("type") in ("blob","tree","commit") and valid_sha(r.get("sha")) for r in rows),
+            "invalid dependency tree rows")
+    require(len({r["path"] for r in rows})==len(rows),"ambiguous dependency tree")
+    # Current audit tree_at observes blobs. A gitlink is not a blob and its
+    # contents are not silently treated as verified. Record it as unresolved.
+    require(not any(r["type"]=="commit" for r in rows),"unresolved gitlink dependency")
+    return {r["path"]:r["sha"] for r in rows if r["type"]=="blob"}
+
+
+def tracked_graph(cell, member, trees):
+    """Graph of actual reviewed ADM tracked paths, not a reuse authorization.
+
+    root -> obligation group -> repository path. For M0 any other tracked
+    blob is a conservative residual input; no claim that a test cannot read it.
+    Provider/runtime evidence and external immutable references are separate
+    residuals. Absent paths in a verified complete tree are distinguishable
+    from an unavailable tree. No synthetic blob is described as a Git hash.
+    """
+    stem = cell.get("stem")
+    require(member in AUTHORITY_LOCAL and stem in ("STEM-01","STEM-04")
+            and cell.get("repository")=={"PLAY":PLAY,"SIM":SIM}[member],
+            "unsupported tracked graph adapter")
+    for name in (member,"AP"):
+        t = trees.get(name)
+        require(isinstance(t,dict) and bool(t) and all(isinstance(p,str) and valid_sha(b) for p,b in t.items()),
+                "unavailable or invalid tracked tree: "+name)
+    groups = {}
+    nodes = {}
+    absent = []
+    def leaf(repo,path):
+        name = repo+":"+path
+        value = trees[repo].get(path)
+        if value is None:
+            absent.append(name)
+            # This is a namespaced absence marker, not an invented Git blob.
+            value = digest({"kind":"ABSENT_IN_VERIFIED_BLOB_TREE","path":name})
+        nodes[name] = (value,())
+        return name
+    def group(name,repo,paths):
+        name = "group:"+name
+        children = tuple(sorted({leaf(repo,p) for p in paths}))
+        nodes[name] = (digest({"schema":GRAPH_SCHEMA,"group":name}),children)
+        groups[name] = children
+
+    if stem=="STEM-01":
+        group("local_authority",member,AUTHORITY_LOCAL[member])
+        group("continuity",member,CONTINUITY_LOCAL[member])
+        paths = COMMON_AUTHORITY+CUT_AUTHORITY
+        if member=="SIM":paths += (ROOT+"v2.2/PROMPT_UNI.md",ROOT+"adm_evidence.py")
+        group("coordinate_authority","AP",paths)
+        license_paths = [p for p in trees[member] if re.search(r"(^|/)(licen[cs]e|copying|notice|copyright)([._-]|$)",p,re.I)]
+        group("license_inventory",member,license_paths)
+        residual = ("provider_license_and_authority_metadata","frozen_reference_liveness_and_ancestry",
+                    "native_acceptance_receipt_and_producer_identity")
+    else:
+        known=set()
+        for name,paths in RUNNER_GROUPS[member].items():
+            group(name,member,paths)
+            known.update(paths)
+        group("adjudication_criterion","AP",(ROOT+"STEM-04.md",ROOT+"v2.2/PROMPT_MAESTRO.md"))
+        # A test or build script may consume any other tracked input. Store
+        # their inventory hash rather than a huge per-file graph. A change
+        # here is unresolved relevance, not a material defect or equivalence.
+        others={p:b for p,b in trees[member].items() if p not in known}
+        residual_node=member+":<remaining-tracked-inventory>"
+        nodes[residual_node]=(digest(others),())
+        name="group:unclassified_tracked_inputs"
+        nodes[name]=(digest({"schema":GRAPH_SCHEMA,"group":name}),(residual_node,))
+        groups[name]=(residual_node,)
+        residual=("runtime_and_tool_image_identity","external_actions_dependencies_and_generated_inputs",
+                  "unclassified_tracked_input_relevance","authentic_receipt_liveness_and_adjudicator_identity")
+    root = "obligation:"+member+":"+stem
+    nodes[root]=(digest({"schema":GRAPH_SCHEMA,"repository":cell["repository"],"stem":stem,"scope":cell["scope"]}),
+                 tuple(sorted(groups)))
+    # VerifiedGraph is complete ONLY for this explicit tracked projection.
+    # It must never be passed to classify as the complete acceptance graph.
+    g=VerifiedGraph((root,),nodes,True)
+    graph_inputs(g)
+    return g, {"schema":GRAPH_SCHEMA,"roots":list(g.roots),
+               "nodes":{k:{"fingerprint":v[0],"dependencies":list(v[1])} for k,v in sorted(nodes.items())},
+               "absent_in_blob_tree":sorted(set(absent)),
+               "unresolved_boundary":list(residual),"complete_acceptance_boundary":False}
+
+
+def tracked_delta(cell,member,before,after,baseline_record,baseline_source):
+    """Compare only bounded tracked projections, route affected groups, no promotion."""
+    old, old_view=tracked_graph(cell,member,before)
+    new, new_view=tracked_graph(cell,member,after)
+    delta=impact(old,new)
+    require(delta["status"] in ("EQUIVALENT","CHANGED"),"invalid tracked comparison")
+    changed=set(delta["changed"])
+    affected=[]
+    for name in sorted(set(old.nodes)|set(new.nodes)):
+        if not name.startswith("group:"):continue
+        inputs=set()
+        for graph in (old,new):
+            if name in graph.nodes:
+                inputs.update(graph_inputs(VerifiedGraph((name,),graph.nodes,True)))
+        if changed & inputs:affected.append(name.removeprefix("group:"))
+    status="TRACKED_CHANGE" if changed else "NO_TRACKED_CHANGE_OBSERVED"
+    if changed and affected==["unclassified_tracked_inputs"]:
+        status="UNCLASSIFIED_TRACKED_CHANGE_REVIEW"
+    return {"schema":GRAPH_SCHEMA,"status":status,"authority":"TRACKED_IMPACT_DIAGNOSTIC_ONLY",
+            "baseline_record":deepcopy(baseline_record),"baseline_source":baseline_source,
+            "baseline":old_view,"observed":new_view,"changed_nodes":sorted(changed),
+            "affected_groups":affected,"unresolved_boundary":new_view["unresolved_boundary"],
+            "complete_acceptance_boundary":False,"reuse_authorized":False,
+            "dispatch_authorized":False,"regression_proven":False}
+
+
+def observed_tracked_delta(cell,member,trees,heads,accepted,native,get,cache):
+    """Observe against last accepted baseline; never replace it with HEAD.
+
+    The historical record is distinct from current observation. A first
+    native scope can establish its tracked baseline without granting REUSE.
+    If a tree or historical revision cannot be verified, fail closed.
+    """
+    if member not in AUTHORITY_LOCAL or cell["stem"] not in ("STEM-01","STEM-04"):
+        return {"schema":GRAPH_SCHEMA,"status":"NOT_ADAPTED","complete_acceptance_boundary":False,
+                "affected_groups":[],"reuse_authorized":False,"dispatch_authorized":False}
+    baseline=accepted or native
+    try:
+        require(valid_record(baseline,cell),"missing accepted baseline")
+        require(valid_sha(cell.get("head")) and heads.get(member)==cell["head"]
+                and valid_sha(heads.get("AP")),"missing exact observed HEAD")
+        past={}
+        for label,repo,h in ((member,cell["repository"],baseline["head"]),
+                             ("AP",AP,baseline["coordinator_head"])):
+            if heads.get(label)==h:
+                past[label]=trees.get(label)
+            else:
+                require(get is not None,"historical dependency tree unavailable")
+                k=(repo,h)
+                if k not in cache:cache[k]=read_graph_tree(get,repo,h)
+                past[label]=cache[k]
+        r=tracked_delta(cell,member,past,trees,baseline,
+                        "LAST_ACCEPTED_RECORD" if accepted else "FIRST_NATIVE_SCOPE_BASELINE")
+        r["observed_heads"]={member:cell["head"],"AP":heads["AP"]}
+        if not accepted:r["status"]="FIRST_NATIVE_TRACKED_BASELINE"
+        return r
+    except (ValueError,TypeError,KeyError,AttributeError,RecursionError) as exc:
+        return {"schema":GRAPH_SCHEMA,"status":"UNKNOWN","reason":str(exc),
+                "affected_groups":[],"complete_acceptance_boundary":False,
+                "reuse_authorized":False,"dispatch_authorized":False}
+    except Exception as exc:
+        # Provider failure is not an empty tree, unchanged evidence, or regression.
+        return {"schema":GRAPH_SCHEMA,"status":"UNKNOWN","reason":type(exc).__name__,
+                "affected_groups":[],"complete_acceptance_boundary":False,
+                "reuse_authorized":False,"dispatch_authorized":False}
+
+
 def annotate(report, trees, repos, get=None, fetch=None):
     """Extend the existing 40-cell artifact. No new authoritative ledger."""
     expected = {(repo, f"STEM-{i:02d}") for repo in repos.values() for i in range(1, 9)}
@@ -490,6 +700,7 @@ def annotate(report, trees, repos, get=None, fetch=None):
     prior_rows = {key(c): c for c in (previous or {}).get("cells", [])}
     historical_rows = {key(c): c for c in (historical or {}).get("cells", [])}
     members = {repo: member for member, repo in repos.items()}
+    graph_tree_cache = {}
     for cell in report["cells"]:
         k = key(cell)
         initial = seeds.get(k)
@@ -511,6 +722,8 @@ def annotate(report, trees, repos, get=None, fetch=None):
             cell, historical_rows.get(k), trees, members[cell["repository"]])
         # No native adapter has certified a complete dependency graph or a
         # material regression receipt yet. Do not promote through either route.
+        result["tracked_dependency_graph"] = observed_tracked_delta(
+            cell, members[cell["repository"]], trees, report["heads"], accepted, native, get, graph_tree_cache)
         result["complete_graph_adapter"] = False
         result["regression_adapter"] = False
         result["common_contract"] = common_scope_review(
@@ -524,12 +737,15 @@ def annotate(report, trees, repos, get=None, fetch=None):
                                          for c in report["cells"]),
         "seed_status": seed_status, "seed_source": deepcopy(SEED_SOURCE),
         "previous_status": previous_status, "previous_source": previous_source,
+        "tracked_graph_counts": dict(sorted(Counter(c["vigence"]["tracked_dependency_graph"]["status"] for c in report["cells"]).items())),
         "legacy_counts_unchanged": True, "product_pass": False, "reuse_authorized": False,
         "dispatch_authorized": False,
         "limits": "First migration: native legacy closure adapters STEM-01/02/04; complete graph and native material regression adapters pending. History from reviewed seed and same-producer main artifacts; retention/version changes require reviewed archival migration."}
     report["priority_selection"]["vigence_review"] = [
         {"repository": c["repository"], "stem": c["stem"], "scope": c["scope"],
          "status": c["vigence"]["status"], "action": c["vigence"]["action"],
+         "tracked_graph_status": c["vigence"]["tracked_dependency_graph"]["status"],
+         "affected_groups": c["vigence"]["tracked_dependency_graph"]["affected_groups"],
          "dispatch_authorized": False}
         for c in report["cells"] if c["vigence"]["status"] in (PENDING, REGRESSION)]
     return report

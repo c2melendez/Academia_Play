@@ -217,3 +217,75 @@ class ClosureVigenceTests(unittest.TestCase):
         a = seed_records()
         a[(PLAY, "STEM-01")]["source"]["run_id"] = 0
         self.assertEqual(seed_records()[(PLAY, "STEM-01")]["source"]["run_id"], 49342449249)
+
+
+class AdmTrackedGraphTests(unittest.TestCase):
+    def fixture(self):
+        from closure_vigence import COMMON_AUTHORITY, CUT_AUTHORITY, AUTHORITY_LOCAL, CONTINUITY_LOCAL, RUNNER_GROUPS, ROOT
+        ap={p:A for p in COMMON_AUTHORITY+CUT_AUTHORITY+(ROOT+"STEM-04.md",ROOT+"v2.2/PROMPT_UNI.md",ROOT+"adm_evidence.py")}
+        return {"AP":ap,"PLAY":{p:A for p in AUTHORITY_LOCAL["PLAY"]+CONTINUITY_LOCAL["PLAY"]+tuple(p for paths in RUNNER_GROUPS["PLAY"].values() for p in paths)},
+                "SIM":{p:A for p in AUTHORITY_LOCAL["SIM"]+CONTINUITY_LOCAL["SIM"]+tuple(p for paths in RUNNER_GROUPS["SIM"].values() for p in paths)}}
+
+    def test_real_path_graph_routes_contract_runner_and_unclassified_changes(self):
+        from closure_vigence import tracked_delta, ROOT
+        trees=self.fixture()
+        c=cell(PLAY,"STEM-01","Directiva y PHUMA Pair")
+        sim=cell(SIM,"STEM-04","Consolidación runner")
+        def delta(c,member,new):
+            return tracked_delta(c,member,trees,new,record(c),"fixture")
+        unrelated=copy.deepcopy(trees)
+        unrelated["AP"]["README.md"]=B
+        r=delta(c,"PLAY",unrelated)
+        self.assertEqual(r["status"],"NO_TRACKED_CHANGE_OBSERVED")
+        self.assertFalse(r["complete_acceptance_boundary"])
+        self.assertFalse(r["reuse_authorized"])
+        changed=copy.deepcopy(trees)
+        changed["AP"][ROOT+"PROMPT_MAESTRO_STEM.md"]=B
+        self.assertEqual(delta(c,"PLAY",changed)["affected_groups"],["coordinate_authority"])
+        self.assertEqual(delta(sim,"SIM",changed)["affected_groups"],[])
+        changed=copy.deepcopy(trees)
+        changed["SIM"]["scripts/qa-module.mjs"]=B
+        self.assertEqual(delta(sim,"SIM",changed)["affected_groups"],["runner"])
+        self.assertEqual(delta(c,"PLAY",changed)["affected_groups"],[])
+        changed["SIM"]["package.json"]=C
+        self.assertEqual(delta(sim,"SIM",changed)["affected_groups"],["runner","toolchain"])
+        other=copy.deepcopy(trees)
+        other["SIM"]["src/extra.js"]=C
+        self.assertEqual(delta(sim,"SIM",other)["status"],"UNCLASSIFIED_TRACKED_CHANGE_REVIEW")
+        self.assertEqual(delta(sim,"SIM",other)["affected_groups"],["unclassified_tracked_inputs"])
+        removed=copy.deepcopy(trees)
+        del removed["SIM"]["scripts/check-syntax.mjs"]
+        r=delta(sim,"SIM",removed)
+        self.assertIn("SIM:scripts/check-syntax.mjs",r["observed"]["absent_in_blob_tree"])
+        self.assertEqual(r["affected_groups"],["runner"])
+        self.assertFalse(r["regression_proven"])
+
+    def test_baseline_tree_identity_and_unknown_fail_closed(self):
+        from closure_vigence import observed_tracked_delta, read_graph_tree
+        trees=self.fixture()
+        c=cell(PLAY,"STEM-01","Directiva y PHUMA Pair",B)
+        old=record(c,A,A)
+        heads={"PLAY":B,"AP":A}
+        cache={}
+        def get(repo,path):
+            if path=="git/commits/"+A:return {"sha":A,"tree":{"sha":C}}
+            if path=="git/trees/"+C+"?recursive=1":
+                return {"sha":C,"truncated":False,"tree":[{"path":p,"sha":b,"type":"blob"} for p,b in trees["PLAY"].items()]}
+            raise AssertionError(path)
+        r=observed_tracked_delta(c,"PLAY",trees,heads,old,None,get,cache)
+        self.assertEqual(r["status"],"NO_TRACKED_CHANGE_OBSERVED")
+        self.assertEqual(r["baseline_record"]["head"],A)
+        self.assertEqual(r["observed_heads"]["PLAY"],B)
+        self.assertIn((PLAY,A),cache)
+        for fake in (
+            lambda repo,path: {"sha":B,"tree":{"sha":C}},
+            lambda repo,path: {"sha":A,"tree":{"sha":C}} if path.startswith("git/commits/") else {"sha":C,"truncated":True,"tree":[]},
+            lambda repo,path: {"sha":A,"tree":{"sha":C}} if path.startswith("git/commits/") else {"sha":C,"truncated":False,"tree":[{"path":"sub","sha":B,"type":"commit"}]},
+        ):
+            r=observed_tracked_delta(c,"PLAY",trees,heads,old,None,fake,{})
+            self.assertEqual(r["status"],"UNKNOWN")
+            self.assertFalse(r["reuse_authorized"])
+        self.assertEqual(observed_tracked_delta(c,"PLAY",{},heads,old,None,None,{})["status"],"UNKNOWN")
+        self.assertEqual(observed_tracked_delta(c,"PLAY",trees,heads,None,record(c,B,A),None,{})["status"],"FIRST_NATIVE_TRACKED_BASELINE")
+        self.assertEqual(classify(c,old)["status"],PENDING)  # no tracked-graph promotion
+
