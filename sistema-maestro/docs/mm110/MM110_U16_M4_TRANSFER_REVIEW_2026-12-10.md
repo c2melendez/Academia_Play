@@ -16,3 +16,12 @@ Las tres suites independientes existentes de F22, F25 y F27 recibieron regresion
 ## Revalidación 2026-12-13 · F23-T1/T2 (alerta descartada)
 
 El barrido estático de tokens numéricos marcó F23-T1/T2 porque las justificaciones contienen −2, 11, 4 y 9. La inspección del contrato de entrega y de `pilot/mm110_m4_f22.html` confirma que `mm110_m4_f22.py::_public` incluye el campo `expression` en cada intento y que la interfaz lo presenta en el elemento `#expression` antes del enunciado y de las opciones. Por tanto, `-2x+11>=3` y `9x+4>31` son visibles al estudiante; los valores no se ocultan ni se revelan como solución. La alerta es un falso positivo. Se conservan banco, enunciados, oráculos y pruebas originales; no se registra brecha ni reparación para F23-T1/T2.
+
+
+## Barrido de variantes activas M4–M9 · 2026-12-13
+
+Se repitió el análisis excluyendo los ítems con `retired_from_new_attempts`. Resultado: 148 variantes T activas, distribuidas M4=28, M5=21, M6=24, M7=24, M8=25 y M9=26. No hay duplicados exactos de la pareja `(operation, stimulus)` entre esas variantes.
+
+Las parejas de mayor similitud textual corresponden a plantillas de una misma familia con estímulos matemáticos distintos; no son duplicados de operación/estímulo. Dos alertas se descartaron al inspeccionar la ejecución: F23-T1/T2 muestran su expresión en la interfaz; M5-F33-T1/T2 están retirados y las variantes activas T3/T4 cubren una recta vertical y una oblicua. M5-F30-T1 es el caso límite de distancia cero y T2 el caso no nulo. No se cambia el banco de M5.
+
+Este barrido es estructural y de similitud textual; no demuestra por sí solo novedad semántica ni transferencia empírica. **U16 permanece REVIEW, 2/4.**
