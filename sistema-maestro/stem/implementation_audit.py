@@ -1735,6 +1735,7 @@ def prioritize_transversal(cells,dominant=None):
 
 
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
+    live_vigence = get is get_json
     get=AuditReads(get)
     adm=adm or {};sci=sci or {};uni=uni or {};s19=s19 or {}
     heads={};branches={};trees={};policies={};errors={};runs={};metadata={};contracts={};run_pages={}
@@ -1915,12 +1916,17 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                     cell["next_action"]="Recuperar ejecución nativa existente, no relanzar: "+str(sim_runner["run_id"])
             cells.append(cell)
     dominant=recover_play_evidence_campaign(get,heads.get("PLAY"))
-    return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
+    report = {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
             "adm_pages_publication":current_pages,"adm_historical_publication":historical_publication,
             "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells,dominant),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
+
+    from closure_vigence import annotate
+    annotate(report, trees, REPOS, get if live_vigence else None, get_bytes if live_vigence else None)
+    report["provider_reads"] = get.metrics()
+    return report
 
 if __name__=="__main__":
     print(json.dumps(audit(adm=observed_payload("stem-adm-observation.json"),sci=observed_payload("stem-sci-observation.json"),
