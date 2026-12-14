@@ -52,6 +52,12 @@ continuity=obj({
  'last_verified_deploy_at':S(['string','null']),
  'qa_ci_verified_sha':S(['string','null'])
 })
+# Optional coordinator observation checkpoint; legacy v4.1 required fields stay intact.
+continuity['properties']['stem_vigence_checkpoint']={
+ 'type':'object','additionalProperties':False,'required':['schema','events'],
+ 'properties':{'schema':{'const':'STEM_CONTINUITY_1'},'events':{'type':'array','items':{'type':'object'},'minItems':1}}
+}
+
 event=obj({'event_id':string,'timestamp':string,'action':string,'actor':string,'environment_mode':S('string',enum=['FULL','ENVIRONMENT_CONSTRAINED','PROVISIONING_BLOCKED']),'evidence_level':S('string',enum=['E1','E2','E3']),'summary':string,'repo_sha':S(['string','null']),'result':string})
 (SC/'continuity.schema.json').write_text(json.dumps({'$schema':manifest['$schema'],**continuity},ensure_ascii=False,indent=2)+'\n')
 (SC/'execution_event.schema.json').write_text(json.dumps({'$schema':manifest['$schema'],**event},ensure_ascii=False,indent=2)+'\n')
