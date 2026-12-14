@@ -14,3 +14,19 @@ Se relevaron justificaciones T de los bancos F36–F43 y F44–F51. Cinco opcion
 El testigo histórico F51 t-2 conserva `retired_from_new_attempts=true` y no se reactivó. Se conservan `expected`, `correct_reason`, identificadores, operaciones y feedback posterior. Regresiones en las suites M6/M7 verifican la no anticipación y la aceptación/rechazo mediante los respectivos oráculos. La ausencia de filtración literal no es prueba de independencia semántica universal.
 
 **Continuidad:** U16 y U03 permanecen 2/4 en M6 y M7; no se promueven gates, no se declara cierre ni despliegue docente Render o integración Supabase.
+
+
+## Revisión focal F44 · fundamentos y transferencia (2026-12-14)
+
+**Fuente de contraste bibliográfico, no sustituto de las fuentes adoptadas:** Sullivan, *Algebra & Trigonometry*, 11.ª ed., §4.3, pp. impresas 299–306. La sección define la función cuadrática y dominio real, desarrolla la forma de vértice mediante completar el cuadrado, identifica vértice/eje, transformaciones, y máximos/mínimos. La propuesta M7 mantiene como fuentes trazadas Swokowski 13.ª y Larson 8.ª; Sullivan se usa aquí solo como contraste adicional y no se declara texto prescrito.
+
+**Cobertura observada en el banco activo F44:**
+- Fundamento A: completar cuadrado, forma canónica, vértice, eje y rango.
+- Puente B/C1: discriminante/raíces reales y paso de la forma general a la forma de vértice.
+- C2: discriminante negativo/positivo y rango en dominios restringidos, con extremos abiertos/cerrados.
+- Transferencia activa: T3 y T4 exigen reconstruir la forma de vértice y rango desde polinomios con orientaciones y vértices distintos; T5 exige reconstruir (a,h,k) desde tres lecturas, justificando simetría y escala. T1/T2 permanecen retirados de nuevas emisiones.
+- Las opciones correctas expresan principios generales y no anticipan los valores de los modelos. T3/T4 son consolidación estructural, no se cuentan como dos contextos semánticamente independientes; T5 es la transferencia contextual distinta. El banco no afirma extrapolación física: el dominio R corresponde al modelo matemático solicitado, no a validez física universal.
+
+**Defecto de prueba Chromium #280:** la prueba inicial sembraba un grant M7 aislado, pero omitía evidencia auténtica de dominio M5/M6. La ruta bloqueó correctamente el inicio y el fixture intentó indexar `None`; no era un fallo del recuperador de rango. El candidato actual siembra evidencia de dominio en todos los stores M5/M6, comprueba `m7_ready(learner, "F44")` y después ejecuta el recorrido C1/C2. El cambio es E2 hasta que Chromium ejecute sobre el SHA nuevo `ee8ed4cbcbb21cddfcf55874aa98fd3382d8487e`.
+
+**Decisión:** conservar contenidos, IDs, oráculos y respuestas de F44. La corrección de prueba no eleva U03/U16; permanecen 2/4 en M7 hasta evaluación semántica completa, revisión docente y transferencia empírica.
