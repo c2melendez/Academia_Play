@@ -43,6 +43,20 @@ class F23Tests(unittest.TestCase):
                 self.assertTrue(assess(ident,q,k,p)["accepted"])
                 self.assertFalse(assess(ident,q,(k+1)%3,p)["accepted"])
                 self.assertFalse(assess(ident,"[999,999]",k,p)["accepted"])
+
+    def test_transfer_context_supplies_initial_value_and_rate(self):
+        items = {i["id"]: i for i in POOLS["F23"]}
+        t1 = items["m4-f23-t-1"]
+        self.assertIn("inicial del sensor es 11", t1["prompt"])
+        self.assertIn("disminuye 2 unidades", t1["prompt"])
+        self.assertIn("al menos 3", t1["prompt"])
+        self.assertEqual("-2x+11>=3", t1["expression"])
+        t2 = items["m4-f23-t-2"]
+        self.assertIn("inicia en 4", t2["prompt"])
+        self.assertIn("aumenta 9 unidades", t2["prompt"])
+        self.assertIn("superar 31", t2["prompt"])
+        self.assertEqual("9x+4>31", t2["expression"])
+
     def test_reason_binding(self):
         self.assertEqual(verify_isolated("affine_inequality_reason","3x+5<17","6x+10<34","(-inf,4)","3x<12").reason,"INEQUALITY_REASON_STEP_MISMATCH")
     def test_local_progress(self):
