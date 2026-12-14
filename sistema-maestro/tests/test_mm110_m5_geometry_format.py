@@ -17,6 +17,39 @@ CASES = (
 
 
 class GeometryFormat(unittest.TestCase):
+    def test_recognized_geometric_answers_still_need_the_right_classification(self):
+        cases = (
+            ("m5-f29-t-3", "0", "si", "0", "@@@"),
+            ("m5-f29-t-4", "1,-19/2", "III", "1,-19/2", "@@@"),
+            ("m5-f29-t-2", "I", "0,6", "I", "0,@@@"),
+            ("m5-f32-t-1", "0,0", "vertical", "0,1", "@@@"),
+            ("m5-f34-t-4", "1,-222", "secantes", "1,-222", "@@@"),
+        )
+        for ident, wrong_step, wrong_solution, mixed_step, malformed in cases:
+            with self.subTest(item=ident):
+                item = ALL_INDEX[ident]
+                operation, stimulus = item["operation"], item["stimulus"]
+                proof, result = item["expected"]
+                self.assertEqual("VERIFIED", verify(operation, stimulus, proof, result).status)
+                self.assertEqual("CARTESIAN_MISMATCH", verify(operation, stimulus, wrong_step, wrong_solution).reason)
+                self.assertEqual("INVALID_FORMAT_OR_DOMAIN", verify(operation, stimulus, mixed_step, malformed).reason)
+
+    def test_unrecognized_membership_keeps_the_transfer_attempt(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "geometry.sqlite"
+            store = Store(path, "F29")
+            for _ in range(4):
+                self.assertTrue(answer(store, "learner", store.start("learner"))["accepted"])
+            active = store.start("learner")
+            self.assertEqual("m5-f29-t-3", active["id"])
+            _, _, reason = values(active)
+            progress = store.progress("learner")
+            self.assertEqual({"status": "INVALID_INPUT"}, store.submit("learner", active["attempt_id"], "@@@", reason, "0"))
+            reopened = Store(path, "F29")
+            self.assertEqual(active, reopened.start("learner"))
+            self.assertEqual(progress, reopened.progress("learner"))
+            self.assertTrue(answer(reopened, "learner", active)["eligible_evidence"])
+
     def test_exact_and_malformed_result_after_a_wrong_step(self):
         for family, ident, wrong, malformed in CASES:
             with self.subTest(family=family):

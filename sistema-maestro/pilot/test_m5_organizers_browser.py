@@ -324,6 +324,16 @@ class M5Organizers(unittest.TestCase):
                         self.assertEqual(ident,a["id"]);self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
                         p,z,k=values(a)
                         if family=="F29":
+                            progress = store.progress(u)
+                            page.locator("#step").fill("0")
+                            page.locator("#solution").fill("@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f29/submit") as invalid:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status": "INVALID_INPUT"}, invalid.value.json())
+                            self.assertEqual(progress, store.progress(u))
+                            self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
                             page.locator("#step").fill(p);page.locator("#solution").fill("si")
                             page.get_by_label(a["choices"][k],exact=True).check()
                             page.get_by_role("button",name="Registrar respuesta").click()

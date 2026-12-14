@@ -180,8 +180,25 @@ class M7Browser(unittest.TestCase):
                     expect(page.locator("#start")).to_be_enabled()
                     page.locator("#start").click()
                     a=page.evaluate("async()=>await(await fetch('/api/f45/active')).json()")
+                    def assert_format_retry(attempt, step, solution, reason):
+                        before = store.progress(u)
+                        page.locator("#step").fill(step)
+                        page.locator("#solution").fill(solution)
+                        page.get_by_label(attempt["choices"][reason], exact=True).check()
+                        with page.expect_response("**/api/f45/submit") as pending:
+                            page.get_by_role("button", name="Registrar respuesta").click()
+                        self.assertEqual({"status": "INVALID_INPUT"}, pending.value.json())
+                        expect(page.locator("#step")).to_have_value(step)
+                        expect(page.locator("#solution")).to_have_value(solution)
+                        expect(page.locator("#stage")).to_have_text("route · T")
+                        for selector in ("#lab", "#learner-graph", "#assessment-graph"):
+                            expect(page.locator(selector)).to_be_hidden()
+                        self.assertEqual(before, store.progress(u))
+                        self.assertEqual(attempt["attempt_id"], store.start(u)["attempt_id"])
+
                     self.assertEqual("m7-f45-t-3",a["id"])
                     p,z,k=values(a)
+                    assert_format_retry(a, "7,-3", "--|@@@", k)
                     page.locator("#step").fill(p);page.locator("#solution").fill("++|1")
                     page.get_by_label(a["choices"][k],exact=True).check()
                     page.get_by_role("button",name="Registrar respuesta").click()
@@ -198,6 +215,7 @@ class M7Browser(unittest.TestCase):
                         page.set_viewport_size({"width":width,"height":844})
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                     p,z,k=values(a)
+                    assert_format_retry(a, "2", "-@@@", k)
                     page.locator("#step").fill(p);page.locator("#solution").fill(z)
                     page.get_by_label(a["choices"][k],exact=True).check()
                     page.get_by_role("button",name="Registrar respuesta").click()

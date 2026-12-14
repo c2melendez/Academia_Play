@@ -197,11 +197,18 @@ def verify(op,stim,step,sol):
         if op=="end":
             f=poly(stim);n=degree(f)
             if n<1:raise Budget("nonconstant")
-            return verdict(vec(p,2)==(n,f[n]) and z==end_behavior(f)+"|"+str(n-1))
+            degree_claim, coefficient_claim = vec(p, 2)
+            if not re.fullmatch(r"[+-]{2}\|[+-]?\d+", z):
+                raise Invalid("end signs or turn count")
+            return verdict((degree_claim, coefficient_claim)==(n,f[n])
+                           and z==end_behavior(f)+"|"+str(n-1))
         if op=="constant":
             f=poly(stim)
             if degree(f)>0:raise Budget("constant only")
-            return verdict(p==("indefinido" if not f else "0") and q(z)==f.get(0,Q(0)))
+            if p != "indefinido":
+                q(p)
+            claimed_value = q(z)
+            return verdict(p==("indefinido" if not f else "0") and claimed_value==f.get(0,Q(0)))
         if op=="multiplicity":
             f,fs=stim.split("|");target=poly(f);prod,counts=factors(fs)
             claimed_product, claimed_orders = poly(p), orders(z)
