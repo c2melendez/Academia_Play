@@ -386,3 +386,73 @@ class M0StrictReceiptTests(unittest.TestCase):
                     result,prov=receipt(42,SHA,True,get,fetch,reviewed_successor=True)
                     self.assertEqual(result["obligations"],31)
                     self.assertEqual(prov["digest"],digest)
+
+
+class ArchivedPlayComparisonTests(unittest.TestCase):
+    def test_transitive_comparison_requires_exact_current_commands_and_order(self):
+        from runner_evidence import PLAY_BASELINE_BRIDGE,compare_archived_play
+        from copy import deepcopy
+        from adm_evidence import PLAY
+        p=PLAY_BASELINE_BRIDGE
+        primary={"obligations":31,"report_version":3,"actual_executions":29,"commands":{"build":["bun","run","build"]},
+                 "order":["build","syntax"],"vitest_seconds":160.75}
+        historical={"heads":{"AP":p["checkout"],"PLAY":p["after"]["checkout"]},
+            "runner_evidence":{"status":"PRIMARY_EXECUTION_VERIFIED","before":p["before"],"after":p["after"],
+                "obligations":31,"before_executions":31,"after_executions":29,"removed_invocations":2,
+                "scope":"M0_INTERNAL_VITEST_AND_MUTATION","reuse_authorized":False,"causal_saved_seconds":None,
+                "before_vitest_seconds":145.224,"after_vitest_seconds":160.75},
+            "cells":[{"repository":PLAY,"stem":"STEM-04","state":"IMPLEMENTADO","closure_authorized":True}]}
+        r=compare_archived_play(historical,primary,primary|{"vitest_seconds":200},p["after"])
+        self.assertEqual(r["removed_invocations"],2)
+        self.assertEqual(r["after_vitest_seconds"],200)
+        self.assertIsNone(r["causal_saved_seconds"])
+        for field,value in (("commands",{}),("order",["syntax","build"]),("actual_executions",30),("report_version",2)):
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                compare_archived_play(historical,primary,primary|{field:value},p["after"])
+        for field,value in (("removed_invocations",1),("before",{}),("reuse_authorized",True),("after_vitest_seconds",1)):
+            bad=deepcopy(historical);bad["runner_evidence"][field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                compare_archived_play(bad,primary,primary,p["after"])
+        with self.assertRaises(ValueError):
+            compare_archived_play(historical,primary,primary,p["after"]|{"artifact_id":1})
+
+    def test_missing_archive_only_uses_bridge_not_integrity_failure(self):
+        from unittest.mock import patch
+        from runner_evidence import PLAY_M0_V3_CELL_R4_FILES,HistoricalBaselineUnavailable,observe_play
+        run={"workflow_id":419377167,"head_sha":SHA,"event":"push","head_branch":"main","id":42,
+             "status":"completed","created_at":"2026-12-14T15:40:00Z"}
+        def get(repo,path):
+            return {"object":{"sha":SHA}} if path.startswith("git/ref") else {"total_count":1,"workflow_runs":[run]}
+        for error,expected in ((HistoricalBaselineUnavailable("gone"),True),(ValueError("digest mismatch"),False)):
+            with patch("runner_evidence.receipt",side_effect=[({},{"checkout":SHA}),error]),patch("runner_evidence.recover_archived_play",return_value={"removed_invocations":2}) as recover:
+                result=observe_play(SHA,get,tree=PLAY_M0_V3_CELL_R4_FILES)
+                self.assertEqual(recover.called,expected)
+                self.assertEqual(result["status"],"PRIMARY_EXECUTION_VERIFIED" if expected else "UNKNOWN")
+
+
+class SimNativeConsolidationTests(unittest.TestCase):
+    def fixture(self,shared):
+        from runner_evidence import SIM_STAGES,SIM_BUILD_TAIL
+        rows=[{"stage":s,"status":"PASS","exitCode":0,"durationMs":20,"error":None} for s in SIM_STAGES]
+        if shared:rows[-1].update(sharedSyntaxFrom="syntax",syntaxExecutions=1,buildCommands=SIM_BUILD_TAIL)
+        log="\n".join(["##[group]Run npm run qa:m0"]+["[PASS] "+s+" 0" for s in SIM_STAGES]+
+                      ['ADM_SYNTAX {"checked":357,"failed":0}']*(1 if shared else 2))
+        return {"module":"M0","gitSha":SHA,"ok":True,"missing":[],"failed":[],"results":rows},log
+
+    def test_exact_native_obligations_receipt_and_fallback(self):
+        from runner_evidence import inspect_sim_primary
+        from copy import deepcopy
+        for shared in (False,True):
+            report,log=self.fixture(shared)
+            result=inspect_sim_primary(report,log,SHA,shared)
+            self.assertEqual(result["obligations"],7)
+            self.assertEqual(result["syntax_invocations"],1 if shared else 2)
+            for bad in (report|{"gitSha":"b"*40},report|{"results":report["results"][:-1]},
+                        report|{"results":report["results"]+[report["results"][0]]}):
+                with self.assertRaises(ValueError):inspect_sim_primary(bad,log,SHA,shared)
+            with self.assertRaises(ValueError):inspect_sim_primary(report,log+'\nADM_SYNTAX {"checked":357,"failed":0}',SHA,shared)
+            with self.assertRaises(ValueError):inspect_sim_primary(report,log.replace("[PASS] inventory 0",""),SHA,shared)
+        report,log=self.fixture(True)
+        for field,value in (("sharedSyntaxFrom",None),("syntaxExecutions",2),("buildCommands",[])):
+            bad=deepcopy(report);bad["results"][-1][field]=value
+            with self.assertRaises(ValueError):inspect_sim_primary(bad,log,SHA,True)

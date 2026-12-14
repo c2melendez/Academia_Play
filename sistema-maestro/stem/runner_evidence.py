@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 import math
 import re
 from urllib.parse import urlencode
-from adm_evidence import PLAY,WORKFLOWS,get_json,get_bytes,read_archive,need,SHA,ACTIVE_PRODUCER_STATES
+from adm_evidence import PLAY,SIM,WORKFLOWS,get_json,get_bytes,read_archive,need,SHA,ACTIVE_PRODUCER_STATES
 BEFORE=46109167723
 BEFORE_CHECKOUT="0a146c06758f6f87ec6203b60fe5719286efde27"
 ORIGIN="regresion_suite_existente"
@@ -104,6 +104,9 @@ PLAY_M0_V3_SHARED_REVIEW_FILES=PLAY_M0_V3_SINGLE_BUFFER_FILES|{
 PLAY_M0_V3_CELL_R4_FILES=PLAY_M0_V3_SHARED_REVIEW_FILES|{
     ".github/workflows/ci.yml":"150a5bddb33609a82f36bb27be4af009320b38d6",
 }
+class HistoricalBaselineUnavailable(ValueError):
+    pass
+
 HISTORICAL_STEPS=("Obtener código","Validar inventario y grafo de módulos",
                   "Evidencia ejecutable de M0 (cierre independiente)","Verificar integridad independiente del resultado M0",
                   "Guardar evidencia M0","Aplicar puerta de cierre M0")
@@ -170,6 +173,8 @@ def receipt(run,checkout,shared,get,fetch,*,reviewed_successor=False,individual=
     need(hits==[checkout],"actual checkout mismatch")
     need("test_verify_m0_report.py" in log and "M0 PASS; informe: m0-evidence.json" in log,"missing native negative regression or M0 result")
     page=get(PLAY,f"actions/runs/{run}/artifacts?name=m0-auditoria&per_page=100")
+    if not shared and page["total_count"]==0 and page["artifacts"]==[]:
+        raise HistoricalBaselineUnavailable("historical M0 archive no longer available")
     need(page["total_count"]==len(page["artifacts"])==1,"ambiguous M0 artifact")
     a=page["artifacts"][0];ar=a["workflow_run"]
     need(a["name"]=="m0-auditoria" and not a["expired"] and ar["id"]==run and ar["head_sha"]==r["head_sha"] and ar["repository_id"]==r["repository"]["id"],"M0 artifact provenance mismatch")
@@ -259,6 +264,184 @@ def observe_reviewed_m0_retry(head,run,get,fetch):
         return result|{"retry_evidence":{"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}}
 
 
+
+# The original ZIP is now absent, not corrupt. This exact historical
+# coordinator receipt verified its bytes while they were available. Its
+# native v3 successor ZIP remains independently verifiable. Use transitive
+# equivalence only when commands AND order match that authenticated successor.
+PLAY_BASELINE_BRIDGE={
+    "coordinator":"c2melendez/Academia_Play","workflow":425123083,
+    "run":48655386094,"job":149541652008,"checkout":"461ec8843710c979915e8b41d4b0cdef78898a08",
+    "artifact":16461245105,"digest":"sha256:ff46bce634dcca338311a380f146ddc032fccf8f4894b07fc96d2697b3d7d34a",
+    "before":{"run_id":BEFORE,"job_id":140868609665,"checkout":BEFORE_CHECKOUT,
+              "artifact_id":15249635119,"digest":"sha256:08720fd6e0bd6237891b880b8c7eecf695ce32553777a403c0e164e48f90292d"},
+    "after":{"run_id":48647434085,"job_id":149513532570,"checkout":"e79733e8980cbb7935927bd237298d5c7cf748cf",
+             "artifact_id":16456814431,"digest":"sha256:d2fb0c314428bf7c0e60c129535a456a246e92769eac8941cbf6edd5ce3a1267"},
+}
+PLAY_BRIDGE_COORDINATOR_FILES={
+    ".github/workflows/academia-play-contracts.yml":"c899ed16e060a45bbc5b4a92cbf4f2675e9289c6",
+    "sistema-maestro/stem/runner_evidence.py":"a1cf832c795f1172e0fff7e2d9eb9bd4561ecf41",
+    "sistema-maestro/stem/implementation_audit.py":"4f5975f781d68f333ca11c0c126b300bbdb9020b",
+}
+
+def verify_producer_tree(get,repo,sha,profile):
+    commit=get(repo,"git/commits/"+sha)
+    need(commit.get("sha")==sha and SHA.fullmatch(commit["tree"]["sha"]),"producer commit identity mismatch")
+    obj=get(repo,"git/trees/"+commit["tree"]["sha"]+"?recursive=1")
+    need(obj.get("sha")==commit["tree"]["sha"] and obj.get("truncated") is False,"producer tree incomplete")
+    rows={r["path"]:r["sha"] for r in obj["tree"] if r["type"]=="blob"}
+    need(len(rows)==sum(r["type"]=="blob" for r in obj["tree"]) and
+         all(rows.get(p)==b for p,b in profile.items()),"producer profile changed")
+
+def checked_archive(get,fetch,repo,run_id,checkout,workflow,job_name,steps,artifact_name,members):
+    run=get(repo,f"actions/runs/{run_id}")
+    need(run["id"]==run_id and run["workflow_id"]==workflow and run["head_sha"]==checkout
+         and run["event"]=="push" and run["head_branch"]=="main" and run["status"]=="completed"
+         and run["conclusion"]=="success" and type(run["run_attempt"]) is int and run["run_attempt"]==1
+         and run["repository"]["full_name"]==repo,"archive producer provenance mismatch")
+    page=get(repo,f"actions/runs/{run_id}/attempts/1/jobs?per_page=100")
+    need(page["total_count"]==len(page["jobs"]),"incomplete archive producer jobs")
+    matches=[j for j in page["jobs"] if j["name"]==job_name]
+    need(len(matches)==1,"ambiguous archive producer job")
+    job=matches[0]
+    need(type(job["id"]) is int and job["id"]>0 and job["run_id"]==run_id
+         and job["run_attempt"]==1 and job["head_sha"]==checkout and job["status"]=="completed"
+         and job["conclusion"]=="success","archive job provenance mismatch")
+    check_m0_steps(job,steps)
+    log=fetch(repo,f"actions/jobs/{job['id']}/logs").decode()
+    lines=log.splitlines()
+    need([lines[i+1].split()[-1] for i,l in enumerate(lines[:-1]) if "git log -1 --format=%H" in l]==[checkout],
+         "archive producer checkout mismatch")
+    page=get(repo,f"actions/runs/{run_id}/artifacts?name={artifact_name}&per_page=100")
+    need(page["total_count"]==len(page["artifacts"])==1,"missing or ambiguous producer archive")
+    a=page["artifacts"][0];origin=a["workflow_run"]
+    need(a["name"]==artifact_name and not a["expired"] and origin["id"]==run_id
+         and origin["head_sha"]==checkout and origin["repository_id"]==run["repository"]["id"]
+         and f"Artifact ID {a['id']}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,
+         "archive upload provenance mismatch")
+    files=read_archive(fetch(repo,f"actions/artifacts/{a['id']}/zip"),a["digest"],members,strict_adm_json=True)
+    return files,log,{"run_id":run_id,"job_id":job["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
+
+def compare_archived_play(audit,bridge,current,bridge_provenance):
+    pin=PLAY_BASELINE_BRIDGE
+    historical=audit["runner_evidence"]
+    need(audit["heads"]["AP"]==pin["checkout"] and audit["heads"]["PLAY"]==pin["after"]["checkout"],
+         "archived comparison scope mismatch")
+    need(historical["status"]=="PRIMARY_EXECUTION_VERIFIED" and historical["before"]==pin["before"]
+         and historical["after"]==pin["after"]==bridge_provenance
+         and historical["obligations"]==31 and historical["before_executions"]==31
+         and historical["after_executions"]==29 and historical["removed_invocations"]==2
+         and historical["scope"]=="M0_INTERNAL_VITEST_AND_MUTATION"
+         and historical["reuse_authorized"] is False and historical["causal_saved_seconds"] is None,
+         "archived comparison did not verify the pinned baseline")
+    cells=[c for c in audit["cells"] if c["repository"]==PLAY and c["stem"]=="STEM-04"]
+    need(len(cells)==1 and cells[0]["state"]=="IMPLEMENTADO" and cells[0]["closure_authorized"] is True,
+         "archived comparison not adjudicated")
+    need(bridge["obligations"]==current["obligations"]==31 and
+         bridge["report_version"]==current["report_version"]==3 and
+         bridge["actual_executions"]==current["actual_executions"]==29 and
+         bridge["commands"]==current["commands"] and bridge["order"]==current["order"],
+         "current primary differs from authenticated historical successor")
+    need(bridge["vitest_seconds"]==historical["after_vitest_seconds"] and
+         type(historical["before_vitest_seconds"]) in (int,float) and
+         math.isfinite(historical["before_vitest_seconds"]) and historical["before_vitest_seconds"]>=0,
+         "archived timing observations mismatch")
+    return {k:historical[k] for k in ("obligations","before_executions","after_executions","removed_invocations",
+            "before_vitest_seconds","causal_saved_seconds","scope","reuse_authorized")}|{
+            "after_vitest_seconds":current["vitest_seconds"],
+            "baseline_recovery":"AUTHENTICATED_ARCHIVED_COMPARISON_AND_EXACT_NATIVE_SUCCESSOR",
+            "before":historical["before"],"bridge":bridge_provenance}
+
+def recover_archived_play(current,get,fetch):
+    p=PLAY_BASELINE_BRIDGE
+    verify_producer_tree(get,p["coordinator"],p["checkout"],PLAY_BRIDGE_COORDINATOR_FILES)
+    files,log,prov=checked_archive(get,fetch,p["coordinator"],p["run"],p["checkout"],p["workflow"],"contracts",
+        ("Run positive and negative contract tests","Reconcile transversal STEM implementation without granting PASS","Preserve transversal audit"),
+        "stem-implementation-audit",["stem-implementation-audit.json"])
+    need(prov=={"run_id":p["run"],"job_id":p["job"],"checkout":p["checkout"],"artifact_id":p["artifact"],"digest":p["digest"]},
+         "archived comparison provenance changed")
+    verify_producer_tree(get,PLAY,p["after"]["checkout"],PLAY_M0_V3_SHARED_REVIEW_FILES)
+    bridge,b=receipt(p["after"]["run_id"],p["after"]["checkout"],True,get,fetch,reviewed_successor=True,individual=True)
+    return compare_archived_play(files["stem-implementation-audit.json"],bridge,current,b)|{"historical_audit":prov}
+
+# SIM native consolidation: scope is the duplicated syntax command within M0,
+# not cross-job artifact reuse or equivalent total CI wall-clock performance.
+SIM_BASELINE={"run_id":46987082729,"job_id":143843648456,"checkout":"0e027068c828a016cfd5606921e6c88d48bc8eaf",
+              "artifact_id":15663221143,"digest":"sha256:a28789c5ffdfee9367b2c8df3d95b8c9cfed0ba9c004f06dfe527d87aeea39d6"}
+SIM_BASELINE_FILES={
+    ".github/workflows/deploy.yml":"28f180a88930ffdb5131404e7010a6dc567412a7",
+    "package.json":"270f2d2e45170ae4ee658f60623fb1c260cfa256",
+    "scripts/check-syntax.mjs":"00461733605159c675330699e10850929c4dcd78",
+    "scripts/qa-module.mjs":"6f8caef8608007f1a0bbf0b99869e551255b0c7e",
+}
+SIM_CURRENT_FILES={
+    ".github/workflows/deploy.yml":"a88e26c0668275d9a0fbb120ab878931a62dfc9f",
+    "package.json":"63f5bb3d8791a3095baea212f66e2f25afb67018",
+    "scripts/check-syntax.mjs":"f2ccb5aef69c8923b2d4f545b0e7dd26e9dbf512",
+    "scripts/qa-module.mjs":"096f7c534220dcf979e8bebe99a914bafa3c37f5",
+    "tests/check-syntax.test.js":"05cbb2477d647eb8fb45cc6fdf9d8b1b40a37e43",
+    "tests/qa-module.test.js":"8380d387e68836a37b53cb705794395e21ba95a5",
+}
+SIM_STAGES=("syntax","tests","coverage","quality","games","inventory","build")
+SIM_BUILD_TAIL=[["npm",["run","check:m1"]],["node",["scripts/build-current.mjs"]],["node",["scripts/publish-study-c09.mjs"]]]
+SIM_STEPS=("Run actions/checkout@v4","Exercise fail-closed M0 QA runner","Upload M0 verification evidence")
+
+def inspect_sim_primary(report,log,checkout,shared):
+    import json
+    need(report.get("module")=="M0" and report.get("gitSha")==checkout and report.get("ok") is True
+         and report.get("missing")==[] and report.get("failed")==[],"SIM report identity or result mismatch")
+    rows=report["results"]
+    need([r.get("stage") for r in rows]==list(SIM_STAGES),"SIM mandatory stage inventory/order drift")
+    for r in rows:
+        need(r.get("status")=="PASS" and type(r.get("exitCode")) is int and r["exitCode"]==0
+             and r.get("error") is None and type(r.get("durationMs")) in (int,float)
+             and math.isfinite(r["durationMs"]) and r["durationMs"]>=0,"SIM mandatory stage failed")
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\d{4}-\d{2}-\d{2}T\S+Z ","",l)).strip() for l in log.splitlines()]
+    need(sum(l=="##[group]Run npm run qa:m0" for l in lines)==1,"SIM native runner invocation ambiguous")
+    need([l for l in lines if re.fullmatch(r"\[PASS\] \w+ 0",l)]==["[PASS] "+s+" 0" for s in SIM_STAGES],
+         "SIM primary stage log incomplete or ambiguous")
+    counts=[json.loads(l.removeprefix("ADM_SYNTAX ")) for l in lines if l.startswith("ADM_SYNTAX ")]
+    need(len(counts)==(1 if shared else 2) and all(type(c.get("checked")) is int and c["checked"]>0
+         and type(c.get("failed")) is int and c["failed"]==0 for c in counts)
+         and all(c==counts[0] for c in counts),"SIM syntax execution accounting mismatch")
+    if shared:
+        need(rows[-1].get("sharedSyntaxFrom")=="syntax" and type(rows[-1].get("syntaxExecutions")) is int
+             and rows[-1]["syntaxExecutions"]==1 and rows[-1].get("buildCommands")==SIM_BUILD_TAIL,
+             "SIM shared syntax receipt or build tail mismatch")
+    else:need(rows[-1].get("sharedSyntaxFrom") is None,"SIM historical baseline unexpectedly shared")
+    return {"obligations":len(rows),"syntax_invocations":len(counts),"checked_files":counts[0]["checked"],
+            "syntax_ms":rows[0]["durationMs"],"build_ms":rows[-1]["durationMs"]}
+
+def observe_sim(head,get=get_json,fetch=get_bytes,*,tree=None):
+    try:
+        page=get(SIM,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
+        need(page["total_count"]==len(page["workflow_runs"]),"incomplete SIM native runs")
+        rows=[r for r in page["workflow_runs"] if r.get("workflow_id")==WORKFLOWS[SIM] and r["head_sha"]==head
+              and r["event"]=="push" and r["head_branch"]=="main"]
+        if not rows:return {"status":"NO_EXACT_HEAD_RUN","head":head}
+        run=max(rows,key=lambda x:(x["created_at"],x["id"]))
+        if run["status"]!="completed":
+            need(run["status"] in ACTIVE_PRODUCER_STATES and run.get("conclusion") is None
+                 and (run.get("repository") or {}).get("full_name")==SIM and type(run.get("id")) is int and run["id"]>0
+                 and type(run.get("run_attempt")) is int and run["run_attempt"]>0,"invalid SIM active producer")
+            need(get(SIM,"git/ref/heads/main")["object"]["sha"]==head,"SIM HEAD moved")
+            return {"status":"CURRENT_RUN_PENDING","head":head,"run_id":run["id"]}
+        need(tree is not None and all(tree.get(p)==b for p,b in SIM_CURRENT_FILES.items()),"unreviewed SIM native producer profile")
+        files,log,after=checked_archive(get,fetch,SIM,run["id"],head,WORKFLOWS[SIM],"validate",SIM_STEPS,"m0-verification",["qa-m0.json"])
+        current=inspect_sim_primary(files["qa-m0.json"],log,head,True)
+        verify_producer_tree(get,SIM,SIM_BASELINE["checkout"],SIM_BASELINE_FILES)
+        files,log,before=checked_archive(get,fetch,SIM,SIM_BASELINE["run_id"],SIM_BASELINE["checkout"],WORKFLOWS[SIM],
+            "validate",SIM_STEPS,"m0-verification",["qa-m0.json"])
+        need(before==SIM_BASELINE,"SIM baseline provenance changed")
+        original=inspect_sim_primary(files["qa-m0.json"],log,SIM_BASELINE["checkout"],False)
+        need(get(SIM,"git/ref/heads/main")["object"]["sha"]==head,"SIM HEAD moved during observation")
+        return {"status":"PRIMARY_EXECUTION_VERIFIED","head":head,"before":before,"after":after,
+                "before_primary":original,"after_primary":current,"obligations":7,"removed_syntax_invocations":1,
+                "avoided_file_checks_in_current_m0":current["checked_files"],"causal_saved_seconds":None,
+                "scope":"SIM_M0_INTERNAL_SYNTAX_ONLY","authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS","reuse_authorized":False}
+    except Exception as exc:
+        return {"status":"UNKNOWN","head":head,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
 def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     from pilot import ADM_ID_TEST_BLOBS
     individual=tree is not None and tree.get("src/test/stem-rational-pilot.test.ts")==ADM_ID_TEST_BLOBS["PLAY"]
@@ -300,6 +483,15 @@ def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
             report=compare_primary(before,after,reviewed_build_first=reviewed_build_first)
             result={"status":"PRIMARY_EXECUTION_VERIFIED","before":b,"after":a,**report,
                     "authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS"}
+        except HistoricalBaselineUnavailable as exc:
+            try:
+                need(reviewed_build_first,"archived baseline bridge requires the reviewed v3 build-first producer")
+                report=recover_archived_play(after,get,fetch)
+                result={"status":"PRIMARY_EXECUTION_VERIFIED","after":a,**report,
+                        "authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS"}
+            except Exception as recovery:
+                result={"status":"UNKNOWN","reason":str(recovery) if isinstance(recovery,ValueError) else type(recovery).__name__,
+                        "historical_baseline":str(exc),"after":a}
         except Exception as exc:
             result={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,"after":a}
         need(get(PLAY,"git/ref/heads/main")["object"]["sha"]==head,"PLAY HEAD moved during M0 observation")
