@@ -47,6 +47,11 @@ class DesignTrace(unittest.TestCase):
         activity={x["activity_id"]:x for x in MANIFEST["activities"]}
         route={x["route_id"]:x for x in MANIFEST["routes"]}
         oracles={x["oracle_id"] for x in MANIFEST["oracles"]}
+        sources={x["source_id"] for x in MANIFEST["sources"]}
+        source_refs=[ref for family in rows for ref in family["source_refs"]]
+        self.assertEqual(139,len(source_refs))
+        self.assertTrue(all(family["source_refs"] for family in rows))
+        self.assertTrue(all(ref["source_id"] in sources and ref["pages"] for ref in source_refs))
         self.assertEqual(67,len(route))
         self.assertEqual({DIAGNOSTIC_ORACLE_ID},{r["diagnostic_oracle_id"] for r in route.values()})
         runtime={mod:{i["id"] for i in pool} for mod,pool in banks()}
