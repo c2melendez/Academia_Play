@@ -16,7 +16,7 @@ Las referencias anteriores apoyan el contenido matemático examinado; no acredit
 ## U03 · Fundamentos, diagnóstico y recuperación
 
 - 67/67 objetivos tienen grupo de diagnóstico directo; 137 componentes y 274 sondas tipadas.
-- El mapa contiene 67 objetivos, 168 enlaces únicos entre familias, cero fuentes desconocidas, cero grupos de sonda ausentes y cero ciclos en el grafo de apoyo.
+- El mapa contiene 67 objetivos, 168 enlaces únicos entre familias, cero fuentes desconocidas, cero grupos de sonda ausentes y cero ciclos en el grafo de apoyo. Las 67 familias tienen 139 referencias bibliográficas a fuentes declaradas; no hay referencias a identificadores de fuente desconocidos. Esto acredita trazabilidad estructural, no una reapertura página por página de las 139 citas.
 - El diagnóstico es voluntario, no concede crédito ni bloquea el acceso a una ruta. La recuperación es orientativa y separa observación, práctica dirigida y revisión; una observación ausente no se interpreta como déficit demostrado.
 - Las 67 rutas del manifiesto ya declaran `diagnostic_oracle_id = mm110-direct-foundation-exact`. La brecha técnica era que el motor no verificaba que ese identificador resolviera al evaluador que procesa las sondas. El PR #286 añade el enlace ejecutable y pruebas que fallan cerrado si el manifiesto, las rutas y los 67 grupos dejan de corresponder.
 - No se ha adjudicado todavía la validez semántica de los 168 enlaces ni la eficacia de recuperación con estudiantes.
