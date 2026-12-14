@@ -188,7 +188,10 @@ def verify_rationalized(n,d,p,q):
         if not b:raise Invalid("zero original denominator")
         # The answer must explicitly have a rational denominator, not merely
         # an equivalent value after cancellation of radicals.
-        if re.search(r"sqrt|cbrt",q):return Verdict("REJECTED","IRRATIONAL_DENOMINATOR")
+        if re.search(r"sqrt|cbrt",q):
+            if not parse(q):raise Invalid("zero answer denominator")
+            parse(p)
+            return Verdict("REJECTED","IRRATIONAL_DENOMINATOR")
         if "x" in q:raise Invalid("numeric denominator required")
         k=constant(normalize(q))
         if not k:raise Invalid("zero answer denominator")

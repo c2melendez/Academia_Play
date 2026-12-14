@@ -66,6 +66,30 @@ class F10F11Tests(unittest.TestCase):
             v=verify_isolated("lcd",a,b,d)
             self.assertEqual((v.status,v.reason),(status,reason))
         self.assertFalse(assess("m2-f10-b",["2","-4"],1,"4x-2","(x-2)^2*(x+4)","(x-2)^3*(x+4)")["accepted"])
+    def test_malformed_lcd_keeps_the_transfer_open(self):
+        for family, count in (("F08", 5), ("F09", 5), ("F10", 4)):
+            for _ in range(count):
+                attempt = self.store.start("u", family)
+                self.assertTrue(solve(self.store, "u", attempt)["accepted"])
+        attempt = self.store.start("u", "F10")
+        self.assertEqual("m2-f10-t-1", attempt["id"])
+        self.assertNotIn("expected_lcd", attempt)
+        p, q, exclusions, lcd, key = FIXTURES[attempt["id"]]
+        reason = attempt["choices"].index(ALL_INDEX[attempt["id"]]["choices"][key])
+        before = self.store.progress("u", "F10")
+        self.assertEqual({"status": "INVALID_INPUT"}, self.store.submit(
+            "u", attempt["attempt_id"], exclusions, reason, "0", q, "@@@"
+        ))
+        reopened = Store(self.store.path)
+        self.assertEqual(before, reopened.progress("u", "F10"))
+        self.assertEqual(attempt, reopened.start("u", "F10"))
+        for numerator, common_denominator in (("0", lcd), (p, "1")):
+            with self.subTest(numerator=numerator, lcd=common_denominator):
+                result = assess(attempt["id"], exclusions, key, numerator, q, common_denominator)
+                self.assertEqual("ASSESSED", result["status"])
+                self.assertFalse(result["accepted"])
+        self.assertTrue(solve(reopened, "u", attempt)["eligible_evidence"])
+
     def test_prerequisites_exam_and_tutor(self):
         for f in ("F10","F11"):
             self.assertEqual(self.store.progress("u",f)["status"],"LOCKED")

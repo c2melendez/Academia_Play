@@ -14,6 +14,13 @@ BANK_ROOT = "sistema-maestro/docs/mm110/"
 
 
 class BrowserWorkflowTrigger(TestCase):
+    def test_browser_job_has_margin_for_full_suite_and_setup(self):
+        workflow = load(WORKFLOW.read_text(encoding="utf-8"), Loader=BaseLoader)
+        self.assertEqual(30, int(workflow["jobs"]["chromium"]["timeout-minutes"]))
+        steps = workflow["jobs"]["chromium"]["steps"]
+        self.assertTrue(any("mm110_acceptance_receipts.py run --suite browser" in step.get("run", "") for step in steps))
+        self.assertTrue(any(step.get("name") == "Preserve exact executed browser receipts" for step in steps))
+
     def test_imported_geometry_and_function_fixtures_trigger_chromium(self):
         paths = load(WORKFLOW.read_text(encoding="utf-8"), Loader=BaseLoader)["on"]["pull_request"]["paths"]
         browser_fixtures = {

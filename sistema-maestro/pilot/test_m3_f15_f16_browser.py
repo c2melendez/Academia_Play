@@ -72,3 +72,59 @@ class QuadraticBrowser(unittest.TestCase):
                         expect(page.locator("#status")).to_contain_text("0 de 5")
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
+
+    def test_quadratic_transfer_recovers_a_malformed_proof(self):
+        from test_mm110_m3_cumulative import values
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"course.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":390,"height":844})
+                    url="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(url+"/m3-f15")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    learner=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(learner,"M3","mm110-local-course-access-r1"))
+                    predecessor=server.course.m3_stores["F14"]
+                    self.assertFalse(server.course.m3_ready(learner,"F15"))
+                    for _ in range(5):
+                        prior=predecessor.start(learner)
+                        self.assertTrue(predecessor.submit(learner,prior["attempt_id"],*values(prior))["accepted"])
+                    for family,invalid in (("F15","-13;@@@"),("F16","1;3;-11;@@@")):
+                        self.assertTrue(server.course.m3_ready(learner,family))
+                        store=server.course.m3_stores[family]
+                        for _ in range(4):
+                            a=store.start(learner)
+                            self.assertTrue(store.submit(learner,a["attempt_id"],*values(a))["accepted"])
+                        page.goto(url+"/m3-"+family.lower())
+                        page.locator("#start").click()
+                        expect(page.locator("#stage")).to_have_text("Ruta · T")
+                        for panel in ("#factor-panel","#square-panel"):
+                            expect(page.locator(panel)).to_be_hidden()
+                        a=store.active(learner)
+                        self.assertEqual(f"m3-{family.lower()}-t-3",a["id"])
+                        p,q,k=values(a)
+                        before=store.progress(learner)
+                        page.locator("#step").fill(invalid)
+                        page.locator("#solution").fill("999")
+                        page.get_by_label(a["choices"][k],exact=True).check()
+                        submit=page.get_by_role("button",name="Registrar respuesta")
+                        with page.expect_response(f"**/api/{family.lower()}/submit") as corrected:
+                            submit.click()
+                        self.assertEqual({"status":"INVALID_INPUT"},corrected.value.json())
+                        self.assertEqual(before,store.progress(learner))
+                        self.assertEqual(a,store.active(learner))
+                        for panel in ("#factor-panel","#square-panel"):
+                            expect(page.locator(panel)).to_be_hidden()
+                        page.locator("#step").fill(p)
+                        page.locator("#solution").fill(q)
+                        submit.click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        page.locator("#next").click()
+                    browser.close()
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
