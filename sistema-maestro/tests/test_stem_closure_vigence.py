@@ -289,3 +289,123 @@ class AdmTrackedGraphTests(unittest.TestCase):
         self.assertEqual(observed_tracked_delta(c,"PLAY",trees,heads,None,record(c,B,A),None,{})["status"],"FIRST_NATIVE_TRACKED_BASELINE")
         self.assertEqual(classify(c,old)["status"],PENDING)  # no tracked-graph promotion
 
+
+
+
+class DurableReceiptTests(unittest.TestCase):
+    def fixture(self,candidate=False):
+        import io,json,zipfile,hashlib
+        from closure_vigence import SCHEMA,AUDIT_MEMBER,AUDIT_REPOS
+        heads={"AP":A,"PLAY":B,"SIM":C}
+        rows=[cell(r,f"STEM-{i:02d}") for r in sorted(AUDIT_REPOS) for i in range(1,9)]
+        selected=[]
+        for c in rows:
+            if c["repository"] not in (PLAY,SIM) or c["stem"] not in ("STEM-01","STEM-04"):continue
+            c["head"]=heads["PLAY" if c["repository"]==PLAY else "SIM"]
+            c["next_action"]="review"
+            g={"status":"TRACKED_CHANGE","baseline":{"nodes":{}},"observed":{"nodes":{"x":A}},
+               "affected_groups":["runner"],"unresolved_boundary":["runtime"],"complete_acceptance_boundary":False}
+            v={"observed_head":c["head"],"status":"PARCIAL","initial":None,"last_accepted":None,
+               "native_current":None,"tracked_dependency_graph":g}
+            c["vigence"]=v
+            selected.append({"repository":c["repository"],"stem":c["stem"],"scope":c["scope"],
+                **{k:v[k] for k in ("observed_head","status","initial","last_accepted","native_current")},
+                "cell_sha256":digest(c),"graph":{"status":g["status"],"baseline_sha256":digest(g["baseline"]),
+                "observed_sha256":digest(g["observed"]),"affected_groups":["runner"],
+                "unresolved_boundary":["runtime"],"complete_acceptance_boundary":False},
+                "native_receipt":None,"next_action":c["next_action"]})
+        report={"heads":heads,"observed_at":"2026-12-14T18:00:00Z","cells":rows,
+                "vigence":{"schema":SCHEMA,"authority":AUTHORITY}}
+        body=json.dumps(report,ensure_ascii=False).encode()
+        stream=io.BytesIO()
+        with zipfile.ZipFile(stream,"w") as z:z.writestr(AUDIT_MEMBER,body)
+        raw=stream.getvalue()
+        head=B if candidate else A;checkout=C if candidate else A
+        source={"repository":AP,"run_id":21,"job_id":22,"attempt":1,"event":"pull_request" if candidate else "push",
+                "pr":297 if candidate else None,"head_sha":head,"checkout":checkout,"base_sha":A,
+                "artifact_id":23,"digest":"sha256:"+hashlib.sha256(raw).hexdigest(),
+                "report_sha256":hashlib.sha256(body).hexdigest()}
+        event={"authority":("CANDIDATE" if candidate else "MAIN")+"_OBSERVATION_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+               "source":source,"observed_at":report["observed_at"],"heads":heads,"cells":selected,
+               "previous_event_sha256":None,"writer":{"branch":"fixture","expected_head":A,"expected_continuity_blob":B}}
+        event["event_sha256"]=digest(event)
+        from closure_vigence import AUDIT_STEPS,WORKFLOW
+        run={"id":21,"workflow_id":WORKFLOW,"head_sha":head,"head_branch":"fixture" if candidate else "main",
+             "event":source["event"],"status":"completed","conclusion":"success","run_attempt":1,
+             "repository":{"id":7,"full_name":AP},"head_repository":{"id":7,"full_name":AP},
+             "pull_requests":[{"number":297,"head":{"sha":"f"*40,"repo":{"id":7}},
+                                "base":{"ref":"main","repo":{"id":7}}}] if candidate else []}
+        job={"id":22,"name":"contracts","run_id":21,"run_attempt":1,"head_sha":head,"status":"completed",
+             "conclusion":"success","steps":[{"name":n,"status":"completed","conclusion":"success"} for n in AUDIT_STEPS]}
+        artifact={"id":23,"name":"stem-implementation-audit","digest":source["digest"],"expired":False,
+                  "workflow_run":{"id":21,"head_sha":head,"repository_id":7,"head_repository_id":7}}
+        log="\n".join(["git log -1 --format=%H",checkout,"SHA256 digest of uploaded artifact zip is "+source["digest"][7:],
+                       "Finalizing artifact upload","Artifact stem-implementation-audit.zip successfully finalized. Artifact ID 23"])
+        return event,report,raw,run,job,artifact,log
+
+    def test_main_and_reviewed_candidate_receipts_exact_source_and_projection(self):
+        from unittest.mock import patch
+        from closure_vigence import authenticate_checkpoint_event
+        for candidate in (False,True):
+            with self.subTest(candidate=candidate):
+                event,report,raw,run,job,artifact,log=self.fixture(candidate)
+                def get(repo,path):
+                    if path.startswith("git/commits/"):return {"sha":C,"tree":{"sha":B},"parents":[{"sha":A},{"sha":B}]}
+                    if "/jobs?" in path:return {"total_count":1,"jobs":[job]}
+                    if "/artifacts?" in path:return {"total_count":1,"artifacts":[artifact]}
+                    return run
+                def fetch(repo,path):return log.encode() if path.endswith("/logs") else raw
+                with patch("closure_vigence.REVIEWED_CANDIDATE_SOURCE",copy.deepcopy(event["source"])),\
+                     patch("closure_vigence.REVIEWED_CANDIDATE_TREE",B),\
+                     patch("runner_evidence.verify_producer_tree") as verified:
+                    recovered,p=authenticate_checkpoint_event(event,get,fetch,A)
+                    self.assertEqual(recovered,report)
+                    self.assertEqual(p["status"],"AUTHENTICATED_CANDIDATE_OBSERVATION" if candidate else "AUTHENTICATED_MAIN_OBSERVATION")
+                    self.assertFalse(p["reuse_authorized"])
+                    self.assertEqual(verified.call_count,0 if candidate else 1)
+                    bad=copy.deepcopy(event);bad["cells"][0]["graph"]["observed_sha256"]="f"*64
+                    with self.assertRaisesRegex(ValueError,"graph projection mismatch"):authenticate_checkpoint_event(bad,get,fetch,A)
+                    for mutate in (
+                        lambda:artifact.update(expired=True),
+                        lambda:artifact["workflow_run"].update(head_repository_id=8),
+                        lambda:job.update(run_attempt=True),
+                        lambda:run.update(run_attempt=2),
+                    ):
+                        old=(copy.deepcopy(run),copy.deepcopy(job),copy.deepcopy(artifact))
+                        mutate()
+                        with self.assertRaises(ValueError):authenticate_checkpoint_event(event,get,fetch,A)
+                        run,job,artifact=old
+                    for badlog in (log.replace("Artifact ID 23","Artifact ID 234"),log.replace("Finalizing artifact upload","other upload"),
+                                   log.replace("git log -1 --format=%H\n"+event["source"]["checkout"],"git log -1 --format=%H\n"+"f"*40)):
+                        with self.assertRaises(ValueError):
+                            authenticate_checkpoint_event(event,get,lambda repo,path:badlog.encode() if path.endswith("/logs") else raw,A)
+                    with self.assertRaises(ValueError):authenticate_checkpoint_event(event,get,lambda repo,path:log.encode() if path.endswith("/logs") else raw+b"x",A)
+                if candidate:
+                    with self.assertRaisesRegex(ValueError,"unreviewed candidate"):authenticate_checkpoint_event(event,get,fetch,A)
+
+    def test_durable_carrier_observation_cannot_adopt_candidate(self):
+        import base64,json,hashlib
+        from unittest.mock import patch
+        from closure_vigence import recover_durable_checkpoint
+        for candidate_source,candidate_carrier in ((True,False),(False,True),(True,True),(False,False)):
+            event,report,*_=self.fixture(candidate_source)
+            cp={"repository_full_name":AP,"active_branch":"main",
+                "stem_vigence_checkpoint":{"schema":"STEM_CONTINUITY_1","events":[event]}}
+            raw=json.dumps(cp,ensure_ascii=False).encode()
+            blob=hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest()
+            def get(repo,path):
+                if path.startswith("contents/"):return {"encoding":"base64","content":base64.b64encode(raw).decode(),"sha":blob}
+                if path=="git/ref/heads/main":return {"object":{"sha":A}}
+                raise AssertionError(path)
+            proof={"status":"AUTHENTICATED_CANDIDATE_OBSERVATION" if candidate_source else "AUTHENTICATED_MAIN_OBSERVATION",
+                   "source":event["source"],"archive_live_verified":True}
+            with patch("closure_vigence.read_graph_tree",return_value={"continuity.json":blob}),\
+                 patch("closure_vigence.authenticate_checkpoint_event",return_value=(report,proof)):
+                previous,r=recover_durable_checkpoint(get,None,A,carrier=B if candidate_carrier else A)
+                adopt=not candidate_source and not candidate_carrier
+                self.assertEqual(r["historical_main_adopted"],adopt,r)
+                self.assertEqual(previous,report if adopt else None)
+            with patch("closure_vigence.read_graph_tree",return_value={"continuity.json":"f"*40}):
+                previous,r=recover_durable_checkpoint(get,None,A,carrier=A)
+                self.assertIsNone(previous)
+                self.assertEqual(r["status"],"CHECKPOINT_UNAVAILABLE_OR_UNVERIFIED")

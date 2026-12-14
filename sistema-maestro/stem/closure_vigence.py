@@ -57,6 +57,11 @@ PRODUCER_FILES = (
     "sistema-maestro/stem/pilot.py",
     "sistema-maestro/stem/policy_sentinel.py",
     ".github/workflows/academia-play-contracts.yml",
+    "sistema-maestro/stem/pace.py",
+    "sistema-maestro/stem/s19_recovery.py",
+    "sistema-maestro/scripts/stem_continuity.py",
+    "sistema-maestro/scripts/branch_continuity.py",
+    "sistema-maestro/requirements-dev.txt",
 )
 REQUIREMENTS = ("authority", "integration", "native_execution", "positive_negative",
                 "coverage_equivalence", "authentic_receipt", "publication",
@@ -676,6 +681,191 @@ def observed_tracked_delta(cell,member,trees,heads,accepted,native,get,cache):
                 "reuse_authorized":False,"dispatch_authorized":False}
 
 
+
+# This first durable event is an explicitly reviewed historical PR capture.
+# Its immutable source checkout, whole Git tree and report bytes were checked.
+# It may authenticate a historical observation, never previous main acceptance.
+REVIEWED_CANDIDATE_SOURCE = {
+    "repository":AP,"run_id":49373798756,"job_id":151953476019,"attempt":1,
+    "event":"pull_request","pr":297,"head_sha":"84cde43249e24cfde513431a66843d9416ed45df",
+    "checkout":"06723de39485c5d1d8e5b0e8d78724fe8a14d3ce",
+    "base_sha":"3c02bc3fcff83de420e654c46953ea7105d82a6c",
+    "artifact_id":16802010094,
+    "digest":"sha256:d1afd46773e55c93da15c868404872daddf61c5d66f1a1779daddc43ef146eb3",
+    "report_sha256":"2f95f9b2f4c0a25981de67b92699fcbdd41bfe2b869e47bbb438f3a5733151bb",
+}
+REVIEWED_CANDIDATE_TREE = "d435a01cf7199f3c6fa6d5b36c484e537dfad21a"
+AUDIT_REPOS = {AP,PLAY,SIM,"c2melendez/precision-lab-lite","c2melendez/precision-lab-plus"}
+AUDIT_MEMBER = "stem-implementation-audit.json"
+
+
+def verify_checkpoint_projection(event, report):
+    """Compare every persisted scope to the authenticated source, not its prose."""
+    require(report.get("vigence",{}).get("schema")==SCHEMA and
+            report["vigence"].get("authority")==AUTHORITY,"unknown checkpoint source lifecycle")
+    require(report.get("observed_at")==event["observed_at"] and
+            {k:report["heads"].get(k) for k in ("AP","PLAY","SIM")}==event["heads"],
+            "checkpoint source observation mismatch")
+    cells=report["cells"]
+    expected={(r,f"STEM-{i:02d}") for r in AUDIT_REPOS for i in range(1,9)}
+    require(len(cells)==len(expected) and {key(c) for c in cells}==expected,"incomplete checkpoint source matrix")
+    by={key(c):c for c in cells}
+    for row in event["cells"]:
+        c=by[key(row)]
+        v=c["vigence"]
+        require(digest(c)==row["cell_sha256"] and c["scope"]==row["scope"] and
+                all(row[k]==v[k] for k in ("observed_head","status","initial","last_accepted","native_current")) and
+                row["next_action"]==c["next_action"],"checkpoint cell projection mismatch: "+str(key(row)))
+        g=v["tracked_dependency_graph"]
+        projected={"status":g["status"],
+                   "baseline_sha256":digest(g["baseline"]) if "baseline" in g else None,
+                   "observed_sha256":digest(g["observed"]) if "observed" in g else None,
+                   "affected_groups":g.get("affected_groups",[]),"unresolved_boundary":g.get("unresolved_boundary",[]),
+                   "complete_acceptance_boundary":g.get("complete_acceptance_boundary")}
+        require(projected==row["graph"],"checkpoint graph projection mismatch: "+str(key(row)))
+        native_receipt=(c.get("evidence") or {}).get("after") if c["stem"]=="STEM-04" and v["native_current"] else None
+        require(native_receipt==row["native_receipt"],"checkpoint native receipt projection mismatch")
+    return report
+
+
+def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
+    """Recover an exact persisted source. Candidate and main have separate authority.
+
+    The historical PR requires the reviewed whole-tree witness. Main recovery
+    uses the existing same-producer compatibility policy, never a caller's
+    claimed producer profile. Expiry or a changed producer leaves REVIEW.
+    """
+    import io
+    import zipfile
+    from adm_evidence import read_archive
+    from runner_evidence import check_m0_steps, inspect_runtime_context, verify_producer_tree
+    source=event["source"]
+    run_id=source["run_id"];attempt=source["attempt"];checkout=source["checkout"];head=source["head_sha"]
+    require(source["repository"]==AP and source["base_sha"]==event["heads"]["AP"],"checkpoint source authority mismatch")
+    require(type(attempt) is int and attempt==1,"checkpoint source attempt not reviewed")
+    candidate=source["event"]=="pull_request"
+    if candidate:
+        require(source==REVIEWED_CANDIDATE_SOURCE and
+                event["authority"]=="CANDIDATE_OBSERVATION_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+                "unreviewed candidate checkpoint source")
+        commit=get(AP,"git/commits/"+checkout)
+        require(commit.get("sha")==checkout and commit["tree"]["sha"]==REVIEWED_CANDIDATE_TREE and
+                [p["sha"] for p in commit["parents"]]==[source["base_sha"],head],
+                "candidate checkout tree or parents mismatch")
+    else:
+        require(source["event"]=="push" and source["pr"] is None and
+                head==checkout==source["base_sha"] and
+                event["authority"]=="MAIN_OBSERVATION_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+                "not a main checkpoint source")
+        require(valid_sha(coordinator_head),"coordinator main unavailable")
+        if checkout!=coordinator_head:
+            comparison=get(AP,"compare/"+checkout+"..."+coordinator_head)
+            require(comparison["merge_base_commit"]["sha"]==checkout,"checkpoint main source not an ancestor")
+        verify_producer_tree(get,AP,checkout,current_producer_files())
+    run=get(AP,f"actions/runs/{run_id}")
+    require(run["id"]==run_id and run["workflow_id"]==WORKFLOW and
+            run["head_sha"]==head and run["event"]==source["event"] and
+            run["status"]=="completed" and run["conclusion"]=="success" and
+            type(run["run_attempt"]) is int and run["run_attempt"]==attempt and
+            run["repository"]["full_name"]==AP and
+            run.get("head_repository",{}).get("id")==run["repository"]["id"],
+            "checkpoint run provenance mismatch")
+    repo_id=run["repository"]["id"]
+    if candidate:
+        # pull_requests[].head.sha is a mutable PR projection, NOT historical
+        # run checkout. Use run.head_sha + logged merge commit + exact parents.
+        prs=[p for p in run.get("pull_requests",[]) if p.get("number")==source["pr"]]
+        require(len(prs)==1 and prs[0]["base"]["ref"]=="main" and
+                prs[0]["base"]["repo"]["id"]==prs[0]["head"]["repo"]["id"]==repo_id,
+                "checkpoint candidate PR identity mismatch")
+    else:
+        require(run["head_branch"]=="main","checkpoint source not main branch")
+    page=get(AP,f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+    require(page["total_count"]==len(page["jobs"]),"checkpoint jobs page incomplete")
+    jobs=[j for j in page["jobs"] if j["name"]=="contracts"]
+    require(len(jobs)==1,"checkpoint contracts job ambiguous")
+    job=jobs[0]
+    require(type(job["id"]) is int and job["id"]==source["job_id"] and
+            job["run_id"]==run_id and type(job["run_attempt"]) is int and job["run_attempt"]==attempt and
+            job["head_sha"]==head and job["status"]=="completed" and job["conclusion"]=="success",
+            "checkpoint job provenance mismatch")
+    check_m0_steps(job,AUDIT_STEPS)
+    log=fetch(AP,f"actions/jobs/{job['id']}/logs").decode("utf-8")
+    lines=[re.sub(r"^\ufeff?\d{4}-\d{2}-\d{2}T\S+Z ","",l).strip() for l in log.splitlines()]
+    require([lines[i+1] for i,l in enumerate(lines[:-1]) if "git log -1 --format=%H" in l]==[checkout],
+            "checkpoint logged checkout mismatch")
+    page=get(AP,f"actions/runs/{run_id}/artifacts?name=stem-implementation-audit&per_page=100")
+    require(page["total_count"]==len(page["artifacts"])==1,"checkpoint archive unavailable or ambiguous")
+    a=page["artifacts"][0];origin=a["workflow_run"]
+    require(a["name"]=="stem-implementation-audit" and type(a["id"]) is int and a["id"]==source["artifact_id"]
+            and a["digest"]==source["digest"] and a["expired"] is False and origin["id"]==run_id
+            and origin["head_sha"]==head and origin["repository_id"]==repo_id
+            and origin["head_repository_id"]==repo_id,"checkpoint archive identity or retention mismatch")
+    finalized=f"Artifact stem-implementation-audit.zip successfully finalized. Artifact ID {a['id']}"
+    indices=[i for i,l in enumerate(lines) if l==finalized]
+    require(len(indices)==1 and indices[0]>=2 and
+            lines[indices[0]-1]=="Finalizing artifact upload" and
+            lines[indices[0]-2]=="SHA256 digest of uploaded artifact zip is "+source["digest"].removeprefix("sha256:"),
+            "checkpoint upload digest not bound to exact artifact finalization")
+    raw=fetch(AP,f"actions/artifacts/{a['id']}/zip")
+    payload=read_archive(raw,source["digest"],[AUDIT_MEMBER],strict_adm_json=True)
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        require(z.namelist()==[AUDIT_MEMBER],"unexpected checkpoint archive members")
+        require(hashlib.sha256(z.read(AUDIT_MEMBER)).hexdigest()==source["report_sha256"],
+                "checkpoint raw report digest mismatch")
+    report=verify_checkpoint_projection(event,payload[AUDIT_MEMBER])
+    proof={"status":"AUTHENTICATED_CANDIDATE_OBSERVATION" if candidate else "AUTHENTICATED_MAIN_OBSERVATION",
+           "authority":event["authority"],"source":deepcopy(source),"event_sha256":event["event_sha256"],
+           "runtime_context":inspect_runtime_context(log,("python",)),
+           "archive_live_verified":True,"product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
+    return report,proof
+
+
+def recover_durable_checkpoint(get,fetch,coordinator_head,*,carrier=None):
+    """Read immutable coordinator continuity and recover its latest event.
+
+    In candidate CI, observe the actual merge checkout but do not adopt its
+    history as main. Only an integrated main carrier and authenticated main
+    event may feed the existing historical adjudication path.
+    """
+    import base64
+    import os
+    import sys
+    from urllib.parse import urlencode
+    from adm_evidence import decode_adm_receipt
+    scripts=str(Path(__file__).resolve().parents[1]/"scripts")
+    if scripts not in sys.path:sys.path.insert(0,scripts)
+    from stem_continuity import FIELD, git_blob, validate_checkpoint
+    candidate_carrier=False
+    if carrier is None:
+        if os.environ.get("GITHUB_REPOSITORY")==AP and os.environ.get("GITHUB_EVENT_NAME")=="pull_request":
+            carrier=os.environ.get("GITHUB_SHA")
+            candidate_carrier=True
+        else:carrier=coordinator_head
+    else:candidate_carrier=carrier!=coordinator_head
+    meta={"carrier":carrier,"carrier_kind":"CANDIDATE" if candidate_carrier else "MAIN",
+          "archive_live_verified":False,"historical_main_adopted":False,
+          "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
+    try:
+        require(valid_sha(carrier) and valid_sha(coordinator_head),"checkpoint carrier unavailable")
+        tree=read_graph_tree(get,AP,carrier)
+        item=get(AP,"contents/continuity.json?"+urlencode({"ref":carrier}))
+        require(item["encoding"]=="base64","checkpoint carrier encoding mismatch")
+        raw=base64.b64decode("".join(item["content"].split()),validate=True)
+        require(git_blob(raw)==item.get("sha")==tree.get("continuity.json"),"checkpoint carrier blob mismatch")
+        cp=decode_adm_receipt(raw)
+        if FIELD not in cp:return None,meta|{"status":"NO_DURABLE_STEM_CHECKPOINT"}
+        require(not validate_checkpoint(cp),"invalid durable checkpoint chain")
+        event=cp[FIELD]["events"][-1]
+        report,proof=authenticate_checkpoint_event(event,get,fetch,coordinator_head)
+        require(get(AP,"git/ref/heads/main")["object"]["sha"]==coordinator_head,"coordinator moved during checkpoint recovery")
+        adopt=not candidate_carrier and proof["status"]=="AUTHENTICATED_MAIN_OBSERVATION"
+        return report if adopt else None,meta|proof|{"carrier_blob":item["sha"],"historical_main_adopted":adopt}
+    except Exception as exc:
+        return None,meta|{"status":"CHECKPOINT_UNAVAILABLE_OR_UNVERIFIED",
+                          "reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
 def annotate(report, trees, repos, get=None, fetch=None):
     """Extend the existing 40-cell artifact. No new authoritative ledger."""
     expected = {(repo, f"STEM-{i:02d}") for repo in repos.values() for i in range(1, 9)}
@@ -685,6 +875,7 @@ def annotate(report, trees, repos, get=None, fetch=None):
     historical, previous, previous_source = None, None, None
     seed_status = "PINNED_REVIEWED_HISTORY_ONLY"
     previous_status = "NO_COMPATIBLE_PREVIOUS_ARTIFACT"
+    durable = {"status":"NOT_QUERIED","historical_main_adopted":False,"reuse_authorized":False,"dispatch_authorized":False}
     if get is not None and fetch is not None and valid_sha(report["heads"].get("AP")):
         try:
             historical = recover_seed(get, fetch)
@@ -697,6 +888,10 @@ def annotate(report, trees, repos, get=None, fetch=None):
                 previous_status = "AUTHENTICATED_PREVIOUS_MAIN_ARTIFACT"
         except Exception:
             previous_status = "PREVIOUS_ARTIFACT_UNAVAILABLE_OR_UNVERIFIED"
+        recovered,durable = recover_durable_checkpoint(get,fetch,report["heads"]["AP"])
+        if previous is None and recovered is not None:
+            previous,previous_source = recovered,durable["source"]
+            previous_status = "AUTHENTICATED_DURABLE_MAIN_ARTIFACT"
     prior_rows = {key(c): c for c in (previous or {}).get("cells", [])}
     historical_rows = {key(c): c for c in (historical or {}).get("cells", [])}
     members = {repo: member for member, repo in repos.items()}
@@ -737,10 +932,11 @@ def annotate(report, trees, repos, get=None, fetch=None):
                                          for c in report["cells"]),
         "seed_status": seed_status, "seed_source": deepcopy(SEED_SOURCE),
         "previous_status": previous_status, "previous_source": previous_source,
+        "durable_checkpoint": durable,
         "tracked_graph_counts": dict(sorted(Counter(c["vigence"]["tracked_dependency_graph"]["status"] for c in report["cells"]).items())),
         "legacy_counts_unchanged": True, "product_pass": False, "reuse_authorized": False,
         "dispatch_authorized": False,
-        "limits": "First migration: native legacy closure adapters STEM-01/02/04; complete graph and native material regression adapters pending. History from reviewed seed and same-producer main artifacts; retention/version changes require reviewed archival migration."}
+        "limits": "First migration: native legacy closure adapters STEM-01/02/04; complete graph and native material regression adapters pending. History from reviewed seed and same-producer main artifacts, including authenticated durable main checkpoints; candidate receipts remain observation only. Expiry or unreviewed producer changes require REVIEW."}
     report["priority_selection"]["vigence_review"] = [
         {"repository": c["repository"], "stem": c["stem"], "scope": c["scope"],
          "status": c["vigence"]["status"], "action": c["vigence"]["action"],
