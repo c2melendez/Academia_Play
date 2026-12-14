@@ -13,6 +13,9 @@ from mm110_f01_oracle import normalize, Invalid, Budget
 from mm110_rational_checks import _synthetic
 BANK=json.loads((Path(__file__).resolve().parents[1]/"docs/mm110/MM110_DIRECT_PROBES.json").read_text(encoding="utf8"))
 GROUPS={g["id"]:g for g in BANK["groups"]}
+DIAGNOSTIC_ORACLE_ID="mm110-direct-probes-exact-r1"
+if len(GROUPS)!=67 or any(g.get("diagnostic_oracle_id")!=DIAGNOSTIC_ORACLE_ID for g in GROUPS.values()):
+    raise ValueError("diagnostic oracle mapping")
 INDEX={i["id"]:i for g in GROUPS.values() for c in g["components"] for i in c["items"]}
 HISTORICAL_INDEX={i["id"]:i for i in BANK.get("retired_items",[])}
 if set(INDEX)&set(HISTORICAL_INDEX):raise ValueError("probe identity collision")
