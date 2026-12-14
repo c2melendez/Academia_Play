@@ -252,7 +252,7 @@
       "prompt": "Un indicador de funcionamiento es el cociente dado y debe ser no negativo. Escribe las exclusiones originales, factores completos de numerador y denominador sin cancelar, y los ajustes que cumplen la condición. Justifica qué ocurre en el punto de cancelación.",
       "choices": [
         "La simplificación conserva el signo de la expresión solo dentro del dominio original; un factor cancelado no reincorpora entradas prohibidas.",
-        "Cancelar recupera el valor 11 porque el indicador reducido es no negativo allí.",
+        "Cancelar recupera el punto excluido si la expresión reducida satisface la desigualdad.",
         "Todos los ceros del numerador deben excluirse incluso si el denominador no se anula."
       ],
       "correct_reason": 0,
@@ -312,7 +312,7 @@
       "prompt": "Un indicador racional debe ser no positivo. Distingue el hueco por cancelación, el polo de orden par y el cero repetido del numerador. Escribe exclusiones originales | factores completos del numerador | factores completos del denominador sin cancelar; luego el conjunto exacto permitido.",
       "choices": [
         "Un cociente de cuadrados es no negativo donde existe; para satisfacer una condición no positiva, compara sus ceros con las exclusiones originales.",
-        "Todo cero del numerador, incluido 12, es admisible.",
+        "Todo cero del numerador es admisible, incluso si también anula el denominador.",
         "El polo de orden par cambia necesariamente el signo."
       ],
       "correct_reason": 0,

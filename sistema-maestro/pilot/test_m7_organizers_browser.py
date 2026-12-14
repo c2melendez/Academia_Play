@@ -77,6 +77,18 @@ class M7Browser(unittest.TestCase):
                             self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
                             page.locator("#"+prefix+"-apply").click()
                             expect(solution).to_have_value(z)
+                        if f=="F46":
+                            before=store.progress(u)
+                            solution.fill("@@@")
+                            step.fill("0")
+                            with page.expect_response("**/api/f46/submit") as response:
+                                submit.click()
+                            self.assertEqual({"status":"INVALID_INPUT"},response.value.json())
+                            self.assertEqual(before,store.progress(u))
+                            self.assertEqual(a,store.active(u))
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#assessment-graph")).to_be_hidden()
+                            solution.fill(z)
                         step.fill(p)
                         submit.click()
                         expect(page.locator("#feedback")).to_contain_text("Correcto.")
@@ -240,6 +252,7 @@ class M7Browser(unittest.TestCase):
                     expect(page.locator("#stage")).to_have_text("route · T")
                     a=page.evaluate("async()=>await(await fetch(\x27/api/f51/active\x27)).json()")
                     self.assertEqual("m7-f51-t-4",a["id"])
+                    expect(page.locator("#choices")).not_to_contain_text("ancho 11 m")
                     expect(page.locator("#expression")).to_contain_text("restricciones de construcción")
                     self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
                     for sel in ("#lab","#learner-graph","#assessment-graph"):
@@ -480,6 +493,87 @@ class M7Browser(unittest.TestCase):
                     print("MM110_F50_CROSSING_MOBILE exact mobile recovery, no guide",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
+
+    def test_f44_retries_unreadable_range_without_new_help(self):
+        from test_mm110_m7_route import answer
+        from test_mm110_m5_route import complete as complete_m5
+        from test_mm110_m6_route import answer as answer_m6
+        with tempfile.TemporaryDirectory() as tmp, Server(("127.0.0.1", 0), Path(tmp)/"db.sqlite") as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser = pw.chromium.launch()
+                    page = browser.new_page(viewport={"width": 390, "height": 844})
+                    base = "http://127.0.0.1:" + str(server.server_port)
+                    page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token = next(c["value"] for c in page.context.cookies() if c["name"] == "mm110")
+                    learner = server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",
+                                   (learner, "M7", "mm110-local-course-access-r1"))
+                    # Seed actual prerequisite mastery: module access alone must not
+                    # bypass M5/M6 evidence required by the M7 family route.
+                    complete_m5(server.course.m5_stores, learner)
+                    for prerequisite in server.course.m6_stores.values():
+                        for _ in range(5):
+                            self.assertTrue(answer_m6(prerequisite, learner,
+                                                      prerequisite.start(learner))["accepted"])
+                    self.assertTrue(server.course.m7_ready(learner, "F44"))
+                    store = server.course.m7_stores["F44"]
+                    for _ in range(2):
+                        self.assertTrue(answer(store, learner, store.start(learner))["accepted"])
+
+                    def recover(item, stage, step, malformed):
+                        page.goto(base + "/m7-f44")
+                        expect(page.locator("#start")).to_be_visible()
+                        expect(page.locator("#start")).to_be_enabled()
+                        with page.expect_response("**/api/f44/start") as started:
+                            page.locator("#start").click()
+                        self.assertTrue(started.value.ok, started.value.status)
+                        expect(page.locator("#stage")).to_have_text("route · " + stage)
+                        a = store.active(learner)
+                        self.assertIsNotNone(a, "Successful start must persist the attempt")
+                        self.assertEqual(started.value.json(), a)
+                        self.assertEqual((item, stage), (a["id"], a["stage"]))
+                        self.assertFalse({"expected", "correct_reason", "feedback"} & set(a))
+                        correct_step, solution, reason = values(a)
+                        before = store.progress(learner)
+                        page.locator("#step").fill(step)
+                        page.locator("#solution").fill(malformed)
+                        page.get_by_label(a["choices"][reason], exact=True).check()
+                        with page.expect_response("**/api/f44/submit") as pending:
+                            page.get_by_role("button", name="Registrar respuesta").click()
+                        self.assertEqual({"status": "INVALID_INPUT"}, pending.value.json())
+                        expect(page.locator("#feedback")).to_contain_text("Verifica el formato exacto.")
+                        expect(page.locator("#step")).to_have_value(step)
+                        expect(page.locator("#solution")).to_have_value(malformed)
+                        expect(page.locator("#lab")).to_be_hidden()
+                        expect(page.locator("#assessment-graph")).to_be_hidden()
+                        self.assertEqual(before, store.progress(learner))
+                        self.assertEqual(a, store.active(learner))
+                        page.locator("#step").fill(correct_step)
+                        page.locator("#solution").fill(solution)
+                        page.get_by_role("button", name="Registrar respuesta").click()
+                        expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                        page.locator("#next").click()
+                        expect(page.locator("#controls")).to_be_visible()
+                        expect(page.locator("#start")).to_be_enabled()
+
+                    recover("m7-f44-c1-1", "C1", "-2*x^2+8*x-5", "2,3|2|@@@")
+                    for item in ("m7-f44-c2-1", "m7-f44-c2-2"):
+                        previous = store.start(learner)
+                        self.assertEqual(item, previous["id"])
+                        step, solution, reason = values(previous)
+                        self.assertFalse(store.submit(learner, previous["attempt_id"],
+                                                       solution, (reason + 1) % 3, step)["accepted"])
+                    recover("m7-f44-c2-3", "C2", "0,0", "[0,@@@]")
+                    self.assertEqual("T", store.progress(learner)["stage"])
+                    browser.close()
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
 
     def test_autonomous_quadratic_mobile(self):
         from test_mm110_m7_route import answer

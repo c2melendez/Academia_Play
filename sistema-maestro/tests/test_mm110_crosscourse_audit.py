@@ -338,14 +338,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1388,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1278,sum(x.get("active",0) for x in rows.values()))
-        self.assertEqual(110,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1278,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1391,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1280,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(111,sum(x.get("historical",0) for x in rows.values()))
+        self.assertEqual(1280,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(206,rows["M1"]["registered"])
         self.assertEqual(204,rows["M1"]["normalized"])
-        self.assertEqual(1278,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1280,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -2077,14 +2077,14 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(326,r["registered_transfer"])
-        self.assertEqual(279,r["active_transfer"])
-        self.assertEqual(47,r["retired_transfer"])
+        self.assertEqual(329,r["registered_transfer"])
+        self.assertEqual(281,r["active_transfer"])
+        self.assertEqual(48,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(41,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
         self.assertEqual(67,r["families_with_autonomous_candidates"])
-        self.assertEqual(261,r["autonomous_candidates"])
-        self.assertEqual(261,sum(len(f["autonomous_ids"]) for f in r["families"]))
+        self.assertEqual(263,r["autonomous_candidates"])
+        self.assertEqual(263,sum(len(f["autonomous_ids"]) for f in r["families"]))
         self.assertTrue(all(len(f["autonomous_ids"])>=3 for f in r["families"]))
         for f in r["families"]:
             self.assertEqual(len(f["autonomous_ids"]),sum(f["autonomous_operations"].values()))
@@ -2109,6 +2109,9 @@ class TransferInventoryAudit(unittest.TestCase):
         f39=next(f for f in r["families"] if f["objective_id"]=="mm110-f39")
         self.assertEqual({"projection":2,"graph_read":1},dict(f39["autonomous_operations"]))
         self.assertEqual({"m6-f39-t-2","m6-f39-t-3","m6-f39-t-4"},set(f39["autonomous_ids"]))
+        f43=next(f for f in r["families"] if f["objective_id"]=="mm110-f43")
+        self.assertEqual({"construct_piecewise":3,"discrete_piecewise":2},dict(f43["autonomous_operations"]))
+        self.assertEqual({"m6-f43-t-3","m6-f43-t-4","m6-f43-t-5","m6-f43-t-6","m6-f43-t-7"},set(f43["autonomous_ids"]))
         f45=next(f for f in r["families"] if f["objective_id"]=="mm110-f45")
         self.assertEqual({"end":2,"constant":1},dict(f45["autonomous_operations"]))
         self.assertEqual({"m7-f45-t-2","m7-f45-t-3","m7-f45-t-4"},set(f45["autonomous_ids"]))
@@ -2270,7 +2273,7 @@ class RecentFormativeExposureAudit(unittest.TestCase):
         self.assertEqual({Q(3,2)},{x for x in candidates if ((2*x-3)*x-10)*x+15==0})
         self.assertEqual(monic("8*x^3-2*x"),monic("4*x^3-x"))
         self.assertNotEqual(monic("4*x^3-x"),monic("4*x^3+x"))
-        counts=Counter();other=[];collisions=[]
+        counts=Counter();other=[];collisions=[];discrete_transfer43=set()
         for f,pool in (("F28",M4["F28"]),("F43",M6["F43"]),("F46",M7["F46"])):
             for i in pool:
                 if i.get("retired_from_new_attempts") or i["stage"] not in ("T","E"):continue
@@ -2283,6 +2286,8 @@ class RecentFormativeExposureAudit(unittest.TestCase):
                     matched=k in exposed28
                 elif f=="F43":
                     op=i["operation"];p=i["stimulus"].split("#")
+                    if op=="discrete_piecewise" and i["stage"]=="T":
+                        discrete_transfer43.add(i["id"])
                     if op=="relation_graph":rs=p[1]
                     elif op in ("piecewise","discrete_piecewise","construct_piecewise"):rs=p[0]
                     else:raise ValueError("unmapped F43 task")
@@ -2292,7 +2297,8 @@ class RecentFormativeExposureAudit(unittest.TestCase):
                     matched=monic(i["stimulus"].split("|")[0]) in exposed46
                 counts[f]+=1
                 if matched:collisions.append(i["id"])
-        self.assertEqual({"F28":6,"F43":6,"F46":6},dict(counts))
+        self.assertEqual({"F28":6,"F43":8,"F46":6},dict(counts))
+        self.assertEqual({"m6-f43-t-6","m6-f43-t-7"},discrete_transfer43)
         # Include F43 practice as well as transfer and exam in the bounded
         # native context exposure comparison. Preserve every existing ID.
         practice43={}

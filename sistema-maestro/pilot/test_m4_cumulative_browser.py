@@ -93,6 +93,8 @@ class CumulativeBrowser(unittest.TestCase):
                         a=page.evaluate("async f=>await(await fetch('/api/'+f+'/active')).json()",family.lower())
                         self.assertEqual("m4-f"+str(n)+"-t-3",a["id"])
                         self.assertFalse({"expected","model","feedback","correct_reason"}&set(a))
+                        if n == 26:
+                            expect(page.locator("#choices")).not_to_contain_text("valor 11")
                         p,z,k=values(a)
                         if n==28:
                             page.locator("#constraint1").fill("4x>=27")

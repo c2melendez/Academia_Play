@@ -118,14 +118,17 @@ def verify(op,stim,step,sol):
             cs,x=stim.split("|");coeff=[q(v) for v in cs.split(",")];x=q(x)
             if not 1<=len(coeff)<=9:raise Limit("degree")
             terms=tuple(c*x**i for i,c in enumerate(coeff))
-            return verdict(vec(p,len(terms))==terms and q(z)==sum(terms))
+            claimed_terms, claimed_value = vec(p,len(terms)), q(z)
+            return verdict(claimed_terms==terms and claimed_value==sum(terms))
         if op=="shift_evaluate":
             cs,a,h=stim.split("|");coeff=[q(v) for v in cs.split(",")];x=q(a)+q(h)
             if not 1<=len(coeff)<=9:raise Limit("degree")
-            return verdict(q(p)==x and q(z)==sum(c*x**i for i,c in enumerate(coeff)))
+            claimed_input, claimed_value = q(p), q(z)
+            return verdict(claimed_input==x and claimed_value==sum(c*x**i for i,c in enumerate(coeff)))
         if op=="preimage":
             rs,ys=stim.split("#");rr=graph(rs);y=q(ys)
-            return verdict(parse(p)==domain(rr) and parse(z)==preimages(rr,y))
+            claimed_domain, claimed_preimage = parse(p), parse(z)
+            return verdict(claimed_domain==domain(rr) and claimed_preimage==preimages(rr,y))
         if op=="restricted_domain":
             # sqrt(a*x+b)/(x-c), intersect with explicit contextual domain.
             a,b,c,ctx=stim.split("|");a,b,c=q(a),q(b),q(c)
@@ -286,11 +289,17 @@ def verify(op,stim,step,sol):
             rs,ds,xs,ux,uy=stim.split("#");rr=rules(rs);d=finite(ds);x=q(xs)
             if not d or any(len(values(rr,t))!=1 for t in d):raise Limit("invalid discrete model")
             claimed,px,py=p.split("|")
-            return verdict(finite(claimed)==d and px==ux and py==uy and (z=="fuera" if x not in d else q(z)==next(iter(values(rr,x)))))
+            claimed_domain=finite(claimed)
+            claimed_value=None if z=="fuera" else q(z)
+            expected_value=next(iter(values(rr,x))) if x in d else None
+            return verdict(claimed_domain==d and px==ux and py==uy and claimed_value==expected_value)
         if op=="piecewise":
             rs,xs,ux,uy=stim.split("#");rr=graph(rs);x=q(xs)
             d,px,py=p.split("|");v=values(rr,x)
-            return verdict(parse(d)==domain(rr) and px==ux and py==uy and (z=="fuera" if not v else q(z)==next(iter(v))))
+            claimed_domain=parse(d)
+            claimed_value=None if z=="fuera" else q(z)
+            expected_value=next(iter(v)) if v else None
+            return verdict(claimed_domain==domain(rr) and px==ux and py==uy and claimed_value==expected_value)
         return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except Limit:return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (ValueError,TypeError,IndexError,ZeroDivisionError):return Verdict("REJECTED","INVALID_FORMAT_OR_DOMAIN")

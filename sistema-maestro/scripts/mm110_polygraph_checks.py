@@ -102,6 +102,7 @@ def vertex(p):
     a=p[2];h=-p.get(1,Q(0))/(2*a);return a,h,at(p,h)
 def square_form(s,p):
     # Explicit completed-square form, not a copy of the expanded original.
+    normalized = poly(s)
     t=re.sub(r"\s+","",s).replace("−","-").replace("²","^2")
     m=re.fullmatch(r"([+-]?(?:\d+(?:/\d+)?)?\*?)(?:\(([^()]+)\)|(x))\^2([+-]\d+(?:/\d+)?)?",t)
     if not m:return False
@@ -109,7 +110,7 @@ def square_form(s,p):
     scale=Q(-1) if prefix=="-" else Q(1) if prefix in ("","+") else q(prefix)
     inner=poly(m.group(2) or m.group(3))
     a,h,k=vertex(p)
-    return degree(inner)==1 and inner.get(1)==1 and inner.get(0,Q(0))==-h and scale==a and q(m.group(4) or "0")==k and poly(s)==p
+    return degree(inner)==1 and inner.get(1)==1 and inner.get(0,Q(0))==-h and scale==a and q(m.group(4) or "0")==k and normalized==p
 def quad_range(p,d):
     a,h,k=vertex(p);out=[]
     for half,reverse in ((Interval(None,h,False,True),a>0),(Interval(h,None,True,False),a<0)):
@@ -177,18 +178,22 @@ def verify(op,stim,step,sol):
         if op=="vertex":
             f=poly(stim);a,h,k=vertex(f)
             v,axis,rng=z.split("|")
-            return verdict(square_form(p,f) and vec(v,2)==(h,k) and q(axis)==h and parse(rng)==quad_range(f,R))
+            claimed_vertex, claimed_axis, claimed_range = vec(v, 2), q(axis), parse(rng)
+            return verdict(square_form(p,f) and claimed_vertex==(h,k)
+                           and claimed_axis==h and claimed_range==quad_range(f,R))
         if op=="quad_zeros":
             # Existing radical oracle verifies complete real root set.
             f=poly(stim);a,h,k=vertex(f)
             b=f.get(1,Q(0));c=f.get(0,Q(0));delta=b*b-4*a*c
-            if q(p)!=delta:return verdict(False)
+            claimed_delta=q(p)
             v=verify_quadratic(stim+"=0","formula",";".join(map(str,(a,b,c,delta))),z)
+            if v.reason=="INVALID_FORMAT_OR_DOMAIN":return v
             if v.status=="INCONCLUSIVE":return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
-            return verdict(v.status=="VERIFIED")
+            return verdict(claimed_delta==delta and v.status=="VERIFIED")
         if op=="quad_interval":
             f,ds=stim.split("|");f=poly(f);a,h,k=vertex(f)
-            return verdict(vec(p,2)==(h,k) and parse(z)==quad_range(f,parse(ds)))
+            claimed_vertex, claimed_range = vec(p, 2), parse(z)
+            return verdict(claimed_vertex==(h,k) and claimed_range==quad_range(f,parse(ds)))
         if op=="end":
             f=poly(stim);n=degree(f)
             if n<1:raise Budget("nonconstant")
@@ -199,16 +204,21 @@ def verify(op,stim,step,sol):
             return verdict(p==("indefinido" if not f else "0") and q(z)==f.get(0,Q(0)))
         if op=="multiplicity":
             f,fs=stim.split("|");target=poly(f);prod,counts=factors(fs)
-            return verdict(poly(p)==target==prod and orders(z)==counts)
+            claimed_product, claimed_orders = poly(p), orders(z)
+            return verdict(claimed_product==target==prod and claimed_orders==counts)
         if op=="candidates":
             f=poly(stim);cs=candidates(f)
-            return verdict(finite(p)==cs and finite(z)=={x for x in cs if at(f,x)==0})
+            claimed_candidates, claimed_roots = finite(p), finite(z)
+            return verdict(claimed_candidates==cs and claimed_roots=={x for x in cs if at(f,x)==0})
         if op=="residue":
             f,x=stim.split("|");f=poly(f);x=q(x);val=at(f,x)
             return verdict(q(p)==val and z==("si" if not val else "no"))
         if op=="poly_sign":
             f,roots=factors(stim);pos,neg=z.split("|")
-            return verdict(orders(p)==roots and parse(pos)==sign_regions(f,ONE,roots,(),">") and parse(neg)==sign_regions(f,ONE,roots,(),"<"))
+            claimed_orders = orders(p)
+            claimed_positive, claimed_negative = parse(pos), parse(neg)
+            return verdict(claimed_orders==roots and claimed_positive==sign_regions(f,ONE,roots,(),">")
+                and claimed_negative==sign_regions(f,ONE,roots,(),"<"))
         if op=="ivt":
             f,xs=stim.split("|");f=poly(f);x,y=vec(xs,2)
             if x>=y:raise Invalid("ordered endpoints")
@@ -234,7 +244,10 @@ def verify(op,stim,step,sol):
                 and claimed_line==line and claimed_sides==sides(n,d,nr,dr))
         if op=="rational_sign":
             n,d,nr,dr=rational(stim);pos,neg=z.split("|")
-            return verdict(parse(p)==exclusions(dr) and parse(pos)==sign_regions(n,d,nr,dr,">") and parse(neg)==sign_regions(n,d,nr,dr,"<"))
+            claimed_domain = parse(p)
+            claimed_positive, claimed_negative = parse(pos), parse(neg)
+            return verdict(claimed_domain==exclusions(dr) and claimed_positive==sign_regions(n,d,nr,dr,">")
+                and claimed_negative==sign_regions(n,d,nr,dr,"<"))
         if op=="crossing":
             n,d,nr,dr=rational(stim);quo,rem=division(n,d)
             if degree(quo)>1:raise Budget("line asymptote only")

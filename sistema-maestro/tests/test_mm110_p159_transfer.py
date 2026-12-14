@@ -47,7 +47,8 @@ class P159Tests(unittest.TestCase):
                     s=store(path,family)
                     for _ in range(4):
                         self.assertTrue(submit(s,s.start("u"))["accepted"])
-                    for suffix in ("t-3","t-1","t-2"):
+                    retries=("t-3","t-1","t-5") if family=="F21" else ("t-3","t-1","t-2")
+                    for suffix in retries:
                         a=s.start("u")
                         self.assertEqual(prefix+suffix,a["id"])
                         bad=submit(s,a,True)

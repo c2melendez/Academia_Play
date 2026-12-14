@@ -171,7 +171,7 @@ class ClosureInventoryTests(unittest.TestCase):
     def test_reviewer_navigation_packet_all_families(self):
         r=review_packet(*review_inputs())
         self.assertEqual(67,r["registered_families"])
-        self.assertEqual(1388,r["registered_variants"])
+        self.assertEqual(1391,r["registered_variants"])
         self.assertEqual(274,r["diagnostic_items"])
         self.assertEqual(137,r["diagnostic_components"])
         self.assertEqual(255,r["support_links"])
@@ -196,11 +196,11 @@ class ClosureInventoryTests(unittest.TestCase):
         r=native_active_review_packet()
         self.assertEqual("RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS",r["authority"])
         c=r["runtime_counts"]
-        self.assertEqual((67,1388,1278,110,232,261),
+        self.assertEqual((67,1391,1280,111,232,263),
                          tuple(c[k] for k in ("families","registered","active","retired","active_exam","autonomous_candidates")))
         self.assertEqual(0,c.get("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES",0))
         self.assertEqual(67,sum(m["families"] for m in r["module_runtime_counts"].values()))
-        self.assertEqual(1278,sum(m["active"] for m in r["module_runtime_counts"].values()))
+        self.assertEqual(1280,sum(m["active"] for m in r["module_runtime_counts"].values()))
         # Guided transfer inventory is independent of the bibliographic receipt count.
         self.assertEqual(18,r["transfer_counts"]["channels"]["GUIDED_ASSISTED"])
         self.assertTrue(all(f["acceptance"]=="UNKNOWN" and f["gate_authority"]=="NONE" for f in r["families"]))
@@ -212,6 +212,15 @@ class ClosureInventoryTests(unittest.TestCase):
             self.assertEqual(set(active["TRANSFER"]),set(f["transfer_channels"]))
             self.assertEqual(set(f["autonomous_candidate_ids"]),{i for i,c in f["transfer_channels"].items() if c.endswith("AUTONOMOUS_CANDIDATE")})
         by_family={f["family"]:f for f in r["families"]}
+        f21=by_family["F21"]
+        self.assertIn("m3-f21-t-5",f21["autonomous_candidate_ids"])
+        self.assertIn("m3-f21-t-2",f21["retired_items_by_role"]["TRANSFER"])
+        self.assertNotIn("m3-f21-t-2",f21["autonomous_candidate_ids"])
+        f43=by_family["F43"]
+        self.assertEqual(
+            {"m6-f43-t-3","m6-f43-t-4","m6-f43-t-5","m6-f43-t-6","m6-f43-t-7"},
+            set(f43["autonomous_candidate_ids"]),
+        )
         self.assertEqual({"line_points":2,"line_cuts":1},by_family["F33"]["autonomous_operation_tags"])
         self.assertNotIn("SINGLE_OR_NO_OPERATION_TAG",by_family["F33"]["review_signals"])
         self.assertEqual({"intersection":1,"related_line":1,"relation":1},by_family["F34"]["autonomous_operation_tags"])

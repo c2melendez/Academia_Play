@@ -8886,6 +8886,13 @@
           "item_id": "m3-f21-t-2"
         },
         {
+          "variant_id": "m3-f21-t-5-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f21-t-5"
+        },
+        {
           "variant_id": "m3-f21-e-1-variant",
           "family": "exam-independent",
           "representation": "VERBAL",
@@ -8943,6 +8950,7 @@
           "m3-f21-t-3",
           "m3-f21-t-1",
           "m3-f21-t-2",
+          "m3-f21-t-5",
           "m3-f21-c1-5",
           "m3-f21-c1-6",
           "m3-f21-t-4"
@@ -13602,6 +13610,20 @@
           "item_id": "m6-f43-t-4"
         },
         {
+          "variant_id": "m6-f43-t-6-variant",
+          "family": "transfer-discreto",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f43-t-6"
+        },
+        {
+          "variant_id": "m6-f43-t-7-variant",
+          "family": "transfer-discreto",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m6-f43-t-7"
+        },
+        {
           "variant_id": "m6-f43-e-1-variant",
           "family": "exam",
           "representation": "ALGEBRAIC",
@@ -13666,6 +13688,8 @@
           "m6-f43-t-3",
           "m6-f43-t-2",
           "m6-f43-t-4",
+          "m6-f43-t-6",
+          "m6-f43-t-7",
           "m6-f43-c2-5",
           "m6-f43-c2-6",
           "m6-f43-c2-graph-1",

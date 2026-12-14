@@ -2,7 +2,7 @@
 import sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from mm110_direct_probes import Store,INDEX,HISTORICAL_INDEX,GROUPS,grade,exact,answer_text
+from mm110_direct_probes import Store,INDEX,HISTORICAL_INDEX,GROUPS,grade,exact,answer_text,DIAGNOSTIC_ORACLE_ID,ROUTES
 import json
 FIXTURES={
   "probe-f02-exponent-1": "si",
@@ -483,3 +483,13 @@ class DirectProbes(unittest.TestCase):
             self.assertTrue(s.report("u")["F02"]["components"][0]["review"])
             self.assertNotIn("review",s.report("other")["F02"]["components"][0])
             with self.assertRaises(ValueError):s.start("u","F02")
+
+
+class DiagnosticOracleTraceability(unittest.TestCase):
+    def test_all_67_routes_resolve_to_the_declared_exact_diagnostic_evaluator(self):
+        self.assertEqual(67, len(GROUPS))
+        self.assertEqual(67, len(ROUTES))
+        self.assertEqual(set(GROUPS), set(ROUTES))
+        self.assertEqual({DIAGNOSTIC_ORACLE_ID}, {r["diagnostic_oracle_id"] for r in ROUTES.values()})
+        self.assertEqual(274, len(INDEX))
+        self.assertEqual(set(INDEX), set(FIXTURES))

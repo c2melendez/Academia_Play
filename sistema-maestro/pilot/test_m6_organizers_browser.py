@@ -8,6 +8,77 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m6_route import values
 class M6Browser(unittest.TestCase):
+    def test_f43_discrete_transfer_recovers_without_interpolation(self):
+        from test_mm110_m6_route import Store, answer
+
+        with tempfile.TemporaryDirectory() as tmp:
+            database = Path(tmp) / "m6.sqlite"
+            with Server(("127.0.0.1", 0), database) as server:
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    with sync_playwright() as pw:
+                        browser = pw.chromium.launch()
+                        page = browser.new_page(viewport={"width": 390, "height": 844})
+                        home = "http://127.0.0.1:" + str(server.server_port)
+                        page.goto(home)
+                        expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                        token = next(c["value"] for c in page.context.cookies() if c["name"] == "mm110")
+                        learner = server.course.m2.learner_for_token(token)
+                        with server.course.m1.connect() as db:
+                            db.execute("INSERT INTO mm110_access VALUES (?,?,?)", (learner, "M6", "mm110-local-course-access-r1"))
+                        for number in range(36, 43):
+                            prior = server.course.m6_stores[f"F{number}"]
+                            for _ in range(5):
+                                self.assertTrue(answer(prior, learner, prior.start(learner))["accepted"])
+                        store = server.course.m6_stores["F43"]
+                        for _ in range(4):
+                            self.assertTrue(answer(store, learner, store.start(learner))["accepted"])
+                        for ident in ("m6-f43-t-5", "m6-f43-t-3", "m6-f43-t-4"):
+                            prior = store.start(learner)
+                            self.assertEqual(ident, prior["id"])
+                            step, output, reason = values(prior)
+                            self.assertFalse(store.submit(learner, prior["attempt_id"], output, (reason + 1) % 3, step)["accepted"])
+
+                        page.goto(home + "/m6-f43")
+                        for ident in ("m6-f43-t-6", "m6-f43-t-7"):
+                            page.locator("#start").click()
+                            expect(page.locator("#stage")).to_have_text("route · T")
+                            expect(page.locator("#lab")).to_be_hidden()
+                            expect(page.locator("#learner-graph")).to_be_hidden()
+                            active = page.evaluate("async () => (await fetch('/api/f43/active')).json()")
+                            self.assertEqual(ident, active["id"])
+                            self.assertFalse({"expected", "stimulus", "feedback", "correct_reason"} & set(active))
+                            step, output, reason = values(active)
+                            expect(page.locator("#choices")).not_to_contain_text(output)
+                            submit = page.get_by_role("button", name="Registrar respuesta")
+                            page.get_by_label(active["choices"][reason], exact=True).check()
+                            if ident.endswith("-6"):
+                                previous = store.progress(learner)
+                                page.locator("#step").fill("3,6,8,10,14|cajas|L")
+                                page.locator("#solution").fill("@@@")
+                                with page.expect_response("**/api/f43/submit") as invalid:
+                                    submit.click()
+                                self.assertEqual({"status": "INVALID_INPUT"}, invalid.value.json())
+                                expect(page.locator("#step")).to_be_focused()
+                                expect(page.locator("#lab")).to_be_hidden()
+                                reopened = Store(database, "F43")
+                                self.assertEqual(previous, reopened.progress(learner))
+                                self.assertEqual(active, reopened.active(learner))
+                                output = "29"
+                            page.locator("#step").fill(step)
+                            page.locator("#solution").fill(output)
+                            with page.expect_response("**/api/f43/submit") as graded:
+                                submit.click()
+                            result = graded.value.json()
+                            self.assertEqual("ASSESSED", result["status"])
+                            self.assertEqual(ident.endswith("-7"), result["eligible_evidence"])
+                            page.locator("#next").click()
+                        self.assertEqual("MASTERED", Store(database, "F43").progress(learner)["mastery"])
+                finally:
+                    server.shutdown()
+                    thread.join(timeout=5)
+
     def test_p08_mandatory_piecewise_and_transform_mobile(self):
         from test_mm110_m6_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
@@ -488,6 +559,16 @@ class M6Browser(unittest.TestCase):
                         if n==37:
                             expect(page.locator("#choices")).not_to_contain_text("5 L")
                             expect(page.locator("#feedback")).to_have_text("")
+                            before=store.progress(u)
+                            page.locator("#step").fill("R")
+                            page.locator("#solution").fill("@@@")
+                            page.get_by_label(a["choices"][k],exact=True).check()
+                            with page.expect_response("**/api/f37/submit") as invalid:
+                                page.get_by_role("button",name="Registrar respuesta").click()
+                            self.assertEqual({"status":"INVALID_INPUT"},invalid.value.json())
+                            self.assertEqual(before,store.progress(u))
+                            self.assertEqual(a["attempt_id"],store.start(u)["attempt_id"])
+                            expect(page.locator("#lab")).to_be_hidden()
                             page.locator("#step").fill(p);page.locator("#solution").fill("[2,2]")
                             page.get_by_label(a["choices"][k],exact=True).check()
                             page.get_by_role("button",name="Registrar respuesta").click()

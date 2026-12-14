@@ -8,6 +8,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 from test_mm110_crosscourse_audit import banks
 from mm110_f01_session import FOUNDATION_POOLS
 from mm110_f01_activities import INDEX as F01_INDEX
+from mm110_direct_probes import DIAGNOSTIC_ORACLE_ID
 
 def load(path):
     return json.loads((REPO/path).read_text(encoding="utf-8"))
@@ -46,6 +47,13 @@ class DesignTrace(unittest.TestCase):
         activity={x["activity_id"]:x for x in MANIFEST["activities"]}
         route={x["route_id"]:x for x in MANIFEST["routes"]}
         oracles={x["oracle_id"] for x in MANIFEST["oracles"]}
+        sources={x["source_id"] for x in MANIFEST["sources"]}
+        source_refs=[ref for family in rows for ref in family["source_refs"]]
+        self.assertEqual(139,len(source_refs))
+        self.assertTrue(all(family["source_refs"] for family in rows))
+        self.assertTrue(all(ref["source_id"] in sources and ref["pages"] for ref in source_refs))
+        self.assertEqual(67,len(route))
+        self.assertEqual({DIAGNOSTIC_ORACLE_ID},{r["diagnostic_oracle_id"] for r in route.values()})
         runtime={mod:{i["id"] for i in pool} for mod,pool in banks()}
         for f in rows:
             with self.subTest(family=f["objective_id"]):

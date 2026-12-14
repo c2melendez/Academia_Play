@@ -236,7 +236,7 @@
       ],
       "choices": [
         "Rechazar candidatos negativos de x sin evaluar Q",
-        "Verificar cero y uno en ambos miembros",
+        "Comprobar cada candidato en la igualdad original, incluidos los valores de frontera",
         "Descartar la frontera cero"
       ],
       "correct_reason": 1,
@@ -255,7 +255,7 @@
         "3;5"
       ],
       "choices": [
-        "Descartar 5",
+        "Descartar automáticamente el mayor candidato",
         "Exigir Q estrictamente positivo",
         "La frontera Q=0 está permitida"
       ],
