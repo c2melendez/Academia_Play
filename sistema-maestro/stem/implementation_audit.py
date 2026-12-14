@@ -12,7 +12,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from adm_evidence import get_json,need,SHA,provider_error_reason
-from runner_evidence import observe_play
+from runner_evidence import observe_play,observe_sim
 from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history, observe_lite_current
 from adm_evidence import get_bytes, capture_envelope, checked_projection, checked_native_role, ADM_TARGETS, SCOPE as ADM_SCOPE, read_archive, unique, HEX
 from pace import sac_from_pace, when
@@ -91,7 +91,7 @@ SCOPE={
  ("Contrato PHUMA Pair", (PROMPT,),"Verificar revisión integrada y límites de licencia"),
  ("Piloto QA y oráculo de puntuación", ("qa/stem/arithmetic-pilot.json","tests/stem-rational-pilot.test.js","tests/stem-scoring-oracle.test.js"),"Verificar recibos por ID, negativos y puntuación separada; comprobar publicación vigente de GitHub Pages y autoridad local; conservar Render solo como evidencia histórica"),
  ("Originalidad banco y formas", ("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Adjudicar señales semánticas y capacidad inédita"),
- ("Consolidación runner", (),"No se ha probado solapamiento equivalente en SIM; observar antes de consolidar"),
+ ("Consolidación runner", ("scripts/qa-module.mjs","scripts/check-syntax.mjs","tests/qa-module.test.js","tests/check-syntax.test.js"),"Verificar recibos nativos de sintaxis, siete obligaciones y build completo del SHA exacto"),
  ("Índice por criterio", ("qa/certification/incremental-index.mjs","tests/incremental-certification.test.js"),"Ampliar recibos semánticos y revalidación por ID"),
  ("Continuidad banco y formas", ("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Reconciliar estado de banco, forma y publicación"),
  ("Huellas y contrato", ("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Verificar revisión común, adjudicar colisiones y conservar independencia"),
@@ -1795,6 +1795,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
         policies.clear()
         contracts.clear()
     runner=observe_play(heads['PLAY'],get,tree=trees['PLAY']) if 'PLAY' in heads else {'status':'UNKNOWN'}
+    sim_runner=observe_sim(heads["SIM"],get,tree=trees["SIM"]) if "SIM" in heads else {"status":"UNKNOWN"}
+    runner["sim"]=sim_runner
     pilot_lineage={"status":"UNKNOWN","authority":"IDENTITY_ONLY_NO_PASS_NO_REUSE_NO_REDISTRIBUTION"}
     if "AP" in heads:
         try:
@@ -1895,6 +1897,14 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                     cell["state"]="IMPLEMENTADO"
                     cell["closure_authorized"]=True
                     cell["next_action"]="Conservar verificación M0 y reevaluar ante cambios; otras suites independientes"
+            if member=="SIM" and index==4:
+                cell["evidence"]=sim_runner
+                if sim_runner.get("status")=="PRIMARY_EXECUTION_VERIFIED" and sim_runner.get("head")==heads.get("SIM") and not cell["missing_paths"]:
+                    cell["state"]="IMPLEMENTADO"
+                    cell["closure_authorized"]=True
+                    cell["next_action"]="Conservar recibos M0 de sintaxis y fallback por huella; otras suites independientes"
+                elif sim_runner.get("status")=="CURRENT_RUN_PENDING":
+                    cell["next_action"]="Recuperar ejecución nativa existente, no relanzar: "+str(sim_runner["run_id"])
             cells.append(cell)
     dominant=recover_play_evidence_campaign(get,heads.get("PLAY"))
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
