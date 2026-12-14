@@ -97,6 +97,15 @@ class ClosureVigenceTests(unittest.TestCase):
         repaired = classify(c, old, native=record(c, C), previous_regression=r["last_regression"])
         self.assertEqual(repaired["status"], CURRENT)
         self.assertEqual(repaired["last_regression"], r["last_regression"])
+        self.assertIsNone(repaired["regression"])
+        # A later unavailable observation is uncertainty, not recurrence.
+        c["head"] = "f"*40
+        unknown = classify(c, repaired["initial"], repaired["last_accepted"],
+                           previous_regression=repaired["regression"],
+                           last_regression=repaired["last_regression"])
+        self.assertEqual(unknown["status"], PENDING)
+        self.assertEqual(unknown["last_regression"], r["last_regression"])
+        self.assertIsNone(unknown["regression"])
 
     def test_red_ci_or_unknown_not_regression_and_no_head_no_validity(self):
         c = cell()

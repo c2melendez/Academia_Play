@@ -258,7 +258,7 @@ def native_record(cell, coordinator_head, heads):
 
 def classify(cell, initial=None, accepted=None, native=None, *, before_graph=None,
              after_graph=None, historical_evidence_live=False, regression=None,
-             previous_regression=None):
+             previous_regression=None, last_regression=None):
     """One transition for all five repositories. No mutation of legacy fields."""
     initial = initial if valid_record(initial, cell) else None
     accepted = accepted if initial and valid_record(accepted, cell) else initial
@@ -266,6 +266,7 @@ def classify(cell, initial=None, accepted=None, native=None, *, before_graph=Non
     delta = impact(before_graph, after_graph)
     observed = cell.get("head")
     previous_failure = previous_regression if isinstance(previous_regression, dict) else None
+    historical_failure = last_regression if isinstance(last_regression, dict) else previous_failure
     failure = None
     if regression_matches(regression, cell, accepted):
         failure = {"head": regression.head, "obligation": regression.obligation,
@@ -298,7 +299,7 @@ def classify(cell, initial=None, accepted=None, native=None, *, before_graph=Non
             "historical_implementation": initial is not None, "observed_head": observed,
             "initial": deepcopy(initial), "last_accepted": deepcopy(accepted),
             "native_current": deepcopy(native), "regression": deepcopy(failure),
-            "last_regression": deepcopy(failure or previous_failure),
+            "last_regression": deepcopy(failure or historical_failure),
             "impact": delta, "current_scope_verified": bool(active),
             "legacy_closure_authorized": cell.get("closure_authorized") is True,
             "reuse_authorized": False, "product_pass": False, "dispatch_authorized": False,
@@ -430,7 +431,8 @@ def annotate(report, trees, repos, get=None, fetch=None):
                     accepted = initial
         native = native_record(cell, report["heads"].get("AP"), report["heads"])
         result = classify(cell, initial, accepted, native,
-                          previous_regression=prior.get("last_regression"))
+                          previous_regression=prior.get("regression"),
+                          last_regression=prior.get("last_regression"))
         result["known_dependency_diagnostic"] = diagnostic_dependencies(
             cell, historical_rows.get(k), trees, members[cell["repository"]])
         # No native adapter has certified a complete dependency graph or a
