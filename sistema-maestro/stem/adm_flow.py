@@ -100,7 +100,51 @@ def observe(repo,get=get_json,limit=5):
                            "reason":str(exc) if isinstance(exc,ValueError) else "provider unavailable or inconsistent"})
     return {"runs":rows,"errors":errors}
 
-def report(observe_fn=observe):
+def publication_snapshot(audit):
+    """Consume the preceding audit's technical observations, never infer acceptance.
+
+    The snapshot is as of the audit, not the end of the flow report. Missing
+    or inconsistent evidence stays UNKNOWN; it is not a failed publication.
+    """
+    members={}
+    valid={}
+    for member,repo in (("PLAY",PLAY),("SIM",SIM)):
+        unknown={"status":"UNKNOWN","technical_publication_verified":None}
+        members[repo]=unknown
+        try:
+            need(audit["authority"]=="OBSERVATION_ONLY_NO_PASS_NO_REUSE","audit authority")
+            observed=when(audit["observed_at"])
+            checkout=audit["heads"][member]
+            need(isinstance(checkout,str) and SHA.fullmatch(checkout),"audit checkout")
+            need(not any(k in audit["errors"] for k in (member,member+"_HEAD",member+"_RUNS")),"invalid audit snapshot")
+            p=audit["adm_pages_publication"][member]
+            need(p["authority"]=="OBSERVATION_ONLY_NO_PASS_NO_REUSE" and p["provider"]=="GITHUB_PAGES","publication authority")
+            need(p["status"]=="PAGES_NATIVE_CI_AND_MARKER_SHA_MATCH" and p["current_live_verified"] is True
+                 and p["checkout"]==checkout and p["certification_transfer"] is False
+                 and p["closure_authorized"] is False,"publication identity or authority")
+            ids=("run_id","pages_run","pages_attempt","deploy_job")
+            need(all(type(p[k]) is int and p[k]>0 for k in ids) and p["run_id"]!=p["pages_run"],"invalid publication identity")
+            valid[repo]=(p["run_id"],p["pages_run"],p["deploy_job"])
+            members[repo]={"status":"VERIFIED_AT_AUDIT_SNAPSHOT","technical_publication_verified":True,
+                           "observed_at":observed.isoformat(),"checkout":checkout,**{k:p[k] for k in ids}}
+        except (ValueError,TypeError,KeyError,AttributeError):
+            continue
+    # Do not count a producer copied from the other member as independent evidence.
+    if len(valid)==2 and (set(valid[PLAY][:2])&set(valid[SIM][:2]) or valid[PLAY][2]==valid[SIM][2]):
+        for repo in (PLAY,SIM):
+            members[repo]={"status":"UNKNOWN","technical_publication_verified":None}
+    verified=sum(v["technical_publication_verified"] is True for v in members.values())
+    return {"authority":"TECHNICAL_SNAPSHOT_ONLY_NO_PASS_NO_REUSE","members":members,
+            "verified_members":verified,"unknown_members":2-verified,
+            "accepted_positions":None,"published_positions":None,"conversion_rate":None,
+            "causal_savings_seconds":None,"closure_authorized":False}
+
+def read_publication_audit(path="stem-implementation-audit.json"):
+    try:
+        with open(path,encoding="utf-8") as f:return json.load(f)
+    except (OSError,ValueError):return None
+
+def report(observe_fn=observe,*,publication_audit=None):
     members={};errors={}
     with ThreadPoolExecutor(max_workers=3) as pool:
         futures={repo:pool.submit(observe_fn,repo) for repo in REPOS}
@@ -146,11 +190,11 @@ def report(observe_fn=observe):
                            for r in (PLAY,SIM)) else "PARTIAL")
     elif a and b:
         overlap_coverage="NO_COMMON_WINDOW"
-    return {"schema":1,"authority":"OBSERVED_CI_FLOW_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),"members":members,"errors":errors,"summary":summaries,
+    return {"schema":1,"authority":"OBSERVED_CI_FLOW_NO_PASS_NO_REUSE","adm_publication_snapshot":publication_snapshot(publication_audit),"observed_at":datetime.now(timezone.utc).isoformat(),"members":members,"errors":errors,"summary":summaries,
             "adm_cross_member_runner_overlap_seconds":overlap_seconds(a,b) if common is not None else None,
             "adm_cross_member_overlap_coverage":overlap_coverage,
             "adm_cross_member_common_window_seconds":(common[1]-common[0]).total_seconds() if common else None,
             "limits":"Latest five completed push/PR runs per repo; newest attempt only, excluding jobs carried over from earlier attempts. Coverage counts apply to this sample. Timing totals and runner overlap use observed jobs only; overlap is unknown without a common observation window and partial when either sample has missing receipts. Time to first job starts at creation of the measured attempt when observable. Academic active time, causal speedup and semantic PASS are outside this report."}
 
 if __name__=="__main__":
-    print(json.dumps(report(),ensure_ascii=False,indent=2))
+    print(json.dumps(report(publication_audit=read_publication_audit()),ensure_ascii=False,indent=2))

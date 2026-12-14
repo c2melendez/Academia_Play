@@ -154,3 +154,42 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(zero["adm_cross_member_overlap_coverage"],"COMPLETE_SAMPLE")
         self.assertEqual(zero["adm_cross_member_runner_overlap_seconds"],0)
         self.assertEqual(zero["adm_cross_member_common_window_seconds"],10)
+
+class PublicationFlowTests(unittest.TestCase):
+    def audit_fixture(self):
+        def observation(checkout,run):
+            return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","provider":"GITHUB_PAGES",
+                    "status":"PAGES_NATIVE_CI_AND_MARKER_SHA_MATCH","current_live_verified":True,
+                    "checkout":checkout,"certification_transfer":False,"closure_authorized":False,
+                    "run_id":run,"pages_run":run+1,"pages_attempt":1,"deploy_job":run+2}
+        a,b="a"*40,"b"*40
+        return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":at(30),
+                "heads":{"PLAY":a,"SIM":b},"errors":{},
+                "adm_pages_publication":{"PLAY":observation(a,10),"SIM":observation(b,20)}}
+
+    def test_flow_consumes_both_exact_publications_without_inferring_productivity(self):
+        r=report(lambda _:{"runs":[],"errors":[]},publication_audit=self.audit_fixture())["adm_publication_snapshot"]
+        self.assertEqual(r["verified_members"],2)
+        self.assertEqual(r["unknown_members"],0)
+        self.assertEqual(r["members"][PLAY]["checkout"],"a"*40)
+        self.assertEqual(r["members"][SIM]["pages_run"],21)
+        for key in ("accepted_positions","published_positions","conversion_rate","causal_savings_seconds"):
+            self.assertIsNone(r[key])
+        self.assertFalse(r["closure_authorized"])
+
+    def test_unknown_and_mismatched_member_never_count_as_verified(self):
+        from adm_flow import publication_snapshot
+        self.assertEqual(publication_snapshot(None)["unknown_members"],2)
+        for field,value in (("checkout","b"*40),("current_live_verified",False),
+                            ("provider","RENDER"),("run_id",True),("pages_run",10),
+                            ("certification_transfer",True),("closure_authorized",True)):
+            a=self.audit_fixture();a["adm_pages_publication"]["PLAY"][field]=value
+            r=publication_snapshot(a)
+            self.assertIsNone(r["members"][PLAY]["technical_publication_verified"])
+            self.assertEqual(r["verified_members"],1)
+        a=self.audit_fixture();a["errors"]["PLAY_RUNS"]="unavailable"
+        self.assertEqual(publication_snapshot(a)["verified_members"],1)
+        a=self.audit_fixture();a["adm_pages_publication"]["SIM"]["pages_run"]=11
+        self.assertEqual(publication_snapshot(a)["unknown_members"],2)
+        a=self.audit_fixture();a["authority"]="UNREVIEWED"
+        self.assertEqual(publication_snapshot(a)["unknown_members"],2)
