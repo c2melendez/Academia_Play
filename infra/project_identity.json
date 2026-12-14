@@ -11,14 +11,14 @@
   },
   "deploy": {
     "provider": "render",
-    "service_id": "srv-dc06lp67bikc739hlghg",
-    "service_url": "https://academia-play.onrender.com",
-    "workspace_id": "tea-da4esd7qj5pc73d1fss0",
+    "service_id": "srv-dccgfmmtlv9c73d1gscg",
+    "service_url": "https://uni-docente-mm110-hn.onrender.com",
+    "workspace_id": "tea-da9r0j2jnfac73elnj4g",
     "workspace_name": "My Workspace",
-    "dashboard_url": "https://dashboard.render.com/static/srv-dc06lp67bikc739hlghg",
+    "dashboard_url": "https://dashboard.render.com/web/srv-dccgfmmtlv9c73d1gscg",
     "status": "LIVE",
-    "last_verified_deploy_id": "dep-dc06lpe7bikc739hlh5g",
-    "last_verified_deployed_commit": "31cde6cdd93c2f42f4f8415ce39bfb649cd523ce"
+    "last_verified_deploy_id": "dep-dcch4i142hec73ddgko0",
+    "last_verified_deployed_commit": "c2ffb2c0f57a6e9a26f64e78f122433d6dbe0114"
   },
   "supabase": {
     "project_id": null,
@@ -28,6 +28,7 @@
     "Repo metadata verified through connected GitHub account",
     "Curricular design for first course not yet approved",
     "Render first deploy verified live through Render API",
-    "Current page is provisional; no course academic certification"
+    "Current page is provisional; no course academic certification",
+    "Corte 2026-12-14: las notas de bootstrap anteriores son históricas. Destino docente vigente confirmado en Render workspace autorizado, release/uni-docente, autoDeploy=no, plan free. LIVE refiere exclusivamente a c2ffb2c0f57a6e9a26f64e78f122433d6dbe0114 según proveedor; no al HEAD curricular ni a un nuevo cierre. No hubo despliegue por este corte. Servicio estático anterior srv-dc06lp67bikc739hlghg preservado como histórico, no tocar. No implica producción ni revisión docente/empírica."
   ]
 }

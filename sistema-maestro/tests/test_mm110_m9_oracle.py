@@ -407,6 +407,16 @@ class ExpLogOracle(unittest.TestCase):
                 self.assertEqual(want,verify("log_eq",model,proof,z).status)
                 self.assertEqual(want,verify_isolated("exp_log","log_eq",model,proof,z).status)
 
+    def test_f64_transfer_withholds_change_of_base_formula(self):
+        item=ALL_INDEX["m9-f64-t-2"]
+        reason=item["choices"][item["correct_reason"]]
+        self.assertNotIn("log_c(argumento)/log_c(base)",reason)
+        self.assertIn("igualdad exponencial",reason)
+        self.assertIn("log_c(argumento)/log_c(base)",item["feedback"])
+        self.assertTrue(assess(item["id"],"-1/2",0,"1/3|9|3").get("accepted"))
+        self.assertFalse(assess(item["id"],"1/2",0,"1/3|9|3").get("accepted",False))
+        self.assertFalse(assess(item["id"],"-1/2",1,"1/3|9|3").get("accepted",False))
+
     def test_f64_change_base_equivalent_rational_parameters(self):
         from fractions import Fraction as Q
         self.assertEqual((Q(1,3),Q(9),Q(3)),tuple(map(Q,("2/6","18/2","6/2"))))

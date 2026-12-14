@@ -5,16 +5,16 @@
   "canonical_master_prompt": "sistema-maestro/PROMPT_MAESTRO.md",
   "entry_prompt": "PROMPT_EJECUTOR_REPOSITORIO.md",
   "render": "LIVE",
-  "render_service_id": "srv-dc06lp67bikc739hlghg",
-  "render_url": "https://academia-play.onrender.com",
+  "render_service_id": "srv-dccgfmmtlv9c73d1gscg",
+  "render_url": "https://uni-docente-mm110-hn.onrender.com",
   "render_blueprint_path": "render.yaml",
   "supabase": "DEFERRED_UNTIL_REQUIRED",
   "deployment_verified": true,
   "qa_ci_verified": false,
   "course_design_approved": false,
-  "description": "Distinguish actual GitHub publication from pending external deployment, CI and academic gates.",
-  "render_workspace_id": "tea-da4esd7qj5pc73d1fss0",
-  "render_dashboard_url": "https://dashboard.render.com/static/srv-dc06lp67bikc739hlghg",
-  "render_last_verified_deploy_id": "dep-dc06lpe7bikc739hlh5g",
-  "render_last_verified_deployed_commit": "31cde6cdd93c2f42f4f8415ce39bfb649cd523ce"
+  "description": "Historical bootstrap plus provider-observed UNI teacher service at 2026-12-14. LIVE refers to the recorded deployed SHA only, not current curriculum HEAD or academic gate. Root render.yaml is legacy; do not sync/import. Deploy only on effective internal module closure; autoDeploy off. No deployment or change to production in this decision cut.",
+  "render_workspace_id": "tea-da9r0j2jnfac73elnj4g",
+  "render_dashboard_url": "https://dashboard.render.com/web/srv-dccgfmmtlv9c73d1gscg",
+  "render_last_verified_deploy_id": "dep-dcch4i142hec73ddgko0",
+  "render_last_verified_deployed_commit": "c2ffb2c0f57a6e9a26f64e78f122433d6dbe0114"
 }

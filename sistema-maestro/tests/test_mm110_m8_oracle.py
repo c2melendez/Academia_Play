@@ -252,6 +252,17 @@ class CompositionOracle(unittest.TestCase):
                 self.assertEqual(want,verify("reciprocal_domain",model,step,answer).status)
                 self.assertEqual(want,verify_isolated("composition","reciprocal_domain",model,step,answer).status)
 
+    def test_f55_transfer_withholds_completed_identity(self):
+        item=ALL_INDEX["m8-f55-t-4"]
+        reason=item["choices"][item["correct_reason"]]
+        self.assertNotIn("(ad−bc)(u−v)",reason)
+        self.assertNotIn("obliga a u=v",reason)
+        self.assertIn("pueden ser distintas",reason)
+        self.assertIn("−22",item["feedback"])
+        self.assertTrue(assess(item["id"],"si",0,"-22").get("accepted"))
+        self.assertFalse(assess(item["id"],"no",0,"-22").get("accepted",False))
+        self.assertFalse(assess(item["id"],"si",1,"-22").get("accepted",False))
+
     def test_f55_mobius_injectivity_across_pole(self):
         from fractions import Fraction as Q
         a,b,c,d=map(Q,(5,-4,2,-6))

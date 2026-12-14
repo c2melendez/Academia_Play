@@ -1739,6 +1739,11 @@
           "label": "Preimagen"
         },
         {
+          "source": "F54",
+          "skill": "reciproca",
+          "label": "Dominio y denominadores no nulos"
+        },
+        {
           "source": "F55",
           "skill": null,
           "label": "Unicidad de preimagen como criterio general",
@@ -2039,6 +2044,11 @@
           "source": "F62",
           "skill": "identidades",
           "label": "Identidades inversas"
+        },
+        {
+          "source": "F62",
+          "skill": "potencia",
+          "label": "Logaritmo como exponente"
         },
         {
           "source": "F64",

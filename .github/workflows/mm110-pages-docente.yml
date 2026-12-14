@@ -68,22 +68,5 @@ jobs:
           name: uni-mm110-review
           path: pages-dist
           include-hidden-files: true
-      - name: Preparar Pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/curriculum/mm110'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: pages-dist
-  deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/curriculum/mm110'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Publicar revisión docente
-        id: deployment
-        uses: actions/deploy-pages@v4
+      # 2026-12-14: conservar verificacion y artefacto; Render docente es el unico destino vigente.
+      # No upload-pages-artifact/deploy-pages; la publicacion exige cierre efectivo de modulo.

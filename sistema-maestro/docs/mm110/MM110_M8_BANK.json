@@ -1339,7 +1339,7 @@
       "expression": "Un instrumento registra f(t)=(5t−4)/(2t−6) únicamente en las ventanas [−2,1] y (3,7]. Un técnico afirma que, como la función decrece en dos ramas separadas por un polo, alguna lectura necesariamente procede de dos entradas. Decide si es posible recuperar una entrada única para cada lectura admitida.",
       "prompt": "Calcula ad−bc para la regla (at+b)/(ct+d); luego escribe si/no (inyectiva sobre el dominio declarado) y selecciona la justificación que demuestra tu decisión.",
       "choices": [
-        "Si f(u)=f(v), multiplicar por los denominadores no nulos da (ad−bc)(u−v)=0. Un determinante no nulo obliga a u=v incluso entre ramas.",
+        "Compara dos entradas admisibles que producen la misma lectura y comprueba algebraicamente si pueden ser distintas, incluso cuando pertenecen a ramas diferentes.",
         "Ser decreciente en cada rama por separado basta para demostrar inyectividad entre ramas, sin revisar sus imágenes.",
         "Un polo entre dos ventanas implica necesariamente una colisión."
       ],

@@ -1787,7 +1787,7 @@
       "expression": "Recupera exponente log₉(1/3) con base 3.",
       "prompt": "Escribe argumento|base original|base elegida para el cambio; luego valor exacto (racional o n|d que representa ln(n)/ln(d)).",
       "choices": [
-        "El cociente correcto es log_c(argumento)/log_c(base), para bases válidas.",
+        "Parte de la igualdad exponencial equivalente, aplica una misma base logarítmica válida y recupera el exponente exacto.",
         "Se invierte el cociente de cambio de base.",
         "Puede usarse base 1."
       ],
