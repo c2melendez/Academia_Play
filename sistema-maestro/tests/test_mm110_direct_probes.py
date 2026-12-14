@@ -2,7 +2,7 @@
 import sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from mm110_direct_probes import Store,INDEX,HISTORICAL_INDEX,GROUPS,grade,exact,answer_text
+from mm110_direct_probes import Store,INDEX,HISTORICAL_INDEX,GROUPS,grade,exact,answer_text,DIAGNOSTIC_ORACLE_ID
 import json
 FIXTURES={
   "probe-f02-exponent-1": "si",
@@ -483,3 +483,20 @@ class DirectProbes(unittest.TestCase):
             self.assertTrue(s.report("u")["F02"]["components"][0]["review"])
             self.assertNotIn("review",s.report("other")["F02"]["components"][0])
             with self.assertRaises(ValueError):s.start("u","F02")
+
+
+class DiagnosticOracleTraceability(unittest.TestCase):
+    def test_all_67_families_resolve_to_the_declared_exact_diagnostic_oracle(self):
+        self.assertEqual(67, len(GROUPS))
+        self.assertEqual(274, len(INDEX))
+        self.assertEqual(set(INDEX), set(FIXTURES))
+        self.assertEqual({DIAGNOSTIC_ORACLE_ID}, {g["diagnostic_oracle_id"] for g in GROUPS.values()})
+        root = Path(__file__).resolve().parents[1]
+        trace = json.loads((root / "docs/mm110/MM110_DESIGN_TRACE.json").read_text(encoding="utf8"))
+        self.assertEqual(67, len(trace["families"]))
+        traced = {f["objective_id"]: f for f in trace["families"]}
+        self.assertEqual({g["objective"] for g in GROUPS.values()}, set(traced))
+        for group in GROUPS.values():
+            family = traced[group["objective"]]
+            self.assertEqual(DIAGNOSTIC_ORACLE_ID, family["diagnostic_oracle_id"])
+            self.assertEqual(group["id"], family["objective_id"].replace("mm110-", "").upper())
