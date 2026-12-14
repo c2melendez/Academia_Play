@@ -269,7 +269,7 @@
       "subskill": "transfer",
       "operation": "affine_inequality",
       "expression": "-2x+11>=3",
-      "prompt": "Una lectura de sensor disminuye dos unidades por cada unidad de ajuste x. Debe ser al menos 3. Resuelve la restricción real.",
+      "prompt": "La lectura inicial del sensor es 11. Por cada unidad de ajuste x, la lectura disminuye 2 unidades. La lectura final debe ser al menos 3. Escribe el paso de restar 11 en ambos lados y el conjunto de ajustes reales.",
       "choices": [
         "Restar 11 conserva el orden; luego dividir por -2 lo invierte.",
         "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
@@ -289,7 +289,7 @@
       "subskill": "transfer",
       "operation": "affine_inequality",
       "expression": "9x+4>31",
-      "prompt": "Un índice de rendimiento debe superar 31. Resuelve la condición real dada.",
+      "prompt": "El índice de rendimiento inicia en 4 y aumenta 9 unidades por cada unidad de ajuste x. Debe superar 31. Escribe el paso de restar 4 y el conjunto de ajustes reales.",
       "choices": [
         "Restar 4 y dividir por 9 conserva el sentido.",
         "Multiplicar o dividir por cualquier número conserva siempre el sentido.",
