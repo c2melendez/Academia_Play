@@ -109,7 +109,7 @@ class PolyGraphOracle(unittest.TestCase):
         self.assertEqual("REJECTED",verify(i["operation"],i["stimulus"],p.replace("|5|+-|","|5|-+|"),z).status)
 
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(139,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(140,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:

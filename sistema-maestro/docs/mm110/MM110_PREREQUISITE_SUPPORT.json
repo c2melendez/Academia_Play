@@ -1120,6 +1120,16 @@
           "label": "Unicidad de imagen"
         },
         {
+          "source": "F14",
+          "skill": "Aislar variable",
+          "label": "Despejar la entrada a partir de la salida"
+        },
+        {
+          "source": "F15",
+          "skill": "Extraer dos raíces",
+          "label": "Recuperar todas las preimágenes reales"
+        },
+        {
           "source": "F37",
           "skill": null,
           "label": "Sustitución de entrada completa",
@@ -1354,6 +1364,11 @@
           "source": "F42",
           "skill": "traslacion",
           "label": "Trasladar gráfica"
+        },
+        {
+          "source": "F39",
+          "skill": "extremos",
+          "label": "Inclusión de fronteras y valores alcanzados"
         },
         {
           "source": "F44",

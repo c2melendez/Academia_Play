@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from mm110_m7_assess import ALL_INDEX
 from mm110_polygraph_checks import verify
-from test_mm110_m7_route import Store, answer, values
+from test_mm110_m7_route import Store, answer, values, enter_original_f44_transfer_recovery
 
 
 CASES = (
@@ -36,6 +36,8 @@ class ConstructionFormat(unittest.TestCase):
                 store = Store(database, family)
                 for _ in range(4):
                     self.assertTrue(answer(store, "learner", store.start("learner"))["accepted"])
+                if family=="F44":
+                    enter_original_f44_transfer_recovery(store,"learner")
                 active = store.start("learner")
                 self.assertEqual(ident, active["id"])
                 self.assertEqual("T", active["stage"])

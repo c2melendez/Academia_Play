@@ -9,7 +9,7 @@ from mm110_course_http import Server
 from test_mm110_m7_route import values
 class M7Browser(unittest.TestCase):
     def test_p1410_contextual_transfer_mobile(self):
-        from test_mm110_m7_route import answer
+        from test_mm110_m7_route import answer, enter_original_f44_transfer_recovery
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
             try:
@@ -35,6 +35,7 @@ class M7Browser(unittest.TestCase):
                         self.assertIsNone(server.course.m7_active(u),f)
                         store=server.course.m7_stores[f]
                         for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                        if f=="F44":enter_original_f44_transfer_recovery(store,u)
                         page.goto(base+"/m7-"+f.lower());expect(page).to_have_url(base+"/m7-"+f.lower())
                         page.locator("#start").click()
                         expect(page.locator("#stage")).to_have_text("route · T")
@@ -575,6 +576,73 @@ class M7Browser(unittest.TestCase):
                 server.shutdown()
                 thread.join(timeout=5)
 
+    def test_f44_bounded_range_transfer_mobile_without_help(self):
+        from test_mm110_m7_route import answer
+        with tempfile.TemporaryDirectory() as tmp, Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch()
+                    page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    learner=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",
+                                   (learner,"M7","mm110-local-course-access-r1"))
+                    store=server.course.m7_stores["F44"]
+                    for _ in range(4):
+                        self.assertTrue(answer(store,learner,store.start(learner))["accepted"])
+                    page.goto(base+"/m7-f44")
+                    expect(page.locator("#start")).to_be_visible()
+                    expect(page.locator("#start")).to_be_enabled()
+                    with page.expect_response("**/api/f44/start") as started:
+                        page.locator("#start").click()
+                    self.assertTrue(started.value.ok,started.value.status)
+                    expect(page.locator("#stage")).to_have_text("route · T")
+                    a=store.active(learner)
+                    self.assertIsNotNone(a)
+                    self.assertEqual(started.value.json(),a)
+                    self.assertEqual("m7-f44-t-6",a["id"])
+                    self.assertFalse({"expected","stimulus","correct_reason","feedback","graph_spec"} & set(a))
+                    expect(page.locator("#expression")).to_contain_text("1≤t<6")
+                    expect(page.locator("#expression")).not_to_contain_text("25")
+                    expect(page.locator("#choices")).not_to_contain_text("25")
+                    for selector in ("#lab","#learner-graph","#assessment-graph"):
+                        expect(page.locator(selector)).to_be_hidden()
+                    page.reload()
+                    expect(page.locator("#stage")).to_have_text("route · T")
+                    self.assertEqual(a,store.active(learner))
+                    p,z,k=values(a)
+                    before=store.progress(learner)
+                    page.locator("#step").fill("0,0")
+                    page.locator("#solution").fill("[7,@@@]")
+                    page.get_by_label(a["choices"][k],exact=True).check()
+                    submit=page.get_by_role("button",name="Registrar respuesta")
+                    with page.expect_response("**/api/f44/submit") as invalid:
+                        submit.click()
+                    self.assertEqual({"status":"INVALID_INPUT"},invalid.value.json())
+                    expect(page.locator("#feedback")).to_contain_text("Verifica el formato exacto.")
+                    self.assertEqual(before,store.progress(learner))
+                    self.assertEqual(a,store.active(learner))
+                    for selector in ("#lab","#learner-graph","#assessment-graph"):
+                        expect(page.locator(selector)).to_be_hidden()
+                    page.locator("#step").fill(p)
+                    page.locator("#solution").fill(z)
+                    with page.expect_response("**/api/f44/submit") as assessed:
+                        submit.click()
+                    result=assessed.value.json()
+                    self.assertTrue(result["accepted"] and result["eligible_evidence"])
+                    self.assertFalse(result["assisted"])
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    self.assertEqual("MASTERED",store.progress(learner)["mastery"])
+                    self.assertEqual(3,store.progress(learner)["exam_available"])
+                    browser.close()
+            finally:
+                server.shutdown();thread.join(timeout=5)
+
     def test_autonomous_quadratic_mobile(self):
         from test_mm110_m7_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
@@ -728,6 +796,13 @@ class M7Browser(unittest.TestCase):
                                 # Preserve the original mandatory-graph proof as a recovery path.
                                 first=store.start(u)
                                 contextual={"F44":("m7-f44-t-5","3,2,16"),"F47":("m7-f47-t-6","2,-3,2,5,1"),"F50":("m7-f50-t-6","2,-4,3,2")}
+                                if f=="F44":
+                                    self.assertEqual("m7-f44-t-6",first["id"])
+                                    p,z,k=read_values(first)
+                                    bad=store.submit(u,first["attempt_id"],"[7,25]",k,p)
+                                    self.assertEqual("ASSESSED",bad["status"])
+                                    self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])
+                                    first=store.start(u)
                                 expected_id,wrong=contextual[f];self.assertEqual(expected_id,first["id"])
                                 p,z,k=read_values(first)
                                 bad=store.submit(u,first["attempt_id"],wrong,k,p)

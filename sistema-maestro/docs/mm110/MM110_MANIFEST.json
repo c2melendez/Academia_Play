@@ -13752,7 +13752,7 @@
       ],
       "hint_policy_id": "m7-guided-assisted-reserved-unassisted",
       "difficulty_rubric": "A fundamento, B contraste, C1/C2 autónomos, T transferencia, E reservado; revisión semántica pendiente.",
-      "transfer_variant_id": "m7-f44-t-5-variant",
+      "transfer_variant_id": "m7-f44-t-6-variant",
       "accessibility_fallback": "Controles etiquetados, teclado, tabla y enunciado algebraico exactos; gráficas ilustrativas con ramas separadas; revisión manual pendiente.",
       "evidence_rationale": "M7 r1 aprobado; implementación inicial no constituye certificación.",
       "interaction_type": "SYMBOLIC_WITH_OPTIONAL_ORGANIZER",
@@ -13820,6 +13820,13 @@
           "representation": "ALGEBRAIC",
           "role": "TRANSFER",
           "item_id": "m7-f44-t-1"
+        },
+        {
+          "variant_id": "m7-f44-t-6-variant",
+          "family": "transfer",
+          "representation": "ALGEBRAIC",
+          "role": "TRANSFER",
+          "item_id": "m7-f44-t-6"
         },
         {
           "variant_id": "m7-f44-t-5-variant",

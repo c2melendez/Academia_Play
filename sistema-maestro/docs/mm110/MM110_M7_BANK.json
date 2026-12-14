@@ -192,6 +192,27 @@
       "retired_from_new_attempts": true
     },
     {
+      "id": "m7-f44-t-6",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": null,
+      "operation": "quad_interval",
+      "stimulus": "-2*x^2+12*x+7|[1,6)",
+      "expression": "Un instrumento registra una señal idealizada R(t)=−2t²+12t+7 durante 1≤t<6 segundos. El registro termina antes de t=6. Determina los valores de señal realmente alcanzados en ese periodo.",
+      "prompt": "Escribe el vértice (h,k); luego el rango sobre el dominio indicado como intervalo exacto, con paréntesis o corchetes. Justifica qué valores se alcanzan.",
+      "choices": [
+        "El rango depende de los valores de la función en el intervalo permitido y de cuáles de ellos se alcanzan.",
+        "El rango es el de la parábola completa, aunque se limite el tiempo.",
+        "Todo extremo abierto del dominio obliga a excluir el valor correspondiente, incluso si se alcanza en otro punto."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "3,25",
+        "(7,25]"
+      ],
+      "feedback": "R(t)=25−2(t−3)². R(3)=25 se alcanza; R(1)=17. Cuando t se aproxima a 6 por la izquierda, R(t) se aproxima a 7 sin alcanzarlo; la otra solución de R(t)=7 es t=0, fuera del dominio. Rango (7,25]."
+    },
+    {
       "id": "m7-f44-t-5",
       "stage": "T",
       "family": "transfer",

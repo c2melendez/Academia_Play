@@ -20,7 +20,7 @@ class PrerequisiteSupport(unittest.TestCase):
             status=course.status("learner")
             targets=status["prerequisite_support"]["targets"]
             self.assertEqual(67,len(targets))
-            self.assertEqual(255,sum(len(t["supports"]) for t in targets))
+            self.assertEqual(258,sum(len(t["supports"]) for t in targets))
             for t in targets:
                 for e in t["supports"]:
                     self.assertEqual("NOT_OBSERVED",e["state"],e)
@@ -53,11 +53,29 @@ class PrerequisiteSupport(unittest.TestCase):
         self.assertEqual("TARGETED_COVERAGE",edge["action"])
         self.assertEqual("/m8-f54#afin",edge["href"])
 
+    def test_reused_foundations_for_preimages_and_restricted_quadratics(self):
+        views={
+            "F14":{"status":"COMPLETE","coverage":{"required":["Aislar variable"],"observed":[]}},
+            "F15":{"status":"COMPLETE","coverage":{"required":["Extraer dos raíces"],"observed":[]}},
+            "F39":{"status":"COMPLETE","coverage":{"required":["extremos"],"observed":[]}},
+        }
+        plan=recovery_plan(views,{})
+        self.assertEqual("ADVISORY_ONLY",plan["authority"])
+        targets={t["target"]:t for t in plan["targets"]}
+        for target,source,skill,href in (
+            ("F37","F14","Aislar variable","/m3-f14#Aislar%20variable"),
+            ("F37","F15","Extraer dos raíces","/m3-f15#Extraer%20dos%20ra%C3%ADces"),
+            ("F44","F39","extremos","/m6-f39#extremos"),
+        ):
+            edge=next(e for e in targets[target]["supports"] if e["source"]==source and e["skill"]==skill)
+            self.assertEqual(("NOT_OBSERVED","TARGETED_COVERAGE",href),(edge["state"],edge["action"],edge["href"]))
+            self.assertIn(source,plan["dependency_map"]["by_family"][target]["direct_foundations"])
+
     def test_dependency_graph_transitive_scope_and_no_access_authority(self):
         graph=dependency_map(TARGETS)
         self.assertEqual("ADVISORY_ONLY",graph["authority"])
         self.assertEqual(67,graph["families"])
-        self.assertEqual(168,graph["unique_links"])
+        self.assertEqual(171,graph["unique_links"])
         families=graph["by_family"]
         self.assertEqual(set(t["target"] for t in TARGETS),set(families))
         self.assertEqual(66,len(families["F01"]["reachable_dependents"]))

@@ -19,6 +19,16 @@ def values(a):
     return p,z,a["choices"].index(i["choices"][i["correct_reason"]])
 def answer(store,u,a):
     p,z,k=values(a);return store.submit(u,a["attempt_id"],z,k,p)
+
+def enter_original_f44_transfer_recovery(store,u):
+    """Reach the preserved graphical transfer after a real rejected T6."""
+    a=store.start(u)
+    assert a["id"]=="m7-f44-t-6",a
+    p,_,k=values(a)
+    result=store.submit(u,a["attempt_id"],"[7,25]",k,p)
+    assert result["status"]=="ASSESSED" and not result["accepted"] and not result["eligible_evidence"],result
+    assert store.progress(u)["stage"]=="T"
+
 class M7Routes(unittest.TestCase):
     def test_transfer_polynomial_degree_and_cost_optimum_not_given(self):
         from mm110_m7_assess import assess
@@ -56,6 +66,7 @@ class M7Routes(unittest.TestCase):
                 with self.subTest(family=f):
                     s=Store(db,f)
                     for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
+                    if f=="F44":enter_original_f44_transfer_recovery(s,"u")
                     a=s.start("u");self.assertEqual(ident,a["id"])
                     self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
                     p,z,k=values(a)
