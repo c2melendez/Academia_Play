@@ -726,6 +726,58 @@ class AdmPlayPagesCompatibilityTests(unittest.TestCase):
                 self.assertEqual(r["status"],"REVIEW_REQUIRED")
 
 
+class AdmSimPagesCompatibilityTests(unittest.TestCase):
+    def test_guarded_paa_requires_native_and_candidate_identities(self):
+        import implementation_audit as m
+        from copy import deepcopy
+        canonical=dict(REVIEWED_CANONICAL,**{MASTER:m.ADM_PAGES_MASTER,PAIR:m.ADM_PAGES_PAIR,PACE:m.ADM_PAGES_PACE})
+        canonical.update({p:b for p,(_,b) in m.ADM_SIM_CANDIDATE_DEPS.items()})
+        tree={PROMPT:m.ADM_PAGES_SIM_ENTRY,**m.ADM_PAGES_SIM_AUTHORITY,
+              "qa/certification/verified-checks.json":A}
+        policy={"entry":PROMPT,"entry_blob":m.ADM_PAGES_SIM_ENTRY,"content_compatible":True,
+                "links":{p:{"revision":m.ADM_PAGES_REF,"blob":canonical[p],
+                            "same_content_as_main":True,"revision_ancestor_of_main":True}
+                         for p in (MASTER,PAIR,PACE)}}
+        entry="Hasta la activación expresa por ámbito, aplica el https://github.com/c2melendez/academia-paa-phuma/blob/"+m.ADM_SIM_LEGACY_REF+"/"+PROMPT
+        entry+="\nEsta rama prepara la sustitución, no activa mandatos.\nEsta corrección documental no activa el candidato ADM v2.1."
+        for dest,(ref,_) in m.ADM_SIM_CANDIDATE_DEPS.items():
+            entry+="\nhttps://github.com/c2melendez/Academia_Play/blob/"+ref+"/"+dest
+        for dest in m.EXTRA_LINKS["SIM"]:
+            entry+="\nhttps://github.com/c2melendez/Academia_Play/blob/"+B+"/"+dest
+        legacy="Enmienda STEM-08 v1.2\nADM v1.11\nhttps://github.com/c2melendez/desafio-gramatical/blob/"+m.PLAY_RUBRIC_REF+"/"+PROMPT
+        def get(repo,path):
+            if path.startswith("compare/"):
+                return {"merge_base_commit":{"sha":path.removeprefix("compare/").split("...")[0]}}
+            raise AssertionError(path)
+        def read(_,repo,sha,path):
+            if repo==REPOS["SIM"]:
+                return (legacy,m.ADM_SIM_LEGACY_BLOB) if sha==m.ADM_SIM_LEGACY_REF else (entry,m.ADM_PAGES_SIM_ENTRY)
+            if repo==REPOS["PLAY"]:
+                return "frozen rubric",m.PLAY_RUBRIC_BLOB
+            return "contract",canonical[path]
+        with patch.object(m,"read_text",side_effect=read),patch.object(m,"verify_supplementary_pin",return_value={"scope":"fixture"}):
+            def review(tree=tree,canonical=canonical,policy=policy,meta={},getter=get):
+                return contract_review(getter,"SIM",A,B,tree,canonical,policy,meta)
+            r=review()
+            self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED",r)
+            self.assertEqual(r["review_profile"],"ADM_SIM_PAGES_OPERATIVE_EXACT")
+            self.assertFalse(r["migration_v21_activated"])
+            self.assertFalse(r["license"]["redistribution_authorized"])
+            self.assertEqual(r["authority"],"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS")
+            for dest in (*CONTRACT_PATHS["SIM"],*m.ADM_SIM_CANDIDATE_DEPS):
+                self.assertEqual(review(canonical=canonical|{dest:A})["status"],"REVIEW_REQUIRED")
+            for p in (PROMPT,*m.ADM_PAGES_SIM_AUTHORITY):
+                self.assertEqual(review(tree=tree|{p:A})["status"],"REVIEW_REQUIRED")
+            for dest in (MASTER,PAIR,PACE):
+                for field,value in (("revision",A),("blob",A),("revision_ancestor_of_main",False)):
+                    bad=deepcopy(policy);bad["links"][dest][field]=value
+                    self.assertEqual(review(policy=bad)["status"],"REVIEW_REQUIRED")
+            self.assertEqual(review(meta={"license":{"spdx_id":"MIT"}})["status"],"REVIEW_REQUIRED")
+            self.assertEqual(review(getter=lambda *args:{"merge_base_commit":{"sha":A}})["status"],"REVIEW_REQUIRED")
+            legacy=legacy.replace("ADM v1.11","unknown")
+            self.assertEqual(review()["status"],"REVIEW_REQUIRED")
+
+
 class AdmV19CompatibilityTests(unittest.TestCase):
     def test_exact_adm_only_master_preserves_independent_scope(self):
         import implementation_audit as m
