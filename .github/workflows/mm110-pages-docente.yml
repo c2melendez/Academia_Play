@@ -1,19 +1,9 @@
+# Legacy Pages workflow retained only to build a downloadable teacher-review artifact.
+# Deployment to GitHub Pages is intentionally disabled: UNI teacher publication is
+# exclusively through the approved Render service, at effective module closure (§13).
 name: UNI MM110 - GitHub Pages docente
 on:
   pull_request:
-    branches: [curriculum/mm110]
-    paths:
-      - '.github/workflows/mm110-pages-docente.yml'
-      - 'sistema-maestro/scripts/mm110_pages_review.py'
-      - 'sistema-maestro/pilot/mm110_teacher_review.js'
-      - 'sistema-maestro/pilot/test_mm110_pages_review.py'
-      - 'sistema-maestro/scripts/**'
-      - 'sistema-maestro/docs/mm110/MM110_GUIDED_BRIDGES.json'
-      - 'sistema-maestro/docs/mm110/MM110_MANIFEST.json'
-      - 'sistema-maestro/pilot/mm110_*.html'
-      - 'sistema-maestro/pilot/mm110_*graph.js'
-      - 'sistema-maestro/tests/test_mm110_guided_bridges.py'
-  push:
     branches: [curriculum/mm110]
     paths:
       - '.github/workflows/mm110-pages-docente.yml'
@@ -68,22 +58,3 @@ jobs:
           name: uni-mm110-review
           path: pages-dist
           include-hidden-files: true
-      - name: Preparar Pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/curriculum/mm110'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: pages-dist
-  deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/curriculum/mm110'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Publicar revisión docente
-        id: deployment
-        uses: actions/deploy-pages@v4
