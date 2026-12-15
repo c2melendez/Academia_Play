@@ -695,6 +695,15 @@ REVIEWED_CANDIDATE_SOURCE = {
     "report_sha256":"2f95f9b2f4c0a25981de67b92699fcbdd41bfe2b869e47bbb438f3a5733151bb",
 }
 REVIEWED_CANDIDATE_TREE = "d435a01cf7199f3c6fa6d5b36c484e537dfad21a"
+# Reviewed first main observation: immutable receipt, not blanket producer compatibility.
+REVIEWED_MAIN_SOURCE = {
+    "repository":AP,"run_id":49400291859,"job_id":152047950928,"attempt":1,
+    "event":"push","pr":None,"head_sha":"1417fb761b35feedee43dd9397d7b39f8216f19f",
+    "checkout":"1417fb761b35feedee43dd9397d7b39f8216f19f","base_sha":"1417fb761b35feedee43dd9397d7b39f8216f19f",
+    "artifact_id":16811818382,"digest":"sha256:fb933b58cf99751cd30b818d7c0244757a74396f1f423e69fa4ee52a7d8e71b7",
+    "report_sha256":"b07a9ff34f2084b075eb55213db7251eb15d4d74a0aa645c3ca0283a026e67eb",
+}
+REVIEWED_MAIN_TREE = "5092afc75ffa87043154d5823b777a4b90e44d08"
 AUDIT_REPOS = {AP,PLAY,SIM,"c2melendez/precision-lab-lite","c2melendez/precision-lab-plus"}
 AUDIT_MEMBER = "stem-implementation-audit.json"
 
@@ -728,22 +737,67 @@ def verify_checkpoint_projection(event, report):
     return report
 
 
+def checkpoint_main_producer(source,get):
+    """Allow only an exact reviewed historical main receipt across this repair."""
+    from runner_evidence import verify_producer_tree
+    if source==REVIEWED_MAIN_SOURCE:
+        checkout=source["checkout"]
+        commit=get(AP,"git/commits/"+checkout)
+        require(commit.get("sha")==checkout and commit["tree"]["sha"]==REVIEWED_MAIN_TREE,
+                "reviewed main history tree mismatch")
+        return "REVIEWED_MAIN_HISTORY_TREE"
+    verify_producer_tree(get,AP,source["checkout"],current_producer_files())
+    return "CURRENT_PRODUCER"
+
+
+def candidate_pr_binding(source,run,get,lines,coordinator_head):
+    """GitHub may remove a PR association after squash. Never infer identity
+    from a branch name alone; recover the reviewed closed PR and logged ref."""
+    listed=run.get("pull_requests")
+    require(isinstance(listed,list),"invalid run PR association")
+    repo_id=run["repository"]["id"]
+    if listed:
+        prs=[p for p in listed if p.get("number")==source["pr"]]
+        require(len(prs)==1 and prs[0]["base"]["ref"]=="main" and
+                prs[0]["base"]["repo"]["id"]==prs[0]["head"]["repo"]["id"]==repo_id,
+                "checkpoint candidate PR identity mismatch")
+        return "RUN_PR_ASSOCIATION"
+    pr=get(AP,f"pulls/{source['pr']}")
+    require(pr["number"]==source["pr"] and pr["state"]=="closed" and pr["merged"] is True and
+            pr["base"]["ref"]=="main" and pr["base"]["sha"]==source["base_sha"] and
+            pr["base"]["repo"]["id"]==pr["head"]["repo"]["id"]==repo_id and
+            pr["head"]["ref"]==run["head_branch"],
+            "detached checkpoint PR identity mismatch")
+    head,merged=pr["head"]["sha"],pr["merge_commit_sha"]
+    require(valid_sha(head) and valid_sha(merged) and valid_sha(coordinator_head),
+            "detached checkpoint PR revisions unavailable")
+    require(get(AP,f"compare/{source['head_sha']}...{head}")["merge_base_commit"]["sha"]==source["head_sha"],
+            "detached checkpoint head not in reviewed PR lineage")
+    require(get(AP,f"compare/{merged}...{coordinator_head}")["merge_base_commit"]["sha"]==merged,
+            "detached checkpoint merge not in main lineage")
+    refs=[line for line in lines if re.fullmatch(r"\[command\].*/git checkout --progress --force refs/remotes/pull/\d+/merge",line)]
+    require(len(refs)==1 and refs[0].endswith(f" refs/remotes/pull/{source['pr']}/merge"),
+            "detached checkpoint logged PR ref mismatch")
+    return "REVIEWED_CLOSED_PR_AND_LOG"
+
+
 def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
     """Recover an exact persisted source. Candidate and main have separate authority.
 
     The historical PR requires the reviewed whole-tree witness. Main recovery
-    uses the existing same-producer compatibility policy, never a caller's
-    claimed producer profile. Expiry or a changed producer leaves REVIEW.
+    uses same-producer compatibility or the single reviewed immutable main
+    observation. Expiry and unknown producer changes leave REVIEW.
     """
     import io
     import zipfile
     from adm_evidence import read_archive
-    from runner_evidence import check_m0_steps, inspect_runtime_context, verify_producer_tree
+    from runner_evidence import check_m0_steps, inspect_runtime_context
     source=event["source"]
     run_id=source["run_id"];attempt=source["attempt"];checkout=source["checkout"];head=source["head_sha"]
     require(source["repository"]==AP and source["base_sha"]==event["heads"]["AP"],"checkpoint source authority mismatch")
     require(type(attempt) is int and attempt==1,"checkpoint source attempt not reviewed")
     candidate=source["event"]=="pull_request"
+    producer_status="REVIEWED_CANDIDATE_TREE"
     if candidate:
         require(source==REVIEWED_CANDIDATE_SOURCE and
                 event["authority"]=="CANDIDATE_OBSERVATION_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
@@ -761,7 +815,7 @@ def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
         if checkout!=coordinator_head:
             comparison=get(AP,"compare/"+checkout+"..."+coordinator_head)
             require(comparison["merge_base_commit"]["sha"]==checkout,"checkpoint main source not an ancestor")
-        verify_producer_tree(get,AP,checkout,current_producer_files())
+        producer_status=checkpoint_main_producer(source,get)
     run=get(AP,f"actions/runs/{run_id}")
     require(run["id"]==run_id and run["workflow_id"]==WORKFLOW and
             run["head_sha"]==head and run["event"]==source["event"] and
@@ -771,14 +825,7 @@ def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
             run.get("head_repository",{}).get("id")==run["repository"]["id"],
             "checkpoint run provenance mismatch")
     repo_id=run["repository"]["id"]
-    if candidate:
-        # pull_requests[].head.sha is a mutable PR projection, NOT historical
-        # run checkout. Use run.head_sha + logged merge commit + exact parents.
-        prs=[p for p in run.get("pull_requests",[]) if p.get("number")==source["pr"]]
-        require(len(prs)==1 and prs[0]["base"]["ref"]=="main" and
-                prs[0]["base"]["repo"]["id"]==prs[0]["head"]["repo"]["id"]==repo_id,
-                "checkpoint candidate PR identity mismatch")
-    else:
+    if not candidate:
         require(run["head_branch"]=="main","checkpoint source not main branch")
     page=get(AP,f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
     require(page["total_count"]==len(page["jobs"]),"checkpoint jobs page incomplete")
@@ -794,6 +841,7 @@ def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
     lines=[re.sub(r"^\ufeff?\d{4}-\d{2}-\d{2}T\S+Z ","",l).strip() for l in log.splitlines()]
     require([lines[i+1] for i,l in enumerate(lines[:-1]) if "git log -1 --format=%H" in l]==[checkout],
             "checkpoint logged checkout mismatch")
+    binding=candidate_pr_binding(source,run,get,lines,coordinator_head) if candidate else "MAIN_PUSH"
     page=get(AP,f"actions/runs/{run_id}/artifacts?name=stem-implementation-audit&per_page=100")
     require(page["total_count"]==len(page["artifacts"])==1,"checkpoint archive unavailable or ambiguous")
     a=page["artifacts"][0];origin=a["workflow_run"]
@@ -817,6 +865,7 @@ def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
     proof={"status":"AUTHENTICATED_CANDIDATE_OBSERVATION" if candidate else "AUTHENTICATED_MAIN_OBSERVATION",
            "authority":event["authority"],"source":deepcopy(source),"event_sha256":event["event_sha256"],
            "runtime_context":inspect_runtime_context(log,("python",)),
+           "producer_status":producer_status,"source_binding":binding,
            "archive_live_verified":True,"product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
     return report,proof
 
@@ -893,6 +942,9 @@ def annotate(report, trees, repos, get=None, fetch=None):
             previous,previous_source = recovered,durable["source"]
             previous_status = "AUTHENTICATED_DURABLE_MAIN_ARTIFACT"
     prior_rows = {key(c): c for c in (previous or {}).get("cells", [])}
+    if previous_status=="AUTHENTICATED_DURABLE_MAIN_ARTIFACT":
+        # Only the four projected and authenticated ADM scope rows are durable.
+        prior_rows={k:c for k,c in prior_rows.items() if k[0] in (PLAY,SIM) and k[1] in ("STEM-01","STEM-04")}
     historical_rows = {key(c): c for c in (historical or {}).get("cells", [])}
     members = {repo: member for member, repo in repos.items()}
     graph_tree_cache = {}
