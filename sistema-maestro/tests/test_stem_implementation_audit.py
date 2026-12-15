@@ -442,6 +442,90 @@ class ImmutableAuditReadTests(unittest.TestCase):
         self.assertEqual(len(calls),3)
         self.assertEqual(reader.metrics()["avoided_provider_requests"],1)
 
+    def test_transient_disconnect_recovers_exact_get_and_accounts_for_provider_calls(self):
+        from http.client import RemoteDisconnected
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(repo,path):
+            calls.append((repo,path))
+            if len(calls)==1:raise RemoteDisconnected()
+            return blob("verified")
+        reader=AuditReads(get)
+        repo=REPOS["SIM"]
+        path="contents/"+MASTER+"?ref="+A
+        self.assertEqual(read_text(reader,repo,A,MASTER)[0],"verified")
+        self.assertEqual(read_text(reader,repo,A,MASTER)[0],"verified")
+        self.assertEqual(calls,[(repo,path),(repo,path)])
+        self.assertEqual(reader.metrics()["logical_requests"],2)
+        self.assertEqual(reader.metrics()["provider_requests"],2)
+        self.assertEqual(reader.metrics()["transient_read_retries"],1)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],1)
+
+    def test_persistent_disconnect_and_invalid_recovered_payload_are_not_cached(self):
+        from http.client import RemoteDisconnected
+        from implementation_audit import AuditReads
+        repo=REPOS["SIM"]
+        for invalid in (RemoteDisconnected(),dict(blob("wrong"),sha=A)):
+            with self.subTest(invalid=type(invalid).__name__):
+                calls=[]
+                replies=iter((RemoteDisconnected(),invalid,blob("verified")))
+                def get(*args):
+                    calls.append(args)
+                    result=next(replies)
+                    if isinstance(result,Exception):raise result
+                    return result
+                reader=AuditReads(get)
+                expected=RemoteDisconnected if isinstance(invalid,Exception) else ValueError
+                with self.assertRaises(expected):read_text(reader,repo,A,MASTER)
+                self.assertEqual(reader.cache,{})
+                self.assertEqual(read_text(reader,repo,A,MASTER)[0],"verified")
+                self.assertEqual(len(calls),3)
+                self.assertEqual(reader.metrics()["transient_read_retries"],1)
+
+    def test_http_statuses_never_replayed_and_mutable_ref_remains_live(self):
+        from http.client import RemoteDisconnected
+        from urllib.error import HTTPError
+        from implementation_audit import AuditReads
+        repo=REPOS["SIM"]
+        for code in (401,403,404,429,503):
+            with self.subTest(code=code):
+                calls=[]
+                def get(*args):
+                    calls.append(args)
+                    raise HTTPError("https://api.github.com",code,"error",{},None)
+                reader=AuditReads(get)
+                with self.assertRaises(HTTPError):reader(repo,"pulls/295")
+                self.assertEqual(len(calls),1)
+                self.assertEqual(reader.metrics()["transient_read_retries"],0)
+        calls=[]
+        def live_get(*args):
+            calls.append(args)
+            if len(calls)==1:raise RemoteDisconnected()
+            return {"object":{"sha":A if len(calls)==2 else B}}
+        reader=AuditReads(live_get)
+        self.assertNotEqual(reader(repo,"git/ref/heads/main"),reader(repo,"git/ref/heads/main"))
+        self.assertEqual(len(calls),3)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],0)
+        self.assertEqual(reader.metrics()["transient_read_retries"],1)
+
+    def test_transient_retry_budget_limits_persistent_provider_cost(self):
+        from http.client import RemoteDisconnected
+        from implementation_audit import AuditReads
+        calls=[]
+        def get(*args):
+            calls.append(args)
+            if len(calls)%2:raise RemoteDisconnected()
+            return {"object":{"sha":A}}
+        reader=AuditReads(get)
+        for _ in range(reader.MAX_TRANSIENT_READ_RETRIES):
+            reader(REPOS["SIM"],"git/ref/heads/main")
+        with self.assertRaises(RemoteDisconnected):
+            reader(REPOS["SIM"],"git/ref/heads/main")
+        self.assertEqual(len(calls),2*reader.MAX_TRANSIENT_READ_RETRIES+1)
+        self.assertEqual(reader.metrics()["provider_requests"],len(calls))
+        self.assertEqual(reader.metrics()["transient_read_retries"],reader.MAX_TRANSIENT_READ_RETRIES)
+        self.assertEqual(reader.metrics()["avoided_provider_requests"],0)
+
     def test_cache_bound_to_repo_sha_and_single_audit(self):
         from implementation_audit import AuditReads
         calls=[]

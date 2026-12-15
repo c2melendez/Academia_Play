@@ -4,6 +4,7 @@ A cell is never closed by a filename, historical PR, or green workflow alone.
 """
 import base64
 from copy import deepcopy
+from http.client import RemoteDisconnected
 import hashlib
 import json
 import re
@@ -119,11 +120,16 @@ class AuditReads:
     Branch refs, run status, artifacts and metadata always reach the provider.
     No disk cache, no cross-run receipt, no product REUSE or gate suppression.
     """
+    # One replay of the exact GET per logical read, with an audit-wide bound.
+    # Never retry HTTP statuses, permissions, invalid evidence or failed CI.
+    MAX_TRANSIENT_READ_RETRIES=3
+
     def __init__(self,get):
         self.get=get
         self.cache={}
         self.logical_requests=0
         self.provider_requests=0
+        self.transient_read_retries=0
         self.hits=Counter()
 
     def __call__(self,repo,path):
@@ -136,7 +142,14 @@ class AuditReads:
             self.hits[kind]+=1
             return deepcopy(self.cache[key])
         self.provider_requests+=1
-        result=self.get(repo,path)
+        try:
+            result=self.get(repo,path)
+        except RemoteDisconnected:
+            if self.transient_read_retries>=self.MAX_TRANSIENT_READ_RETRIES:
+                raise
+            self.transient_read_retries+=1
+            self.provider_requests+=1
+            result=self.get(repo,path)
         if kind:
             # Bad payloads and exceptions must not poison the next read.
             try:
@@ -152,6 +165,7 @@ class AuditReads:
     def metrics(self):
         return {"logical_requests":self.logical_requests,"provider_requests":self.provider_requests,
                 "avoided_provider_requests":sum(self.hits.values()),"hits_by_kind":dict(self.hits),
+                "transient_read_retries":self.transient_read_retries,
                 "scope":"ONE_AUDIT_IMMUTABLE_VALIDATED_READS_ONLY",
                 "certification_transfer":False,"reuse_authorized":False,
                 "causal_saved_seconds":None}
