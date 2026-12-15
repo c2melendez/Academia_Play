@@ -641,7 +641,7 @@ SIM_PAGES_WORKFLOW=445611513
 CELL_PAGES_AUTHORITY="NATIVE_CELL_C09_PAGES_OBSERVED_NO_NEW_PASS_NO_REUSE"
 CELL_PAGES_MEMBERS=("revision-docente.txt","data/cellStudyPublished.js","data/contractualPublished.js")
 
-def read_cell_pages_assets(raw,digest):
+def read_cell_pages_assets(raw,digest,*,optional=()):
     """Read only the exact files inside GitHub's ZIP/TAR, never extract paths."""
     need(len(raw)<=MAX_BYTES and digest=="sha256:"+hashlib.sha256(raw).hexdigest(),"Pages ZIP digest or size mismatch")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -657,6 +657,11 @@ def read_cell_pages_assets(raw,digest):
             matches=[f for f in files if f.name in (name,"./"+name)]
             need(len(matches)==1 and matches[0].isfile(),"missing or ambiguous Pages member "+name)
             result[name]=t.extractfile(matches[0]).read()
+        # Optional sibling assets never erase a valid Cell observation.
+        for name in optional:
+            matches=[f for f in files if f.name in (name,"./"+name)]
+            if len(matches)==1 and matches[0].isfile():
+                result[name]=t.extractfile(matches[0]).read()
     return result
 
 def pages_json_export(raw,name):
@@ -728,17 +733,94 @@ def reconcile_cell_pages_assets(assets,checkout,proof,adjudication):
             "reuse_authorized":False,"historical_study_bytes_equal":
                 hashlib.sha256(assets["data/cellStudyPublished.js"]).hexdigest()==proof["pages"]["assets"]["cellStudyPublished"]}
 
-def observe_final_cell_pages(checkout,ci_run,repo_id,get,fetch):
-    """Only the latest exact main Pages run; no dispatch or new adjudication."""
-    def pinned(path,blob):
-        meta=get(SIM,"contents/"+path+"?"+urlencode({"ref":checkout}))
-        need(meta.get("sha")==blob and meta.get("encoding")=="base64","unknown Cell C09 receipt revision")
-        raw=base64.b64decode("".join(meta["content"].split()),validate=True)
-        need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+chr(0)).encode()+raw).hexdigest()==blob,
-             "Cell C09 receipt blob mismatch")
-        return decode_adm_receipt(raw)
-    proof=pinned(CELL_C09_PROOF_PATH,CELL_C09_PROOF_BLOB)
-    decisions=pinned(CELL_C09_DECISION_PATH,CELL_C09_DECISION_BLOB)
+
+PROPORTIONS_STUDY_RECEIPT_PATH="qa/certification/evidence/ADM-MATEMATICAS-01-PROPORCIONES-estudio-native-admissions.json"
+PROPORTIONS_STUDY_RECEIPT_BLOB="d4696aaf15d95edcf93aa3e155d0052342529d31"
+PROPORTIONS_STUDY_AUTHORITY="NATIVE_PROPORTIONS_STUDY_SELECTOR_OBSERVED_NO_NEW_PASS"
+PROPORTIONS_STUDY_ASSETS=("data/approvedProportions.js","data/questionBank.js")
+PROPORTIONS_SCOPE="MATEMATICAS-01-PROPORCIONES"
+PROPORTIONS_PRIOR_ID=re.compile(r"adm-r169-proporciones-(basico|intermedio|avanzado)-[0-4]-[0-9]")
+
+def reconcile_proportions_study_pages(assets,checkout,receipt,native):
+    """Reconcile active selector vs previously adjudicated native IDs, not total BANK."""
+    need(SHA.fullmatch(checkout) and assets["revision-docente.txt"].decode("ascii").strip()==checkout,
+         "Proporciones Pages marker mismatch")
+    need(receipt.get("schema")==1 and receipt.get("repository")==SIM and receipt.get("scope")==PROPORTIONS_SCOPE
+         and receipt.get("authority")=="NATIVE_ADJUDICATION_WITH_STUDY_SELECTOR_PAGES_OBSERVATION"
+         and receipt.get("criteria_revision")=="7.11" and receipt.get("publication_pending") is False
+         and receipt.get("activation") is False and receipt.get("full_exam_enabled") is False
+         and type(receipt.get("new_pass")) is int and receipt["new_pass"]==0,
+         "Proporciones successor authority mismatch")
+    p=receipt["publication"]
+    need(p.get("destination")=="github-pages" and p.get("status")=="OBSERVED" and p.get("surface")=="PROPORCIONES_STUDY"
+         and SHA.fullmatch(p.get("checkout","")) and p.get("deployment")==p["checkout"]
+         and HEX.fullmatch(p.get("pages_artifact_sha256",""))
+         and all(type(p.get(k)) is int and p[k]>0 for k in ("ci_push_run","pages_run","pages_deploy_job","pages_artifact")),
+         "Proporciones historical Pages provenance mismatch")
+    for name in PROPORTIONS_STUDY_ASSETS:
+        need(name in assets and hashlib.sha256(assets[name]).hexdigest()==p["observed_bytes_sha256"].get(name),
+             "Proporciones selector dependency drift "+name)
+    need(native.get("authority")=="PRODUCER_NATIVE_PUBLICATION_RECONCILED",
+         "Proporciones native individual admissions unavailable")
+    old={i:v for i,v in unique(native["records"]).items() if PROPORTIONS_PRIOR_ID.fullmatch(i)}
+    need(len(old)==150 and all(HEX.fullmatch(v.get("content_hash","")) for v in old.values()),
+         "Proporciones historical native cohort mismatch")
+    active=unique(pages_json_export(assets["data/approvedProportions.js"],"PROPORTIONS_STUDY"))
+    exclusive=unique(pages_json_export(assets["data/contractualPublished.js"],"EXCLUSIVE_BANK"))
+    successors=unique(receipt["records"]);published=unique(p["records"])
+    need(len(active)==150 and len(successors)==3 and set(successors)==set(published)
+         and not set(successors)&set(old) and not set(active)&set(exclusive),
+         "Proporciones active cohort mismatch")
+    replaced={v["proposed_replacement_id"] for v in successors.values()}
+    need(len(replaced)==3 and replaced<=set(old) and set(active)==(set(old)-replaced)|set(successors),
+         "Proporciones selector substitution mismatch")
+    counts=Counter();retained=Counter();pending=Counter();rows=[]
+    for i,q in sorted(active.items()):
+        level=q.get("level");fingerprint=hash_json(q)
+        need(level in ADM_LEVELS and q.get("area")=="matematicas" and q.get("topic")=="Aritmética"
+             and q.get("subtopic")=="Proporciones" and not q.get("candidateOnly") and not q.get("reviewStatus"),
+             "Proporciones live scope mismatch "+i)
+        counts[level]+=1
+        if i in old:
+            need(PROPORTIONS_PRIOR_ID.fullmatch(i).group(1)==level and fingerprint==old[i]["content_hash"],
+                 "Proporciones retained hash mismatch "+i)
+            retained[level]+=1
+            rows.append({"id":i,"level":level,"content_hash":fingerprint,"status":"HISTORICAL_ADMISSION_RETAINED"})
+            continue
+        d=successors[i];v=published[i];prior=d["proposed_replacement_id"]
+        need(q.get("bankRole")=="estudio" and d.get("bank_role")=="estudio" and d.get("level")==v.get("level")==level
+             and PROPORTIONS_PRIOR_ID.fullmatch(prior).group(1)==level
+             and d.get("semantic_status")=="REVIEW" and d.get("decision")=="ADJUDICATION_ACCEPTED_PENDING_CURRENT_PAIR_PUBLICATION"
+             and d.get("oracle_status")=="VERIFIED" and d.get("teacher_status")=="PENDING" and d.get("empirical_status")=="NOT_RUN"
+             and d.get("retirement_authorized") is False and re.fullmatch(r"[34]{8}",d.get("criteria_scores",""))
+             and HEX.fullmatch(d.get("reviewed_content_hash",""))
+             and d.get("proposed_live_content_hash")==v.get("content_hash")==fingerprint
+             and v.get("previous_selector_id")==prior and v.get("positions")==50 and v.get("retained")==49,
+             "Proporciones successor evidence mismatch "+i)
+        pending[level]+=1
+        rows.append({"id":i,"level":level,"content_hash":fingerprint,"status":"REVIEW",
+                     "previous_selector_id":prior,"reviewed_content_hash":d["reviewed_content_hash"]})
+    need(all(counts[l]==50 and retained[l]==49 and pending[l]==1 for l in ADM_LEVELS),
+         "Proporciones selector strata mismatch")
+    return {"authority":PROPORTIONS_STUDY_AUTHORITY,"status":"OBSERVED","checkout":checkout,
+            "scope":PROPORTIONS_SCOPE,"active":150,"historical_admissions_retained":147,
+            "successors_review":3,"previous_selector_ids_inactive":sorted(replaced),
+            "retirement_authorized":False,"records":rows,"new_pass":0,"reuse_authorized":False,
+            "exclusive_union_verified":False,"full_exam_enabled":False,
+            "historical_selector_publication":{"checkout":p["checkout"],"run":p["pages_run"],
+                "artifact":p["pages_artifact"],"digest":p["pages_artifact_sha256"]},
+            "limitations":"147 previously admitted identities still active; three observed successors remain REVIEW. No retirement, new PASS or certified union."}
+
+def read_pages_pinned(checkout,get,path,blob):
+    meta=get(SIM,"contents/"+path+"?"+urlencode({"ref":checkout}))
+    need(meta.get("sha")==blob and meta.get("encoding")=="base64","unknown native Pages receipt revision")
+    raw=base64.b64decode("".join(meta["content"].split()),validate=True)
+    need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+chr(0)).encode()+raw).hexdigest()==blob,
+         "native Pages receipt blob mismatch")
+    return decode_adm_receipt(raw)
+
+def observe_exact_final_pages(checkout,ci_run,repo_id,get,fetch):
+    """Authenticate the common current Pages artifact once for all consumers."""
     p=get(SIM,"actions/workflows/"+str(SIM_PAGES_WORKFLOW)+"/runs?"+urlencode(
         {"head_sha":checkout,"event":"workflow_run","branch":"main","per_page":100}))
     rows=[r for r in p["workflow_runs"] if r.get("head_sha")==checkout and r.get("head_branch")=="main"
@@ -776,11 +858,38 @@ def observe_final_cell_pages(checkout,ci_run,repo_id,get,fetch):
     need(a.get("name")=="github-pages" and a.get("expired") is False and w.get("id")==run_id
          and w.get("head_sha")==checkout and w.get("repository_id")==repo_id
          and type(artifact_id) is int and artifact_id>0,"Pages artifact provenance mismatch")
-    assets=read_cell_pages_assets(fetch(SIM,f"actions/artifacts/{artifact_id}/zip"),a["digest"])
-    observation=reconcile_cell_pages_assets(assets,checkout,proof,decisions)
+    assets=read_cell_pages_assets(fetch(SIM,f"actions/artifacts/{artifact_id}/zip"),a["digest"],optional=PROPORTIONS_STUDY_ASSETS)
     need(get(SIM,"git/ref/heads/main")["object"]["sha"]==checkout,"head moved during Pages observation")
-    return {**observation,"provenance":{"ci_run":ci_run,"pages_run":run_id,"build_job":build,
-        "deploy_job":deploy,"artifact_id":artifact_id,"digest":a["digest"],"attempt":1}}
+    return assets,{"ci_run":ci_run,"pages_run":run_id,"build_job":build,
+        "deploy_job":deploy,"artifact_id":artifact_id,"digest":a["digest"],"attempt":1}
+
+def observe_final_pages_scopes(checkout,ci_run,repo_id,get,fetch,native):
+    """One provider/ZIP read; independent material validation of each scope."""
+    assets,provenance=observe_exact_final_pages(checkout,ci_run,repo_id,get,fetch)
+    result={}
+    specs=(
+        ("cell_final_pages",CELL_PAGES_AUTHORITY,"NATURALES-01",
+         lambda:reconcile_cell_pages_assets(assets,checkout,
+             read_pages_pinned(checkout,get,CELL_C09_PROOF_PATH,CELL_C09_PROOF_BLOB),
+             read_pages_pinned(checkout,get,CELL_C09_DECISION_PATH,CELL_C09_DECISION_BLOB))),
+        ("proportions_study_pages",PROPORTIONS_STUDY_AUTHORITY,PROPORTIONS_SCOPE,
+         lambda:reconcile_proportions_study_pages(assets,checkout,
+             read_pages_pinned(checkout,get,PROPORTIONS_STUDY_RECEIPT_PATH,PROPORTIONS_STUDY_RECEIPT_BLOB),native)),
+    )
+    for key,authority,scope,observe in specs:
+        try:
+            result[key]={**observe(),"provenance":provenance}
+        except Exception as exc:
+            result[key]={"authority":authority,"scope":scope,"checkout":checkout,
+                "status":"REVIEW_REQUIRED","reason":provider_error_reason(exc),"new_pass":0}
+    return result
+
+def observe_final_cell_pages(checkout,ci_run,repo_id,get,fetch):
+    # Backward-compatible direct Cell reader. Native batch uses shared observation.
+    assets,provenance=observe_exact_final_pages(checkout,ci_run,repo_id,get,fetch)
+    proof=read_pages_pinned(checkout,get,CELL_C09_PROOF_PATH,CELL_C09_PROOF_BLOB)
+    decisions=read_pages_pinned(checkout,get,CELL_C09_DECISION_PATH,CELL_C09_DECISION_BLOB)
+    return {**reconcile_cell_pages_assets(assets,checkout,proof,decisions),"provenance":provenance}
 
 
 def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,cell_sources):
@@ -1823,10 +1932,13 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         # Do not repeat a producer campaign just to reconcile this publication.
         if "exclusive_cell_publication" in queue:
             try:
-                row["contractual_adm"]["cell_final_pages"]=observe_final_cell_pages(sha,run_id,meta["id"],get,fetch)
+                row["contractual_adm"].update(observe_final_pages_scopes(sha,run_id,meta["id"],get,fetch,
+                    row["macro"].get("native_published",{})))
             except Exception as exc:
-                row["contractual_adm"]["cell_final_pages"]={"authority":CELL_PAGES_AUTHORITY,"scope":"NATURALES-01",
-                    "checkout":sha,"status":"REVIEW_REQUIRED","reason":provider_error_reason(exc),"new_pass":0}
+                for key,authority,scope in (("cell_final_pages",CELL_PAGES_AUTHORITY,"NATURALES-01"),
+                    ("proportions_study_pages",PROPORTIONS_STUDY_AUTHORITY,PROPORTIONS_SCOPE)):
+                    row["contractual_adm"][key]={"authority":authority,"scope":scope,
+                        "checkout":sha,"status":"REVIEW_REQUIRED","reason":provider_error_reason(exc),"new_pass":0}
         # Study receipt failure must not erase the independently verified Simulacro.
         if "study_publication" in queue:
             contract=row["contractual_adm"]
@@ -2162,6 +2274,21 @@ def contractual_macro(members,errors,contractual,observed_at):
             for role,minimum in (("estudio",ops_study+150),("simulacro",ops_exam+18)):
                 roles[role]["confirmed_minimum"]=max(roles[role].get("confirmed_minimum") or 0,minimum)
                 roles[role]["minimum_authority"]="NATIVE_SCOPE_PUBLICATION_NOT_BILATERAL_EXCLUSIVITY"
+        proportions=receipt.get("proportions_study_pages") or {}
+        if (proportions.get("authority")==PROPORTIONS_STUDY_AUTHORITY and proportions.get("status")=="OBSERVED"
+            and proportions.get("checkout")==members[SIM]["checkout"] and proportions.get("scope")==PROPORTIONS_SCOPE
+            and proportions.get("active")==150 and proportions.get("historical_admissions_retained")==147
+            and proportions.get("successors_review")==3 and proportions.get("new_pass")==0
+            and proportions.get("retirement_authorized") is False and proportions.get("reuse_authorized") is False
+            and proportions.get("exclusive_union_verified") is False):
+            study=receipt.get("estudio",{}).get("native_publication") or {}
+            ops=150 if (study.get("scope")==SCOPE and study.get("authority")=="NATIVE_STUDY_SELECTOR_OBSERVED_NOT_UNION_CERTIFIED"
+                and study.get("checkout")==members[SIM]["checkout"] and study.get("observed_native_admissions")==150
+                and study.get("new_pass")==0 and study.get("exclusive_union_verified") is False) else 0
+            cell_min=150 if roles["estudio"].get("cell_final_pages") else 0
+            roles["estudio"]["confirmed_minimum"]=max(roles["estudio"].get("confirmed_minimum") or 0,ops+cell_min+147)
+            roles["estudio"]["minimum_authority"]="NATIVE_SCOPE_PUBLICATION_NOT_BILATERAL_EXCLUSIVITY"
+            roles["estudio"]["proportions_study_pages"]={k:v for k,v in proportions.items() if k!="records"}
     return {"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","observed_at":observed_at,
             "targets":dict(ADM_TARGETS),"combined_target":55800,"combined_certified":None,
             "combined_percentage":None,"combined_remaining":None,"exclusive_identity_verified":False,
