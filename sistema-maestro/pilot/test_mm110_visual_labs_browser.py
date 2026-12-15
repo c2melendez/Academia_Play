@@ -29,6 +29,8 @@ class VisualLabBrowser(unittest.TestCase):
                         expect(page.locator("#manipulation")).to_be_visible()
                         expect(page.locator("#controls")).to_be_hidden()
                         expect(page.locator("#question")).to_be_hidden()
+                        expect(page.locator("#progress")).to_be_hidden()
+                        expect(page.locator("#bridge-link")).to_have_attribute("href","/puentes#"+slug.split("-")[1].upper())
                         expect(page.locator("#status")).to_have_text("Exploración libre · sin crédito de dominio")
                         self.assertGreater(page.locator("#lab svg").count(),0)
                     page.goto(base+"/laboratorio-visual/m7-f44")

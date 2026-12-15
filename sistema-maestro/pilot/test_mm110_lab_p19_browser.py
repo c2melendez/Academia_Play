@@ -1,0 +1,72 @@
+"""Mobile P19 lab: exact feedback, model transitions, graphs and no-credit boundary."""
+import os,sys,tempfile,threading,unittest
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from mm110_course_http import Server
+
+class P19LabBrowser(unittest.TestCase):
+    def test_complex_and_system_models_mobile(self):
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":320,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port)
+                    page.goto(base+"/#laboratorios")
+                    page.get_by_role("link",name="Abrir laboratorio de números complejos").click()
+                    expect(page.locator("#work")).to_be_visible()
+                    expect(page.locator("#mode option")).to_have_count(3)
+                    before=page.evaluate("async()=>await (await fetch('/api/mm110/status')).json()")
+                    def contrast(pred,expected,choice=False,member=None):
+                        if choice:page.locator("#choice").select_option(pred)
+                        else:page.locator("#prediction").fill(pred)
+                        if member:page.locator("#member").select_option(member)
+                        page.locator("#contrast").press("Enter")
+                        expect(page.locator("#result-title")).to_be_focused()
+                        expect(page.locator("#feedback")).to_contain_text("Tu predicción coincide")
+                        expect(page.locator("#result-expression")).to_have_text("Resultado: "+expected)
+                    contrast("-1/5;-8/5","-1/5-8/5*i")
+                    expect(page.locator("#plane")).to_be_visible()
+                    page.locator("#c").fill("0");page.locator("#d").fill("0")
+                    expect(page.locator("#result")).to_be_hidden()
+                    contrast("no definido","no definido")
+                    page.locator("#mode").select_option("quadratic")
+                    contrast("0","1-2*i; 1+2*i",True)
+                    expect(page.locator("#plane [data-point=true]")).to_have_count(2)
+                    page.locator("#mode").select_option("factor")
+                    page.locator("#b").fill("0")
+                    contrast("4;1","2 (m=4)")
+                    page.locator("#other-lab").click()
+                    expect(page.locator("#work")).to_be_visible()
+                    expect(page.locator("#mode option")).to_have_count(4)
+                    contrast("unique","solución única",True)
+                    expect(page.locator("#result-rows")).to_contain_text("(3, 1)")
+                    page.locator("#r1c0").fill("2");page.locator("#r1c1").fill("1");page.locator("#r1c2").fill("7")
+                    contrast("infinite","infinitas soluciones",True)
+                    page.locator("#r1c2").fill("8")
+                    contrast("empty","sin solución",True)
+                    page.locator("#mode").select_option("linear3")
+                    contrast("unique","solución única",True)
+                    expect(page.locator("#result-rows")).to_contain_text("(1, 2, 3)")
+                    page.locator("#mode").select_option("intersection")
+                    contrast("2","(-2, 0); (3, 5)",True)
+                    expect(page.locator("#plane [data-point=true]")).to_have_count(2)
+                    page.locator("#mode").select_option("region")
+                    contrast("bounded","región acotada",True,"yes")
+                    expect(page.locator("#plane-values")).to_contain_text("Pertenece")
+                    page.locator("#px").fill("5");page.locator("#py").fill("0")
+                    contrast("bounded","región acotada",True,"no")
+                    expect(page.locator("#plane-values")).to_contain_text("No pertenece")
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    audit=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    self.assertEqual([],audit["violations"])
+                    self.assertEqual(before,page.evaluate("async()=>await (await fetch('/api/mm110/status')).json()"))
+                    page.get_by_role("button",name="Reiniciar modelo").click()
+                    expect(page.locator("#result")).to_be_hidden()
+                    expect(page.locator("#choice")).to_have_value("")
+                    expect(page.locator("#count")).to_be_focused()
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)

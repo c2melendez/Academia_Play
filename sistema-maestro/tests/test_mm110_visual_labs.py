@@ -24,6 +24,9 @@ class VisualCatalogue(unittest.TestCase):
                 self.assertIn('#controls,#question{display:none!important}',teacher)
                 self.assertNotIn('await api("session",{});await refresh()',live)
                 self.assertIn('sin crédito de dominio',live)
+                self.assertIn('data-lab-authority="FORMATIVE_ONLY_NO_CREDIT"',live)
+                self.assertIn('<title>UNI · Laboratorio visual F'+f"{i:02}"+'</title>',live)
+                self.assertIn('id="bridge-link" href="/puentes#F'+f"{i:02}"+'"',live)
                 count+=1
         self.assertEqual(39,count)
         for bad in ("m5-f36","m8-f51","m9-f68","m4-f22","../m5-f29","m5-f29?x=1"):
@@ -39,7 +42,9 @@ class VisualHttp(unittest.TestCase):
             with self.opener.open(self.url+"/laboratorio-visual/"+path) as r:
                 self.assertEqual(200,r.status)
                 self.assertEqual(self.url+"/laboratorio-visual/"+path,r.geturl())
-                self.assertIn(b"Laboratorio",r.read())
+                body=r.read()
+                self.assertIn(b"Laboratorio",body)
+                self.assertIn(b'data-lab-authority="FORMATIVE_ONLY_NO_CREDIT"',body)
         self.req("/laboratorio-visual/m5-f36",expected=404)
         self.assertEqual(before,self.req("/api/mm110/status"))
         token=next(c.value for c in self.jar if c.name=="mm110")
