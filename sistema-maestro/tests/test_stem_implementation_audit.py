@@ -31,7 +31,8 @@ class ImplementationAuditTests(unittest.TestCase):
         message+="\n"+"\n".join(url(mod.ADM_V22_PIN,p) for p in deps if p!=mod.ADM_V22_CUT)
         message+="\n"+url(pace_rev,PACE)
         flags={}
-        def reader(repo,ref,path):
+        def reader(provider,repo,ref,path):
+            self.assertIs(get,provider)
             self.assertEqual(REPOS["AP"],repo)
             if ref==A and path==PROMPT:
                 return entry,flags.get("entry_blob",mod.UNI_V61_ENTRY)
