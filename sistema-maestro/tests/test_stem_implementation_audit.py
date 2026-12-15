@@ -15,6 +15,74 @@ def blob(s):
             "encoding":"base64","content":base64.b64encode(raw).decode()}
 
 class ImplementationAuditTests(unittest.TestCase):
+    def test_uni_v61_candidate_verifies_squash_witness_without_activation(self):
+        # Synthetic provider responses exercise the exact profile, not a new acceptance.
+        import implementation_audit as mod
+        local=dict(mod.UNI_V61_LOCAL)
+        deps=mod.UNI_V61_CANDIDATE_DEPS
+        pace_rev,pace_blob=mod.UNI_V6_DEPS[PACE]
+        canonical={**deps,PACE:pace_blob}
+        tree={**local,PACE:pace_blob,"continuity.json":A}
+        def url(rev,path):
+            return "https://github.com/c2melendez/Academia_Play/blob/"+rev+"/"+path
+        entry="# Academia Play — entrada UNI v6.1 (migración condicionada)\n"
+        entry+="\n".join(url(mod.ADM_V22_PIN,p) for p in deps)
+        message="\n".join(url(mod.ADM_V22_PIN,p) for p in deps)
+        message+="\n"+"\n".join(url(mod.ADM_V22_PIN,p) for p in deps if p!=mod.ADM_V22_CUT)
+        message+="\n"+url(pace_rev,PACE)
+        flags={}
+        def reader(repo,ref,path):
+            self.assertEqual(REPOS["AP"],repo)
+            if ref==A and path==PROMPT:
+                return entry,flags.get("entry_blob",mod.UNI_V61_ENTRY)
+            if ref==A and path=="sistema-maestro/PROMPT_MAESTRO.md":
+                return flags.get("message",message),local[path]
+            if ref in (mod.ADM_V22_PIN,mod.ADM_V22_INTEGRATED) and path in deps:
+                return "",flags.get("witness_blob",deps[path]) if ref==mod.ADM_V22_INTEGRATED else deps[path]
+            if ref==pace_rev and path==PACE:
+                return "",pace_blob
+            raise AssertionError((ref,path))
+        def get(repo,path):
+            self.assertEqual(REPOS["AP"],repo)
+            if path=="pulls/295":
+                return {"number":295,"merged":flags.get("merged",True),"head":{"sha":mod.ADM_V22_PIN},
+                        "base":{"ref":"main"},"merge_commit_sha":flags.get("merge",mod.ADM_V22_INTEGRATED)}
+            if path.startswith("compare/"):
+                ref=path.removeprefix("compare/").split("...")[0]
+                self.assertIn(ref,(mod.ADM_V22_INTEGRATED,pace_rev))
+                return {"merge_base_commit":{"sha":A if flags.get("unintegrated")==ref else ref}}
+            raise AssertionError(path)
+        with patch.object(mod,"read_text",side_effect=reader):
+            policy=policy_check(get,"UNI",REPOS["AP"],A,B,canonical)
+            self.assertEqual("UNI_V61_CANDIDATE",policy["profile"])
+            self.assertFalse(policy["content_compatible"])
+            def review(local_tree=tree,upstream=canonical,meta=None,current=policy):
+                return contract_review(get,"UNI",A,B,local_tree,upstream,current,meta or {})
+            result=review()
+            self.assertEqual("REVIEW_REQUIRED",result["status"])
+            self.assertEqual("UNI_V61_CANDIDATE_EXACT",result["review_profile"])
+            self.assertTrue(result["candidate_identity_verified"])
+            self.assertFalse(result["migration_v61_activated"])
+            self.assertEqual(set(deps),set(result["candidate_pins"]))
+            for path in (PROMPT,"sistema-maestro/RUNBOOK.md","sistema-maestro/GATES.md",PACE,"continuity.json"):
+                changed={**tree}
+                if path=="continuity.json":changed.pop(path)
+                else:changed[path]=A
+                self.assertFalse(review(local_tree=changed).get("candidate_identity_verified"),path)
+            for path in canonical:
+                self.assertFalse(review(upstream={**canonical,path:A}).get("candidate_identity_verified"),path)
+            self.assertFalse(review(meta={"license":{"spdx_id":"MIT"}}).get("candidate_identity_verified"))
+            for key,value in (("merged",False),("merge",A),("witness_blob",A),
+                              ("unintegrated",mod.ADM_V22_INTEGRATED),("unintegrated",pace_rev),
+                              ("entry_blob",A),("message",message+"\n"+url(A,next(iter(deps))))):
+                flags[key]=value
+                with self.subTest(key=key,value=value):
+                    denied=review()
+                    self.assertEqual("REVIEW_REQUIRED",denied["status"])
+                    self.assertFalse(denied.get("candidate_identity_verified"))
+                flags.clear()
+            self.assertFalse(review(current={**policy,"candidate_entry_exact":False}).get("candidate_identity_verified"))
+
     def test_adm_v21_publication_provider_is_unambiguous(self):
         profile = (Path(__file__).resolve().parents[1] / "stem/v2/PROMPT_ADM.md").read_text(encoding="utf-8")
         self.assertIn("actualmente en GitHub Pages, no en Render:", profile)
