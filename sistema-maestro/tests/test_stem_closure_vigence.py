@@ -457,3 +457,92 @@ class DurableReceiptTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"different producer"):
                 checkpoint_main_producer(changed,get)
 
+class AdmNativeRuntimeImpactTests(unittest.TestCase):
+    def fixture(self,repo=PLAY,head=B,coordinator=A):
+        from closure_vigence import RUNTIME_RESIDUAL
+        c=cell(repo,"STEM-04","M0",head)
+        receipt={"checkout":head,"run_id":10,"job_id":11,"artifact_id":12,"digest":"sha256:"+D}
+        observed={"runner_version":"2.338.2","image":"ubuntu-26.04","image_version":"1.0",
+                  "image_provisioner_version":"2.0","node":"v24.22.3","npm":"11.19.1",
+                  "bun":"1.4.5" if repo==PLAY else None,"python":None,
+                  "resolved_actions":{"actions/checkout@v4":A,"actions/setup-node@v4":B}}
+        context={"status":"SETUP_CONTEXT_OBSERVED","observed":observed,"observed_sha256":digest(observed),
+                 "job_log_sha256":E,"missing":[],"unresolved_boundary":list(RUNTIME_RESIDUAL),
+                 "complete_acceptance_boundary":False,"reuse_authorized":False}
+        evidence={"status":"PRIMARY_EXECUTION_VERIFIED","authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS",
+                  "head":head,"obligations":31 if repo==PLAY else 7,"reuse_authorized":False,"after":receipt}
+        if repo==PLAY:
+            evidence["current_primary"]={"status":"VERIFIED_CURRENT_RECEIPT","provenance":copy.deepcopy(receipt),
+                                          "authority":evidence["authority"],"reuse_authorized":False,"runtime_context":context}
+        else:
+            evidence["after_primary"]={"runtime_context":context}
+        c.update(state=IMPLEMENTED,closure_authorized=True,evidence=evidence)
+        n=native_record(c,coordinator,{})
+        c["vigence"]={"native_current":n,"last_accepted":n}
+        return c,n,context
+
+    def test_setup_match_and_tool_or_action_drift_are_not_equivalence_or_regression(self):
+        from closure_vigence import observed_runtime_delta
+        for repo in (PLAY,SIM):
+            with self.subTest(repo=repo):
+                old,accepted,_=self.fixture(repo,A,A)
+                new,n,ctx=self.fixture(repo,B,C)
+                def delta():
+                    return observed_runtime_delta(new,old,accepted,n,"AUTHENTICATED_DURABLE_MAIN_ARTIFACT")
+                r=delta()
+                self.assertEqual(r["status"],"OBSERVED_SETUP_MATCH")
+                self.assertEqual(r["baseline"]["receipt"]["checkout"],A)
+                self.assertEqual(r["observed"]["receipt"]["checkout"],B)
+                for flag in ("complete_acceptance_boundary","reuse_authorized","dispatch_authorized","regression_proven"):
+                    self.assertFalse(r[flag])
+                ctx["observed"]["node"]="v25.0.0"
+                ctx["observed"]["resolved_actions"]["actions/setup-node@v4"]=C
+                ctx["observed_sha256"]=digest(ctx["observed"])
+                n=native_record(new,C,{})
+                r=delta()
+                self.assertEqual(r["status"],"OBSERVED_SETUP_CHANGED")
+                self.assertEqual(r["changed_setup_fields"],["node","action:actions/setup-node@v4"])
+                self.assertEqual(r["action"],"PRESERVE_EXACT_NATIVE_REVALIDATION_NO_DUPLICATE")
+                self.assertFalse(r["regression_proven"])
+
+    def test_setup_does_not_trust_forged_detached_partial_or_unreviewed_receipts(self):
+        from closure_vigence import observed_runtime_delta
+        old,accepted,_=self.fixture()
+        new,n,ctx=self.fixture(head=C)
+        status="AUTHENTICATED_PREVIOUS_MAIN_ARTIFACT"
+        def delta(n=n,previous=status):
+            return observed_runtime_delta(new,old,accepted,n,previous)
+        self.assertEqual(delta(previous="NO_COMPATIBLE_PREVIOUS_ARTIFACT")["status"],"BASELINE_NOT_AUTHENTICATED")
+        # Changing the projection without changing its authenticated native record fails.
+        ctx["observed"]["node"]="v99.0.0"
+        self.assertEqual(delta()["status"],"CURRENT_RUNTIME_UNVERIFIED")
+        # Even a fresh native record cannot authenticate forged setup digest.
+        self.assertEqual(delta(native_record(new,A,{}))["status"],"CURRENT_RUNTIME_UNVERIFIED")
+        ctx["observed_sha256"]=digest(ctx["observed"])
+        ctx["missing"]=["bun"]
+        self.assertEqual(delta(native_record(new,A,{}))["status"],"CURRENT_RUNTIME_UNVERIFIED")
+        ctx["missing"]=[]
+        new["evidence"]["current_primary"]["provenance"]["artifact_id"]=999
+        self.assertEqual(delta(native_record(new,A,{}))["status"],"CURRENT_RUNTIME_UNVERIFIED")
+        new["evidence"]["current_primary"]["provenance"]=copy.deepcopy(new["evidence"]["after"])
+        old["vigence"]["native_current"]=None
+        self.assertEqual(delta(native_record(new,A,{}))["status"],"BASELINE_RUNTIME_UNAVAILABLE")
+        new["evidence"]={"status":"CURRENT_RUN_PENDING"}
+        r=delta(None)
+        self.assertEqual(r["status"],"CURRENT_NATIVE_PENDING")
+        self.assertEqual(r["action"],"RECOVER_EXISTING_NATIVE_RECEIPT_OR_REVIEW")
+        self.assertFalse(r["dispatch_authorized"])
+
+    def test_coordinator_reader_change_routes_only_bounded_m0_review(self):
+        from closure_vigence import tracked_delta, ROOT
+        trees=AdmTrackedGraphTests().fixture()
+        trees["AP"][ROOT+"runner_evidence.py"]=A
+        changed=copy.deepcopy(trees)
+        changed["AP"][ROOT+"runner_evidence.py"]=B
+        for repo,member in ((PLAY,"PLAY"),(SIM,"SIM")):
+            c=cell(repo,"STEM-04","M0")
+            result=tracked_delta(c,member,trees,changed,record(c),"fixture")
+            self.assertEqual(result["affected_groups"],["evidence_readers"])
+            self.assertFalse(result["complete_acceptance_boundary"])
+            self.assertFalse(result["reuse_authorized"])
+

@@ -501,6 +501,15 @@ CONTINUITY_LOCAL = {
     "PLAY": ("qa/certification/rdg/continuity-v80.json",),
     "SIM": ("qa/certification/verified-checks.json",),
 }
+# Readers that interpret the native receipt also affect its review. A change
+# routes review of evidence; it does not automatically invalidate execution.
+M0_EVIDENCE_READERS = (
+    ROOT+"runner_evidence.py", ROOT+"adm_evidence.py", ROOT+"implementation_audit.py",
+    ROOT+"pilot.py", ROOT+"closure_vigence.py", ROOT+"policy_sentinel.py",
+    "sistema-maestro/scripts/stem_continuity.py",
+    "sistema-maestro/scripts/branch_continuity.py",
+    "sistema-maestro/requirements-dev.txt", ".github/workflows/academia-play-contracts.yml",
+)
 RUNNER_GROUPS = {
     "PLAY": {
         "runner": ("scripts/qa_m0.py","scripts/verify_m0_report.py","scripts/audit_stem_m0_overlap.py"),
@@ -589,7 +598,8 @@ def tracked_graph(cell, member, trees):
         for name,paths in RUNNER_GROUPS[member].items():
             group(name,member,paths)
             known.update(paths)
-        group("adjudication_criterion","AP",(ROOT+"STEM-04.md",ROOT+"v2.2/PROMPT_MAESTRO.md"))
+        group("adjudication_criterion","AP",(ROOT+"STEM-04.md",ROOT+"STEM-05.md",ROOT+"v2.2/PROMPT_MAESTRO.md"))
+        group("evidence_readers","AP",M0_EVIDENCE_READERS)
         # A test or build script may consume any other tracked input. Store
         # their inventory hash rather than a huge per-file graph. A change
         # here is unresolved relevance, not a material defect or equivalence.
@@ -915,6 +925,107 @@ def recover_durable_checkpoint(get,fetch,coordinator_head,*,carrier=None):
                           "reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
 
+RUNTIME_REQUIRED = {
+    PLAY: ("runner_version","image","image_version","image_provisioner_version","node","npm","bun"),
+    SIM: ("runner_version","image","image_version","image_provisioner_version","node","npm"),
+}
+RUNTIME_FIELDS = {"runner_version","image","image_version","image_provisioner_version",
+                  "resolved_actions","node","npm","bun","python"}
+RUNTIME_RESIDUAL = ("effective_environment_during_every_command",
+                    "resolved_dependency_bytes_and_external_inputs",
+                    "complete_oracle_and_fixture_boundary")
+
+
+def reviewed_runtime(cell, native):
+    """Use only setup metadata bound to a native adjudicated cell and receipt.
+
+    Caller supplies a native verifier result or a record from an authenticated
+    prior archive. This does not authenticate a caller-supplied standalone log.
+    The whole-cell digest prevents a detached or modified runtime projection.
+    """
+    require(cell.get("stem")=="STEM-04" and cell.get("repository") in RUNTIME_REQUIRED,
+            "runtime scope not adapted")
+    require(valid_record(native,cell) and native==native_record(cell,native["coordinator_head"],{}),
+            "runtime not bound to reviewed native cell")
+    evidence=cell["evidence"]
+    receipt=evidence["after"]
+    require(exact_native_receipt(receipt,cell["head"]),"runtime receipt identity mismatch")
+    if cell["repository"]==PLAY:
+        primary=evidence.get("current_primary") or {}
+        require(primary.get("status")=="VERIFIED_CURRENT_RECEIPT" and
+                primary.get("provenance")==receipt and primary.get("authority")==evidence["authority"]
+                and primary.get("reuse_authorized") is False,
+                "Play runtime not bound to current receipt")
+    else:
+        primary=evidence.get("after_primary") or {}
+    context=primary.get("runtime_context") or {}
+    require(context.get("status")=="SETUP_CONTEXT_OBSERVED" and context.get("missing")==[] and
+            context.get("complete_acceptance_boundary") is False and context.get("reuse_authorized") is False
+            and context.get("unresolved_boundary")==list(RUNTIME_RESIDUAL),
+            "runtime setup incomplete or overclaimed")
+    observed=context.get("observed")
+    require(isinstance(observed,dict) and set(observed)==RUNTIME_FIELDS and
+            all(isinstance(observed[k],str) and bool(observed[k].strip()) for k in RUNTIME_REQUIRED[cell["repository"]]),
+            "runtime setup inventory incomplete")
+    require(all(v is None or isinstance(v,str) and bool(v.strip())
+                for k,v in observed.items() if k!="resolved_actions"),
+            "invalid runtime setup value")
+    actions=observed["resolved_actions"]
+    require(isinstance(actions,dict) and bool(actions) and all(
+            isinstance(k,str) and re.fullmatch(r"[A-Za-z0-9_.@/-]+",k) and valid_sha(v)
+            for k,v in actions.items()),"unverified action resolution")
+    require(context.get("observed_sha256")==digest(observed) and
+            isinstance(context.get("job_log_sha256"),str) and DIGEST.fullmatch(context["job_log_sha256"]),
+            "runtime setup or log digest mismatch")
+    return observed, {"record":deepcopy(native),"receipt":deepcopy(receipt),
+                      "setup_sha256":context["observed_sha256"],"job_log_sha256":context["job_log_sha256"]}
+
+
+def observed_runtime_delta(cell, prior_cell, accepted, native, previous_status):
+    """Supplement tracked impact with receipt-bound observed setup comparison.
+
+    Matching setup is not full equivalence; changed setup is not a material
+    regression. Do not supersede the native scope verdict or dispatch work.
+    """
+    result={"authority":"NATIVE_SETUP_IMPACT_DIAGNOSTIC_ONLY","status":"NOT_ADAPTED",
+            "baseline":None,"observed":None,"changed_setup_fields":[],
+            "unresolved_boundary":list(RUNTIME_RESIDUAL),"complete_acceptance_boundary":False,
+            "reuse_authorized":False,"dispatch_authorized":False,"regression_proven":False}
+    if cell.get("stem")!="STEM-04" or cell.get("repository") not in RUNTIME_REQUIRED:
+        return result
+    if native is None:
+        state=(cell.get("evidence") or {}).get("status")
+        result["status"]="CURRENT_NATIVE_PENDING" if state=="CURRENT_RUN_PENDING" else "CURRENT_NATIVE_UNVERIFIED"
+        result["action"]="RECOVER_EXISTING_NATIVE_RECEIPT_OR_REVIEW"
+        return result
+    try:
+        new,result["observed"]=reviewed_runtime(cell,native)
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        result.update(status="CURRENT_RUNTIME_UNVERIFIED",reason=str(exc),
+                      action="REVIEW_RUNTIME_EVIDENCE")
+        return result
+    result["action"]="PRESERVE_EXACT_NATIVE_REVALIDATION_NO_DUPLICATE"
+    if previous_status not in ("AUTHENTICATED_PREVIOUS_MAIN_ARTIFACT","AUTHENTICATED_DURABLE_MAIN_ARTIFACT"):
+        result["status"]="BASELINE_NOT_AUTHENTICATED"
+        return result
+    try:
+        require(isinstance(prior_cell,dict) and key(prior_cell)==key(cell) and
+                prior_cell.get("scope")==cell.get("scope") and
+                (prior_cell.get("vigence") or {}).get("native_current")==accepted and
+                (prior_cell.get("vigence") or {}).get("last_accepted")==accepted,
+                "accepted baseline has no matching authenticated native observation")
+        old,result["baseline"]=reviewed_runtime(prior_cell,accepted)
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        result.update(status="BASELINE_RUNTIME_UNAVAILABLE",reason=str(exc))
+        return result
+    changed=[k for k in sorted(RUNTIME_FIELDS-{"resolved_actions"}) if old[k]!=new[k]]
+    changed.extend("action:"+k for k in sorted(old["resolved_actions"].keys()|new["resolved_actions"].keys())
+                   if old["resolved_actions"].get(k)!=new["resolved_actions"].get(k))
+    result["changed_setup_fields"]=changed
+    result["status"]="OBSERVED_SETUP_CHANGED" if changed else "OBSERVED_SETUP_MATCH"
+    return result
+
+
 def annotate(report, trees, repos, get=None, fetch=None):
     """Extend the existing 40-cell artifact. No new authoritative ledger."""
     expected = {(repo, f"STEM-{i:02d}") for repo in repos.values() for i in range(1, 9)}
@@ -971,6 +1082,8 @@ def annotate(report, trees, repos, get=None, fetch=None):
         # material regression receipt yet. Do not promote through either route.
         result["tracked_dependency_graph"] = observed_tracked_delta(
             cell, members[cell["repository"]], trees, report["heads"], accepted, native, get, graph_tree_cache)
+        result["runtime_impact"] = observed_runtime_delta(
+            cell, prior_rows.get(k), accepted, native, previous_status)
         result["complete_graph_adapter"] = False
         result["regression_adapter"] = False
         result["common_contract"] = common_scope_review(
@@ -986,14 +1099,16 @@ def annotate(report, trees, repos, get=None, fetch=None):
         "previous_status": previous_status, "previous_source": previous_source,
         "durable_checkpoint": durable,
         "tracked_graph_counts": dict(sorted(Counter(c["vigence"]["tracked_dependency_graph"]["status"] for c in report["cells"]).items())),
+        "runtime_impact_counts": dict(sorted(Counter(c["vigence"]["runtime_impact"]["status"] for c in report["cells"]).items())),
         "legacy_counts_unchanged": True, "product_pass": False, "reuse_authorized": False,
         "dispatch_authorized": False,
-        "limits": "First migration: native legacy closure adapters STEM-01/02/04; complete graph and native material regression adapters pending. History from reviewed seed and same-producer main artifacts, including authenticated durable main checkpoints; candidate receipts remain observation only. Expiry or unreviewed producer changes require REVIEW."}
+        "limits": "Native legacy closure adapters STEM-01/02/04; tracked reader and receipt-bound setup impact are diagnostic; complete graph and native material regression adapters pending. History from reviewed seed and same-producer main artifacts, including authenticated durable main checkpoints; candidate receipts remain observation only. Expiry or unreviewed producer changes require REVIEW."}
     report["priority_selection"]["vigence_review"] = [
         {"repository": c["repository"], "stem": c["stem"], "scope": c["scope"],
          "status": c["vigence"]["status"], "action": c["vigence"]["action"],
          "tracked_graph_status": c["vigence"]["tracked_dependency_graph"]["status"],
          "affected_groups": c["vigence"]["tracked_dependency_graph"]["affected_groups"],
+         "runtime_impact_status": c["vigence"]["runtime_impact"]["status"],
          "dispatch_authorized": False}
         for c in report["cells"] if c["vigence"]["status"] in (PENDING, REGRESSION)]
     return report
