@@ -11,6 +11,7 @@ import os
 import re
 import urllib.request
 import zipfile
+import tarfile
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -626,6 +627,160 @@ def cell_native_observation(queue,quotas,checkout,decisions,proof):
             "publication_ci":ci["run"],"publication_render":render["id"],"new_pass":0,
             "strata":[dict(zip(("area","topic","subtopic","level"),k))|{"target":quotas[k],"native_admitted":n}
                       for k,n in sorted(counts.items())]}
+
+
+
+# Final Pages is a distinct publication layer from historical M0. Reuse the
+# reviewed C09 receipt and authenticate the current projection, never rewrite
+# its historical checkout or treat generated capacity as an admission.
+CELL_C09_PROOF_PATH="qa/certification/evidence/ADM-NATURALES-01-c09-pages-e1.json"
+CELL_C09_PROOF_BLOB="6a85ea56d44951787d8440d2d5c3475de8a4becd"
+CELL_C09_DECISION_PATH="qa/certification/evidence/ADM-NATURALES-01-c09-adjudication.json"
+CELL_C09_DECISION_BLOB="7986d466dfd4250301d20bbbd7cbd71b83c60915"
+SIM_PAGES_WORKFLOW=445611513
+CELL_PAGES_AUTHORITY="NATIVE_CELL_C09_PAGES_OBSERVED_NO_NEW_PASS_NO_REUSE"
+CELL_PAGES_MEMBERS=("revision-docente.txt","data/cellStudyPublished.js","data/contractualPublished.js")
+
+def read_cell_pages_assets(raw,digest):
+    """Read only the exact files inside GitHub's ZIP/TAR, never extract paths."""
+    need(len(raw)<=MAX_BYTES and digest=="sha256:"+hashlib.sha256(raw).hexdigest(),"Pages ZIP digest or size mismatch")
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        entries=z.infolist()
+        need(len(entries)==1 and entries[0].filename=="artifact.tar" and entries[0].file_size<=MAX_BYTES,
+             "unexpected Pages archive")
+        tar_bytes=z.read(entries[0])
+    result={}
+    with tarfile.open(fileobj=io.BytesIO(tar_bytes),mode="r:") as t:
+        files=t.getmembers()
+        need(sum(f.size for f in files)<=MAX_BYTES,"Pages TAR too large")
+        for name in CELL_PAGES_MEMBERS:
+            matches=[f for f in files if f.name in (name,"./"+name)]
+            need(len(matches)==1 and matches[0].isfile(),"missing or ambiguous Pages member "+name)
+            result[name]=t.extractfile(matches[0]).read()
+    return result
+
+def pages_json_export(raw,name):
+    # Native publisher writes one JSON export per line. Do not execute JS.
+    prefix="export const "+name+"="
+    rows=[line[len(prefix):] for line in raw.decode("utf-8").splitlines() if line.startswith(prefix)]
+    need(len(rows)==1 and rows[0].endswith(";"),"missing or ambiguous Pages export "+name)
+    return decode_adm_receipt(rows[0][:-1])
+
+def reconcile_cell_pages_assets(assets,checkout,proof,adjudication):
+    need(SHA.fullmatch(checkout) and assets["revision-docente.txt"].decode("ascii").strip()==checkout,
+         "Pages marker mismatch")
+    need(proof.get("schema")==adjudication.get("schema")==1 and proof.get("scope")==adjudication.get("scope")=="NATURALES-01"
+         and proof.get("repository")==SIM and proof.get("authority")=="E1_NATIVE_CELL_C09_GITHUB_PAGES"
+         and adjudication.get("authority")=="NATIVE_CELL_ADJUDICATION_PENDING_PAGES"
+         and proof.get("adjudication_sha256")==hash_json(adjudication)
+         and proof.get("full_exam_enabled") is adjudication.get("full_exam_enabled") is False,
+         "Cell C09 historical authority mismatch")
+    origin=proof["checkout"]
+    need(SHA.fullmatch(origin) and proof["ci"]["checkout"]==origin and proof["ci"]["event"]=="push"
+         and proof["ci"]["conclusion"]=="success" and proof["pages"]["marker"]==origin
+         and proof["pages"]["conclusion"]=="success" and proof["pages"]["destination"]=="github-pages",
+         "historical Cell publication mismatch")
+    historical=unique(proof["rows"]);decisions=unique(adjudication["decisions"]);prior=unique(adjudication["published"])
+    need(len(historical)==168 and len(decisions)==152 and len(prior)==4 and not set(decisions)&set(prior),
+         "Cell C09 historical partitions mismatch")
+    study=unique(pages_json_export(assets["data/cellStudyPublished.js"],"CELL_STUDY_PUBLISHED"))
+    exam_all=unique(pages_json_export(assets["data/contractualPublished.js"],"EXCLUSIVE_BANK"))
+    all_admissions=unique(pages_json_export(assets["data/contractualPublished.js"],"EXCLUSIVE_ADMISSIONS"))
+    exam={i:q for i,q in exam_all.items() if q.get("area")=="naturales" and q.get("topic")=="Biología" and q.get("subtopic")=="Célula"}
+    need(len(study)==150 and len(exam)==18 and not set(study)&set(exam_all)
+         and set(historical)==set(study)|set(exam) and set(decisions)|set(prior)<=set(historical),
+         "Cell final publication cohort mismatch")
+    records=[];counts=Counter()
+    for role,items in (("estudio",study),("simulacro",exam)):
+        for i,q in sorted(items.items()):
+            row=historical[i];level=q.get("level");fingerprint=hash_json(q)
+            need(level in ADM_LEVELS and q.get("bankRole")==role and q.get("area")=="naturales"
+                 and q.get("topic")=="Biología" and q.get("subtopic")=="Célula"
+                 and row.get("bank_role")==role and row.get("level")==level
+                 and row.get("content_hash")==fingerprint and HEX.fullmatch(row.get("reviewed_content_hash","")),
+                 "Cell final publication identity mismatch "+i)
+            if i in decisions:
+                d=decisions[i]
+                need(d.get("reviewed_content_hash")==row["reviewed_content_hash"] and d.get("bank_role")==role
+                     and d.get("level")==level and d.get("oracle_status")=="VERIFIED"
+                     and re.fullmatch(r"[34]{8}",d.get("criteria_scores",""))
+                     and d.get("decision")=="ADJUDICATION_ACCEPTED_PENDING_CURRENT_PAIR_PUBLICATION",
+                     "Cell decision mismatch "+i)
+            if i in prior:
+                need(role=="estudio" and prior[i].get("hash")==row["reviewed_content_hash"],"Cell prior mismatch "+i)
+            if role=="estudio":
+                need(i in decisions or i in prior,"Cell Study lacks adjudication "+i)
+            else:
+                a=all_admissions.get(i) or {};criteria=a.get("criteria") or {}
+                need(a.get("bank_role")==role and a.get("content_hash")==fingerprint
+                     and a.get("semantic_status")=="PASS_SEMANTIC" and a.get("oracle_status")=="VERIFIED"
+                     and a.get("teacher_status")=="PENDING" and a.get("empirical_status")=="NOT_RUN"
+                     and set(criteria)==set("ABCDEFGH")
+                     and all(type(v.get("score")) is int and 3<=v["score"]<=4 for v in criteria.values()),
+                     "Cell final exclusive admission mismatch "+i)
+            counts[role,level]+=1
+            records.append({"id":i,"bank_role":role,"level":level,"content_hash":fingerprint,
+                            "reviewed_content_hash":row["reviewed_content_hash"]})
+    need(all(counts["estudio",level]==50 and counts["simulacro",level]==6 for level in ADM_LEVELS),"Cell final publication quota mismatch")
+    return {"authority":CELL_PAGES_AUTHORITY,"status":"OBSERVED","checkout":checkout,
+            "scope":"NATURALES-01","historical_checkout":origin,"estudio":150,"simulacro":18,
+            "records":records,"new_pass":0,"exclusive_union_verified":False,"full_exam_enabled":False,
+            "reuse_authorized":False,"historical_study_bytes_equal":
+                hashlib.sha256(assets["data/cellStudyPublished.js"]).hexdigest()==proof["pages"]["assets"]["cellStudyPublished"]}
+
+def observe_final_cell_pages(checkout,ci_run,repo_id,get,fetch):
+    """Only the latest exact main Pages run; no dispatch or new adjudication."""
+    def pinned(path,blob):
+        meta=get(SIM,"contents/"+path+"?"+urlencode({"ref":checkout}))
+        need(meta.get("sha")==blob and meta.get("encoding")=="base64","unknown Cell C09 receipt revision")
+        raw=base64.b64decode("".join(meta["content"].split()),validate=True)
+        need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+chr(0)).encode()+raw).hexdigest()==blob,
+             "Cell C09 receipt blob mismatch")
+        return decode_adm_receipt(raw)
+    proof=pinned(CELL_C09_PROOF_PATH,CELL_C09_PROOF_BLOB)
+    decisions=pinned(CELL_C09_DECISION_PATH,CELL_C09_DECISION_BLOB)
+    p=get(SIM,"actions/workflows/"+str(SIM_PAGES_WORKFLOW)+"/runs?"+urlencode(
+        {"head_sha":checkout,"event":"workflow_run","branch":"main","per_page":100}))
+    rows=[r for r in p["workflow_runs"] if r.get("head_sha")==checkout and r.get("head_branch")=="main"
+          and r.get("workflow_id")==SIM_PAGES_WORKFLOW and r.get("event")=="workflow_run"
+          and (r.get("repository") or {}).get("full_name")==SIM]
+    need(p["total_count"]<=len(p["workflow_runs"]) and rows,"exact Pages run unavailable")
+    run=max(rows,key=lambda r:(r["created_at"],r["id"]))
+    need(run.get("status")=="completed" and run.get("conclusion")=="success" and run.get("run_attempt")==1,
+         "exact Pages run pending or not successful")
+    run_id=run["id"]
+    need(type(run_id) is int and run_id>0,"invalid Pages run ID")
+    jobs=get(SIM,f"actions/runs/{run_id}/attempts/1/jobs?per_page=100")
+    need(jobs["total_count"]==len(jobs["jobs"]),"incomplete Pages jobs")
+    def checked_job(name,steps):
+        hits=[j for j in jobs["jobs"] if j.get("name")==name]
+        need(len(hits)==1,"missing or ambiguous Pages job")
+        j=hits[0]
+        need(j.get("head_sha")==checkout and j.get("run_id")==run_id and j.get("run_attempt")==1
+             and j.get("status")=="completed" and j.get("conclusion")=="success"
+             and type(j.get("id")) is int and j["id"]>0,"Pages job provenance mismatch")
+        for step in steps:
+            s=[x for x in j["steps"] if x["name"]==step]
+            need(len(s)==1 and s[0]["conclusion"]=="success","missing successful Pages step")
+        return j["id"]
+    build=checked_job("build",("Verificar revisión exacta y CI de main",
+        "Proyectar Estudio de Célula con la evidencia de Repaso publicada","Verificar salida pública y registrar revisión","Preparar artefacto Pages"))
+    deploy=checked_job("deploy",("Reconfirmar main y CI antes de publicar","Publicar revisión docente","Verificar SHA servido por GitHub Pages"))
+    log=fetch(SIM,f"actions/jobs/{deploy}/logs").decode("utf-8")
+    need(re.search(r"(?m)^.*Z Exact CI succeeded: deploy\.yml run "+str(ci_run)+" at "+checkout+r"\s*$",log)
+         and re.search(r"(?m)^.*Z PAGES_SHA_VERIFICADO "+checkout+r" intento=[1-9][0-9]*\s*$",log),
+         "exact Pages CI or served-marker log missing")
+    p=get(SIM,f"actions/runs/{run_id}/artifacts?"+urlencode({"name":"github-pages","per_page":100}))
+    need(p["total_count"]==len(p["artifacts"])==1,"missing or ambiguous Pages artifact")
+    a=p["artifacts"][0];w=a["workflow_run"];artifact_id=a["id"]
+    need(a.get("name")=="github-pages" and a.get("expired") is False and w.get("id")==run_id
+         and w.get("head_sha")==checkout and w.get("repository_id")==repo_id
+         and type(artifact_id) is int and artifact_id>0,"Pages artifact provenance mismatch")
+    assets=read_cell_pages_assets(fetch(SIM,f"actions/artifacts/{artifact_id}/zip"),a["digest"])
+    observation=reconcile_cell_pages_assets(assets,checkout,proof,decisions)
+    need(get(SIM,"git/ref/heads/main")["object"]["sha"]==checkout,"head moved during Pages observation")
+    return {**observation,"provenance":{"ci_run":ci_run,"pages_run":run_id,"build_job":build,
+        "deploy_job":deploy,"artifact_id":artifact_id,"digest":a["digest"],"attempt":1}}
 
 
 def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,cell_sources):
@@ -1664,6 +1819,14 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         except Exception as exc:
             row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "Contract evidence unavailable or unsupported: "+type(exc).__name__,
                 "targets":dict(ADM_TARGETS),"combined_target":55800}
+        # The final Pages C09 projection is independent of historical M0.
+        # Do not repeat a producer campaign just to reconcile this publication.
+        if "exclusive_cell_publication" in queue:
+            try:
+                row["contractual_adm"]["cell_final_pages"]=observe_final_cell_pages(sha,run_id,meta["id"],get,fetch)
+            except Exception as exc:
+                row["contractual_adm"]["cell_final_pages"]={"authority":CELL_PAGES_AUTHORITY,"scope":"NATURALES-01",
+                    "checkout":sha,"status":"REVIEW_REQUIRED","reason":provider_error_reason(exc),"new_pass":0}
         # Study receipt failure must not erase the independently verified Simulacro.
         if "study_publication" in queue:
             contract=row["contractual_adm"]
@@ -1979,6 +2142,26 @@ def contractual_macro(members,errors,contractual,observed_at):
         else:
             roles["simulacro"]["contract_verified"]=False
             roles["simulacro"]["contract_observation_reason"]=receipt.get("reason","No current contractual receipt")
+        # Current final Pages proves the Cell scope independently, including
+        # the six omitted by the pre-Pages M0 projection. Never add a prior
+        # Cell subset to its successor or transfer this evidence to another scope.
+        cell=receipt.get("cell_final_pages") or {}
+        if (cell.get("authority")==CELL_PAGES_AUTHORITY and cell.get("status")=="OBSERVED"
+            and cell.get("checkout")==members[SIM]["checkout"] and cell.get("scope")=="NATURALES-01"
+            and cell.get("new_pass")==0 and cell.get("exclusive_union_verified") is False
+            and cell.get("full_exam_enabled") is False and cell.get("estudio")==150 and cell.get("simulacro")==18):
+            for role in ("estudio","simulacro"):
+                roles[role]["cell_final_pages"]={k:v for k,v in cell.items() if k!="records"}
+            study=receipt.get("estudio",{}).get("native_publication") or {}
+            sim=receipt.get("simulacro",{}).get("native_publication") or {}
+            ops_study=150 if (study.get("scope")==SCOPE and roles["estudio"].get("confirmed_minimum")==150) else 0
+            ops_sim=sim.get("by_scope",{}).get(SCOPE,sim)
+            ops_exam=24 if (ops_sim.get("observed_native_admissions")==24
+                and type(roles["simulacro"].get("confirmed_minimum")) is int
+                and roles["simulacro"]["confirmed_minimum"]>=24) else 0
+            for role,minimum in (("estudio",ops_study+150),("simulacro",ops_exam+18)):
+                roles[role]["confirmed_minimum"]=max(roles[role].get("confirmed_minimum") or 0,minimum)
+                roles[role]["minimum_authority"]="NATIVE_SCOPE_PUBLICATION_NOT_BILATERAL_EXCLUSIVITY"
     return {"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","observed_at":observed_at,
             "targets":dict(ADM_TARGETS),"combined_target":55800,"combined_certified":None,
             "combined_percentage":None,"combined_remaining":None,"exclusive_identity_verified":False,

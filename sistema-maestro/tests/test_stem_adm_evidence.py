@@ -1070,6 +1070,84 @@ class AdmEvidenceTest(unittest.TestCase):
         del a["ci_profiles"]  # legacy capture
         self.assertEqual(len(windows(a,b)),2)
 
+
+
+class CellFinalPagesEvidenceTest(unittest.TestCase):
+    def fixture(self):
+        from adm_evidence import hash_json,ADM_LEVELS
+        study=[];exam=[];admissions=[];decisions=[];prior=[];rows=[]
+        for role,n,target in (("estudio",50,study),("simulacro",6,exam)):
+            for level in ADM_LEVELS:
+                for idx in range(n):
+                    i=f"fixture-{role}-{level}-{idx}"
+                    q={"id":i,"bankRole":role,"area":"naturales","topic":"Biología","subtopic":"Célula","level":level,"fixture":idx}
+                    h=hash_json(q);target.append(q)
+                    rows.append({"id":i,"bank_role":role,"level":level,"content_hash":h,"reviewed_content_hash":h})
+                    if role=="estudio" and len(prior)<4:prior.append({"id":i,"hash":h})
+                    elif role=="estudio" or len([d for d in decisions if d["bank_role"]=="simulacro"])<6:
+                        decisions.append({"id":i,"bank_role":role,"level":level,"reviewed_content_hash":h,
+                                          "oracle_status":"VERIFIED","criteria_scores":"33333333",
+                                          "decision":"ADJUDICATION_ACCEPTED_PENDING_CURRENT_PAIR_PUBLICATION"})
+                    if role=="simulacro":
+                        admissions.append({"id":i,"bank_role":role,"content_hash":h,"semantic_status":"PASS_SEMANTIC",
+                            "oracle_status":"VERIFIED","teacher_status":"PENDING","empirical_status":"NOT_RUN",
+                            "criteria":{k:{"score":3} for k in "ABCDEFGH"}})
+        data={"schema":1,"scope":"NATURALES-01","authority":"NATIVE_CELL_ADJUDICATION_PENDING_PAGES",
+              "decisions":decisions,"published":prior,"full_exam_enabled":False}
+        proof={"schema":1,"scope":"NATURALES-01","repository":SIM,"authority":"E1_NATIVE_CELL_C09_GITHUB_PAGES",
+               "checkout":"2"*40,"adjudication_sha256":hash_json(data),"full_exam_enabled":False,"rows":rows,
+               "ci":{"checkout":"2"*40,"event":"push","conclusion":"success"},
+               "pages":{"marker":"2"*40,"conclusion":"success","destination":"github-pages","assets":{"cellStudyPublished":"a"*64}}}
+        def exp(name,rows):return ("export const "+name+"="+json.dumps(rows,ensure_ascii=False)+";\n").encode()
+        assets={"revision-docente.txt":(SHA+"\n").encode(),"data/cellStudyPublished.js":exp("CELL_STUDY_PUBLISHED",study),
+                "data/contractualPublished.js":exp("EXCLUSIVE_BANK",exam)+exp("EXCLUSIVE_ADMISSIONS",admissions)}
+        return assets,proof,data
+
+    def test_final_cell_pages_exact_receipt_no_promotion(self):
+        from adm_evidence import reconcile_cell_pages_assets,CELL_PAGES_AUTHORITY
+        assets,proof,adjudication=self.fixture()
+        out=reconcile_cell_pages_assets(assets,SHA,proof,adjudication)
+        self.assertEqual((out["authority"],out["estudio"],out["simulacro"],len(out["records"])),
+                         (CELL_PAGES_AUTHORITY,150,18,168))
+        self.assertEqual(out["new_pass"],0)
+        self.assertFalse(out["reuse_authorized"])
+        self.assertFalse(out["exclusive_union_verified"])
+        self.assertFalse(out["full_exam_enabled"])
+        self.assertTrue(all(set(r)=={"id","bank_role","level","content_hash","reviewed_content_hash"} for r in out["records"]))
+
+    def test_final_cell_pages_fails_closed_for_marker_identity_admission_and_authority(self):
+        from adm_evidence import reconcile_cell_pages_assets
+        cases=[
+            lambda a,p,d:a.update({"revision-docente.txt":b"incorrect"}),
+            lambda a,p,d:a.update({"data/cellStudyPublished.js":a["data/cellStudyPublished.js"].replace(b'"fixture": 0',b'"fixture": 9',1)}),
+            lambda a,p,d:a.update({"data/contractualPublished.js":a["data/contractualPublished.js"].replace(b'PASS_SEMANTIC',b'REVIEW',1)}),
+            lambda a,p,d:p.update({"adjudication_sha256":"b"*64}),
+            lambda a,p,d:p["rows"].pop(),
+        ]
+        for mutate in cases:
+            with self.subTest(mutate=mutate):
+                assets,proof,adjudication=self.fixture();mutate(assets,proof,adjudication)
+                with self.assertRaises(ValueError):reconcile_cell_pages_assets(assets,SHA,proof,adjudication)
+
+    def test_pages_archive_digest_and_duplicate_member(self):
+        import tarfile
+        from adm_evidence import read_cell_pages_assets
+        assets,_,_=self.fixture()
+        def make(duplicate=False):
+            b=io.BytesIO()
+            with tarfile.open(fileobj=b,mode="w") as t:
+                for name,value in list(assets.items())+([("revision-docente.txt",b"bad")] if duplicate else []):
+                    member=tarfile.TarInfo("./"+name);member.size=len(value);t.addfile(member,io.BytesIO(value))
+            z=io.BytesIO()
+            with zipfile.ZipFile(z,"w") as archive:archive.writestr("artifact.tar",b.getvalue())
+            raw=z.getvalue()
+            return raw,"sha256:"+hashlib.sha256(raw).hexdigest()
+        raw,digest=make()
+        self.assertEqual(read_cell_pages_assets(raw,digest),assets)
+        with self.assertRaises(ValueError):read_cell_pages_assets(raw,"sha256:"+"0"*64)
+        raw,digest=make(True)
+        with self.assertRaises(ValueError):read_cell_pages_assets(raw,digest)
+
 if __name__=="__main__":unittest.main()
 
 
