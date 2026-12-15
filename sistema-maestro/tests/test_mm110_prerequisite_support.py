@@ -69,7 +69,7 @@ class PrerequisiteSupport(unittest.TestCase):
         self.assertEqual("ADVISORY_ONLY",plan["authority"])
         targets={t["target"]:t for t in plan["targets"]}
         for target,source,skill,href in (
-            ("F07","F02","Grado tras reducción","/m1-f02#Grado%20tras%20reducci%C3%B3n"),
+            ("F07","F02","Grado tras reducción","/m1#F02/Grado%20tras%20reducci%C3%B3n"),
             ("F10","F08","Hueco tras cancelar","/m2-f08#Hueco%20tras%20cancelar"),
             ("F37","F14","Aislar variable","/m3-f14#Aislar%20variable"),
             ("F37","F15","Extraer dos raíces","/m3-f15#Extraer%20dos%20ra%C3%ADces"),
