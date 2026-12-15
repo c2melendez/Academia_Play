@@ -20,7 +20,7 @@ class PrerequisiteSupport(unittest.TestCase):
             status=course.status("learner")
             targets=status["prerequisite_support"]["targets"]
             self.assertEqual(67,len(targets))
-            self.assertEqual(267,sum(len(t["supports"]) for t in targets))
+            self.assertEqual(268,sum(len(t["supports"]) for t in targets))
             for t in targets:
                 for e in t["supports"]:
                     self.assertEqual("NOT_OBSERVED",e["state"],e)
@@ -71,6 +71,7 @@ class PrerequisiteSupport(unittest.TestCase):
         for target,source,skill,href in (
             ("F07","F02","Grado tras reducción","/m1#F02/Grado%20tras%20reducci%C3%B3n"),
             ("F10","F08","Hueco tras cancelar","/m2-f08#Hueco%20tras%20cancelar"),
+            ("F20","F14","Aislar variable","/m3-f14#Aislar%20variable"),
             ("F37","F14","Aislar variable","/m3-f14#Aislar%20variable"),
             ("F37","F15","Extraer dos raíces","/m3-f15#Extraer%20dos%20ra%C3%ADces"),
             ("F42","F14","Aislar variable","/m3-f14#Aislar%20variable"),
@@ -90,12 +91,14 @@ class PrerequisiteSupport(unittest.TestCase):
         graph=dependency_map(TARGETS)
         self.assertEqual("ADVISORY_ONLY",graph["authority"])
         self.assertEqual(67,graph["families"])
-        self.assertEqual(176,graph["unique_links"])
+        self.assertEqual(177,graph["unique_links"])
         families=graph["by_family"]
         self.assertEqual(set(t["target"] for t in TARGETS),set(families))
         self.assertEqual(66,len(families["F01"]["reachable_dependents"]))
         self.assertEqual(["F02","F03","F04","F06","F10","F12","F14","F22","F29","F31","F32","F42","F45","F60"],families["F01"]["direct_dependents"])
         self.assertEqual([],families["F01"]["direct_foundations"])
+        self.assertEqual(["F12","F14"],families["F20"]["direct_foundations"])
+        self.assertIn("F20",families["F14"]["direct_dependents"])
         self.assertEqual(["F17","F63","F64"],families["F66"]["direct_foundations"])
         self.assertEqual([],families["F66"]["direct_dependents"])
         for f,d in families.items():
@@ -145,3 +148,18 @@ class PrerequisiteSupport(unittest.TestCase):
         probe=next(e for e in groups(p)["REVIEW_AFTER_ATTEMPT"] if e["probe_group"]=="F01")
         self.assertEqual("/diagnostico#F01",probe["href"])
         self.assertEqual(["F01"],probe["targets"])
+
+    def test_f20_branch_recovery_is_advisory_and_observed_skill_not_repeated(self):
+        for state,status,coverage,action,href in (
+            ("NOT_OBSERVED","COMPLETE",{},"TARGETED_COVERAGE","/m3-f14#Aislar%20variable"),
+            ("NOT_OBSERVED","IN_PROGRESS",{},"REVIEW_THEN_ROUTE","/m3-f14"),
+            ("OBSERVED","COMPLETE",{"observed":["Aislar variable"]},"NONE",None),
+            ("EXHAUSTED","COMPLETE",{"exhausted":["Aislar variable"]},"REVIEW_ONLY","/m3-f14"),
+        ):
+            with self.subTest(state=state,status=status):
+                views={"F14":{"status":status,"coverage":{"required":["Aislar variable"],**coverage}}}
+                plan=recovery_plan(views,{})
+                t=next(t for t in plan["targets"] if t["target"]=="F20")
+                edge=next(e for e in t["supports"] if e["source"]=="F14")
+                self.assertEqual((state,action,href),(edge["state"],edge["action"],edge["href"]))
+                self.assertEqual("ADVISORY_ONLY",plan["authority"])

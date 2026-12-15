@@ -614,6 +614,11 @@
           "label": "Valor absoluto"
         },
         {
+          "source": "F14",
+          "skill": "Aislar variable",
+          "label": "Aislar la variable en cada ecuación de rama"
+        },
+        {
           "source": "F20",
           "skill": null,
           "label": "Distancia no negativa",
