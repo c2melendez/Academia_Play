@@ -336,6 +336,20 @@ class ExpLogOracle(unittest.TestCase):
                 self.assertEqual(want,verify("exp_level_rounded",stim,p,z).status)
                 self.assertEqual(want,verify_isolated("exp_log","exp_level_rounded",stim,p,z).status)
 
+    def test_f67_constant_recovery_explains_all_or_none_without_log_base_one(self):
+        ident="m9-f67-t-1"
+        item=ALL_INDEX[ident]
+        proof="12,1,1|[0,8]|h|g"
+        key=item["correct_reason"]
+        self.assertEqual([proof,"todo"],item["expected"])
+        self.assertIn("todos los tiempos",item["feedback"])
+        self.assertIn("ln(1)=0",item["feedback"])
+        self.assertIn("no habría solución",item["feedback"])
+        self.assertTrue(assess(ident,"todo",key,proof)["accepted"])
+        self.assertFalse(assess(ident,"fuera",key,proof)["accepted"])
+        self.assertFalse(assess(ident,"4",key,proof)["accepted"])
+        self.assertFalse(assess(ident,"todo",(key+1)%3,proof)["accepted"])
+
     def test_f67_exact_admissibility_before_rounding(self):
         from decimal import Decimal as D,localcontext
         with localcontext() as ctx:

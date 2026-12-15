@@ -1787,6 +1787,11 @@
           "label": "Colisión de preimágenes"
         },
         {
+          "source": "F39",
+          "skill": "extremos",
+          "label": "Conservar extremos al invertir la gráfica"
+        },
+        {
           "source": "F56",
           "skill": null,
           "label": "Intercambiar entrada y salida",
@@ -1856,6 +1861,11 @@
           "source": "F57",
           "skill": "rama",
           "label": "Restricción de rama"
+        },
+        {
+          "source": "F12",
+          "skill": "Raíz principal y valor absoluto",
+          "label": "Raíz principal y signo de la rama inversa"
         },
         {
           "source": "F58",
@@ -2168,6 +2178,11 @@
           "source": "F59",
           "skill": "recuperacion",
           "label": "Recuperar datos"
+        },
+        {
+          "source": "F60",
+          "skill": "base",
+          "label": "Distinguir base uno y crecimiento invertible"
         },
         {
           "source": "F67",

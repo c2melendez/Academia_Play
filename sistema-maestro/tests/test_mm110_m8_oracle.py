@@ -332,6 +332,44 @@ class CompositionOracle(unittest.TestCase):
                 self.assertEqual(want,verify("decompose",model,step,answer).status)
                 self.assertEqual(want,verify_isolated("composition","decompose",model,step,answer).status)
 
+    def test_f56_transfer_recovers_inverse_correspondence_without_giving_the_map(self):
+        cases = (
+            ("m8-f56-t-3", "[-3,-1] union (5,11]|[-5,-2) union [1,3]",
+             "-3,1,-1,3,closed,closed;5,-2,11,-5,open,closed"),
+            ("m8-f56-t-4", "[-4,-4] union (1,9]|(-3,1] union [5,5]",
+             "-4,5,-4,5,closed,closed;1,-3,9,1,open,closed"),
+            ("m8-f56-t-5", "[-5,-1] union [1,1] union (5,14]|[-4,-1) union [2,4] union [6,6]",
+             "-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,open,closed"),
+        )
+        for ident,proof,result in cases:
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                key=item["correct_reason"]
+                self.assertFalse(item.get("retired_from_new_attempts",False))
+                self.assertEqual([proof,result],item["expected"])
+                self.assertNotIn("Intercambiar abscisa y ordenada",item["choices"][key])
+                self.assertIn("Intercambiar abscisa y ordenada",item["feedback"])
+                self.assertTrue(assess(ident,result,key,proof)["accepted"])
+                self.assertFalse(assess(ident,result,(key+1)%3,proof)["accepted"])
+                self.assertFalse(assess(ident,result.replace("open,closed","closed,closed"),key,proof)["accepted"])
+        self.assertIn("Intercambiar abscisa y ordenada",ALL_INDEX["m8-f56-c2-graph-1"]["choices"][0])
+
+    def test_f58_transfer_requires_recovering_the_radical_identity(self):
+        for ident,proof,result,wrong in (
+            ("m8-f58-t-2","x-h>=0","si","dominio"),
+            ("m8-f58-t-3","x-h<=0","dominio","si"),
+        ):
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                key=item["correct_reason"]
+                self.assertEqual([proof,result],item["expected"])
+                self.assertNotIn("sqrt(u²)=|u|",item["choices"][key])
+                self.assertIn("sqrt(u²)=|u|",item["feedback"])
+                self.assertTrue(assess(ident,result,key,proof)["accepted"])
+                self.assertFalse(assess(ident,wrong,key,proof)["accepted"])
+                self.assertFalse(assess(ident,result,(key+1)%3,proof)["accepted"])
+        self.assertIn("sqrt(u²)=|u|",ALL_INDEX["m8-f58-c2-5"]["choices"][0])
+
     def test_f58_wrong_branch_despite_exact_disconnected_image(self):
         from fractions import Fraction as Q
         def f(t):return 2*(t-7)**2+1

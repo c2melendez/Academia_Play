@@ -1674,7 +1674,7 @@
       "operation": "construct_inverse",
       "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
       "choices": [
-        "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa.",
+        "La correspondencia inversa debe recuperar cada entrada original a partir de su salida, conservando exactamente los puntos admitidos.",
         "Cambiar el signo de las ordenadas produce la inversa.",
         "Basta intercambiar dominio y rango sin comprobar cada segmento."
       ],
@@ -1686,7 +1686,7 @@
         "[-5,-1] union [1,1] union (5,14]|[-4,-1) union [2,4] union [6,6]",
         "-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,open,closed"
       ],
-      "feedback": "Refleja cada par en y=x. El extremo (−1,5) excluido pasa a (5,−1) abierto, y la lectura aislada se convierte en (1,6)."
+      "feedback": "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa. Refleja cada par en y=x. El extremo (−1,5) excluido pasa a (5,−1) abierto, y la lectura aislada se convierte en (1,6)."
     },
     {
       "stage": "T",
@@ -1695,7 +1695,7 @@
       "operation": "construct_inverse",
       "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
       "choices": [
-        "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa.",
+        "La correspondencia inversa debe recuperar cada entrada original a partir de su salida, conservando exactamente los puntos admitidos.",
         "Cambiar el signo de las ordenadas produce la inversa.",
         "Basta intercambiar dominio y rango sin comprobar cada segmento."
       ],
@@ -1707,7 +1707,7 @@
         "[-3,-1] union (5,11]|[-5,-2) union [1,3]",
         "-3,1,-1,3,closed,closed;5,-2,11,-5,open,closed"
       ],
-      "feedback": "Intercambia los pares y conserva los extremos: (5,−2) queda abierto, (11,−5) cerrado."
+      "feedback": "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa. Intercambia los pares y conserva los extremos: (5,−2) queda abierto, (11,−5) cerrado."
     },
     {
       "id": "m8-f56-t-2",
@@ -1738,7 +1738,7 @@
       "operation": "construct_inverse",
       "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
       "choices": [
-        "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa.",
+        "La correspondencia inversa debe recuperar cada entrada original a partir de su salida, conservando exactamente los puntos admitidos.",
         "Cambiar el signo de las ordenadas produce la inversa.",
         "Basta intercambiar dominio y rango sin comprobar cada segmento."
       ],
@@ -1750,7 +1750,7 @@
         "[-4,-4] union (1,9]|(-3,1] union [5,5]",
         "-4,5,-4,5,closed,closed;1,-3,9,1,open,closed"
       ],
-      "feedback": "El punto aislado se refleja en (−4,5) y el tramo conserva abierto (1,−3)."
+      "feedback": "Intercambiar abscisa y ordenada conserva la inclusión de cada punto; reordena los extremos si la pendiente es negativa. El punto aislado se refleja en (−4,5) y el tramo conserva abierto (1,−3)."
     },
     {
       "id": "m8-f56-e-1",
@@ -2461,7 +2461,7 @@
       "expression": "La calibración f(t)=20−2(t−5)² admite 2≤t<5. Se propone g(x)=5−sqrt((20−x)/2) con 2<x<20. Comprueba si la rama y el dominio permiten deshacer todas las lecturas originales.",
       "prompt": "Escribe condición x-h>=0 o x-h<=0 que requiere la rama propuesta; luego si, rama o dominio según el defecto.",
       "choices": [
-        "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso.",
+        "Comprueba si la composición devuelve cada entrada de la calibración original y si el dominio inverso coincide con todas las lecturas admisibles.",
         "sqrt(u²)=u para todo real.",
         "Una rama correcta basta aunque falten entradas."
       ],
@@ -2470,7 +2470,7 @@
         "x-h<=0",
         "dominio"
       ],
-      "feedback": "La rama negativa coincide con t<5, pero f(2)=2 está incluida. La imagen correcta es [2,20), por lo que la inversa propuesta pierde una entrada válida."
+      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso. La rama negativa coincide con t<5, pero f(2)=2 está incluida. La imagen correcta es [2,20), por lo que la inversa propuesta pierde una entrada válida."
     },
     {
       "id": "m8-f58-t-1",
@@ -2525,7 +2525,7 @@
       "expression": "Modelo f=4−(t−3)² en [3,5]; g=3+sqrt(4−x) en [0,4].",
       "prompt": "Escribe condición x-h>=0 o x-h<=0 que requiere la rama propuesta; luego si, rama o dominio según el defecto.",
       "choices": [
-        "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso.",
+        "Comprueba si la composición devuelve cada entrada de la calibración original y si el dominio inverso coincide con todas las lecturas admisibles.",
         "sqrt(u²)=u para todo real.",
         "Una rama correcta basta aunque falten entradas."
       ],
@@ -2534,7 +2534,7 @@
         "x-h>=0",
         "si"
       ],
-      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso."
+      "feedback": "sqrt(u²)=|u|; el signo debe coincidir en todo el dominio y la imagen debe ser exactamente el dominio inverso. En [3,5], t−3 es no negativo; g(f(t))=3+|t−3|=t. Las lecturas van de 0 a 4, ambas incluidas; la rama y el dominio son correctos."
     },
     {
       "id": "m8-f58-t-4",

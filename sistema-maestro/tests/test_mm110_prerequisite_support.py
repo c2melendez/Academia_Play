@@ -20,7 +20,7 @@ class PrerequisiteSupport(unittest.TestCase):
             status=course.status("learner")
             targets=status["prerequisite_support"]["targets"]
             self.assertEqual(67,len(targets))
-            self.assertEqual(262,sum(len(t["supports"]) for t in targets))
+            self.assertEqual(265,sum(len(t["supports"]) for t in targets))
             for t in targets:
                 for e in t["supports"]:
                     self.assertEqual("NOT_OBSERVED",e["state"],e)
@@ -55,6 +55,8 @@ class PrerequisiteSupport(unittest.TestCase):
 
     def test_reused_foundations_for_preimages_and_restricted_quadratics(self):
         views={
+            "F12":{"status":"COMPLETE","coverage":{"required":["Raíz principal y valor absoluto"],"observed":[]}},
+            "F60":{"status":"COMPLETE","coverage":{"required":["base"],"observed":[]}},
             "F14":{"status":"COMPLETE","coverage":{"required":["Aislar variable"],"observed":[]}},
             "F15":{"status":"COMPLETE","coverage":{"required":["Extraer dos raíces"],"observed":[]}},
             "F39":{"status":"COMPLETE","coverage":{"required":["extremos"],"observed":[]}},
@@ -72,6 +74,9 @@ class PrerequisiteSupport(unittest.TestCase):
             ("F44","F39","extremos","/m6-f39#extremos"),
             ("F55","F54","reciproca","/m8-f54#reciproca"),
             ("F64","F62","potencia","/m9-f62#potencia"),
+            ("F56","F39","extremos","/m6-f39#extremos"),
+            ("F58","F12","Raíz principal y valor absoluto","/m2-f12#Ra%C3%ADz%20principal%20y%20valor%20absoluto"),
+            ("F67","F60","base","/m9-f60#base"),
         ):
             edge=next(e for e in targets[target]["supports"] if e["source"]==source and e["skill"]==skill)
             self.assertEqual(("NOT_OBSERVED","TARGETED_COVERAGE",href),(edge["state"],edge["action"],edge["href"]))
@@ -81,7 +86,7 @@ class PrerequisiteSupport(unittest.TestCase):
         graph=dependency_map(TARGETS)
         self.assertEqual("ADVISORY_ONLY",graph["authority"])
         self.assertEqual(67,graph["families"])
-        self.assertEqual(173,graph["unique_links"])
+        self.assertEqual(174,graph["unique_links"])
         families=graph["by_family"]
         self.assertEqual(set(t["target"] for t in TARGETS),set(families))
         self.assertEqual(66,len(families["F01"]["reachable_dependents"]))

@@ -3173,7 +3173,7 @@
         "12,1,1|[0,8]|h|g",
         "todo"
       ],
-      "feedback": "Deshacer el crecimiento requiere un logaritmo y una entrada temporal factible; un modelo constante no tiene recuperación única."
+      "feedback": "El modelo es M(t)=12·1^(t/1)=12 g para todo t∈[0,8] h. Como la lectura solicitada coincide con la constante, todos los tiempos del horizonte son soluciones (todo). Si la lectura fuera distinta de 12 g, no habría solución. No se aplica un logaritmo de base 1 ni se divide por ln(1)=0; una recuperación única mediante logaritmos requiere una base positiva distinta de 1 y una lectura admisible."
     },
     {
       "id": "m9-f67-t-2",
