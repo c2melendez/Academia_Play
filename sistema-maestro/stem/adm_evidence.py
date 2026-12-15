@@ -1067,6 +1067,141 @@ def numeric_receipt_batch(ledger,previous,current,queue,checkout):
             "residual":["complete_effective_dependency_graph","local_criterion_adjudication",
                         "other_semantic_criteria_and_cohorts"]}
 
+
+# Native consumer introduced by PAA #276. Review current execution and its
+# actual downstream routing, not a new semantic ledger or a synthetic B.
+NUMERIC_NATIVE_AUTHORITY="HISTORICAL_SOURCE_REVIEW_ONLY_NO_NEW_PASS_NO_NEW_REUSE_NO_DISPATCH"
+NUMERIC_CONSUMER_AUTHORITY="NATIVE_NUMERIC_CONSUMER_RECONCILIATION_ONLY"
+NUMERIC_B_SOURCES={
+    "./operations-adjudication.mjs":"qa/certification/operations-adjudication.mjs",
+    "../../tests/operationsR1-oracle.mjs":"tests/operationsR1-oracle.mjs",
+    "./MAT-ARIT-01-objective-map.json":"qa/certification/MAT-ARIT-01-objective-map.json",
+}
+
+def numeric_consumer_projection(queue,ledger,batch,source_hashes):
+    """Reconcile the exact historical subcheck, independently produced B
+    evidence, and the current task for each ID. Never grant semantic PASS,
+    new REUSE, or equivalence of the entire execution environment.
+    """
+    checkout=batch["checkout"]
+    review=queue.get("native_numeric_source_review")
+    base={"authority":NUMERIC_CONSUMER_AUTHORITY,"repository":SIM,"checkout":checkout,
+          "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
+    if review is None:
+        return base|{"status":"LEGACY_INDEX_NO_NATIVE_SOURCE_REVIEW"}
+    need(queue.get("checkout")==checkout and review.get("authority")==NUMERIC_NATIVE_AUTHORITY
+         and type(review.get("new_pass")) is int and review["new_pass"]==0
+         and review.get("reuse_authorized") is False and review.get("dispatch_authorized") is False,
+         "numeric native source-review authority mismatch")
+    source=review["reviewed_source"]
+    need(source.get("repository")==SIM and all(source.get(k)==NUMERIC_SOURCE[k] for k in ("checkout","run_id","job_id"))
+         and source.get("reviewed_ledger_blob")==batch["current_source"]["ledger_blob"]
+         and source.get("coordinator_review")=="https://github.com/c2melendez/Academia_Play/actions/runs/49466266364",
+         "numeric source-review identity mismatch")
+    saved=unique(ledger["receipts"]);observations=unique(review["records"]);reconciled=unique(batch["records"])
+    entries=unique(queue["entries"])
+    need(set(saved)==set(observations)==set(reconciled) and set(saved)<=set(entries)
+         and review["counts"]==dict(Counter(x["action"] for x in observations.values())),
+         "numeric source-review cohort/count mismatch")
+    dossier=queue["adjudication"];plan=queue["production_batches"]
+    need(dossier.get("authority")=="DOSSIER_ASSEMBLY_ONLY_NO_PASS_NO_REUSE"
+         and dossier.get("routing_authority")=="CURRENT_NATIVE_ROUTING_ONLY_NO_PASS_NO_REUSE"
+         and dossier.get("repository")==SIM and dossier.get("criteria_revision")=="7.11"
+         and type(dossier.get("new_pass")) is int and dossier["new_pass"]==0
+         and dossier.get("activation_authorized") is False
+         and plan.get("authority")=="WORK_BATCHES_ONLY_NO_PASS_NO_REUSE"
+         and type(plan.get("new_pass")) is int and plan["new_pass"]==0,
+         "numeric native consumer authority mismatch")
+    dossiers=unique(dossier["records"])
+    tasks={}
+    for group in plan["batches"]:
+        criteria=group["criteria"]
+        need(isinstance(criteria,list) and len(set(criteria))==len(criteria)
+             and set(criteria)<=set("ABCDEFGH"),"invalid native batch criteria")
+        for item in group["items"]:
+            i=item["id"]
+            need(i not in tasks,"duplicate native task")
+            tasks[i]=(group,item)
+    need(set(entries)==set(dossiers)==set(tasks) and plan["unique_ids"]==dossier["inventory"]==len(entries),
+         "incomplete numeric native consumer inventory")
+    need(isinstance(source_hashes,dict) and set(source_hashes)==set(NUMERIC_B_SOURCES)
+         and all(isinstance(x,str) and HEX.fullmatch(x) for x in source_hashes.values()),
+         "numeric independent source hashes unavailable")
+    rows=[]
+    for i,receipt in saved.items():
+        observed=observations[i];e=entries[i];old=reconciled[i];d=dossiers[i];g,item=tasks[i]
+        need(observed.get("receipt_sha256")==hash_json(receipt)
+             and observed.get("content_hash")==e["content_hash"]==d["content_hash"]==item["content_sha256"]
+             and observed.get("check_hash")==e["check_hash"]
+             and e.get("semantic_status")==d.get("semantic_status")=="REVIEW"
+             and d.get("criteria_revision")=="7.11","numeric consumer identity mismatch: "+i)
+        need(json.loads(g["scope"])==[e[k] for k in ("area","topic","subtopic","level")],
+             "numeric consumer task scope mismatch: "+i)
+        stale=d["stale_criteria"];pending=d["pending"];insufficient=d["insufficient"]
+        need(all(isinstance(x,list) and len(set(x))==len(x) and set(x)<=set("ABCDEFGH")
+                 for x in (stale,pending,insufficient)) and set(d["criteria"])==set("ABCDEFGH"),
+             "numeric consumer rubric inventory mismatch: "+i)
+        need("B" not in stale or "B" in pending,"stale numeric B omitted from pending work")
+        if e["technical_check"]=="REVALIDATE_CHECK":
+            need("B" in stale and g["stage"] in ("REVALIDATE","RESOLVE_BLOCKERS","REPAIR"),
+                 "stale numeric receipt escaped current native routing")
+        preserved=(old["action"]=="PRESERVE_MATCHED_NUMERIC_SUBCHECK" and
+                   observed.get("source_review")=="EXACT_REVIEWED_HISTORICAL_RECEIPT" and
+                   observed.get("action")=="PRESERVE_LEGACY_PARTIAL_B" and
+                   e["technical_check"]=="REUSE_VERIFIED_CHECK")
+        # Any other state stays REVIEW; do not fabricate a semantic decision
+        # or extrapolate the reviewed B evaluator to new IDs.
+        if not preserved:
+            rows.append({"id":i,"action":"REVIEW_NATIVE_SOURCE_OR_IMPACT",
+                         "content_hash":e["content_hash"],"native_stage":g["stage"],
+                         "pending_criteria":pending,"task_criteria":g["criteria"]})
+            continue
+        b=d["criteria"]["B"]
+        witness=b.get("evidence")
+        verified=(b.get("status")=="ASSESSED_SUFFICIENT" and b.get("oracle_status")=="VERIFIED"
+                  and type(b.get("score")) is int and 3<=b["score"]<=4
+                  and isinstance(b.get("reason"),str) and bool(b["reason"].strip())
+                  and isinstance(witness,list) and len(witness)==1
+                  and witness[0].get("content_hash")==e["content_hash"]
+                  and witness[0].get("source")==NUMERIC_B_SOURCES["./operations-adjudication.mjs"]
+                  and witness[0].get("provenance")==source_hashes)
+        if verified:
+            need("B" not in pending and "B" not in insufficient and "B" not in stale,
+                 "independent numeric B contradicts native routing")
+        if g["stage"]=="COMPLETE_CRITERIA":
+            need(d["decision"]=="COMPLETE_CRITERIA" and not stale and not insufficient
+                 and g["criteria"]==sorted(pending) and bool(pending),
+                 "numeric completion task disagrees with native rubric")
+        # Expose no automatic adjudication candidate, even if other criteria
+        # eventually become sufficient. The native contract remains in charge.
+        action=("PRESERVE_INDEPENDENT_B_COMPLETE_REMAINING"
+                if verified and g["stage"]=="COMPLETE_CRITERIA" else "REVIEW_INDEPENDENT_B_OR_ROUTE")
+        rows.append({"id":i,"action":action,"content_hash":e["content_hash"],
+                     "native_stage":g["stage"],"pending_criteria":pending,"task_criteria":g["criteria"]})
+    ready=[r for r in rows if r["action"]=="PRESERVE_INDEPENDENT_B_COMPLETE_REMAINING"]
+    return base|{"status":"NATIVE_SOURCE_DOSSIER_TASK_RECONCILED","records":rows,
+                 "counts":dict(Counter(r["action"] for r in rows)),
+                 "remaining_criterion_counts":dict(Counter(k for r in ready for k in r["pending_criteria"])),
+                 "source_hashes":source_hashes,"native_inventory":len(entries),
+                 "residual":["complete_transitive_effective_inputs","runtime_equivalence","semantic_admission_and_exclusivity"]}
+
+def observe_numeric_consumer(queue,ledger,batch,get):
+    # Retrieve three unique exact source blobs once per observation, not
+    # once per ID. The native source records use digest(base64(bytes)).
+    if queue.get("native_numeric_source_review") is None:
+        return numeric_consumer_projection(queue,ledger,batch,{})
+    hashes={};blobs={}
+    for key,path in NUMERIC_B_SOURCES.items():
+        item=get(SIM,"contents/"+path+"?"+urlencode({"ref":batch["checkout"]}))
+        need(item.get("encoding")=="base64" and item.get("path")==path,"numeric B source path mismatch")
+        raw=base64.b64decode("".join(item["content"].split()),validate=True)
+        blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+        need(blob==item.get("sha"),"numeric B source Git blob mismatch")
+        hashes[key]=hash_json(base64.b64encode(raw).decode("ascii"));blobs[path]=blob
+    result=numeric_consumer_projection(queue,ledger,batch,hashes)
+    return result|{"source_blobs":blobs}
+
+
 def observe_numeric_receipt_batch(queue,checkout,provenance,get,fetch):
     # Current producer and artifacts have already been authenticated by
     # observe_member. Recover the exact historical log, not a replacement run.
@@ -1098,11 +1233,19 @@ def observe_numeric_receipt_batch(queue,checkout,provenance,get,fetch):
     raw=base64.b64decode(item["content"])
     need(hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==item.get("sha"),
          "native numeric ledger blob mismatch")
-    result=numeric_receipt_batch(decode_adm_receipt(raw),numeric_log_records(old_raw,src["checkout"]),
+    ledger=decode_adm_receipt(raw)
+    result=numeric_receipt_batch(ledger,numeric_log_records(old_raw,src["checkout"]),
                                  numeric_log_records(current_raw,checkout),queue,checkout)
     result["historical_source"]={**src,"log_sha256":hashlib.sha256(old_raw).hexdigest()}
     result["current_source"]={**provenance,"log_sha256":hashlib.sha256(current_raw).hexdigest(),
                               "ledger_blob":item["sha"]}
+    # Localize consumer failure; historical authenticated evidence survives.
+    try:
+        result["native_consumer_review"]=observe_numeric_consumer(queue,ledger,result,get)
+    except Exception as exc:
+        result["native_consumer_review"]={"authority":NUMERIC_CONSUMER_AUTHORITY,"repository":SIM,
+            "checkout":checkout,"status":"REVIEW_REQUIRED","reason":provider_error_reason(exc),
+            "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
     return result
 
 def play_criterion_batch(queue,checkout,provenance):
@@ -1357,6 +1500,19 @@ def checked_criterion_batch(repo,observation):
     if repo==SIM:
         need(counts==dict(Counter(x["action"] for x in unique(batch["records"]).values())),
              "numeric criterion batch count mismatch")
+        nc=batch.get("native_consumer_review")
+        if nc is not None:
+            need(nc.get("authority")==NUMERIC_CONSUMER_AUTHORITY and nc.get("repository")==SIM
+                 and nc.get("checkout")==observation["checkout"] and nc.get("product_pass") is False
+                 and nc.get("reuse_authorized") is False and nc.get("dispatch_authorized") is False,
+                 "numeric consumer review authority mismatch")
+            if nc.get("status")=="NATIVE_SOURCE_DOSSIER_TASK_RECONCILED":
+                cr=unique(nc["records"])
+                need(set(cr)==set(unique(batch["records"])) and
+                     nc["counts"]==dict(Counter(r["action"] for r in cr.values())) and
+                     nc["remaining_criterion_counts"]==dict(Counter(k for r in cr.values()
+                         if r["action"]=="PRESERVE_INDEPENDENT_B_COMPLETE_REMAINING" for k in r["pending_criteria"])),
+                     "numeric consumer review count mismatch")
     else:
         need(counts["preserved"]==observation["macro"]["confirmed_minimum"],"Play criterion batch preservation mismatch")
         ce=batch.get("ce01_source_review")
@@ -1843,6 +1999,10 @@ def observation_summary(result):
         if "criterion_batch" in row:
             b=row["criterion_batch"]
             members[repo]["criterion_batch"]={k:b.get(k) for k in ("status","counts","criterion","reason") if k in b}
+            if "native_consumer_review" in b:
+                nc=b["native_consumer_review"]
+                members[repo]["criterion_batch"]["native_consumer_review"]={k:nc[k] for k in
+                    ("status","counts","remaining_criterion_counts","native_inventory","reason") if k in nc}
             if "ce01_source_review" in b:
                 ce=b["ce01_source_review"]
                 members[repo]["criterion_batch"]["ce01_source_review"]={k:ce[k] for k in

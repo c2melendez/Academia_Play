@@ -1594,6 +1594,13 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             gap=(f"Conservar evidencia de {counts.get('PRESERVE_MATCHED_NUMERIC_SUBCHECK',0)} subchecks numéricos "
                  "reconciliados con logs reales; revisar únicamente los incompatibles y ampliar criterio semántico; "
                  "sin nuevo despacho ni autorización global REUSE; "+gap)
+            nc=batch.get("native_consumer_review") or {}
+            if nc.get("status")=="NATIVE_SOURCE_DOSSIER_TASK_RECONCILED":
+                n=nc["counts"].get("PRESERVE_INDEPENDENT_B_COMPLETE_REMAINING",0)
+                remain=", ".join(f"{k}={v}" for k,v in sorted(nc["remaining_criterion_counts"].items()))
+                gap=f"Conservar {n} B independientes vinculados al expediente y tarea; completar criterios nativos restantes ({remain}); sin nueva aceptación. "+gap
+            elif nc.get("status")=="REVIEW_REQUIRED":
+                gap="REVIEW localizado de consumo nativo B; conservar recibos numéricos históricos sin duplicar ejecución; "+gap
         elif batch.get("status")=="REVIEW_REQUIRED":
             gap="Recuperar recibo de criterio no autenticado, sin repetir la certificación equivalente; "+gap
     if member=="SIM" and index in (6,8) and obs:
