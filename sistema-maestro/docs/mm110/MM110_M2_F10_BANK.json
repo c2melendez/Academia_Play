@@ -176,7 +176,7 @@
       ],
       "prompt": "Dos tasas o cantidades algebraicas se combinan en el modelo. Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
       "choices": [
-        "Conservar ambos ceros excluidos",
+        "Excluir los ceros de los denominadores originales y conservar las restricciones al reducir.",
         "Excluir solo el cero del numerador",
         "Permitir todo real"
       ],

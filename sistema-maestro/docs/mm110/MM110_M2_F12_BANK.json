@@ -225,9 +225,9 @@
       ],
       "prompt": "Decide si esta potencia de base negativa tiene valor real.",
       "choices": [
-        "El denominador reducido del exponente es par",
+        "Para una base negativa, la existencia real depende de la paridad del denominador del exponente racional reducido: debe ser impar.",
         "La potencia impar del numerador garantiza valor real",
-        "El valor es −8"
+        "El signo de la base no influye en la existencia real."
       ],
       "correct_reason": 0,
       "feedback": "No hay raíz cuarta real de −16."

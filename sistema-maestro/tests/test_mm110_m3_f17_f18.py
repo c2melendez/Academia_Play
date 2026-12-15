@@ -54,6 +54,24 @@ def respond(s,u,a):
     p,q,k=FIXTURES[a["id"]]
     return s.submit(u,a["attempt_id"],p,q,a["choices"].index(ALL_INDEX[a["id"]]["choices"][k]))
 class RationalHigherTests(unittest.TestCase):
+    def test_rational_transfer_does_not_announce_candidate_count(self):
+        for ident,forbidden in (
+            ("m3-f17-t-1",("resolver la cuadrática","ambos candidatos")),
+            ("m3-f17-t-2",("ambas raíces",)),
+            ("m3-f17-t-3",("verificar la raíz",)),
+        ):
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                preview=" ".join(item["choices"]).casefold()
+                for snippet in forbidden:
+                    self.assertNotIn(snippet,preview)
+                p,q,k=FIXTURES[ident]
+                self.assertEqual(k,item["correct_reason"])
+                self.assertTrue(assess(ident,p,q,k)["accepted"])
+                self.assertFalse(assess(ident,p,"999",k)["accepted"])
+                self.assertFalse(assess(ident,p,q,(k+1)%3)["accepted"])
+        self.assertIn("deben sumar cero",ALL_INDEX["m3-f17-t-3"]["prompt"])
+
     def test_p153_distinct_reasoning_and_recovery(self):
         original="(x^2-169)/(x-13)^2=1"
         proof="13|(x-13)^2|26x-338"

@@ -43,6 +43,15 @@ def solve(store,learner,a):
     return store.submit(learner,a["attempt_id"],ex,reason,p,q,lcd)
 
 class F10F11Tests(unittest.TestCase):
+    def test_transfer_does_not_announce_exclusion_count(self):
+        ident="m2-f10-t-1"
+        i=ALL_INDEX[ident]
+        self.assertNotIn("ambos ceros"," ".join(i["choices"]).casefold())
+        p,q,excluded,lcd,key=FIXTURES[ident]
+        self.assertTrue(assess(ident,excluded,key,p,q,lcd)["accepted"])
+        self.assertFalse(assess(ident,excluded[:1],key,p,q,lcd)["accepted"])
+        self.assertFalse(assess(ident,excluded,(key+1)%3,p,q,lcd)["accepted"])
+
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -464,6 +464,11 @@
           "label": "Raíz principal"
         },
         {
+          "source": "F05",
+          "skill": "Cuadrado de binomio",
+          "label": "Reconocer un trinomio cuadrado perfecto antes de extraer raíces"
+        },
+        {
           "source": "F15",
           "skill": null,
           "label": "Propiedad del producto cero",
@@ -523,6 +528,11 @@
           "source": "F11",
           "skill": "Cero del divisor con x",
           "label": "Excluir ceros del divisor"
+        },
+        {
+          "source": "F09",
+          "skill": "Reducir factores cuadráticos",
+          "label": "Factorizar y reducir conservando las restricciones originales"
         },
         {
           "source": "F17",
@@ -589,6 +599,11 @@
           "source": "F14",
           "skill": "Aislar variable",
           "label": "Despeje"
+        },
+        {
+          "source": "F12",
+          "skill": "Dominio lineal decreciente",
+          "label": "Despejar la condición del radicando con coeficiente negativo"
         },
         {
           "source": "F19",

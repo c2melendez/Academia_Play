@@ -187,7 +187,7 @@
       ],
       "prompt": "Compara la forma original y la racionalizada; conserva el valor.",
       "choices": [
-        "El conjugado produce 9+5",
+        "El producto con el conjugado es una suma de cuadrados.",
         "Racionalizar exige multiplicar numerador y denominador por el conjugado de la suma y aplicar la diferencia de cuadrados.",
         "Se resta sqrt(5) solo del denominador"
       ],

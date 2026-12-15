@@ -24,6 +24,17 @@ F08={"m2-f08-a":["7"],"m2-f08-b":["5"],"m2-f08-c1-1":["-1/2","3"],"m2-f08-c2-1":
 E08={"m2-f08-e-1":["-8","2/3"],"m2-f08-e-2":["-11"],"m2-f08-e-3":["0","5"]}
 
 class F09Tests(unittest.TestCase):
+    def test_quotient_transfer_requires_all_original_exclusions(self):
+        ident="m2-f09-t-1"
+        item=ALL_INDEX[ident]
+        self.assertNotIn("x=6"," ".join(item["choices"]))
+        p,q,excluded=FIXTURES[ident]
+        key=item["correct_reason"]
+        self.assertTrue(assess(ident,excluded,key,p,q)["accepted"])
+        for i in range(len(excluded)):
+            self.assertFalse(assess(ident,excluded[:i]+excluded[i+1:],key,p,q)["accepted"])
+        self.assertFalse(assess(ident,excluded,(key+1)%3,p,q)["accepted"])
+
     def test_transfer_domain_exclusions_are_not_given_before_submission(self):
         item=ALL_INDEX["m2-f09-t-2"]
         self.assertEqual(0,item["correct_reason"])

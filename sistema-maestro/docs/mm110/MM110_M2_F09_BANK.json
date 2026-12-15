@@ -149,9 +149,9 @@
       ],
       "prompt": "Un índice es el cociente de dos razones. Reduce sin perder ningún valor excluido.",
       "choices": [
-        "El cero de la segunda razón también está excluido",
-        "Basta con excluir x=6",
-        "El índice siempre está definido"
+        "Determinar dónde existen ambas razones y dónde la razón divisora no se anula; conservar esas restricciones al simplificar.",
+        "Basta con excluir los ceros del denominador de la primera razón.",
+        "El índice siempre está definido."
       ],
       "correct_reason": 0,
       "feedback": "El divisor se anula en −1 y no existe en −4; la primera razón excluye 6."

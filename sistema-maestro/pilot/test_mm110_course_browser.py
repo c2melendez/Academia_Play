@@ -1810,7 +1810,7 @@ class CourseBrowser(unittest.TestCase):
                     expect(page.locator("#priority-REVIEW_AFTER_ATTEMPT")).to_contain_text("No hay recomendaciones")
                     page.locator("#priority-CHECK_NOT_OBSERVED summary").click()
                     expect(page.locator("#priority-CHECK_NOT_OBSERVED li").filter(has_text="foundation-sign")).to_have_count(1)
-                    expect(page.locator("#dependency-summary")).to_contain_text("67 familias, 177 conexiones únicas")
+                    expect(page.locator("#dependency-summary")).to_contain_text("67 familias, 179 conexiones únicas")
                     expect(page.locator("#dependency-summary")).to_contain_text("66 directas o indirectas")
                     page.locator("#dependency-map summary").click()
                     expect(page.locator("#dependency-dependents button")).to_have_count(14)

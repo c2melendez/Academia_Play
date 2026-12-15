@@ -93,6 +93,9 @@ class M2CoverageTests(unittest.TestCase):
             "m2-f08-c2-1-reserve":("x−13",),
             "m2-f09-c1-1-reserve":("x+4",),
             "m2-f09-t-recovery":("x−7","x=7"),
+            "m2-f09-t-1-reserve":("−1","-1"),
+            "m2-f12-t-recovery":("índice reducido es par","−9","vale 9"),
+            "m2-f12-t-2-reserve":("dividir por −3","17/3"),
             "m2-f10-t-recovery":("−9",),
             "m2-f11-t-recovery":("−4","−7"),
             "m2-f13-t-recovery":("16−7",),
@@ -101,7 +104,7 @@ class M2CoverageTests(unittest.TestCase):
             "m2-f10-t-2-reserve":("recupera 15",),
             "m2-f11-t-2-reserve":("Solo se excluye 9",),
         }
-        self.assertEqual(19,len(forbidden))
+        self.assertEqual(22,len(forbidden))
         for ident,leaks in forbidden.items():
             with self.subTest(id=ident):
                 item=ALL_INDEX[ident]

@@ -326,9 +326,9 @@
       ],
       "prompt": "Escribe la respuesta exacta real o no real según corresponda.",
       "choices": [
-        "El índice reducido es par y la base es negativa",
-        "La raíz vale −9",
-        "La raíz vale 9"
+        "Para una base negativa, la existencia real depende de la paridad del denominador del exponente racional reducido: debe ser impar.",
+        "El valor es siempre la raíz real negativa de la magnitud.",
+        "El valor es siempre la raíz real positiva de la magnitud."
       ],
       "correct_reason": 0,
       "feedback": "La raíz cuadrada de una base negativa no es real.",
@@ -522,8 +522,8 @@
       "prompt": "Simplifica y conserva todas las exclusiones originales.",
       "choices": [
         "Se cancela sin restricciones",
-        "Solo se excluye −1",
-        "El divisor debe existir y no anularse"
+        "Solo se excluyen los ceros del denominador de la primera razón.",
+        "Deben existir ambas razones y el divisor no debe anularse."
       ],
       "correct_reason": 2,
       "feedback": "El divisor se anula en 10 y no existe en 5."
@@ -921,9 +921,9 @@
       ],
       "prompt": "La magnitud de un modelo es la raíz principal de 17−3x. Determina su dominio real, incluida la frontera si corresponde. No supongas x positivo.",
       "choices": [
-        "El radicando debe ser no negativo; dividir por −3 invierte la desigualdad y se incluye la frontera.",
+        "El radicando debe ser no negativo; al despejar, si se divide por un número negativo se invierte la desigualdad. La igualdad del radicando con cero está permitida.",
         "La frontera debe excluirse.",
-        "La desigualdad conserva su sentido al dividir por −3."
+        "La desigualdad conserva su sentido al dividir por un número negativo."
       ],
       "correct_reason": 0,
       "feedback": "17−3x≥0 equivale a x≤17/3. En la frontera la raíz vale cero y existe.",

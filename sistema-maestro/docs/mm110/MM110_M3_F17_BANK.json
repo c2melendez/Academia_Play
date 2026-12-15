@@ -209,13 +209,13 @@
       "subskill": "Denominadores distintos",
       "expression": "3/(x-7)+2/(x+5)=0",
       "method": "rational",
-      "prompt": "Dos ajustes algebraicos de una calibración deben compensarse: el primero es 3 dividido entre x−7 y el segundo 2 dividido entre x+5. x es real, sin otras restricciones. Escribe exclusiones separadas por ; | MCD mónico | polinomio izquierdo menos derecho después de multiplicar. Lista las soluciones admisibles.",
+      "prompt": "Dos ajustes algebraicos de una calibración deben sumar cero: el primero es 3 dividido entre x−7 y el segundo 2 dividido entre x+5. x es real, sin otras restricciones. Escribe exclusiones separadas por ; | mínimo común denominador mónico | polinomio izquierdo menos derecho después de multiplicar. Lista las soluciones admisibles.",
       "expected": [
         "7;-5|(x-7)*(x+5)|5x+1",
         "-1/5"
       ],
       "choices": [
-        "Conservar las exclusiones originales y multiplicar por el denominador común antes de verificar la raíz.",
+        "Conservar las exclusiones originales y multiplicar por el denominador común antes de verificar todos los candidatos.",
         "Sumar los denominadores sin modificar los numeradores.",
         "Aceptar como solución cualquier valor que anule un denominador."
       ],
@@ -235,8 +235,8 @@
         "1-sqrt(10);1+sqrt(10)"
       ],
       "choices": [
-        "Aceptar solo la raíz positiva",
-        "Resolver la cuadrática y filtrar ambos candidatos",
+        "Aceptar solo las raíces positivas.",
+        "Resolver la ecuación obtenida al eliminar denominadores y verificar todos los candidatos en el dominio original.",
         "Excluir los valores que hacen que la suma valga uno."
       ],
       "correct_reason": 1,
@@ -256,8 +256,8 @@
       ],
       "choices": [
         "Tomar los ceros del denominador común como soluciones.",
-        "Desechar automáticamente la raíz negativa",
-        "Comprobar ambas raíces respecto a las exclusiones"
+        "Desechar automáticamente las raíces negativas.",
+        "Comprobar cada candidato respecto a las exclusiones y la ecuación original."
       ],
       "correct_reason": 2,
       "feedback": "La cuadrática es x²−4x−16=0; ambas raíces son admisibles."

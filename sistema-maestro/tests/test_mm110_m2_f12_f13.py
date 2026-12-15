@@ -39,6 +39,17 @@ def solve(store,learner,a):
     return store.submit(learner,a["attempt_id"],[],reason,p,q)
 
 class F12F13Tests(unittest.TestCase):
+    def test_radical_transfer_requires_the_learner_to_classify_the_base(self):
+        ident="m2-f12-t-2"
+        item=ALL_INDEX[ident]
+        preview=" ".join(item["choices"]).casefold()
+        self.assertNotIn("exponente es par",preview)
+        self.assertNotIn("−8",preview)
+        p,q,key=FIXTURES[ident]
+        self.assertTrue(assess(ident,[],key,p,q)["accepted"])
+        self.assertFalse(assess(ident,[],key,"8",q)["accepted"])
+        self.assertFalse(assess(ident,[],(key+1)%3,p,q)["accepted"])
+
     def test_f13_transfer_conjugate_must_be_constructed_by_student(self):
         item=ALL_INDEX["m2-f13-t-2"]
         self.assertEqual(["3-sqrt(5)","2",[]],item["expected"])

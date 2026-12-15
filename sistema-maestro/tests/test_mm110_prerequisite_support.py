@@ -20,7 +20,7 @@ class PrerequisiteSupport(unittest.TestCase):
             status=course.status("learner")
             targets=status["prerequisite_support"]["targets"]
             self.assertEqual(67,len(targets))
-            self.assertEqual(268,sum(len(t["supports"]) for t in targets))
+            self.assertEqual(271,sum(len(t["supports"]) for t in targets))
             for t in targets:
                 for e in t["supports"]:
                     self.assertEqual("NOT_OBSERVED",e["state"],e)
@@ -87,11 +87,35 @@ class PrerequisiteSupport(unittest.TestCase):
             self.assertEqual(("NOT_OBSERVED","TARGETED_COVERAGE",href),(edge["state"],edge["action"],edge["href"]))
             self.assertIn(source,plan["dependency_map"]["by_family"][target]["direct_foundations"])
 
+    def test_m2_m3_foundations_reuse_signed_domain_factorization_and_square(self):
+        sources={
+            "F05":{"status":"COMPLETE","coverage":{"required":["Cuadrado de binomio"],"observed":[]}},
+            "F09":{"status":"COMPLETE","coverage":{"required":["Reducir factores cuadráticos"],"observed":[]}},
+            "F12":{"status":"COMPLETE","coverage":{"required":["Dominio lineal decreciente"],"observed":[]}},
+        }
+        for target,source,skill,href in (
+            ("F15","F05","Cuadrado de binomio","/m1#F05/Cuadrado%20de%20binomio"),
+            ("F17","F09","Reducir factores cuadráticos","/m2-f09#Reducir%20factores%20cuadr%C3%A1ticos"),
+            ("F19","F12","Dominio lineal decreciente","/m2-f12#Dominio%20lineal%20decreciente"),
+        ):
+            with self.subTest(target=target):
+                def support(plan):
+                    t=next(t for t in plan["targets"] if t["target"]==target)
+                    return next(e for e in t["supports"] if e["source"]==source and e["skill"]==skill)
+                plan=recovery_plan(sources,{})
+                e=support(plan)
+                self.assertEqual(("NOT_OBSERVED","TARGETED_COVERAGE",href),(e["state"],e["action"],e["href"]))
+                self.assertEqual("ADVISORY_ONLY",plan["authority"])
+                sources[source]["coverage"]["observed"]=[skill]
+                e=support(recovery_plan(sources,{}))
+                self.assertEqual(("OBSERVED","NONE",None),(e["state"],e["action"],e["href"]))
+                sources[source]["coverage"]["observed"]=[]
+
     def test_dependency_graph_transitive_scope_and_no_access_authority(self):
         graph=dependency_map(TARGETS)
         self.assertEqual("ADVISORY_ONLY",graph["authority"])
         self.assertEqual(67,graph["families"])
-        self.assertEqual(177,graph["unique_links"])
+        self.assertEqual(179,graph["unique_links"])
         families=graph["by_family"]
         self.assertEqual(set(t["target"] for t in TARGETS),set(families))
         self.assertEqual(66,len(families["F01"]["reachable_dependents"]))
