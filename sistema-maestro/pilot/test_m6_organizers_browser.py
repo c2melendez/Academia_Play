@@ -485,6 +485,33 @@ class M6Browser(unittest.TestCase):
                         self.assertEqual(ident,a["id"]);self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
                         if n in (39,40,42):expect(page.locator("#assessment-graph")).to_be_visible()
                         p,z,k=values(a)
+                        if n == 36:
+                            before = store.progress(u)
+                            for entered_step, entered_decision in (("conflicto", "ilegible"), ("unico?", "no")):
+                                page.locator("#step").fill(entered_step)
+                                page.locator("#solution").fill(entered_decision)
+                                page.get_by_label(a["choices"][k], exact=True).check()
+                                with page.expect_response("**/api/f36/submit") as pending:
+                                    page.get_by_role("button", name="Registrar respuesta").click()
+                                self.assertEqual({"status": "INVALID_INPUT"}, pending.value.json())
+                                expect(page.locator("#step")).to_have_value(entered_step)
+                                expect(page.locator("#solution")).to_have_value(entered_decision)
+                                expect(page.locator("#lab")).to_be_hidden()
+                                self.assertEqual(before, store.progress(u))
+                                self.assertEqual(a["attempt_id"], store.start(u)["attempt_id"])
+                            page.locator("#step").fill(p)
+                            page.locator("#solution").fill("no")
+                            page.get_by_role("button", name="Registrar respuesta").click()
+                            expect(page.locator("#feedback")).to_contain_text("Revisa")
+                            page.locator("#next").click()
+                            with page.expect_response("**/api/f36/start") as started:
+                                page.locator("#start").click()
+                            self.assertTrue(started.value.ok, started.value.status)
+                            expect(page.locator("#stage")).to_have_text("route · T")
+                            expect(page.locator("#lab")).to_be_hidden()
+                            a = store.active(u)
+                            self.assertEqual("m6-f36-t-1", a["id"])
+                            p,z,k=values(a)
                         if n==37:
                             expect(page.locator("#choices")).not_to_contain_text("5 L")
                             expect(page.locator("#feedback")).to_have_text("")

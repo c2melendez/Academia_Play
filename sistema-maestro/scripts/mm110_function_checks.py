@@ -96,6 +96,8 @@ def verify(op,stim,step,sol):
         if not all(isinstance(v,str) for v in (op,stim,step,sol)):raise ValueError("input")
         if any(len(v)>256 for v in (op,stim,step,sol)):raise Limit("length")
         p,z=step.strip(),sol.strip()
+        if op in ("relation", "relation_graph", "vertical") and z not in ("si", "no"):
+            raise ValueError("function decision format")
         if op=="relation":
             declared,pairs=stim.split("|");d=finite(declared)
             rows=[vec(t,2) for t in pairs.split(";")] if pairs else []
@@ -106,6 +108,8 @@ def verify(op,stim,step,sol):
             # All offending inputs, not a yes/no label alone.
             return verdict(finite(p)==bad and z==("no" if bad else "si"))
         if op=="relation_graph":
+            if p not in ("ninguno", "cobertura", "conflicto", "cobertura_y_conflicto"):
+                raise ValueError("coverage and uniqueness format")
             ds,rs=stim.split("#");d=parse(ds);rr=rules(rs)
             uncovered=domain(rr)!=d; clash=conflicts(rr)
             expected="cobertura_y_conflicto" if uncovered and clash else "cobertura" if uncovered else "conflicto" if clash else "ninguno"
