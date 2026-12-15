@@ -38,11 +38,14 @@ def provider(repo,mutate=None):
     for n,(name,wanted) in enumerate(FILES[repo].items(),1):
         raw[n]=archive({k:payload(repo)[k] for k in wanted})
         meta[name]={"id":n,"name":name,"expired":False,"digest":"sha256:"+hashlib.sha256(raw[n]).hexdigest(),
+                    "created_at":"2026-11-28T00:00:30Z",
                     "workflow_run":{"id":10,"head_sha":SHA,"repository_id":99}}
     run={"id":10,"head_sha":SHA,"head_branch":"main","event":"push","workflow_id":WORKFLOWS[repo],"repository":{"full_name":repo},
          "created_at":"2026-11-28T00:00:00Z","status":"completed","conclusion":"success","run_attempt":1}
     job={"id":20,"name":JOBS[repo][0],"run_id":10,"run_attempt":1,"head_sha":SHA,
-         "status":"completed","conclusion":"success","steps":[{"name":n,"conclusion":"success"} for n in JOBS[repo][1]]}
+         "status":"completed","conclusion":"success","started_at":"2026-11-28T00:00:10Z",
+         "completed_at":"2026-11-28T00:01:00Z",
+         "steps":[{"name":n,"conclusion":"success"} for n in JOBS[repo][1]]}
     if mutate:mutate(run,job,meta,raw)
     def get(r,path):
         if path=="":return {"full_name":r,"default_branch":"main","id":99}
@@ -52,7 +55,8 @@ def provider(repo,mutate=None):
         if "/artifacts?" in path:
             from urllib.parse import parse_qs,urlsplit
             name=parse_qs(urlsplit(path).query)["name"][0]
-            return {"total_count":1,"artifacts":[meta[name]]}
+            rows=meta[name] if isinstance(meta[name],list) else [meta[name]]
+            return {"total_count":len(rows),"artifacts":rows}
         raise AssertionError(path)
     def fetch(r,path):return raw[int(path.split("/")[-2])]
     return get,fetch
@@ -101,6 +105,60 @@ class AdmEvidenceTest(unittest.TestCase):
         result=capture(lambda repo:observe_member(repo,get,fetch) if repo==PLAY else observe_member(repo,*provider(repo)))
         self.assertEqual(set(result["members"]),{SIM})
         self.assertEqual(result["errors"][PLAY]["status"],"UNKNOWN")
+
+    def test_successful_retry_uses_only_artifacts_created_by_exact_job_attempt(self):
+        def retry(run,job,meta,raw):
+            run["run_attempt"]=2
+            job.update(run_attempt=2,started_at="2026-11-28T00:02:00Z",
+                       completed_at="2026-11-28T00:03:00Z")
+            for name in list(meta):
+                first=dict(meta[name],created_at="2026-11-28T00:00:30Z")
+                second=dict(meta[name],id=meta[name]["id"]+100,
+                            created_at="2026-11-28T00:02:30Z")
+                meta[name]=[first,second]
+                raw[second["id"]]=raw[first["id"]]
+
+        get,fetch=provider(PLAY,retry)
+        result=observe_member(PLAY,get,fetch)
+        self.assertEqual(result["provenance"]["attempt"],2)
+        self.assertEqual([a["id"] for a in result["provenance"]["artifacts"]],
+                         [101,102])
+
+    def test_retry_rejects_missing_ambiguous_or_unverifiable_attempt_artifacts(self):
+        def base_retry(run,job,meta,raw):
+            run["run_attempt"]=2
+            job.update(run_attempt=2,started_at="2026-11-28T00:02:00Z",
+                       completed_at="2026-11-28T00:03:00Z")
+            for name in list(meta):
+                first=dict(meta[name],created_at="2026-11-28T00:00:30Z")
+                second=dict(meta[name],id=meta[name]["id"]+100,
+                            created_at="2026-11-28T00:02:30Z")
+                meta[name]=[first,second]
+                raw[second["id"]]=raw[first["id"]]
+
+        def outside(run,job,meta,raw):
+            base_retry(run,job,meta,raw)
+            for rows in meta.values():
+                rows[1]["created_at"]="2026-11-28T00:03:01Z"
+
+        def ambiguous(run,job,meta,raw):
+            base_retry(run,job,meta,raw)
+            for rows in meta.values():
+                third=dict(rows[1],id=rows[1]["id"]+100,
+                           created_at="2026-11-28T00:02:40Z")
+                rows.append(third)
+                raw[third["id"]]=raw[rows[1]["id"]]
+
+        def unverifiable(run,job,meta,raw):
+            base_retry(run,job,meta,raw)
+            for rows in meta.values():
+                rows[1]["created_at"]="not-a-timestamp"
+
+        for mutate in (outside,ambiguous,unverifiable):
+            get,fetch=provider(PLAY,mutate)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
+                observe_member(PLAY,get,fetch)
+
     def test_active_producer_is_not_failed_or_accepted(self):
         from adm_evidence import checked_active_producer
         for repo in (PLAY,SIM):
