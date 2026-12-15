@@ -323,6 +323,26 @@
       "feedback": "Al restar 13x queda −8≤2, verdadera; todo ajuste real cumple la condición."
     },
     {
+      "id": "m4-f23-t-5",
+      "stage": "T",
+      "family": "transfer",
+      "subskill": "contradiction",
+      "operation": "affine_inequality",
+      "expression": "19x+2>19x+5",
+      "prompt": "Dos indicadores dependen del mismo ajuste real x. El primero debe superar estrictamente al segundo. Escribe el paso reversible que elimina el término común y determina el conjunto de ajustes que cumple el requisito.",
+      "choices": [
+        "Restar la misma expresión en ambos miembros conserva el orden; la comparación resultante determina la solución.",
+        "Cancelar términos variables obliga a imponer x=0.",
+        "Restar una expresión en ambos miembros invierte el sentido de la desigualdad."
+      ],
+      "correct_reason": 0,
+      "expected": [
+        "2>5",
+        "vacio"
+      ],
+      "feedback": "Restar 19x deja 2>5, que es falso. La segunda lectura supera a la primera en 3 unidades para todo x real; ningún ajuste satisface el requisito. El conjunto solución es vacío."
+    },
+    {
       "id": "m4-f23-e-1",
       "stage": "E",
       "family": "exam",

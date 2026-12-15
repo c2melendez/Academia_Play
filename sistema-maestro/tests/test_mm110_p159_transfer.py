@@ -65,3 +65,63 @@ class P159Tests(unittest.TestCase):
                     self.assertEqual("MASTERED",s.progress("u")["mastery"])
                     self.assertEqual("A",s.progress("other")["stage"])
                     print("MM110_P159_TRANSFER "+family,flush=True)
+
+    def test_zero_distance_and_constant_contradiction_recovery(self):
+        # Independently derived boundary cases; do not use authored expected keys.
+        cases = (
+            ("m3", "F20", A, "7x-18;7x-18", "18/7", "7x-18;7x-17", "18/7;19/7"),
+            ("m4", "F23", L, "2>5", "vacio", "2<5", "R"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "boundary.sqlite"
+            for mod, family, fixtures, proof, solution, bad_proof, bad_solution in cases:
+                with self.subTest(family=family):
+                    store, index = (M3, I3) if mod == "m3" else (M4, I4)
+                    prefix = mod + "-" + family.lower() + "-"
+                    ident = prefix + "t-5"
+                    def grade(p, q, k):
+                        return assess3(ident, p, q, k) if mod == "m3" else assess4(ident, q, k, p)
+                    self.assertEqual([proof, solution], index[ident]["expected"])
+                    self.assertTrue(grade(proof, solution, 0)["eligible_evidence"])
+                    for p, q, k in ((bad_proof, solution, 0), (proof, bad_solution, 0), (proof, solution, 1)):
+                        result = grade(p, q, k)
+                        self.assertFalse(result.get("accepted", False))
+                        self.assertFalse(result.get("eligible_evidence", False))
+                    if mod == "m3":
+                        from fractions import Fraction
+                        x = Fraction(18, 7)
+                        self.assertEqual(abs(7*x-18), 0)
+                        self.assertNotEqual(abs(7*(x+1)-18), 0)
+                    else:
+                        for x in (-19, 0, 19):
+                            self.assertEqual((19*x+2)-(19*x+5), -3)
+                        self.assertFalse(2 > 5)
+                    def submit(s, a, wrong=False):
+                        i = a["id"]
+                        if mod == "m3":
+                            p, q, k = fixtures[i]
+                        else:
+                            p, q = fixtures[i.removeprefix(prefix)]
+                            k = index[i]["correct_reason"]
+                        reason = a["choices"].index(index[i]["choices"][(k+1)%3 if wrong else k])
+                        return s.submit("u", a["attempt_id"], p, q, reason) if mod == "m3" else s.submit("u", a["attempt_id"], q, reason, p)
+                    s = store(path, family)
+                    for _ in range(4):
+                        self.assertTrue(submit(s, s.start("u"))["accepted"])
+                    for suffix in ("t-3", "t-1", "t-2", "t-4"):
+                        a = s.start("u")
+                        self.assertEqual(prefix + suffix, a["id"])
+                        rejected = submit(s, a, True)
+                        self.assertFalse(rejected["accepted"])
+                        self.assertFalse(rejected["eligible_evidence"])
+                        self.assertEqual("T", s.progress("u")["stage"])
+                    a = s.start("u")
+                    self.assertEqual(ident, a["id"])
+                    self.assertFalse({"expected", "feedback", "correct_reason"} & set(a))
+                    s = store(path, family)
+                    self.assertEqual(a, s.start("u"))
+                    self.assertTrue(submit(s, a)["eligible_evidence"])
+                    self.assertEqual("COMPLETE", s.progress("u")["status"])
+                    self.assertEqual("MASTERED", s.progress("u")["mastery"])
+                    self.assertEqual("A", s.progress("other")["stage"])
+                    print("MM110_P159_BOUNDARY_TRANSFER " + family, flush=True)

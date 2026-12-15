@@ -325,6 +325,26 @@
       "feedback": "|9x−23|≥0 para todo x; no puede igualar −6. No existen soluciones reales."
     },
     {
+      "id": "m3-f20-t-5",
+      "stage": "T",
+      "family": "transfer-contextual",
+      "subskill": "Distancia cero",
+      "expression": "abs(7x-18)=0",
+      "method": "absolute-equation",
+      "prompt": "Un instrumento exige coincidencia exacta entre la lectura 7x y su referencia 18. Determina los ajustes reales que satisfacen la condición de desviación mostrada. Escribe los dos polinomios de rama separados por ; y el conjunto completo de soluciones reales. Justifica.",
+      "expected": [
+        "7x-18;7x-18",
+        "18/7"
+      ],
+      "choices": [
+        "Las ramas pueden coincidir: el conjunto solución reúne los valores distintos que verifican la condición original.",
+        "Un umbral no negativo garantiza dos valores reales distintos.",
+        "Basta cambiar el signo del argumento sin comprobar la ecuación original."
+      ],
+      "correct_reason": 0,
+      "feedback": "La desviación absoluta vale cero únicamente cuando 7x−18=0. Las dos ramas coinciden; x=18/7 y al sustituir se obtiene |18−18|=0. El conjunto tiene una única solución distinta."
+    },
+    {
       "id": "m3-f20-c1-5",
       "stage": "C1",
       "family": "two-branches",

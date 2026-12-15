@@ -338,14 +338,14 @@ class ExactStimulusAudit(unittest.TestCase):
         from mm110_semantic_screen import screen
         result=screen(banks())
         rows=result["modules"]
-        self.assertEqual(1392,sum(x["registered"] for x in rows.values()))
-        self.assertEqual(1281,sum(x.get("active",0) for x in rows.values()))
+        self.assertEqual(1394,sum(x["registered"] for x in rows.values()))
+        self.assertEqual(1283,sum(x.get("active",0) for x in rows.values()))
         self.assertEqual(111,sum(x.get("historical",0) for x in rows.values()))
-        self.assertEqual(1281,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
+        self.assertEqual(1283,sum(x.get("normalized",0)+x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(len(result["unresolved_ids"]),sum(x.get("unresolved",0) for x in rows.values()))
         self.assertEqual(206,rows["M1"]["registered"])
         self.assertEqual(204,rows["M1"]["normalized"])
-        self.assertEqual(1281,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
+        self.assertEqual(1283,sum(x.get("normalized",0) for x in rows.values()),result["unresolved_ids"])
         old={"m1-f02-reserve-c1-7","m1-f02-reserve-t-5"}
         new={"m1-f02-reserve-c1-8","m1-f02-reserve-t-8"}
         candidates={i["id"] for g in result["cross_module_input_reuse"] for i in g}
@@ -418,7 +418,7 @@ class ExactStimulusAudit(unittest.TestCase):
             self.assertNotIn(historical["id"],{i["id"] for i in s.bank})
             self.assertTrue(assess(historical["id"],"5x+15;5x+15","-3",1)["accepted"])
             self.assertTrue(assess("m3-f20-c2-5","11x+55;11x+55","-5",1)["accepted"])
-            self.assertEqual(2,sum(i["subskill"]=="Distancia cero" for i in s.bank))
+            self.assertEqual(3,sum(i["subskill"]=="Distancia cero" for i in s.bank))
 
     def test_m3_typed_equation_independence_from_guided_and_probes(self):
         # Compare original equation inputs, not merely coincident solution sets.
@@ -529,7 +529,7 @@ class ExactStimulusAudit(unittest.TestCase):
             self.assertNotIn(historical["id"],{i["id"] for i in s.bank})
             self.assertTrue(assess(historical["id"],"4x-12;4x-12","3",0)["accepted"])
             self.assertTrue(assess("m3-f20-c2-6","6x-11;6x-11","11/6",0)["accepted"])
-            self.assertEqual(2,sum(i["subskill"]=="Distancia cero" for i in s.bank))
+            self.assertEqual(3,sum(i["subskill"]=="Distancia cero" for i in s.bank))
 
     def test_m4_typed_inequality_exposure(self):
         """Compare exact mathematical inputs, not only answer sets.
@@ -2083,14 +2083,14 @@ class TransferInventoryAudit(unittest.TestCase):
         import subprocess
         from mm110_f01_session import ALL_TRANSFER
         r=transfer_inventory(macro_inputs()[0],list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
-        self.assertEqual(330,r["registered_transfer"])
-        self.assertEqual(282,r["active_transfer"])
+        self.assertEqual(332,r["registered_transfer"])
+        self.assertEqual(284,r["active_transfer"])
         self.assertEqual(48,r["retired_transfer"])
         self.assertEqual(18,r["channels"]["GUIDED_ASSISTED"])
         self.assertEqual(41,r["channels"]["RESERVED_AUTONOMOUS_CANDIDATE"])
         self.assertEqual(67,r["families_with_autonomous_candidates"])
-        self.assertEqual(264,r["autonomous_candidates"])
-        self.assertEqual(264,sum(len(f["autonomous_ids"]) for f in r["families"]))
+        self.assertEqual(266,r["autonomous_candidates"])
+        self.assertEqual(266,sum(len(f["autonomous_ids"]) for f in r["families"]))
         self.assertTrue(all(len(f["autonomous_ids"])>=3 for f in r["families"]))
         for f in r["families"]:
             self.assertEqual(len(f["autonomous_ids"]),sum(f["autonomous_operations"].values()))

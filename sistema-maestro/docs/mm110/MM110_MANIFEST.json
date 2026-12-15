@@ -8702,6 +8702,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m3-f20-t-4"
+        },
+        {
+          "variant_id": "m3-f20-t-5-variant",
+          "family": "transfer-contextual",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m3-f20-t-5"
         }
       ],
       "mode_item_ids": {
@@ -8723,7 +8730,8 @@
           "m3-f20-c1-6",
           "m3-f20-c2-5",
           "m3-f20-c2-6",
-          "m3-f20-t-4"
+          "m3-f20-t-4",
+          "m3-f20-t-5"
         ],
         "practice_tutor": [
           "m3-f20-a",
@@ -9349,6 +9357,13 @@
           "representation": "VERBAL",
           "role": "TRANSFER",
           "item_id": "m4-f23-t-4"
+        },
+        {
+          "variant_id": "m4-f23-t-5-variant",
+          "family": "transfer",
+          "representation": "VERBAL",
+          "role": "TRANSFER",
+          "item_id": "m4-f23-t-5"
         }
       ],
       "mode_item_ids": {
@@ -9368,7 +9383,8 @@
           "m4-f23-t-3",
           "m4-f23-t-1",
           "m4-f23-t-2",
-          "m4-f23-t-4"
+          "m4-f23-t-4",
+          "m4-f23-t-5"
         ],
         "practice_tutor": [
           "m4-f23-a",

@@ -83,3 +83,72 @@ class RetryFeedbackBrowser(unittest.TestCase):
             finally:
                 server.shutdown()
                 thread.join(timeout=5)
+
+    def test_zero_distance_and_constant_contradiction_transfer_mobile(self):
+        from test_mm110_m3_cumulative import values as values_m3
+        from test_mm110_m4_cumulative import values as values_m4
+        from mm110_set_test_support import fill_set
+        cases = (
+            (3, "F20", values_m3, "Ruta · T", "absolute-panel", "7x-18;7x-18", "18/7"),
+            (4, "F23", values_m4, "route · T", "order-demo", "2>5", "vacio"),
+        )
+        with TemporaryDirectory() as tmp, Server(("127.0.0.1", 0), Path(tmp) / "boundary.sqlite") as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser = pw.chromium.launch()
+                    base = "http://127.0.0.1:" + str(server.server_port)
+                    for module, family, values, stage, hidden_panel, proof, solution in cases:
+                        with self.subTest(family=family):
+                            page = browser.new_page(viewport={"width": 390, "height": 844})
+                            page.goto(base)
+                            expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                            token = next(c["value"] for c in page.context.cookies() if c["name"] == "mm110")
+                            learner = server.course.m2.learner_for_token(token)
+                            with server.course.m1.connect() as db:
+                                db.execute("INSERT INTO mm110_access VALUES (?,?,?)", (learner, f"M{module}", "mm110-local-course-access-r1"))
+                            store = getattr(server.course, f"m{module}_stores")[family]
+                            def submit(a, wrong=False):
+                                p, q, k = values(a)
+                                if wrong:
+                                    k = (k+1)%3
+                                return store.submit(learner, a["attempt_id"], p, q, k) if module == 3 else store.submit(learner, a["attempt_id"], q, k, p)
+                            for _ in range(4):
+                                self.assertTrue(submit(store.start(learner))["accepted"])
+                            prefix = f"m{module}-{family.lower()}-"
+                            for suffix in ("t-3", "t-1", "t-2", "t-4"):
+                                a = store.start(learner)
+                                self.assertEqual(prefix + suffix, a["id"])
+                                self.assertFalse(submit(a, True)["accepted"])
+                            path = f"/api/{family.lower()}/"
+                            page.goto(base + f"/m{module}-{family.lower()}")
+                            page.locator("#start").click()
+                            expect(page.locator("#stage")).to_have_text(stage)
+                            expect(page.locator("#"+hidden_panel)).to_be_hidden()
+                            a = page.evaluate("async path => (await fetch(path+'active')).json()", path)
+                            self.assertEqual(prefix+"t-5", a["id"])
+                            self.assertFalse({"expected", "correct_reason", "feedback"} & set(a))
+                            page.reload()
+                            expect(page.locator("#stage")).to_have_text(stage)
+                            self.assertEqual(a, page.evaluate("async path => (await fetch(path+'active')).json()", path))
+                            p, q, k = values(a)
+                            self.assertEqual((proof, solution), (p, q))
+                            page.locator("#step").fill(proof)
+                            if module == 3:
+                                page.locator("#solution").fill(solution)
+                            else:
+                                fill_set(page, "solution", solution)
+                            page.get_by_label(a["choices"][k], exact=True).check()
+                            page.get_by_role("button", name="Registrar respuesta").click()
+                            expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                            expect(page.locator("#feedback")).to_be_focused()
+                            self.assertEqual("MASTERED", store.progress(learner)["mastery"])
+                            page.locator("#next").click()
+                            expect(page.locator("#status")).to_be_focused()
+                            print("MM110_BOUNDARY_TRANSFER_BROWSER " + family, flush=True)
+                            page.close()
+                    browser.close()
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)

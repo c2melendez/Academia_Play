@@ -171,7 +171,7 @@ class ClosureInventoryTests(unittest.TestCase):
     def test_reviewer_navigation_packet_all_families(self):
         r=review_packet(*review_inputs())
         self.assertEqual(67,r["registered_families"])
-        self.assertEqual(1392,r["registered_variants"])
+        self.assertEqual(1394,r["registered_variants"])
         self.assertEqual(274,r["diagnostic_items"])
         self.assertEqual(137,r["diagnostic_components"])
         self.assertEqual(267,r["support_links"])
@@ -196,11 +196,11 @@ class ClosureInventoryTests(unittest.TestCase):
         r=native_active_review_packet()
         self.assertEqual("RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS",r["authority"])
         c=r["runtime_counts"]
-        self.assertEqual((67,1392,1281,111,232,264),
+        self.assertEqual((67,1394,1283,111,232,266),
                          tuple(c[k] for k in ("families","registered","active","retired","active_exam","autonomous_candidates")))
         self.assertEqual(0,c.get("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES",0))
         self.assertEqual(67,sum(m["families"] for m in r["module_runtime_counts"].values()))
-        self.assertEqual(1281,sum(m["active"] for m in r["module_runtime_counts"].values()))
+        self.assertEqual(1283,sum(m["active"] for m in r["module_runtime_counts"].values()))
         # Guided transfer inventory is independent of the bibliographic receipt count.
         self.assertEqual(18,r["transfer_counts"]["channels"]["GUIDED_ASSISTED"])
         self.assertTrue(all(f["acceptance"]=="UNKNOWN" and f["gate_authority"]=="NONE" for f in r["families"]))
@@ -249,8 +249,8 @@ class ClosureInventoryTests(unittest.TestCase):
             "F07": (["m1-f07-reserve-t-"+str(n) for n in range(1,12)], "division", "VERBAL"),
             "F10": (["m2-f10-t-"+s for s in ("1","2","recovery","1-reserve","2-reserve")], "f10", "VERBAL"),
             "F11": (["m2-f11-t-"+s for s in ("1","2","recovery","1-reserve","2-reserve")], "f11", "VERBAL"),
-            "F20": (["m3-f20-t-"+str(n) for n in range(1,5)], "f20", "VERBAL"),
-            "F23": (["m4-f23-t-"+str(n) for n in range(1,5)], "affine_inequality", "VERBAL"),
+            "F20": (["m3-f20-t-"+str(n) for n in range(1,6)], "f20", "VERBAL"),
+            "F23": (["m4-f23-t-"+str(n) for n in range(1,6)], "affine_inequality", "VERBAL"),
             "F56": (["m8-f56-t-"+str(n) for n in (3,4,5)], "construct_inverse", "GRAPHICAL"),
         }
         for family,(ids,operation,representation) in focus.items():
@@ -266,7 +266,7 @@ class ClosureInventoryTests(unittest.TestCase):
                 self.assertTrue(all(row["transfer_channels"][i]==channel for i in ids))
         self.assertEqual({"m1-f07-t-5","m1-f07-t-v2","m1-f07-t-v3"},
                          {i for i,channel in by_family["F07"]["transfer_channels"].items() if channel=="GUIDED_ASSISTED"})
-        self.assertEqual(32,sum(len(v[0]) for v in focus.values()))
+        self.assertEqual(34,sum(len(v[0]) for v in focus.values()))
         def keys(obj):
             if isinstance(obj,dict):return set(obj).union(*(keys(v) for v in obj.values()))
             if isinstance(obj,list):return set().union(*(keys(v) for v in obj))
