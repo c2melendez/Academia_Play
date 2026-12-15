@@ -52,6 +52,8 @@ class RationalLabBrowser(unittest.TestCase):
                     page.locator("#choice").select_option("no")
                     page.locator("#contrast").click()
                     expect(page.locator("#result-expression")).to_have_text("Resultado: x ≤ 19/7")
+                    expect(page.locator("#line")).to_be_hidden()
+                    expect(page.locator("#line-legend")).to_be_hidden()
                     page.locator("#point").fill("19/7")
                     page.locator("#choice").select_option("yes")
                     page.locator("#contrast").click()

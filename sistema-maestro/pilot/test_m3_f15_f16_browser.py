@@ -84,6 +84,7 @@ class QuadraticBrowser(unittest.TestCase):
                     page=browser.new_page(viewport={"width":390,"height":844})
                     url="http://127.0.0.1:"+str(server.server_port)
                     page.goto(url+"/m3-f15")
+                    expect(page.locator("#status")).to_contain_text("0 de 5 etapas")
                     token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
                     learner=server.course.m2.learner_for_token(token)
                     with server.course.m1.connect() as db:

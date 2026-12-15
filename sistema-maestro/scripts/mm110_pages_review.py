@@ -7,6 +7,7 @@ from pathlib import Path
 
 from mm110_guided_bridges import ALL_GROUPS, exact, answer_text, build_review_hint
 from mm110_pilot_page import render_pilot_page
+from mm110_visual_labs import LAB_MODULES, adapt_visual_lab
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs/mm110"
@@ -19,8 +20,6 @@ def result(expr):
     v = exact(expr)
     return {"value": answer_text(v), "kind": "interval" if isinstance(v, tuple) else "rational"}
 
-LAB_MODULES = {5: (29,35), 6: (36,43), 7: (44,51), 8: (52,59), 9: (60,67)}
-
 def export_visual_labs(out):
     """Expose original browser-side labs; no simulated progress or exam API."""
     count = 0
@@ -28,25 +27,7 @@ def export_visual_labs(out):
         source = render_pilot_page(f"mm110_m{m}.html").decode("utf8")
         for i in range(lo, hi+1):
             family = f"F{i:02}"
-            page = source.replace('location.pathname.split("-").pop().toUpperCase()', json.dumps(family), 1)
-            assert page != source
-            page = re.sub(r'href="/(m[5-9]-f\d\d)"', r'href="\1.html"', page)
-            page = re.sub(r'<a\b[^>]*href="/m[5-9]-exam"[^>]*>.*?</a>', '<span>Simulacro no disponible en vista docente</span>', page)
-            page = page.replace('href="/puentes', 'href="puentes.html').replace('href="/puentes#"+family', 'href="puentes.html#"+family')
-            page = page.replace('href="/"', 'href="index.html"')
-            page = page.replace('<head>', '<head><meta name="robots" content="noindex,nofollow"><style>#controls,#question{display:none!important}</style>', 1)
-            assert '<main>' in page
-            page = page.replace('<main>', '<main><p><a href="index.html">Volver a UNI</a> · <a href="vista-visual.html">Índice de revisión visual</a></p><p>Vista previa docente del laboratorio original. Sin progreso, exámenes ni servidor. Los gráficos se abren directamente para inspección.</p><button id="visual-review-open" type="button">Mostrar gráfico sin responder</button>', 1)
-            pattern = r'action\(async\(\)=>\{await api\("session",\{\}\);await refresh\(\)\}\);'
-            init = ('$("lab").hidden=false; $("status").textContent="Laboratorio original · vista docente";'
-                    '$("visual-review-open").onclick=()=>{$("manipulation").hidden=false;'
-                    + ('demo()' if m == 5 else 'draw()') + '};'
-                    '$("visual-review-open").click();')
-            page, n = re.subn(pattern, lambda _: init, page)
-            assert n == 1, f"native initialization changed M{m}"
-            # Server-dependent event handlers remain inert; no call may leave the browser.
-            page, n = re.subn(r'async function api\(path,data\)\{[^\n]+\}', 'async function api(){throw Error("Solo laboratorio docente; evaluación no disponible")}', page)
-            assert n == 1
+            page = adapt_visual_lab(source,m,family,teacher=True)
             (out / f"m{m}-f{i:02}.html").write_text(page, encoding="utf8")
             count += 1
     assert count == 39
