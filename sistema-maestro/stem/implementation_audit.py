@@ -43,6 +43,12 @@ UNI_V6_LOCAL = {
     "sistema-maestro/RUNBOOK.md": "c576ec23824d22d7450e94200ee3c6041045ae64",
     "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
 }
+# UNI v6.1 candidate authority, not activation. Retain the v6.0 profile above.
+UNI_V61_ENTRY = "09e6fefde998baf4926a9c8ad1ee203d3bb7389f"
+UNI_V61_LOCAL = {**UNI_V6_LOCAL, PROMPT: UNI_V61_ENTRY,
+    "sistema-maestro/PROMPT_MAESTRO.md": "ff1eeac0833db252f92f718922e44885642629c3",
+    "sistema-maestro/RUNBOOK.md": "d400eebd1aa13bd565181c25ebf653769d145fe4",
+}
 STATES=("NO_VERIFICADO","PENDIENTE","PARCIAL","EN_VALIDACION","IMPLEMENTADO","BLOQUEADO","NO_APLICA")
 # Evidence pointers only, not a new acceptance registry. Each tuple identifies
 # the existing mechanism and the unresolved obligation from master section 5.
@@ -187,6 +193,9 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
     if member == "UNI" and text.startswith("# Academia Play — entrada UNI v6.0\n"):
         return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
                 "content_compatible": blob == UNI_V6_ENTRY}
+    if member == "UNI" and text.startswith("# Academia Play — entrada UNI v6.1 (migración condicionada)\n"):
+        return {"entry": path, "entry_blob": blob, "profile": "UNI_V61_CANDIDATE", "links": {},
+                "content_compatible": False, "candidate_entry_exact": blob == UNI_V61_ENTRY}
     local_macro="Enmienda STEM-08 v1.2" in text
     if member=="SIM" and blob in (ADM_PAGES_SIM_ENTRY,ADM_V22_LOCAL["SIM"][PROMPT]):
         try:
@@ -452,6 +461,91 @@ ADM_V22_LOCAL={
            "docs/CORTE_STEM_2026-12-14.md":"fd505ef57905ec9d0632301605aa00abb159c8d2"},
 }
 
+# Same owner cut as ADM, but strictly the UNI candidate's three document pins.
+UNI_V61_CANDIDATE_DEPS = {p: ADM_V22_DEPS[p] for p in
+    (ROOT+"v2.2/PROMPT_MAESTRO.md", ADM_V22_UNI, ADM_V22_CUT)}
+
+# Reviewed operative coordinator and owner amendment; candidate mandates are not activated.
+AP_OWNER_CUT_LOCAL = {
+    "PROMPT_EJECUTOR_REPOSITORIO.md": "4a43b055249f3fae50b4b9e0f8ee13331bcd3d62",
+    "sistema-maestro/PROMPT_MAESTRO.md": "72f06a0f2a77b36db7b08c63dea3db39c039241a",
+    "sistema-maestro/AGENTS.md": "ce916973609b601a32ee74671199caebb555d398",
+    "sistema-maestro/CONSTITUCION.md": "5f5f6352b97dc269071190424a623dcb92c7342c",
+    "sistema-maestro/RUNBOOK.md": "c576ec23824d22d7450e94200ee3c6041045ae64",
+    "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
+    "sistema-maestro/stem/PROMPT_SCI.md": "0d2241bf28c6777d0a04b425b68bc45a1d1fe9d9",
+}
+AP_OWNER_CUT_DEPS = {**REVIEWED_CANONICAL, MASTER: ADM_V22_MASTER,
+                     PAIR: ADM_PAGES_PAIR, PACE: ADM_PAGES_PACE}
+AP_OWNER_CUT_DOCS = {
+    "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": "3891d1ce4b2904a4a1a823402912497d1a64e7d2",
+    "sistema-maestro/stem/v2.2/PROMPT_ADM.md": "4f7efbedfbc3f390f76f69ac0ad053d5b202815d",
+    "sistema-maestro/stem/v2.2/PROMPT_UNI.md": "eaa16102b43677aef28f2b669f5bc5973fd8d94a",
+    "sistema-maestro/stem/v2.2/PROMPT_SCI.md": "fc73b731198bb62f0a2273c0c7a27a28d9779f59",
+    "sistema-maestro/stem/v2.2/HALLAZGOS.md": "184d49e454d3d81e6c1d19ea922d9b854a25f22d",
+    "sistema-maestro/stem/v2.2/TRANSICION.md": "8de5b36917dfde5187186275145af66e10852b29",
+    "sistema-maestro/stem/CORTE_2026-12-14.md": "05ccf4559df3f99240e584215e2ca60b4168bcd5",
+}
+
+def review_ap_owner_cut(get,sha,main_sha,tree,canonical,policy,result):
+    """Exact integrated AP authority only. Never promote a candidate mandate or product."""
+    repo=REPOS["AP"]
+    need(sha==main_sha,"AP owner cut requires integrated coordinator checkout")
+    need(policy.get("entry")==PROMPT and policy.get("entry_blob")==AP_OWNER_CUT_LOCAL[PROMPT]
+         and policy.get("content_compatible") is True,"AP operative entry or pin incompatible")
+    need(all(tree.get(p)==b for p,b in AP_OWNER_CUT_LOCAL.items()),"AP native authority differs")
+    need(isinstance(tree.get("continuity.json"),str) and SHA.fullmatch(tree["continuity.json"]),
+         "AP continuity missing")
+    need(result["license"]["status"]=="UNDECLARED_RESTRICTED","license declaration requires scope review")
+    need(set(policy.get("links",{}))=={MASTER,PACE},"AP operative pin inventory incomplete")
+    for dest in (MASTER,PACE):
+        row=policy["links"][dest]
+        need(row.get("revision")==sha and row.get("blob")==AP_OWNER_CUT_DEPS[dest]
+             and row.get("same_content_as_main") is True and row.get("revision_ancestor_of_main") is True
+             and row.get("status")=="COMPATIBLE_CONTENT","AP operative link differs: "+dest)
+    pr=get(repo,"pulls/295")
+    need(pr.get("number")==295 and pr.get("merged") is True
+         and pr.get("head",{}).get("sha")==ADM_V22_PIN
+         and pr.get("base",{}).get("ref")=="main" and pr.get("merge_commit_sha")==ADM_V22_INTEGRATED,
+         "AP owner cut integration identity mismatch")
+    for ref in (ADM_V22_INTEGRATED, ADM_PAGES_REF, UNI_V6_SAC):
+        if ref!=main_sha:
+            need(get(repo,"compare/"+ref+"..."+main_sha)["merge_base_commit"]["sha"]==ref,
+                 "AP reviewed integrated witness missing: "+ref)
+    witness=tree_at(get,repo,ADM_V22_INTEGRATED)
+    proposal=tree_at(get,repo,ADM_V22_PIN)
+    predecessor=tree_at(get,repo,ADM_PAGES_REF)
+    need(predecessor.get(PAIR)==ADM_PAGES_PAIR and predecessor.get(PACE)==ADM_PAGES_PACE,
+         "AP reviewed Pages/SAC predecessor drift")
+    _,pace_blob=read_text(get,repo,UNI_V6_SAC,PACE)
+    need(pace_blob==ADM_PAGES_PACE,"AP reviewed diagnostic pin differs")
+    expected={**AP_OWNER_CUT_DEPS,**AP_OWNER_CUT_DOCS}
+    for dest,b in {**AP_OWNER_CUT_LOCAL,**expected}.items():
+        _,actual=read_text(get,repo,sha,dest)
+        need(actual==tree.get(dest)==witness.get(dest)==b,"AP owner cut content differs: "+dest)
+        if dest in expected:
+            need(canonical.get(dest)==b,"AP canonical dependency differs: "+dest)
+        if dest in AP_OWNER_CUT_DOCS:
+            need(proposal.get(dest)==b,"AP candidate pin differs: "+dest)
+    result.update(status="INTEROPERABILITY_VERIFIED",review_profile="AP_OWNER_CUT_EXACT",
+                  reviewed_entry_blob=AP_OWNER_CUT_LOCAL[PROMPT],
+                  reviewed_dependency_blobs=expected,
+                  changed_dependencies=[],unverified_dependencies=[],
+                  dependency_checks={p:{"reviewed_blob":b,"observed_blob":b,
+                                        "status":"UNCHANGED_REVIEWED_BLOB"} for p,b in expected.items()},
+                  unchanged_dependencies=sorted(expected),scope_compatible_dependencies=[],
+                  local_authority_blobs={p:tree[p] for p in LOCAL_AUTHORITY["AP"]},
+                  reviewed_authority_blobs=dict(AP_OWNER_CUT_LOCAL),
+                  owner_cut={"pr":295,"candidate":ADM_V22_PIN,"integrated":ADM_V22_INTEGRATED,
+                             "authority":"EXACT_OWNER_AMENDMENT_NO_PRODUCT_PASS_NO_REUSE"},
+                  migration_v22_activated=False,migration_v61_activated=False,
+                  scope="OPERATIVE_COORDINATOR_ONLY_NO_PRODUCT_PASS_NO_REUSE",
+                  candidate_profiles_status="REVIEW_REQUIRED_SECTION_10",
+                  coordinator_sci_mandate={"blob":AP_OWNER_CUT_LOCAL[SCI_MANDATE_CANONICAL],
+                        "revision":sha,"authority":"IDENTITY_ONLY_NO_PRODUCT_PASS_NO_REUSE"})
+    return result
+
+
 def review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result):
     """Reconcile the reviewed operative predecessors and owner amendment.
     Never identify the inactive v2.2 candidate as active local authority.
@@ -695,6 +789,62 @@ def review_uni_v6(get, main_sha, tree, canonical, policy, result):
     return result
 
 
+def review_uni_v61_candidate(get, sha, main_sha, tree, canonical, policy, result):
+    """Verify exact candidate and squash witness; deliberately no §10 activation."""
+    repo = REPOS["AP"]
+    need(policy.get("candidate_entry_exact") is True and policy.get("entry_blob")==UNI_V61_ENTRY,
+         "UNI v6.1 candidate entry differs")
+    need(all(tree.get(p)==blob for p,blob in UNI_V61_LOCAL.items()),
+         "UNI v6.1 local authority differs")
+    need("continuity.json" in tree, "missing UNI continuity")
+    need(result["license"]["status"]=="UNDECLARED_RESTRICTED", "license declaration requires scope review")
+    entry,entry_blob=read_text(get,repo,sha,PROMPT)
+    local_prompt="sistema-maestro/PROMPT_MAESTRO.md"
+    message,message_blob=read_text(get,repo,sha,local_prompt)
+    need(entry_blob==UNI_V61_ENTRY and message_blob==UNI_V61_LOCAL[local_prompt],
+         "UNI v6.1 entry or message identity drift")
+    # #295 was squash merged: the original pin need not be an ancestor.
+    pr=get(repo,"pulls/295")
+    need(pr.get("number")==295 and pr.get("merged") is True
+         and pr.get("head",{}).get("sha")==ADM_V22_PIN
+         and pr.get("base",{}).get("ref")=="main"
+         and pr.get("merge_commit_sha")==ADM_V22_INTEGRATED,
+         "UNI owner cut integration identity mismatch")
+    if main_sha!=ADM_V22_INTEGRATED:
+        need(get(repo,"compare/"+ADM_V22_INTEGRATED+"..."+main_sha)["merge_base_commit"]["sha"]==ADM_V22_INTEGRATED,
+             "UNI owner cut witness not integrated")
+    pins={}
+    for dest,expected in UNI_V61_CANDIDATE_DEPS.items():
+        pattern=r"https://github\.com/c2melendez/Academia_Play/blob/([^/\s)]+)/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])"
+        # Entry links each pin once. Message 0 delegates twice, except the cut.
+        need(re.findall(pattern,entry)==[ADM_V22_PIN] and
+             re.findall(pattern,message)==[ADM_V22_PIN]*(1 if dest==ADM_V22_CUT else 2),
+             "UNI candidate pin missing or ambiguous: "+dest)
+        need(canonical.get(dest)==expected,"UNI current coordinator content differs: "+dest)
+        _,pinned=read_text(get,repo,ADM_V22_PIN,dest)
+        _,witness=read_text(get,repo,ADM_V22_INTEGRATED,dest)
+        need(pinned==witness==expected,"UNI candidate integrated witness differs: "+dest)
+        pins[dest]={"revision":ADM_V22_PIN,"blob":expected,"integrated_witness":ADM_V22_INTEGRATED,
+                    "scope":"CANDIDATE_IDENTITY_ONLY_NO_ACTIVATION"}
+    revision,expected=UNI_V6_DEPS[PACE]
+    need(canonical.get(PACE)==tree.get(PACE)==expected,"UNI SAC dependency differs")
+    pattern=r"https://github\.com/c2melendez/Academia_Play/blob/([^/\s)]+)/"+re.escape(PACE)+r"(?![A-Za-z0-9_.-])"
+    need(re.findall(pattern,message)==[revision],"UNI SAC pin changed")
+    _,pinned=read_text(get,repo,revision,PACE)
+    need(pinned==expected,"UNI SAC pinned content differs")
+    if main_sha!=revision:
+        need(get(repo,"compare/"+revision+"..."+main_sha)["merge_base_commit"]["sha"]==revision,
+             "UNI SAC pin not integrated")
+    result.update(status="REVIEW_REQUIRED",review_profile="UNI_V61_CANDIDATE_EXACT",
+                  reviewed_entry_blob=UNI_V61_ENTRY, candidate_identity_verified=True,
+                  migration_v61_activated=False, local_authority_blobs=dict(UNI_V61_LOCAL),
+                  candidate_pins=pins, supplementary_links={PACE:{"revision":revision,"blob":expected}},
+                  owner_cut={"pr":295,"candidate":ADM_V22_PIN,"integrated":ADM_V22_INTEGRATED,
+                             "authority":"EXACT_OWNER_AMENDMENT_NO_PRODUCT_PASS_NO_REUSE"},
+                  reason="UNI v6.1 exact candidate identity; §10 consumer evidence, real reviewed SAC and activation pending")
+    return result
+
+
 def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     result={"status":"REVIEW_REQUIRED","role":ROLES[member],"license":license_scope(tree,meta),
             "reviewed_entry_blob":REVIEWED_ENTRIES[member],"canonical_revision":main_sha,
@@ -702,10 +852,14 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     if member in ("LITE","PLUS") and canonical.get(MASTER)==SCI_V13_MASTER:
         result["sci_mandate_identity"]=sci_mandate_identity(get,member,sha,main_sha,tree)
     try:
+        if member=="AP" and canonical.get(MASTER)==ADM_V22_MASTER:
+            return review_ap_owner_cut(get,sha,main_sha,tree,canonical,policy,result)
         if member in ADM_V22_LOCAL and policy.get("entry_blob")==ADM_V22_LOCAL[member][PROMPT]:
             return review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result)
         if member == "UNI" and policy.get("profile") == "UNI_V6":
             return review_uni_v6(get, main_sha, tree, canonical, policy, result)
+        if member == "UNI" and policy.get("profile") == "UNI_V61_CANDIDATE":
+            return review_uni_v61_candidate(get, sha, main_sha, tree, canonical, policy, result)
         if member=="SIM" and policy.get("entry_blob")==ADM_PAGES_SIM_ENTRY:
             return review_adm_sim_pages(get,sha,main_sha,tree,canonical,policy,result)
         scoped=CONTRACT_PATHS[member]
@@ -1134,7 +1288,15 @@ def recover_cell_candidate(get,sim_head,fetch=get_bytes):
         return unknown|{"reason":provider_error_reason(exc),"next_action":"Recuperar candidato o sucesor y evidencia vigente; no inferir vacante."}
 
 
-def observation(member,sha,adm,sci,uni,s19):
+UNI_WORK_ACTIONS = {
+    "MEASURE_AND_CONTINUE": "Recuperar ventanas revisadas de MM-110 y continuar trabajo elegible",
+    "CONTINUE": "Continuar el trabajo elegible de MM-110 según la continuidad curricular",
+    "REVIEW_SAC": "Revisar las acciones SAC por criterio en MM-110 antes de seleccionar la intervención",
+    "REVIEW_INPUT": "Reconciliar las observaciones de entrada SAC de MM-110",
+}
+
+
+def observation(member,sha,adm,sci,uni,s19,uni_head=None):
     repo=REPOS[member]
     if member in ("LITE","PLUS"):
         v=sci.get("members",{}).get(repo,{})
@@ -1179,7 +1341,24 @@ def observation(member,sha,adm,sci,uni,s19):
             return None
     if member=="AP":
         b=next((x for x in uni.get("branches",[]) if x.get("branch")=="main" and x.get("head")==sha),None)
-        if b:return {"kind":"BRANCH_OBSERVER","checkpoint":b.get("checkpoint_state"),"uni_macro":{k:v for k,v in (uni.get("uni_macro") or {}).items() if k not in ("modules","unresolved_questions")}}
+        if b:
+            result = {
+                "kind": "BRANCH_OBSERVER",
+                "checkpoint": b.get("checkpoint_state"),
+                "uni_macro": {k: v for k, v in (uni.get("uni_macro") or {}).items()
+                              if k not in ("modules", "unresolved_questions")},
+            }
+            selection = uni.get("uni_work_selection")
+            curricular = any(row.get("branch") == "curriculum/mm110" and row.get("head") == uni_head
+                             for row in uni.get("branches", []))
+            if (uni_head and curricular and isinstance(selection, dict)
+                    and selection.get("checkout") == uni_head and selection.get("course") == "unah-mm110"
+                    and isinstance(selection.get("action"), str) and selection["action"] in UNI_WORK_ACTIONS
+                    and selection.get("dispatch_authorized") is False
+                    and selection.get("authority") == "DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+                    and uni.get("certification_transfer") is False):
+                result["uni_work_selection"] = selection
+            return result
     return None
 
 
@@ -1579,6 +1758,8 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             label=" (recibo histórico; REVIEW): " if recovery["status"]=="RECOVER_SUCCESSOR" else " (150 Estudio, 18 Simulacro; REVIEW): "
             gap=(recovery["status"]+" NATURALES-01 PR #"+str(recovery["pr"])+label
                  +recovery["next_action"]+" Trabajo independiente continúa; "+gap)
+    if member == "AP" and index == 8 and obs:
+        gap = UNI_WORK_ACTIONS.get(obs.get("uni_work_selection", {}).get("action"), gap)
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
             "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
             "policy":policy if index==1 else None,
@@ -1885,8 +2066,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                 canonical[dest]=blob
             except Exception as exc:
                 errors["CANONICAL_POLICY:"+dest]=provider_error_reason(exc)
-        if canonical.get(MASTER)==ADM_V22_MASTER:
-            for dest in ADM_V22_DEPS:
+        if canonical.get(MASTER)==ADM_V22_MASTER or trees.get("UNI",{}).get(PROMPT)==UNI_V61_ENTRY:
+            cut_paths=AP_OWNER_CUT_DOCS if canonical.get(MASTER)==ADM_V22_MASTER else UNI_V61_CANDIDATE_DEPS
+            for dest in cut_paths:
                 try:
                     _,blob=read_text(get,REPOS["AP"],heads["AP"],dest)
                     need(trees["AP"].get(dest)==blob,"canonical owner cut tree identity drift")
@@ -1980,7 +2162,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     candidate_recovery=recover_cell_candidate(get,heads["SIM"]) if "SIM" in heads else None
     cells=[]
     for member in REPOS:
-        obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
+        obs=observation(member,heads.get(member),adm,sci,uni,s19,uni_head=heads.get("UNI")) if heads.get(member) else None
         if member=="SIM" and (obs is not None or (candidate_recovery or {}).get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR")):
             obs=(obs or {"kind":"ADM_CANDIDATE_RECOVERY_ONLY"})|{"candidate_recovery":candidate_recovery}
         for index in range(1,9):
