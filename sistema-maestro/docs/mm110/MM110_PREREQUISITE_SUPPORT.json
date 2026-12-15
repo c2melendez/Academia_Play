@@ -205,6 +205,11 @@
           "label": "Reconstruir dividendo"
         },
         {
+          "source": "F02",
+          "skill": "Grado tras reducción",
+          "label": "Comprobar el grado del residuo reducido"
+        },
+        {
           "source": "F07",
           "skill": null,
           "label": "Divisor no nulo",
@@ -307,6 +312,11 @@
           "source": "F09",
           "skill": "Producto y exclusiones",
           "label": "Operaciones racionales"
+        },
+        {
+          "source": "F08",
+          "skill": "Hueco tras cancelar",
+          "label": "Conservar exclusiones aunque los aportes se cancelen"
         },
         {
           "source": "F10",

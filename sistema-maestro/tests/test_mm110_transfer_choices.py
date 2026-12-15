@@ -27,6 +27,25 @@ class TransferChoices(unittest.TestCase):
                 self.assertFalse(assess_m2(ident, exclusions, reason, "2", denominator, lcd)["accepted"])
                 self.assertFalse(assess_m2(ident, exclusions, (reason + 1) % 3, numerator, denominator, lcd)["accepted"])
 
+    def test_m2_cancellation_and_nested_division_do_not_disclose_results(self):
+        cases = (
+            ("m2-f10-t-2", ("el cero", "cero obtenido", "x=8"), ["8"], "0", "1", "x-8", ([],)),
+            ("m2-f11-t-1", ("recuperar cero", "x=0", "x=2"), ["0","2"], "x+7", "x-2", None, ([], ["0"], ["2"])),
+        )
+        for ident,clues,exclusions,numerator,denominator,lcd,wrong_domains in cases:
+            with self.subTest(id=ident):
+                item=M2[ident]
+                preview=(item["prompt"]+" "+" ".join(item["choices"])).casefold()
+                for clue in clues:
+                    self.assertNotIn(clue.casefold(),preview)
+                reason=item["correct_reason"]
+                self.assertTrue(assess_m2(ident,exclusions,reason,numerator,denominator,lcd)["eligible_evidence"])
+                self.assertFalse(assess_m2(ident,exclusions,(reason+1)%3,numerator,denominator,lcd)["accepted"])
+                for wrong in wrong_domains:
+                    self.assertFalse(assess_m2(ident,wrong,reason,numerator,denominator,lcd)["accepted"])
+                self.assertIn("x=8" if ident=="m2-f10-t-2" else "x≠0",item["feedback"])
+        self.assertFalse(assess_m2("m2-f10-t-2",["8"],1,"0","1","1")["accepted"])
+
     def test_m3_choices_keep_candidate_roots_to_be_computed(self):
         for ident, clue, incomplete in (
             ("m3-f19-t-1", "cero y uno", "-3"),

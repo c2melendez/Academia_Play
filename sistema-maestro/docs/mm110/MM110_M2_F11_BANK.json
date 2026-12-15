@@ -147,12 +147,12 @@
       ],
       "prompt": "Dos tasas o cantidades algebraicas se combinan en el modelo. Simplifica la fracción compleja, indica todas las exclusiones y justifica.",
       "choices": [
-        "Eliminar denominadores internos sin recuperar cero",
-        "Recuperar cero al multiplicar por x",
+        "Determina dónde existen las fracciones internas y dónde el divisor completo no se anula",
+        "Eliminar las fracciones internas hace admisibles sus valores excluidos",
         "Permitir todo real"
       ],
       "correct_reason": 0,
-      "feedback": "La forma reducida conserva las exclusiones 0 y 2."
+      "feedback": "Las fracciones internas requieren x≠0 y el divisor 1−2/x=(x−2)/x exige x≠2. Para esos valores se obtiene (x+7)/(x−2). La forma reducida conserva ambas exclusiones."
     },
     {
       "id": "m2-f11-t-2",

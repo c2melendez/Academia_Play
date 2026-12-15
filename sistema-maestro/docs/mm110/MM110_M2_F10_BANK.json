@@ -200,14 +200,14 @@
           "8"
         ]
       ],
-      "prompt": "Identifica las restricciones que no aparecen en el resultado. Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica las exclusiones.",
+      "prompt": "Realiza la operación, escribe el mínimo común denominador mónico, reduce e indica todas las exclusiones originales.",
       "choices": [
-        "El cero recupera el dominio R",
-        "El cero obtenido conserva las restricciones de los denominadores originales",
+        "La reducción hace admisibles todos los valores inicialmente prohibidos",
+        "Determina las restricciones a partir de los denominadores originales y consérvalas en la forma reducida",
         "Excluir cualquier valor que anule el resultado reducido"
       ],
       "correct_reason": 1,
-      "feedback": "Los aportes se cancelan, pero el cociente original no existe en 8.",
+      "feedback": "Los aportes se cancelan: el resultado reducido es 0/1, pero el cociente original no existe en x=8. El mínimo común denominador es x−8; el dominio original es R salvo 8.",
       "lcd_inputs": [
         "x-8",
         "x-8"

@@ -91,10 +91,10 @@
       ],
       "expected": 1,
       "explanation": "La diferencia es 3x-3; el grado baja a uno.",
-      "reasoning_prompt": "¿Por qué disminuye el grado de la diferencia?",
+      "reasoning_prompt": "¿Qué criterio permite determinar el grado de la diferencia?",
       "choices": [
         "Restar siempre disminuye el grado en uno",
-        "Los términos cúbicos iguales se cancelan",
+        "El grado se determina después de reducir los términos semejantes, por el mayor exponente con coeficiente distinto de cero.",
         "Se restan directamente los exponentes"
       ],
       "correct_reason": 1
@@ -741,10 +741,10 @@
       ],
       "expected": 2,
       "explanation": "Queda 5x^2+2, de grado 2.",
-      "reasoning_prompt": "¿Por qué no es de cuarto grado?",
+      "reasoning_prompt": "¿Qué criterio permite determinar el grado de la diferencia?",
       "choices": [
         "Toda diferencia reduce el grado a la mitad",
-        "Los coeficientes de x^4 se cancelan",
+        "El grado se determina después de reducir los términos semejantes, por el mayor exponente con coeficiente distinto de cero.",
         "El término constante fija el grado"
       ],
       "correct_reason": 1
@@ -1161,12 +1161,12 @@
         "2x^2+1",
         "4"
       ],
-      "explanation": "(x^2+1)(2x^2+1)+4 reproduce el total.",
-      "reasoning_prompt": "¿Por qué el residuo 4 es admisible?",
+      "explanation": "(x^2+1)(2x^2+1)+4 reproduce el total. El residuo 4 tiene grado 0, menor que el grado 2 del divisor.",
+      "reasoning_prompt": "¿Qué condiciones debe cumplir el residuo para que la división sea válida?",
       "choices": [
         "Su valor es menor que el valor del divisor para todo x",
         "Debe coincidir con el término principal",
-        "Su grado cero es menor que dos"
+        "El residuo es cero o tiene grado menor que el divisor, y con el cociente permite reconstruir el dividendo."
       ],
       "correct_reason": 2
     },
