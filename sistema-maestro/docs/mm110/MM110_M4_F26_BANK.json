@@ -249,7 +249,7 @@
       "subskill": "transfer",
       "operation": "rational_sign",
       "expression": "(x^2-121)/(x-11)>=0",
-      "prompt": "Un indicador de funcionamiento es el cociente dado y debe ser no negativo. Escribe las exclusiones originales, factores completos de numerador y denominador sin cancelar, y los ajustes que cumplen la condición. Justifica qué ocurre en el punto de cancelación.",
+      "prompt": "Un indicador de funcionamiento es el cociente dado y debe ser no negativo. Escribe las exclusiones originales, factores completos de numerador y denominador sin cancelar, y los ajustes que cumplen la condición. Justifica el efecto de simplificar sobre el dominio.",
       "choices": [
         "La simplificación conserva el signo de la expresión solo dentro del dominio original; un factor cancelado no reincorpora entradas prohibidas.",
         "Cancelar recupera el punto excluido si la expresión reducida satisface la desigualdad.",
@@ -309,9 +309,9 @@
       "subskill": "transfer",
       "operation": "rational_sign",
       "expression": "((x-12)*(x+7)^2)/((x-12)*(x-9)^2)<=0",
-      "prompt": "Un indicador racional debe ser no positivo. Distingue el hueco por cancelación, el polo de orden par y el cero repetido del numerador. Escribe exclusiones originales | factores completos del numerador | factores completos del denominador sin cancelar; luego el conjunto exacto permitido.",
+      "prompt": "Un indicador racional debe ser no positivo. Escribe exclusiones originales | factores completos del numerador | factores completos del denominador sin cancelar; luego determina el conjunto exacto permitido. Justifica cómo los puntos críticos afectan el signo y el dominio.",
       "choices": [
-        "Un cociente de cuadrados es no negativo donde existe; para satisfacer una condición no positiva, compara sus ceros con las exclusiones originales.",
+        "Identifica los puntos críticos con sus multiplicidades, analiza el signo en los intervalos del dominio original y verifica por separado cada frontera.",
         "Todo cero del numerador es admisible, incluso si también anula el denominador.",
         "El polo de orden par cambia necesariamente el signo."
       ],

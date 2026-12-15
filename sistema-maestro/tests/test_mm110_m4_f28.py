@@ -43,8 +43,8 @@ class ContextBank(unittest.TestCase):
         self.assertTrue(assess(other["id"],"7:9",0,other["model"])["accepted"])
         item=ALL_INDEX["m4-f28-t-4"]
         self.assertEqual(0,item["correct_reason"])
-        for leaked in ("36/5","39/5","ningún entero pertenece"):
-            self.assertNotIn(leaked,item["choices"][0])
+        for leaked in ("36/5","39/5","ningún entero pertenece","por qué un intervalo real no vacío puede no contener enteros"):
+            self.assertNotIn(leaked,item["prompt"]+" "+" ".join(item["choices"]))
         self.assertIn("7,2<x<7,8",item["feedback"])
         self.assertTrue(assess(item["id"],"vacio",0,item["model"])["accepted"])
         self.assertFalse(assess(item["id"],"7:7",0,item["model"])["accepted"])

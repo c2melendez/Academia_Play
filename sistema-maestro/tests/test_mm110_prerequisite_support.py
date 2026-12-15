@@ -20,7 +20,7 @@ class PrerequisiteSupport(unittest.TestCase):
             status=course.status("learner")
             targets=status["prerequisite_support"]["targets"]
             self.assertEqual(67,len(targets))
-            self.assertEqual(271,sum(len(t["supports"]) for t in targets))
+            self.assertEqual(276,sum(len(t["supports"]) for t in targets))
             for t in targets:
                 for e in t["supports"]:
                     self.assertEqual("NOT_OBSERVED",e["state"],e)
@@ -111,11 +111,34 @@ class PrerequisiteSupport(unittest.TestCase):
                 self.assertEqual(("OBSERVED","NONE",None),(e["state"],e["action"],e["href"]))
                 sources[source]["coverage"]["observed"]=[]
 
+    def test_m4_m5_reuse_existing_recovery_without_repeating_observed_skills(self):
+        cases=(
+            ("F26","F25","fixed","/m4-f25#fixed","TARGETED_COVERAGE"),
+            ("F28","F24","union","/m4-f24#union","TARGETED_COVERAGE"),
+            ("F31","F14","Aislar variable","/m3-f14#Aislar%20variable","TARGETED_COVERAGE"),
+            ("F32","F01","foundation-fraction","/f01#fraction-case","PRACTICE"),
+            ("F35","F32","negative","/m5-f32#negative","TARGETED_COVERAGE"),
+        )
+        for target,source,skill,href,action in cases:
+            with self.subTest(target=target,source=source):
+                views={source:{"status":"COMPLETE","coverage":{"required":[skill],"observed":[]}}}
+                opts={"foundation-fraction":"fraction-case"}
+                def support(plan):
+                    t=next(t for t in plan["targets"] if t["target"]==target)
+                    return next(e for e in t["supports"] if e["source"]==source and e["skill"]==skill)
+                plan=recovery_plan(views,opts)
+                self.assertEqual("ADVISORY_ONLY",plan["authority"])
+                e=support(plan)
+                self.assertEqual(("NOT_OBSERVED",action,href),(e["state"],e["action"],e["href"]))
+                views[source]["coverage"]["observed"]=[skill]
+                e=support(recovery_plan(views,opts))
+                self.assertEqual(("OBSERVED","NONE",None),(e["state"],e["action"],e["href"]))
+
     def test_dependency_graph_transitive_scope_and_no_access_authority(self):
         graph=dependency_map(TARGETS)
         self.assertEqual("ADVISORY_ONLY",graph["authority"])
         self.assertEqual(67,graph["families"])
-        self.assertEqual(179,graph["unique_links"])
+        self.assertEqual(180,graph["unique_links"])
         families=graph["by_family"]
         self.assertEqual(set(t["target"] for t in TARGETS),set(families))
         self.assertEqual(66,len(families["F01"]["reachable_dependents"]))

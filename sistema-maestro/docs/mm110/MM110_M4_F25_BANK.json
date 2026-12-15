@@ -249,9 +249,9 @@
       "subskill": "transfer",
       "operation": "polynomial_sign",
       "expression": "(x-11)^2(x+4)<=0",
-      "prompt": "Un indicador de calibración debe ser no positivo. La expresión tiene un factor repetido: escribe todos los factores con multiplicidad y el conjunto exacto de ajustes reales, incluyendo cualquier punto aislado que satisfaga la condición.",
+      "prompt": "Un indicador de calibración debe ser no positivo. Escribe la factorización completa con multiplicidades y determina el conjunto exacto de ajustes reales que satisface la condición.",
       "choices": [
-        "Un factor de multiplicidad par conserva el signo al atravesar su cero; examina aparte si ese valor cumple la desigualdad no estricta.",
+        "Analiza el signo a ambos lados de cada cero según su multiplicidad y comprueba por separado si el cero cumple la desigualdad.",
         "Todas las raíces producen cambio de signo.",
         "El cero de un factor repetido nunca se incluye."
       ],
@@ -309,9 +309,9 @@
       "subskill": "transfer",
       "operation": "polynomial_sign",
       "expression": "(x^2+9)(x-14)^2>0",
-      "prompt": "Un indicador debe ser estrictamente positivo. Escribe la factorización completa con multiplicidades y el conjunto real que cumple la condición. Distingue los factores sin ceros reales de los repetidos.",
+      "prompt": "Un indicador debe ser estrictamente positivo. Escribe la factorización completa con multiplicidades y el conjunto real que cumple la condición.",
       "choices": [
-        "Un factor estrictamente positivo no aporta ceros; un cuadrado puede anularse sin cambiar de signo.",
+        "Identifica los ceros reales, examina los factores sin ceros reales y las multiplicidades, y verifica el signo y la admisión de cada frontera.",
         "Todo factor cuadrático tiene dos raíces reales.",
         "Un cero de multiplicidad par se incluye aunque la desigualdad sea estricta."
       ],

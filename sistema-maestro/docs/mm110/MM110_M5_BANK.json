@@ -2206,10 +2206,10 @@
       "subskill": null,
       "operation": "intersection",
       "stimulus": "4,-1,5|-3,-1,-6",
-      "expression": "En un plano de coordenadas en kilómetros se proyectan dos recorridos rectos. El primero corta el eje vertical en −5 y sube 4 km por cada kilómetro hacia la derecha. El segundo corta ese eje en 6 y baja 3 km por cada kilómetro hacia la derecha. Encuentra su único punto de cruce.",
+      "expression": "En un plano de coordenadas en kilómetros se proyectan dos recorridos rectos. El primero corta el eje vertical en −5 y sube 4 km por cada kilómetro hacia la derecha. El segundo corta ese eje en 6 y baja 3 km por cada kilómetro hacia la derecha. Determina su intersección.",
       "prompt": "Deduce las dos ecuaciones en el orden descrito y escríbelas en la forma A x − y = C. Registra el determinante de las normales en ese orden y el par (x,y) de intersección, en kilómetros, como fracciones exactas si es necesario.",
       "choices": [
-        "El punto de cruce debe satisfacer ambas ecuaciones; el determinante no nulo garantiza que es único.",
+        "El punto de cruce debe satisfacer ambas ecuaciones; calcula el determinante de las normales para comprobar la existencia de una intersección única.",
         "Las dos alturas iniciales bastan para fijar el punto de cruce.",
         "Es suficiente que el punto pertenezca al primer recorrido."
       ],

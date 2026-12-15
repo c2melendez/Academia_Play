@@ -36,13 +36,13 @@ def respond(s,a):
 class RationalSignTests(unittest.TestCase):
     def test_transfer_reasons_do_not_supply_cancellation_or_exact_exclusions(self):
         for ident,forbidden in (
-            ("m4-f26-t-3",("x+11","distinto de 11","valor 11")),
-            ("m4-f26-t-4",("−7","9 y 12","solo su cero")),
+            ("m4-f26-t-3",("x+11","distinto de 11","valor 11","punto de cancelación")),
+            ("m4-f26-t-4",("−7","9 y 12","solo su cero","Distingue el hueco por cancelación","Un cociente de cuadrados es no negativo")),
         ):
             with self.subTest(ident=ident):
                 item=ALL_INDEX[ident]
                 self.assertEqual(0,item["correct_reason"])
-                correct=item["choices"][0]
+                correct=item["prompt"]+" "+item["choices"][0]
                 for phrase in forbidden:
                     self.assertNotIn(phrase,correct)
                 proof,solution=FIXTURES[ident.removeprefix("m4-f26-")]

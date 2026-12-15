@@ -38,12 +38,13 @@ class SignTests(unittest.TestCase):
         forbidden={
             "m4-f25-t-1":("región entre raíces",),
             "m4-f25-t-2":("fuera del intervalo",),
-            "m4-f25-t-3":("aunque esté aislado",),
+            "m4-f25-t-3":("aunque esté aislado","punto aislado","La expresión tiene un factor repetido"),
+            "m4-f25-t-4":("Distingue los factores sin ceros reales de los repetidos",),
         }
         for ident,leaks in forbidden.items():
             with self.subTest(id=ident):
                 item=ALL_INDEX[ident]
-                preview=" ".join(item["choices"])
+                preview=item["prompt"]+" "+" ".join(item["choices"])
                 for leak in leaks:
                     self.assertNotIn(leak,preview)
                 factors,solution=FIXTURES[ident.removeprefix("m4-f25-")]

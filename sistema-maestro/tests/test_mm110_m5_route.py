@@ -20,12 +20,13 @@ class M5Route(unittest.TestCase):
             "m5-f32-t-3":("tasa negativa","pendiente es negativa","−13/7"),
             "m5-f33-t-5":("igualdad imposible","no hay corte","−11/2"),
             "m5-f34-t-4":("paralelas distintas","son paralelas","−222"),
+            "m5-f34-t-3":("su único punto de cruce","el determinante no nulo garantiza","−7","11/7"),
         }
         for ident,leaks in forbidden.items():
             with self.subTest(id=ident):
                 item=ALL_INDEX[ident]
                 self.assertEqual("T",item["stage"])
-                preview=" ".join(item["choices"])
+                preview=item["expression"]+" "+item["prompt"]+" "+" ".join(item["choices"])
                 for leaked in leaks:
                     self.assertNotIn(leaked,preview)
                 step,solution,key=values(item)

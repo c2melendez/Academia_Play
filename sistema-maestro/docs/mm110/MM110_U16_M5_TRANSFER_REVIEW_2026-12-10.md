@@ -13,3 +13,8 @@ Las opciones correctas se sustituyeron por el procedimiento general de comparar 
 Se mantuvieron `expected`, índices `correct_reason`, `stimulus`, enunciados, distractores no afectados y `feedback` posterior. Una regresión de `test_mm110_m5_route.py` contrasta ausencia de anticipación, solución exacta, justificación equivocada y formato de respuesta incorrecto a través del oráculo aislado.
 
 El cribado semántico es acotado; no sustituye la medición de suficiencia de fundamentos y transferencia en estudiantes, ni promueve aprobación docente/empírica. No hay cierre de M5, despliegue Render ni cambio Supabase.
+
+
+## Revalidación 2026-12-15 · F34 y apoyos
+
+De las 21 T activas de M5 se corrige F34-T3: la descripción contextual deja de anunciar un único punto de cruce; la justificación requiere calcular y comprobar el determinante, sin anticipar que sea no nulo. Se conservan el relato geométrico (pendientes e interceptos), estímulo, determinante exacto, solución y clave; regresión previa ampliada para inspeccionar también expression/prompt y verificar respuesta y razón. Se conservan las reparaciones anteriores F29/F32/F33/F34-T4 y los restantes casos, no se confunde una consigna de procedimiento con conclusión anticipada. F31 recupera despeje F14, F32 fracciones F01, F35 razón negativa F32; sin nuevas tareas de cobertura, requisitos de acceso ni repetición de habilidades observadas. Recuento y evidencia del corte en expediente M4 2026-12-10, sección 2026-12-15. Mantener U03/U16 REVIEW 2/4 y gates aplicables; no afirmar aprendizaje autónomo observado ni suficiencia completa.

@@ -817,6 +817,11 @@
           "label": "Conservar huecos"
         },
         {
+          "source": "F25",
+          "skill": "fixed",
+          "label": "Signo fijo de factores sin ceros reales"
+        },
+        {
           "source": "F26",
           "skill": null,
           "label": "Signo racional y exclusión",
@@ -881,6 +886,11 @@
           "source": "F24",
           "skill": "intersection",
           "label": "Restricciones simultáneas"
+        },
+        {
+          "source": "F24",
+          "skill": "union",
+          "label": "Restricciones alternativas antes de filtrar el dominio"
         },
         {
           "source": "F28",
@@ -962,6 +972,11 @@
           "label": "Simetría puntual"
         },
         {
+          "source": "F14",
+          "skill": "Aislar variable",
+          "label": "Despejar la coordenada de un extremo a partir del promedio"
+        },
+        {
           "source": "F31",
           "skill": null,
           "label": "Promedio de dos valores",
@@ -988,6 +1003,11 @@
           "source": "F01",
           "skill": "foundation-sign",
           "label": "Cambio firmado"
+        },
+        {
+          "source": "F01",
+          "skill": "foundation-fraction",
+          "label": "Razón exacta de desplazamientos fraccionarios"
         },
         {
           "source": "F32",
@@ -1087,6 +1107,11 @@
           "source": "F21",
           "skill": "Distancia y tiempo",
           "label": "Unidades"
+        },
+        {
+          "source": "F32",
+          "skill": "negative",
+          "label": "Interpretar una tasa decreciente con cambios firmados"
         },
         {
           "source": "F35",
