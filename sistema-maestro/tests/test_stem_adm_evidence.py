@@ -2010,3 +2010,81 @@ class NumericNativeConsumerTests(unittest.TestCase):
         r=observe_numeric_consumer(q,self.ledger,b,lambda *a:self.fail("legacy projection must not fetch source"))
         self.assertEqual(r["status"],"LEGACY_INDEX_NO_NATIVE_SOURCE_REVIEW")
         self.assertFalse(r["reuse_authorized"])
+
+
+class ProportionsFinalPagesEvidenceTest(unittest.TestCase):
+    def fixture(self):
+        from adm_evidence import hash_json,ADM_LEVELS,PROPORTIONS_SCOPE
+        old=[];active=[];decisions=[];published=[]
+        for level in ADM_LEVELS:
+            for f in range(5):
+                for n in range(10):
+                    i=f"adm-r169-proporciones-{level}-{f}-{n}"
+                    q={"id":i,"level":level,"area":"matematicas","topic":"Aritmética","subtopic":"Proporciones"}
+                    h=hash_json(q);old.append({"id":i,"content_hash":h})
+                    if (f,n)!=(0,9):active.append(q);continue
+                    new={**q,"id":"successor-"+level,"bankRole":"estudio"}
+                    active.append(new);nh=hash_json(new)
+                    decisions.append({"id":new["id"],"bank_role":"estudio","level":level,"reviewed_content_hash":"a"*64,
+                        "proposed_live_content_hash":nh,"criteria_scores":"33333333","oracle_status":"VERIFIED",
+                        "decision":"ADJUDICATION_ACCEPTED_PENDING_CURRENT_PAIR_PUBLICATION","semantic_status":"REVIEW",
+                        "teacher_status":"PENDING","empirical_status":"NOT_RUN","proposed_replacement_id":i,
+                        "retirement_authorized":False})
+                    published.append({"id":new["id"],"level":level,"content_hash":nh,"previous_selector_id":i,
+                        "positions":50,"retained":49})
+        def exp(name,rows):return ("export const "+name+"="+json.dumps(rows,ensure_ascii=False)+";\n").encode()
+        assets={"revision-docente.txt":(SHA+"\n").encode(),"data/approvedProportions.js":exp("PROPORTIONS_STUDY",active),
+                "data/questionBank.js":b"fixture selector","data/contractualPublished.js":exp("EXCLUSIVE_BANK",[{"id":"other"}])}
+        p={"destination":"github-pages","status":"OBSERVED","surface":"PROPORCIONES_STUDY","checkout":"2"*40,
+           "deployment":"2"*40,"pages_artifact_sha256":"b"*64,"ci_push_run":1,"pages_run":2,
+           "pages_deploy_job":3,"pages_artifact":4,"records":published,"observed_bytes_sha256":{
+               k:hashlib.sha256(assets[k]).hexdigest() for k in ("data/approvedProportions.js","data/questionBank.js")}}
+        receipt={"schema":1,"repository":SIM,"scope":PROPORTIONS_SCOPE,"criteria_revision":"7.11",
+                 "authority":"NATIVE_ADJUDICATION_WITH_STUDY_SELECTOR_PAGES_OBSERVATION","publication_pending":False,
+                 "activation":False,"full_exam_enabled":False,"new_pass":0,"records":decisions,"publication":p}
+        native={"authority":"PRODUCER_NATIVE_PUBLICATION_RECONCILED","records":old}
+        return assets,receipt,native
+
+    def test_active_retained_and_pending_are_not_double_counted(self):
+        from adm_evidence import reconcile_proportions_study_pages,PROPORTIONS_STUDY_AUTHORITY
+        a,p,n=self.fixture();out=reconcile_proportions_study_pages(a,SHA,p,n)
+        self.assertEqual((out["authority"],out["active"],out["historical_admissions_retained"],out["successors_review"]),
+                         (PROPORTIONS_STUDY_AUTHORITY,150,147,3))
+        self.assertEqual(len(out["records"]),150)
+        self.assertEqual(sum(r["status"]=="REVIEW" for r in out["records"]),3)
+        self.assertEqual(out["new_pass"],0)
+        self.assertFalse(out["retirement_authorized"])
+        self.assertFalse(out["exclusive_union_verified"])
+
+    def test_proportions_reader_rejects_drift_or_unauthorized_promotion(self):
+        from adm_evidence import reconcile_proportions_study_pages
+        cases=[
+            lambda a,p,n:a.update({"revision-docente.txt":b"other"}),
+            lambda a,p,n:a.update({"data/questionBank.js":b"drift"}),
+            lambda a,p,n:n["records"][0].update({"content_hash":"c"*64}),
+            lambda a,p,n:p["records"][0].update({"semantic_status":"PASS_SEMANTIC"}),
+            lambda a,p,n:p["records"][0].update({"retirement_authorized":True}),
+            lambda a,p,n:p["publication"]["records"][0].update({"previous_selector_id":p["records"][1]["proposed_replacement_id"]}),
+            lambda a,p,n:n["records"].pop(),
+        ]
+        for mutate in cases:
+            with self.subTest(mutate=mutate):
+                a,p,n=self.fixture();mutate(a,p,n)
+                with self.assertRaises(ValueError):reconcile_proportions_study_pages(a,SHA,p,n)
+
+    def test_proportions_macro_adds_retained_only_to_independent_scopes(self):
+        from adm_evidence import reconcile_proportions_study_pages,contractual_macro,CELL_PAGES_AUTHORITY
+        a,p,n=self.fixture();obs=reconcile_proportions_study_pages(a,SHA,p,n)
+        member={"checkout":SHA,"macro":{}}
+        ops={"authority":"NATIVE_STUDY_SELECTOR_OBSERVED_NOT_UNION_CERTIFIED","checkout":SHA,"scope":SCOPE,
+             "observed_native_admissions":150,"new_pass":0,"exclusive_union_verified":False}
+        cell={"authority":CELL_PAGES_AUTHORITY,"status":"OBSERVED","checkout":SHA,"scope":"NATURALES-01",
+              "estudio":150,"simulacro":18,"new_pass":0,"exclusive_union_verified":False,"full_exam_enabled":False}
+        r={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","estudio":{"native_publication":ops},
+           "simulacro":{},"cell_final_pages":cell,"proportions_study_pages":obs}
+        out=contractual_macro({SIM:member},{},{SIM:r},"2026-12-15T00:00:00Z")
+        self.assertEqual(out["roles"]["estudio"]["confirmed_minimum"],447)
+        self.assertIsNone(out["combined_certified"])
+        r["proportions_study_pages"]={**obs,"checkout":"3"*40}
+        out=contractual_macro({SIM:member},{},{SIM:r},"2026-12-15T00:00:00Z")
+        self.assertEqual(out["roles"]["estudio"]["confirmed_minimum"],300)
