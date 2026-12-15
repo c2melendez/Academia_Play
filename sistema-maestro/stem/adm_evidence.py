@@ -1593,10 +1593,10 @@ def observe_operations_b_source(queue,checkout,provenance,get):
          and set(e["execution_inputs"])==OPERATIONS_B_EXECUTION_INPUTS,
          "Operations B scope or reviewed graph mismatch")
     need(provenance.get("event")=="push" and type(provenance.get("attempt")) is int
-         and provenance["attempt"]==1
+         and provenance["attempt"]>0
          and all(type(provenance.get(k)) is int and provenance[k]>0 for k in ("run_id","job_id"))
          and e.get("producer")=={"repository":PLAY,"run_id":str(provenance["run_id"]),
-                                  "attempt":"1","job":"verificar"},
+                                  "attempt":str(provenance["attempt"]),"job":"verificar"},
          "Operations B producer mismatch")
     sources=[a for a in provenance["artifacts"] if a.get("name")=="phuma-rdg-incremental-work-queue"]
     need(len(sources)==1 and type(sources[0].get("id")) is int and sources[0]["id"]>0
