@@ -1726,3 +1726,72 @@ class AdmHistoryReplayBoundaryTests(unittest.TestCase):
         self.assertEqual(result["estudio"]["history_boundary"],"REVISITED_CHECKOUT")
         self.assertEqual(result["estudio"]["distinct_windows"],1)
         self.assertNotIn("STALLED",result["estudio"]["diagnostic"]["signals"])
+
+
+class NativeCriterionBatchTests(unittest.TestCase):
+    def setUp(self):
+        from adm_evidence import NUMERIC_CHECK,NUMERIC_SOURCE
+        self.source=NUMERIC_SOURCE
+        self.old={"id":"x","check":NUMERIC_CHECK,"content_hash":"a"*64,"check_hash":"b"*64,"dependencies":"c"*64}
+        self.new=dict(self.old,content_hash="d"*64)
+        self.ledger={"schema":1,"receipts":[dict(self.old,repository=SIM,checkout=self.source["checkout"],
+            run_id=self.source["run_id"],job_id=self.source["job_id"],status="VERIFIED_CHECK",result="success",
+            evidence_kind="E1_CI_EXECUTED_NUMERIC_CHECK")]}
+        self.queue={"checkout":SHA,"semanticPromotionAuthorized":False,"entries":[{"id":"x",
+            "content_hash":self.new["content_hash"],"check_hash":self.new["check_hash"],
+            "semantic_status":"REVIEW","technical_check":"REUSE_VERIFIED_CHECK"}]}
+
+    def log(self,rows,checkout=SHA,ok=True):
+        return ("\n".join(["[command]/usr/bin/git log -1 --format=%H",checkout,
+            "# PHUMA_EXECUTED_CHECKS "+json.dumps({"checkout":checkout,"records":rows}),
+            "# Subtest: Motor matemático v2: 270 reactivos con resultado comprobado de manera independiente",
+            ("ok" if ok else "not ok")+" 1 - Motor matemático v2: 270 reactivos con resultado comprobado de manera independiente"])+"\n").encode()
+
+    def test_real_execution_boundary(self):
+        from adm_evidence import numeric_log_records
+        self.assertEqual(numeric_log_records(self.log([self.new]),SHA),{"x":self.new})
+        for raw in (self.log([self.new],checkout="2"*40),self.log([self.new],ok=False),
+                    self.log([self.new,self.new]),self.log([dict(self.new,check_hash="bad")]),
+                    self.log([self.new]).replace(b"[command]/usr/bin/git log -1 --format=%H",b"fake")):
+            with self.assertRaises(ValueError):numeric_log_records(raw,SHA)
+
+    def test_preserve_numeric_only_even_when_full_content_changes(self):
+        from adm_evidence import numeric_receipt_batch
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{"x":self.new},self.queue,SHA)
+        self.assertEqual(b["counts"],{"PRESERVE_MATCHED_NUMERIC_SUBCHECK":1})
+        self.assertTrue(b["records"][0]["content_changed"])
+        self.assertFalse(b["reuse_authorized"]);self.assertFalse(b["product_pass"]);self.assertFalse(b["dispatch_authorized"])
+
+    def test_changed_input_and_missing_live_receipt_are_isolated(self):
+        from adm_evidence import numeric_receipt_batch
+        changed=dict(self.new,dependencies="e"*64)
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{"x":changed},self.queue,SHA)
+        self.assertEqual(b["counts"],{"REVIEW_CHANGED_NUMERIC_INPUT":1})
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{},self.queue,SHA)
+        self.assertEqual(b["counts"],{"REVIEW_UNBOUND_NUMERIC_RECEIPT":1})
+
+    def test_forged_historical_ledger_and_current_index_rejected_or_held(self):
+        from adm_evidence import numeric_receipt_batch
+        with self.assertRaises(ValueError):
+            numeric_receipt_batch(self.ledger,{"x":dict(self.old,dependencies="e"*64)},{"x":self.new},self.queue,SHA)
+        self.queue["entries"][0]["check_hash"]="f"*64
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{"x":self.new},self.queue,SHA)
+        self.assertEqual(b["counts"],{"REVIEW_UNBOUND_NUMERIC_RECEIPT":1})
+
+    def test_play_native_partition_separates_preserved_and_pending(self):
+        from adm_evidence import play_criterion_batch,checked_criterion_batch
+        q=payload(PLAY)["qa-rdg-work-queue.json"];q["macro"]={"checkout":SHA}
+        p={"run_id":1,"job_id":2}
+        b=play_criterion_batch(q,SHA,p)
+        self.assertEqual(b["counts"],{"preserved":1,"revalidation":0,"review":449})
+        self.assertEqual(len(b["scopes"][0]["pending"]),449)
+        obs={"checkout":SHA,"provenance":p,"macro":{"confirmed_minimum":1},"criterion_batch":b}
+        self.assertEqual(checked_criterion_batch(PLAY,obs),b)
+        b["current_source"]={"run_id":9,"job_id":2}
+        with self.assertRaises(ValueError):checked_criterion_batch(PLAY,obs)
+
+    def test_play_partition_rejects_unbound_preserved_identity(self):
+        from adm_evidence import play_criterion_batch
+        q=payload(PLAY)["qa-rdg-work-queue.json"];q["macro"]={"checkout":SHA}
+        q["fronts"][0]["entries"][0]["live_content_sha256"]="d"*64
+        with self.assertRaises(ValueError):play_criterion_batch(q,SHA,{})

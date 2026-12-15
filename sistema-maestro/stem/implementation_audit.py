@@ -1162,7 +1162,12 @@ def observation(member,sha,adm,sci,uni,s19):
                 if v["checkout"]==sha:
                     m=v.get("macro",{})
                     need(isinstance(m,dict),"invalid ADM macro observation")
+                    from adm_evidence import checked_criterion_batch
+                    # Isolate criterion evidence failure from existing native product admissions.
+                    try:criterion_batch=checked_criterion_batch(repo,v)
+                    except (ValueError,KeyError,TypeError,AttributeError,IndexError):criterion_batch=None
                     return {"kind":"ADM_NATIVE_ARTIFACT","run_id":v["provenance"]["run_id"],"macro":{k:x for k,x in m.items() if k!="subtopics"},
+                            "criterion_batch":criterion_batch,
                             "accepted_local":len(v["accepted_ids"]),
                             "sac_selection":adm_sac_selection(repo,sha,adm),
                             "native_role_selection":adm_native_role_selection(sha,adm) if member=="SIM" else None}
@@ -1573,6 +1578,19 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             gap=("Prioridad nativa (sin despacho): "+"; ".join(actions)+
                  "; recuperar brechas globales por modalidad sin inferir numerador exclusivo; "+
                  "diagnóstico histórico separado: "+gap)
+    if member in ("PLAY","SIM") and index==5 and obs:
+        batch=obs.get("criterion_batch") or {}
+        counts=batch.get("counts",{})
+        if batch.get("status")=="NATIVE_PLAY_PARTITION_RECONCILED":
+            gap=(f"Conservar {counts['preserved']} decisiones nativas; "
+                 f"reconciliar solo {counts['revalidation']} revalidaciones y {counts['review']} revisiones indexadas; "
+                 "resolver dependencias por criterio sin transferir PASS; "+gap)
+        elif batch.get("status")=="NATIVE_NUMERIC_RECEIPTS_RECONCILED":
+            gap=(f"Conservar evidencia de {counts.get('PRESERVE_MATCHED_NUMERIC_SUBCHECK',0)} subchecks numéricos "
+                 "reconciliados con logs reales; revisar únicamente los incompatibles y ampliar criterio semántico; "
+                 "sin nuevo despacho ni autorización global REUSE; "+gap)
+        elif batch.get("status")=="REVIEW_REQUIRED":
+            gap="Recuperar recibo de criterio no autenticado, sin repetir la certificación equivalente; "+gap
     if member=="SIM" and index in (6,8) and obs:
         recovery=obs.get("candidate_recovery") or {}
         if recovery.get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR"):

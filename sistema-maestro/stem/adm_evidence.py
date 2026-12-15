@@ -983,6 +983,204 @@ def project(repo,sha,files,provenance,*,isolate_native=False,native_source_error
             "denominator":len(rows),"accepted_ids":sorted(accepted),"counts":extra,
             "identity_revision":IDENTITY,"identity":list(identity.values()),"provenance":provenance,"macro":macro}
 
+
+# STEM-05: consume already executed native criterion receipts in the existing
+# observation. Scope is a technical subcheck, never the semantic B decision.
+# The historical source is exact and explicitly reviewed; a different source
+# needs its own provenance review rather than a general PR/checkout exception.
+NUMERIC_CHECK="B.numeric_unique_key.v1"
+NUMERIC_SOURCE={"run_id":46118505409,"job_id":140897572511,
+                "head":"a63c9f303124b82747b46857851e996dd5d5acc0",
+                "checkout":"c50575b87af40857f6d9d5fef60174ed76273b2f",
+                "tree":"5b5e77f0fbfca03459d073638c58ff97268e1de2",
+                "parents":["d95736013af539bf392aa927354213f7f0476b89",
+                           "a63c9f303124b82747b46857851e996dd5d5acc0"]}
+CRITERION_BATCH_AUTHORITY="NATIVE_CRITERION_RECEIPT_PLANNING_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+NUMERIC_FIELDS=("id","check","content_hash","check_hash","dependencies")
+
+def numeric_log_records(raw,checkout):
+    need(isinstance(raw,bytes) and SHA.fullmatch(checkout),"invalid numeric log identity")
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\ufeff?\d{4}-\d{2}-\d{2}T\S+Z ","",x)).strip()
+           for x in raw.decode("utf-8").splitlines()]
+    checkouts=[lines[i+1] for i,x in enumerate(lines[:-1]) if x=="[command]/usr/bin/git log -1 --format=%H"]
+    need(checkouts==[checkout],"numeric execution checkout not witnessed")
+    observations=[]
+    for i,line in enumerate(lines):
+        if not line.startswith("# PHUMA_EXECUTED_CHECKS "):continue
+        data=decode_adm_receipt(line[len("# PHUMA_EXECUTED_CHECKS "):])
+        need(data["checkout"]==checkout and isinstance(data["records"],list)
+             and bool(data["records"]),"numeric log receipt checkout/cohort mismatch")
+        # The actual TAP test must succeed; an emitted JSON record alone is
+        # not an execution receipt.
+        need(i+2<len(lines) and lines[i+1]=="# Subtest: Motor matemático v2: 270 reactivos con resultado comprobado de manera independiente"
+             and re.fullmatch(r"ok \d+ - Motor matemático v2: 270 reactivos con resultado comprobado de manera independiente",lines[i+2]),
+             "numeric native test not observed successful")
+        rows=unique(data["records"])
+        for row in rows.values():
+            need(set(row)==set(NUMERIC_FIELDS) and row["check"]==NUMERIC_CHECK
+                 and all(isinstance(row[k],str) and HEX.fullmatch(row[k]) for k in NUMERIC_FIELDS[2:]),
+                 "invalid numeric log row")
+        observations.append(rows)
+    need(bool(observations) and all(rows==observations[0] for rows in observations),
+         "missing or contradictory numeric executions")
+    return observations[0]
+
+def numeric_receipt_batch(ledger,previous,current,queue,checkout):
+    """Use exact old and new execution records and the live native index.
+    Changes to content outside the numeric fingerprint do not create semantic
+    approval. Missing or incompatible receipts are isolated by ID.
+    """
+    need(ledger.get("schema")==1 and queue.get("checkout")==checkout
+         and queue.get("semanticPromotionAuthorized") is False,"numeric batch authority mismatch")
+    stored=unique(ledger["receipts"]);live=unique(queue["entries"])
+    need(set(stored)==set(previous),"historical numeric cohort mismatch")
+    rows=[]
+    for i,receipt in stored.items():
+        need(receipt.get("repository")==SIM and receipt.get("checkout")==NUMERIC_SOURCE["checkout"]
+             and receipt.get("run_id")==NUMERIC_SOURCE["run_id"] and receipt.get("job_id")==NUMERIC_SOURCE["job_id"]
+             and receipt.get("status")=="VERIFIED_CHECK" and receipt.get("result")=="success"
+             and receipt.get("evidence_kind")=="E1_CI_EXECUTED_NUMERIC_CHECK"
+             and {k:receipt.get(k) for k in NUMERIC_FIELDS}==previous[i],"historical numeric receipt not authenticated")
+        entry=live.get(i);observed=current.get(i)
+        bound=bool(entry and observed and entry.get("content_hash")==observed["content_hash"]
+                   and entry.get("check_hash")==observed["check_hash"]
+                   and entry.get("semantic_status")=="REVIEW")
+        same=bound and all(receipt[k]==observed[k] for k in ("check","check_hash","dependencies"))
+        if same and entry.get("technical_check")=="REUSE_VERIFIED_CHECK":
+            action="PRESERVE_MATCHED_NUMERIC_SUBCHECK"
+        elif bound and not same:
+            action="REVIEW_CHANGED_NUMERIC_INPUT"
+        else:
+            action="REVIEW_UNBOUND_NUMERIC_RECEIPT"
+        rows.append({"id":i,"action":action,"historical_content_hash":receipt["content_hash"],
+                     "current_content_hash":observed["content_hash"] if bound else None,
+                     "historical_check_hash":receipt["check_hash"],
+                     "current_check_hash":observed["check_hash"] if bound else None,
+                     "historical_dependencies":receipt["dependencies"],
+                     "current_dependencies":observed["dependencies"] if bound else None,
+                     "content_changed":receipt["content_hash"]!=observed["content_hash"] if bound else None})
+    return {"status":"NATIVE_NUMERIC_RECEIPTS_RECONCILED","authority":CRITERION_BATCH_AUTHORITY,
+            "repository":SIM,"checkout":checkout,"criterion":NUMERIC_CHECK,
+            "counts":dict(Counter(x["action"] for x in rows)),"records":rows,
+            "unreviewed_current_ids":sorted(set(current)-set(stored)),
+            "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False,
+            "residual":["complete_effective_dependency_graph","local_criterion_adjudication",
+                        "other_semantic_criteria_and_cohorts"]}
+
+def observe_numeric_receipt_batch(queue,checkout,provenance,get,fetch):
+    # Current producer and artifacts have already been authenticated by
+    # observe_member. Recover the exact historical log, not a replacement run.
+    src=NUMERIC_SOURCE
+    run=get(SIM,f"actions/runs/{src['run_id']}")
+    need(run.get("id")==src["run_id"] and run.get("head_sha")==src["head"]
+         and run.get("workflow_id")==WORKFLOWS[SIM] and run.get("event")=="pull_request"
+         and run.get("status")=="completed" and run.get("conclusion")=="success"
+         and run.get("run_attempt")==1 and (run.get("repository") or {}).get("full_name")==SIM,
+         "numeric historical run mismatch")
+    page=get(SIM,f"actions/runs/{src['run_id']}/attempts/1/jobs?per_page=100")
+    need(page["total_count"]==len(page["jobs"]),"incomplete numeric historical jobs")
+    jobs=[j for j in page["jobs"] if j.get("name")==JOBS[SIM][0]]
+    need(len(jobs)==1 and jobs[0].get("id")==src["job_id"] and jobs[0].get("run_id")==src["run_id"]
+         and jobs[0].get("run_attempt")==1 and jobs[0].get("conclusion")=="success"
+         and jobs[0].get("status")=="completed","numeric historical job mismatch")
+    need(any(s.get("name")=="Validate question bank and exam generator" and s.get("conclusion")=="success"
+             for s in jobs[0]["steps"]),"historical numeric test step missing")
+    commit=get(SIM,"git/commits/"+src["checkout"])
+    need(commit.get("sha")==src["checkout"] and commit["tree"]["sha"]==src["tree"]
+         and [x["sha"] for x in commit["parents"]]==src["parents"],"historical numeric checkout tree mismatch")
+    old_raw=fetch(SIM,f"actions/jobs/{src['job_id']}/logs")
+    current_raw=fetch(SIM,f"actions/jobs/{provenance['job_id']}/logs")
+    # Read the native receipt ledger at the exact current checkout. Check
+    # the Git blob identity before comparing its records to the real log.
+    item=get(SIM,"contents/qa/certification/verified-checks.json?"+urlencode({"ref":checkout}))
+    need(item.get("encoding")=="base64" and item.get("path")=="qa/certification/verified-checks.json",
+         "native numeric ledger unavailable")
+    raw=base64.b64decode(item["content"])
+    need(hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==item.get("sha"),
+         "native numeric ledger blob mismatch")
+    result=numeric_receipt_batch(decode_adm_receipt(raw),numeric_log_records(old_raw,src["checkout"]),
+                                 numeric_log_records(current_raw,checkout),queue,checkout)
+    result["historical_source"]={**src,"log_sha256":hashlib.sha256(old_raw).hexdigest()}
+    result["current_source"]={**provenance,"log_sha256":hashlib.sha256(current_raw).hexdigest(),
+                              "ledger_blob":item["sha"]}
+    return result
+
+def play_criterion_batch(queue,checkout,provenance):
+    """Consume the existing queue and criterion evidence after its producer
+    and macro are verified; preserve historical native decisions separately.
+    """
+    need(queue.get("macro",{}).get("checkout")==checkout,"Play criterion batch checkout mismatch")
+    scopes=[]
+    for front in queue["fronts"]:
+        rows=unique(front["entries"])
+        counts=Counter(r["queue"] for r in rows.values())
+        need(set(counts)<={"EVIDENCIA_VIGENTE","REVALIDACION","REVISION_SEMANTICA"}
+             and front["counts"]["selected"]==len(rows)
+             and front["counts"]["reusable"]==counts["EVIDENCIA_VIGENTE"]
+             and front["counts"]["revalidation"]==counts["REVALIDACION"]
+             and front["counts"]["review"]==counts["REVISION_SEMANTICA"]
+             and front["counts"]["new_pass"]==0,"Play native partition mismatch")
+        for row in rows.values():
+            if row["queue"]=="EVIDENCIA_VIGENTE":
+                need(row.get("ledger") and row.get("reasons")==[]
+                     and isinstance(row.get("content_sha256"),str) and HEX.fullmatch(row["content_sha256"])
+                     and row["content_sha256"]==row.get("live_content_sha256"),"Play preserved identity mismatch")
+        # Use the native partition directly; only pending identities need
+        # new decisions. Persist a digest of the exact preserved partition
+        # and expose the unresolved IDs, not a second semantic ledger.
+        retained=sorted((r["id"],r["content_sha256"]) for r in rows.values() if r["queue"]=="EVIDENCIA_VIGENTE")
+        pending=[{"id":r["id"],"content_sha256":r["content_sha256"],"native_queue":r["queue"],
+                  "changed_dependencies":r.get("changed_dependencies",[])}
+                 for r in rows.values() if r["queue"]!="EVIDENCIA_VIGENTE"]
+        scopes.append({"scope":front["scope"],"block_id":front["block_id"],"counts":dict(counts),
+                       "preserved_sha256":hash_json(retained),"pending":pending})
+    criterion=[]
+    for name,block in (("criterion_dependency_evidence",SCOPE),("cell_ce01_dependency_evidence","NATURALES-01")):
+        evidence=queue.get(name)
+        if not evidence:continue
+        need(evidence.get("checkout")==checkout and evidence.get("scope",block)==block
+             and evidence.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE","Play criterion evidence identity mismatch")
+        # Keep the native diagnosis and its unresolved boundary. Do not
+        # infer whole-criterion REUSE from either partial graph or a receipt.
+        current=evidence.get("current_revalidation") or {}
+        criterion.append({"scope":block,"criterion":"B","checkout_status":evidence.get("checkout_status"),
+                          "graph_status":evidence.get("graph_status"),
+                          "native_current_revalidation_checkout":current.get("checkout"),
+                          "native_current_revalidation_records":len(current.get("records",[])),
+                          "revalidation":evidence.get("revalidation"),
+                          "missing_historical_bindings":evidence.get("missing_historical_bindings",[])})
+    return {"status":"NATIVE_PLAY_PARTITION_RECONCILED","authority":CRITERION_BATCH_AUTHORITY,
+            "repository":PLAY,"checkout":checkout,"current_source":provenance,
+            "scopes":scopes,"criterion_observations":criterion,
+            "counts":{"preserved":sum(s["counts"].get("EVIDENCIA_VIGENTE",0) for s in scopes),
+                      "revalidation":sum(s["counts"].get("REVALIDACION",0) for s in scopes),
+                      "review":sum(s["counts"].get("REVISION_SEMANTICA",0) for s in scopes)},
+            "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False,
+            "residual":["complete_criterion_dependency_graph","authenticated_individual_criterion_receipts",
+                        "local_authority_for_new_reuse"]}
+
+def checked_criterion_batch(repo,observation):
+    batch=observation.get("criterion_batch")
+    if not isinstance(batch,dict):return None
+    need(batch.get("authority")==CRITERION_BATCH_AUTHORITY and batch.get("repository")==repo
+         and batch.get("checkout")==observation["checkout"]
+         and batch.get("product_pass") is False and batch.get("reuse_authorized") is False
+         and batch.get("dispatch_authorized") is False,"criterion batch authority mismatch")
+    if batch.get("status")=="REVIEW_REQUIRED":return batch
+    need(batch.get("status")==("NATIVE_PLAY_PARTITION_RECONCILED" if repo==PLAY else "NATIVE_NUMERIC_RECEIPTS_RECONCILED"),
+         "criterion batch status mismatch")
+    p=observation["provenance"];source=batch["current_source"]
+    need(all(source.get(k)==v for k,v in p.items()),"criterion batch producer mismatch")
+    counts=batch["counts"]
+    need(isinstance(counts,dict) and all(type(v) is int and v>=0 for v in counts.values()),"invalid criterion batch counts")
+    if repo==SIM:
+        need(counts==dict(Counter(x["action"] for x in unique(batch["records"]).values())),
+             "numeric criterion batch count mismatch")
+    else:
+        need(counts["preserved"]==observation["macro"]["confirmed_minimum"],"Play criterion batch preservation mismatch")
+    return batch
+
+
 def ci_step_profile(job, checkout, run_id):
     """Advisory timing of the authenticated producer job, never agent active time."""
     base={"authority":"CI_TIME_OBSERVATION_ONLY","checkout":checkout,"run_id":run_id,
@@ -1074,6 +1272,21 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     row=project(repo,sha,merged,{"run_id":run_id,"attempt":attempt,"job_id":job["id"],"artifacts":artifacts,"event":"push"},
                 isolate_native=True,native_source_error=native_source_error)
     row["ci_profile"]=ci_step_profile(job,sha,run_id)
+    # One batch, same authenticated artifacts, no native CI dispatch. A
+    # missing criterion receipt must not erase an independent native admission.
+    try:
+        if repo==PLAY and "criterion_dependency_evidence" in merged["qa-rdg-work-queue.json"]:
+            row["criterion_batch"]=play_criterion_batch(merged["qa-rdg-work-queue.json"],sha,row["provenance"])
+        elif repo==SIM and "reuse_checks" in merged["phuma-certification-continuity.json"]["counts"]:
+            row["criterion_batch"]=observe_numeric_receipt_batch(merged["phuma-certification-continuity.json"],
+                                                               sha,row["provenance"],get,fetch)
+        if "criterion_batch" in row:
+            checked_criterion_batch(repo,row)
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
+        row["criterion_batch"]={"status":"REVIEW_REQUIRED","authority":CRITERION_BATCH_AUTHORITY,
+                                "repository":repo,"checkout":sha,"reason":provider_error_reason(exc),
+                                "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
+
     if repo==SIM and ("macro" in merged["phuma-certification-continuity.json"] or
                       "exclusive_exam" in merged["phuma-certification-continuity.json"]):
         try:
@@ -1419,6 +1632,9 @@ def observation_summary(result):
         members[repo]={"checkout":row["checkout"],"denominator":row["denominator"],
                        "accepted":len(row["accepted_ids"]),"counts":row["counts"],
                        "macro":macro,"provenance":row["provenance"]}
+        if "criterion_batch" in row:
+            b=row["criterion_batch"]
+            members[repo]["criterion_batch"]={k:b.get(k) for k in ("status","counts","criterion","reason") if k in b}
     screen=result["pair_screen"]
     return {"observed_at":result["observed_at"],"members":members,"errors":result["errors"],
             "contractual_adm":result["contractual_adm"],"pace":result.get("pace"),
