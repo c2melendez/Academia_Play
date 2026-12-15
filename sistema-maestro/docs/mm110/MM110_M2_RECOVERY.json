@@ -191,12 +191,12 @@
       ],
       "prompt": "Combina y reduce. Indica el mínimo común denominador mónico y todas las exclusiones.",
       "choices": [
-        "Si los aportes se cancelan, la expresión reducida puede ser cero sin recuperar entradas prohibidas.",
-        "El cero admite todo real.",
-        "Se excluye solamente cero."
+        "Las restricciones se obtienen de los denominadores originales y se conservan al reducir.",
+        "La reducción recupera las entradas inicialmente prohibidas.",
+        "El numerador reducido determina por sí solo el dominio original."
       ],
       "correct_reason": 0,
-      "feedback": "El resultado cero conserva la restricción original.",
+      "feedback": "El mínimo común denominador es x+9 y la resta de numeradores da 3−3=0. La fracción reducida 0/1 sigue excluyendo x=−9, donde los aportes originales no existen.",
       "lcd_inputs": [
         "x+9",
         "x+9"
@@ -900,10 +900,10 @@
           "9"
         ]
       ],
-      "prompt": "Un indicador es el cociente de una diferencia de aportes iguales entre un divisor compuesto. Reduce e identifica dónde existe, incluso si el numerador es cero.",
+      "prompt": "Un indicador se define mediante el cociente mostrado. Reduce e identifica todas las entradas admisibles de la expresión original.",
       "choices": [
         "Deben existir las fracciones internas y el divisor externo no puede ser cero.",
-        "Un numerador nulo garantiza dominio R.",
+        "Basta que el numerador original esté definido.",
         "Solo importa el dominio de la expresión simplificada."
       ],
       "correct_reason": 0,

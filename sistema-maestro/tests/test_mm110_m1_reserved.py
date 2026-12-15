@@ -122,6 +122,7 @@ class ReservedTests(unittest.TestCase):
             "m1-f06-reserve-t-7":("7x−2",),
             "m1-f06-reserve-t-8":("15 no es divisible","MCD total es 1"),
             "m1-f06-reserve-t-9":("15x","28x","−420"),
+            "m1-f07-reserve-t-2":("residuo lineal","grado uno"),
             "m1-f07-reserve-t-3":("P(−2)=0",),
             "m1-f07-reserve-t-4":("(x−1)(3x²","−4"),
             "m1-f07-reserve-t-5":("2x+1",),
@@ -129,8 +130,9 @@ class ReservedTests(unittest.TestCase):
             "m1-f07-reserve-t-8":("2,0,0,−5,9",),
             "m1-f07-reserve-t-9":("−4, porque",),
             "m1-f07-reserve-t-10":("−45",),
+            "m1-f07-reserve-t-11":("x−1/2","4(x−1/2)","por 4"),
         }
-        self.assertEqual(20,len(leaks))
+        self.assertEqual(22,len(leaks))
         for item_id,forbidden in leaks.items():
             with self.subTest(item=item_id):
                 item=RESERVED_INDEX[item_id]

@@ -113,6 +113,29 @@ class M2CoverageTests(unittest.TestCase):
                 self.assertEqual(key,item["correct_reason"])
                 self.assertTrue(assess(ident,excluded,key,numerator,denominator,lcd)["accepted"])
                 self.assertFalse(assess(ident,excluded,(key+1)%3,numerator,denominator,lcd).get("accepted",False))
+    def test_zero_recovery_requires_original_domain_without_disclosing_the_result(self):
+        for ident,clues in (
+            ("m2-f10-t-recovery",("se cancelan","el cero","solamente cero","x=−9")),
+            ("m2-f11-t-2-reserve",("aportes iguales","numerador es cero","numerador nulo","x≠14")),
+        ):
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual("T",item["stage"])
+                self.assertFalse(item.get("retired_from_new_attempts",False))
+                preview=(item["prompt"]+" "+" ".join(item["choices"])).casefold()
+                for clue in clues:
+                    self.assertNotIn(clue.casefold(),preview)
+                ex,p,q,lcd,key=values(ident)
+                self.assertEqual(["0","1",ex],item["expected"])
+                self.assertEqual(key,item["correct_reason"])
+                self.assertTrue(assess(ident,ex,key,p,q,lcd)["eligible_evidence"])
+                self.assertFalse(assess(ident,ex,(key+1)%3,p,q,lcd)["accepted"])
+                self.assertFalse(assess(ident,[],key,p,q,lcd)["accepted"])
+                self.assertFalse(assess(ident,ex,key,"1",q,lcd)["accepted"])
+                for index in range(len(ex)):
+                    self.assertFalse(assess(ident,ex[:index]+ex[index+1:],key,p,q,lcd)["accepted"])
+        self.assertFalse(assess("m2-f10-t-recovery",["-9"],0,"0","1","1")["accepted"])
+
     def test_recovery_exact(self):
         self.assertEqual(len(RECOVERY),44)
         from collections import Counter

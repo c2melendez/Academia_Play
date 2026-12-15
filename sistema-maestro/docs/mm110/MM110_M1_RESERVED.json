@@ -757,14 +757,14 @@
         "x+5"
       ],
       "prompt": "Para el reparto algebraico de x^4+2x^3+x+5 entre x^2+2x, determina cociente y residuo reducidos.",
-      "reasoning_prompt": "¿Por qué es válido un residuo lineal?",
+      "reasoning_prompt": "¿Qué condición debe cumplir el residuo de una división polinómica?",
       "choices": [
-        "Su grado uno es menor que el grado dos del divisor",
+        "El residuo es cero o tiene grado estrictamente menor que el divisor",
         "El residuo debe ser siempre constante",
         "Su grado es mayor que el del divisor"
       ],
       "correct_reason": 0,
-      "explanation": "(x^2+2x)x^2+x+5 reproduce el total."
+      "explanation": "(x^2+2x)x^2+x+5 reproduce el total. El residuo x+5 tiene grado 1, menor que el grado 2 del divisor."
     },
     {
       "id": "m1-f02-reserve-c1-3",
@@ -2286,14 +2286,14 @@
         "13/2"
       ],
       "prompt": "Un modelo 6x³+5x²−11x+10 debe dividirse entre 4x−2. Escribe cociente y residuo reducidos, usando fracciones exactas.",
-      "reasoning_prompt": "¿Por qué no puedes usar sin ajuste el cociente de la división sintética por x−1/2?",
+      "reasoning_prompt": "Si se usa un divisor lineal normalizado para efectuar el cálculo, ¿qué debe comprobarse con el divisor original?",
       "choices": [
-        "El divisor es 4(x−1/2), por lo que el cociente sintético debe dividirse por 4; el residuo no cambia.",
-        "El residuo debe dividirse por 4, pero no el cociente.",
-        "El divisor tiene grado dos."
+        "El cociente debe ajustarse para reconstruir el dividendo con el divisor original y el residuo debe conservarse.",
+        "Se ajusta el residuo en lugar del cociente.",
+        "El grado del divisor cambia al normalizarlo."
       ],
       "correct_reason": 0,
-      "explanation": "La identidad es (4x−2)(3/2x²+2x−7/4)+13/2. El residuo también es P(1/2)=13/2; el divisor no es factor."
+      "explanation": "El divisor es 4(x−1/2): si se divide sintéticamente por x−1/2, el cociente de esa división debe dividirse por 4 y el residuo se conserva. La identidad es (4x−2)(3/2x²+2x−7/4)+13/2. El residuo también es P(1/2)=13/2; el divisor no es factor."
     },
     {
       "id": "m1-f03-reserve-t-4",

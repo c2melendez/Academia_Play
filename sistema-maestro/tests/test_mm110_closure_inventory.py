@@ -243,6 +243,30 @@ class ClosureInventoryTests(unittest.TestCase):
         f56=next(f for f in r["families"] if f["family"]=="F56")
         self.assertEqual({"m8-f56-t-3","m8-f56-t-4","m8-f56-t-5"},set(f56["autonomous_candidate_ids"]))
         self.assertEqual({"m8-f56-t-1","m8-f56-t-2"},set(f56["retired_items_by_role"]["TRANSFER"]))
+        # Counts by actual delivery channel, not only ordinary bank T records.
+        # Distinct mathematical cases do not change a single runtime operation tag.
+        focus={
+            "F07": (["m1-f07-reserve-t-"+str(n) for n in range(1,12)], "division", "VERBAL"),
+            "F10": (["m2-f10-t-"+s for s in ("1","2","recovery","1-reserve","2-reserve")], "f10", "VERBAL"),
+            "F11": (["m2-f11-t-"+s for s in ("1","2","recovery","1-reserve","2-reserve")], "f11", "VERBAL"),
+            "F20": (["m3-f20-t-"+str(n) for n in range(1,5)], "f20", "VERBAL"),
+            "F23": (["m4-f23-t-"+str(n) for n in range(1,5)], "affine_inequality", "VERBAL"),
+            "F56": (["m8-f56-t-"+str(n) for n in (3,4,5)], "construct_inverse", "GRAPHICAL"),
+        }
+        for family,(ids,operation,representation) in focus.items():
+            with self.subTest(family=family):
+                row=by_family[family]
+                self.assertEqual(set(ids),set(row["autonomous_candidate_ids"]))
+                self.assertEqual({operation:len(ids)},row["autonomous_operation_tags"])
+                self.assertEqual({representation:len(ids)},row["autonomous_representation_tags"])
+                self.assertIn("SINGLE_OR_NO_OPERATION_TAG",row["review_signals"])
+                self.assertEqual("UNKNOWN",row["acceptance"])
+                self.assertEqual("NONE",row["gate_authority"])
+                channel="RESERVED_AUTONOMOUS_CANDIDATE" if family=="F07" else "ROUTE_AUTONOMOUS_CANDIDATE"
+                self.assertTrue(all(row["transfer_channels"][i]==channel for i in ids))
+        self.assertEqual({"m1-f07-t-5","m1-f07-t-v2","m1-f07-t-v3"},
+                         {i for i,channel in by_family["F07"]["transfer_channels"].items() if channel=="GUIDED_ASSISTED"})
+        self.assertEqual(32,sum(len(v[0]) for v in focus.values()))
         def keys(obj):
             if isinstance(obj,dict):return set(obj).union(*(keys(v) for v in obj.values()))
             if isinstance(obj,list):return set().union(*(keys(v) for v in obj))
