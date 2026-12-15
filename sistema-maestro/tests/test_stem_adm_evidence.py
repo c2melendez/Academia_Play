@@ -1916,7 +1916,7 @@ class OperationsBSourceTests(unittest.TestCase):
             path=path.split("?")[0].removeprefix("contents/")
             raw=sources[path]
             return {"path":path,"encoding":"base64","content":base64.b64encode(raw).decode(),
-                    "sha":hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\\0"+raw).hexdigest()}
+                    "sha":hashlib.sha1(b"blob "+str(len(raw)).encode()+bytes(1)+raw).hexdigest()}
         return q,p,get
 
     def test_full_native_cohort_consumed_without_acceptance(self):
