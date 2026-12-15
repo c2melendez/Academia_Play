@@ -93,7 +93,7 @@
       "explanation": "La diferencia es 3x-3; el grado baja a uno.",
       "reasoning_prompt": "¿Qué criterio permite determinar el grado de la diferencia?",
       "choices": [
-        "Restar siempre disminuye el grado en uno",
+        "Basta tomar el mayor exponente de los modelos originales, sin reducir la diferencia",
         "El grado se determina después de reducir los términos semejantes, por el mayor exponente con coeficiente distinto de cero.",
         "Se restan directamente los exponentes"
       ],
