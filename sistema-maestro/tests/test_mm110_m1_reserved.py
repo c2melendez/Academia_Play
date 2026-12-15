@@ -109,17 +109,23 @@ class ReservedTests(unittest.TestCase):
         # Contract: the student must still calculate the value or factor,
         # not read it from the pre-submit reasoning options.
         leaks={
-            "m1-f02-reserve-t-1":("queda 5",),
+            "m1-f02-reserve-t-1":("queda 5","constante no nula","grado cero"),
+            "m1-f02-reserve-t-2":("reducción del grado","Se cancelan los términos cúbicos y cuadráticos"),
+            "m1-f03-reserve-t-1":("aumenta el coeficiente lineal","Se resta el coeficiente negativo -4"),
+            "m1-f03-reserve-t-3":("Se cancelan por tener coeficientes opuestos",),
+            "m1-f05-reserve-t-1":("Los cuadrados de x y las constantes",),
+            "m1-f05-reserve-t-5":("Los términos cuadráticos mixtos y las constantes",),
+            "m1-f06-reserve-t-6":("término mixto negativo",),
             "m1-f02-reserve-t-7":("−5","−10"),
             "m1-f02-reserve-t-8":("−19/7","19/7"),
             "m1-f04-reserve-t-1":("8x","5x"),
             "m1-f04-reserve-t-4":("21x","4x"),
-            "m1-f05-reserve-t-3":("8x",),
+            "m1-f05-reserve-t-3":("8x","queda un término lineal","Los términos mixtos del cuadrado mayor permanecen"),
             "m1-f06-reserve-t-2":("2x",),
             "m1-f06-reserve-t-3":("−7 y 5",),
             "m1-f06-reserve-t-4":("−5 y 4","5 y −4","−2 y 10"),
             "m1-f06-reserve-t-5":("6x",),
-            "m1-f06-reserve-t-7":("7x−2",),
+            "m1-f06-reserve-t-7":("7x−2","término mixto positivo"),
             "m1-f06-reserve-t-8":("15 no es divisible","MCD total es 1"),
             "m1-f06-reserve-t-9":("15x","28x","−420"),
             "m1-f07-reserve-t-2":("residuo lineal","grado uno"),
@@ -132,7 +138,7 @@ class ReservedTests(unittest.TestCase):
             "m1-f07-reserve-t-10":("−45",),
             "m1-f07-reserve-t-11":("x−1/2","4(x−1/2)","por 4"),
         }
-        self.assertEqual(22,len(leaks))
+        self.assertEqual(28,len(leaks))
         for item_id,forbidden in leaks.items():
             with self.subTest(item=item_id):
                 item=RESERVED_INDEX[item_id]

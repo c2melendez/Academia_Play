@@ -115,11 +115,11 @@ class M1BankTests(unittest.TestCase):
         leaked={
             "m1-f02-t-5":("disminuye el grado","Los términos cúbicos iguales se cancelan"),
             "m1-f02-t-v2":("no es de cuarto grado","Los coeficientes de x^4 se cancelan"),
-            "m1-f02-t-v3":("3x",),
+            "m1-f02-t-v3":("3x","los productos cruzados son opuestos y se cancelan","obtener 4x"),
             "m1-f07-t-v3":("residuo 4","grado cero"),
             "m1-f03-t-v2":("+6",),
             "m1-f04-t-v2":("11x","2x","9x"),
-            "m1-f05-t-v2":("12x","6x"),
+            "m1-f05-t-v2":("12x","6x","De dónde procede el término lineal","los términos cuadrados comunes se cancelan"),
             "m1-f06-t-v3":("3x",),
         }
         independent={ident:(correct,incorrect) for ident,correct,incorrect in CASES}

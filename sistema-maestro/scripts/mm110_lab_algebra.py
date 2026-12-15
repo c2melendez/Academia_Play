@@ -6,7 +6,7 @@ from mm110_f01_oracle import add, mul
 AUTHORITY = "FORMATIVE_ONLY_NO_CREDIT"
 
 
-def rational(value, parameter=False):
+def rational(value, parameter=False, *, prediction_denominator=144):
     try:
         x = q(value)
     except (ValueError, ZeroDivisionError, TypeError):
@@ -14,15 +14,15 @@ def rational(value, parameter=False):
     if parameter:
         if abs(x.numerator) > 48 or 12 % x.denominator:
             raise ValueError("model coefficient bounds")
-    elif abs(x.numerator) > 1000000 or x.denominator > 144:
+    elif abs(x.numerator) > 1000000 or x.denominator > prediction_denominator:
         raise ValueError("prediction coefficient bounds")
     return x
 
 
-def polynomial(values, limit, parameter=False):
+def polynomial(values, limit, parameter=False, *, prediction_denominator=144):
     if not isinstance(values, list) or not 1 <= len(values) <= limit:
         raise ValueError("coefficient vector")
-    p = {k: rational(v, parameter) for k, v in enumerate(values)}
+    p = {k: rational(v, parameter, prediction_denominator=prediction_denominator) for k, v in enumerate(values)}
     return {k: v for k, v in p.items() if v}
 
 
@@ -56,10 +56,45 @@ def evaluate(p, x):
     return sum((c*x**k for k, c in p.items()), Q(0))
 
 
+def distribution(data):
+    """F01: predict expansion or reconstruct the inner expression exactly."""
+    if set(data) != {"mode","a","b","direction","prediction"}:
+        raise ValueError("model fields")
+    scalar = polynomial(data["a"],1,True)
+    k = scalar.get(0,Q(0))
+    direction = data["direction"]
+    if direction == "expand":
+        given = polynomial(data["b"],2,True)
+        inner, expanded = given, mul(scalar,given)
+        target = expanded
+    elif direction == "recover":
+        if not k:
+            raise ValueError("inverse distribution requires nonzero scalar")
+        expanded = polynomial(data["b"],2)
+        if any(abs(c.numerator)>2304 or 144 % c.denominator for c in expanded.values()):
+            raise ValueError("expanded coefficient bounds")
+        inner = {i:c/k for i,c in expanded.items()}
+        if mul(scalar,inner) != expanded:
+            raise ValueError("inverse identity")
+        target = inner
+    else:
+        raise ValueError("direction")
+    prediction = polynomial(data["prediction"],2,prediction_denominator=6912)
+    return {"authority":AUTHORITY,"mode":"distribution","direction":direction,
+            "result":expression(target),"degree":degree(target),
+            "columns":["Expresión interior","Expresión desarrollada"],
+            "rows":rows(inner,expanded),"product_grid":grid(scalar,inner),
+            "distribution_identity":str(k)+"*("+expression(inner)+") = "+expression(expanded),
+            "prediction_matches":prediction==target,
+            "reason":"El factor exterior multiplica cada término, incluso si es negativo o fraccionario. Para recuperar la expresión interior, divide todos los coeficientes por el mismo factor no nulo. Con factor cero, no se puede recuperar una expresión interior única."}
+
+
 def explore(data):
     if not isinstance(data, dict):
         raise ValueError("model fields")
     mode = data.get("mode")
+    if mode == "distribution":
+        return distribution(data)
     common = {"mode", "a", "b", "prediction"}
     extra = {"sum": {"operation"}, "product": {"point"}, "factor": {"target", "point"},
              "division": {"target", "remainder"}}

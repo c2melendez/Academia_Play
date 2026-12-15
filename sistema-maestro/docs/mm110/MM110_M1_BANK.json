@@ -761,11 +761,11 @@
       ],
       "expected": "3",
       "explanation": "El producto de conjugados es x^2-4; el coeficiente lineal es 3.",
-      "reasoning_prompt": "¿Qué ocurre con los productos cruzados?",
+      "reasoning_prompt": "¿Qué criterio permite identificar el coeficiente lineal?",
       "choices": [
-        "En binomios conjugados, los productos cruzados son opuestos y se cancelan.",
-        "Se suman para obtener 4x",
-        "Se convierten en un término cuadrático"
+        "Después de desarrollar y reducir, identificar el coeficiente de la potencia de exponente uno.",
+        "Sumar los exponentes de los productos cruzados.",
+        "Tomar siempre el coeficiente del término de mayor grado."
       ],
       "correct_reason": 0
     },
@@ -971,11 +971,11 @@
       ],
       "expected": "12x+36",
       "explanation": "(x+6)^2-x^2=12x+36.",
-      "reasoning_prompt": "¿De dónde procede el término lineal al restar las dos áreas?",
+      "reasoning_prompt": "¿Qué procedimiento representa el área restante?",
       "choices": [
-        "Es el perímetro del cuadrado interior",
-        "El término lineal aparece por elevar al cuadrado uno de los productos mixtos.",
-        "Proviene de los dos productos mixtos del cuadrado mayor; los términos cuadrados comunes se cancelan."
+        "Calcular el perímetro del cuadrado interior.",
+        "Elevar al cuadrado la diferencia de las longitudes.",
+        "Desarrollar el área del cuadrado exterior y restar el área del interior."
       ],
       "correct_reason": 2
     },

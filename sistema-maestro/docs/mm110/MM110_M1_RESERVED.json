@@ -95,11 +95,11 @@
       ],
       "expected": 0,
       "prompt": "Dos modelos difieren en (7x^4+2x^2-3)-(7x^4+2x^2-8). Determina el grado de la diferencia.",
-      "reasoning_prompt": "¿Por qué es una constante no nula?",
+      "reasoning_prompt": "¿Qué criterio permite determinar el grado de la diferencia?",
       "choices": [
-        "Se suman los términos de cuarto grado",
+        "El grado del modelo de mayor exponente escrito se conserva necesariamente",
         "Después de combinar términos semejantes se identifica la mayor potencia con coeficiente no nulo.",
-        "Toda diferencia tiene grado uno"
+        "Toda diferencia tiene el mismo grado"
       ],
       "correct_reason": 1,
       "explanation": "La diferencia es 5, de grado cero."
@@ -115,11 +115,11 @@
       ],
       "expected": 1,
       "prompt": "Determina el grado de la diferencia de los modelos x^3+4x^2-x+1 y x^3+4x^2+2x+1.",
-      "reasoning_prompt": "¿Qué explica la reducción del grado?",
+      "reasoning_prompt": "¿Qué criterio permite determinar el grado de la diferencia?",
       "choices": [
-        "Se cancelan los términos cúbicos y cuadráticos",
+        "Combinar términos semejantes y buscar la mayor potencia con coeficiente no nulo.",
         "El grado depende del número de factores",
-        "Se dividen los exponentes por tres"
+        "Se dividen los exponentes entre el número de términos"
       ],
       "correct_reason": 0,
       "explanation": "Queda -3x, de grado uno."
@@ -215,10 +215,10 @@
       ],
       "expected": "5x^2+6x+5",
       "prompt": "El beneficio es ingreso menos costo. Los modelos son 8x^2+2x+11 y 3x^2-4x+6. Reduce el beneficio.",
-      "reasoning_prompt": "¿Por qué aumenta el coeficiente lineal?",
+      "reasoning_prompt": "¿Cómo interviene el signo de resta en el modelo de beneficio?",
       "choices": [
-        "Se resta el coeficiente negativo -4",
-        "Se multiplica 2 por -4",
+        "Se toma el opuesto de cada término del costo y se combinan los semejantes.",
+        "Se multiplican los coeficientes de ambos modelos",
         "Se suman los costos a los ingresos"
       ],
       "correct_reason": 0,
@@ -455,11 +455,11 @@
       ],
       "expected": "28x",
       "prompt": "Para x>7, halla la diferencia de áreas de cuadrados de lados x+7 y x-7. Reduce.",
-      "reasoning_prompt": "¿Qué términos se cancelan al restar?",
+      "reasoning_prompt": "¿Qué criterio permite reducir la diferencia de las dos áreas?",
       "choices": [
-        "Los términos lineales",
-        "Todos los términos",
-        "Los cuadrados de x y las constantes"
+        "Restar las longitudes y elevar esa diferencia al cuadrado.",
+        "Restar solo los términos independientes de las áreas.",
+        "Representar cada área mediante su cuadrado y restar los polinomios completos."
       ],
       "correct_reason": 2,
       "explanation": "Los términos lineales suman 14x+14x."
@@ -1061,11 +1061,11 @@
       ],
       "expected": "7x+7",
       "prompt": "Dos aportes son 5x⁴+3x−2 y −5x⁴+4x+9. Reduce su suma.",
-      "reasoning_prompt": "¿Qué ocurre con los términos de grado cuatro?",
+      "reasoning_prompt": "¿Qué regla determina el resultado al sumar términos semejantes?",
       "choices": [
-        "Se cancelan por tener coeficientes opuestos",
+        "Se suman sus coeficientes con signo y se conserva su exponente.",
         "Se suman sus exponentes",
-        "Se conservan ambos positivos"
+        "Se conservan todos los coeficientes positivos"
       ],
       "correct_reason": 0,
       "explanation": "La suma de los coeficientes de grado cuatro es cero; los restantes dan 7x+7."
@@ -1161,11 +1161,11 @@
       ],
       "expected": "16x+64",
       "prompt": "Un cuadrado de lado x+8 contiene otro de lado x, x>0. Reduce el área restante.",
-      "reasoning_prompt": "¿Por qué queda un término lineal?",
+      "reasoning_prompt": "¿Cómo se representa el área que queda entre ambos cuadrados?",
       "choices": [
-        "El área restante siempre es constante",
-        "Los cuadrados de x se suman",
-        "Los términos mixtos del cuadrado mayor permanecen cuando se resta el cuadrado interior."
+        "El área restante es necesariamente constante.",
+        "Se suman las áreas de ambos cuadrados.",
+        "Se desarrolla el cuadrado exterior y se resta el área del cuadrado interior."
       ],
       "correct_reason": 2,
       "explanation": "Al restar x² queda 16x+64."
@@ -1842,11 +1842,11 @@
         "36x^2-30x+25"
       ],
       "prompt": "Dos cubos de lados 6x y 5 (x>0) aportan un volumen total 216x³+125. Exprésalo como producto de dos factores no constantes.",
-      "reasoning_prompt": "¿Por qué el factor cuadrático tiene término mixto negativo?",
+      "reasoning_prompt": "¿Cómo se determina el signo del término mixto del factor cuadrático en la suma de cubos?",
       "choices": [
-        "Porque el volumen de uno de los cubos es negativo.",
-        "Para que los términos mixtos se anulen al multiplicar.",
-        "Porque todo trinomio tiene signos alternados."
+        "Uno de los factores debe representar un volumen negativo.",
+        "El signo del término mixto debe cancelar los productos cruzados al multiplicar los factores.",
+        "Los coeficientes de todo trinomio deben alternar de signo."
       ],
       "correct_reason": 1,
       "explanation": "La identidad de suma de cubos da (6x+5)(36x²−30x+25)."
@@ -1865,11 +1865,11 @@
         "49x^2+14x+4"
       ],
       "prompt": "Un sólido cúbico de lado 7x contiene un hueco cúbico de lado 2, con x>2/7. Factoriza el volumen restante en dos factores no constantes.",
-      "reasoning_prompt": "¿Por qué el factor cuadrático lleva término mixto positivo?",
+      "reasoning_prompt": "¿Cómo se determina el signo del término mixto del factor cuadrático en la diferencia de cubos?",
       "choices": [
-        "Porque la resta de volúmenes se convierte en suma de cubos.",
-        "Porque el hueco tiene volumen negativo.",
-        "La identidad de diferencia de cubos incorpora un término mixto positivo para cancelar los productos cruzados."
+        "La diferencia se convierte en suma de cubos.",
+        "El hueco debe tener volumen negativo.",
+        "El signo del término mixto debe cancelar los productos cruzados al multiplicar los factores."
       ],
       "correct_reason": 2,
       "explanation": "La diferencia de cubos es (7x−2)(49x²+14x+4)."
@@ -2239,11 +2239,11 @@
       ],
       "expected": "108x^2+16",
       "prompt": "Dos bloques cúbicos tienen lados 3x+2 y 3x−2, con x>2/3. Calcula la diferencia de volúmenes y reduce.",
-      "reasoning_prompt": "¿Qué términos sobreviven al restar ambos desarrollos?",
+      "reasoning_prompt": "¿Cómo se reduce la diferencia de los dos volúmenes?",
       "choices": [
-        "Los términos cuadráticos mixtos y las constantes de signo opuesto.",
-        "Solo los cubos de los lados originales.",
-        "Todos los términos se cancelan."
+        "Se desarrollan ambos cubos y se restan sus polinomios completos, agrupando términos semejantes.",
+        "Se eleva al cubo la diferencia de las longitudes.",
+        "Se restan las longitudes sin elevarlas al cubo."
       ],
       "correct_reason": 0,
       "explanation": "Los términos 27x³ y 36x se cancelan; 54x²−(−54x²)=108x² y 8−(−8)=16."
