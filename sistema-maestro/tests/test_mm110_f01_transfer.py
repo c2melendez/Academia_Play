@@ -55,10 +55,23 @@ class TransferTests(unittest.TestCase):
             ("f01-route-transfer", "8(x+6)"),
             ("f01-transfer-perimeter", "se multiplica por 2"),
             ("f01-transfer-discount", "Tres cuartas partes"),
+            ("f01-transfer-balance", "por -3"),
+            ("f01-transfer-reserve-net", "factor −3"),
         ):
             with self.subTest(item=item):
                 public=public_item(item)
                 self.assertNotIn(premature, " ".join([public["reasoning_prompt"], *public["choices"]]))
+    def test_sign_recovery_does_not_supply_numeric_answer(self):
+        item = "f01-a-sign-recovery"
+        public = public_item(item)
+        preview = " ".join([public["reasoning_prompt"], *public["choices"]])
+        self.assertNotIn("24", preview)
+        self.assertNotIn("¿Por qué el producto es positivo?", preview)
+        self.assertTrue(assess(item, "24", 0)["accepted"])
+        self.assertFalse(assess(item, "-24", 0)["accepted"])
+        self.assertFalse(assess(item, "24", 1)["accepted"])
+        self.assertFalse(assess(item, "24", 0)["eligible_evidence"])
+
     def test_exposure_in_free_practice_replaces_item(self):
         item,answer,reason,wrong=TRANSFER[0]
         key=self.s.start(self.user,item,"learning_path")["attempt_id"]

@@ -41,6 +41,22 @@ class M8Routes(unittest.TestCase):
         for leaked in ("g(−3)","f(−3)","g(6)","=6","=−2"):
             self.assertNotIn(leaked,joined)
         self.assertIn("g(6)=−2",item["feedback"])
+    def test_f56_transfer_requires_inversion_without_giving_the_method(self):
+        from mm110_m8_assess import assess
+        cases = (
+            ("m8-f56-t-3", "[-3,-1] union (5,11]|[-5,-2) union [1,3]", "-3,1,-1,3,closed,closed;5,-2,11,-5,open,closed"),
+            ("m8-f56-t-4", "[-4,-4] union (1,9]|(-3,1] union [5,5]", "-4,5,-4,5,closed,closed;1,-3,9,1,open,closed"),
+            ("m8-f56-t-5", "[-5,-1] union [1,1] union (5,14]|[-4,-1) union [2,4] union [6,6]", "-5,2,-1,4,closed,closed;1,6,1,6,closed,closed;5,-1,14,-4,open,closed"),
+        )
+        for ident, proof, solution in cases:
+            with self.subTest(id=ident):
+                item = ALL_INDEX[ident]
+                self.assertIn("Construye la gráfica de la función inversa", item["prompt"])
+                self.assertNotIn("Refleja toda la gráfica", item["prompt"])
+                self.assertTrue(assess(ident, solution, 0, proof)["accepted"])
+                self.assertFalse(assess(ident, solution, 1, proof)["accepted"])
+                self.assertFalse(assess(ident, solution.replace("open,closed", "closed,closed"), 0, proof)["accepted"])
+
     def test_p1411_contextual_transfer_recovery(self):
         cases=[
             ("F52","m8-f52-t-3","m8-f52-t-1","4,0"),
@@ -61,6 +77,9 @@ class M8Routes(unittest.TestCase):
                     a=s.start("u");self.assertEqual(ident,a["id"])
                     self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
                     self.assertEqual(f=="F56","source_segments" in a)
+                    if f=="F56":
+                        self.assertIn("Construye la gráfica de la función inversa",a["prompt"])
+                        self.assertNotIn("Refleja toda la gráfica",a["prompt"])
                     p,z,k=values(a)
                     bad=s.submit("u",a["attempt_id"],wrong,k,p)
                     self.assertFalse(bad["accepted"]);self.assertFalse(bad["eligible_evidence"])

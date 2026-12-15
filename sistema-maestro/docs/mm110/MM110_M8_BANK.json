@@ -1672,7 +1672,7 @@
       "family": "transfer",
       "subskill": null,
       "operation": "construct_inverse",
-      "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
+      "prompt": "Construye la gráfica de la función inversa a partir del registro dado. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
       "choices": [
         "La correspondencia inversa debe recuperar cada entrada original a partir de su salida, conservando exactamente los puntos admitidos.",
         "Cambiar el signo de las ordenadas produce la inversa.",
@@ -1693,7 +1693,7 @@
       "family": "transfer",
       "subskill": null,
       "operation": "construct_inverse",
-      "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
+      "prompt": "Construye la gráfica de la función inversa a partir del registro dado. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
       "choices": [
         "La correspondencia inversa debe recuperar cada entrada original a partir de su salida, conservando exactamente los puntos admitidos.",
         "Cambiar el signo de las ordenadas produce la inversa.",
@@ -1736,7 +1736,7 @@
       "family": "transfer",
       "subskill": null,
       "operation": "construct_inverse",
-      "prompt": "Refleja toda la gráfica en y=x. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
+      "prompt": "Construye la gráfica de la función inversa a partir del registro dado. Escribe dominio|rango de la inversa como procedimiento y x1,y1,x2,y2,open/closed,open/closed por cada tramo separado por ;. Ordena los extremos de izquierda a derecha; un punto aislado repite sus coordenadas y ambos extremos closed.",
       "choices": [
         "La correspondencia inversa debe recuperar cada entrada original a partir de su salida, conservando exactamente los puntos admitidos.",
         "Cambiar el signo de las ordenadas produce la inversa.",

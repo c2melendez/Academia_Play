@@ -41,6 +41,26 @@ class ExamBankTests(unittest.TestCase):
                 self.assertFalse(assess(item,answer,reason)["eligible_evidence"])
                 self.assertFalse({"expected","correct_reason","explanation","hints"} & public_item(item).keys())
 
+    def test_exam_public_reasoning_withholds_computed_values(self):
+        forbidden = {
+            "f01-exam-rational": ("¿Por qué el término constante es positivo?",),
+            "f01-exam-repair": ("-21+2", "-19", "-23"),
+            "f01-exam-context": ("40",),
+            "f01-exam-combined": ("15",),
+            "f01-exam-repair-b": ("-8",),
+            "f01-exam-combined-b": ("-28",),
+        }
+        for item, leaks in forbidden.items():
+            with self.subTest(item=item):
+                public = public_item(item)
+                preview = " ".join([public["reasoning_prompt"], *public["choices"]])
+                for leak in leaks:
+                    self.assertNotIn(leak, preview)
+                self.assertFalse({"expected", "correct_reason", "explanation", "hints"} & public.keys())
+        # The proposed equality in exam-repair is a legitimate stimulus;
+        # its truth must be checked rather than supplied as computed steps.
+        self.assertIn("12x-19", public_item("f01-exam-repair")["prompt"])
+
     def test_deferred_review_and_no_formative_credit(self):
         s=Session("synthetic-exam-bank")
         for item,answer,reason,wrong in CASES:

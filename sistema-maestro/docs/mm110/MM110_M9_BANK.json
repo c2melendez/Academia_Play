@@ -2228,7 +2228,7 @@
       "subskill": null,
       "operation": "exp_level",
       "stimulus": "5|2,0,1,10",
-      "expression": "Modelo constante 2·5^(0x+1)=10.",
+      "expression": "Resuelve 2·5^(0x+1)=10. Determina el conjunto de entradas que cumplen la igualdad.",
       "prompt": "Escribe c/A; luego solución racional, R, vacio o n|d que representa ln(n)/ln(d). Para e usa (ln(c/A)-n)/m.",
       "choices": [
         "Aislar la potencia exige c/A positivo; si el exponente es constante, comprobar la igualdad original.",
@@ -2674,7 +2674,7 @@
       "subskill": null,
       "operation": "log_eq",
       "stimulus": "4|-1|1:x-32;-1:x-36",
-      "expression": "Dos indicadores de margen se comparan mediante log₄(x−32)−log₄(x−36)=−1. Un programa informa que la ecuación transformada tiene una raíz y concluye que existe una lectura válida. Determina el dominio original, todos los candidatos y las soluciones realmente admisibles.",
+      "expression": "Dos indicadores de margen se comparan mediante log₄(x−32)−log₄(x−36)=−1. Un programa obtiene una ecuación transformada y concluye que existe una lectura válida. Determina el dominio original, todos los candidatos y las soluciones realmente admisibles.",
       "prompt": "Escribe dominio original|polinomio igualado a cero|candidatos separados por comas; luego soluciones válidas separadas por comas o vacio.",
       "choices": [
         "La conclusión depende de si los dos logaritmos originales existen en el candidato.",

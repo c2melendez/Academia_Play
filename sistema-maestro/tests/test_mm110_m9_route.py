@@ -86,6 +86,20 @@ class M9Routes(unittest.TestCase):
                     self.assertEqual("MASTERED",s.progress("u")["mastery"])
                     self.assertEqual("COMPLETE",s.progress("u")["status"])
                     self.assertEqual("A",s.progress("other")["stage"])
+    def test_f65_f66_transfer_requires_classification_and_candidate_count(self):
+        from mm110_m9_assess import assess
+        constant = ALL_INDEX["m9-f65-t-2"]
+        self.assertNotIn("Modelo constante", constant["expression"])
+        self.assertTrue(assess(constant["id"], "R", 0, "5")["accepted"])
+        self.assertFalse(assess(constant["id"], "vacio", 0, "5")["accepted"])
+        self.assertFalse(assess(constant["id"], "R", 1, "5")["accepted"])
+        logarithm = ALL_INDEX["m9-f66-t-7"]
+        self.assertNotIn("tiene una raíz", logarithm["expression"])
+        proof = "(36,inf)|3/4*x-23|92/3"
+        self.assertTrue(assess(logarithm["id"], "vacio", 0, proof)["accepted"])
+        self.assertFalse(assess(logarithm["id"], "92/3", 0, proof)["accepted"])
+        self.assertFalse(assess(logarithm["id"], "vacio", 1, proof)["accepted"])
+
     def test_p152_diverse_recovery_after_three_prior_transfers(self):
         cases=[
             ("F65","m9-f65-t-4",["m9-f65-t-3","m9-f65-t-5","m9-f65-t-2"],["1","2.000","vacio"]),
@@ -104,6 +118,10 @@ class M9Routes(unittest.TestCase):
                         self.assertTrue(s.grade(historical,"9",0,"(-inf,17)|9-x|9")["accepted"])
                     for old,wrong in zip(prior,wrong_answers):
                         a=s.start("u");self.assertEqual(old,a["id"])
+                        if old=="m9-f65-t-2":
+                            self.assertNotIn("Modelo constante",a["expression"])
+                        if old=="m9-f66-t-7":
+                            self.assertNotIn("tiene una raíz",a["expression"])
                         p,z,k=values(a)
                         if old=="m9-f65-t-5":
                             before=s.progress("u")
