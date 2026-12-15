@@ -2014,7 +2014,7 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         raise UnsuccessfulProducerRun(repo,sha,run)
     need(run.get("status")=="completed" and run.get("conclusion")=="success","current run not successful")
     run_id,attempt=run["id"],run["run_attempt"]
-    need(type(run_id) is int and run_id>0 and type(attempt) is int and attempt==1,"rerun requires artifact-attempt reconciliation")
+    need(type(run_id) is int and run_id>0 and type(attempt) is int and attempt>0,"invalid producer attempt")
     p=get(repo,f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
     need(p["total_count"]<=len(p["jobs"]),"incomplete job page")
     name,required=JOBS[repo]
@@ -2030,11 +2030,27 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         hits=[s for s in job["steps"] if s["name"]==step]
         need(len(hits)==1 and hits[0]["conclusion"]=="success","missing successful producer step")
     artifacts=[]; merged={}; optional_errors={}
+    def created_during_exact_job(a):
+        try:
+            created=datetime.fromisoformat(a["created_at"].replace("Z","+00:00"))
+            started=datetime.fromisoformat(job["started_at"].replace("Z","+00:00"))
+            completed=datetime.fromisoformat(job["completed_at"].replace("Z","+00:00"))
+        except (KeyError,TypeError,ValueError,AttributeError):
+            raise ValueError("artifact/job attempt timestamps unavailable")
+        need(created.tzinfo is not None and started.tzinfo is not None and completed.tzinfo is not None
+             and started<=completed,"invalid artifact/job attempt timestamps")
+        return started<=created<=completed
+
     for artifact_name,wanted in FILES[repo].items():
         p=get(repo,f"actions/runs/{run_id}/artifacts?"+urlencode({"name":artifact_name,"per_page":100}))
-        rows=p["artifacts"]; need(p["total_count"]==len(rows)==1,"missing/ambiguous artifact")
-        a=rows[0]; w=a["workflow_run"]
-        need(a["name"]==artifact_name and not a["expired"] and w["id"]==run_id and w["head_sha"]==sha and w.get("repository_id")==meta["id"],"artifact provenance mismatch")
+        rows=p["artifacts"]; need(p["total_count"]==len(rows),"incomplete artifact page")
+        for candidate in rows:
+            w=candidate["workflow_run"]
+            need(candidate["name"]==artifact_name and w["id"]==run_id and w["head_sha"]==sha
+                 and w.get("repository_id")==meta["id"],"artifact provenance mismatch")
+        eligible=[a for a in rows if not a["expired"] and created_during_exact_job(a)]
+        need(len(eligible)==1,"missing/ambiguous artifact for exact producer attempt")
+        a=eligible[0]
         artifact_id=a["id"]; need(type(artifact_id) is int and artifact_id>0,"invalid artifact ID")
         merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted,
                                    optional_errors=optional_errors if repo==SIM else None,strict_adm_json=True))
