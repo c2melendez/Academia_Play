@@ -284,6 +284,8 @@ def verify(op,stim,step,sol):
             validate_log_value_form(a, z)
             return verdict(logval(a,y,p) and logval(a,y,z))
         if op=="log_identity":
+            if z not in ("si", "no"):
+                raise Invalid("logarithm identity decision format")
             kind,ds=stim.split("|");d=parse(ds)
             if kind not in ("ln_exp","exp_ln"):raise Invalid("identity kind")
             target=R if kind=="ln_exp" else (Interval(Q(0),None),)

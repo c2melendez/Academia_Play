@@ -221,6 +221,67 @@ class M9Browser(unittest.TestCase):
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
+    def test_f62_identity_decision_keeps_the_unaided_attempt(self):
+        from test_mm110_m9_route import answer
+        with tempfile.TemporaryDirectory() as tmp, Server(("127.0.0.1", 0), Path(tmp)/"db.sqlite") as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser = pw.chromium.launch()
+                    page = browser.new_page(viewport={"width": 390, "height": 844})
+                    base = "http://127.0.0.1:" + str(server.server_port)
+                    page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token = next(c["value"] for c in page.context.cookies() if c["name"] == "mm110")
+                    learner = server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",
+                                   (learner, "M9", "mm110-local-course-access-r1"))
+                    for prerequisite in ("F60", "F61"):
+                        prior = server.course.m9_stores[prerequisite]
+                        for _ in range(5):
+                            self.assertTrue(answer(prior, learner, prior.start(learner))["accepted"])
+                    store = server.course.m9_stores["F62"]
+                    for _ in range(4):
+                        self.assertTrue(answer(store, learner, store.start(learner))["accepted"])
+                    for expected in ("m9-f62-t-3", "m9-f62-t-4"):
+                        current = store.start(learner)
+                        self.assertEqual(expected, current["id"])
+                        step, result, reason = values(current)
+                        self.assertFalse(store.submit(learner, current["attempt_id"], result,
+                                                       (reason + 1) % 3, step)["accepted"])
+                    page.goto(base + "/m9-f62")
+                    with page.expect_response("**/api/f62/start") as started:
+                        page.locator("#start").click()
+                    self.assertTrue(started.value.ok, started.value.status)
+                    expect(page.locator("#stage")).to_have_text("route · T")
+                    a = store.active(learner)
+                    self.assertEqual("m9-f62-t-2", a["id"])
+                    self.assertFalse({"expected", "feedback", "correct_reason", "exp_log_spec"} & set(a))
+                    step, solution, reason = values(a)
+                    before = store.progress(learner)
+                    page.locator("#step").fill("R")
+                    page.locator("#solution").fill("ilegible")
+                    page.get_by_label(a["choices"][reason], exact=True).check()
+                    with page.expect_response("**/api/f62/submit") as submitted:
+                        page.get_by_role("button", name="Registrar respuesta").click()
+                    self.assertEqual({"status": "INVALID_INPUT"}, submitted.value.json())
+                    expect(page.locator("#solution")).to_have_value("ilegible")
+                    for selector in ("#lab", "#assessment-graph", "#learner-graph"):
+                        expect(page.locator(selector)).to_be_hidden()
+                    self.assertEqual(before, store.progress(learner))
+                    self.assertEqual(a, store.active(learner))
+                    page.locator("#step").fill(step)
+                    page.locator("#solution").fill(solution)
+                    page.get_by_role("button", name="Registrar respuesta").click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    self.assertEqual("MASTERED", store.progress(learner)["mastery"])
+                    browser.close()
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
+
     def test_f64_equivalent_change_base_mobile(self):
         from test_mm110_m9_route import Store, answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
