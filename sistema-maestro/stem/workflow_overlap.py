@@ -67,8 +67,65 @@ def audit(observations):
         candidates.append({"repository":key[0],"commit":key[1],"command":key[2],"directory":key[3],"classification":"SAME_DECLARED_CONTEXT_REVIEW" if matching else "CONTEXT_DIFF_REVIEW","observations":rows,"paired_runner_seconds_lower_bound":min(measured) if len(rows)==2 and len(measured)==2 else None,"reuse_authorized":False})
     return {"status":"DIAGNOSTIC_ONLY","candidates":candidates,"paired_runner_seconds_lower_bound":sum(c["paired_runner_seconds_lower_bound"] or 0 for c in candidates),"reuse_authorized":False}
 
+def audit_backend_pairs(pairs):
+    """Compare real paired Python suite observations, never adjudicate reuse.
+
+    Counts can agree without identity or environment equivalence. Retain the
+    distinct gate's fixture, guard, timeout, coverage and security obligations.
+    Durations are reported by pytest, not wall time, cost, or measured savings.
+    """
+    import math
+    import re
+    sha=lambda x:isinstance(x,str) and re.fullmatch(r"[0-9a-f]{40}",x) is not None
+    input_paths={"backend/pyproject.toml","backend/requirements.txt","backend/requirements-qa.txt"}
+    setup_keys={"runner_version","image","image_version","provisioner","python","checkout_action","python_action"}
+    summary_keys={"passed","skipped","xfailed","warnings"}
+    workflow_paths={"CI":".github/workflows/ci.yml","CUMULATIVE":".github/workflows/in625-cumulative-certification.yml"}
+    def need(ok,msg):
+        if not ok:raise ValueError(msg)
+    observed=[];seen=set();runs=set();jobs=set()
+    for pair in pairs:
+        key=(pair["repository"],pair["checkout"])
+        need(pair["repository"]=="c2melendez/precision-lab-plus" and sha(pair["checkout"]) and sha(pair["head"])
+             and pair["event"] in ("push","pull_request") and (pair["event"]!="push" or pair["checkout"]==pair["head"])
+             and key not in seen,"invalid or duplicate checkout pair")
+        seen.add(key)
+        need(set(pair["inputs"])==input_paths and all(sha(v) for v in pair["inputs"].values()),"incomplete tracked inputs")
+        rows=pair["observations"]
+        need(len(rows)==2 and {r["kind"] for r in rows}==set(workflow_paths),"incomplete pair")
+        by_kind={r["kind"]:r for r in rows}
+        for row in rows:
+            need(row["path"]==workflow_paths[row["kind"]] and sha(row["workflow_blob"]) and row["checkout"]==pair["checkout"]
+                 and row["conclusion"]=="success","wrong workflow or checkout")
+            need(type(row["run_id"]) is int and row["run_id"]>0 and row["run_id"] not in runs
+                 and type(row["job_id"]) is int and row["job_id"]>0 and row["job_id"] not in jobs,"duplicate or invalid run/job")
+            runs.add(row["run_id"]);jobs.add(row["job_id"])
+            need(set(row["setup"])==setup_keys and all(isinstance(v,str) and v.strip() for v in row["setup"].values())
+                 and sha(row["setup"]["checkout_action"]) and sha(row["setup"]["python_action"]),"incomplete observed setup")
+            need(set(row["summary"])==summary_keys and all(type(v) is int and v>=0 for v in row["summary"].values())
+                 and row["summary"]["passed"]>0,"invalid pytest result")
+            need(type(row["seconds"]) in (int,float) and math.isfinite(row["seconds"]) and row["seconds"]>0,"invalid suite duration")
+            need(isinstance(row["install"],str) and row["install"].startswith("pip install ")
+                 and isinstance(row["command"],str) and row["command"].startswith("pytest ")
+                 and "--cov-fail-under=75" in row["command"].split(),"unsupported observed commands")
+        ci,gate=by_kind["CI"],by_kind["CUMULATIVE"]
+        changed=[k for k in ("install","command","setup","summary") if ci[k]!=gate[k]]
+        observed.append({"checkout":pair["checkout"],"head":pair["head"],"runs":[ci["run_id"],gate["run_id"]],
+                         "jobs":[ci["job_id"],gate["job_id"]],"classification":"CONTEXT_DIFF_REVIEW" if changed else "SAME_OBSERVED_CONTEXT_REVIEW",
+                         "different_fields":changed,"result_counts_equal":ci["summary"]==gate["summary"],
+                         "paired_suite_seconds":round(min(ci["seconds"],gate["seconds"]),2),
+                         "reuse_authorized":False})
+    return {"authority":"DIAGNOSTIC_ONLY_NO_REUSE_NO_GATE_CHANGE","pairs":observed,
+            "pair_count":len(observed),"paired_suite_seconds":round(sum(r["paired_suite_seconds"] for r in observed),2),
+            "equivalence_proven":False,"reuse_authorized":False,"savings_seconds":None,
+            "residual":["exact_test_identity_and_selection","resolved_dependency_bytes_and_effective_environment","distinct_gate_obligations"]}
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("snapshot",nargs="?",type=Path,default=SNAPSHOT)
     args=parser.parse_args()
-    print(json.dumps(audit(json.loads(args.snapshot.read_text(encoding="utf-8"))["observations"]),indent=2,ensure_ascii=False))
+    snapshot=json.loads(args.snapshot.read_text(encoding="utf-8"))
+    result=audit(snapshot["observations"])
+    result["backend_overlap"]=audit_backend_pairs(snapshot.get("backend_pairs",[]))
+    print(json.dumps(result,indent=2,ensure_ascii=False))
