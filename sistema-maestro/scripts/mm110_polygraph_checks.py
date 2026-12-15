@@ -134,6 +134,8 @@ def verify(op,stim,step,sol):
         if not all(isinstance(x,str) for x in (op,stim,step,sol)):raise Invalid("strings")
         if any(len(x)>256 for x in (op,stim,step,sol)):raise Budget("length")
         p,z=step.strip(),sol.strip()
+        if op in ("residue", "ivt") and z not in ("si", "no"):
+            raise Invalid("polynomial decision format")
         if op=="construct_poly":
             r,m,s,n,y0=vec(stim,5)
             if not r<s or not r*s or not y0 or any(t.denominator!=1 or t<1 for t in (m,n)) or m+n>8:raise Budget("bounded factored model")
