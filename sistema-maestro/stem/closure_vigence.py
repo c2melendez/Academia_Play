@@ -510,6 +510,105 @@ M0_EVIDENCE_READERS = (
     "sistema-maestro/scripts/branch_continuity.py",
     "sistema-maestro/requirements-dev.txt", ".github/workflows/academia-play-contracts.yml",
 )
+# Explicit, bounded import/read edges from native consumers reviewed at Play
+# 5e1e539c41531b62c1aeb8af228962cc17371ea6 and PAA f914010272954755e327a6ee2b86eb7e88b679c3.
+# This is a conservative tracked projection, not a general JS/TS import resolver.
+# It includes direct imports of the bank consumed by the pilot. Changed parent
+# bytes are themselves inputs; new/unreviewed dependencies remain in the
+# residual inventory. Dynamic external selection checkouts are NOT covered.
+M0_NATIVE_EDGES = {
+    "PLAY": {
+        "native_arithmetic_pilot": {
+            "src/test/stem-rational-pilot.test.ts": (
+                "qa/stem/arithmetic-pilot.json",
+                "src/lib/math-m3.ts",
+            ),
+            "src/lib/math-m3.ts": (
+                "src/lib/math-operations-r119-candidate.ts",
+                "src/lib/math-operations-r114-activation.ts",
+                "src/lib/math-operations-r99-activation.ts",
+                "src/lib/math-operations-r61-candidate.ts",
+                "src/lib/math-operations-r41-candidate.ts",
+                "src/lib/math-operations-r36-candidate.ts",
+                "src/lib/math-operations-r37-candidate.ts",
+                "src/lib/math-operations-r22-candidate.ts",
+                "src/lib/math-operations-r23-candidate.ts",
+                "src/lib/math-operations-root-r28-candidate.ts",
+                "src/lib/math-operations-zero-r28-candidate.ts",
+                "src/lib/grammar.ts",
+                "src/lib/math-m1.ts",
+                "src/lib/math-m2.ts",
+                "src/lib/math-operations-rational.ts",
+                "src/lib/math-operations-diversity-r10.ts",
+                "src/lib/math-operations-diversity.ts",
+                "src/lib/math-operations-advanced-r14.ts",
+                "src/lib/math-operations-decision-r15.ts",
+                "src/lib/math-operations-classification-r16.ts",
+                "src/lib/math-operations-rational-r17.ts",
+                "src/lib/math-operations-classification-r18.ts",
+                "src/lib/math-operations-classification-r19.ts",
+                "src/lib/math-operations-classification-r20.ts",
+                "src/lib/math-operations-classification-r21-candidate.ts",
+                "src/lib/math-operations-contrast-r13.ts",
+                "src/lib/math-operations-transfer-r12.ts",
+                "src/lib/math-operations-mixed-r11.ts",
+                "src/lib/math-operations-distractors.ts",
+                "src/lib/math-operations-classification.ts",
+                "src/lib/math-operations-r123-candidate.ts",
+                "src/lib/math-operations-r173-candidate.ts",
+            ),
+        },
+        "native_selection_oracles": {
+            "scripts/check-selection-oracles.mjs": (
+                "scripts/content-contracts.mjs",
+                "docs/evidencia/oraculos-seleccion-72-20261117.json",
+                "docs/evidencia/seleccion-distinta-20261117.json",
+            ),
+        },
+        "native_test_setup": {
+            "vitest.config.ts": (
+                "src/test/setup.ts",
+            ),
+        },
+    },
+    "SIM": {
+        "native_arithmetic_pilot": {
+            "tests/stem-rational-pilot.test.js": (
+                "qa/stem/arithmetic-pilot.json",
+                "data/questionBank.js",
+                "src/certification/identity.js",
+            ),
+            "data/questionBank.js": (
+                "data/mathEngine.js",
+                "data/operationsR1.js",
+                "data/spanishR1.js",
+                "data/spanishEditorialBank.js",
+                "data/disciplinaryBank.js",
+                "data/spanishExplanations.js",
+                "data/visualBank.js",
+                "data/readingBank.js",
+                "data/precisionBank.js",
+                "data/advancedVisualBank.js",
+                "data/enrichmentBank.js",
+                "data/foundationBank.js",
+                "data/gapClosureBank.js",
+                "data/curated.js",
+                "data/operationsR3Candidates.js",
+                "data/capacityR55Candidates.js",
+                "data/capacityR56Candidates.js",
+                "data/capacityR57Candidates.js",
+                "data/geneticsIndependentCandidates.js",
+                "src/catalog.js",
+                "src/certification/candidateIsolation.js",
+            ),
+        },
+        "native_scoring_oracle": {
+            "tests/stem-scoring-oracle.test.js": (
+                "src/scoring/models.js",
+            ),
+        },
+    },
+}
 RUNNER_GROUPS = {
     "PLAY": {
         "runner": ("scripts/qa_m0.py","scripts/verify_m0_report.py","scripts/audit_stem_m0_overlap.py"),
@@ -583,6 +682,27 @@ def tracked_graph(cell, member, trees):
         nodes[name] = (digest({"schema":GRAPH_SCHEMA,"group":name}),children)
         groups[name] = children
 
+    def linked_group(name, repo, edges):
+        # Separate logical consumer nodes from Git blob leaves. Multiple groups
+        # may use the same leaf without losing any of their dependency edges.
+        paths = set(edges) | {p for children in edges.values() for p in children}
+        dependencies = {p for children in edges.values() for p in children}
+        def node(path):
+            return "consumer:"+repo+":"+name+":"+path
+        for path in sorted(paths):
+            children = (leaf(repo,path),) + tuple(sorted(node(p) for p in edges.get(path,())))
+            n = node(path)
+            nodes[n] = (digest({"schema":GRAPH_SCHEMA,"reviewed_consumer":n}),children)
+        roots = sorted(set(edges)-dependencies)
+        require(bool(roots),"reviewed native dependency group has no root")
+        label = "group:"+name
+        children = tuple(node(p) for p in roots)
+        nodes[label] = (digest({"schema":GRAPH_SCHEMA,"group":label}),children)
+        groups[label] = children
+        reached = graph_inputs(VerifiedGraph((label,),nodes,True))
+        require(all(node(p) in reached for p in paths),"unreachable reviewed native dependency")
+        return paths
+
     if stem=="STEM-01":
         group("local_authority",member,AUTHORITY_LOCAL[member])
         group("continuity",member,CONTINUITY_LOCAL[member])
@@ -598,6 +718,8 @@ def tracked_graph(cell, member, trees):
         for name,paths in RUNNER_GROUPS[member].items():
             group(name,member,paths)
             known.update(paths)
+        for name,edges in M0_NATIVE_EDGES[member].items():
+            known.update(linked_group(name,member,edges))
         group("adjudication_criterion","AP",(ROOT+"STEM-04.md",ROOT+"STEM-05.md",ROOT+"v2.2/PROMPT_MAESTRO.md"))
         group("evidence_readers","AP",M0_EVIDENCE_READERS)
         # A test or build script may consume any other tracked input. Store
@@ -610,6 +732,7 @@ def tracked_graph(cell, member, trees):
         nodes[name]=(digest({"schema":GRAPH_SCHEMA,"group":name}),(residual_node,))
         groups[name]=(residual_node,)
         residual=("runtime_and_tool_image_identity","external_actions_dependencies_and_generated_inputs",
+                  "unreviewed_transitive_oracle_fixture_and_dynamic_inputs",
                   "unclassified_tracked_input_relevance","authentic_receipt_liveness_and_adjudicator_identity")
     root = "obligation:"+member+":"+stem
     nodes[root]=(digest({"schema":GRAPH_SCHEMA,"repository":cell["repository"],"stem":stem,"scope":cell["scope"]}),
@@ -714,6 +837,18 @@ REVIEWED_MAIN_SOURCE = {
     "report_sha256":"b07a9ff34f2084b075eb55213db7251eb15d4d74a0aa645c3ca0283a026e67eb",
 }
 REVIEWED_MAIN_TREE = "5092afc75ffa87043154d5823b777a4b90e44d08"
+# #300 persisted this exact authenticated main observation of all four scopes.
+# Preserve the immutable reviewed historical source across the bounded reader
+# extension; do not infer general producer compatibility.
+REVIEWED_RUNTIME_MAIN_SOURCE = {
+    "repository":AP,"run_id":49446413297,"job_id":152208618519,"attempt":1,
+    "event":"push","pr":None,"head_sha":"0228d9193b0e8f4ba0b5bcb00908e041d16c0000",
+    "checkout":"0228d9193b0e8f4ba0b5bcb00908e041d16c0000","base_sha":"0228d9193b0e8f4ba0b5bcb00908e041d16c0000",
+    "artifact_id":16835712463,
+    "digest":"sha256:b22a1f03faa4c5e6a864614deb8edca7d9d070d16f94a92c2092c9aa95129ade",
+    "report_sha256":"9e0e4ab28d7010978928de10b5df380b3870f1ebaabd80fca8c356fcb932e9a0",
+}
+REVIEWED_RUNTIME_MAIN_TREE = "7cb14b51a09db9d4197e516d7627e4f4a75225dd"
 AUDIT_REPOS = {AP,PLAY,SIM,"c2melendez/precision-lab-lite","c2melendez/precision-lab-plus"}
 AUDIT_MEMBER = "stem-implementation-audit.json"
 
@@ -748,12 +883,15 @@ def verify_checkpoint_projection(event, report):
 
 
 def checkpoint_main_producer(source,get):
-    """Allow only an exact reviewed historical main receipt across this repair."""
+    """Allow only exact reviewed historical main receipts across reader repairs."""
     from runner_evidence import verify_producer_tree
-    if source==REVIEWED_MAIN_SOURCE:
+    reviewed_tree = next((tree for approved,tree in (
+        (REVIEWED_MAIN_SOURCE,REVIEWED_MAIN_TREE),
+        (REVIEWED_RUNTIME_MAIN_SOURCE,REVIEWED_RUNTIME_MAIN_TREE)) if source==approved),None)
+    if reviewed_tree is not None:
         checkout=source["checkout"]
         commit=get(AP,"git/commits/"+checkout)
-        require(commit.get("sha")==checkout and commit["tree"]["sha"]==REVIEWED_MAIN_TREE,
+        require(commit.get("sha")==checkout and commit["tree"]["sha"]==reviewed_tree,
                 "reviewed main history tree mismatch")
         return "REVIEWED_MAIN_HISTORY_TREE"
     verify_producer_tree(get,AP,source["checkout"],current_producer_files())
@@ -795,7 +933,7 @@ def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
     """Recover an exact persisted source. Candidate and main have separate authority.
 
     The historical PR requires the reviewed whole-tree witness. Main recovery
-    uses same-producer compatibility or the single reviewed immutable main
+    uses same-producer compatibility or an exact reviewed immutable main
     observation. Expiry and unknown producer changes leave REVIEW.
     """
     import io

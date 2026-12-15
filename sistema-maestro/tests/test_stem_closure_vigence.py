@@ -546,3 +546,90 @@ class AdmNativeRuntimeImpactTests(unittest.TestCase):
             self.assertFalse(result["complete_acceptance_boundary"])
             self.assertFalse(result["reuse_authorized"])
 
+class AdmNativeOracleFixtureImpactTests(unittest.TestCase):
+    def fixture(self):
+        from closure_vigence import M0_NATIVE_EDGES
+        trees=AdmTrackedGraphTests().fixture()
+        for member,groups in M0_NATIVE_EDGES.items():
+            for edges in groups.values():
+                for parent,children in edges.items():
+                    trees[member][parent]=A
+                    for path in children:
+                        trees[member][path]=A
+        return trees
+
+    def delta(self,repo,member,before,after):
+        from closure_vigence import tracked_delta
+        c=cell(repo,"STEM-04","M0")
+        return tracked_delta(c,member,before,after,record(c),"fixture")
+
+    def test_real_bilateral_pilot_edges_propagate_bank_import_and_fixture_changes(self):
+        old=self.fixture()
+        for repo,member,root,bank,transitive in (
+            (PLAY,"PLAY","src/test/stem-rational-pilot.test.ts","src/lib/math-m3.ts","src/lib/math-operations-r173-candidate.ts"),
+            (SIM,"SIM","tests/stem-rational-pilot.test.js","data/questionBank.js","data/mathEngine.js")):
+            with self.subTest(member=member):
+                for changed_path in ("qa/stem/arithmetic-pilot.json",transitive,bank,root):
+                    after=copy.deepcopy(old)
+                    after[member][changed_path]=B
+                    r=self.delta(repo,member,old,after)
+                    self.assertEqual(r["affected_groups"],["native_arithmetic_pilot"])
+                    self.assertIn(member+":"+changed_path,r["changed_nodes"])
+                    self.assertFalse(r["complete_acceptance_boundary"])
+                    self.assertFalse(r["reuse_authorized"])
+                    self.assertFalse(r["dispatch_authorized"])
+                prefix="consumer:"+member+":native_arithmetic_pilot:"
+                nodes=r["observed"]["nodes"]
+                self.assertIn(prefix+bank,nodes[prefix+root]["dependencies"])
+                self.assertIn(prefix+transitive,nodes[prefix+bank]["dependencies"])
+                self.assertIn(member+":"+transitive,nodes[prefix+transitive]["dependencies"])
+                other_repo,other_member=(SIM,"SIM") if member=="PLAY" else (PLAY,"PLAY")
+                self.assertEqual(self.delta(other_repo,other_member,old,after)["affected_groups"],[])
+
+    def test_selection_scoring_and_setup_are_separate_review_groups(self):
+        old=self.fixture()
+        for repo,member,path,expected in (
+            (PLAY,"PLAY","docs/evidencia/oraculos-seleccion-72-20261117.json",["native_selection_oracles"]),
+            (PLAY,"PLAY","scripts/content-contracts.mjs",["native_selection_oracles"]),
+            (PLAY,"PLAY","src/test/setup.ts",["native_test_setup"]),
+            (PLAY,"PLAY","vitest.config.ts",["native_test_setup","toolchain"]),
+            (SIM,"SIM","src/scoring/models.js",["native_scoring_oracle"])):
+            after=copy.deepcopy(old);after[member][path]=C
+            r=self.delta(repo,member,old,after)
+            self.assertEqual(r["affected_groups"],expected)
+            self.assertFalse(r["regression_proven"])
+
+    def test_missing_reviewed_dependency_and_unknown_new_input_fail_closed(self):
+        old=self.fixture()
+        after=copy.deepcopy(old)
+        del after["SIM"]["qa/stem/arithmetic-pilot.json"]
+        r=self.delta(SIM,"SIM",old,after)
+        self.assertEqual(r["affected_groups"],["native_arithmetic_pilot"])
+        self.assertIn("SIM:qa/stem/arithmetic-pilot.json",r["observed"]["absent_in_blob_tree"])
+        after=copy.deepcopy(old)
+        after["SIM"]["data/new-dynamic-input.js"]=B
+        r=self.delta(SIM,"SIM",old,after)
+        self.assertEqual(r["affected_groups"],["unclassified_tracked_inputs"])
+        self.assertIn("unreviewed_transitive_oracle_fixture_and_dynamic_inputs",r["unresolved_boundary"])
+        self.assertFalse(r["complete_acceptance_boundary"])
+        self.assertFalse(r["reuse_authorized"])
+        self.assertFalse(r["regression_proven"])
+
+    def test_latest_reviewed_runtime_main_checkpoint_survives_reader_change_only_by_exact_identity(self):
+        from unittest.mock import patch
+        from closure_vigence import (checkpoint_main_producer,REVIEWED_RUNTIME_MAIN_SOURCE,
+                                     REVIEWED_RUNTIME_MAIN_TREE)
+        src=copy.deepcopy(REVIEWED_RUNTIME_MAIN_SOURCE)
+        def get(repo,path):
+            self.assertEqual(repo,AP)
+            self.assertEqual(path,"git/commits/"+src["checkout"])
+            return {"sha":src["checkout"],"tree":{"sha":REVIEWED_RUNTIME_MAIN_TREE}}
+        with patch("runner_evidence.verify_producer_tree",side_effect=ValueError("different producer")) as verify:
+            self.assertEqual(checkpoint_main_producer(src,get),"REVIEWED_MAIN_HISTORY_TREE")
+            verify.assert_not_called()
+            with self.assertRaisesRegex(ValueError,"history tree mismatch"):
+                checkpoint_main_producer(src,lambda *args:{"sha":src["checkout"],"tree":{"sha":C}})
+            changed=copy.deepcopy(src);changed["report_sha256"]=E
+            with self.assertRaisesRegex(ValueError,"different producer"):
+                checkpoint_main_producer(changed,get)
+
