@@ -55,6 +55,31 @@ class M6Routes(unittest.TestCase):
                 self.assertTrue(assess(ident,answer,key,proof)["accepted"])
                 self.assertFalse(assess(ident,answer,(key+1)%3,proof)["accepted"])
                 self.assertFalse(assess(ident,"garbage",key,proof).get("accepted",False))
+    def test_f42_graph_transfer_withholds_the_affine_map(self):
+        from mm110_m6_assess import assess
+        cases = (
+            ("m6-f42-t-3", "[0,1] union (2,3]",
+             "0,5,1,5,closed,closed;2,-5,3,-9,open,closed",
+             "0,5,1,5,closed,closed;2,-5,3,-9,closed,closed"),
+            ("m6-f42-t-4", "[-2,0) union [1,1]",
+             "-2,2,0,6,closed,open;1,3,1,3,closed,closed",
+             "-2,2,0,6,closed,closed;1,3,1,3,closed,closed"),
+        )
+        for ident,domain,segments,wrong in cases:
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertEqual("T",item["stage"])
+                self.assertFalse(item.get("retired_from_new_attempts",False))
+                self.assertEqual([domain,segments],item["expected"])
+                self.assertNotIn("u/b+h", " ".join(item["choices"]))
+                self.assertNotIn("a·v+k", " ".join(item["choices"]))
+                self.assertIn("u/b+h",item["feedback"])
+                self.assertTrue(assess(ident,segments,0,domain)["accepted"])
+                self.assertFalse(assess(ident,segments,1,domain)["accepted"])
+                self.assertFalse(assess(ident,wrong,0,domain)["accepted"])
+        for ident in ("m6-f42-a-1","m6-f42-c2-graph-1"):
+            self.assertIn("u/b+h", " ".join(ALL_INDEX[ident]["choices"]))
+
     def test_f41_transfer_parity_and_range_not_solved_in_choices(self):
         from mm110_m6_assess import assess
         item=ALL_INDEX["m6-f41-t-3"]

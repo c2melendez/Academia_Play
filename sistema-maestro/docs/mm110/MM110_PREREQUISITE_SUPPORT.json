@@ -1295,6 +1295,16 @@
           "label": "Signos de escala"
         },
         {
+          "source": "F14",
+          "skill": "Aislar variable",
+          "label": "Despejar la entrada de la transformación"
+        },
+        {
+          "source": "F39",
+          "skill": "extremos",
+          "label": "Conservar extremos abiertos y cerrados"
+        },
+        {
           "source": "F42",
           "skill": null,
           "label": "Transformar la abscisa",
