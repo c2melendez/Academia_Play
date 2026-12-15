@@ -1937,6 +1937,35 @@ class CE01ReviewedSourceTests(unittest.TestCase):
         self.assertFalse(r["reuse_authorized"]);self.assertFalse(r["product_pass"])
 
 
+
+    def test_ce01_setup_comparison_is_scoped_and_fails_closed(self):
+        from adm_evidence import ce01_setup_delta
+        def log(sha,node="v24.22.3"):
+            return ("Current runner version: '2.338.2'\n"
+                    "##[group]Runner Image Provisioner\nVersion: 20261111.635\n##[endgroup]\n"
+                    "##[group]Runner Image\nImage: ubuntu-26.04\nVersion: 20261129.15.1\n##[endgroup]\n"
+                    "Download action repository 'actions/checkout@v4' (SHA:"+"1"*40+")\n"
+                    "Complete job name: verificar\n"
+                    "[command]/usr/bin/git log -1 --format=%H\n"+sha+"\n"
+                    "##[group]Environment details\nnode: "+node+"\nnpm: 11.8.0\n##[endgroup]\n"
+                    "[command]/tmp/bun --revision\n1.4.5+a7733435c\n"
+                    "##[group]Run bun install --frozen-lockfile\n").encode()
+        old,new="2"*40,"3"*40
+        tree={"bun.lock":"4"*40}
+        match=ce01_setup_delta(log(old),log(new),old,new,tree,tree)
+        self.assertEqual(match["status"],"OBSERVED_SETUP_AND_LOCK_MATCH")
+        self.assertEqual(match["changed_fields"],[])
+        for key in ("complete_acceptance_boundary","product_pass","reuse_authorized","dispatch_authorized"):
+            self.assertFalse(match[key])
+        changed=ce01_setup_delta(log(old),log(new,"v24.22.4"),old,new,tree,{"bun.lock":"5"*40})
+        self.assertEqual(changed["status"],"OBSERVED_SETUP_CHANGED")
+        self.assertEqual(changed["changed_fields"],["node","bun.lock"])
+        for bad in (log(old),log(new).replace(b"npm: 11.8.0\n",b""),
+                    log(new).replace(b"##[group]Run bun install --frozen-lockfile",b"other command")):
+            with self.assertRaises(ValueError):ce01_setup_delta(log(old),bad,old,new,tree,tree)
+        with self.assertRaises(ValueError):ce01_setup_delta(log(old),log(new),old,new,tree,{})
+
+
 class NumericNativeConsumerTests(unittest.TestCase):
     setUp=NativeCriterionBatchTests.setUp
     def fixture(self):

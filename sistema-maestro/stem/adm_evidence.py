@@ -1650,6 +1650,41 @@ def ce01_source_log(raw,checkout,proof):
     return {"focused_tests":tests,"positions":450,"unchanged":441,"revalidated":9,"local_pairs":26,
             "log_sha256":hashlib.sha256(raw).hexdigest()}
 
+
+def ce01_setup_delta(old_raw,new_raw,old_checkout,new_checkout,before,after):
+    """Setup/lockfile diagnostic on authenticated CE01 producer logs only.
+
+    It does not establish effective dependency bytes, complete fixture scope,
+    criterion reuse authority or product PASS. A missing witness is local review.
+    """
+    from runner_evidence import inspect_runtime_context
+    def checked(raw,checkout):
+        log=raw.decode("utf-8")
+        lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\ufeff?\d{4}-\d{2}-\d{2}T\S+Z ","",x)).strip()
+               for x in log.splitlines()]
+        need([lines[i+1] for i,x in enumerate(lines[:-1])
+              if x=="[command]/usr/bin/git log -1 --format=%H"]==[checkout],
+             "CE01 setup log checkout mismatch")
+        context=inspect_runtime_context(log,("node","npm","bun"))
+        need(context["status"]=="SETUP_CONTEXT_OBSERVED" and not context["missing"],
+             "CE01 setup context incomplete")
+        need(any(x=="##[group]Run bun install --frozen-lockfile" for x in lines),
+             "CE01 frozen install not observed")
+        return context
+    old,new=checked(old_raw,old_checkout),checked(new_raw,new_checkout)
+    lock="bun.lock"
+    need(all(isinstance(t.get(lock),str) and SHA.fullmatch(t[lock]) for t in (before,after)),
+         "CE01 lockfile identity unavailable")
+    a,b=old["observed"],new["observed"]
+    changed=[k for k in sorted(a.keys()|b.keys()) if a.get(k)!=b.get(k)]
+    if before[lock]!=after[lock]:changed.append(lock)
+    return {"authority":"CE01_SETUP_DIAGNOSTIC_ONLY",
+            "status":"OBSERVED_SETUP_CHANGED" if changed else "OBSERVED_SETUP_AND_LOCK_MATCH",
+            "historical":old,"current":new,
+            "lockfile":{"path":lock,"historical_blob":before[lock],"current_blob":after[lock]},
+            "changed_fields":changed,"complete_acceptance_boundary":False,
+            "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
+
 def read_play_blob(get,path,checkout):
     item=get(PLAY,"contents/"+path+"?"+urlencode({"ref":checkout}))
     need(item.get("encoding")=="base64" and item.get("path")==path,"CE01 source file identity mismatch")
@@ -1709,7 +1744,8 @@ def observe_ce01_source(queue,checkout,provenance,get,fetch):
     m0=archive("m0-auditoria",s["m0_artifact"],s["m0_sha256"],["m0-evidence.json","m0-verification.json"])
     verified=inspect_primary(m0["m0-evidence.json"],m0["m0-verification.json"],s["checkout"],True)
     need(ce01_checked_rows(historical,s["checkout"],proof)==current_records,"CE01 source/current cohort mismatch")
-    controls=ce01_source_log(fetch(PLAY,f"actions/jobs/{s['job']}/logs"),s["checkout"],proof)
+    historical_log=fetch(PLAY,f"actions/jobs/{s['job']}/logs")
+    controls=ce01_source_log(historical_log,s["checkout"],proof)
     pages=get(PLAY,f"actions/runs/{s['pages']}")
     need(pages.get("id")==s["pages"] and pages.get("head_sha")==s["checkout"] and pages.get("head_branch")=="main"
          and pages.get("workflow_id")==445614231 and pages.get("event")=="workflow_run" and pages.get("run_attempt")==1
@@ -1737,7 +1773,24 @@ def observe_ce01_source(queue,checkout,provenance,get,fetch):
     for p in sorted(set(deps)-set(old["files"])):
         content,old_blob=read_play_blob(get,p,s["checkout"])
         need(old_blob==before[p] and hashlib.sha256(content).hexdigest()==deps[p],"CE01 historical review input hash mismatch")
+    # The current queue and provider provenance were already authenticated by
+    # observe_member. Reuse the historical log and bind the current setup
+    # observation to that same native producer rather than dispatching a run.
+    try:
+        need(current.get("producer")=={"repository":PLAY,"run_id":str(provenance["run_id"]),
+             "attempt":str(provenance["attempt"]),"job":"verificar"}
+             and provenance["event"]=="push" and provenance["attempt"]==1
+             and type(provenance["job_id"]) is int and provenance["job_id"]>0,
+             "CE01 current setup producer mismatch")
+        current_log=(historical_log if provenance["job_id"]==s["job"] else
+                     fetch(PLAY,f"actions/jobs/{provenance['job_id']}/logs"))
+        setup=ce01_setup_delta(historical_log,current_log,s["checkout"],checkout,before,after)
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
+        setup={"authority":"CE01_SETUP_DIAGNOSTIC_ONLY","status":"REVIEW_REQUIRED",
+               "reason":provider_error_reason(exc),"complete_acceptance_boundary":False,
+               "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
     return result|{"status":"HISTORICAL_SOURCE_AUTHENTICATED_TRACKED_INPUTS_MATCH",
+                   "setup_comparison":setup,
                    "source":dict(s),"proof_blob":blob,"current_source":provenance,
                    "records":current_records,"dependency_count":len(deps),"controls":controls,
                    "historical_m0_obligations":verified["obligations"],
