@@ -2691,7 +2691,8 @@ class GuidedBridges(unittest.TestCase):
         active=set().union(*map(set,activity["mode_item_ids"].values()))
         items=[i for i in json.loads((docs/"MM110_M3_F20_BANK.json").read_text(encoding="utf8"))["items"]
                if i["id"] in active and i["stage"] in ("C1","C2","T","E") and not i.get("retired_from_new_attempts")]
-        self.assertEqual(17,len(items))
+        self.assertEqual(18,len(items))
+        self.assertIn("m3-f20-t-5",{i["id"] for i in items})
         for item in items:
             with self.subTest(item=item["id"]):
                 l,r=item["expression"].split("=")
@@ -2718,7 +2719,7 @@ class GuidedBridges(unittest.TestCase):
             self.assertEqual("WITHDRAW",v["phase"]);self.assertNotIn("stimulus",v)
             done=store.submit("p2016",f,"WITHDRAW",{"answer":k["withdrawal"]})
             self.assertTrue(done["withdrawal_accepted"]);self.assertFalse(done["eligible_evidence"])
-        print("MM110_P2016_F20 isolate distance, 17 active assessed items screened, independent withdrawal; no credit",flush=True)
+        print("MM110_P2016_F20 isolate distance, 18 active assessed items screened, independent withdrawal; no credit",flush=True)
 
     def test_p2017_multi_component_interval_endpoints(self):
         from mm110_interval_checks import parse as parse_interval

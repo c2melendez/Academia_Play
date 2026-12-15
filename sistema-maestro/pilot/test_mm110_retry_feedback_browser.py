@@ -85,8 +85,8 @@ class RetryFeedbackBrowser(unittest.TestCase):
                 thread.join(timeout=5)
 
     def test_zero_distance_and_constant_contradiction_transfer_mobile(self):
-        from test_mm110_m3_cumulative import values as values_m3
-        from test_mm110_m4_cumulative import values as values_m4
+        from test_mm110_m3_cumulative import values as values_m3, complete as complete_m3
+        from test_mm110_m4_cumulative import values as values_m4, complete as complete_m4
         from mm110_set_test_support import fill_set
         cases = (
             (3, "F20", values_m3, "Ruta · T", "absolute-panel", "7x-18;7x-18", "18/7"),
@@ -108,7 +108,16 @@ class RetryFeedbackBrowser(unittest.TestCase):
                             learner = server.course.m2.learner_for_token(token)
                             with server.course.m1.connect() as db:
                                 db.execute("INSERT INTO mm110_access VALUES (?,?,?)", (learner, f"M{module}", "mm110-local-course-access-r1"))
-                            store = getattr(server.course, f"m{module}_stores")[family]
+                            stores = getattr(server.course, f"m{module}_stores")
+                            # A route grant does not waive the preceding-family gate.
+                            # Use the already-audited fixtures to establish real mastery.
+                            ready = getattr(server.course, f"m{module}_ready")
+                            self.assertFalse(ready(learner, family))
+                            earlier = {f:s for f,s in stores.items() if int(f[1:]) < int(family[1:])}
+                            (complete_m3 if module == 3 else complete_m4)(earlier, learner)
+                            self.assertTrue(ready(learner, family))
+                            self.assertTrue(server.course.status(learner)["modules"][f"M{module}"]["family_ready"][family])
+                            store = stores[family]
                             def submit(a, wrong=False):
                                 p, q, k = values(a)
                                 if wrong:

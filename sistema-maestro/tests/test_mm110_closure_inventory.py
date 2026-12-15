@@ -195,6 +195,21 @@ class ClosureInventoryTests(unittest.TestCase):
         from mm110_closure_inventory import native_active_review_packet
         r=native_active_review_packet()
         self.assertEqual("RUNTIME_REVIEW_NAVIGATION_ONLY_NO_PASS",r["authority"])
+        # Preserve the core census; P19 is a distinct runtime cohort, not a sum of competencies.
+        x=r["expansion_runtime"]
+        self.assertEqual("EXPANSION_RUNTIME_INVENTORY_ONLY_NO_PASS",x["authority"])
+        self.assertEqual("ADOPTED_PLATFORM_ONLY_NOT_OFFICIAL",x["scope"])
+        self.assertEqual({"NUEVO_ALCANCE":6,"ENRIQUECIMIENTO":1},x["scope_classifications"])
+        self.assertEqual((7,90,56,34,42,14,7,14),tuple(x[k] for k in (
+            "registered_families","registered_route","active_route","retired_route",
+            "active_autonomous_route_candidates","active_transfer_candidates","independent_exam","formative_only")))
+        self.assertTrue(all(x[k] is None for k in ("accepted_curricular_units","approved_competency_denominator","official_denominator")))
+        for row in x["families"]:
+            self.assertEqual("UNKNOWN",row["acceptance"])
+            self.assertEqual("NONE",row["gate_authority"])
+            self.assertEqual({"A":1,"B":1,"C1":2,"C2":2,"T":2},{s:len(ids) for s,ids in row["active_route_ids_by_stage"].items()})
+            self.assertEqual(1,len(row["exam_ids"]))
+            self.assertEqual(2,len(row["formative_only_ids"]))
         c=r["runtime_counts"]
         self.assertEqual((67,1394,1283,111,232,266),
                          tuple(c[k] for k in ("families","registered","active","retired","active_exam","autonomous_candidates")))
@@ -274,6 +289,25 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertFalse(keys(r)&{"expected","correct_reason","solution","answer","expr","args","feedback","stimulus"})
         r["checkout"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
         print("STEM_UNI_RUNTIME_REVIEW "+json.dumps({k:v for k,v in r.items() if k!="families"},ensure_ascii=False),flush=True)
+
+    def test_expansion_runtime_projection_rejects_channel_and_partition_drift(self):
+        from mm110_closure_inventory import expansion_runtime_inventory
+        from mm110_expansion_foundations import design,REVISION,CASES
+        from mm110_expansion_route import BANK,ACTIVE_BANK,RETIRED
+        from mm110_expansion_exam import BANK as EXAMS
+        good=expansion_runtime_inventory(design(),REVISION,BANK,ACTIVE_BANK,RETIRED,EXAMS,CASES)
+        self.assertEqual(REVISION,good["design_revision"])
+        # Preserve the valid historical partition; reject missing active IDs,
+        # channel overlap, changed payload and incorrect family ownership.
+        invalid=(
+            (BANK,ACTIVE_BANK[:-1],RETIRED,EXAMS,CASES),
+            (BANK,ACTIVE_BANK,RETIRED,EXAMS+(dict(EXAMS[0],id=BANK[0]["id"]),),CASES),
+            (BANK,(dict(ACTIVE_BANK[0],stage="E"),)+ACTIVE_BANK[1:],RETIRED,EXAMS,CASES),
+            (BANK,ACTIVE_BANK,RETIRED,EXAMS,(dict(CASES[0],family="P19-C9"),)+CASES[1:]),
+        )
+        for args in invalid:
+            with self.assertRaises(ValueError):
+                expansion_runtime_inventory(design(),REVISION,*args)
 
     def test_active_review_packet_rejects_runtime_drift(self):
         from mm110_closure_inventory import active_review_packet

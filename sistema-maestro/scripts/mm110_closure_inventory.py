@@ -389,10 +389,63 @@ def active_review_packet(manifest,trace,scope,lab,depths,probes,support,guides,r
                   limitations="Active/retired and channels are native runtime classifications. Autonomous candidates are not accepted competencies. Operation and representation tags are screening proxies, not proof of cognitive diversity. No source, manual, academic, empirical or gate promotion.")
     return packet
 
+def expansion_runtime_inventory(adopted_design,revision,route_bank,active_bank,retired_ids,exam_bank,formative_bank):
+    """Separate, read-only P19 runtime cohort; never count variants as accepted units.
+
+    Caller obtains the design through expansion_foundations.design(), which
+    verifies the existing platform-only approval and exact design revision.
+    Historical official-scope dossiers and the core F01-F67 packet are untouched.
+    """
+    families=indexed(adopted_design["families"],"id")
+    require(set(families)=={"P19-C1","P19-C2","P19-C3","P19-S1","P19-S2","P19-S3","P19-S4"},
+            "expansion design cohort changed")
+    classes=Counter(f["classification"] for f in families.values())
+    require(classes=={"NUEVO_ALCANCE":6,"ENRIQUECIMIENTO":1},"expansion classification changed")
+    registered=indexed(route_bank,"id")
+    active=indexed(active_bank,"id")
+    exam=indexed(exam_bank,"id")
+    formative=indexed(formative_bank,"id")
+    retired=set(retired_ids)
+    require(retired<=set(registered) and set(active)==set(registered)-retired,"expansion route partition mismatch")
+    require(all(registered[k]==v for k,v in active.items()),"expansion active payload drift")
+    require(not (set(registered)&set(exam) or set(registered)&set(formative) or set(exam)&set(formative)),
+            "expansion channel identity overlap")
+    stages=("A","B","C1","C2","T")
+    for ident,row in registered.items():
+        require(row["family"] in families and row["stage"] in stages and ident.startswith(row["family"]+"-"+row["stage"]+"-"),
+                "expansion route owner/stage mismatch")
+    for ident,row in exam.items():
+        require(row["family"] in families and row["stage"]=="E" and ident.startswith(row["family"]+"-E-"),
+                "expansion exam owner/stage mismatch")
+    for ident,row in formative.items():
+        require(row["family"] in families and ident.startswith(row["family"]+"-"),"expansion formative owner mismatch")
+    rows=[]
+    for f,design_row in families.items():
+        by_stage={s:sorted(i for i,row in active.items() if row["family"]==f and row["stage"]==s) for s in stages}
+        e=sorted(i for i,row in exam.items() if row["family"]==f)
+        a=sorted(i for i,row in formative.items() if row["family"]==f)
+        require(all(by_stage.values()) and e and a,"expansion runtime route or channel missing")
+        rows.append({"family":f,"classification":design_row["classification"],"placement":design_row["placement"],
+                     "active_route_ids_by_stage":by_stage,"retired_route_ids":sorted(i for i in retired if registered[i]["family"]==f),
+                     "exam_ids":e,"formative_only_ids":a,"acceptance":"UNKNOWN","gate_authority":"NONE"})
+    return {"authority":"EXPANSION_RUNTIME_INVENTORY_ONLY_NO_PASS","design_revision":revision,
+            "scope":"ADOPTED_PLATFORM_ONLY_NOT_OFFICIAL","registered_families":len(families),
+            "scope_classifications":dict(classes),"registered_route":len(registered),"active_route":len(active),
+            "retired_route":len(retired),"active_autonomous_route_candidates":sum(v["stage"] in ("C1","C2","T") for v in active.values()),
+            "active_transfer_candidates":sum(v["stage"]=="T" for v in active.values()),"independent_exam":len(exam),
+            "formative_only":len(formative),"accepted_curricular_units":None,"approved_competency_denominator":None,
+            "official_denominator":None,"families":rows,
+            "limitations":"Separate P19 cohort; one enrichment overlaps the core scope. No additive competency denominator, acceptance, gate promotion or automatic new evidence."}
+
 def native_active_review_packet():
     from mm110_transfer_inventory import banks,RESERVED
     from mm110_f01_session import ALL_TRANSFER
-    return active_review_packet(*review_inputs(),list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
+    from mm110_expansion_foundations import design,REVISION,CASES
+    from mm110_expansion_route import BANK,ACTIVE_BANK,RETIRED
+    from mm110_expansion_exam import BANK as EXAMS
+    packet=active_review_packet(*review_inputs(),list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
+    packet["expansion_runtime"]=expansion_runtime_inventory(design(),REVISION,BANK,ACTIVE_BANK,RETIRED,EXAMS,CASES)
+    return packet
 
 def attach_review_evidence(packet, manifest, scope, lab, depths, receipts, checkout, contract_log, browser_log):
     """Join the native reviewer packet to same-checkout observations only.
