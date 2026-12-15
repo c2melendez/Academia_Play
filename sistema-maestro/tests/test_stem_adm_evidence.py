@@ -1857,3 +1857,78 @@ class CE01ReviewedSourceTests(unittest.TestCase):
                               lambda *a:self.fail("no fetch without current proof"))
         self.assertEqual(r["status"],"REVIEW_CURRENT_PROOF_UNAVAILABLE")
         self.assertFalse(r["reuse_authorized"]);self.assertFalse(r["product_pass"])
+
+
+class NumericNativeConsumerTests(unittest.TestCase):
+    setUp=NativeCriterionBatchTests.setUp
+    def fixture(self):
+        from adm_evidence import numeric_receipt_batch,hash_json,NUMERIC_NATIVE_AUTHORITY,NUMERIC_B_SOURCES
+        q=self.queue
+        e=q["entries"][0];e.update(area="matematicas",topic="Aritmética",subtopic="Operaciones",level="basico")
+        receipt=self.ledger["receipts"][0]
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{"x":self.new},q,SHA)
+        b["current_source"]={"ledger_blob":"2"*40}
+        hashes={p:"3"*64 for p in NUMERIC_B_SOURCES}
+        q["native_numeric_source_review"]={"authority":NUMERIC_NATIVE_AUTHORITY,"new_pass":0,
+            "reuse_authorized":False,"dispatch_authorized":False,
+            "reviewed_source":{"repository":SIM,"checkout":self.source["checkout"],"run_id":self.source["run_id"],
+                "job_id":self.source["job_id"],"reviewed_ledger_blob":"2"*40,
+                "coordinator_review":"https://github.com/c2melendez/Academia_Play/actions/runs/49466266364"},
+            "counts":{"PRESERVE_LEGACY_PARTIAL_B":1},
+            "records":[{"id":"x","action":"PRESERVE_LEGACY_PARTIAL_B","source_review":"EXACT_REVIEWED_HISTORICAL_RECEIPT",
+                "receipt_sha256":hash_json(receipt),"content_hash":e["content_hash"],"check_hash":e["check_hash"]}]}
+        rubric={k:{"status":"MISSING"} for k in "ABCDEFGH"}
+        rubric["B"]={"status":"ASSESSED_SUFFICIENT","score":4,"oracle_status":"VERIFIED","reason":"independent visible evaluation",
+            "evidence":[{"content_hash":e["content_hash"],"source":"qa/certification/operations-adjudication.mjs","provenance":hashes}]}
+        pending=list("ACDEFGH")
+        q["adjudication"]={"authority":"DOSSIER_ASSEMBLY_ONLY_NO_PASS_NO_REUSE","routing_authority":"CURRENT_NATIVE_ROUTING_ONLY_NO_PASS_NO_REUSE",
+            "repository":SIM,"criteria_revision":"7.11","new_pass":0,"activation_authorized":False,"inventory":1,
+            "records":[{"id":"x","content_hash":e["content_hash"],"semantic_status":"REVIEW","criteria_revision":"7.11",
+                "criteria":rubric,"stale_criteria":[],"pending":pending,"insufficient":[],"decision":"COMPLETE_CRITERIA"}]}
+        q["production_batches"]={"authority":"WORK_BATCHES_ONLY_NO_PASS_NO_REUSE","new_pass":0,"unique_ids":1,
+            "batches":[{"scope":json.dumps([e[k] for k in ("area","topic","subtopic","level")]),
+                "stage":"COMPLETE_CRITERIA","criteria":pending.copy(),"items":[{"id":"x","content_sha256":e["content_hash"]}]}]}
+        return q,b,hashes
+
+    def test_exact_native_source_independent_B_and_remaining_task(self):
+        from adm_evidence import numeric_consumer_projection
+        q,b,h=self.fixture()
+        r=numeric_consumer_projection(q,self.ledger,b,h)
+        self.assertEqual(r["counts"],{"PRESERVE_INDEPENDENT_B_COMPLETE_REMAINING":1})
+        self.assertEqual(r["remaining_criterion_counts"],dict.fromkeys("ACDEFGH",1))
+        self.assertFalse(r["product_pass"]);self.assertFalse(r["reuse_authorized"])
+
+    def test_source_mismatch_and_native_task_mutations_fail_closed(self):
+        from adm_evidence import numeric_consumer_projection
+        from copy import deepcopy
+        q,b,h=self.fixture()
+        for mutation in ("receipt_hash","task_hash","duplicate_task","missing_criterion","scope","stale","promotion"):
+            x=deepcopy(q)
+            if mutation=="receipt_hash":x["native_numeric_source_review"]["records"][0]["receipt_sha256"]="f"*64
+            if mutation=="task_hash":x["production_batches"]["batches"][0]["items"][0]["content_sha256"]="f"*64
+            if mutation=="duplicate_task":x["production_batches"]["batches"]*=2
+            if mutation=="missing_criterion":x["production_batches"]["batches"][0]["criteria"].remove("G")
+            if mutation=="scope":x["production_batches"]["batches"][0]["scope"]='["other"]'
+            if mutation=="stale":x["entries"][0]["technical_check"]="REVALIDATE_CHECK"
+            if mutation=="promotion":x["adjudication"]["new_pass"]=1
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                numeric_consumer_projection(x,self.ledger,b,h)
+
+    def test_independent_B_mismatch_not_counted_as_preserved(self):
+        from adm_evidence import numeric_consumer_projection
+        q,b,h=self.fixture()
+        # Keep the historical numeric subcheck; a mismatching current source
+        # is not proof of B and cannot increase its accepted count.
+        current=dict(h);current[next(iter(h))]="f"*64
+        r=numeric_consumer_projection(q,self.ledger,b,current)
+        self.assertEqual(r["counts"],{"REVIEW_INDEPENDENT_B_OR_ROUTE":1})
+        self.assertEqual(r["remaining_criterion_counts"],{})
+        self.assertFalse(r["reuse_authorized"])
+
+    def test_legacy_missing_projection_has_no_provider_read(self):
+        from adm_evidence import observe_numeric_consumer
+        q,b,h=self.fixture()
+        del q["native_numeric_source_review"]
+        r=observe_numeric_consumer(q,self.ledger,b,lambda *a:self.fail("legacy projection must not fetch source"))
+        self.assertEqual(r["status"],"LEGACY_INDEX_NO_NATIVE_SOURCE_REVIEW")
+        self.assertFalse(r["reuse_authorized"])
