@@ -1567,6 +1567,93 @@ def play_criterion_batch(queue,checkout,provenance):
                         "local_authority_for_new_reuse"]}
 
 
+# Consume the independent visible-B observations of the already authenticated
+# native Play queue, without promoting the partial witness to criterion reuse.
+OPERATIONS_B_AUTHORITY="OPERATIONS_B_OBSERVATION_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+OPERATIONS_B_ROOT="qa/certification/rdg/operations-b-executor.mjs"
+OPERATIONS_B_GRAPH={
+    OPERATIONS_B_ROOT:["qa/certification/rdg/visible-operation-oracle.mjs",
+                       "src/lib/math-operations-r41-visible-oracle.ts"],
+    "qa/certification/rdg/visible-operation-oracle.mjs":[],
+    "src/lib/math-operations-r41-visible-oracle.ts":[],
+}
+OPERATIONS_B_EXECUTION_INPUTS={"scripts/ts-resolve.mjs",".github/workflows/ci.yml","package.json"}
+OPERATIONS_B_STATUSES={"VERIFIED","PARTIAL","REVIEW","CONTENT_UNVERIFIED"}
+
+def observe_operations_b_source(queue,checkout,provenance,get):
+    need(queue.get("macro",{}).get("checkout")==checkout,"Operations B queue checkout mismatch")
+    e=queue["criterion_dependency_evidence"]
+    need(e.get("scope")==SCOPE and e.get("criterion")=="B" and e.get("checkout")==checkout
+         and e.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+         and e.get("checkout_status")=="CI_CHECKOUT_MATCH" and e.get("graph_status")=="REVIEWED"
+         and e.get("missing_index_bindings")==[] and e.get("root")==OPERATIONS_B_ROOT
+         and e.get("imports")==OPERATIONS_B_GRAPH
+         and isinstance(e.get("execution_inputs"),list)
+         and len(e["execution_inputs"])==len(OPERATIONS_B_EXECUTION_INPUTS)
+         and set(e["execution_inputs"])==OPERATIONS_B_EXECUTION_INPUTS,
+         "Operations B scope or reviewed graph mismatch")
+    need(provenance.get("event")=="push" and type(provenance.get("attempt")) is int
+         and provenance["attempt"]==1
+         and all(type(provenance.get(k)) is int and provenance[k]>0 for k in ("run_id","job_id"))
+         and e.get("producer")=={"repository":PLAY,"run_id":str(provenance["run_id"]),
+                                  "attempt":"1","job":"verificar"},
+         "Operations B producer mismatch")
+    sources=[a for a in provenance["artifacts"] if a.get("name")=="phuma-rdg-incremental-work-queue"]
+    need(len(sources)==1 and type(sources[0].get("id")) is int and sources[0]["id"]>0
+         and re.fullmatch(r"sha256:[0-9a-f]{64}",sources[0].get("digest","")),
+         "Operations B source artifact mismatch")
+    fronts=[f for f in queue["fronts"] if f.get("block_id")==SCOPE]
+    need(len(fronts)==1,"Operations B front mismatch")
+    front=fronts[0];rows=unique(front["entries"]);files=e["files"]
+    expected=set(OPERATIONS_B_GRAPH)|OPERATIONS_B_EXECUTION_INPUTS
+    need(len(rows)==front["counts"]["selected"]==450 and set(files)==expected
+         and isinstance(e.get("runtime_sha256"),str) and HEX.fullmatch(e["runtime_sha256"]),
+         "Operations B dependency inventory mismatch")
+    for path,f in files.items():
+        digest=f.get("sha256")
+        need(isinstance(digest,str) and HEX.fullmatch(digest)
+             and f.get("checkout_sha256")==digest and f.get("matches_review") is True
+             and front["current_dependency_hashes"].get(path)==digest,
+             "Operations B native dependency mismatch: "+path)
+        content,_=read_play_blob(get,path,checkout)
+        need(hashlib.sha256(content).hexdigest()==digest,"Operations B provider bytes mismatch: "+path)
+    recheck=e["individual_b_recheck"]
+    need(recheck.get("authority")=="B_RECHECK_ONLY_NO_PASS_NO_REUSE" and recheck.get("status")=="OBSERVED",
+         "Operations B individual observation unavailable")
+    records=unique(recheck["records"])
+    need(set(records)==set(rows),"Operations B cohort mismatch")
+    held=[]
+    for i,r in records.items():
+        native=rows[i];status=r.get("status");digest=r.get("content_sha256")
+        need(isinstance(digest,str) and HEX.fullmatch(digest)
+             and digest==native.get("content_sha256") and status in OPERATIONS_B_STATUSES,
+             "Operations B individual identity mismatch")
+        if status!="CONTENT_UNVERIFIED":
+            need(digest==native.get("live_content_sha256"),"Operations B live identity mismatch")
+        if status=="VERIFIED":
+            need(isinstance(r.get("observation_sha256"),str) and HEX.fullmatch(r["observation_sha256"]),
+                 "Operations B individual digest missing")
+        else:
+            need("observation_sha256" not in r,"Operations B nonverified result carries a verified digest")
+            held.append({"id":i,"content_sha256":digest,"status":status})
+    counts=dict(Counter(r["status"] for r in records.values()))
+    need(recheck.get("counts")==counts and all(type(v) is int for v in recheck["counts"].values()),
+         "Operations B observation counts mismatch")
+    # No duplicate per-ID ledger. The authenticated native archive retains
+    # the rows; this digest identifies their exact partition and residuals.
+    return {"authority":OPERATIONS_B_AUTHORITY,"repository":PLAY,"scope":SCOPE,"criterion":"B",
+            "checkout":checkout,"status":"NATIVE_B_OBSERVATIONS_BOUND",
+            "current_source":provenance,"source_artifact":sources[0],
+            "observed":len(records),"counts":counts,
+            "cohort_sha256":hash_json(sorted(records)),
+            "records_sha256":hash_json([records[i] for i in sorted(records)]),
+            "tracked_dependency_count":len(expected),"dependency_sha256":hash_json(files),
+            "runtime_sha256":e["runtime_sha256"],"held":sorted(held,key=lambda r:r["id"]),
+            "complete_acceptance_boundary":False,
+            "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False,
+            "residual":["effective_external_inputs_and_environment","local_criterion_reuse_authority"]}
+
+
 # CE01: consume the already executed independent current revalidation. This is
 # not a repair of the historical receipt's missing bindings. Review the newer
 # exact source, native queue, runtime graph and M0/Pages separately.
@@ -1832,6 +1919,31 @@ def checked_criterion_batch(repo,observation):
                      "numeric consumer review count mismatch")
     else:
         need(counts["preserved"]==observation["macro"]["confirmed_minimum"],"Play criterion batch preservation mismatch")
+        ob=batch.get("operations_b_source_review")
+        if ob is not None:
+            need(ob.get("authority")==OPERATIONS_B_AUTHORITY and ob.get("repository")==PLAY
+                 and ob.get("scope")==SCOPE and ob.get("criterion")=="B"
+                 and ob.get("checkout")==observation["checkout"] and ob.get("product_pass") is False
+                 and ob.get("reuse_authorized") is False and ob.get("dispatch_authorized") is False,
+                 "Operations B observation authority mismatch")
+            if ob.get("status")=="NATIVE_B_OBSERVATIONS_BOUND":
+                bc=ob["counts"];identity=unique(observation["identity"])
+                need(ob.get("current_source")==p and ob.get("source_artifact") in p["artifacts"]
+                     and ob["source_artifact"].get("name")=="phuma-rdg-incremental-work-queue"
+                     and ob.get("observed")==450 and set(bc)<=OPERATIONS_B_STATUSES
+                     and all(type(v) is int and v>0 for v in bc.values()) and sum(bc.values())==450
+                     and ob.get("cohort_sha256")==hash_json(sorted(identity))
+                     and ob.get("tracked_dependency_count")==6
+                     and all(isinstance(ob.get(k),str) and HEX.fullmatch(ob[k])
+                             for k in ("records_sha256","dependency_sha256","runtime_sha256"))
+                     and ob.get("complete_acceptance_boundary") is False
+                     and Counter(r["status"] for r in ob["held"])==Counter({k:v for k,v in bc.items() if k!="VERIFIED"})
+                     and len({r["id"] for r in ob["held"]})==len(ob["held"])
+                     and all(r["id"] in identity and r["status"]!="VERIFIED"
+                             and HEX.fullmatch(r["content_sha256"]) for r in ob["held"]),
+                     "Operations B reviewed observation partition mismatch")
+            else:
+                need(ob.get("status")=="REVIEW_REQUIRED","Operations B observation status mismatch")
         ce=batch.get("ce01_source_review")
         if ce is not None:
             need(ce.get("authority")==CE01_AUTHORITY and ce.get("repository")==PLAY
@@ -1943,6 +2055,16 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         if repo==PLAY and "criterion_dependency_evidence" in merged["qa-rdg-work-queue.json"]:
             queue=merged["qa-rdg-work-queue.json"]
             row["criterion_batch"]=play_criterion_batch(queue,sha,row["provenance"])
+            # An unavailable Operations B recheck does not invalidate the
+            # separately authenticated native partition or the CE01 receipt.
+            if "individual_b_recheck" in queue["criterion_dependency_evidence"]:
+                try:
+                    row["criterion_batch"]["operations_b_source_review"]=observe_operations_b_source(queue,sha,row["provenance"],get)
+                except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
+                    row["criterion_batch"]["operations_b_source_review"]={"authority":OPERATIONS_B_AUTHORITY,
+                        "repository":PLAY,"scope":SCOPE,"criterion":"B","checkout":sha,"status":"REVIEW_REQUIRED",
+                        "reason":provider_error_reason(exc),"product_pass":False,
+                        "reuse_authorized":False,"dispatch_authorized":False}
             # A CE01 receipt failure is localized and must not erase a
             # separately authenticated native partition.
             if queue.get("cell_ce01_dependency_evidence"):

@@ -1599,6 +1599,13 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             gap=(f"Conservar {counts['preserved']} decisiones nativas; "
                  f"reconciliar solo {counts['revalidation']} revalidaciones y {counts['review']} revisiones indexadas; "
                  "resolver dependencias por criterio sin transferir PASS; "+gap)
+            ob=batch.get("operations_b_source_review") or {}
+            if ob.get("status")=="NATIVE_B_OBSERVATIONS_BOUND":
+                n=ob["counts"].get("VERIFIED",0)
+                gap=(f"Conservar {n}/{ob['observed']} observaciones B de Operaciones ligadas a fuente, "
+                     "productor y dependencias; revisar solo excepciones y autoridad de reutilización pendiente; "+gap)
+            elif ob:
+                gap="REVIEW localizado de observaciones B de Operaciones; no repetir admisiones nativas; "+gap
             ce=batch.get("ce01_source_review") or {}
             if ce.get("status")=="HISTORICAL_SOURCE_AUTHENTICATED_TRACKED_INPUTS_MATCH":
                 gap="Conservar recibo CE01 autenticado de 9 IDs y 25 dependencias Git; revisar entorno y autoridad REUSE pendientes; "+gap
