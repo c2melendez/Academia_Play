@@ -269,6 +269,9 @@ class M7Routes(unittest.TestCase):
             self.assertEqual(new,a["id"])
             self.assertEqual("constant",a["operation"])
             self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
+            self.assertEqual(ALL_INDEX[new]["prompt"],a["prompt"])
+            self.assertNotIn("0 o indefinido",a["prompt"])
+            self.assertIn("entero no negativo o indefinido",a["prompt"])
             p,z,k=values(a)
             self.assertFalse(s.submit("u",a["attempt_id"],"0",k,"indefinido")["eligible_evidence"])
             self.assertEqual("T",s.progress("u")["stage"])
@@ -341,6 +344,10 @@ class M7Routes(unittest.TestCase):
             for _ in range(4):self.assertTrue(answer(s,"u",s.start("u"))["accepted"])
             for ident,wrong in (("m7-f49-t-3","3*x-13|-3:+-"),("m7-f49-t-1","x^2+x+1|1:-+")):
                 a=s.start("u");self.assertEqual(ident,a["id"])
+                if ident=="m7-f49-t-3":
+                    self.assertEqual(ALL_INDEX[ident]["expression"],a["expression"])
+                    self.assertIn("si existe una asíntota recta",a["expression"])
+                    self.assertFalse({"expected","stimulus","feedback","correct_reason","graph_spec"}&set(a))
                 p,z,k=values(a)
                 self.assertFalse(s.submit("u",a["attempt_id"],wrong,k,p)["eligible_evidence"])
                 self.assertEqual("T",s.progress("u")["stage"])
