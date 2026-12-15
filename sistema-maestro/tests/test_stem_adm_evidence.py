@@ -1889,6 +1889,91 @@ class NativeCriterionBatchTests(unittest.TestCase):
         self.assertFalse(row["criterion_batch"]["reuse_authorized"])
 
 
+class OperationsBSourceTests(unittest.TestCase):
+    def fixture(self):
+        import base64
+        from adm_evidence import OPERATIONS_B_ROOT,OPERATIONS_B_GRAPH,OPERATIONS_B_EXECUTION_INPUTS
+        q=payload(PLAY)["qa-rdg-work-queue.json"];q["macro"]={"checkout":SHA}
+        front=q["fronts"][0]
+        sources={path:path.encode() for path in set(OPERATIONS_B_GRAPH)|OPERATIONS_B_EXECUTION_INPUTS}
+        hashes={path:hashlib.sha256(raw).hexdigest() for path,raw in sources.items()}
+        front["current_dependency_hashes"]=hashes
+        p={"run_id":10,"job_id":20,"attempt":1,"event":"push",
+           "artifacts":[{"id":30,"name":"phuma-rdg-incremental-work-queue","digest":"sha256:"+"a"*64}]}
+        records=[{"id":row["id"],"content_sha256":row["content_sha256"],"status":"VERIFIED",
+                  "observation_sha256":"b"*64} for row in front["entries"]]
+        q["criterion_dependency_evidence"]={"scope":SCOPE,"criterion":"B","checkout":SHA,
+            "authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","checkout_status":"CI_CHECKOUT_MATCH",
+            "graph_status":"REVIEWED","missing_index_bindings":[],"root":OPERATIONS_B_ROOT,
+            "imports":OPERATIONS_B_GRAPH,"execution_inputs":sorted(OPERATIONS_B_EXECUTION_INPUTS),
+            "producer":{"repository":PLAY,"run_id":"10","attempt":"1","job":"verificar"},
+            "files":{k:{"sha256":v,"checkout_sha256":v,"matches_review":True} for k,v in hashes.items()},
+            "runtime_sha256":"c"*64,"individual_b_recheck":{"authority":"B_RECHECK_ONLY_NO_PASS_NO_REUSE",
+            "status":"OBSERVED","records":records,"counts":{"VERIFIED":450}}}
+        def get(repo,path):
+            self.assertEqual(repo,PLAY)
+            self.assertTrue(path.endswith("?ref="+SHA))
+            path=path.split("?")[0].removeprefix("contents/")
+            raw=sources[path]
+            return {"path":path,"encoding":"base64","content":base64.b64encode(raw).decode(),
+                    "sha":hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\\0"+raw).hexdigest()}
+        return q,p,get
+
+    def test_full_native_cohort_consumed_without_acceptance(self):
+        from adm_evidence import observe_operations_b_source,play_criterion_batch,checked_criterion_batch
+        q,p,get=self.fixture()
+        b=observe_operations_b_source(q,SHA,p,get)
+        self.assertEqual(b["counts"],{"VERIFIED":450})
+        self.assertEqual(b["held"],[])
+        self.assertFalse(b["complete_acceptance_boundary"])
+        self.assertFalse(b["product_pass"]);self.assertFalse(b["reuse_authorized"]);self.assertFalse(b["dispatch_authorized"])
+        batch=play_criterion_batch(q,SHA,p)
+        batch["operations_b_source_review"]=b
+        obs={"checkout":SHA,"provenance":p,"macro":{"confirmed_minimum":1},
+             "identity":payload(PLAY)["phuma-pair-operations-index.json"]["records"],"criterion_batch":batch}
+        self.assertEqual(checked_criterion_batch(PLAY,obs),batch)
+        self.assertEqual(batch["counts"]["preserved"],1)
+        b["reuse_authorized"]=True
+        with self.assertRaises(ValueError):checked_criterion_batch(PLAY,obs)
+
+    def test_identity_provenance_counts_and_graph_fail_closed(self):
+        from adm_evidence import observe_operations_b_source
+        for mutate in (
+            lambda q,e,r:r[0].update(id=r[1]["id"]),
+            lambda q,e,r:r[0].update(content_sha256="f"*64),
+            lambda q,e,r:q["fronts"][0]["entries"][0].update(live_content_sha256="f"*64),
+            lambda q,e,r:r[0].pop("observation_sha256"),
+            lambda q,e,r:e["producer"].update(run_id="11"),
+            lambda q,e,r:e["individual_b_recheck"].update(counts={"VERIFIED":449}),
+            lambda q,e,r:e.update(imports={}),
+            lambda q,e,r:e["files"][next(iter(e["files"]))].update(matches_review=False),
+            lambda q,e,r:e.update(runtime_sha256="bad"),
+        ):
+            q,p,get=self.fixture();e=q["criterion_dependency_evidence"];r=e["individual_b_recheck"]["records"]
+            mutate(q,e,r)
+            with self.assertRaises(ValueError):observe_operations_b_source(q,SHA,p,get)
+
+    def test_only_nonverified_ids_are_held(self):
+        from adm_evidence import observe_operations_b_source
+        q,p,get=self.fixture();r=q["criterion_dependency_evidence"]["individual_b_recheck"]
+        r["records"][0].update(status="REVIEW");r["records"][0].pop("observation_sha256")
+        r["counts"]={"VERIFIED":449,"REVIEW":1}
+        b=observe_operations_b_source(q,SHA,p,get)
+        self.assertEqual(b["counts"],r["counts"])
+        self.assertEqual(b["held"],[{"id":"p0","content_sha256":"c"*64,"status":"REVIEW"}])
+        self.assertFalse(b["reuse_authorized"])
+
+    def test_actual_provider_bytes_must_match_the_native_graph(self):
+        from adm_evidence import observe_operations_b_source
+        q,p,get=self.fixture()
+        path=next(iter(q["criterion_dependency_evidence"]["files"]))
+        f=q["criterion_dependency_evidence"]["files"][path]
+        f["sha256"]=f["checkout_sha256"]="f"*64
+        q["fronts"][0]["current_dependency_hashes"][path]="f"*64
+        with self.assertRaisesRegex(ValueError,"provider bytes mismatch"):
+            observe_operations_b_source(q,SHA,p,get)
+
+
 class CE01ReviewedSourceTests(unittest.TestCase):
     def fixture(self):
         from adm_evidence import CE01_HISTORICAL_LEDGER
