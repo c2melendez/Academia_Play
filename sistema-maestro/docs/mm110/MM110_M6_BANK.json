@@ -1714,7 +1714,7 @@
       "subskill": null,
       "operation": "local_extremum",
       "stimulus": "[0,1]|1|0;[3,3]|0|10#3",
-      "expression": "Registro de y=x en [0,1] y dato aislado (3,10). Extremo local no estricto en x=3.",
+      "expression": "Registro de y=x en [0,1] y dato aislado (3,10). Clasifica x=3 respecto de los extremos locales no estrictos.",
       "prompt": "Escribe el valor f(x); luego minimo, maximo, ambos o ninguno. Extremos no estrictos respecto al dominio.",
       "choices": [
         "Para clasificar un extremo local, compara con las salidas de las entradas del dominio en una vecindad del punto.",

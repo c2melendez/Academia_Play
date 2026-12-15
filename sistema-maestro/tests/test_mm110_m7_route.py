@@ -49,6 +49,19 @@ class M7Routes(unittest.TestCase):
                 self.assertTrue(assess(ident,answer,key,proof)["accepted"])
                 self.assertFalse(assess(ident,answer,(key+1)%3,proof)["accepted"])
                 self.assertFalse(assess(ident,"garbage",key,proof).get("accepted",False))
+    def test_degree_and_asymptote_transfer_prompts_do_not_presuppose_results(self):
+        from mm110_m7_assess import assess
+        for ident,leak,proof,solution in (
+            ("m7-f45-t-4","0 o indefinido","0","-13/4"),
+            ("m7-f49-t-3","la verdadera asíntota recta","3*x-13|50","3*x-13|-3:-+"),
+        ):
+            with self.subTest(id=ident):
+                item=ALL_INDEX[ident]
+                self.assertNotIn(leak,item["expression"]+" "+item["prompt"])
+                self.assertTrue(assess(ident,solution,0,proof)["accepted"])
+                self.assertFalse(assess(ident,solution,1,proof)["accepted"])
+                self.assertFalse(assess(ident,"garbage",0,proof).get("accepted",False))
+
     def test_p1410_contextual_transfer_recovery(self):
         cases=[
             ("F44","m7-f44-t-5","m7-f44-t-3","3,2,16"),

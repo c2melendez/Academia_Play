@@ -579,7 +579,7 @@
       "operation": "constant",
       "stimulus": "(x+5/2)^2-x^2-5*x-19/2",
       "expression": "Dos modelos de calibración se restan: P(x)=(x+5/2)²−x²−5x−19/2. Un técnico afirma que la discrepancia es cuadrática. Determina si depende de x y clasifica el polinomio efectivo.",
-      "prompt": "Escribe grado (0 o indefinido); luego valor constante exacto como entero o fracción.",
+      "prompt": "Escribe el grado efectivo (entero no negativo o indefinido); luego el término independiente exacto como entero o fracción.",
       "choices": [
         "Reduce por completo los términos semejantes antes de clasificar el grado; distingue el polinomio cero de una constante no nula.",
         "El grado es dos porque aparece un cuadrado antes de simplificar.",
@@ -1910,7 +1910,7 @@
       "subskill": null,
       "operation": "asymptote",
       "stimulus": "3*x^2-4*x+11|x+3",
-      "expression": "El modelo matemático de un cociente de calibración es R(x)=(3x²−4x+11)/(x+3). Se propone la recta y=3x−4 como tendencia para |x| grande. Comprueba la división y determina la verdadera asíntota recta y los signos laterales del polo.",
+      "expression": "El modelo matemático de un cociente de calibración es R(x)=(3x²−4x+11)/(x+3). Se propone la recta y=3x−4 como tendencia para |x| grande. Comprueba la división, determina si existe una asíntota recta y clasifica los comportamientos laterales en los polos.",
       "prompt": "Escribe cociente|resto de la división (expresiones con x); luego asíntota recta como expresión o ninguna|polos x:signos izquierdo/derecho (+ o -), separados por ; o vacio.",
       "choices": [
         "La división da el comportamiento lejano; el orden neto y signo local determinan el comportamiento a cada lado del polo.",

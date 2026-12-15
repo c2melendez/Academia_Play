@@ -37,6 +37,16 @@ class M6Routes(unittest.TestCase):
                 for reveal in reveals:
                     self.assertNotIn(reveal, " ".join(item["choices"]))
 
+    def test_local_extremum_transfer_does_not_assume_classification(self):
+        from mm110_m6_assess import assess
+        ident="m6-f40-t-2"
+        item=ALL_INDEX[ident]
+        self.assertNotIn("Extremo local no estricto en x=3",item["expression"])
+        self.assertIn("Clasifica x=3",item["expression"])
+        self.assertTrue(assess(ident,"ambos",0,"10")["accepted"])
+        self.assertFalse(assess(ident,"ninguno",0,"10")["accepted"])
+        self.assertFalse(assess(ident,"ambos",1,"10")["accepted"])
+
     def test_transfer_preimages_and_zeros_not_gifted_before_answer(self):
         from mm110_m6_assess import assess
         forbidden={
