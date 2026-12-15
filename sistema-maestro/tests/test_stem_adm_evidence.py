@@ -1994,6 +1994,22 @@ class OperationsBSourceTests(unittest.TestCase):
         b["reuse_authorized"]=True
         with self.assertRaises(ValueError):checked_criterion_batch(PLAY,obs)
 
+    def test_operations_b_receipt_binds_to_the_reconciled_retry_attempt(self):
+        from adm_evidence import observe_operations_b_source
+        q,p,get=self.fixture()
+        p["attempt"]=2
+        q["criterion_dependency_evidence"]["producer"]["attempt"]="2"
+        b=observe_operations_b_source(q,SHA,p,get)
+        self.assertEqual(b["counts"],{"VERIFIED":450})
+        self.assertFalse(b["product_pass"])
+        self.assertFalse(b["reuse_authorized"])
+        self.assertFalse(b["dispatch_authorized"])
+
+        q,p,get=self.fixture()
+        p["attempt"]=2
+        with self.assertRaisesRegex(ValueError,"Operations B producer mismatch"):
+            observe_operations_b_source(q,SHA,p,get)
+
     def test_identity_provenance_counts_and_graph_fail_closed(self):
         from adm_evidence import observe_operations_b_source
         for mutate in (
