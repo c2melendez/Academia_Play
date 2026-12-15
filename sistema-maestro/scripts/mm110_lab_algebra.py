@@ -85,7 +85,7 @@ def explore(data):
                           prediction_matches=polynomial(data["prediction"], 5) == product,
                           reason="Distribuye cada término por todos los del otro factor; multiplica coeficientes, suma exponentes y reúne potencias iguales.")
         else:
-            target = polynomial(data["target"], 5)
+            target = polynomial(data["target"], 7 if mode == "division" else 5)
             if data["prediction"] not in ("yes", "no"):
                 raise ValueError("prediction")
             if mode == "factor":

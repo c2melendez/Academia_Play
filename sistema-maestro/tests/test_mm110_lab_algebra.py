@@ -49,6 +49,15 @@ class AlgebraModels(unittest.TestCase):
         self.assertTrue(r["prediction_matches"])
         self.assertFalse(explore(dict(DIVISION,remainder=["1"]))["identity_matches"])
 
+    def test_dividend_degree_matches_admitted_product(self):
+        case=dict(DIVISION,a=["1","0","1"],b=["1","0","0","0","1"],
+                  target=["1","0","1","0","1","0","1"],remainder=["0"])
+        r=explore(case)
+        self.assertEqual("x^6+x^4+x^2+1",r["result"])
+        self.assertTrue(r["prediction_matches"])
+        self.assertTrue(r["remainder_degree_valid"])
+        self.assertFalse(explore(dict(case,target=["1","0","1","0","1"]))["identity_matches"])
+
     def test_invalid_model_fields(self):
         for bad in (dict(PRODUCT,a=["1/0"]),dict(PRODUCT,a=["1/5"]),dict(PRODUCT,a=["49"]),
                     dict(PRODUCT,prediction="yes"),dict(PRODUCT,extra=1),dict(DIVISION,a=["0"]),
