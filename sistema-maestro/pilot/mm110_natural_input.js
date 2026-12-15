@@ -6,7 +6,8 @@
  */
 (()=>{
  const byId=id=>document.getElementById(id);
- const question=byId("question"),form=byId("answer");
+ const f01=!!byId("exercise")&&!!byId("form")&&byId("answer")?.tagName==="INPUT";
+ const question=f01?byId("exercise"):byId("question"),form=f01?byId("form"):byId("answer");
  if(!question||!form)return;
  const css=document.createElement("style");
  css.textContent=".uni-natural{border:1px solid #617389;border-radius:.5rem;padding:.5rem;margin:.45rem 0 .8rem;min-width:0}.uni-natural h3{font-size:1rem;margin:.2rem 0}.uni-natural-tree{min-height:64px;padding:.4rem;background:#fff;border:1px solid #bfcbd9;border-radius:.3rem;overflow-x:auto}.uni-row{display:inline-flex;align-items:center;gap:.1rem;min-width:0;white-space:nowrap}.uni-natural .uni-slot{font:inherit;font-size:1.12rem;width:3ch;min-width:2.5ch;max-width:256ch;padding:.18rem .22rem;margin:0;border:1px solid #71859b;border-radius:.2rem;background:#f7faff;color:#142438;text-align:center;box-sizing:content-box}.uni-natural .uni-slot:focus{outline:3px solid #8e4200;outline-offset:1px}.uni-frac{display:inline-grid;text-align:center;vertical-align:middle;gap:.12rem}.uni-frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15rem .15rem}.uni-power{display:inline-flex;align-items:flex-start}.uni-power>span:last-child{font-size:.8em;margin-top:-.5rem}.uni-rad{display:inline-flex;align-items:center}.uni-rad>span:last-child{border-top:1.5px solid currentColor;padding:.1rem .1rem 0}.uni-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(55px,1fr));gap:.3rem;margin:.4rem 0}.uni-natural button{min-height:44px;padding:.35rem;min-width:0;overflow-wrap:anywhere}.uni-natural .uni-alt{margin:.4rem 0}.uni-natural p{margin:.35rem 0;overflow-wrap:anywhere}.uni-natural [hidden]{display:none!important}";
@@ -15,8 +16,8 @@
  const leaf=(value="")=>({kind:"text",value}),sequence=(value="")=>[leaf(value)];
  const names={frac:["Numerador","Denominador"],power:["Base","Exponente"],sqrt:["Radicando"],cbrt:["Radicando"],abs:["Interior del valor absoluto"],group:["Interior del grupo"]};
  const buttons=[["frac","a/b","Fracción"],["power","aⁿ","Potencia"],["group","(□)","Agrupación"],["sqrt","√","Raíz cuadrada"],["cbrt","∛","Raíz cúbica real"],["abs","|□|","Valor absoluto"]];
- const title=byId("question-title")||byId("heading"),stage=byId("stage");
- const family=()=>title?.textContent.match(/\bF(?:0[89]|1[0-3])\b/)?.[0];
+ const title=f01?byId("prompt"):byId("question-title")||byId("heading"),stage=byId("stage");
+ const family=()=>f01?"F01":title?.textContent.match(/\bF(?:0[89]|1[0-3])\b/)?.[0];
  const normal=s=>s.replace(/−/g,"-").replace(/×|·/g,"*").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/\s+/g,"");
  const visual=s=>s.replace(/\*/g,"×").replace(/-/g,"−");
  // Serialize a sequence without evaluating it. Adjacency to a structured
@@ -42,14 +43,19 @@
      if(n&&d)v=((n[1]==="-")!==(d[1]==="-")?"-":"")+n[2]+"/"+d[2];
      else v="(("+x[0]+")/("+x[1]+"))";
     }
-    else if(part.kind==="power")v="(("+x[0]+")^("+x[1]+"))";
+    else if(part.kind==="power"){
+     if(f01){if(!/^\d+$/.test(x[1]))throw Error("Escribe un exponente entero no negativo.");v=(/^(?:\d+|x)$/.test(x[0])?x[0]:"("+x[0]+")")+"^"+x[1];}
+     else v="(("+x[0]+")^("+x[1]+"))";
+    }
     else if(part.kind==="group")v="("+x[0]+")";
     else v=part.kind+"("+x[0]+")";
    }
    if(!v)continue;
    if(out&&(structured||prevStructure)&&/[0-9x)]$/.test(out)){
     if(structured&&v.startsWith("-"))v="("+v+")";
-    if(/^[0-9x(a-z]/.test(v))out+="*";
+    // F01 admits literal juxtaposition of a coefficient and x, or a group.
+    // Preserve its requested expanded/factored spelling, not just equivalence.
+    if(/^[0-9x(a-z]/.test(v)&&!(f01&&/^[x(]/.test(v)))out+="*";
    }
    out+=v;prevStructure=structured;
   }
@@ -57,6 +63,8 @@
   if(out.length>256)throw Error("La expresión supera la longitud admitida.");
   return out;
  }
+ // Adapt only equivalent notational juxtaposition required by F01 forms.
+ function transport(value){return f01?value.replace(/(\d)\*x/g,"$1x").replace(/^([0-9]+)\*\(/,"$1("):value}
  // Structural syntax check only: no value, domain, or correctness judgment.
  function syntaxReady(s){
   if(s==="no real")return true;
@@ -79,21 +87,31 @@
   try{sum();if(["<",">","<=",">=","="].includes(t[i])){i++;sum()}return i===t.length}catch(e){return false}
  }
  const controllers=[];
- for(const id of ["numerator","denominator","lcd"]){
+ for(const id of f01?["answer"]:["numerator","denominator","lcd"]){
   const raw=byId(id);if(!raw)continue;
   const label=document.querySelector('label[for="'+id+'"]');
   const panel=make("div","uni-natural");panel.id="natural-"+id;
-  const heading=make("h3",null,id==="numerator"?"Escribe tu expresión":id==="denominator"?"Escribe el denominador":"Escribe el denominador común");
+  const heading=make("h3",null,id==="answer"||id==="numerator"?"Escribe tu expresión":id==="denominator"?"Escribe el denominador":"Escribe el denominador común");
   const tree=make("div","uni-natural-tree"),tools=make("div","uni-keys"),symbols=make("div","uni-keys"),message=make("p",null,""),alternate=make("button","uni-alt","Entrada textual accesible"),hint=make("p",null,"Elige una estructura y escribe en sus casillas. Usa Tab para pasar de una casilla a otra.");
   message.setAttribute("role","status");alternate.type="button";alternate.setAttribute("aria-expanded","false");
   panel.append(heading,hint,tree,tools,symbols,message,alternate);
   raw.before(panel);
   let model=sequence(),active=null,usingText=false,lastValue="",lastVisible=false,lastFamily="",lastQuestion="",serial=0,first=null,originalLabel=label?.textContent||"";
-  function naturalLabel(){const f=family();return id==="numerator"?(f==="F12"?"Respuesta exacta":f==="F13"?"Numerador simplificado":"Numerador reducido"):id==="denominator"?(f==="F13"?"Denominador racional (1 si no hay denominador)":"Denominador reducido (1 si no hay denominador)"):"Mínimo común denominador mónico"}
-  function nativeVisible(){return !raw.disabled&&!raw.readOnly&&!raw.hidden&&!raw.parentElement.closest("[hidden]")}
-  function reset(){model=sequence();active=null;lastValue="";message.textContent="";raw.value="";}
+  function naturalLabel(){const f=family();return f01?"Respuesta matemática":id==="numerator"?(f==="F12"?"Respuesta exacta":f==="F13"?"Numerador simplificado":"Numerador reducido"):id==="denominator"?(f==="F13"?"Denominador racional (1 si no hay denominador)":"Denominador reducido (1 si no hay denominador)"):"Mínimo común denominador mónico"}
+  function nativeVisible(){return (f01||!raw.disabled)&&!raw.readOnly&&!raw.hidden&&!raw.parentElement.closest("[hidden]")}
+  function syncControls(){
+   if(!f01)return;
+   for(const el of panel.querySelectorAll("input,button"))if(el.disabled!==raw.disabled)el.disabled=raw.disabled;
+   const invalid=raw.getAttribute("aria-invalid")==="true",target=active&&tree.contains(active.field)?active.field:first;
+   for(const el of tree.querySelectorAll("input")){
+    if(invalid&&el===target){el.setAttribute("aria-invalid","true");el.setAttribute("aria-describedby","feedback");}
+    else {el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");}
+   }
+  }
+  function reset(){model=sequence();active=null;lastValue="";message.textContent="";raw.value="";if(f01)raw.dispatchEvent(new Event("input",{bubbles:true}));}
   function syncValue(){
-   try{lastValue=serialize(model,0,true);raw.value=lastValue;message.textContent="";return true}
+   if(f01)raw.dispatchEvent(new Event("input",{bubbles:true}));
+   try{lastValue=transport(serialize(model,0,true));raw.value=lastValue;message.textContent="";return true}
    catch(e){lastValue="";raw.value="";return false}
   }
   function focusPart(part){const field=tree.querySelector('[data-slot="'+part.uid+'"]');if(field){field.focus();field.setSelectionRange(field.value.length,field.value.length)}}
@@ -108,7 +126,7 @@
       field.value=part.value;
       const size=()=>field.style.width=Math.max(2.5,Math.min(256,field.value.length+1))+"ch";size();
       if(!first)first=field;
-      field.addEventListener("focus",()=>{active={row,part,parent,field,depth}});
+      field.addEventListener("focus",()=>{active={row,part,parent,field,depth};syncControls()});
       field.addEventListener("input",()=>{
        part.value=visual(field.value);if(field.value!==part.value){const pos=field.selectionStart;field.value=part.value;field.setSelectionRange(pos,pos)}
        size();syncValue();
@@ -134,6 +152,7 @@
    }
    tree.append(rowView(model,heading.textContent));
    if(label&&first&&!usingText){label.htmlFor=first.id;label.textContent=naturalLabel()}
+   syncControls();
   }
   function current(){
    if(active&&tree.contains(active.field))return active;
@@ -190,21 +209,23 @@
    }
   });
   function update(){
-   const visible=nativeVisible(),f=family()||"",key=(title?.textContent||"")+"|"+(stage?.textContent||"");
+   const visible=nativeVisible(),f=family()||"",key=f01?raw.dataset.naturalRevision||"":(title?.textContent||"")+"|"+(stage?.textContent||"");
    if(panel.hidden===visible)panel.hidden=!visible;
    if(!visible){lastVisible=false;return}
-   const newQuestion=!lastVisible||f!==lastFamily||key!==lastQuestion||(raw.value===""&&lastValue!=="");
+   const newQuestion=!lastVisible||f!==lastFamily||key!==lastQuestion||(!f01&&raw.value===""&&lastValue!=="");
    if(newQuestion){
     if(label&&label.textContent!==naturalLabel())originalLabel=label.textContent;
     usingText=false;raw.type="hidden";reset();tree.hidden=tools.hidden=symbols.hidden=hint.hidden=false;alternate.textContent="Entrada textual accesible";alternate.setAttribute("aria-expanded","false");render();rebuildTools();
    }
    lastVisible=true;lastFamily=f;lastQuestion=key;
+   syncControls();
   }
   function validate(){
    if(!nativeVisible()||usingText)return true;
-   try{const value=serialize(model);if(!syntaxReady(value))throw Error("Completa la estructura o el operador pendiente.");raw.value=value;lastValue=raw.value;message.textContent="";return true}
+   try{const value=transport(serialize(model));if(!syntaxReady(value))throw Error("Completa la estructura o el operador pendiente.");raw.value=value;lastValue=raw.value;message.textContent="";return true}
    catch(e){message.textContent=e.message+" No se ha registrado ni consumido el intento.";current()?.field.focus();return false}
   }
+  if(f01)raw.addEventListener("uni-focus-answer",()=>{if(usingText){raw.focus();return}syncControls();(active&&tree.contains(active.field)?active.field:first)?.focus()});
   controllers.push({update,validate});
  }
  form.addEventListener("submit",e=>{for(const c of controllers){if(!c.validate()){e.preventDefault();e.stopImmediatePropagation();return}}},true);
@@ -212,7 +233,7 @@
  const observer=new MutationObserver(records=>{
   if(records.some(r=>!r.target.closest?.(".uni-natural")&&!r.target.closest?.(".uni-math")))refresh();
  });
- observer.observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled"]});
+ observer.observe(question,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","data-natural-revision","aria-invalid","aria-describedby"]});
  if(title)observer.observe(title,{childList:true,subtree:true,characterData:true});
  if(stage)observer.observe(stage,{childList:true,subtree:true,characterData:true});
  refresh();

@@ -10,6 +10,12 @@ class SharedPilotPageTests(unittest.TestCase):
             html=render_pilot_page(name).decode()
             self.assertEqual(html.count("function renderStemAreaGrid("),1)
             self.assertNotIn(MARKER,html)
+    def test_f01_reuses_structured_expression_composer(self):
+        f01=render_pilot_page("mm110_f01.html").decode()
+        self.assertEqual(f01.count("function serialize(row,level=0,allowEmpty=false)"),1)
+        self.assertIn("data-natural-revision",f01)
+        self.assertIn("uni-focus-answer",f01)
+        self.assertNotIn("function serialize(row,level=0,allowEmpty=false)",render_pilot_page("mm110_m1.html").decode())
     def test_reject_unknown_template(self):
         with self.assertRaises(ValueError):
             render_pilot_page("../continuity.json")

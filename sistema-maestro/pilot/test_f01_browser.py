@@ -50,11 +50,98 @@ class BrowserF01(unittest.TestCase):
         expect(self.page.locator("#exercise")).to_be_visible()
         expect(self.page.locator("#submit")).to_be_enabled()
 
+    def text_entry(self):
+        expect(self.page.locator("#natural-answer")).to_be_visible()
+        field=self.page.locator("#answer")
+        if field.get_attribute("type")=="hidden":
+            self.page.locator("#natural-answer .uni-alt").click()
+        expect(field).to_be_visible()
+        return field
+
     def answer(self,expression,reason):
-        self.page.get_by_label("Expresión algebraica (usa x, / y ^)").fill(expression)
+        self.text_entry().fill(expression)
         self.page.locator('input[name="reason"]').nth(reason).check()
         self.page.locator("#submit").click()
         expect(self.page.locator("#submit")).to_be_disabled()
+
+    def test_natural_fraction_preserves_incomplete_and_invalid_attempt(self):
+        self.page.locator("#mode").select_option("guided")
+        self.choose("f01-a-sign-positive")
+        self.answer("15",0)
+        self.choose("f01-a-fraction-negative")
+        panel=self.page.locator("#natural-answer")
+        expect(panel).to_be_visible()
+        expect(self.page.locator("#answer")).to_have_attribute("type","hidden")
+        panel.locator('[data-structure="frac"]').click()
+        numerator=panel.get_by_role("group",name="Numerador",exact=True).locator("input")
+        denominator=panel.get_by_role("group",name="Denominador",exact=True).locator("input")
+        numerator.fill("-3")
+        self.page.locator('input[name="reason"]').nth(1).check()
+        requests=[]
+        self.page.on("request",lambda r: requests.append(r.post_data_json) if r.url.endswith("/api/f01/submit") else None)
+        self.page.locator("#submit").click()
+        expect(panel.locator('p[role="status"]')).to_contain_text("No se ha registrado")
+        self.assertEqual([],requests)
+        denominator.fill("0")
+        with self.page.expect_response(lambda r:r.url.endswith("/api/f01/submit")) as invalid:
+            self.page.locator("#submit").click()
+        self.assertEqual("INVALID_INPUT",invalid.value.json()["status"])
+        self.assertEqual("-3/0",invalid.value.request.post_data_json["answer"])
+        expect(denominator).to_be_focused()
+        expect(denominator).to_have_attribute("aria-invalid","true")
+        expect(denominator).to_have_attribute("aria-describedby","feedback")
+        expect(denominator).to_have_value("0")
+        expect(self.page.locator("#guided-status")).to_contain_text("Etapa A")
+        denominator.fill("2")
+        expect(denominator).not_to_have_attribute("aria-invalid","true")
+        with self.page.expect_response(lambda r:r.url.endswith("/api/f01/submit")) as corrected:
+            self.page.locator("#submit").click()
+        self.assertEqual("-3/2",corrected.value.request.post_data_json["answer"])
+        self.assertEqual(invalid.value.request.post_data_json["attempt_id"],corrected.value.request.post_data_json["attempt_id"])
+        expect(self.page.locator("#guided-status")).to_contain_text("Etapa B")
+
+    def test_natural_coefficient_and_factored_form_reuse(self):
+        self.choose("f01-transfer-discount")
+        panel=self.page.locator("#natural-answer")
+        panel.locator('[data-structure="frac"]').click()
+        panel.get_by_role("group",name="Numerador",exact=True).locator("input").fill("3")
+        panel.get_by_role("group",name="Denominador",exact=True).locator("input").fill("4")
+        panel.locator(".uni-slot").last.fill("×x+9")
+        self.page.locator('input[name="reason"]').nth(1).check()
+        with self.page.expect_response(lambda r:r.url.endswith("/api/f01/submit")) as expanded:
+            self.page.locator("#submit").click()
+        self.assertEqual("3/4x+9",expanded.value.request.post_data_json["answer"])
+        expect(self.page.locator("#feedback")).to_contain_text("Respuesta aceptada")
+        self.page.locator("#mode").select_option("practice_tutor")
+        self.choose("f01-tutor-inverse")
+        expect(panel.locator(".uni-slot")).to_have_count(1)
+        field=panel.locator(".uni-slot").first
+        field.fill("6")
+        field.press("End")
+        panel.locator('[data-structure="group"]').click()
+        panel.get_by_role("group",name="Interior del grupo",exact=True).locator("input").fill("3x-2")
+        self.page.locator('input[name="reason"]').first.check()
+        with self.page.expect_response(lambda r:r.url.endswith("/api/f01/submit")) as factored:
+            self.page.locator("#submit").click()
+        self.assertEqual("6(3x-2)",factored.value.request.post_data_json["answer"])
+        expect(self.page.locator("#feedback")).to_contain_text("Respuesta aceptada")
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
+    def test_natural_exam_deferred_and_new_question_reset(self):
+        self.page.locator("#mode").select_option("exam_set")
+        self.page.locator("#start").click()
+        expect(self.page.locator("#set-status")).to_contain_text("0/5")
+        panel=self.page.locator("#natural-answer")
+        expect(panel).to_be_visible()
+        expect(self.page.locator("#hint")).to_be_hidden()
+        panel.locator(".uni-slot").first.fill("-6x+9")
+        self.page.locator('input[name="reason"]').first.check()
+        self.page.locator("#submit").click()
+        expect(self.page.locator("#set-status")).to_contain_text("1/5")
+        expect(panel.locator(".uni-slot")).to_have_count(1)
+        expect(panel.locator(".uni-slot").first).to_have_value("")
+        expect(self.page.locator("#exam-result")).to_be_hidden()
+        expect(self.page.locator("#progress")).to_contain_text("Evidencias: 0")
 
     def test_shared_positive_area_grid(self):
         grid=self.page.locator("#f01-area")
@@ -105,7 +192,7 @@ class BrowserF01(unittest.TestCase):
         expect(self.page.locator("#exercise")).to_be_visible()
         expect(self.page.locator("#prompt")).to_be_focused()
         self.page.keyboard.press("Tab")
-        expect(self.page.locator("#answer")).to_be_focused()
+        expect(self.page.locator("#natural-answer .uni-slot").first).to_be_focused()
         expect(self.page.get_by_role("group",name=self.page.locator("#reason").inner_text())).to_be_visible()
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
@@ -149,7 +236,7 @@ class BrowserF01(unittest.TestCase):
             self.choose("f01-a-sign-positive")
         attempt_id = started.value.json()["attempt_id"]
         prompt = self.page.locator("#prompt").inner_text()
-        field = self.page.locator("#answer")
+        field = self.text_entry()
         feedback = self.page.locator("#feedback")
         reason = self.page.locator('input[name="reason"]').first
         submit = self.page.locator("#submit")
@@ -346,7 +433,7 @@ class BrowserF01(unittest.TestCase):
         expect(self.page.locator("#hint")).to_be_hidden()
         self.audit_accessibility("aggregate-active")
         def record(expression,reason,count):
-            self.page.locator("#answer").fill(expression)
+            self.text_entry().fill(expression)
             self.page.locator('input[name="reason"]').nth(reason).check()
             self.page.locator("#submit").click()
             expect(self.page.locator("#set-status")).to_contain_text(str(count)+"/5")

@@ -104,12 +104,12 @@ class BrowserM1(unittest.TestCase):
             self.server.store.finish_exam(learner,exam["exam_id"])
         self.page.locator("#start-exam").click()
         expect(self.page.locator("#exam-prompt")).to_contain_text("1/(x+5)")
-        answers=[(["no"],"El denominador se anula en x=−5 y excluye ese valor."),
+        answers=[(["no"],"Se comprueba la forma de la expresión y si está definida para todos los reales."),
                  (["-7x+13"],"Se cambia el signo de cada término del sustraendo."),
-                 (["x^3-7x+6"],"Los productos −2x² y 2x² son opuestos."),
-                 (["27x^3+54x^2+36x+8"],"De tres productos (3x)²·2."),
+                 (["x^3-7x+6"],"Se suman todos los productos parciales de grado dos con sus signos."),
+                 (["27x^3+54x^2+36x+8"],"De las elecciones de dos términos de grado uno y uno constante en los tres factores."),
                  (["6","-3x^4+5x^2-7"],"Se calcula el MCD de 18, 30 y 42; los cocientes no comparten divisor entero mayor que 1."),
-                 (["4x^2-12x","0"],"P(−3)=0, por lo que el residuo de dividir por x+3 es cero.")]
+                 (["4x^2-12x","0"],"La evaluación del dividendo en la raíz del divisor debe coincidir con el residuo; el factor exige residuo nulo.")]
         for n,(values,reason) in enumerate(answers,1):
             if n==5:
                 expect(self.page.get_by_label("Factor numérico")).to_be_visible()
@@ -236,18 +236,40 @@ class BrowserM1(unittest.TestCase):
         expect(self.page.locator("#practice")).to_be_hidden()
         expect(self.page.locator("#finish-exam")).to_be_hidden()
         self.assertEqual(self.page.evaluate("async () => (await fetch('/api/m1/review/F02')).status"),403)
+        degree=self.page.locator("#exam-ans0")
+        degree.fill("17")
+        self.page.get_by_label("Se reduce primero y se busca el mayor exponente con coeficiente no nulo, si existe.",exact=True).check()
+        degree.press("Enter")
+        expect(self.page.locator("#exam-status")).to_contain_text("entre 0 y 16")
+        expect(degree).to_be_focused()
+        expect(degree).to_have_value("17")
+        expect(degree).to_have_attribute("aria-invalid","true")
+        expect(degree).to_have_attribute("aria-describedby","exam-status")
+        expect(self.page.locator("#exam-count")).to_contain_text("0 de 6")
         self.page.locator("#exam-undefined").check()
-        self.page.get_by_label("No queda ningún término de coeficiente no nulo",exact=True).check()
+        expect(degree).not_to_have_attribute("aria-invalid","true")
         self.page.locator("#exam-form button").click()
         expect(self.page.locator("#exam-count")).to_contain_text("1 de 6")
         expect(self.page.locator("#exam-review")).to_be_hidden()
         self.page.reload()
         expect(self.page.locator("#exam-count")).to_contain_text("1 de 6")
         self.audit("exam-active-recovered")
+        polynomial=self.page.locator("#exam-ans0")
+        polynomial.fill("1/0")
+        self.page.get_by_label("Se combinan los coeficientes de cada potencia y se omiten los que resultan nulos.",exact=True).check()
+        with self.page.expect_response(lambda r:r.url.endswith("/api/m1/submit")) as rejected:
+            polynomial.press("Enter")
+        self.assertEqual("INVALID_INPUT",rejected.value.json()["status"])
+        expect(polynomial).to_be_focused()
+        expect(polynomial).to_have_value("1/0")
+        expect(polynomial).to_have_attribute("aria-invalid","true")
+        expect(self.page.locator("#exam-status")).to_contain_text("denominador distinto de cero")
+        expect(self.page.locator("#exam-count")).to_contain_text("1 de 6")
+        expect(self.page.locator("#exam-review")).to_be_hidden()
         for n,(answers,reason) in enumerate([
-            (["2x-2"],"Sus coeficientes son opuestos"),
-            (["3x^2-10x-8"],"Los productos cruzados suman -10x"),
-            (["9x^2+12x+4"],"Del doble producto de 3x y 2"),
+            (["2x-2"],"Se combinan los coeficientes de cada potencia y se omiten los que resultan nulos."),
+            (["3x^2-10x-8"],"Se suman los productos parciales de grado uno conservando sus signos."),
+            (["9x^2+12x+4"],"Del doble producto de los términos del binomio."),
             (["x-3","x^2+3x+9"],"La diferencia de cubos"),
             (["2x^2-x+1","-6"],"Dividendo = divisor por cociente más residuo, con grado del residuo menor")
         ],2):

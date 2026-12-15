@@ -57,4 +57,10 @@ def render_pilot_page(name):
     script = (PILOT / "stem_area_grid.js").read_text(encoding="utf-8")
     if template.count(MARKER) != 1 or "</script" in script.lower():
         raise ValueError("invalid trusted area renderer template")
-    return template.replace(MARKER, script).encode("utf-8")
+    template=template.replace(MARKER, script)
+    if name=="mm110_f01.html":
+        editor=(PILOT/"mm110_natural_input.js").read_text(encoding="utf-8")
+        if template.count("</body>")!=1 or "</script" in editor.lower():
+            raise ValueError("invalid trusted F01 mathematical input template")
+        template=template.replace("</body>","<script>"+editor+"</script></body>")
+    return template.encode("utf-8")

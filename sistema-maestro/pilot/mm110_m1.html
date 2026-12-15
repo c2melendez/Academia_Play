@@ -109,14 +109,15 @@ function studyFormatError(containerId,feedbackId,operation){
         coefficient:"Escribe un número entero o una fracción con denominador distinto de cero."
     };
     const message=messages[operation]||"Revisa la expresión: usa x, números enteros o fracciones con denominador distinto de cero y las operaciones indicadas.";
-    feedback($(feedbackId),false,message);
+    if(feedbackId==="exam-status"){$(feedbackId).hidden=false;$(feedbackId).textContent=message;}
+    else feedback($(feedbackId),false,message);
     for(const field of fields){
         field.setAttribute("aria-describedby",feedbackId);
         if(fields.length===1)field.setAttribute("aria-invalid","true");
     }
     return fields.find(field=>!field.readOnly);
 }
-for(const [containerId,feedbackId] of [["answer","result"],["reserved-answer","reserved-feedback"]]){
+for(const [containerId,feedbackId] of [["answer","result"],["reserved-answer","reserved-feedback"],["exam-answer","exam-status"]]){
     $(containerId).addEventListener("input",()=>{
         const marked=$(containerId).querySelectorAll('input[aria-describedby="'+feedbackId+'"]');
         if(!marked.length)return;
@@ -124,7 +125,8 @@ for(const [containerId,feedbackId] of [["answer","result"],["reserved-answer","r
             field.removeAttribute("aria-describedby");
             field.removeAttribute("aria-invalid");
         }
-        $(feedbackId).hidden=true;
+        if(feedbackId==="exam-status")$(feedbackId).textContent="";
+        else $(feedbackId).hidden=true;
     });
 }
 $("assessment").addEventListener("submit",e=>{
@@ -175,13 +177,13 @@ function renderExam(data){
 }
 $("start-exam").addEventListener("click",()=>action(async()=>{$("exam-status").textContent="";renderExam(await api("/api/m1/exam/start",{}));}));
 $("exam-form").addEventListener("submit",e=>{e.preventDefault();action(async()=>{
-    let answer=$("exam-ans0").value.trim();
-    if(examItem.operation==="degree"){if($("exam-undefined").checked)answer=null;else if(/^\d{1,2}$/.test(answer))answer=Number(answer);else throw new Error("Escribe un grado entero no negativo.");}
-    if(examItem.operation==="division"||examItem.operation==="factor_product"||examItem.operation==="constant_factor")answer=[answer,$("exam-ans1").value.trim()];
+    const answer=studyAnswer(examItem.operation,"exam-ans","exam-undefined");
+    if(answer===undefined)return studyFormatError("exam-answer","exam-status",examItem.operation);
     const result=await api("/api/m1/submit",{attempt_id:examItem.attempt_id,answer,reason_choice:choice("exam-reason")});
     if(result.status==="RECORDED"){renderExam(await api("/api/m1/exam/active"));$("exam-status").textContent="Respuesta registrada. No se revela la corrección.";}
-    else $("exam-status").textContent=result.status==="RETRY"?"Comprobación inconclusa; intenta nuevamente.":"Revisa el formato de la respuesta.";
-});});
+    else if(result.status==="INVALID_INPUT")return studyFormatError("exam-answer","exam-status",examItem.operation);
+    else $("exam-status").textContent="Comprobación inconclusa; intenta nuevamente.";
+}).then(field=>field?.focus());});
 $("finish-exam").addEventListener("click",()=>action(async()=>{
     const review=await api("/api/m1/exam/finish",{exam_id:exam.exam_id});
     $("finish-exam").hidden=true;$("exam-status").textContent="Evaluación finalizada.";$("exam-review").hidden=false;

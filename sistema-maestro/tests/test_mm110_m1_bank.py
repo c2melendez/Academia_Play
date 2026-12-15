@@ -138,6 +138,34 @@ class M1BankTests(unittest.TestCase):
                 self.assertTrue(assess(ident,good,key)["eligible_evidence"])
                 self.assertFalse(assess(ident,bad,key)["accepted"])
                 self.assertFalse(assess(ident,good,(key+1)%3)["accepted"])
+    def test_exam_preview_does_not_supply_computed_answers(self):
+        leaked={
+            "m1-f04-e-6":("-10x","coeficiente lineal negativo"),
+            "m1-f05-e-6":("12x",),
+            "m1-f07-e-v3":("cociente es cero",),
+            "m1-f04-e-v4":("−2x² y 2x²","desaparece el término cuadrático"),
+            "m1-f05-e-v4":("54x²",),
+            "m1-f07-e-v4":("P(−3)=0",),
+            "m1-f06-e-v6":("56x=2(4x)(7)",),
+            "m1-f07-e-v6":("P(−1)=7",),
+            "m1-f02-e-v7":("regla reducida x−3",),
+            "m1-f03-e-v7":("=11","=1","=-11"),
+            "m1-f06-e-v7":("35x","12x","23x"),
+            "m1-f07-e-v7":("residuo 49",),
+        }
+        independent={ident:(correct,incorrect) for ident,correct,incorrect in CASES}
+        for ident,forbidden in leaked.items():
+            with self.subTest(item=ident):
+                item=INDEX[ident];public=public_item(ident)
+                preview=public["reasoning_prompt"]+" "+" ".join(public["choices"])
+                for phrase in forbidden:self.assertNotIn(phrase,preview)
+                good,bad=independent[ident];key=item["correct_reason"]
+                result=assess(ident,good,key)
+                self.assertEqual({"status":"RECORDED"},public_assessment(result))
+                self.assertTrue(result["private_assessment"]["accepted"])
+                self.assertFalse(assess(ident,bad,key)["private_assessment"]["accepted"])
+                self.assertFalse(assess(ident,good,(key+1)%3)["private_assessment"]["accepted"])
+
     def test_inventory(self):
         self.assertEqual(len(ITEMS),99)
         self.assertEqual(set(INDEX),{x[0] for x in CASES})

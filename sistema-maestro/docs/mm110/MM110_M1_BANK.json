@@ -110,11 +110,11 @@
       ],
       "expected": null,
       "explanation": "El polinomio cero no tiene grado definido en este curso.",
-      "reasoning_prompt": "¿Por qué no se asigna grado cero al resultado?",
+      "reasoning_prompt": "¿Qué criterio determina el grado después de reducir?",
       "choices": [
         "Todo término cuadrático tiene grado cero",
         "El grado siempre coincide con el coeficiente",
-        "No queda ningún término de coeficiente no nulo"
+        "Se reduce primero y se busca el mayor exponente con coeficiente no nulo, si existe."
       ],
       "correct_reason": 2
     },
@@ -224,11 +224,11 @@
       ],
       "expected": "2x-2",
       "explanation": "La suma cancela ambos términos cúbicos.",
-      "reasoning_prompt": "¿Por qué desaparece x³?",
+      "reasoning_prompt": "¿Qué determina cuáles términos permanecen después de reducir?",
       "choices": [
         "Los grados impares siempre desaparecen",
         "La suma reduce todos los exponentes",
-        "Sus coeficientes son opuestos"
+        "Se combinan los coeficientes de cada potencia y se omiten los que resultan nulos."
       ],
       "correct_reason": 2
     },
@@ -338,11 +338,11 @@
       ],
       "expected": "3x^2-10x-8",
       "explanation": "Los términos cruzados suman -10x.",
-      "reasoning_prompt": "¿Qué explica el coeficiente lineal negativo?",
+      "reasoning_prompt": "¿Cómo se determina el coeficiente lineal?",
       "choices": [
         "Ambas constantes son positivas",
         "Se multiplica únicamente el primer término",
-        "Los productos cruzados suman -10x"
+        "Se suman los productos parciales de grado uno conservando sus signos."
       ],
       "correct_reason": 2
     },
@@ -452,11 +452,11 @@
       ],
       "expected": "9x^2+12x+4",
       "explanation": "El doble producto es 12x.",
-      "reasoning_prompt": "¿Cómo surge el término 12x?",
+      "reasoning_prompt": "¿Cómo se obtiene el término lineal?",
       "choices": [
         "De elevar 3x al cuadrado",
         "De sumar 3x y 2",
-        "Del doble producto de 3x y 2"
+        "Del doble producto de los términos del binomio."
       ],
       "correct_reason": 2
     },
@@ -780,9 +780,9 @@
       ],
       "expected": 0,
       "explanation": "El polinomio reducido es 7, de grado cero.",
-      "reasoning_prompt": "¿Por qué se distingue del polinomio cero?",
+      "reasoning_prompt": "¿Cómo se determina el grado una vez simplificado el polinomio?",
       "choices": [
-        "Queda una constante distinta de cero",
+        "Se distingue una constante no nula de la ausencia de términos con coeficiente no nulo.",
         "Tiene tres términos originales",
         "El grado es indefinido siempre que se cancelen potencias"
       ],
@@ -933,10 +933,10 @@
       ],
       "expected": "6x^2-19x+10",
       "explanation": "6x^2-15x-4x+10.",
-      "reasoning_prompt": "¿Por qué la constante es positiva?",
+      "reasoning_prompt": "¿Cómo se determina el signo de la constante?",
       "choices": [
         "Todo producto de binomios tiene constante positiva",
-        "Es el producto de dos números negativos",
+        "Se multiplican los términos independientes conservando sus signos.",
         "Se suman -2 y -5"
       ],
       "correct_reason": 1
@@ -1116,9 +1116,9 @@
         "2x-3"
       ],
       "explanation": "Es (2x-3)^2.",
-      "reasoning_prompt": "¿Qué indica el término cruzado -12x?",
+      "reasoning_prompt": "¿Qué relación debe cumplir el término mixto para reconocer un cuadrado perfecto?",
       "choices": [
-        "Es el doble producto de 2x y -3",
+        "Debe coincidir con el doble producto de las bases cuadradas de los extremos.",
         "Es el cuadrado de -3",
         "Es la diferencia de las potencias"
       ],
@@ -1208,9 +1208,9 @@
         "x^2+3"
       ],
       "explanation": "El residuo es el propio dividendo, de grado dos, menor que tres.",
-      "reasoning_prompt": "¿Por qué el cociente es cero?",
+      "reasoning_prompt": "¿Qué criterio permite determinar el cociente antes de efectuar la división?",
       "choices": [
-        "El dividendo tiene grado menor que el divisor",
+        "Se compara el grado del dividendo con el del divisor.",
         "El divisor es cero",
         "El dividendo es constante"
       ],
@@ -1563,10 +1563,10 @@
       ],
       "expected": "no",
       "prompt": "¿Es 1/(x+5) un polinomio en x sobre todos los reales? Responde sí o no.",
-      "reasoning_prompt": "¿Qué impide clasificarlo como polinomio?",
+      "reasoning_prompt": "¿Cómo compruebas si la expresión cumple la definición?",
       "choices": [
         "El numerador vale uno.",
-        "El denominador se anula en x=−5 y excluye ese valor.",
+        "Se comprueba la forma de la expresión y si está definida para todos los reales.",
         "El coeficiente de x es uno."
       ],
       "correct_reason": 1,
@@ -1601,9 +1601,9 @@
       ],
       "expected": "x^3-7x+6",
       "prompt": "Multiplica y reduce (x²+2x−3)(x−2).",
-      "reasoning_prompt": "¿Por qué desaparece el término cuadrático?",
+      "reasoning_prompt": "¿Cómo se obtiene el coeficiente cuadrático?",
       "choices": [
-        "Los productos −2x² y 2x² son opuestos.",
+        "Se suman todos los productos parciales de grado dos con sus signos.",
         "Todo producto de grados distintos pierde su término cuadrático.",
         "Solo se multiplica el primer término de cada factor."
       ],
@@ -1620,10 +1620,10 @@
       ],
       "expected": "27x^3+54x^2+36x+8",
       "prompt": "Desarrolla y reduce (3x+2)³.",
-      "reasoning_prompt": "¿De dónde proviene 54x²?",
+      "reasoning_prompt": "¿Cómo se obtiene el término cuadrático del cubo?",
       "choices": [
         "De elevar 3x al cuadrado y sumar 2.",
-        "De tres productos (3x)²·2.",
+        "De las elecciones de dos términos de grado uno y uno constante en los tres factores.",
         "De multiplicar solamente los términos constantes."
       ],
       "correct_reason": 1,
@@ -1665,9 +1665,9 @@
         "0"
       ],
       "prompt": "Comprueba si x+3 es factor de P(x)=4x³−36x mediante división sintética. Escribe cociente y residuo.",
-      "reasoning_prompt": "¿Qué confirma que x+3 es un factor?",
+      "reasoning_prompt": "¿Qué criterio decide si x+3 es un factor?",
       "choices": [
-        "P(−3)=0, por lo que el residuo de dividir por x+3 es cero.",
+        "La evaluación del dividendo en la raíz del divisor debe coincidir con el residuo; el factor exige residuo nulo.",
         "P(3) debe ser distinto de cero.",
         "El cociente debe ser constante."
       ],
@@ -1764,10 +1764,10 @@
         "-14x^3+21x^2-25"
       ],
       "prompt": "Determina el máximo factor común entero positivo de los coeficientes de −14x³+21x²−25 y escribe el polinomio reducido.",
-      "reasoning_prompt": "¿Por qué el factor común de los tres coeficientes no es 7?",
+      "reasoning_prompt": "¿Qué determina el máximo factor común de todos los coeficientes?",
       "choices": [
         "Porque el coeficiente principal es negativo.",
-        "Porque 25 no es múltiplo de 7.",
+        "Un divisor común debe dividir exactamente todos los coeficientes.",
         "Porque todos los trinomios tienen MCD cero."
       ],
       "correct_reason": 1,
@@ -1806,10 +1806,10 @@
       ],
       "expected": "no",
       "prompt": "¿Es x⁻⁵ un polinomio en x sobre todos los reales? Responde sí o no.",
-      "reasoning_prompt": "¿Qué condición incumple?",
+      "reasoning_prompt": "¿Qué criterio de clasificación se aplica?",
       "choices": [
         "Tiene coeficiente uno.",
-        "Tiene exponente entero negativo y excluye x=0.",
+        "Los exponentes de una función polinómica deben ser enteros no negativos y su dominio debe ser R.",
         "Tiene un solo término."
       ],
       "correct_reason": 1,
@@ -1825,11 +1825,11 @@
       ],
       "expected": "8x^3-7",
       "prompt": "Suma y reduce (6x³−5x+2)+(2x³+5x−9).",
-      "reasoning_prompt": "¿Por qué no queda término lineal?",
+      "reasoning_prompt": "¿Qué determina si permanece un término lineal?",
       "choices": [
         "Se suman los exponentes.",
         "Se ignoran los términos de grado uno.",
-        "Sus coeficientes son opuestos."
+        "Se combinan sus coeficientes; el término se omite cuando suman cero."
       ],
       "correct_reason": 2,
       "explanation": "−5x+5x=0; los cúbicos suman 8x³ y las constantes −7."
@@ -1885,11 +1885,11 @@
         "4x+7"
       ],
       "prompt": "Factoriza 16x²+56x+49 como producto de dos factores no constantes.",
-      "reasoning_prompt": "¿Qué confirma el cuadrado perfecto?",
+      "reasoning_prompt": "¿Qué verifica que la factorización representa un cuadrado perfecto?",
       "choices": [
         "El grado es dos.",
         "La constante es impar.",
-        "56x=2(4x)(7), con extremos cuadrados."
+        "El término mixto debe coincidir con el doble producto de las bases cuadradas de los extremos."
       ],
       "correct_reason": 2,
       "explanation": "Es (4x+7)²."
@@ -1910,7 +1910,7 @@
       "prompt": "Divide 2x³+x²−3x+5 entre x+1. Escribe cociente y residuo; decide en la justificación si x+1 es factor.",
       "reasoning_prompt": "¿Qué conclusión se deduce?",
       "choices": [
-        "No es factor: P(−1)=7, distinto de cero.",
+        "No es factor: el residuo obtenido es distinto de cero.",
         "Es factor porque el divisor es lineal.",
         "Es factor porque el cociente es cuadrático."
       ],
@@ -1930,7 +1930,7 @@
       "reasoning_prompt": "¿Qué propiedad decide la clasificación?",
       "choices": [
         "La expresión tiene dos términos en el denominador.",
-        "La regla reducida x−3 conserva la exclusión de x=−6.",
+        "Cancelar un factor no recupera las entradas excluidas por el denominador original.",
         "Factorizar vuelve válido todo valor de x."
       ],
       "correct_reason": 1,
@@ -1948,9 +1948,9 @@
       "prompt": "Resta y reduce (9x³−4x²+6)−(2x³+7x²−5).",
       "reasoning_prompt": "¿Cómo se obtiene la constante?",
       "choices": [
-        "6−(−5)=11.",
-        "6−5=1.",
-        "6+(-5)=-11."
+        "Se resta la constante del segundo polinomio con su signo.",
+        "Se resta su valor absoluto sin atender al signo.",
+        "Se suman las dos constantes tal como aparecen."
       ],
       "correct_reason": 0,
       "explanation": "Se distribuye el signo negativo a todo el sustraendo; resultan 7x³−11x²+11."
@@ -2006,11 +2006,11 @@
         "3x+7"
       ],
       "prompt": "Factoriza 15x²+23x−28 en dos factores no constantes.",
-      "reasoning_prompt": "¿Qué verifica el término lineal?",
+      "reasoning_prompt": "¿Qué relación comprueba el coeficiente lineal de la factorización?",
       "choices": [
-        "35x−12x=23x.",
-        "35x+12x=47x.",
-        "5x+3x=8x."
+        "La suma de los productos cruzados debe coincidir con el coeficiente lineal del trinomio.",
+        "Basta que los productos cruzados tengan el mismo signo.",
+        "Se suman los coeficientes principales de los factores."
       ],
       "correct_reason": 0,
       "explanation": "(5x−4)(3x+7)=15x²+35x−12x−28."
@@ -2032,7 +2032,7 @@
       "reasoning_prompt": "¿Es x−3 un factor?",
       "choices": [
         "Sí, porque el divisor es lineal.",
-        "No, porque el residuo 49 es distinto de cero.",
+        "No, porque el residuo obtenido es distinto de cero.",
         "Sí, porque el cociente tiene grado dos."
       ],
       "correct_reason": 1,
