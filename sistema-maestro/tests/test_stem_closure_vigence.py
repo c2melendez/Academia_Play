@@ -409,3 +409,51 @@ class DurableReceiptTests(unittest.TestCase):
                 previous,r=recover_durable_checkpoint(get,None,A,carrier=A)
                 self.assertIsNone(previous)
                 self.assertEqual(r["status"],"CHECKPOINT_UNAVAILABLE_OR_UNVERIFIED")
+
+    def test_detached_candidate_requires_closed_pr_lineage_and_exact_logged_ref(self):
+        from closure_vigence import candidate_pr_binding
+        event,_,_,run,*_=self.fixture(True)
+        run["pull_requests"]=[]
+        source=event["source"]
+        pr={"number":297,"state":"closed","merged":True,
+            "base":{"ref":"main","sha":A,"repo":{"id":7}},
+            "head":{"ref":"fixture","sha":B,"repo":{"id":7}},
+            "merge_commit_sha":C}
+        ref="[command]/usr/bin/git checkout --progress --force refs/remotes/pull/297/merge"
+        def get(repo,path):
+            if path=="pulls/297":return pr
+            if path.startswith("compare/"):return {"merge_base_commit":{"sha":path[8:].split("...")[0]}}
+            raise AssertionError(path)
+        self.assertEqual(candidate_pr_binding(source,run,get,[ref],C),"REVIEWED_CLOSED_PR_AND_LOG")
+        for bad_lines in ([],[ref.replace("297","298")],[ref,ref]):
+            with self.assertRaisesRegex(ValueError,"logged PR ref mismatch"):
+                candidate_pr_binding(source,run,get,bad_lines,C)
+        for k,v in (("state","open"),("merged",False),("number",298)):
+            old=pr[k];pr[k]=v
+            with self.assertRaisesRegex(ValueError,"detached checkpoint PR identity mismatch"):
+                candidate_pr_binding(source,run,get,[ref],C)
+            pr[k]=old
+        def unrelated(repo,path):
+            return pr if path=="pulls/297" else {"merge_base_commit":{"sha":"f"*40}}
+        with self.assertRaisesRegex(ValueError,"not in reviewed PR lineage"):
+            candidate_pr_binding(source,run,unrelated,[ref],C)
+        run["pull_requests"]=[{"number":298}]
+        with self.assertRaisesRegex(ValueError,"candidate PR identity mismatch"):
+            candidate_pr_binding(source,run,get,[ref],C)
+
+    def test_reviewed_main_source_is_exact_not_blanket_producer_compatibility(self):
+        from unittest.mock import patch
+        from closure_vigence import checkpoint_main_producer, REVIEWED_MAIN_SOURCE, REVIEWED_MAIN_TREE
+        src=copy.deepcopy(REVIEWED_MAIN_SOURCE)
+        def get(repo,path):
+            self.assertEqual(path,"git/commits/"+src["checkout"])
+            return {"sha":src["checkout"],"tree":{"sha":REVIEWED_MAIN_TREE}}
+        with patch("runner_evidence.verify_producer_tree",side_effect=ValueError("different producer")) as verify:
+            self.assertEqual(checkpoint_main_producer(src,get),"REVIEWED_MAIN_HISTORY_TREE")
+            verify.assert_not_called()
+            with self.assertRaisesRegex(ValueError,"history tree mismatch"):
+                checkpoint_main_producer(src,lambda *args:{"sha":src["checkout"],"tree":{"sha":B}})
+            changed=copy.deepcopy(src);changed["run_id"]+=1
+            with self.assertRaisesRegex(ValueError,"different producer"):
+                checkpoint_main_producer(changed,get)
+
