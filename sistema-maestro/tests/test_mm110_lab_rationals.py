@@ -68,12 +68,19 @@ class RationalModels(unittest.TestCase):
         for a,b in ((0,0),(0,-1),(7,-19),(-7,19)):
             for index in (2,3):
                 for x in ("-3","0","19/7","3"):
-                    if x=="19/7":continue  # lab point denominators divide 12
                     yes=index==3 or a*Q(x)+b>=0
                     out=explore(dict(DOMAIN,a=a,b=b,index=index,point=x,prediction="yes" if yes else "no"))
                     self.assertEqual(yes,out["defined"])
                     self.assertTrue(out["prediction_matches"])
         self.assertEqual("x ≤ 19/7",explore(DOMAIN)["result"])
+        for a in range(-24,25):
+            if not a:continue
+            for b in range(-24,25):
+                x=Q(-b,a)
+                for index in (2,3):
+                    out=explore(dict(DOMAIN,a=a,b=b,index=index,point=str(x),prediction="yes"))
+                    self.assertTrue(out["prediction_matches"] and out["defined"])
+                    self.assertEqual("radicando 0",out["value"])
         for n,b,a in ((27,4,7),(9,-3,7),(9,3,7),(0,0,0),(12,-2,0),(14,-3,-5),(2,0,7)):
             from math import isqrt
             k=isqrt(n);d=b+k if k*k==n else b*b-n
@@ -83,7 +90,7 @@ class RationalModels(unittest.TestCase):
             else:self.assertEqual(parse(str(a)),parse("("+out["result"]+")*("+str(b)+"+sqrt("+str(n)+"))"))
 
     def test_invalid_inputs(self):
-        for bad in (dict(CANCEL,r=True),dict(CANCEL,point="1/5"),dict(CANCEL,prediction="1/0"),
+        for bad in (dict(CANCEL,r=True),dict(CANCEL,point="1/145"),dict(CANCEL,prediction="1/0"),
                     dict(CANCEL,operation="unknown"),dict(SUM,m=4),dict(SUM,extra=1),
                     dict(ROOT_CASE,index=4),dict(ROOT_CASE,prediction="bad"),dict(DOMAIN,prediction="maybe"),
                     dict(CONJUGATE,n=-1),dict(CONJUGATE,prediction="1/0")):

@@ -62,6 +62,13 @@ def domain_prediction(s):
     return {rational(v) for v in parts}
 
 
+def test_point(value):
+    x = rational(value)
+    if abs(x) > 48:
+        raise ValueError("point bounds")
+    return x
+
+
 def root_parts(n, index):
     if index == 2 and n < 0:
         return None
@@ -138,7 +145,7 @@ def explore(data):
             original = "(1+"+fraction({0:Q(a)} if a else {},factors([r]))+") / (1+"+fraction({0:Q(b)} if b else {},factors([r]))+")"
             rows = [["Restricción interna", "x ≠ "+str(r)], ["Cero del divisor combinado",str(r-b)], ["Numerador combinado",expression(p)], ["Denominador combinado",expression(factors(roots))]]
         reduced, den, removed = reduce_known(p, roots)
-        x = rational(data["point"], True)
+        x = test_point(data["point"])
         defined = x not in exclusions
         value = str(evaluate(reduced,x)/evaluate(den,x)) if defined else "no definido"
         result.update(original=original, result=fraction(reduced,den), excluded=[str(v) for v in sorted(exclusions)], point=str(x), defined=defined, value=value, prediction_matches=domain_prediction(pred)==exclusions, rows=rows+[["Factores cancelados (raíces)", "; ".join(map(str,removed)) or "ninguno"],["Dominio original", "R excepto "+"; ".join(map(str,sorted(exclusions)))]], reason="Cancelar factores o combinar denominadores no restaura puntos excluidos. En un cociente también se excluyen los ceros del divisor original.")
@@ -157,7 +164,7 @@ def explore(data):
         a,b,index=integer(data,"a"),integer(data,"b"),integer(data,"index",2,3)
         if pred not in ("yes","no"):
             raise ValueError("prediction")
-        x=rational(data["point"],True)
+        x=test_point(data["point"])
         v=a*x+b
         defined=index==3 or v>=0
         if index==3 or a==0 and b>=0:domain="R"
