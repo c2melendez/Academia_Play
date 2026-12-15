@@ -1795,3 +1795,17 @@ class NativeCriterionBatchTests(unittest.TestCase):
         q=payload(PLAY)["qa-rdg-work-queue.json"];q["macro"]={"checkout":SHA}
         q["fronts"][0]["entries"][0]["live_content_sha256"]="d"*64
         with self.assertRaises(ValueError):play_criterion_batch(q,SHA,{})
+
+
+    def test_legacy_projection_without_fingerprints_never_queries_receipts(self):
+        data=payload(SIM)
+        data["phuma-certification-continuity.json"]["counts"]["reuse_checks"]=2
+        def mutate(run,job,meta,blobs):
+            raw=archive({k:data[k] for k in FILES[SIM]["m0-verification"]})
+            blobs[1]=raw
+            meta["m0-verification"]["digest"]="sha256:"+hashlib.sha256(raw).hexdigest()
+        get,fetch=provider(SIM,mutate)
+        row=observe_member(SIM,get,fetch)
+        self.assertEqual(row["criterion_batch"]["status"],"REVIEW_REQUIRED")
+        self.assertEqual(row["accepted_ids"],[])
+        self.assertFalse(row["criterion_batch"]["reuse_authorized"])

@@ -1278,8 +1278,14 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         if repo==PLAY and "criterion_dependency_evidence" in merged["qa-rdg-work-queue.json"]:
             row["criterion_batch"]=play_criterion_batch(merged["qa-rdg-work-queue.json"],sha,row["provenance"])
         elif repo==SIM and "reuse_checks" in merged["phuma-certification-continuity.json"]["counts"]:
-            row["criterion_batch"]=observe_numeric_receipt_batch(merged["phuma-certification-continuity.json"],
-                                                               sha,row["provenance"],get,fetch)
+            queue=merged["phuma-certification-continuity.json"]
+            # Legacy projections may contain only counts and labels. They
+            # cannot bind a receipt to its current content or criterion.
+            # Hold locally before any historical provider reads.
+            need(all(isinstance(e.get(k),str) and HEX.fullmatch(e[k])
+                     for e in queue["entries"] for k in ("content_hash","check_hash")),
+                 "native index lacks individual numeric fingerprints")
+            row["criterion_batch"]=observe_numeric_receipt_batch(queue,sha,row["provenance"],get,fetch)
         if "criterion_batch" in row:
             checked_criterion_batch(repo,row)
     except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
