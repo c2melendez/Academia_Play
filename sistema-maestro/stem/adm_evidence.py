@@ -1159,6 +1159,187 @@ def play_criterion_batch(queue,checkout,provenance):
             "residual":["complete_criterion_dependency_graph","authenticated_individual_criterion_receipts",
                         "local_authority_for_new_reuse"]}
 
+
+# CE01: consume the already executed independent current revalidation. This is
+# not a repair of the historical receipt's missing bindings. Review the newer
+# exact source, native queue, runtime graph and M0/Pages separately.
+CE01_PROOF_PATH="qa/certification/rdg/evidence/NATURALES-01-CE01-current-revalidation.json"
+CE01_PROOF_BLOB="36f0230a15929da1dd7e7e3219ed303edf43a1bf"
+CE01_HISTORY={"checkout":"34677c6488a68c91d8f517c0c19498c92f06c1ad",
+              "run":49207263122,"job":151378557415,"pages":49208000275,
+              "queue_artifact":16714204883,"queue_sha256":"25275a279b112cd1f929554aa81d4cb43ca9f2ad217c96c37c01159ffb20d2b0",
+              "m0_artifact":16715387966,"m0_sha256":"511bed107fd73b86542c29f69b5e3f49be47b8e1170a829f92af90b7cb50e33d"}
+CE01_HISTORICAL_LEDGER="qa/certification/rdg/evidence/NATURALES-01-CE01-pass.json"
+CE01_AUTHORITY="CE01_REVIEWED_SOURCE_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
+
+def ce01_checked_rows(queue,checkout,proof):
+    need(queue.get("macro",{}).get("checkout")==checkout,"CE01 queue checkout mismatch")
+    fronts=[f for f in queue["fronts"] if f.get("block_id")=="NATURALES-01"]
+    need(len(fronts)==1,"CE01 native scope not unique")
+    rows=unique(fronts[0]["entries"]);records=unique(proof["records"])
+    need(len(rows)==fronts[0]["counts"]["selected"]==450 and len(records)==9,
+         "CE01 source cohort mismatch")
+    for i,r in records.items():
+        n=rows.get(i,{})
+        need(isinstance(r["content_sha256"],str) and HEX.fullmatch(r["content_sha256"])
+             and n.get("content_sha256")==n.get("live_content_sha256")==r["content_sha256"]
+             and n.get("queue")=="EVIDENCIA_VIGENTE" and n.get("reasons")==[]
+             and n.get("ledger")==CE01_HISTORICAL_LEDGER
+             and r.get("oracle_status")=="VERIFIED" and len(r.get("scores",[]))==8
+             and all(type(x) is int and 3<=x<=4 for x in r["scores"])
+             and r.get("teacher_status")=="PENDING" and r.get("empirical_status")=="NOT_RUN"
+             and r.get("ui_paths")==8,"CE01 individual source identity mismatch")
+    return [{"id":i,"content_sha256":r["content_sha256"]} for i,r in sorted(records.items())]
+
+def ce01_dependency_projection(queue,checkout,proof,tree):
+    e=queue.get("cell_ce01_dependency_evidence") or {}
+    need(e.get("checkout")==checkout and e.get("scope")=="NATURALES-01" and e.get("criterion")=="B"
+         and e.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+         and e.get("historical_receipt_blob")==proof["historical_receipt_blob"],
+         "CE01 dependency observation identity mismatch")
+    graph=e["imports"];roots=e["roots"];files=e["files"]
+    need(isinstance(graph,dict) and isinstance(roots,list) and len(roots)==2
+         and len(set(roots))==2 and all(p in graph for p in roots)
+         and isinstance(files,dict) and set(graph)<=set(files)<=set(proof["dependencies"]),
+         "CE01 resolved graph inventory mismatch")
+    reached=set()
+    def visit(p):
+        if p in reached:return
+        need(p in graph and isinstance(graph[p],list) and len(set(graph[p]))==len(graph[p]),
+             "unresolved CE01 import edge")
+        reached.add(p)
+        for child in graph[p]:visit(child)
+    for root in roots:visit(root)
+    need(reached==set(graph),"unreachable CE01 graph member")
+    for p,f in files.items():
+        need(f.get("sha256")==f.get("checkout_sha256")==proof["dependencies"][p]
+             and f.get("blob")==tree.get(p) and isinstance(f.get("blob"),str)
+             and SHA.fullmatch(f["blob"]),"CE01 tracked dependency mismatch: "+p)
+    need(isinstance(e.get("runtime_sha256"),str) and HEX.fullmatch(e["runtime_sha256"]),
+         "missing CE01 observed runtime")
+    return {"roots":roots,"imports":graph,"files":files,"runtime_sha256":e["runtime_sha256"]}
+
+def ce01_source_log(raw,checkout,proof):
+    lines=[re.sub(r"\x1b\[[0-9;]*m","",re.sub(r"^\ufeff?\d{4}-\d{2}-\d{2}T\S+Z ","",x)).strip()
+           for x in raw.decode("utf-8").splitlines()]
+    need([lines[i+1] for i,x in enumerate(lines[:-1]) if x=="[command]/usr/bin/git log -1 --format=%H"]==[checkout],
+         "CE01 historical execution checkout mismatch")
+    tests={"src/test/rdg-cell-ce01-classification.test.ts":12,
+           "src/test/rdg-cell-r2-c09-bidirectional.test.ts":2,
+           "src/test/rdg-uni-bridge-successors.test.tsx":24}
+    for path,n in tests.items():
+        hits=[x for x in lines if re.fullmatch(r"✓\s+"+re.escape(path)+r"\s+\("+str(n)+r" tests\)\s+\d+(?:\.\d+)?\s*ms",x)]
+        need(len(hits)==1,"missing or ambiguous CE01 native test result")
+    need(sum(tests.values())==proof["suite"]["focused_tests"],"CE01 focused control count mismatch")
+    act=[decode_adm_receipt(x[len("ADM_CE01_ACTIVATION "):]) for x in lines if x.startswith("ADM_CE01_ACTIVATION ")]
+    need(act==[{"changed":9,"retained":441,"positions":450,"authority":"PRODUCTION_BINDING_CANDIDATE_NO_PASS"}],
+         "CE01 native activation partition mismatch")
+    g=[decode_adm_receipt(x[len("ADM_CE01_CURRENT_G "):]) for x in lines if x.startswith("ADM_CE01_CURRENT_G ")]
+    by_id=unique(g)
+    need(set(by_id)=={r["id"] for r in proof["records"]} and sum(r["controlled"] for r in g)==26
+         and all(by_id[r["id"]]["hash"]==r["content_sha256"] and by_id[r["id"]]["reserved"]==0
+                 and by_id[r["id"]]["bilateral"]==0 and by_id[r["id"]]["new_pass"]==0 for r in proof["records"]),
+         "CE01 individual control witness mismatch")
+    return {"focused_tests":tests,"positions":450,"unchanged":441,"revalidated":9,"local_pairs":26,
+            "log_sha256":hashlib.sha256(raw).hexdigest()}
+
+def read_play_blob(get,path,checkout):
+    item=get(PLAY,"contents/"+path+"?"+urlencode({"ref":checkout}))
+    need(item.get("encoding")=="base64" and item.get("path")==path,"CE01 source file identity mismatch")
+    raw=base64.b64decode("".join(item["content"].split()),validate=True)
+    need(hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==item.get("sha"),
+         "CE01 source file blob mismatch")
+    return raw,item["sha"]
+
+def observe_ce01_source(queue,checkout,provenance,get,fetch):
+    result={"authority":CE01_AUTHORITY,"repository":PLAY,"checkout":checkout,
+            "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
+    current=queue.get("cell_ce01_dependency_evidence") or {}
+    witness=current.get("current_revalidation")
+    if not witness:
+        return result|{"status":"REVIEW_CURRENT_PROOF_UNAVAILABLE",
+                       "reason":"Native current proof is absent or incompatible; preserve history, review only this scope."}
+    s=CE01_HISTORY;raw,blob=read_play_blob(get,CE01_PROOF_PATH,checkout)
+    need(blob==CE01_PROOF_BLOB,"CE01 current proof revision not reviewed")
+    proof=decode_adm_receipt(raw)
+    need(proof.get("schema")==1 and proof.get("scope")=="NATURALES-01"
+         and proof.get("authority")=="NATIVE_CE01_CURRENT_REVALIDATION_NO_NEW_PASS"
+         and proof.get("checkout")==s["checkout"] and proof.get("new_pass")==0
+         and proof.get("historical_receipt_blob")=="47c29de2361dfd30a6a6de295fdfe2b5e17dae18"
+         and proof.get("ci")=={"run":s["run"],"job":s["job"],"event":"push","conclusion":"success",
+                              "queue_artifact":s["queue_artifact"],"queue_sha256":s["queue_sha256"],
+                              "m0_artifact":s["m0_artifact"],"m0_sha256":s["m0_sha256"]}
+         and proof.get("pages")=={"run":s["pages"],"checkout":s["checkout"]}
+         and proof["suite"]=={"focused_tests":38,"positions":450,"unchanged":441,"revalidated":9,
+                             "local_pairs":26,"external_signals":0,"reserved_signals":0},
+         "CE01 reviewed proof identity mismatch")
+    need(witness=={"authority":proof["authority"],"checkout":s["checkout"],"ci_run":s["run"],
+                   "pages_run":s["pages"],"records":proof["records"],"positions":450,"new_pass":0},
+         "CE01 current native projection differs from reviewed proof")
+    current_records=ce01_checked_rows(queue,checkout,proof)
+    run=get(PLAY,f"actions/runs/{s['run']}")
+    need(run.get("id")==s["run"] and run.get("head_sha")==s["checkout"] and run.get("head_branch")=="main"
+         and run.get("workflow_id")==WORKFLOWS[PLAY] and run.get("event")=="push" and run.get("run_attempt")==1
+         and (run.get("repository") or {}).get("full_name")==PLAY
+         and run.get("status")=="completed" and run.get("conclusion")=="success","CE01 source run mismatch")
+    from runner_evidence import checked_m0_job,check_m0_steps,inspect_primary
+    jobs=get(PLAY,f"actions/runs/{s['run']}/attempts/1/jobs?per_page=100")
+    job=checked_m0_job(jobs,s["run"],1,s["checkout"],"success")
+    need(job["id"]==s["job"],"CE01 source job mismatch")
+    check_m0_steps(job,("Obtener código","Ejecutar pruebas y evidencia M0 (una ejecución nativa)",
+                        "STEM-05 - conservar cola incremental por ID y hash","Guardar evidencia M0"))
+    def archive(name,artifact_id,digest,members):
+        page=get(PLAY,f"actions/runs/{s['run']}/artifacts?"+urlencode({"name":name,"per_page":100}))
+        need(page["total_count"]==len(page["artifacts"])==1,"CE01 source artifact ambiguous")
+        a=page["artifacts"][0];w=a["workflow_run"]
+        need(a.get("id")==artifact_id and a.get("name")==name and a.get("expired") is False
+             and a.get("digest")=="sha256:"+digest and w.get("id")==s["run"]
+             and w.get("head_sha")==s["checkout"] and w.get("repository_id")==1459105402,
+             "CE01 source artifact provenance mismatch")
+        return read_archive(fetch(PLAY,f"actions/artifacts/{artifact_id}/zip"),a["digest"],members,strict_adm_json=True)
+    historical=archive("phuma-rdg-incremental-work-queue",s["queue_artifact"],s["queue_sha256"],
+                       ["qa-rdg-work-queue.json"])["qa-rdg-work-queue.json"]
+    m0=archive("m0-auditoria",s["m0_artifact"],s["m0_sha256"],["m0-evidence.json","m0-verification.json"])
+    verified=inspect_primary(m0["m0-evidence.json"],m0["m0-verification.json"],s["checkout"],True)
+    need(ce01_checked_rows(historical,s["checkout"],proof)==current_records,"CE01 source/current cohort mismatch")
+    controls=ce01_source_log(fetch(PLAY,f"actions/jobs/{s['job']}/logs"),s["checkout"],proof)
+    pages=get(PLAY,f"actions/runs/{s['pages']}")
+    need(pages.get("id")==s["pages"] and pages.get("head_sha")==s["checkout"] and pages.get("head_branch")=="main"
+         and pages.get("workflow_id")==445614231 and pages.get("event")=="workflow_run" and pages.get("run_attempt")==1
+         and (pages.get("repository") or {}).get("full_name")==PLAY
+         and pages.get("status")=="completed" and pages.get("conclusion")=="success","CE01 historical Pages mismatch")
+    page_jobs=get(PLAY,f"actions/runs/{s['pages']}/attempts/1/jobs?per_page=100")
+    need(page_jobs["total_count"]==len(page_jobs["jobs"]) and all(j["conclusion"]=="success" for j in page_jobs["jobs"]),
+         "CE01 historical publication jobs incomplete")
+    deploy=[j for j in page_jobs["jobs"] if j["name"]=="deploy"]
+    need(len(deploy)==1 and any(x["name"]=="Run actions/deploy-pages@v4" and x["conclusion"]=="success"
+                               for x in deploy[0]["steps"]),"CE01 historical Pages deployment not witnessed")
+    # Compare exactly the reviewed Git dependency slice, rather than the
+    # entire changing bank. Authenticate every proof SHA256, including the
+    # review inputs that were not runtime-import graph leaves.
+    from closure_vigence import read_graph_tree
+    before=read_graph_tree(get,PLAY,s["checkout"]);after=read_graph_tree(get,PLAY,checkout)
+    deps=proof["dependencies"]
+    need(isinstance(deps,dict) and len(deps)==25 and all(HEX.fullmatch(v) for v in deps.values()),
+         "CE01 reviewed dependency boundary mismatch")
+    old=ce01_dependency_projection(historical,s["checkout"],proof,before)
+    new=ce01_dependency_projection(queue,checkout,proof,after)
+    need(old["roots"]==new["roots"] and old["imports"]==new["imports"] and old["files"]==new["files"],
+         "CE01 resolved runtime graph changed")
+    need(all(p in before and before[p]==after.get(p) for p in deps),"CE01 tracked review input changed")
+    for p in sorted(set(deps)-set(old["files"])):
+        content,old_blob=read_play_blob(get,p,s["checkout"])
+        need(old_blob==before[p] and hashlib.sha256(content).hexdigest()==deps[p],"CE01 historical review input hash mismatch")
+    return result|{"status":"HISTORICAL_SOURCE_AUTHENTICATED_TRACKED_INPUTS_MATCH",
+                   "source":dict(s),"proof_blob":blob,"current_source":provenance,
+                   "records":current_records,"dependency_count":len(deps),"controls":controls,
+                   "historical_m0_obligations":verified["obligations"],
+                   "runtime_match":old["runtime_sha256"]==new["runtime_sha256"],
+                   "historical_runtime_sha256":old["runtime_sha256"],"current_runtime_sha256":new["runtime_sha256"],
+                   "historical_pages_verified":True,"current_publication_claimed":False,
+                   "residual":["effective_external_inputs_and_environment","local_criterion_reuse_authority"]}
+
+
 def checked_criterion_batch(repo,observation):
     batch=observation.get("criterion_batch")
     if not isinstance(batch,dict):return None
@@ -1178,6 +1359,17 @@ def checked_criterion_batch(repo,observation):
              "numeric criterion batch count mismatch")
     else:
         need(counts["preserved"]==observation["macro"]["confirmed_minimum"],"Play criterion batch preservation mismatch")
+        ce=batch.get("ce01_source_review")
+        if ce is not None:
+            need(ce.get("authority")==CE01_AUTHORITY and ce.get("repository")==PLAY
+                 and ce.get("checkout")==observation["checkout"] and ce.get("product_pass") is False
+                 and ce.get("reuse_authorized") is False and ce.get("dispatch_authorized") is False,
+                 "CE01 source review authority mismatch")
+            if ce.get("status")=="HISTORICAL_SOURCE_AUTHENTICATED_TRACKED_INPUTS_MATCH":
+                need(ce.get("source")==CE01_HISTORY and ce.get("proof_blob")==CE01_PROOF_BLOB
+                     and ce.get("current_source")==p and ce.get("dependency_count")==25
+                     and len(unique(ce["records"]))==9 and ce.get("current_publication_claimed") is False,
+                     "CE01 reviewed source identity mismatch")
     return batch
 
 
@@ -1276,7 +1468,17 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     # missing criterion receipt must not erase an independent native admission.
     try:
         if repo==PLAY and "criterion_dependency_evidence" in merged["qa-rdg-work-queue.json"]:
-            row["criterion_batch"]=play_criterion_batch(merged["qa-rdg-work-queue.json"],sha,row["provenance"])
+            queue=merged["qa-rdg-work-queue.json"]
+            row["criterion_batch"]=play_criterion_batch(queue,sha,row["provenance"])
+            # A CE01 receipt failure is localized and must not erase a
+            # separately authenticated native partition.
+            if queue.get("cell_ce01_dependency_evidence"):
+                try:
+                    row["criterion_batch"]["ce01_source_review"]=observe_ce01_source(queue,sha,row["provenance"],get,fetch)
+                except Exception as exc:
+                    row["criterion_batch"]["ce01_source_review"]={"authority":CE01_AUTHORITY,"repository":PLAY,
+                        "checkout":sha,"status":"REVIEW_REQUIRED","reason":provider_error_reason(exc),
+                        "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
         elif repo==SIM and "reuse_checks" in merged["phuma-certification-continuity.json"]["counts"]:
             queue=merged["phuma-certification-continuity.json"]
             # Legacy projections may contain only counts and labels. They
@@ -1641,6 +1843,11 @@ def observation_summary(result):
         if "criterion_batch" in row:
             b=row["criterion_batch"]
             members[repo]["criterion_batch"]={k:b.get(k) for k in ("status","counts","criterion","reason") if k in b}
+            if "ce01_source_review" in b:
+                ce=b["ce01_source_review"]
+                members[repo]["criterion_batch"]["ce01_source_review"]={k:ce[k] for k in
+                    ("status","reason","dependency_count","runtime_match","historical_pages_verified") if k in ce}
+                members[repo]["criterion_batch"]["ce01_source_review"]["records"]=len(ce.get("records",[]))
     screen=result["pair_screen"]
     return {"observed_at":result["observed_at"],"members":members,"errors":result["errors"],
             "contractual_adm":result["contractual_adm"],"pace":result.get("pace"),

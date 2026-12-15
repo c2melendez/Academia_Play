@@ -1585,6 +1585,11 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             gap=(f"Conservar {counts['preserved']} decisiones nativas; "
                  f"reconciliar solo {counts['revalidation']} revalidaciones y {counts['review']} revisiones indexadas; "
                  "resolver dependencias por criterio sin transferir PASS; "+gap)
+            ce=batch.get("ce01_source_review") or {}
+            if ce.get("status")=="HISTORICAL_SOURCE_AUTHENTICATED_TRACKED_INPUTS_MATCH":
+                gap="Conservar recibo CE01 autenticado de 9 IDs y 25 dependencias Git; revisar entorno y autoridad REUSE pendientes; "+gap
+            elif ce:
+                gap="REVIEW localizado del recibo CE01; conservar el resto del índice sin repetir certificación; "+gap
         elif batch.get("status")=="NATIVE_NUMERIC_RECEIPTS_RECONCILED":
             gap=(f"Conservar evidencia de {counts.get('PRESERVE_MATCHED_NUMERIC_SUBCHECK',0)} subchecks numéricos "
                  "reconciliados con logs reales; revisar únicamente los incompatibles y ampliar criterio semántico; "

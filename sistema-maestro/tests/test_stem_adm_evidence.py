@@ -1809,3 +1809,51 @@ class NativeCriterionBatchTests(unittest.TestCase):
         self.assertEqual(row["criterion_batch"]["status"],"REVIEW_REQUIRED")
         self.assertEqual(row["accepted_ids"],[])
         self.assertFalse(row["criterion_batch"]["reuse_authorized"])
+
+
+class CE01ReviewedSourceTests(unittest.TestCase):
+    def fixture(self):
+        from adm_evidence import CE01_HISTORICAL_LEDGER
+        rows=[{"id":"ce"+str(i),"content_sha256":"a"*64,"live_content_sha256":"a"*64,
+               "queue":"EVIDENCIA_VIGENTE","reasons":[],"ledger":CE01_HISTORICAL_LEDGER} for i in range(450)]
+        proof={"records":[{"id":r["id"],"content_sha256":"a"*64,"oracle_status":"VERIFIED",
+                 "scores":[3]*8,"teacher_status":"PENDING","empirical_status":"NOT_RUN","ui_paths":8}
+                 for r in rows[:9]],"historical_receipt_blob":"2"*40,
+               "dependencies":{"a":"b"*64,"b":"c"*64,"c":"d"*64}}
+        graph={"a":["c"],"b":[],"c":[]};tree={p:"3"*40 for p in graph}
+        evidence={"checkout":SHA,"scope":"NATURALES-01","criterion":"B",
+                  "authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","historical_receipt_blob":"2"*40,
+                  "roots":["a","b"],"imports":graph,"files":{p:{"sha256":v,"checkout_sha256":v,"blob":tree[p]}
+                   for p,v in proof["dependencies"].items()},"runtime_sha256":"e"*64}
+        queue={"macro":{"checkout":SHA},"fronts":[{"block_id":"NATURALES-01","entries":rows,"counts":{"selected":450}}],
+               "cell_ce01_dependency_evidence":evidence}
+        return queue,proof,tree
+
+    def test_individual_source_rows_are_bound_to_current_native_index(self):
+        from adm_evidence import ce01_checked_rows
+        q,p,_=self.fixture()
+        self.assertEqual(len(ce01_checked_rows(q,SHA,p)),9)
+        q["fronts"][0]["entries"][0]["live_content_sha256"]="f"*64
+        with self.assertRaises(ValueError):ce01_checked_rows(q,SHA,p)
+
+    def test_transitive_graph_must_bind_all_reachable_inputs(self):
+        from copy import deepcopy
+        from adm_evidence import ce01_dependency_projection
+        q,p,t=self.fixture()
+        self.assertEqual(ce01_dependency_projection(q,SHA,p,t)["imports"],{"a":["c"],"b":[],"c":[]})
+        for mutation in ("unreachable","unknown_child","hash","blob","checkout"):
+            x=deepcopy(q);e=x["cell_ce01_dependency_evidence"]
+            if mutation=="unreachable":e["imports"]["a"]=[]
+            if mutation=="unknown_child":e["imports"]["a"]=["unknown"]
+            if mutation=="hash":e["files"]["c"]["sha256"]="f"*64
+            if mutation=="blob":e["files"]["c"]["blob"]="4"*40
+            if mutation=="checkout":e["checkout"]="5"*40
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):ce01_dependency_projection(x,SHA,p,t)
+
+    def test_missing_current_proof_is_local_review_without_provider_calls(self):
+        from adm_evidence import observe_ce01_source
+        q,_,_=self.fixture()
+        r=observe_ce01_source(q,SHA,{},lambda *a:self.fail("no fetch without current proof"),
+                              lambda *a:self.fail("no fetch without current proof"))
+        self.assertEqual(r["status"],"REVIEW_CURRENT_PROOF_UNAVAILABLE")
+        self.assertFalse(r["reuse_authorized"]);self.assertFalse(r["product_pass"])
