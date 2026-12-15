@@ -25,6 +25,7 @@ from mm110_prerequisite_support import recovery_plan
 from mm110_direct_probes import Store as DirectProbeStore
 from mm110_guided_bridges import Store as GuidedBridgeStore
 from mm110_lab_inequalities import explore as explore_inequalities
+from mm110_lab_algebra import explore as explore_algebra
 from mm110_m3_f14 import Store as M3Store
 from mm110_m3_f14_http import Handler as M3Handler
 from mm110_m3_cumulative import Cumulative
@@ -426,9 +427,10 @@ class Handler(M2Handler,F01Handler):
         if self.path=="/puentes":return self.send_data(200,HUB.with_name("mm110_guided_bridges.html").read_bytes(),"text/html")
         if self.path=="/diagnostico":return self.send_data(200,HUB.with_name("mm110_direct_probes.html").read_bytes(),"text/html")
         learner=self.learner()
-        if self.path=="/laboratorio-inecuaciones":
+        if self.path in ("/laboratorio-inecuaciones","/laboratorio-algebra"):
             if learner and self.server.course.active_module(learner):return self._redirect("/")
-            return self.send_data(200,HUB.with_name("mm110_lab_inequalities.html").read_bytes(),"text/html")
+            name="mm110_lab_algebra.html" if self.path=="/laboratorio-algebra" else "mm110_lab_inequalities.html"
+            return self.send_data(200,HUB.with_name(name).read_bytes(),"text/html")
         page_path=self.path.partition("?")[0]
         if page_path in ("/ampliaciones-ruta","/ampliaciones-examen") and (self.path==page_path or page_path=="/ampliaciones-ruta"):return self.send_data(200,HUB.with_name("mm110_expansion_route.html").read_bytes(),"text/html")
         if self.path=="/api/mm110/expansion-exam/status":
@@ -530,6 +532,8 @@ class Handler(M2Handler,F01Handler):
             if not isinstance(data,dict):raise ValueError("object")
             if self.path=="/api/mm110/lab/inequalities":
                 result=explore_inequalities(data)
+            elif self.path=="/api/mm110/lab/algebra":
+                result=explore_algebra(data)
             elif self.path=="/api/mm110/expansion-exam/start" and not data:
                 if not course.expansion_exam_ready(learner):return self.send_data(403,{"error":"prerequisites"})
                 result=course.expansion_exam.start(learner,True)
@@ -571,7 +575,7 @@ class Handler(M2Handler,F01Handler):
             return self.send_data(403,{"error":"origin"})
         if self.path=="/api/mm110/teacher/reset":return self._session(reset_review=True)
         if self.path in SESSION_PATHS:return self._session()
-        if self.path in ("/api/mm110/lab/inequalities","/api/mm110/probes/start","/api/mm110/probes/submit","/api/mm110/bridges/start","/api/mm110/bridges/submit","/api/mm110/expansion-foundations/check","/api/mm110/expansion-route/start","/api/mm110/expansion-route/submit","/api/mm110/expansion-exam/start","/api/mm110/expansion-exam/submit","/api/mm110/expansion-exam/finish"):
+        if self.path in ("/api/mm110/lab/inequalities","/api/mm110/lab/algebra","/api/mm110/probes/start","/api/mm110/probes/submit","/api/mm110/bridges/start","/api/mm110/bridges/submit","/api/mm110/expansion-foundations/check","/api/mm110/expansion-route/start","/api/mm110/expansion-route/submit","/api/mm110/expansion-exam/start","/api/mm110/expansion-exam/submit","/api/mm110/expansion-exam/finish"):
             return self._direct_probe()
         module=self._module()
         if not module or not self.path.startswith("/api/"):return self.send_data(404,{"error":"not found"})
