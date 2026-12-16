@@ -741,7 +741,13 @@ PROPORTIONS_STUDY_ASSETS=("data/approvedProportions.js","data/questionBank.js")
 PROPORTIONS_SCOPE="MATEMATICAS-01-PROPORCIONES"
 PROPORTIONS_PRIOR_ID=re.compile(r"adm-r169-proporciones-(basico|intermedio|avanzado)-[0-4]-[0-9]")
 
-def reconcile_proportions_study_pages(assets,checkout,receipt,native):
+# Reviewed native E1 output from SIM 49647676930 / 16930193962. Bind the
+# scoped result, not the full ZIP or a moving HEAD. Never upgrade legacy rows.
+PROPORTIONS_E1_DIGEST="c8b73927a1e1fc22b88d2396e92c7fdf037547b75db0bd66a60325c95cfc1049"
+PROPORTIONS_E1_PATH="qa/certification/evidence/ADM-MATEMATICAS-01-PROPORCIONES-estudio-publication-e1.json"
+PROPORTIONS_E1_BLOB="63a9e5d328f6c4d6ac38a5ee414e672de0d69052"
+
+def reconcile_proportions_study_pages(assets,checkout,receipt,native,*,e1=None,proof=None):
     """Reconcile active selector vs previously adjudicated native IDs, not total BANK."""
     need(SHA.fullmatch(checkout) and assets["revision-docente.txt"].decode("ascii").strip()==checkout,
          "Proporciones Pages marker mismatch")
@@ -757,8 +763,18 @@ def reconcile_proportions_study_pages(assets,checkout,receipt,native):
          and HEX.fullmatch(p.get("pages_artifact_sha256",""))
          and all(type(p.get(k)) is int and p[k]>0 for k in ("ci_push_run","pages_run","pages_deploy_job","pages_artifact")),
          "Proporciones historical Pages provenance mismatch")
-    for name in PROPORTIONS_STUDY_ASSETS:
-        need(name in assets and hashlib.sha256(assets[name]).hexdigest()==p["observed_bytes_sha256"].get(name),
+    hashes=p["observed_bytes_sha256"]
+    required=PROPORTIONS_STUDY_ASSETS
+    if e1 is not None:
+        need(hash_json(e1)==PROPORTIONS_E1_DIGEST and e1["authority"]=="NATIVE_PROPORTIONS_STUDY_E1_RECONCILED"
+             and e1["scope"]==PROPORTIONS_SCOPE and e1["repository"]==SIM
+             and e1["new_pass"]==0 and e1["exclusive_union_verified"] is False
+             and e1["full_exam_enabled"] is False and proof["pages"]==e1["publication"]
+             and proof["checkout"]==e1["checkout"]==e1["publication"]["marker"],"unreviewed Proporciones E1")
+        hashes=e1["publication"]["assets"]
+        required=(*required,"src/main.js","data/contractualPublished.js")
+    for name in required:
+        need(name in assets and hashlib.sha256(assets[name]).hexdigest()==hashes.get(name),
              "Proporciones selector dependency drift "+name)
     need(native.get("authority")=="PRODUCER_NATIVE_PUBLICATION_RECONCILED",
          "Proporciones native individual admissions unavailable")
@@ -802,6 +818,18 @@ def reconcile_proportions_study_pages(assets,checkout,receipt,native):
                      "previous_selector_id":prior,"reviewed_content_hash":d["reviewed_content_hash"]})
     need(all(counts[l]==50 and retained[l]==49 and pending[l]==1 for l in ADM_LEVELS),
          "Proporciones selector strata mismatch")
+    if e1 is not None:
+        observed=unique(e1["records"])
+        need(set(observed)==set(active) and all(observed[i]["content_hash"]==hash_json(q)
+             and observed[i]["semantic_status"]=="PASS_SEMANTIC" for i,q in active.items())
+             and set(unique(e1["admissions"]))==set(successors)
+             and sorted(e1["retired_from_study_only"])==sorted(replaced),"Proporciones E1 selector mismatch")
+        return {"authority":PROPORTIONS_STUDY_AUTHORITY,"status":"OBSERVED","checkout":checkout,
+                "scope":PROPORTIONS_SCOPE,"active":150,"historical_admissions_retained":147,
+                "successors_review":0,"native_successors_observed":3,"reported_e1":e1,
+                "previous_selector_ids_inactive":sorted(replaced),"retirement_authorized":False,
+                "records":e1["records"],"new_pass":0,"reuse_authorized":False,
+                "exclusive_union_verified":False,"full_exam_enabled":False}
     return {"authority":PROPORTIONS_STUDY_AUTHORITY,"status":"OBSERVED","checkout":checkout,
             "scope":PROPORTIONS_SCOPE,"active":150,"historical_admissions_retained":147,
             "successors_review":3,"previous_selector_ids_inactive":sorted(replaced),
@@ -858,12 +886,12 @@ def observe_exact_final_pages(checkout,ci_run,repo_id,get,fetch):
     need(a.get("name")=="github-pages" and a.get("expired") is False and w.get("id")==run_id
          and w.get("head_sha")==checkout and w.get("repository_id")==repo_id
          and type(artifact_id) is int and artifact_id>0,"Pages artifact provenance mismatch")
-    assets=read_cell_pages_assets(fetch(SIM,f"actions/artifacts/{artifact_id}/zip"),a["digest"],optional=PROPORTIONS_STUDY_ASSETS)
+    assets=read_cell_pages_assets(fetch(SIM,f"actions/artifacts/{artifact_id}/zip"),a["digest"],optional=(*PROPORTIONS_STUDY_ASSETS,"src/main.js"))
     need(get(SIM,"git/ref/heads/main")["object"]["sha"]==checkout,"head moved during Pages observation")
     return assets,{"ci_run":ci_run,"pages_run":run_id,"build_job":build,
         "deploy_job":deploy,"artifact_id":artifact_id,"digest":a["digest"],"attempt":1}
 
-def observe_final_pages_scopes(checkout,ci_run,repo_id,get,fetch,native):
+def observe_final_pages_scopes(checkout,ci_run,repo_id,get,fetch,native,*,e1=None):
     """One provider/ZIP read; independent material validation of each scope."""
     assets,provenance=observe_exact_final_pages(checkout,ci_run,repo_id,get,fetch)
     result={}
@@ -874,7 +902,8 @@ def observe_final_pages_scopes(checkout,ci_run,repo_id,get,fetch,native):
              read_pages_pinned(checkout,get,CELL_C09_DECISION_PATH,CELL_C09_DECISION_BLOB))),
         ("proportions_study_pages",PROPORTIONS_STUDY_AUTHORITY,PROPORTIONS_SCOPE,
          lambda:reconcile_proportions_study_pages(assets,checkout,
-             read_pages_pinned(checkout,get,PROPORTIONS_STUDY_RECEIPT_PATH,PROPORTIONS_STUDY_RECEIPT_BLOB),native)),
+             read_pages_pinned(checkout,get,PROPORTIONS_STUDY_RECEIPT_PATH,PROPORTIONS_STUDY_RECEIPT_BLOB),native,e1=e1,
+             proof=read_pages_pinned(checkout,get,PROPORTIONS_E1_PATH,PROPORTIONS_E1_BLOB) if e1 is not None else None)),
     )
     for key,authority,scope,observe in specs:
         try:
@@ -2124,7 +2153,7 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         if "exclusive_cell_publication" in queue:
             try:
                 row["contractual_adm"].update(observe_final_pages_scopes(sha,run_id,meta["id"],get,fetch,
-                    row["macro"].get("native_published",{})))
+                    row["macro"].get("native_published",{}),e1=queue.get("proportions_study_publication")))
             except Exception as exc:
                 for key,authority,scope in (("cell_final_pages",CELL_PAGES_AUTHORITY,"NATURALES-01"),
                     ("proportions_study_pages",PROPORTIONS_STUDY_AUTHORITY,PROPORTIONS_SCOPE)):
@@ -2480,10 +2509,12 @@ def contractual_macro(members,errors,contractual,observed_at):
                 roles[role]["confirmed_minimum"]=max(roles[role].get("confirmed_minimum") or 0,minimum)
                 roles[role]["minimum_authority"]="NATIVE_SCOPE_PUBLICATION_NOT_BILATERAL_EXCLUSIVITY"
         proportions=receipt.get("proportions_study_pages") or {}
+        confirmed_e1=(proportions.get("successors_review")==0 and proportions.get("native_successors_observed")==3
+                      and hash_json(proportions.get("reported_e1"))==PROPORTIONS_E1_DIGEST)
         if (proportions.get("authority")==PROPORTIONS_STUDY_AUTHORITY and proportions.get("status")=="OBSERVED"
             and proportions.get("checkout")==members[SIM]["checkout"] and proportions.get("scope")==PROPORTIONS_SCOPE
             and proportions.get("active")==150 and proportions.get("historical_admissions_retained")==147
-            and proportions.get("successors_review")==3 and proportions.get("new_pass")==0
+            and (proportions.get("successors_review")==3 or confirmed_e1) and proportions.get("new_pass")==0
             and proportions.get("retirement_authorized") is False and proportions.get("reuse_authorized") is False
             and proportions.get("exclusive_union_verified") is False):
             study=receipt.get("estudio",{}).get("native_publication") or {}
@@ -2491,9 +2522,9 @@ def contractual_macro(members,errors,contractual,observed_at):
                 and study.get("checkout")==members[SIM]["checkout"] and study.get("observed_native_admissions")==150
                 and study.get("new_pass")==0 and study.get("exclusive_union_verified") is False) else 0
             cell_min=150 if roles["estudio"].get("cell_final_pages") else 0
-            roles["estudio"]["confirmed_minimum"]=max(roles["estudio"].get("confirmed_minimum") or 0,ops+cell_min+147)
+            roles["estudio"]["confirmed_minimum"]=max(roles["estudio"].get("confirmed_minimum") or 0,ops+cell_min+(150 if confirmed_e1 else 147))
             roles["estudio"]["minimum_authority"]="NATIVE_SCOPE_PUBLICATION_NOT_BILATERAL_EXCLUSIVITY"
-            roles["estudio"]["proportions_study_pages"]={k:v for k,v in proportions.items() if k!="records"}
+            roles["estudio"]["proportions_study_pages"]={k:v for k,v in proportions.items() if k not in ("records","reported_e1")}
     return {"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","observed_at":observed_at,
             "targets":dict(ADM_TARGETS),"combined_target":55800,"combined_certified":None,
             "combined_percentage":None,"combined_remaining":None,"exclusive_identity_verified":False,
