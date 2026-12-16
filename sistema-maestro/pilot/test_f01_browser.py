@@ -217,12 +217,14 @@ class BrowserF01(unittest.TestCase):
                 key=started.value.json()["attempt_id"]
                 hint=self.page.locator("#hint")
                 expect(hint).to_be_hidden()
+                expect(self.page.locator("#review")).to_be_hidden()
                 field=self.text_entry()
                 field.fill("8x+48/0")
                 self.page.locator('input[name="reason"]').nth(reason).check()
                 self.page.locator("#submit").click()
                 expect(field).to_have_attribute("aria-invalid","true")
                 expect(hint).to_be_hidden()
+                expect(self.page.locator("#review")).to_be_hidden()
                 self.assertEqual(400,self.page.evaluate("""async id => (await fetch('/api/f01/hint',
                     {method:'POST',headers:{'Content-Type':'application/json'},
                      body:JSON.stringify({attempt_id:id,index:0})})).status""",key))
@@ -288,6 +290,46 @@ class BrowserF01(unittest.TestCase):
         self.assertEqual(attempt_id, corrected.value.request.post_data_json["attempt_id"])
         self.assertTrue(corrected.value.json()["accepted"])
         expect(stage).to_contain_text("Etapa A · 1/8")
+
+    def test_inverse_and_signed_transfer_without_review(self):
+        self.page.locator("#mode").select_option("guided")
+        expect(self.page.locator("#guided-status")).to_contain_text("Etapa A")
+        # Reach both final reserves through real attempts, without setting progress.
+        foundations = [
+            ("f01-a-sign-positive","15",0), ("f01-a-fraction-negative","-3/2",1),
+            ("f01-b-group","28",1), ("f01-b-predict","4x+12",2),
+            ("f01-route-expand","14x-21",1), ("f01-route-repair","5x-20",0),
+            ("f01-tutor-inverse","6(3x-2)",0),
+        ]
+        for item,answer,reason in foundations:
+            self.choose(item)
+            expect(self.page.locator("#review")).to_be_visible()
+            self.answer(answer,reason)
+            expect(self.page.locator("#feedback")).to_be_focused()
+        for item in ("f01-route-transfer","f01-transfer-perimeter","f01-transfer-discount",
+                     "f01-transfer-balance","f01-transfer-reserve-fuel",
+                     "f01-transfer-reserve-temperature","f01-transfer-reserve-scale",
+                     "f01-transfer-reserve-sharing","f01-transfer-reserve-bundles",
+                     "f01-transfer-reserve-net"):
+            self.choose(item)
+            expect(self.page.locator("#review")).to_be_hidden()
+            expect(self.page.locator("#hint")).to_be_hidden()
+            expect(self.page.locator("#natural-answer")).to_be_visible()
+            inverse=item.endswith("-bundles")
+            net=item.endswith("-net")
+            with self.page.expect_response(lambda r:r.url.endswith("/api/f01/submit")) as response:
+                # Equivalent total without the requested six groups must fail.
+                self.answer("54x-66" if inverse else "14x+38" if net else "0",1 if net else 0)
+            result=response.value.json()
+            self.assertEqual(net,result["accepted"])
+            self.assertEqual(net,result["eligible_evidence"])
+            if inverse:
+                self.assertEqual("VERIFIED",result["oracle_status"])
+                self.assertIn("forma solicitada",result["feedback"])
+            expect(self.page.locator("#feedback")).to_be_focused()
+            expect(self.page.locator("#review")).to_be_visible()
+        expect(self.page.locator("#guided-status")).to_contain_text("Ruta completada")
+        print("MM110_P156_F01_BROWSER inverse form rejected, signed net verified, review withdrawn",flush=True)
 
     def test_guided_assistance_does_not_unlock(self):
         self.page.locator("#mode").select_option("guided")
