@@ -177,6 +177,8 @@ class Session:
             raise ValueError("Guided prerequisite not satisfied")
         result = self.start(item_id, INDEX[item_id].mode)
         self._attempts[result["attempt_id"]]["guided"] = True
+        if item_id in ALL_TRANSFER:
+            result["hints_withdrawn"] = True
         return result
 
     @locked
@@ -195,6 +197,8 @@ class Session:
         a = self._attempts[attempt_id]
         if a["closed"]:
             raise ValueError("Attempt closed")
+        if a.get("guided") and a["item"] in ALL_TRANSFER:
+            raise ValueError("Guided transfer is unaided")
         result = hint(a["item"],index)
         a["assisted"] = True
         return result

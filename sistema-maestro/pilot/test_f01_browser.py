@@ -211,8 +211,29 @@ class BrowserF01(unittest.TestCase):
             ("f01-route-transfer","8x+48",1,"COMPLETE"),
         ]
         for item,expression,reason,stage in cases:
-            self.choose(item)
-            self.answer(expression,reason)
+            if item=="f01-route-transfer":
+                with self.page.expect_response(lambda r:r.url.endswith("/api/f01/guided/start")) as started:
+                    self.choose(item)
+                key=started.value.json()["attempt_id"]
+                hint=self.page.locator("#hint")
+                expect(hint).to_be_hidden()
+                field=self.text_entry()
+                field.fill("8x+48/0")
+                self.page.locator('input[name="reason"]').nth(reason).check()
+                self.page.locator("#submit").click()
+                expect(field).to_have_attribute("aria-invalid","true")
+                expect(hint).to_be_hidden()
+                self.assertEqual(400,self.page.evaluate("""async id => (await fetch('/api/f01/hint',
+                    {method:'POST',headers:{'Content-Type':'application/json'},
+                     body:JSON.stringify({attempt_id:id,index:0})})).status""",key))
+                with self.page.expect_response(lambda r:r.url.endswith("/api/f01/submit")) as corrected:
+                    self.answer(expression,reason)
+                self.assertEqual(key,corrected.value.request.post_data_json["attempt_id"])
+                self.assertTrue(corrected.value.json()["eligible_evidence"])
+                print("MM110_F01_TRANSFER hint withdrawn through format retry; same attempt",flush=True)
+            else:
+                self.choose(item)
+                self.answer(expression,reason)
             expect(self.page.locator("#feedback")).to_contain_text("Respuesta aceptada")
             expect(self.page.locator("#feedback")).to_be_focused()
             print("MM110_FOCUS_RETURN F01",flush=True)

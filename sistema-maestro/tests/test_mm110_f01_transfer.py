@@ -117,10 +117,34 @@ class TransferTests(unittest.TestCase):
         self.assertFalse(accepted["previously_exposed"])
         self.assertTrue(accepted["eligible_evidence"])
         self.assertEqual("COMPLETE",self.s.guided_progress(self.user)["stage"])
+    def test_guided_transfer_withdraws_hints_through_retry_and_reserve(self):
+        self.prep()
+        for item,answer,reason,wrong in TRANSFER+RESERVE:
+            before=self.s.guided_progress(self.user)
+            self.assertEqual([item],before["pending"])
+            attempt=self.s.start_guided(self.user,item)
+            self.assertTrue(attempt["hints_withdrawn"])
+            key=attempt["attempt_id"]
+            with self.assertRaises(ValueError):
+                self.s.request_hint(self.user,key,0)
+            invalid=self.s.submit(self.user,key,"1/0",reason)
+            self.assertEqual("INVALID_INPUT",invalid["status"])
+            self.assertNotIn("reasoning_correct",invalid)
+            self.s=Store(self.path)
+            with self.assertRaises(ValueError):
+                self.s.request_hint(self.user,key,1)
+            self.assertEqual(before,self.s.guided_progress(self.user))
+            final=item==RESERVE[-1][0]
+            result=self.s.submit(self.user,key,answer if final else wrong,reason)
+            self.assertFalse(result["assisted"])
+            self.assertFalse(result["previously_exposed"])
+            self.assertEqual(final,result["eligible_evidence"])
+        self.assertEqual("COMPLETE",self.s.guided_progress(self.user)["stage"])
+
     def test_parallel_attempts_do_not_reuse_exposure(self):
         self.prep()
         item,answer,reason,wrong=TRANSFER[0]
-        a=self.s.start_guided(self.user,item)["attempt_id"]
+        a=self.s.start(self.user,item,"learning_path")["attempt_id"]
         b=self.s.start_guided(self.user,item)["attempt_id"]
         self.s.request_hint(self.user,a,0)
         result=self.s.submit(self.user,b,answer,reason)
