@@ -33,11 +33,11 @@
       ],
       "expected": null,
       "prompt": "Determina el grado de (x^2+1)-(x^2+1).",
-      "reasoning_prompt": "¿Por qué no tiene grado cero?",
+      "reasoning_prompt": "¿Qué criterio distingue los casos posibles tras la resta?",
       "choices": [
-        "Todo resultado constante tiene grado indefinido",
-        "El grado es dos aunque se cancele",
-        "No queda ningún coeficiente distinto de cero"
+        "Toda constante tiene el mismo grado.",
+        "El exponente inicial determina el grado aun si se cancelan términos.",
+        "Importa si queda algún término con coeficiente distinto de cero."
       ],
       "correct_reason": 2,
       "explanation": "Es el polinomio cero, de grado indefinido."
@@ -54,14 +54,14 @@
       ],
       "expected": "-2",
       "prompt": "Determina el coeficiente de x en (3x+4)(x-2).",
-      "reasoning_prompt": "¿Qué términos aportan al coeficiente lineal?",
+      "reasoning_prompt": "¿Qué aportes al término lineal hay que considerar?",
       "choices": [
-        "Los productos cruzados -6x y 4x",
-        "Solo el producto 3x por x",
-        "Solo el producto 4 por -2"
+        "Cada término lineal multiplicado por la constante del otro factor.",
+        "Únicamente el producto de los dos términos lineales.",
+        "Únicamente el producto de las dos constantes."
       ],
       "correct_reason": 0,
-      "explanation": "El producto es 3x^2-2x-8."
+      "explanation": "Los productos lineales son −6x y 4x. Al sumarlos se obtiene −2x, de modo que el coeficiente es −2."
     },
     {
       "id": "m1-f02-reserve-c2-2",
@@ -75,11 +75,11 @@
       ],
       "expected": "0",
       "prompt": "Determina el coeficiente de x^3 en 5x^4-7x^2+1.",
-      "reasoning_prompt": "¿Qué significa que no aparezca x^3?",
+      "reasoning_prompt": "¿Cómo identificas el coeficiente pedido?",
       "choices": [
-        "Su coeficiente es uno",
-        "Su coeficiente es cinco",
-        "Su coeficiente es cero"
+        "Se toma el exponente más cercano al solicitado.",
+        "Se usa el coeficiente principal para todas las potencias.",
+        "Se reúnen solo los aportes de la potencia solicitada sin alterar el polinomio."
       ],
       "correct_reason": 2,
       "explanation": "El término ausente tiene coeficiente cero."
@@ -777,11 +777,11 @@
       ],
       "expected": "no",
       "prompt": "¿1/(x−4) representa una función polinómica definida en todos los reales? Escribe sí o no.",
-      "reasoning_prompt": "¿Qué sucede cuando x=4?",
+      "reasoning_prompt": "¿Qué comprobación permite decidirlo?",
       "choices": [
-        "El denominador se anula",
-        "El numerador se anula",
-        "El valor es uno"
+        "Comprobar si el denominador puede valer cero para algún número real.",
+        "Comprobar solamente si el numerador es constante.",
+        "Evaluar la expresión en un único punto donde existe."
       ],
       "correct_reason": 0,
       "explanation": "En x=4 la expresión no está definida; un polinomio está definido para todo número real."
@@ -797,11 +797,11 @@
       ],
       "expected": "sí",
       "prompt": "Un modelo usa (7/3)x⁴−2x. ¿Es una función polinómica definida para todos los reales? Escribe sí o no.",
-      "reasoning_prompt": "¿Por qué el coeficiente fraccionario no lo impide?",
+      "reasoning_prompt": "¿Qué propiedad respalda tu clasificación?",
       "choices": [
-        "Los exponentes también son fraccionarios",
-        "Los exponentes son enteros no negativos y el coeficiente es racional",
-        "Toda expresión con fracciones es racional no polinómica"
+        "Los exponentes deben tener el mismo denominador que los coeficientes.",
+        "Se admiten constantes racionales como coeficientes de potencias enteras no negativas.",
+        "Todo coeficiente de un polinomio debe ser entero."
       ],
       "correct_reason": 1,
       "explanation": "El coeficiente 7/3 es racional y las potencias de x son enteras no negativas."
@@ -1001,11 +1001,11 @@
       ],
       "expected": "5",
       "prompt": "Determina el coeficiente lineal de (4x−3)(x+2).",
-      "reasoning_prompt": "¿Qué productos determinan el coeficiente lineal?",
+      "reasoning_prompt": "¿Qué regla justifica tu cálculo?",
       "choices": [
-        "8x y −3x",
-        "4x² y −6",
-        "8x y 3x"
+        "Se suman con sus signos los productos cuyos exponentes suman uno.",
+        "Se suman los productos de términos del mismo grado.",
+        "Se suman los valores absolutos de todos los productos lineales."
       ],
       "correct_reason": 0,
       "explanation": "Los productos cruzados suman 5x."
@@ -1205,11 +1205,11 @@
       ],
       "expected": null,
       "prompt": "Determina el grado de (x−1)(x+1)−(x²−1).",
-      "reasoning_prompt": "¿Qué sucede al desarrollar el producto y restar?",
+      "reasoning_prompt": "¿Cómo justificas el grado elegido?",
       "choices": [
-        "Se anulan todos los coeficientes",
-        "Queda un término constante no nulo",
-        "El grado sigue siendo dos"
+        "Se consideran los coeficientes finales tras reunir términos semejantes.",
+        "Se toma el grado del primer producto sin efectuar la resta.",
+        "Se suman los grados de las expresiones que se restan."
       ],
       "correct_reason": 0,
       "explanation": "La diferencia es el polinomio cero, cuyo grado no está definido."
@@ -1226,11 +1226,11 @@
       ],
       "expected": "0",
       "prompt": "Determina el coeficiente de x² en 7x⁵−2x³+6.",
-      "reasoning_prompt": "¿Qué valor tiene el coeficiente de un término que no aparece?",
+      "reasoning_prompt": "¿Qué condición debe cumplir la escritura por potencias consecutivas?",
       "choices": [
-        "Uno",
-        "Cero",
-        "El exponente del término siguiente"
+        "Asignar a cada potencia el coeficiente de la anterior.",
+        "Conservar el valor de la expresión para todo valor de la variable.",
+        "Usar como coeficiente el exponente siguiente."
       ],
       "correct_reason": 1,
       "explanation": "No aparece término cuadrático; su coeficiente es cero."
@@ -1246,11 +1246,11 @@
       ],
       "expected": "no",
       "prompt": "¿x⁻³ representa una función polinómica definida en todos los reales? Escribe sí o no.",
-      "reasoning_prompt": "¿Por qué no se admite x=0?",
+      "reasoning_prompt": "¿Qué propiedad respalda tu decisión?",
       "choices": [
-        "El exponente es positivo",
-        "Toda potencia impar es negativa",
-        "x⁻³=1/x³ no está definida en cero"
+        "Basta que el exponente sea un número entero.",
+        "Toda potencia impar toma exclusivamente valores negativos.",
+        "En un monomio no nulo el exponente de la variable debe ser un entero no negativo."
       ],
       "correct_reason": 2,
       "explanation": "El exponente negativo expresa un recíproco; el dominio excluye cero."
@@ -2098,11 +2098,11 @@
       ],
       "expected": "no",
       "prompt": "Un modelo de intensidad usa x⁻⁴. ¿Puede tratarse como un polinomio definido sobre todos los reales? Responde sí o no.",
-      "reasoning_prompt": "¿Qué ocurre cuando x=0?",
+      "reasoning_prompt": "¿Qué criterio se aplica al modelo?",
       "choices": [
-        "El modelo queda indefinido porque x⁻⁴=1/x⁴.",
-        "El modelo vale cero.",
-        "El exponente negativo solo cambia el signo."
+        "Una potencia de la variable en un monomio no nulo requiere un exponente entero no negativo.",
+        "Basta con que el exponente sea par.",
+        "El signo del exponente solo modifica el signo del coeficiente."
       ],
       "correct_reason": 0,
       "explanation": "Un exponente entero negativo exige x distinto de cero; no es polinomio."
@@ -2179,11 +2179,11 @@
       ],
       "expected": "no",
       "prompt": "¿(9x²−121)/(3x−11) representa una función polinómica definida en todos los reales? Responde sí o no.",
-      "reasoning_prompt": "¿Qué ocurre al factorizar y cancelar?",
+      "reasoning_prompt": "¿Qué criterio permite comparar las funciones?",
       "choices": [
-        "La regla reducida 3x+11 conserva la exclusión x=11/3.",
-        "La cancelación restaura todo el dominio real.",
-        "Se excluye únicamente x=−11/3."
+        "La igualdad exige el mismo dominio y los mismos valores en él.",
+        "Basta que las reglas coincidan donde ambas están definidas.",
+        "El dominio depende solo del numerador."
       ],
       "correct_reason": 0,
       "explanation": "9x²−121=(3x−11)(3x+11); el cociente es 3x+11 solo si x≠11/3."

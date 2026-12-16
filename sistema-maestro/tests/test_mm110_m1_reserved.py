@@ -155,6 +155,39 @@ class ReservedTests(unittest.TestCase):
                 self.assertTrue(assess_reserved(item_id,right,key)["accepted"])
                 self.assertFalse(assess_reserved(item_id,wrong,key).get("accepted",False))
                 self.assertFalse(assess_reserved(item_id,right,(key+1)%3).get("accepted",False))
+    def test_f02_unassisted_reasoning_keeps_computations_private(self):
+        from mm110_m1_activities import reserved_public_item
+        from mm110_m1_store import active_reserved
+        leaks={
+            "c1-2":("no tiene grado cero","no queda ningún coeficiente"),
+            "c1-3":("x=4","denominador se anula"),
+            "c1-4":("se anulan todos","queda un término constante"),
+            "c1-5":("no se admite","1/x³"),
+            "c1-8":("11/3","3x+11"),
+            "c2-1":("-6x","4x"),
+            "c2-2":("es cero","no aparezca"),
+            "c2-3":("8x","3x"),
+            "c2-4":("cero","no aparece"),
+            "t-3":("no lo impide",),
+            "t-6":("x=0","1/x⁴","indefinido"),
+        }
+        active=active_reserved("F02")
+        self.assertEqual(18,len(active))
+        for item in active:
+            ident=item["id"]
+            with self.subTest(item=ident):
+                preview=reserved_public_item(ident)
+                self.assertFalse({"expected","explanation","correct_reason"} & preview.keys())
+                text=" ".join([preview["reasoning_prompt"],*preview["choices"]]).casefold()
+                for part in leaks.get(ident.removeprefix("m1-f02-reserve-"),()):
+                    self.assertNotIn(part,text)
+                good,bad,key=key_for(item)
+                result=assess_reserved(ident,good,key)
+                self.assertTrue(result["eligible_evidence"])
+                self.assertEqual(item["explanation"],result["feedback"])
+                self.assertFalse(assess_reserved(ident,bad,key)["accepted"])
+                self.assertFalse(assess_reserved(ident,good,(key+1)%3)["accepted"])
+
     def test_inventory_and_isolation(self):
         self.assertEqual(len(RESERVED),107)
         self.assertEqual(len(RESERVED_INDEX),107)

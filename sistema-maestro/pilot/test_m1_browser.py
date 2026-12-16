@@ -404,6 +404,30 @@ class BrowserM1(unittest.TestCase):
             self.assertEqual(current["family"],family)
             self.assertNotIn("expected",current)
             answer,_,key=FIXTURES[family][index]
+            if family=="F02":
+                expected_id=("c1-1","c2-1","t-1")[count-1]
+                self.assertEqual(current["id"],"m1-f02-reserve-"+expected_id)
+                expect(self.page.locator("#review")).to_be_hidden()
+                expect(self.page.locator("#practice")).to_be_hidden()
+                expect(self.page.locator("#reserved-answer")).not_to_contain_text("polinomio cero")
+                expect(self.page.locator("#reserved-choices")).not_to_contain_text("-6x")
+                if count==3:
+                    field=self.page.locator("#reserved-ans0")
+                    field.fill("2.5")
+                    reason=self.page.get_by_label(RESERVED_INDEX[current["id"]]["choices"][key],exact=True)
+                    reason.check()
+                    self.page.locator("#reserved-form button").click()
+                    expect(field).to_have_attribute("aria-invalid","true")
+                    expect(field).to_be_focused()
+                    expect(reason).to_be_checked()
+                    expect(self.page.locator("#review")).to_be_hidden()
+                    self.assertEqual(current,self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()"))
+                    self.page.reload()
+                    expect(self.page.locator("#reserved-form")).to_be_visible()
+                    expect(self.page.locator("#review")).to_be_hidden()
+                    expect(self.page.locator("#practice")).to_be_hidden()
+                    self.assertEqual(current,self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()"))
+
             if numeric_fallback and count==1:
                 self.assertEqual(current['id'],'m1-f06-reserve-c1-3')
                 expect(self.page.get_by_label('Factor numérico',exact=True)).to_be_visible()
@@ -457,6 +481,7 @@ class BrowserM1(unittest.TestCase):
 
     def test_reserved_f02(self):
         self.run_full_autonomous_family("F02")
+        print("MM110_F02_DEPTH reduced degree, linear coefficient and constant difference; unaided retry after reload",flush=True)
 
     def test_reserved_f04(self):
         self.run_full_autonomous_family("F04")

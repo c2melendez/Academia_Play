@@ -134,6 +134,24 @@ DEPTH_BROWSER_SPECS = {
 # inventory. A historical marker is not a receipt for a later extension.
 # Two new families (F65, F67) have no historical CI-depth claim.
 DEPTH_EXTENSION_SPECS = {
+    "M5-F32": ("F32", "test_m5_organizers_browser.M5Organizers.test_f32_contextual_transfer_mobile", "MM110_F32_DEPTH signed rise over reversed time interval"),
+    "M6-F41": ("F41", "test_m6_organizers_browser.M6Browser.test_contextual_transfer_block_mobile", "MM110_F41_DEPTH symmetric disconnected domain and parity"),
+    "M6-F42": ("F42", "test_m6_organizers_browser.M6Browser.test_contextual_transfer_block_mobile", "MM110_F42_DEPTH reflected segment with open endpoint and isolated point"),
+    "M9-F61": ("F61", "test_m9_organizers_browser.M9Browser.test_p1412_contextual_transfer_mobile", "MM110_F61_DEPTH positive scale with decreasing base and excluded limit"),
+    "M9-F63": ("F63", "test_m9_organizers_browser.M9Browser.test_p1412_contextual_transfer_mobile", "MM110_F63_DEPTH left domain and reflected logarithm"),
+    # Specific recovery cases only. A generic transfer log is insufficient.
+    "M5-F29": ("F29", "test_m5_organizers_browser.M5Organizers.test_m5_contextual_transfer_block_mobile", "MM110_F29_DEPTH location on vertical axis after invalid input and wrong membership"),
+    "M5-F33": ("F33", "test_m5_organizers_browser.M5Organizers.test_m5_contextual_transfer_block_mobile", "MM110_F33_DEPTH horizontal line without x intercept after incorrect cuts"),
+    "M6-F36": ("F36", "test_m6_organizers_browser.M6Browser.test_contextual_transfer_block_mobile", "MM110_F36_DEPTH coverage gap after shared endpoint and malformed decisions"),
+    "M6-F37": ("F37", "test_m6_organizers_browser.M6Browser.test_contextual_transfer_block_mobile", "MM110_F37_DEPTH shifted rational input after incorrect preimage"),
+    "M6-F39": ("F39", "test_m6_organizers_browser.M6Browser.test_contextual_transfer_block_mobile", "MM110_F39_DEPTH zero interval plus two isolated zeros after incomplete set"),
+    "M8-F52": ("F52", "test_m8_organizers_browser.M8Browser.test_f52_f53_composition_recovery_mobile", "MM110_F52_DEPTH missing inner input versus defined reverse composition"),
+    "M8-F53": ("F53", "test_m8_organizers_browser.M8Browser.test_f52_f53_composition_recovery_mobile", "MM110_F53_DEPTH nontrivial decomposition on disconnected input domain"),
+    "M8-F57": ("F57", "test_m8_organizers_browser.M8Browser.test_f57_mobius_disconnected_domain_mobile", "MM110_F57_DEPTH Mobius inverse with two disjoint image intervals"),
+    "M8-F59": ("F59", "test_m8_organizers_browser.M8Browser.test_f59_physical_filter_transfer_mobile", "MM110_F59_DEPTH unique admissible time after discarding excluded endpoint"),
+    "M9-F60": ("F60", "test_m9_organizers_browser.M9Browser.test_f65_f67_numeric_transfer_mobile", "MM110_F60_DEPTH negative rational exponent and exact positive scale"),
+    "M9-F62": ("F62", "test_m9_organizers_browser.M9Browser.test_f62_f64_log_diversity_mobile", "MM110_F62_DEPTH equivalent ratios of logarithms for a decreasing base"),
+    "M1-F02": ("F02", "test_m1_browser.BrowserM1.test_reserved_f02", "MM110_F02_DEPTH reduced degree, linear coefficient and constant difference; unaided retry after reload"),
     "P15.6-F01": ("F01", "test_f01_browser.BrowserF01.test_inverse_and_signed_transfer_without_review", "MM110_P156_F01_BROWSER inverse form rejected, signed net verified, review withdrawn"),
     "P20.19-F27": ("F27", "test_mm110_course_browser.CourseBrowser.test_guided_bridge_build_and_withdraw_mobile", "MM110_P2019_F27_BROWSER negative coefficient, branch intersection and union, independent withdrawal"),
     "P20.18-F23": ("F23", "test_mm110_course_browser.CourseBrowser.test_guided_bridge_build_and_withdraw_mobile", "MM110_P2018_F23_BROWSER affine two-sided order, strictness, independent withdrawal"),

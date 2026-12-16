@@ -239,6 +239,8 @@ class M8Browser(unittest.TestCase):
                         page.set_viewport_size({"width":width,"height":844})
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                     p,z,k=values(a)
+                    # T=(2R+5)/(R-3) decreases on each component, reversing open ends.
+                    self.assertEqual(("2,5,1,-3","2,5,1,-3|(-5/2,7/6] union [23/4,14)"),(p,z))
                     before = store.progress(u)
                     page.locator("#step").fill("1,0,0,1")
                     page.locator("#solution").fill("2,5,1,-3|@@@")
@@ -257,6 +259,7 @@ class M8Browser(unittest.TestCase):
                     self.assertEqual("MASTERED",store.progress(u)["mastery"])
                     page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
                     print("MM110_F57_MOBIUS_MOBILE exact mobile recovery, no guide",flush=True)
+                    print("MM110_F57_DEPTH Mobius inverse with two disjoint image intervals",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
@@ -469,6 +472,11 @@ class M8Browser(unittest.TestCase):
                                     page.set_viewport_size({"width":width,"height":844})
                                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                                 if family=="F53":p="x^2+3|(5-2*x)^2|R|[-1,1) union (3,5]"
+                                if family=="F52":
+                                    # g(-3) is absent but g(f(-3)) = g(6) = -2.
+                                    self.assertEqual(("fuera,6","fuera,-2"),(p,z))
+                                else:
+                                    self.assertEqual("(5-2*x)^4+3|[-1,1) union (3,5]",z)
                             page.locator("#step").fill(p);page.locator("#solution").fill(z if wrong is None else wrong)
                             page.get_by_label(a["choices"][k],exact=True).check()
                             if family == "F52" and n in ("3", "1"):
@@ -493,6 +501,10 @@ class M8Browser(unittest.TestCase):
                         self.assertEqual("MASTERED",store.progress(u)["mastery"])
                         expect(page.locator("#status")).to_be_focused()
                         print("MM110_COMPOSITION_MOBILE "+family+" exact mobile recovery, no guide",flush=True)
+                        if family=="F52":
+                            print("MM110_F52_DEPTH missing inner input versus defined reverse composition",flush=True)
+                        if family=="F53":
+                            print("MM110_F53_DEPTH nontrivial decomposition on disconnected input domain",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
@@ -578,6 +590,9 @@ class M8Browser(unittest.TestCase):
                                 page.set_viewport_size({"width":width,"height":844})
                                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         p,z,k=values(a)
+                        if wrong is None:
+                            # Roots 3 and 5; only 3 lies in the sampling windows.
+                            self.assertEqual(("2*(x-4)^2+5|[7,37]|s|m","[3,3]"),(p,z))
                         page.locator("#step").fill(p)
                         page.get_by_label(a["choices"][k],exact=True).check()
                         if ident in ("1","3"):
@@ -604,6 +619,7 @@ class M8Browser(unittest.TestCase):
                     self.assertEqual("MASTERED",store.progress(u)["mastery"])
                     expect(page.locator("#status")).to_be_focused()
                     print("MM110_F59_PHYSICAL_FILTER_MOBILE unique preimage; recovery verified",flush=True)
+                    print("MM110_F59_DEPTH unique admissible time after discarding excluded endpoint",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 

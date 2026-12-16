@@ -201,7 +201,7 @@ function renderReserved(data){
     choices($("reserved-choices"),"reserved-reason",data.choices);$("reserved-answer").replaceChildren();
     const names=data.operation==="division"?["Cociente","Residuo"]:data.operation==="constant_factor"?["Factor numérico","Polinomio reducido"]:data.operation==="factor_product"?["Primer factor","Segundo factor"]:["Respuesta"];
     names.forEach((name,i)=>{const l=node("label",name);l.htmlFor="reserved-ans"+i;const f=node("input");f.id=l.htmlFor;f.type="text";f.required=true;f.maxLength=256;f.autocomplete="off";$("reserved-answer").append(l,f);});
-    if(data.operation==="degree"){const l=node("label");l.className="option";const c=node("input");c.type="checkbox";c.id="reserved-undefined";c.addEventListener("change",()=>{$("reserved-ans0").required=!c.checked;$("reserved-ans0").readOnly=c.checked;if(c.checked)$("reserved-ans0").value="";});l.append(c,node("span","Grado indefinido (polinomio cero)"));$("reserved-answer").append(l);}
+    if(data.operation==="degree"){const l=node("label");l.className="option";const c=node("input");c.type="checkbox";c.id="reserved-undefined";c.addEventListener("change",()=>{$("reserved-ans0").required=!c.checked;$("reserved-ans0").readOnly=c.checked;if(c.checked)$("reserved-ans0").value="";});l.append(c,node("span","Grado indefinido"));$("reserved-answer").append(l);}
     $("reserved-title").focus();
 }
 $("start-reserved").addEventListener("click",()=>action(async()=>renderReserved(await api("/api/m1/reserved/start",{family}))));

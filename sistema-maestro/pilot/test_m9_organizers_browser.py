@@ -166,6 +166,20 @@ class M9Browser(unittest.TestCase):
                         self.assertEqual("COMPLETE",store.progress(u)["status"])
                         page.locator("#next").click();expect(page.locator("#status")).to_be_focused()
                         print("MM110_M9_CONTEXTUAL_TRANSFER "+f,flush=True)
+                        if f=="F63":
+                            self.assertEqual(("(-inf,6)|R","4,-9,-1,6,7"),(p,z))
+                            from mm110_exp_log_checks import verify
+                            fixture=("construct_log","4|6,-1,7,-2","(-inf,6)|R")
+                            self.assertEqual("VERIFIED",verify(*fixture,"4,-9,-1,6,7").status)
+                            self.assertEqual("EXP_LOG_MISMATCH",verify(*fixture,"4,-9,1,6,7").reason)
+                            print("MM110_F63_DEPTH left domain and reflected logarithm",flush=True)
+                        if f=="F61":
+                            self.assertEqual(("R|(-9,inf)","1/3,12,-9"),(p,z))
+                            from mm110_exp_log_checks import verify
+                            fixture=("construct_exp","-9,3,-5","R|(-9,inf)")
+                            self.assertEqual("VERIFIED",verify(*fixture,"1/3,12,-9").status)
+                            self.assertEqual("EXP_LOG_MISMATCH",verify(*fixture,"3,12,-9").reason)
+                            print("MM110_F61_DEPTH positive scale with decreasing base and excluded limit",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
@@ -207,6 +221,8 @@ class M9Browser(unittest.TestCase):
                                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                                 if family=="F62":
                                     expect(page.locator("#choices")).not_to_contain_text("(7/2)/(3/4)")
+                                    # Squaring or inverting both log arguments preserves the ratio.
+                                    self.assertEqual(("7/2|3/4","7/2|3/4"),(p,z))
                                     p,z="49/4|9/16","2/7|4/3"
                                 else:p="-3:x-29;1:37-x;2:x-31"
                             fill_m9_answer(page, a, "step", p)
@@ -218,6 +234,8 @@ class M9Browser(unittest.TestCase):
                         self.assertEqual("MASTERED",store.progress(u)["mastery"])
                         expect(page.locator("#status")).to_be_focused()
                         print("MM110_LOG_DIVERSITY_MOBILE "+family+" exact mobile recovery, no guide",flush=True)
+                        if family=="F62":
+                            print("MM110_F62_DEPTH equivalent ratios of logarithms for a decreasing base",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
@@ -368,6 +386,9 @@ class M9Browser(unittest.TestCase):
                             self.assertEqual("m9-"+f+"-t-"+ident,a["id"])
                             self.assertFalse({"expected","stimulus","feedback","correct_reason","exp_log_spec"}&set(a))
                             p,z,k=values(a)
+                            if n==60 and wrong is None:
+                                # Positive square root of (4/5)^3, rationalized.
+                                self.assertEqual(("64/125","8*sqrt(5)/25"),(p,z))
                             if wrong is None:
                                 for sel in ("#lab","#assessment-graph","#learner-graph"):
                                     expect(page.locator(sel)).to_be_hidden()
@@ -395,6 +416,8 @@ class M9Browser(unittest.TestCase):
                         self.assertEqual("MASTERED",store.progress(u)["mastery"])
                         expect(page.locator("#status")).to_be_focused()
                         print("MM110_NUMERIC_MOBILE "+family+" exact mobile recovery, no guide",flush=True)
+                        if family=="F60":
+                            print("MM110_F60_DEPTH negative rational exponent and exact positive scale",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 

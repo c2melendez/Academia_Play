@@ -291,6 +291,11 @@ class M5Organizers(unittest.TestCase):
                     expect(page.locator("#feedback")).to_be_focused()
                     self.assertEqual("MASTERED",store.progress(u)["mastery"])
                     print("MM110_F32_CONTEXTUAL_TRANSFER",flush=True)
+                    from mm110_cartesian_checks import verify
+                    fixture=("slope","10,5|3,18","-7,13")
+                    self.assertEqual("VERIFIED",verify(*fixture,"-13/7").status)
+                    self.assertEqual("CARTESIAN_MISMATCH",verify(*fixture,"13/7").reason)
+                    print("MM110_F32_DEPTH signed rise over reversed time interval",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
 
@@ -347,6 +352,7 @@ class M5Organizers(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
                             p,z,k=values(a)
+                            self.assertEqual(("0,-19/2","eje y"),(p,z))
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         if family=="F33":
                             page.locator("#step").fill(p);page.locator("#solution").fill("3,8,37")
@@ -362,6 +368,7 @@ class M5Organizers(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertFalse({"expected","stimulus","feedback","correct_reason"}&set(a))
                             p,z,k=values(a)
+                            self.assertEqual(("0,4,-22","ninguno;-11/2"),(p,z))
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                         if family in ("F31","F33"):
                             prior = store.progress(u)
@@ -415,6 +422,10 @@ class M5Organizers(unittest.TestCase):
                         elif family=="F33":print("MM110_F33_CUTS_TRANSFER exact mobile recovery, no guided builder",flush=True)
                         elif family=="F34":print("MM110_F34_RELATION_TRANSFER exact mobile recovery, no guided builder",flush=True)
                         else:print("MM110_M5_CONTEXTUAL_TRANSFER "+family,flush=True)
+                        if family=="F29":
+                            print("MM110_F29_DEPTH location on vertical axis after invalid input and wrong membership",flush=True)
+                        if family=="F33":
+                            print("MM110_F33_DEPTH horizontal line without x intercept after incorrect cuts",flush=True)
                         page.locator("#next").click()
                         expect(page.locator("#status")).to_be_focused()
                     browser.close()

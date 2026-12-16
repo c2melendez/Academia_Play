@@ -583,6 +583,8 @@ class M6Browser(unittest.TestCase):
                             a = store.active(u)
                             self.assertEqual("m6-f36-t-1", a["id"])
                             p,z,k=values(a)
+                            # (2,3] is missing; neither piece contradicts the other.
+                            self.assertEqual(("cobertura","no"),(p,z))
                         if n==37:
                             expect(page.locator("#choices")).not_to_contain_text("5 L")
                             expect(page.locator("#feedback")).to_have_text("")
@@ -610,6 +612,8 @@ class M6Browser(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                             p,z,k=values(a)
+                            # -7/3 + 5/6 = -3/2 and 7 + 15/2 + 27/4 = 85/4.
+                            self.assertEqual(("-3/2","85/4"),(p,z))
                         if n in (38,39):
                             prior = store.progress(u)
                             invalid_step = "3,6" if n==38 else "R"
@@ -638,6 +642,8 @@ class M6Browser(unittest.TestCase):
                             expect(page.locator("#learner-graph")).to_be_hidden()
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                             p,z,k=values(a)
+                            # Include the entire horizontal segment and the isolated point.
+                            self.assertEqual(("[-8,-5) union [-3/2,-3/2] union [2,2]","3"),(p,z))
                         if n==40:
                             before = store.progress(u)
                             page.locator("#step").fill("9,0")
@@ -689,5 +695,25 @@ class M6Browser(unittest.TestCase):
                         elif n==39:print("MM110_F39_COMPLETE_ZEROS_TRANSFER exact mobile recovery, graph without guide",flush=True)
                         elif n==40:print("MM110_F40_ABSOLUTE_EXTREMA_TRANSFER exact mobile recovery, graph without guide",flush=True)
                         else:print("MM110_M6_CONTEXTUAL_TRANSFER "+family,flush=True)
+                        if n==42:
+                            self.assertEqual(("[1,1] union (3,6]","1,9,1,9,closed,closed;3,-1,6,11,open,closed"),(p,z))
+                            from mm110_function_checks import verify
+                            fixture=("construct_transform","-2,-1,3,1#[-3,0)|2|1;[2,2]|0|-4","[1,1] union (3,6]")
+                            self.assertEqual("VERIFIED",verify(*fixture,"1,9,1,9,closed,closed;3,-1,6,11,open,closed").status)
+                            self.assertEqual("FUNCTION_MISMATCH",verify(*fixture,"1,9,1,9,closed,closed;3,-1,6,11,closed,closed").reason)
+                            print("MM110_F42_DEPTH reflected segment with open endpoint and isolated point",flush=True)
+                        if n==41:
+                            self.assertEqual(("[-6,-3) union (3,6];(9,36]","par"),(p,z))
+                            from mm110_function_checks import verify
+                            fixture=("generator_restricted","cuadratica#[-6,-3) union (3,6]","[-6,-3) union (3,6];(9,36]")
+                            self.assertEqual("VERIFIED",verify(*fixture,"par").status)
+                            self.assertEqual("FUNCTION_MISMATCH",verify(*fixture,"impar").reason)
+                            print("MM110_F41_DEPTH symmetric disconnected domain and parity",flush=True)
+                        if n==36:
+                            print("MM110_F36_DEPTH coverage gap after shared endpoint and malformed decisions",flush=True)
+                        if n==37:
+                            print("MM110_F37_DEPTH shifted rational input after incorrect preimage",flush=True)
+                        if n==39:
+                            print("MM110_F39_DEPTH zero interval plus two isolated zeros after incomplete set",flush=True)
                     browser.close()
             finally:server.shutdown();thread.join(timeout=5)
