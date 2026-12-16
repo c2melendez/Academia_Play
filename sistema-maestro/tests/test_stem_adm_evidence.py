@@ -1600,6 +1600,36 @@ class NativeRolePaceTests(unittest.TestCase):
 
 
 class MultiScopeNativePaceTests(unittest.TestCase):
+    def test_pages_minimum_is_not_operations_pace(self):
+        from adm_evidence import contractual_macro,checked_native_role,CELL_PAGES_AUTHORITY,native_role_pace
+        from copy import deepcopy
+        s=NativeRolePaceTests().snapshot(0,SHA,10)
+        roles=s["contractual_adm"]["roles"]
+        study=dict(roles["estudio"]["native_publication"],scope=SCOPE,exclusive_union_verified=False)
+        old=roles["simulacro"]["native_publication"]
+        exam=dict(old,observed_native_admissions=33,full_exam_enabled=False,
+                  by_scope={SCOPE:old,"NATURALES-01":{"observed_native_admissions":9}})
+        receipt={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY",
+                 "estudio":{"native_publication":study},"simulacro":{"native_publication":exam},
+                 "cell_final_pages":{"authority":CELL_PAGES_AUTHORITY,"status":"OBSERVED",
+                    "scope":"NATURALES-01","checkout":SHA,"new_pass":0,"exclusive_union_verified":False,
+                    "full_exam_enabled":False,"estudio":150,"simulacro":18}}
+        s["contractual_adm"]=contractual_macro(s["members"],{},{SIM:receipt},s["observed_at"])
+        baseline=deepcopy(s)
+        for role,total,count in (("estudio",300,150),("simulacro",42,24)):
+            self.assertEqual(s["contractual_adm"]["roles"][role]["confirmed_minimum"],total)
+            self.assertEqual(native_role_pace([s])["roles"][role]["accepted_count"],count)
+            for mutation in ("total","checkout","missing","foreign","scope"):
+                bad=deepcopy(s)["contractual_adm"]
+                row=bad["roles"][role]
+                if mutation=="total":row["confirmed_minimum"]+=1
+                if mutation=="checkout":row["cell_final_pages"]["checkout"]="2"*40
+                if mutation=="missing":bad["member_observations"].clear()
+                if mutation=="foreign":row["native_publication"]["new_pass"]=1
+                if mutation=="scope":bad["member_observations"][SIM]["cell_final_pages"]["scope"]="foreign"
+                with self.assertRaises(ValueError):checked_native_role(dict(s,contractual_adm=bad),role)
+        self.assertEqual(s,baseline)
+
     def test_new_cell_scope_does_not_change_operations_cohort(self):
         from adm_evidence import checked_native_role
         s=NativeRolePaceTests().snapshot(0,SHA,10)
