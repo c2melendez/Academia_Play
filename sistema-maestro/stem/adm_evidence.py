@@ -2216,6 +2216,20 @@ def checked_native_role(snapshot,role):
          and accepted==sorted(set(accepted)) and set(accepted)<=set(index),"native role accepted IDs mismatch")
     role_row=snapshot["contractual_adm"]["roles"][role];pub=role_row["native_publication"]
     minimum=role_row.get("confirmed_minimum")
+    # Final Pages expands the macro floor, never the fixed Operations cohort.
+    # Replay the existing producer rules before reading the pre-Pages subtotal.
+    if "cell_final_pages" in role_row or "proportions_study_pages" in role_row:
+        observations=snapshot["contractual_adm"].get("member_observations",{})
+        need(isinstance(observations,dict) and SIM in observations,"missing Pages role observations")
+        expected=contractual_macro({SIM:member},{},observations,snapshot["observed_at"])["roles"][role]
+        need(expected==role_row and type(minimum) is int
+             and role_row.get("minimum_authority")=="NATIVE_SCOPE_PUBLICATION_NOT_BILATERAL_EXCLUSIVITY"
+             and pub.get("authority")==NATIVE_ROLE_AUTHORITY[role]
+             and pub.get("checkout")==member["checkout"]
+             and type(pub.get("new_pass")) is int and pub["new_pass"]==0
+             and type(pub.get("observed_native_admissions")) is int
+             and 0<pub["observed_native_admissions"]<minimum,"inconsistent Pages role summary")
+        minimum=pub["observed_native_admissions"]
     if role=="simulacro" and "by_scope" in pub:
         need(pub.get("observed_native_admissions")==minimum and pub.get("checkout")==member["checkout"],
              "multi-scope summary mismatch")
