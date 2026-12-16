@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "52d17729feee1f1ddcdf3845408f5ed884d7a9c3",
-  "last_observed_at": "2026-12-12T19:24:16Z",
+  "repo_head_sha": "dccab011f0404283b2c2de260e7dfe3a2fc842c3",
+  "last_observed_at": "2026-12-16T06:15:00Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -579,11 +579,12 @@
     "UNI v6.0 U03/U16 internal review on base 93f54623722af10c13ebce976a643ebd3007867d: M0–M9, 67 families, 137 diagnostic components, 274 probes, 162 bridges and 261 autonomous transfer candidates. Module review and representative cases recorded in MM110_AUDITORIA_INTEGRAL_2026-12-01.md. Corrected accessible format retry at prediction/withdrawal and premature answer cues in F08/F17/F18/F24/F66. Local selected contracts and Chromium regressions passed; remote candidate CI and human reviews pending.",
     "UNI v6.0 U03/U16 post-activation snapshot: PR #192 merged e953971e27a62bd7e525c99a17234d5eb9d2bd31; PR #193 merged 86bb0aafff4561387bbde7025ca5034c0358e7eb (exact PR head 37ee76c check-runs contracts, chromium, postgres, smoke, build, observations SUCCESS, deploy skipped); PR #186 merged ff1d2a6, #187 619de52, #188 f1c9f2f, #189 59aeed0, #190 6610f23, #191 dba67c8, each PR head had technical checks SUCCESS, GitHub reviews recorded; cumulative integrated HEAD CI not yet established as PASS. U03/U16 rubric remains 2/4 per module; no academic, empirical, Render PASS. This is observed predecessor HEAD snapshot prior to new PR.",
     "UNI exact push c5f67edc: contracts 1099/1099 (48659077853 job 149554781023, artifact 16461459738), Chromium 300/300 (48659077813 job 149554778910, artifact 16462609060), PostgreSQL F01 5/5 (48659077881 job 149554779363). Exact downloaded receipt digests and checkout verified. Native UNI receipt observer recovered 10/10 modules and 162/162 scenarios when pinned to c5f67edc; previous 0efecae checkpoint has 160 scenarios and returned INCONCLUSIVE. Diagnostic evidence only.",
-    "UNI 2026-12-12 M0–M9 combined review packet: 137 diagnostic components, 261 autonomous candidates, 18 guided. M4 F24–F28 test_mm110_m4_format.py: 8 failing subcases before correction, both tests pass after correction including SQLite reopen. Stewart, Redlin & Watson §§1.7–1.8, pp. 141–153. No curricular acceptance."
+    "UNI 2026-12-12 M0–M9 combined review packet: 137 diagnostic components, 261 autonomous candidates, 18 guided. M4 F24–F28 test_mm110_m4_format.py: 8 failing subcases before correction, both tests pass after correction including SQLite reopen. Stewart, Redlin & Watson §§1.7–1.8, pp. 141–153. No curricular acceptance.",
+    "RECONCILIAR/INTEGRAR UNI 2026-12-16: PR #294 (candidato acumulativo, head dccab011f0404283b2c2de260e7dfe3a2fc842c3) revisado e integrado por fast-forward en curriculum/mm110 desde eaaa476c41a303233ce1a222d69e35cc8602f546; el árbol integrado es idéntico al SHA probado. E1 proveedor sobre el SHA exacto: runs 49709916490 (contracts job 153127665370 y observations job 153132398250), 49709916483 (chromium job 153127665541), 49709916480 (postgres job 153127665451), 49709916681 (smoke job 153127665708), 49709917554 (build job 153127669818), todos SUCCESS y sin job de publicación. La ascendencia contiene los cortes de los PR de origen consolidados; no re-fusionarlos como cambios independientes. F56 conserva aprobación exacta 77a2acac9d18562f89e18b12ea6750e94b572940357ec49f024f0d9e80add96c cuyo SHA-256 coincide con el documento; su encabezado aún dice DESIGN_PROPOSED y queda como residual documental. U03/U16 permanecen REVIEW 2/4; sin promoción de gates, cierre de módulo, aprobación docente/empírica, Render ni Supabase. UNI v6.1 y STEM v2.2 siguen condicionados por STEM §10; no se declara activación ni PASS."
   ],
-  "next_action": "Check combined U03/U16 PR against curriculum/mm110, contracts, Chromium and PostgreSQL before integration. Review semantic diversity and autonomous reasoning across 67 families. No module closure or Render promotion.",
+  "next_action": "Reconciliar los PR de origen ya contenidos en curriculum/mm110 sin re-fusionarlos; continuar la revisión semántica U03/U16 de las familias restantes y la revisión G-LAB de los laboratorios generales integrados. Sin cierre de módulo, aprobación docente/empírica, Render ni Supabase.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
-  "qa_ci_verified_sha": "c5f67edc1197dfe05de70f51df7ddc2b04db3733"
+  "qa_ci_verified_sha": "dccab011f0404283b2c2de260e7dfe3a2fc842c3"
 }
