@@ -2274,6 +2274,35 @@ class ProportionsFinalPagesEvidenceTest(unittest.TestCase):
         self.assertFalse(out["retirement_authorized"])
         self.assertFalse(out["exclusive_union_verified"])
 
+    def test_current_proportions_e1_reconciles_pages_without_replacing_legacy(self):
+        import adm_evidence as a
+        from unittest.mock import patch
+        assets,p,n=self.fixture()
+        old=a.reconcile_proportions_study_pages(assets,SHA,p,n)
+        assets.update({"src/main.js":b"current","data/questionBank.js":b"current selector"})
+        pub={"marker":"2"*40,"assets":{k:hashlib.sha256(v).hexdigest() for k,v in assets.items() if k!="revision-docente.txt"}}
+        proof={"pages":pub,"checkout":pub["marker"]}
+        e={"authority":"NATIVE_PROPORTIONS_STUDY_E1_RECONCILED","repository":SIM,
+           "scope":a.PROPORTIONS_SCOPE,"checkout":pub["marker"],"publication":pub,
+           "new_pass":0,"exclusive_union_verified":False,"full_exam_enabled":False,
+           "records":[{"id":r["id"],"content_hash":r["content_hash"],"semantic_status":"PASS_SEMANTIC"} for r in old["records"]],
+           "admissions":[{"id":r["id"]} for r in p["records"]],
+           "retired_from_study_only":old["previous_selector_ids_inactive"]}
+        with patch.object(a,"PROPORTIONS_E1_DIGEST",a.hash_json(e)):
+            read=lambda files,data:a.reconcile_proportions_study_pages(files,SHA,p,n,e1=data,proof=proof)
+            out=read(assets,e)
+            self.assertEqual((out["native_successors_observed"],out["new_pass"],out["reuse_authorized"]),(3,0,False))
+            r={"proportions_study_pages":out}
+            macro=lambda:a.contractual_macro({SIM:{"checkout":SHA,"macro":{}}},{},{SIM:r},None)
+            self.assertEqual(macro()["roles"]["estudio"]["confirmed_minimum"],150)
+            self.assertIsNone(macro()["combined_certified"])
+            for path in pub["assets"]:
+                with self.assertRaises(ValueError):read({**assets,path:b"changed"},e)
+            for bad in (None,dict(e,new_pass=1),dict(e,records=e["records"][:-1])):
+                with self.assertRaises(ValueError):read(assets,bad)
+            out["reported_e1"]=dict(e,new_pass=1)
+            self.assertIsNone(macro()["roles"]["estudio"]["confirmed_minimum"])
+
     def test_proportions_reader_rejects_drift_or_unauthorized_promotion(self):
         from adm_evidence import reconcile_proportions_study_pages
         cases=[
