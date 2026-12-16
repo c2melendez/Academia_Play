@@ -1345,7 +1345,16 @@ class ExactStimulusAudit(unittest.TestCase):
                     self.assertNotIn(predecessor["id"],active)
                     p,z=predecessor["expected"]
                     self.assertTrue(assess(predecessor["id"],z,predecessor["correct_reason"],p)["accepted"])
-                self.assertEqual(4 if f=="F44" else 3,sum(i["stage"]=="T" for i in s.bank))
+                transfers=[i for i in s.bank if i["stage"]=="T"]
+                if f=="F56":
+                    self.assertEqual([
+                        ("m8-f56-t-5","construct_inverse"),
+                        ("m8-f56-t-3","construct_inverse"),
+                        ("m8-f56-t-4","construct_inverse"),
+                        ("m8-f56-t-6","construct_inverse_relation"),
+                    ],[(i["id"],i["operation"]) for i in transfers])
+                else:
+                    self.assertEqual(4 if f=="F44" else 3,len(transfers))
         print("MM110_P08_FULL_CURVE_TRANSFER",json.dumps({"families":len(by_family),"replacements":len(specs),"authority":"TECHNICAL_CANDIDATE_NO_ACADEMIC_PASS"}),flush=True)
 
     def test_p16_f54_reciprocal_empty_preimage(self):
