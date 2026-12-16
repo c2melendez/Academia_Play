@@ -403,12 +403,25 @@ class BrowserM1(unittest.TestCase):
             current=self.page.evaluate("async () => await (await fetch('/api/m1/reserved/active')).json()")
             self.assertEqual(current["family"],family)
             self.assertNotIn("expected",current)
+            expect(self.page.locator("#review")).to_be_hidden()
+            expect(self.page.locator("#practice")).to_be_hidden()
+            expect(self.page.locator("#reserved-reasoning")).to_have_text(current["reasoning_prompt"])
+            for token in {
+                "m1-f03-reserve-c1-1":["desaparece"],
+                "m1-f04-reserve-c1-1":["cúbico es positivo"],
+                "m1-f04-reserve-c2-1":["-14x"],
+                "m1-f05-reserve-c1-1":["-8x"],
+                "m1-f05-reserve-c2-1":["3 y 3"],
+                "m1-f06-reserve-c1-1":["5x","x+3"],
+                "m1-f06-reserve-c1-3":["12"],
+                "m1-f06-reserve-c2-1":["9x","2x"],
+                "m1-f07-reserve-c1-1":["x=-1"],
+            }.get(current["id"],[]):
+                expect(self.page.locator("#reserved-form fieldset")).not_to_contain_text(token)
             answer,_,key=FIXTURES[family][index]
             if family=="F02":
                 expected_id=("c1-1","c2-1","t-1")[count-1]
                 self.assertEqual(current["id"],"m1-f02-reserve-"+expected_id)
-                expect(self.page.locator("#review")).to_be_hidden()
-                expect(self.page.locator("#practice")).to_be_hidden()
                 expect(self.page.locator("#reserved-answer")).not_to_contain_text("polinomio cero")
                 expect(self.page.locator("#reserved-choices")).not_to_contain_text("-6x")
                 if count==3:

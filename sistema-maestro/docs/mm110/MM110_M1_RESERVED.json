@@ -135,11 +135,11 @@
       ],
       "expected": "2x^3+5x^2+6",
       "prompt": "Suma y reduce (2x^3-4x+9)+(5x^2+4x-3).",
-      "reasoning_prompt": "¿Por qué desaparece el término lineal?",
+      "reasoning_prompt": "¿Cuándo se elimina una potencia al sumar polinomios?",
       "choices": [
-        "Los exponentes se suman",
-        "Se omiten los términos negativos",
-        "Los coeficientes lineales son opuestos"
+        "Cuando aparece en los dos sumandos.",
+        "Cuando uno de sus coeficientes es negativo.",
+        "Cuando sus coeficientes con signo suman cero."
       ],
       "correct_reason": 2,
       "explanation": "-4x+4x=0; las constantes suman 6."
@@ -195,11 +195,11 @@
       ],
       "expected": "3x^2-5x-5",
       "prompt": "Resta y reduce (3x^2-7)-(5x-2).",
-      "reasoning_prompt": "¿Cómo se trata el término lineal ausente en el minuendo?",
+      "reasoning_prompt": "¿Cómo se organiza la resta cuando una potencia solo figura en el sustraendo?",
       "choices": [
-        "Su coeficiente es uno",
-        "No se puede restar",
-        "Su coeficiente es cero; se resta 5"
+        "Se traslada su coeficiente a la columna de menor grado.",
+        "Se conserva su signo por faltar la potencia en el minuendo.",
+        "Se resta su coeficiente en la columna de esa potencia."
       ],
       "correct_reason": 2,
       "explanation": "0x-5x=-5x y -7+2=-5."
@@ -235,14 +235,14 @@
       ],
       "expected": "5x^3+5x-3",
       "prompt": "Dos aportes netos son 3x^3-2x+8 y 2x^3+7x-11. Reduce el total.",
-      "reasoning_prompt": "¿Qué ocurre con los términos constantes?",
+      "reasoning_prompt": "¿Cómo obtienes el aporte total independiente de la variable?",
       "choices": [
-        "Se restan 8 y -11",
-        "Se suman 8 y -11",
-        "Se multiplican 8 y -11"
+        "Resto el segundo término constante del primero.",
+        "Sumo los términos constantes con sus signos.",
+        "Multiplico los términos constantes entre sí."
       ],
       "correct_reason": 1,
-      "explanation": "El total es 5x^3+5x-3."
+      "explanation": "Las constantes se suman con sus signos. Al reunirlas se obtiene 8−11=−3 y el total es 5x³+5x−3."
     },
     {
       "id": "m1-f04-reserve-c1-1",
@@ -255,11 +255,11 @@
       ],
       "expected": "-6x^4+2x^3-8x^2",
       "prompt": "Desarrolla y reduce -2x^2(3x^2-x+4).",
-      "reasoning_prompt": "¿Por qué el término cúbico es positivo?",
+      "reasoning_prompt": "¿Qué determina el signo de cada coeficiente tras distribuir un monomio?",
       "choices": [
-        "Se restan los exponentes",
-        "Toda potencia impar es positiva",
-        "Se multiplican dos coeficientes negativos"
+        "La paridad del exponente del producto.",
+        "Solo el signo del término dentro del paréntesis.",
+        "Los signos de los dos coeficientes que se multiplican."
       ],
       "correct_reason": 2,
       "explanation": "El factor se distribuye; -2 por -1 da 2."
@@ -295,11 +295,11 @@
       ],
       "expected": "2x^2-11x-21",
       "prompt": "Desarrolla y reduce (2x+3)(x-7).",
-      "reasoning_prompt": "¿Qué productos forman el término lineal?",
+      "reasoning_prompt": "¿Qué productos parciales contribuyen al coeficiente lineal?",
       "choices": [
-        "-14x y 3x",
-        "2x^2 y -21",
-        "14x y 3x"
+        "Aquellos cuyos exponentes de la variable suman uno.",
+        "Aquellos donde ambos términos son lineales.",
+        "Aquellos donde ambos términos son constantes."
       ],
       "correct_reason": 0,
       "explanation": "La suma de los cruzados es -11x."
@@ -375,11 +375,11 @@
       ],
       "expected": "16x^2-8x+1",
       "prompt": "Desarrolla y reduce (4x-1)^2.",
-      "reasoning_prompt": "¿Qué aporta el doble producto?",
+      "reasoning_prompt": "¿Qué determina el término mixto al elevar un binomio al cuadrado?",
       "choices": [
-        "8x",
-        "-8x",
-        "-4x"
+        "La diferencia entre los cuadrados de los términos.",
+        "La suma de los productos cruzados con sus signos.",
+        "Un solo producto entre los términos del binomio."
       ],
       "correct_reason": 1,
       "explanation": "El doble producto es 2(4x)(-1)=-8x."
@@ -415,11 +415,11 @@
       ],
       "expected": "x^3+12x^2+48x+64",
       "prompt": "Desarrolla y reduce (x+4)^3.",
-      "reasoning_prompt": "¿Qué coeficientes acompañan los productos mixtos?",
+      "reasoning_prompt": "¿Cómo se determina la multiplicidad de cada producto mixto en un cubo?",
       "choices": [
-        "3 y 3",
-        "2 y 2",
-        "1 y 1"
+        "Contando las maneras de elegir sus términos entre los tres factores.",
+        "Contando únicamente los términos del binomio original.",
+        "Contando cada combinación de potencias una sola vez, sin importar el orden."
       ],
       "correct_reason": 0,
       "explanation": "El cubo de una suma contiene cuatro términos."
@@ -435,11 +435,11 @@
       ],
       "expected": "27x^3-27x^2+9x-1",
       "prompt": "Desarrolla y reduce (3x-1)^3.",
-      "reasoning_prompt": "¿Qué patrón de signos corresponde?",
+      "reasoning_prompt": "¿Qué determina el signo de cada producto en el cubo de una diferencia de términos positivos?",
       "choices": [
-        "Todos positivos",
-        "Positivo, negativo, positivo, negativo",
-        "Positivo, negativo, negativo, positivo"
+        "El signo del primer término por sí solo.",
+        "La paridad del número de veces que se toma el término con signo negativo.",
+        "El signo exterior de la diferencia, igual para todos los productos."
       ],
       "correct_reason": 1,
       "explanation": "Se aplica a^3-3a^2b+3ab^2-b^3."
@@ -498,11 +498,11 @@
         "x+3"
       ],
       "prompt": "Escribe dos factores no constantes de 5x^2+15x.",
-      "reasoning_prompt": "¿Qué factor común puede extraerse?",
+      "reasoning_prompt": "¿Qué permite extraer un monomio como factor común?",
       "choices": [
-        "x+3",
-        "5x",
-        "x^2"
+        "Que divida únicamente al término de mayor grado.",
+        "Que divida a cada término del polinomio.",
+        "Que su grado coincida con el del polinomio."
       ],
       "correct_reason": 1,
       "explanation": "5x(x+3) recupera los términos."
@@ -544,11 +544,11 @@
         "2x+3"
       ],
       "prompt": "Escribe dos factores no constantes de 6x^2+11x+3.",
-      "reasoning_prompt": "¿Cómo se comprueba el coeficiente lineal?",
+      "reasoning_prompt": "¿Qué comprueba el coeficiente lineal en un producto de binomios lineales?",
       "choices": [
-        "Los productos cruzados son 9x y 2x",
-        "Los términos principales suman 5x",
-        "Los términos constantes suman 4"
+        "La suma con signo de los dos productos cruzados.",
+        "El producto de los dos coeficientes principales.",
+        "La suma de las dos constantes."
       ],
       "correct_reason": 0,
       "explanation": "(3x+1)(2x+3) desarrolla 6x^2+11x+3."
@@ -567,11 +567,11 @@
         "x^2+4"
       ],
       "prompt": "Escribe dos factores no constantes de x^3+5x^2+4x+20.",
-      "reasoning_prompt": "¿Qué binomio se repite al agrupar?",
+      "reasoning_prompt": "¿Qué justifica aplicar la distributiva en sentido inverso después de agrupar?",
       "choices": [
-        "x+4",
-        "x+5",
-        "x^2+5"
+        "Cada grupo tiene el mismo número de términos.",
+        "Ambos grupos pueden escribirse con un mismo factor polinómico no constante.",
+        "Los términos de mayor grado de los grupos tienen el mismo signo."
       ],
       "correct_reason": 1,
       "explanation": "x^2(x+5)+4(x+5)=(x+5)(x^2+4)."
@@ -637,11 +637,11 @@
         "7"
       ],
       "prompt": "Divide x^3+2x^2-5x+1 entre x+1. Escribe cociente y residuo reducidos.",
-      "reasoning_prompt": "¿En qué valor se evalúa el dividendo para obtener el residuo?",
+      "reasoning_prompt": "¿Cómo eliges el valor para comprobar el residuo al dividir por un polinomio lineal?",
       "choices": [
-        "x=1",
-        "x=-1",
-        "x=0"
+        "Busco un valor que anule el dividendo.",
+        "Busco el valor que anula el divisor.",
+        "Tomo el coeficiente principal del dividendo."
       ],
       "correct_reason": 1,
       "explanation": "P(-1)=7; el cociente es x^2+x-6."
@@ -709,11 +709,11 @@
         "3x^2+2"
       ],
       "prompt": "Divide 3x^2+2 entre x^3-1. Escribe cociente y residuo reducidos.",
-      "reasoning_prompt": "¿Por qué no hay cociente no nulo?",
+      "reasoning_prompt": "¿Cómo decides si se puede comenzar la división con un término de cociente no nulo?",
       "choices": [
-        "El divisor es cero",
-        "El dividendo tiene grado inferior al divisor",
-        "El dividendo no tiene término lineal"
+        "Comparo los signos de los coeficientes principales.",
+        "Comparo el grado del dividendo con el del divisor.",
+        "Comparo la cantidad de términos escritos en cada polinomio."
       ],
       "correct_reason": 1,
       "explanation": "El cociente es cero y el residuo es el dividendo."
@@ -820,11 +820,11 @@
         "-2x^3+3x^2-5"
       ],
       "prompt": "Extrae el máximo factor común entero positivo de los coeficientes de −24x³+36x²−60. Escribe el factor y el polinomio reducido.",
-      "reasoning_prompt": "¿Por qué 12 es el factor pedido?",
+      "reasoning_prompt": "¿Cómo compruebas que el divisor entero positivo común es máximo?",
       "choices": [
-        "Solo divide los coeficientes positivos",
-        "Es el máximo común divisor de 24, 36 y 60",
-        "Es el menor coeficiente absoluto"
+        "Al dividir el coeficiente principal se obtiene un entero positivo.",
+        "Al dividir todos los coeficientes, los cocientes enteros ya no comparten un divisor mayor que uno.",
+        "Al dividir los coeficientes, al menos uno de los cocientes es par."
       ],
       "correct_reason": 1,
       "explanation": "El máximo común divisor es 12; el signo de cada término queda en el polinomio reducido."
@@ -867,11 +867,11 @@
         "28"
       ],
       "prompt": "Usa división sintética para dividir 4x³−3x+2 entre x−2. Escribe cociente y residuo reducidos.",
-      "reasoning_prompt": "¿Qué lista de coeficientes corresponde al dividendo?",
+      "reasoning_prompt": "¿Qué debe preservar la fila inicial de la división sintética?",
       "choices": [
-        "4, −3, 2",
-        "4, 0, −3, 2",
-        "4, −3, 0, 2"
+        "Una posición solo por cada término escrito.",
+        "Una posición por grado, incluso para las potencias ausentes.",
+        "Una posición por cada coeficiente distinto, sin repeticiones."
       ],
       "correct_reason": 1,
       "explanation": "Se incluye cero para x². La división da cociente 4x²+8x+13 y residuo P(2)=28."
@@ -933,11 +933,11 @@
         "4x-5"
       ],
       "prompt": "Escribe dos factores no constantes de 16x²−40x+25.",
-      "reasoning_prompt": "¿Qué demuestra que ambos factores pueden ser iguales?",
+      "reasoning_prompt": "¿Cómo compruebas si un trinomio es el cuadrado de un binomio?",
       "choices": [
-        "La constante es impar",
-        "El término central es 2(4x)(−5) y los extremos son cuadrados",
-        "El grado es dos en todos los trinomios"
+        "Verifico solo que los extremos sean cuadrados.",
+        "Verifico los cuadrados extremos y el doble producto con su signo.",
+        "Verifico que el término central sea el producto de los extremos."
       ],
       "correct_reason": 1,
       "explanation": "Los extremos son (4x)² y (−5)²; el doble producto es −40x.",
@@ -1021,11 +1021,11 @@
       ],
       "expected": "x^3-5x+5",
       "prompt": "Suma y reduce (3/4 x³+2x)+(1/4 x³−7x+5).",
-      "reasoning_prompt": "¿Qué se suma en los términos de grado tres?",
+      "reasoning_prompt": "¿Qué permite reunir dos términos con coeficientes fraccionarios?",
       "choices": [
-        "Los exponentes tres y tres",
-        "3/4 y 1/4",
-        "Los coeficientes lineales"
+        "Que sus denominadores coincidan aunque las potencias difieran.",
+        "Que tengan la misma parte literal con los mismos exponentes.",
+        "Que sus numeradores coincidan aunque cambie el grado."
       ],
       "correct_reason": 1,
       "explanation": "Se suman coeficientes de igual grado: 3/4+1/4=1; 2−7=−5."
@@ -1041,11 +1041,11 @@
       ],
       "expected": "4x^4-2x^2+8",
       "prompt": "Resta y reduce (4x⁴+3)−(2x²−5).",
-      "reasoning_prompt": "¿Qué coeficiente tiene x² en el minuendo?",
+      "reasoning_prompt": "¿Cómo se organiza la resta cuando una potencia solo figura en el sustraendo?",
       "choices": [
-        "Tres",
-        "Cuatro",
-        "Cero"
+        "Se traslada su coeficiente a la columna de menor grado.",
+        "Se conserva su signo por faltar la potencia en el minuendo.",
+        "Se resta su coeficiente en la columna de esa potencia."
       ],
       "correct_reason": 2,
       "explanation": "El término cuadrático del minuendo está ausente; se resta 2x² y se suma 5."
@@ -1081,11 +1081,11 @@
       ],
       "expected": "4x^4-6x^3+2x^2",
       "prompt": "Desarrolla y reduce (2/3 x²)(6x²−9x+3).",
-      "reasoning_prompt": "¿Cómo se obtiene el coeficiente de x³?",
+      "reasoning_prompt": "¿Cómo se calcula cada producto parcial de dos monomios en x?",
       "choices": [
-        "2/3−9",
-        "(2/3)(−9)=−6",
-        "−9 sin multiplicar"
+        "Se suman tanto los coeficientes como los exponentes.",
+        "Se multiplican los coeficientes y se suman los exponentes.",
+        "Se multiplican tanto los coeficientes como los exponentes."
       ],
       "correct_reason": 1,
       "explanation": "Multiplica coeficientes y suma exponentes en cada producto."
@@ -1101,11 +1101,11 @@
       ],
       "expected": "x^3+2x^2-5x+12",
       "prompt": "Desarrolla y reduce (x²−2x+3)(x+4).",
-      "reasoning_prompt": "¿Qué términos forman el coeficiente lineal?",
+      "reasoning_prompt": "¿Qué productos parciales contribuyen al coeficiente lineal?",
       "choices": [
-        "−8x y −3x",
-        "4x² y −2x²",
-        "−8x y 3x"
+        "Aquellos donde ambos términos son lineales.",
+        "Aquellos donde ambos términos son constantes.",
+        "Aquellos cuyos exponentes de la variable suman uno."
       ],
       "correct_reason": 2,
       "explanation": "Seis productos parciales; los lineales suman −5x."
@@ -1141,11 +1141,11 @@
       ],
       "expected": "8x^3-60x^2+150x-125",
       "prompt": "Desarrolla y reduce (2x−5)³.",
-      "reasoning_prompt": "¿Por qué el término lineal es positivo?",
+      "reasoning_prompt": "¿Qué determina el signo de cada producto en el cubo de una diferencia de términos positivos?",
       "choices": [
-        "Se resta un término positivo",
-        "Contiene el cuadrado de −5",
-        "El cubo de −5 es positivo"
+        "El signo del primer término por sí solo.",
+        "La paridad del número de veces que se toma el término con signo negativo.",
+        "El signo exterior de la diferencia, igual para todos los productos."
       ],
       "correct_reason": 1,
       "explanation": "Los signos alternan: el término 3(2x)(−5)²=150x."
@@ -1185,11 +1185,11 @@
         "-5x+6"
       ],
       "prompt": "Divide 2x⁴+3x²−5x+7 entre x²+1. Escribe cociente y residuo reducidos.",
-      "reasoning_prompt": "¿Por qué puede terminar la división con un residuo lineal?",
+      "reasoning_prompt": "¿Qué condición debe satisfacer el residuo final?",
       "choices": [
-        "El grado 1 es menor que el grado 2 del divisor",
-        "El grado debe igualar al del divisor",
-        "El residuo lineal siempre es cero"
+        "Ser nulo o tener grado menor que el del divisor.",
+        "Tener siempre el mismo grado que el divisor.",
+        "Tener grado menor que el dividendo, aunque alcance el grado del divisor."
       ],
       "correct_reason": 0,
       "explanation": "El producto (x²+1)(2x²+1) es 2x⁴+3x²+1; el residuo es −5x+6."
@@ -1306,11 +1306,11 @@
       ],
       "expected": "-6x^2+19x-10",
       "prompt": "Desarrolla y reduce (−3x+2)(2x−5).",
-      "reasoning_prompt": "¿Cuáles son los productos cruzados?",
+      "reasoning_prompt": "¿Qué productos parciales contribuyen al coeficiente lineal?",
       "choices": [
-        "−6x² y −10",
-        "−15x y 4x",
-        "15x y 4x"
+        "Aquellos donde ambos términos son lineales.",
+        "Aquellos donde ambos términos son constantes.",
+        "Aquellos cuyos exponentes de la variable suman uno."
       ],
       "correct_reason": 2,
       "explanation": "Los dos productos cruzados son positivos y suman 19x."
@@ -1346,11 +1346,11 @@
       ],
       "expected": "4x^2+28x+49",
       "prompt": "Desarrolla y reduce (2x+7)².",
-      "reasoning_prompt": "¿Cuál es el doble producto?",
+      "reasoning_prompt": "¿Qué determina el término mixto al elevar un binomio al cuadrado?",
       "choices": [
-        "14x",
-        "28x",
-        "49x"
+        "La diferencia entre los cuadrados de los términos.",
+        "La suma de los productos cruzados con sus signos.",
+        "Un solo producto entre los términos del binomio."
       ],
       "correct_reason": 1,
       "explanation": "El término mixto es 2(2x)(7)=28x."
@@ -1366,11 +1366,11 @@
       ],
       "expected": "25x^2-9",
       "prompt": "Desarrolla y reduce (5x+3)(5x−3).",
-      "reasoning_prompt": "¿Qué pasa con los términos lineales?",
+      "reasoning_prompt": "¿Qué se compara para decidir si los términos lineales se cancelan?",
       "choices": [
-        "Se multiplican y producen −225x²",
-        "Se suman y producen 30x",
-        "−15x y 15x se anulan"
+        "Solo el grado de ambos términos.",
+        "Solo el signo del término independiente.",
+        "La magnitud y el signo de sus coeficientes."
       ],
       "correct_reason": 2,
       "explanation": "El producto de conjugados es la diferencia de cuadrados."
@@ -1386,11 +1386,11 @@
       ],
       "expected": "8x^3+36x^2+54x+27",
       "prompt": "Desarrolla y reduce (2x+3)³.",
-      "reasoning_prompt": "¿Cuál es el término cuadrático del desarrollo?",
+      "reasoning_prompt": "¿De dónde proviene el término de grado dos al elevar un binomio lineal al cubo?",
       "choices": [
-        "3(2x)²(3)=36x²",
-        "(2x)²(3)=12x²",
-        "3(2x)(3)²=54x"
+        "De elegir la parte lineal en dos factores y la constante en el otro, en todos los órdenes.",
+        "De elegir las tres partes lineales y reducir el exponente.",
+        "De elegir una parte lineal y dos constantes, en todos los órdenes."
       ],
       "correct_reason": 0,
       "explanation": "Se conservan los dos términos mixtos del cubo."
@@ -1406,11 +1406,11 @@
       ],
       "expected": "49x^2-28x+4",
       "prompt": "Corrige la afirmación (7x−2)²=49x²+4. Escribe el desarrollo reducido.",
-      "reasoning_prompt": "¿Qué término se omitió?",
+      "reasoning_prompt": "¿Qué determina el término mixto al elevar un binomio al cuadrado?",
       "choices": [
-        "28x",
-        "−28x",
-        "−14x"
+        "La diferencia entre los cuadrados de los términos.",
+        "La suma de los productos cruzados con sus signos.",
+        "Un solo producto entre los términos del binomio."
       ],
       "correct_reason": 1,
       "explanation": "El doble producto es 2(7x)(−2)=−28x."
@@ -1429,11 +1429,11 @@
         "4x+7"
       ],
       "prompt": "Escribe dos factores no constantes de 16x²−49.",
-      "reasoning_prompt": "¿Qué números o expresiones se elevan al cuadrado?",
+      "reasoning_prompt": "¿Cómo identificas las bases para construir dos factores conjugados?",
       "choices": [
-        "8x y 7",
-        "16x y 49",
-        "4x y 7"
+        "Divido cada coeficiente y cada exponente entre dos.",
+        "Uso los términos originales sin modificar sus potencias.",
+        "Busco los monomios cuyos cuadrados reproducen los términos en valor absoluto."
       ],
       "correct_reason": 2,
       "explanation": "(4x)²−7²=(4x−7)(4x+7)."
@@ -1452,11 +1452,11 @@
         "4x-5"
       ],
       "prompt": "Factoriza 12x²−11x−5 como producto de dos polinomios no constantes.",
-      "reasoning_prompt": "¿Qué productos cruzados reproducen el término lineal?",
+      "reasoning_prompt": "¿Qué comprueba el coeficiente lineal en un producto de binomios lineales?",
       "choices": [
-        "−15x y 4x",
-        "15x y −4x",
-        "12x² y −5"
+        "La suma con signo de los dos productos cruzados.",
+        "El producto de los dos coeficientes principales.",
+        "La suma de las dos constantes."
       ],
       "correct_reason": 0,
       "explanation": "Los términos cruzados suman −11x."
@@ -1475,11 +1475,11 @@
         "2x^2+5"
       ],
       "prompt": "Escribe dos factores no constantes de 2x³−6x²+5x−15.",
-      "reasoning_prompt": "¿Qué factor aparece al agrupar los dos pares?",
+      "reasoning_prompt": "¿Qué justifica aplicar la distributiva en sentido inverso después de agrupar?",
       "choices": [
-        "x+3",
-        "x−3",
-        "2x−5"
+        "Cada grupo tiene el mismo número de términos.",
+        "Ambos grupos pueden escribirse con un mismo factor polinómico no constante.",
+        "Los términos de mayor grado de los grupos tienen el mismo signo."
       ],
       "correct_reason": 1,
       "explanation": "Agrupa 2x²(x−3)+5(x−3) y extrae x−3."
@@ -1521,11 +1521,11 @@
         "5x+6"
       ],
       "prompt": "Escribe dos factores no constantes de 25x²+60x+36.",
-      "reasoning_prompt": "¿Por qué los factores coinciden?",
+      "reasoning_prompt": "¿Cómo compruebas si un trinomio es el cuadrado de un binomio?",
       "choices": [
-        "60x=2(5x)(6) y los extremos son cuadrados",
-        "60 es un número par",
-        "La constante es mayor que cero"
+        "Verifico los cuadrados extremos y el doble producto con su signo.",
+        "Verifico solo que los extremos sean cuadrados.",
+        "Verifico que el término central sea el producto de los extremos."
       ],
       "correct_reason": 0,
       "explanation": "Se obtiene el cuadrado del binomio 5x+6."
@@ -1544,11 +1544,11 @@
         "4x^2-14x+49"
       ],
       "prompt": "Factoriza 8x³+343 como producto de dos factores no constantes.",
-      "reasoning_prompt": "¿Qué signo lleva el término mixto del factor cuadrático?",
+      "reasoning_prompt": "¿Cómo compruebas el signo elegido para el término mixto del factor cuadrático?",
       "choices": [
-        "Positivo, como el signo entre los cubos",
-        "Negativo, para cancelar los términos mixtos",
-        "No existe término mixto"
+        "Al multiplicar, todos los productos mixtos deben tener el mismo signo.",
+        "Al multiplicar, los productos mixtos deben cancelarse.",
+        "El signo debe coincidir siempre con el del término independiente original."
       ],
       "correct_reason": 1,
       "explanation": "La suma de cubos usa (a+b)(a²−ab+b²)."
@@ -1567,11 +1567,11 @@
         "25x^2+30x+36"
       ],
       "prompt": "Factoriza 125x³−216 como producto de dos factores no constantes.",
-      "reasoning_prompt": "¿Por qué el factor cuadrático contiene +30x?",
+      "reasoning_prompt": "¿Cómo compruebas el signo elegido para el término mixto del factor cuadrático?",
       "choices": [
-        "Porque se suman los exponentes",
-        "Porque el cubo de −6 es positivo",
-        "Para cancelar los productos mixtos al multiplicar"
+        "Al multiplicar, todos los productos mixtos deben tener el mismo signo.",
+        "El signo debe coincidir siempre con el del término independiente original.",
+        "Al multiplicar, los productos mixtos deben cancelarse."
       ],
       "correct_reason": 2,
       "explanation": "La diferencia de cubos usa (a−b)(a²+ab+b²)."
@@ -1591,11 +1591,11 @@
         "22"
       ],
       "prompt": "Divide 3x³−2x²+5x−4 entre x−2. Escribe cociente y residuo reducidos.",
-      "reasoning_prompt": "¿Qué evaluación da el residuo?",
+      "reasoning_prompt": "¿Cómo eliges el valor para comprobar el residuo al dividir por un polinomio lineal?",
       "choices": [
-        "P(2)",
-        "P(−2)",
-        "P(0)"
+        "Busco el valor que anula el divisor.",
+        "Busco un valor que anule el dividendo.",
+        "Tomo el coeficiente principal del dividendo."
       ],
       "correct_reason": 0,
       "explanation": "P(2)=24−8+10−4=22."
@@ -1615,11 +1615,11 @@
         "-4"
       ],
       "prompt": "Divide 2x³+7x²+4x−1 entre x+3. Escribe cociente y residuo.",
-      "reasoning_prompt": "¿Qué número se usa en división sintética?",
+      "reasoning_prompt": "¿Cómo eliges el valor para comprobar el residuo al dividir por un polinomio lineal?",
       "choices": [
-        "3",
-        "−3",
-        "1"
+        "Busco un valor que anule el dividendo.",
+        "Busco el valor que anula el divisor.",
+        "Tomo el coeficiente principal del dividendo."
       ],
       "correct_reason": 1,
       "explanation": "El divisor es x−(−3); usa −3."
@@ -1639,11 +1639,11 @@
         "5x-4"
       ],
       "prompt": "Divide 5x−4 entre x²+3. Escribe cociente y residuo reducidos.",
-      "reasoning_prompt": "¿Por qué el cociente es cero?",
+      "reasoning_prompt": "¿Cómo decides si se puede comenzar la división con un término de cociente no nulo?",
       "choices": [
-        "El dividendo vale cero",
-        "El divisor es constante",
-        "El grado del dividendo es menor que el del divisor"
+        "Comparo los signos de los coeficientes principales.",
+        "Comparo la cantidad de términos escritos en cada polinomio.",
+        "Comparo el grado del dividendo con el del divisor."
       ],
       "correct_reason": 2,
       "explanation": "No hay término de grado suficiente para iniciar una división no nula."
@@ -1711,11 +1711,11 @@
         "-8"
       ],
       "prompt": "Usa división sintética para dividir 5x³+2x−1 entre x+1. Escribe cociente y residuo.",
-      "reasoning_prompt": "¿Qué lista de coeficientes debes utilizar?",
+      "reasoning_prompt": "¿Qué debe preservar la fila inicial de la división sintética?",
       "choices": [
-        "5, 2, 0, −1",
-        "5, 2, −1",
-        "5, 0, 2, −1"
+        "Una posición solo por cada término escrito.",
+        "Una posición por cada coeficiente distinto, sin repeticiones.",
+        "Una posición por grado, incluso para las potencias ausentes."
       ],
       "correct_reason": 2,
       "explanation": "Inserta cero en el término de grado dos y usa −1 en la división."
@@ -1960,11 +1960,11 @@
         "3x^3+5x^2+7"
       ],
       "prompt": "Determina el máximo factor común entero positivo de 21x³+35x²+49. Escribe factor y cociente reducido.",
-      "reasoning_prompt": "¿Por qué no basta extraer el factor 1?",
+      "reasoning_prompt": "¿Cómo compruebas que el divisor entero positivo común es máximo?",
       "choices": [
-        "Los tres coeficientes comparten el divisor 7.",
-        "El grado de todo polinomio es su factor común.",
-        "El factor debe ser siempre igual al término independiente."
+        "Al dividir todos los coeficientes, los cocientes enteros ya no comparten un divisor mayor que uno.",
+        "Al dividir el coeficiente principal se obtiene un entero positivo.",
+        "Al dividir los coeficientes, al menos uno de los cocientes es par."
       ],
       "correct_reason": 0,
       "explanation": "MCD(21,35,49)=7; los coeficientes del cociente no tienen un divisor común mayor que uno."
@@ -1983,11 +1983,11 @@
         "15x^3+22x-35"
       ],
       "prompt": "Determina el máximo factor entero positivo común de los coeficientes de 15x³+22x−35 y escribe el polinomio reducido.",
-      "reasoning_prompt": "¿Qué significa que 15 y 35 compartan un factor 5?",
+      "reasoning_prompt": "¿Basta comprobar la divisibilidad de los dos coeficientes extremos?",
       "choices": [
-        "Que 5 es necesariamente el factor de todos los coeficientes.",
-        "No basta: 22 no es múltiplo de 5 y el MCD total es 1.",
-        "Que el polinomio es irreducible."
+        "Sí, siempre que el término independiente sea negativo.",
+        "No, el divisor propuesto debe dividir también cada coeficiente intermedio.",
+        "Sí, porque las potencias intermedias no afectan al factor común."
       ],
       "correct_reason": 1,
       "explanation": "Aunque 15 y 35 son múltiplos de 5, MCD(15,22,35)=1."
@@ -2030,11 +2030,11 @@
         "0"
       ],
       "prompt": "Divide 2x³+5x²−4x−3 entre x+3. Escribe cociente y residuo y determina si es factor mediante la justificación.",
-      "reasoning_prompt": "¿Qué condición comprueba que x+3 es factor?",
+      "reasoning_prompt": "Según el residuo que calculaste, ¿es factor el divisor?",
       "choices": [
-        "El residuo es cero, equivalente a P(−3)=0.",
-        "El divisor es de primer grado.",
-        "P(3) es negativo."
+        "Sí, porque la división es exacta.",
+        "No, porque queda un residuo no nulo.",
+        "Sí, porque el divisor es lineal."
       ],
       "correct_reason": 0,
       "explanation": "La división da 2x²−x−1 y residuo cero."
@@ -2054,11 +2054,11 @@
         "11"
       ],
       "prompt": "Divide 3x²+2x−5 entre x−2. Escribe cociente y residuo y decide si el divisor es factor.",
-      "reasoning_prompt": "¿Qué conclusión se deduce del residuo?",
+      "reasoning_prompt": "Según el residuo que calculaste, ¿es factor el divisor?",
       "choices": [
-        "Es factor porque el divisor tiene grado uno.",
-        "No es factor porque P(2)=11, distinto de cero.",
-        "Es factor porque el cociente es lineal."
+        "Sí, porque la división es exacta.",
+        "No, porque queda un residuo no nulo.",
+        "Sí, porque el divisor es lineal."
       ],
       "correct_reason": 1,
       "explanation": "La identidad es P=(x−2)(3x+8)+11; no hay división exacta."
@@ -2118,11 +2118,11 @@
       ],
       "expected": "27x^3+108x^2+144x+64",
       "prompt": "Corrige la igualdad (3x+4)³=27x³+64 escribiendo el desarrollo reducido.",
-      "reasoning_prompt": "¿Qué se omitió?",
+      "reasoning_prompt": "¿Cómo se determina la multiplicidad de cada producto mixto en un cubo?",
       "choices": [
-        "El término constante.",
-        "Los productos mixtos 3(3x)²·4 y 3(3x)·4².",
-        "La potencia del primer término."
+        "Contando únicamente los términos del binomio original.",
+        "Contando las maneras de elegir sus términos entre los tres factores.",
+        "Contando cada combinación de potencias una sola vez, sin importar el orden."
       ],
       "correct_reason": 1,
       "explanation": "Los productos mixtos son 108x² y 144x; no se puede distribuir el cubo sobre la suma."

@@ -188,6 +188,41 @@ class ReservedTests(unittest.TestCase):
                 self.assertFalse(assess_reserved(ident,bad,key)["accepted"])
                 self.assertFalse(assess_reserved(ident,good,(key+1)%3)["accepted"])
 
+    def test_independent_reserves_do_not_disclose_computed_terms(self):
+        from mm110_m1_store import active_reserved
+        from mm110_m1_activities import reserved_public_item
+        # Only reasoning is screened, never strip the mathematical stimulus.
+        leaks={
+            "F03":{"c1-1":"desaparece","c1-3":"3/4","c2-2":"se resta 5","c2-3":"cero","t-2":"8 y -11"},
+            "F04":{"c1-1":"cúbico es positivo","c1-3":"−6","c2-1":"-14x","c2-3":"−8x","c2-4":"15x"},
+            "F05":{"c1-1":"-8x","c1-4":"28x","c1-5":"15x","c1-6":"−28x","c1-7":"3(3x)","c2-1":"3 y 3",
+                   "c2-2":"positivo, negativo","c2-3":"lineal es positivo","c2-4":"36x"},
+            "F06":{"c1-1":"5x","c1-3":"12","c1-6":"4x","c1-7":"negativo, para","c1-8":"+30x",
+                   "c1-9":"divisor 7","c1-10":"mcd total es 1","c2-1":"9x","c2-2":"x+5","c2-3":"4x",
+                   "c2-4":"−15x","c2-5":"x−3","c2-6":"5x"},
+            "F07":{"c1-1":"x=-1","c1-3":"4, 0","c1-4":"p(2)","c1-5":"−3","c1-6":"5, 0",
+                   "c1-7":"p(−3)=0","c1-8":"=11","c2-2":"no hay cociente","c2-3":"residuo lineal","c2-4":"cociente es cero"},
+        }
+        seen=set()
+        for family,examples in leaks.items():
+            for item in active_reserved(family):
+                ident=item["id"]
+                slot=ident.split("reserve-")[1]
+                if slot not in examples:continue
+                seen.add((family,slot))
+                with self.subTest(item=ident):
+                    a=reserved_public_item(ident)
+                    self.assertEqual(item["prompt"],a["prompt"])
+                    self.assertEqual(3,len(set(a["choices"])))
+                    self.assertFalse({"expected","explanation","correct_reason"} & a.keys())
+                    self.assertNotIn(examples[slot]," ".join([a["reasoning_prompt"],*a["choices"]]).casefold())
+                    good,bad,k=key_for(item)
+                    self.assertTrue(assess_reserved(ident,good,k)["eligible_evidence"])
+                    self.assertFalse(assess_reserved(ident,bad,k)["accepted"])
+                    for other in {0,1,2}-{k}:
+                        self.assertFalse(assess_reserved(ident,good,other)["accepted"])
+        self.assertEqual(42,len(seen))
+
     def test_inventory_and_isolation(self):
         self.assertEqual(len(RESERVED),107)
         self.assertEqual(len(RESERVED_INDEX),107)
