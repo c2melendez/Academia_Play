@@ -17,7 +17,7 @@ class Store(RouteStore):
         if i["operation"]=="inverse_pairs":
             # Original points only. Student must construct the reflection.
             public["point_spec"]=[[str(x),str(y)] for x,y in sorted(rows(i["stimulus"]).items())]
-        if i["operation"]=="construct_inverse":
+        if i["operation"] in ("construct_inverse","construct_inverse_relation"):
             # Only the source, not its reflection, is public.
             public["source_segments"]=[{"x1":str(v.lo),"y1":str(m*v.lo+b),"x2":str(v.hi),"y2":str(m*v.hi+b),"lc":v.lc,"hc":v.hc}
                 for d,m,b in graph(i["stimulus"]) for v in d]

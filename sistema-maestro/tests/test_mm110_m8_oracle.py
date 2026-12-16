@@ -114,7 +114,7 @@ class CompositionOracle(unittest.TestCase):
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,2]|0|1","[1,1]|[0,2]","1,0,1,2,closed,closed").status)
         self.assertEqual("INCONCLUSIVE",verify("construct_inverse","[0,1]|1|0;[2,3]|1|-2","[0,1]|[0,1] union [2,3]","0,0,1,1,closed,closed").status)
     def test_bank_and_negative_submissions(self):
-        self.assertEqual(143,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
+        self.assertEqual(144,len(ALL_INDEX));self.assertEqual(8,len(POOLS))
         for f,pool in POOLS.items():
             skills={}
             for i in pool:
@@ -423,3 +423,92 @@ class CompositionOracle(unittest.TestCase):
             with self.subTest(stim=stim,step=step,answer=answer):
                 self.assertEqual(want,verify("recover_quad",stim,step,answer).status)
                 self.assertEqual(want,verify_isolated("composition","recover_quad",stim,step,answer).status)
+
+
+class F56InverseRelationTests(unittest.TestCase):
+    def test_exact_relation_and_witness(self):
+        from mm110_composition_checks import verify_inverse_relation as verify_relation
+        s="[-4,-2]|2|11;(1,4]|-1|9"
+        p="[3,8)|[-4,-2] union (1,4]|no|-5/2,3,6"
+        z="3,-4,7,-2,closed,closed;5,4,8,1,closed,open"
+        a,b=z.split(";")
+        cases=(
+            (s,p,z,"VERIFIED"),
+            (s,p,b+";"+a,"VERIFIED"),
+            (s,p,"3,-4,5,-3,closed,closed;5,-3,7,-2,open,closed;"+b,"VERIFIED"),
+            (s,p,z+";6,-5/2,6,-5/2,closed,closed","VERIFIED"),
+            (s,p.replace("-5/2,3,6","-3,4,5"),z,"VERIFIED"),
+            (s,p.replace("-5/2,3,6","2,-2,7"),z,"VERIFIED"),
+            (s,p,a,"REJECTED"),
+            (s,p,b,"REJECTED"),
+            (s,p,z.replace("8,1,closed,open","8,1,closed,closed"),"REJECTED"),
+            (s,p,z.replace("3,-4,7,-2,closed,closed","3,-4,7,-2,closed,open"),"REJECTED"),
+            (s,p,z+";6,0,6,0,closed,closed","REJECTED"),
+            (s,p,"3,4,7,2,closed,closed;"+b,"REJECTED"),
+            (s,p.replace("[3,8)","[3,8]"),z,"REJECTED"),
+            (s,p.replace("(1,4]","[1,4]"),z,"REJECTED"),
+            (s,p.replace("|no|","|si|"),z,"REJECTED"),
+            (s,p.replace("-5/2,3,6","-5/2,-5/2,6"),z,"REJECTED"),
+            (s,p.replace("-5/2,3,6","-3/2,1,8"),z,"REJECTED"),
+            (s,p.replace("-5/2,3,6","-5/2,3,7"),z,"REJECTED"),
+            (s,p,z.replace("closed,open","closed,invalid"),"REJECTED"),
+            (s,p.replace("-5/2,3,6","-5/2,3,6/0"),z,"REJECTED"),
+            (s,p,z+";"+";".join([a]*11),"INCONCLUSIVE"),
+            ("[0,2]|0|1",p,z,"INCONCLUSIVE"),
+            ("[-4,-2]|2|11;(1,4]|-1|20",p,z,"INCONCLUSIVE"),
+            ("[0,1]|1|0;(2,3]|1|-1",p,z,"INCONCLUSIVE"),
+            ("[0,inf)|1|0",p,z,"INCONCLUSIVE"),
+        )
+        for stim,step,sol,want in cases:
+            with self.subTest(stim=stim,step=step,sol=sol):
+                self.assertEqual(want,verify_relation(stim,step,sol).status)
+                direct=verify("construct_inverse_relation",stim,step,sol)
+                self.assertEqual(want,direct.status)
+                self.assertEqual(direct,verify_isolated("composition","construct_inverse_relation",stim,step,sol))
+        self.assertEqual("INCONCLUSIVE",verify("construct_inverse",s,p,z).status)
+        self.assertEqual("INCONCLUSIVE",verify("construct_inverse_relation","[0,2]|1|0;[1,3]|1|1",p,z).status)
+        self.assertEqual("INVALID_FORMAT_OR_DOMAIN",verify("construct_inverse_relation",s,p.replace("no","???"),z).reason)
+        self.assertEqual("COMPOSITION_MISMATCH",verify("construct_inverse_relation",s,p.replace("no","sí"),z).reason)
+
+    def test_exact_approval_and_item(self):
+        import json,hashlib
+        root=Path(__file__).resolve().parents[1]/"docs/mm110"
+        approval=json.loads((root/"MM110_REVISION_F56_INVERSE_RELATION.json").read_text())
+        digest=hashlib.sha256((root/"MM110_F56_INVERSE_RELATION_DESIGN_PROPOSED.md").read_bytes()).hexdigest()
+        self.assertEqual("77a2acac9d18562f89e18b12ea6750e94b572940357ec49f024f0d9e80add96c",digest)
+        self.assertEqual(digest,approval["approval"]["approved_revision_id"])
+        self.assertEqual("HUMAN_APPROVED",approval["approval_status"])
+        item=ALL_INDEX["m8-f56-t-6"]
+        self.assertEqual(("T","construct_inverse_relation"),(item["stage"],item["operation"]))
+        self.assertEqual("[-4,-2]|2|11;(1,4]|-1|9",item["stimulus"])
+        self.assertEqual(1,sum(i["operation"]=="construct_inverse_relation" for i in ALL_INDEX.values()))
+
+    def test_inverse_relation_retry_and_witness(self):
+        import tempfile
+        from mm110_m8_store import Store
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"db.sqlite"
+            s=Store(path,"F56")
+            for n in range(7):
+                a=s.start("u")
+                i=ALL_INDEX[a["id"]]
+                p,z=i["expected"]
+                k=a["choices"].index(i["choices"][i["correct_reason"]])
+                if n>=4:self.assertEqual("m8-f56-t-"+str((5,3,4)[n-4]),a["id"])
+                r=s.submit("u",a["attempt_id"],z,k if n<4 else (k+1)%len(a["choices"]),p)
+                self.assertEqual(n<4,r["accepted"])
+            a=s.start("u")
+            self.assertEqual("m8-f56-t-6",a["id"])
+            self.assertEqual(2,len(a["source_segments"]))
+            i=ALL_INDEX[a["id"]]
+            p,z=i["expected"]
+            k=a["choices"].index(i["choices"][i["correct_reason"]])
+            before=s.progress("u")
+            self.assertEqual({"status":"INVALID_INPUT"},s.submit("u",a["attempt_id"],z,k,p.replace("-5/2,3,6","-5/2,@@,6")))
+            s=Store(path,"F56")
+            self.assertEqual(before,s.progress("u"))
+            self.assertEqual(a,s.active("u"))
+            r=s.submit("u",a["attempt_id"],";".join(reversed(z.split(";"))),k,p.replace("-5/2,3,6","-3,4,5"))
+            self.assertTrue(r["accepted"] and r["eligible_evidence"])
+            self.assertEqual("MASTERED",s.progress("u")["mastery"])
+            self.assertEqual(3,s.progress("u")["exam_available"])

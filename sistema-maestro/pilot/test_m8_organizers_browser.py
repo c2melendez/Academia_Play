@@ -8,6 +8,76 @@ sys.path.insert(0,str(ROOT/"scripts"));sys.path.insert(0,str(ROOT/"tests"))
 from mm110_course_http import Server
 from test_mm110_m8_route import values
 class M8Browser(unittest.TestCase):
+    def test_f56_inverse_relation_mobile(self):
+        from test_mm110_m8_route import answer
+        with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch();page=browser.new_page(viewport={"width":390,"height":844})
+                    base="http://127.0.0.1:"+str(server.server_port);page.goto(base)
+                    expect(page.locator("#status")).to_have_text("Sesión local compartida entre módulos.")
+                    token=next(c["value"] for c in page.context.cookies() if c["name"]=="mm110")
+                    u=server.course.m2.learner_for_token(token)
+                    with server.course.m1.connect() as db:
+                        db.execute("INSERT INTO mm110_access VALUES (?,?,?)",(u,"M8","mm110-local-course-access-r1"))
+                    for n in range(52,56):
+                        store=server.course.m8_stores["F"+str(n)]
+                        for _ in range(5):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    store=server.course.m8_stores["F56"]
+                    for _ in range(4):self.assertTrue(answer(store,u,store.start(u))["accepted"])
+                    for suffix in ("5","3","4"):
+                        a=store.start(u)
+                        self.assertEqual("m8-f56-t-"+suffix,a["id"])
+                        p,z,k=values(a)
+                        self.assertFalse(store.submit(u,a["attempt_id"],z,(k+1)%len(a["choices"]),p)["accepted"])
+                    page.goto(base+"/m8-f56")
+                    page.locator("#start").click()
+                    expect(page.locator("#stage")).to_have_text("route · T")
+                    a=page.evaluate("async()=>await(await fetch('/api/f56/active')).json()")
+                    self.assertEqual("m8-f56-t-6",a["id"])
+                    self.assertFalse({"stimulus","expected","feedback","correct_reason"}&set(a))
+                    self.assertEqual(2,len(a["source_segments"]))
+                    expect(page.locator("#assessment-graph")).to_be_visible()
+                    expect(page.locator("#learner-graph")).to_be_visible()
+                    expect(page.locator("#lab")).to_be_hidden()
+                    expect(page.locator("#piece-apply")).to_be_disabled()
+                    expect(page.locator("#solution")).to_have_value("")
+                    page.locator("#piece-count").select_option("2")
+                    for i,row in enumerate([("3","-4","7","-2","closed","closed"),("5","4","8","1","closed","open")]):
+                        for key,val in zip(("x1","y1","x2","y2","lc","hc"),row):
+                            control=page.locator("#piece-"+str(i)+"-"+key)
+                            if key in ("lc","hc"):control.select_option(val)
+                            else:control.fill(val)
+                    page.locator("#piece-apply").press("Enter")
+                    graph="3,-4,7,-2,closed,closed;5,4,8,1,closed,open"
+                    expect(page.locator("#solution")).to_have_value(graph)
+                    prefix="[3,8)|[-4,-2] union (1,4]|no|"
+                    page.locator("#step").fill(prefix+"-3,@@,5")
+                    page.get_by_label(a["choices"][values(a)[2]],exact=True).check()
+                    submit=page.get_by_role("button",name="Registrar respuesta")
+                    before=store.progress(u)
+                    with page.expect_response("**/api/f56/submit") as response:submit.click()
+                    self.assertEqual({"status":"INVALID_INPUT"},response.value.json())
+                    expect(page.locator("#step")).to_be_focused()
+                    self.assertEqual(before,store.progress(u))
+                    self.assertEqual(a["attempt_id"],store.active(u)["attempt_id"])
+                    expect(page.locator("#solution")).to_have_value(graph)
+                    expect(page.locator("#lab")).to_be_hidden()
+                    expect(page.locator("#assessment-graph")).to_be_visible()
+                    page.locator("#step").fill(prefix+"-3,4,5")
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+                    page.evaluate(Path(os.environ["F01_AXE_PATH"]).read_text(encoding="utf8"))
+                    result=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})")
+                    self.assertEqual([],result["violations"])
+                    submit.click()
+                    expect(page.locator("#feedback")).to_contain_text("Correcto.")
+                    self.assertEqual("MASTERED",store.progress(u)["mastery"])
+                    self.assertEqual(3,store.progress(u)["exam_available"])
+                    print("MM110_F56_DEPTH overlapping images with distinct preimages and complete inverse relation",flush=True)
+                    browser.close()
+            finally:server.shutdown();thread.join(timeout=5)
+
     def test_p1411_contextual_transfer_mobile(self):
         from test_mm110_m8_route import answer
         with tempfile.TemporaryDirectory() as tmp,Server(("127.0.0.1",0),Path(tmp)/"db.sqlite") as server:

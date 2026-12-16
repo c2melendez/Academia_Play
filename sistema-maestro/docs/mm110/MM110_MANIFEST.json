@@ -16325,6 +16325,13 @@
           "item_id": "m8-f56-t-4"
         },
         {
+          "variant_id": "m8-f56-t-6-variant",
+          "family": "transfer",
+          "representation": "GRAPHICAL",
+          "role": "TRANSFER",
+          "item_id": "m8-f56-t-6"
+        },
+        {
           "variant_id": "m8-f56-e-1-variant",
           "family": "exam",
           "representation": "GRAPHICAL",
@@ -16375,6 +16382,7 @@
           "m8-f56-t-3",
           "m8-f56-t-2",
           "m8-f56-t-4",
+          "m8-f56-t-6",
           "m8-f56-c2-graph-1",
           "m8-f56-c2-graph-2"
         ],

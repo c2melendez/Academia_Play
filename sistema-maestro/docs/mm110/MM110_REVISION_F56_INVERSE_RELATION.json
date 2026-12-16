@@ -1,0 +1,18 @@
+{
+  "status": "DESIGN_APPROVED",
+  "approval_status": "HUMAN_APPROVED",
+  "design_path": "sistema-maestro/docs/mm110/MM110_F56_INVERSE_RELATION_DESIGN_PROPOSED.md",
+  "design_revision_id": "77a2acac9d18562f89e18b12ea6750e94b572940357ec49f024f0d9e80add96c",
+  "design_commit": "ae56226f54488fbd2f0561e71970bf8c203f6024",
+  "design_blob": "1e9800f154abab5395a3576044a10943a61c5e94",
+  "scope": "M8 F56 construct_inverse_relation. Conserva la revisión M8 y el examen.",
+  "approval": {
+    "date": "2026-12-15",
+    "source": "direct_explicit_user_instruction_in_conversation",
+    "approved_revision_id": "77a2acac9d18562f89e18b12ea6750e94b572940357ec49f024f0d9e80add96c",
+    "command": "APROBAR_DISEÑO 77a2acac9d18562f89e18b12ea6750e94b572940357ec49f024f0d9e80add96c"
+  },
+  "limitations": [
+    "Sin aprobación docente ni empírica ni autorización de publicación."
+  ]
+}

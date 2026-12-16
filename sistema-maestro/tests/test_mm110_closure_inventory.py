@@ -124,9 +124,9 @@ class ClosureInventoryTests(unittest.TestCase):
         docs=inputs()
         sha="a"*40
         specs=DEPTH_EXTENSION_SPECS
-        self.assertEqual(42,len(specs))
-        self.assertEqual(42,len({m for _,_,m in specs.values()}))
-        self.assertEqual({"F01","F02","F03","F04","F05","F08","F09","F11","F13","F14","F15","F20","F22","F23","F24","F27","F30","F65","F29","F33","F36","F37","F39","F52","F53","F57","F59","F60","F62","F32","F41","F42","F61","F63","F67"},{f for f,_,_ in specs.values()}-set(DEPTH_BROWSER_SPECS))
+        self.assertEqual(43,len(specs))
+        self.assertEqual(43,len({m for _,_,m in specs.values()}))
+        self.assertEqual({"F01","F02","F03","F04","F05","F08","F09","F11","F13","F14","F15","F20","F22","F23","F24","F27","F30","F65","F29","F33","F36","F37","F39","F52","F53","F56","F57","F59","F60","F62","F32","F41","F42","F61","F63","F67"},{f for f,_,_ in specs.values()}-set(DEPTH_BROWSER_SPECS))
         by_method={}
         for _,ident,marker in specs.values():
             by_method.setdefault(ident,[]).append(marker)
@@ -141,18 +141,18 @@ class ClosureInventoryTests(unittest.TestCase):
         def project(raw=log,rec=receipt):
             r=project_depth_receipts(docs[4],rec,sha,raw)
             self.assertEqual(31,r["claims_total"])
-            self.assertEqual(42,r["extension_claims_total"])
+            self.assertEqual(43,r["extension_claims_total"])
             self.assertIsNone(r["accepted_curricular_units"])
             self.assertTrue(all(e["gate_authority"]=="NONE" for e in r["extensions"]))
             return r
         r=project()
         self.assertEqual(31,r["observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
-        self.assertEqual(42,r["extension_observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
-        self.assertEqual(66,r["families_with_exact_depth_observation"])
-        self.assertEqual(1,len(r["families_without_exact_depth_observation"]))
+        self.assertEqual(43,r["extension_observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
+        self.assertEqual(67,r["families_with_exact_depth_observation"])
+        self.assertEqual(0,len(r["families_without_exact_depth_observation"]))
         self.assertEqual("NOT_CLAIMED",r["families"][64]["observation"])
         self.assertEqual("EXACT_MARKER_AND_TEST_OBSERVED",r["families"][64]["extension_observations"][0]["observation"])
-        self.assertEqual(["F56"],r["families_without_exact_depth_observation"])
+        self.assertEqual([],r["families_without_exact_depth_observation"])
         prior_log=log
         for claim,(family,method,token) in specs.items():
             if not claim.startswith(("M5-","M6-","M8-","M9-")):
@@ -160,7 +160,7 @@ class ClosureInventoryTests(unittest.TestCase):
             prior_log=prior_log.replace(token,"")
             for altered in ("",token+"\n"+token):
                 reduced=project(log.replace(token,altered))
-                self.assertEqual(65,reduced["families_with_exact_depth_observation"])
+                self.assertEqual(66,reduced["families_with_exact_depth_observation"])
                 self.assertIn(family,reduced["families_without_exact_depth_observation"])
         _,_,f01_marker=specs["P15.6-F01"]
         _,_,f02_marker=specs["M1-F02"]
@@ -182,15 +182,15 @@ class ClosureInventoryTests(unittest.TestCase):
             self.assertIn(f,r["families_without_exact_depth_observation"])
             self.assertEqual(31,r["observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
         r=project(log,{**receipt,"suite_success":False})
-        self.assertEqual(42,r["extension_observations"]["OPEN"])
+        self.assertEqual(43,r["extension_observations"]["OPEN"])
         self.assertEqual(0,r["families_with_exact_depth_observation"])
         with self.assertRaises(ValueError):project(log,{**receipt,"checkout":"b"*40})
-        print("MM110_P17_DEPTH_RECEIPT_CONTRACT 31 historical + 42 extension claims; 66 distinct families; fail-closed synthetic fixtures only",flush=True)
+        print("MM110_P17_DEPTH_RECEIPT_CONTRACT 31 historical + 43 extension claims; 67 distinct families; fail-closed synthetic fixtures only",flush=True)
 
     def test_reviewer_navigation_packet_all_families(self):
         r=review_packet(*review_inputs())
         self.assertEqual(67,r["registered_families"])
-        self.assertEqual(1394,r["registered_variants"])
+        self.assertEqual(1395,r["registered_variants"])
         self.assertEqual(274,r["diagnostic_items"])
         self.assertEqual(137,r["diagnostic_components"])
         self.assertEqual(276,r["support_links"])
@@ -230,11 +230,11 @@ class ClosureInventoryTests(unittest.TestCase):
             self.assertEqual(1,len(row["exam_ids"]))
             self.assertEqual(2,len(row["formative_only_ids"]))
         c=r["runtime_counts"]
-        self.assertEqual((67,1394,1283,111,232,266),
+        self.assertEqual((67,1395,1284,111,232,267),
                          tuple(c[k] for k in ("families","registered","active","retired","active_exam","autonomous_candidates")))
         self.assertEqual(0,c.get("FEWER_THAN_THREE_AUTONOMOUS_CANDIDATES",0))
         self.assertEqual(67,sum(m["families"] for m in r["module_runtime_counts"].values()))
-        self.assertEqual(1283,sum(m["active"] for m in r["module_runtime_counts"].values()))
+        self.assertEqual(1284,sum(m["active"] for m in r["module_runtime_counts"].values()))
         # Guided transfer inventory is independent of the bibliographic receipt count.
         self.assertEqual(18,r["transfer_counts"]["channels"]["GUIDED_ASSISTED"])
         self.assertTrue(all(f["acceptance"]=="UNKNOWN" and f["gate_authority"]=="NONE" for f in r["families"]))
@@ -275,7 +275,7 @@ class ClosureInventoryTests(unittest.TestCase):
             self.assertEqual(5,len(by_family[family]["autonomous_candidate_ids"]))
         self.assertEqual({"radical_value","radical_domain"},set(by_family["F12"]["autonomous_operation_tags"]))
         f56=next(f for f in r["families"] if f["family"]=="F56")
-        self.assertEqual({"m8-f56-t-3","m8-f56-t-4","m8-f56-t-5"},set(f56["autonomous_candidate_ids"]))
+        self.assertEqual({"m8-f56-t-3","m8-f56-t-4","m8-f56-t-5","m8-f56-t-6"},set(f56["autonomous_candidate_ids"]))
         self.assertEqual({"m8-f56-t-1","m8-f56-t-2"},set(f56["retired_items_by_role"]["TRANSFER"]))
         # Counts by actual delivery channel, not only ordinary bank T records.
         # Distinct mathematical cases do not change a single runtime operation tag.
@@ -285,7 +285,6 @@ class ClosureInventoryTests(unittest.TestCase):
             "F11": (["m2-f11-t-"+s for s in ("1","2","recovery","1-reserve","2-reserve")], "f11", "VERBAL"),
             "F20": (["m3-f20-t-"+str(n) for n in range(1,6)], "f20", "VERBAL"),
             "F23": (["m4-f23-t-"+str(n) for n in range(1,6)], "affine_inequality", "VERBAL"),
-            "F56": (["m8-f56-t-"+str(n) for n in (3,4,5)], "construct_inverse", "GRAPHICAL"),
         }
         for family,(ids,operation,representation) in focus.items():
             with self.subTest(family=family):
@@ -300,7 +299,11 @@ class ClosureInventoryTests(unittest.TestCase):
                 self.assertTrue(all(row["transfer_channels"][i]==channel for i in ids))
         self.assertEqual({"m1-f07-t-5","m1-f07-t-v2","m1-f07-t-v3"},
                          {i for i,channel in by_family["F07"]["transfer_channels"].items() if channel=="GUIDED_ASSISTED"})
-        self.assertEqual(34,sum(len(v[0]) for v in focus.values()))
+        self.assertEqual({"construct_inverse":3,"construct_inverse_relation":1},f56["autonomous_operation_tags"])
+        self.assertEqual({"GRAPHICAL":4},f56["autonomous_representation_tags"])
+        self.assertNotIn("SINGLE_OR_NO_OPERATION_TAG",f56["review_signals"])
+        self.assertTrue(all(f56["transfer_channels"][i]=="ROUTE_AUTONOMOUS_CANDIDATE" for i in f56["autonomous_candidate_ids"]))
+        self.assertEqual(35,sum(len(v[0]) for v in focus.values())+len(f56["autonomous_candidate_ids"]))
         def keys(obj):
             if isinstance(obj,dict):return set(obj).union(*(keys(v) for v in obj.values()))
             if isinstance(obj,list):return set().union(*(keys(v) for v in obj))
@@ -384,7 +387,7 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual("EVIDENCE_REVIEW_NAVIGATION_ONLY_NO_PASS",full["authority"])
         self.assertEqual({"contracts":"COMPLETE","browser":"COMPLETE"},full["suite_observations"])
         self.assertEqual(162,full["lab_observations"]["scenarios_observed_ok"])
-        self.assertEqual(66,full["depth_observations"]["families_with_exact_depth_observation"])
+        self.assertEqual(67,full["depth_observations"]["families_with_exact_depth_observation"])
         self.assertEqual(67,full["integrated_route"]["local_families_observed"])
         self.assertEqual(3,len(full["scope_review"]))
         self.assertTrue(all(len(v)==67 for v in full["human_review_queue"].values()))

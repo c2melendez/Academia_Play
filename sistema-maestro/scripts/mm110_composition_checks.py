@@ -185,6 +185,7 @@ def verify(op,stim,step,sol):
             t=rows(stim);rev={(y,x) for x,y in t.items()}
             ok=len(set(t.values()))==len(t)
             return verdict(pairs(p)==rev and z==("si" if ok else "no"))
+        if op=="construct_inverse_relation":return verify_inverse_relation(stim,p,z)
         if op=="construct_inverse":
             source=graph(stim);inverse=[]
             for d,m,b in source:
@@ -284,5 +285,54 @@ def verify(op,stim,step,sol):
             return verdict(claimed_model==clean({1:a,0:b}) and claimed_range=={a*x+b for x in d}
                 and ux+","+uy==units and claimed_solution=={x for x in d if a*x+b==y})
         return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
+    except (Budget,Limit):return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
+    except (Invalid,ValueError,TypeError,IndexError,ZeroDivisionError):return Verdict("REJECTED","INVALID_FORMAT_OR_DOMAIN")
+
+
+# F56: equality of relations allows several images at one abscissa.
+def _relation_included(left,right):
+    """Exact inclusion of finite nonvertical rational segments, branch by branch."""
+    for d,m,b in left:
+        covered=[]
+        for e,n,c in right:
+            overlap=intersection(d,e)
+            if (m,b)==(n,c):
+                covered.extend(overlap)
+            elif m!=n:
+                covered.extend(intersection(overlap,(singleton((c-b)/(m-n)),)))
+        if canonical(covered)!=d:return False
+    return True
+
+def verify_inverse_relation(stim,step,sol):
+    """Full reflected relation, its sets, no-function decision and collision witness.
+
+    step = domain|range|no|x1,x2,y; sol = finite segment endpoint grammar.
+    Scope excludes unbounded or non-singleton horizontal source segments.
+    An unsupported source is INCONCLUSIVE, never a student error or a PASS.
+    """
+    try:
+        if not all(isinstance(v,str) for v in (stim,step,sol)):raise Invalid("strings")
+        if any(len(v)>256 for v in (stim,step,sol)):raise Budget("length")
+        source=graph(stim);inverse=[]
+        for d,m,b in source:
+            for i in d:
+                if len(inverse)>=12:raise Budget("reflection segment limit")
+                if i.lo is None or i.hi is None:raise Budget("finite reflection")
+                if i.lo==i.hi:
+                    inverse.append(((singleton(m*i.lo+b),),Q(0),i.lo))
+                elif not m:raise Budget("vertical reflected segment")
+                else:inverse.append((affine((i,),m,b),1/m,-b/m))
+        if not conflicts(inverse):raise Budget("not a nonfunctional inverse relation")
+        ds,rs,decision,witness=step.strip().split("|")
+        decision=decision.strip().casefold()
+        if decision not in ("si","sí","no"):raise Invalid("function decision")
+        claimed_domain,claimed_range=parse(ds),parse(rs)
+        claimed_graph=endpoint_graph(sol.strip())
+        x1,x2,y=vec(witness,3)
+        def hits(x):return any(includes(d,x) and m*x+b==y for d,m,b in source)
+        return verdict(decision=="no" and x1!=x2 and hits(x1) and hits(x2)
+            and claimed_domain==graph_domain(inverse) and claimed_range==graph_domain(source)
+            and _relation_included(inverse,claimed_graph)
+            and _relation_included(claimed_graph,inverse))
     except (Budget,Limit):return Verdict("INCONCLUSIVE","COMPUTATION_LIMIT")
     except (Invalid,ValueError,TypeError,IndexError,ZeroDivisionError):return Verdict("REJECTED","INVALID_FORMAT_OR_DOMAIN")

@@ -147,6 +147,7 @@ DEPTH_EXTENSION_SPECS = {
     "M6-F39": ("F39", "test_m6_organizers_browser.M6Browser.test_contextual_transfer_block_mobile", "MM110_F39_DEPTH zero interval plus two isolated zeros after incomplete set"),
     "M8-F52": ("F52", "test_m8_organizers_browser.M8Browser.test_f52_f53_composition_recovery_mobile", "MM110_F52_DEPTH missing inner input versus defined reverse composition"),
     "M8-F53": ("F53", "test_m8_organizers_browser.M8Browser.test_f52_f53_composition_recovery_mobile", "MM110_F53_DEPTH nontrivial decomposition on disconnected input domain"),
+    "M8-F56": ("F56", "test_m8_organizers_browser.M8Browser.test_f56_inverse_relation_mobile", "MM110_F56_DEPTH overlapping images with distinct preimages and complete inverse relation"),
     "M8-F57": ("F57", "test_m8_organizers_browser.M8Browser.test_f57_mobius_disconnected_domain_mobile", "MM110_F57_DEPTH Mobius inverse with two disjoint image intervals"),
     "M8-F59": ("F59", "test_m8_organizers_browser.M8Browser.test_f59_physical_filter_transfer_mobile", "MM110_F59_DEPTH unique admissible time after discarding excluded endpoint"),
     "M9-F60": ("F60", "test_m9_organizers_browser.M9Browser.test_f65_f67_numeric_transfer_mobile", "MM110_F60_DEPTH negative rational exponent and exact positive scale"),

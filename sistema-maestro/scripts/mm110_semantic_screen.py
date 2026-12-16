@@ -255,7 +255,7 @@ def signature(module,i):
     op=i.get("operation")
     if module=="M6" and op in GRAPH_SCHEMA:
         return (op,typed(i["stimulus"].split("#"),GRAPH_SCHEMA[op]))
-    if module=="M8" and op=="construct_inverse":
+    if module=="M8" and op in ("construct_inverse","construct_inverse_relation"):
         return (op,typed([i["stimulus"]],("rules",)))
     if module=="M6" and op in GRAPH_ONLY:
         return (op,typed([i["stimulus"]],("rules",)))

@@ -16,7 +16,8 @@ function createLearnerGraph(host, attempt) {
   host.replaceChildren();host.hidden=true;
   // Full construction is also the unassisted T assessment. Never reveal a solved graph.
   const constructAllowed=!attempt.recorded&&(attempt.mode==="coverage"||(attempt.mode==="route"&&attempt.stage==="T"));
-  if(["construct_piecewise","construct_transform","construct_inverse"].includes(attempt.operation)&&constructAllowed){createPiecewiseConstruction(host,attempt.operation==="construct_inverse");return}
+  const inverseConstruction=["construct_inverse","construct_inverse_relation"].includes(attempt.operation);
+  if((inverseConstruction||["construct_piecewise","construct_transform"].includes(attempt.operation))&&constructAllowed){createPiecewiseConstruction(host,inverseConstruction);return}
   if(["construct_exp","construct_log"].includes(attempt.operation)&&constructAllowed){createExpLogConstruction(host,attempt.operation==="construct_log");return}
   if(["construct_poly","construct_rational"].includes(attempt.operation)&&constructAllowed){createPolyRationalConstruction(host,attempt.operation==="construct_rational");return}
   if(attempt.operation==="construct_quadratic"&&constructAllowed){createQuadraticConstruction(host);return}
