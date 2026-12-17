@@ -921,6 +921,52 @@ def summarize_cells(cells):
     counts=Counter(x["state"] for x in cells)
     return {k:counts[k] for k in STATES}
 
+UNI_ADDITIONAL_SCOPES={
+    9:("STEM-09","Reutilizacion de evidencia entre etapas",
+       ("sistema-maestro/stem/mm110-reuse-inventory.json","sistema-maestro/stem/mm110_inventory.py")),
+    10:("STEM-10","Seleccion de regresion por impacto",
+       ("sistema-maestro/stem/implementation_audit.py","sistema-maestro/tests/test_stem_implementation_audit.py")),
+    11:("STEM-11","Lotes y adjudicacion individual",
+       ("sistema-maestro/stem/mm110_inventory.py","sistema-maestro/tests/test_stem_mm110_inventory.py")),
+    12:("STEM-12","Paralelismo seguro",
+       (".github/workflows/f01-browser.yml","sistema-maestro/pilot/test_mm110_course_browser.py")),
+    13:("STEM-13","Controles por alcance y linaje",
+       ("continuity.json","sistema-maestro/stem/implementation_audit.py")),
+    14:("STEM-14","Integridad sustantiva",
+       ("sistema-maestro/CONSTITUCION.md","sistema-maestro/RUNBOOK.md","sistema-maestro/GATES.md")),
+    15:("STEM-15","Medicion del rendimiento y SAC",
+       ("sistema-maestro/stem/pace.py","continuity.json")),
+}
+
+def derive_uni_additional_cell(index,tree,head_sha):
+    need(index in UNI_ADDITIONAL_SCOPES,"unsupported UNI additional STEM index")
+    stem,scope,required=UNI_ADDITIONAL_SCOPES[index]
+    observed={path:tree[path] for path in required if path in tree}
+    missing=[path for path in required if path not in tree]
+    state="PARCIAL" if observed and not missing else ("PENDIENTE" if missing else "NO_VERIFICADO")
+    return {
+        "repository":"c2melendez/Academia_Play",
+        "stem":stem,
+        "key":f"UN-{index:02d}",
+        "scope":scope,
+        "state":state,
+        "head":head_sha,
+        "observed_blobs":observed,
+        "missing_paths":missing,
+        "evidence":"OBSERVATION_ONLY_NO_PASS",
+        "closure_authorized":False,
+        "next_action":"Recuperar y verificar el alcance, el recibo exacto y positivos/negativos antes de adjudicar; no transferir PASS",
+    }
+
+def summarize_uni_additional_cells(cells):
+    need(len(cells)==7,"incomplete UN-09..UN-15 inventory")
+    keys=[x["key"] for x in cells]
+    need(len(keys)==len(set(keys)),"duplicate UNI additional cell")
+    need(keys==[f"UN-{i:02d}" for i in range(9,16)],"invalid UNI additional cell keys")
+    need(all(x["state"] in STATES for x in cells),"invalid UNI additional state")
+    counts=Counter(x["state"] for x in cells)
+    return {k:counts[k] for k in STATES}
+
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     get=AuditReads(get)
     adm=adm or {};sci=sci or {};uni=uni or {};s19=s19 or {}
@@ -1087,10 +1133,14 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("AP",{}))
             cells.append(cell)
+    uni_additional=[derive_uni_additional_cell(index,trees.get("UNI",{}),heads.get("UNI")) for index in range(9,16)]
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
             "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
+            "uni_additional_cells":uni_additional,"uni_additional_counts":summarize_uni_additional_cells(uni_additional),
+            "series_40":{"count":40,"cells":cells,"counts":summarize_cells(cells)},
+            "series_35":{"consumer":"UNI","count":7,"cells":uni_additional,"counts":summarize_uni_additional_cells(uni_additional)},
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":

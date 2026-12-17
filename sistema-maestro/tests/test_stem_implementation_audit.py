@@ -15,6 +15,31 @@ def blob(s):
             "encoding":"base64","content":base64.b64encode(raw).decode()}
 
 class ImplementationAuditTests(unittest.TestCase):
+    def test_uni_additional_09_15_observation_has_no_closure(self):
+        from implementation_audit import derive_uni_additional_cell,summarize_uni_additional_cells
+        tree={
+            "sistema-maestro/stem/mm110-reuse-inventory.json":A,
+            "sistema-maestro/stem/mm110_inventory.py":A,
+            "sistema-maestro/stem/implementation_audit.py":A,
+            "sistema-maestro/tests/test_stem_implementation_audit.py":A,
+            "sistema-maestro/tests/test_stem_mm110_inventory.py":A,
+            "continuity.json":A,
+            "sistema-maestro/CONSTITUCION.md":A,
+            "sistema-maestro/RUNBOOK.md":A,
+            "sistema-maestro/GATES.md":A,
+            "sistema-maestro/stem/pace.py":A,
+            ".github/workflows/f01-browser.yml":A,
+            "sistema-maestro/pilot/test_mm110_course_browser.py":A,
+        }
+        cells=[derive_uni_additional_cell(i,tree,A) for i in range(9,16)]
+        self.assertEqual([x["key"] for x in cells],[f"UN-{i:02d}" for i in range(9,16)])
+        self.assertTrue(all(x["evidence"]=="OBSERVATION_ONLY_NO_PASS" for x in cells))
+        self.assertTrue(all(not x["closure_authorized"] for x in cells))
+        counts=summarize_uni_additional_cells(cells)
+        self.assertEqual(sum(counts.values()),7)
+        with self.assertRaises(ValueError):
+            summarize_uni_additional_cells(cells+[dict(cells[0])])
+
     def test_complete_matrix_and_no_closure_by_filename(self):
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
         self.assertEqual(sum(summarize_cells(rows).values()),40)
