@@ -7,8 +7,8 @@
       "module_id": "M0",
       "design_path": "sistema-maestro/docs/mm110/MM110_DISENO_PEDAGOGICO.md",
       "approval_receipt": "sistema-maestro/docs/mm110/MM110_REVISION_F01.json",
-      "approved_sha256": "97cc63e3ec5bee920ea54b7fa1bc574aadb0d52dd04059cab2fa4e68fc692ae1",
-      "design_blob": "6bf2c983be1e2673e279ede339358bdd83cc2740"
+      "approved_sha256": "75786d961a9c5ffdbaada71884dff8e3dc3f308970440d03953b91c827d56e35",
+      "design_blob": "e17da710485bcf9caf61a3e705e753c404c24605"
     },
     {
       "module_id": "M1",

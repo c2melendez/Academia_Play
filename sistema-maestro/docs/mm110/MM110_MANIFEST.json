@@ -14,13 +14,13 @@
       "kind": "RECONSTRUCTED",
       "edition": "Propuesta reconstruida 2008/2024; adopción provisional F01",
       "license_status": "STRUCTURE_ONLY",
-      "sha256": "cc08330c467f8c38a39274f5be80eb5b2133dec6f8327ab2347fd1a58c5b6b13",
+      "sha256": "d79e06daa37c4f3c4405e104590030d9664511c3cf924c6ebbe80fa5fcfb93fe",
       "inspected_pages": [],
       "verification": "OPENED",
       "reconstruction": {
         "dossier_path": "sistema-maestro/docs/mm110/MM110_RECONSTRUCCION_CURRICULAR.json",
         "approval_path": "sistema-maestro/docs/mm110/MM110_REVISION_F01.json",
-        "design_revision_id": "97cc63e3ec5bee920ea54b7fa1bc574aadb0d52dd04059cab2fa4e68fc692ae1"
+        "design_revision_id": "75786d961a9c5ffdbaada71884dff8e3dc3f308970440d03953b91c827d56e35"
       }
     },
     {
