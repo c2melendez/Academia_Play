@@ -22,6 +22,23 @@ def indexed(rows,key):
     require(len(result)==len(rows),"duplicate "+key)
     return result
 
+def platform_scope_decision(candidate_ids):
+    """Project the recorded owner adoption of P19 without rewriting P11 evidence.
+
+    Official scope stays unknown; this grants no acceptance, gate or deployment.
+    """
+    from mm110_expansion_foundations import design, REVISION
+    design()  # fails closed on approval or design drift
+    approval=json.loads((ROOT/"docs/mm110/MM110_P193_APPROVAL.json").read_text(encoding="utf8"))
+    require(approval["design_revision_id"]==REVISION and approval["authority"]=="DIRECT_USER_APPROVAL"
+            and approval["scope"]=="SEVEN_EXPANSIONS_PLATFORM_ONLY"
+            and approval["official_syllabus"] is False and approval["deployment_authorized"] is False,
+            "platform scope approval mismatch")
+    require(len(candidate_ids)==7,"platform scope approval covers exactly seven expansions")
+    return {"status":"ADOPTED_PLATFORM_ONLY_NOT_OFFICIAL","design_revision_id":REVISION,
+            "date":approval["date_local"],"candidate_ids":sorted(candidate_ids),
+            "official_scope":"UNKNOWN","gate_authority":"NONE"}
+
 def closure_inventory(manifest,trace,scope,lab,depths):
     objectives=indexed(manifest["objectives"],"objective_id")
     expected={f"mm110-f{i:02d}" for i in range(1,68)}
@@ -117,7 +134,8 @@ def closure_inventory(manifest,trace,scope,lab,depths):
             "families":rows,"registered_families":len(rows),
             "depth_records_present":len(dd),"depth_missing":[r["family"] for r in rows if r["depth_record"]=="MISSING_RECORD"],
             "depth_record_states":dict(counts),"lab_review_required":len(rows),
-            "scope_questions_open":sorted(questions),"scope_candidates":list(candidates.values()),"accepted_curricular_units":None,
+            "scope_questions_open":sorted(questions),"scope_candidates":list(candidates.values()),
+            "platform_scope_decision":platform_scope_decision(list(candidates)),"accepted_curricular_units":None,
             "approved_competency_denominator":None,"portfolio_denominator":None,
             "limitations":"Historical labels are not current SHA receipts; review requirements are not a second gate ledger."}
 
@@ -208,7 +226,7 @@ DEPTH_EXTENSION_SPECS = {
 }
 CI_DEPTH_STATES = {"NEW_INTERACTION_PENDING_CI","PRIOR_INTERACTION_CI_VERIFIED","FORMATIVE_INTERACTION_CI_VERIFIED"}
 STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\S+Z\s+")
-TEST_END = re.compile(r"^test\w+ \(test[^\n]+\) \.\.\. ok$")
+TEST_START = re.compile(r"^(?P<method>test\w+) \((?P<ident>test[^)]+)\) \.\.\.(?P<output>.*)$")
 
 def project_depth_receipts(depths, receipt, checkout, log):
     """Advisory observation of the pinned revision, never rewrite historical labels.
@@ -225,10 +243,39 @@ def project_depth_receipts(depths, receipt, checkout, log):
     families=indexed([f for batch in depths for f in batch["families"]],"family")
     require(set(families)=={f"F{i:02d}" for i in range(1,68)},"incomplete depth inventory")
     def observed(ident,marker):
-        ends=[i for i,line in enumerate(lines) if line==ident.rsplit(".",1)[1]+" ("+ident+") ... ok"]
-        hits=[i for i,line in enumerate(lines) if line==marker]
-        bound=(len(ends)==len(hits)==1 and hits[0]<ends[0]
-               and not any(TEST_END.fullmatch(line) for line in lines[hits[0]+1:ends[0]]))
+        if sum(line==marker for line in lines)!=1:
+            return False
+        starts=[]
+        for i,line in enumerate(lines):
+            match=TEST_START.match(line)
+            if match:
+                starts.append((i,match.group("ident"),line))
+        matching=[(i,line) for i,test_id,line in starts if test_id==ident]
+        if len(matching)!=1:
+            return False
+        start,header=matching[0]
+        next_start=next((i for i,_,_ in starts if i>start),len(lines))
+        block=lines[start:next_start]
+        marker_after_header=[i for i,line in enumerate(block,start) if line==marker]
+        before_window=lines[max(0,start-20):start]
+        marker_before_header_positions=[i for i,line in enumerate(before_window,max(0,start-20)) if line==marker]
+        marker_before_header=len(marker_before_header_positions)==1
+        marker_hits=marker_after_header+[marker_before_header_positions[0]] if marker_before_header else marker_after_header
+        if len(marker_hits)!=1:
+            return False
+        marker_index=marker_hits[0]
+        if marker_before_header:
+            if any(TEST_START.match(line) for line in lines[marker_index+1:start]):
+                return False
+        window=before_window+block
+        if sum(line==marker for line in window)!=1:
+            return False
+        if marker_before_header:
+            successful=header.endswith(" ... ok")
+        else:
+            successful=(not header.endswith(" ... ok") and any(
+                i>marker_index and line=="ok" for i,line in enumerate(block,start)))
+        bound=(marker_before_header or start<=marker_index<next_start) and successful
         return bool(complete and ident in receipt["planned_tests"]
                     and receipt["tests"].get(ident)=="OK" and bound)
     rows=[]
