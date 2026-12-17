@@ -37,6 +37,32 @@ NEW_NEG = "  pkg.scripts.build+=' && node scripts/publish-study-c09.mjs';write()
 BASE_BUILD = "npm run check:syntax && npm run check:m1 && node scripts/build-current.mjs"
 WITNESS = "tests/qa-module.test.js"
 
+AUTHORITY_ORDER=("CONSTITUCION","RUNBOOK","GATES")
+AUTHORITY_PATHS={"CONSTITUCION":"sistema-maestro/CONSTITUCION.md",
+                 "RUNBOOK":"sistema-maestro/RUNBOOK.md",
+                 "GATES":"sistema-maestro/GATES.md"}
+
+def authority_precedence(tree,profile="UNI",declared_order=None):
+    """Check local authority precedence only; never activate ADM/SCI norms."""
+    if profile!="UNI":
+        raise ValueError("foreign policy profile cannot activate ADM or SCI norms")
+    order=list(AUTHORITY_ORDER) if declared_order is None else list(declared_order)
+    if order!=list(AUTHORITY_ORDER):
+        raise ValueError("incompatible authority precedence")
+    if not isinstance(tree,dict):
+        raise ValueError("missing local authority tree")
+    blobs={}
+    for name in AUTHORITY_ORDER:
+        path=AUTHORITY_PATHS[name]
+        value=tree.get(path)
+        if not isinstance(value,str) or not re.fullmatch(r"[0-9a-f]{40}",value):
+            raise ValueError("missing or invalid local authority: "+name)
+        blobs[path]=value
+    return {"authority":"AUTHORITY_PRECEDENCE_OBSERVED_NO_PASS","profile":"UNI",
+            "precedence":list(AUTHORITY_ORDER),"local_authority_blobs":blobs,
+            "foreign_norms_activated":False,
+            "limits":"Local precedence check only. No ADM/SCI norm activation, PASS, approval or publication."}
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
