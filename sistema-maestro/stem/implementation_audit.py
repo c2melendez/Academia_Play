@@ -826,6 +826,63 @@ def apply_uni_receipt_closure(cell,receipt):
     return review
 
 
+# Technical STEM-07 review of the exact native UNI contract execution produced
+# by CI run 50086318420 (head e59aae94b3ee180b98770a443d4af805668476dc),
+# job 154420242354, artifact 17133895842
+# (sha256:044742ebcd4ff1639bc5088ffd3d438ff3533a7d04669951463d88e87e40ea9f).
+# The receipt records 19/19 inventory tests OK and grants no PASS or license.
+STEM07_REVIEW={
+    "checkout":"e59aae94b3ee180b98770a443d4af805668476dc",
+    "blobs":{
+        "sistema-maestro/stem/mm110-reuse-inventory.json":"0e00f2b4e649dc5d170190fcc9b3818b0a9d43b0",
+        "sistema-maestro/stem/mm110_inventory.py":"6e087f20818e21fd814d373def4765928f521eb3",
+        "sistema-maestro/tests/test_stem_mm110_inventory.py":"81f2d31cf144fd7db80c8cd7e9a236f4d72cc660",
+        "sistema-maestro/pilot/stem_area_grid.js":"8214decbc99043702ac337b05fe95c514526c455",
+        "sistema-maestro/pilot/mm110_m1.html":"179693280c9ce38e301b4e10be38cd041a1a4557",
+    },
+    "provenance":{
+        "contracts":{"run_id":50086318420,"attempt":1,"job_id":154420242354,
+                     "artifact_id":17133895842,
+                     "digest":"sha256:044742ebcd4ff1639bc5088ffd3d438ff3533a7d04669951463d88e87e40ea9f",
+                     "tests_run":1282,"module_tests":19},
+    },
+}
+
+def reviewed_uni_stem07_closure(tree):
+    base={"authority":"REVIEWED_STEM_07_IMPLEMENTATION_ONLY",
+          "scope":"UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE",
+          "certification_transfer":False,"reuse_authorized":False,
+          "redistribution_authorized":False,"closure_authorized":False}
+    try:
+        need(isinstance(tree,dict),"missing AP tree")
+        need(STEM07_REVIEW.get("checkout")=="e59aae94b3ee180b98770a443d4af805668476dc",
+             "reviewed checkout changed")
+        need(all(tree.get(path)==blob for path,blob in STEM07_REVIEW["blobs"].items()),
+             "reviewed inventory or consumer blobs changed")
+        receipt=STEM07_REVIEW["provenance"]["contracts"]
+        need(receipt.get("run_id")==50086318420 and receipt.get("attempt")==1
+             and receipt.get("job_id")==154420242354
+             and receipt.get("artifact_id")==17133895842
+             and receipt.get("digest")=="sha256:044742ebcd4ff1639bc5088ffd3d438ff3533a7d04669951463d88e87e40ea9f"
+             and receipt.get("tests_run")==1282 and receipt.get("module_tests")==19,
+             "reviewed receipt provenance changed")
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+                     "reviewed_provenance":dict(receipt),
+                     "reviewed_blobs":dict(STEM07_REVIEW["blobs"]),
+                     "limits":"Static reuse inventory with licenses unreleased, interface versions and Precision Lab provenance on exact checkout. Not redistribution authorization, product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on inventory, validator, test, consumer or receipt change."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+def apply_uni_stem07_closure(cell,tree):
+    review=reviewed_uni_stem07_closure(tree)
+    cell["evidence"]=review
+    if review["closure_authorized"]:
+        cell["state"]="IMPLEMENTADO"
+        cell["closure_authorized"]=True
+        cell["next_action"]="Conservar inventario revisado; revalidar licencias, interfaces y consumidores al cambiar blobs o recibo; sin redistribución ni PASS"
+    return review
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     scope,required,gap=SCOPE[member][index-1]
     files={};missing=[]
@@ -1027,6 +1084,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                     cell["next_action"]="Conservar verificación M0 y reevaluar ante cambios; otras suites independientes"
             if member=="AP" and index==5:
                 apply_uni_receipt_closure(cell,uni_receipts)
+            if member=="AP" and index==7:
+                apply_uni_stem07_closure(cell,trees.get("AP",{}))
             cells.append(cell)
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
