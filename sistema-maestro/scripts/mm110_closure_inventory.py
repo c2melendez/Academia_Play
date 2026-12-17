@@ -243,31 +243,39 @@ def project_depth_receipts(depths, receipt, checkout, log):
     families=indexed([f for batch in depths for f in batch["families"]],"family")
     require(set(families)=={f"F{i:02d}" for i in range(1,68)},"incomplete depth inventory")
     def observed(ident,marker):
-        def exact_marker(line):
-            if line==marker:
-                return True
-            match=TEST_START.match(line)
-            if not match:
-                return False
-            output=match.group("output").strip()
-            if output.endswith(" ... ok"):
-                output=output[:-len(" ... ok")].rstrip()
-            return output==marker
-        hits=[i for i,line in enumerate(lines) if exact_marker(line)]
+        if sum(line==marker for line in lines)!=1:
+            return False
         starts=[]
         for i,line in enumerate(lines):
             match=TEST_START.match(line)
             if match:
                 starts.append((i,match.group("ident"),line))
         matching=[(i,line) for i,test_id,line in starts if test_id==ident]
-        if len(hits)!=1 or len(matching)!=1:
+        if len(matching)!=1:
             return False
         start,header=matching[0]
         next_start=next((i for i,_,_ in starts if i>start),len(lines))
         block=lines[start:next_start]
-        successful=(hits[0]==start and header.endswith(" ... ok")) or any(
-            i>hits[0] and line=="ok" for i,line in enumerate(block,start))
-        bound=start<=hits[0]<next_start and successful
+        marker_after_header=[i for i,line in enumerate(block,start) if line==marker]
+        before_window=lines[max(0,start-20):start]
+        marker_before_header_positions=[i for i,line in enumerate(before_window,max(0,start-20)) if line==marker]
+        marker_before_header=len(marker_before_header_positions)==1
+        marker_hits=marker_after_header+[marker_before_header_positions[0]] if marker_before_header else marker_after_header
+        if len(marker_hits)!=1:
+            return False
+        marker_index=marker_hits[0]
+        if marker_before_header:
+            if any(TEST_START.match(line) for line in lines[marker_index+1:start]):
+                return False
+        window=before_window+block
+        if sum(line==marker for line in window)!=1:
+            return False
+        if marker_before_header:
+            successful=header.endswith(" ... ok")
+        else:
+            successful=(not header.endswith(" ... ok") and any(
+                i>marker_index and line=="ok" for i,line in enumerate(block,start)))
+        bound=(marker_before_header or start<=marker_index<next_start) and successful
         return bool(complete and ident in receipt["planned_tests"]
                     and receipt["tests"].get(ident)=="OK" and bound)
     rows=[]
