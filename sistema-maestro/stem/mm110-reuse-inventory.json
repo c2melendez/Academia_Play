@@ -3,6 +3,51 @@
   "course": "unah-mm110",
   "scope": "M0/F01 y M1/F02-F07",
   "status": "STATIC_INVENTORY_REVIEW",
+  "license_review": {
+    "checked_at": "2026-12-17",
+    "source": "GITHUB_PROVIDER_METADATA",
+    "scope": "NO_NEW_REDISTRIBUTION_WITHOUT_ASSET_RIGHTS_REVIEW",
+    "repositories": {
+      "c2melendez/Academia_Play": {
+        "provider_spdx": null,
+        "status": "UNDECLARED_RESTRICTED",
+        "redistribution_authorized": false
+      },
+      "c2melendez/desafio-gramatical": {
+        "provider_spdx": null,
+        "status": "UNDECLARED_RESTRICTED",
+        "redistribution_authorized": false
+      },
+      "c2melendez/precision-lab-lite": {
+        "provider_spdx": null,
+        "status": "UNDECLARED_RESTRICTED",
+        "redistribution_authorized": false
+      },
+      "c2melendez/precision-lab-plus": {
+        "provider_spdx": null,
+        "status": "UNDECLARED_RESTRICTED",
+        "redistribution_authorized": false
+      }
+    }
+  },
+  "precision_lab_provenance": {
+    "authority": "PROVENANCE_ONLY_NO_PASS_NO_REDISTRIBUTION",
+    "certification_transfer": false,
+    "repositories": {
+      "c2melendez/precision-lab-lite": {
+        "commit": "d736f14b7e7be622185bb62135a93a3df28fdb6f",
+        "status": "PINNED_PUBLIC_SOURCE_REVIEWED",
+        "license_status": "UNDECLARED_RESTRICTED",
+        "usage": "ADAPT_REFERENCE_ONLY"
+      },
+      "c2melendez/precision-lab-plus": {
+        "commit": "c5d4e8527934c9d0da9fa7936313b4de72ad824a",
+        "status": "PINNED_PUBLIC_SOURCE_REVIEWED",
+        "license_status": "UNDECLARED_RESTRICTED",
+        "usage": "ADAPT_REFERENCE_ONLY"
+      }
+    }
+  },
   "sources": [
     {
       "id": "design",
@@ -111,7 +156,12 @@
       ],
       "decision": "ADAPT",
       "limits": "Oráculo local exacto y puente visual PHUMA; conservar justificación y límites de recursos.",
-      "certification_transfer": false
+      "certification_transfer": false,
+      "interface": {
+        "id": "mm110-f01-reuse",
+        "version": "1.0.0",
+        "consumer": "M0/F01"
+      }
     },
     {
       "family": "F02",
@@ -125,7 +175,12 @@
       ],
       "decision": "REUSE_LOCAL",
       "limits": "Grado del cero indefinido; reducir antes de contar grado. No se verificó proveedor externo equivalente.",
-      "certification_transfer": false
+      "certification_transfer": false,
+      "interface": {
+        "id": "mm110-f02-reuse",
+        "version": "1.0.0",
+        "consumer": "M1/F02"
+      }
     },
     {
       "family": "F03",
@@ -138,7 +193,12 @@
       ],
       "decision": "REUSE_LOCAL",
       "limits": "Comparación exacta de coeficientes; no usar muestreo.",
-      "certification_transfer": false
+      "certification_transfer": false,
+      "interface": {
+        "id": "mm110-f03-reuse",
+        "version": "1.0.0",
+        "consumer": "M1/F03"
+      }
     },
     {
       "family": "F04",
@@ -153,7 +213,12 @@
       ],
       "decision": "ADAPT",
       "limits": "Reutilizar criterio de expansión, no la aprobación de otra aplicación.",
-      "certification_transfer": false
+      "certification_transfer": false,
+      "interface": {
+        "id": "mm110-f04-reuse",
+        "version": "1.0.0",
+        "consumer": "M1/F04"
+      }
     },
     {
       "family": "F05",
@@ -167,7 +232,12 @@
       ],
       "decision": "ADAPT",
       "limits": "Contrastar identidades y falsos positivos, con aritmética exacta.",
-      "certification_transfer": false
+      "certification_transfer": false,
+      "interface": {
+        "id": "mm110-f05-reuse",
+        "version": "1.0.0",
+        "consumer": "M1/F05"
+      }
     },
     {
       "family": "F06",
@@ -182,7 +252,12 @@
       ],
       "decision": "ADAPT",
       "limits": "Equivalencia y forma no son prueba de irreducibilidad; revisar dominio Q.",
-      "certification_transfer": false
+      "certification_transfer": false,
+      "interface": {
+        "id": "mm110-f06-reuse",
+        "version": "1.0.0",
+        "consumer": "M1/F06"
+      }
     },
     {
       "family": "F07",
@@ -197,7 +272,12 @@
       ],
       "decision": "ADAPT",
       "limits": "D=dq+r y grado(r)<grado(d); distinguir dominio original de función racional.",
-      "certification_transfer": false
+      "certification_transfer": false,
+      "interface": {
+        "id": "mm110-f07-reuse",
+        "version": "1.0.0",
+        "consumer": "M1/F07"
+      }
     }
   ],
   "restrictions": [
