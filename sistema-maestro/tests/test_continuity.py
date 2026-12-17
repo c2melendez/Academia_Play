@@ -87,7 +87,18 @@ class StemCheckpointTests(unittest.TestCase):
         self.assertEqual(validate_continuity(self.cp),[])
         r=checkpoint_summary(self.cp)
         self.assertEqual(r["status"],"DURABLE_OBSERVATION_ONLY")
-        self.assertEqual(len(r["scopes"]),4)
+        members={"c2melendez/desafio-gramatical","c2melendez/academia-paa-phuma"}
+        def identities(rows):
+            return [(x["repository"],x["stem"]) for x in rows]
+        self.assertCountEqual(identities(self.event["cells"]),
+                              [(repo,n) for repo in members for n in ("STEM-01","STEM-04")])
+        self.assertCountEqual(identities(r["scopes"]),
+                              [(repo,f"STEM-{n:02d}") for repo in members for n in range(1,9)])
+        bad=copy.deepcopy(self.cp)
+        latest=bad[FIELD]["events"][-1]
+        latest["cells"]=[x for x in latest["cells"] if x["stem"]!="STEM-07" or x["repository"].endswith("phuma")]
+        self.resign(latest)
+        self.assertTrue(validate_continuity(bad))
         self.assertFalse(r["live_validity_verified"])
         self.assertFalse(r["reuse_authorized"])
         for change in (
