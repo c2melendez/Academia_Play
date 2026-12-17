@@ -2370,3 +2370,75 @@ class ProportionsFinalPagesEvidenceTest(unittest.TestCase):
         r["proportions_study_pages"]={**obs,"checkout":"3"*40}
         out=contractual_macro({SIM:member},{},{SIM:r},"2026-12-15T00:00:00Z")
         self.assertEqual(out["roles"]["estudio"]["confirmed_minimum"],300)
+
+class CE01ComponentTests(unittest.TestCase):
+    def test_component_masks_are_checked_against_frozen_models(self):
+        from adm_evidence import ce01_paths
+        models=[dict(id=str(i),content_sha256=hashlib.sha256(str(i).encode()).hexdigest(),
+                     visible_decisions=[True,False,True]) for i in range(9)]
+        rows=[dict(id=m["id"],content_sha256=m["content_sha256"],engine=e,version="1",mask=b,
+                   profile=("desktop","mobile")[b%2],ok=b==5,feedback_sha256="a"*64)
+              for m in models for e in ("chromium","firefox") for b in range(8)]
+        self.assertEqual(ce01_paths(rows[::-1],models),{"chromium":"1","firefox":"1"})
+        for change in ({"id":"1"},{"ok":True},{"mask":False},{"profile":"mobile"},{"version":"2"},
+                       {"content_sha256":"b"*64},{"feedback_sha256":"bad"},{"engine":"other"}):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                ce01_paths([rows[0]|change]+rows[1:],models)
+        with self.assertRaises(ValueError):ce01_paths(rows[:-1],models)
+
+    def test_component_capture_is_not_a_route_or_a_grant(self):
+        from adm_evidence import checked_ce01_m4,M4_INPUTS
+        from implementation_audit import derive_cell
+        ui=dict(checkout=SHA,run=42,attempt=1,job=1,artifact=2,digest="sha256:"+"1"*64,
+                authority="CE01_COMPONENT_BROWSER_ONLY",inputs=M4_INPUTS,paths=144,
+                versions={"chromium":"1","firefox":"2"},bundle="a"*64,css="b"*64)
+        checked_ce01_m4(ui,SHA,42)
+        for change in (dict(checkout="2"*40),dict(run=43),dict(attempt=True),dict(inputs="f"*64),
+                       dict(paths=143),dict(authority="PASS"),dict(reuse_authorized=True),dict(digest="bad")):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                checked_ce01_m4(ui|change,SHA,42)
+        ce={"status":"NODE_IDENTITY_ONLY_REVIEW_UI"}
+        batch=dict(status="NATIVE_PLAY_PARTITION_RECONCILED",ce01_source_review=ce,
+                   counts=dict(preserved=900,revalidation=0,review=43))
+        def cell():
+            return derive_cell("PLAY",5,{}, {}, {},{"criterion_batch":batch},{},SHA)
+        before=cell()
+        self.assertIn("Recuperar evidencia de interfaz",before["next_action"])
+        ce["component_m4"]=ui
+        after=cell()
+        self.assertIn("ruta real y publicación",after["next_action"])
+        self.assertEqual(before["state"],after["state"])
+
+    def test_m4_requires_same_push_job_archive_and_tree(self):
+        import adm_evidence as adm
+        from unittest.mock import patch
+        steps=[{"name":s,"conclusion":"success"} for s in
+               ("Servir compilación local y verificar navegadores","Conservar capturas y solicitudes de red")]
+        job=dict(id=33,name="M4 - navegadores reales y privacidad de solicitudes",run_id=42,run_attempt=1,
+                 head_sha=SHA,status="completed",conclusion="success",steps=steps,
+                 started_at="2026-12-16T00:00:00Z",completed_at="2026-12-16T00:03:00Z")
+        deps={"fixture":"a"*64}
+        tree={"fixture":"b"*40}
+        data=dict(checkout=SHA,run="42",attempt="1",authority="CE01_COMPONENT_BROWSER_ONLY",
+                  dependencies=deps,new_pass=0,reuse_authorized=False,publication_authorized=False,
+                  bundle_sha256="1"*64,css_sha256="2"*64,records=[])
+        def observe(j=job,t=tree,artifact=None,**change):
+            stream=io.BytesIO()
+            with zipfile.ZipFile(stream,"w") as archive:
+                archive.writestr("test/ce01-browser.json",json.dumps(data|change))
+            raw=stream.getvalue()
+            a=dict(id=11,name=adm.M4_NAME,expired=False,created_at="2026-12-16T00:02:00Z",
+                   workflow_run=dict(id=42,head_sha=SHA,repository_id=15),
+                   digest="sha256:"+hashlib.sha256(raw).hexdigest())
+            return adm.ce01_m4(lambda *_:dict(total_count=1,artifacts=[a|(artifact or {})]),
+                               lambda *_:raw,SHA,42,[j],15,t,[])
+        with patch.object(adm,"M4_INPUTS",adm.ce01_node_digest(deps)), \
+             patch.object(adm,"M4_BLOBS",adm.ce01_node_digest(tree)), \
+             patch.object(adm,"ce01_paths",return_value={"chromium":"1","firefox":"2"}):
+            self.assertEqual(observe(t=tree|{"unrelated":"c"*40})["artifact"],11)
+            for mutation in (dict(j=job|dict(run_attempt=2)),dict(j=job|dict(steps=[])),
+                             dict(artifact=dict(expired=True)),dict(artifact=dict(digest="bad")),
+                             dict(artifact=dict(created_at="2026-12-16T00:05:00Z")),
+                             dict(t={"fixture":"c"*40}),dict(checkout="c"*40),dict(run="43"),
+                             dict(new_pass=False),dict(reuse_authorized=True),dict(publication_authorized=True)):
+                with self.subTest(mutation=mutation),self.assertRaises(ValueError):observe(**mutation)
