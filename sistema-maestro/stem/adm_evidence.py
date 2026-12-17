@@ -1809,11 +1809,56 @@ def read_play_blob(get,path,checkout):
          "CE01 source file blob mismatch")
     return raw,item["sha"]
 
+# Play #459, post-integration queue 17072736803. This pin covers only
+# the Node graph and runtime. Browser, publication and PASS stay separate.
+CE01_NODE_BASE="c52e7291b86a27052b9b528e752e95aabccf46d2"
+CE01_NODE_GRAPH="02ffe67295cf4d06c180cf5edeb225747101d6adff1582d423c10af618345ea2"
+CE01_NODE_PAIR={"authority":"NODE_IDENTITY_OBSERVATION_ONLY",
+                "baseline_manifest":"a11661e22db276887cf52bb45365a0aaec62af016c79534b6425f7e6b4c058bf",
+                "current_manifest":"5dc473bbad11b9bcef94c6f2f1e9bba8820ce77154f023bc59b100d273f5f27c",
+                "matching_models":9,"new_pass":0,"reuse_authorized":False,"publication_authorized":False}
+
+def ce01_node_digest(graph):
+    return hashlib.sha256(json.dumps(graph,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+
+def ce01_node_projection(queue,checkout,provenance,proof,before,after):
+    e=queue["cell_ce01_dependency_evidence"]
+    need(ce01_node_digest(e["node_identity"])==ce01_node_digest(CE01_NODE_PAIR)
+         and e.get("current_revalidation") is None and e.get("checkout_status")=="UNBOUND"
+         and e.get("producer")=={"repository":PLAY,"run_id":str(provenance["run_id"]),
+                                "attempt":"1","job":"verificar"}
+         and provenance["event"]=="push" and type(provenance["attempt"]) is int and provenance["attempt"]==1
+         and all(type(provenance[k]) is int and provenance[k]>0 for k in ("run_id","job_id")),
+         "CE01 Node producer or scope mismatch")
+    deps=dict(proof["dependencies"])
+    need(len(deps)==25 and deps["package.json"]==CE01_NODE_PAIR["baseline_manifest"],
+         "CE01 Node baseline mismatch")
+    paths=set(deps)|{CE01_PROOF_PATH,CE01_HISTORICAL_LEDGER,
+                     "qa/certification/rdg/criterion-impact.mjs",
+                     "qa/certification/rdg/cell-ce01-dependency-evidence.mjs",
+                     "qa/certification/rdg/incremental-index.mjs"}
+    need(all(before.get(p) and before[p]==after.get(p) for p in paths),
+         "CE01 Node reviewed input changed")
+    deps["package.json"]=CE01_NODE_PAIR["current_manifest"]
+    graph=ce01_dependency_projection(queue,checkout,dict(proof,dependencies=deps),after)
+    need(ce01_node_digest(graph)==CE01_NODE_GRAPH,"CE01 Node runtime or graph mismatch")
+    return ce01_checked_rows(queue,checkout,proof)
+
 def observe_ce01_source(queue,checkout,provenance,get,fetch):
     result={"authority":CE01_AUTHORITY,"repository":PLAY,"checkout":checkout,
             "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
     current=queue.get("cell_ce01_dependency_evidence") or {}
     witness=current.get("current_revalidation")
+    if not witness and current.get("node_identity") is not None:
+        from closure_vigence import read_graph_tree
+        raw,blob=read_play_blob(get,CE01_PROOF_PATH,checkout)
+        need(blob==CE01_PROOF_BLOB,"CE01 Node proof changed")
+        rows=ce01_node_projection(queue,checkout,provenance,decode_adm_receipt(raw),
+                                  read_graph_tree(get,PLAY,CE01_NODE_BASE),read_graph_tree(get,PLAY,checkout))
+        return result|{"status":"NODE_IDENTITY_ONLY_REVIEW_UI","proof_blob":blob,
+                       "node_identity":dict(CE01_NODE_PAIR),"graph_sha256":CE01_NODE_GRAPH,
+                       "baseline":CE01_NODE_BASE,"current_source":provenance,"records":rows,
+                       "current_publication_claimed":False}
     if not witness:
         return result|{"status":"REVIEW_CURRENT_PROOF_UNAVAILABLE",
                        "reason":"Native current proof is absent or incompatible; preserve history, review only this scope."}
@@ -1979,6 +2024,13 @@ def checked_criterion_batch(repo,observation):
                  and ce.get("checkout")==observation["checkout"] and ce.get("product_pass") is False
                  and ce.get("reuse_authorized") is False and ce.get("dispatch_authorized") is False,
                  "CE01 source review authority mismatch")
+            if ce.get("status")=="NODE_IDENTITY_ONLY_REVIEW_UI":
+                need(ce.get("baseline")==CE01_NODE_BASE and ce.get("graph_sha256")==CE01_NODE_GRAPH
+                     and ce01_node_digest(ce.get("node_identity"))==ce01_node_digest(CE01_NODE_PAIR)
+                     and ce.get("proof_blob")==CE01_PROOF_BLOB and ce.get("current_source")==p
+                     and ce01_node_digest(ce["records"])=="67b5657a5cfcecd1d0b39ec3569836481c6ed004d496f1fad2865e5a9d8344aa"
+                     and ce.get("current_publication_claimed") is False,
+                     "CE01 Node observation drift")
             if ce.get("status")=="HISTORICAL_SOURCE_AUTHENTICATED_TRACKED_INPUTS_MATCH":
                 need(ce.get("source")==CE01_HISTORY and ce.get("proof_blob")==CE01_PROOF_BLOB
                      and ce.get("current_source")==p and ce.get("dependency_count")==25
