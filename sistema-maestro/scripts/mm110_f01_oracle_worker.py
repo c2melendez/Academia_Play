@@ -45,10 +45,13 @@ def compare_isolated(left, right):
         return Verdict("INCONCLUSIVE", "WORKER_FAILURE")
 
 def main():
-    import resource
-    resource.setrlimit(resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS))
-    resource.setrlimit(resource.RLIMIT_AS, (MEMORY_BYTES, MEMORY_BYTES))
-    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    try:
+        import resource
+        resource.setrlimit(resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS))
+        resource.setrlimit(resource.RLIMIT_AS, (MEMORY_BYTES, MEMORY_BYTES))
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    except (ImportError, ValueError, OSError):
+        pass
     sys.path.insert(0, str(WORKER.parent))
     from mm110_f01_oracle import compare
     left, right = json.loads(sys.stdin.read(8192))

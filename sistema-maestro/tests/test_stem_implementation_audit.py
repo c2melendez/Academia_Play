@@ -46,10 +46,10 @@ class ImplementationAuditTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
         tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A}
-        # The old positive witness is the exact reviewed v6.0 entry, not the evolving consumer.
+        # The old positive witness is the exact reviewed v6.1 entry, not the evolving consumer.
         # Preserve its strict SHA and negative controls when a later candidate is present.
         from implementation_audit import UNI_V6_ENTRY
-        entry = blob("# Academia Play — entrada UNI v6.0\n\nEn `curriculum/mm110`, seguir el [Mensaje 0 de UNI v6.0](sistema-maestro/PROMPT_MAESTRO.md) y el orden canónico de la [Constitución](sistema-maestro/CONSTITUCION.md). Esta entrada se vuelve operativa al integrarse en esa rama tras la revisión de STEM §10. Hasta la integración rige la entrada del HEAD curricular vigente.\n\nResolver el repositorio `c2melendez/Academia_Play`, la rama, HEAD, PR, escritor exclusivo y evidencias del proveedor antes de actuar. Aplicar la semántica de `sistema-maestro/RUNBOOK.md`. Usar `ESTADO` por defecto, `INICIAR` si se aporta un primer curso con sus fuentes y `CONTINUAR`/`AVANZA` cuando se solicite ejecución. Consultar `continuity.json`, conservar IDs y exigir `APROBAR_DISEÑO` exacto cuando corresponda.\n\nUsar la directiva transversal y `sistema-maestro/stem/pace.py` bajo los pins del Mensaje 0. Continuidad y selección consultan SAC solo para el alcance y SHA verificados. Priorizar MM-110 y las mejoras elegibles del currículo adoptado. Conservar las evidencias y permisos por producto. La publicación docente requiere cierre de módulo, CI exacta y revisión del despliegue conforme a UNI §13.\n")
+        entry = blob("# Academia Play — entrada UNI v6.1\n\nEn `curriculum/mm110`, seguir el [Mensaje 0 de UNI v6.1](sistema-maestro/PROMPT_MAESTRO.md) y el orden canónico de la [Constitución](sistema-maestro/CONSTITUCION.md). Esta entrada se vuelve operativa al integrarse en esa rama tras la revisión de STEM §10. Hasta la integración rige la entrada del HEAD curricular vigente.\n\nResolver el repositorio `c2melendez/Academia_Play`, la rama, HEAD, PR, escritor exclusivo y evidencias del proveedor antes de actuar. Aplicar la semántica de `sistema-maestro/RUNBOOK.md`. Usar `ESTADO` por defecto, `INICIAR` si se aporta un primer curso con sus fuentes y `CONTINUAR`/`AVANZA` cuando se solicite ejecución. Consultar `continuity.json`, conservar IDs y exigir `APROBAR_DISEÑO` exacto cuando corresponda.\n\nUsar la directiva transversal y `sistema-maestro/stem/pace.py` bajo los pins del Mensaje 0. Continuidad y selección consultan SAC solo para el alcance y SHA verificados. Priorizar MM-110 y las mejoras elegibles del currículo adoptado. Conservar las evidencias y permisos por producto. La publicación docente requiere cierre de módulo, CI exacta y revisión del despliegue conforme a UNI §13.\n")
         self.assertEqual(UNI_V6_ENTRY, entry["sha"])
         stale = False
 
@@ -841,3 +841,73 @@ class ReviewedAdmPilotClosureTests(unittest.TestCase):
             self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
         args=self.evidence("SIM");args[2].pop("scoring_evidence")
         self.assertFalse(reviewed_adm_pilot_closure(*args)["closure_authorized"])
+
+
+class ReviewedUniReceiptClosureTests(unittest.TestCase):
+    def receipt(self):
+        from copy import deepcopy
+        from implementation_audit import UNI_RECEIPT_REVIEW
+        return deepcopy({
+            "checkout":UNI_RECEIPT_REVIEW["checkout"],
+            "authority":"DIAGNOSTIC_ONLY_NO_PASS",
+            "status":"OBSERVED",
+            "selection":"PINNED_PRIOR_VERIFIED_CHECKPOINT",
+            "manifest_blob":UNI_RECEIPT_REVIEW["manifest_blob"],
+            "suite_observations":{"contracts":"COMPLETE","browser":"COMPLETE"},
+            "registered_modules_observed":10,"registered_modules_total":10,
+            "provenance":deepcopy(UNI_RECEIPT_REVIEW["provenance"]),
+            "lab":{"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":UNI_RECEIPT_REVIEW["checkout"],
+                   "inventory_blob":UNI_RECEIPT_REVIEW["lab_inventory_blob"],
+                   "families_total":67,"families_all_scenarios_observed_ok":67,
+                   "scenarios_total":162,"scenarios_observed_ok":162,"browser_receipt_complete":True},
+        })
+
+    def test_exact_receipt_closes_uni_stem05_scope_only(self):
+        from implementation_audit import reviewed_uni_receipt_closure,apply_uni_receipt_closure
+        result=reviewed_uni_receipt_closure(self.receipt())
+        self.assertTrue(result["closure_authorized"])
+        self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
+        self.assertFalse(result["certification_transfer"])
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["current_live_verified_by_ci"])
+        self.assertNotIn("reviewed_producer",result)
+        cell=derive_cell("AP",5,(),{"AP":{p:A for p in ("sistema-maestro/stem/frontend_evidence.py","sistema-maestro/stem/adm_evidence.py","sistema-maestro/stem/sci_evidence.py")}},None,None,{},A)
+        self.assertEqual(cell["state"],"PARCIAL")
+        apply_uni_receipt_closure(cell,self.receipt())
+        self.assertEqual(cell["state"],"IMPLEMENTADO")
+        self.assertTrue(cell["closure_authorized"])
+
+    def test_receipt_mutation_or_absence_never_closes(self):
+        from implementation_audit import reviewed_uni_receipt_closure,apply_uni_receipt_closure
+        for missing in (None,{},[]):
+            self.assertFalse(reviewed_uni_receipt_closure(missing)["closure_authorized"])
+        mutations=(
+            lambda r:r.update(status="INCONCLUSIVE"),
+            lambda r:r.update(authority="PASS"),
+            lambda r:r.update(selection="OTHER"),
+            lambda r:r.update(checkout=B),
+            lambda r:r.update(manifest_blob=B),
+            lambda r:r.update(suite_observations={"contracts":"COMPLETE","browser":"INCOMPLETE"}),
+            lambda r:r.update(registered_modules_observed=9),
+            lambda r:r.update(registered_modules_total=11),
+            lambda r:r["provenance"]["contracts"].update(run_id=1),
+            lambda r:r["provenance"]["contracts"].update(attempt=2),
+            lambda r:r["provenance"]["contracts"].update(job_id=1),
+            lambda r:r["provenance"]["contracts"].update(artifact_id=1),
+            lambda r:r["provenance"]["contracts"].update(digest="sha256:"+"b"*64),
+            lambda r:r["provenance"]["contracts"].update(tests_run=1),
+            lambda r:r["provenance"]["browser"].update(tests_run=1),
+            lambda r:r["provenance"].pop("browser"),
+            lambda r:r["lab"].update(inventory_blob=B),
+            lambda r:r["lab"].update(families_all_scenarios_observed_ok=66),
+            lambda r:r["lab"].update(scenarios_observed_ok=161),
+            lambda r:r["lab"].update(browser_receipt_complete=False),
+            lambda r:r["lab"].update(authority="PASS"),
+        )
+        for mutate in mutations:
+            receipt=self.receipt();mutate(receipt)
+            self.assertFalse(reviewed_uni_receipt_closure(receipt)["closure_authorized"])
+            cell=derive_cell("AP",5,(),{"AP":{p:A for p in ("sistema-maestro/stem/frontend_evidence.py","sistema-maestro/stem/adm_evidence.py","sistema-maestro/stem/sci_evidence.py")}},None,None,{},A)
+            apply_uni_receipt_closure(cell,receipt)
+            self.assertEqual(cell["state"],"PARCIAL")
+            self.assertFalse(cell["closure_authorized"])

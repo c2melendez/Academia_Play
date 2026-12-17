@@ -25,7 +25,7 @@ PAIR=ROOT+"PHUMA_PAIR_MASTER.md"
 PROMPT="PROMPT_EJECUTOR_REPOSITORIO.md"
 SCI_PROMPT="qa/certification/CONTINUATION_PROMPT.md"
 # §10 pins the UNI profile independently of the historical sibling prompts.
-UNI_V6_ENTRY = "b8681be26b5ce7636f364d86c167eb7719a372f1"
+UNI_V6_ENTRY = "4d09275377428c1b94901653dda0722bf5f8d2f2"
 UNI_V6_COORDINATOR = "372cce2ff1d16cc8c06756ad954c654c74bf1dcf"
 UNI_V6_SAC = "3aca6670c7986604ca678615f426fb47b644c4ce"
 UNI_V6_DEPS = {
@@ -182,7 +182,7 @@ def tree_at(get,repo,sha):
 def policy_check(get,member,repo,sha,master_sha,canonical):
     path=SCI_PROMPT if member in ("LITE","PLUS") else PROMPT
     text,blob=read_text(get,repo,sha,path)
-    if member == "UNI" and text.startswith("# Academia Play — entrada UNI v6.0\n"):
+    if member == "UNI" and text.startswith("# Academia Play — entrada UNI v6.1\n"):
         return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
                 "content_compatible": blob == UNI_V6_ENTRY}
     local_macro="Enmienda STEM-08 v1.2" in text
@@ -758,6 +758,72 @@ def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canoni
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 
+# Technical STEM-05 review of the exact native UNI receipt observation produced
+# by CI run 49983903498 (head ca7f9f508734d0a588a2acf26c3ff1b233935849). The
+# receipt observes the pinned prior verified checkpoint; it grants no PASS.
+UNI_RECEIPT_REVIEW={
+    "checkout":"57dddb63a8ce73fda78fdbdd83b497e601bb0fa4",
+    "manifest_blob":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
+    "lab_inventory_blob":"d733b08b68e18eb719da4d2546d8d106d5a7db4d",
+    "provenance":{
+        "contracts":{"run_id":49963194565,"attempt":1,"job_id":154003200139,
+                     "artifact_id":17075806129,
+                     "digest":"sha256:3df20620d1c78103106196848710d82805ced120513d9ca80a940cc64692d0fa",
+                     "tests_run":1269},
+        "browser":{"run_id":49963194656,"attempt":1,"job_id":154003200473,
+                   "artifact_id":17076350614,
+                   "digest":"sha256:80fa537b209b9a801717115112ccbdb3b7db1ee4a0acab5665136347cbac8b5b",
+                   "tests_run":324},
+    },
+    "modules":10,"families":67,"scenarios":162,
+}
+
+def reviewed_uni_receipt_closure(receipt):
+    base={"authority":"REVIEWED_STEM_05_IMPLEMENTATION_ONLY",
+          "scope":"UNI_INCREMENTAL_RECEIPT_OBSERVATION_PINNED_PRIOR_CHECKPOINT",
+          "certification_transfer":False,"reuse_authorized":False,
+          "current_live_verified_by_ci":False,"closure_authorized":False}
+    try:
+        need(isinstance(receipt,dict) and receipt.get("status")=="OBSERVED"
+             and receipt.get("authority")=="DIAGNOSTIC_ONLY_NO_PASS"
+             and receipt.get("selection")=="PINNED_PRIOR_VERIFIED_CHECKPOINT",
+             "receipt status or authority mismatch")
+        need(receipt.get("checkout")==UNI_RECEIPT_REVIEW["checkout"]
+             and receipt.get("manifest_blob")==UNI_RECEIPT_REVIEW["manifest_blob"],
+             "receipt checkout or manifest changed")
+        need(receipt.get("suite_observations")=={"contracts":"COMPLETE","browser":"COMPLETE"},
+             "suite observations incomplete")
+        need(receipt.get("registered_modules_observed")==UNI_RECEIPT_REVIEW["modules"]
+             and receipt.get("registered_modules_total")==UNI_RECEIPT_REVIEW["modules"],
+             "registered module observation incomplete")
+        need(receipt.get("provenance")==UNI_RECEIPT_REVIEW["provenance"],
+             "receipt provenance changed")
+        lab=receipt.get("lab") or {}
+        need(lab.get("authority")=="DIAGNOSTIC_ONLY_NO_PASS"
+             and lab.get("checkout")==UNI_RECEIPT_REVIEW["checkout"]
+             and lab.get("inventory_blob")==UNI_RECEIPT_REVIEW["lab_inventory_blob"]
+             and lab.get("families_total")==UNI_RECEIPT_REVIEW["families"]
+             and lab.get("families_all_scenarios_observed_ok")==UNI_RECEIPT_REVIEW["families"]
+             and lab.get("scenarios_total")==UNI_RECEIPT_REVIEW["scenarios"]
+             and lab.get("scenarios_observed_ok")==UNI_RECEIPT_REVIEW["scenarios"]
+             and lab.get("browser_receipt_complete") is True,
+             "lab observation changed")
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+                     "reviewed_provenance":dict(UNI_RECEIPT_REVIEW["provenance"]),
+                     "limits":"Observation of pinned prior verified checkpoint. Not product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on checkpoint, receipt or mechanism change."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+def apply_uni_receipt_closure(cell,receipt):
+    review=reviewed_uni_receipt_closure(receipt)
+    cell["evidence"]=review
+    if review["closure_authorized"]:
+        cell["state"]="IMPLEMENTADO"
+        cell["closure_authorized"]=True
+        cell["next_action"]="Conservar recibo verificado; revalidar si cambia el checkpoint fijado, el recibo o el mecanismo; sin PASS ni transferencia"
+    return review
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     scope,required,gap=SCOPE[member][index-1]
     files={};missing=[]
@@ -796,7 +862,7 @@ def summarize_cells(cells):
     counts=Counter(x["state"] for x in cells)
     return {k:counts[k] for k in STATES}
 
-def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
+def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     get=AuditReads(get)
     adm=adm or {};sci=sci or {};uni=uni or {};s19=s19 or {}
     heads={};branches={};trees={};policies={};errors={};runs={};metadata={};contracts={}
@@ -957,6 +1023,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
                     cell["state"]="IMPLEMENTADO"
                     cell["closure_authorized"]=True
                     cell["next_action"]="Conservar verificación M0 y reevaluar ante cambios; otras suites independientes"
+            if member=="AP" and index==5:
+                apply_uni_receipt_closure(cell,uni_receipts)
             cells.append(cell)
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
@@ -966,4 +1034,5 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
 
 if __name__=="__main__":
     print(json.dumps(audit(adm=observed_payload("stem-adm-observation.json"),sci=observed_payload("stem-sci-observation.json"),
-                           uni=observed_payload("stem-branch-observation.json"),s19=observed_payload("stem-s19-recovery.json")),ensure_ascii=False,indent=2))
+                           uni=observed_payload("stem-branch-observation.json"),s19=observed_payload("stem-s19-recovery.json"),
+                           uni_receipts=observed_payload("stem-uni-receipts.json")),ensure_ascii=False,indent=2))
