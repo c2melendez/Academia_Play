@@ -1,5 +1,5 @@
-# ADM — Mandato rector consolidado v2.2 (candidato de migración)
-Aplicación Play + PAA PHUMA, subordinada a STEM v2.2 en ejecución; condiciones A–H/B VERIFIED, C00–C11, G-ACTION, C09/RDG, seguridad, publicación y autoridad docente/empírica nativas intactas. Activa solo tras §10 STEM. Las reglas históricas de banco compartido, tres frentes y dos mensajes/corridas por intento quedan sustituidas por las reglas efectivas siguientes. No confundir cambio de estrategia con nueva rúbrica. No incorporar Inglés.
+# ADM — Mandato rector consolidado v2.2
+Vigente por decisión expresa del propietario del 16-dic-2026; esta decisión sustituye las menciones de candidato y cualquier condición previa de activación en STEM §10. La adaptación de lectores, esquemas y pines sigue pendiente de implementación y no condiciona la vigencia. Esto no declara mecanismos implementados, PASS ni aprobación docente/empírica, ni modifica gates, permisos o alcance. Aplicación Play + PAA PHUMA, subordinada a STEM v2.2 en ejecución; condiciones A–H/B VERIFIED, C00–C11, G-ACTION, C09/RDG, seguridad, publicación y autoridad docente/empírica nativas intactas. Las reglas históricas de banco compartido, tres frentes y dos mensajes/corridas por intento quedan sustituidas por las reglas efectivas siguientes. No confundir cambio de estrategia con nueva rúbrica. No incorporar Inglés.
 
 ## Norma y fuentes
 ## Publicación ADM — decisión del propietario 2026-12-14

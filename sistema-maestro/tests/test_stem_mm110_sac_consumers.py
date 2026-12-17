@@ -55,6 +55,7 @@ class Mm110SacConsumers(unittest.TestCase):
             )
 
         self.assertEqual("MEASURE_AND_CONTINUE", pending["uni_work_selection"]["action"])
+        self.assertIn("stem_vigence_checkpoint", current)
         self.assertEqual("REVIEW_INPUT", stale["uni_work_selection"]["action"])
         self.assertEqual([], stale["uni_work_selection"]["sac"])
         self.assertIsNone(current["uni_macro"]["approved_competency_denominator"])
@@ -72,6 +73,11 @@ class Mm110SacConsumers(unittest.TestCase):
         self.assertNotIn(
             "uni_work_selection", observation("AP", MAIN, {}, {}, current, {}, uni_head=MAIN)
         )
+        missing_branch={**current,"branches":[r for r in current["branches"] if r["branch"]=="main"]}
+        self.assertNotIn("uni_work_selection",observation("AP",MAIN,{}, {}, missing_branch,{},uni_head=CURRICULUM))
+        bad_authority={**current,"uni_work_selection":dict(selection,authority="PASS")}
+        self.assertNotIn("uni_work_selection",observation("AP",MAIN,{}, {},bad_authority,{},uni_head=CURRICULUM))
+        self.assertNotIn("uni_work_selection",observation("AP",MAIN,{}, {},{**current,"certification_transfer":True},{},uni_head=CURRICULUM))
         current["uni_work_selection"] = dict(selection, dispatch_authorized=True)
         self.assertNotIn(
             "uni_work_selection", observation("AP", MAIN, {}, {}, current, {}, uni_head=CURRICULUM)

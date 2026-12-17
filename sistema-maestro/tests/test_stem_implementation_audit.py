@@ -15,6 +15,183 @@ def blob(s):
             "encoding":"base64","content":base64.b64encode(raw).decode()}
 
 class ImplementationAuditTests(unittest.TestCase):
+    def test_ap_owner_cut_recognizes_effective_authority_without_product_pass(self):
+        import implementation_audit as mod
+        from copy import deepcopy
+        expected={**mod.AP_OWNER_CUT_DEPS,**mod.AP_OWNER_CUT_DOCS}
+        local=dict(mod.AP_OWNER_CUT_LOCAL)
+        canonical=dict(expected)
+        tree={**local,**expected,"continuity.json":A}
+        policy={"entry":PROMPT,"entry_blob":local[PROMPT],"content_compatible":True,
+                "links":{p:{"revision":A,"blob":expected[p],"same_content_as_main":True,
+                            "revision_ancestor_of_main":True,"status":"COMPATIBLE_CONTENT"}
+                         for p in (MASTER,PACE)}}
+        flags={}
+        def get(repo,path):
+            self.assertEqual(REPOS["AP"],repo)
+            if path=="pulls/295":
+                return {"number":295,"merged":flags.get("merged",True),"head":{"sha":mod.ADM_V22_PIN},
+                        "base":{"ref":"main"},"merge_commit_sha":flags.get("merge",mod.ADM_V22_INTEGRATED)}
+            if path.startswith("compare/"):
+                ref=path.removeprefix("compare/").split("...")[0]
+                self.assertIn(ref,(mod.ADM_V22_INTEGRATED,mod.ADM_PAGES_REF,mod.UNI_V6_SAC,
+                                   mod.UNI_V61_AUTHORITY_REF))
+                return {"merge_base_commit":{"sha":A if flags.get("unintegrated")==ref else ref}}
+            raise AssertionError(path)
+        def read(provider,repo,ref,path):
+            self.assertIs(get,provider)
+            self.assertEqual(REPOS["AP"],repo)
+            if ref==mod.UNI_V6_SAC and path==PACE:
+                return "",flags.get("pace_blob",mod.ADM_PAGES_PACE)
+            self.assertEqual(A,ref)
+            return "",flags.get("read_blob",{}).get(path,tree[path])
+        def read_tree(provider,repo,ref):
+            self.assertIs(get,provider)
+            self.assertEqual(REPOS["AP"],repo)
+            self.assertIn(ref,(mod.UNI_V61_AUTHORITY_REF,mod.ADM_PAGES_REF))
+            values=(mod.AP_OWNER_CUT_DOCS if ref==mod.UNI_V61_AUTHORITY_REF
+                    else {PAIR:mod.ADM_PAGES_PAIR,PACE:mod.ADM_PAGES_PACE})
+            return {**values,**flags.get("tree_drift",{}).get(ref,{})}
+        with patch.object(mod,"read_text",side_effect=read), patch.object(mod,"tree_at",side_effect=read_tree):
+            def review(current_tree=tree,upstream=canonical,current_policy=policy,sha=A,meta=None):
+                return contract_review(get,"AP",sha,A,current_tree,upstream,current_policy,meta or {})
+            result=review()
+            self.assertEqual("INTEROPERABILITY_VERIFIED",result["status"])
+            self.assertEqual("AP_OWNER_CUT_EXACT",result["review_profile"])
+            self.assertEqual("OPERATIVE_COORDINATOR_ONLY_NO_PRODUCT_PASS_NO_REUSE",result["scope"])
+            self.assertEqual("EFFECTIVE_OWNER_DECISION",result["mandate_status"])
+            self.assertEqual("REVIEW_REQUIRED",result["consumer_migration_status"])
+            self.assertFalse(result["license"]["redistribution_authorized"])
+            for path in tree:
+                changed=dict(tree);changed.pop(path)
+                self.assertEqual("REVIEW_REQUIRED",review(current_tree=changed)["status"],path)
+            for path in expected:
+                if path==MASTER:
+                    # Historical profile is still available but must not bless a mixed successor.
+                    upstream={**canonical,path:B}
+                else:
+                    upstream={**canonical,path:B}
+                self.assertEqual("REVIEW_REQUIRED",review(upstream=upstream)["status"],path)
+            self.assertEqual("REVIEW_REQUIRED",review(sha=B)["status"])
+            self.assertEqual("REVIEW_REQUIRED",review(meta={"license":{"spdx_id":"MIT"}})["status"])
+            for key,value in (("merged",False),("merge",B),("unintegrated",mod.ADM_V22_INTEGRATED),
+                              ("unintegrated",mod.ADM_PAGES_REF),("unintegrated",mod.UNI_V6_SAC),
+                              ("unintegrated",mod.UNI_V61_AUTHORITY_REF),
+                              ("pace_blob",B),("read_blob",{PROMPT:B}),
+                              ("tree_drift",{mod.UNI_V61_AUTHORITY_REF:{mod.ADM_V22_CUT:B}}),
+                              ("tree_drift",{mod.ADM_PAGES_REF:{PAIR:B}})):
+                flags[key]=value
+                with self.subTest(key=key,value=value):
+                    self.assertEqual("REVIEW_REQUIRED",review()["status"])
+                flags.clear()
+            for dest in (MASTER,PACE):
+                for field,value in (("revision",B),("blob",B),("same_content_as_main",False),
+                                    ("revision_ancestor_of_main",False),("status","STALE_OR_DIFFERENT_CONTENT")):
+                    wrong=deepcopy(policy);wrong["links"][dest][field]=value
+                    self.assertEqual("REVIEW_REQUIRED",review(current_policy=wrong)["status"])
+
+    def test_uni_v61_effective_authority_requires_exact_source_and_stays_review(self):
+        # Synthetic provider responses exercise mandate identity, not acceptance.
+        import implementation_audit as mod
+        local=dict(mod.UNI_V61_LOCAL)
+        deps=mod.UNI_V61_EFFECTIVE_DEPS
+        pace_rev,pace_blob=mod.UNI_V6_DEPS[PACE]
+        canonical={path:blob for path,(_,blob) in deps.items()}
+        canonical[PACE]=pace_blob
+        tree={**local,**canonical,"continuity.json":A}
+        def url(rev,path):
+            return "https://github.com/c2melendez/Academia_Play/blob/"+rev+"/"+path
+        entry="# Academia Play — entrada operativa UNI v6.1\n"
+        entry+="\n".join(url(mod.UNI_V61_AUTHORITY_REF,p) for p in deps)
+        message="\n".join(url(mod.UNI_V61_AUTHORITY_REF,p) for p in deps)
+        message+="\n"+"\n".join(url(mod.UNI_V61_AUTHORITY_REF,p) for p in deps if p!=mod.ADM_V22_CUT)
+        message+="\n"+url(pace_rev,PACE)
+        flags={}
+        def reader(provider,repo,ref,path):
+            self.assertIs(get,provider)
+            self.assertEqual(REPOS["AP"],repo)
+            if ref==A and path==PROMPT:
+                return entry,flags.get("entry_blob",mod.UNI_V61_ENTRY)
+            if ref==A and path=="sistema-maestro/PROMPT_MAESTRO.md":
+                return flags.get("message",message),local[path]
+            if ref==mod.UNI_V61_AUTHORITY_REF and path in deps:
+                return "",flags.get("source_blob",deps[path][1])
+            if ref==pace_rev and path==PACE:
+                return "",pace_blob
+            raise AssertionError((ref,path))
+        def get(repo,path):
+            self.assertEqual(REPOS["AP"],repo)
+            if path=="pulls/295":
+                return {"number":295,"merged":flags.get("merged",True),"head":{"sha":mod.ADM_V22_PIN},
+                        "base":{"ref":"main"},"merge_commit_sha":flags.get("merge",mod.ADM_V22_INTEGRATED)}
+            if path.startswith("compare/"):
+                ref=path.removeprefix("compare/").split("...")[0]
+                self.assertIn(ref,(mod.ADM_V22_INTEGRATED,mod.UNI_V61_AUTHORITY_REF,pace_rev))
+                return {"merge_base_commit":{"sha":A if flags.get("unintegrated")==ref else ref}}
+            raise AssertionError(path)
+        with patch.object(mod,"read_text",side_effect=reader):
+            policy=policy_check(get,"UNI",REPOS["AP"],A,B,canonical)
+            self.assertEqual("UNI_V61_EFFECTIVE",policy["profile"])
+            self.assertFalse(policy["content_compatible"])
+            def review(local_tree=tree,upstream=canonical,meta=None,current=policy):
+                return contract_review(get,"UNI",A,B,local_tree,upstream,current,meta or {})
+            result=review()
+            self.assertEqual("REVIEW_REQUIRED",result["status"])
+            self.assertEqual("UNI_V61_EFFECTIVE_IDENTITY",result["review_profile"])
+            self.assertTrue(result["effective_authority_verified"])
+            self.assertEqual("REVIEW_REQUIRED",result["consumer_migration_status"])
+            self.assertEqual(set(deps),set(result["mandate_pins"]))
+            for path in (PROMPT,"sistema-maestro/RUNBOOK.md","sistema-maestro/GATES.md",PACE,"continuity.json"):
+                changed={**tree}
+                if path=="continuity.json":changed.pop(path)
+                else:changed[path]=A
+                self.assertFalse(review(local_tree=changed).get("effective_authority_verified"),path)
+            for path in deps:
+                self.assertFalse(review(local_tree={**tree,path:A}).get("effective_authority_verified"),path)
+            self.assertFalse(review(meta={"license":{"spdx_id":"MIT"}}).get("effective_authority_verified"))
+            for key,value in (("source_blob",A),("unintegrated",pace_rev),
+                              ("entry_blob",A),("message",message+"\n"+url(A,next(iter(deps))))):
+                flags[key]=value
+                with self.subTest(key=key,value=value):
+                    denied=review()
+                    self.assertEqual("REVIEW_REQUIRED",denied["status"])
+                    self.assertFalse(denied.get("effective_authority_verified"))
+                flags.clear()
+            flags["unintegrated"]=mod.UNI_V61_AUTHORITY_REF
+            pending=review()
+            self.assertTrue(pending["effective_authority_verified"])
+            self.assertEqual("PENDING",pending["source_integration_status"])
+            flags.clear()
+            self.assertFalse(review(current={**policy,"effective_entry_exact":False}).get("effective_authority_verified"))
+
+    def test_sci_v22_reader_requires_effective_local_mandate_identity(self):
+        import implementation_audit as mod
+        local_path=mod.SCI_MANDATE_PATH
+        source_path=mod.SCI_V22_MANDATE_CANONICAL
+        tree={local_path:mod.SCI_V22_MANDATE_BLOB}
+        flags={}
+
+        def reader(_,repo,ref,path):
+            if repo==REPOS["LITE"] and path==local_path:
+                return "SCI v2.2",flags.get("local",tree[local_path])
+            if repo==REPOS["AP"] and ref in (mod.UNI_V61_AUTHORITY_REF,B) and path==source_path:
+                return "SCI v2.2",mod.SCI_V22_MANDATE_BLOB
+            raise AssertionError((repo,ref,path))
+
+        def get(repo,path):
+            self.assertEqual(REPOS["AP"],repo)
+            self.assertEqual("compare/"+mod.UNI_V61_AUTHORITY_REF+"..."+B,path)
+            return {"merge_base_commit":{"sha":mod.UNI_V61_AUTHORITY_REF}}
+
+        with patch.object(mod,"read_text",side_effect=reader):
+            result=mod.sci_v22_mandate_identity(get,"LITE",A,B,tree)
+            self.assertEqual("EXACT_REVIEWED_MANDATE_CONTENT",result["status"])
+            self.assertEqual("EFFECTIVE_MANDATE_IDENTITY_ONLY_NO_PASS_NO_REUSE",result["authority"])
+            self.assertEqual(mod.SCI_V22_MANDATE_BLOB,result["canonical_blob"])
+            flags["local"]=A
+            denied=mod.sci_v22_mandate_identity(get,"LITE",A,B,tree)
+            self.assertEqual("REVIEW_REQUIRED",denied["status"])
+
     def test_adm_v21_publication_provider_is_unambiguous(self):
         profile = (Path(__file__).resolve().parents[1] / "stem/v2/PROMPT_ADM.md").read_text(encoding="utf-8")
         self.assertIn("actualmente en GitHub Pages, no en Render:", profile)
@@ -870,7 +1047,7 @@ class AdmSimPagesCompatibilityTests(unittest.TestCase):
 
 
 class AdmV22OwnerCutTests(unittest.TestCase):
-    def test_exact_squash_witness_and_scoped_operative_predecessor(self):
+    def test_historical_consumer_pins_remain_review_until_effective_migration(self):
         import implementation_audit as m
         from copy import deepcopy
         canonical=dict(m.REVIEWED_CANONICAL,**{m.MASTER:m.ADM_V22_MASTER,m.PAIR:m.ADM_PAGES_PAIR,m.PACE:m.ADM_PAGES_PACE})
@@ -894,7 +1071,7 @@ class AdmV22OwnerCutTests(unittest.TestCase):
                 urls=[]
                 for p in deps:
                     n=2 if member=="SIM" and p not in (m.ADM_V22_CUT,m.ADM_V22_UNI) else 1
-                    urls.extend(["https://github.com/c2melendez/Academia_Play/blob/"+m.ADM_V22_PIN+"/"+p]*n)
+                    urls.extend(["https://github.com/c2melendez/Academia_Play/blob/"+m.UNI_V61_AUTHORITY_REF+"/"+p]*n)
                 urls.extend("https://github.com/c2melendez/Academia_Play/blob/"+B+"/"+p for p in m.EXTRA_LINKS[member])
                 entry="\n".join(urls)
                 if member=="SIM":
@@ -919,8 +1096,9 @@ class AdmV22OwnerCutTests(unittest.TestCase):
                     def review(tree=tree,canonical=canonical,policy=policy,meta={},getter=get):
                         return m.contract_review(getter,member,A,B,tree,canonical,policy,meta)
                     r=review()
-                    self.assertEqual(r["status"],"INTEROPERABILITY_VERIFIED",r)
-                    self.assertFalse(r["migration_v22_activated"])
+                    self.assertEqual(r["status"],"REVIEW_REQUIRED",r)
+                    self.assertEqual(r["mandate_status"],"EFFECTIVE_OWNER_DECISION")
+                    self.assertEqual(r["consumer_migration_status"],"REVIEW_REQUIRED")
                     self.assertFalse(r["license"]["redistribution_authorized"])
                     self.assertEqual(r["scope_compatible_dependencies"],[m.MASTER])
                     for p in local:
@@ -939,7 +1117,7 @@ class AdmV22OwnerCutTests(unittest.TestCase):
                     self.assertEqual(review()["status"],"REVIEW_REQUIRED")
                     entry=saved
                     def bad_witness(g,repo,sha,path):
-                        if repo==m.REPOS["AP"] and sha==m.ADM_V22_INTEGRATED and path==m.ADM_V22_CUT:
+                        if repo==m.REPOS["AP"] and sha==m.UNI_V61_AUTHORITY_REF and path==m.ADM_V22_CUT:
                             return "wrong integrated content",A
                         return read(g,repo,sha,path)
                     with patch.object(m,"read_text",side_effect=bad_witness):
