@@ -199,7 +199,7 @@ DEPTH_EXTENSION_SPECS = {
 }
 CI_DEPTH_STATES = {"NEW_INTERACTION_PENDING_CI","PRIOR_INTERACTION_CI_VERIFIED","FORMATIVE_INTERACTION_CI_VERIFIED"}
 STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\S+Z\s+")
-TEST_END = re.compile(r"^test\w+ \(test[^\n]+\) \.\.\. ok$")
+TEST_START = re.compile(r"^(?P<method>test\w+) \((?P<ident>test[^)]+)\) \.\.\.(?P<output>.*)$")
 
 def project_depth_receipts(depths, receipt, checkout, log):
     """Advisory observation of the pinned revision, never rewrite historical labels.
@@ -216,10 +216,31 @@ def project_depth_receipts(depths, receipt, checkout, log):
     families=indexed([f for batch in depths for f in batch["families"]],"family")
     require(set(families)=={f"F{i:02d}" for i in range(1,68)},"incomplete depth inventory")
     def observed(ident,marker):
-        ends=[i for i,line in enumerate(lines) if line==ident.rsplit(".",1)[1]+" ("+ident+") ... ok"]
-        hits=[i for i,line in enumerate(lines) if line==marker]
-        bound=(len(ends)==len(hits)==1 and hits[0]<ends[0]
-               and not any(TEST_END.fullmatch(line) for line in lines[hits[0]+1:ends[0]]))
+        def exact_marker(line):
+            if line==marker:
+                return True
+            match=TEST_START.match(line)
+            if not match:
+                return False
+            output=match.group("output").strip()
+            if output.endswith(" ... ok"):
+                output=output[:-len(" ... ok")].rstrip()
+            return output==marker
+        hits=[i for i,line in enumerate(lines) if exact_marker(line)]
+        starts=[]
+        for i,line in enumerate(lines):
+            match=TEST_START.match(line)
+            if match:
+                starts.append((i,match.group("ident"),line))
+        matching=[(i,line) for i,test_id,line in starts if test_id==ident]
+        if len(hits)!=1 or len(matching)!=1:
+            return False
+        start,header=matching[0]
+        next_start=next((i for i,_,_ in starts if i>start),len(lines))
+        block=lines[start:next_start]
+        successful=(hits[0]==start and header.endswith(" ... ok")) or any(
+            i>hits[0] and line=="ok" for i,line in enumerate(block,start))
+        bound=start<=hits[0]<next_start and successful
         return bool(complete and ident in receipt["planned_tests"]
                     and receipt["tests"].get(ident)=="OK" and bound)
     rows=[]
