@@ -990,3 +990,66 @@ class ReviewedUniStem07ClosureTests(unittest.TestCase):
             mutate(reviewed["provenance"]["contracts"])
             with patch("implementation_audit.STEM07_REVIEW",reviewed):
                 self.assertFalse(reviewed_uni_stem07_closure(self.tree())["closure_authorized"])
+
+
+class ReviewedUniExtendedClosureTests(unittest.TestCase):
+    def trees(self,key):
+        from implementation_audit import UNI_EXTENDED_REVIEW
+        return {"UNI":dict(UNI_EXTENDED_REVIEW["cells"][key]["blobs"])}
+
+    def test_exact_reviewed_blobs_close_each_uni_scope_only(self):
+        from implementation_audit import UNI_EXTENDED_REVIEW,reviewed_uni_extended_closure,apply_uni_extended_closure
+        for index in range(9,16):
+            key=f"STEM-{index:02d}"
+            with self.subTest(stem=key):
+                trees=self.trees(key)
+                result=reviewed_uni_extended_closure(index,trees)
+                self.assertTrue(result["closure_authorized"])
+                self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
+                self.assertEqual(result["stem"],key)
+                self.assertEqual(result["scope"],UNI_EXTENDED_REVIEW["cells"][key]["scope"])
+                self.assertEqual(result["reviewed_provenance"]["artifact_id"],17135234901)
+                self.assertEqual(result["reviewed_provenance"]["module_tests"],UNI_EXTENDED_REVIEW["cells"][key]["module_tests"])
+                self.assertFalse(result["certification_transfer"])
+                self.assertFalse(result["reuse_authorized"])
+                self.assertFalse(result["publication_authorized"])
+                cell=derive_cell("AP",index,(),trees,None,None,{},A)
+                apply_uni_extended_closure(cell,index,trees)
+                self.assertEqual(cell["state"],"IMPLEMENTADO")
+                self.assertTrue(cell["closure_authorized"])
+                self.assertEqual(cell["missing_paths"],[])
+                self.assertTrue(all(k.startswith("UNI:") for k in cell["observed_blobs"]))
+
+    def test_changed_blob_missing_tree_wrong_index_or_receipt_never_closes(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from implementation_audit import UNI_EXTENDED_REVIEW,reviewed_uni_extended_closure,apply_uni_extended_closure
+        for index in range(9,16):
+            key=f"STEM-{index:02d}"
+            for path in UNI_EXTENDED_REVIEW["cells"][key]["blobs"]:
+                trees=self.trees(key);trees["UNI"][path]=B
+                result=reviewed_uni_extended_closure(index,trees)
+                self.assertFalse(result["closure_authorized"])
+                self.assertEqual(result["status"],"REVIEW_REQUIRED")
+                cell=derive_cell("AP",index,(),self.trees(key),None,None,{},A)
+                apply_uni_extended_closure(cell,index,trees)
+                self.assertFalse(cell["closure_authorized"])
+        for bad in (8,16,0,-1):
+            self.assertFalse(reviewed_uni_extended_closure(bad,self.trees("STEM-09"))["closure_authorized"])
+        for tree in (None,{},[],{"UNI":{}},{"AP":UNI_EXTENDED_REVIEW["cells"]["STEM-09"]["blobs"]}):
+            self.assertFalse(reviewed_uni_extended_closure(9,tree)["closure_authorized"])
+        reviewed=deepcopy(UNI_EXTENDED_REVIEW)
+        reviewed["cells"]["STEM-10"]["module_tests"]=999
+        # module_tests is part of the reviewed scope; mismatched constant is
+        # rejected because the closure compares pinned value with expected.
+        with patch("implementation_audit.UNI_EXTENDED_REVIEW",reviewed):
+            self.assertFalse(reviewed_uni_extended_closure(10,self.trees("STEM-10"))["closure_authorized"])
+        for mutate in (
+            lambda r:r.update(run_id=1), lambda r:r.update(job_id=1),
+            lambda r:r.update(artifact_id=1), lambda r:r.update(digest="sha256:"+"c"*64),
+            lambda r:r.update(tests_run=0), lambda r:r.update(attempt=2),
+        ):
+            reviewed=deepcopy(UNI_EXTENDED_REVIEW)
+            mutate(reviewed["provenance"]["contracts"])
+            with patch("implementation_audit.UNI_EXTENDED_REVIEW",reviewed):
+                self.assertFalse(reviewed_uni_extended_closure(9,self.trees("STEM-09"))["closure_authorized"])
