@@ -1008,7 +1008,7 @@ class ReviewedUniExtendedClosureTests(unittest.TestCase):
                 self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
                 self.assertEqual(result["stem"],key)
                 self.assertEqual(result["scope"],UNI_EXTENDED_REVIEW["cells"][key]["scope"])
-                self.assertEqual(result["reviewed_provenance"]["artifact_id"],17135234901)
+                self.assertEqual(result["reviewed_provenance"]["artifact_id"],17143991709)
                 self.assertEqual(result["reviewed_provenance"]["module_tests"],UNI_EXTENDED_REVIEW["cells"][key]["module_tests"])
                 self.assertFalse(result["certification_transfer"])
                 self.assertFalse(result["reuse_authorized"])

@@ -935,19 +935,19 @@ def apply_uni_stem07_closure(cell,tree):
 
 
 # Technical STEM-09..15 review of the exact native UNI contract execution
-# produced by CI run 50096715317 (head 6cad3cb2c61f590866e28d5f1d7ddf69492b59d9),
-# attempt 1, job 154457226187, artifact 17135234901
-# (sha256:d05e28776511287632ebb0edacd98da631e1decca77340d1479896448c0f9043).
-# The receipt records 1292/1292 OK contract observations and grants no PASS.
+# produced by CI run 50108340114 (head 337bac441f4efa8b87916af66344af718772386f),
+# attempt 1, job 154498272445, artifact 17143991709
+# (sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f).
+# The receipt records 1297/1297 OK contract observations and grants no PASS.
 UNI_EXTENDED_MODULE_TESTS={"STEM-09":12,"STEM-10":16,"STEM-11":9,"STEM-12":13,
                           "STEM-13":16,"STEM-14":16,"STEM-15":47}
 UNI_EXTENDED_REVIEW={
-    "checkout":"6cad3cb2c61f590866e28d5f1d7ddf69492b59d9",
+    "checkout":"337bac441f4efa8b87916af66344af718772386f",
     "provenance":{
-        "contracts":{"run_id":50096715317,"attempt":1,"job_id":154457226187,
-                     "artifact_id":17135234901,
-                     "digest":"sha256:d05e28776511287632ebb0edacd98da631e1decca77340d1479896448c0f9043",
-                     "tests_run":1292},
+        "contracts":{"run_id":50108340114,"attempt":1,"job_id":154498272445,
+                     "artifact_id":17143991709,
+                     "digest":"sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f",
+                     "tests_run":1297},
     },
     "cells":{
         "STEM-09":{"scope":"UNI_RECIBO_EQUIVALENTE_CONSUMO_UNICO_Y_CONTEXTO","module_tests":12,"blobs":{
@@ -956,8 +956,8 @@ UNI_EXTENDED_REVIEW={
             "sistema-maestro/tests/test_stem_uni_receipts.py":"4bbdd8ff7cb277da186f8625d66d427236114cdf",
             "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"c3e66758f2b15127bd2098b85add3461940b56a2"}},
         "STEM-10":{"scope":"UNI_REGRESION_POR_IMPACTO_FUENTES_PREREQUISITOS","module_tests":16,"blobs":{
-            "sistema-maestro/scripts/mm110_closure_inventory.py":"9b681030b2776902785661f3f8f0ba315ca695c1",
-            "sistema-maestro/tests/test_mm110_closure_inventory.py":"14829dfb30f324db256f5a9381707126d03b97f0",
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"acc91be5a1ba08dd7a8a1a8cc820ee484c8b2c73",
+            "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65",
             "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b"}},
         "STEM-11":{"scope":"UNI_LOTES_POR_MODULO_DECISION_INDIVIDUAL_SIN_PUBLICAR_INCOMPLETOS","module_tests":9,"blobs":{
             "sistema-maestro/scripts/mm110_acceptance_receipts.py":"98a9eb7f20baaf0f15e953b9348a1fe977640199",
@@ -972,12 +972,12 @@ UNI_EXTENDED_REVIEW={
             "sistema-maestro/tests/test_stem_branch_continuity.py":"11f95791a927c9fad8005ebec798fec51fae7469",
             "sistema-maestro/tests/test_mm110_design_trace.py":"28dd897883c9adf185b5b4955f706396493d77bb"}},
         "STEM-14":{"scope":"UNI_INTEGRIDAD_SUSTANTIVA_PREREQUISITOS_APROBACIONES_GATES_SEPARADOS","module_tests":16,"blobs":{
-            "sistema-maestro/scripts/mm110_closure_inventory.py":"9b681030b2776902785661f3f8f0ba315ca695c1",
-            "sistema-maestro/tests/test_mm110_closure_inventory.py":"14829dfb30f324db256f5a9381707126d03b97f0",
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"acc91be5a1ba08dd7a8a1a8cc820ee484c8b2c73",
+            "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65",
             "sistema-maestro/scripts/validate_academia_play.py":"1d3c2c75619fff75ff17536be29fc782946ebf1c"}},
         "STEM-15":{"scope":"UNI_RENDIMIENTO_SAC_UNIDAD_ACEPTADA_SIN_DUPLICAR_CIERRES","module_tests":47,"blobs":{
             "sistema-maestro/stem/pace.py":"b1f1ab0c195d565b355eccb407c5b22665915333",
-            "sistema-maestro/stem/policy_sentinel.py":"6c03b872571f9f6015339da6b4ea5e1a44d7af65",
+            "sistema-maestro/stem/policy_sentinel.py":"831ecc00f35cdf21025447b6f462cc3c7e7397f2",
             "sistema-maestro/scripts/branch_continuity.py":"aa3eb000f3c145653afa3b6fd4fee8b3f6b634bc",
             "sistema-maestro/tests/test_stem_pace.py":"28dce5770c87c59288b723547f31f54221f10b00",
             "sistema-maestro/tests/test_stem_sac.py":"133cac3d6323570931a156d3877609c6f7a7eabd",
@@ -995,7 +995,7 @@ def reviewed_uni_extended_closure(index,trees):
           "publication_authorized":False,"closure_authorized":False}
     try:
         need(9<=index<=15 and bool(spec),"unreviewed extended mechanism")
-        need(UNI_EXTENDED_REVIEW.get("checkout")=="6cad3cb2c61f590866e28d5f1d7ddf69492b59d9",
+        need(UNI_EXTENDED_REVIEW.get("checkout")=="337bac441f4efa8b87916af66344af718772386f",
              "reviewed checkout changed")
         tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
         need(isinstance(tree,dict),"missing UNI tree")
@@ -1003,11 +1003,11 @@ def reviewed_uni_extended_closure(index,trees):
         need(all(tree.get(path)==blob for path,blob in blobs.items()),
              "reviewed mechanism or consumer blobs changed")
         receipt=UNI_EXTENDED_REVIEW["provenance"]["contracts"]
-        need(receipt.get("run_id")==50096715317 and receipt.get("attempt")==1
-             and receipt.get("job_id")==154457226187
-             and receipt.get("artifact_id")==17135234901
-             and receipt.get("digest")=="sha256:d05e28776511287632ebb0edacd98da631e1decca77340d1479896448c0f9043"
-             and receipt.get("tests_run")==1292
+        need(receipt.get("run_id")==50108340114 and receipt.get("attempt")==1
+             and receipt.get("job_id")==154498272445
+             and receipt.get("artifact_id")==17143991709
+             and receipt.get("digest")=="sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f"
+             and receipt.get("tests_run")==1297
              and spec.get("module_tests")==UNI_EXTENDED_MODULE_TESTS.get(key),
              "reviewed receipt provenance changed")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
