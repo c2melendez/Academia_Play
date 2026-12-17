@@ -1844,7 +1844,74 @@ def ce01_node_projection(queue,checkout,provenance,proof,before,after):
     need(ce01_node_digest(graph)==CE01_NODE_GRAPH,"CE01 Node runtime or graph mismatch")
     return ce01_checked_rows(queue,checkout,proof)
 
-def observe_ce01_source(queue,checkout,provenance,get,fetch):
+# Play #463. These pins cover the reviewed M4 component harness and its
+# declared inputs. The Node graph remains mandatory and no route is certified.
+M4_INPUTS="2f0ae3d6418ffce1e6d5e0b7bfc0e9864e3f17391c9411e5c0f26a9b05191eae"
+M4_BLOBS="cb8e390718de111b446fc28dc9a73ba93564cfe09b5f64757067a02e48da97a8"
+M4_NAME="m4-real-browser-privacy-accessibility"
+
+def ce01_paths(rows,models):
+    expected={}
+    need(len(unique(models))==9,"CE01 model cohort mismatch")
+    for model in models:
+        answers=model["visible_decisions"]
+        need(len(answers)==3 and all(type(b) is bool for b in answers),"invalid CE01 reference")
+        target=sum(1<<i for i,b in enumerate(answers) if b)
+        for engine in ("chromium","firefox"):
+            for mask in range(8):
+                expected[model["id"],engine,mask]=(model["content_sha256"],mask==target,
+                                                  ("desktop","mobile")[mask%2])
+    versions={}
+    for r in rows:
+        key=(r["id"],r["engine"],r["mask"])
+        need(type(r["mask"]) is int and type(r["ok"]) is bool and key in expected
+             and expected.pop(key)==(r["content_sha256"],r["ok"],r["profile"])
+             and HEX.fullmatch(r["feedback_sha256"]),"CE01 browser path mismatch")
+        v=r["version"]
+        need(isinstance(v,str) and v.strip() and versions.setdefault(r["engine"],v)==v,
+             "CE01 browser version mismatch")
+    need(not expected,"incomplete CE01 browser coverage")
+    return versions
+
+def ce01_m4(get,fetch,checkout,run,jobs,repo_id,tree,models):
+    job,=[j for j in jobs if j["name"]=="M4 - navegadores reales y privacidad de solicitudes"]
+    need(job["run_id"]==run and job["run_attempt"]==1 and job["head_sha"]==checkout
+         and job["status"]=="completed" and job["conclusion"]=="success","CE01 M4 job mismatch")
+    for step in ("Servir compilación local y verificar navegadores","Conservar capturas y solicitudes de red"):
+        need([s["conclusion"] for s in job["steps"] if s["name"]==step]==["success"],"CE01 M4 step mismatch")
+    page=get(PLAY,f"actions/runs/{run}/artifacts?name={M4_NAME}&per_page=100")
+    a,=page["artifacts"]
+    w=a["workflow_run"]
+    need(page["total_count"]==1 and a["name"]==M4_NAME and a["expired"] is False
+         and w["id"]==run and w["head_sha"]==checkout and w["repository_id"]==repo_id
+         and when(job["started_at"])<=when(a["created_at"])<=when(job["completed_at"]),
+         "CE01 M4 artifact mismatch")
+    raw=fetch(PLAY,f"actions/artifacts/{a['id']}/zip")
+    name="ce01-browser.json"
+    data=read_archive(raw,a["digest"],[name],strict_adm_json=True)[name]
+    deps=data["dependencies"]
+    need(data["checkout"]==checkout and data["run"]==str(run) and data["attempt"]=="1"
+         and data["authority"]=="CE01_COMPONENT_BROWSER_ONLY" and type(data["new_pass"]) is int
+         and data["new_pass"]==0 and data["reuse_authorized"] is False and data["publication_authorized"] is False
+         and ce01_node_digest(deps)==M4_INPUTS and ce01_node_digest({p:tree[p] for p in deps})==M4_BLOBS
+         and HEX.fullmatch(data["bundle_sha256"]) and HEX.fullmatch(data["css_sha256"]),
+         "CE01 M4 scope or inputs changed")
+    return {"checkout":checkout,"run":run,"attempt":1,"job":job["id"],"artifact":a["id"],
+            "digest":a["digest"],"authority":data["authority"],"inputs":M4_INPUTS,"paths":144,
+            "versions":ce01_paths(data["records"],models),"bundle":data["bundle_sha256"],"css":data["css_sha256"]}
+
+def checked_ce01_m4(ui,checkout,run):
+    need(set(ui)=={"checkout","run","attempt","job","artifact","digest","authority","inputs","paths",
+                   "versions","bundle","css"} and ui["checkout"]==checkout and ui["run"]==run
+         and ui["attempt"]==1 and ui["paths"]==144 and ui["inputs"]==M4_INPUTS
+         and ui["authority"]=="CE01_COMPONENT_BROWSER_ONLY"
+         and all(type(ui[k]) is int and ui[k]>0 for k in ("job","artifact","run","attempt","paths"))
+         and set(ui["versions"])=={"chromium","firefox"}
+         and all(isinstance(v,str) and v.strip() for v in ui["versions"].values())
+         and re.fullmatch("sha256:[0-9a-f]{64}",ui["digest"]) and HEX.fullmatch(ui["bundle"])
+         and HEX.fullmatch(ui["css"]),"CE01 component observation mismatch")
+
+def observe_ce01_source(queue,checkout,provenance,get,fetch,*,jobs=None,repo_id=None):
     result={"authority":CE01_AUTHORITY,"repository":PLAY,"checkout":checkout,
             "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
     current=queue.get("cell_ce01_dependency_evidence") or {}
@@ -1853,8 +1920,17 @@ def observe_ce01_source(queue,checkout,provenance,get,fetch):
         from closure_vigence import read_graph_tree
         raw,blob=read_play_blob(get,CE01_PROOF_PATH,checkout)
         need(blob==CE01_PROOF_BLOB,"CE01 Node proof changed")
-        rows=ce01_node_projection(queue,checkout,provenance,decode_adm_receipt(raw),
-                                  read_graph_tree(get,PLAY,CE01_NODE_BASE),read_graph_tree(get,PLAY,checkout))
+        proof=decode_adm_receipt(raw)
+        tree=read_graph_tree(get,PLAY,checkout)
+        rows=ce01_node_projection(queue,checkout,provenance,proof,read_graph_tree(get,PLAY,CE01_NODE_BASE),tree)
+        if jobs is not None:
+            try:
+                ui=ce01_m4(get,fetch,checkout,provenance["run_id"],jobs,repo_id,tree,proof["records"])
+                checked_ce01_m4(ui,checkout,provenance["run_id"])
+                result["component_m4"]=ui
+            except Exception as exc:
+                # M4 is optional. Never discard the authenticated Node cohort.
+                result["component_review"]=provider_error_reason(exc)
         return result|{"status":"NODE_IDENTITY_ONLY_REVIEW_UI","proof_blob":blob,
                        "node_identity":dict(CE01_NODE_PAIR),"graph_sha256":CE01_NODE_GRAPH,
                        "baseline":CE01_NODE_BASE,"current_source":provenance,"records":rows,
@@ -2031,6 +2107,8 @@ def checked_criterion_batch(repo,observation):
                      and ce01_node_digest(ce["records"])=="67b5657a5cfcecd1d0b39ec3569836481c6ed004d496f1fad2865e5a9d8344aa"
                      and ce.get("current_publication_claimed") is False,
                      "CE01 Node observation drift")
+                if "component_m4" in ce:
+                    checked_ce01_m4(ce["component_m4"],observation["checkout"],p["run_id"])
             if ce.get("status")=="HISTORICAL_SOURCE_AUTHENTICATED_TRACKED_INPUTS_MATCH":
                 need(ce.get("source")==CE01_HISTORY and ce.get("proof_blob")==CE01_PROOF_BLOB
                      and ce.get("current_source")==p and ce.get("dependency_count")==25
@@ -2098,6 +2176,7 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
     need(type(run_id) is int and run_id>0 and type(attempt) is int and attempt>0,"invalid producer attempt")
     p=get(repo,f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
     need(p["total_count"]<=len(p["jobs"]),"incomplete job page")
+    p_jobs=p["jobs"]
     name,required=JOBS[repo]
     jobs=[j for j in p["jobs"] if j["name"]==name]
     need(len(jobs)==1 and jobs[0]["conclusion"]=="success","missing successful producer")
@@ -2166,7 +2245,7 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
             # separately authenticated native partition.
             if queue.get("cell_ce01_dependency_evidence"):
                 try:
-                    row["criterion_batch"]["ce01_source_review"]=observe_ce01_source(queue,sha,row["provenance"],get,fetch)
+                    row["criterion_batch"]["ce01_source_review"]=observe_ce01_source(queue,sha,row["provenance"],get,fetch,jobs=p_jobs,repo_id=meta["id"])
                 except Exception as exc:
                     row["criterion_batch"]["ce01_source_review"]={"authority":CE01_AUTHORITY,"repository":PLAY,
                         "checkout":sha,"status":"REVIEW_REQUIRED","reason":provider_error_reason(exc),
@@ -2604,7 +2683,7 @@ def observation_summary(result):
             if "ce01_source_review" in b:
                 ce=b["ce01_source_review"]
                 members[repo]["criterion_batch"]["ce01_source_review"]={k:ce[k] for k in
-                    ("status","reason","dependency_count","runtime_match","historical_pages_verified") if k in ce}
+                    ("status","reason","dependency_count","runtime_match","historical_pages_verified","component_m4","component_review") if k in ce}
                 members[repo]["criterion_batch"]["ce01_source_review"]["records"]=len(ce.get("records",[]))
     screen=result["pair_screen"]
     return {"observed_at":result["observed_at"],"members":members,"errors":result["errors"],
