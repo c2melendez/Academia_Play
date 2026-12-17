@@ -759,20 +759,22 @@ def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canoni
 
 
 # Technical STEM-05 review of the exact native UNI receipt observation produced
-# by CI run 49983903498 (head ca7f9f508734d0a588a2acf26c3ff1b233935849). The
-# receipt observes the pinned prior verified checkpoint; it grants no PASS.
+# by CI run 50072283247 (head 7c22787b6dc9e05b652c52478eec91c1b2aeedef),
+# artifact 17126611142
+# (sha256:4633ba2fe21441a2fc8243662e00c924ae8e374a5711d952444d4bc6e67969c6).
+# The receipt observes the pinned prior verified checkpoint; it grants no PASS.
 UNI_RECEIPT_REVIEW={
-    "checkout":"57dddb63a8ce73fda78fdbdd83b497e601bb0fa4",
+    "checkout":"a42069b0a64fe2e196cd56dda81408a28a6bf1f5",
     "manifest_blob":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
     "lab_inventory_blob":"d733b08b68e18eb719da4d2546d8d106d5a7db4d",
     "provenance":{
-        "contracts":{"run_id":49963194565,"attempt":1,"job_id":154003200139,
-                     "artifact_id":17075806129,
-                     "digest":"sha256:3df20620d1c78103106196848710d82805ced120513d9ca80a940cc64692d0fa",
+        "contracts":{"run_id":50006080423,"attempt":1,"job_id":154143794089,
+                     "artifact_id":17093279031,
+                     "digest":"sha256:878ba9f564ebb6eb530e1a45f0c20d825b706ed20c8ec47d2f6a263e00700e4c",
                      "tests_run":1269},
-        "browser":{"run_id":49963194656,"attempt":1,"job_id":154003200473,
-                   "artifact_id":17076350614,
-                   "digest":"sha256:80fa537b209b9a801717115112ccbdb3b7db1ee4a0acab5665136347cbac8b5b",
+        "browser":{"run_id":50006080335,"attempt":1,"job_id":154143793877,
+                   "artifact_id":17094471507,
+                   "digest":"sha256:c94dd37d2efa85dae965ec1a93921f06154c6c04cd6c1860807da13d9e06148d",
                    "tests_run":324},
     },
     "modules":10,"families":67,"scenarios":162,
