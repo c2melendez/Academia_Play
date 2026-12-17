@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from policy_sentinel import (signals, scan, repair_known, OLD, OLD_NEG, BASE_BUILD, WITNESS)
+from policy_sentinel import (signals, scan, repair_known, OLD, OLD_NEG, BASE_BUILD, WITNESS, authority_precedence, AUTHORITY_PATHS, AUTHORITY_ORDER)
 
 class SentinelTests(unittest.TestCase):
     def fixture(self, root, drift=False):
@@ -52,3 +52,23 @@ class SentinelTests(unittest.TestCase):
             self.assertEqual(before,(root/WITNESS).read_bytes())
     def test_comments_not_findings(self):
         self.assertEqual(signals("x.js","// registered_pass===439\n# count == 150"),[])
+
+    def test_authority_precedence_local_only_and_foreign_change_inert(self):
+        tree={path:"a"*40 for path in AUTHORITY_PATHS.values()}
+        result=authority_precedence(tree)
+        self.assertEqual(result["precedence"],list(AUTHORITY_ORDER))
+        self.assertEqual(result["profile"],"UNI")
+        self.assertFalse(result["foreign_norms_activated"])
+        self.assertEqual(result["authority"],"AUTHORITY_PRECEDENCE_OBSERVED_NO_PASS")
+        unrelated=dict(tree,**{"qa/certification/CONTINUATION_PROMPT.md":"b"*40})
+        self.assertEqual(result,authority_precedence(unrelated))
+        for kwargs in ({"declared_order":["RUNBOOK","CONSTITUCION","GATES"]},
+                       {"profile":"ADM"},{"profile":"SCI"}):
+            with self.subTest(kwargs=kwargs),self.assertRaises(ValueError):
+                authority_precedence(tree,**kwargs)
+        for mutate in (lambda t:t.pop(AUTHORITY_PATHS["GATES"]),
+                       lambda t:t.update({AUTHORITY_PATHS["CONSTITUCION"]:"stale"}),
+                       lambda t:t.update({AUTHORITY_PATHS["RUNBOOK"]:None})):
+            broken=dict(tree);mutate(broken)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
+                authority_precedence(broken)

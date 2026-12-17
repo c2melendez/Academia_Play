@@ -4,7 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
-from workflow_overlap import SNAPSHOT,audit,seconds
+from workflow_overlap import SNAPSHOT,audit,seconds,deduplicate_checks
 
 class StemWorkflowOverlapTests(unittest.TestCase):
     def setUp(self):
@@ -31,3 +31,20 @@ class StemWorkflowOverlapTests(unittest.TestCase):
             audit(self.observations+[self.observations[0]])
     def test_skipped_not_counted(self):
         self.assertIsNone(seconds({"conclusion":"skipped","started_at":"2026-11-28T00:00:00Z","completed_at":"2026-11-28T00:00:10Z"}))
+
+    def test_deduplicate_exact_duplicate_preserves_apparent_duplicate(self):
+        base={"id":"check-1","scope":"mat-01","owner":"M1","evidence":"receipt-1"}
+        exact=dict(base)
+        apparent=dict(base,scope="mat-02")
+        other={ "id":"check-2","scope":"mat-01","owner":"M2","evidence":"receipt-2"}
+        result=deduplicate_checks([base,exact,apparent,other])
+        self.assertEqual(len(result["kept"]),3)
+        self.assertEqual(len(result["removed"]),1)
+        self.assertTrue(result["coverage_preserved"])
+        self.assertEqual(result["unique_ids_kept"],["check-1","check-2"])
+        self.assertIn(apparent,result["kept"])
+        self.assertEqual(result["authority"],"DIAGNOSTIC_ONLY_NO_PASS")
+        for bad in ([],None,[base,{k:v for k,v in base.items() if k!="owner"}],
+                    [dict(base,evidence="")]):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                deduplicate_checks(bad)

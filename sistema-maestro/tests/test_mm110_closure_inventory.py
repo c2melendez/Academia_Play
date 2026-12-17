@@ -101,6 +101,31 @@ class ClosureInventoryTests(unittest.TestCase):
             with self.subTest(bad=bad),self.assertRaises(ValueError):
                 impact_selection(manifest,trace,bad)
 
+    def test_execution_selection_is_proportional_and_expands_on_unknown(self):
+        from mm110_closure_inventory import execution_selection
+        from mm110_acceptance_receipts import required_modules
+        docs=inputs();manifest,trace=docs[0],docs[1]
+        modules={m["module_id"]:m for m in manifest["modules"]}
+        bounded=execution_selection(manifest,trace,[{"target":"design:M9","material":True}])
+        self.assertEqual(bounded["affected_modules"],["M9"])
+        self.assertFalse(bounded["broad_coverage"])
+        self.assertTrue(bounded["requires_browser"])
+        self.assertEqual(set(bounded["suites"]["contracts"]),
+                         {n for n in required_modules(modules["M9"]) if not n.endswith("_browser")})
+        self.assertEqual(set(bounded["suites"]["browser"]),
+                         {n for n in required_modules(modules["M9"]) if n.endswith("_browser")})
+        self.assertNotIn("test_f01_browser",bounded["suites"]["browser"])
+        inert=execution_selection(manifest,trace,[{"target":"design:M0","material":False}])
+        self.assertEqual((inert["affected_modules"],inert["suites"]["contracts"],inert["suites"]["browser"]),([],[],[]))
+        self.assertTrue(inert["all_changes_inert"])
+        broad=execution_selection(manifest,trace,[{"target":"unknown:path","material":True}])
+        self.assertTrue(broad["broad_coverage"])
+        self.assertEqual(broad["affected_modules"],sorted(modules))
+        all_required={n for m in modules.values() for n in required_modules(m)}
+        self.assertEqual(set(broad["suites"]["contracts"])|set(broad["suites"]["browser"]),all_required)
+        self.assertTrue(broad["requires_browser"])
+        with self.assertRaises(ValueError):execution_selection(manifest,trace,[])
+
     def test_missing_depth_not_false_acceptance(self):
         docs=inputs()
         docs[4][6]["families"]=[f for f in docs[4][6]["families"] if f["family"]!="F46"]

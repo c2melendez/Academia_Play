@@ -67,6 +67,34 @@ def audit(observations):
         candidates.append({"repository":key[0],"commit":key[1],"command":key[2],"directory":key[3],"classification":"SAME_DECLARED_CONTEXT_REVIEW" if matching else "CONTEXT_DIFF_REVIEW","observations":rows,"paired_runner_seconds_lower_bound":min(measured) if len(rows)==2 and len(measured)==2 else None,"reuse_authorized":False})
     return {"status":"DIAGNOSTIC_ONLY","candidates":candidates,"paired_runner_seconds_lower_bound":sum(c["paired_runner_seconds_lower_bound"] or 0 for c in candidates),"reuse_authorized":False}
 
+def deduplicate_checks(rows):
+    """Remove only exact duplicate checks while preserving apparent duplicates.
+
+    A check is owned by its explicit id/scope/owner/evidence tuple. Same id
+    with a different scope or owner is retained for review; no coverage pair
+    may disappear.
+    """
+    if not isinstance(rows,list) or not rows:
+        raise ValueError("missing check inventory")
+    kept=[];removed=[];seen=set()
+    for row in rows:
+        if not isinstance(row,dict):
+            raise ValueError("invalid check row")
+        fields=tuple(row.get(k) for k in ("id","scope","owner","evidence"))
+        if any(not isinstance(v,str) or not v.strip() for v in fields):
+            raise ValueError("check requires id, scope, owner and evidence")
+        if fields in seen:
+            removed.append(row)
+        else:
+            seen.add(fields);kept.append(row)
+    coverage=lambda xs:{(r["id"],r["scope"]) for r in xs}
+    before,after=coverage(rows),coverage(kept)
+    if before!=after:
+        raise ValueError("deduplication lost check coverage")
+    return {"authority":"DIAGNOSTIC_ONLY_NO_PASS","kept":kept,"removed":removed,
+            "coverage_preserved":True,"unique_ids_kept":sorted({r["id"] for r in kept}),
+            "limits":"Exact duplicate removal only; same id across scopes or owners remains for review. No gate, suite or certificate authority."}
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("snapshot",nargs="?",type=Path,default=SNAPSHOT)

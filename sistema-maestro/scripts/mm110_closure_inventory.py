@@ -397,6 +397,33 @@ def impact_selection(manifest,trace,changes):
             "all_modules":sorted(all_modules),"coverage_complete":broad or affected==all_modules,
             "limits":"Selection uses declared native sources, design paths and prerequisites. Does not authorize skipping gates or certify content."}
 
+def execution_selection(manifest,trace,changes):
+    """STEM-04 proportional execution selection from native impact scope.
+
+    Bounded changes select only required tests of affected modules (plus their
+    declared shared prerequisites). Unknown material impact selects the full
+    required suite and Chromium. Inert edits select nothing.
+    """
+    from mm110_acceptance_receipts import required_modules
+    impact=impact_selection(manifest,trace,changes)
+    modules=indexed(manifest["modules"],"module_id")
+    selected=impact["all_modules"] if impact["broad_coverage"] else impact["affected_modules"]
+    suites={"contracts":set(),"browser":set()}
+    for mid in selected:
+        require(mid in modules,"unknown selected module")
+        for name in required_modules(modules[mid]):
+            suite="browser" if name.endswith("_browser") else "contracts"
+            suites[suite].add(name)
+    result={k:sorted(v) for k,v in suites.items()}
+    return {"authority":"DIAGNOSTIC_ONLY_NO_GATE_PROMOTION",
+            "scope":"PROPORTIONAL_EXECUTION_SELECTION",
+            "affected_modules":selected,"suites":result,
+            "requires_browser":bool(result["browser"]),
+            "broad_coverage":impact["broad_coverage"],
+            "all_changes_inert":not impact["broad_coverage"] and not impact["affected_modules"],
+            "impact":impact,
+            "limits":"Selection is advisory and never skips required gates. Unknown impact expands to every required module test; browser is selected when any required browser test is selected."}
+
 def inputs():
     def read(name):
         return json.loads((ROOT/"docs/mm110"/("MM110_"+name+".json")).read_text(encoding="utf8"))
