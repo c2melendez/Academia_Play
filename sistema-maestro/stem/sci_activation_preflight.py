@@ -13,7 +13,7 @@ from adm_evidence import get_bytes
 from pathlib import Path
 
 from implementation_audit import (
-    AuditReads, MASTER, PACE, REPOS, SCI_MANDATE_BLOB, SCI_MANDATE_PATH,
+    sci22_identity, SCI22_ENTRIES, AuditReads, MASTER, PACE, REPOS, SCI_MANDATE_BLOB, SCI_MANDATE_PATH,
     SCI_PROMPT, get_json, head, policy_check, read_text, resolve_science,
     reviewed_entry, sci_mandate_identity, tree_at,
 )
@@ -34,12 +34,9 @@ PULLS = {"LITE": 146, "PLUS": 85}
 # not replacement acceptance criteria and not authorization to activate v2.2.
 LEGACY_COORDINATOR_REF = "4b81f5c9c0b20b1fa1f68a5def30b14c11750cfe"
 COORDINATOR_CUT_BLOB = "0d2241bf28c6777d0a04b425b68bc45a1d1fe9d9"
-REVIEWED_CUT_ENTRIES = {
-    "LITE": "9eabf628349309bd1b2ed2b433c151ec7dda1d73",
-    "PLUS": "cc643e44ee99a8c115de9cbf0d4ab1166f55254c",
-}
+REVIEWED_CUT_ENTRIES = dict(SCI22_ENTRIES)
 # Complete continuation entries from the reviewed migration PRs. These pins
-# classify candidate evidence only. The live v1.3 reader remains authoritative.
+# classify candidate evidence only. The predecessor remains a historical witness.
 REVIEWED_CANDIDATE_ENTRIES = {
     "LITE": "586d2a80ac408a37087f7378808545acb851d47d",
     "PLUS": "5dffbc272c7d35cd4ef53b2a2a7a71f230681988",
@@ -987,8 +984,10 @@ def preflight(get, fetch=get_bytes):
         query = urlencode({"head_sha": candidate, "event": "pull_request", "per_page": 100})
         checks = get(repo, f"actions/runs?{query}")
         consumers[member] = {
+            "effective_profile": sci22_identity(get, member, base, main_sha,
+                                                 tree_at(get, repo, base), coordinator_tree),
             "repo": repo, "branch": branch, "canonical_sha": base,
-            "candidate_sha": candidate, "pr": number, "active_authority_blob": active_blob,
+            "candidate_sha": candidate, "pr": number, "active_authority_blob": active_blob, "active_authority_blob_scope": "HISTORICAL_READER_ONLY",
             "migration_phase": snapshot["phase"],
             "migration_merge_sha": snapshot["merge"],
             "historical_candidate_content_sha": current,
@@ -1039,9 +1038,13 @@ def preflight(get, fetch=get_bytes):
             },
             "controls": pace_controls,
         },
-        "active_authority": "SCI v1.3",
+        "active_authority": "SCI v2.2",
+        "historical_authority": "SCI v1.3",
+        "owner_decision": "2026-12-16",
+        "profile_pair_verified": all(consumers[m]["effective_profile"]["status"] ==
+                                     "EXACT_REVIEWED_MANDATE_CONTENT" for m in ("LITE", "PLUS")),
         "coordinator_authority_review": authority_review,
-        "activation": "PENDING_FORMAL_DECISION_AND_POST_INTEGRATION_EVIDENCE",
+        "activation": "OWNER_DECISION_2026_12_16",
         "authority": "STEM_DIAGNOSTIC_ONLY",
         "candidate_check_controls": candidate_check_controls(),
         "recovered_checkout_controls": recovered_checkout_controls(),
@@ -1057,8 +1060,8 @@ def preflight(get, fetch=get_bytes):
         "pins": {path: {key: value for key, value in evidence.items() if key != "content"} for path, evidence in pins.items()},
         "consumers": consumers,
         "reader_scope": {
-            "existing_implementation_audit": "Historical v1.3 and current reader observations are separate; an owner cut never grants live v2.2 activation",
-            "remaining": ["reconcile the evidenced reader gaps", "demonstrate SAC in actual selection and continuity", "obtain formal SCI authority", "verify each canonical consumer after integration"],
+            "existing_implementation_audit": "SCI v2.2 governs. Profile identity does not establish interoperability or product acceptance.",
+            "remaining": ["reconcile the evidenced reader gaps", "demonstrate SAC in actual selection and continuity", "verify each canonical consumer after integration"],
         },
     }
 

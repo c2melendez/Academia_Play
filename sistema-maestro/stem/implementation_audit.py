@@ -674,6 +674,53 @@ SCI_MANDATE_PATH="qa/certification/PROMPT_SCI.md"
 SCI_MANDATE_CANONICAL=ROOT+"PROMPT_SCI.md"
 SCI_MANDATE_BLOB="e638abace62a0cb3849995e0345453ca2a6f4c39"
 
+# Owner decision 2026-12-16. Normative version and adapter readiness are independent.
+SCI22_LOCAL="qa/certification/PROMPT_SCI_v2.2.md"
+SCI22_BLOB="68bdbf3bc52edbd765676639d010a3cd940ee9a5"
+SCI22_ENTRIES={"LITE":"9eabf628349309bd1b2ed2b433c151ec7dda1d73",
+               "PLUS":"cc643e44ee99a8c115de9cbf0d4ab1166f55254c"}
+SCI22_CHECKED="31f1c783a9039e8debd6f6ed07cdc63a393ebe64"
+SCI22_CHECK_RUN=49956620211
+SCI22_MASTER=ROOT+"v2.2/PROMPT_MAESTRO.md"
+SCI22_PROFILE=ROOT+"v2.2/PROMPT_SCI.md"
+SCI22_FILES={SCI22_MASTER:ADM_V22_DEPS[SCI22_MASTER],SCI22_PROFILE:"fc73b731198bb62f0a2273c0c7a27a28d9779f59"}
+
+def sci22_identity(get,member,sha,main_sha,tree,coordinator_tree):
+    result={"authority":"STEM_01_PROFILE_IDENTITY_ONLY","effective_versions":["STEM v2.2","SCI v2.2"],
+            "status":"REVIEW_REQUIRED","local_revision":sha,"canonical_revision":main_sha,
+            "reuse_authorized":False,"product_pass":False,"dispatch_authorized":False}
+    try:
+        need(member in SCI22_ENTRIES and SHA.fullmatch(sha) and SHA.fullmatch(main_sha),"SCI profile scope")
+        repo=REPOS[member];ap=REPOS["AP"]
+        entry,entry_blob=read_text(get,repo,sha,SCI_PROMPT)
+        local,local_blob=read_text(get,repo,sha,SCI22_LOCAL)
+        need(entry_blob==tree.get(SCI_PROMPT)==SCI22_ENTRIES[member] and
+             local_blob==tree.get(SCI22_LOCAL)==SCI22_BLOB,"SCI local profile drift")
+        prefix="https://github.com/"+ap+"/blob/"+ADM_V22_PIN+"/"
+        for path,expected in SCI22_FILES.items():
+            need(entry.count(prefix+path)==1 and coordinator_tree.get(path)==expected,"SCI profile pin drift")
+            for rev in dict.fromkeys((ADM_V22_PIN,ADM_V22_INTEGRATED,SCI22_CHECKED,main_sha)):
+                body,blob=read_text(get,ap,rev,path)
+                need(blob==expected,"SCI coordinator witness mismatch")
+            if path==SCI22_PROFILE:
+                normalized=local.split("\n\n> Copia consumidora",1)[0].replace(prefix+SCI22_MASTER,"PROMPT_MAESTRO.md")
+                need(normalized.rstrip("\n")==body.rstrip("\n"),"SCI adaptation changed normative content")
+        for older,newer in ((ADM_V22_INTEGRATED,SCI22_CHECKED),(SCI22_CHECKED,main_sha)):
+            if older!=newer:
+                need(get(ap,"compare/"+older+"..."+newer)["merge_base_commit"]["sha"]==older,
+                     "SCI coordinator lineage mismatch")
+        run=get(ap,"actions/runs/"+str(SCI22_CHECK_RUN))
+        need(run["id"]==SCI22_CHECK_RUN and run["head_sha"]==SCI22_CHECKED and run["event"]=="push"
+             and run["head_branch"]=="main" and run["repository"]["full_name"]==ap
+             and run["path"]==".github/workflows/academia-play-contracts.yml"
+             and run["status"]=="completed" and run["conclusion"]=="success","SCI check mismatch")
+        return result|{"status":"EXACT_REVIEWED_MANDATE_CONTENT","local_blob":local_blob,
+                       "entry_blob":entry_blob,"coordinator_blobs":dict(SCI22_FILES),
+                       "pin":ADM_V22_PIN,"integration":ADM_V22_INTEGRATED,
+                       "checked_revision":SCI22_CHECKED,"check_run":SCI22_CHECK_RUN}
+    except Exception as exc:
+        return result|{"reason":provider_error_reason(exc)}
+
 def sci_mandate_identity(get,member,sha,main_sha,tree):
     result={"status":"REVIEW_REQUIRED","authority":"STEM_01_MANDATE_IDENTITY_ONLY_NO_PRODUCT_PASS_NO_REUSE"}
     try:
@@ -1978,6 +2025,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             try:
                 policies[member]=policy_check(get,member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
                 contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
+                if member in SCI22_ENTRIES:
+                    contracts[member]["effective_profile"]=sci22_identity(
+                        get,member,h,heads["AP"],trees[member],trees["AP"])
             except Exception as exc:errors[member+"_POLICY"]=provider_error_reason(exc)
     # Recheck the coordinator last: every consumer review depends on its
     # observed canonical revision, not just on the consumer head.
