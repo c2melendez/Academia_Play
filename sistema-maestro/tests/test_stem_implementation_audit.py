@@ -911,3 +911,60 @@ class ReviewedUniReceiptClosureTests(unittest.TestCase):
             apply_uni_receipt_closure(cell,receipt)
             self.assertEqual(cell["state"],"PARCIAL")
             self.assertFalse(cell["closure_authorized"])
+
+
+class ReviewedUniStem07ClosureTests(unittest.TestCase):
+    def tree(self):
+        from implementation_audit import STEM07_REVIEW
+        return dict(STEM07_REVIEW["blobs"])
+
+    def test_exact_inventory_blobs_close_uni_stem07_scope_only(self):
+        from implementation_audit import STEM07_REVIEW,reviewed_uni_stem07_closure,apply_uni_stem07_closure
+        result=reviewed_uni_stem07_closure(self.tree())
+        self.assertTrue(result["closure_authorized"])
+        self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
+        self.assertEqual(result["reviewed_provenance"],STEM07_REVIEW["provenance"]["contracts"])
+        self.assertFalse(result["certification_transfer"])
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["redistribution_authorized"])
+        cell=derive_cell("AP",7,(),{"AP":{p:STEM07_REVIEW["blobs"][p] for p in ("sistema-maestro/stem/mm110_inventory.py",)}, "UNI":{p:STEM07_REVIEW["blobs"][p] for p in ("sistema-maestro/pilot/stem_area_grid.js","sistema-maestro/pilot/mm110_m1.html")}},None,None,{},A)
+        self.assertEqual(cell["state"],"PARCIAL")
+        apply_uni_stem07_closure(cell,self.tree())
+        self.assertEqual(cell["state"],"IMPLEMENTADO")
+        self.assertTrue(cell["closure_authorized"])
+
+    def test_inventory_or_consumer_change_never_closes(self):
+        from implementation_audit import STEM07_REVIEW,reviewed_uni_stem07_closure,apply_uni_stem07_closure
+        for path in STEM07_REVIEW["blobs"]:
+            tree=self.tree();tree[path]=B
+            result=reviewed_uni_stem07_closure(tree)
+            self.assertFalse(result["closure_authorized"])
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+            ap={p:tree[p] for p in ("sistema-maestro/stem/mm110_inventory.py",)}
+            uni={p:tree[p] for p in ("sistema-maestro/pilot/stem_area_grid.js","sistema-maestro/pilot/mm110_m1.html")}
+            cell=derive_cell("AP",7,(),{"AP":ap,"UNI":uni},None,None,{},A)
+            apply_uni_stem07_closure(cell,tree)
+            self.assertEqual(cell["state"],"PARCIAL")
+            self.assertFalse(cell["closure_authorized"])
+        missing=self.tree();missing.pop("sistema-maestro/stem/mm110_inventory.py")
+        self.assertFalse(reviewed_uni_stem07_closure(missing)["closure_authorized"])
+        for empty in (None,{},[]):
+            self.assertFalse(reviewed_uni_stem07_closure(empty)["closure_authorized"])
+
+    def test_reviewed_receipt_mutation_never_closes(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from implementation_audit import STEM07_REVIEW,reviewed_uni_stem07_closure
+        mutations=(
+            lambda r:r.update(run_id=1),
+            lambda r:r.update(job_id=1),
+            lambda r:r.update(artifact_id=1),
+            lambda r:r.update(digest="sha256:"+"b"*64),
+            lambda r:r.update(module_tests=18),
+            lambda r:r.update(tests_run=0),
+        )
+        for mutate in mutations:
+            reviewed=deepcopy(STEM07_REVIEW)
+            mutate(reviewed["provenance"]["contracts"])
+            with patch("implementation_audit.STEM07_REVIEW",reviewed):
+                self.assertFalse(reviewed_uni_stem07_closure(self.tree())["closure_authorized"])
