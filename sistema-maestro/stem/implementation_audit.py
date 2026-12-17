@@ -775,9 +775,6 @@ UNI_RECEIPT_REVIEW={
                    "digest":"sha256:80fa537b209b9a801717115112ccbdb3b7db1ee4a0acab5665136347cbac8b5b",
                    "tests_run":324},
     },
-    "producer":{"run_id":49983903498,"job_id":154075793272,
-                "artifact_id":17083344037,
-                "digest":"sha256:249cc9ba8b7821c73d75e7d98540a982ad0dd0921680f638e2baffa104a65770"},
     "modules":10,"families":67,"scenarios":162,
 }
 
@@ -813,7 +810,6 @@ def reviewed_uni_receipt_closure(receipt):
              "lab observation changed")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
                      "reviewed_provenance":dict(UNI_RECEIPT_REVIEW["provenance"]),
-                     "reviewed_producer":dict(UNI_RECEIPT_REVIEW["producer"]),
                      "limits":"Observation of pinned prior verified checkpoint. Not product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on checkpoint, receipt or mechanism change."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}

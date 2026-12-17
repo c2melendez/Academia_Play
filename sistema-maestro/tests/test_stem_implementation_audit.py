@@ -870,6 +870,7 @@ class ReviewedUniReceiptClosureTests(unittest.TestCase):
         self.assertFalse(result["certification_transfer"])
         self.assertFalse(result["reuse_authorized"])
         self.assertFalse(result["current_live_verified_by_ci"])
+        self.assertNotIn("reviewed_producer",result)
         cell=derive_cell("AP",5,(),{"AP":{p:A for p in ("sistema-maestro/stem/frontend_evidence.py","sistema-maestro/stem/adm_evidence.py","sistema-maestro/stem/sci_evidence.py")}},None,None,{},A)
         self.assertEqual(cell["state"],"PARCIAL")
         apply_uni_receipt_closure(cell,self.receipt())
