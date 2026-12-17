@@ -26,3 +26,5 @@ Render publica únicamente una página provisional hasta que exista producto edu
 
 ## Corte UNI 2026-12-14
 [Registro del corte](sistema-maestro/docs/CORTE_STEM_2026-12-14.md) · [UNI v6.1](https://github.com/c2melendez/Academia_Play/blob/ba4666a5089d04dafd6d1309e2ecab790452e775/sistema-maestro/stem/v2.2/PROMPT_UNI.md). Render docente autorizado únicamente al cierre efectivo de módulo; Pages anterior no acredita publicación futura. Cierres STEM conservados por impacto, no por SHA. Continuar desde continuidad curricular y gates vigentes.
+
+**Vigencia:** por decisión expresa del propietario del 16-dic-2026, UNI v6.1 y STEM v2.2 son definitivos y efectivos. La migración de lectores, esquemas y pins es trabajo pendiente, no una condición de activación; no altera los gates ni los límites de publicación vigentes.
