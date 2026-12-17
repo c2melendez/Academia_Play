@@ -95,6 +95,55 @@ SCOPE={
  ("Huellas y contrato", ("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Verificar revisión común, adjudicar colisiones y conservar independencia"),
  ("Productividad macro", ("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Definir meta del banco, forma viable y ritmo por criterio"),
 ]}
+# STEM-09..15 additional scopes (extension series, 35 cells). Default is
+# PARCIAL/NO_VERIFICADO; no additional cell is closed by a filename.
+EXTENDED_SCOPE={
+"LITE":[
+ ("Reutilización entre etapas",("scripts/certification/continuity.py","scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Verificar recibo equivalente consumido una vez y frescura por criterio"),
+ ("Regresión por impacto",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Seleccionar obligaciones afectadas sin perder cobertura amplia"),
+ ("Lotes y decisión individual",("scripts/certification/continuity.py","scripts/certification/campaign_scope.py"),"Agrupar preparación compatible y adjudicar por ID"),
+ ("Paralelismo seguro",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Aislar salidas, workers y recibos sin ocultar particiones"),
+ ("Controles por alcance y linaje",("scripts/certification/continuity.py","qa/certification/continuity.json"),"Conservar controles por linaje y rechazar etiquetas sin alcance"),
+ ("Integridad sustantiva",("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md"),"Verificar contrato, dominio y decisión en consumidor real"),
+ ("Rendimiento y SAC",("scripts/certification/continuity.py","docs/CURRENT_STATE.md"),"Medir ventanas comparables y aplicar SAC sin duplicar cierres"),
+],
+"PLUS":[
+ ("Reutilización entre etapas",("scripts/certification/continuity.py","scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Verificar recibo equivalente consumido una vez y frescura por criterio"),
+ ("Regresión por impacto",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json","scripts/certification/campaign_scope.py"),"Seleccionar obligaciones afectadas sin omitir mutantes"),
+ ("Lotes y decisión individual",("scripts/certification/continuity.py","scripts/certification/campaign_scope.py"),"Agrupar S19 por partición y conservar identidad terminal"),
+ ("Paralelismo seguro",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Aislar salidas, workers y recibos sin ocultar particiones"),
+ ("Controles por alcance y linaje",("scripts/certification/continuity.py","qa/certification/continuity.json","qa/certification/SYSTEM_V2.md"),"Conservar controles S25/S19 por linaje y autoridad"),
+ ("Integridad sustantiva",("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md"),"Verificar contrato, dominio y decisión en consumidor real"),
+ ("Rendimiento y SAC",("scripts/certification/continuity.py","docs/CURRENT_STATE.md"),"Medir ventanas comparables y coste S19"),
+],
+"AP":[
+ ("Reutilización entre etapas",("sistema-maestro/stem/uni_receipts.py","sistema-maestro/scripts/mm110_acceptance_receipts.py","sistema-maestro/tests/test_stem_uni_receipts.py","sistema-maestro/tests/test_mm110_acceptance_receipts.py"),"Consumir recibos equivalentes una vez y conservar validación contextual por actividad"),
+ ("Regresión por impacto",("sistema-maestro/scripts/mm110_closure_inventory.py","sistema-maestro/tests/test_mm110_closure_inventory.py","sistema-maestro/docs/mm110/MM110_MANIFEST.json"),"Mantener selección por impacto ante fuentes, prerrequisitos y recursos comunes"),
+ ("Lotes y decisión individual",("sistema-maestro/scripts/mm110_acceptance_receipts.py","sistema-maestro/tests/test_mm110_acceptance_receipts.py","sistema-maestro/docs/mm110/MM110_MANIFEST.json"),"Agrupar experiencias por módulo sin publicar módulos incompletos"),
+ ("Paralelismo seguro",("sistema-maestro/scripts/mm110_f01_store.py","sistema-maestro/scripts/mm110_f01_session.py","sistema-maestro/tests/test_mm110_f01_store.py"),"Aislar sesión y progreso en recorridos simultáneos"),
+ ("Controles por alcance y linaje",("sistema-maestro/scripts/branch_continuity.py","sistema-maestro/tests/test_stem_branch_continuity.py","sistema-maestro/tests/test_mm110_design_trace.py"),"Vincular pruebas a diseño exacto sin heredar aprobación por nombre"),
+ ("Integridad sustantiva",("sistema-maestro/scripts/mm110_closure_inventory.py","sistema-maestro/tests/test_mm110_closure_inventory.py","sistema-maestro/scripts/validate_academia_play.py"),"Verificar integridad sustantiva y separar gates académicos, empíricos y despliegue"),
+ ("Rendimiento y SAC",("sistema-maestro/stem/pace.py","sistema-maestro/stem/policy_sentinel.py","sistema-maestro/tests/test_stem_pace.py","sistema-maestro/tests/test_stem_sac.py"),"Medir productividad por unidad aceptada y aplicar SAC sin duplicar cierres"),
+],
+"PLAY":[
+ ("Reutilización entre etapas",("scripts/qa_m0.py",".github/workflows/ci.yml","qa/certification/rdg/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
+ ("Regresión por impacto",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
+ ("Lotes y decisión individual",("qa/certification/rdg/incremental-index.mjs","scripts/phuma-pair-operations-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
+ ("Paralelismo seguro",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs"),"Aislar cohorts y salidas sin ocultar fallos"),
+ ("Controles por alcance y linaje",("scripts/phuma-pair-operations-index.mjs","qa/certification/rdg/continuity-v80.json"),"Conservar controles por alcance y linaje de rama"),
+ ("Integridad sustantiva",("qa/certification/rdg/validate.mjs","qa/certification/rdg/continuity-v80.json"),"Verificar perfil, fuente y dependencias sustantivas"),
+ ("Rendimiento y SAC",("qa/certification/rdg/incremental-index.mjs",),"Medir cobertura macro y aplicar SAC"),
+],
+"SIM":[
+ ("Reutilización entre etapas",("scripts/qa-module.mjs",".github/workflows/ci.yml","qa/certification/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
+ ("Regresión por impacto",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
+ ("Lotes y decisión individual",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
+ ("Paralelismo seguro",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Aislar cohorts y salidas sin ocultar fallos"),
+ ("Controles por alcance y linaje",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Conservar controles por alcance y linaje de rama"),
+ ("Integridad sustantiva",("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Verificar perfil, fuente y dependencias sustantivas"),
+ ("Rendimiento y SAC",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Medir cobertura macro y aplicar SAC"),
+],
+}
 # Historical trace pointers, independently corroborated by the live tree and
 # fresh observations. Never infer presence or PASS from these references.
 PRS={"LITE":[[68],[64],[65],[65],[66],[66],[64],[67]],
@@ -884,7 +933,9 @@ def apply_uni_stem07_closure(cell,tree):
 
 
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
-    scope,required,gap=SCOPE[member][index-1]
+    need(isinstance(index,int) and 1<=index<=15,"unsupported STEM mechanism index")
+    scope,required,gap=(SCOPE[member][index-1] if index<=8
+                        else EXTENDED_SCOPE[member][index-9])
     files={};missing=[]
     for ref in required:
         if ref.startswith("UNI:"):tree=trees.get("UNI",{});path=ref[4:]
@@ -910,7 +961,7 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
             "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
             "policy":policy if index==1 else None,
-            "historical_prs":[f"https://github.com/{REPOS[member]}/pull/{n}" for n in PRS[member][index-1]],
+            "historical_prs":[f"https://github.com/{REPOS[member]}/pull/{n}" for n in (PRS[member][index-1] if index<=8 else [])],
             "next_action":gap,"closure_authorized":False}
 
 def summarize_cells(cells):
@@ -920,6 +971,21 @@ def summarize_cells(cells):
     need(all(x["state"] in STATES for x in cells),"invalid transversal state")
     counts=Counter(x["state"] for x in cells)
     return {k:counts[k] for k in STATES}
+
+def summarize_matrix(cells):
+    """Validate the 75-cell view while keeping the historical 40 series separate."""
+    expected={(repo,f"STEM-{i:02d}") for repo in REPOS.values() for i in range(1,16)}
+    keys={(x.get("repository"),x.get("stem")) for x in cells if isinstance(x,dict)}
+    need(len(cells)==len(keys)==75 and keys==expected,"incomplete or duplicate 75-cell inventory")
+    need(all(isinstance(x,dict) and x.get("repository") in REPOS.values() and x.get("state") in STATES for x in cells),"invalid or misattributed transversal cell")
+    base=[x for x in cells if int(x["stem"].split("-")[1])<=8]
+    extended=[x for x in cells if int(x["stem"].split("-")[1])>8]
+    need(len(base)==40 and len(extended)==35,"matrix series partition mismatch")
+    def counts(rows):
+        c=Counter(x["state"] for x in rows)
+        return {k:c[k] for k in STATES}
+    return {"base_total":40,"extended_total":35,"total":75,
+            "counts":counts(cells),"counts_base":counts(base),"counts_extended":counts(extended)}
 
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     get=AuditReads(get)
@@ -1044,9 +1110,10 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
         scoring["publication_status"]=publication["SIM"]["status"]
     cells=[]
+    extended_cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19,heads.get("UNI")) if heads.get(member) else None
-        for index in range(1,9):
+        for index in range(1,16):
             cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
             if index==1:
                 review=contracts.get(member,{})
@@ -1086,11 +1153,12 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                 apply_uni_receipt_closure(cell,uni_receipts)
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("AP",{}))
-            cells.append(cell)
+            (extended_cells if index>8 else cells).append(cell)
+    matrix=summarize_matrix(cells+extended_cells)
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"extended_cells":extended_cells,"matrix_75":matrix,"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":

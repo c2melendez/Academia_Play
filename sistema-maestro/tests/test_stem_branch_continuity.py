@@ -126,6 +126,22 @@ class UniMacroTests(unittest.TestCase):
                 self.assertEqual([], result["sac"])
         self.assertEqual("REVIEW_INPUT", uni_work_selection(B, {}, {"windows": [window]})["action"])
 
+    def test_same_name_different_design_and_renamed_branch_do_not_inherit(self):
+        d,m,a,cp=self.fixture()
+        row=uni_projection(d,m,a,cp)
+        self.assertEqual(row["decision"],"MEASURE")
+        self.assertNotIn("approval_status",row)
+        self.assertNotIn("publication",row)
+        self.assertNotIn("teacher_approval",row)
+        x=self.fixture(); x[3]["approved_design_revision"]="c"*64
+        with self.assertRaises(ValueError):uni_projection(*x)
+        x=self.fixture(); x[2]["design_revision_id"]="c"*64
+        with self.assertRaises(ValueError):uni_projection(*x)
+        x=self.fixture(); x[3]["active_branch"]="curriculum/mm110-renamed"
+        with self.assertRaises(ValueError):uni_projection(*x)
+        x=self.fixture(); x[2]["approval_status"]="PENDING"
+        with self.assertRaises(ValueError):uni_projection(*x)
+
     def test_git_blob_against_independent_git_hash_object(self):
         # printf '{"x":1}\\n' | git hash-object --stdin
         blob="c0c1bfafb32310f0585d0c510ff440ab0259a5c1"

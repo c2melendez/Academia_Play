@@ -22,6 +22,28 @@ class ImplementationAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):summarize_cells(rows[:-1])
         with self.assertRaises(ValueError):summarize_cells(rows[:-1]+[rows[0]])
 
+    def test_extended_75_matrix_preserves_legacy_40_and_fails_closed(self):
+        from implementation_audit import summarize_matrix
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,16)]
+        matrix=summarize_matrix(rows)
+        self.assertEqual((matrix["base_total"],matrix["extended_total"],matrix["total"]),(40,35,75))
+        self.assertEqual(sum(matrix["counts"].values()),75)
+        self.assertEqual(sum(matrix["counts_extended"].values()),35)
+        self.assertEqual(matrix["counts_extended"]["IMPLEMENTADO"],0)
+        self.assertEqual(matrix["counts_base"]["IMPLEMENTADO"],0)
+        with self.assertRaises(ValueError):summarize_matrix(rows[:-1])
+        with self.assertRaises(ValueError):summarize_matrix(rows[:-1]+[rows[0]])
+        bad=rows[:-1]+[dict(rows[0],stem="STEM-09")]
+        with self.assertRaises(ValueError):summarize_matrix(bad)
+        bad=[dict(x,state="PASS") for x in rows]
+        with self.assertRaises(ValueError):summarize_matrix(bad)
+        bad=[dict(x,repository="other/repo") for x in rows]
+        with self.assertRaises(ValueError):summarize_matrix(bad)
+        self.assertEqual(derive_cell("AP",9,(),{"AP":{}},None,None,{},A)["state"],"NO_VERIFICADO")
+        cell=derive_cell("AP",9,(),{"AP":{p:A for p in ("sistema-maestro/stem/uni_receipts.py","sistema-maestro/scripts/mm110_acceptance_receipts.py","sistema-maestro/tests/test_stem_uni_receipts.py","sistema-maestro/tests/test_mm110_acceptance_receipts.py")}},None,None,{},A)
+        self.assertEqual(cell["state"],"PARCIAL")
+        self.assertFalse(cell["closure_authorized"])
+
     def test_uni_sac_drives_advisory_work_only_for_the_observed_head(self):
         from implementation_audit import observation
 

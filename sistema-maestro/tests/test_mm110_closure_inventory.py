@@ -63,6 +63,44 @@ class ClosureInventoryTests(unittest.TestCase):
                 closure_inventory(*broken)
         print("MM110_P191_SCOPE_DECISIONS 7 distinct candidates; 67 current families; no scope promotion",flush=True)
 
+    def test_substantive_integrity_rejects_stale_approval_and_bad_prerequisites(self):
+        for mutate in (
+            lambda d:d[0]["objectives"][0]["prerequisite_ids"].append("mm110-unknown"),
+            lambda d:d[0]["objectives"][0]["prerequisite_ids"].append(d[0]["objectives"][0]["objective_id"]),
+            lambda d:d[0]["modules"][1].setdefault("depends_on",[]).append("M99"),
+            lambda d:d[0]["modules"][0].setdefault("depends_on",[]).extend(["M1"]),
+            lambda d:d[0]["modules"][1].setdefault("depends_on",[]).append("M0"),
+            lambda d:d[1]["modules"][0].update(approved_sha256="stale"),
+            lambda d:d[1]["modules"][0].update(design_blob=""),
+        ):
+            docs=inputs();mutate(docs)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
+                closure_inventory(*docs)
+
+    def test_impact_selection_propagates_sources_and_defaults_broad(self):
+        from mm110_closure_inventory import impact_selection
+        docs=inputs();manifest,trace=docs[0],docs[1]
+        inert=impact_selection(manifest,trace,[{"target":"design:M0","material":False}])
+        self.assertEqual([],inert["affected_modules"])
+        self.assertFalse(inert["broad_coverage"])
+        src=impact_selection(manifest,trace,[{"target":"source:swokowski-13","material":True}])
+        self.assertTrue(src["affected_modules"])
+        expected={m["module_id"] for m in manifest["modules"] if m["module_id"] in src["affected_modules"]}
+        self.assertEqual(set(src["affected_modules"]),expected)
+        self.assertIn("M1",src["affected_modules"])
+        prereq=impact_selection(manifest,trace,[{"target":"design:M0","material":True}])
+        self.assertIn("M0",prereq["affected_modules"])
+        for m in manifest["modules"]:
+            if "M0" in m.get("depends_on",[]):
+                self.assertIn(m["module_id"],prereq["affected_modules"])
+        broad=impact_selection(manifest,trace,[{"target":"unknown:path","material":True}])
+        self.assertTrue(broad["broad_coverage"])
+        self.assertEqual(broad["all_modules"],broad["affected_modules"])
+        for bad in (None,[], [{"target":"source:swokowski-13"}], [{"target":"source:swokowski-13","material":"yes"}],
+                    [{"target":"source:absent","material":True}]):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                impact_selection(manifest,trace,bad)
+
     def test_missing_depth_not_false_acceptance(self):
         docs=inputs()
         docs[4][6]["families"]=[f for f in docs[4][6]["families"] if f["family"]!="F46"]

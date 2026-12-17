@@ -156,3 +156,28 @@ class F01StoreTests(unittest.TestCase):
         key=self.start("f01-exam-rational","exam_preparation")
         self.assertEqual({"status":"RECORDED"},Store(self.path).submit(self.user,key,"-6x+9",0))
         self.assertEqual([],self.store.snapshot(self.user)["mastery_evidence"])
+
+    def test_two_learners_parallel_isolated_hints_and_unlocks(self):
+        def run(learner,use_hint):
+            store=Store(self.path)
+            key=store.start_guided(learner,"f01-a-sign-positive")["attempt_id"]
+            if use_hint:
+                self.assertTrue(store.request_hint(learner,key,0)["assisted"])
+            result=store.submit(learner,key,"15",0)
+            return key,result,store.snapshot(learner),store.guided_progress(learner)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            fa=pool.submit(run,"parallel-a",True)
+            fb=pool.submit(run,"parallel-b",False)
+            ka,ra,sa,ga=fa.result()
+            kb,rb,sb,gb=fb.result()
+        self.assertNotEqual(ka,kb)
+        self.assertEqual((ra["accepted"],ra["assisted"],ra["eligible_evidence"]),(True,True,False))
+        self.assertEqual((rb["accepted"],rb["assisted"]),(True,False))
+        self.assertEqual(sa["user_id"],"parallel-a")
+        self.assertEqual(sb["user_id"],"parallel-b")
+        self.assertIn("f01-a-sign-positive",gb["completed"])
+        self.assertNotIn("f01-a-sign-positive",ga["completed"])
+        self.assertEqual([],Store(self.path).snapshot("parallel-c")["mastery_evidence"])
+        self.assertEqual(ga["stage"],gb["stage"])
+        with self.assertRaises((KeyError,ValueError)):
+            self.store.submit("parallel-b",ka,"15",0)

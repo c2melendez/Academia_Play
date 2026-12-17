@@ -50,6 +50,33 @@ def closure_inventory(manifest,trace,scope,lab,depths):
             require(owner[o] in batch["module_batch"],"depth module mismatch")
             require(f["status"] in DEPTH_STATES and bool(f["anchors"].strip()) and bool(f["finding"].strip()),"invalid depth record")
             dd[o]=f
+    # Substantive integrity: prerequisites and module dependencies must name
+    # real objects, stay acyclic and preserve the approved design identity.
+    for oid,obj in objectives.items():
+        pids=obj.get("prerequisite_ids",[])
+        require(isinstance(pids,list) and len(pids)==len(set(pids))
+                and set(pids)<=expected and oid not in pids,"invalid prerequisite reference")
+    modules=indexed(manifest["modules"],"module_id")
+    graph={mid:set(m.get("depends_on",[])) for mid,m in modules.items()}
+    require(all(isinstance(m.get("depends_on",[]),list)
+                and len(m.get("depends_on",[]))==len(set(m.get("depends_on",[])))
+                and m.get("depends_on",[])==list(m.get("depends_on",[]))
+                for m in modules.values())
+            and all(d in modules and d!=mid for mid,ds in graph.items() for d in ds),
+            "invalid module dependency")
+    visiting=set();visited=set()
+    def visit(mid):
+        require(mid not in visiting,"cyclic module dependency")
+        if mid in visited:return
+        visiting.add(mid)
+        for d in graph[mid]:visit(d)
+        visiting.remove(mid);visited.add(mid)
+    for mid in graph:visit(mid)
+    for mod_row in trace["modules"]:
+        require(re.fullmatch(r"[0-9a-f]{64}",mod_row.get("approved_sha256",""))
+                and re.fullmatch(r"[0-9a-f]{40}",mod_row.get("design_blob",""))
+                and bool(mod_row.get("design_path")) and bool(mod_row.get("approval_receipt")),
+                "stale or incomplete design approval identity")
     questions=indexed(scope["scope_questions"],"id")
     require(set(questions)=={"C5-COMPLEX","C5-SYSTEMS","C5-CURRENT"},"scope question inventory changed")
     for q in questions.values():
@@ -246,6 +273,82 @@ def project_depth_receipts(depths, receipt, checkout, log):
             "families_without_exact_depth_observation":sorted(set(families)-observed_families),
             "accepted_curricular_units":None,
             "limitations":"Exact formative assertions only, not autonomous transfer, source adoption, academic, empirical or manual acceptance."}
+
+def impact_selection(manifest,trace,changes):
+    """STEM-10 read-only impact selection from native design/manifest data.
+
+    A material change propagates through source references and module
+    prerequisites. An inert editorial edit selects nothing. Unknown or
+    ambiguous material scope falls back to the complete module set.
+    """
+    require(isinstance(changes,list) and changes,"missing change inventory")
+    objectives=indexed(manifest["objectives"],"objective_id")
+    modules=indexed(manifest["modules"],"module_id")
+    sources=indexed(manifest["sources"],"source_id")
+    owner={}
+    for mid,m in modules.items():
+        for oid in m["objective_ids"]:
+            require(oid in objectives and oid not in owner,"invalid module objective ownership")
+            owner[oid]=mid
+    require(set(owner)==set(objectives),"missing module objective ownership")
+    source_modules={sid:set() for sid in sources}
+    for oid,obj in objectives.items():
+        for ref in obj.get("source_refs",[]):
+            sid=ref.get("source_id")
+            require(sid in sources,"unknown source reference")
+            source_modules[sid].add(owner[oid])
+    trace_modules=indexed(trace["modules"],"module_id")
+    direct={}
+    for mid,row in trace_modules.items():
+        require(mid in modules,"unknown trace module")
+        for path in (row.get("design_path"),row.get("approval_receipt")):
+            require(isinstance(path,str) and path.strip(),"missing design identity path")
+            direct.setdefault(path,set()).add(mid)
+    all_modules=set(modules)
+    affected=set();broad=False;rows=[]
+    for change in changes:
+        require(isinstance(change,dict),"invalid change descriptor")
+        target=change.get("target");material=change.get("material")
+        require(isinstance(target,str) and target.strip() and type(material) is bool,
+                "invalid change target or material flag")
+        if not material:
+            rows.append({"target":target,"material":False,"affected":[],"reason":"INERT_EDITORIAL"})
+            continue
+        hit=set()
+        if target.startswith("source:"):
+            sid=target.removeprefix("source:")
+            require(sid in sources,"unknown source change target")
+            hit=set(source_modules[sid])
+        elif target.startswith("design:"):
+            mid=target.removeprefix("design:")
+            require(mid in modules,"unknown design change target")
+            row=trace_modules.get(mid)
+            require(row is not None,"missing trace module for design change")
+            hit={mid}
+        elif target in direct:
+            hit=set(direct[target])
+        elif target in ("shared:scope","shared:trace","shared:manifest","shared:labs"):
+            hit=set(all_modules)
+            broad=True
+        else:
+            hit=set(all_modules)
+            broad=True
+            rows.append({"target":target,"material":True,"affected":sorted(hit),"reason":"UNKNOWN_SCOPE_FALLBACK_BROAD"})
+            affected.update(hit)
+            continue
+        # Propagate to consumers whose module prerequisites depend on a hit.
+        changed=True
+        while changed:
+            changed=False
+            for mid,m in modules.items():
+                if mid not in hit and set(m.get("depends_on",[]))&hit:
+                    hit.add(mid);changed=True
+        affected.update(hit)
+        rows.append({"target":target,"material":True,"affected":sorted(hit),"reason":"DEPENDENCY_MATCH"})
+    return {"authority":"OBSERVATION_ONLY_NO_GATE_PROMOTION","scope":"CURRENT_DESIGN_IMPACT_SELECTION",
+            "changes":rows,"affected_modules":sorted(affected),"broad_coverage":broad,
+            "all_modules":sorted(all_modules),"coverage_complete":broad or affected==all_modules,
+            "limits":"Selection uses declared native sources, design paths and prerequisites. Does not authorize skipping gates or certify content."}
 
 def inputs():
     def read(name):
