@@ -1362,6 +1362,277 @@
           }
         ],
         "event_sha256": "3c5c3c133f43189fdc456503bffd0861f045b6313664fa2091232b130862f2fa"
+      },
+      {
+        "authority": "MAIN_OBSERVATION_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+        "previous_event_sha256": "3c5c3c133f43189fdc456503bffd0861f045b6313664fa2091232b130862f2fa",
+        "writer": {
+          "branch": "main",
+          "expected_head": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+          "expected_continuity_blob": "7f6abbf5b425cb8d73e6de72b3d0f9c457b65525"
+        },
+        "source": {
+          "repository": "c2melendez/Academia_Play",
+          "run_id": 50032900873,
+          "job_id": 154234965447,
+          "attempt": 1,
+          "event": "push",
+          "pr": null,
+          "head_sha": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+          "checkout": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+          "base_sha": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+          "artifact_id": 17105556627,
+          "digest": "sha256:41b69c0d37a2e87419c8c6a75d1cf30c4ee149ed8008817fc742e21639efc948",
+          "report_sha256": "c1fcb6ae340b80c6df964a6024f9cfaf829565ff98fc0cbd17662c9be653fb35"
+        },
+        "observed_at": "2026-12-17T10:39:35.671982+00:00",
+        "heads": {
+          "AP": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+          "PLAY": "88be4425ffe5200e6318b811116b27861827d6e6",
+          "SIM": "0b15897cd5786ec9cd64f305f7a913089180d5a1"
+        },
+        "cells": [
+          {
+            "repository": "c2melendez/desafio-gramatical",
+            "stem": "STEM-01",
+            "scope": "Directiva y PHUMA Pair",
+            "next_action": "Revalidar revisión y licencias al cambiar contratos; sin permiso de redistribución ni PASS",
+            "observed_head": "88be4425ffe5200e6318b811116b27861827d6e6",
+            "status": "IMPLEMENTADO — VIGENTE",
+            "initial": {
+              "repository": "c2melendez/desafio-gramatical",
+              "stem": "STEM-01",
+              "scope": "Directiva y PHUMA Pair",
+              "head": "3ab4429edb24d2245ec53becc9eea8e3fefb8498",
+              "evidence_sha256": "972bc84315f3b5d6b1555df9e214b83fe6ce894a17471a7171e465b64467d2cc",
+              "coordinator_head": "e109d1a7860e970cfe31c84a963c9c989af2b935",
+              "origin": "REVIEWED_HISTORICAL_AUDIT",
+              "source": {
+                "run_id": 49342449249,
+                "job_id": 151841171626,
+                "checkout": "e109d1a7860e970cfe31c84a963c9c989af2b935",
+                "artifact_id": 16784303847,
+                "digest": "sha256:5f3509344b73dea4249c06fce36637aac6bc12e85737141f1405668d207ed737"
+              }
+            },
+            "last_accepted": {
+              "repository": "c2melendez/desafio-gramatical",
+              "stem": "STEM-01",
+              "scope": "Directiva y PHUMA Pair",
+              "head": "88be4425ffe5200e6318b811116b27861827d6e6",
+              "coordinator_head": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+              "evidence_sha256": "4ab2c0cbfde02cdce24f8d3dbf27cf9c962030ed2fab5e3cdce9dc04fac310a6",
+              "origin": "NATIVE_SCOPE_REVIEW"
+            },
+            "native_current": {
+              "repository": "c2melendez/desafio-gramatical",
+              "stem": "STEM-01",
+              "scope": "Directiva y PHUMA Pair",
+              "head": "88be4425ffe5200e6318b811116b27861827d6e6",
+              "coordinator_head": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+              "evidence_sha256": "4ab2c0cbfde02cdce24f8d3dbf27cf9c962030ed2fab5e3cdce9dc04fac310a6",
+              "origin": "NATIVE_SCOPE_REVIEW"
+            },
+            "cell_sha256": "8af6a74a33c84d017bfe6a2ab8e857bd7ad5167216bf5e49261d7c72edb38eb7",
+            "graph": {
+              "status": "NO_TRACKED_CHANGE_OBSERVED",
+              "baseline_sha256": "cbc872876be5301810d7b0729fe2ce7d026d13b21e0dbc2c640ea271fe44161d",
+              "observed_sha256": "cbc872876be5301810d7b0729fe2ce7d026d13b21e0dbc2c640ea271fe44161d",
+              "affected_groups": [],
+              "unresolved_boundary": [
+                "provider_license_and_authority_metadata",
+                "frozen_reference_liveness_and_ancestry",
+                "native_acceptance_receipt_and_producer_identity"
+              ],
+              "complete_acceptance_boundary": false
+            },
+            "native_receipt": null
+          },
+          {
+            "repository": "c2melendez/desafio-gramatical",
+            "stem": "STEM-04",
+            "scope": "Consolidación Vitest M0",
+            "next_action": "Conservar verificación M0 y reevaluar ante cambios; otras suites independientes",
+            "observed_head": "88be4425ffe5200e6318b811116b27861827d6e6",
+            "status": "IMPLEMENTADO — VIGENTE",
+            "initial": {
+              "repository": "c2melendez/desafio-gramatical",
+              "stem": "STEM-04",
+              "scope": "Consolidación Vitest M0",
+              "head": "3ab4429edb24d2245ec53becc9eea8e3fefb8498",
+              "evidence_sha256": "eb368e06c1300be5fed60614ba77f0173d0fbf525dd4ff7be54456e773c59f5e",
+              "coordinator_head": "e109d1a7860e970cfe31c84a963c9c989af2b935",
+              "origin": "REVIEWED_HISTORICAL_AUDIT",
+              "source": {
+                "run_id": 49342449249,
+                "job_id": 151841171626,
+                "checkout": "e109d1a7860e970cfe31c84a963c9c989af2b935",
+                "artifact_id": 16784303847,
+                "digest": "sha256:5f3509344b73dea4249c06fce36637aac6bc12e85737141f1405668d207ed737"
+              }
+            },
+            "last_accepted": {
+              "repository": "c2melendez/desafio-gramatical",
+              "stem": "STEM-04",
+              "scope": "Consolidación Vitest M0",
+              "head": "88be4425ffe5200e6318b811116b27861827d6e6",
+              "coordinator_head": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+              "evidence_sha256": "657a595580171f81fac109014c8cb7873d8707e614d6ba86ef38b128dd427b3e",
+              "origin": "NATIVE_SCOPE_REVIEW"
+            },
+            "native_current": {
+              "repository": "c2melendez/desafio-gramatical",
+              "stem": "STEM-04",
+              "scope": "Consolidación Vitest M0",
+              "head": "88be4425ffe5200e6318b811116b27861827d6e6",
+              "coordinator_head": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+              "evidence_sha256": "657a595580171f81fac109014c8cb7873d8707e614d6ba86ef38b128dd427b3e",
+              "origin": "NATIVE_SCOPE_REVIEW"
+            },
+            "cell_sha256": "28ffdc5b2f249da01f1810731641e23d28994774490f683005c4254430f252db",
+            "graph": {
+              "status": "TRACKED_CHANGE",
+              "baseline_sha256": "3bab6afe2c7fe2cc68198aeff0ba8201a135aa207125f05d74f6c7af9024ab11",
+              "observed_sha256": "15975d85e694850bed6dcc13790cff2944f3cef59144a88084bdf9bfbe57a34e",
+              "affected_groups": [
+                "native_test_setup",
+                "toolchain",
+                "unclassified_tracked_inputs"
+              ],
+              "unresolved_boundary": [
+                "runtime_and_tool_image_identity",
+                "external_actions_dependencies_and_generated_inputs",
+                "unreviewed_transitive_oracle_fixture_and_dynamic_inputs",
+                "unclassified_tracked_input_relevance",
+                "authentic_receipt_liveness_and_adjudicator_identity"
+              ],
+              "complete_acceptance_boundary": false
+            },
+            "native_receipt": {
+              "run_id": 50030662799,
+              "job_id": 154227420951,
+              "checkout": "88be4425ffe5200e6318b811116b27861827d6e6",
+              "artifact_id": 17104681910,
+              "digest": "sha256:345df039bc06e9c9c9636421d08a323afa44517e8eb66bc1d65b80c4987be494"
+            }
+          },
+          {
+            "repository": "c2melendez/academia-paa-phuma",
+            "stem": "STEM-01",
+            "scope": "Contrato PHUMA Pair",
+            "next_action": "Revalidar revisión y licencias al cambiar contratos; sin permiso de redistribución ni PASS",
+            "observed_head": "0b15897cd5786ec9cd64f305f7a913089180d5a1",
+            "status": "IMPLEMENTADO — VIGENTE",
+            "initial": {
+              "repository": "c2melendez/academia-paa-phuma",
+              "stem": "STEM-01",
+              "scope": "Contrato PHUMA Pair",
+              "head": "8f5661576f08f8ff12d0080d1c503d4e1fa7be5d",
+              "evidence_sha256": "0f67942c3c22c5c3218c7ce400389aebef6a77b15ae25a70a8fe292bdd9021fa",
+              "coordinator_head": "e109d1a7860e970cfe31c84a963c9c989af2b935",
+              "origin": "REVIEWED_HISTORICAL_AUDIT",
+              "source": {
+                "run_id": 49342449249,
+                "job_id": 151841171626,
+                "checkout": "e109d1a7860e970cfe31c84a963c9c989af2b935",
+                "artifact_id": 16784303847,
+                "digest": "sha256:5f3509344b73dea4249c06fce36637aac6bc12e85737141f1405668d207ed737"
+              }
+            },
+            "last_accepted": {
+              "repository": "c2melendez/academia-paa-phuma",
+              "stem": "STEM-01",
+              "scope": "Contrato PHUMA Pair",
+              "head": "0b15897cd5786ec9cd64f305f7a913089180d5a1",
+              "coordinator_head": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+              "evidence_sha256": "4a8740e138758f7191773b3f512760c7c5c741a2315a5324e22a9cb97542ee58",
+              "origin": "NATIVE_SCOPE_REVIEW"
+            },
+            "native_current": {
+              "repository": "c2melendez/academia-paa-phuma",
+              "stem": "STEM-01",
+              "scope": "Contrato PHUMA Pair",
+              "head": "0b15897cd5786ec9cd64f305f7a913089180d5a1",
+              "coordinator_head": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+              "evidence_sha256": "4a8740e138758f7191773b3f512760c7c5c741a2315a5324e22a9cb97542ee58",
+              "origin": "NATIVE_SCOPE_REVIEW"
+            },
+            "cell_sha256": "3f31b6b86d452d5ffe2c219b2fb72a4035604196bef8505e0fd43ad6ba5f318e",
+            "graph": {
+              "status": "NO_TRACKED_CHANGE_OBSERVED",
+              "baseline_sha256": "a91abe55ab91cb595a346034d4021a58b6918534550e9733250113e57a51893d",
+              "observed_sha256": "a91abe55ab91cb595a346034d4021a58b6918534550e9733250113e57a51893d",
+              "affected_groups": [],
+              "unresolved_boundary": [
+                "provider_license_and_authority_metadata",
+                "frozen_reference_liveness_and_ancestry",
+                "native_acceptance_receipt_and_producer_identity"
+              ],
+              "complete_acceptance_boundary": false
+            },
+            "native_receipt": null
+          },
+          {
+            "repository": "c2melendez/academia-paa-phuma",
+            "stem": "STEM-04",
+            "scope": "Consolidación runner",
+            "next_action": "Conservar recibos M0 de sintaxis y fallback por huella; otras suites independientes",
+            "observed_head": "0b15897cd5786ec9cd64f305f7a913089180d5a1",
+            "status": "IMPLEMENTADO — VIGENTE",
+            "initial": {
+              "repository": "c2melendez/academia-paa-phuma",
+              "stem": "STEM-04",
+              "scope": "Consolidación runner",
+              "head": "55d953340bbb61ce62b841186b800c521d325884",
+              "coordinator_head": "1417fb761b35feedee43dd9397d7b39f8216f19f",
+              "evidence_sha256": "0ba647057283e0b22ac8cc9a02f74c4de9c8fe8b585e7760d22cba5bd2647128",
+              "origin": "NATIVE_SCOPE_REVIEW"
+            },
+            "last_accepted": {
+              "repository": "c2melendez/academia-paa-phuma",
+              "stem": "STEM-04",
+              "scope": "Consolidación runner",
+              "head": "0b15897cd5786ec9cd64f305f7a913089180d5a1",
+              "coordinator_head": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+              "evidence_sha256": "0e6e28f733c143c554e95960dc69c58f697d414ef07081ab1fa83be5f50b1097",
+              "origin": "NATIVE_SCOPE_REVIEW"
+            },
+            "native_current": {
+              "repository": "c2melendez/academia-paa-phuma",
+              "stem": "STEM-04",
+              "scope": "Consolidación runner",
+              "head": "0b15897cd5786ec9cd64f305f7a913089180d5a1",
+              "coordinator_head": "80c459e596c9c2363ff27e3e6bb5d3f8a903e366",
+              "evidence_sha256": "0e6e28f733c143c554e95960dc69c58f697d414ef07081ab1fa83be5f50b1097",
+              "origin": "NATIVE_SCOPE_REVIEW"
+            },
+            "cell_sha256": "b28168f5f46b1facca24be14d62da8bbf3fd965d690eeda47ae22d6fdf156c9c",
+            "graph": {
+              "status": "UNCLASSIFIED_TRACKED_CHANGE_REVIEW",
+              "baseline_sha256": "b6bc7f4df7edb9e240ad3ba476efe65f5d365d633932baee73fd4bbec7077a33",
+              "observed_sha256": "fbafa5c413688a4eed6382915071eb08c7f42e257577968ce59b9801952e75be",
+              "affected_groups": [
+                "unclassified_tracked_inputs"
+              ],
+              "unresolved_boundary": [
+                "runtime_and_tool_image_identity",
+                "external_actions_dependencies_and_generated_inputs",
+                "unreviewed_transitive_oracle_fixture_and_dynamic_inputs",
+                "unclassified_tracked_input_relevance",
+                "authentic_receipt_liveness_and_adjudicator_identity"
+              ],
+              "complete_acceptance_boundary": false
+            },
+            "native_receipt": {
+              "run_id": 50028907065,
+              "job_id": 154221236972,
+              "checkout": "0b15897cd5786ec9cd64f305f7a913089180d5a1",
+              "artifact_id": 17104951883,
+              "digest": "sha256:786679c18c95cf2b9574bfb4bf8bf492a46a67e42072d8cda49465de8ab18111"
+            }
+          }
+        ],
+        "event_sha256": "56628fce52fe88f3b758d5eba4702546965d842812e946ca81c831961426da5d"
       }
     ]
   }
