@@ -279,7 +279,7 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
                         "evidence_sha256": digest(proof)}
 
     if native is not None and valid_record(native, cell) and native["head"] == cell["head"]:
-        evidence = cell["evidence"]
+        evidence = cell["evidence"] or {}
         verified("authority", {"scope": cell["scope"], "authority": evidence["authority"]
                               if "authority" in evidence else evidence.get("implementation_review", {}).get("authority"),
                               "record": native})
@@ -292,7 +292,19 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
                 and not cell.get("missing_paths")):
             verified("integration", {"repository": cell["repository"], "head": cell["head"],
                                      "blobs": observed})
-        if cell["stem"] == "STEM-04":
+        if "adm_review" in cell and cell["repository"] in (PLAY,SIM) and cell["stem"] not in ("STEM-01","STEM-04"):
+            proof=cell["adm_review"]
+            verified("authority", {"local_review":proof["decision_sha256"],"matrix":proof["matrix_blob"]})
+            verified("native_execution",proof["result"])
+            verified("authentic_receipt",proof["receipt"])
+            verified("positive_negative",proof["controls"])
+            verified("continuity",[proof["residual"],proof["next_action"]])
+            # Full native execution on the reviewed commit, never equivalence across revisions.
+            verified("transitive_impact",{"checkout":cell["head"],"producer":proof["receipt"],
+                                          "peer":proof.get("peer_receipt"),"review":proof["decision_sha256"]})
+            not_applicable("coverage_equivalence","No native test or obligation was removed.",proof["controls"])
+            not_applicable("publication","Evidence reconciliation only. Historical releases remain separate.",proof["receipt"])
+        elif cell["stem"] == "STEM-04":
             # Existing runner verifiers already authenticate the exact native
             # checkout/run/job/archive, stage outcomes and fail-closed witnesses.
             verified("native_execution", evidence)
@@ -501,6 +513,114 @@ CONTINUITY_LOCAL = {
     "PLAY": ("qa/certification/rdg/continuity-v80.json",),
     "SIM": ("qa/certification/verified-checks.json",),
 }
+# Readers that interpret the native receipt also affect its review. A change
+# routes review of evidence; it does not automatically invalidate execution.
+M0_EVIDENCE_READERS = (
+    ROOT+"runner_evidence.py", ROOT+"adm_evidence.py", ROOT+"implementation_audit.py",
+    ROOT+"pilot.py", ROOT+"closure_vigence.py", ROOT+"policy_sentinel.py",
+    "sistema-maestro/scripts/stem_continuity.py",
+    "sistema-maestro/scripts/branch_continuity.py",
+    "sistema-maestro/requirements-dev.txt", ".github/workflows/academia-play-contracts.yml",
+)
+# Explicit, bounded import/read edges from native consumers reviewed at Play
+# 5e1e539c41531b62c1aeb8af228962cc17371ea6 and PAA f914010272954755e327a6ee2b86eb7e88b679c3.
+# This is a conservative tracked projection, not a general JS/TS import resolver.
+# It includes direct imports of the bank consumed by the pilot. Changed parent
+# bytes are themselves inputs; new/unreviewed dependencies remain in the
+# residual inventory. Dynamic external selection checkouts are NOT covered.
+M0_NATIVE_EDGES = {
+    "PLAY": {
+        "native_arithmetic_pilot": {
+            "src/test/stem-rational-pilot.test.ts": (
+                "qa/stem/arithmetic-pilot.json",
+                "src/lib/math-m3.ts",
+            ),
+            "src/lib/math-m3.ts": (
+                "src/lib/math-operations-r119-candidate.ts",
+                "src/lib/math-operations-r114-activation.ts",
+                "src/lib/math-operations-r99-activation.ts",
+                "src/lib/math-operations-r61-candidate.ts",
+                "src/lib/math-operations-r41-candidate.ts",
+                "src/lib/math-operations-r36-candidate.ts",
+                "src/lib/math-operations-r37-candidate.ts",
+                "src/lib/math-operations-r22-candidate.ts",
+                "src/lib/math-operations-r23-candidate.ts",
+                "src/lib/math-operations-root-r28-candidate.ts",
+                "src/lib/math-operations-zero-r28-candidate.ts",
+                "src/lib/grammar.ts",
+                "src/lib/math-m1.ts",
+                "src/lib/math-m2.ts",
+                "src/lib/math-operations-rational.ts",
+                "src/lib/math-operations-diversity-r10.ts",
+                "src/lib/math-operations-diversity.ts",
+                "src/lib/math-operations-advanced-r14.ts",
+                "src/lib/math-operations-decision-r15.ts",
+                "src/lib/math-operations-classification-r16.ts",
+                "src/lib/math-operations-rational-r17.ts",
+                "src/lib/math-operations-classification-r18.ts",
+                "src/lib/math-operations-classification-r19.ts",
+                "src/lib/math-operations-classification-r20.ts",
+                "src/lib/math-operations-classification-r21-candidate.ts",
+                "src/lib/math-operations-contrast-r13.ts",
+                "src/lib/math-operations-transfer-r12.ts",
+                "src/lib/math-operations-mixed-r11.ts",
+                "src/lib/math-operations-distractors.ts",
+                "src/lib/math-operations-classification.ts",
+                "src/lib/math-operations-r123-candidate.ts",
+                "src/lib/math-operations-r173-candidate.ts",
+            ),
+        },
+        "native_selection_oracles": {
+            "scripts/check-selection-oracles.mjs": (
+                "scripts/content-contracts.mjs",
+                "docs/evidencia/oraculos-seleccion-72-20261117.json",
+                "docs/evidencia/seleccion-distinta-20261117.json",
+            ),
+        },
+        "native_test_setup": {
+            "vitest.config.ts": (
+                "src/test/setup.ts",
+            ),
+        },
+    },
+    "SIM": {
+        "native_arithmetic_pilot": {
+            "tests/stem-rational-pilot.test.js": (
+                "qa/stem/arithmetic-pilot.json",
+                "data/questionBank.js",
+                "src/certification/identity.js",
+            ),
+            "data/questionBank.js": (
+                "data/mathEngine.js",
+                "data/operationsR1.js",
+                "data/spanishR1.js",
+                "data/spanishEditorialBank.js",
+                "data/disciplinaryBank.js",
+                "data/spanishExplanations.js",
+                "data/visualBank.js",
+                "data/readingBank.js",
+                "data/precisionBank.js",
+                "data/advancedVisualBank.js",
+                "data/enrichmentBank.js",
+                "data/foundationBank.js",
+                "data/gapClosureBank.js",
+                "data/curated.js",
+                "data/operationsR3Candidates.js",
+                "data/capacityR55Candidates.js",
+                "data/capacityR56Candidates.js",
+                "data/capacityR57Candidates.js",
+                "data/geneticsIndependentCandidates.js",
+                "src/catalog.js",
+                "src/certification/candidateIsolation.js",
+            ),
+        },
+        "native_scoring_oracle": {
+            "tests/stem-scoring-oracle.test.js": (
+                "src/scoring/models.js",
+            ),
+        },
+    },
+}
 RUNNER_GROUPS = {
     "PLAY": {
         "runner": ("scripts/qa_m0.py","scripts/verify_m0_report.py","scripts/audit_stem_m0_overlap.py"),
@@ -574,6 +694,27 @@ def tracked_graph(cell, member, trees):
         nodes[name] = (digest({"schema":GRAPH_SCHEMA,"group":name}),children)
         groups[name] = children
 
+    def linked_group(name, repo, edges):
+        # Separate logical consumer nodes from Git blob leaves. Multiple groups
+        # may use the same leaf without losing any of their dependency edges.
+        paths = set(edges) | {p for children in edges.values() for p in children}
+        dependencies = {p for children in edges.values() for p in children}
+        def node(path):
+            return "consumer:"+repo+":"+name+":"+path
+        for path in sorted(paths):
+            children = (leaf(repo,path),) + tuple(sorted(node(p) for p in edges.get(path,())))
+            n = node(path)
+            nodes[n] = (digest({"schema":GRAPH_SCHEMA,"reviewed_consumer":n}),children)
+        roots = sorted(set(edges)-dependencies)
+        require(bool(roots),"reviewed native dependency group has no root")
+        label = "group:"+name
+        children = tuple(node(p) for p in roots)
+        nodes[label] = (digest({"schema":GRAPH_SCHEMA,"group":label}),children)
+        groups[label] = children
+        reached = graph_inputs(VerifiedGraph((label,),nodes,True))
+        require(all(node(p) in reached for p in paths),"unreachable reviewed native dependency")
+        return paths
+
     if stem=="STEM-01":
         group("local_authority",member,AUTHORITY_LOCAL[member])
         group("continuity",member,CONTINUITY_LOCAL[member])
@@ -589,7 +730,10 @@ def tracked_graph(cell, member, trees):
         for name,paths in RUNNER_GROUPS[member].items():
             group(name,member,paths)
             known.update(paths)
-        group("adjudication_criterion","AP",(ROOT+"STEM-04.md",ROOT+"v2.2/PROMPT_MAESTRO.md"))
+        for name,edges in M0_NATIVE_EDGES[member].items():
+            known.update(linked_group(name,member,edges))
+        group("adjudication_criterion","AP",(ROOT+"STEM-04.md",ROOT+"STEM-05.md",ROOT+"v2.2/PROMPT_MAESTRO.md"))
+        group("evidence_readers","AP",M0_EVIDENCE_READERS)
         # A test or build script may consume any other tracked input. Store
         # their inventory hash rather than a huge per-file graph. A change
         # here is unresolved relevance, not a material defect or equivalence.
@@ -600,6 +744,7 @@ def tracked_graph(cell, member, trees):
         nodes[name]=(digest({"schema":GRAPH_SCHEMA,"group":name}),(residual_node,))
         groups[name]=(residual_node,)
         residual=("runtime_and_tool_image_identity","external_actions_dependencies_and_generated_inputs",
+                  "unreviewed_transitive_oracle_fixture_and_dynamic_inputs",
                   "unclassified_tracked_input_relevance","authentic_receipt_liveness_and_adjudicator_identity")
     root = "obligation:"+member+":"+stem
     nodes[root]=(digest({"schema":GRAPH_SCHEMA,"repository":cell["repository"],"stem":stem,"scope":cell["scope"]}),
@@ -704,6 +849,18 @@ REVIEWED_MAIN_SOURCE = {
     "report_sha256":"b07a9ff34f2084b075eb55213db7251eb15d4d74a0aa645c3ca0283a026e67eb",
 }
 REVIEWED_MAIN_TREE = "5092afc75ffa87043154d5823b777a4b90e44d08"
+# #300 persisted this exact authenticated main observation of all four scopes.
+# Preserve the immutable reviewed historical source across the bounded reader
+# extension; do not infer general producer compatibility.
+REVIEWED_RUNTIME_MAIN_SOURCE = {
+    "repository":AP,"run_id":49446413297,"job_id":152208618519,"attempt":1,
+    "event":"push","pr":None,"head_sha":"0228d9193b0e8f4ba0b5bcb00908e041d16c0000",
+    "checkout":"0228d9193b0e8f4ba0b5bcb00908e041d16c0000","base_sha":"0228d9193b0e8f4ba0b5bcb00908e041d16c0000",
+    "artifact_id":16835712463,
+    "digest":"sha256:b22a1f03faa4c5e6a864614deb8edca7d9d070d16f94a92c2092c9aa95129ade",
+    "report_sha256":"9e0e4ab28d7010978928de10b5df380b3870f1ebaabd80fca8c356fcb932e9a0",
+}
+REVIEWED_RUNTIME_MAIN_TREE = "7cb14b51a09db9d4197e516d7627e4f4a75225dd"
 AUDIT_REPOS = {AP,PLAY,SIM,"c2melendez/precision-lab-lite","c2melendez/precision-lab-plus"}
 AUDIT_MEMBER = "stem-implementation-audit.json"
 
@@ -719,6 +876,10 @@ def verify_checkpoint_projection(event, report):
     expected={(r,f"STEM-{i:02d}") for r in AUDIT_REPOS for i in range(1,9)}
     require(len(cells)==len(expected) and {key(c) for c in cells}==expected,"incomplete checkpoint source matrix")
     by={key(c):c for c in cells}
+    scopes={key(r) for r in event["cells"]}
+    legacy={(r,s) for r in (PLAY,SIM) for s in ("STEM-01","STEM-04")}
+    expanded={k for k in expected if k[0] in (PLAY,SIM)}
+    require(len(scopes)==len(event["cells"]) and scopes in (legacy,expanded),"invalid ADM projection")
     for row in event["cells"]:
         c=by[key(row)]
         v=c["vigence"]
@@ -733,20 +894,30 @@ def verify_checkpoint_projection(event, report):
                    "complete_acceptance_boundary":g.get("complete_acceptance_boundary")}
         require(projected==row["graph"],"checkpoint graph projection mismatch: "+str(key(row)))
         native_receipt=(c.get("evidence") or {}).get("after") if c["stem"]=="STEM-04" and v["native_current"] else None
+        if key(c) not in legacy and v["native_current"]:
+            native_receipt=c["adm_review"]["receipt"]
+            require(exact_native_receipt(native_receipt,c["head"]) and
+                    v["common_contract"]["uniform_contract_verified"] is True,"unverified native ADM receipt")
         require(native_receipt==row["native_receipt"],"checkpoint native receipt projection mismatch")
     return report
 
 
 def checkpoint_main_producer(source,get):
-    """Allow only an exact reviewed historical main receipt across this repair."""
+    """Allow only exact reviewed historical main receipts across reader repairs."""
     from runner_evidence import verify_producer_tree
-    if source==REVIEWED_MAIN_SOURCE:
+    reviewed_tree = next((tree for approved,tree in (
+        (REVIEWED_MAIN_SOURCE,REVIEWED_MAIN_TREE),
+        (REVIEWED_RUNTIME_MAIN_SOURCE,REVIEWED_RUNTIME_MAIN_TREE)) if source==approved),None)
+    if reviewed_tree is not None:
         checkout=source["checkout"]
         commit=get(AP,"git/commits/"+checkout)
-        require(commit.get("sha")==checkout and commit["tree"]["sha"]==REVIEWED_MAIN_TREE,
+        require(commit.get("sha")==checkout and commit["tree"]["sha"]==reviewed_tree,
                 "reviewed main history tree mismatch")
         return "REVIEWED_MAIN_HISTORY_TREE"
-    verify_producer_tree(get,AP,source["checkout"],current_producer_files())
+    profile=current_producer_files()
+    if source=={'repository': 'c2melendez/Academia_Play', 'run_id': 50040817317, 'job_id': 154262206052, 'attempt': 1, 'event': 'push', 'pr': None, 'head_sha': '75e2f342671dabe5335d55d3b73be364283e7651', 'checkout': '75e2f342671dabe5335d55d3b73be364283e7651', 'base_sha': '75e2f342671dabe5335d55d3b73be364283e7651', 'artifact_id': 17108887038, 'digest': 'sha256:e0cb84f6d146fb721869a0343fbe1b81ad89d8714eadd0e7138c6534107aa72a', 'report_sha256': 'ab3b90c469c5f48e33b97304f7e92d7bdc190727043caea676b8751717d81348'}:
+        profile.update({'sistema-maestro/stem/implementation_audit.py': '236d39f304beaf1205ba7160d124f1957e555df5', 'sistema-maestro/stem/closure_vigence.py': '30c2f27630a728140810b3e21093e94078ad7519', 'sistema-maestro/scripts/stem_continuity.py': '9b1d09898816bb829ad1b80c1373a932f9bf33ff'})
+    verify_producer_tree(get,AP,source["checkout"],profile)
     return "CURRENT_PRODUCER"
 
 
@@ -785,7 +956,7 @@ def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
     """Recover an exact persisted source. Candidate and main have separate authority.
 
     The historical PR requires the reviewed whole-tree witness. Main recovery
-    uses same-producer compatibility or the single reviewed immutable main
+    uses same-producer compatibility or an exact reviewed immutable main
     observation. Expiry and unknown producer changes leave REVIEW.
     """
     import io
@@ -865,6 +1036,7 @@ def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
     proof={"status":"AUTHENTICATED_CANDIDATE_OBSERVATION" if candidate else "AUTHENTICATED_MAIN_OBSERVATION",
            "authority":event["authority"],"source":deepcopy(source),"event_sha256":event["event_sha256"],
            "runtime_context":inspect_runtime_context(log,("python",)),
+           "projected_keys":[list(key(row)) for row in event["cells"]],
            "producer_status":producer_status,"source_binding":binding,
            "archive_live_verified":True,"product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
     return report,proof
@@ -915,7 +1087,108 @@ def recover_durable_checkpoint(get,fetch,coordinator_head,*,carrier=None):
                           "reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
 
-def annotate(report, trees, repos, get=None, fetch=None):
+RUNTIME_REQUIRED = {
+    PLAY: ("runner_version","image","image_version","image_provisioner_version","node","npm","bun"),
+    SIM: ("runner_version","image","image_version","image_provisioner_version","node","npm"),
+}
+RUNTIME_FIELDS = {"runner_version","image","image_version","image_provisioner_version",
+                  "resolved_actions","node","npm","bun","python"}
+RUNTIME_RESIDUAL = ("effective_environment_during_every_command",
+                    "resolved_dependency_bytes_and_external_inputs",
+                    "complete_oracle_and_fixture_boundary")
+
+
+def reviewed_runtime(cell, native):
+    """Use only setup metadata bound to a native adjudicated cell and receipt.
+
+    Caller supplies a native verifier result or a record from an authenticated
+    prior archive. This does not authenticate a caller-supplied standalone log.
+    The whole-cell digest prevents a detached or modified runtime projection.
+    """
+    require(cell.get("stem")=="STEM-04" and cell.get("repository") in RUNTIME_REQUIRED,
+            "runtime scope not adapted")
+    require(valid_record(native,cell) and native==native_record(cell,native["coordinator_head"],{}),
+            "runtime not bound to reviewed native cell")
+    evidence=cell["evidence"]
+    receipt=evidence["after"]
+    require(exact_native_receipt(receipt,cell["head"]),"runtime receipt identity mismatch")
+    if cell["repository"]==PLAY:
+        primary=evidence.get("current_primary") or {}
+        require(primary.get("status")=="VERIFIED_CURRENT_RECEIPT" and
+                primary.get("provenance")==receipt and primary.get("authority")==evidence["authority"]
+                and primary.get("reuse_authorized") is False,
+                "Play runtime not bound to current receipt")
+    else:
+        primary=evidence.get("after_primary") or {}
+    context=primary.get("runtime_context") or {}
+    require(context.get("status")=="SETUP_CONTEXT_OBSERVED" and context.get("missing")==[] and
+            context.get("complete_acceptance_boundary") is False and context.get("reuse_authorized") is False
+            and context.get("unresolved_boundary")==list(RUNTIME_RESIDUAL),
+            "runtime setup incomplete or overclaimed")
+    observed=context.get("observed")
+    require(isinstance(observed,dict) and set(observed)==RUNTIME_FIELDS and
+            all(isinstance(observed[k],str) and bool(observed[k].strip()) for k in RUNTIME_REQUIRED[cell["repository"]]),
+            "runtime setup inventory incomplete")
+    require(all(v is None or isinstance(v,str) and bool(v.strip())
+                for k,v in observed.items() if k!="resolved_actions"),
+            "invalid runtime setup value")
+    actions=observed["resolved_actions"]
+    require(isinstance(actions,dict) and bool(actions) and all(
+            isinstance(k,str) and re.fullmatch(r"[A-Za-z0-9_.@/-]+",k) and valid_sha(v)
+            for k,v in actions.items()),"unverified action resolution")
+    require(context.get("observed_sha256")==digest(observed) and
+            isinstance(context.get("job_log_sha256"),str) and DIGEST.fullmatch(context["job_log_sha256"]),
+            "runtime setup or log digest mismatch")
+    return observed, {"record":deepcopy(native),"receipt":deepcopy(receipt),
+                      "setup_sha256":context["observed_sha256"],"job_log_sha256":context["job_log_sha256"]}
+
+
+def observed_runtime_delta(cell, prior_cell, accepted, native, previous_status):
+    """Supplement tracked impact with receipt-bound observed setup comparison.
+
+    Matching setup is not full equivalence; changed setup is not a material
+    regression. Do not supersede the native scope verdict or dispatch work.
+    """
+    result={"authority":"NATIVE_SETUP_IMPACT_DIAGNOSTIC_ONLY","status":"NOT_ADAPTED",
+            "baseline":None,"observed":None,"changed_setup_fields":[],
+            "unresolved_boundary":list(RUNTIME_RESIDUAL),"complete_acceptance_boundary":False,
+            "reuse_authorized":False,"dispatch_authorized":False,"regression_proven":False}
+    if cell.get("stem")!="STEM-04" or cell.get("repository") not in RUNTIME_REQUIRED:
+        return result
+    if native is None:
+        state=(cell.get("evidence") or {}).get("status")
+        result["status"]="CURRENT_NATIVE_PENDING" if state=="CURRENT_RUN_PENDING" else "CURRENT_NATIVE_UNVERIFIED"
+        result["action"]="RECOVER_EXISTING_NATIVE_RECEIPT_OR_REVIEW"
+        return result
+    try:
+        new,result["observed"]=reviewed_runtime(cell,native)
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        result.update(status="CURRENT_RUNTIME_UNVERIFIED",reason=str(exc),
+                      action="REVIEW_RUNTIME_EVIDENCE")
+        return result
+    result["action"]="PRESERVE_EXACT_NATIVE_REVALIDATION_NO_DUPLICATE"
+    if previous_status not in ("AUTHENTICATED_PREVIOUS_MAIN_ARTIFACT","AUTHENTICATED_DURABLE_MAIN_ARTIFACT"):
+        result["status"]="BASELINE_NOT_AUTHENTICATED"
+        return result
+    try:
+        require(isinstance(prior_cell,dict) and key(prior_cell)==key(cell) and
+                prior_cell.get("scope")==cell.get("scope") and
+                (prior_cell.get("vigence") or {}).get("native_current")==accepted and
+                (prior_cell.get("vigence") or {}).get("last_accepted")==accepted,
+                "accepted baseline has no matching authenticated native observation")
+        old,result["baseline"]=reviewed_runtime(prior_cell,accepted)
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        result.update(status="BASELINE_RUNTIME_UNAVAILABLE",reason=str(exc))
+        return result
+    changed=[k for k in sorted(RUNTIME_FIELDS-{"resolved_actions"}) if old[k]!=new[k]]
+    changed.extend("action:"+k for k in sorted(old["resolved_actions"].keys()|new["resolved_actions"].keys())
+                   if old["resolved_actions"].get(k)!=new["resolved_actions"].get(k))
+    result["changed_setup_fields"]=changed
+    result["status"]="OBSERVED_SETUP_CHANGED" if changed else "OBSERVED_SETUP_MATCH"
+    return result
+
+
+def annotate(report, trees, repos, get=None, fetch=None, *, reviewed_adm=False):
     """Extend the existing 40-cell artifact. No new authoritative ledger."""
     expected = {(repo, f"STEM-{i:02d}") for repo in repos.values() for i in range(1, 9)}
     require(len(report["cells"]) == len(expected) == 40
@@ -943,8 +1216,8 @@ def annotate(report, trees, repos, get=None, fetch=None):
             previous_status = "AUTHENTICATED_DURABLE_MAIN_ARTIFACT"
     prior_rows = {key(c): c for c in (previous or {}).get("cells", [])}
     if previous_status=="AUTHENTICATED_DURABLE_MAIN_ARTIFACT":
-        # Only the four projected and authenticated ADM scope rows are durable.
-        prior_rows={k:c for k,c in prior_rows.items() if k[0] in (PLAY,SIM) and k[1] in ("STEM-01","STEM-04")}
+        projected={tuple(k) for k in durable.get("projected_keys",[])}
+        prior_rows={k:c for k,c in prior_rows.items() if k in projected}
     historical_rows = {key(c): c for c in (historical or {}).get("cells", [])}
     members = {repo: member for member, repo in repos.items()}
     graph_tree_cache = {}
@@ -962,6 +1235,15 @@ def annotate(report, trees, repos, get=None, fetch=None):
                 else:
                     accepted = initial
         native = native_record(cell, report["heads"].get("AP"), report["heads"])
+        # Only the live producer passes reviewed_adm. Archived fields alone have no authority.
+        review=cell.get("adm_review") if reviewed_adm else None
+        if review and k[0] in (PLAY,SIM) and k[1] not in ("STEM-01","STEM-04"):
+            candidate={"repository":k[0],"stem":k[1],"scope":cell["scope"],"head":cell["head"],
+                       "coordinator_head":report["heads"].get("AP"),"origin":"NATIVE_SCOPE_REVIEW",
+                       "evidence_sha256":digest(review)}
+            if (valid_record(candidate,cell) and exact_native_receipt(review["receipt"],cell["head"])
+                    and common_scope_review(cell,candidate,report["heads"],trees,members[k[0]],{})["uniform_contract_verified"]):
+                native=candidate
         result = classify(cell, initial, accepted, native,
                           previous_regression=prior.get("regression"),
                           last_regression=prior.get("last_regression"))
@@ -971,6 +1253,8 @@ def annotate(report, trees, repos, get=None, fetch=None):
         # material regression receipt yet. Do not promote through either route.
         result["tracked_dependency_graph"] = observed_tracked_delta(
             cell, members[cell["repository"]], trees, report["heads"], accepted, native, get, graph_tree_cache)
+        result["runtime_impact"] = observed_runtime_delta(
+            cell, prior_rows.get(k), accepted, native, previous_status)
         result["complete_graph_adapter"] = False
         result["regression_adapter"] = False
         result["common_contract"] = common_scope_review(
@@ -986,14 +1270,20 @@ def annotate(report, trees, repos, get=None, fetch=None):
         "previous_status": previous_status, "previous_source": previous_source,
         "durable_checkpoint": durable,
         "tracked_graph_counts": dict(sorted(Counter(c["vigence"]["tracked_dependency_graph"]["status"] for c in report["cells"]).items())),
+        "runtime_impact_counts": dict(sorted(Counter(c["vigence"]["runtime_impact"]["status"] for c in report["cells"]).items())),
         "legacy_counts_unchanged": True, "product_pass": False, "reuse_authorized": False,
         "dispatch_authorized": False,
-        "limits": "First migration: native legacy closure adapters STEM-01/02/04; complete graph and native material regression adapters pending. History from reviewed seed and same-producer main artifacts, including authenticated durable main checkpoints; candidate receipts remain observation only. Expiry or unreviewed producer changes require REVIEW."}
+        "limits": "Native legacy closure adapters STEM-01/02/04; tracked reader and receipt-bound setup impact are diagnostic; complete graph and native material regression adapters pending. History from reviewed seed and same-producer main artifacts, including authenticated durable main checkpoints; candidate receipts remain observation only. Expiry or unreviewed producer changes require REVIEW."}
+    adm=[c for c in report["cells"] if c["repository"] in (PLAY,SIM)]
+    report["vigence"]["adm"]={"total":len(adm),"verified":sum(c["vigence"]["current_scope_verified"] for c in adm),
+        "by_status":dict(Counter(c["vigence"]["status"] for c in adm)),
+        "scope":"Review native scopes only. Preserve legacy SAC, product and release decisions."}
     report["priority_selection"]["vigence_review"] = [
         {"repository": c["repository"], "stem": c["stem"], "scope": c["scope"],
          "status": c["vigence"]["status"], "action": c["vigence"]["action"],
          "tracked_graph_status": c["vigence"]["tracked_dependency_graph"]["status"],
          "affected_groups": c["vigence"]["tracked_dependency_graph"]["affected_groups"],
+         "runtime_impact_status": c["vigence"]["runtime_impact"]["status"],
          "dispatch_authorized": False}
         for c in report["cells"] if c["vigence"]["status"] in (PENDING, REGRESSION)]
     return report

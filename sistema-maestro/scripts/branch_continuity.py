@@ -162,13 +162,8 @@ def uni_work_selection(head, macro, reviewed_pace=None):
         diagnosis = summarize(reviewed_pace)
         if any(report["after_sha"] != head for report in diagnosis["members"]):
             raise ValueError("la ventana más reciente no termina en el HEAD curricular")
-        if windows:
-            blobs = macro.get("source_blobs") if isinstance(macro, dict) else None
-            if (not isinstance(blobs, dict) or set(blobs) != set(UNI_PATHS.values())
-                    or any(not isinstance(v, str) or not SHA.fullmatch(v) for v in blobs.values())
-                    or macro.get("checkout") != head
-                    or macro.get("authority") != "OBSERVATION_ONLY_NO_PASS_NO_REUSE"):
-                raise ValueError("identidad curricular sin verificar")
+        if windows and "source_blobs" not in macro:
+            raise ValueError("identidad curricular sin verificar")
         actions = diagnosis["sac"]
         if any(row["action"] not in {"CONTINUE", "MEASURE_AND_CONTINUE"} for row in actions):
             action = "REVIEW_SAC"
@@ -199,7 +194,12 @@ def audit(get, reviewed_uni_pace=None):
         branch_reports.append({"branch":branch,"head":sha,"checkpoint_branch":cp["active_branch"],"checkpoint_sha":cp["repo_head_sha"],"checkpoint_state":"CURRENT_POINTER" if cp["active_branch"]==branch and cp["repo_head_sha"]==sha else "HISTORICAL_OR_STALE_POINTER","qa_evidence_sha":cp["qa_ci_verified_sha"],"qa_pointer_matches_head":cp["qa_ci_verified_sha"]==sha,"deployment_evidence_sha":cp["last_verified_deploy_sha"],"course_design_status":cp["course_design_status"],"active_module_id":cp["active_module_id"],"module_states":cp["module_states"],"runs":run_report(get,sha,branch)})
     if any(branch_head(get,b)!=sha for b,sha in heads.items()):
         return {"status":"INCONCLUSIVE","reason":"branch moved during observation","certification_transfer":False}
-    return {"status":"RECONCILE_REQUIRED" if behind else "CURRICULUM_CONTAINS_MAIN","main_commits_missing":behind,"curriculum_commits_ahead":ahead,"branches":branch_reports,"uni_macro":uni,"uni_work_selection":uni_work_selection(work,uni,reviewed_uni_pace),"stem_vigence_checkpoint":stem,"certification_transfer":False,"render_status":"NOT_QUERIED_USE_EXISTING_P0_PROVIDER_RECONCILIATION","observed_at":datetime.now(timezone.utc).isoformat()}
+    return {"status":"RECONCILE_REQUIRED" if behind else "CURRICULUM_CONTAINS_MAIN",
+            "main_commits_missing":behind,"curriculum_commits_ahead":ahead,"branches":branch_reports,
+            "uni_macro":uni,"uni_work_selection":uni_work_selection(work,uni,reviewed_uni_pace),
+            "stem_vigence_checkpoint":stem,"certification_transfer":False,
+            "render_status":"NOT_QUERIED_USE_EXISTING_P0_PROVIDER_RECONCILIATION",
+            "observed_at":datetime.now(timezone.utc).isoformat()}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

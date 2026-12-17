@@ -21,6 +21,7 @@ STATES = {"IMPLEMENTADO","IMPLEMENTADO — VIGENTE","REVALIDACIÓN PENDIENTE","R
           "NO_VERIFICADO","PENDIENTE","PARCIAL","EN_VALIDACION","BLOQUEADO","NO_APLICA"}
 GRAPH_STATES = {"TRACKED_CHANGE","UNCLASSIFIED_TRACKED_CHANGE_REVIEW","NO_TRACKED_CHANGE_OBSERVED",
                 "FIRST_NATIVE_TRACKED_BASELINE","UNKNOWN","NOT_ADAPTED"}
+ADM_KEYS = {(r,f"STEM-{n:02d}") for r in REPOS.values() for n in range(1,9)}
 KEYS = {(r,s) for r in REPOS.values() for s in ("STEM-01","STEM-04")}
 
 
@@ -125,12 +126,16 @@ def validate_event(event, previous):
     t=timestamp(event["observed_at"])
     if previous:need(t>=timestamp(previous["observed_at"]),"out-of-order observation")
     rows=event["cells"]
-    need(isinstance(rows,list) and len(rows)==len(KEYS),"incomplete checkpoint scopes")
+    # Four-row records remain immutable. Once expanded, never drop a member or axis.
+    expanded = isinstance(rows,list) and len(rows)==len(ADM_KEYS)
+    expected = ADM_KEYS if expanded else KEYS
+    need(not previous or len(previous["cells"])<=len(expected),"checkpoint scope downgrade")
+    need(isinstance(rows,list) and len(rows)==len(expected),"incomplete checkpoint scopes")
     seen=set()
     for row in rows:
         exact(row,"repository stem scope observed_head status initial last_accepted native_current cell_sha256 graph native_receipt next_action")
         key=(row["repository"],row["stem"])
-        need(key in KEYS and key not in seen,"duplicate or unknown checkpoint scope")
+        need(key in expected and key not in seen,"duplicate or unknown checkpoint scope")
         seen.add(key)
         member=next(k for k,r in REPOS.items() if r==row["repository"])
         need(row["observed_head"]==heads[member] and nonempty(row["scope"]) and
@@ -143,8 +148,12 @@ def validate_event(event, previous):
             need(native["head"]==row["observed_head"] and native["coordinator_head"]==heads["AP"] and
                  row["last_accepted"]==native,"native record not bound to observed revision")
         if row["native_receipt"] is not None:
-            need(row["stem"]=="STEM-04" and native is not None,"receipt not bound to native M0")
+            need(row["stem"]!="STEM-01" and native is not None,"receipt not bound to native review")
             receipt(row["native_receipt"],row["observed_head"])
+        if key not in KEYS:
+            active=row["status"] in ("IMPLEMENTADO","IMPLEMENTADO — VIGENTE")
+            need(active==(native is not None),"unverified ADM implementation")
+            need(not active or row["native_receipt"] is not None,"missing ADM execution receipt")
         if row["stem"]=="STEM-04" and native is not None:
             need(row["native_receipt"] is not None,"missing native M0 receipt")
         graph=row["graph"]
@@ -156,7 +165,10 @@ def validate_event(event, previous):
         if graph["status"] not in ("UNKNOWN","NOT_ADAPTED"):
             need(hex256(graph["baseline_sha256"]) and hex256(graph["observed_sha256"]) and
                  bool(graph["unresolved_boundary"]),"missing tracked boundary fingerprints or residual")
-    need(seen==KEYS,"incomplete checkpoint scope set")
+    if expanded:
+        pair=[r["native_current"] is not None for r in rows if r["stem"]=="STEM-07"]
+        need(all(pair) or not any(pair),"unilateral shared capability")
+    need(seen==expected,"incomplete checkpoint scope set")
 
 
 def validate_checkpoint(cp):

@@ -457,3 +457,246 @@ class DurableReceiptTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"different producer"):
                 checkpoint_main_producer(changed,get)
 
+class AdmNativeRuntimeImpactTests(unittest.TestCase):
+    def fixture(self,repo=PLAY,head=B,coordinator=A):
+        from closure_vigence import RUNTIME_RESIDUAL
+        c=cell(repo,"STEM-04","M0",head)
+        receipt={"checkout":head,"run_id":10,"job_id":11,"artifact_id":12,"digest":"sha256:"+D}
+        observed={"runner_version":"2.338.2","image":"ubuntu-26.04","image_version":"1.0",
+                  "image_provisioner_version":"2.0","node":"v24.22.3","npm":"11.19.1",
+                  "bun":"1.4.5" if repo==PLAY else None,"python":None,
+                  "resolved_actions":{"actions/checkout@v4":A,"actions/setup-node@v4":B}}
+        context={"status":"SETUP_CONTEXT_OBSERVED","observed":observed,"observed_sha256":digest(observed),
+                 "job_log_sha256":E,"missing":[],"unresolved_boundary":list(RUNTIME_RESIDUAL),
+                 "complete_acceptance_boundary":False,"reuse_authorized":False}
+        evidence={"status":"PRIMARY_EXECUTION_VERIFIED","authority":"STEM_04_SCOPE_ONLY_NO_PRODUCT_PASS",
+                  "head":head,"obligations":31 if repo==PLAY else 7,"reuse_authorized":False,"after":receipt}
+        if repo==PLAY:
+            evidence["current_primary"]={"status":"VERIFIED_CURRENT_RECEIPT","provenance":copy.deepcopy(receipt),
+                                          "authority":evidence["authority"],"reuse_authorized":False,"runtime_context":context}
+        else:
+            evidence["after_primary"]={"runtime_context":context}
+        c.update(state=IMPLEMENTED,closure_authorized=True,evidence=evidence)
+        n=native_record(c,coordinator,{})
+        c["vigence"]={"native_current":n,"last_accepted":n}
+        return c,n,context
+
+    def test_setup_match_and_tool_or_action_drift_are_not_equivalence_or_regression(self):
+        from closure_vigence import observed_runtime_delta
+        for repo in (PLAY,SIM):
+            with self.subTest(repo=repo):
+                old,accepted,_=self.fixture(repo,A,A)
+                new,n,ctx=self.fixture(repo,B,C)
+                def delta():
+                    return observed_runtime_delta(new,old,accepted,n,"AUTHENTICATED_DURABLE_MAIN_ARTIFACT")
+                r=delta()
+                self.assertEqual(r["status"],"OBSERVED_SETUP_MATCH")
+                self.assertEqual(r["baseline"]["receipt"]["checkout"],A)
+                self.assertEqual(r["observed"]["receipt"]["checkout"],B)
+                for flag in ("complete_acceptance_boundary","reuse_authorized","dispatch_authorized","regression_proven"):
+                    self.assertFalse(r[flag])
+                ctx["observed"]["node"]="v25.0.0"
+                ctx["observed"]["resolved_actions"]["actions/setup-node@v4"]=C
+                ctx["observed_sha256"]=digest(ctx["observed"])
+                n=native_record(new,C,{})
+                r=delta()
+                self.assertEqual(r["status"],"OBSERVED_SETUP_CHANGED")
+                self.assertEqual(r["changed_setup_fields"],["node","action:actions/setup-node@v4"])
+                self.assertEqual(r["action"],"PRESERVE_EXACT_NATIVE_REVALIDATION_NO_DUPLICATE")
+                self.assertFalse(r["regression_proven"])
+
+    def test_setup_does_not_trust_forged_detached_partial_or_unreviewed_receipts(self):
+        from closure_vigence import observed_runtime_delta
+        old,accepted,_=self.fixture()
+        new,n,ctx=self.fixture(head=C)
+        status="AUTHENTICATED_PREVIOUS_MAIN_ARTIFACT"
+        def delta(n=n,previous=status):
+            return observed_runtime_delta(new,old,accepted,n,previous)
+        self.assertEqual(delta(previous="NO_COMPATIBLE_PREVIOUS_ARTIFACT")["status"],"BASELINE_NOT_AUTHENTICATED")
+        # Changing the projection without changing its authenticated native record fails.
+        ctx["observed"]["node"]="v99.0.0"
+        self.assertEqual(delta()["status"],"CURRENT_RUNTIME_UNVERIFIED")
+        # Even a fresh native record cannot authenticate forged setup digest.
+        self.assertEqual(delta(native_record(new,A,{}))["status"],"CURRENT_RUNTIME_UNVERIFIED")
+        ctx["observed_sha256"]=digest(ctx["observed"])
+        ctx["missing"]=["bun"]
+        self.assertEqual(delta(native_record(new,A,{}))["status"],"CURRENT_RUNTIME_UNVERIFIED")
+        ctx["missing"]=[]
+        new["evidence"]["current_primary"]["provenance"]["artifact_id"]=999
+        self.assertEqual(delta(native_record(new,A,{}))["status"],"CURRENT_RUNTIME_UNVERIFIED")
+        new["evidence"]["current_primary"]["provenance"]=copy.deepcopy(new["evidence"]["after"])
+        old["vigence"]["native_current"]=None
+        self.assertEqual(delta(native_record(new,A,{}))["status"],"BASELINE_RUNTIME_UNAVAILABLE")
+        new["evidence"]={"status":"CURRENT_RUN_PENDING"}
+        r=delta(None)
+        self.assertEqual(r["status"],"CURRENT_NATIVE_PENDING")
+        self.assertEqual(r["action"],"RECOVER_EXISTING_NATIVE_RECEIPT_OR_REVIEW")
+        self.assertFalse(r["dispatch_authorized"])
+
+    def test_coordinator_reader_change_routes_only_bounded_m0_review(self):
+        from closure_vigence import tracked_delta, ROOT
+        trees=AdmTrackedGraphTests().fixture()
+        trees["AP"][ROOT+"runner_evidence.py"]=A
+        changed=copy.deepcopy(trees)
+        changed["AP"][ROOT+"runner_evidence.py"]=B
+        for repo,member in ((PLAY,"PLAY"),(SIM,"SIM")):
+            c=cell(repo,"STEM-04","M0")
+            result=tracked_delta(c,member,trees,changed,record(c),"fixture")
+            self.assertEqual(result["affected_groups"],["evidence_readers"])
+            self.assertFalse(result["complete_acceptance_boundary"])
+            self.assertFalse(result["reuse_authorized"])
+
+class AdmNativeOracleFixtureImpactTests(unittest.TestCase):
+    def fixture(self):
+        from closure_vigence import M0_NATIVE_EDGES
+        trees=AdmTrackedGraphTests().fixture()
+        for member,groups in M0_NATIVE_EDGES.items():
+            for edges in groups.values():
+                for parent,children in edges.items():
+                    trees[member][parent]=A
+                    for path in children:
+                        trees[member][path]=A
+        return trees
+
+    def delta(self,repo,member,before,after):
+        from closure_vigence import tracked_delta
+        c=cell(repo,"STEM-04","M0")
+        return tracked_delta(c,member,before,after,record(c),"fixture")
+
+    def test_real_bilateral_pilot_edges_propagate_bank_import_and_fixture_changes(self):
+        old=self.fixture()
+        for repo,member,root,bank,transitive in (
+            (PLAY,"PLAY","src/test/stem-rational-pilot.test.ts","src/lib/math-m3.ts","src/lib/math-operations-r173-candidate.ts"),
+            (SIM,"SIM","tests/stem-rational-pilot.test.js","data/questionBank.js","data/mathEngine.js")):
+            with self.subTest(member=member):
+                for changed_path in ("qa/stem/arithmetic-pilot.json",transitive,bank,root):
+                    after=copy.deepcopy(old)
+                    after[member][changed_path]=B
+                    r=self.delta(repo,member,old,after)
+                    self.assertEqual(r["affected_groups"],["native_arithmetic_pilot"])
+                    self.assertIn(member+":"+changed_path,r["changed_nodes"])
+                    self.assertFalse(r["complete_acceptance_boundary"])
+                    self.assertFalse(r["reuse_authorized"])
+                    self.assertFalse(r["dispatch_authorized"])
+                prefix="consumer:"+member+":native_arithmetic_pilot:"
+                nodes=r["observed"]["nodes"]
+                self.assertIn(prefix+bank,nodes[prefix+root]["dependencies"])
+                self.assertIn(prefix+transitive,nodes[prefix+bank]["dependencies"])
+                self.assertIn(member+":"+transitive,nodes[prefix+transitive]["dependencies"])
+                other_repo,other_member=(SIM,"SIM") if member=="PLAY" else (PLAY,"PLAY")
+                self.assertEqual(self.delta(other_repo,other_member,old,after)["affected_groups"],[])
+
+    def test_selection_scoring_and_setup_are_separate_review_groups(self):
+        old=self.fixture()
+        for repo,member,path,expected in (
+            (PLAY,"PLAY","docs/evidencia/oraculos-seleccion-72-20261117.json",["native_selection_oracles"]),
+            (PLAY,"PLAY","scripts/content-contracts.mjs",["native_selection_oracles"]),
+            (PLAY,"PLAY","src/test/setup.ts",["native_test_setup"]),
+            (PLAY,"PLAY","vitest.config.ts",["native_test_setup","toolchain"]),
+            (SIM,"SIM","src/scoring/models.js",["native_scoring_oracle"])):
+            after=copy.deepcopy(old);after[member][path]=C
+            r=self.delta(repo,member,old,after)
+            self.assertEqual(r["affected_groups"],expected)
+            self.assertFalse(r["regression_proven"])
+
+    def test_missing_reviewed_dependency_and_unknown_new_input_fail_closed(self):
+        old=self.fixture()
+        after=copy.deepcopy(old)
+        del after["SIM"]["qa/stem/arithmetic-pilot.json"]
+        r=self.delta(SIM,"SIM",old,after)
+        self.assertEqual(r["affected_groups"],["native_arithmetic_pilot"])
+        self.assertIn("SIM:qa/stem/arithmetic-pilot.json",r["observed"]["absent_in_blob_tree"])
+        after=copy.deepcopy(old)
+        after["SIM"]["data/new-dynamic-input.js"]=B
+        r=self.delta(SIM,"SIM",old,after)
+        self.assertEqual(r["affected_groups"],["unclassified_tracked_inputs"])
+        self.assertIn("unreviewed_transitive_oracle_fixture_and_dynamic_inputs",r["unresolved_boundary"])
+        self.assertFalse(r["complete_acceptance_boundary"])
+        self.assertFalse(r["reuse_authorized"])
+        self.assertFalse(r["regression_proven"])
+
+    def test_latest_reviewed_runtime_main_checkpoint_survives_reader_change_only_by_exact_identity(self):
+        from unittest.mock import patch
+        from closure_vigence import (checkpoint_main_producer,REVIEWED_RUNTIME_MAIN_SOURCE,
+                                     REVIEWED_RUNTIME_MAIN_TREE)
+        src=copy.deepcopy(REVIEWED_RUNTIME_MAIN_SOURCE)
+        def get(repo,path):
+            self.assertEqual(repo,AP)
+            self.assertEqual(path,"git/commits/"+src["checkout"])
+            return {"sha":src["checkout"],"tree":{"sha":REVIEWED_RUNTIME_MAIN_TREE}}
+        with patch("runner_evidence.verify_producer_tree",side_effect=ValueError("different producer")) as verify:
+            self.assertEqual(checkpoint_main_producer(src,get),"REVIEWED_MAIN_HISTORY_TREE")
+            verify.assert_not_called()
+            with self.assertRaisesRegex(ValueError,"history tree mismatch"):
+                checkpoint_main_producer(src,lambda *args:{"sha":src["checkout"],"tree":{"sha":C}})
+            changed=copy.deepcopy(src);changed["report_sha256"]=E
+            with self.assertRaisesRegex(ValueError,"different producer"):
+                checkpoint_main_producer(changed,get)
+
+
+
+class AdmReconciliationTests(unittest.TestCase):
+    def expanded(self):
+        event,report,*_=DurableReceiptTests().fixture()
+        for c in report["cells"]:
+            if c["repository"] not in (PLAY,SIM) or c["stem"] in ("STEM-01","STEM-04"):
+                continue
+            row=copy.deepcopy(next(r for r in event["cells"] if r["repository"]==c["repository"]))
+            row["stem"]=c["stem"]
+            event["cells"].append(row)
+        return event
+
+    def test_expansion_keeps_history_and_rejects_partial_duplicate_and_downgrade(self):
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+        from stem_continuity import validate_event
+        e=self.expanded()
+        e.pop("event_sha256")
+        e["event_sha256"]=digest(e)
+        validate_event(e,None)
+        for rows in (e["cells"][:-1],e["cells"][:-1]+[e["cells"][0]]):
+            bad=dict(e,cells=rows)
+            bad.pop("event_sha256")
+            bad["event_sha256"]=digest(bad)
+            with self.assertRaises(ValueError):validate_event(bad,None)
+        old=dict(e,cells=e["cells"][:4],previous_event_sha256=e["event_sha256"])
+        old.pop("event_sha256")
+        old["event_sha256"]=digest(old)
+        with self.assertRaisesRegex(ValueError,"downgrade"):validate_event(old,e)
+
+    def test_shared_capability_needs_both_authentic_receipts(self):
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+        from stem_continuity import validate_event
+        e=self.expanded()
+        def check():
+            e.pop("event_sha256",None)
+            e["event_sha256"]=digest(e)
+            validate_event(e,None)
+        pair=[r for r in e["cells"] if r["stem"]=="STEM-07"]
+        for i,r in enumerate(pair):
+            native=dict(repository=r["repository"],stem=r["stem"],scope=r["scope"],
+                        head=r["observed_head"],coordinator_head=A,origin="NATIVE_SCOPE_REVIEW",evidence_sha256=D)
+            r.update(status=IMPLEMENTED,initial=native,last_accepted=native,native_current=native,
+                     native_receipt=dict(checkout=r["observed_head"],run_id=i+1,job_id=8,artifact_id=9,digest="sha256:"+E))
+            if not i:
+                with self.assertRaisesRegex(ValueError,"unilateral"):check()
+        check()
+        pair[1]["native_receipt"]=pair[0]["native_receipt"]
+        with self.assertRaisesRegex(ValueError,"receipt"):check()
+
+    def test_native_controls_and_recovery_reject_skips_and_restart(self):
+        from implementation_audit import adm_controls,adm_check
+        self.assertEqual(adm_controls("ok 1 - valid\nnot ok 2 - fail\nok 3 - omitted # SKIP\n✔ pass (2ms)"),{"valid","pass"})
+        a=dict(repository=SIM,scope="bank",attempt=1,version=1,moments=[],writers={},history=[])
+        q=dict(checkout=C,continuity_attempt=dict(a,history=[dict(event="OBSERVED",checkout=C,branch="main",attempt=1,restarted=False)]))
+        self.assertEqual(adm_check("SIM",6,{"continuity_attempt":a},q)["attempt"],1)
+        q["continuity_attempt"]["history"][0]["restarted"]=True
+        with self.assertRaises(ValueError):adm_check("SIM",6,{"continuity_attempt":a},q)
+
+    def test_criterion_preimage_rejects_well_formed_substitution(self):
+        from implementation_audit import adm_check
+        fields=dict(content_sha256=D,source_sha256=E,dependencies=E)
+        r=dict(id="item",check_hash=D,content_hash=E,criterion_evidence={k:dict(fields,hash=digest(fields)) for k in "ABCDEFGH"})
+        q={"criterion_evidence_index":[r]}
+        self.assertEqual(adm_check("SIM",5,{},q)["indexed"],1)
+        r["criterion_evidence"]["B"]["source_sha256"]=D
+        with self.assertRaises(ValueError):adm_check("SIM",5,{},q)

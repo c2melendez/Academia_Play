@@ -497,5 +497,342 @@
         }
       ]
     }
+  ],
+  "backend_pairs": [
+    {
+      "repository": "c2melendez/precision-lab-plus",
+      "event": "push",
+      "head": "a3bad5c50d99cbdef41434e9e7e6a5ad6ca95c73",
+      "checkout": "a3bad5c50d99cbdef41434e9e7e6a5ad6ca95c73",
+      "inputs": {
+        "backend/pyproject.toml": "33fa3cb22bc806af0723ba0e06bd51a7c6b71c43",
+        "backend/requirements.txt": "f0ff2e1d2d321d0ae2d40108e008cfd78b16906f",
+        "backend/requirements-qa.txt": "6692241881c36a58857f4a0f034c9e8f59db0b9f"
+      },
+      "observations": [
+        {
+          "kind": "CI",
+          "path": ".github/workflows/ci.yml",
+          "workflow_blob": "f38f65c91289910753ec033d311f90484bc19b67",
+          "run_id": 49086818042,
+          "job_id": 150994063809,
+          "checkout": "a3bad5c50d99cbdef41434e9e7e6a5ad6ca95c73",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov",
+          "command": "pytest -q --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 3746,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 1083.66
+        },
+        {
+          "kind": "CUMULATIVE",
+          "path": ".github/workflows/in625-cumulative-certification.yml",
+          "workflow_blob": "907fac1350a09110da0093c2cea9f6117c752b5c",
+          "run_id": 49086818006,
+          "job_id": 150994063792,
+          "checkout": "a3bad5c50d99cbdef41434e9e7e6a5ad6ca95c73",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov pytest-timeout",
+          "command": "pytest -vv -ra --durations=15 --timeout=60 --timeout-method=signal --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 3746,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 1079.48
+        }
+      ]
+    },
+    {
+      "repository": "c2melendez/precision-lab-plus",
+      "event": "push",
+      "head": "1212cd0bf8ad0809f10dfcd5a06aadcb77c24af6",
+      "checkout": "1212cd0bf8ad0809f10dfcd5a06aadcb77c24af6",
+      "inputs": {
+        "backend/pyproject.toml": "33fa3cb22bc806af0723ba0e06bd51a7c6b71c43",
+        "backend/requirements.txt": "f0ff2e1d2d321d0ae2d40108e008cfd78b16906f",
+        "backend/requirements-qa.txt": "6692241881c36a58857f4a0f034c9e8f59db0b9f"
+      },
+      "observations": [
+        {
+          "kind": "CI",
+          "path": ".github/workflows/ci.yml",
+          "workflow_blob": "f38f65c91289910753ec033d311f90484bc19b67",
+          "run_id": 49572588242,
+          "job_id": 152641867222,
+          "checkout": "1212cd0bf8ad0809f10dfcd5a06aadcb77c24af6",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov",
+          "command": "pytest -q --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 3746,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 891.16
+        },
+        {
+          "kind": "CUMULATIVE",
+          "path": ".github/workflows/in625-cumulative-certification.yml",
+          "workflow_blob": "907fac1350a09110da0093c2cea9f6117c752b5c",
+          "run_id": 49572588280,
+          "job_id": 152641866318,
+          "checkout": "1212cd0bf8ad0809f10dfcd5a06aadcb77c24af6",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov pytest-timeout",
+          "command": "pytest -vv -ra --durations=15 --timeout=60 --timeout-method=signal --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 3746,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 1116.84
+        }
+      ]
+    },
+    {
+      "repository": "c2melendez/precision-lab-plus",
+      "event": "push",
+      "head": "222a9888880e8081958f174b4642ee8409549115",
+      "checkout": "222a9888880e8081958f174b4642ee8409549115",
+      "inputs": {
+        "backend/pyproject.toml": "33fa3cb22bc806af0723ba0e06bd51a7c6b71c43",
+        "backend/requirements.txt": "f0ff2e1d2d321d0ae2d40108e008cfd78b16906f",
+        "backend/requirements-qa.txt": "6692241881c36a58857f4a0f034c9e8f59db0b9f"
+      },
+      "observations": [
+        {
+          "kind": "CI",
+          "path": ".github/workflows/ci.yml",
+          "workflow_blob": "f38f65c91289910753ec033d311f90484bc19b67",
+          "run_id": 49607925911,
+          "job_id": 152768928841,
+          "checkout": "222a9888880e8081958f174b4642ee8409549115",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov",
+          "command": "pytest -q --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 3746,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 1075.9
+        },
+        {
+          "kind": "CUMULATIVE",
+          "path": ".github/workflows/in625-cumulative-certification.yml",
+          "workflow_blob": "907fac1350a09110da0093c2cea9f6117c752b5c",
+          "run_id": 49607925990,
+          "job_id": 152768929112,
+          "checkout": "222a9888880e8081958f174b4642ee8409549115",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov pytest-timeout",
+          "command": "pytest -vv -ra --durations=15 --timeout=60 --timeout-method=signal --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 3746,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 1454.73
+        }
+      ]
+    },
+    {
+      "repository": "c2melendez/precision-lab-plus",
+      "event": "push",
+      "head": "82e833915200a51670ca2f4f5a30435c9fd8be40",
+      "checkout": "82e833915200a51670ca2f4f5a30435c9fd8be40",
+      "inputs": {
+        "backend/pyproject.toml": "33fa3cb22bc806af0723ba0e06bd51a7c6b71c43",
+        "backend/requirements.txt": "f0ff2e1d2d321d0ae2d40108e008cfd78b16906f",
+        "backend/requirements-qa.txt": "6692241881c36a58857f4a0f034c9e8f59db0b9f"
+      },
+      "observations": [
+        {
+          "kind": "CI",
+          "path": ".github/workflows/ci.yml",
+          "workflow_blob": "f38f65c91289910753ec033d311f90484bc19b67",
+          "run_id": 49611068103,
+          "job_id": 152780199993,
+          "checkout": "82e833915200a51670ca2f4f5a30435c9fd8be40",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov",
+          "command": "pytest -q --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 3746,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 1101.36
+        },
+        {
+          "kind": "CUMULATIVE",
+          "path": ".github/workflows/in625-cumulative-certification.yml",
+          "workflow_blob": "907fac1350a09110da0093c2cea9f6117c752b5c",
+          "run_id": 49611067415,
+          "job_id": 152780202146,
+          "checkout": "82e833915200a51670ca2f4f5a30435c9fd8be40",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov pytest-timeout",
+          "command": "pytest -vv -ra --durations=15 --timeout=60 --timeout-method=signal --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 3746,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 891.13
+        }
+      ]
+    },
+    {
+      "repository": "c2melendez/precision-lab-plus",
+      "event": "pull_request",
+      "head": "90ef449962dd171c1bbdba1593b140f29a199190",
+      "checkout": "65044b33ca907ed5a85e3970811d494ce0b6dc52",
+      "inputs": {
+        "backend/pyproject.toml": "33fa3cb22bc806af0723ba0e06bd51a7c6b71c43",
+        "backend/requirements.txt": "f0ff2e1d2d321d0ae2d40108e008cfd78b16906f",
+        "backend/requirements-qa.txt": "6692241881c36a58857f4a0f034c9e8f59db0b9f"
+      },
+      "observations": [
+        {
+          "kind": "CI",
+          "path": ".github/workflows/ci.yml",
+          "workflow_blob": "f38f65c91289910753ec033d311f90484bc19b67",
+          "run_id": 49615411541,
+          "job_id": 152795879471,
+          "checkout": "65044b33ca907ed5a85e3970811d494ce0b6dc52",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov",
+          "command": "pytest -q --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 4009,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 1623.23
+        },
+        {
+          "kind": "CUMULATIVE",
+          "path": ".github/workflows/in625-cumulative-certification.yml",
+          "workflow_blob": "907fac1350a09110da0093c2cea9f6117c752b5c",
+          "run_id": 49615411556,
+          "job_id": 152795879008,
+          "checkout": "65044b33ca907ed5a85e3970811d494ce0b6dc52",
+          "conclusion": "success",
+          "setup": {
+            "runner_version": "2.338.2",
+            "image": "ubuntu-26.04",
+            "image_version": "20261129.15.1",
+            "provisioner": "20261111.635",
+            "python": "3.12.16",
+            "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+            "python_action": "a26af69be951a213d495a4c3e4e4022e16d87065"
+          },
+          "install": "pip install -r requirements.txt -r requirements-qa.txt pytest-cov pytest-timeout",
+          "command": "pytest -vv -ra --durations=15 --timeout=60 --timeout-method=signal --cov=app --cov-report=term-missing --cov-fail-under=75 --disable-warnings",
+          "summary": {
+            "passed": 4009,
+            "skipped": 1,
+            "xfailed": 11,
+            "warnings": 1
+          },
+          "seconds": 1258.34
+        }
+      ]
+    }
   ]
 }

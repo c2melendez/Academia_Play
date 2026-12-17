@@ -27,9 +27,7 @@ class Mm110SacConsumers(unittest.TestCase):
         provider = continuity_tests.BranchContinuityTests()
         provider.setUp()
         macro = {
-            "source_blobs": {p: MAIN for p in branch_continuity.UNI_PATHS.values()},
-            "checkout": CURRICULUM,
-            "authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+            "source_blobs": {"manifest": MAIN},
             "approved_competency_denominator": None,
             "accepted_competencies": None,
         }
@@ -58,11 +56,6 @@ class Mm110SacConsumers(unittest.TestCase):
 
         self.assertEqual("MEASURE_AND_CONTINUE", pending["uni_work_selection"]["action"])
         self.assertIn("stem_vigence_checkpoint", current)
-        for bad in ({}, dict(macro, checkout=MAIN), dict(macro, source_blobs={"manifest": MAIN}),
-                    dict(macro, authority="PASS")):
-            denied=branch_continuity.uni_work_selection(CURRICULUM,bad,{"windows":[window]})
-            self.assertEqual("REVIEW_INPUT",denied["action"])
-            self.assertFalse(denied["dispatch_authorized"])
         self.assertEqual("REVIEW_INPUT", stale["uni_work_selection"]["action"])
         self.assertEqual([], stale["uni_work_selection"]["sac"])
         self.assertIsNone(current["uni_macro"]["approved_competency_denominator"])

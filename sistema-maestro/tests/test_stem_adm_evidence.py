@@ -38,11 +38,14 @@ def provider(repo,mutate=None):
     for n,(name,wanted) in enumerate(FILES[repo].items(),1):
         raw[n]=archive({k:payload(repo)[k] for k in wanted})
         meta[name]={"id":n,"name":name,"expired":False,"digest":"sha256:"+hashlib.sha256(raw[n]).hexdigest(),
+                    "created_at":"2026-11-28T00:00:30Z",
                     "workflow_run":{"id":10,"head_sha":SHA,"repository_id":99}}
     run={"id":10,"head_sha":SHA,"head_branch":"main","event":"push","workflow_id":WORKFLOWS[repo],"repository":{"full_name":repo},
          "created_at":"2026-11-28T00:00:00Z","status":"completed","conclusion":"success","run_attempt":1}
     job={"id":20,"name":JOBS[repo][0],"run_id":10,"run_attempt":1,"head_sha":SHA,
-         "status":"completed","conclusion":"success","steps":[{"name":n,"conclusion":"success"} for n in JOBS[repo][1]]}
+         "status":"completed","conclusion":"success","started_at":"2026-11-28T00:00:10Z",
+         "completed_at":"2026-11-28T00:01:00Z",
+         "steps":[{"name":n,"conclusion":"success"} for n in JOBS[repo][1]]}
     if mutate:mutate(run,job,meta,raw)
     def get(r,path):
         if path=="":return {"full_name":r,"default_branch":"main","id":99}
@@ -52,7 +55,8 @@ def provider(repo,mutate=None):
         if "/artifacts?" in path:
             from urllib.parse import parse_qs,urlsplit
             name=parse_qs(urlsplit(path).query)["name"][0]
-            return {"total_count":1,"artifacts":[meta[name]]}
+            rows=meta[name] if isinstance(meta[name],list) else [meta[name]]
+            return {"total_count":len(rows),"artifacts":rows}
         raise AssertionError(path)
     def fetch(r,path):return raw[int(path.split("/")[-2])]
     return get,fetch
@@ -101,6 +105,60 @@ class AdmEvidenceTest(unittest.TestCase):
         result=capture(lambda repo:observe_member(repo,get,fetch) if repo==PLAY else observe_member(repo,*provider(repo)))
         self.assertEqual(set(result["members"]),{SIM})
         self.assertEqual(result["errors"][PLAY]["status"],"UNKNOWN")
+
+    def test_successful_retry_uses_only_artifacts_created_by_exact_job_attempt(self):
+        def retry(run,job,meta,raw):
+            run["run_attempt"]=2
+            job.update(run_attempt=2,started_at="2026-11-28T00:02:00Z",
+                       completed_at="2026-11-28T00:03:00Z")
+            for name in list(meta):
+                first=dict(meta[name],created_at="2026-11-28T00:00:30Z")
+                second=dict(meta[name],id=meta[name]["id"]+100,
+                            created_at="2026-11-28T00:02:30Z")
+                meta[name]=[first,second]
+                raw[second["id"]]=raw[first["id"]]
+
+        get,fetch=provider(PLAY,retry)
+        result=observe_member(PLAY,get,fetch)
+        self.assertEqual(result["provenance"]["attempt"],2)
+        self.assertEqual([a["id"] for a in result["provenance"]["artifacts"]],
+                         [101,102])
+
+    def test_retry_rejects_missing_ambiguous_or_unverifiable_attempt_artifacts(self):
+        def base_retry(run,job,meta,raw):
+            run["run_attempt"]=2
+            job.update(run_attempt=2,started_at="2026-11-28T00:02:00Z",
+                       completed_at="2026-11-28T00:03:00Z")
+            for name in list(meta):
+                first=dict(meta[name],created_at="2026-11-28T00:00:30Z")
+                second=dict(meta[name],id=meta[name]["id"]+100,
+                            created_at="2026-11-28T00:02:30Z")
+                meta[name]=[first,second]
+                raw[second["id"]]=raw[first["id"]]
+
+        def outside(run,job,meta,raw):
+            base_retry(run,job,meta,raw)
+            for rows in meta.values():
+                rows[1]["created_at"]="2026-11-28T00:03:01Z"
+
+        def ambiguous(run,job,meta,raw):
+            base_retry(run,job,meta,raw)
+            for rows in meta.values():
+                third=dict(rows[1],id=rows[1]["id"]+100,
+                           created_at="2026-11-28T00:02:40Z")
+                rows.append(third)
+                raw[third["id"]]=raw[rows[1]["id"]]
+
+        def unverifiable(run,job,meta,raw):
+            base_retry(run,job,meta,raw)
+            for rows in meta.values():
+                rows[1]["created_at"]="not-a-timestamp"
+
+        for mutate in (outside,ambiguous,unverifiable):
+            get,fetch=provider(PLAY,mutate)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
+                observe_member(PLAY,get,fetch)
+
     def test_active_producer_is_not_failed_or_accepted(self):
         from adm_evidence import checked_active_producer
         for repo in (PLAY,SIM):
@@ -1070,6 +1128,84 @@ class AdmEvidenceTest(unittest.TestCase):
         del a["ci_profiles"]  # legacy capture
         self.assertEqual(len(windows(a,b)),2)
 
+
+
+class CellFinalPagesEvidenceTest(unittest.TestCase):
+    def fixture(self):
+        from adm_evidence import hash_json,ADM_LEVELS
+        study=[];exam=[];admissions=[];decisions=[];prior=[];rows=[]
+        for role,n,target in (("estudio",50,study),("simulacro",6,exam)):
+            for level in ADM_LEVELS:
+                for idx in range(n):
+                    i=f"fixture-{role}-{level}-{idx}"
+                    q={"id":i,"bankRole":role,"area":"naturales","topic":"Biología","subtopic":"Célula","level":level,"fixture":idx}
+                    h=hash_json(q);target.append(q)
+                    rows.append({"id":i,"bank_role":role,"level":level,"content_hash":h,"reviewed_content_hash":h})
+                    if role=="estudio" and len(prior)<4:prior.append({"id":i,"hash":h})
+                    elif role=="estudio" or len([d for d in decisions if d["bank_role"]=="simulacro"])<6:
+                        decisions.append({"id":i,"bank_role":role,"level":level,"reviewed_content_hash":h,
+                                          "oracle_status":"VERIFIED","criteria_scores":"33333333",
+                                          "decision":"ADJUDICATION_ACCEPTED_PENDING_CURRENT_PAIR_PUBLICATION"})
+                    if role=="simulacro":
+                        admissions.append({"id":i,"bank_role":role,"content_hash":h,"semantic_status":"PASS_SEMANTIC",
+                            "oracle_status":"VERIFIED","teacher_status":"PENDING","empirical_status":"NOT_RUN",
+                            "criteria":{k:{"score":3} for k in "ABCDEFGH"}})
+        data={"schema":1,"scope":"NATURALES-01","authority":"NATIVE_CELL_ADJUDICATION_PENDING_PAGES",
+              "decisions":decisions,"published":prior,"full_exam_enabled":False}
+        proof={"schema":1,"scope":"NATURALES-01","repository":SIM,"authority":"E1_NATIVE_CELL_C09_GITHUB_PAGES",
+               "checkout":"2"*40,"adjudication_sha256":hash_json(data),"full_exam_enabled":False,"rows":rows,
+               "ci":{"checkout":"2"*40,"event":"push","conclusion":"success"},
+               "pages":{"marker":"2"*40,"conclusion":"success","destination":"github-pages","assets":{"cellStudyPublished":"a"*64}}}
+        def exp(name,rows):return ("export const "+name+"="+json.dumps(rows,ensure_ascii=False)+";\n").encode()
+        assets={"revision-docente.txt":(SHA+"\n").encode(),"data/cellStudyPublished.js":exp("CELL_STUDY_PUBLISHED",study),
+                "data/contractualPublished.js":exp("EXCLUSIVE_BANK",exam)+exp("EXCLUSIVE_ADMISSIONS",admissions)}
+        return assets,proof,data
+
+    def test_final_cell_pages_exact_receipt_no_promotion(self):
+        from adm_evidence import reconcile_cell_pages_assets,CELL_PAGES_AUTHORITY
+        assets,proof,adjudication=self.fixture()
+        out=reconcile_cell_pages_assets(assets,SHA,proof,adjudication)
+        self.assertEqual((out["authority"],out["estudio"],out["simulacro"],len(out["records"])),
+                         (CELL_PAGES_AUTHORITY,150,18,168))
+        self.assertEqual(out["new_pass"],0)
+        self.assertFalse(out["reuse_authorized"])
+        self.assertFalse(out["exclusive_union_verified"])
+        self.assertFalse(out["full_exam_enabled"])
+        self.assertTrue(all(set(r)=={"id","bank_role","level","content_hash","reviewed_content_hash"} for r in out["records"]))
+
+    def test_final_cell_pages_fails_closed_for_marker_identity_admission_and_authority(self):
+        from adm_evidence import reconcile_cell_pages_assets
+        cases=[
+            lambda a,p,d:a.update({"revision-docente.txt":b"incorrect"}),
+            lambda a,p,d:a.update({"data/cellStudyPublished.js":a["data/cellStudyPublished.js"].replace(b'"fixture": 0',b'"fixture": 9',1)}),
+            lambda a,p,d:a.update({"data/contractualPublished.js":a["data/contractualPublished.js"].replace(b'PASS_SEMANTIC',b'REVIEW',1)}),
+            lambda a,p,d:p.update({"adjudication_sha256":"b"*64}),
+            lambda a,p,d:p["rows"].pop(),
+        ]
+        for mutate in cases:
+            with self.subTest(mutate=mutate):
+                assets,proof,adjudication=self.fixture();mutate(assets,proof,adjudication)
+                with self.assertRaises(ValueError):reconcile_cell_pages_assets(assets,SHA,proof,adjudication)
+
+    def test_pages_archive_digest_and_duplicate_member(self):
+        import tarfile
+        from adm_evidence import read_cell_pages_assets
+        assets,_,_=self.fixture()
+        def make(duplicate=False):
+            b=io.BytesIO()
+            with tarfile.open(fileobj=b,mode="w") as t:
+                for name,value in list(assets.items())+([("revision-docente.txt",b"bad")] if duplicate else []):
+                    member=tarfile.TarInfo("./"+name);member.size=len(value);t.addfile(member,io.BytesIO(value))
+            z=io.BytesIO()
+            with zipfile.ZipFile(z,"w") as archive:archive.writestr("artifact.tar",b.getvalue())
+            raw=z.getvalue()
+            return raw,"sha256:"+hashlib.sha256(raw).hexdigest()
+        raw,digest=make()
+        self.assertEqual(read_cell_pages_assets(raw,digest),assets)
+        with self.assertRaises(ValueError):read_cell_pages_assets(raw,"sha256:"+"0"*64)
+        raw,digest=make(True)
+        with self.assertRaises(ValueError):read_cell_pages_assets(raw,digest)
+
 if __name__=="__main__":unittest.main()
 
 
@@ -1464,6 +1600,36 @@ class NativeRolePaceTests(unittest.TestCase):
 
 
 class MultiScopeNativePaceTests(unittest.TestCase):
+    def test_pages_minimum_is_not_operations_pace(self):
+        from adm_evidence import contractual_macro,checked_native_role,CELL_PAGES_AUTHORITY,native_role_pace
+        from copy import deepcopy
+        s=NativeRolePaceTests().snapshot(0,SHA,10)
+        roles=s["contractual_adm"]["roles"]
+        study=dict(roles["estudio"]["native_publication"],scope=SCOPE,exclusive_union_verified=False)
+        old=roles["simulacro"]["native_publication"]
+        exam=dict(old,observed_native_admissions=33,full_exam_enabled=False,
+                  by_scope={SCOPE:old,"NATURALES-01":{"observed_native_admissions":9}})
+        receipt={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY",
+                 "estudio":{"native_publication":study},"simulacro":{"native_publication":exam},
+                 "cell_final_pages":{"authority":CELL_PAGES_AUTHORITY,"status":"OBSERVED",
+                    "scope":"NATURALES-01","checkout":SHA,"new_pass":0,"exclusive_union_verified":False,
+                    "full_exam_enabled":False,"estudio":150,"simulacro":18}}
+        s["contractual_adm"]=contractual_macro(s["members"],{},{SIM:receipt},s["observed_at"])
+        baseline=deepcopy(s)
+        for role,total,count in (("estudio",300,150),("simulacro",42,24)):
+            self.assertEqual(s["contractual_adm"]["roles"][role]["confirmed_minimum"],total)
+            self.assertEqual(native_role_pace([s])["roles"][role]["accepted_count"],count)
+            for mutation in ("total","checkout","missing","foreign","scope"):
+                bad=deepcopy(s)["contractual_adm"]
+                row=bad["roles"][role]
+                if mutation=="total":row["confirmed_minimum"]+=1
+                if mutation=="checkout":row["cell_final_pages"]["checkout"]="2"*40
+                if mutation=="missing":bad["member_observations"].clear()
+                if mutation=="foreign":row["native_publication"]["new_pass"]=1
+                if mutation=="scope":bad["member_observations"][SIM]["cell_final_pages"]["scope"]="foreign"
+                with self.assertRaises(ValueError):checked_native_role(dict(s,contractual_adm=bad),role)
+        self.assertEqual(s,baseline)
+
     def test_new_cell_scope_does_not_change_operations_cohort(self):
         from adm_evidence import checked_native_role
         s=NativeRolePaceTests().snapshot(0,SHA,10)
@@ -1726,3 +1892,553 @@ class AdmHistoryReplayBoundaryTests(unittest.TestCase):
         self.assertEqual(result["estudio"]["history_boundary"],"REVISITED_CHECKOUT")
         self.assertEqual(result["estudio"]["distinct_windows"],1)
         self.assertNotIn("STALLED",result["estudio"]["diagnostic"]["signals"])
+
+
+class NativeCriterionBatchTests(unittest.TestCase):
+    def setUp(self):
+        from adm_evidence import NUMERIC_CHECK,NUMERIC_SOURCE
+        self.source=NUMERIC_SOURCE
+        self.old={"id":"x","check":NUMERIC_CHECK,"content_hash":"a"*64,"check_hash":"b"*64,"dependencies":"c"*64}
+        self.new=dict(self.old,content_hash="d"*64)
+        self.ledger={"schema":1,"receipts":[dict(self.old,repository=SIM,checkout=self.source["checkout"],
+            run_id=self.source["run_id"],job_id=self.source["job_id"],status="VERIFIED_CHECK",result="success",
+            evidence_kind="E1_CI_EXECUTED_NUMERIC_CHECK")]}
+        self.queue={"checkout":SHA,"semanticPromotionAuthorized":False,"entries":[{"id":"x",
+            "content_hash":self.new["content_hash"],"check_hash":self.new["check_hash"],
+            "semantic_status":"REVIEW","technical_check":"REUSE_VERIFIED_CHECK"}]}
+
+    def log(self,rows,checkout=SHA,ok=True):
+        return ("\n".join(["[command]/usr/bin/git log -1 --format=%H",checkout,
+            "# PHUMA_EXECUTED_CHECKS "+json.dumps({"checkout":checkout,"records":rows}),
+            "# Subtest: Motor matemático v2: 270 reactivos con resultado comprobado de manera independiente",
+            ("ok" if ok else "not ok")+" 1 - Motor matemático v2: 270 reactivos con resultado comprobado de manera independiente"])+"\n").encode()
+
+    def test_real_execution_boundary(self):
+        from adm_evidence import numeric_log_records
+        self.assertEqual(numeric_log_records(self.log([self.new]),SHA),{"x":self.new})
+        for raw in (self.log([self.new],checkout="2"*40),self.log([self.new],ok=False),
+                    self.log([self.new,self.new]),self.log([dict(self.new,check_hash="bad")]),
+                    self.log([self.new]).replace(b"[command]/usr/bin/git log -1 --format=%H",b"fake")):
+            with self.assertRaises(ValueError):numeric_log_records(raw,SHA)
+
+    def test_preserve_numeric_only_even_when_full_content_changes(self):
+        from adm_evidence import numeric_receipt_batch
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{"x":self.new},self.queue,SHA)
+        self.assertEqual(b["counts"],{"PRESERVE_MATCHED_NUMERIC_SUBCHECK":1})
+        self.assertTrue(b["records"][0]["content_changed"])
+        self.assertFalse(b["reuse_authorized"]);self.assertFalse(b["product_pass"]);self.assertFalse(b["dispatch_authorized"])
+
+    def test_changed_input_and_missing_live_receipt_are_isolated(self):
+        from adm_evidence import numeric_receipt_batch
+        changed=dict(self.new,dependencies="e"*64)
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{"x":changed},self.queue,SHA)
+        self.assertEqual(b["counts"],{"REVIEW_CHANGED_NUMERIC_INPUT":1})
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{},self.queue,SHA)
+        self.assertEqual(b["counts"],{"REVIEW_UNBOUND_NUMERIC_RECEIPT":1})
+
+    def test_forged_historical_ledger_and_current_index_rejected_or_held(self):
+        from adm_evidence import numeric_receipt_batch
+        with self.assertRaises(ValueError):
+            numeric_receipt_batch(self.ledger,{"x":dict(self.old,dependencies="e"*64)},{"x":self.new},self.queue,SHA)
+        self.queue["entries"][0]["check_hash"]="f"*64
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{"x":self.new},self.queue,SHA)
+        self.assertEqual(b["counts"],{"REVIEW_UNBOUND_NUMERIC_RECEIPT":1})
+
+    def test_play_native_partition_separates_preserved_and_pending(self):
+        from adm_evidence import play_criterion_batch,checked_criterion_batch
+        q=payload(PLAY)["qa-rdg-work-queue.json"];q["macro"]={"checkout":SHA}
+        p={"run_id":1,"job_id":2}
+        b=play_criterion_batch(q,SHA,p)
+        self.assertEqual(b["counts"],{"preserved":1,"revalidation":0,"review":449})
+        self.assertEqual(len(b["scopes"][0]["pending"]),449)
+        obs={"checkout":SHA,"provenance":p,"macro":{"confirmed_minimum":1},"criterion_batch":b}
+        self.assertEqual(checked_criterion_batch(PLAY,obs),b)
+        b["current_source"]={"run_id":9,"job_id":2}
+        with self.assertRaises(ValueError):checked_criterion_batch(PLAY,obs)
+
+    def test_play_partition_rejects_unbound_preserved_identity(self):
+        from adm_evidence import play_criterion_batch
+        q=payload(PLAY)["qa-rdg-work-queue.json"];q["macro"]={"checkout":SHA}
+        q["fronts"][0]["entries"][0]["live_content_sha256"]="d"*64
+        with self.assertRaises(ValueError):play_criterion_batch(q,SHA,{})
+
+
+    def test_legacy_projection_without_fingerprints_never_queries_receipts(self):
+        data=payload(SIM)
+        data["phuma-certification-continuity.json"]["counts"]["reuse_checks"]=2
+        def mutate(run,job,meta,blobs):
+            raw=archive({k:data[k] for k in FILES[SIM]["m0-verification"]})
+            blobs[1]=raw
+            meta["m0-verification"]["digest"]="sha256:"+hashlib.sha256(raw).hexdigest()
+        get,fetch=provider(SIM,mutate)
+        row=observe_member(SIM,get,fetch)
+        self.assertEqual(row["criterion_batch"]["status"],"REVIEW_REQUIRED")
+        self.assertEqual(row["accepted_ids"],[])
+        self.assertFalse(row["criterion_batch"]["reuse_authorized"])
+
+
+class OperationsBSourceTests(unittest.TestCase):
+    def fixture(self):
+        import base64
+        from adm_evidence import OPERATIONS_B_ROOT,OPERATIONS_B_GRAPH,OPERATIONS_B_EXECUTION_INPUTS
+        q=payload(PLAY)["qa-rdg-work-queue.json"];q["macro"]={"checkout":SHA}
+        front=q["fronts"][0]
+        sources={path:path.encode() for path in set(OPERATIONS_B_GRAPH)|OPERATIONS_B_EXECUTION_INPUTS}
+        hashes={path:hashlib.sha256(raw).hexdigest() for path,raw in sources.items()}
+        front["current_dependency_hashes"]=hashes
+        p={"run_id":10,"job_id":20,"attempt":1,"event":"push",
+           "artifacts":[{"id":30,"name":"phuma-rdg-incremental-work-queue","digest":"sha256:"+"a"*64}]}
+        records=[{"id":row["id"],"content_sha256":row["content_sha256"],"status":"VERIFIED",
+                  "observation_sha256":"b"*64} for row in front["entries"]]
+        q["criterion_dependency_evidence"]={"scope":SCOPE,"criterion":"B","checkout":SHA,
+            "authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","checkout_status":"CI_CHECKOUT_MATCH",
+            "graph_status":"REVIEWED","missing_index_bindings":[],"root":OPERATIONS_B_ROOT,
+            "imports":OPERATIONS_B_GRAPH,"execution_inputs":sorted(OPERATIONS_B_EXECUTION_INPUTS),
+            "producer":{"repository":PLAY,"run_id":"10","attempt":"1","job":"verificar"},
+            "files":{k:{"sha256":v,"checkout_sha256":v,"matches_review":True} for k,v in hashes.items()},
+            "runtime_sha256":"c"*64,"individual_b_recheck":{"authority":"B_RECHECK_ONLY_NO_PASS_NO_REUSE",
+            "status":"OBSERVED","records":records,"counts":{"VERIFIED":450}}}
+        def get(repo,path):
+            self.assertEqual(repo,PLAY)
+            self.assertTrue(path.endswith("?ref="+SHA))
+            path=path.split("?")[0].removeprefix("contents/")
+            raw=sources[path]
+            return {"path":path,"encoding":"base64","content":base64.b64encode(raw).decode(),
+                    "sha":hashlib.sha1(b"blob "+str(len(raw)).encode()+bytes(1)+raw).hexdigest()}
+        return q,p,get
+
+    def test_full_native_cohort_consumed_without_acceptance(self):
+        from adm_evidence import observe_operations_b_source,play_criterion_batch,checked_criterion_batch
+        q,p,get=self.fixture()
+        b=observe_operations_b_source(q,SHA,p,get)
+        self.assertEqual(b["counts"],{"VERIFIED":450})
+        self.assertEqual(b["held"],[])
+        self.assertFalse(b["complete_acceptance_boundary"])
+        self.assertFalse(b["product_pass"]);self.assertFalse(b["reuse_authorized"]);self.assertFalse(b["dispatch_authorized"])
+        batch=play_criterion_batch(q,SHA,p)
+        batch["operations_b_source_review"]=b
+        obs={"checkout":SHA,"provenance":p,"macro":{"confirmed_minimum":1},
+             "identity":payload(PLAY)["phuma-pair-operations-index.json"]["records"],"criterion_batch":batch}
+        self.assertEqual(checked_criterion_batch(PLAY,obs),batch)
+        self.assertEqual(batch["counts"]["preserved"],1)
+        b["reuse_authorized"]=True
+        with self.assertRaises(ValueError):checked_criterion_batch(PLAY,obs)
+
+    def test_operations_b_receipt_binds_to_the_reconciled_retry_attempt(self):
+        from adm_evidence import observe_operations_b_source
+        q,p,get=self.fixture()
+        p["attempt"]=2
+        q["criterion_dependency_evidence"]["producer"]["attempt"]="2"
+        b=observe_operations_b_source(q,SHA,p,get)
+        self.assertEqual(b["counts"],{"VERIFIED":450})
+        self.assertFalse(b["product_pass"])
+        self.assertFalse(b["reuse_authorized"])
+        self.assertFalse(b["dispatch_authorized"])
+
+        q,p,get=self.fixture()
+        p["attempt"]=2
+        with self.assertRaisesRegex(ValueError,"Operations B producer mismatch"):
+            observe_operations_b_source(q,SHA,p,get)
+
+    def test_identity_provenance_counts_and_graph_fail_closed(self):
+        from adm_evidence import observe_operations_b_source
+        for mutate in (
+            lambda q,e,r:r[0].update(id=r[1]["id"]),
+            lambda q,e,r:r[0].update(content_sha256="f"*64),
+            lambda q,e,r:q["fronts"][0]["entries"][0].update(live_content_sha256="f"*64),
+            lambda q,e,r:r[0].pop("observation_sha256"),
+            lambda q,e,r:e["producer"].update(run_id="11"),
+            lambda q,e,r:e["individual_b_recheck"].update(counts={"VERIFIED":449}),
+            lambda q,e,r:e.update(imports={}),
+            lambda q,e,r:e["files"][next(iter(e["files"]))].update(matches_review=False),
+            lambda q,e,r:e.update(runtime_sha256="bad"),
+        ):
+            q,p,get=self.fixture();e=q["criterion_dependency_evidence"];r=e["individual_b_recheck"]["records"]
+            mutate(q,e,r)
+            with self.assertRaises(ValueError):observe_operations_b_source(q,SHA,p,get)
+
+    def test_only_nonverified_ids_are_held(self):
+        from adm_evidence import observe_operations_b_source
+        q,p,get=self.fixture();r=q["criterion_dependency_evidence"]["individual_b_recheck"]
+        r["records"][0].update(status="REVIEW");r["records"][0].pop("observation_sha256")
+        r["counts"]={"VERIFIED":449,"REVIEW":1}
+        b=observe_operations_b_source(q,SHA,p,get)
+        self.assertEqual(b["counts"],r["counts"])
+        self.assertEqual(b["held"],[{"id":"p0","content_sha256":"c"*64,"status":"REVIEW"}])
+        self.assertFalse(b["reuse_authorized"])
+
+    def test_actual_provider_bytes_must_match_the_native_graph(self):
+        from adm_evidence import observe_operations_b_source
+        q,p,get=self.fixture()
+        path=next(iter(q["criterion_dependency_evidence"]["files"]))
+        f=q["criterion_dependency_evidence"]["files"][path]
+        f["sha256"]=f["checkout_sha256"]="f"*64
+        q["fronts"][0]["current_dependency_hashes"][path]="f"*64
+        with self.assertRaisesRegex(ValueError,"provider bytes mismatch"):
+            observe_operations_b_source(q,SHA,p,get)
+
+
+class CE01ReviewedSourceTests(unittest.TestCase):
+    def fixture(self):
+        from adm_evidence import CE01_HISTORICAL_LEDGER
+        rows=[{"id":"ce"+str(i),"content_sha256":"a"*64,"live_content_sha256":"a"*64,
+               "queue":"EVIDENCIA_VIGENTE","reasons":[],"ledger":CE01_HISTORICAL_LEDGER} for i in range(450)]
+        proof={"records":[{"id":r["id"],"content_sha256":"a"*64,"oracle_status":"VERIFIED",
+                 "scores":[3]*8,"teacher_status":"PENDING","empirical_status":"NOT_RUN","ui_paths":8}
+                 for r in rows[:9]],"historical_receipt_blob":"2"*40,
+               "dependencies":{"a":"b"*64,"b":"c"*64,"c":"d"*64}}
+        graph={"a":["c"],"b":[],"c":[]};tree={p:"3"*40 for p in graph}
+        evidence={"checkout":SHA,"scope":"NATURALES-01","criterion":"B",
+                  "authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","historical_receipt_blob":"2"*40,
+                  "roots":["a","b"],"imports":graph,"files":{p:{"sha256":v,"checkout_sha256":v,"blob":tree[p]}
+                   for p,v in proof["dependencies"].items()},"runtime_sha256":"e"*64}
+        queue={"macro":{"checkout":SHA},"fronts":[{"block_id":"NATURALES-01","entries":rows,"counts":{"selected":450}}],
+               "cell_ce01_dependency_evidence":evidence}
+        return queue,proof,tree
+
+    def test_ce01_node_pair_only_preserves_observed_identity(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        import adm_evidence as adm
+        q,p,tree=self.fixture()
+        e=q["cell_ce01_dependency_evidence"]
+        pair=adm.CE01_NODE_PAIR
+        p["dependencies"].update({str(i):"a"*64 for i in range(21)})
+        p["dependencies"]["package.json"]=pair["baseline_manifest"]
+        for path in [*p["dependencies"],adm.CE01_PROOF_PATH,adm.CE01_HISTORICAL_LEDGER,
+                     "qa/certification/rdg/criterion-impact.mjs","qa/certification/rdg/incremental-index.mjs",
+                     "qa/certification/rdg/cell-ce01-dependency-evidence.mjs"]:
+            tree[path]="3"*40
+        e["files"]["package.json"]={"sha256":pair["current_manifest"],
+            "checkout_sha256":pair["current_manifest"],"blob":"3"*40}
+        e.update(node_identity=dict(pair),checkout_status="UNBOUND",
+                 producer=dict(repository=PLAY,run_id="7",job="verificar",attempt="1"))
+        source=dict(event="push",attempt=1,run_id=7,job_id=8)
+        graph={k:e[k] for k in ("roots","imports","files","runtime_sha256")}
+        with patch.object(adm,"CE01_NODE_GRAPH",adm.ce01_node_digest(graph)):
+            def project(data,after):
+                return adm.ce01_node_projection(data,SHA,source,p,tree,after)
+            self.assertEqual(len(project(q,{**tree,"unrelated":"4"*40})),9)
+            self.assertEqual(p["dependencies"]["package.json"],pair["baseline_manifest"])
+            for key,value in [("node_identity",{**pair,"reuse_authorized":True}),
+                              ("node_identity",{**pair,"current_manifest":"9"*64}),
+                              ("producer",{**e["producer"],"run_id":"9"}),
+                              ("runtime_sha256","0"*64),("checkout","a"*40)]:
+                changed=deepcopy(q)
+                changed["cell_ce01_dependency_evidence"][key]=value
+                with self.assertRaises(ValueError):project(changed,tree)
+            with self.assertRaises(ValueError):project(q,{**tree,"0":"4"*40})
+            q["fronts"][0]["entries"][0]["live_content_sha256"]="b"*64
+            with self.assertRaises(ValueError):project(q,tree)
+
+    def test_individual_source_rows_are_bound_to_current_native_index(self):
+        from adm_evidence import ce01_checked_rows
+        q,p,_=self.fixture()
+        self.assertEqual(len(ce01_checked_rows(q,SHA,p)),9)
+        q["fronts"][0]["entries"][0]["live_content_sha256"]="f"*64
+        with self.assertRaises(ValueError):ce01_checked_rows(q,SHA,p)
+
+    def test_transitive_graph_must_bind_all_reachable_inputs(self):
+        from copy import deepcopy
+        from adm_evidence import ce01_dependency_projection
+        q,p,t=self.fixture()
+        self.assertEqual(ce01_dependency_projection(q,SHA,p,t)["imports"],{"a":["c"],"b":[],"c":[]})
+        for mutation in ("unreachable","unknown_child","hash","blob","checkout"):
+            x=deepcopy(q);e=x["cell_ce01_dependency_evidence"]
+            if mutation=="unreachable":e["imports"]["a"]=[]
+            if mutation=="unknown_child":e["imports"]["a"]=["unknown"]
+            if mutation=="hash":e["files"]["c"]["sha256"]="f"*64
+            if mutation=="blob":e["files"]["c"]["blob"]="4"*40
+            if mutation=="checkout":e["checkout"]="5"*40
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):ce01_dependency_projection(x,SHA,p,t)
+
+    def test_missing_current_proof_is_local_review_without_provider_calls(self):
+        from adm_evidence import observe_ce01_source
+        q,_,_=self.fixture()
+        r=observe_ce01_source(q,SHA,{},lambda *a:self.fail("no fetch without current proof"),
+                              lambda *a:self.fail("no fetch without current proof"))
+        self.assertEqual(r["status"],"REVIEW_CURRENT_PROOF_UNAVAILABLE")
+        self.assertFalse(r["reuse_authorized"]);self.assertFalse(r["product_pass"])
+
+
+
+    def test_ce01_setup_comparison_is_scoped_and_fails_closed(self):
+        from adm_evidence import ce01_setup_delta
+        def log(sha,node="v24.22.3"):
+            return ("Current runner version: '2.338.2'\n"
+                    "##[group]Runner Image Provisioner\nVersion: 20261111.635\n##[endgroup]\n"
+                    "##[group]Runner Image\nImage: ubuntu-26.04\nVersion: 20261129.15.1\n##[endgroup]\n"
+                    "Download action repository 'actions/checkout@v4' (SHA:"+"1"*40+")\n"
+                    "Complete job name: verificar\n"
+                    "[command]/usr/bin/git log -1 --format=%H\n"+sha+"\n"
+                    "##[group]Environment details\nnode: "+node+"\nnpm: 11.8.0\n##[endgroup]\n"
+                    "[command]/tmp/bun --revision\n1.4.5+a7733435c\n"
+                    "##[group]Run bun install --frozen-lockfile\n").encode()
+        old,new="2"*40,"3"*40
+        tree={"bun.lock":"4"*40}
+        match=ce01_setup_delta(log(old),log(new),old,new,tree,tree)
+        self.assertEqual(match["status"],"OBSERVED_SETUP_AND_LOCK_MATCH")
+        self.assertEqual(match["changed_fields"],[])
+        for key in ("complete_acceptance_boundary","product_pass","reuse_authorized","dispatch_authorized"):
+            self.assertFalse(match[key])
+        changed=ce01_setup_delta(log(old),log(new,"v24.22.4"),old,new,tree,{"bun.lock":"5"*40})
+        self.assertEqual(changed["status"],"OBSERVED_SETUP_CHANGED")
+        self.assertEqual(changed["changed_fields"],["node","bun.lock"])
+        for bad in (log(old),log(new).replace(b"npm: 11.8.0\n",b""),
+                    log(new).replace(b"##[group]Run bun install --frozen-lockfile",b"other command")):
+            with self.assertRaises(ValueError):ce01_setup_delta(log(old),bad,old,new,tree,tree)
+        with self.assertRaises(ValueError):ce01_setup_delta(log(old),log(new),old,new,tree,{})
+
+
+class NumericNativeConsumerTests(unittest.TestCase):
+    setUp=NativeCriterionBatchTests.setUp
+    def fixture(self):
+        from adm_evidence import numeric_receipt_batch,hash_json,NUMERIC_NATIVE_AUTHORITY,NUMERIC_B_SOURCES
+        q=self.queue
+        e=q["entries"][0];e.update(area="matematicas",topic="Aritmética",subtopic="Operaciones",level="basico")
+        receipt=self.ledger["receipts"][0]
+        b=numeric_receipt_batch(self.ledger,{"x":self.old},{"x":self.new},q,SHA)
+        b["current_source"]={"ledger_blob":"2"*40}
+        hashes={p:"3"*64 for p in NUMERIC_B_SOURCES}
+        q["native_numeric_source_review"]={"authority":NUMERIC_NATIVE_AUTHORITY,"new_pass":0,
+            "reuse_authorized":False,"dispatch_authorized":False,
+            "reviewed_source":{"repository":SIM,"checkout":self.source["checkout"],"run_id":self.source["run_id"],
+                "job_id":self.source["job_id"],"reviewed_ledger_blob":"2"*40,
+                "coordinator_review":"https://github.com/c2melendez/Academia_Play/actions/runs/49466266364"},
+            "counts":{"PRESERVE_LEGACY_PARTIAL_B":1},
+            "records":[{"id":"x","action":"PRESERVE_LEGACY_PARTIAL_B","source_review":"EXACT_REVIEWED_HISTORICAL_RECEIPT",
+                "receipt_sha256":hash_json(receipt),"content_hash":e["content_hash"],"check_hash":e["check_hash"]}]}
+        rubric={k:{"status":"MISSING"} for k in "ABCDEFGH"}
+        rubric["B"]={"status":"ASSESSED_SUFFICIENT","score":4,"oracle_status":"VERIFIED","reason":"independent visible evaluation",
+            "evidence":[{"content_hash":e["content_hash"],"source":"qa/certification/operations-adjudication.mjs","provenance":hashes}]}
+        pending=list("ACDEFGH")
+        q["adjudication"]={"authority":"DOSSIER_ASSEMBLY_ONLY_NO_PASS_NO_REUSE","routing_authority":"CURRENT_NATIVE_ROUTING_ONLY_NO_PASS_NO_REUSE",
+            "repository":SIM,"criteria_revision":"7.11","new_pass":0,"activation_authorized":False,"inventory":1,
+            "records":[{"id":"x","content_hash":e["content_hash"],"semantic_status":"REVIEW","criteria_revision":"7.11",
+                "criteria":rubric,"stale_criteria":[],"pending":pending,"insufficient":[],"decision":"COMPLETE_CRITERIA"}]}
+        q["production_batches"]={"authority":"WORK_BATCHES_ONLY_NO_PASS_NO_REUSE","new_pass":0,"unique_ids":1,
+            "batches":[{"scope":json.dumps([e[k] for k in ("area","topic","subtopic","level")]),
+                "stage":"COMPLETE_CRITERIA","criteria":pending.copy(),"items":[{"id":"x","content_sha256":e["content_hash"]}]}]}
+        return q,b,hashes
+
+    def test_exact_native_source_independent_B_and_remaining_task(self):
+        from adm_evidence import numeric_consumer_projection
+        q,b,h=self.fixture()
+        r=numeric_consumer_projection(q,self.ledger,b,h)
+        self.assertEqual(r["counts"],{"PRESERVE_INDEPENDENT_B_COMPLETE_REMAINING":1})
+        self.assertEqual(r["remaining_criterion_counts"],dict.fromkeys("ACDEFGH",1))
+        self.assertFalse(r["product_pass"]);self.assertFalse(r["reuse_authorized"])
+
+    def test_source_mismatch_and_native_task_mutations_fail_closed(self):
+        from adm_evidence import numeric_consumer_projection
+        from copy import deepcopy
+        q,b,h=self.fixture()
+        for mutation in ("receipt_hash","task_hash","duplicate_task","missing_criterion","scope","stale","promotion"):
+            x=deepcopy(q)
+            if mutation=="receipt_hash":x["native_numeric_source_review"]["records"][0]["receipt_sha256"]="f"*64
+            if mutation=="task_hash":x["production_batches"]["batches"][0]["items"][0]["content_sha256"]="f"*64
+            if mutation=="duplicate_task":x["production_batches"]["batches"]*=2
+            if mutation=="missing_criterion":x["production_batches"]["batches"][0]["criteria"].remove("G")
+            if mutation=="scope":x["production_batches"]["batches"][0]["scope"]='["other"]'
+            if mutation=="stale":x["entries"][0]["technical_check"]="REVALIDATE_CHECK"
+            if mutation=="promotion":x["adjudication"]["new_pass"]=1
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                numeric_consumer_projection(x,self.ledger,b,h)
+
+    def test_independent_B_mismatch_not_counted_as_preserved(self):
+        from adm_evidence import numeric_consumer_projection
+        q,b,h=self.fixture()
+        # Keep the historical numeric subcheck; a mismatching current source
+        # is not proof of B and cannot increase its accepted count.
+        current=dict(h);current[next(iter(h))]="f"*64
+        r=numeric_consumer_projection(q,self.ledger,b,current)
+        self.assertEqual(r["counts"],{"REVIEW_INDEPENDENT_B_OR_ROUTE":1})
+        self.assertEqual(r["remaining_criterion_counts"],{})
+        self.assertFalse(r["reuse_authorized"])
+
+    def test_legacy_missing_projection_has_no_provider_read(self):
+        from adm_evidence import observe_numeric_consumer
+        q,b,h=self.fixture()
+        del q["native_numeric_source_review"]
+        r=observe_numeric_consumer(q,self.ledger,b,lambda *a:self.fail("legacy projection must not fetch source"))
+        self.assertEqual(r["status"],"LEGACY_INDEX_NO_NATIVE_SOURCE_REVIEW")
+        self.assertFalse(r["reuse_authorized"])
+
+
+class ProportionsFinalPagesEvidenceTest(unittest.TestCase):
+    def fixture(self):
+        from adm_evidence import hash_json,ADM_LEVELS,PROPORTIONS_SCOPE
+        old=[];active=[];decisions=[];published=[]
+        for level in ADM_LEVELS:
+            for f in range(5):
+                for n in range(10):
+                    i=f"adm-r169-proporciones-{level}-{f}-{n}"
+                    q={"id":i,"level":level,"area":"matematicas","topic":"Aritmética","subtopic":"Proporciones"}
+                    h=hash_json(q);old.append({"id":i,"content_hash":h})
+                    if (f,n)!=(0,9):active.append(q);continue
+                    new={**q,"id":"successor-"+level,"bankRole":"estudio"}
+                    active.append(new);nh=hash_json(new)
+                    decisions.append({"id":new["id"],"bank_role":"estudio","level":level,"reviewed_content_hash":"a"*64,
+                        "proposed_live_content_hash":nh,"criteria_scores":"33333333","oracle_status":"VERIFIED",
+                        "decision":"ADJUDICATION_ACCEPTED_PENDING_CURRENT_PAIR_PUBLICATION","semantic_status":"REVIEW",
+                        "teacher_status":"PENDING","empirical_status":"NOT_RUN","proposed_replacement_id":i,
+                        "retirement_authorized":False})
+                    published.append({"id":new["id"],"level":level,"content_hash":nh,"previous_selector_id":i,
+                        "positions":50,"retained":49})
+        def exp(name,rows):return ("export const "+name+"="+json.dumps(rows,ensure_ascii=False)+";\n").encode()
+        assets={"revision-docente.txt":(SHA+"\n").encode(),"data/approvedProportions.js":exp("PROPORTIONS_STUDY",active),
+                "data/questionBank.js":b"fixture selector","data/contractualPublished.js":exp("EXCLUSIVE_BANK",[{"id":"other"}])}
+        p={"destination":"github-pages","status":"OBSERVED","surface":"PROPORCIONES_STUDY","checkout":"2"*40,
+           "deployment":"2"*40,"pages_artifact_sha256":"b"*64,"ci_push_run":1,"pages_run":2,
+           "pages_deploy_job":3,"pages_artifact":4,"records":published,"observed_bytes_sha256":{
+               k:hashlib.sha256(assets[k]).hexdigest() for k in ("data/approvedProportions.js","data/questionBank.js")}}
+        receipt={"schema":1,"repository":SIM,"scope":PROPORTIONS_SCOPE,"criteria_revision":"7.11",
+                 "authority":"NATIVE_ADJUDICATION_WITH_STUDY_SELECTOR_PAGES_OBSERVATION","publication_pending":False,
+                 "activation":False,"full_exam_enabled":False,"new_pass":0,"records":decisions,"publication":p}
+        native={"authority":"PRODUCER_NATIVE_PUBLICATION_RECONCILED","records":old}
+        return assets,receipt,native
+
+    def test_active_retained_and_pending_are_not_double_counted(self):
+        from adm_evidence import reconcile_proportions_study_pages,PROPORTIONS_STUDY_AUTHORITY
+        a,p,n=self.fixture();out=reconcile_proportions_study_pages(a,SHA,p,n)
+        self.assertEqual((out["authority"],out["active"],out["historical_admissions_retained"],out["successors_review"]),
+                         (PROPORTIONS_STUDY_AUTHORITY,150,147,3))
+        self.assertEqual(len(out["records"]),150)
+        self.assertEqual(sum(r["status"]=="REVIEW" for r in out["records"]),3)
+        self.assertEqual(out["new_pass"],0)
+        self.assertFalse(out["retirement_authorized"])
+        self.assertFalse(out["exclusive_union_verified"])
+
+    def test_current_proportions_e1_reconciles_pages_without_replacing_legacy(self):
+        import adm_evidence as a
+        from unittest.mock import patch
+        assets,p,n=self.fixture()
+        old=a.reconcile_proportions_study_pages(assets,SHA,p,n)
+        assets.update({"src/main.js":b"current","data/questionBank.js":b"current selector"})
+        pub={"marker":"2"*40,"assets":{k:hashlib.sha256(v).hexdigest() for k,v in assets.items() if k!="revision-docente.txt"}}
+        proof={"pages":pub,"checkout":pub["marker"]}
+        e={"authority":"NATIVE_PROPORTIONS_STUDY_E1_RECONCILED","repository":SIM,
+           "scope":a.PROPORTIONS_SCOPE,"checkout":pub["marker"],"publication":pub,
+           "new_pass":0,"exclusive_union_verified":False,"full_exam_enabled":False,
+           "records":[{"id":r["id"],"content_hash":r["content_hash"],"semantic_status":"PASS_SEMANTIC"} for r in old["records"]],
+           "admissions":[{"id":r["id"]} for r in p["records"]],
+           "retired_from_study_only":old["previous_selector_ids_inactive"]}
+        with patch.object(a,"PROPORTIONS_E1_DIGEST",a.hash_json(e)):
+            read=lambda files,data:a.reconcile_proportions_study_pages(files,SHA,p,n,e1=data,proof=proof)
+            out=read(assets,e)
+            self.assertEqual((out["native_successors_observed"],out["new_pass"],out["reuse_authorized"]),(3,0,False))
+            r={"proportions_study_pages":out}
+            macro=lambda:a.contractual_macro({SIM:{"checkout":SHA,"macro":{}}},{},{SIM:r},None)
+            self.assertEqual(macro()["roles"]["estudio"]["confirmed_minimum"],150)
+            self.assertIsNone(macro()["combined_certified"])
+            for path in pub["assets"]:
+                with self.assertRaises(ValueError):read({**assets,path:b"changed"},e)
+            for bad in (None,dict(e,new_pass=1),dict(e,records=e["records"][:-1])):
+                with self.assertRaises(ValueError):read(assets,bad)
+            out["reported_e1"]=dict(e,new_pass=1)
+            self.assertIsNone(macro()["roles"]["estudio"]["confirmed_minimum"])
+
+    def test_proportions_reader_rejects_drift_or_unauthorized_promotion(self):
+        from adm_evidence import reconcile_proportions_study_pages
+        cases=[
+            lambda a,p,n:a.update({"revision-docente.txt":b"other"}),
+            lambda a,p,n:a.update({"data/questionBank.js":b"drift"}),
+            lambda a,p,n:n["records"][0].update({"content_hash":"c"*64}),
+            lambda a,p,n:p["records"][0].update({"semantic_status":"PASS_SEMANTIC"}),
+            lambda a,p,n:p["records"][0].update({"retirement_authorized":True}),
+            lambda a,p,n:p["publication"]["records"][0].update({"previous_selector_id":p["records"][1]["proposed_replacement_id"]}),
+            lambda a,p,n:n["records"].pop(),
+        ]
+        for mutate in cases:
+            with self.subTest(mutate=mutate):
+                a,p,n=self.fixture();mutate(a,p,n)
+                with self.assertRaises(ValueError):reconcile_proportions_study_pages(a,SHA,p,n)
+
+    def test_proportions_macro_adds_retained_only_to_independent_scopes(self):
+        from adm_evidence import reconcile_proportions_study_pages,contractual_macro,CELL_PAGES_AUTHORITY
+        a,p,n=self.fixture();obs=reconcile_proportions_study_pages(a,SHA,p,n)
+        member={"checkout":SHA,"macro":{}}
+        ops={"authority":"NATIVE_STUDY_SELECTOR_OBSERVED_NOT_UNION_CERTIFIED","checkout":SHA,"scope":SCOPE,
+             "observed_native_admissions":150,"new_pass":0,"exclusive_union_verified":False}
+        cell={"authority":CELL_PAGES_AUTHORITY,"status":"OBSERVED","checkout":SHA,"scope":"NATURALES-01",
+              "estudio":150,"simulacro":18,"new_pass":0,"exclusive_union_verified":False,"full_exam_enabled":False}
+        r={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","estudio":{"native_publication":ops},
+           "simulacro":{},"cell_final_pages":cell,"proportions_study_pages":obs}
+        out=contractual_macro({SIM:member},{},{SIM:r},"2026-12-15T00:00:00Z")
+        self.assertEqual(out["roles"]["estudio"]["confirmed_minimum"],447)
+        self.assertIsNone(out["combined_certified"])
+        r["proportions_study_pages"]={**obs,"checkout":"3"*40}
+        out=contractual_macro({SIM:member},{},{SIM:r},"2026-12-15T00:00:00Z")
+        self.assertEqual(out["roles"]["estudio"]["confirmed_minimum"],300)
+
+class CE01ComponentTests(unittest.TestCase):
+    def test_component_masks_are_checked_against_frozen_models(self):
+        from adm_evidence import ce01_paths
+        models=[dict(id=str(i),content_sha256=hashlib.sha256(str(i).encode()).hexdigest(),
+                     visible_decisions=[True,False,True]) for i in range(9)]
+        rows=[dict(id=m["id"],content_sha256=m["content_sha256"],engine=e,version="1",mask=b,
+                   profile=("desktop","mobile")[b%2],ok=b==5,feedback_sha256="a"*64)
+              for m in models for e in ("chromium","firefox") for b in range(8)]
+        self.assertEqual(ce01_paths(rows[::-1],models),{"chromium":"1","firefox":"1"})
+        for change in ({"id":"1"},{"ok":True},{"mask":False},{"profile":"mobile"},{"version":"2"},
+                       {"content_sha256":"b"*64},{"feedback_sha256":"bad"},{"engine":"other"}):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                ce01_paths([rows[0]|change]+rows[1:],models)
+        with self.assertRaises(ValueError):ce01_paths(rows[:-1],models)
+
+    def test_component_capture_is_not_a_route_or_a_grant(self):
+        from adm_evidence import checked_ce01_m4,M4_INPUTS
+        from implementation_audit import derive_cell
+        ui=dict(checkout=SHA,run=42,attempt=1,job=1,artifact=2,digest="sha256:"+"1"*64,
+                authority="CE01_COMPONENT_BROWSER_ONLY",inputs=M4_INPUTS,paths=144,
+                versions={"chromium":"1","firefox":"2"},bundle="a"*64,css="b"*64)
+        checked_ce01_m4(ui,SHA,42)
+        for change in (dict(checkout="2"*40),dict(run=43),dict(attempt=True),dict(inputs="f"*64),
+                       dict(paths=143),dict(authority="PASS"),dict(reuse_authorized=True),dict(digest="bad")):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                checked_ce01_m4(ui|change,SHA,42)
+        ce={"status":"NODE_IDENTITY_ONLY_REVIEW_UI"}
+        batch=dict(status="NATIVE_PLAY_PARTITION_RECONCILED",ce01_source_review=ce,
+                   counts=dict(preserved=900,revalidation=0,review=43))
+        def cell():
+            return derive_cell("PLAY",5,{}, {}, {},{"criterion_batch":batch},{},SHA)
+        before=cell()
+        self.assertIn("Recuperar evidencia de interfaz",before["next_action"])
+        ce["component_m4"]=ui
+        after=cell()
+        self.assertIn("ruta real y publicación",after["next_action"])
+        self.assertEqual(before["state"],after["state"])
+
+    def test_m4_requires_same_push_job_archive_and_tree(self):
+        import adm_evidence as adm
+        from unittest.mock import patch
+        steps=[{"name":s,"conclusion":"success"} for s in
+               ("Servir compilación local y verificar navegadores","Conservar capturas y solicitudes de red")]
+        job=dict(id=33,name="M4 - navegadores reales y privacidad de solicitudes",run_id=42,run_attempt=1,
+                 head_sha=SHA,status="completed",conclusion="success",steps=steps,
+                 started_at="2026-12-16T00:00:00Z",completed_at="2026-12-16T00:03:00Z")
+        deps={"fixture":"a"*64}
+        tree={"fixture":"b"*40}
+        data=dict(checkout=SHA,run="42",attempt="1",authority="CE01_COMPONENT_BROWSER_ONLY",
+                  dependencies=deps,new_pass=0,reuse_authorized=False,publication_authorized=False,
+                  bundle_sha256="1"*64,css_sha256="2"*64,records=[])
+        def observe(j=job,t=tree,artifact=None,**change):
+            stream=io.BytesIO()
+            with zipfile.ZipFile(stream,"w") as archive:
+                archive.writestr("test/ce01-browser.json",json.dumps(data|change))
+            raw=stream.getvalue()
+            a=dict(id=11,name=adm.M4_NAME,expired=False,created_at="2026-12-16T00:02:00Z",
+                   workflow_run=dict(id=42,head_sha=SHA,repository_id=15),
+                   digest="sha256:"+hashlib.sha256(raw).hexdigest())
+            return adm.ce01_m4(lambda *_:dict(total_count=1,artifacts=[a|(artifact or {})]),
+                               lambda *_:raw,SHA,42,[j],15,t,[])
+        with patch.object(adm,"M4_INPUTS",adm.ce01_node_digest(deps)), \
+             patch.object(adm,"M4_BLOBS",adm.ce01_node_digest(tree)), \
+             patch.object(adm,"ce01_paths",return_value={"chromium":"1","firefox":"2"}):
+            self.assertEqual(observe(t=tree|{"unrelated":"c"*40})["artifact"],11)
+            for mutation in (dict(j=job|dict(run_attempt=2)),dict(j=job|dict(steps=[])),
+                             dict(artifact=dict(expired=True)),dict(artifact=dict(digest="bad")),
+                             dict(artifact=dict(created_at="2026-12-16T00:05:00Z")),
+                             dict(t={"fixture":"c"*40}),dict(checkout="c"*40),dict(run="43"),
+                             dict(new_pass=False),dict(reuse_authorized=True),dict(publication_authorized=True)):
+                with self.subTest(mutation=mutation),self.assertRaises(ValueError):observe(**mutation)

@@ -11,10 +11,12 @@ class SentinelTests(unittest.TestCase):
     def fixture(self, root, drift=False):
         (root/"tests").mkdir()
         (root/"scripts").mkdir()
-        (root/WITNESS).write_text("test witness\n"+OLD+"()=>{}\n  const a=syntaxFingerprint(cwd);assert.match(a,/^[a-f0-9]{64}$/);\n"+OLD_NEG+"\n")
-        (root/"scripts/qa-module.mjs").write_text("if(s.build!=='"+BASE_BUILD+"')return null;\n")
-        (root/"package.json").write_text(json.dumps({"scripts":{"build":BASE_BUILD+" && node scripts/publish-study-c09.mjs"+(" && unknown" if drift else "")}}))
-        (root/"scripts/candidate.mjs").write_text("if (registered_pass===439) throw Error('old');\nif (dependency_hashes!==current) throw Error('review');\n")
+        # Exact-byte comparisons in the sentinel require LF on every platform;
+        # Windows text mode would otherwise translate "\n" to CRLF.
+        (root/WITNESS).write_text("test witness\n"+OLD+"()=>{}\n  const a=syntaxFingerprint(cwd);assert.match(a,/^[a-f0-9]{64}$/);\n"+OLD_NEG+"\n",newline="\n")
+        (root/"scripts/qa-module.mjs").write_text("if(s.build!=='"+BASE_BUILD+"')return null;\n",newline="\n")
+        (root/"package.json").write_text(json.dumps({"scripts":{"build":BASE_BUILD+" && node scripts/publish-study-c09.mjs"+(" && unknown" if drift else "")}}),newline="\n")
+        (root/"scripts/candidate.mjs").write_text("if (registered_pass===439) throw Error('old');\nif (dependency_hashes!==current) throw Error('review');\n",newline="\n")
         subprocess.run(["git","init","-q",str(root)],check=True)
         subprocess.run(["git","-C",str(root),"add","."],check=True)
         subprocess.run(["git","-C",str(root),"-c","user.name=Test","-c","user.email=test@example.invalid","commit","-qm","fixture"],check=True)

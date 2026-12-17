@@ -4,6 +4,7 @@ A cell is never closed by a filename, historical PR, or green workflow alone.
 """
 import base64
 from copy import deepcopy
+from http.client import RemoteDisconnected
 import hashlib
 import json
 import re
@@ -132,11 +133,16 @@ class AuditReads:
     Branch refs, run status, artifacts and metadata always reach the provider.
     No disk cache, no cross-run receipt, no product REUSE or gate suppression.
     """
+    # One replay of the exact GET per logical read, with an audit-wide bound.
+    # Never retry HTTP statuses, permissions, invalid evidence or failed CI.
+    MAX_TRANSIENT_READ_RETRIES=3
+
     def __init__(self,get):
         self.get=get
         self.cache={}
         self.logical_requests=0
         self.provider_requests=0
+        self.transient_read_retries=0
         self.hits=Counter()
 
     def __call__(self,repo,path):
@@ -149,7 +155,14 @@ class AuditReads:
             self.hits[kind]+=1
             return deepcopy(self.cache[key])
         self.provider_requests+=1
-        result=self.get(repo,path)
+        try:
+            result=self.get(repo,path)
+        except RemoteDisconnected:
+            if self.transient_read_retries>=self.MAX_TRANSIENT_READ_RETRIES:
+                raise
+            self.transient_read_retries+=1
+            self.provider_requests+=1
+            result=self.get(repo,path)
         if kind:
             # Bad payloads and exceptions must not poison the next read.
             try:
@@ -165,6 +178,7 @@ class AuditReads:
     def metrics(self):
         return {"logical_requests":self.logical_requests,"provider_requests":self.provider_requests,
                 "avoided_provider_requests":sum(self.hits.values()),"hits_by_kind":dict(self.hits),
+                "transient_read_retries":self.transient_read_retries,
                 "scope":"ONE_AUDIT_IMMUTABLE_VALIDATED_READS_ONLY",
                 "certification_transfer":False,"reuse_authorized":False,
                 "causal_saved_seconds":None}
@@ -765,6 +779,53 @@ SCI_MANDATE_BLOB="e638abace62a0cb3849995e0345453ca2a6f4c39"
 SCI_V22_MANDATE_CANONICAL=ROOT+"v2.2/PROMPT_SCI.md"
 SCI_V22_MANDATE_BLOB="47f74d51e2de0c5dba411986ede0e76e931f2ce7"
 
+# Owner decision 2026-12-16. Normative version and adapter readiness are independent.
+SCI22_LOCAL="qa/certification/PROMPT_SCI_v2.2.md"
+SCI22_BLOB="68bdbf3bc52edbd765676639d010a3cd940ee9a5"
+SCI22_ENTRIES={"LITE":"9eabf628349309bd1b2ed2b433c151ec7dda1d73",
+               "PLUS":"cc643e44ee99a8c115de9cbf0d4ab1166f55254c"}
+SCI22_CHECKED="31f1c783a9039e8debd6f6ed07cdc63a393ebe64"
+SCI22_CHECK_RUN=49956620211
+SCI22_MASTER=ROOT+"v2.2/PROMPT_MAESTRO.md"
+SCI22_PROFILE=ROOT+"v2.2/PROMPT_SCI.md"
+SCI22_FILES={SCI22_MASTER:ADM_V22_DEPS[SCI22_MASTER],SCI22_PROFILE:"fc73b731198bb62f0a2273c0c7a27a28d9779f59"}
+
+def sci22_identity(get,member,sha,main_sha,tree,coordinator_tree):
+    result={"authority":"STEM_01_PROFILE_IDENTITY_ONLY","effective_versions":["STEM v2.2","SCI v2.2"],
+            "status":"REVIEW_REQUIRED","local_revision":sha,"canonical_revision":main_sha,
+            "reuse_authorized":False,"product_pass":False,"dispatch_authorized":False}
+    try:
+        need(member in SCI22_ENTRIES and SHA.fullmatch(sha) and SHA.fullmatch(main_sha),"SCI profile scope")
+        repo=REPOS[member];ap=REPOS["AP"]
+        entry,entry_blob=read_text(get,repo,sha,SCI_PROMPT)
+        local,local_blob=read_text(get,repo,sha,SCI22_LOCAL)
+        need(entry_blob==tree.get(SCI_PROMPT)==SCI22_ENTRIES[member] and
+             local_blob==tree.get(SCI22_LOCAL)==SCI22_BLOB,"SCI local profile drift")
+        prefix="https://github.com/"+ap+"/blob/"+ADM_V22_PIN+"/"
+        for path,expected in SCI22_FILES.items():
+            need(entry.count(prefix+path)==1 and coordinator_tree.get(path)==expected,"SCI profile pin drift")
+            for rev in dict.fromkeys((ADM_V22_PIN,ADM_V22_INTEGRATED,SCI22_CHECKED,main_sha)):
+                body,blob=read_text(get,ap,rev,path)
+                need(blob==expected,"SCI coordinator witness mismatch")
+            if path==SCI22_PROFILE:
+                normalized=local.split("\n\n> Copia consumidora",1)[0].replace(prefix+SCI22_MASTER,"PROMPT_MAESTRO.md")
+                need(normalized.rstrip("\n")==body.rstrip("\n"),"SCI adaptation changed normative content")
+        for older,newer in ((ADM_V22_INTEGRATED,SCI22_CHECKED),(SCI22_CHECKED,main_sha)):
+            if older!=newer:
+                need(get(ap,"compare/"+older+"..."+newer)["merge_base_commit"]["sha"]==older,
+                     "SCI coordinator lineage mismatch")
+        run=get(ap,"actions/runs/"+str(SCI22_CHECK_RUN))
+        need(run["id"]==SCI22_CHECK_RUN and run["head_sha"]==SCI22_CHECKED and run["event"]=="push"
+             and run["head_branch"]=="main" and run["repository"]["full_name"]==ap
+             and run["path"]==".github/workflows/academia-play-contracts.yml"
+             and run["status"]=="completed" and run["conclusion"]=="success","SCI check mismatch")
+        return result|{"status":"EXACT_REVIEWED_MANDATE_CONTENT","local_blob":local_blob,
+                       "entry_blob":entry_blob,"coordinator_blobs":dict(SCI22_FILES),
+                       "pin":ADM_V22_PIN,"integration":ADM_V22_INTEGRATED,
+                       "checked_revision":SCI22_CHECKED,"check_run":SCI22_CHECK_RUN}
+    except Exception as exc:
+        return result|{"reason":provider_error_reason(exc)}
+
 def sci_mandate_identity(get,member,sha,main_sha,tree):
     result={"status":"REVIEW_REQUIRED","authority":"STEM_01_MANDATE_IDENTITY_ONLY_NO_PRODUCT_PASS_NO_REUSE"}
     try:
@@ -1355,7 +1416,12 @@ def observation(member,sha,adm,sci,uni,s19,uni_head=None):
                 if v["checkout"]==sha:
                     m=v.get("macro",{})
                     need(isinstance(m,dict),"invalid ADM macro observation")
+                    from adm_evidence import checked_criterion_batch
+                    # Isolate criterion evidence failure from existing native product admissions.
+                    try:criterion_batch=checked_criterion_batch(repo,v)
+                    except (ValueError,KeyError,TypeError,AttributeError,IndexError):criterion_batch=None
                     return {"kind":"ADM_NATIVE_ARTIFACT","run_id":v["provenance"]["run_id"],"macro":{k:x for k,x in m.items() if k!="subtopics"},
+                            "criterion_batch":criterion_batch,
                             "accepted_local":len(v["accepted_ids"]),
                             "sac_selection":adm_sac_selection(repo,sha,adm),
                             "native_role_selection":adm_native_role_selection(sha,adm) if member=="SIM" else None}
@@ -1783,6 +1849,45 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             gap=("Prioridad nativa (sin despacho): "+"; ".join(actions)+
                  "; recuperar brechas globales por modalidad sin inferir numerador exclusivo; "+
                  "diagnóstico histórico separado: "+gap)
+    if member in ("PLAY","SIM") and index==5 and obs:
+        batch=obs.get("criterion_batch") or {}
+        counts=batch.get("counts",{})
+        if batch.get("status")=="NATIVE_PLAY_PARTITION_RECONCILED":
+            gap=(f"Conservar {counts['preserved']} decisiones nativas; "
+                 f"reconciliar solo {counts['revalidation']} revalidaciones y {counts['review']} revisiones indexadas; "
+                 "resolver dependencias por criterio sin transferir PASS; "+gap)
+            ob=batch.get("operations_b_source_review") or {}
+            if ob.get("status")=="NATIVE_B_OBSERVATIONS_BOUND":
+                n=ob["counts"].get("VERIFIED",0)
+                gap=(f"Conservar {n}/{ob['observed']} observaciones B de Operaciones ligadas a fuente, "
+                     "productor y dependencias; revisar solo excepciones y autoridad de reutilización pendiente; "+gap)
+            elif ob:
+                gap="REVIEW localizado de observaciones B de Operaciones; no repetir admisiones nativas; "+gap
+            ce=batch.get("ce01_source_review") or {}
+            if ce.get("status")=="HISTORICAL_SOURCE_AUTHENTICATED_TRACKED_INPUTS_MATCH":
+                gap="Conservar recibo CE01 autenticado de 9 IDs y 25 dependencias Git; revisar entorno y autoridad REUSE pendientes; "+gap
+            elif ce.get("status")=="NODE_IDENTITY_ONLY_REVIEW_UI" and ce.get("component_m4"):
+                ui=ce["component_m4"]
+                gap=(f"CE01 M4 componente aislado: 144 recorridos de 9 modelos, artefacto {ui['artifact']}. "
+                     "Revisar ruta real y publicación por separado, sin PASS ni REUSE. "+gap)
+            elif ce.get("status")=="NODE_IDENTITY_ONLY_REVIEW_UI":
+                gap=("CE01 conserva identidad Node de 9 modelos. Recuperar evidencia de interfaz por ID "
+                     "y verificar publicación por separado, sin trasladar PASS ni REUSE. "+gap)
+            elif ce:
+                gap="REVIEW localizado del recibo CE01; conservar el resto del índice sin repetir certificación; "+gap
+        elif batch.get("status")=="NATIVE_NUMERIC_RECEIPTS_RECONCILED":
+            gap=(f"Conservar evidencia de {counts.get('PRESERVE_MATCHED_NUMERIC_SUBCHECK',0)} subchecks numéricos "
+                 "reconciliados con logs reales; revisar únicamente los incompatibles y ampliar criterio semántico; "
+                 "sin nuevo despacho ni autorización global REUSE; "+gap)
+            nc=batch.get("native_consumer_review") or {}
+            if nc.get("status")=="NATIVE_SOURCE_DOSSIER_TASK_RECONCILED":
+                n=nc["counts"].get("PRESERVE_INDEPENDENT_B_COMPLETE_REMAINING",0)
+                remain=", ".join(f"{k}={v}" for k,v in sorted(nc["remaining_criterion_counts"].items()))
+                gap=f"Conservar {n} B independientes vinculados al expediente y tarea; completar criterios nativos restantes ({remain}); sin nueva aceptación. "+gap
+            elif nc.get("status")=="REVIEW_REQUIRED":
+                gap="REVIEW localizado de consumo nativo B; conservar recibos numéricos históricos sin duplicar ejecución; "+gap
+        elif batch.get("status")=="REVIEW_REQUIRED":
+            gap="Recuperar recibo de criterio no autenticado, sin repetir la certificación equivalente; "+gap
     if member=="SIM" and index in (6,8) and obs:
         recovery=obs.get("candidate_recovery") or {}
         if recovery.get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR"):
@@ -1796,6 +1901,167 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             "policy":policy if index==1 else None,
             "historical_prs":[f"https://github.com/{REPOS[member]}/pull/{n}" for n in PRS[member][index-1]],
             "next_action":gap,"closure_authorized":False}
+
+# Immutable reviews, keyed by the ADM revision actually tested after integration.
+# Never apply a decision to another checkout merely because its matrix matches.
+ADM_MATRIX="qa/certification/stem-adm-matrix-2026-12-16.json"
+ADM_REVIEW={
+    "PLAY":("e8cad8d4b395a7e5d80a0b593adcceb2e928635a","0479ccb9a95110bcdf7c6231a9d2406a9deaf42e",
+            50042773981,154269052450,17110587323,"56966c8fa27a4bb75b2362ea25b49c1d965f7b976898e14581ab58843acd8266"),
+    "SIM":("02889ab9461a21c9b8d11626ce65c41499982eb2","d375e6c4f2b211dd1c022fcb11044cb2a32bb031",
+           50043447713,154271269335,17112045064,"668f3340fd20aefbe10fa48eb8de487c789152be5a5392aa04eb3e2e762de6c8")}
+ADM_TESTS={
+    "PLAY":{
+        2:("native B executes visible keys independently and fails closed on ambiguous options or unsupported steps",),
+        3:("STEM-03 Play: identity index blocks exact/permuted duplicate and allows parametric G consolidation",),
+        5:("STEM-05 publishes the reviewed Operations graph against the exact checkout and attempt",
+           "STEM-05 batches require the dependency snapshot observed by the native index"),
+        6:("STEM-06: canonical RDG writer checks one real frozen selection before CAS",
+           "STEM-06 Play: branch/SHA wait keeps attempt and M1/M2; concurrent writer claim fails closed"),
+        7:("STEM-07: public Cell capabilities agree with live games and Repaso without item data",),
+        8:("STEM-08: complete Cell selection is not a stalled open cohort; invalidate the scoped observation on drift",)},
+    "SIM":{
+        2:("STEM-02 scoring: independent eight-model oracle, threshold and remediation boundaries",
+           "STEM-02 scoring: invalid input and soft skill separation"),
+        3:("STEM-03 PAA: identity index blocks exact/permuted duplicate and allows parametric G consolidation",),
+        5:("STEM-05 PAA: per-criterion evidence revalidates only affected criterion and rejects forged hashes",),
+        6:("STEM-06: recover ownership and version from the same attempt history",
+           "STEM-06 CAS: independent processes cannot both claim the same writer scope on a shared branch"),
+        7:("STEM-07: even complete totals cannot hide a broken guided link or transfer",
+           "STEM-07: absent and altered Play capabilities never propagate item data"),
+        8:("STEM-08: bound Pages windows preserve the partial-build diagnosis and reject changed evidence",)}}
+
+
+def adm_controls(log):
+    """Keep only successful native test titles, never raw logs or skipped tests."""
+    passed=set()
+    for line in log.splitlines():
+        line=re.sub(r"^\ufeff?\d{4}-\d\d-\d\dT\S+Z\s+","",line)
+        match=re.fullmatch(r"(?:ok [0-9]+ - |✔ )(.+?)(?: \([0-9.]+ms\))?",line.strip())
+        if match and " # " not in line:passed.add(match[1])
+    return passed
+
+
+def adm_capture(member,heads,trees,get,fetch):
+    from runner_evidence import checked_archive,WORKFLOWS,SIM_STEPS
+    repo=REPOS[member]
+    sha,blob,run,job,artifact,checksum=ADM_REVIEW[member]
+    need(heads.get(member)==sha and trees[member].get(ADM_MATRIX)==blob,"unreviewed revision or matrix")
+    text,actual=read_text(get,repo,sha,ADM_MATRIX)
+    matrix=json.loads(text)
+    need(actual==blob and matrix["repository"]==repo and matrix["schema"]==1 and
+         matrix["authority"]=="STEM_V22_COORDINATION_OBSERVATION_ONLY_NO_PASS" and
+         [r["mechanism"] for r in matrix["cells"]]==[f"STEM-{n:02d}" for n in range(1,9)],"matrix identity")
+    play=member=="PLAY"
+    steps=("v7.8.1 - verificar integridad de PDF originales y guard G-ACTION",
+           "STEM-05 - conservar cola incremental por ID y hash") if play else (
+           *SIM_STEPS,"Measure PHUMA pair baseline without granting semantic PASS")
+    name="phuma-rdg-incremental-work-queue" if play else "m0-verification"
+    filename="qa-rdg-work-queue.json" if play else "phuma-certification-continuity.json"
+    data,log,proof=checked_archive(get,fetch,repo,run,sha,WORKFLOWS[repo],
+                                   "verificar" if play else "validate",steps,name,[filename])
+    need(proof==dict(checkout=sha,run_id=run,job_id=job,artifact_id=artifact,digest="sha256:"+checksum),
+         "unreviewed ADM artifact")
+    q=data[filename]
+    need((q["continuity"] if play else q)["checkout"]==sha and head(get,repo,"main")==sha,
+         "changed ADM checkout")
+    return matrix,q,proof,adm_controls(log)
+
+
+def adm_check(member,n,matrix,q):
+    from closure_vigence import digest
+    play=member=="PLAY"
+    if n in (2,5) and play:
+        graph=q["criterion_dependency_evidence"]
+        rows=graph["individual_b_recheck"]["records"]
+        need(graph["checkout_status"]=="CI_CHECKOUT_MATCH" and graph["checkout"]==ADM_REVIEW[member][0]
+             and len(rows)==len({x["id"] for x in rows})==450 and all(x["status"]=="VERIFIED"
+             and HEX.fullmatch(x["content_sha256"]) and HEX.fullmatch(x["observation_sha256"]) for x in rows),
+             "incomplete independent Operations observations")
+        return {"criterion":"B","observations":len(rows),"records_sha256":digest(rows)}
+    if n==5:
+        rows=q["criterion_evidence_index"]
+        need(len(rows)==len({r["id"] for r in rows})>0,"invalid criterion IDs")
+        for row in rows:
+            need(set(row["criterion_evidence"])==set("ABCDEFGH") and HEX.fullmatch(row["content_hash"]),"criterion set")
+            for item in row["criterion_evidence"].values():
+                inputs={k:item[k] for k in ("content_sha256","source_sha256","dependencies")}
+                need(all(HEX.fullmatch(v) for v in inputs.values()) and inputs["content_sha256"]==row["check_hash"]
+                     and digest(inputs)==item["hash"],"criterion preimage")
+        return {"indexed":len(rows),"records_sha256":digest(rows)}
+    if n==3 and not play:
+        s=q["stimulus_index_summary"]
+        need(s["authority"]=="IDENTITY_INDEX_ONLY_NO_PASS" and s["new_pass"]==0 and
+             s["records"]==len(q["criterion_evidence_index"])>0,"identity scope")
+        return s
+    if n==6:
+        if play:
+            c=q["continuity"]
+            need(c["queue_checked"] is True and not c["errors"] and len(c["results"])==c["registered"]>0,"queue")
+            return {"registered":c["registered"],"checkout":c["checkout"]}
+        old=matrix["continuity_attempt"]
+        a=q["continuity_attempt"]
+        need(a["history"][:-1]==old["history"] and a["history"][-1]==dict(event="OBSERVED",
+             checkout=q["checkout"],branch="main",attempt=old["attempt"],restarted=False) and
+             all(a[k]==old[k] for k in ("repository","scope","attempt","moments","writers","version")),"attempt drift")
+        return {"attempt":a["attempt"],"history_sha256":digest(a["history"])}
+    if n==7:
+        obs=matrix["cells"][6]["receipts"]["review_v3"]["observation"]
+        need((play or q["play_cell_provider"]==obs) and obs["status"]=="OBSERVED" and
+             obs["scope"]=="CELL_STUDY_GUIDED_LINKS_ONLY" and obs["matched"]==sum(x["matched"] for x in obs["byObjective"])==150
+             and obs["checks"]["classification_feedback"]==150 and obs["new_pass"]==0 and
+             obs["c09_authorized"] is False and obs["publication_authorized"] is False,"guided link drift")
+        return obs
+    if n==8:
+        p=q["productivity"]["cell_games" if play else "cell_sim"]
+        need(p["windows_observed"]>=2 and p["integrated"]==p["published"]==p["denominator"]==(450 if play else 18)
+             and p["eligible_to_published"]==1 and p["live_verified_now"] is False and p["new_pass"]==0,
+             "historical productivity scope")
+        return {k:p[k] for k in ("scope","windows_observed","net_semantic_pass","integrated","published",
+                                 "eligible_to_published","active_hours","wall_hours","live_verified_now")}
+    # SIM scoring and Play identity are runtime assertions in the native test suite.
+    need((member,n) in (("SIM",2),("PLAY",3)),"unknown review")
+    return {"scope":"eight scoring models" if n==2 else "material identity vs consolidation"}
+
+
+def reconcile_adm(cells,heads,trees,get,fetch):
+    from closure_vigence import digest
+    reviews={}
+    by={(c["repository"],c["stem"]):c for c in cells}
+    for member in ADM_REVIEW:
+        repo=REPOS[member]
+        try:
+            matrix,q,proof,passed=adm_capture(member,heads,trees,get,fetch)
+        except Exception as exc:
+            reviews[member]={"status":"REVIEW","reason":str(exc)[:160] if isinstance(exc,ValueError) else type(exc).__name__}
+            continue
+        reviews[member]={"status":"CAPTURED","receipt":proof,"pending":[]}
+        for n,titles in ADM_TESTS[member].items():
+            row=matrix["cells"][n-1]
+            c=by[repo,row["mechanism"]]
+            try:
+                need(c["state"] in ("PARCIAL","EN_VALIDACION") and c["head"]==proof["checkout"]
+                     and not c["missing_paths"] and c["observed_blobs"] and row["estado_legacy"]=="IMPLEMENTADO"
+                     and row["estado_vigencia"]=="VIGENTE" and all(row[k] for k in
+                     ("instrument","consumer","evidence","receipts","gap","next_action")),"local scope unavailable")
+                need(set(titles)<=passed,"positive/negative control unavailable")
+                result=adm_check(member,n,matrix,q)
+                c["adm_review"]={"receipt":proof,"matrix_blob":ADM_REVIEW[member][1],
+                    "decision_sha256":digest(row),"instrument":row["instrument"],"consumer":row["consumer"],
+                    "controls":list(titles),"result":result,"residual":row["gap"],"next_action":row["next_action"],
+                    "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
+            except (KeyError,TypeError,ValueError,AttributeError,IndexError) as exc:
+                reviews[member]["pending"].append([c["stem"],str(exc)[:100]])
+    pair=[by[REPOS[m],"STEM-07"] for m in ADM_REVIEW]
+    if not all("adm_review" in c for c in pair) or pair[0]["adm_review"]["result"]!=pair[1]["adm_review"]["result"]:
+        for c in pair:c.pop("adm_review",None)
+        reviews["bilateral"]="REVIEW"
+    else:
+        for c,other in zip(pair,reversed(pair)):
+            c["adm_review"]["peer_receipt"]=other["adm_review"]["receipt"]
+        reviews["bilateral"]="CELL_STUDY_GUIDED_LINKS_ONLY"
+    return reviews
+
 
 def summarize_cells(cells):
     expected={(repo,f"STEM-{i:02d}") for repo in REPOS.values() for i in range(1,9)}
@@ -2112,6 +2378,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             try:
                 policies[member]=policy_check(get,member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
                 contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
+                if member in SCI22_ENTRIES:
+                    contracts[member]["effective_profile"]=sci22_identity(
+                        get,member,h,heads["AP"],trees[member],trees["AP"])
             except Exception as exc:errors[member+"_POLICY"]=provider_error_reason(exc)
     # Recheck the coordinator last: every consumer review depends on its
     # observed canonical revision, not just on the consumer head.
@@ -2250,7 +2519,10 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
     from closure_vigence import annotate
-    annotate(report, trees, REPOS, get if live_vigence else None, get_bytes if live_vigence else None)
+    if live_vigence:
+        report["adm_reconciliation"]=reconcile_adm(cells,heads,trees,get,get_bytes)
+    annotate(report, trees, REPOS, get if live_vigence else None, get_bytes if live_vigence else None,
+             reviewed_adm=live_vigence)
     report["provider_reads"] = get.metrics()
     return report
 

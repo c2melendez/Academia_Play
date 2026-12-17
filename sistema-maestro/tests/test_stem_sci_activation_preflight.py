@@ -79,3 +79,37 @@ class OwnerCutAuthorityTests(unittest.TestCase):
             with patch.dict(p.REVIEWED_CUT_ENTRIES, {member: "0" * 40}):
                 with self.assertRaises(ValueError):
                     p.migration_snapshot(get, repo, branch, live, pr)
+
+class EffectiveProfileTests(unittest.TestCase):
+    def test_member_pin_tree_lineage_and_check_are_independent(self):
+        import implementation_audit as a
+        prefix="https://github.com/"+a.REPOS["AP"]+"/blob/"+a.ADM_V22_PIN+"/"
+        entry=" ".join(prefix+path for path in a.SCI22_FILES)
+        local="profile\n\n> Copia consumidora"
+        tree={a.SCI_PROMPT:p.git_blob(entry),a.SCI22_LOCAL:p.git_blob(local)}
+        check={"id":a.SCI22_CHECK_RUN,"head_sha":a.SCI22_CHECKED,"event":"push","head_branch":"main",
+               "repository":{"full_name":a.REPOS["AP"]},"path":".github/workflows/academia-play-contracts.yml",
+               "status":"completed","conclusion":"success"}
+        def get(repo,path):
+            if path.startswith("compare/"):
+                return {"merge_base_commit":{"sha":path.split("/")[1].split("...")[0]}}
+            return check
+        def read(get,repo,rev,path):
+            if path==a.SCI_PROMPT:return entry,tree[path]
+            if path==a.SCI22_LOCAL:return local,tree[path]
+            return "profile",a.SCI22_FILES[path]
+        def run(member="LITE",current=tree):
+            return a.sci22_identity(get,member,"1"*40,"2"*40,current,a.SCI22_FILES)
+        with patch.object(a,"read_text",read),patch.object(a,"SCI22_BLOB",tree[a.SCI22_LOCAL]), \
+             patch.dict(a.SCI22_ENTRIES,{"LITE":tree[a.SCI_PROMPT]}):
+            observed=run()
+            self.assertEqual(observed["status"],"EXACT_REVIEWED_MANDATE_CONTENT")
+            self.assertFalse(observed["product_pass"] or observed["reuse_authorized"] or observed["dispatch_authorized"])
+            self.assertEqual(run("PLUS")["status"],"REVIEW_REQUIRED")
+            self.assertEqual(run(current={})["status"],"REVIEW_REQUIRED")
+            for field,value in (("head_sha","0"*40),("event","pull_request"),("conclusion","failure"),
+                                ("repository",{"full_name":a.REPOS["PLUS"]})):
+                with patch.dict(check,{field:value}):
+                    self.assertEqual(run()["status"],"REVIEW_REQUIRED")
+            entry=entry.replace(a.ADM_V22_PIN,"3"*40)
+            self.assertEqual(run()["status"],"REVIEW_REQUIRED")
