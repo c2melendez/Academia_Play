@@ -2,8 +2,8 @@
   "schema_version": "4.1",
   "repository_full_name": "c2melendez/Academia_Play",
   "active_branch": "curriculum/mm110",
-  "repo_head_sha": "6e3b023657d616f01e33326292b758416671e76f",
-  "last_observed_at": "2026-12-17T17:08:00Z",
+  "repo_head_sha": "8cbdd1a541439b8540f25296c663fa4bda16fbf4",
+  "last_observed_at": "2026-12-17T17:10:00Z",
   "environment_mode": "FULL",
   "bootstrap_status": "PROVISIONED",
   "course_design_status": "DESIGN_APPROVED",
@@ -595,9 +595,10 @@
     "2026-12-17T16:46:38Z RECONCILIACION #325 BASE 3d9ea49: se recupero la nueva base curriculum/mm110 3d9ea498a2be64d0ce4d2a827a64f15515771030. Los commits 6cad3cb2c61f590866e28d5f1d7ddf69492b59d9 y 3d9ea498a2be64d0ce4d2a827a64f15515771030 ya implementan la matriz 75 separada y reciben cierres revisados STEM-07/09-15 en UNI. Se conserva esta rama como sucesora; se eliminan versiones duplicadas de UN-09..UN-15 mediante resolución al lado canonico de la base. PR 980fceb tuvo contrato, browser, postgres, smoke, build y observations SUCCESS exactos. Proximos: STEM-02 UNI oraculos independientes y worktree post-merge.",
     "2026-12-17T16:46:38Z MERGE #325 BASE 3d9ea49: se unieron 6cad3cb and 3d9ea49 al head de PR 325. Conflictos en continuity, implementation_audit y closure inventory se resolvieron por el canonico de la base. Merge commit 867bab809d34056d648da2f79f03d4a6b3b8ea71 pushed; PR OPEN/DRAFT/MERGEABLE against base 3d9ea498a2be64d0ce4d2a827a64f15515771030. Tests: continuity 9/9, implementation audit 61/61, closure inventory 15/15, pace 15/15, receipt 9/9. UN-02 remains PARTIAL: historical ADM pilot evidence is not transferred to UNI; no independent UNI closure, product PASS or publication. Exact 980fceb PR checks contract/browser/postgres/smoke/build/observations SUCCESS as previously recovered.",
     "2026-12-17T17:02:00Z SAC CI 50105611306: contract run failed 1294 tests with 2 failures and 2 errors in mm110_closure_inventory. Cause localized: grouped/interleaved unittest marker could be accepted without exact method binding or reject valid marker-before-header. Repaired project_depth_receipts to require exact unique marker, exact test method, successful header or ok line, and no intervening test header. Reproduced 16/16 closure inventory tests pass locally. Browser run 50105611044 and postgres/smoke remain separate campaign work for merge head 867bab8; no relaunch.",
-    "2026-12-17T17:08:00Z REPAIR HEAD 6e3b023657d616f01e33326292b758416671e76f: exact depth receipt binding repaired and 16/16 local closure inventory tests pass. Contract and browser campaigns for predecessor 1e15998 showed contract failure and browser pending at last observation; no repair SHA check run appeared in the first lookup. PR 325 remains draft and mergeable against 3d9ea49."
+    "2026-12-17T17:08:00Z REPAIR HEAD 6e3b023657d616f01e33326292b758416671e76f: exact depth receipt binding repaired and 16/16 local closure inventory tests pass. Contract and browser campaigns for predecessor 1e15998 showed contract failure and browser pending at last observation; no repair SHA check run appeared in the first lookup. PR 325 remains draft and mergeable against 3d9ea49.",
+    "2026-12-17T17:10:00Z REPAIR CI ACTION_REQUIRED: head reparado 6e3b023657d616f01e33326292b758416671e76f triggered runs 50109055666,50109055729,50109055656,50109055738,50109055680; all action_required, zero jobs. The repair had 16/16 closure inventory tests pass locally. No rerun or policy change. PR 325 remains draft and mergeable. UN-02 remains PARCIAL; G-ACADEMIC, G-EMPIRICAL and G-DEPLOY remain separate."
   ],
-  "next_action": "Recover exact checks for 6e3b023 if triggered; do not relaunch. Preserve UN-02 as PARCIAL, no merge/deploy/pass.",
+  "next_action": "Stop relaunching repaired SHA campaigns. Preserve action_required residual, continue independent MM-110 work only, and recover future exact-SHA campaigns without relaunch. No merge, deployment or PASS.",
   "render_service_id": "srv-dc06lp67bikc739hlghg",
   "last_verified_deploy_sha": "226db983932cabbd421cb04c3e0f73b6d7dbcbc0",
   "last_verified_deploy_at": "2026-11-29T07:33:53.199014Z",
