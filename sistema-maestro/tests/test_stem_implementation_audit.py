@@ -78,15 +78,14 @@ class ImplementationAuditTests(unittest.TestCase):
         stale = True
         self.assertEqual("REVIEW_REQUIRED", review()["status"])
 
-    def test_uni_v61_candidate_has_exact_pins_and_does_not_grant_legacy_closure(self):
-        # The owner-approved deployment policy is operative in its subject.
-        # The consolidated mandate still requires a separately reviewed §10 migration.
+    def test_uni_v61_effective_authority_has_exact_pins_without_legacy_closure(self):
+        # Version authority does not certify historical module closure.
         root = Path(__file__).resolve().parents[2]
         from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL
         entry = blob((root / PROMPT).read_text(encoding="utf-8"))
         master = blob((root / "sistema-maestro/PROMPT_MAESTRO.md").read_text(encoding="utf-8"))
-        self.assertEqual("09e6fefde998baf4926a9c8ad1ee203d3bb7389f", entry["sha"])
-        self.assertEqual("ff1eeac0833db252f92f718922e44885642629c3", master["sha"])
+        self.assertEqual("3da5ee8e091b734efc3969a73f115ba47f98dc19", entry["sha"])
+        self.assertEqual("ba907fd5c0b59198eb8f6fd94fb3f2d1319c23d7", master["sha"])
         for path in ("PROMPT_UNI.md", "PROMPT_MAESTRO.md"):
             url = "https://github.com/c2melendez/Academia_Play/blob/ba4666a5089d04dafd6d1309e2ecab790452e775/sistema-maestro/stem/v2.2/" + path
             self.assertIn(url, (root / PROMPT).read_text(encoding="utf-8"))
