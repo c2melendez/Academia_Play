@@ -95,6 +95,55 @@ SCOPE={
  ("Huellas y contrato", ("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Verificar revisión común, adjudicar colisiones y conservar independencia"),
  ("Productividad macro", ("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Definir meta del banco, forma viable y ritmo por criterio"),
 ]}
+# STEM-09..15 additional scopes (extension series, 35 cells). Default is
+# PARCIAL/NO_VERIFICADO; no additional cell is closed by a filename.
+EXTENDED_SCOPE={
+"LITE":[
+ ("Reutilización entre etapas",("scripts/certification/continuity.py","scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Verificar recibo equivalente consumido una vez y frescura por criterio"),
+ ("Regresión por impacto",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Seleccionar obligaciones afectadas sin perder cobertura amplia"),
+ ("Lotes y decisión individual",("scripts/certification/continuity.py","scripts/certification/campaign_scope.py"),"Agrupar preparación compatible y adjudicar por ID"),
+ ("Paralelismo seguro",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Aislar salidas, workers y recibos sin ocultar particiones"),
+ ("Controles por alcance y linaje",("scripts/certification/continuity.py","qa/certification/continuity.json"),"Conservar controles por linaje y rechazar etiquetas sin alcance"),
+ ("Integridad sustantiva",("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md"),"Verificar contrato, dominio y decisión en consumidor real"),
+ ("Rendimiento y SAC",("scripts/certification/continuity.py","docs/CURRENT_STATE.md"),"Medir ventanas comparables y aplicar SAC sin duplicar cierres"),
+],
+"PLUS":[
+ ("Reutilización entre etapas",("scripts/certification/continuity.py","scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Verificar recibo equivalente consumido una vez y frescura por criterio"),
+ ("Regresión por impacto",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json","scripts/certification/campaign_scope.py"),"Seleccionar obligaciones afectadas sin omitir mutantes"),
+ ("Lotes y decisión individual",("scripts/certification/continuity.py","scripts/certification/campaign_scope.py"),"Agrupar S19 por partición y conservar identidad terminal"),
+ ("Paralelismo seguro",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Aislar salidas, workers y recibos sin ocultar particiones"),
+ ("Controles por alcance y linaje",("scripts/certification/continuity.py","qa/certification/continuity.json","qa/certification/SYSTEM_V2.md"),"Conservar controles S25/S19 por linaje y autoridad"),
+ ("Integridad sustantiva",("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md"),"Verificar contrato, dominio y decisión en consumidor real"),
+ ("Rendimiento y SAC",("scripts/certification/continuity.py","docs/CURRENT_STATE.md"),"Medir ventanas comparables y coste S19"),
+],
+"AP":[
+ ("Reutilización entre etapas",("sistema-maestro/stem/uni_receipts.py","sistema-maestro/scripts/mm110_acceptance_receipts.py","sistema-maestro/tests/test_stem_uni_receipts.py","sistema-maestro/tests/test_mm110_acceptance_receipts.py"),"Consumir recibos equivalentes una vez y conservar validación contextual por actividad"),
+ ("Regresión por impacto",("sistema-maestro/scripts/mm110_closure_inventory.py","sistema-maestro/tests/test_mm110_closure_inventory.py","sistema-maestro/docs/mm110/MM110_MANIFEST.json"),"Mantener selección por impacto ante fuentes, prerrequisitos y recursos comunes"),
+ ("Lotes y decisión individual",("sistema-maestro/scripts/mm110_acceptance_receipts.py","sistema-maestro/tests/test_mm110_acceptance_receipts.py","sistema-maestro/docs/mm110/MM110_MANIFEST.json"),"Agrupar experiencias por módulo sin publicar módulos incompletos"),
+ ("Paralelismo seguro",("sistema-maestro/scripts/mm110_f01_store.py","sistema-maestro/scripts/mm110_f01_session.py","sistema-maestro/tests/test_mm110_f01_store.py"),"Aislar sesión y progreso en recorridos simultáneos"),
+ ("Controles por alcance y linaje",("sistema-maestro/scripts/branch_continuity.py","sistema-maestro/tests/test_stem_branch_continuity.py","sistema-maestro/tests/test_mm110_design_trace.py"),"Vincular pruebas a diseño exacto sin heredar aprobación por nombre"),
+ ("Integridad sustantiva",("sistema-maestro/scripts/mm110_closure_inventory.py","sistema-maestro/tests/test_mm110_closure_inventory.py","sistema-maestro/scripts/validate_academia_play.py"),"Verificar integridad sustantiva y separar gates académicos, empíricos y despliegue"),
+ ("Rendimiento y SAC",("sistema-maestro/stem/pace.py","sistema-maestro/stem/policy_sentinel.py","sistema-maestro/scripts/branch_continuity.py","sistema-maestro/tests/test_stem_pace.py","sistema-maestro/tests/test_stem_sac.py","sistema-maestro/tests/test_stem_branch_continuity.py"),"Medir productividad por unidad aceptada y aplicar SAC sin duplicar cierres"),
+],
+"PLAY":[
+ ("Reutilización entre etapas",("scripts/qa_m0.py",".github/workflows/ci.yml","qa/certification/rdg/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
+ ("Regresión por impacto",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
+ ("Lotes y decisión individual",("qa/certification/rdg/incremental-index.mjs","scripts/phuma-pair-operations-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
+ ("Paralelismo seguro",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs"),"Aislar cohorts y salidas sin ocultar fallos"),
+ ("Controles por alcance y linaje",("scripts/phuma-pair-operations-index.mjs","qa/certification/rdg/continuity-v80.json"),"Conservar controles por alcance y linaje de rama"),
+ ("Integridad sustantiva",("qa/certification/rdg/validate.mjs","qa/certification/rdg/continuity-v80.json"),"Verificar perfil, fuente y dependencias sustantivas"),
+ ("Rendimiento y SAC",("qa/certification/rdg/incremental-index.mjs",),"Medir cobertura macro y aplicar SAC"),
+],
+"SIM":[
+ ("Reutilización entre etapas",("scripts/qa-module.mjs",".github/workflows/ci.yml","qa/certification/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
+ ("Regresión por impacto",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
+ ("Lotes y decisión individual",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
+ ("Paralelismo seguro",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Aislar cohorts y salidas sin ocultar fallos"),
+ ("Controles por alcance y linaje",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Conservar controles por alcance y linaje de rama"),
+ ("Integridad sustantiva",("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Verificar perfil, fuente y dependencias sustantivas"),
+ ("Rendimiento y SAC",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Medir cobertura macro y aplicar SAC"),
+],
+}
 # Historical trace pointers, independently corroborated by the live tree and
 # fresh observations. Never infer presence or PASS from these references.
 PRS={"LITE":[[68],[64],[65],[65],[66],[66],[64],[67]],
@@ -879,12 +928,111 @@ def apply_uni_stem07_closure(cell,tree):
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"
         cell["closure_authorized"]=True
+        cell["missing_paths"]=[]
+        cell["observed_blobs"]={f"UNI:{p}":b for p,b in review["reviewed_blobs"].items()}
         cell["next_action"]="Conservar inventario revisado; revalidar licencias, interfaces y consumidores al cambiar blobs o recibo; sin redistribución ni PASS"
     return review
 
 
+# Technical STEM-09..15 review of the exact native UNI contract execution
+# produced by CI run 50096715317 (head 6cad3cb2c61f590866e28d5f1d7ddf69492b59d9),
+# attempt 1, job 154457226187, artifact 17135234901
+# (sha256:d05e28776511287632ebb0edacd98da631e1decca77340d1479896448c0f9043).
+# The receipt records 1292/1292 OK contract observations and grants no PASS.
+UNI_EXTENDED_MODULE_TESTS={"STEM-09":12,"STEM-10":16,"STEM-11":9,"STEM-12":13,
+                          "STEM-13":16,"STEM-14":16,"STEM-15":47}
+UNI_EXTENDED_REVIEW={
+    "checkout":"6cad3cb2c61f590866e28d5f1d7ddf69492b59d9",
+    "provenance":{
+        "contracts":{"run_id":50096715317,"attempt":1,"job_id":154457226187,
+                     "artifact_id":17135234901,
+                     "digest":"sha256:d05e28776511287632ebb0edacd98da631e1decca77340d1479896448c0f9043",
+                     "tests_run":1292},
+    },
+    "cells":{
+        "STEM-09":{"scope":"UNI_RECIBO_EQUIVALENTE_CONSUMO_UNICO_Y_CONTEXTO","module_tests":12,"blobs":{
+            "sistema-maestro/stem/uni_receipts.py":"eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f",
+            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"98a9eb7f20baaf0f15e953b9348a1fe977640199",
+            "sistema-maestro/tests/test_stem_uni_receipts.py":"4bbdd8ff7cb277da186f8625d66d427236114cdf",
+            "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"c3e66758f2b15127bd2098b85add3461940b56a2"}},
+        "STEM-10":{"scope":"UNI_REGRESION_POR_IMPACTO_FUENTES_PREREQUISITOS","module_tests":16,"blobs":{
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"9b681030b2776902785661f3f8f0ba315ca695c1",
+            "sistema-maestro/tests/test_mm110_closure_inventory.py":"14829dfb30f324db256f5a9381707126d03b97f0",
+            "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b"}},
+        "STEM-11":{"scope":"UNI_LOTES_POR_MODULO_DECISION_INDIVIDUAL_SIN_PUBLICAR_INCOMPLETOS","module_tests":9,"blobs":{
+            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"98a9eb7f20baaf0f15e953b9348a1fe977640199",
+            "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"c3e66758f2b15127bd2098b85add3461940b56a2",
+            "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b"}},
+        "STEM-12":{"scope":"UNI_PARALELISMO_SEGURO_SESIONES_PISTAS_DESBLOQUEOS","module_tests":13,"blobs":{
+            "sistema-maestro/scripts/mm110_f01_store.py":"e5f71ec33c7f43dbdbbdd9c599b8cf56cfd32f84",
+            "sistema-maestro/scripts/mm110_f01_session.py":"aa8a4c3420f66b87813b8e80f0d4de1528e2b57d",
+            "sistema-maestro/tests/test_mm110_f01_store.py":"fa8e93a025682486136c6987bc66661e45efe67e"}},
+        "STEM-13":{"scope":"UNI_LINAJE_EXACTO_RAMA_DISENO_APROBACION","module_tests":16,"blobs":{
+            "sistema-maestro/scripts/branch_continuity.py":"aa3eb000f3c145653afa3b6fd4fee8b3f6b634bc",
+            "sistema-maestro/tests/test_stem_branch_continuity.py":"11f95791a927c9fad8005ebec798fec51fae7469",
+            "sistema-maestro/tests/test_mm110_design_trace.py":"28dd897883c9adf185b5b4955f706396493d77bb"}},
+        "STEM-14":{"scope":"UNI_INTEGRIDAD_SUSTANTIVA_PREREQUISITOS_APROBACIONES_GATES_SEPARADOS","module_tests":16,"blobs":{
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"9b681030b2776902785661f3f8f0ba315ca695c1",
+            "sistema-maestro/tests/test_mm110_closure_inventory.py":"14829dfb30f324db256f5a9381707126d03b97f0",
+            "sistema-maestro/scripts/validate_academia_play.py":"1d3c2c75619fff75ff17536be29fc782946ebf1c"}},
+        "STEM-15":{"scope":"UNI_RENDIMIENTO_SAC_UNIDAD_ACEPTADA_SIN_DUPLICAR_CIERRES","module_tests":47,"blobs":{
+            "sistema-maestro/stem/pace.py":"b1f1ab0c195d565b355eccb407c5b22665915333",
+            "sistema-maestro/stem/policy_sentinel.py":"6c03b872571f9f6015339da6b4ea5e1a44d7af65",
+            "sistema-maestro/scripts/branch_continuity.py":"aa3eb000f3c145653afa3b6fd4fee8b3f6b634bc",
+            "sistema-maestro/tests/test_stem_pace.py":"28dce5770c87c59288b723547f31f54221f10b00",
+            "sistema-maestro/tests/test_stem_sac.py":"133cac3d6323570931a156d3877609c6f7a7eabd",
+            "sistema-maestro/tests/test_stem_branch_continuity.py":"11f95791a927c9fad8005ebec798fec51fae7469"}},
+    },
+}
+
+def reviewed_uni_extended_closure(index,trees):
+    key=f"STEM-{index:02d}"
+    spec=UNI_EXTENDED_REVIEW["cells"].get(key,{})
+    base={"authority":"REVIEWED_STEM_09_15_IMPLEMENTATION_ONLY","stem":key,
+          "scope":spec.get("scope","UNI_EXTENDED_SCOPE_UNKNOWN"),
+          "checkout":UNI_EXTENDED_REVIEW.get("checkout"),
+          "certification_transfer":False,"reuse_authorized":False,
+          "publication_authorized":False,"closure_authorized":False}
+    try:
+        need(9<=index<=15 and bool(spec),"unreviewed extended mechanism")
+        need(UNI_EXTENDED_REVIEW.get("checkout")=="6cad3cb2c61f590866e28d5f1d7ddf69492b59d9",
+             "reviewed checkout changed")
+        tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
+        need(isinstance(tree,dict),"missing UNI tree")
+        blobs=spec["blobs"]
+        need(all(tree.get(path)==blob for path,blob in blobs.items()),
+             "reviewed mechanism or consumer blobs changed")
+        receipt=UNI_EXTENDED_REVIEW["provenance"]["contracts"]
+        need(receipt.get("run_id")==50096715317 and receipt.get("attempt")==1
+             and receipt.get("job_id")==154457226187
+             and receipt.get("artifact_id")==17135234901
+             and receipt.get("digest")=="sha256:d05e28776511287632ebb0edacd98da631e1decca77340d1479896448c0f9043"
+             and receipt.get("tests_run")==1292
+             and spec.get("module_tests")==UNI_EXTENDED_MODULE_TESTS.get(key),
+             "reviewed receipt provenance changed")
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+                     "reviewed_provenance":{**receipt,"module_tests":spec["module_tests"]},
+                     "reviewed_blobs":dict(blobs),
+                     "limits":"Technical UNI scope review on exact checkout and contract receipt. Not product PASS, curriculum acceptance, publication, academic, empirical or manual accessibility approval. Revalidate on mechanism, consumer, test, UI or receipt change."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+def apply_uni_extended_closure(cell,index,trees):
+    review=reviewed_uni_extended_closure(index,trees)
+    cell["evidence"]=review
+    if review["closure_authorized"]:
+        cell["state"]="IMPLEMENTADO"
+        cell["closure_authorized"]=True
+        cell["missing_paths"]=[]
+        cell["observed_blobs"]={f"UNI:{p}":b for p,b in review["reviewed_blobs"].items()}
+        cell["next_action"]="Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación"
+    return review
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
-    scope,required,gap=SCOPE[member][index-1]
+    need(isinstance(index,int) and 1<=index<=15,"unsupported STEM mechanism index")
+    scope,required,gap=(SCOPE[member][index-1] if index<=8
+                        else EXTENDED_SCOPE[member][index-9])
     files={};missing=[]
     for ref in required:
         if ref.startswith("UNI:"):tree=trees.get("UNI",{});path=ref[4:]
@@ -910,7 +1058,7 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
             "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
             "policy":policy if index==1 else None,
-            "historical_prs":[f"https://github.com/{REPOS[member]}/pull/{n}" for n in PRS[member][index-1]],
+            "historical_prs":[f"https://github.com/{REPOS[member]}/pull/{n}" for n in (PRS[member][index-1] if index<=8 else [])],
             "next_action":gap,"closure_authorized":False}
 
 def summarize_cells(cells):
@@ -921,51 +1069,20 @@ def summarize_cells(cells):
     counts=Counter(x["state"] for x in cells)
     return {k:counts[k] for k in STATES}
 
-UNI_ADDITIONAL_SCOPES={
-    9:("STEM-09","Reutilizacion de evidencia entre etapas",
-       ("sistema-maestro/stem/mm110-reuse-inventory.json","sistema-maestro/stem/mm110_inventory.py")),
-    10:("STEM-10","Seleccion de regresion por impacto",
-       ("sistema-maestro/stem/implementation_audit.py","sistema-maestro/tests/test_stem_implementation_audit.py")),
-    11:("STEM-11","Lotes y adjudicacion individual",
-       ("sistema-maestro/stem/mm110_inventory.py","sistema-maestro/tests/test_stem_mm110_inventory.py")),
-    12:("STEM-12","Paralelismo seguro",
-       (".github/workflows/f01-browser.yml","sistema-maestro/pilot/test_mm110_course_browser.py")),
-    13:("STEM-13","Controles por alcance y linaje",
-       ("continuity.json","sistema-maestro/stem/implementation_audit.py")),
-    14:("STEM-14","Integridad sustantiva",
-       ("sistema-maestro/CONSTITUCION.md","sistema-maestro/RUNBOOK.md","sistema-maestro/GATES.md")),
-    15:("STEM-15","Medicion del rendimiento y SAC",
-       ("sistema-maestro/stem/pace.py","continuity.json")),
-}
-
-def derive_uni_additional_cell(index,tree,head_sha):
-    need(index in UNI_ADDITIONAL_SCOPES,"unsupported UNI additional STEM index")
-    stem,scope,required=UNI_ADDITIONAL_SCOPES[index]
-    observed={path:tree[path] for path in required if path in tree}
-    missing=[path for path in required if path not in tree]
-    state="PARCIAL" if observed and not missing else ("PENDIENTE" if missing else "NO_VERIFICADO")
-    return {
-        "repository":"c2melendez/Academia_Play",
-        "stem":stem,
-        "key":f"UN-{index:02d}",
-        "scope":scope,
-        "state":state,
-        "head":head_sha,
-        "observed_blobs":observed,
-        "missing_paths":missing,
-        "evidence":"OBSERVATION_ONLY_NO_PASS",
-        "closure_authorized":False,
-        "next_action":"Recuperar y verificar el alcance, el recibo exacto y positivos/negativos antes de adjudicar; no transferir PASS",
-    }
-
-def summarize_uni_additional_cells(cells):
-    need(len(cells)==7,"incomplete UN-09..UN-15 inventory")
-    keys=[x["key"] for x in cells]
-    need(len(keys)==len(set(keys)),"duplicate UNI additional cell")
-    need(keys==[f"UN-{i:02d}" for i in range(9,16)],"invalid UNI additional cell keys")
-    need(all(x["state"] in STATES for x in cells),"invalid UNI additional state")
-    counts=Counter(x["state"] for x in cells)
-    return {k:counts[k] for k in STATES}
+def summarize_matrix(cells):
+    """Validate the 75-cell view while keeping the historical 40 series separate."""
+    expected={(repo,f"STEM-{i:02d}") for repo in REPOS.values() for i in range(1,16)}
+    keys={(x.get("repository"),x.get("stem")) for x in cells if isinstance(x,dict)}
+    need(len(cells)==len(keys)==75 and keys==expected,"incomplete or duplicate 75-cell inventory")
+    need(all(isinstance(x,dict) and x.get("repository") in REPOS.values() and x.get("state") in STATES for x in cells),"invalid or misattributed transversal cell")
+    base=[x for x in cells if int(x["stem"].split("-")[1])<=8]
+    extended=[x for x in cells if int(x["stem"].split("-")[1])>8]
+    need(len(base)==40 and len(extended)==35,"matrix series partition mismatch")
+    def counts(rows):
+        c=Counter(x["state"] for x in rows)
+        return {k:c[k] for k in STATES}
+    return {"base_total":40,"extended_total":35,"total":75,
+            "counts":counts(cells),"counts_base":counts(base),"counts_extended":counts(extended)}
 
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     get=AuditReads(get)
@@ -1090,9 +1207,10 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
         scoring["publication_status"]=publication["SIM"]["status"]
     cells=[]
+    extended_cells=[]
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19,heads.get("UNI")) if heads.get(member) else None
-        for index in range(1,9):
+        for index in range(1,16):
             cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
             if index==1:
                 review=contracts.get(member,{})
@@ -1131,16 +1249,15 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             if member=="AP" and index==5:
                 apply_uni_receipt_closure(cell,uni_receipts)
             if member=="AP" and index==7:
-                apply_uni_stem07_closure(cell,trees.get("AP",{}))
-            cells.append(cell)
-    uni_additional=[derive_uni_additional_cell(index,trees.get("UNI",{}),heads.get("UNI")) for index in range(9,16)]
+                apply_uni_stem07_closure(cell,trees.get("UNI",{}))
+            if member=="AP" and index>8:
+                apply_uni_extended_closure(cell,index,trees)
+            (extended_cells if index>8 else cells).append(cell)
+    matrix=summarize_matrix(cells+extended_cells)
     return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"closure":"OPEN",
-            "uni_additional_cells":uni_additional,"uni_additional_counts":summarize_uni_additional_cells(uni_additional),
-            "series_40":{"count":40,"cells":cells,"counts":summarize_cells(cells)},
-            "series_35":{"consumer":"UNI","count":7,"cells":uni_additional,"counts":summarize_uni_additional_cells(uni_additional)},
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"extended_cells":extended_cells,"matrix_75":matrix,"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
 if __name__=="__main__":

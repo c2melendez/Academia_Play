@@ -126,5 +126,24 @@ class PaceTest(unittest.TestCase):
         self.assertEqual(r["decision"],"COMPLETE_COHORT")
         self.assertEqual(r["history_boundary"],"UNOBSERVED_INTERVAL")
 
+    def test_uni_scope_uses_academia_play_and_keeps_measure_separate(self):
+        w=window(1,[],["comp-1"])
+        w.update(line="UNI",repository="c2melendez/Academia_Play",scope="unah-mm110",
+                 criterion="ACCEPTED_COMPETENCY",evidence_ref="synthetic:uni")
+        report=summarize({"windows":[w]})
+        self.assertEqual(report["decision"],"REVIEW_SIGNALS")
+        member=report["members"][0]
+        self.assertEqual((member["line"],member["repository"]),( "UNI","c2melendez/Academia_Play"))
+        self.assertEqual(member["decision"],"MEASURE")
+        self.assertEqual((member["added"],member["net"]),(1,1))
+        self.assertEqual(member["history_boundary"],"START_OF_HISTORY")
+        other=window(2,[],["comp-2"])
+        other.update(line="UNI",repository="c2melendez/Academia_Play",scope="another-course",
+                     criterion="ACCEPTED_COMPETENCY",evidence_ref="synthetic:uni-other")
+        separate=summarize({"windows":[w,other]})
+        self.assertEqual(len(separate["members"]),2)
+        self.assertTrue(all(m["decision"]=="MEASURE" for m in separate["members"]))
+        self.assertEqual(separate["authority"],"DIAGNOSTIC_ONLY_NO_PASS_NO_REUSE")
+
 if __name__=="__main__":
     unittest.main()

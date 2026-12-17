@@ -15,37 +15,34 @@ def blob(s):
             "encoding":"base64","content":base64.b64encode(raw).decode()}
 
 class ImplementationAuditTests(unittest.TestCase):
-    def test_uni_additional_09_15_observation_has_no_closure(self):
-        from implementation_audit import derive_uni_additional_cell,summarize_uni_additional_cells
-        tree={
-            "sistema-maestro/stem/mm110-reuse-inventory.json":A,
-            "sistema-maestro/stem/mm110_inventory.py":A,
-            "sistema-maestro/stem/implementation_audit.py":A,
-            "sistema-maestro/tests/test_stem_implementation_audit.py":A,
-            "sistema-maestro/tests/test_stem_mm110_inventory.py":A,
-            "continuity.json":A,
-            "sistema-maestro/CONSTITUCION.md":A,
-            "sistema-maestro/RUNBOOK.md":A,
-            "sistema-maestro/GATES.md":A,
-            "sistema-maestro/stem/pace.py":A,
-            ".github/workflows/f01-browser.yml":A,
-            "sistema-maestro/pilot/test_mm110_course_browser.py":A,
-        }
-        cells=[derive_uni_additional_cell(i,tree,A) for i in range(9,16)]
-        self.assertEqual([x["key"] for x in cells],[f"UN-{i:02d}" for i in range(9,16)])
-        self.assertTrue(all(x["evidence"]=="OBSERVATION_ONLY_NO_PASS" for x in cells))
-        self.assertTrue(all(not x["closure_authorized"] for x in cells))
-        counts=summarize_uni_additional_cells(cells)
-        self.assertEqual(sum(counts.values()),7)
-        with self.assertRaises(ValueError):
-            summarize_uni_additional_cells(cells+[dict(cells[0])])
-
     def test_complete_matrix_and_no_closure_by_filename(self):
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
         self.assertEqual(sum(summarize_cells(rows).values()),40)
         self.assertEqual(summarize_cells(rows)["IMPLEMENTADO"],0)
         with self.assertRaises(ValueError):summarize_cells(rows[:-1])
         with self.assertRaises(ValueError):summarize_cells(rows[:-1]+[rows[0]])
+
+    def test_extended_75_matrix_preserves_legacy_40_and_fails_closed(self):
+        from implementation_audit import summarize_matrix
+        rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,16)]
+        matrix=summarize_matrix(rows)
+        self.assertEqual((matrix["base_total"],matrix["extended_total"],matrix["total"]),(40,35,75))
+        self.assertEqual(sum(matrix["counts"].values()),75)
+        self.assertEqual(sum(matrix["counts_extended"].values()),35)
+        self.assertEqual(matrix["counts_extended"]["IMPLEMENTADO"],0)
+        self.assertEqual(matrix["counts_base"]["IMPLEMENTADO"],0)
+        with self.assertRaises(ValueError):summarize_matrix(rows[:-1])
+        with self.assertRaises(ValueError):summarize_matrix(rows[:-1]+[rows[0]])
+        bad=rows[:-1]+[dict(rows[0],stem="STEM-09")]
+        with self.assertRaises(ValueError):summarize_matrix(bad)
+        bad=[dict(x,state="PASS") for x in rows]
+        with self.assertRaises(ValueError):summarize_matrix(bad)
+        bad=[dict(x,repository="other/repo") for x in rows]
+        with self.assertRaises(ValueError):summarize_matrix(bad)
+        self.assertEqual(derive_cell("AP",9,(),{"AP":{}},None,None,{},A)["state"],"NO_VERIFICADO")
+        cell=derive_cell("AP",9,(),{"AP":{p:A for p in ("sistema-maestro/stem/uni_receipts.py","sistema-maestro/scripts/mm110_acceptance_receipts.py","sistema-maestro/tests/test_stem_uni_receipts.py","sistema-maestro/tests/test_mm110_acceptance_receipts.py")}},None,None,{},A)
+        self.assertEqual(cell["state"],"PARCIAL")
+        self.assertFalse(cell["closure_authorized"])
 
     def test_uni_sac_drives_advisory_work_only_for_the_observed_head(self):
         from implementation_audit import observation
@@ -993,3 +990,66 @@ class ReviewedUniStem07ClosureTests(unittest.TestCase):
             mutate(reviewed["provenance"]["contracts"])
             with patch("implementation_audit.STEM07_REVIEW",reviewed):
                 self.assertFalse(reviewed_uni_stem07_closure(self.tree())["closure_authorized"])
+
+
+class ReviewedUniExtendedClosureTests(unittest.TestCase):
+    def trees(self,key):
+        from implementation_audit import UNI_EXTENDED_REVIEW
+        return {"UNI":dict(UNI_EXTENDED_REVIEW["cells"][key]["blobs"])}
+
+    def test_exact_reviewed_blobs_close_each_uni_scope_only(self):
+        from implementation_audit import UNI_EXTENDED_REVIEW,reviewed_uni_extended_closure,apply_uni_extended_closure
+        for index in range(9,16):
+            key=f"STEM-{index:02d}"
+            with self.subTest(stem=key):
+                trees=self.trees(key)
+                result=reviewed_uni_extended_closure(index,trees)
+                self.assertTrue(result["closure_authorized"])
+                self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
+                self.assertEqual(result["stem"],key)
+                self.assertEqual(result["scope"],UNI_EXTENDED_REVIEW["cells"][key]["scope"])
+                self.assertEqual(result["reviewed_provenance"]["artifact_id"],17135234901)
+                self.assertEqual(result["reviewed_provenance"]["module_tests"],UNI_EXTENDED_REVIEW["cells"][key]["module_tests"])
+                self.assertFalse(result["certification_transfer"])
+                self.assertFalse(result["reuse_authorized"])
+                self.assertFalse(result["publication_authorized"])
+                cell=derive_cell("AP",index,(),trees,None,None,{},A)
+                apply_uni_extended_closure(cell,index,trees)
+                self.assertEqual(cell["state"],"IMPLEMENTADO")
+                self.assertTrue(cell["closure_authorized"])
+                self.assertEqual(cell["missing_paths"],[])
+                self.assertTrue(all(k.startswith("UNI:") for k in cell["observed_blobs"]))
+
+    def test_changed_blob_missing_tree_wrong_index_or_receipt_never_closes(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from implementation_audit import UNI_EXTENDED_REVIEW,reviewed_uni_extended_closure,apply_uni_extended_closure
+        for index in range(9,16):
+            key=f"STEM-{index:02d}"
+            for path in UNI_EXTENDED_REVIEW["cells"][key]["blobs"]:
+                trees=self.trees(key);trees["UNI"][path]=B
+                result=reviewed_uni_extended_closure(index,trees)
+                self.assertFalse(result["closure_authorized"])
+                self.assertEqual(result["status"],"REVIEW_REQUIRED")
+                cell=derive_cell("AP",index,(),self.trees(key),None,None,{},A)
+                apply_uni_extended_closure(cell,index,trees)
+                self.assertFalse(cell["closure_authorized"])
+        for bad in (8,16,0,-1):
+            self.assertFalse(reviewed_uni_extended_closure(bad,self.trees("STEM-09"))["closure_authorized"])
+        for tree in (None,{},[],{"UNI":{}},{"AP":UNI_EXTENDED_REVIEW["cells"]["STEM-09"]["blobs"]}):
+            self.assertFalse(reviewed_uni_extended_closure(9,tree)["closure_authorized"])
+        reviewed=deepcopy(UNI_EXTENDED_REVIEW)
+        reviewed["cells"]["STEM-10"]["module_tests"]=999
+        # module_tests is part of the reviewed scope; mismatched constant is
+        # rejected because the closure compares pinned value with expected.
+        with patch("implementation_audit.UNI_EXTENDED_REVIEW",reviewed):
+            self.assertFalse(reviewed_uni_extended_closure(10,self.trees("STEM-10"))["closure_authorized"])
+        for mutate in (
+            lambda r:r.update(run_id=1), lambda r:r.update(job_id=1),
+            lambda r:r.update(artifact_id=1), lambda r:r.update(digest="sha256:"+"c"*64),
+            lambda r:r.update(tests_run=0), lambda r:r.update(attempt=2),
+        ):
+            reviewed=deepcopy(UNI_EXTENDED_REVIEW)
+            mutate(reviewed["provenance"]["contracts"])
+            with patch("implementation_audit.UNI_EXTENDED_REVIEW",reviewed):
+                self.assertFalse(reviewed_uni_extended_closure(9,self.trees("STEM-09"))["closure_authorized"])

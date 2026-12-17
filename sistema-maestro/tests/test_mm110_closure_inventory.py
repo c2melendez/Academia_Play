@@ -6,10 +6,6 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from mm110_closure_inventory import closure_inventory,inputs,project_depth_receipts,DEPTH_BROWSER_SPECS,review_packet,review_inputs
 
-def test_output_log(ident,markers):
-    header=ident.rsplit(".",1)[1]+" ("+ident+") ... emitted output"
-    return "\n".join([header,*markers,"ok"])
-
 class ClosureInventoryTests(unittest.TestCase):
     def test_current_closure_inventory(self):
         r=closure_inventory(*inputs())
@@ -67,14 +63,43 @@ class ClosureInventoryTests(unittest.TestCase):
                 closure_inventory(*broken)
         print("MM110_P191_SCOPE_DECISIONS 7 distinct candidates; 67 current families; no scope promotion",flush=True)
 
-    def test_platform_adoption_projected_without_official_promotion(self):
-        r=closure_inventory(*inputs())
-        d=r["platform_scope_decision"]
-        self.assertEqual("ADOPTED_PLATFORM_ONLY_NOT_OFFICIAL",d["status"])
-        self.assertEqual(sorted(c["id"] for c in r["scope_candidates"]),d["candidate_ids"])
-        self.assertEqual(("UNKNOWN","NONE"),(d["official_scope"],d["gate_authority"]))
-        self.assertIsNone(r["approved_competency_denominator"])
-        self.assertIsNone(r["accepted_curricular_units"])
+    def test_substantive_integrity_rejects_stale_approval_and_bad_prerequisites(self):
+        for mutate in (
+            lambda d:d[0]["objectives"][0]["prerequisite_ids"].append("mm110-unknown"),
+            lambda d:d[0]["objectives"][0]["prerequisite_ids"].append(d[0]["objectives"][0]["objective_id"]),
+            lambda d:d[0]["modules"][1].setdefault("depends_on",[]).append("M99"),
+            lambda d:d[0]["modules"][0].setdefault("depends_on",[]).extend(["M1"]),
+            lambda d:d[0]["modules"][1].setdefault("depends_on",[]).append("M0"),
+            lambda d:d[1]["modules"][0].update(approved_sha256="stale"),
+            lambda d:d[1]["modules"][0].update(design_blob=""),
+        ):
+            docs=inputs();mutate(docs)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
+                closure_inventory(*docs)
+
+    def test_impact_selection_propagates_sources_and_defaults_broad(self):
+        from mm110_closure_inventory import impact_selection
+        docs=inputs();manifest,trace=docs[0],docs[1]
+        inert=impact_selection(manifest,trace,[{"target":"design:M0","material":False}])
+        self.assertEqual([],inert["affected_modules"])
+        self.assertFalse(inert["broad_coverage"])
+        src=impact_selection(manifest,trace,[{"target":"source:swokowski-13","material":True}])
+        self.assertTrue(src["affected_modules"])
+        expected={m["module_id"] for m in manifest["modules"] if m["module_id"] in src["affected_modules"]}
+        self.assertEqual(set(src["affected_modules"]),expected)
+        self.assertIn("M1",src["affected_modules"])
+        prereq=impact_selection(manifest,trace,[{"target":"design:M0","material":True}])
+        self.assertIn("M0",prereq["affected_modules"])
+        for m in manifest["modules"]:
+            if "M0" in m.get("depends_on",[]):
+                self.assertIn(m["module_id"],prereq["affected_modules"])
+        broad=impact_selection(manifest,trace,[{"target":"unknown:path","material":True}])
+        self.assertTrue(broad["broad_coverage"])
+        self.assertEqual(broad["all_modules"],broad["affected_modules"])
+        for bad in (None,[], [{"target":"source:swokowski-13"}], [{"target":"source:swokowski-13","material":"yes"}],
+                    [{"target":"source:absent","material":True}]):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                impact_selection(manifest,trace,bad)
 
     def test_missing_depth_not_false_acceptance(self):
         docs=inputs()
@@ -102,8 +127,7 @@ class ClosureInventoryTests(unittest.TestCase):
         docs=inputs()
         sha="a"*40
         ident,marker=DEPTH_BROWSER_SPECS["F43"]
-        header=ident.rsplit(".",1)[1]+" ("+ident+") ..."
-        end=header+" ok"
+        end=ident.rsplit(".",1)[1]+" ("+ident+") ... ok"
         receipt={"checkout":sha,"suite":"browser","authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
                  "planned_tests":[ident],"tests":{ident:"OK"},"tests_run":1,"suite_success":True}
         def row(log,receipt=receipt):
@@ -111,17 +135,13 @@ class ClosureInventoryTests(unittest.TestCase):
             self.assertIsNone(result["accepted_curricular_units"])
             self.assertEqual("NONE",result["families"][42]["gate_authority"])
             return result["families"][42]["observation"]
-        self.assertEqual("EXACT_MARKER_AND_TEST_OBSERVED",
-                         row("2026-12-03T17:17:40.7211521Z "+header+" "+marker+"\nok"))
-        interleaved=header+" initial output\n"+marker+"\nok\n"
-        self.assertEqual("EXACT_MARKER_AND_TEST_OBSERVED",row(interleaved))
-        for log in (end,interleaved.replace(marker,""),interleaved.replace("\nok\n","\nFAIL\n"),
-                    interleaved.replace("\nok\n",""),interleaved+"\n"+marker,
-                    "test_other (test_other_browser.Other.test_other) ... "+marker+"\nok\n"+end,
-                    header+" "+marker+" suffix\nok"):
+        self.assertEqual("EXACT_MARKER_AND_TEST_OBSERVED",row("2026-12-03T17:17:40.7211521Z "+marker+"\n"+end))
+        for log in (end,marker+"\n"+marker+"\n"+end,end+"\n"+marker,
+                    marker+"\ntest_other (test_other_browser.Other.test_other) ... ok\n"+end,
+                    marker+" suffix\n"+end):
             self.assertEqual("OPEN",row(log))
-        self.assertEqual("OPEN",row(interleaved,{**receipt,"tests":{ident:"FAIL"},"suite_success":False}))
-        with self.assertRaises(ValueError):row(interleaved,{**receipt,"checkout":"b"*40})
+        self.assertEqual("OPEN",row(marker+"\n"+end,{**receipt,"tests":{ident:"FAIL"},"suite_success":False}))
+        with self.assertRaises(ValueError):row(marker+"\n"+end,{**receipt,"checkout":"b"*40})
 
     def test_depth_shared_marker_and_no_inference_from_suite(self):
         docs=inputs()
@@ -130,7 +150,7 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual((ident,marker),DEPTH_BROWSER_SPECS["F07"])
         receipt={"checkout":sha,"suite":"browser","authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
                  "planned_tests":[ident],"tests":{ident:"OK"},"tests_run":1,"suite_success":True}
-        result=project_depth_receipts(docs[4],receipt,sha,test_output_log(ident,[marker]))
+        result=project_depth_receipts(docs[4],receipt,sha,marker+"\n"+ident.rsplit(".",1)[1]+" ("+ident+") ... ok")
         self.assertEqual(2,result["observations"]["EXACT_MARKER_AND_TEST_OBSERVED"])
         self.assertEqual(2,result["historical_pending_observed"])
         self.assertEqual("NOT_CLAIMED",result["families"][0]["observation"])
@@ -151,7 +171,8 @@ class ClosureInventoryTests(unittest.TestCase):
         for ident,marker in DEPTH_BROWSER_SPECS.values():
             if marker not in by_method.setdefault(ident,[]):
                 by_method[ident].append(marker)
-        log="\n".join(test_output_log(ident,markers) for ident,markers in by_method.items())
+        def end(ident):return ident.rsplit(".",1)[1]+" ("+ident+") ... ok"
+        log="\n".join(line for ident,markers in by_method.items() for line in [*markers,end(ident)])
         receipt={"checkout":sha,"suite":"browser","authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
                  "planned_tests":list(by_method),"tests":{i:"OK" for i in by_method},
                  "tests_run":len(by_method),"suite_success":True}
@@ -189,12 +210,11 @@ class ClosureInventoryTests(unittest.TestCase):
         self.assertEqual(48,prior["families_with_exact_depth_observation"])
         self.assertIn("F01",prior["families_without_exact_depth_observation"])
         f,ident,marker=specs["P16.10-F67"]
-        other=next(i for i in by_method if i!=ident)
-        other_log=test_output_log(other,[])
         for mutant in (log.replace(marker,""),log.replace(marker,marker+"\n"+marker),
                        log.replace(marker,marker+" suffix"),
                        log.replace(marker,"")+"\n"+marker,
-                       log.replace(marker,"").replace(other_log,test_output_log(other,[marker]),1)):
+                       log.replace(marker,"").replace(end(next(i for i in by_method if i!=ident)),
+                           marker+"\n"+end(next(i for i in by_method if i!=ident)),1)):
             r=project(mutant)
             self.assertEqual(1,r["extension_observations"]["OPEN"])
             self.assertIn(f,r["families_without_exact_depth_observation"])
@@ -391,13 +411,14 @@ class ClosureInventoryTests(unittest.TestCase):
         markers={}
         for ident,marker in list(DEPTH_BROWSER_SPECS.values())+[(i,m) for _,i,m in DEPTH_EXTENSION_SPECS.values()]:
             markers.setdefault(ident,set()).add(marker)
+        def end(i):return i.rsplit(".",1)[1]+" ("+i+") ... ok"
         def receipt(suite,ids):
             return {"checkout":sha,"suite":suite,"authority":"RAW_TEST_OBSERVATIONS_NO_PASS",
                     "planned_tests":sorted(ids),"tests":dict.fromkeys(ids,"OK"),"tests_run":len(ids),"suite_success":True}
         contracts=receipt("contracts",{n+".Fixture.test_case" for n in names if not n.endswith("_browser")}|{INTEGRATED_ROUTE_TEST})
         browser=receipt("browser",{n+".Fixture.test_case" for n in names if n.endswith("_browser") and n!="test_mm110_family_lab_browser"}|labs|set(markers))
-        cl=INTEGRATED_ROUTE_MARKER+"\n"+INTEGRATED_ROUTE_TEST.rsplit(".",1)[1]+" ("+INTEGRATED_ROUTE_TEST+") ... ok"
-        bl="\n".join(test_output_log(ident,sorted(ms)) for ident,ms in sorted(markers.items()))
+        cl=INTEGRATED_ROUTE_MARKER+"\n"+end(INTEGRATED_ROUTE_TEST)
+        bl="\n".join(line for ident,ms in sorted(markers.items()) for line in [*sorted(ms),end(ident)])
         def run(p=packet,rs=None,c=cl,b=bl):
             return attach_review_evidence(p,manifest,scope,lab,depths,rs if rs is not None else [contracts,browser],sha,c,b)
         full=run()

@@ -199,6 +199,7 @@ def project(manifest, receipts, checkout):
     seen_suites = set()
     seen_ids = set()
     suite_checks = {}
+    structure_checks = {}
     for receipt in receipts:
         complete = validate_receipt(receipt, checkout)
         suite = receipt["suite"]
@@ -210,16 +211,20 @@ def project(manifest, receipts, checkout):
         seen_ids.update(ids)
         seen_suites.add(suite)
         suite_checks[suite] = complete
+        # A structurally complete receipt is trustworthy even when an unrelated
+        # test fails: its adverse outcome is attributed only to modules that
+        # require that test. Incomplete receipt structure fails closed.
+        structure_checks[suite] = (set(receipt["planned_tests"]) == set(receipt["tests"])
+                                   and receipt["tests_run"] == len(receipt["planned_tests"]))
         for ident in receipt["planned_tests"]:
             by_module.setdefault(ident.split(".")[0], []).append(receipt["tests"].get(ident, "STARTED"))
-    both = seen_suites == set(SUITES) and all(suite_checks.values())
+    trusted = seen_suites == set(SUITES) and all(structure_checks.values())
     rows = []
     for module in manifest["modules"]:
         needed = required_modules(module)
         missing = [x for x in needed if x not in by_module]
         adverse = [x for x in needed if x in by_module and any(v != "OK" for v in by_module[x])]
-        complete = both and not missing and not adverse and all(
-            r["suite_success"] is True for r in receipts)
+        complete = trusted and not missing and not adverse
         rows.append({"module_id": module["module_id"], "required_test_modules": needed,
                      "missing": missing, "non_success": adverse,
                      "observation": "ALL_REQUIRED_OBSERVED" if complete else "OPEN",

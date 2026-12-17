@@ -39,11 +39,20 @@ class ReceiptTests(unittest.TestCase):
             lambda r: r[0]["tests"].pop(next(iter(r[0]["tests"]))),
             lambda r: r[0].update(tests_run=r[0]["tests_run"]+1),
             lambda r: r[0]["tests"].update({"test_unplanned.Fixture.test_extra":"OK"}),
-            lambda r: r[0]["tests"].update({next(iter(r[0]["tests"])):"ERROR"}),
         ):
             receipts=copy.deepcopy(self.receipts())
             mutate(receipts)
             self.assertTrue(all(row["observation"]=="OPEN" for row in project(self.manifest,receipts,self.sha)["modules"]))
+        receipts=copy.deepcopy(self.receipts())
+        ident=next(iter(receipts[0]["tests"]))
+        receipts[0]["tests"][ident]="ERROR"
+        module_name=ident.split(".")[0]
+        rows=project(self.manifest,receipts,self.sha)["modules"]
+        affected={row["module_id"] for row in rows if module_name in row["required_test_modules"]}
+        self.assertTrue(affected)
+        self.assertTrue(all(row["observation"]=="OPEN" for row in rows if row["module_id"] in affected))
+        self.assertTrue(all(row["observation"]=="ALL_REQUIRED_OBSERVED" for row in rows if row["module_id"] not in affected))
+        self.assertTrue(all(row["gate_authority"]=="NONE" for row in rows))
     def test_invalid_receipt_metadata_rejected(self):
         for mutate in (
             lambda r: r[0].pop("planned_tests"),
@@ -134,3 +143,18 @@ class ReceiptTests(unittest.TestCase):
         with self.assertRaises(ValueError):project_integrated_route([receipt],"b"*40,log)
         with self.assertRaises(ValueError):project_integrated_route([receipt,receipt],self.sha,log)
         print("MM110_P181_ROUTE_RECEIPT exact marker, complete receipt, no gate promotion",flush=True)
+
+    def test_module_failure_is_individual_and_incomplete_module_stays_open(self):
+        receipts=copy.deepcopy(self.receipts())
+        receipts[0]["tests"]["test_mm110_m1_bank.Fixture.test_case"]="FAIL"
+        rows={r["module_id"]:r for r in project(self.manifest,receipts,self.sha)["modules"]}
+        self.assertEqual("OPEN",rows["M1"]["observation"])
+        self.assertTrue(all(r["observation"]=="ALL_REQUIRED_OBSERVED" for mid,r in rows.items() if mid!="M1"))
+        self.assertTrue(all(r["gate_authority"]=="NONE" for r in rows.values()))
+        receipts=copy.deepcopy(self.receipts())
+        receipts[0]["tests"].pop("test_mm110_m5_oracle.Fixture.test_case")
+        receipts[0]["planned_tests"].remove("test_mm110_m5_oracle.Fixture.test_case")
+        receipts[0]["tests_run"]=len(receipts[0]["planned_tests"])
+        rows={r["module_id"]:r for r in project(self.manifest,receipts,self.sha)["modules"]}
+        self.assertEqual("OPEN",rows["M5"]["observation"])
+        self.assertTrue(all(r["observation"]=="ALL_REQUIRED_OBSERVED" for mid,r in rows.items() if mid!="M5"))
