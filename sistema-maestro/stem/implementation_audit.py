@@ -1029,6 +1029,106 @@ def apply_uni_extended_closure(cell,index,trees):
     return review
 
 
+# Technical STEM-01/02/03/04/06/08 base review of the exact native UNI
+# contract execution produced by CI run 50108340114 (head
+# 337bac441f4efa8b87916af66344af718772386f), attempt 1, job 154498272445,
+# artifact 17143991709
+# (sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f).
+# The receipt records 1297/1297 OK contract observations and grants no PASS.
+UNI_BASE_MODULE_TESTS={"STEM-01":5,"STEM-02":40,"STEM-03":6,
+                        "STEM-04":17,"STEM-06":22,"STEM-08":41}
+UNI_BASE_REVIEW={
+    "checkout":"337bac441f4efa8b87916af66344af718772386f",
+    "provenance":{
+        "contracts":{"run_id":50108340114,"attempt":1,"job_id":154498272445,
+                     "artifact_id":17143991709,
+                     "digest":"sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f",
+                     "tests_run":1297},
+    },
+    "cells":{
+        "STEM-01":{"scope":"UNI_AUTORIDAD_PRECEDENCIA_LOCAL_SIN_ADM_NI_SCI","module_tests":5,"blobs":{
+            "sistema-maestro/stem/policy_sentinel.py":"831ecc00f35cdf21025447b6f462cc3c7e7397f2",
+            "sistema-maestro/tests/test_stem_policy_sentinel.py":"bc80e729f01378c5190fc9a14d3a45a0fd8fc6ab",
+            "sistema-maestro/CONSTITUCION.md":"5f5f6352b97dc269071190424a623dcb92c7342c",
+            "sistema-maestro/RUNBOOK.md":"026fd8b16bc70dcc54f1f751dd965583a84a1cc7",
+            "sistema-maestro/GATES.md":"f246e41afddc9461d0887150cdb4db2a74262519"}},
+        "STEM-02":{"scope":"UNI_ORACULO_INDEPENDIENTE_FIJO_POSITIVO_NEGATIVO","module_tests":40,"blobs":{
+            "sistema-maestro/scripts/mm110_f01_oracle.py":"263fd02535ec42f8ad2054172129cf8c092df630",
+            "sistema-maestro/scripts/mm110_f01_oracle_worker.py":"e1e8136d7f32f192bf48f9d8dbbd91fe0ce0d7c5",
+            "sistema-maestro/stem/pilot.py":"4e285f82273cffe19c3f21be4f247e827503c6ac",
+            "sistema-maestro/stem/arithmetic-pilot.json":"fcea552a7aee4431261d195bf81a3423fc1bf544",
+            "sistema-maestro/tests/test_mm110_f01_oracle.py":"ebfc4e1480312ba924cb64368e06094c44a92dab",
+            "sistema-maestro/tests/test_mm110_f01_oracle_worker.py":"f4fe7e034be4dbb39e0eed4432759862db84c320",
+            "sistema-maestro/tests/test_stem_pilot.py":"3922e1e21a45f211b2fde338fce85e4341c61847"}},
+        "STEM-03":{"scope":"UNI_REDUNDANCIA_EXACTA_COBERTURA_Y_APARENTE_CONSERVADO","module_tests":6,"blobs":{
+            "sistema-maestro/stem/workflow_overlap.py":"f8243253f20ecdfe15a3dd939dc1c3f5b32e4861",
+            "sistema-maestro/stem/workflow-observations.json":"86468875668245be21bc4b8b2379fde1cc5e321a",
+            "sistema-maestro/tests/test_stem_workflow_overlap.py":"113bb307b0910af85aae23b418d89c10653d1738"}},
+        "STEM-04":{"scope":"UNI_EJECUCION_PROPORCIONAL_FALLBACK_AMPLIO","module_tests":17,"blobs":{
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"acc91be5a1ba08dd7a8a1a8cc820ee484c8b2c73",
+            "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
+            "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65"}},
+        "STEM-06":{"scope":"UNI_CONTINUIDAD_RAMA_CHECKPOINT_SIN_PROMOCION","module_tests":22,"blobs":{
+            "sistema-maestro/scripts/branch_continuity.py":"aa3eb000f3c145653afa3b6fd4fee8b3f6b634bc",
+            "sistema-maestro/scripts/provider_evidence.py":"6293f4d4c6033ccb495d097eaa517f4189a55675",
+            "sistema-maestro/tests/test_stem_branch_continuity.py":"11f95791a927c9fad8005ebec798fec51fae7469",
+            "sistema-maestro/tests/test_continuity.py":"4261519b6b193d6ea1aa075b35809ab07b71a461"}},
+        "STEM-08":{"scope":"UNI_PRODUCTIVIDAD_UNIDAD_ACEPTADA_SAC_DIAGNOSTICO","module_tests":41,"blobs":{
+            "sistema-maestro/stem/pace.py":"b1f1ab0c195d565b355eccb407c5b22665915333",
+            "sistema-maestro/stem/productivity.py":"a9697ba3c1cbc68a7278105a022a603501d692d1",
+            "sistema-maestro/stem/adm_evidence.py":"62253b3e1512400a4387376e07a9ff95a789e8a5",
+            "sistema-maestro/stem/sci_evidence.py":"fe17c668a9cce98ea3efe812ea831ddae8ea2128",
+            "sistema-maestro/stem/cross_repo_productivity.py":"4574172adac1d0f54d2fd230355383603c21ee85",
+            "sistema-maestro/tests/test_stem_productivity.py":"b26660549477e9e24d8570469b64982a8b860cbd",
+            "sistema-maestro/tests/test_stem_pace.py":"28dce5770c87c59288b723547f31f54221f10b00",
+            "sistema-maestro/tests/test_stem_sac.py":"133cac3d6323570931a156d3877609c6f7a7eabd"}},
+    },
+}
+
+def reviewed_uni_base_closure(index,trees):
+    key=f"STEM-{index:02d}"
+    spec=UNI_BASE_REVIEW["cells"].get(key,{})
+    base={"authority":"REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY","stem":key,
+          "scope":spec.get("scope","UNI_BASE_SCOPE_UNKNOWN"),
+          "checkout":UNI_BASE_REVIEW.get("checkout"),
+          "certification_transfer":False,"reuse_authorized":False,
+          "publication_authorized":False,"closure_authorized":False}
+    try:
+        need(key in UNI_BASE_MODULE_TESTS and bool(spec),"unreviewed base mechanism")
+        need(UNI_BASE_REVIEW.get("checkout")=="337bac441f4efa8b87916af66344af718772386f",
+             "reviewed checkout changed")
+        tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
+        need(isinstance(tree,dict),"missing UNI tree")
+        blobs=spec["blobs"]
+        need(all(tree.get(path)==blob for path,blob in blobs.items()),
+             "reviewed mechanism or consumer blobs changed")
+        receipt=UNI_BASE_REVIEW["provenance"]["contracts"]
+        need(receipt.get("run_id")==50108340114 and receipt.get("attempt")==1
+             and receipt.get("job_id")==154498272445
+             and receipt.get("artifact_id")==17143991709
+             and receipt.get("digest")=="sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f"
+             and receipt.get("tests_run")==1297
+             and spec.get("module_tests")==UNI_BASE_MODULE_TESTS.get(key),
+             "reviewed receipt provenance changed")
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+                     "reviewed_provenance":{**receipt,"module_tests":spec["module_tests"]},
+                     "reviewed_blobs":dict(blobs),
+                     "limits":"Technical UNI base scope review on exact checkout and contract receipt. Not product PASS, curriculum acceptance, publication, academic, empirical or manual accessibility approval. Revalidate on mechanism, consumer, test, UI or receipt change."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+def apply_uni_base_closure(cell,index,trees):
+    review=reviewed_uni_base_closure(index,trees)
+    cell["evidence"]=review
+    if review["closure_authorized"]:
+        cell["state"]="IMPLEMENTADO"
+        cell["closure_authorized"]=True
+        cell["missing_paths"]=[]
+        cell["observed_blobs"]={f"UNI:{p}":b for p,b in review["reviewed_blobs"].items()}
+        cell["next_action"]="Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación"
+    return review
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     need(isinstance(index,int) and 1<=index<=15,"unsupported STEM mechanism index")
     scope,required,gap=(SCOPE[member][index-1] if index<=8
@@ -1248,6 +1348,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                     cell["next_action"]="Conservar verificación M0 y reevaluar ante cambios; otras suites independientes"
             if member=="AP" and index==5:
                 apply_uni_receipt_closure(cell,uni_receipts)
+            if member=="AP" and index in (1,2,3,4,6,8):
+                apply_uni_base_closure(cell,index,trees)
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("UNI",{}))
             if member=="AP" and index>8:
