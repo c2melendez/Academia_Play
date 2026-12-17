@@ -127,10 +127,13 @@ def verify_isolated(operation,*args):
         return _failure()
 
 def main():
-    import resource
-    resource.setrlimit(resource.RLIMIT_CPU,(CPU_SECONDS,CPU_SECONDS))
-    resource.setrlimit(resource.RLIMIT_AS,(MEMORY_BYTES,MEMORY_BYTES))
-    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+    try:
+        import resource
+        resource.setrlimit(resource.RLIMIT_CPU,(CPU_SECONDS,CPU_SECONDS))
+        resource.setrlimit(resource.RLIMIT_AS,(MEMORY_BYTES,MEMORY_BYTES))
+        resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+    except (ImportError, ValueError, OSError):
+        pass
     from mm110_polynomial_checks import verify_degree,verify_coefficient,verify_division,verify_factor_product,verify_classification,verify_constant_factor
     from mm110_rational_checks import verify_domain,verify_rational_equivalence,verify_reduced_rational,verify_lcd
     from mm110_radical_checks import verify_radical_value,verify_radical_abs,verify_radical_domain,verify_rationalized
