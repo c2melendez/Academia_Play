@@ -1148,7 +1148,15 @@ def recover_cell_candidate(get,sim_head,fetch=get_bytes):
         return unknown|{"reason":provider_error_reason(exc),"next_action":"Recuperar candidato o sucesor y evidencia vigente; no inferir vacante."}
 
 
-def observation(member,sha,adm,sci,uni,s19):
+UNI_WORK_ACTIONS = {
+    "MEASURE_AND_CONTINUE": "Recuperar ventanas revisadas de MM-110 y continuar trabajo elegible",
+    "CONTINUE": "Continuar el trabajo elegible de MM-110 según la continuidad curricular",
+    "REVIEW_SAC": "Revisar las acciones SAC por criterio en MM-110 antes de seleccionar la intervención",
+    "REVIEW_INPUT": "Reconciliar las observaciones de entrada SAC de MM-110",
+}
+
+
+def observation(member,sha,adm,sci,uni,s19,uni_head=None):
     repo=REPOS[member]
     if member in ("LITE","PLUS"):
         v=sci.get("members",{}).get(repo,{})
@@ -1198,7 +1206,22 @@ def observation(member,sha,adm,sci,uni,s19):
             return None
     if member=="AP":
         b=next((x for x in uni.get("branches",[]) if x.get("branch")=="main" and x.get("head")==sha),None)
-        if b:return {"kind":"BRANCH_OBSERVER","checkpoint":b.get("checkpoint_state"),"uni_macro":{k:v for k,v in (uni.get("uni_macro") or {}).items() if k not in ("modules","unresolved_questions")}}
+        if b:
+            result = {
+                "kind": "BRANCH_OBSERVER",
+                "checkpoint": b.get("checkpoint_state"),
+                "uni_macro": {k: v for k, v in (uni.get("uni_macro") or {}).items()
+                              if k not in ("modules", "unresolved_questions")},
+            }
+            selection = uni.get("uni_work_selection")
+            curricular = any(row.get("branch") == "curriculum/mm110" and row.get("head") == uni_head
+                             for row in uni.get("branches", []))
+            if (uni_head and curricular and isinstance(selection, dict)
+                    and selection.get("checkout") == uni_head and selection.get("course") == "unah-mm110"
+                    and isinstance(selection.get("action"), str) and selection["action"] in UNI_WORK_ACTIONS
+                    and selection.get("dispatch_authorized") is False):
+                result["uni_work_selection"] = selection
+            return result
     return None
 
 
@@ -1630,6 +1653,8 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             label=" (recibo histórico; REVIEW): " if recovery["status"]=="RECOVER_SUCCESSOR" else " (150 Estudio, 18 Simulacro; REVIEW): "
             gap=(recovery["status"]+" NATURALES-01 PR #"+str(recovery["pr"])+label
                  +recovery["next_action"]+" Trabajo independiente continúa; "+gap)
+    if member == "AP" and index == 8 and obs:
+        gap = UNI_WORK_ACTIONS.get(obs.get("uni_work_selection", {}).get("action"), gap)
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
             "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
             "policy":policy if index==1 else None,
@@ -2031,7 +2056,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
     candidate_recovery=recover_cell_candidate(get,heads["SIM"]) if "SIM" in heads else None
     cells=[]
     for member in REPOS:
-        obs=observation(member,heads.get(member),adm,sci,uni,s19) if heads.get(member) else None
+        obs=observation(member,heads[member],adm,sci,uni,s19,uni_head=heads.get("UNI")) if member in heads else None
         if member=="SIM" and (obs is not None or (candidate_recovery or {}).get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR")):
             obs=(obs or {"kind":"ADM_CANDIDATE_RECOVERY_ONLY"})|{"candidate_recovery":candidate_recovery}
         for index in range(1,9):
