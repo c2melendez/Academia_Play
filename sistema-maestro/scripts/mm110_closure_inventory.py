@@ -22,6 +22,23 @@ def indexed(rows,key):
     require(len(result)==len(rows),"duplicate "+key)
     return result
 
+def platform_scope_decision(candidate_ids):
+    """Project the recorded owner adoption of P19 without rewriting P11 evidence.
+
+    Official scope stays unknown; this grants no acceptance, gate or deployment.
+    """
+    from mm110_expansion_foundations import design, REVISION
+    design()  # fails closed on approval or design drift
+    approval=json.loads((ROOT/"docs/mm110/MM110_P193_APPROVAL.json").read_text(encoding="utf8"))
+    require(approval["design_revision_id"]==REVISION and approval["authority"]=="DIRECT_USER_APPROVAL"
+            and approval["scope"]=="SEVEN_EXPANSIONS_PLATFORM_ONLY"
+            and approval["official_syllabus"] is False and approval["deployment_authorized"] is False,
+            "platform scope approval mismatch")
+    require(len(candidate_ids)==7,"platform scope approval covers exactly seven expansions")
+    return {"status":"ADOPTED_PLATFORM_ONLY_NOT_OFFICIAL","design_revision_id":REVISION,
+            "date":approval["date_local"],"candidate_ids":sorted(candidate_ids),
+            "official_scope":"UNKNOWN","gate_authority":"NONE"}
+
 def closure_inventory(manifest,trace,scope,lab,depths):
     objectives=indexed(manifest["objectives"],"objective_id")
     expected={f"mm110-f{i:02d}" for i in range(1,68)}
@@ -90,7 +107,8 @@ def closure_inventory(manifest,trace,scope,lab,depths):
             "families":rows,"registered_families":len(rows),
             "depth_records_present":len(dd),"depth_missing":[r["family"] for r in rows if r["depth_record"]=="MISSING_RECORD"],
             "depth_record_states":dict(counts),"lab_review_required":len(rows),
-            "scope_questions_open":sorted(questions),"scope_candidates":list(candidates.values()),"accepted_curricular_units":None,
+            "scope_questions_open":sorted(questions),"scope_candidates":list(candidates.values()),
+            "platform_scope_decision":platform_scope_decision(list(candidates)),"accepted_curricular_units":None,
             "approved_competency_denominator":None,"portfolio_denominator":None,
             "limitations":"Historical labels are not current SHA receipts; review requirements are not a second gate ledger."}
 

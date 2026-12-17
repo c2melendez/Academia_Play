@@ -63,6 +63,15 @@ class ClosureInventoryTests(unittest.TestCase):
                 closure_inventory(*broken)
         print("MM110_P191_SCOPE_DECISIONS 7 distinct candidates; 67 current families; no scope promotion",flush=True)
 
+    def test_platform_adoption_projected_without_official_promotion(self):
+        r=closure_inventory(*inputs())
+        d=r["platform_scope_decision"]
+        self.assertEqual("ADOPTED_PLATFORM_ONLY_NOT_OFFICIAL",d["status"])
+        self.assertEqual(sorted(c["id"] for c in r["scope_candidates"]),d["candidate_ids"])
+        self.assertEqual(("UNKNOWN","NONE"),(d["official_scope"],d["gate_authority"]))
+        self.assertIsNone(r["approved_competency_denominator"])
+        self.assertIsNone(r["accepted_curricular_units"])
+
     def test_missing_depth_not_false_acceptance(self):
         docs=inputs()
         docs[4][6]["families"]=[f for f in docs[4][6]["families"] if f["family"]!="F46"]
