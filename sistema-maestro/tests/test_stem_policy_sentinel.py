@@ -11,7 +11,7 @@ class SentinelTests(unittest.TestCase):
     def fixture(self, root, drift=False):
         (root/"tests").mkdir()
         (root/"scripts").mkdir()
-        (root/WITNESS).write_text("test witness\n"+OLD+"()=>{}\n  const a=syntaxFingerprint(cwd);assert.match(a,/^[a-f0-9]{64}$/);\n"+OLD_NEG+"\n")
+        (root/WITNESS).write_bytes(("test witness\n"+OLD+"()=>{}\n  const a=syntaxFingerprint(cwd);assert.match(a,/^[a-f0-9]{64}$/);\n"+OLD_NEG+"\n").encode("utf-8"))
         (root/"scripts/qa-module.mjs").write_text("if(s.build!=='"+BASE_BUILD+"')return null;\n")
         (root/"package.json").write_text(json.dumps({"scripts":{"build":BASE_BUILD+" && node scripts/publish-study-c09.mjs"+(" && unknown" if drift else "")}}))
         (root/"scripts/candidate.mjs").write_text("if (registered_pass===439) throw Error('old');\nif (dependency_hashes!==current) throw Error('review');\n")

@@ -25,7 +25,7 @@ PAIR=ROOT+"PHUMA_PAIR_MASTER.md"
 PROMPT="PROMPT_EJECUTOR_REPOSITORIO.md"
 SCI_PROMPT="qa/certification/CONTINUATION_PROMPT.md"
 # §10 pins the UNI profile independently of the historical sibling prompts.
-UNI_V6_ENTRY = "b8681be26b5ce7636f364d86c167eb7719a372f1"
+UNI_V6_ENTRY = "4d09275377428c1b94901653dda0722bf5f8d2f2"
 UNI_V6_COORDINATOR = "372cce2ff1d16cc8c06756ad954c654c74bf1dcf"
 UNI_V6_SAC = "3aca6670c7986604ca678615f426fb47b644c4ce"
 UNI_V6_DEPS = {
@@ -182,7 +182,7 @@ def tree_at(get,repo,sha):
 def policy_check(get,member,repo,sha,master_sha,canonical):
     path=SCI_PROMPT if member in ("LITE","PLUS") else PROMPT
     text,blob=read_text(get,repo,sha,path)
-    if member == "UNI" and text.startswith("# Academia Play — entrada UNI v6.0\n"):
+    if member == "UNI" and text.startswith("# Academia Play — entrada UNI v6.1\n"):
         return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
                 "content_compatible": blob == UNI_V6_ENTRY}
     local_macro="Enmienda STEM-08 v1.2" in text
