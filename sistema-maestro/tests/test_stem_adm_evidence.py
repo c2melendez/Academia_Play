@@ -2096,6 +2096,41 @@ class CE01ReviewedSourceTests(unittest.TestCase):
                "cell_ce01_dependency_evidence":evidence}
         return queue,proof,tree
 
+    def test_ce01_node_pair_only_preserves_observed_identity(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        import adm_evidence as adm
+        q,p,tree=self.fixture()
+        e=q["cell_ce01_dependency_evidence"]
+        pair=adm.CE01_NODE_PAIR
+        p["dependencies"].update({str(i):"a"*64 for i in range(21)})
+        p["dependencies"]["package.json"]=pair["baseline_manifest"]
+        for path in [*p["dependencies"],adm.CE01_PROOF_PATH,adm.CE01_HISTORICAL_LEDGER,
+                     "qa/certification/rdg/criterion-impact.mjs","qa/certification/rdg/incremental-index.mjs",
+                     "qa/certification/rdg/cell-ce01-dependency-evidence.mjs"]:
+            tree[path]="3"*40
+        e["files"]["package.json"]={"sha256":pair["current_manifest"],
+            "checkout_sha256":pair["current_manifest"],"blob":"3"*40}
+        e.update(node_identity=dict(pair),checkout_status="UNBOUND",
+                 producer=dict(repository=PLAY,run_id="7",job="verificar",attempt="1"))
+        source=dict(event="push",attempt=1,run_id=7,job_id=8)
+        graph={k:e[k] for k in ("roots","imports","files","runtime_sha256")}
+        with patch.object(adm,"CE01_NODE_GRAPH",adm.ce01_node_digest(graph)):
+            def project(data,after):
+                return adm.ce01_node_projection(data,SHA,source,p,tree,after)
+            self.assertEqual(len(project(q,{**tree,"unrelated":"4"*40})),9)
+            self.assertEqual(p["dependencies"]["package.json"],pair["baseline_manifest"])
+            for key,value in [("node_identity",{**pair,"reuse_authorized":True}),
+                              ("node_identity",{**pair,"current_manifest":"9"*64}),
+                              ("producer",{**e["producer"],"run_id":"9"}),
+                              ("runtime_sha256","0"*64),("checkout","a"*40)]:
+                changed=deepcopy(q)
+                changed["cell_ce01_dependency_evidence"][key]=value
+                with self.assertRaises(ValueError):project(changed,tree)
+            with self.assertRaises(ValueError):project(q,{**tree,"0":"4"*40})
+            q["fronts"][0]["entries"][0]["live_content_sha256"]="b"*64
+            with self.assertRaises(ValueError):project(q,tree)
+
     def test_individual_source_rows_are_bound_to_current_native_index(self):
         from adm_evidence import ce01_checked_rows
         q,p,_=self.fixture()

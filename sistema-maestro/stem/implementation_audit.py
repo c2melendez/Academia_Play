@@ -1632,6 +1632,9 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             ce=batch.get("ce01_source_review") or {}
             if ce.get("status")=="HISTORICAL_SOURCE_AUTHENTICATED_TRACKED_INPUTS_MATCH":
                 gap="Conservar recibo CE01 autenticado de 9 IDs y 25 dependencias Git; revisar entorno y autoridad REUSE pendientes; "+gap
+            elif ce.get("status")=="NODE_IDENTITY_ONLY_REVIEW_UI":
+                gap=("CE01 conserva identidad Node de 9 modelos. Recuperar evidencia de interfaz por ID "
+                     "y verificar publicación por separado, sin trasladar PASS ni REUSE. "+gap)
             elif ce:
                 gap="REVIEW localizado del recibo CE01; conservar el resto del índice sin repetir certificación; "+gap
         elif batch.get("status")=="NATIVE_NUMERIC_RECEIPTS_RECONCILED":
