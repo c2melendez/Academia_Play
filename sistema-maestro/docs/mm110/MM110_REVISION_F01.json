@@ -1,8 +1,8 @@
 {
-  "design_revision_id": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
+  "design_revision_id": "97cc63e3ec5bee920ea54b7fa1bc574aadb0d52dd04059cab2fa4e68fc692ae1",
   "design_path": "sistema-maestro/docs/mm110/MM110_DISENO_PEDAGOGICO.md",
   "design_commit": "123e1e4e592d538bd5da235d45062019dad50fa0",
-  "design_blob": "6bf2c983be1e2673e279ede339358bdd83cc2740",
+  "design_blob": "1e61eecb84fd40c1b5bc707d58a18e1f362c3bb5",
   "canonicalization": "UTF-8 NFC LF exactly one final LF",
   "status": "DESIGN_APPROVED",
   "approval_status": "HUMAN_APPROVED",
@@ -16,8 +16,8 @@
   "approval": {
     "date": "2026-11-25",
     "source": "direct_explicit_user_instruction_in_conversation",
-    "command": "APROBAR_DISEÑO 9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
-    "approved_revision_id": "9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b",
+    "command": "APROBAR_DISEÑO 97cc63e3ec5bee920ea54b7fa1bc574aadb0d52dd04059cab2fa4e68fc692ae1",
+    "approved_revision_id": "97cc63e3ec5bee920ea54b7fa1bc574aadb0d52dd04059cab2fa4e68fc692ae1",
     "scope": "Adopción provisional del núcleo reconstruido MM-110 y primer corte F01; migración contractual previa a implementación"
   },
   "next_action": "Preparar y validar migración contractual específica v4.3 para currículo reconstruido antes de implementar M0; registrar adopción sin atribuir oficialidad. Mantener revisión docente y empírica pendientes."
