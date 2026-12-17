@@ -1715,6 +1715,167 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             "historical_prs":[f"https://github.com/{REPOS[member]}/pull/{n}" for n in PRS[member][index-1]],
             "next_action":gap,"closure_authorized":False}
 
+# Immutable reviews, keyed by the ADM revision actually tested after integration.
+# Never apply a decision to another checkout merely because its matrix matches.
+ADM_MATRIX="qa/certification/stem-adm-matrix-2026-12-16.json"
+ADM_REVIEW={
+    "PLAY":("e8cad8d4b395a7e5d80a0b593adcceb2e928635a","0479ccb9a95110bcdf7c6231a9d2406a9deaf42e",
+            50042773981,154269052450,17110587323,"56966c8fa27a4bb75b2362ea25b49c1d965f7b976898e14581ab58843acd8266"),
+    "SIM":("02889ab9461a21c9b8d11626ce65c41499982eb2","d375e6c4f2b211dd1c022fcb11044cb2a32bb031",
+           50043447713,154271269335,17112045064,"668f3340fd20aefbe10fa48eb8de487c789152be5a5392aa04eb3e2e762de6c8")}
+ADM_TESTS={
+    "PLAY":{
+        2:("native B executes visible keys independently and fails closed on ambiguous options or unsupported steps",),
+        3:("STEM-03 Play: identity index blocks exact/permuted duplicate and allows parametric G consolidation",),
+        5:("STEM-05 publishes the reviewed Operations graph against the exact checkout and attempt",
+           "STEM-05 batches require the dependency snapshot observed by the native index"),
+        6:("STEM-06: canonical RDG writer checks one real frozen selection before CAS",
+           "STEM-06 Play: branch/SHA wait keeps attempt and M1/M2; concurrent writer claim fails closed"),
+        7:("STEM-07: public Cell capabilities agree with live games and Repaso without item data",),
+        8:("STEM-08: complete Cell selection is not a stalled open cohort; invalidate the scoped observation on drift",)},
+    "SIM":{
+        2:("STEM-02 scoring: independent eight-model oracle, threshold and remediation boundaries",
+           "STEM-02 scoring: invalid input and soft skill separation"),
+        3:("STEM-03 PAA: identity index blocks exact/permuted duplicate and allows parametric G consolidation",),
+        5:("STEM-05 PAA: per-criterion evidence revalidates only affected criterion and rejects forged hashes",),
+        6:("STEM-06: recover ownership and version from the same attempt history",
+           "STEM-06 CAS: independent processes cannot both claim the same writer scope on a shared branch"),
+        7:("STEM-07: even complete totals cannot hide a broken guided link or transfer",
+           "STEM-07: absent and altered Play capabilities never propagate item data"),
+        8:("STEM-08: bound Pages windows preserve the partial-build diagnosis and reject changed evidence",)}}
+
+
+def adm_controls(log):
+    """Keep only successful native test titles, never raw logs or skipped tests."""
+    passed=set()
+    for line in log.splitlines():
+        line=re.sub(r"^\ufeff?\d{4}-\d\d-\d\dT\S+Z\s+","",line)
+        match=re.fullmatch(r"(?:ok [0-9]+ - |✔ )(.+?)(?: \([0-9.]+ms\))?",line.strip())
+        if match and " # " not in line:passed.add(match[1])
+    return passed
+
+
+def adm_capture(member,heads,trees,get,fetch):
+    from runner_evidence import checked_archive,WORKFLOWS,SIM_STEPS
+    repo=REPOS[member]
+    sha,blob,run,job,artifact,checksum=ADM_REVIEW[member]
+    need(heads.get(member)==sha and trees[member].get(ADM_MATRIX)==blob,"unreviewed revision or matrix")
+    text,actual=read_text(get,repo,sha,ADM_MATRIX)
+    matrix=json.loads(text)
+    need(actual==blob and matrix["repository"]==repo and matrix["schema"]==1 and
+         matrix["authority"]=="STEM_V22_COORDINATION_OBSERVATION_ONLY_NO_PASS" and
+         [r["mechanism"] for r in matrix["cells"]]==[f"STEM-{n:02d}" for n in range(1,9)],"matrix identity")
+    play=member=="PLAY"
+    steps=("v7.8.1 - verificar integridad de PDF originales y guard G-ACTION",
+           "STEM-05 - conservar cola incremental por ID y hash") if play else (
+           *SIM_STEPS,"Measure PHUMA pair baseline without granting semantic PASS")
+    name="phuma-rdg-incremental-work-queue" if play else "m0-verification"
+    filename="qa-rdg-work-queue.json" if play else "phuma-certification-continuity.json"
+    data,log,proof=checked_archive(get,fetch,repo,run,sha,WORKFLOWS[repo],
+                                   "verificar" if play else "validate",steps,name,[filename])
+    need(proof==dict(checkout=sha,run_id=run,job_id=job,artifact_id=artifact,digest="sha256:"+checksum),
+         "unreviewed ADM artifact")
+    q=data[filename]
+    need((q["continuity"] if play else q)["checkout"]==sha and head(get,repo,"main")==sha,
+         "changed ADM checkout")
+    return matrix,q,proof,adm_controls(log)
+
+
+def adm_check(member,n,matrix,q):
+    from closure_vigence import digest
+    play=member=="PLAY"
+    if n in (2,5) and play:
+        graph=q["criterion_dependency_evidence"]
+        rows=graph["individual_b_recheck"]["records"]
+        need(graph["checkout_status"]=="CI_CHECKOUT_MATCH" and graph["checkout"]==ADM_REVIEW[member][0]
+             and len(rows)==len({x["id"] for x in rows})==450 and all(x["status"]=="VERIFIED"
+             and HEX.fullmatch(x["content_sha256"]) and HEX.fullmatch(x["observation_sha256"]) for x in rows),
+             "incomplete independent Operations observations")
+        return {"criterion":"B","observations":len(rows),"records_sha256":digest(rows)}
+    if n==5:
+        rows=q["criterion_evidence_index"]
+        need(len(rows)==len({r["id"] for r in rows})>0,"invalid criterion IDs")
+        for row in rows:
+            need(set(row["criterion_evidence"])==set("ABCDEFGH") and HEX.fullmatch(row["content_hash"]),"criterion set")
+            for item in row["criterion_evidence"].values():
+                inputs={k:item[k] for k in ("content_sha256","source_sha256","dependencies")}
+                need(all(HEX.fullmatch(v) for v in inputs.values()) and inputs["content_sha256"]==row["check_hash"]
+                     and digest(inputs)==item["hash"],"criterion preimage")
+        return {"indexed":len(rows),"records_sha256":digest(rows)}
+    if n==3 and not play:
+        s=q["stimulus_index_summary"]
+        need(s["authority"]=="IDENTITY_INDEX_ONLY_NO_PASS" and s["new_pass"]==0 and
+             s["records"]==len(q["criterion_evidence_index"])>0,"identity scope")
+        return s
+    if n==6:
+        if play:
+            c=q["continuity"]
+            need(c["queue_checked"] is True and not c["errors"] and len(c["results"])==c["registered"]>0,"queue")
+            return {"registered":c["registered"],"checkout":c["checkout"]}
+        old=matrix["continuity_attempt"]
+        a=q["continuity_attempt"]
+        need(a["history"][:-1]==old["history"] and a["history"][-1]==dict(event="OBSERVED",
+             checkout=q["checkout"],branch="main",attempt=old["attempt"],restarted=False) and
+             all(a[k]==old[k] for k in ("repository","scope","attempt","moments","writers","version")),"attempt drift")
+        return {"attempt":a["attempt"],"history_sha256":digest(a["history"])}
+    if n==7:
+        obs=matrix["cells"][6]["receipts"]["review_v3"]["observation"]
+        need((play or q["play_cell_provider"]==obs) and obs["status"]=="OBSERVED" and
+             obs["scope"]=="CELL_STUDY_GUIDED_LINKS_ONLY" and obs["matched"]==sum(x["matched"] for x in obs["byObjective"])==150
+             and obs["checks"]["classification_feedback"]==150 and obs["new_pass"]==0 and
+             obs["c09_authorized"] is False and obs["publication_authorized"] is False,"guided link drift")
+        return obs
+    if n==8:
+        p=q["productivity"]["cell_games" if play else "cell_sim"]
+        need(p["windows_observed"]>=2 and p["integrated"]==p["published"]==p["denominator"]==(450 if play else 18)
+             and p["eligible_to_published"]==1 and p["live_verified_now"] is False and p["new_pass"]==0,
+             "historical productivity scope")
+        return {k:p[k] for k in ("scope","windows_observed","net_semantic_pass","integrated","published",
+                                 "eligible_to_published","active_hours","wall_hours","live_verified_now")}
+    # SIM scoring and Play identity are runtime assertions in the native test suite.
+    need((member,n) in (("SIM",2),("PLAY",3)),"unknown review")
+    return {"scope":"eight scoring models" if n==2 else "material identity vs consolidation"}
+
+
+def reconcile_adm(cells,heads,trees,get,fetch):
+    from closure_vigence import digest
+    reviews={}
+    by={(c["repository"],c["stem"]):c for c in cells}
+    for member in ADM_REVIEW:
+        repo=REPOS[member]
+        try:
+            matrix,q,proof,passed=adm_capture(member,heads,trees,get,fetch)
+        except Exception as exc:
+            reviews[member]={"status":"REVIEW","reason":str(exc)[:160] if isinstance(exc,ValueError) else type(exc).__name__}
+            continue
+        reviews[member]={"status":"CAPTURED","receipt":proof,"pending":[]}
+        for n,titles in ADM_TESTS[member].items():
+            row=matrix["cells"][n-1]
+            c=by[repo,row["mechanism"]]
+            try:
+                need(c["state"] in ("PARCIAL","EN_VALIDACION") and c["head"]==proof["checkout"]
+                     and not c["missing_paths"] and c["observed_blobs"] and row["estado_legacy"]=="IMPLEMENTADO"
+                     and row["estado_vigencia"]=="VIGENTE" and all(row[k] for k in
+                     ("instrument","consumer","evidence","receipts","gap","next_action")),"local scope unavailable")
+                need(set(titles)<=passed,"positive/negative control unavailable")
+                result=adm_check(member,n,matrix,q)
+                c["adm_review"]={"receipt":proof,"matrix_blob":ADM_REVIEW[member][1],
+                    "decision_sha256":digest(row),"instrument":row["instrument"],"consumer":row["consumer"],
+                    "controls":list(titles),"result":result,"residual":row["gap"],"next_action":row["next_action"],
+                    "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
+            except (KeyError,TypeError,ValueError,AttributeError,IndexError) as exc:
+                reviews[member]["pending"].append([c["stem"],str(exc)[:100]])
+    pair=[by[REPOS[m],"STEM-07"] for m in ADM_REVIEW]
+    if not all("adm_review" in c for c in pair) or pair[0]["adm_review"]["result"]!=pair[1]["adm_review"]["result"]:
+        for c in pair:c.pop("adm_review",None)
+        reviews["bilateral"]="REVIEW"
+    else:
+        for c,other in zip(pair,reversed(pair)):
+            c["adm_review"]["peer_receipt"]=other["adm_review"]["receipt"]
+        reviews["bilateral"]="CELL_STUDY_GUIDED_LINKS_ONLY"
+    return reviews
+
+
 def summarize_cells(cells):
     expected={(repo,f"STEM-{i:02d}") for repo in REPOS.values() for i in range(1,9)}
     keys={(x["repository"],x["stem"]) for x in cells}
@@ -2170,7 +2331,10 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None):
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
     from closure_vigence import annotate
-    annotate(report, trees, REPOS, get if live_vigence else None, get_bytes if live_vigence else None)
+    if live_vigence:
+        report["adm_reconciliation"]=reconcile_adm(cells,heads,trees,get,get_bytes)
+    annotate(report, trees, REPOS, get if live_vigence else None, get_bytes if live_vigence else None,
+             reviewed_adm=live_vigence)
     report["provider_reads"] = get.metrics()
     return report
 

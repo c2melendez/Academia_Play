@@ -279,7 +279,7 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
                         "evidence_sha256": digest(proof)}
 
     if native is not None and valid_record(native, cell) and native["head"] == cell["head"]:
-        evidence = cell["evidence"]
+        evidence = cell["evidence"] or {}
         verified("authority", {"scope": cell["scope"], "authority": evidence["authority"]
                               if "authority" in evidence else evidence.get("implementation_review", {}).get("authority"),
                               "record": native})
@@ -292,7 +292,19 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
                 and not cell.get("missing_paths")):
             verified("integration", {"repository": cell["repository"], "head": cell["head"],
                                      "blobs": observed})
-        if cell["stem"] == "STEM-04":
+        if "adm_review" in cell and cell["repository"] in (PLAY,SIM) and cell["stem"] not in ("STEM-01","STEM-04"):
+            proof=cell["adm_review"]
+            verified("authority", {"local_review":proof["decision_sha256"],"matrix":proof["matrix_blob"]})
+            verified("native_execution",proof["result"])
+            verified("authentic_receipt",proof["receipt"])
+            verified("positive_negative",proof["controls"])
+            verified("continuity",[proof["residual"],proof["next_action"]])
+            # Full native execution on the reviewed commit, never equivalence across revisions.
+            verified("transitive_impact",{"checkout":cell["head"],"producer":proof["receipt"],
+                                          "peer":proof.get("peer_receipt"),"review":proof["decision_sha256"]})
+            not_applicable("coverage_equivalence","No native test or obligation was removed.",proof["controls"])
+            not_applicable("publication","Evidence reconciliation only. Historical releases remain separate.",proof["receipt"])
+        elif cell["stem"] == "STEM-04":
             # Existing runner verifiers already authenticate the exact native
             # checkout/run/job/archive, stage outcomes and fail-closed witnesses.
             verified("native_execution", evidence)
@@ -864,6 +876,10 @@ def verify_checkpoint_projection(event, report):
     expected={(r,f"STEM-{i:02d}") for r in AUDIT_REPOS for i in range(1,9)}
     require(len(cells)==len(expected) and {key(c) for c in cells}==expected,"incomplete checkpoint source matrix")
     by={key(c):c for c in cells}
+    scopes={key(r) for r in event["cells"]}
+    legacy={(r,s) for r in (PLAY,SIM) for s in ("STEM-01","STEM-04")}
+    expanded={k for k in expected if k[0] in (PLAY,SIM)}
+    require(len(scopes)==len(event["cells"]) and scopes in (legacy,expanded),"invalid ADM projection")
     for row in event["cells"]:
         c=by[key(row)]
         v=c["vigence"]
@@ -878,6 +894,10 @@ def verify_checkpoint_projection(event, report):
                    "complete_acceptance_boundary":g.get("complete_acceptance_boundary")}
         require(projected==row["graph"],"checkpoint graph projection mismatch: "+str(key(row)))
         native_receipt=(c.get("evidence") or {}).get("after") if c["stem"]=="STEM-04" and v["native_current"] else None
+        if key(c) not in legacy and v["native_current"]:
+            native_receipt=c["adm_review"]["receipt"]
+            require(exact_native_receipt(native_receipt,c["head"]) and
+                    v["common_contract"]["uniform_contract_verified"] is True,"unverified native ADM receipt")
         require(native_receipt==row["native_receipt"],"checkpoint native receipt projection mismatch")
     return report
 
@@ -894,7 +914,10 @@ def checkpoint_main_producer(source,get):
         require(commit.get("sha")==checkout and commit["tree"]["sha"]==reviewed_tree,
                 "reviewed main history tree mismatch")
         return "REVIEWED_MAIN_HISTORY_TREE"
-    verify_producer_tree(get,AP,source["checkout"],current_producer_files())
+    profile=current_producer_files()
+    if source=={'repository': 'c2melendez/Academia_Play', 'run_id': 50040817317, 'job_id': 154262206052, 'attempt': 1, 'event': 'push', 'pr': None, 'head_sha': '75e2f342671dabe5335d55d3b73be364283e7651', 'checkout': '75e2f342671dabe5335d55d3b73be364283e7651', 'base_sha': '75e2f342671dabe5335d55d3b73be364283e7651', 'artifact_id': 17108887038, 'digest': 'sha256:e0cb84f6d146fb721869a0343fbe1b81ad89d8714eadd0e7138c6534107aa72a', 'report_sha256': 'ab3b90c469c5f48e33b97304f7e92d7bdc190727043caea676b8751717d81348'}:
+        profile.update({'sistema-maestro/stem/implementation_audit.py': '236d39f304beaf1205ba7160d124f1957e555df5', 'sistema-maestro/stem/closure_vigence.py': '30c2f27630a728140810b3e21093e94078ad7519', 'sistema-maestro/scripts/stem_continuity.py': '9b1d09898816bb829ad1b80c1373a932f9bf33ff'})
+    verify_producer_tree(get,AP,source["checkout"],profile)
     return "CURRENT_PRODUCER"
 
 
@@ -1013,6 +1036,7 @@ def authenticate_checkpoint_event(event, get, fetch, coordinator_head):
     proof={"status":"AUTHENTICATED_CANDIDATE_OBSERVATION" if candidate else "AUTHENTICATED_MAIN_OBSERVATION",
            "authority":event["authority"],"source":deepcopy(source),"event_sha256":event["event_sha256"],
            "runtime_context":inspect_runtime_context(log,("python",)),
+           "projected_keys":[list(key(row)) for row in event["cells"]],
            "producer_status":producer_status,"source_binding":binding,
            "archive_live_verified":True,"product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
     return report,proof
@@ -1164,7 +1188,7 @@ def observed_runtime_delta(cell, prior_cell, accepted, native, previous_status):
     return result
 
 
-def annotate(report, trees, repos, get=None, fetch=None):
+def annotate(report, trees, repos, get=None, fetch=None, *, reviewed_adm=False):
     """Extend the existing 40-cell artifact. No new authoritative ledger."""
     expected = {(repo, f"STEM-{i:02d}") for repo in repos.values() for i in range(1, 9)}
     require(len(report["cells"]) == len(expected) == 40
@@ -1192,8 +1216,8 @@ def annotate(report, trees, repos, get=None, fetch=None):
             previous_status = "AUTHENTICATED_DURABLE_MAIN_ARTIFACT"
     prior_rows = {key(c): c for c in (previous or {}).get("cells", [])}
     if previous_status=="AUTHENTICATED_DURABLE_MAIN_ARTIFACT":
-        # Only the four projected and authenticated ADM scope rows are durable.
-        prior_rows={k:c for k,c in prior_rows.items() if k[0] in (PLAY,SIM) and k[1] in ("STEM-01","STEM-04")}
+        projected={tuple(k) for k in durable.get("projected_keys",[])}
+        prior_rows={k:c for k,c in prior_rows.items() if k in projected}
     historical_rows = {key(c): c for c in (historical or {}).get("cells", [])}
     members = {repo: member for member, repo in repos.items()}
     graph_tree_cache = {}
@@ -1211,6 +1235,15 @@ def annotate(report, trees, repos, get=None, fetch=None):
                 else:
                     accepted = initial
         native = native_record(cell, report["heads"].get("AP"), report["heads"])
+        # Only the live producer passes reviewed_adm. Archived fields alone have no authority.
+        review=cell.get("adm_review") if reviewed_adm else None
+        if review and k[0] in (PLAY,SIM) and k[1] not in ("STEM-01","STEM-04"):
+            candidate={"repository":k[0],"stem":k[1],"scope":cell["scope"],"head":cell["head"],
+                       "coordinator_head":report["heads"].get("AP"),"origin":"NATIVE_SCOPE_REVIEW",
+                       "evidence_sha256":digest(review)}
+            if (valid_record(candidate,cell) and exact_native_receipt(review["receipt"],cell["head"])
+                    and common_scope_review(cell,candidate,report["heads"],trees,members[k[0]],{})["uniform_contract_verified"]):
+                native=candidate
         result = classify(cell, initial, accepted, native,
                           previous_regression=prior.get("regression"),
                           last_regression=prior.get("last_regression"))
@@ -1241,6 +1274,10 @@ def annotate(report, trees, repos, get=None, fetch=None):
         "legacy_counts_unchanged": True, "product_pass": False, "reuse_authorized": False,
         "dispatch_authorized": False,
         "limits": "Native legacy closure adapters STEM-01/02/04; tracked reader and receipt-bound setup impact are diagnostic; complete graph and native material regression adapters pending. History from reviewed seed and same-producer main artifacts, including authenticated durable main checkpoints; candidate receipts remain observation only. Expiry or unreviewed producer changes require REVIEW."}
+    adm=[c for c in report["cells"] if c["repository"] in (PLAY,SIM)]
+    report["vigence"]["adm"]={"total":len(adm),"verified":sum(c["vigence"]["current_scope_verified"] for c in adm),
+        "by_status":dict(Counter(c["vigence"]["status"] for c in adm)),
+        "scope":"Review native scopes only. Preserve legacy SAC, product and release decisions."}
     report["priority_selection"]["vigence_review"] = [
         {"repository": c["repository"], "stem": c["stem"], "scope": c["scope"],
          "status": c["vigence"]["status"], "action": c["vigence"]["action"],

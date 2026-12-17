@@ -633,3 +633,70 @@ class AdmNativeOracleFixtureImpactTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"different producer"):
                 checkpoint_main_producer(changed,get)
 
+
+
+class AdmReconciliationTests(unittest.TestCase):
+    def expanded(self):
+        event,report,*_=DurableReceiptTests().fixture()
+        for c in report["cells"]:
+            if c["repository"] not in (PLAY,SIM) or c["stem"] in ("STEM-01","STEM-04"):
+                continue
+            row=copy.deepcopy(next(r for r in event["cells"] if r["repository"]==c["repository"]))
+            row["stem"]=c["stem"]
+            event["cells"].append(row)
+        return event
+
+    def test_expansion_keeps_history_and_rejects_partial_duplicate_and_downgrade(self):
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+        from stem_continuity import validate_event
+        e=self.expanded()
+        e.pop("event_sha256")
+        e["event_sha256"]=digest(e)
+        validate_event(e,None)
+        for rows in (e["cells"][:-1],e["cells"][:-1]+[e["cells"][0]]):
+            bad=dict(e,cells=rows)
+            bad.pop("event_sha256")
+            bad["event_sha256"]=digest(bad)
+            with self.assertRaises(ValueError):validate_event(bad,None)
+        old=dict(e,cells=e["cells"][:4],previous_event_sha256=e["event_sha256"])
+        old.pop("event_sha256")
+        old["event_sha256"]=digest(old)
+        with self.assertRaisesRegex(ValueError,"downgrade"):validate_event(old,e)
+
+    def test_shared_capability_needs_both_authentic_receipts(self):
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+        from stem_continuity import validate_event
+        e=self.expanded()
+        def check():
+            e.pop("event_sha256",None)
+            e["event_sha256"]=digest(e)
+            validate_event(e,None)
+        pair=[r for r in e["cells"] if r["stem"]=="STEM-07"]
+        for i,r in enumerate(pair):
+            native=dict(repository=r["repository"],stem=r["stem"],scope=r["scope"],
+                        head=r["observed_head"],coordinator_head=A,origin="NATIVE_SCOPE_REVIEW",evidence_sha256=D)
+            r.update(status=IMPLEMENTED,initial=native,last_accepted=native,native_current=native,
+                     native_receipt=dict(checkout=r["observed_head"],run_id=i+1,job_id=8,artifact_id=9,digest="sha256:"+E))
+            if not i:
+                with self.assertRaisesRegex(ValueError,"unilateral"):check()
+        check()
+        pair[1]["native_receipt"]=pair[0]["native_receipt"]
+        with self.assertRaisesRegex(ValueError,"receipt"):check()
+
+    def test_native_controls_and_recovery_reject_skips_and_restart(self):
+        from implementation_audit import adm_controls,adm_check
+        self.assertEqual(adm_controls("ok 1 - valid\nnot ok 2 - fail\nok 3 - omitted # SKIP\n✔ pass (2ms)"),{"valid","pass"})
+        a=dict(repository=SIM,scope="bank",attempt=1,version=1,moments=[],writers={},history=[])
+        q=dict(checkout=C,continuity_attempt=dict(a,history=[dict(event="OBSERVED",checkout=C,branch="main",attempt=1,restarted=False)]))
+        self.assertEqual(adm_check("SIM",6,{"continuity_attempt":a},q)["attempt"],1)
+        q["continuity_attempt"]["history"][0]["restarted"]=True
+        with self.assertRaises(ValueError):adm_check("SIM",6,{"continuity_attempt":a},q)
+
+    def test_criterion_preimage_rejects_well_formed_substitution(self):
+        from implementation_audit import adm_check
+        fields=dict(content_sha256=D,source_sha256=E,dependencies=E)
+        r=dict(id="item",check_hash=D,content_hash=E,criterion_evidence={k:dict(fields,hash=digest(fields)) for k in "ABCDEFGH"})
+        q={"criterion_evidence_index":[r]}
+        self.assertEqual(adm_check("SIM",5,{},q)["indexed"],1)
+        r["criterion_evidence"]["B"]["source_sha256"]=D
+        with self.assertRaises(ValueError):adm_check("SIM",5,{},q)
