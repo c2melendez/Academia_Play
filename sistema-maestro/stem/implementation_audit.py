@@ -202,10 +202,10 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
         return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
                 "content_compatible": blob == UNI_V6_ENTRY}
     local_macro="Enmienda STEM-08 v1.2" in text
-    if member=="SIM" and blob in (ADM_PAGES_SIM_ENTRY,ADM_V22_LOCAL["SIM"][PROMPT]):
+    if member=="SIM" and blob in (ADM_PAGES_SIM_ENTRY,ADM_V22_LOCAL["SIM"][PROMPT],ADM92_LOCAL["SIM"][PROMPT]):
         try:
             if blob==ADM_PAGES_SIM_ENTRY:adm_sim_legacy(get,sha,text)
-            else:adm_sim_legacy(get,sha,text,version="2.2")
+            else:adm_sim_legacy(get,sha,text,version="9.2" if blob==ADM92_LOCAL["SIM"][PROMPT] else "2.2")
             local_macro=True
         except Exception:
             local_macro=False
@@ -383,9 +383,14 @@ def adm_sim_legacy(get,sha,entry,*,version="2.1"):
     repo=REPOS["SIM"]
     refs=re.findall(r"https://github\.com/c2melendez/academia-paa-phuma/blob/([0-9a-f]{40})/"+re.escape(PROMPT)+r"(?![A-Za-z0-9_.-])",entry)
     need(refs==[ADM_SIM_LEGACY_REF],"PAA operative reference changed or ambiguous")
-    for guard in ("Hasta la activación expresa por ámbito, aplica el",
+    guards=("Hasta la activación expresa por ámbito, aplica el",
                   "Esta rama prepara la sustitución, no activa mandatos.",
-                  "Esta corrección documental no activa el candidato ADM v"+version+"."):
+                  "Esta corrección documental no activa el candidato ADM v"+version+".")
+    if version=="9.2":
+        guards=("ADM v2.2 y STEM v2.2 son definitivas y vigentes.",
+                "conserva los mecanismos y contratos locales aplicables durante la migración técnica.",
+                "La vigencia normativa por sí sola no concede aceptación ni cambia condiciones de publicación.")
+    for guard in guards:
         need(guard in entry,"PAA activation guard missing")
     text,actual=read_text(get,repo,ADM_SIM_LEGACY_REF,PROMPT)
     need(actual==ADM_SIM_LEGACY_BLOB,"PAA operative executor changed")
@@ -466,11 +471,25 @@ ADM_V22_LOCAL={
            "docs/CORTE_STEM_2026-12-14.md":"fd505ef57905ec9d0632301605aa00abb159c8d2"},
 }
 
+# ADM-only successor. Preserve the original owner cut for historical replays
+# and the shared STEM/SCI pins. A moving branch is never a witness.
+ADM92_PIN="8b571dc16ec8e5d478b83da072f26a9d22174495"
+ADM92_PATH=ROOT+"v2.2/PROMPT_ADM.md"
+ADM92_BLOB="8b80794a11516a23f13d7834929d5923a3cc765e"
+ADM92_LOCAL={
+    "PLAY":{**ADM_V22_LOCAL["PLAY"],PROMPT:"7e09635ce7553052a03198abb9e95475ed9c29bd",
+            "docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md":"d7658c10f06c43cba4a5ecdedef9c3f91f8cf0f3"},
+    "SIM":{**ADM_V22_LOCAL["SIM"],PROMPT:"c2ad719a1f91363c933bf097be7f631f535c0388",
+           "scripts/qa-module.mjs":"0f0a1c255b0230b823329784e1bf024e2a84211f",
+           "tests/stem-v21-authority-precedence.test.js":"57152da2a0ef3d7761f1e0e4922177f037410bb8"},
+}
+
 def review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result):
     """Reconcile the reviewed operative predecessors and owner amendment.
     Never identify the inactive v2.2 candidate as active local authority.
     """
-    local=ADM_V22_LOCAL[member]
+    successor=policy.get("entry_blob")==ADM92_LOCAL[member][PROMPT]
+    local=(ADM92_LOCAL if successor else ADM_V22_LOCAL)[member]
     need(policy.get("entry_blob")==local[PROMPT] and all(tree.get(p)==b for p,b in local.items()),
          "ADM v2.2 local authority not integrated or changed")
     need(all(p in tree for p in LOCAL_AUTHORITY[member]),"ADM local continuity or authority missing")
@@ -504,12 +523,24 @@ def review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result):
     repo=REPOS[member]
     text,actual=read_text(get,repo,sha,PROMPT)
     need(actual==local[PROMPT],"ADM local entry identity drift")
-    legacy=adm_sim_legacy(get,sha,text,version="2.2") if member=="SIM" else None
+    legacy=adm_sim_legacy(get,sha,text,version="9.2" if successor else "2.2") if member=="SIM" else None
     paths={p:b for p,b in ADM_V22_DEPS.items() if member=="SIM" or p!=ADM_V22_UNI}
     candidate={}
+    if successor:
+        paths[ADM92_PATH]=ADM92_BLOB
     for dest,b in paths.items():
         refs=re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([^/\s)]+)/"+re.escape(dest)+r"(?![A-Za-z0-9_.-])",text)
         count=2 if member=="SIM" and dest in (ROOT+"v2.2/PROMPT_MAESTRO.md",ROOT+"v2.2/PROMPT_ADM.md") else 1
+        if successor and dest==ADM92_PATH:
+            need(refs==[ADM92_PIN]*count,"ADM §9.2 pin changed or ambiguous")
+            _,pinned=read_text(get,REPOS["AP"],ADM92_PIN,dest)
+            _,current=read_text(get,REPOS["AP"],main_sha,dest)
+            need(canonical.get(dest)==pinned==current==ADM92_BLOB,"ADM §9.2 witness mismatch")
+            for rev in (ADM_V22_PIN,ADM_V22_INTEGRATED):
+                need(read_text(get,REPOS["AP"],rev,dest)[1]==ADM_V22_DEPS[dest],"ADM predecessor drift")
+            candidate[dest]={"revision":ADM92_PIN,"blob":b,"integrated_witness":main_sha,
+                             "scope":"ADM_9_2_CONTENT_ONLY_NO_PRODUCT_PASS"}
+            continue
         need(refs==[ADM_V22_PIN]*count,"ADM candidate pin changed or ambiguous: "+dest)
         need(canonical.get(dest)==b,"ADM candidate dependency changed: "+dest)
         _,pinned=read_text(get,REPOS["AP"],ADM_V22_PIN,dest)
@@ -530,7 +561,7 @@ def review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result):
         extras["PLAY_RUBRIC"]={"revision":PLAY_RUBRIC_REF,"blob":rubric,"scope":"FROZEN_V8_RUBRIC_NOT_BANK_OR_PASS"}
         result["operative_executor"]={"revision":ADM_SIM_LEGACY_REF,"blob":ADM_SIM_LEGACY_BLOB,
                                       "scope":"OPERATIVE_AUTHORITY_WITH_OWNER_CUT"}
-    result.update(status="INTEROPERABILITY_VERIFIED",review_profile="ADM_"+member+"_V22_OWNER_CUT_EXACT",
+    result.update(status="INTEROPERABILITY_VERIFIED",review_profile="ADM_"+member+("_V22_92_EXACT" if successor else "_V22_OWNER_CUT_EXACT"),
                   reviewed_entry_blob=local[PROMPT],migration_v21_activated=False,migration_v22_activated=False,
                   reviewed_dependency_blobs=expected|paths,changed_dependencies=[],unverified_dependencies=[],
                   dependency_checks=checks,scope_compatible_dependencies=[MASTER],
@@ -763,7 +794,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
     if member in ("LITE","PLUS") and canonical.get(MASTER)==SCI_V13_MASTER:
         result["sci_mandate_identity"]=sci_mandate_identity(get,member,sha,main_sha,tree)
     try:
-        if member in ADM_V22_LOCAL and policy.get("entry_blob")==ADM_V22_LOCAL[member][PROMPT]:
+        if member in ADM_V22_LOCAL and policy.get("entry_blob") in (ADM_V22_LOCAL[member][PROMPT],ADM92_LOCAL[member][PROMPT]):
             return review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result)
         if member == "UNI" and policy.get("profile") == "UNI_V6":
             return review_uni_v6(get, main_sha, tree, canonical, policy, result)
