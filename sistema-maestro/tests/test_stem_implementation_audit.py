@@ -944,6 +944,29 @@ class AdmV22OwnerCutTests(unittest.TestCase):
                         return read(g,repo,sha,path)
                     with patch.object(m,"read_text",side_effect=bad_witness):
                         self.assertEqual(review()["status"],"REVIEW_REQUIRED")
+                    # Same controls for the ADM-only successor, preserving the original witnesses.
+                    local=m.ADM92_LOCAL[member]
+                    tree.update(local)
+                    policy["entry_blob"]=local[m.PROMPT]
+                    entry=saved.replace(m.ADM_V22_PIN+"/"+m.ADM92_PATH,m.ADM92_PIN+"/"+m.ADM92_PATH)
+                    if member=="SIM":
+                        entry=entry.split("Hasta la activación")[0]+(
+                            "ADM v2.2 y STEM v2.2 son definitivas y vigentes. "
+                            "https://github.com/c2melendez/academia-paa-phuma/blob/"+m.ADM_SIM_LEGACY_REF+"/"+m.PROMPT+
+                            " conserva los mecanismos y contratos locales aplicables durante la migración técnica. "
+                            "La vigencia normativa por sí sola no concede aceptación ni cambia condiciones de publicación.")
+                    current=canonical|{m.ADM92_PATH:m.ADM92_BLOB}
+                    def successor_read(g,repo,sha,path):
+                        if path==m.ADM92_PATH and sha in (m.ADM92_PIN,B):
+                            return "successor",m.ADM92_BLOB
+                        return read(g,repo,sha,path)
+                    with patch.object(m,"read_text",side_effect=successor_read):
+                        self.assertEqual(review(canonical=current)["review_profile"],"ADM_"+member+"_V22_92_EXACT")
+                        self.assertEqual(review()["status"],"REVIEW_REQUIRED")
+                        for path in local:
+                            self.assertEqual(review(tree=tree|{path:A},canonical=current)["status"],"REVIEW_REQUIRED")
+                        entry=entry.replace(m.ADM92_PIN,m.ADM_V22_PIN,1)
+                        self.assertEqual(review(canonical=current)["status"],"REVIEW_REQUIRED")
 
 
 class AdmV19CompatibilityTests(unittest.TestCase):
