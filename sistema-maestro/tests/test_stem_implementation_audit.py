@@ -957,6 +957,8 @@ class AdmV22OwnerCutTests(unittest.TestCase):
                             "La vigencia normativa por sí sola no concede aceptación ni cambia condiciones de publicación.")
                     current=canonical|{m.ADM92_PATH:m.ADM92_BLOB}
                     def successor_read(g,repo,sha,path):
+                        if path==m.ADM92_PATH and sha==m.ADM92_PRIOR[0]:
+                            return "previous ADM 9.2",m.ADM92_PRIOR[1]
                         if path==m.ADM92_PATH and sha in (m.ADM92_PIN,B):
                             return "successor",m.ADM92_BLOB
                         return read(g,repo,sha,path)
@@ -965,6 +967,8 @@ class AdmV22OwnerCutTests(unittest.TestCase):
                         self.assertEqual(review()["status"],"REVIEW_REQUIRED")
                         for path in local:
                             self.assertEqual(review(tree=tree|{path:A},canonical=current)["status"],"REVIEW_REQUIRED")
+                        with patch.object(m,"ADM92_PRIOR",(m.ADM92_PRIOR[0],A)), patch.object(m,"read_text",side_effect=lambda g,r,s,p: ("bad",B) if s==m.ADM92_PRIOR[0] else successor_read(g,r,s,p)):
+                            self.assertEqual(review(canonical=current)["status"],"REVIEW_REQUIRED")
                         entry=entry.replace(m.ADM92_PIN,m.ADM_V22_PIN,1)
                         self.assertEqual(review(canonical=current)["status"],"REVIEW_REQUIRED")
 

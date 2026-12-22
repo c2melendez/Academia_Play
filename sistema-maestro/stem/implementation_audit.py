@@ -473,15 +473,16 @@ ADM_V22_LOCAL={
 
 # ADM-only successor. Preserve the original owner cut for historical replays
 # and the shared STEM/SCI pins. A moving branch is never a witness.
-ADM92_PIN="8b571dc16ec8e5d478b83da072f26a9d22174495"
+ADM92_PIN="d0243b23062501f4843d465c1993882016d3919c"
+ADM92_PRIOR=("8b571dc16ec8e5d478b83da072f26a9d22174495","8b80794a11516a23f13d7834929d5923a3cc765e")
 ADM92_PATH=ROOT+"v2.2/PROMPT_ADM.md"
-ADM92_BLOB="8b80794a11516a23f13d7834929d5923a3cc765e"
+ADM92_BLOB="76afa7af3d343b5ca22f43ecd700d584d3aca631"
 ADM92_LOCAL={
-    "PLAY":{**ADM_V22_LOCAL["PLAY"],PROMPT:"7e09635ce7553052a03198abb9e95475ed9c29bd",
-            "docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md":"d7658c10f06c43cba4a5ecdedef9c3f91f8cf0f3"},
-    "SIM":{**ADM_V22_LOCAL["SIM"],PROMPT:"c2ad719a1f91363c933bf097be7f631f535c0388",
+    "PLAY":{**ADM_V22_LOCAL["PLAY"],PROMPT:"ff08d5c5ce6e5ffee5ffef7b10f2b42057b1ee18",
+            "docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md":"e102a842975f8e66b861e35126a4117120745149"},
+    "SIM":{**ADM_V22_LOCAL["SIM"],PROMPT:"231a60549e57630852e8df327e2149dbf0eaf80a",
            "scripts/qa-module.mjs":"0f0a1c255b0230b823329784e1bf024e2a84211f",
-           "tests/stem-v21-authority-precedence.test.js":"57152da2a0ef3d7761f1e0e4922177f037410bb8"},
+           "tests/stem-v21-authority-precedence.test.js":"7d2da0ccb7439155e55fb8e1b7dec0cced3d07a1"},
 }
 
 def review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result):
@@ -536,6 +537,7 @@ def review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result):
             _,pinned=read_text(get,REPOS["AP"],ADM92_PIN,dest)
             _,current=read_text(get,REPOS["AP"],main_sha,dest)
             need(canonical.get(dest)==pinned==current==ADM92_BLOB,"ADM §9.2 witness mismatch")
+            need(read_text(get,REPOS["AP"],ADM92_PRIOR[0],dest)[1]==ADM92_PRIOR[1],"ADM §9.2 predecessor drift")
             for rev in (ADM_V22_PIN,ADM_V22_INTEGRATED):
                 need(read_text(get,REPOS["AP"],rev,dest)[1]==ADM_V22_DEPS[dest],"ADM predecessor drift")
             candidate[dest]={"revision":ADM92_PIN,"blob":b,"integrated_witness":main_sha,
