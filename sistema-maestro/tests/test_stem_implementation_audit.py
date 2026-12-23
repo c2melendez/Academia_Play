@@ -14,7 +14,7 @@ import implementation_audit as audit
 import runner_evidence
 import adm_evidence as adm
 from adm_evidence import read_archive
-from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT,verify_supplementary_pin,DIRECTIVE,HISTORICAL_WITNESSES,CONTRACT_PATHS,REVIEWED_PIN_BASES,reviewed_entry,PAIR_SOURCES
+from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT,verify_supplementary_pin,DIRECTIVE,HISTORICAL_WITNESSES,CONTRACT_PATHS,REVIEWED_PIN_BASES,PROFILE_ENTRIES,reviewed_entry,PAIR_SOURCES
 
 A="a"*40
 B="b"*40
