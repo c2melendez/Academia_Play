@@ -3010,24 +3010,34 @@ def validate_stem05_paa_artifact(data, checkout, expected_count=None):
                  "PAA STEM-05 criterion digest does not bind content, source and dependencies")
             source_missing += 1
     summary = data.get("criterion_evidence_summary", {})
-    need(summary.get("records") == len(rows)
-         and summary.get("criteria_per_record") == 8
+    need(summary.get("inventory") == len(rows)
+         and summary.get("criteria_per_id") == 8
          and summary.get("source_bound") == 0
-         and summary.get("source_missing") == source_missing
+         and summary.get("source_unbound") == source_missing
          and summary.get("dependency_policy_complete") is False
-         and summary.get("dependency_policy_mode") == "BROAD_CONSERVATIVE_SUPERSET_NOT_CRITERION_SPECIFIC",
+         and summary.get("dependency_policy_mode") == "BROAD_CONSERVATIVE_SUPERSET_NOT_CRITERION_SPECIFIC"
+         and summary.get("new_pass") == 0,
          "PAA STEM-05 summary does not describe the observed fail-closed source/dependency state")
     baseline = data.get("criterion_impact_baseline", {})
     baseline_records = baseline.get("records", [])
     need(baseline.get("authority") == "CRITERION_IMPACT_PLANNING_ONLY_NO_PASS"
-         and len(baseline_records) == len(rows),
-         "PAA STEM-05 criterion-impact baseline identity is incomplete")
+         and baseline.get("status") == "COMPARED"
+         and len(baseline_records) == len(rows)
+         and baseline.get("source_bound_criteria") == 0
+         and baseline.get("source_missing_criteria") == source_missing
+         and baseline.get("dependency_policy_complete") is False
+         and baseline.get("dependency_policy_mode") == "BROAD_CONSERVATIVE_SUPERSET_NOT_CRITERION_SPECIFIC"
+         and baseline.get("new_pass") == 0
+         and baseline.get("reuse_authorized") is False
+         and baseline.get("publication_authorized") is False,
+         "PAA STEM-05 criterion-impact baseline identity or authority is incomplete")
     for record in baseline_records:
         need(record.get("source_bound_criteria") == []
              and set(record.get("source_missing_criteria", [])) == set("ABCDEFGH")
              and set(record.get("stale_criteria", [])) == set("ABCDEFGH")
              and record.get("semantic_status") == "REVIEW"
-             and record.get("content_changed") is False,
+             and record.get("content_changed") is False
+             and record.get("new_pass") == 0,
              "PAA STEM-05 baseline promoted or lost a criterion")
     batches = data.get("production_batches", {})
     need(batches.get("authority") == "WORK_BATCHES_ONLY_NO_PASS_NO_REUSE"
@@ -3202,13 +3212,12 @@ def observe_adm_stem05(get, fetch, heads, trees):
     baseline = manifest.get("baseline", {})
     need(baseline.get("run_id") == 49822018770
          and baseline.get("artifact_id") == 17012826874
-         and baseline.get("checkout") == "5771f2c9b2b2a1d0b12a6b8c9f3f6e4d7a8b9c0d"
+         and baseline.get("checkout") == "5771f2b497352605dc75e086fb2f85b9bf0a124c"
          and baseline.get("index_count") == 989
          and isinstance(baseline.get("digest"), str) and baseline["digest"].startswith("sha256:"),
          "PAA STEM-05 baseline receipt identity is incomplete")
     result = manifest.get("result", {})
     need(result.get("status") == "COMPARED" and result.get("inventory") == 1042
-         and result.get("new_ids") == 53 and result.get("removed_ids") == 0
          and result.get("source_bound_criteria") == 0
          and result.get("source_missing_criteria") == 8336
          and result.get("dependency_policy_complete") is False
@@ -3262,8 +3271,8 @@ def observe_adm_stem05(get, fetch, heads, trees):
                     "command": manifest["command"], "exit_code": manifest["exit_code"],
                     "baseline_run_id": baseline["run_id"], "baseline_artifact_id": baseline["artifact_id"],
                     "baseline_checkout": baseline["checkout"], "baseline_index_count": baseline["index_count"],
-                    "inventory": result["inventory"], "new_ids": result["new_ids"],
-                    "removed_ids": result["removed_ids"],
+                    "inventory": result["inventory"],
+                    "inventory_delta_vs_baseline": result["inventory"] - baseline["index_count"],
                 },
                 "test_run_id": sim["test_run_id"], "test_job_id": sim["test_job_id"],
                 "tests": paa_test_summary, "positive_negative_tests": list(paa_required_tests),
