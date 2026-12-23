@@ -2652,6 +2652,16 @@ ADM_CURRENT_TESTS={
     }}
 
 
+# Owner-authorized correction of 2026-12-23: the only reviewed successor of each
+# 15-cell matrix blob declares STEM-03 and STEM-05 PARCIAL. Those two cells are
+# reported as partial and never receive an adm_review; the other rows keep the
+# strict checks. No PASS, REUSE or closure comes from this entry.
+ADM_PARTIAL_SUCCESSOR={
+    "PLAY":{"matrix_blob":"c557e7171b3009e3fffc3682f04a1935a51f772d","partial":(3,5)},
+    "SIM":{"matrix_blob":"5fdcf93f70ef18106bb7b0e4a05d29330e2eed90","partial":(3,5)},
+}
+
+
 def adm_controls(log):
     """Keep only successful native test titles, never raw logs or skipped tests."""
     passed=set()
@@ -2684,10 +2694,13 @@ def adm_identity(member,matrix,actual,pin=None):
          [r.get("mechanism") for r in matrix.get("cells",[])]==[f"STEM-{n:02d}" for n in range(1,count+1)],
          "matrix identity")
     if not pin:return
+    partial={f"STEM-{n:02d}" for n in pin.get("partial",())}
+    counts=({"V":15,"N":0,"U":0,"P":0,"base_01_08":"8/8","extension_09_15":"7/7"} if not partial else
+            {"V":13,"N":0,"U":0,"P":2,"base_01_08":"6/8","extension_09_15":"7/7"})
     block=matrix.get("stem_revalidation_20261223")
     need(isinstance(block,dict) and block.get("authority")=="OBSERVATION_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH"
          and block.get("closure_commit")==pin["closure_commit"] and block.get("observed_head")==pin["source_head"]
-         and block.get("counts")=={"V":15,"N":0,"U":0,"P":0,"base_01_08":"8/8","extension_09_15":"7/7"}
+         and block.get("counts")==counts
          and set(block.get("cells",{}))==set(ADM_CURRENT_CELLS)
          and isinstance(block.get("coordinator_gap"),str) and block["coordinator_gap"].strip(),
          "matrix revalidation identity")
@@ -2695,7 +2708,7 @@ def adm_identity(member,matrix,actual,pin=None):
         row=block["cells"][name]
         need(isinstance(row,dict) and row.get("estado_legacy_previo")=="IMPLEMENTADO"
              and row.get("estado_vigencia_previo")=="VIGENTE"
-             and row.get("decision")=="IMPLEMENTADO — VIGENTE"
+             and row.get("decision")==("PARCIAL" if name in partial else "IMPLEMENTADO — VIGENTE")
              and all(isinstance(row.get(k),str) and row[k].strip()
                      for k in ("basis","residual","next_action"))
              and isinstance(row.get("changed_instruments"),list),"incomplete revalidation row")
@@ -2713,7 +2726,7 @@ def adm_identity(member,matrix,actual,pin=None):
          "matrix local E1 incomplete")
     for row in matrix["cells"]:
         need(isinstance(row,dict) and row.get("estado_legacy")=="IMPLEMENTADO"
-             and row.get("estado_vigencia")=="VIGENTE"
+             and row.get("estado_vigencia")==("PARCIAL" if row.get("mechanism") in partial else "VIGENTE")
              and all(isinstance(row.get(k),str) and row[k].strip()
                      for k in ("instrument","consumer","evidence","gap","next_action"))
              and isinstance(row.get("receipts"),dict) and row["receipts"],"incomplete ADM cell row")
@@ -2867,7 +2880,12 @@ def adm_successor_pin(member,heads,trees,get):
     from runner_evidence import WORKFLOWS
     base=ADM_CURRENT_REVIEW.get(member)
     sha=heads.get(member);tree=trees.get(member) or {}
-    if not base or not sha or sha==base["head"] or tree.get(ADM_MATRIX)!=base["matrix_blob"]:
+    if not base or not sha or sha==base["head"]:
+        return None
+    successor=ADM_PARTIAL_SUCCESSOR.get(member) or {}
+    if tree.get(ADM_MATRIX)==successor.get("matrix_blob"):
+        base=base|successor
+    elif tree.get(ADM_MATRIX)!=base["matrix_blob"]:
         return None
     repo=REPOS[member]
     lineage=get(repo,f"compare/{base['head']}...{sha}")
@@ -3068,6 +3086,9 @@ def adm_reviewed_archive(get, fetch, repo, checkout, pin):
 
 def adm_input_identity(tree):
     from closure_vigence import digest
+    for member,successor in ADM_PARTIAL_SUCCESSOR.items():
+        if tree.get(ADM_MATRIX)==successor["matrix_blob"]:
+            tree=tree|{ADM_MATRIX:ADM_CURRENT_REVIEW[member]["matrix_blob"]}
     reports = {"qa/stem/Auditoria-STEM-UNI-ADM-SCI.html",
                *(f"qa/stem/STEM-{n:02}.md" for n in (1, 3, 4, 5))}
     return digest({p: blob for p, blob in tree.items() if p not in reports})
@@ -3139,6 +3160,9 @@ def reconcile_adm(cells,heads,trees,get,fetch):
         for n,titles in tests.items():
             row=matrix["cells"][n-1]
             c=by[repo,row["mechanism"]]
+            if pin and n in pin.get("partial",()):
+                reviews[member].setdefault("partial",[]).append(c["stem"])
+                continue
             try:
                 need(c["state"] in ("PARCIAL","EN_VALIDACION") and c["head"]==proof["checkout"]
                      and not c["missing_paths"] and c["observed_blobs"] and row["estado_legacy"]=="IMPLEMENTADO"
