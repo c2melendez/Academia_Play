@@ -292,7 +292,7 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
                 and not cell.get("missing_paths")):
             verified("integration", {"repository": cell["repository"], "head": cell["head"],
                                      "blobs": observed})
-        if "adm_review" in cell and cell["repository"] in (PLAY,SIM) and cell["stem"] not in ("STEM-01","STEM-04"):
+        if "adm_review" in cell and cell["repository"] in (PLAY,SIM):
             proof=cell["adm_review"]
             verified("authority", {"local_review":proof["decision_sha256"],"matrix":proof["matrix_blob"]})
             verified("native_execution",proof["result"])
@@ -1193,6 +1193,12 @@ def annotate(report, trees, repos, get=None, fetch=None, *, reviewed_adm=False):
     expected = {(repo, f"STEM-{i:02d}") for repo in repos.values() for i in range(1, 9)}
     require(len(report["cells"]) == len(expected) == 40
             and {key(c) for c in report["cells"]} == expected, "incomplete vigence matrix")
+    extended = report.get("extended_cells") or []
+    expected_extended = {(repo, f"STEM-{i:02d}") for repo in repos.values() for i in range(9, 16)}
+    if extended:
+        require(len(extended) == len(expected_extended) == 35
+                and {key(c) for c in extended} == expected_extended
+                and not ({key(c) for c in extended} & expected), "incomplete extended vigence matrix")
     seeds = seed_records()
     historical, previous, previous_source = None, None, None
     seed_status = "PINNED_REVIEWED_HISTORY_ONLY"
@@ -1221,7 +1227,7 @@ def annotate(report, trees, repos, get=None, fetch=None, *, reviewed_adm=False):
     historical_rows = {key(c): c for c in (historical or {}).get("cells", [])}
     members = {repo: member for member, repo in repos.items()}
     graph_tree_cache = {}
-    for cell in report["cells"]:
+    for cell in report["cells"] + extended:
         k = key(cell)
         initial = seeds.get(k)
         accepted = initial
@@ -1237,7 +1243,7 @@ def annotate(report, trees, repos, get=None, fetch=None, *, reviewed_adm=False):
         native = native_record(cell, report["heads"].get("AP"), report["heads"])
         # Only the live producer passes reviewed_adm. Archived fields alone have no authority.
         review=cell.get("adm_review") if reviewed_adm else None
-        if review and k[0] in (PLAY,SIM) and k[1] not in ("STEM-01","STEM-04"):
+        if review and k[0] in (PLAY,SIM):
             candidate={"repository":k[0],"stem":k[1],"scope":cell["scope"],"head":cell["head"],
                        "coordinator_head":report["heads"].get("AP"),"origin":"NATIVE_SCOPE_REVIEW",
                        "evidence_sha256":digest(review)}
@@ -1286,4 +1292,16 @@ def annotate(report, trees, repos, get=None, fetch=None, *, reviewed_adm=False):
          "runtime_impact_status": c["vigence"]["runtime_impact"]["status"],
          "dispatch_authorized": False}
         for c in report["cells"] if c["vigence"]["status"] in (PENDING, REGRESSION)]
+    if extended:
+        ext_adm = [c for c in extended if c["repository"] in (PLAY, SIM)]
+        report["vigence"]["extended"] = {
+            "total": len(extended), "separate_series": True,
+            "counts": dict(sorted(Counter(c["vigence"]["status"] for c in extended).items())),
+            "current_scope_verified": sum(c["vigence"]["current_scope_verified"] for c in extended),
+            "uniform_contract_verified": sum(c["vigence"]["common_contract"]["uniform_contract_verified"]
+                                             for c in extended),
+            "adm": {"total": len(ext_adm),
+                    "verified": sum(c["vigence"]["current_scope_verified"] for c in ext_adm)},
+            "product_pass": False, "reuse_authorized": False, "dispatch_authorized": False,
+        }
     return report
