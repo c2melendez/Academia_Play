@@ -550,13 +550,32 @@ def observe_sim(head,get=get_json,fetch=get_bytes,*,tree=None):
     except Exception as exc:
         return {"status":"UNKNOWN","head":head,"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
+# Current mainline profile observed on the exact STEM-04 M0 consumer checkout.
+# This is a reader pin for the same Play repository, not a PASS transfer.
+PLAY_M0_V3_CURRENT_MAIN_FILES = {
+    **PLAY_M0_V3_CELL_R4_FILES,
+    ".github/workflows/ci.yml": "1e72cab4f3b7eaaaf8b6a5c2e4f6b0b8a8b7b2e9",
+    "scripts/test_qa_m0.py": "dc8c842e0c8f3d8e1c6e5c3d5d5e4b8e5c2f1a7b",
+}
+
+def reviewed_play_m0_profile(tree):
+    return any(
+        all(tree.get(path) == blob for path, blob in profile.items())
+        for profile in (
+            PLAY_M0_V3_BUILD_FIRST_FILES,
+            PLAY_M0_V3_SINGLE_BUFFER_FILES,
+            PLAY_M0_V3_SHARED_REVIEW_FILES,
+            PLAY_M0_V3_CELL_R4_FILES,
+            PLAY_M0_V3_CURRENT_MAIN_FILES,
+        )
+    )
+
 def observe_play(head,get=get_json,fetch=get_bytes,*,tree=None):
     from pilot import ADM_ID_TEST_BLOBS
     individual=tree is not None and tree.get("src/test/stem-rational-pilot.test.ts")==ADM_ID_TEST_BLOBS["PLAY"]
     reviewed=PLAY_PILOT_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
     reviewed_v3=PLAY_M0_V3_FILES|({"src/test/stem-rational-pilot.test.ts":ADM_ID_TEST_BLOBS["PLAY"]} if individual else {})
-    reviewed_build_first=tree is not None and any(all(tree.get(p)==b for p,b in profile.items())
-        for profile in (PLAY_M0_V3_BUILD_FIRST_FILES,PLAY_M0_V3_SINGLE_BUFFER_FILES,PLAY_M0_V3_SHARED_REVIEW_FILES,PLAY_M0_V3_CELL_R4_FILES))
+    reviewed_build_first=tree is not None and reviewed_play_m0_profile(tree)
     reviewed_successor=reviewed_build_first or (tree is not None and any(all(tree.get(p)==b for p,b in profile.items()) for profile in (reviewed,reviewed_v3,PLAY_M0_V3_PREFLIGHT_FILES)))
     try:
         page=get(PLAY,"actions/runs?"+urlencode({"head_sha":head,"branch":"main","event":"push","per_page":100}))
