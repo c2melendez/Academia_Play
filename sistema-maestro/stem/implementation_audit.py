@@ -2019,11 +2019,11 @@ def summarize_matrix(cells):
 
 # The product ledgers and the reviewed historical contracts retain their own
 # authority. These identities bind only the current normative reading.
-PROFILE_BLOBS = {'MAESTRO': '9d51faebfd4384e48a45d92dbbb5e9ada18c7552', 'ADM': '06f3158e20195cfeb69a3dc8c5fba82aecfefc80', 'SCI': 'ceddf8a6a42d07d662676f8e988322bcb4e9fa25', 'UNI': 'b011ba803906ba32d301e6c7b9d823b4778b96f7'}
+PROFILE_BLOBS = {'MAESTRO': '9d51faebfd4384e48a45d92dbbb5e9ada18c7552', 'ADM': '326dd3a81ca75e4583da892274210424fad11f1b', 'SCI': 'ceddf8a6a42d07d662676f8e988322bcb4e9fa25', 'UNI': 'b011ba803906ba32d301e6c7b9d823b4778b96f7'}
 PROFILE_ENTRIES = {
     "UNI": "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7",
-    "PLAY": "b6c7f767d062ea3530c03555093d354962c9ba91",
-    "SIM": "7b5bad4093deb5400333b52955aabaa4947a62ca",
+    "PLAY": "18718a5b6eac59b392e610ea3552116ed9758b3e",
+    "SIM": "6f2d9eb834fb5170cb4761e90824389ff1d5341b",
     "LITE": "9eabf628349309bd1b2ed2b433c151ec7dda1d73",
     "PLUS": "cc643e44ee99a8c115de9cbf0d4ab1166f55254c",
 }
@@ -2058,13 +2058,13 @@ CURRENT_LOCAL = {'UNI': {'sistema-maestro/AGENTS.md': '2ff7906e6d48fecf1789fb89b
          'sistema-maestro/stem/DIRECTIVA.md': '2febdafec6d3988d66997a341399711656bad6e0',
          'sistema-maestro/stem/PROMPT_MAESTRO_STEM.md': 'e98271654a5845601983885632c8dfa055d4b687',
          'sistema-maestro/stem/pace.py': 'b1f1ab0c195d565b355eccb407c5b22665915333'},
- 'PLAY': {'docs/CORTE_STEM_2026-12-14.md': 'f72e53766100331405b98655fdb7d76766a53cc5',
-          'docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md': 'b1ce20c5134d7f01d5e20b32b72a9429ba763abc',
+ 'PLAY': {'docs/CORTE_STEM_2026-12-14.md': 'da191e4e091183291c6859d4342097eb32cc44a5',
+          'docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md': '60c234833a6655a41a1dacb3ad08fedc219636b8',
           'qa/certification/rdg/README.md': 'eeb809d56c12cde97cfcfd77f0ff5c303fb8551b'},
- 'SIM': {'docs/CORTE_STEM_2026-12-14.md': 'fd505ef57905ec9d0632301605aa00abb159c8d2',
+ 'SIM': {'docs/CORTE_STEM_2026-12-14.md': 'dd458486fa6001ee3a39f20becd3c76619202d8c',
          'qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json': 'b26b3e523c7f1bae63496100a7c8799870192a21',
          'scripts/qa-module.mjs': '0f0a1c255b0230b823329784e1bf024e2a84211f',
-         'tests/stem-v21-authority-precedence.test.js': '1b161497a808bc50029930cfdcba69e48b3be7af'},
+         'tests/stem-v21-authority-precedence.test.js': '306ffd4f61ecfd3bdd782d145c273633557b5cd9'},
  'LITE': {'qa/certification/CORTE_STEM_2026-12-14.md': 'e3614aecb39bfa459531f5255f033dbd246dedad',
           'qa/certification/EXECUTION_PROTOCOL.md': 'e30c9422a32662baa8e46edf94cb62f3d749f734',
           'qa/certification/PROMPT_SCI_v2.2.md': '68bdbf3bc52edbd765676639d010a3cd940ee9a5',
@@ -2081,6 +2081,8 @@ CURRENT_LOCAL = {'UNI': {'sistema-maestro/AGENTS.md': '2ff7906e6d48fecf1789fb89b
         'sistema-maestro/PROMPT_MAESTRO.md': '72f06a0f2a77b36db7b08c63dea3db39c039241a',
         'sistema-maestro/RUNBOOK.md': 'c576ec23824d22d7450e94200ee3c6041045ae64'}}
 CURRENT_ENTRIES = {**PROFILE_ENTRIES, "AP": "4a43b055249f3fae50b4b9e0f8ee13331bcd3d62"}
+ADM_PUBLICATION_PIN = "69e411c4494f40dc495a443116fef560fff9f149"
+ADM_COMMON_PIN = "671d1b7951f4e0ee26be3653940dba575722913c"
 CURRENT_CUT = ROOT + "CORTE_2026-12-14.md"
 CURRENT_CUT_BLOB = "05ccf4559df3f99240e584215e2ca60b4168bcd5"
 HISTORICAL_ADM = "e6a8b504050cfc3818e4a6a7b150a5ebf0d73f8d"
@@ -2164,17 +2166,19 @@ def review_current_contract(get, member, heads, branches, trees, canonical, poli
     need(SHA.fullmatch(head_sha) and SHA.fullmatch(main), "invalid checkout")
     # The coordinator reads the integrated profiles directly. Consumers
     # retain the original squash head as a witness to the 40-cell series.
-    if member != "AP":
+    if member in ("PLAY", "SIM"):
+        witness(SCI22_MASTER, ADM_COMMON_PIN, PROFILE_BLOBS["MAESTRO"])
+        witness(CURRENT_CUT, ADM_COMMON_PIN, CURRENT_CUT_BLOB)
+    elif member != "AP":
         witness(SCI22_MASTER, ADM_V22_PIN, SCI22_FILES[SCI22_MASTER], (295, ADM_V22_INTEGRATED))
-    if member in ("PLAY", "SIM", "UNI"):
+    if member == "UNI":
         witness(CURRENT_CUT, ADM_V22_PIN, CURRENT_CUT_BLOB, (295, ADM_V22_INTEGRATED))
     for path, expected in EXTRA_LINKS[member].items():
         refs = set(re.findall(re.escape(prefix) + r"([0-9a-f]{40})/" + re.escape(path), entry))
         need(len(refs) == 1, "ambiguous historical reference")
         witnesses[path] = verify_supplementary_pin(get, member, path, refs.pop(), expected, main)
     if member in ("PLAY", "SIM"):
-        witness(ROOT + "v2.2/PROMPT_ADM.md", HISTORICAL_ADM, HISTORICAL_ADM_BLOB,
-                (334, HISTORICAL_ADM_MERGE))
+        witness(ADM92_PATH, ADM_PUBLICATION_PIN, PROFILE_BLOBS["ADM"])
         for path in (MASTER, PAIR, PACE):
             row = policy["links"][path]
             need(row["revision"] == ADM_PAGES_REF and row["revision_ancestor_of_main"] is True
@@ -2183,8 +2187,7 @@ def review_current_contract(get, member, heads, branches, trees, canonical, poli
                  and row["status"] == ("SCOPED_COMPATIBLE_PREDECESSOR" if path == MASTER
                                        else "COMPATIBLE_CONTENT"), "ADM Pages witness mismatch")
         if member == "SIM":
-            witness(ROOT + "v2.2/PROMPT_UNI.md", ADM_V22_PIN,
-                    "eaa16102b43677aef28f2b669f5bc5973fd8d94a", (295, ADM_V22_INTEGRATED))
+            witness(ROOT + "v2.2/PROMPT_UNI.md", ADM_COMMON_PIN, PROFILE_BLOBS["UNI"])
             legacy = adm_sim_legacy(get, head_sha, entry, version="9.2")
             need("https://github.com/" + REPOS["PLAY"] + "/blob/" + PLAY_RUBRIC_REF + "/" + PROMPT in legacy
                  and read_text(get, REPOS["PLAY"], PLAY_RUBRIC_REF, PROMPT)[1] == PLAY_RUBRIC_BLOB,
@@ -2320,11 +2323,11 @@ def reconcile_profiles(get, heads, branches, trees, cells):
             "expected_entry": entry,
             "entry_path": path,
             "consumer_basis": {
-                "ADM": "e6a8b504050cfc3818e4a6a7b150a5ebf0d73f8d",
+                "ADM": ADM_PUBLICATION_PIN,
                 "SCI": "ba4666a5089d04dafd6d1309e2ecab790452e775",
                 "UNI": "3f0c0183a28bd8d76448b53004fa262cc0bd661f",
             }[profile] if tree.get(path) == entry else None,
-            "master_basis": ("ba4666a5089d04dafd6d1309e2ecab790452e775"
+            "master_basis": ((ADM_COMMON_PIN if profile == "ADM" else ADM_V22_PIN)
                              if tree.get(path) == entry else None),
             "equivalence_authorized": False,
             "identity": "MATCHED" if aligned else "REVIEW_REQUIRED",
