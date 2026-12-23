@@ -3359,14 +3359,7 @@ def observe_adm_stem05(get, fetch, heads, trees):
                 "native_front_gap": cursor.get("native_front_gap"),
                 "snapshot_semantic_pass": snapshot.get("counts", {}).get("semantic_pass"),
                 "snapshot_review": snapshot.get("counts", {}).get("review"),
-                "sac_rejected": bool(cursor.get("sac")) and (
-                    cursor["sac"].get("scope") != "MAT-ARIT-01"
-                    or cursor["sac"].get("observed_checkout") != sim["head"]
-                    or cursor["sac"].get("live_verified_now") is not True
-                ),
-                "sac_scope": (cursor.get("sac") or {}).get("scope"),
-                "sac_observed_checkout": (cursor.get("sac") or {}).get("observed_checkout"),
-                "sac_windows_observed": (cursor.get("sac") or {}).get("windows_observed"),
+
             },
             "PLAY": {
                 "unregistered_scopes": play_metrics["unregistered_scopes"],
