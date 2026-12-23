@@ -2545,6 +2545,300 @@ ADM_TESTS={
            "STEM-07: absent and altered Play capabilities never propagate item data"),
         8:("STEM-08: bound Pages windows preserve the partial-build diagnosis and reject changed evidence",)}}
 
+
+# STEM-03 bilateral E1 receipt published in the cross-project audit HTML.
+# The HTML is a source index, not an acceptance ledger. Re-read its exact blob,
+# authenticate the workflow artifact, and preserve the PAA PR as unmerged.
+ADM_STEM03_HTML_PATH="qa/stem/Auditoria-STEM-UNI-ADM-SCI.html"
+ADM_STEM03_HTML_BLOB="74216d30fcfeb7ffae85216649db73769c296653"
+ADM_STEM03={
+    "run_id":51444068094,"job_id":158968610860,
+    "workflow":".github/workflows/stem03-bilateral.yml",
+    "branch":"adm/stem03-bilateral-reconciled-20261223",
+    "head":"72c439284606e72bb7df38dfc836b221bfe5c059",
+    "artifact_id":17709891019,"artifact_name":"stem03-bilateral-identity",
+    "artifact_digest":"sha256:79b1c20dca4d620c0110ef188c378129f652284435e34b3d4ca29c59caa611d0",
+    "play_checkout":"d7752290712349c88c48d266cc5e3bc9d251f003",
+    "paa_checkout":"ca11028a4abaec22bf6e71e91d3b7e98bdda79cb",
+    "paa_pr":387,"paa_pr_head":"72c439284606e72bb7df38dfc836b221bfe5c059",
+    "play_pr":559,"play_merge":"250570aacd51db659ed1eef6f1b8c7ed3b976b85",
+    "test_run":51444068097,"test_job":158968611502,
+    "stem05_run":51444068097,"stem05_job":158968611056,
+    "validation_run":51444068315,"validation_job":158968612166,
+    "compare_run":51444068046,"compare_job":158968610612,
+    "legacy_r54_run":51443141192,"legacy_r54_job":158965424686,
+}
+ADM_STEM03_FILES=("play-visible.json","preventive-result.json",
+                  "paa-stimulus-index.json","r54-result.json")
+ADM_STEM03_R128="incomplete individual admission adm-r128-operaciones-basico-0-0"
+
+
+def validate_stem03_artifact(data):
+    """Validate the four authenticated STEM-03 JSON members without adjudicating."""
+    need(isinstance(data,dict) and set(data)==set(ADM_STEM03_FILES),
+         "STEM-03 artifact member inventory mismatch")
+    identity="d85040f0457a6411b3e1e9e44b42ed78d11ad4b6"
+    play=data["play-visible.json"]
+    need(play.get("schema")==1 and play.get("authority")=="SCREEN_ONLY_NO_PASS"
+         and play.get("checkout")==ADM_STEM03["play_checkout"]
+         and play.get("identity_revision")==identity
+         and play.get("identity_index_version")=="STEM-03-IDENTITY-1"
+         and play.get("scope")=="MAT-ARIT-01","Play identity receipt scope/checkout mismatch")
+    play_rows=play.get("records")
+    need(isinstance(play_rows,list) and len(play_rows)==750
+         and len({r.get("id") for r in play_rows if isinstance(r,dict)})==450
+         and all(isinstance(r,dict) and isinstance(r.get("id"),str) and r["id"].strip()
+                 for r in play_rows),"Play identity decisions/IDs mismatch")
+
+    index=data["paa-stimulus-index.json"]
+    need(index.get("schema")==1 and index.get("authority")=="IDENTITY_INDEX_ONLY_NO_PASS"
+         and index.get("repository")==REPOS["SIM"]
+         and index.get("checkout")==ADM_STEM03["paa_checkout"]
+         and index.get("identity_revision")==identity and index.get("new_pass")==0,
+         "PAA identity index scope/checkout mismatch")
+    banks={}
+    for name,count,distinct,groups,pairs,g,visuals in (
+        ("question_bank",1042,931,65,172,608,195),
+        ("game_bank",270,270,0,0,3645,0),
+    ):
+        bank=index.get(name)
+        need(isinstance(bank,dict) and bank.get("authority")=="IDENTITY_INDEX_ONLY_NO_PASS"
+             and bank.get("repository")==REPOS["SIM"]
+             and bank.get("checkout")==ADM_STEM03["paa_checkout"]
+             and bank.get("identity_revision")==identity,"PAA "+name+" scope mismatch")
+        records=bank.get("records")
+        ids=unique(records)
+        need(len(ids)==count and bank.get("distinct_stimuli")==distinct
+             and len(bank.get("duplicate_groups",[]))==groups
+             and len(bank.get("duplicate_pair_decisions",[]))==pairs
+             and len(bank.get("g_candidates",[]))==g
+             and sum(r.get("visual_present") is True for r in records)==visuals
+             and bank.get("new_pass")==0,"PAA "+name+" inventory mismatch")
+        for field in ("duplicate_pair_decisions","g_candidates"):
+            for row in bank[field]:
+                need(isinstance(row,dict) and row.get("id_a") in ids and row.get("id_b") in ids
+                     and row.get("id_a")!=row.get("id_b"),"PAA "+name+" pair references unknown ID")
+        banks[name]={"ids":count,"distinct_stimuli":distinct,"duplicate_groups":groups,
+                     "duplicate_pair_decisions":pairs,"g_candidates":g,"visual_records":visuals}
+
+    preventive=data["preventive-result.json"]
+    local=preventive.get("local",{})
+    bilateral=preventive.get("bilateral",{})
+    need(preventive.get("schema")==1 and preventive.get("authority")=="PREVENTIVE_SCREEN_ONLY_NO_PASS"
+         and preventive.get("sim_checkout")==ADM_STEM03["paa_checkout"]
+         and preventive.get("semantic_pass")==0 and preventive.get("activation_authorized") is False,
+         "preventive receipt authority/checkout mismatch")
+    local_rows=local.get("records")
+    need(local.get("authority")=="PREVENTIVE_SCREEN_ONLY_NO_PASS"
+         and local.get("active")==1042 and local.get("candidates")==90
+         and local.get("semantic_pass")==0 and local.get("activation_authorized") is False
+         and local.get("unmapped_candidate_families")==78
+         and len(unique(local_rows))==90
+         and sum(bool(r.get("signals")) for r in local_rows)==0
+         and sum(r.get("disposition")=="HOLD_EXACT" for r in local_rows)==0,
+         "preventive local candidate screen mismatch")
+    bilateral_rows=bilateral.get("records")
+    need(bilateral.get("authority")=="PREVENTIVE_SCREEN_ONLY_NO_PASS"
+         and bilateral.get("play_checkout")==ADM_STEM03["play_checkout"]
+         and bilateral.get("play_items")==450 and bilateral.get("play_decisions")==750
+         and bilateral.get("identity_index_complete") is True
+         and bilateral.get("semantic_pass")==0 and bilateral.get("activation_authorized") is False
+         and len(unique(bilateral_rows))==12,
+         "preventive bilateral screen mismatch")
+
+    comparison=data["r54-result.json"]
+    need(comparison.get("authority")=="SCREEN_ONLY_NO_PASS"
+         and comparison.get("play_checkout")==ADM_STEM03["play_checkout"]
+         and comparison.get("sim_checkout")==ADM_STEM03["paa_checkout"]
+         and comparison.get("play_items")==450 and comparison.get("play_decisions")==750
+         and comparison.get("sim_items")==30 and comparison.get("identity_index_complete") is True
+         and len(comparison.get("material_duplicate_pairs",[]))==0
+         and len(comparison.get("shared_prompt_pairs",[]))==0
+         and len(comparison.get("shared_visual_pairs",[]))==0
+         and len(comparison.get("g_candidates",[]))==0
+         and len(comparison.get("expressionExact",[]))==1
+         and len(comparison.get("expressionStructural",[]))==77
+         and len(comparison.get("signalDetails",[]))==78
+         and comparison.get("semantic_pass")==0 and comparison.get("new_pass")==0
+         and comparison.get("reuse_authorized") is False
+         and comparison.get("publication_authorized") is False,
+         "bilateral R54 comparison receipt mismatch")
+    return {
+        "play":{"ids":450,"decisions":750},
+        "paa":{"question_bank":banks["question_bank"],"game_bank":banks["game_bank"]},
+        "simulator_items":30,
+        "cross_material_duplicate_pairs":0,"cross_shared_prompt_pairs":0,
+        "cross_shared_visual_pairs":0,"cross_g_candidates":0,
+        "exact_expression_signals":1,"structural_expression_signals":77,
+        "preventive":{"active":1042,"candidates":90,"exact_holds":0,
+                      "signal_ids":0,"unmapped_families":78},
+        "bilateral_preventive_records":12,
+        "semantic_pass":0,"new_pass":0,"reuse_authorized":False,
+        "publication_authorized":False,
+        "authority":"IDENTITY_AND_PREVENTIVE_SCREEN_ONLY_NO_ADJUDICATION",
+    }
+
+
+def validate_stem03_html_receipts(source,blob,metrics):
+    need(blob==ADM_STEM03_HTML_BLOB,"STEM-03 HTML receipt blob changed")
+    match=re.search(r"const data=(\{.*?\}),states=",source,re.S)
+    need(match is not None,"STEM-03 HTML receipt data missing")
+    rows=json.loads(match.group(1))
+    play=rows.get("1-3",{});paa=rows.get("2-3",{})
+    pn=play.get("native",{});qn=paa.get("native",{})
+    need(play.get("id")=="STEM-03" and play.get("project")=="ADM · Play"
+         and play.get("state")=="Parcial" and play.get("status")=="PARCIAL"
+         and pn.get("legacy")=="IMPLEMENTADO" and pn.get("vigence")=="PARCIAL"
+         and pn.get("integration_pr")==ADM_STEM03["play_pr"]
+         and pn.get("merge_commit")==ADM_STEM03["play_merge"]
+         and paa.get("id")=="STEM-03" and paa.get("project")=="ADM · PAA"
+         and paa.get("state")=="Parcial" and paa.get("status")=="PARCIAL"
+         and qn.get("legacy")=="IMPLEMENTADO" and qn.get("vigence")=="PARCIAL"
+         and qn.get("pr")==ADM_STEM03["paa_pr"]
+         and qn.get("pr_head")==ADM_STEM03["paa_pr_head"],
+         "STEM-03 HTML cell identity/status changed")
+    for row in (pn,qn):
+        need(row.get("bilateral_run")==ADM_STEM03["run_id"]
+             and row.get("bilateral_job")==ADM_STEM03["job_id"]
+             and row.get("artifact")==ADM_STEM03["artifact_id"]
+             and row.get("artifact_name")==ADM_STEM03["artifact_name"]
+             and row.get("artifact_digest")==ADM_STEM03["artifact_digest"]
+             and row.get("paa_consumer_checkout")==ADM_STEM03["paa_checkout"]
+             and row.get("play_checkout")==ADM_STEM03["play_checkout"]
+             and row.get("workflow_conclusion")=="success"
+             and row.get("semantic_pass")==0 and row.get("new_pass")==0
+             and row.get("reuse_authorized") is False
+             and row.get("publication_authorized") is False,
+             "STEM-03 HTML E1 identity mismatch")
+    need(pn.get("play_items")==metrics["play"]["ids"]
+         and pn.get("play_decisions")==metrics["play"]["decisions"]
+         and pn.get("simulator_items")==metrics["simulator_items"]
+         and qn.get("question_bank")==metrics["paa"]["question_bank"]
+         and qn.get("game_bank")==metrics["paa"]["game_bank"]
+         and qn.get("local_candidates")==metrics["preventive"],
+         "STEM-03 HTML metrics differ from authenticated artifact")
+    return {"blob":blob,"url":"https://github.com/c2melendez/desafio-gramatical/blob/main/"+ADM_STEM03_HTML_PATH,
+            "cells":["ADM · Play · STEM-03","ADM · PAA · STEM-03"],
+            "play_state":play["state"],"paa_state":paa["state"]}
+
+
+def observe_adm_stem03(get,fetch,heads,trees):
+    """Authenticate the published HTML receipt against live E1 metadata and artifact bytes."""
+    html,html_blob=read_text(get,REPOS["PLAY"],heads["PLAY"],ADM_STEM03_HTML_PATH)
+    need(trees["PLAY"].get(ADM_STEM03_HTML_PATH)==html_blob,"STEM-03 HTML tree/blob mismatch")
+    run=get(REPOS["SIM"],"actions/runs/"+str(ADM_STEM03["run_id"]))
+    need(run.get("id")==ADM_STEM03["run_id"] and run.get("status")=="completed"
+         and run.get("conclusion")=="success" and run.get("event")=="pull_request"
+         and run.get("run_attempt")==1 and run.get("head_sha")==ADM_STEM03["head"]
+         and run.get("head_branch")==ADM_STEM03["branch"]
+         and run.get("path")==ADM_STEM03["workflow"]
+         and run.get("repository",{}).get("full_name")==REPOS["SIM"],
+         "STEM-03 bilateral workflow identity/status mismatch")
+    jobs=get(REPOS["SIM"],"actions/runs/"+str(ADM_STEM03["run_id"])+"/jobs?per_page=100")
+    need(jobs.get("total_count")==len(jobs.get("jobs",[])),"incomplete STEM-03 workflow job page")
+    matches=[j for j in jobs["jobs"] if j.get("id")==ADM_STEM03["job_id"]]
+    need(len(matches)==1,"STEM-03 identity job missing/ambiguous")
+    job=matches[0]
+    need(job.get("run_id")==ADM_STEM03["run_id"] and job.get("name")=="identity"
+         and job.get("status")=="completed" and job.get("conclusion")=="success",
+         "STEM-03 identity job did not succeed")
+    required_steps=("Positive and negative PAA identity tests",
+                    "Build PAA question and game identity indexes",
+                    "Reproduce exact current Play identity index",
+                    "Compare bilateral Play and PAA identities",
+                    "Screen independent candidates without adjudicating",
+                    "Preserve STEM-03 E1 evidence")
+    steps={s.get("name"):s.get("conclusion") for s in job.get("steps",[])}
+    need(all(steps.get(name)=="success" for name in required_steps),
+         "STEM-03 positive/negative/index/comparison step missing or failed")
+    artifacts=get(REPOS["SIM"],"actions/runs/"+str(ADM_STEM03["run_id"])+"/artifacts?per_page=100")
+    need(artifacts.get("total_count")==len(artifacts.get("artifacts",[])),
+         "incomplete STEM-03 artifact page")
+    found=[a for a in artifacts["artifacts"] if a.get("id")==ADM_STEM03["artifact_id"]]
+    need(len(found)==1,"STEM-03 artifact missing/ambiguous")
+    artifact=found[0]
+    need(artifact.get("name")==ADM_STEM03["artifact_name"]
+         and artifact.get("digest")==ADM_STEM03["artifact_digest"]
+         and artifact.get("expired") is False
+         and artifact.get("workflow_run",{}).get("id")==ADM_STEM03["run_id"]
+         and artifact.get("workflow_run",{}).get("head_sha")==ADM_STEM03["head"]
+         and artifact.get("workflow_run",{}).get("head_branch")==ADM_STEM03["branch"],
+         "STEM-03 artifact identity/digest mismatch")
+    archive=read_archive(fetch(REPOS["SIM"],"actions/artifacts/"+str(ADM_STEM03["artifact_id"])+"/zip"),
+                         ADM_STEM03["artifact_digest"],ADM_STEM03_FILES)
+    metrics=validate_stem03_artifact(archive)
+    html_receipt=validate_stem03_html_receipts(html,html_blob,metrics)
+
+    paa_pr=get(REPOS["SIM"],"pulls/"+str(ADM_STEM03["paa_pr"]))
+    need(paa_pr.get("number")==ADM_STEM03["paa_pr"] and paa_pr.get("state")=="open"
+         and paa_pr.get("merged") is False and paa_pr.get("draft") is True
+         and paa_pr.get("head",{}).get("sha")==ADM_STEM03["paa_pr_head"]
+         and paa_pr.get("head",{}).get("ref")==ADM_STEM03["branch"]
+         and paa_pr.get("base",{}).get("ref")=="main"
+         and paa_pr.get("base",{}).get("sha")==heads["SIM"],
+         "STEM-03 PAA PR is no longer the reviewed unmerged candidate")
+    play_pr=get(REPOS["PLAY"],"pulls/"+str(ADM_STEM03["play_pr"]))
+    need(play_pr.get("number")==ADM_STEM03["play_pr"] and play_pr.get("merged") is True
+         and play_pr.get("merge_commit_sha")==ADM_STEM03["play_merge"]
+         and play_pr.get("base",{}).get("ref")=="main",
+         "STEM-03 Play R52 integration receipt changed")
+    play_commit=get(REPOS["PLAY"],"git/commits/"+ADM_STEM03["play_checkout"])
+    need(play_commit.get("sha")==ADM_STEM03["play_checkout"],"STEM-03 Play checkout unavailable")
+    play_lineage=get(REPOS["PLAY"],"compare/"+ADM_STEM03["play_merge"]+"..."+ADM_STEM03["play_checkout"])
+    need(play_lineage.get("merge_base_commit",{}).get("sha")==ADM_STEM03["play_merge"],
+         "STEM-03 Play checkout does not contain R52 integration")
+    paa_commit=get(REPOS["SIM"],"git/commits/"+ADM_STEM03["paa_checkout"])
+    need(paa_commit.get("sha")==ADM_STEM03["paa_checkout"],"STEM-03 PAA consumer checkout unavailable")
+
+    return {"status":"E1_CAPTURED_PARTIAL",
+            "authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+            "html_receipt":html_receipt,
+            "workflow":{"run_id":ADM_STEM03["run_id"],"job_id":ADM_STEM03["job_id"],
+                        "head":ADM_STEM03["head"],"branch":ADM_STEM03["branch"],
+                        "path":ADM_STEM03["workflow"],"conclusion":"success",
+                        "successful_steps":list(required_steps)},
+            "artifact":{"id":ADM_STEM03["artifact_id"],"name":ADM_STEM03["artifact_name"],
+                        "digest":ADM_STEM03["artifact_digest"],"members":list(ADM_STEM03_FILES)},
+            "play":{"checkout":ADM_STEM03["play_checkout"],"integration_pr":ADM_STEM03["play_pr"],
+                    "merge_commit":ADM_STEM03["play_merge"],"lineage_verified":True},
+            "paa":{"consumer_checkout":ADM_STEM03["paa_checkout"],"pr":ADM_STEM03["paa_pr"],
+                   "pr_head":ADM_STEM03["paa_pr_head"],"pr_state":"open","draft":True,"merged":False},
+            "metrics":metrics,
+            "context_receipts":{"test":{"run_id":ADM_STEM03["test_run"],"job_id":ADM_STEM03["test_job"],"conclusion":"success"},
+                "stem05":{"run_id":ADM_STEM03["stem05_run"],"job_id":ADM_STEM03["stem05_job"],"conclusion":"success"},
+                "validation":{"run_id":ADM_STEM03["validation_run"],"job_id":ADM_STEM03["validation_job"],
+                              "conclusion":"failure","reason":ADM_STEM03_R128},
+                "compare":{"run_id":ADM_STEM03["compare_run"],"job_id":ADM_STEM03["compare_job"],
+                           "conclusion":"failure","html_reported_reason":ADM_STEM03_R128,
+                           "independently_observed_log_reason":"stale or unsupported Play index"},
+                "legacy_r54":{"run_id":ADM_STEM03["legacy_r54_run"],"job_id":ADM_STEM03["legacy_r54_job"],
+                              "conclusion":"failure","reason":ADM_STEM03_R128}},
+            "semantic_pass":0,"new_pass":0,"product_pass":False,
+            "reuse_authorized":False,"publication_authorized":False,
+            "closure_authorized":False,
+            "residual":{"paa_duplicate_pair_decisions":172,"paa_question_g_candidates":608,
+                        "paa_game_g_candidates":3645,"unmapped_families":78,
+                        "bilateral_structural_signals":77},
+            "next_action":"Mantener PAA #387 en draft; revisar individualmente los pares y candidatos G y reconciliar el índice Play observado con el checkout actual. No alterar R128 ni promover PASS/REUSE."}
+
+
+def attach_adm_stem03_receipt(cells,heads,trees,get,fetch):
+    receipt=observe_adm_stem03(get,fetch,heads,trees)
+    by={(c["repository"],c["stem"]):c for c in cells}
+    for member in ("PLAY","SIM"):
+        cell=by[(REPOS[member],"STEM-03")]
+        need(cell.get("state") in ("PARCIAL","EN_VALIDACION")
+             and cell.get("closure_authorized") is not True,
+             "STEM-03 receipt cannot upgrade or overwrite a closed product cell")
+        cell["stem03_bilateral"]=receipt|{"consumer":member}
+        cell["next_action"]=(
+            "Conservar R52 integrado; revisar individualmente las 77 señales estructurales y reconciliar el checkout Play."
+            if member=="PLAY" else
+            "Mantener PR #387 en draft; revisar 172 pares, 608 candidatos G del banco, 3645 candidatos G de juegos y 78 familias sin mapear."
+        )
+    return receipt
+
+
 # Current 15-cell ADM matrices, revalidated after closure by their executors.
 # Each pin binds the exact integrated checkout, the matrix-only successor of the
 # E1 checkout, the authenticated CI archive, the exact-successor Pages run and
@@ -3052,6 +3346,10 @@ def reconcile_adm(cells,heads,trees,get,fetch):
             except (KeyError,TypeError,ValueError,AttributeError,IndexError) as exc:
                 reviews[member]["pending"].append([c["stem"],str(exc)[:100]])
         if reviews[member]["pending"]:reviews[member]["status"]="REVIEW"
+    try:
+        reviews["stem03_bilateral"]=attach_adm_stem03_receipt(cells,heads,trees,get,fetch)
+    except Exception as exc:
+        reviews["stem03_bilateral"]={"status":"REVIEW","reason":str(exc)[:160] if isinstance(exc,ValueError) else type(exc).__name__}
     pair=[by[REPOS[m],"STEM-07"] for m in ADM_REVIEW]
     if not all("adm_review" in c for c in pair) or pair[0]["adm_review"]["result"]!=pair[1]["adm_review"]["result"]:
         for c in pair:c.pop("adm_review",None)
