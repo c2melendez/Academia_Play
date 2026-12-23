@@ -2591,6 +2591,10 @@ ADM_STEM05 = {
         "artifact_id": 17710830397, "artifact_name": "phuma-rdg-incremental-work-queue",
         "artifact_digest": "sha256:b2738883db1f0a0af306e92897ced563acf380461857f7bf502eb51f62fde802",
         "artifact_members": ("qa-rdg-work-queue.json",),
+        "test_run_id": 51444371861, "test_run_number": 2294,
+        "test_workflow_id": 419377167, "test_workflow_path": ".github/workflows/ci.yml",
+        "test_job_id": 158969963364, "test_job_name": "verificar",
+        "focused_job_id": 158969655869, "focused_job_name": "preflight",
     },
     "SIM": {
         "head": "1072b4748aab71a0a8e7dfd884155e3b2c5e4dfe",
@@ -2606,6 +2610,10 @@ ADM_STEM05 = {
             "stem05-execution-manifest.json",
             "stem05-reviewed-baseline.json",
         ),
+        "source_files": {
+            "scripts/phuma-pair-baseline.mjs": "f202ddeb44f3ecb20901f08983f32829d81ae062",
+            "qa/certification/current-continuity-cursor.mjs": "c9f4cb22e3e090450765f3dbbd3be7a833e882f2",
+        },
         "test_run_id": 51437380009, "test_run_number": 1257,
         "test_workflow_id": 420101178, "test_workflow_path": ".github/workflows/deploy.yml",
         "test_job_id": 158945610229, "test_job_name": "validate",
@@ -3147,12 +3155,31 @@ def _stem05_job_log(fetch, repository, job_id):
 def _stem05_test_summary(log):
     result = {}
     for label in ("tests", "pass", "fail", "skipped"):
-        matches = re.findall(rf"^# {label}\s+(\d+)\s*$", log, re.M)
+        matches = re.findall(rf"(?:^|\\s)(?:#|ℹ)\\s*{label}\\s+(\\d+)\\s*$", log, re.M)
         result[label] = int(matches[-1]) if matches else (0 if label == "skipped" else None)
     need(result["tests"] is not None and result["pass"] is not None and result["fail"] is not None,
          "STEM-05 test summary is incomplete")
     return result
 
+
+
+
+def _stem05_job_by_id(get, repository, run_id, job_id, job_name):
+    jobs = get(repository, f"actions/runs/{run_id}/jobs?per_page=100")
+    job = next((x for x in jobs.get("jobs", []) if x.get("id") == job_id), None)
+    need(job and job.get("name") == job_name and job.get("status") == "completed"
+         and job.get("conclusion") == "success",
+         f"STEM-05 focused job identity or conclusion mismatch: {repository}/{job_id}")
+    return job
+
+
+def _stem05_json_line(log, prefix):
+    token = prefix + " "
+    for line in log.splitlines():
+        position = line.find(token)
+        if position >= 0:
+            return json.loads(line[position + len(token):].strip())
+    raise ValueError(f"STEM-05 required native JSON log record is missing: {prefix}")
 
 def observe_adm_stem05(get, fetch, heads, trees):
     from adm_evidence import need
@@ -3162,12 +3189,16 @@ def observe_adm_stem05(get, fetch, heads, trees):
          "STEM-05 receipts do not match the current independent consumer heads")
     need(trees.get("PLAY", {}).get(".github/workflows/ci.yml") == "1e72cab4f3b7eaaaf8b6a5c2e4f6b0b8a8b7b2e9",
          "Play STEM-05 workflow checkout changed after the observed run")
+    for source_path, source_blob in sim["source_files"].items():
+        need(trees.get("SIM", {}).get(source_path) == source_blob,
+             f"PAA STEM-05 current cursor source pin changed: {source_path}")
     play_run, play_job = _stem05_run_and_job(get, REPOS["PLAY"], play)
     play_steps = {x.get("name"): x.get("conclusion") for x in play_job.get("steps", [])}
     for name in (
         "Validaciones adicionales no incluidas en runner M0",
         "STEM-05 - conservar cola incremental por ID y hash",
         "STEM PHUMA Pair - exportar huellas MAT-ARIT-01",
+        "Conservar índice PHUMA Pair sin claves",
     ):
         need(play_steps.get(name) == "success", f"Play STEM-05 required step did not succeed: {name}")
     play_archive, play_artifact = _stem05_artifact(
@@ -3178,18 +3209,28 @@ def observe_adm_stem05(get, fetch, heads, trees):
     play_log = _stem05_job_log(fetch, REPOS["PLAY"], play["job_id"])
     play_test_summary = _stem05_test_summary(play_log)
     need(play_test_summary == {"tests": 172, "pass": 172, "fail": 0, "skipped": 0},
-         "Play STEM-05 positive/negative test suite did not pass exactly")
+         "Play STEM-05 full consumer suite did not pass exactly")
+    focused_job = _stem05_job_by_id(get, REPOS["PLAY"], play["run_id"],
+                                    play["focused_job_id"], play["focused_job_name"])
+    focused_steps = {x.get("name"): x.get("conclusion") for x in focused_job.get("steps", [])}
+    need(focused_steps.get("STEM-05 focused per-ID source and dependency evidence tests") == "success",
+         "Play STEM-05 focused positive/negative step did not succeed")
+    play_focused_log = _stem05_job_log(fetch, REPOS["PLAY"], play["focused_job_id"])
+    play_focused_summary = _stem05_test_summary(play_focused_log)
+    need(play_focused_summary == {"tests": 26, "pass": 26, "fail": 0, "skipped": 0},
+         "Play STEM-05 focused positive/negative suite did not pass exactly")
     play_required_tests = (
         "STEM-05 binds source bytes independently and preserves valid per-ID evidence",
         "STEM-05 invalidates only the ID whose source bytes changed",
         "STEM-05 records unreadable source as stale instead of refreshing its declared hash",
         "STEM-05: production context binds per-criterion hashes conservatively when no contract map exists",
-        "STEM-05: planner reads same scope-compatible dependency preimages as native index",
+        "STEM-05: planner reads the same scope-compatible dependency preimages as the native index",
         "STEM-05 native evidence work consumers reject changed actions, repairs and partition counts",
-        "STEM-05 dependency-only batching retains insufficient and conflicting criteria in complete repair lot",
-        "STEM-05 batches require dependency snapshot observed by native index",
+        "STEM-05 dependency-only batching retains insufficient and conflicting criteria in the complete repair lot",
+        "STEM-05 batches require the dependency snapshot observed by the native index",
     )
-    need(all(x in play_log for x in play_required_tests),
+    combined_play_logs = play_log + "\n" + play_focused_log
+    need(all(x in combined_play_logs for x in play_required_tests),
          "Play STEM-05 positive/negative per-ID controls are incomplete")
     need("qa/certification/rdg/incremental-index.mjs" in play_log,
          "Play STEM-05 native incremental-index command is not present in the job log")
@@ -3197,10 +3238,10 @@ def observe_adm_stem05(get, fetch, heads, trees):
     sim_run, sim_job = _stem05_run_and_job(get, REPOS["SIM"], sim)
     sim_steps = {x.get("name"): x.get("conclusion") for x in sim_job.get("steps", [])}
     for name in (
-        "Run PHUMA pair baseline",
-        "Run current continuity cursor and assert snapshot",
-        "Write STEM-05 E1 execution manifest",
-        "Upload STEM-05 evidence",
+        "Recover immutable reviewed STEM-05 criterion baseline",
+        "Run the existing PHUMA Pair index and 7.11 planner",
+        "Write the STEM-05 E1 execution manifest",
+        "Preserve the native STEM-05 execution evidence",
     ):
         need(sim_steps.get(name) == "success", f"PAA STEM-05 required step did not succeed: {name}")
     sim_archive, sim_artifact = _stem05_artifact(get, fetch, REPOS["SIM"], sim)
@@ -3242,17 +3283,33 @@ def observe_adm_stem05(get, fetch, heads, trees):
          "PAA STEM-05 positive/negative test suite did not pass exactly")
     paa_required_tests = (
         "STEM-05 PAA: per-criterion evidence revalidates only affected criterion and rejects forged hashes",
-        "STEM-05 PAA: source bytes are read and changed source invalidates only the affected criterion",
+        "STEM-05 PAA: source bytes are read and a changed source invalidates only its criterion",
         "STEM-05 PAA: missing 7.11 source receipts and incomplete dependency policy fail closed",
         "STEM-05 PAA: dependency snapshot fingerprints the existing native graph without claiming selective completeness",
-        "STEM-05 PAA: a well-formed but fabricated dependency digest is not accepted",
-        "STEM-05 PAA: a 64-digit forgery or swapped criterion cannot preserve evidence",
+        "STEM-05: a 64-digit forgery or a swapped criterion cannot preserve evidence",
+        "STEM-05: a well-formed but fabricated dependency digest cannot preserve a criterion",
+        "STEM-05 PAA: planner consumes criterion impact and narrows REVALIDATE to affected criteria",
     )
     need(all(x in paa_test_log for x in paa_required_tests),
          "PAA STEM-05 positive/negative per-criterion controls are incomplete")
     sim_log = _stem05_job_log(fetch, REPOS["SIM"], sim["job_id"])
-    need("currentContinuityCursor" in sim_log and "assertContinuitySnapshot" in sim_log,
+    need("STEM_CURRENT_CURSOR" in sim_log and "PHUMA_CERTIFICATION_CONTINUITY" in sim_log,
          "PAA STEM-05 current continuity cursor/snapshot was not executed")
+    cursor = _stem05_json_line(sim_log, "STEM_CURRENT_CURSOR")
+    snapshot = _stem05_json_line(sim_log, "PHUMA_CERTIFICATION_CONTINUITY")
+    need(cursor.get("checkout") == sim["head"]
+         and cursor.get("action") == "RECOVER_NATIVE_FIRST_WAVE"
+         and cursor.get("remaining_native_ids") == 1042
+         and cursor.get("native_productive_fronts") == 0
+         and cursor.get("native_front_gap") == 5
+         and cursor.get("new_pass") == 0,
+         "PAA STEM-05 current cursor identity, gap or authority changed")
+    need(snapshot.get("checkout") == sim["head"]
+         and snapshot.get("counts", {}).get("selected") == 1042
+         and snapshot.get("counts", {}).get("semantic_pass") == 0
+         and snapshot.get("counts", {}).get("review") == 1042
+         and snapshot.get("next", {}).get("action") == "RECOVER_NATIVE_FIRST_WAVE",
+         "PAA STEM-05 continuity snapshot did not preserve the current attempt")
 
     return {
         "status": "E1_CAPTURED_PARTIAL",
@@ -3267,6 +3324,7 @@ def observe_adm_stem05(get, fetch, heads, trees):
                 "job": play["job_name"], "artifact_id": play["artifact_id"],
                 "artifact": play["artifact_name"], "digest": play["artifact_digest"],
                 "metrics": play_metrics, "tests": play_test_summary,
+                "focused_tests": play_focused_summary,
                 "positive_negative_tests": list(play_required_tests),
             },
             "SIM": {
@@ -3292,6 +3350,23 @@ def observe_adm_stem05(get, fetch, heads, trees):
                 "next_action": sim_metrics["next_action"], "first_pending_id": sim_metrics["first_pending_id"],
                 "batch_limit": sim_metrics["batch_limit"], "batch_count": sim_metrics["batch_count"],
                 "new_attempt_opened": False,
+                "initial_limit": cursor.get("initial_limit"),
+                "initial_eligible_ids": cursor.get("initial_eligible_ids"),
+                "remaining_native_ids": cursor.get("remaining_native_ids"),
+                "eligible_writer_fronts": cursor.get("eligible_writer_fronts"),
+                "deferred_writer_fronts": cursor.get("deferred_writer_fronts"),
+                "native_productive_fronts": cursor.get("native_productive_fronts"),
+                "native_front_gap": cursor.get("native_front_gap"),
+                "snapshot_semantic_pass": snapshot.get("counts", {}).get("semantic_pass"),
+                "snapshot_review": snapshot.get("counts", {}).get("review"),
+                "sac_rejected": bool(cursor.get("sac")) and (
+                    cursor["sac"].get("scope") != "MAT-ARIT-01"
+                    or cursor["sac"].get("observed_checkout") != sim["head"]
+                    or cursor["sac"].get("live_verified_now") is not True
+                ),
+                "sac_scope": (cursor.get("sac") or {}).get("scope"),
+                "sac_observed_checkout": (cursor.get("sac") or {}).get("observed_checkout"),
+                "sac_windows_observed": (cursor.get("sac") or {}).get("windows_observed"),
             },
             "PLAY": {
                 "unregistered_scopes": play_metrics["unregistered_scopes"],
