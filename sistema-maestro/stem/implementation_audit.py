@@ -4513,8 +4513,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
         report["adm_reconciliation"]=reconcile_adm(cells+extended_cells,heads,trees,get,get_bytes)
     annotate(report, trees, REPOS, get if live_vigence else None, get_bytes if live_vigence else None,
              reviewed_adm=live_vigence)
-    if live_vigence:
-        annotate_adm_receipts(cells, heads, trees, get, get_bytes)
+    annotate_adm_receipts(cells, heads, trees, get, get_bytes)
     report["matrix_75"]=summarize_matrix(cells+extended_cells)
     report["reconciliation"]=reconcile_profiles(get, heads, branches, trees, cells+extended_cells)
     report["provider_reads"]=get.metrics()
