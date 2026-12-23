@@ -2978,3 +2978,74 @@ class Stem05PreservesLegacyCellTests(unittest.TestCase):
                 self.assertFalse(cell["stem05_bilateral"]["reuse_authorized"])
                 self.assertFalse(cell["stem05_bilateral"]["publication_authorized"])
 
+
+
+class RunnerArchiveLimitTests(unittest.TestCase):
+    def _checked(self, repository, artifact_name, expected_limit):
+        run_id = 123
+        checkout = "a" * 40
+        workflow = runner_evidence.WORKFLOWS[repository]
+        artifact_id = 9
+        digest = "sha256:" + ("b" * 64)
+        job = {
+            "id": 5, "name": "verify", "run_id": run_id, "run_attempt": 1,
+            "head_sha": checkout, "status": "completed", "conclusion": "success",
+            "steps": [{"name": "test step", "status": "completed", "conclusion": "success"}],
+        }
+        run = {
+            "id": run_id, "workflow_id": workflow, "head_sha": checkout,
+            "event": "push", "head_branch": "main", "status": "completed",
+            "conclusion": "success", "run_attempt": 1,
+            "repository": {"full_name": repository, "id": 10},
+        }
+        artifact = {
+            "id": artifact_id, "name": artifact_name, "digest": digest, "expired": False,
+            "workflow_run": {"id": run_id, "head_sha": checkout, "repository_id": 10},
+        }
+
+        def get(repo, endpoint):
+            if endpoint == f"actions/runs/{run_id}":
+                return run
+            if endpoint == f"actions/runs/{run_id}/attempts/1/jobs?per_page=100":
+                return {"total_count": 1, "jobs": [job]}
+            if endpoint == f"actions/runs/{run_id}/artifacts?name={artifact_name}&per_page=100":
+                return {"total_count": 1, "artifacts": [artifact]}
+            raise AssertionError(f"unexpected GET {endpoint}")
+
+        log = "\n".join((
+            "git log -1 --format=%H", checkout,
+            f"Artifact ID {artifact_id}",
+            "SHA256 digest of uploaded artifact zip is " + digest.removeprefix("sha256:"),
+        ))
+
+        def fetch(repo, endpoint):
+            if endpoint == f"actions/jobs/{job['id']}/logs":
+                return log.encode("utf-8")
+            if endpoint == f"actions/artifacts/{artifact_id}/zip":
+                return b"zip"
+            raise AssertionError(f"unexpected FETCH {endpoint}")
+
+        with mock.patch.object(
+            runner_evidence, "read_archive",
+            return_value={"qa-rdg-work-queue.json": b"{}"},
+        ) as reader:
+            files, observed_log, proof = runner_evidence.checked_archive(
+                get, fetch, repository, run_id, checkout, workflow,
+                "verify", ("test step",), artifact_name, ("qa-rdg-work-queue.json",),
+            )
+        self.assertEqual(files, {"qa-rdg-work-queue.json": b"{}"})
+        self.assertEqual(proof["checkout"], checkout)
+        self.assertEqual(reader.call_args.kwargs["max_uncompressed"], expected_limit)
+
+    def test_large_exception_is_scoped_to_exact_play_queue_artifact(self):
+        self._checked(
+            runner_evidence.PLAY,
+            "phuma-rdg-incremental-work-queue",
+            180 * 1024 * 1024,
+        )
+        self._checked(
+            runner_evidence.SIM,
+            "m0-verification",
+            adm.MAX_BYTES,
+        )
+
