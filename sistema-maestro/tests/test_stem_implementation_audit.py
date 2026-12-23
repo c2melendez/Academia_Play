@@ -2891,3 +2891,28 @@ class AdmArtifactSizeRoutingTests(unittest.TestCase):
             adm.artifact_uncompressed_limit(adm.PLAY, "phuma-pair-operations-index"),
             adm.MAX_BYTES,
         )
+
+
+class Stem05NativeLogParserTests(unittest.TestCase):
+    def test_test_summary_parses_timestamped_node_tap_and_tap_info_lines(self):
+        log = (
+            "2026-12-23T21:44:54.3862528Z ℹ tests 26\n"
+            "2026-12-23T21:44:54.3862867Z ℹ pass 26\n"
+            "2026-12-23T21:44:54.3863022Z ℹ fail 0\n"
+            "2026-12-23T21:44:54.3863339Z ℹ skipped 0\n"
+        )
+        self.assertEqual(
+            audit._stem05_test_summary(log),
+            {"tests": 26, "pass": 26, "fail": 0, "skipped": 0},
+        )
+
+    def test_json_line_parser_extracts_current_cursor_receipt(self):
+        log = (
+            "2026-12-23T21:02:50.9642868Z STEM_CURRENT_CURSOR "
+            '{"checkout":"abc","action":"RECOVER_NATIVE_FIRST_WAVE","new_pass":0}\n'
+        )
+        self.assertEqual(
+            audit._stem05_json_line(log, "STEM_CURRENT_CURSOR"),
+            {"checkout": "abc", "action": "RECOVER_NATIVE_FIRST_WAVE", "new_pass": 0},
+        )
+
