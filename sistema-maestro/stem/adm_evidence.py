@@ -135,13 +135,16 @@ def decode_adm_receipt(raw):
     return json.loads(raw,object_pairs_hook=object_pairs,parse_constant=nonfinite,
                       parse_float=finite_float)
 
-def read_archive(raw,digest,wanted,*,optional_errors=None,strict_adm_json=False):
+def read_archive(raw,digest,wanted,*,optional_errors=None,strict_adm_json=False,max_uncompressed=MAX_BYTES):
     need(isinstance(digest,str) and digest=="sha256:"+hashlib.sha256(raw).hexdigest(),"artifact digest mismatch")
     result={}
     decode=decode_adm_receipt if strict_adm_json else json.loads
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         files=z.infolist()
-        need(sum(f.file_size for f in files)<=MAX_BYTES,"archive too large")
+        need(isinstance(max_uncompressed,int) and not isinstance(max_uncompressed,bool)
+             and 0<max_uncompressed<=200*1024*1024,
+             "invalid archive uncompressed-size limit")
+        need(sum(f.file_size for f in files)<=max_uncompressed,"archive too large")
         for name in wanted:
             matches=[f for f in files if not f.is_dir() and f.filename.split("/")[-1]==name]
             need(len(matches)==1,"missing or ambiguous artifact member "+name)
