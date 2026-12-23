@@ -2178,7 +2178,22 @@ def review_current_contract(get, member, heads, branches, trees, canonical, poli
         need(len(refs) == 1, "ambiguous historical reference")
         witnesses[path] = verify_supplementary_pin(get, member, path, refs.pop(), expected, main)
     if member in ("PLAY", "SIM"):
-        witness(ADM92_PATH, ADM_PUBLICATION_PIN, PROFILE_BLOBS["ADM"])
+        # The coordinator integrates #346 with squash. The linked mandate is
+        # the first commit of the PR, before synchronization of reader hashes.
+        pr = get(ap, "pulls/346")
+        need(pr["number"] == 346 and pr["merged"] is True and pr["base"]["ref"] == "main",
+             "ADM open certification not integrated")
+        integrated_revision(get, ap, ADM_PUBLICATION_PIN, pr["head"]["sha"])
+        merge = pr["merge_commit_sha"]
+        for revision in (pr["head"]["sha"], merge):
+            need(read_text(get, ap, revision, ADM92_PATH)[1] == PROFILE_BLOBS["ADM"],
+                 "ADM open certification content drift")
+        need(prefix + ADM_PUBLICATION_PIN + "/" + ADM92_PATH in entry and
+             read_text(get, ap, ADM_PUBLICATION_PIN, ADM92_PATH)[1] == PROFILE_BLOBS["ADM"],
+             "ADM open certification pin drift")
+        integrated_revision(get, ap, merge, main)
+        witnesses[ADM92_PATH] = {"revision": ADM_PUBLICATION_PIN, "blob": PROFILE_BLOBS["ADM"],
+                                 "integrated_witness": merge}
         for path in (MASTER, PAIR, PACE):
             row = policy["links"][path]
             need(row["revision"] == ADM_PAGES_REF and row["revision_ancestor_of_main"] is True
