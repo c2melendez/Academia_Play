@@ -29,6 +29,15 @@ FILES={PLAY:{"phuma-rdg-incremental-work-queue":["qa-rdg-work-queue.json"],"phum
 SHA=re.compile(r"[0-9a-f]{40}")
 HEX=re.compile(r"[0-9a-f]{64}")
 MAX_BYTES=24*1024*1024
+PLAY_QUEUE_ARTIFACT="phuma-rdg-incremental-work-queue"
+PLAY_QUEUE_MAX_UNCOMPRESSED=180*1024*1024
+
+def artifact_uncompressed_limit(repo,artifact_name):
+    # Only this authenticated Play queue is 149 MB uncompressed; all other
+    # artifacts retain the default 24 MB decompression ceiling.
+    if repo==PLAY and artifact_name==PLAY_QUEUE_ARTIFACT:
+        return PLAY_QUEUE_MAX_UNCOMPRESSED
+    return MAX_BYTES
 PROPORTIONS_RECEIPT_PATH="qa/certification/evidence/ADM-R183-proportions-AGH-observed.json"
 PROPORTIONS_RECEIPT_BLOB="9825a203b5a63031e8af2465a412bef1caf32c6e"
 ADM_CONTRACT_PATH="qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json"
@@ -135,13 +144,16 @@ def decode_adm_receipt(raw):
     return json.loads(raw,object_pairs_hook=object_pairs,parse_constant=nonfinite,
                       parse_float=finite_float)
 
-def read_archive(raw,digest,wanted,*,optional_errors=None,strict_adm_json=False):
+def read_archive(raw,digest,wanted,*,optional_errors=None,strict_adm_json=False,max_uncompressed=MAX_BYTES):
     need(isinstance(digest,str) and digest=="sha256:"+hashlib.sha256(raw).hexdigest(),"artifact digest mismatch")
     result={}
     decode=decode_adm_receipt if strict_adm_json else json.loads
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         files=z.infolist()
-        need(sum(f.file_size for f in files)<=MAX_BYTES,"archive too large")
+        need(isinstance(max_uncompressed,int) and not isinstance(max_uncompressed,bool)
+             and 0<max_uncompressed<=200*1024*1024,
+             "invalid archive uncompressed-size limit")
+        need(sum(f.file_size for f in files)<=max_uncompressed,"archive too large")
         for name in wanted:
             matches=[f for f in files if not f.is_dir() and f.filename.split("/")[-1]==name]
             need(len(matches)==1,"missing or ambiguous artifact member "+name)
@@ -562,9 +574,12 @@ def cell_receipt_sources(checkout,get):
         need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+chr(0)).encode()+raw).hexdigest()==blob,
              "Cell receipt blob mismatch")
         result.append(json.loads(raw))
+    drift=[]
     for path,blob in result[1]["git_blob_dependencies"].items():
         meta=get(SIM,"contents/"+path+"?"+urlencode({"ref":checkout}))
-        need(meta.get("sha")==blob,"Cell publication material dependency drift")
+        if meta.get("sha")!=blob:
+            drift.append(path)
+    need(not drift,"Cell publication material dependency drift: "+", ".join(sorted(drift)))
     return result
 
 
@@ -921,7 +936,12 @@ def observe_final_cell_pages(checkout,ci_run,repo_id,get,fetch):
     return {**reconcile_cell_pages_assets(assets,checkout,proof,decisions),"provenance":provenance}
 
 
-def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,cell_sources):
+def cell_receipt_failure(reason=None):
+    return {"status":"UNKNOWN","reason":reason or "Cell receipt sources unavailable",
+            "product_pass":False,"new_pass":0,"reuse_authorized":False,"dispatch_authorized":False}
+
+
+def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,cell_sources,cell_sources_error=None):
     p=queue["exclusive_publication"]
     counts=p.get("by_scope")
     need(p.get("scope")=="MULTI_SCOPE" and isinstance(counts,dict)
@@ -943,6 +963,12 @@ def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,c
     need(len(cell_rows)==counts["NATURALES-01"]
          and set(rows)==set(candidates)|set(cell_rows) and not set(candidates)&set(cell_rows),
          "exclusive scopes overlap or missing")
+    if cell_sources is None:
+        failure=cell_receipt_failure(cell_sources_error)
+        return {**old,"by_scope":{SCOPE:old},"scope_complete":False,
+                "cell_observation_status":failure,
+                "additional_observation_status":{**failure,"unverified_records":len(cell_rows)},
+                "limitations":"Operations only verified; Cell source receipt is unavailable or has dependency drift. No Cell PASS, no global bilateral exclusivity, no full form and no new PASS."}
     try:
         # Historical receipt proves only its own IDs. An appended native
         # cohort must not invalidate those IDs or inherit their acceptance.
@@ -975,7 +1001,7 @@ def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,c
             "limitations":"Two verified native subsets; no global bilateral exclusivity, full form or new PASS."}
 
 
-def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None,cell_sources=None):
+def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None,cell_sources=None,cell_sources_error=None):
     """Separate contractual roles from shared legacy evidence. No new admissions."""
     quotas=adm_contract_strata(contract)
     result={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","contract":"ADM-SIM-EXAM-001@1.0",
@@ -1024,7 +1050,7 @@ def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None
         "strata":[dict(zip(("area","topic","subtopic","level"),k))|{"target":quotas[k],"review":n}
                   for k,n in sorted(counts.items())]}
     if "exclusive_publication" in queue:
-        result["simulacro"]["native_publication"]=(multi_scope_exclusive_observation(queue,quotas,rows,checkout,exclusive_receipt,cell_sources)
+        result["simulacro"]["native_publication"]=(multi_scope_exclusive_observation(queue,quotas,rows,checkout,exclusive_receipt,cell_sources,cell_sources_error)
             if queue["exclusive_publication"].get("scope")=="MULTI_SCOPE" else
             exclusive_publication_observation(queue,quotas,rows,checkout,exclusive_receipt))
     return result
@@ -2212,8 +2238,10 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         need(len(eligible)==1,"missing/ambiguous artifact for exact producer attempt")
         a=eligible[0]
         artifact_id=a["id"]; need(type(artifact_id) is int and artifact_id>0,"invalid artifact ID")
+        max_uncompressed=artifact_uncompressed_limit(repo,artifact_name)
         merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted,
-                                   optional_errors=optional_errors if repo==SIM else None,strict_adm_json=True))
+                                   optional_errors=optional_errors if repo==SIM else None,
+                                   strict_adm_json=True,max_uncompressed=max_uncompressed))
         artifacts.append({"id":artifact_id,"name":artifact_name,"digest":a["digest"]})
     native_source_error="; ".join(optional_errors.values()) or None
     if repo==SIM and native_source_error is None and "adm-r184-live-projection.json" in merged:
@@ -2272,10 +2300,15 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
             queue=merged["phuma-certification-continuity.json"]
             source=exclusive_receipt_source(sha,get) if "exclusive_publication" in queue else None
             cell_sources=None
+            cell_sources_error=None
             if queue.get("exclusive_publication",{}).get("scope")=="MULTI_SCOPE":
-                try:cell_sources=cell_receipt_sources(sha,get)
-                except (OSError,ValueError,KeyError,TypeError,AttributeError):pass
-            row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),queue,sha,source,cell_sources)
+                try:
+                    cell_sources=cell_receipt_sources(sha,get)
+                except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
+                    cell_sources_error=provider_error_reason(exc)
+            row["contractual_adm"]=adm_contract_observation(
+                adm_contract_source(sha,get),queue,sha,source,cell_sources,cell_sources_error
+            )
         except Exception as exc:
             row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "Contract evidence unavailable or unsupported: "+type(exc).__name__,
                 "targets":dict(ADM_TARGETS),"combined_target":55800}

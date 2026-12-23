@@ -1,10 +1,17 @@
+import json
 import base64
 import hashlib
+import io
+import zipfile
 from unittest.mock import patch
 import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
+import implementation_audit as audit
+import runner_evidence
+import adm_evidence as adm
+from adm_evidence import read_archive
 from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT,verify_supplementary_pin,DIRECTIVE,HISTORICAL_WITNESSES,CONTRACT_PATHS,REVIEWED_PIN_BASES,reviewed_entry,PAIR_SOURCES
 
 A="a"*40
@@ -2590,3 +2597,340 @@ class CurrentContractTests(unittest.TestCase):
             self.assertEqual("REVIEW_REQUIRED", reconcile(A)["status"])
             prior["license"]["redistribution_authorized"] = True
             self.assertEqual("REVIEW_REQUIRED", reconcile(m.CURRENT_COORDINATOR)["status"])
+
+
+class Stem03BilateralReceiptTests(unittest.TestCase):
+    @staticmethod
+    def fixture():
+        import implementation_audit as audit
+        def bank(count, visual, distinct, groups, pairs, g):
+            records=[{"id":f"id-{n}","checkout":audit.ADM_STEM03["paa_checkout"],
+                      "visual_present":n<visual} for n in range(count)]
+            return {"authority":"IDENTITY_INDEX_ONLY_NO_PASS","repository":audit.REPOS["SIM"],
+                    "checkout":audit.ADM_STEM03["paa_checkout"],"identity_revision":"d85040f0457a6411b3e1e9e44b42ed78d11ad4b6",
+                    "records":records,"distinct_stimuli":distinct,
+                    "duplicate_groups":[{} for _ in range(groups)],
+                    "duplicate_pair_decisions":[{"id_a":"id-0","id_b":"id-1"} for _ in range(pairs)],
+                    "g_candidates":[{"id_a":"id-0","id_b":"id-1"} for _ in range(g)],
+                    "new_pass":0}
+        questions=bank(1042,195,931,65,172,608)
+        games=bank(270,0,270,0,0,3645)
+        play={"schema":1,"authority":"SCREEN_ONLY_NO_PASS","checkout":audit.ADM_STEM03["play_checkout"],
+              "identity_revision":"d85040f0457a6411b3e1e9e44b42ed78d11ad4b6",
+              "identity_index_version":"STEM-03-IDENTITY-1","scope":"MAT-ARIT-01",
+              "records":[{"id":f"play-{n%450}","decision":n%3} for n in range(750)]}
+        local_rows=[{"id":f"candidate-{n}","signals":[],"disposition":"NO_SIGNAL_IN_SCOPE"} for n in range(90)]
+        bilateral_rows=[{"id":f"bilateral-{n}"} for n in range(12)]
+        preventive={"schema":1,"authority":"PREVENTIVE_SCREEN_ONLY_NO_PASS",
+                    "sim_checkout":audit.ADM_STEM03["paa_checkout"],"semantic_pass":0,"activation_authorized":False,
+                    "local":{"authority":"PREVENTIVE_SCREEN_ONLY_NO_PASS","active":1042,"candidates":90,
+                             "records":local_rows,"unmapped_candidate_families":78,"semantic_pass":0,"activation_authorized":False},
+                    "bilateral":{"authority":"PREVENTIVE_SCREEN_ONLY_NO_PASS","play_checkout":audit.ADM_STEM03["play_checkout"],
+                                 "play_items":450,"play_decisions":750,"identity_index_complete":True,
+                                 "semantic_pass":0,"activation_authorized":False,"records":bilateral_rows}}
+        comparison={"authority":"SCREEN_ONLY_NO_PASS","play_checkout":audit.ADM_STEM03["play_checkout"],
+                    "sim_checkout":audit.ADM_STEM03["paa_checkout"],"play_items":450,"play_decisions":750,
+                    "sim_items":30,"identity_index_complete":True,"material_duplicate_pairs":[],
+                    "shared_prompt_pairs":[],"shared_visual_pairs":[],"g_candidates":[],
+                    "expressionExact":[{}],"expressionStructural":[{} for _ in range(77)],
+                    "signalDetails":[{} for _ in range(78)],"semantic_pass":0,"new_pass":0,
+                    "reuse_authorized":False,"publication_authorized":False}
+        index={"schema":1,"authority":"IDENTITY_INDEX_ONLY_NO_PASS","repository":audit.REPOS["SIM"],
+               "checkout":audit.ADM_STEM03["paa_checkout"],
+               "identity_revision":"d85040f0457a6411b3e1e9e44b42ed78d11ad4b6",
+               "question_bank":questions,"game_bank":games,"new_pass":0}
+        return {"play-visible.json":play,"preventive-result.json":preventive,
+                "paa-stimulus-index.json":index,"r54-result.json":comparison}
+
+    def test_exact_artifact_metrics_are_observation_only(self):
+        import implementation_audit as audit
+        result=audit.validate_stem03_artifact(self.fixture())
+        self.assertEqual(result["play"],{"ids":450,"decisions":750})
+        self.assertEqual(result["paa"]["question_bank"]["duplicate_pair_decisions"],172)
+        self.assertEqual(result["paa"]["game_bank"]["g_candidates"],3645)
+        self.assertEqual(result["structural_expression_signals"],77)
+        self.assertEqual(result["semantic_pass"],0)
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["publication_authorized"])
+
+    def test_wrong_checkout_duplicate_id_and_semantic_pass_fail_closed(self):
+        import copy
+        import implementation_audit as audit
+        for mutate in (
+            lambda d: d["paa-stimulus-index.json"].update(checkout="b"*40),
+            lambda d: d["paa-stimulus-index.json"]["question_bank"]["records"][1].update(id="id-0"),
+            lambda d: d["r54-result.json"].update(semantic_pass=1),
+            lambda d: d["preventive-result.json"].update(activation_authorized=True),
+            lambda d: d["paa-stimulus-index.json"]["game_bank"].update(g_candidates=[]),
+        ):
+            bad=copy.deepcopy(self.fixture())
+            mutate(bad)
+            with self.assertRaises(ValueError):
+                audit.validate_stem03_artifact(bad)
+
+
+class Stem05BilateralReceiptTests(unittest.TestCase):
+    CHECKOUT = "a" * 40
+    OTHER_CHECKOUT = "b" * 40
+
+    @classmethod
+    def make_play(cls, count=2):
+        entries = []
+        for i in range(count):
+            criteria = {}
+            for criterion in "ABCDEFGH":
+                criteria[criterion] = {
+                    "content_sha256": "a" * 64,
+                    "dependency_sha256": "b" * 64,
+                    "status": "HISTORICAL_ONLY" if i == 0 else "MISSING_7_11",
+                    "source_ref": None,
+                    "source_sha256": None,
+                    "receipt_count": 0,
+                    "evidence_sha256": None,
+                    "dependency_paths": ["qa/certification/rdg/criterion-impact.mjs"],
+                }
+            entries.append({
+                "id": f"play-{i}",
+                "content_sha256": "a" * 64,
+                "criterion_evidence": criteria,
+            })
+        return {
+            "criterion_dependency_evidence": {
+                "checkout": cls.CHECKOUT,
+                "checkout_status": "CI_CHECKOUT_MATCH",
+                "scope": "MAT-ARIT-01",
+                "graph_status": "REVIEWED",
+                "criterion": "B",
+                "individual_b_recheck": {
+                    "authority": "B_RECHECK_ONLY_NO_PASS_NO_REUSE",
+                    "records": [{} for _ in range(count)],
+                },
+            },
+            "fronts": [{
+                "block_id": "MAT-ARIT-01",
+                "entries": entries,
+                "counts": {
+                    "selected": count, "registered_pass": count, "reusable": count,
+                    "review": 0, "revalidation": 0, "new_pass": 0,
+                },
+            }],
+            "dispatch": {
+                "authority": "DISPATCH_ONLY_NO_PASS_NO_REUSE",
+                "new_pass": 0, "reuse_authorized": False, "publication_authorized": False,
+            },
+            "productivity": {"status": "MEASURE", "windows_observed": 0, "new_pass": 0},
+            "continuity": {
+                "unregistered_scopes": 76,
+                "sac": {
+                    "scope": "NATURALES-01/JUEGOS",
+                    "observed_checkout": "c" * 40,
+                    "live_verified_now": False,
+                },
+            },
+        }
+
+    @classmethod
+    def make_paa(cls, count=2):
+        rows = []
+        baseline_records = []
+        for i in range(count):
+            evidence_by_criterion = {}
+            for criterion in "ABCDEFGH":
+                evidence = {
+                    "content_sha256": "a" * 64,
+                    "dependencies": "b" * 64,
+                    "source_identity_sha256": "c" * 64,
+                    "source_status": "MISSING_7.11",
+                    "source_files": [],
+                    "source_sha256": None,
+                    "source_receipt_sha256": None,
+                    "source_errors": [],
+                }
+                evidence["hash"] = audit.digest({
+                    key: evidence[key] for key in (
+                        "content_sha256", "source_status", "source_files", "source_sha256",
+                        "source_receipt_sha256", "source_identity_sha256", "source_errors", "dependencies",
+                    )
+                })
+                evidence_by_criterion[criterion] = evidence
+            rows.append({"id": f"paa-{i}", "criterion_evidence": evidence_by_criterion})
+            baseline_records.append({
+                "id": f"paa-{i}",
+                "source_bound_criteria": [],
+                "source_missing_criteria": list("ABCDEFGH"),
+                "stale_criteria": list("ABCDEFGH"),
+                "semantic_status": "REVIEW",
+                "content_changed": False,
+                "new_pass": 0,
+            })
+        return {
+            "checkout": cls.CHECKOUT,
+            "criterion_evidence_index": rows,
+            "criterion_evidence_summary": {
+                "inventory": count, "criteria_per_id": 8, "source_bound": 0,
+                "source_unbound": count * 8, "dependency_policy_complete": False,
+                "dependency_policy_mode": "BROAD_CONSERVATIVE_SUPERSET_NOT_CRITERION_SPECIFIC",
+                "new_pass": 0,
+            },
+            "criterion_impact_baseline": {
+                "authority": "CRITERION_IMPACT_PLANNING_ONLY_NO_PASS",
+                "status": "COMPARED",
+                "source_bound_criteria": 0,
+                "source_missing_criteria": count * 8,
+                "dependency_policy_complete": False,
+                "dependency_policy_mode": "BROAD_CONSERVATIVE_SUPERSET_NOT_CRITERION_SPECIFIC",
+                "new_pass": 0, "reuse_authorized": False, "publication_authorized": False,
+                "records": baseline_records,
+            },
+            "production_batches": {
+                "authority": "WORK_BATCHES_ONLY_NO_PASS_NO_REUSE",
+                "unique_ids": count, "batch_limit": 450, "batches": [{"batch": 1}],
+            },
+            "continuity_attempt": {
+                "authority": "CONTINUITY_ATTEMPT_ONLY_NO_PASS",
+                "attempt": 1, "checkout": cls.CHECKOUT, "branch": "main",
+                "moments": [], "writers": {},
+                "history": [{"attempt": 1, "restarted": False}],
+            },
+            "next": {
+                "action": "RECOVER_NATIVE_FIRST_WAVE",
+                "same_attempt_recovery": [{"remaining_ids": ["paa-0"]}],
+            },
+            "productivity": {
+                "authority": "PRODUCTIVITY_OBSERVATION_ONLY_NO_PASS",
+                "status": "MEASURE", "windows_observed": 0, "new_pass": 0,
+            },
+        }
+
+
+    def test_digest_matches_native_criterion_evidence_preimage(self):
+        evidence = {
+            "content_sha256": "b6bb027007e98c4ce611ed8cd9d9aff18eb7405c34198556bc088cbe66f94de0",
+            "source_status": "MISSING_7.11",
+            "source_files": [],
+            "source_sha256": None,
+            "source_receipt_sha256": None,
+            "source_identity_sha256": "9d2a224afaa2c5466e8a0e2a32b4bbd2e818194695c3f1a8c703f50e8996486d",
+            "source_errors": [],
+            "dependencies": "efac1cb4d748dc3674698cec19ba28a8f1a0c8a1dfed065f1d3743957f90493d",
+        }
+        self.assertEqual(
+            audit.digest(evidence),
+            "6255548ea719281976436c7fd1752a5365eab17b97250d3060da2536abff7c3f",
+        )
+
+    def test_play_receipt_is_observation_only_and_preserves_legacy_cohort(self):
+        metrics = audit.validate_stem05_play_artifact(self.make_play(), self.CHECKOUT, expected_count=2)
+        self.assertEqual(metrics["criterion_rows"], 16)
+        self.assertEqual(metrics["source_missing"], 16)
+        self.assertEqual(metrics["legacy_79_710_registered_pass"], 2)
+        self.assertEqual(metrics["legacy_79_710_reusable_preserved"], 2)
+        self.assertEqual(metrics["new_pass"], 0)
+        self.assertTrue(metrics["sac_rejected"])
+
+    def test_play_rejects_partial_source_binding_and_reuse_authority(self):
+        data = self.make_play()
+        data["fronts"][0]["entries"][0]["criterion_evidence"]["A"]["source_sha256"] = "d" * 64
+        with self.assertRaises(ValueError):
+            audit.validate_stem05_play_artifact(data, self.CHECKOUT, expected_count=2)
+        data = self.make_play()
+        data["dispatch"]["reuse_authorized"] = True
+        with self.assertRaises(ValueError):
+            audit.validate_stem05_play_artifact(data, self.CHECKOUT, expected_count=2)
+
+    def test_paa_receipt_binds_each_criterion_and_keeps_attempt_unopened(self):
+        metrics = audit.validate_stem05_paa_artifact(self.make_paa(), self.CHECKOUT, expected_count=2)
+        self.assertEqual(metrics["criterion_rows"], 16)
+        self.assertEqual(metrics["source_missing"], 16)
+        self.assertEqual(metrics["continuity_attempt"], 1)
+        self.assertEqual(metrics["writers"], 0)
+        self.assertEqual(metrics["moments"], 0)
+        self.assertEqual(metrics["first_pending_id"], "paa-0")
+
+    def test_paa_rejects_forged_criterion_hash_and_incomplete_policy_promotion(self):
+        data = self.make_paa()
+        data["criterion_evidence_index"][0]["criterion_evidence"]["A"]["hash"] = "0" * 64
+        with self.assertRaises(ValueError):
+            audit.validate_stem05_paa_artifact(data, self.CHECKOUT, expected_count=2)
+        data = self.make_paa()
+        data["criterion_evidence_summary"]["dependency_policy_complete"] = True
+        with self.assertRaises(ValueError):
+            audit.validate_stem05_paa_artifact(data, self.CHECKOUT, expected_count=2)
+
+    def test_large_archive_limit_is_explicit_and_default_remains_bounded(self):
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("evidence.json", json.dumps({"ok": True}))
+        payload = raw.getvalue()
+        digest = "sha256:" + hashlib.sha256(payload).hexdigest()
+        with self.assertRaises(ValueError):
+            read_archive(payload, digest, ["evidence.json"], max_uncompressed=1)
+        self.assertEqual(
+            read_archive(payload, digest, ["evidence.json"], max_uncompressed=1024)["evidence.json"],
+            {"ok": True},
+        )
+
+    def test_current_play_m0_profile_is_pinned_and_tamper_evident(self):
+        tree = dict(runner_evidence.PLAY_M0_V3_CURRENT_MAIN_FILES)
+        self.assertTrue(runner_evidence.reviewed_play_m0_profile(tree))
+        tree[".github/workflows/ci.yml"] = "0" * 40
+        self.assertFalse(runner_evidence.reviewed_play_m0_profile(tree))
+
+
+
+class AdmArtifactSizeRoutingTests(unittest.TestCase):
+    def test_only_current_play_queue_gets_extended_uncompressed_limit(self):
+        self.assertEqual(
+            adm.artifact_uncompressed_limit(adm.PLAY, adm.PLAY_QUEUE_ARTIFACT),
+            180 * 1024 * 1024,
+        )
+        self.assertEqual(
+            adm.artifact_uncompressed_limit(adm.SIM, "m0-verification"),
+            adm.MAX_BYTES,
+        )
+        self.assertEqual(
+            adm.artifact_uncompressed_limit(adm.PLAY, "phuma-pair-operations-index"),
+            adm.MAX_BYTES,
+        )
+
+
+class Stem05NativeLogParserTests(unittest.TestCase):
+    def test_test_summary_parses_timestamped_node_tap_and_tap_info_lines(self):
+        log = (
+            "2026-12-23T21:44:54.3862528Z ℹ tests 26\n"
+            "2026-12-23T21:44:54.3862867Z ℹ pass 26\n"
+            "2026-12-23T21:44:54.3863022Z ℹ fail 0\n"
+            "2026-12-23T21:44:54.3863339Z ℹ skipped 0\n"
+        )
+        self.assertEqual(
+            audit._stem05_test_summary(log),
+            {"tests": 26, "pass": 26, "fail": 0, "skipped": 0},
+        )
+
+    def test_json_line_parser_extracts_current_cursor_receipt(self):
+        log = (
+            "2026-12-23T21:02:50.9642868Z STEM_CURRENT_CURSOR "
+            '{"checkout":"abc","action":"RECOVER_NATIVE_FIRST_WAVE","new_pass":0}\n'
+        )
+        self.assertEqual(
+            audit._stem05_json_line(log, "STEM_CURRENT_CURSOR"),
+            {"checkout": "abc", "action": "RECOVER_NATIVE_FIRST_WAVE", "new_pass": 0},
+        )
+
+
+
+class CellReceiptFailureTests(unittest.TestCase):
+    def test_dependency_drift_reason_is_preserved_without_pass_transfer(self):
+        reason = (
+            "Cell publication material dependency drift: "
+            "scripts/publish-cell-exclusive-pending.mjs, "
+            "qa/certification/exclusive-cell-admission.mjs, .github/workflows/deploy.yml"
+        )
+        failure = adm.cell_receipt_failure(reason)
+        self.assertEqual(failure["status"], "UNKNOWN")
+        self.assertEqual(failure["reason"], reason)
+        self.assertFalse(failure["product_pass"])
+        self.assertEqual(failure["new_pass"], 0)
+        self.assertFalse(failure["reuse_authorized"])
+        self.assertFalse(failure["dispatch_authorized"])
+
