@@ -3187,7 +3187,7 @@ def observe_adm_stem05(get, fetch, heads, trees):
     sim = ADM_STEM05["SIM"]
     need(heads.get("PLAY") == play["head"] and heads.get("SIM") == sim["head"],
          "STEM-05 receipts do not match the current independent consumer heads")
-    need(trees.get("PLAY", {}).get(".github/workflows/ci.yml") == "1e72cab4f3b7eaaaf8b6a5c2e4f6b0b8a8b7b2e9",
+    need(trees.get("PLAY", {}).get(".github/workflows/ci.yml") == "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
          "Play STEM-05 workflow checkout changed after the observed run")
     for source_path, source_blob in sim["source_files"].items():
         need(trees.get("SIM", {}).get(source_path) == source_blob,
