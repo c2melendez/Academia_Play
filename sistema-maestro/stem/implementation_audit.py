@@ -3865,6 +3865,116 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
     return {"scope":"eight scoring models" if n==2 else "material identity vs consolidation"}
 
 
+ADM_DEC23 = {
+    "PLAY": {
+        "checkout": "c174f978e12b5db6a96597c8c9fb95c5cf0951f7",
+        "inputs": "f9f707e3326483c6347abd45c1194128ab1fa79086476fc09f51148deff5e413",
+        "m0": (51444371861, 158969963364, 17708538893, "m0-auditoria",
+               "e0d9c26f98df76769c98972eb8d7629d93e19ba0ec6daddbaa8f421f9d4f2c7e"),
+        "index": (51444371861, 158969963364, 17710830397, "phuma-rdg-incremental-work-queue",
+                  "b2738883db1f0a0af306e92897ced563acf380461857f7bf502eb51f62fde802"),
+        "observations": {
+            1: {"revision": "7.11", "fronts": 7, "historical_adapter": "7.10"},
+            4: {"obligations": 31, "executed": 29, "shared": 2},
+            5: {"ids": 2329, "bound": 10800, "missing": 6858, "historical_only": 902,
+                "incomplete_policy": 72, "native_ledger": 2303, "complete_criteria": 26,
+                "revalidation_candidates": 18632, "compatible_candidates": 0},
+        },
+    },
+    "SIM": {
+        "checkout": "1072b4748aab71a0a8e7dfd884155e3b2c5e4dfe",
+        "inputs": "ce8c2cb8885d061f42c71f7248bccc7c1ee3cdaca9420267bd9188ee34712935",
+        "m0": (51437380009, 158945610229, 17705278732, "m0-verification",
+               "0ced276ebcd861fd993cb4c9feb60d0f9055b881c46ae9426771565d7e1067cc"),
+        "index": (51437380028, 158945610669, 17705578438, "stem05-criterion-impact",
+                  "01cdd185025d8ffebba6df9a9ade1b12eb4eb40507bc3a86a764f949ece7c8bb"),
+        "observations": {
+            1: {"revision": "7.11", "inventory": 1042, "baseline": 989},
+            4: {"obligations": 7, "ordinary_index": "RECOVER_BASELINE"},
+            5: {"ids": 1042, "bound": 0, "missing": 8336, "dependencies": 29,
+                "complete_policy": False, "reviewed_index": "COMPARED",
+                "new_ids": 53, "revalidate": 866, "resolve_blockers": 176},
+        },
+    },
+}
+ADM_IDENTITY_PR = (51444068094, 158968610860, 17709891019, "stem03-bilateral-identity",
+                   "79b1c20dca4d620c0110ef188c378129f652284435e34b3d4ca29c59caa611d0")
+ADM_IDENTITY_HEAD = "72c439284606e72bb7df38dfc836b221bfe5c059"
+
+
+def adm_reviewed_archive(get, fetch, repo, checkout, pin):
+    """Identify previously inspected bytes without expanding the large RDG queue."""
+    run, job, artifact, name, sha256 = pin
+    a = get(repo, f"actions/artifacts/{artifact}")
+    origin = a["workflow_run"]
+    need(a["id"] == artifact and a["name"] == name and a["expired"] is False
+         and origin["id"] == run and origin["head_sha"] == checkout
+         and a["digest"] == "sha256:" + sha256, "ADM artifact identity changed")
+    j = get(repo, f"actions/jobs/{job}")
+    need(j["id"] == job and j["run_id"] == run and j["head_sha"] == checkout
+         and j["status"] == "completed" and j["conclusion"] == "success",
+         "ADM producer job mismatch")
+    raw = fetch(repo, f"actions/artifacts/{artifact}/zip")
+    need(hashlib.sha256(raw).hexdigest() == sha256, "ADM archive digest mismatch")
+    return {"repository": repo, "checkout": checkout, "run": run, "job": job,
+            "artifact": artifact, "digest": a["digest"]}
+
+
+def adm_input_identity(tree):
+    from closure_vigence import digest
+    reports = {"qa/stem/Auditoria-STEM-UNI-ADM-SCI.html",
+               *(f"qa/stem/STEM-{n:02}.md" for n in (1, 3, 4, 5))}
+    return digest({p: blob for p, blob in tree.items() if p not in reports})
+
+
+def annotate_adm_receipts(cells, heads, trees, get, fetch):
+    """Attach scoped observations only. Failure is local to dependent cells."""
+    available = {}
+    for member, cut in ADM_DEC23.items():
+        for role in ("m0", "index"):
+            try:
+                available[member, role] = adm_reviewed_archive(
+                    get, fetch, REPOS[member], cut["checkout"], cut[role])
+            except Exception as exc:
+                available[member, role] = {"review": type(exc).__name__}
+    try:
+        available["SIM", "candidate"] = adm_reviewed_archive(
+            get, fetch, REPOS["SIM"], ADM_IDENTITY_HEAD, ADM_IDENTITY_PR)
+    except Exception as exc:
+        available["SIM", "candidate"] = {"review": type(exc).__name__}
+
+    for member, cut in ADM_DEC23.items():
+        inputs = adm_input_identity(trees.get(member, {}))
+        for cell in cells:
+            if cell["repository"] != REPOS[member] or cell["stem"] not in (
+                    "STEM-01", "STEM-03", "STEM-04", "STEM-05"):
+                continue
+            n = int(cell["stem"][-2:])
+            refs = ([available["SIM", "candidate"]] if n == 3 else
+                    [available[member, "m0"]] if n == 4 else
+                    [available[member, "index"]] if n == 5 else
+                    [available[member, "m0"], available[member, "index"]])
+            entry = {"receipts": refs, "authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                     "product_pass": False, "reuse_authorized": False,
+                     "publication_authorized": False, "closure_authorized": False}
+            cell["adm_receipt_review"] = entry
+            if any("review" in ref for ref in refs):
+                entry["status"] = "REVIEW"
+            elif n == 3:
+                entry.update(status="PR_EVIDENCE_ONLY", pr=387,
+                             play_checkout="d7752290712349c88c48d266cc5e3bc9d251f003",
+                             sim_merge_checkout="ca11028a4abaec22bf6e71e91d3b7e98bdda79cb",
+                             exact_expression=1, structural_expressions=77, pending_pairs=172)
+            else:
+                same = (heads.get(member) == cut["checkout"] == cell.get("head")
+                        and trees.get(member, {}).get(PROMPT) == PROFILE_ENTRIES[member])
+                equivalent = (heads.get(member) and heads[member] == cell.get("head")
+                              and inputs == cut["inputs"])
+                entry.update(status="EXACT_CHECKOUT" if same else
+                             "SAME_INPUT_BLOBS" if equivalent else "HISTORICAL_ONLY",
+                             observed=deepcopy(cut["observations"][n]))
+
+
 def reconcile_adm(cells,heads,trees,get,fetch):
     from closure_vigence import digest
     reviews={}
@@ -4403,6 +4513,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
         report["adm_reconciliation"]=reconcile_adm(cells+extended_cells,heads,trees,get,get_bytes)
     annotate(report, trees, REPOS, get if live_vigence else None, get_bytes if live_vigence else None,
              reviewed_adm=live_vigence)
+    if live_vigence:
+        annotate_adm_receipts(cells, heads, trees, get, get_bytes)
     report["matrix_75"]=summarize_matrix(cells+extended_cells)
     report["reconciliation"]=reconcile_profiles(get, heads, branches, trees, cells+extended_cells)
     report["provider_reads"]=get.metrics()
