@@ -2590,3 +2590,73 @@ class CurrentContractTests(unittest.TestCase):
             self.assertEqual("REVIEW_REQUIRED", reconcile(A)["status"])
             prior["license"]["redistribution_authorized"] = True
             self.assertEqual("REVIEW_REQUIRED", reconcile(m.CURRENT_COORDINATOR)["status"])
+
+
+class Stem03BilateralReceiptTests(unittest.TestCase):
+    @staticmethod
+    def fixture():
+        import implementation_audit as audit
+        def bank(count, visual, distinct, groups, pairs, g):
+            records=[{"id":f"id-{n}","checkout":audit.ADM_STEM03["paa_checkout"],
+                      "visual_present":n<visual} for n in range(count)]
+            return {"authority":"IDENTITY_INDEX_ONLY_NO_PASS","repository":audit.REPOS["SIM"],
+                    "checkout":audit.ADM_STEM03["paa_checkout"],"identity_revision":"d85040f0457a6411b3e1e9e44b42ed78d11ad4b6",
+                    "records":records,"distinct_stimuli":distinct,
+                    "duplicate_groups":[{} for _ in range(groups)],
+                    "duplicate_pair_decisions":[{"id_a":"id-0","id_b":"id-1"} for _ in range(pairs)],
+                    "g_candidates":[{"id_a":"id-0","id_b":"id-1"} for _ in range(g)],
+                    "new_pass":0}
+        questions=bank(1042,195,931,65,172,608)
+        games=bank(270,0,270,0,0,3645)
+        play={"schema":1,"authority":"SCREEN_ONLY_NO_PASS","checkout":audit.ADM_STEM03["play_checkout"],
+              "identity_revision":"d85040f0457a6411b3e1e9e44b42ed78d11ad4b6",
+              "identity_index_version":"STEM-03-IDENTITY-1","scope":"MAT-ARIT-01",
+              "records":[{"id":f"play-{n%450}","decision":n%3} for n in range(750)]}
+        local_rows=[{"id":f"candidate-{n}","signals":[],"disposition":"NO_SIGNAL_IN_SCOPE"} for n in range(90)]
+        bilateral_rows=[{"id":f"bilateral-{n}"} for n in range(12)]
+        preventive={"schema":1,"authority":"PREVENTIVE_SCREEN_ONLY_NO_PASS",
+                    "sim_checkout":audit.ADM_STEM03["paa_checkout"],"semantic_pass":0,"activation_authorized":False,
+                    "local":{"authority":"PREVENTIVE_SCREEN_ONLY_NO_PASS","active":1042,"candidates":90,
+                             "records":local_rows,"unmapped_candidate_families":78,"semantic_pass":0,"activation_authorized":False},
+                    "bilateral":{"authority":"PREVENTIVE_SCREEN_ONLY_NO_PASS","play_checkout":audit.ADM_STEM03["play_checkout"],
+                                 "play_items":450,"play_decisions":750,"identity_index_complete":True,
+                                 "semantic_pass":0,"activation_authorized":False,"records":bilateral_rows}}
+        comparison={"authority":"SCREEN_ONLY_NO_PASS","play_checkout":audit.ADM_STEM03["play_checkout"],
+                    "sim_checkout":audit.ADM_STEM03["paa_checkout"],"play_items":450,"play_decisions":750,
+                    "sim_items":30,"identity_index_complete":True,"material_duplicate_pairs":[],
+                    "shared_prompt_pairs":[],"shared_visual_pairs":[],"g_candidates":[],
+                    "expressionExact":[{}],"expressionStructural":[{} for _ in range(77)],
+                    "signalDetails":[{} for _ in range(78)],"semantic_pass":0,"new_pass":0,
+                    "reuse_authorized":False,"publication_authorized":False}
+        index={"schema":1,"authority":"IDENTITY_INDEX_ONLY_NO_PASS","repository":audit.REPOS["SIM"],
+               "checkout":audit.ADM_STEM03["paa_checkout"],
+               "identity_revision":"d85040f0457a6411b3e1e9e44b42ed78d11ad4b6",
+               "question_bank":questions,"game_bank":games,"new_pass":0}
+        return {"play-visible.json":play,"preventive-result.json":preventive,
+                "paa-stimulus-index.json":index,"r54-result.json":comparison}
+
+    def test_exact_artifact_metrics_are_observation_only(self):
+        import implementation_audit as audit
+        result=audit.validate_stem03_artifact(self.fixture())
+        self.assertEqual(result["play"],{"ids":450,"decisions":750})
+        self.assertEqual(result["paa"]["question_bank"]["duplicate_pair_decisions"],172)
+        self.assertEqual(result["paa"]["game_bank"]["g_candidates"],3645)
+        self.assertEqual(result["structural_expression_signals"],77)
+        self.assertEqual(result["semantic_pass"],0)
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["publication_authorized"])
+
+    def test_wrong_checkout_duplicate_id_and_semantic_pass_fail_closed(self):
+        import copy
+        import implementation_audit as audit
+        for mutate in (
+            lambda d: d["paa-stimulus-index.json"].update(checkout="b"*40),
+            lambda d: d["paa-stimulus-index.json"]["question_bank"]["records"][1].update(id="id-0"),
+            lambda d: d["r54-result.json"].update(semantic_pass=1),
+            lambda d: d["preventive-result.json"].update(activation_authorized=True),
+            lambda d: d["paa-stimulus-index.json"]["game_bank"].update(g_candidates=[]),
+        ):
+            bad=copy.deepcopy(self.fixture())
+            mutate(bad)
+            with self.assertRaises(ValueError):
+                audit.validate_stem03_artifact(bad)
