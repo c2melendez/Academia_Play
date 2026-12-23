@@ -2019,7 +2019,7 @@ def summarize_matrix(cells):
 
 # The product ledgers and the reviewed historical contracts retain their own
 # authority. These identities bind only the current normative reading.
-PROFILE_BLOBS = {'MAESTRO': '9d51faebfd4384e48a45d92dbbb5e9ada18c7552', 'ADM': '06f3158e20195cfeb69a3dc8c5fba82aecfefc80', 'SCI': 'ceddf8a6a42d07d662676f8e988322bcb4e9fa25', 'UNI': 'b011ba803906ba32d301e6c7b9d823b4778b96f7'}
+PROFILE_BLOBS = {'MAESTRO': '9d51faebfd4384e48a45d92dbbb5e9ada18c7552', 'ADM': '326dd3a81ca75e4583da892274210424fad11f1b', 'SCI': 'ceddf8a6a42d07d662676f8e988322bcb4e9fa25', 'UNI': 'b011ba803906ba32d301e6c7b9d823b4778b96f7'}
 PROFILE_ENTRIES = {
     "UNI": "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7",
     "PLAY": "b6c7f767d062ea3530c03555093d354962c9ba91",
