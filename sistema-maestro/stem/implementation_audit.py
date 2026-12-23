@@ -101,11 +101,11 @@ EXTENDED_SCOPE={
 "LITE":[
  ("Reutilización entre etapas",("scripts/certification/continuity.py","scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Verificar recibo equivalente consumido una vez y frescura por criterio"),
  ("Regresión por impacto",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Seleccionar obligaciones afectadas sin perder cobertura amplia"),
- ("Lotes y decisión individual",("scripts/certification/continuity.py","scripts/certification/campaign_scope.py"),"Agrupar preparación compatible y adjudicar por ID"),
+ ("Lotes y decisión individual",("scripts/certification/continuity.py","scripts/certification/batch_v2.py"),"Agrupar preparación compatible y adjudicar por ID"),
  ("Paralelismo seguro",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Aislar salidas, workers y recibos sin ocultar particiones"),
  ("Controles por alcance y linaje",("scripts/certification/continuity.py","qa/certification/continuity.json"),"Conservar controles por linaje y rechazar etiquetas sin alcance"),
  ("Integridad sustantiva",("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md"),"Verificar contrato, dominio y decisión en consumidor real"),
- ("Rendimiento y SAC",("scripts/certification/continuity.py","docs/CURRENT_STATE.md"),"Medir ventanas comparables y aplicar SAC sin duplicar cierres"),
+ ("Rendimiento y SAC",("scripts/certification/continuity.py","qa/certification/CURRENT_STATE.md"),"Medir ventanas comparables y aplicar SAC sin duplicar cierres"),
 ],
 "PLUS":[
  ("Reutilización entre etapas",("scripts/certification/continuity.py","scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Verificar recibo equivalente consumido una vez y frescura por criterio"),
@@ -114,7 +114,7 @@ EXTENDED_SCOPE={
  ("Paralelismo seguro",("scripts/certification/frontend-runner.sh","qa/certification/continuity.json"),"Aislar salidas, workers y recibos sin ocultar particiones"),
  ("Controles por alcance y linaje",("scripts/certification/continuity.py","qa/certification/continuity.json","qa/certification/SYSTEM_V2.md"),"Conservar controles S25/S19 por linaje y autoridad"),
  ("Integridad sustantiva",("qa/certification/SYSTEM_V2.md","qa/certification/EXECUTION_PROTOCOL.md"),"Verificar contrato, dominio y decisión en consumidor real"),
- ("Rendimiento y SAC",("scripts/certification/continuity.py","docs/CURRENT_STATE.md"),"Medir ventanas comparables y coste S19"),
+ ("Rendimiento y SAC",("scripts/certification/continuity.py","qa/certification/CURRENT_STATE.md"),"Medir ventanas comparables y coste S19"),
 ],
 "AP":[
  ("Reutilización entre etapas",("sistema-maestro/stem/uni_receipts.py","sistema-maestro/scripts/mm110_acceptance_receipts.py","sistema-maestro/tests/test_stem_uni_receipts.py","sistema-maestro/tests/test_mm110_acceptance_receipts.py"),"Consumir recibos equivalentes una vez y conservar validación contextual por actividad"),
@@ -135,7 +135,7 @@ EXTENDED_SCOPE={
  ("Rendimiento y SAC",("qa/certification/rdg/incremental-index.mjs",),"Medir cobertura macro y aplicar SAC"),
 ],
 "SIM":[
- ("Reutilización entre etapas",("scripts/qa-module.mjs",".github/workflows/ci.yml","qa/certification/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
+ ("Reutilización entre etapas",("scripts/qa-module.mjs",".github/workflows/deploy.yml","qa/certification/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
  ("Regresión por impacto",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
  ("Lotes y decisión individual",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
  ("Paralelismo seguro",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Aislar cohorts y salidas sin ocultar fallos"),
@@ -1129,11 +1129,129 @@ def apply_uni_base_closure(cell,index,trees):
     return review
 
 
+# The product ledgers and the reviewed historical contracts retain their own
+# authority. These identities bind only the current normative reading.
+PROFILE_BLOBS = {'MAESTRO': '9d51faebfd4384e48a45d92dbbb5e9ada18c7552', 'ADM': '06f3158e20195cfeb69a3dc8c5fba82aecfefc80', 'SCI': 'ceddf8a6a42d07d662676f8e988322bcb4e9fa25', 'UNI': 'b011ba803906ba32d301e6c7b9d823b4778b96f7'}
+PROFILE_ENTRIES = {
+    "UNI": "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7",
+    "PLAY": "b6c7f767d062ea3530c03555093d354962c9ba91",
+    "SIM": "7b5bad4093deb5400333b52955aabaa4947a62ca",
+    "LITE": "9eabf628349309bd1b2ed2b433c151ec7dda1d73",
+    "PLUS": "cc643e44ee99a8c115de9cbf0d4ab1166f55254c",
+}
+NATIVE_ADM = "qa/certification/stem-adm-matrix-2026-12-16.json"
+NATIVE_SCI = "qa/certification/continuity.json"
+
+
+def unique_fields(pairs):
+    data = dict(pairs)
+    need(len(data) == len(pairs), "duplicate native key")
+    return data
+
+
+def native_observations(member, branch, doc):
+    """Project labels, never scores, from a complete product-specific series."""
+    repo = REPOS[member]
+    need(doc["repository"] == repo, "wrong native repository")
+    ids = [f"STEM-{i:02d}" for i in range(1, 16)]
+    if member in ("PLAY", "SIM"):
+        need(type(doc["schema"]) is int and doc["schema"] == 1 and doc["authority"] ==
+             "STEM_V22_COORDINATION_OBSERVATION_ONLY_NO_PASS", "wrong ADM authority")
+        rows = doc["cells"]
+        need([r["mechanism"] for r in rows] == ids, "invalid ADM series")
+        need(all(r["estado_legacy"] in STATES and r["estado_vigencia"] in
+                 ("VIGENTE", "REVALIDACION_PENDIENTE", "REABIERTO_POR_REGRESION",
+                  "NO_VERIFICADO") for r in rows), "unknown ADM status")
+        return {r["mechanism"]: {"legacy": r["estado_legacy"],
+                                  "vigence": r["estado_vigencia"]} for r in rows}
+    need(member in ("LITE", "PLUS") and doc["canonical_branch"] == branch
+         and type(doc["schema_version"]) is int and doc["schema_version"] == 1, "wrong SCI branch or schema")
+    records = doc["v2_reconciliation"]
+    keys = [key for key in records if key.startswith("stem_sci_cells_")]
+    need(len(keys) == 1, "ambiguous SCI series")
+    series = records[keys[0]]
+    need(series["product"] == repo and series["authority"] ==
+         "STEM_EXECUTOR_OBSERVATION_ONLY_NO_PASS_NO_REUSE", "wrong SCI authority")
+    prefix = "SL" if member == "LITE" else "SP"
+    rows = series["cells"]
+    need(set(rows) == {prefix + k[4:] for k in ids}, "invalid SCI series")
+    result = {}
+    for k in ids:
+        row = rows[prefix + k[4:]]
+        need(row["mechanism"] == k and row["state"] in STATES, "wrong SCI cell")
+        result[k] = {"state": row["state"], "series": keys[0]}
+    return result
+
+
+def reconcile_profiles(get, heads, branches, trees, cells):
+    """Use pinned reads only. No workflow search, dispatch or re-adjudication."""
+    summarize_matrix(cells)
+    for cell in cells:
+        cell.pop("native_observation", None)
+    profiles = {}
+    for name, expected in PROFILE_BLOBS.items():
+        path = ROOT + "v2.2/PROMPT_" + name + ".md"
+        actual = trees.get("AP", {}).get(path)
+        profiles[name] = {"path": path, "expected": expected, "observed": actual,
+                          "matched": bool(heads.get("AP")) and actual == expected}
+    members = {}
+    for member, entry in PROFILE_ENTRIES.items():
+        science = member in ("LITE", "PLUS")
+        profile = "SCI" if science else "UNI" if member == "UNI" else "ADM"
+        path = SCI_PROMPT if science else PROMPT
+        tree = trees.get(member, {})
+        sha = heads.get(member)
+        aligned = bool(sha and tree.get(path) == entry and profiles[profile]["matched"]
+                       and profiles["MAESTRO"]["matched"])
+        if science:
+            aligned = aligned and bool(branches.get("LITE") and branches.get("LITE") == branches.get("PLUS"))
+        info = members[member] = {
+            "profile": profile, "checkout": sha, "entry_blob": tree.get(path),
+            "expected_entry": entry,
+            "entry_path": path,
+            "consumer_basis": {
+                "ADM": "e6a8b504050cfc3818e4a6a7b150a5ebf0d73f8d",
+                "SCI": "ba4666a5089d04dafd6d1309e2ecab790452e775",
+                "UNI": "3f0c0183a28bd8d76448b53004fa262cc0bd661f",
+            }[profile] if tree.get(path) == entry else None,
+            "master_basis": ("ba4666a5089d04dafd6d1309e2ecab790452e775"
+                             if tree.get(path) == entry else None),
+            "equivalence_authorized": False,
+            "identity": "MATCHED" if aligned else "REVIEW_REQUIRED",
+            "scope": {"ADM": "ADM_9_2_H", "SCI": "M1_M6_SAC",
+                      "UNI": "UNI_9_2_U09_U10"}[profile],
+        }
+        if member == "UNI":
+            continue
+        path = NATIVE_SCI if science else NATIVE_ADM
+        info["native_path"] = path
+        try:
+            if science:
+                need(branches.get("LITE") and branches.get("LITE") == branches.get("PLUS"),
+                     "SCI pointer mismatch")
+            need(sha and tree.get(path), "native source unavailable")
+            raw, blob = read_text(get, REPOS[member], sha, path)
+            need(blob == tree[path], "native tree mismatch")
+            doc = json.loads(raw, object_pairs_hook=unique_fields)
+            labels = native_observations(member, branches[member], doc)
+            target = [c for c in cells if c["repository"] == REPOS[member]]
+            need(all(c["head"] == sha for c in target), "stale cell")
+            for c in target:
+                c["native_observation"] = labels[c["stem"]]
+            info.update(native="OBSERVED", source_blob=blob, count=len(labels))
+        except Exception as exc:
+            info.update(native="REVIEW_REQUIRED", reason=provider_error_reason(exc))
+    return {"authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE", "dispatch_authorized": False,
+            "coordinator": heads.get("AP"), "profiles": profiles, "members": members}
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     need(isinstance(index,int) and 1<=index<=15,"unsupported STEM mechanism index")
     scope,required,gap=(SCOPE[member][index-1] if index<=8
                         else EXTENDED_SCOPE[member][index-9])
     files={};missing=[]
+    if member=="AP" and index>8:
+        required=tuple("UNI:"+p for p in required)
     for ref in required:
         if ref.startswith("UNI:"):tree=trees.get("UNI",{});path=ref[4:]
         else:tree=trees.get(member,{});path=ref
@@ -1356,11 +1474,14 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                 apply_uni_extended_closure(cell,index,trees)
             (extended_cells if index>8 else cells).append(cell)
     matrix=summarize_matrix(cells+extended_cells)
-    return {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
+    report = {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
             "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"counts":summarize_cells(cells),"extended_cells":extended_cells,"matrix_75":matrix,"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
+    report["reconciliation"]=reconcile_profiles(get, heads, branches, trees, cells+extended_cells)
+    report["provider_reads"]=get.metrics()
+    return report
 
 if __name__=="__main__":
     print(json.dumps(audit(adm=observed_payload("stem-adm-observation.json"),sci=observed_payload("stem-sci-observation.json"),
