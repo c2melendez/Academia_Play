@@ -1,5 +1,7 @@
 import base64
 import hashlib
+import io
+import zipfile
 from unittest.mock import patch
 import sys
 import unittest
@@ -2733,21 +2735,23 @@ class Stem05BilateralReceiptTests(unittest.TestCase):
         for i in range(count):
             evidence_by_criterion = {}
             for criterion in "ABCDEFGH":
-                inputs = {
-                    "content_sha256": "a" * 64,
-                    "source_sha256": None,
-                    "dependencies": "b" * 64,
-                }
-                evidence_by_criterion[criterion] = {
+                evidence = {
                     "content_sha256": "a" * 64,
                     "dependencies": "b" * 64,
                     "source_identity_sha256": "c" * 64,
-                    "hash": audit.digest(inputs),
                     "source_status": "MISSING_7.11",
                     "source_files": [],
                     "source_sha256": None,
                     "source_receipt_sha256": None,
+                    "source_errors": [],
                 }
+                evidence["hash"] = audit.digest({
+                    key: evidence[key] for key in (
+                        "content_sha256", "source_status", "source_files", "source_sha256",
+                        "source_receipt_sha256", "source_identity_sha256", "source_errors", "dependencies",
+                    )
+                })
+                evidence_by_criterion[criterion] = evidence
             rows.append({"id": f"paa-{i}", "criterion_evidence": evidence_by_criterion})
             baseline_records.append({
                 "id": f"paa-{i}",
@@ -2796,6 +2800,23 @@ class Stem05BilateralReceiptTests(unittest.TestCase):
                 "status": "MEASURE", "windows_observed": 0, "new_pass": 0,
             },
         }
+
+
+    def test_digest_matches_native_criterion_evidence_preimage(self):
+        evidence = {
+            "content_sha256": "b6bb027007e98c4ce611ed8cd9d9aff18eb7405c34198556bc088cbe66f94de0",
+            "source_status": "MISSING_7.11",
+            "source_files": [],
+            "source_sha256": None,
+            "source_receipt_sha256": None,
+            "source_identity_sha256": "9d2a224afaa2c5466e8a0e2a32b4bbd2e818194695c3f1a8c703f50e8996486d",
+            "source_errors": [],
+            "dependencies": "efac1cb4d748dc3674698cec19ba28a8f1a0c8a1dfed065f1d3743957f90493d",
+        }
+        self.assertEqual(
+            audit.digest(evidence),
+            "6255548ea719281976436c7fd1752a5365eab17b97250d3060da2536abff7c3f",
+        )
 
     def test_play_receipt_is_observation_only_and_preserves_legacy_cohort(self):
         metrics = audit.validate_stem05_play_artifact(self.make_play(), self.CHECKOUT, expected_count=2)
