@@ -574,9 +574,12 @@ def cell_receipt_sources(checkout,get):
         need(len(raw)<=MAX_BYTES and hashlib.sha1(("blob "+str(len(raw))+chr(0)).encode()+raw).hexdigest()==blob,
              "Cell receipt blob mismatch")
         result.append(json.loads(raw))
+    drift=[]
     for path,blob in result[1]["git_blob_dependencies"].items():
         meta=get(SIM,"contents/"+path+"?"+urlencode({"ref":checkout}))
-        need(meta.get("sha")==blob,"Cell publication material dependency drift")
+        if meta.get("sha")!=blob:
+            drift.append(path)
+    need(not drift,"Cell publication material dependency drift: "+", ".join(sorted(drift)))
     return result
 
 
@@ -933,7 +936,12 @@ def observe_final_cell_pages(checkout,ci_run,repo_id,get,fetch):
     return {**reconcile_cell_pages_assets(assets,checkout,proof,decisions),"provenance":provenance}
 
 
-def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,cell_sources):
+def cell_receipt_failure(reason=None):
+    return {"status":"UNKNOWN","reason":reason or "Cell receipt sources unavailable",
+            "product_pass":False,"new_pass":0,"reuse_authorized":False,"dispatch_authorized":False}
+
+
+def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,cell_sources,cell_sources_error=None):
     p=queue["exclusive_publication"]
     counts=p.get("by_scope")
     need(p.get("scope")=="MULTI_SCOPE" and isinstance(counts,dict)
@@ -955,6 +963,12 @@ def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,c
     need(len(cell_rows)==counts["NATURALES-01"]
          and set(rows)==set(candidates)|set(cell_rows) and not set(candidates)&set(cell_rows),
          "exclusive scopes overlap or missing")
+    if cell_sources is None:
+        failure=cell_receipt_failure(cell_sources_error)
+        return {**old,"by_scope":{SCOPE:old},"scope_complete":False,
+                "cell_observation_status":failure,
+                "additional_observation_status":{**failure,"unverified_records":len(cell_rows)},
+                "limitations":"Operations only verified; Cell source receipt is unavailable or has dependency drift. No Cell PASS, no global bilateral exclusivity, no full form and no new PASS."}
     try:
         # Historical receipt proves only its own IDs. An appended native
         # cohort must not invalidate those IDs or inherit their acceptance.
@@ -987,7 +1001,7 @@ def multi_scope_exclusive_observation(queue,quotas,candidates,checkout,receipt,c
             "limitations":"Two verified native subsets; no global bilateral exclusivity, full form or new PASS."}
 
 
-def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None,cell_sources=None):
+def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None,cell_sources=None,cell_sources_error=None):
     """Separate contractual roles from shared legacy evidence. No new admissions."""
     quotas=adm_contract_strata(contract)
     result={"authority":"CONTRACTUAL_TARGETS_OBSERVATION_ONLY","contract":"ADM-SIM-EXAM-001@1.0",
@@ -1036,7 +1050,7 @@ def adm_contract_observation(contract,queue,checkout=None,exclusive_receipt=None
         "strata":[dict(zip(("area","topic","subtopic","level"),k))|{"target":quotas[k],"review":n}
                   for k,n in sorted(counts.items())]}
     if "exclusive_publication" in queue:
-        result["simulacro"]["native_publication"]=(multi_scope_exclusive_observation(queue,quotas,rows,checkout,exclusive_receipt,cell_sources)
+        result["simulacro"]["native_publication"]=(multi_scope_exclusive_observation(queue,quotas,rows,checkout,exclusive_receipt,cell_sources,cell_sources_error)
             if queue["exclusive_publication"].get("scope")=="MULTI_SCOPE" else
             exclusive_publication_observation(queue,quotas,rows,checkout,exclusive_receipt))
     return result
@@ -2286,10 +2300,15 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
             queue=merged["phuma-certification-continuity.json"]
             source=exclusive_receipt_source(sha,get) if "exclusive_publication" in queue else None
             cell_sources=None
+            cell_sources_error=None
             if queue.get("exclusive_publication",{}).get("scope")=="MULTI_SCOPE":
-                try:cell_sources=cell_receipt_sources(sha,get)
-                except (OSError,ValueError,KeyError,TypeError,AttributeError):pass
-            row["contractual_adm"]=adm_contract_observation(adm_contract_source(sha,get),queue,sha,source,cell_sources)
+                try:
+                    cell_sources=cell_receipt_sources(sha,get)
+                except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
+                    cell_sources_error=provider_error_reason(exc)
+            row["contractual_adm"]=adm_contract_observation(
+                adm_contract_source(sha,get),queue,sha,source,cell_sources,cell_sources_error
+            )
         except Exception as exc:
             row["contractual_adm"]={"status":"UNKNOWN","reason":str(exc) if isinstance(exc,ValueError) else "Contract evidence unavailable or unsupported: "+type(exc).__name__,
                 "targets":dict(ADM_TARGETS),"combined_target":55800}
