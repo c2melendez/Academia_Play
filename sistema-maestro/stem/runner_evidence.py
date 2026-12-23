@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 import math
 import re
 from urllib.parse import urlencode
-from adm_evidence import PLAY,SIM,WORKFLOWS,get_json,get_bytes,read_archive,need,SHA,ACTIVE_PRODUCER_STATES
+from adm_evidence import PLAY,SIM,WORKFLOWS,get_json,get_bytes,read_archive,need,SHA,ACTIVE_PRODUCER_STATES,artifact_uncompressed_limit
 BEFORE=46109167723
 BEFORE_CHECKOUT="0a146c06758f6f87ec6203b60fe5719286efde27"
 ORIGIN="regresion_suite_existente"
@@ -384,7 +384,8 @@ def checked_archive(get,fetch,repo,run_id,checkout,workflow,job_name,steps,artif
          and origin["head_sha"]==checkout and origin["repository_id"]==run["repository"]["id"]
          and f"Artifact ID {a['id']}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,
          "archive upload provenance mismatch")
-    files=read_archive(fetch(repo,f"actions/artifacts/{a['id']}/zip"),a["digest"],members,strict_adm_json=True)
+    files=read_archive(fetch(repo,f"actions/artifacts/{a['id']}/zip"),a["digest"],members,strict_adm_json=True,
+                         max_uncompressed=artifact_uncompressed_limit(repo,artifact_name))
     return files,log,{"run_id":run_id,"job_id":job["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
 
 def compare_archived_play(audit,bridge,current,bridge_provenance):
