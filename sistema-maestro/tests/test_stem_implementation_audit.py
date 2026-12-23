@@ -5,6 +5,9 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
+import implementation_audit as audit
+import runner_evidence
+from adm_evidence import read_archive
 from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT,verify_supplementary_pin,DIRECTIVE,HISTORICAL_WITNESSES,CONTRACT_PATHS,REVIEWED_PIN_BASES,reviewed_entry,PAIR_SOURCES
 
 A="a"*40
@@ -2660,3 +2663,193 @@ class Stem03BilateralReceiptTests(unittest.TestCase):
             mutate(bad)
             with self.assertRaises(ValueError):
                 audit.validate_stem03_artifact(bad)
+
+
+class Stem05BilateralReceiptTests(unittest.TestCase):
+    CHECKOUT = "a" * 40
+    OTHER_CHECKOUT = "b" * 40
+
+    @classmethod
+    def make_play(cls, count=2):
+        entries = []
+        for i in range(count):
+            criteria = {}
+            for criterion in "ABCDEFGH":
+                criteria[criterion] = {
+                    "content_sha256": "a" * 64,
+                    "dependency_sha256": "b" * 64,
+                    "status": "HISTORICAL_ONLY" if i == 0 else "MISSING_7_11",
+                    "source_ref": None,
+                    "source_sha256": None,
+                    "receipt_count": 0,
+                    "evidence_sha256": None,
+                    "dependency_paths": ["qa/certification/rdg/criterion-impact.mjs"],
+                }
+            entries.append({
+                "id": f"play-{i}",
+                "content_sha256": "a" * 64,
+                "criterion_evidence": criteria,
+            })
+        return {
+            "criterion_dependency_evidence": {
+                "checkout": cls.CHECKOUT,
+                "checkout_status": "CI_CHECKOUT_MATCH",
+                "scope": "MAT-ARIT-01",
+                "graph_status": "REVIEWED",
+                "criterion": "B",
+                "individual_b_recheck": {
+                    "authority": "B_RECHECK_ONLY_NO_PASS_NO_REUSE",
+                    "records": [{} for _ in range(count)],
+                },
+            },
+            "fronts": [{
+                "block_id": "MAT-ARIT-01",
+                "entries": entries,
+                "counts": {
+                    "selected": count, "registered_pass": count, "reusable": count,
+                    "review": 0, "revalidation": 0, "new_pass": 0,
+                },
+            }],
+            "dispatch": {
+                "authority": "DISPATCH_ONLY_NO_PASS_NO_REUSE",
+                "new_pass": 0, "reuse_authorized": False, "publication_authorized": False,
+            },
+            "productivity": {"status": "MEASURE", "windows_observed": 0, "new_pass": 0},
+            "continuity": {
+                "unregistered_scopes": 76,
+                "sac": {
+                    "scope": "NATURALES-01/JUEGOS",
+                    "observed_checkout": "c" * 40,
+                    "live_verified_now": False,
+                },
+            },
+        }
+
+    @classmethod
+    def make_paa(cls, count=2):
+        rows = []
+        baseline_records = []
+        for i in range(count):
+            evidence_by_criterion = {}
+            for criterion in "ABCDEFGH":
+                inputs = {
+                    "content_sha256": "a" * 64,
+                    "source_sha256": None,
+                    "dependencies": "b" * 64,
+                }
+                evidence_by_criterion[criterion] = {
+                    "content_sha256": "a" * 64,
+                    "dependencies": "b" * 64,
+                    "source_identity_sha256": "c" * 64,
+                    "hash": audit.digest(inputs),
+                    "source_status": "MISSING_7.11",
+                    "source_files": [],
+                    "source_sha256": None,
+                    "source_receipt_sha256": None,
+                }
+            rows.append({"id": f"paa-{i}", "criterion_evidence": evidence_by_criterion})
+            baseline_records.append({
+                "id": f"paa-{i}",
+                "source_bound_criteria": [],
+                "source_missing_criteria": list("ABCDEFGH"),
+                "stale_criteria": list("ABCDEFGH"),
+                "semantic_status": "REVIEW",
+                "content_changed": False,
+                "new_pass": 0,
+            })
+        return {
+            "checkout": cls.CHECKOUT,
+            "criterion_evidence_index": rows,
+            "criterion_evidence_summary": {
+                "inventory": count, "criteria_per_id": 8, "source_bound": 0,
+                "source_unbound": count * 8, "dependency_policy_complete": False,
+                "dependency_policy_mode": "BROAD_CONSERVATIVE_SUPERSET_NOT_CRITERION_SPECIFIC",
+                "new_pass": 0,
+            },
+            "criterion_impact_baseline": {
+                "authority": "CRITERION_IMPACT_PLANNING_ONLY_NO_PASS",
+                "status": "COMPARED",
+                "source_bound_criteria": 0,
+                "source_missing_criteria": count * 8,
+                "dependency_policy_complete": False,
+                "dependency_policy_mode": "BROAD_CONSERVATIVE_SUPERSET_NOT_CRITERION_SPECIFIC",
+                "new_pass": 0, "reuse_authorized": False, "publication_authorized": False,
+                "records": baseline_records,
+            },
+            "production_batches": {
+                "authority": "WORK_BATCHES_ONLY_NO_PASS_NO_REUSE",
+                "unique_ids": count, "batch_limit": 450, "batches": [{"batch": 1}],
+            },
+            "continuity_attempt": {
+                "authority": "CONTINUITY_ATTEMPT_ONLY_NO_PASS",
+                "attempt": 1, "checkout": cls.CHECKOUT, "branch": "main",
+                "moments": [], "writers": {},
+                "history": [{"attempt": 1, "restarted": False}],
+            },
+            "next": {
+                "action": "RECOVER_NATIVE_FIRST_WAVE",
+                "same_attempt_recovery": [{"remaining_ids": ["paa-0"]}],
+            },
+            "productivity": {
+                "authority": "PRODUCTIVITY_OBSERVATION_ONLY_NO_PASS",
+                "status": "MEASURE", "windows_observed": 0, "new_pass": 0,
+            },
+        }
+
+    def test_play_receipt_is_observation_only_and_preserves_legacy_cohort(self):
+        metrics = audit.validate_stem05_play_artifact(self.make_play(), self.CHECKOUT, expected_count=2)
+        self.assertEqual(metrics["criterion_rows"], 16)
+        self.assertEqual(metrics["source_missing"], 16)
+        self.assertEqual(metrics["legacy_79_710_registered_pass"], 2)
+        self.assertEqual(metrics["legacy_79_710_reusable_preserved"], 2)
+        self.assertEqual(metrics["new_pass"], 0)
+        self.assertTrue(metrics["sac_rejected"])
+
+    def test_play_rejects_partial_source_binding_and_reuse_authority(self):
+        data = self.make_play()
+        data["fronts"][0]["entries"][0]["criterion_evidence"]["A"]["source_sha256"] = "d" * 64
+        with self.assertRaises(ValueError):
+            audit.validate_stem05_play_artifact(data, self.CHECKOUT, expected_count=2)
+        data = self.make_play()
+        data["dispatch"]["reuse_authorized"] = True
+        with self.assertRaises(ValueError):
+            audit.validate_stem05_play_artifact(data, self.CHECKOUT, expected_count=2)
+
+    def test_paa_receipt_binds_each_criterion_and_keeps_attempt_unopened(self):
+        metrics = audit.validate_stem05_paa_artifact(self.make_paa(), self.CHECKOUT, expected_count=2)
+        self.assertEqual(metrics["criterion_rows"], 16)
+        self.assertEqual(metrics["source_missing"], 16)
+        self.assertEqual(metrics["continuity_attempt"], 1)
+        self.assertEqual(metrics["writers"], 0)
+        self.assertEqual(metrics["moments"], 0)
+        self.assertEqual(metrics["first_pending_id"], "paa-0")
+
+    def test_paa_rejects_forged_criterion_hash_and_incomplete_policy_promotion(self):
+        data = self.make_paa()
+        data["criterion_evidence_index"][0]["criterion_evidence"]["A"]["hash"] = "0" * 64
+        with self.assertRaises(ValueError):
+            audit.validate_stem05_paa_artifact(data, self.CHECKOUT, expected_count=2)
+        data = self.make_paa()
+        data["criterion_evidence_summary"]["dependency_policy_complete"] = True
+        with self.assertRaises(ValueError):
+            audit.validate_stem05_paa_artifact(data, self.CHECKOUT, expected_count=2)
+
+    def test_large_archive_limit_is_explicit_and_default_remains_bounded(self):
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("evidence.json", json.dumps({"ok": True}))
+        payload = raw.getvalue()
+        digest = "sha256:" + hashlib.sha256(payload).hexdigest()
+        with self.assertRaises(ValueError):
+            read_archive(payload, digest, ["evidence.json"], max_uncompressed=1)
+        self.assertEqual(
+            read_archive(payload, digest, ["evidence.json"], max_uncompressed=1024)["evidence.json"],
+            {"ok": True},
+        )
+
+    def test_current_play_m0_profile_is_pinned_and_tamper_evident(self):
+        tree = dict(runner_evidence.PLAY_M0_V3_CURRENT_MAIN_FILES)
+        self.assertTrue(runner_evidence.reviewed_play_m0_profile(tree))
+        tree[".github/workflows/ci.yml"] = "0" * 40
+        self.assertFalse(runner_evidence.reviewed_play_m0_profile(tree))
+
