@@ -3520,5 +3520,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     return report
 
 if __name__=="__main__":
-    print(json.dumps(audit(uni_receipts=observed_payload("stem-uni-receipts.json"),adm=observed_payload("stem-adm-observation.json"),sci=observed_payload("stem-sci-observation.json"),
-                           uni=observed_payload("stem-branch-observation.json"),s19=observed_payload("stem-s19-recovery.json")),ensure_ascii=False,indent=2))
+    result=audit(uni_receipts=observed_payload("stem-uni-receipts.json"),adm=observed_payload("stem-adm-observation.json"),sci=observed_payload("stem-sci-observation.json"),
+                 uni=observed_payload("stem-branch-observation.json"),s19=observed_payload("stem-s19-recovery.json"))
+    # stderr: visible in the job log without changing the JSON artifact on stdout.
+    import sys
+    print("STEM_ADM_RECONCILIATION "+json.dumps(result.get("adm_reconciliation"),ensure_ascii=False),file=sys.stderr)
+    print(json.dumps(result,ensure_ascii=False,indent=2))
