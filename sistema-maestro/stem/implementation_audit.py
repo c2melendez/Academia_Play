@@ -730,14 +730,28 @@ def sci22_identity(get,member,sha,main_sha,tree,coordinator_tree):
         need(entry_blob==tree.get(SCI_PROMPT)==SCI22_ENTRIES[member] and
              local_blob==tree.get(SCI22_LOCAL)==SCI22_BLOB,"SCI local profile drift")
         prefix="https://github.com/"+ap+"/blob/"+ADM_V22_PIN+"/"
+        # The historical check authenticates the consumer basis only.
+        # Require either the entire original pair or the entire reviewed
+        # successor. A mixed checkout cannot inherit either identity.
+        current = {path: coordinator_tree.get(path) for path in SCI22_FILES}
+        successor = {SCI22_MASTER: PROFILE_BLOBS["MAESTRO"],
+                     SCI22_PROFILE: PROFILE_BLOBS["SCI"]}
+        need(current in (SCI22_FILES, successor), "SCI profile pin drift")
         for path,expected in SCI22_FILES.items():
-            need(entry.count(prefix+path)==1 and coordinator_tree.get(path)==expected,"SCI profile pin drift")
-            for rev in dict.fromkeys((ADM_V22_PIN,ADM_V22_INTEGRATED,SCI22_CHECKED,main_sha)):
+            need(entry.count(prefix+path)==1,"SCI profile pin drift")
+            for rev in dict.fromkeys((ADM_V22_PIN,ADM_V22_INTEGRATED,SCI22_CHECKED)):
                 body,blob=read_text(get,ap,rev,path)
                 need(blob==expected,"SCI coordinator witness mismatch")
+            active,actual=read_text(get,ap,main_sha,path)
+            need(actual==current[path],"SCI coordinator witness mismatch")
             if path==SCI22_PROFILE:
                 normalized=local.split("\n\n> Copia consumidora",1)[0].replace(prefix+SCI22_MASTER,"PROMPT_MAESTRO.md")
                 need(normalized.rstrip("\n")==body.rstrip("\n"),"SCI adaptation changed normative content")
+                if current == successor:
+                    section = "## M1."
+                    need(section in body and section in active and
+                         body.split(section,1)[1] == active.split(section,1)[1],
+                         "SCI M1-M6 obligations changed")
         for older,newer in ((ADM_V22_INTEGRATED,SCI22_CHECKED),(SCI22_CHECKED,main_sha)):
             if older!=newer:
                 need(get(ap,"compare/"+older+"..."+newer)["merge_base_commit"]["sha"]==older,
@@ -748,7 +762,10 @@ def sci22_identity(get,member,sha,main_sha,tree,coordinator_tree):
              and run["path"]==".github/workflows/academia-play-contracts.yml"
              and run["status"]=="completed" and run["conclusion"]=="success","SCI check mismatch")
         return result|{"status":"EXACT_REVIEWED_MANDATE_CONTENT","local_blob":local_blob,
-                       "entry_blob":entry_blob,"coordinator_blobs":dict(SCI22_FILES),
+                       "entry_blob":entry_blob,"coordinator_blobs":current,
+                       "consumer_basis_blobs":dict(SCI22_FILES),
+                       "scope":"SCI_M1_M6_IDENTITY_ONLY",
+                       "master_delta_review_required":current == successor,
                        "pin":ADM_V22_PIN,"integration":ADM_V22_INTEGRATED,
                        "checked_revision":SCI22_CHECKED,"check_run":SCI22_CHECK_RUN}
     except Exception as exc:
