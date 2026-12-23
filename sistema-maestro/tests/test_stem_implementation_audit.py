@@ -2189,6 +2189,16 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(audit.summarize_matrix(rows)["total"], 75)
         with self.assertRaises(ValueError):
             audit.summarize_matrix(rows[:-1]+[rows[0]])
+        with self.assertRaises(ValueError):
+            audit.summarize_matrix(rows[:-1])
+        for index, field, value in ((0, "state", "INVENTADO"), (0, "repository", "c2melendez/otro")):
+            bad = [dict(x) for x in rows]
+            bad[index][field] = value
+            with self.assertRaises(ValueError):
+                audit.summarize_matrix(bad)
+        summary = audit.summarize_matrix(rows)
+        self.assertEqual((summary["base_total"], summary["extended_total"]), (40, 35))
+        self.assertFalse(any(x["closure_authorized"] for x in rows))
         witness = {p: A for p in audit.EXTENDED_SCOPE["AP"][0][1]}
         for key, expected in (("AP", "NO_VERIFICADO"), ("UNI", "PARCIAL")):
             cell = derive_cell("AP", 9, (), {key: witness}, None, None, {}, A)
@@ -2252,6 +2262,154 @@ class ReconciliationTests(unittest.TestCase):
             audit.native_observations("LITE", "qa/branch", doc)
         with self.assertRaises(ValueError):
             audit.unique_fields([("SL-01", 1), ("SL-01", 2)])
+
+
+def adm_current_fixture(member):
+    import json
+    import implementation_audit as audit
+    pin = audit.ADM_CURRENT_REVIEW[member]
+    cells = [{"mechanism": f"STEM-{n:02d}", "instrument": f"instrument-{n}",
+              "consumer": f"consumer-{n}", "evidence": "native", "estado_legacy": "IMPLEMENTADO",
+              "estado_vigencia": "VIGENTE", "gap": "residual", "next_action": "next",
+              "receipts": {"receipt": n}} for n in range(1, 16)]
+    block = {
+        "authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH",
+        "closure_commit": pin["closure_commit"], "observed_head": pin["source_head"],
+        "ci": json.dumps({"ci_run": pin["source_ci_run"], "conclusion": "success"}),
+        "pages": json.dumps({"pages_run": pin["source_pages_run"], "conclusion": "success",
+                             "revision_docente_served": pin["source_head"]}),
+        "local_e1": {"checkout": pin["source_head"], "commands": [{"cmd": "native", "exit": 0}]},
+        "cells": {f"STEM-{n:02d}": {"estado_legacy_previo": "IMPLEMENTADO",
+                    "estado_vigencia_previo": "VIGENTE", "decision": "IMPLEMENTADO — VIGENTE",
+                    "basis": "NO_INSTRUMENT_CHANGE_SINCE_CLOSURE", "changed_instruments": [],
+                    "residual": "residual", "next_action": "next"} for n in range(1, 16)},
+        "counts": {"V": 15, "N": 0, "U": 0, "P": 0,
+                   "base_01_08": "8/8", "extension_09_15": "7/7"},
+        "coordinator_gap": "reader adaptation pending",
+    }
+    matrix = {"schema": 1, "repository": audit.REPOS[member],
+              "authority": "STEM_V22_COORDINATION_OBSERVATION_ONLY_NO_PASS",
+              "cells": cells, "stem_revalidation_20261223": block}
+    return matrix, pin
+
+
+class CurrentAdmReviewTests(unittest.TestCase):
+    def test_exact_pin_and_complete_15_cell_revalidation(self):
+        import copy
+        import implementation_audit as audit
+        for member in ("PLAY", "SIM"):
+            with self.subTest(member=member):
+                matrix, pin = adm_current_fixture(member)
+                audit.adm_identity(member, matrix, pin["matrix_blob"], pin)
+                self.assertIs(audit.adm_current_pin(member, {member: pin["head"]},
+                              {member: {audit.ADM_MATRIX: pin["matrix_blob"]}}), pin)
+                self.assertIsNone(audit.adm_current_pin(member, {member: B},
+                              {member: {audit.ADM_MATRIX: pin["matrix_blob"]}}))
+                self.assertIsNone(audit.adm_current_pin(member, {member: pin["head"]},
+                              {member: {audit.ADM_MATRIX: B}}))
+                with self.assertRaises(ValueError):
+                    audit.adm_identity(member, matrix, B, pin)
+                for mutate in (
+                    lambda m: m.update(cells=m["cells"][:-1]),
+                    lambda m: m.update(cells=m["cells"][:-1] + [m["cells"][0]]),
+                    lambda m: m["cells"][0].update(estado_legacy="PARCIAL"),
+                    lambda m: m["cells"][0].update(estado_vigencia="PENDIENTE"),
+                    lambda m: m["cells"][0].update(instrument=""),
+                    lambda m: m["cells"][0].update(receipts={}),
+                    lambda m: m.update(repository=audit.REPOS["SIM" if member == "PLAY" else "PLAY"]),
+                    lambda m: m["stem_revalidation_20261223"]["counts"].update(V=14),
+                    lambda m: m["stem_revalidation_20261223"].update(observed_head=B),
+                    lambda m: m["stem_revalidation_20261223"]["cells"]["STEM-15"].update(
+                        decision="IMPLEMENTADO"),
+                    lambda m: m["stem_revalidation_20261223"].update(ci='{"ci_run": 1, "conclusion": "success"}'),
+                    lambda m: m["stem_revalidation_20261223"]["local_e1"]["commands"][0].update(exit=1),
+                    lambda m: m["stem_revalidation_20261223"].update(coordinator_gap=""),
+                ):
+                    bad = copy.deepcopy(matrix)
+                    mutate(bad)
+                    with self.assertRaises(ValueError):
+                        audit.adm_identity(member, bad, pin["matrix_blob"], pin)
+
+    def test_matrix_only_successor_and_exact_receipts(self):
+        import copy
+        import implementation_audit as audit
+        for member in ("PLAY", "SIM"):
+            with self.subTest(member=member):
+                _, pin = adm_current_fixture(member)
+                comparison = {"status": "ahead", "ahead_by": 1, "behind_by": 0,
+                              "base_commit": {"sha": pin["source_head"]},
+                              "merge_base_commit": {"sha": pin["source_head"]},
+                              "files": [{"filename": audit.ADM_MATRIX, "status": "modified"}]}
+                audit.adm_matrix_only(comparison, pin)
+                proof = audit.adm_proof(pin)
+                self.assertTrue(audit.adm_proof_matches(pin, proof))
+                for mutate in (
+                    lambda c: c.update(files=c["files"] + [{"filename": "data/x.js", "status": "modified"}]),
+                    lambda c: c.update(behind_by=1), lambda c: c.update(ahead_by=2),
+                    lambda c: c["base_commit"].update(sha=B),
+                    lambda c: c["merge_base_commit"].update(sha=B),
+                    lambda c: c.update(files=[{"filename": "qa/other.json", "status": "modified"}]),
+                ):
+                    bad = copy.deepcopy(comparison)
+                    mutate(bad)
+                    with self.assertRaises(ValueError):
+                        audit.adm_matrix_only(bad, pin)
+                for field in ("checkout", "run_id", "job_id", "artifact_id", "digest"):
+                    bad = dict(proof)
+                    bad[field] = B if field == "checkout" else 1 if field != "digest" else "sha256:" + B
+                    self.assertFalse(audit.adm_proof_matches(pin, bad))
+                pages = {"id": pin["pages_run"], "workflow_id": pin["pages_workflow"],
+                         "event": "workflow_run", "head_sha": pin["head"], "head_branch": "main",
+                         "status": "completed", "conclusion": "success", "run_attempt": 1,
+                         "repository": {"full_name": audit.REPOS[member]}}
+                audit.adm_pages_proof(audit.REPOS[member], pages, pin)
+                for field, value in (("id", 1), ("workflow_id", 1), ("event", "push"),
+                                     ("head_sha", B), ("head_branch", "other"),
+                                     ("conclusion", "failure"), ("run_attempt", 2)):
+                    bad = copy.deepcopy(pages)
+                    bad[field] = value
+                    with self.assertRaises(ValueError):
+                        audit.adm_pages_proof(audit.REPOS[member], bad, pin)
+
+    def test_current_checks_bind_checkout_and_account_for_isolated_queue_error(self):
+        import implementation_audit as audit
+        matrix, pin = adm_current_fixture("PLAY")
+        digest = "d" * 64
+        rows = [{"id": f"item-{n}", "status": "VERIFIED", "content_sha256": digest,
+                 "observation_sha256": digest} for n in range(450)]
+        graph = {"checkout_status": "CI_CHECKOUT_MATCH", "checkout": pin["head"],
+                 "individual_b_recheck": {"records": rows}}
+        result = audit.adm_check("PLAY", 5, matrix, {"criterion_dependency_evidence": graph}, pin)
+        self.assertEqual(result["observations"], 450)
+        stale = {"criterion_dependency_evidence": {**graph, "checkout": audit.ADM_REVIEW["PLAY"][0]}}
+        with self.assertRaises(ValueError):
+            audit.adm_check("PLAY", 5, matrix, stale, pin)
+        with self.assertRaises(ValueError):
+            audit.adm_check("PLAY", 5, matrix, {"criterion_dependency_evidence": graph})
+        queue = {"continuity": {"checkout": pin["head"], "queue_checked": True,
+                               "registered": 14, "results": [{} for _ in range(13)],
+                               "errors": [{"block_id": "ESPANOL-01",
+                                           "reason": "Pages identity mismatch"}]}}
+        result = audit.adm_check("PLAY", 6, matrix, queue, pin, allow_isolated_errors=True)
+        self.assertEqual((result["registered"], result["results"]), (14, 13))
+        self.assertEqual(result["isolated_errors"][0]["block_id"], "ESPANOL-01")
+        with self.assertRaises(ValueError):
+            audit.adm_check("PLAY", 6, matrix, queue, pin)
+        for mutate in (
+            lambda q: q["continuity"]["errors"][0].update(reason=""),
+            lambda q: q["continuity"]["results"].pop(),
+            lambda q: q["continuity"].update(queue_checked=False),
+            lambda q: q["continuity"].update(registered=15),
+        ):
+            import copy
+            bad = copy.deepcopy(queue)
+            mutate(bad)
+            with self.assertRaises(ValueError):
+                audit.adm_check("PLAY", 6, matrix, bad, pin, allow_isolated_errors=True)
+        result = audit.adm_check("PLAY", 9, matrix, {}, pin)
+        self.assertEqual(result["pages_run"], pin["pages_run"])
+        self.assertEqual(result["pages_checkout"], pin["head"])
+        self.assertEqual(result["new_pass"], 0)
 
 
 class CurrentContractTests(unittest.TestCase):

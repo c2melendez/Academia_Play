@@ -213,6 +213,100 @@ class ClosureVigenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             annotate({**report, "cells": rows[:-1]}, {}, repos)
 
+    def test_current_adm_review_promotes_all_15_cells_and_keeps_35_extended_separate(self):
+        repos = {"PLAY": PLAY, "SIM": SIM, "AP": AP, "LITE": "c2melendez/precision-lab-lite",
+                 "PLUS": "c2melendez/precision-lab-plus"}
+        heads = {"AP": A, "PLAY": B, "SIM": C}
+        trees = {"PLAY": {"runner": D}, "SIM": {"runner": D}, "AP": {}, "LITE": {}, "PLUS": {}}
+
+        def build():
+            base, extended = [], []
+            for member, repo in repos.items():
+                head = heads.get(member, A)
+                for i in range(1, 16):
+                    c = cell(repo, f"STEM-{i:02d}", "scope", head)
+                    if (repo, c["stem"]) in SEEDS:
+                        c["scope"] = SEEDS[(repo, c["stem"])][0]
+                    if member in ("PLAY", "SIM"):
+                        c["observed_blobs"] = {"runner": D}
+                    (extended if i > 8 else base).append(c)
+            return base, extended, heads, trees
+
+        def review(c):
+            return {"receipt": {"checkout": c["head"], "run_id": 10, "job_id": 11,
+                                "artifact_id": 12, "digest": "sha256:" + D},
+                    "matrix_blob": D, "decision_sha256": D, "result": {"scope": c["stem"]},
+                    "controls": ["positive", "negative"], "residual": "residual",
+                    "next_action": "next"}
+
+        base, extended, _, _ = build()
+        selected = {(PLAY, "STEM-01"), (PLAY, "STEM-04"), (SIM, "STEM-01"),
+                    (SIM, "STEM-04"), (PLAY, "STEM-09"), (SIM, "STEM-15")}
+        for c in base + extended:
+            if (c["repository"], c["stem"]) in selected:
+                c["adm_review"] = review(c)
+        report = {"cells": base, "extended_cells": extended, "heads": heads,
+                  "counts": {"PARCIAL": 40}, "priority_selection": {}}
+        annotate(report, trees, repos, reviewed_adm=True)
+        self.assertEqual(len({(c["repository"], c["stem"]) for c in base + extended}), 75)
+        self.assertEqual(sum(report["vigence"]["counts"].values()), 40)
+        self.assertEqual(report["vigence"]["historical_implementations"], 4)
+        self.assertEqual(report["vigence"]["current_scope_verified"], 4)
+        ext = report["vigence"]["extended"]
+        self.assertEqual((ext["total"], ext["separate_series"], ext["current_scope_verified"]), (35, True, 2))
+        self.assertEqual(ext["adm"], {"total": 14, "verified": 2})
+        self.assertEqual(ext["counts"], {IMPLEMENTED: 2, "PARCIAL": 33})
+        by = {(c["repository"], c["stem"]): c for c in base + extended}
+        for key, status in (((PLAY, "STEM-01"), CURRENT), ((PLAY, "STEM-04"), CURRENT),
+                            ((SIM, "STEM-01"), CURRENT), ((SIM, "STEM-04"), IMPLEMENTED),
+                            ((PLAY, "STEM-09"), IMPLEMENTED), ((SIM, "STEM-15"), IMPLEMENTED)):
+            v = by[key]["vigence"]
+            self.assertEqual(v["status"], status)
+            self.assertTrue(v["current_scope_verified"])
+            self.assertFalse(v["product_pass"])
+            self.assertFalse(v["legacy_state_changed"] if "legacy_state_changed" in v else False)
+        self.assertEqual(by[(PLAY, "STEM-01")]["vigence"]["common_contract"]["status"], "VERIFIED")
+        self.assertEqual(by[(PLAY, "STEM-10")]["vigence"]["historical_implementation"], False)
+        self.assertIsNone(by[(PLAY, "STEM-10")]["vigence"]["initial"])
+        for key in ((PLAY, "STEM-02"), (PLAY, "STEM-10"), (SIM, "STEM-14"),
+                    ("c2melendez/precision-lab-lite", "STEM-09"), (AP, "STEM-09")):
+            self.assertFalse(by[key]["vigence"]["current_scope_verified"])
+            self.assertFalse(by[key]["vigence"]["product_pass"])
+        self.assertTrue(all(not c["vigence"]["product_pass"] for c in base + extended))
+        self.assertTrue(all(by[key]["closure_authorized"] is False for key in selected))
+
+        # Archived adm_review fields alone have no authority.
+        base, extended, heads, trees = build()
+        for c in base + extended:
+            if (c["repository"], c["stem"]) in selected:
+                c["adm_review"] = review(c)
+        plain = {"cells": base, "extended_cells": extended, "heads": heads,
+                 "counts": {"PARCIAL": 40}, "priority_selection": {}}
+        annotate(plain, trees, repos, reviewed_adm=False)
+        self.assertEqual(plain["vigence"]["current_scope_verified"], 0)
+        self.assertEqual(plain["vigence"]["extended"]["current_scope_verified"], 0)
+
+        # A receipt bound to another checkout cannot promote an extended cell.
+        base, extended, heads, trees = build()
+        for c in base + extended:
+            if (c["repository"], c["stem"]) in selected:
+                c["adm_review"] = review(c)
+        target = next(c for c in extended if c["repository"] == PLAY and c["stem"] == "STEM-09")
+        target["adm_review"]["receipt"]["checkout"] = A
+        wrong = {"cells": base, "extended_cells": extended, "heads": heads,
+                 "counts": {"PARCIAL": 40}, "priority_selection": {}}
+        annotate(wrong, trees, repos, reviewed_adm=True)
+        by_wrong = {(c["repository"], c["stem"]): c for c in base + extended}
+        self.assertFalse(by_wrong[(PLAY, "STEM-09")]["vigence"]["current_scope_verified"])
+        self.assertEqual(wrong["vigence"]["extended"]["current_scope_verified"], 1)
+
+        # 35 additional cells are mandatory once the extended matrix is present.
+        base, extended, heads, trees = build()
+        for rows in (extended[:-1], extended[:-1] + [extended[0]]):
+            with self.assertRaisesRegex(ValueError, "extended vigence matrix"):
+                annotate({"cells": base, "extended_cells": rows, "heads": heads,
+                          "counts": {"PARCIAL": 40}, "priority_selection": {}}, trees, repos)
+
     def test_seed_records_immutable(self):
         a = seed_records()
         a[(PLAY, "STEM-01")]["source"]["run_id"] = 0
