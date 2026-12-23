@@ -263,7 +263,12 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
                 integrated=comparison["merge_base_commit"]["sha"]==ref
             # Curricular relative files can legitimately diverge in ancestry;
             # content compatibility remains explicit, not a branch merge claim.
-            scoped=dest==MASTER and adm_v19_unaffected_master(member,canonical,linked_blob)
+            # Mirror the coordinator's ADM Pages predecessor only for an
+            # integrated pin. This link cannot approve the full contract.
+            scoped=dest==MASTER and (
+                adm_v19_unaffected_master(member,canonical,linked_blob) or
+                (integrated and member in ("PLAY","SIM") and
+                 canonical[MASTER]==ADM_V22_MASTER and linked_blob==ADM_PAGES_MASTER))
             result["links"][dest]={"revision":ref,"blob":linked_blob,"same_content_as_main":same,
                                    "revision_ancestor_of_main":integrated,
                                    "status":"COMPATIBLE_CONTENT" if same else
@@ -368,6 +373,9 @@ ADM_V19_ENTRIES={
     "SIM":"099eabec74863b7a0110fef7a5dc8e5e1ef2e0ac",
 }
 ADM_V19_PLAY_RDG="50e3af9a3da8f87f3795ac3db7a950aa0840a8c1"
+
+ADM_PAGES_MASTER="53dc626dad55facd0b2447f6302a3e44139d168f"
+ADM_V22_MASTER="6023acff082de404bb2eedd234bea9c3b0c3f95a"
 
 def adm_v19_unaffected_master(member,canonical,linked_blob):
     return (member in ("LITE","PLUS","UNI") and

@@ -783,6 +783,34 @@ class AdmV19CompatibilityTests(unittest.TestCase):
                 for p in authority:
                     self.assertEqual(contract_review(None,member,A,B,dict(tree,**{p:A}),canonical,policy,{})["status"],"REVIEW_REQUIRED")
 
+    def test_adm_pages_predecessor_is_scoped_to_the_integrated_pair(self):
+        import implementation_audit as m
+        previous = "53dc626dad55facd0b2447f6302a3e44139d168f"
+        current = "6023acff082de404bb2eedd234bea9c3b0c3f95a"
+        pin = "4b81f5c9c0b20b1fa1f68a5def30b14c11750cfe"
+        prefix = "https://github.com/c2melendez/Academia_Play/blob/" + pin + "/"
+        entry = "Enmienda STEM-08 v1.2\n" + "\n".join(prefix + d for d in (MASTER, PACE, PAIR))
+
+        def observe(member, source=previous, target=current, ancestor=pin):
+            def read(get, repo, sha, path):
+                if path in (PROMPT, SCI_PROMPT):
+                    return entry, A
+                return "", source if path == MASTER else B
+            with patch.object(m, "read_text", side_effect=read):
+                report = policy_check(lambda *_: {"merge_base_commit": {"sha": ancestor}},
+                                      member, REPOS.get(member, REPOS["AP"]), A, B,
+                                      {MASTER: target, PACE: B, PAIR: B})
+            return report["links"][MASTER]
+
+        for member in ("PLAY", "SIM"):
+            link = observe(member)
+            self.assertEqual(link["status"], "SCOPED_COMPATIBLE_PREDECESSOR")
+            self.assertFalse(link["same_content_as_main"])
+            for change in (dict(source=A), dict(target=A), dict(ancestor=A)):
+                self.assertEqual(observe(member, **change)["status"], "STALE_OR_DIFFERENT_CONTENT")
+        for member in ("LITE", "PLUS", "AP", "UNI"):
+            self.assertEqual(observe(member)["status"], "STALE_OR_DIFFERENT_CONTENT")
+
     def test_policy_marks_predecessor_without_claiming_equal_bytes(self):
         import implementation_audit as m
         canonical={MASTER:m.ADM_V19_MASTER,PACE:m.PACE_SUCCESSOR_BLOB}
