@@ -1,3 +1,4 @@
+import copy
 import json
 import base64
 import hashlib
@@ -6,6 +7,7 @@ import zipfile
 from unittest.mock import patch
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
 import implementation_audit as audit
@@ -2933,4 +2935,46 @@ class CellReceiptFailureTests(unittest.TestCase):
         self.assertEqual(failure["new_pass"], 0)
         self.assertFalse(failure["reuse_authorized"])
         self.assertFalse(failure["dispatch_authorized"])
+
+
+
+class Stem05PreservesLegacyCellTests(unittest.TestCase):
+    def test_receipt_attachment_does_not_mutate_stem01_or_stem04(self):
+        cells = [
+            {"repository": audit.REPOS["PLAY"], "stem": "STEM-01", "state": "IMPLEMENTADO",
+             "closure_authorized": False, "evidence": {"receipt": "play-01"}},
+            {"repository": audit.REPOS["PLAY"], "stem": "STEM-04", "state": "IMPLEMENTADO",
+             "closure_authorized": False, "evidence": {"receipt": "play-04"}},
+            {"repository": audit.REPOS["SIM"], "stem": "STEM-01", "state": "IMPLEMENTADO",
+             "closure_authorized": False, "evidence": {"receipt": "paa-01"}},
+            {"repository": audit.REPOS["SIM"], "stem": "STEM-04", "state": "IMPLEMENTADO",
+             "closure_authorized": False, "evidence": {"receipt": "paa-04"}},
+            {"repository": audit.REPOS["PLAY"], "stem": "STEM-05", "state": "PARCIAL",
+             "closure_authorized": False},
+            {"repository": audit.REPOS["SIM"], "stem": "STEM-05", "state": "PARCIAL",
+             "closure_authorized": False},
+        ]
+        protected = copy.deepcopy([x for x in cells if x["stem"] in ("STEM-01", "STEM-04")])
+        receipt = {
+            "status": "E1_CAPTURED_PARTIAL",
+            "authority": "OBSERVATION_ONLY",
+            "next_action": "recover remaining criterion receipts",
+            "repositories": {
+                "PLAY": {"head": "play-head", "run_id": 1},
+                "SIM": {"head": "sim-head", "run_id": 2},
+            },
+        }
+        with mock.patch.object(audit, "observe_adm_stem05", return_value=receipt):
+            observed = audit.attach_adm_stem05_receipt(cells, {}, {}, None, None)
+        self.assertEqual(observed, receipt)
+        self.assertEqual(
+            [x for x in cells if x["stem"] in ("STEM-01", "STEM-04")],
+            protected,
+        )
+        for cell in cells:
+            if cell["stem"] == "STEM-05":
+                self.assertEqual(cell["state"], "PARCIAL")
+                self.assertEqual(cell["stem05_bilateral"]["new_pass"], 0)
+                self.assertFalse(cell["stem05_bilateral"]["reuse_authorized"])
+                self.assertFalse(cell["stem05_bilateral"]["publication_authorized"])
 
