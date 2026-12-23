@@ -1199,6 +1199,7 @@ class ReconciliationTests(unittest.TestCase):
         heads = dict.fromkeys(trees, A)
         branches = dict.fromkeys(trees, "main")
         branches["UNI"] = "curriculum/mm110"
+        branches["LITE"] = branches["PLUS"] = "qa/syntax-audit-in625-a1"
         native = {"repository": REPOS["PLAY"], "schema": 1,
                   "authority": "STEM_V22_COORDINATION_OBSERVATION_ONLY_NO_PASS",
                   "cells": [{"mechanism": f"STEM-{i:02d}", "estado_legacy": "IMPLEMENTADO",
@@ -1217,6 +1218,19 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(sum("native_observation" in c for c in rows), 15)
         self.assertFalse(any(c["closure_authorized"] for c in rows))
         self.assertTrue(all(v["identity"] == "MATCHED" for v in result.values()))
+        for wrong, affected in [(["UNI"], {"UNI"}), (["PLAY"], {"PLAY"}),
+                                (["LITE", "PLUS"], {"LITE", "PLUS"}), (["AP"], set(result))]:
+            saved = branches.copy()
+            branches.update(dict.fromkeys(wrong, "other"))
+            observed = check()
+            self.assertEqual({m for m, item in observed.items() if item["identity"] != "MATCHED"}, affected)
+            if "PLAY" in affected:
+                self.assertFalse(any("native_observation" in c for c in rows))
+            branches.update(saved)
+        adm = audit.ROOT+"v2.2/PROMPT_ADM.md"
+        trees["AP"][adm] = B
+        self.assertEqual({m for m, item in check().items() if item["identity"] != "MATCHED"}, {"PLAY", "SIM"})
+        trees["AP"][adm] = audit.PROFILE_BLOBS["ADM"]
         trees["AP"][audit.ROOT+"v2.2/PROMPT_UNI.md"] = B
         trees["PLAY"][audit.NATIVE_ADM] = B
         result = check()
