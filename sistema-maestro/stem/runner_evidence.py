@@ -555,8 +555,8 @@ def observe_sim(head,get=get_json,fetch=get_bytes,*,tree=None):
 # This is a reader pin for the same Play repository, not a PASS transfer.
 PLAY_M0_V3_CURRENT_MAIN_FILES = {
     **PLAY_M0_V3_CELL_R4_FILES,
-    ".github/workflows/ci.yml": "1e72cab4f3b7eaaaf8b6a5c2e4f6b0b8a8b7b2e9",
-    "scripts/test_qa_m0.py": "dc8c842e0c8f3d8e1c6e5c3d5d5e4b8e5c2f1a7b",
+    ".github/workflows/ci.yml": "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
+    "scripts/test_qa_m0.py": "dc8c842e35794d3cfd1ed2b85aa6921b9411fcbf",
 }
 
 def reviewed_play_m0_profile(tree):
