@@ -2601,6 +2601,56 @@ class CurrentContractTests(unittest.TestCase):
             self.assertEqual("REVIEW_REQUIRED", reconcile(m.CURRENT_COORDINATOR)["status"])
 
 
+class AdmReceiptReviewTests(unittest.TestCase):
+    def test_archive_requires_producer_and_actual_reviewed_bytes(self):
+        import implementation_audit as audit
+        raw = b"reviewed"
+        sha = hashlib.sha256(raw).hexdigest()
+        pin = (1, 2, 3, "native", sha)
+        artifact = dict(id=3, name="native", expired=False, digest="sha256:"+sha,
+                        workflow_run=dict(id=1, head_sha=A))
+        job = dict(id=2, run_id=1, head_sha=A, status="completed", conclusion="success")
+        def read(data=raw):
+            return audit.adm_reviewed_archive(
+                lambda repo, path: {"actions/artifacts/3": artifact, "actions/jobs/2": job}[path],
+                lambda repo, path: data, REPOS["PLAY"], A, pin)
+        self.assertEqual(read()["artifact"], 3)
+        with self.assertRaises(ValueError):
+            read(b"changed")
+        for row, changes in ((artifact, dict(expired=True)), (job, dict(head_sha=B)),
+                             (job, dict(conclusion="failure")), (job, dict(run_id=4))):
+            with patch.dict(row, changes), self.assertRaises(ValueError):
+                read()
+
+    def test_scope_and_isolation_without_new_closure(self):
+        import implementation_audit as audit
+        heads = {m: p["checkout"] for m,p in audit.ADM_DEC23.items()}
+        trees = {m: {PROMPT: audit.PROFILE_ENTRIES[m]} for m in heads}
+        cells = [dict(repository=REPOS[m], head=heads[m], stem=f"STEM-{n:02}", state="PARCIAL")
+                 for m in heads for n in range(1,6)]
+        def review(*args):
+            if args[-1] == audit.ADM_DEC23["SIM"]["index"]:
+                raise ValueError("expired")
+            return {"artifact": args[-1][2]}
+        with patch.object(audit, "adm_reviewed_archive", review):
+            audit.annotate_adm_receipts(cells, heads, trees, None, None)
+            self.assertEqual([c.get("adm_receipt_review", {}).get("status") for c in cells],
+                ["EXACT_CHECKOUT", None, "PR_EVIDENCE_ONLY", "EXACT_CHECKOUT", "EXACT_CHECKOUT",
+                 "REVIEW", None, "PR_EVIDENCE_ONLY", "EXACT_CHECKOUT", "REVIEW"])
+            self.assertTrue(all(c["state"]=="PARCIAL" and not c.get("adm_receipt_review",{}).get("closure_authorized")
+                                for c in cells))
+            trees["PLAY"][PROMPT] = B
+            audit.annotate_adm_receipts(cells, heads, trees, None, None)
+            self.assertEqual(cells[0]["adm_receipt_review"]["status"], "HISTORICAL_ONLY")
+
+    def test_only_review_documents_are_excluded_from_input_comparison(self):
+        from implementation_audit import adm_input_identity
+        t = {"qa/certification/criterion-impact.mjs": A, "qa/stem/STEM-05.md": B}
+        self.assertEqual(adm_input_identity(t), adm_input_identity(t | {"qa/stem/STEM-05.md": A}))
+        for path in ("qa/certification/criterion-impact.mjs", "qa/stem/arithmetic-pilot.json", PROMPT):
+            self.assertNotEqual(adm_input_identity(t), adm_input_identity(t | {path: B}))
+
+
 class Stem03BilateralReceiptTests(unittest.TestCase):
     @staticmethod
     def fixture():
@@ -3048,54 +3098,3 @@ class RunnerArchiveLimitTests(unittest.TestCase):
             "m0-verification",
             adm.MAX_BYTES,
         )
-
-
-class AdmReceiptReviewTests(unittest.TestCase):
-    def test_archive_requires_producer_and_actual_reviewed_bytes(self):
-        import implementation_audit as audit
-        raw = b"reviewed"
-        sha = hashlib.sha256(raw).hexdigest()
-        pin = (1, 2, 3, "native", sha)
-        artifact = dict(id=3, name="native", expired=False, digest="sha256:"+sha,
-                        workflow_run=dict(id=1, head_sha=A))
-        job = dict(id=2, run_id=1, head_sha=A, status="completed", conclusion="success")
-        def read(data=raw):
-            return audit.adm_reviewed_archive(
-                lambda repo, path: {"actions/artifacts/3": artifact, "actions/jobs/2": job}[path],
-                lambda repo, path: data, REPOS["PLAY"], A, pin)
-        self.assertEqual(read()["artifact"], 3)
-        with self.assertRaises(ValueError):
-            read(b"changed")
-        for row, changes in ((artifact, dict(expired=True)), (job, dict(head_sha=B)),
-                             (job, dict(conclusion="failure")), (job, dict(run_id=4))):
-            with patch.dict(row, changes), self.assertRaises(ValueError):
-                read()
-
-    def test_scope_and_isolation_without_new_closure(self):
-        import implementation_audit as audit
-        heads = {m: p["checkout"] for m,p in audit.ADM_DEC23.items()}
-        trees = {m: {PROMPT: audit.PROFILE_ENTRIES[m]} for m in heads}
-        cells = [dict(repository=REPOS[m], head=heads[m], stem=f"STEM-{n:02}", state="PARCIAL")
-                 for m in heads for n in range(1,6)]
-        def review(*args):
-            if args[-1] == audit.ADM_DEC23["SIM"]["index"]:
-                raise ValueError("expired")
-            return {"artifact": args[-1][2]}
-        with patch.object(audit, "adm_reviewed_archive", review):
-            audit.annotate_adm_receipts(cells, heads, trees, None, None)
-            self.assertEqual([c.get("adm_receipt_review", {}).get("status") for c in cells],
-                ["EXACT_CHECKOUT", None, "PR_EVIDENCE_ONLY", "EXACT_CHECKOUT", "EXACT_CHECKOUT",
-                 "REVIEW", None, "PR_EVIDENCE_ONLY", "EXACT_CHECKOUT", "REVIEW"])
-            self.assertTrue(all(c["state"]=="PARCIAL" and not c.get("adm_receipt_review",{}).get("closure_authorized")
-                                for c in cells))
-            trees["PLAY"][PROMPT] = B
-            audit.annotate_adm_receipts(cells, heads, trees, None, None)
-            self.assertEqual(cells[0]["adm_receipt_review"]["status"], "HISTORICAL_ONLY")
-
-    def test_only_review_documents_are_excluded_from_input_comparison(self):
-        from implementation_audit import adm_input_identity
-        t = {"qa/certification/criterion-impact.mjs": A, "qa/stem/STEM-05.md": B}
-        self.assertEqual(adm_input_identity(t), adm_input_identity(t | {"qa/stem/STEM-05.md": A}))
-        for path in ("qa/certification/criterion-impact.mjs", "qa/stem/arithmetic-pilot.json", PROMPT):
-            self.assertNotEqual(adm_input_identity(t), adm_input_identity(t | {path: B}))
-
