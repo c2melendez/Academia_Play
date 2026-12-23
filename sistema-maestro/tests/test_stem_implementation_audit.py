@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stem"))
 import implementation_audit as audit
 import runner_evidence
+import adm_evidence as adm
 from adm_evidence import read_archive
 from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell,summarize_cells,tree_at,read_text,contract_review,license_scope,REVIEWED_CANONICAL,REVIEWED_ENTRIES,LOCAL_AUTHORITY,PROMPT,SCI_PROMPT,verify_supplementary_pin,DIRECTIVE,HISTORICAL_WITNESSES,CONTRACT_PATHS,REVIEWED_PIN_BASES,reviewed_entry,PAIR_SOURCES
 
@@ -2853,3 +2854,19 @@ class Stem05BilateralReceiptTests(unittest.TestCase):
         tree[".github/workflows/ci.yml"] = "0" * 40
         self.assertFalse(runner_evidence.reviewed_play_m0_profile(tree))
 
+
+
+class AdmArtifactSizeRoutingTests(unittest.TestCase):
+    def test_only_current_play_queue_gets_extended_uncompressed_limit(self):
+        self.assertEqual(
+            adm.artifact_uncompressed_limit(adm.PLAY, adm.PLAY_QUEUE_ARTIFACT),
+            180 * 1024 * 1024,
+        )
+        self.assertEqual(
+            adm.artifact_uncompressed_limit(adm.SIM, "m0-verification"),
+            adm.MAX_BYTES,
+        )
+        self.assertEqual(
+            adm.artifact_uncompressed_limit(adm.PLAY, "phuma-pair-operations-index"),
+            adm.MAX_BYTES,
+        )
