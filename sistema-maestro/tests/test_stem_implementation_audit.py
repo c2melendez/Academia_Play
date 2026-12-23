@@ -2179,3 +2179,76 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
         self.assertIsNone(prioritize_transversal(rows,campaign)["dominant_campaign"])
         target.update(state="PARCIAL",closure_authorized=False)
         self.assertIsNone(prioritize_transversal(rows,campaign|{"head":"b"*40})["dominant_campaign"])
+
+
+class ReconciliationTests(unittest.TestCase):
+    def test_complete_inventory_without_cross_branch_credit(self):
+        import implementation_audit as audit
+        rows = [derive_cell(m, n, (), {}, None, None, {}, A)
+                for m in REPOS for n in range(1, 16)]
+        self.assertEqual(audit.summarize_matrix(rows)["total"], 75)
+        with self.assertRaises(ValueError):
+            audit.summarize_matrix(rows[:-1]+[rows[0]])
+        witness = {p: A for p in audit.EXTENDED_SCOPE["AP"][0][1]}
+        for key, expected in (("AP", "NO_VERIFICADO"), ("UNI", "PARCIAL")):
+            cell = derive_cell("AP", 9, (), {key: witness}, None, None, {}, A)
+            self.assertEqual(cell["state"], expected)
+            self.assertFalse(cell["closure_authorized"])
+
+    def test_identity_is_scoped_and_does_not_promote(self):
+        import implementation_audit as audit
+        import json
+        rows = [derive_cell(m, n, (), {}, None, None, {}, A)
+                for m in REPOS for n in range(1, 16)]
+        trees = {"AP": {audit.ROOT+"v2.2/PROMPT_"+k+".md": v
+                        for k, v in audit.PROFILE_BLOBS.items()}}
+        for m, entry in audit.PROFILE_ENTRIES.items():
+            trees[m] = {SCI_PROMPT if m in ("LITE", "PLUS") else PROMPT: entry}
+        heads = dict.fromkeys(trees, A)
+        branches = dict.fromkeys(trees, "main")
+        branches["UNI"] = "curriculum/mm110"
+        native = {"repository": REPOS["PLAY"], "schema": 1,
+                  "authority": "STEM_V22_COORDINATION_OBSERVATION_ONLY_NO_PASS",
+                  "cells": [{"mechanism": f"STEM-{i:02d}", "estado_legacy": "IMPLEMENTADO",
+                             "estado_vigencia": "VIGENTE"} for i in range(1, 16)]}
+        source = blob(json.dumps(native))
+        trees["PLAY"][audit.NATIVE_ADM] = source["sha"]
+        reads = []
+        def get(repo, path):
+            reads.append((repo, path))
+            return source
+        def check():
+            return audit.reconcile_profiles(get, heads, branches, trees, rows)["members"]
+        result = check()
+        self.assertEqual(reads, [(REPOS["PLAY"], "contents/"+audit.NATIVE_ADM+"?ref="+A)])
+        self.assertEqual(result["PLAY"]["count"], 15)
+        self.assertEqual(sum("native_observation" in c for c in rows), 15)
+        self.assertFalse(any(c["closure_authorized"] for c in rows))
+        self.assertTrue(all(v["identity"] == "MATCHED" for v in result.values()))
+        trees["AP"][audit.ROOT+"v2.2/PROMPT_UNI.md"] = B
+        trees["PLAY"][audit.NATIVE_ADM] = B
+        result = check()
+        self.assertEqual(result["PLAY"]["native"], "REVIEW_REQUIRED")
+        self.assertFalse(any("native_observation" in c for c in rows))
+        self.assertEqual([m for m,v in result.items() if v["identity"] != "MATCHED"], ["UNI"])
+        native["cells"][-1] = native["cells"][0]
+        with self.assertRaises(ValueError):
+            audit.native_observations("PLAY", "main", native)
+
+    def test_science_member_and_branch_are_not_interchangeable(self):
+        import implementation_audit as audit
+        cells = {f"SL-{n:02d}": {"mechanism": f"STEM-{n:02d}", "state": "NO_VERIFICADO"}
+                 for n in range(1, 16)}
+        series = {"product": REPOS["LITE"], "cells": cells,
+                  "authority": "STEM_EXECUTOR_OBSERVATION_ONLY_NO_PASS_NO_REUSE"}
+        doc = {"repository": REPOS["LITE"], "canonical_branch": "qa/branch",
+               "schema_version": 1, "v2_reconciliation": {"stem_sci_cells_20261218": series}}
+        self.assertEqual(len(audit.native_observations("LITE", "qa/branch", doc)), 15)
+        for member, branch in (("PLUS", "qa/branch"), ("LITE", "main")):
+            with self.assertRaises(ValueError):
+                audit.native_observations(member, branch, doc)
+        cells["SL-01"] = cells["SL-02"]
+        with self.assertRaises(ValueError):
+            audit.native_observations("LITE", "qa/branch", doc)
+        with self.assertRaises(ValueError):
+            audit.unique_fields([("SL-01", 1), ("SL-01", 2)])
