@@ -106,10 +106,11 @@ class ImplementationAuditTests(unittest.TestCase):
         from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL
         entry = blob((root / PROMPT).read_text(encoding="utf-8"))
         master = blob((root / "sistema-maestro/PROMPT_MAESTRO.md").read_text(encoding="utf-8"))
-        self.assertEqual("3da5ee8e091b734efc3969a73f115ba47f98dc19", entry["sha"])
-        self.assertEqual("ba907fd5c0b59198eb8f6fd94fb3f2d1319c23d7", master["sha"])
-        for path in ("PROMPT_UNI.md", "PROMPT_MAESTRO.md"):
-            url = "https://github.com/c2melendez/Academia_Play/blob/ba4666a5089d04dafd6d1309e2ecab790452e775/sistema-maestro/stem/v2.2/" + path
+        self.assertEqual("be55a599837607caabc14b979807717d06ba4ded", entry["sha"])
+        self.assertEqual("87495766592e86606c7d8f4a8082b3873240ec7f", master["sha"])
+        for path, revision in (("PROMPT_UNI.md", "00b8cc77752352dce13004babe75fe2e15651f7c"),
+                               ("PROMPT_MAESTRO.md", "ba4666a5089d04dafd6d1309e2ecab790452e775")):
+            url = f"https://github.com/c2melendez/Academia_Play/blob/{revision}/sistema-maestro/stem/v2.2/{path}"
             self.assertIn(url, (root / PROMPT).read_text(encoding="utf-8"))
             self.assertIn(url, (root / "sistema-maestro/PROMPT_MAESTRO.md").read_text(encoding="utf-8"))
         def get(repo, path):
