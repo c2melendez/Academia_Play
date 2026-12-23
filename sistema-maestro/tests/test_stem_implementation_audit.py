@@ -106,13 +106,25 @@ class ImplementationAuditTests(unittest.TestCase):
         from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL
         entry = blob((root / PROMPT).read_text(encoding="utf-8"))
         master = blob((root / "sistema-maestro/PROMPT_MAESTRO.md").read_text(encoding="utf-8"))
-        self.assertEqual("be55a599837607caabc14b979807717d06ba4ded", entry["sha"])
-        self.assertEqual("87495766592e86606c7d8f4a8082b3873240ec7f", master["sha"])
-        for path, revision in (("PROMPT_UNI.md", "00b8cc77752352dce13004babe75fe2e15651f7c"),
+        self.assertEqual("0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7", entry["sha"])
+        self.assertEqual("7c34ecd8560d81cfee2c96a1fc761cbae9544e0c", master["sha"])
+        for path, revision in (("PROMPT_UNI.md", "3f0c0183a28bd8d76448b53004fa262cc0bd661f"),
                                ("PROMPT_MAESTRO.md", "ba4666a5089d04dafd6d1309e2ecab790452e775")):
             url = f"https://github.com/c2melendez/Academia_Play/blob/{revision}/sistema-maestro/stem/v2.2/{path}"
-            self.assertIn(url, (root / PROMPT).read_text(encoding="utf-8"))
-            self.assertIn(url, (root / "sistema-maestro/PROMPT_MAESTRO.md").read_text(encoding="utf-8"))
+            for doc in (PROMPT, "sistema-maestro/PROMPT_MAESTRO.md", "sistema-maestro/RUNBOOK.md", "README.md"):
+                if path == "PROMPT_MAESTRO.md" and doc == "README.md":
+                    continue  # README links directly to UNI only.
+                text = (root / doc).read_text(encoding="utf-8")
+                with self.subTest(document=doc, mandate=path):
+                    self.assertIn(url, text)
+                    self.assertEqual(text.count(url), text.count("/sistema-maestro/stem/v2.2/" + path))
+        for doc in (PROMPT, "sistema-maestro/PROMPT_MAESTRO.md", "sistema-maestro/RUNBOOK.md",
+                    "README.md", "sistema-maestro/AGENTS.md"):
+            text = (root / doc).read_text(encoding="utf-8")
+            with self.subTest(authority=doc):
+                self.assertIn("definitivos y vigentes", text)
+                self.assertIn("UNI §14", text)
+                self.assertNotIn("candidato de migración", text.lower())
         def get(repo, path):
             name = path.removeprefix("contents/").split("?", 1)[0]
             if name == PROMPT:
