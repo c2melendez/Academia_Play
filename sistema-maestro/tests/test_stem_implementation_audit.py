@@ -1130,6 +1130,22 @@ class ReviewedUniBaseClosureTests(unittest.TestCase):
 
 
 class ReconciliationTests(unittest.TestCase):
+    def test_paa_native_runner_scope_without_automatic_closure(self):
+        paths = {"scripts/qa-module.mjs", "scripts/check-syntax.mjs",
+                 "tests/qa-module.test.js", "tests/check-syntax.test.js"}
+        tree = dict.fromkeys(paths, A)
+        cell = derive_cell("SIM", 4, (), {"SIM": tree}, None, None, {}, A)
+        self.assertEqual(set(cell["observed_blobs"]), paths)
+        self.assertEqual(cell["state"], "PARCIAL")
+        self.assertFalse(cell["closure_authorized"])
+        self.assertEqual(derive_cell("SIM", 4, (), {"PLAY": tree}, None, None, {}, A)["state"],
+                         "NO_VERIFICADO")
+        del tree["scripts/check-syntax.mjs"]
+        self.assertEqual(derive_cell("SIM", 4, (), {"SIM": tree}, None, None, {}, A)["missing_paths"],
+                         ["scripts/check-syntax.mjs"])
+        self.assertIn("GitHub Pages", derive_cell("SIM", 2, (), {}, None, None, {}, A)["next_action"])
+
+
     def test_complete_inventory_without_cross_branch_credit(self):
         import implementation_audit as audit
         rows = [derive_cell(m, n, (), {}, None, None, {}, A)

@@ -87,9 +87,9 @@ SCOPE={
 ],
 "SIM":[
  ("Contrato PHUMA Pair", (PROMPT,),"Verificar revisión integrada y límites de licencia"),
- ("Piloto QA y oráculo de puntuación", ("qa/stem/arithmetic-pilot.json","tests/stem-rational-pilot.test.js","tests/stem-scoring-oracle.test.js"),"Verificar recibos por ID, negativos y puntuación separada; comprobar Render y autoridad local"),
+ ("Piloto QA y oráculo de puntuación", ("qa/stem/arithmetic-pilot.json","tests/stem-rational-pilot.test.js","tests/stem-scoring-oracle.test.js"),"Verificar recibos por ID, negativos y puntuación separada; comprobar publicación vigente de GitHub Pages y autoridad local; conservar Render solo como evidencia histórica"),
  ("Originalidad banco y formas", ("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Adjudicar señales semánticas y capacidad inédita"),
- ("Consolidación runner", (),"No se ha probado solapamiento equivalente en SIM; observar antes de consolidar"),
+ ("Consolidación runner", ("scripts/qa-module.mjs","scripts/check-syntax.mjs","tests/qa-module.test.js","tests/check-syntax.test.js"),"Verificar recibos nativos de sintaxis, siete obligaciones y build completo del SHA exacto"),
  ("Índice por criterio", ("qa/certification/incremental-index.mjs","tests/incremental-certification.test.js"),"Ampliar recibos semánticos y revalidación por ID"),
  ("Continuidad banco y formas", ("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Reconciliar estado de banco, forma y publicación"),
  ("Huellas y contrato", ("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Verificar revisión común, adjudicar colisiones y conservar independencia"),
