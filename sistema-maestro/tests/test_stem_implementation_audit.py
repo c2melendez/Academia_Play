@@ -2917,3 +2917,20 @@ class Stem05NativeLogParserTests(unittest.TestCase):
             {"checkout": "abc", "action": "RECOVER_NATIVE_FIRST_WAVE", "new_pass": 0},
         )
 
+
+
+class CellReceiptFailureTests(unittest.TestCase):
+    def test_dependency_drift_reason_is_preserved_without_pass_transfer(self):
+        reason = (
+            "Cell publication material dependency drift: "
+            "scripts/publish-cell-exclusive-pending.mjs, "
+            "qa/certification/exclusive-cell-admission.mjs, .github/workflows/deploy.yml"
+        )
+        failure = adm.cell_receipt_failure(reason)
+        self.assertEqual(failure["status"], "UNKNOWN")
+        self.assertEqual(failure["reason"], reason)
+        self.assertFalse(failure["product_pass"])
+        self.assertEqual(failure["new_pass"], 0)
+        self.assertFalse(failure["reuse_authorized"])
+        self.assertFalse(failure["dispatch_authorized"])
+
