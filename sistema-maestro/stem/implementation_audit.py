@@ -2582,7 +2582,7 @@ ADM_STEM05 = {
         "run_id": 51444371861, "run_number": 2294, "workflow_id": 419377167,
         "workflow_path": ".github/workflows/ci.yml",
         "job_id": 158969963364, "job_name": "verificar",
-        "artifact_id": 17710830397, "artifact_name": "qa-rdg-incremental-work-queue",
+        "artifact_id": 17710830397, "artifact_name": "phuma-rdg-incremental-work-queue",
         "artifact_digest": "sha256:b2738883db1f0a0af306e92897ced563acf380461857f7bf502eb51f62fde802",
         "artifact_members": ("qa-rdg-work-queue.json",),
     },
