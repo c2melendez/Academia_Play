@@ -3155,7 +3155,7 @@ def _stem05_job_log(fetch, repository, job_id):
 def _stem05_test_summary(log):
     result = {}
     for label in ("tests", "pass", "fail", "skipped"):
-        matches = re.findall(rf"(?:^|\\s)(?:#|ℹ)\\s*{label}\\s+(\\d+)\\s*$", log, re.M)
+        matches = re.findall(rf"(?:^|\s)(?:#|ℹ)\s*{label}\s+(\d+)\s*$", log, re.M)
         result[label] = int(matches[-1]) if matches else (0 if label == "skipped" else None)
     need(result["tests"] is not None and result["pass"] is not None and result["fail"] is not None,
          "STEM-05 test summary is incomplete")
