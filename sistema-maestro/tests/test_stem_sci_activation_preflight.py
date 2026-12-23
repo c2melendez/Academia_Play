@@ -105,6 +105,27 @@ class EffectiveProfileTests(unittest.TestCase):
             observed=run()
             self.assertEqual(observed["status"],"EXACT_REVIEWED_MANDATE_CONTENT")
             self.assertFalse(observed["product_pass"] or observed["reuse_authorized"] or observed["dispatch_authorized"])
+            successor = {a.SCI22_MASTER:a.PROFILE_BLOBS["MAESTRO"],
+                         a.SCI22_PROFILE:a.PROFILE_BLOBS["SCI"]}
+            def revised(get,repo,rev,path):
+                body,ident = read(get,repo,rev,path)
+                if path == a.SCI22_PROFILE:
+                    body = "profile\n## M1. preserved"
+                if path == a.SCI22_LOCAL:
+                    body = "profile\n## M1. preserved\n\n> Copia consumidora"
+                if rev == "2"*40 and path in successor:
+                    return body.replace("profile", "updated"),successor[path]
+                return body,ident
+            def review(tree_at_head):
+                return a.sci22_identity(get,"LITE","1"*40,"2"*40,tree,tree_at_head)
+            with patch.object(a, "read_text", revised):
+                pair = review(successor)
+                self.assertEqual(pair["status"], "EXACT_REVIEWED_MANDATE_CONTENT")
+                self.assertTrue(pair["master_delta_review_required"])
+                self.assertFalse(pair["dispatch_authorized"] or pair["reuse_authorized"] or pair["product_pass"])
+                mixed = successor | {a.SCI22_MASTER:a.SCI22_FILES[a.SCI22_MASTER]}
+                self.assertEqual(review(mixed)["status"], "REVIEW_REQUIRED")
+                self.assertEqual(review(successor | {a.SCI22_PROFILE:"9"*40})["status"], "REVIEW_REQUIRED")
             self.assertEqual(run("PLUS")["status"],"REVIEW_REQUIRED")
             self.assertEqual(run(current={})["status"],"REVIEW_REQUIRED")
             for field,value in (("head_sha","0"*40),("event","pull_request"),("conclusion","failure"),
