@@ -2293,6 +2293,78 @@ def adm_current_fixture(member):
     return matrix, pin
 
 
+class AdmSuccessorHeadTests(unittest.TestCase):
+    def setup_member(self, member, sha=B):
+        import implementation_audit as audit
+        from runner_evidence import WORKFLOWS
+        base = audit.ADM_CURRENT_REVIEW[member]
+        repo = audit.REPOS[member]
+        tree = {p: blobs[-1] for p, blobs in audit.ADM_INSTRUMENTS[member]["blobs"].items()}
+        tree[audit.ADM_MATRIX] = base["matrix_blob"]
+        run = {"head_sha": sha, "status": "completed", "conclusion": "success", "run_attempt": 1}
+        api = {
+            f"compare/{base['head']}...{sha}": {"status": "ahead", "behind_by": 0,
+                                               "merge_base_commit": {"sha": base["head"]}},
+            f"actions/workflows/{WORKFLOWS[repo]}/runs?head_sha={sha}&event=push&branch=main&per_page=50":
+                {"workflow_runs": [run | {"id": 70}]},
+            f"actions/workflows/{base['pages_workflow']}/runs?head_sha={sha}&event=workflow_run&branch=main&per_page=50":
+                {"workflow_runs": [run | {"id": 80}, run | {"id": 90, "conclusion": "failure"}]},
+            "actions/runs/70/attempts/1/jobs?per_page=100": {"jobs": [{"id": 71, "name": base["job"]}]},
+            f"actions/runs/70/artifacts?name={base['artifact']}&per_page=100":
+                {"artifacts": [{"id": 72, "digest": "sha256:" + "d" * 64}]},
+        }
+        return audit, base, tree, api
+
+    def pin(self, audit, member, tree, api, sha=B):
+        return audit.adm_successor_pin(member, {member: sha}, {member: tree}, lambda _, path: api[path])
+
+    def test_unchanged_instruments_select_the_successor_own_receipts(self):
+        for member in ("PLAY", "SIM"):
+            with self.subTest(member=member):
+                audit, base, tree, api = self.setup_member(member)
+                pin = self.pin(audit, member, tree, api)
+                self.assertEqual((pin["head"], pin["base_head"], pin["ci_run"], pin["job_id"],
+                                  pin["artifact_id"], pin["pages_run"], pin["changed"]),
+                                 (B, base["head"], 70, 71, 72, 80, {}))
+                self.assertEqual(set(audit.ADM_INSTRUMENTS[member]["cells"]), set(range(1, 16)))
+
+    def test_changed_or_missing_instrument_blocks_only_its_cells(self):
+        for member, path in (("PLAY", "scripts/qa_m0.py"), ("SIM", "scripts/qa-module.mjs")):
+            for value in (A, None):
+                with self.subTest(member=member, value=value):
+                    audit, _, tree, api = self.setup_member(member)
+                    tree[path] = value
+                    cells = audit.ADM_INSTRUMENTS[member]["cells"]
+                    expected = {n for n, paths in cells.items() if path in paths}
+                    changed = self.pin(audit, member, tree, api)["changed"]
+                    self.assertEqual(set(changed), expected)
+                    self.assertTrue(0 < len(expected) < 15)
+
+    def test_matrix_drift_is_not_a_successor_and_bad_provenance_fails_closed(self):
+        import copy
+        audit, base, tree, api = self.setup_member("PLAY")
+        self.assertIsNone(self.pin(audit, "PLAY", tree | {audit.ADM_MATRIX: A}, api))
+        compare = f"compare/{base['head']}...{B}"
+        mutations = [
+            lambda a: a[compare].update(status="diverged"),
+            lambda a: a[compare].update(behind_by=1),
+            lambda a: a[compare]["merge_base_commit"].update(sha=A),
+        ]
+        for key in list(api):
+            if "runs?head_sha" in key:
+                mutations.append(lambda a, k=key: a[k].update(workflow_runs=[]))
+                mutations.append(lambda a, k=key: [r.update(run_attempt=2) for r in a[k]["workflow_runs"]])
+            if "/jobs?" in key:
+                mutations.append(lambda a, k=key: a[k].update(jobs=[]))
+            if "/artifacts?" in key:
+                mutations.append(lambda a, k=key: a[k].update(artifacts=[]))
+        for mutate in mutations:
+            bad = copy.deepcopy(api)
+            mutate(bad)
+            with self.assertRaises(ValueError):
+                self.pin(audit, "PLAY", tree, bad)
+
+
 class CurrentAdmReviewTests(unittest.TestCase):
     def test_exact_pin_and_complete_15_cell_revalidation(self):
         import copy

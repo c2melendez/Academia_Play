@@ -2724,6 +2724,149 @@ def adm_pages_proof(repo,pages,pin):
          "current Pages provenance mismatch")
 
 
+# Successor heads keep the reviewed 15-cell scope only while the matrix and each
+# cell's instruments keep a reviewed blob. Evidence is never carried across
+# revisions: the successor must supply its own exact native CI, artifact, job log
+# and Pages run. Second blobs for the Play incremental index and its tests were
+# revalidated at f5971dc6 (CI 51315729987, Pages 51316923211, 160/160 local).
+ADM_INSTRUMENTS={
+    "PLAY":{
+        "cells":{
+            1:('.github/workflows/ci.yml','qa/certification/rdg/adjudication.mjs','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs','src/test/rdg-cell-ce01-classification.test.ts',),
+            2:('.github/workflows/ci.yml','qa/certification/rdg/operations-b-executor.mjs','qa/certification/rdg/test-incremental-index.mjs','qa/certification/rdg/visible-operation-oracle.mjs','src/lib/science-cell-r147-oracle.ts',),
+            3:('.github/workflows/ci.yml','qa/certification/rdg/test-incremental-index.mjs','scripts/phuma-pair-identity.mjs','scripts/phuma-pair-operations-index.mjs',),
+            4:('.github/workflows/ci.yml','scripts/qa_m0.py','scripts/test_qa_m0.py',),
+            5:('.github/workflows/ci.yml','qa/certification/rdg/cell-ce01-dependency-evidence.mjs','qa/certification/rdg/criterion-impact.mjs','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs',),
+            6:('.github/workflows/ci.yml','qa/certification/rdg/continuity-cas.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs',),
+            7:('.github/workflows/ci.yml','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/test-incremental-index.mjs',),
+            8:('.github/workflows/ci.yml','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/test-incremental-index.mjs',),
+            9:('.github/workflows/ci.yml','.github/workflows/pages-docente.yml','qa/certification/rdg/test-incremental-index.mjs','scripts/wait-exact-ci.mjs','src/test/wait-exact-ci.test.ts',),
+            10:('.github/workflows/ci.yml','qa/certification/rdg/criterion-impact.mjs','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/test-incremental-index.mjs','scripts/preflight-changed-lint.sh','scripts/test-preflight-changed-lint.sh',),
+            11:('.github/workflows/ci.yml','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs',),
+            12:('.github/workflows/ci.yml','qa/certification/rdg/test-incremental-index.mjs','scripts/test-shared-social-cells.mjs','scripts/test_qa_m0.py',),
+            13:('.github/workflows/ci.yml','.github/workflows/pages-docente.yml','qa/certification/rdg/continuity-cas.mjs','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs',),
+            14:('.github/workflows/ci.yml','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/test-incremental-index.mjs','qa/certification/rdg/test-validate.mjs','qa/certification/rdg/validate.mjs',),
+            15:('.github/workflows/ci.yml','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs',),
+        },
+        "blobs":{
+            '.github/workflows/ci.yml':('2788f03d2fc490f76745221bf70bf90c2e1d65b1',),
+            '.github/workflows/pages-docente.yml':('b51ac8af2b1c5e8a8eee1535a739c1d0307b4aa8',),
+            'qa/certification/rdg/adjudication.mjs':('b3f71ec18b2299094229e87221bb2a2013380262',),
+            'qa/certification/rdg/cell-ce01-dependency-evidence.mjs':('95ac7e55c3feb53a0a20bcd3ad18baa0d5e9f8b4',),
+            'qa/certification/rdg/continuity-cas.mjs':('3c5c659b43eefed4ef6085336c68e422c1900583',),
+            'qa/certification/rdg/criterion-impact.mjs':('67de372dab850e56ce5413886c6afe62a59114e3',),
+            'qa/certification/rdg/incremental-index.mjs':('db343750f57c7792ef9b3f9503db48c4463173e3','d508fe8a6d70f13caeca52019296e5410ef20742',),
+            'qa/certification/rdg/operations-b-executor.mjs':('cce73426d05ceba2439c50f954668900eeb2b5ac',),
+            'qa/certification/rdg/production-batches.mjs':('ad55fa4bfdd7c704e1700f5648ad73435d6d1104',),
+            'qa/certification/rdg/test-incremental-index.mjs':('aee0265141853d1af504b5428f63f794ed809611','1f570ce26b94e985e2948e6df42ccf5e10112af8',),
+            'qa/certification/rdg/test-validate.mjs':('2e17a7f0b037dee6a65565d4e9de6d8ab30b70a0',),
+            'qa/certification/rdg/validate.mjs':('edb17ed102ca22d2b93520e669c9918f0f14fd6d',),
+            'qa/certification/rdg/visible-operation-oracle.mjs':('32e3a56a4f4fce2d96fbd9e0884e3547925c8a64',),
+            'scripts/phuma-pair-identity.mjs':('a15692e3f6168e2968173d0d9f58142a17523631',),
+            'scripts/phuma-pair-operations-index.mjs':('a91ce9f1ddc7f95a9a79aaeea64919bfd8213cc8',),
+            'scripts/preflight-changed-lint.sh':('afee2e13bfc892e099d4a583f1468df061e49051',),
+            'scripts/qa_m0.py':('03532a5bfa15789aab7f4f58c00ec8a091a42c65',),
+            'scripts/test-preflight-changed-lint.sh':('88a5ae0be178e748fd21ddc1acc62c04bce7c21c',),
+            'scripts/test-shared-social-cells.mjs':('e9c6cb9856264ea00f6c8b2c3cc4e535a0ee26b7',),
+            'scripts/test_qa_m0.py':('dc8c842e35794d3cfd1ed2b85aa6921b9411fcbf',),
+            'scripts/wait-exact-ci.mjs':('8b12e9ce41a49ed3a673bfcd0154f2b92e084604',),
+            'src/lib/science-cell-r147-oracle.ts':('2a68330e9bab8115ab9bd2ff040bfb2e2c238e66',),
+            'src/test/rdg-cell-ce01-classification.test.ts':('6e7e3a6b6de60dd5be189eeca9e605dd59389e26',),
+            'src/test/wait-exact-ci.test.ts':('47a7e571545880ecf5064c64d7688a738381a547',),
+        }},
+    "SIM":{
+        "cells":{
+            1:('.github/workflows/deploy.yml','qa/certification/adjudication-current.mjs','qa/certification/current-continuity-cursor.mjs','qa/certification/incremental-index.mjs','scripts/phuma-pair-baseline.mjs','tests/adm-adjudication.test.js','tests/adm-operational-dispatch.test.js',),
+            2:('.github/workflows/deploy.yml','qa/certification/fractions-r208-oracle.mjs','qa/certification/genetics-study-oracle.mjs','qa/certification/operations-exam-oracle.mjs','qa/certification/percentages-r207-oracle.mjs','tests/stem-scoring-oracle.test.js',),
+            3:('.github/workflows/deploy.yml','qa/certification/preventive-originality.mjs','scripts/phuma-pair-baseline.mjs','tests/stem-adm-mechanisms.test.js',),
+            4:('.github/workflows/deploy.yml','scripts/qa-module.mjs','tests/qa-module.test.js',),
+            5:('.github/workflows/deploy.yml','qa/certification/criterion-impact.mjs','qa/certification/production-batches.mjs','scripts/phuma-pair-baseline.mjs','tests/stem-adm-mechanisms.test.js',),
+            6:('.github/workflows/deploy.yml','qa/certification/continuity-cas.mjs','qa/certification/production-batches.mjs','scripts/phuma-pair-baseline.mjs','tests/stem-adm-mechanisms.test.js',),
+            7:('.github/workflows/deploy.yml','qa/certification/cell-current-parity.mjs','scripts/phuma-pair-baseline.mjs','tests/adm-cell-uni-procedure-links.test.js','tests/stem-adm-mechanisms.test.js',),
+            8:('.github/workflows/deploy.yml','qa/certification/macro-coverage.mjs','scripts/phuma-pair-baseline.mjs','tests/stem-adm-mechanisms.test.js',),
+            9:('.github/workflows/deploy.yml','.github/workflows/pages-docente.yml','scripts/qa-module.mjs','scripts/wait-exact-ci.mjs','tests/stem-adm-mechanisms.test.js','tests/wait-exact-ci.test.js',),
+            10:('.github/workflows/deploy.yml','qa/certification/criterion-impact.mjs','scripts/run-adm-browser-cohorts.mjs','tests/adm-operational-dispatch.test.js',),
+            11:('.github/workflows/deploy.yml','qa/certification/continuity-cas.mjs','qa/certification/current-continuity-cursor.mjs','qa/certification/macro-coverage.mjs','qa/certification/production-batches.mjs','tests/phuma-pair-certification.test.js','tests/stem-adm-mechanisms.test.js',),
+            12:('.github/workflows/deploy.yml','scripts/run-adm-browser-cohorts.mjs','tests/adm-browser-cohort-receipts.test.js','tests/adm-cell-reconciled-dossiers.test.js','tests/adm-genetics-study.test.js','tests/check-syntax.test.js',),
+            13:('.github/workflows/deploy.yml','qa/certification/cell-family-reconciliation.mjs','qa/certification/cell-focus-dossiers.mjs','qa/certification/cell-publication-e1.mjs','qa/certification/cell-study-current-evidence.mjs','scripts/adm-cell-ce03-study-g.mjs','tests/stem-adm-mechanisms.test.js',),
+            14:('.github/workflows/deploy.yml','qa/certification/cell-current-parity.mjs','qa/certification/cell-study-local-g-review.mjs','scripts/adm-cell-ce03-study-g.mjs','scripts/adm-cell-current-route.mjs','tests/adm-arithmetic-rank-pc-pf.test.js','tests/adm-cell-c09-adjudication.test.js',),
+            15:('.github/workflows/deploy.yml','qa/certification/current-continuity-cursor.mjs','qa/certification/macro-coverage.mjs','tests/phuma-pair-certification.test.js','tests/stem-adm-mechanisms.test.js',),
+        },
+        "blobs":{
+            '.github/workflows/deploy.yml':('eea4e829a5dfe1bef5384bb4b088beb450c6e6f8',),
+            '.github/workflows/pages-docente.yml':('0a867592dd0756d1a4fd4c3690f342a59392198a',),
+            'qa/certification/adjudication-current.mjs':('f5cbde7b86558ced85cd3c1a6762df785848bc80',),
+            'qa/certification/cell-current-parity.mjs':('532a45fb34779beec12904a7d2b8ec5ca20985c4',),
+            'qa/certification/cell-family-reconciliation.mjs':('94667730b363f3369d3655c31ebbfa5168bb896d',),
+            'qa/certification/cell-focus-dossiers.mjs':('03e98fe590f91b44ecd74d44d03d61e9521d9e30',),
+            'qa/certification/cell-publication-e1.mjs':('e30cd84efc6da71b35c01368681baa11d3facf98',),
+            'qa/certification/cell-study-current-evidence.mjs':('5c930d7a9d0375cb88c8d47a75159e5494626b5c',),
+            'qa/certification/cell-study-local-g-review.mjs':('3ce13aebda719ee50f3be68fe8e1c5f8c04b388e',),
+            'qa/certification/continuity-cas.mjs':('dc2368b9702d9e386dd4bb5dd3d8875d76990644',),
+            'qa/certification/criterion-impact.mjs':('d098bb621a7e7ca62e1b08d9e705a5e47993ce79',),
+            'qa/certification/current-continuity-cursor.mjs':('f8be109b307a9281630b5a2ba145c8e1fc965125',),
+            'qa/certification/fractions-r208-oracle.mjs':('b5a8f65c4e3ebaa705534ca0b629beaaee411918',),
+            'qa/certification/genetics-study-oracle.mjs':('686b07db51134e3dfd481bcfd539760fa48a0cc0',),
+            'qa/certification/incremental-index.mjs':('0b6d06c15cc2df1c020044acb96ade23e994782f',),
+            'qa/certification/macro-coverage.mjs':('e226048d9a2bd30bf28a349025f3ecd0887108b2',),
+            'qa/certification/operations-exam-oracle.mjs':('30ed5930d39164fadfa670fdeab724139f875b44',),
+            'qa/certification/percentages-r207-oracle.mjs':('6343a45d0e98dcf14d1693885d8d611d6f0c32f0',),
+            'qa/certification/preventive-originality.mjs':('a545424cf813358a5d7578d9c7e3f2af1f58b0eb',),
+            'qa/certification/production-batches.mjs':('586f4bf29052e2a2e516b7c1cd5fa1c27f5a5549',),
+            'scripts/adm-cell-ce03-study-g.mjs':('9b20d237e1dc0366bfcdb3a14622eac93adcdee0',),
+            'scripts/adm-cell-current-route.mjs':('f9e810c5b00841f4ff6289eaa290c1122d96e5f6',),
+            'scripts/phuma-pair-baseline.mjs':('2c2284075d50fbb1206150e926264b5755490cde',),
+            'scripts/qa-module.mjs':('0f0a1c255b0230b823329784e1bf024e2a84211f',),
+            'scripts/run-adm-browser-cohorts.mjs':('ae615ca59ac4482269c0a786802d68a26490f541',),
+            'scripts/wait-exact-ci.mjs':('9742d4cef7c0c7babb1fc69b4dfa2d066de5d804',),
+            'tests/adm-adjudication.test.js':('089a6967cbcb7d109f2b2ded057959a04aba022e',),
+            'tests/adm-arithmetic-rank-pc-pf.test.js':('bfb5e41931ed2827d1ad0ecad93fa8eb450d6156',),
+            'tests/adm-browser-cohort-receipts.test.js':('8c72cd92526706bfeeb74d9c3c7629a9e0d63e88',),
+            'tests/adm-cell-c09-adjudication.test.js':('ba081d28e5f71e1b32e81b953aa0559605d657c9',),
+            'tests/adm-cell-reconciled-dossiers.test.js':('0d30272c591d755ba0b275969a31bfc31dc07cfb',),
+            'tests/adm-cell-uni-procedure-links.test.js':('99b307dc3d66bea9e12e49f74b8e101ae2b169df',),
+            'tests/adm-genetics-study.test.js':('19ff170f330cb86e2d56e8ac7ace7f0a3971604e',),
+            'tests/adm-operational-dispatch.test.js':('de55c2c81fd8416e1998672b4f5bc6d05a0c6e6b',),
+            'tests/check-syntax.test.js':('05cbb2477d647eb8fb45cc6fdf9d8b1b40a37e43',),
+            'tests/phuma-pair-certification.test.js':('4ee0c5433905713be928a959db432ee0c6c44d62',),
+            'tests/qa-module.test.js':('8380d387e68836a37b53cb705794395e21ba95a5',),
+            'tests/stem-adm-mechanisms.test.js':('3952f7610054427bbf70200e74c067e5127af513',),
+            'tests/stem-scoring-oracle.test.js':('05da7df8706216f6aa591f706dc8e75b2bffda8b',),
+            'tests/wait-exact-ci.test.js':('f09bf214e1fb4769e7b709d80c747492297d17c8',),
+        }},
+}
+
+
+def adm_successor_pin(member,heads,trees,get):
+    """Pin-shaped description of a successor head; None when not a candidate."""
+    from runner_evidence import WORKFLOWS
+    base=ADM_CURRENT_REVIEW.get(member)
+    sha=heads.get(member);tree=trees.get(member) or {}
+    if not base or not sha or sha==base["head"] or tree.get(ADM_MATRIX)!=base["matrix_blob"]:
+        return None
+    repo=REPOS[member]
+    lineage=get(repo,f"compare/{base['head']}...{sha}")
+    need(lineage.get("status")=="ahead" and lineage.get("behind_by")==0
+         and (lineage.get("merge_base_commit") or {}).get("sha")==base["head"],"successor lineage mismatch")
+    def latest(workflow,event):
+        page=get(repo,f"actions/workflows/{workflow}/runs?head_sha={sha}&event={event}&branch=main&per_page=50")
+        rows=[r for r in page["workflow_runs"] if r.get("head_sha")==sha and r.get("status")=="completed"
+              and r.get("conclusion")=="success" and r.get("run_attempt")==1]
+        need(rows,"successor native run unavailable")
+        return max(rows,key=lambda r:r["id"])["id"]
+    run=latest(WORKFLOWS[repo],"push")
+    jobs=[j for j in get(repo,f"actions/runs/{run}/attempts/1/jobs?per_page=100")["jobs"] if j.get("name")==base["job"]]
+    need(len(jobs)==1,"successor producer job unavailable")
+    archives=get(repo,f"actions/runs/{run}/artifacts?name={base['artifact']}&per_page=100")["artifacts"]
+    need(len(archives)==1,"successor producer archive unavailable")
+    table=ADM_INSTRUMENTS[member]
+    changed={n:[p for p in paths if tree.get(p) not in table["blobs"][p]] for n,paths in table["cells"].items()}
+    return base|{"head":sha,"base_head":base["head"],"ci_run":run,"job_id":jobs[0]["id"],
+                 "artifact_id":archives[0]["id"],"digest":archives[0]["digest"],
+                 "pages_run":latest(base["pages_workflow"],"workflow_run"),
+                 "changed":{n:p for n,p in changed.items() if p}}
+
+
 def adm_capture(member,heads,trees,get,fetch,pin=None):
     from runner_evidence import checked_archive,WORKFLOWS,SIM_STEPS
     repo=REPOS[member]
@@ -2733,7 +2876,7 @@ def adm_capture(member,heads,trees,get,fetch,pin=None):
         text,actual=read_text(get,repo,sha,ADM_MATRIX)
         matrix=json.loads(text)
         adm_identity(member,matrix,actual,pin)
-        adm_matrix_only(get(repo,f"compare/{pin['source_head']}...{sha}"),pin)
+        adm_matrix_only(get(repo,f"compare/{pin['source_head']}...{pin.get('base_head',sha)}"),pin)
         data,log,proof=checked_archive(get,fetch,repo,pin["ci_run"],sha,WORKFLOWS[repo],
                                        pin["job"],pin["steps"],pin["artifact"],[pin["member_file"]])
         need(adm_proof_matches(pin,proof),"unreviewed ADM artifact")
@@ -2849,6 +2992,7 @@ def reconcile_adm(cells,heads,trees,get,fetch):
         repo=REPOS[member]
         pin=adm_current_pin(member,heads,trees)
         try:
+            pin=pin or adm_successor_pin(member,heads,trees,get)
             matrix,q,proof,passed=adm_capture(member,heads,trees,get,fetch,pin)
         except Exception as exc:
             reviews[member]={"status":"REVIEW","reason":str(exc)[:160] if isinstance(exc,ValueError) else type(exc).__name__}
@@ -2863,6 +3007,8 @@ def reconcile_adm(cells,heads,trees,get,fetch):
                      and not c["missing_paths"] and c["observed_blobs"] and row["estado_legacy"]=="IMPLEMENTADO"
                      and row["estado_vigencia"]=="VIGENTE" and all(row[k] for k in
                      ("instrument","consumer","evidence","receipts","gap","next_action")),"local scope unavailable")
+                changed=(pin or {}).get("changed",{}).get(n)
+                need(not changed,"REVALIDACION_PENDIENTE instrument changed: "+", ".join(changed or []))
                 need(set(titles)<=passed,"positive/negative control unavailable")
                 result=adm_check(member,n,matrix,q,pin,allow_isolated_errors=bool(pin))
                 entry={"receipt":proof,"matrix_blob":pin["matrix_blob"] if pin else ADM_REVIEW[member][1],
@@ -2872,6 +3018,8 @@ def reconcile_adm(cells,heads,trees,get,fetch):
                 if pin:
                     entry["source_receipt"]={"checkout":pin["source_head"],"ci_run":pin["source_ci_run"],
                         "pages_run":pin["source_pages_run"],"closure_commit":pin["closure_commit"]}
+                if pin and pin.get("base_head"):
+                    entry["successor_of"]=pin["base_head"]
                 if pin and n==9:
                     entry["pages_receipt"]={"run_id":pin["pages_run"],"workflow_id":pin["pages_workflow"],
                         "checkout":pin["head"],"conclusion":"success"}
@@ -3372,5 +3520,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     return report
 
 if __name__=="__main__":
-    print(json.dumps(audit(uni_receipts=observed_payload("stem-uni-receipts.json"),adm=observed_payload("stem-adm-observation.json"),sci=observed_payload("stem-sci-observation.json"),
-                           uni=observed_payload("stem-branch-observation.json"),s19=observed_payload("stem-s19-recovery.json")),ensure_ascii=False,indent=2))
+    result=audit(uni_receipts=observed_payload("stem-uni-receipts.json"),adm=observed_payload("stem-adm-observation.json"),sci=observed_payload("stem-sci-observation.json"),
+                 uni=observed_payload("stem-branch-observation.json"),s19=observed_payload("stem-s19-recovery.json"))
+    # stderr: visible in the job log without changing the JSON artifact on stdout.
+    import sys
+    print("STEM_ADM_RECONCILIATION "+json.dumps(result.get("adm_reconciliation"),ensure_ascii=False),file=sys.stderr)
+    print(json.dumps(result,ensure_ascii=False,indent=2))
