@@ -1424,7 +1424,7 @@ def adm_pilot_scope(member,native,contract,publication,missing):
           "reuse_authorized":False,"closure_authorized":False}
     gaps=[]
     if missing:gaps.append("required paths missing")
-    if contract.get("status")!="INTEROPERABILITY_VERIFIED":gaps.append("contract review")
+    if contract.get("status")!="INTEROPERABILITY_VERIFIED" or contract.get("closure_authorized", True) is not True:gaps.append("contract review")
     if native.get("status")!="NATIVE_PILOT_EXECUTION_VERIFIED" or native.get("individual_evidence",{}).get("status")!="INDIVIDUAL_RECEIPTS_VERIFIED":
         gaps.append("exact native per-ID evidence")
     if member=="SIM":
@@ -2029,6 +2029,228 @@ PROFILE_ENTRIES = {
 }
 NATIVE_ADM = "qa/certification/stem-adm-matrix-2026-12-16.json"
 NATIVE_SCI = "qa/certification/continuity.json"
+
+
+# Owner cut of 16 Dec, consolidated in #339. The old evaluator stays intact
+# for historical checkouts. Only reviewed interfaces qualify here.
+CURRENT_COORDINATOR = "8340652f580db1423f2dc8122b6c5a33e18f01eb"
+CURRENT_DEPENDENCIES = {
+    **REVIEWED_CANONICAL,
+    MASTER: "6023acff082de404bb2eedd234bea9c3b0c3f95a",
+    PACE: "b1f1ab0c195d565b355eccb407c5b22665915333",
+    PAIR: "6bb86ebbed09c158dce79d75492f47dbdd502ad5",
+}
+CURRENT_PROFILES = {
+    "AP": ("MAESTRO", "ADM", "SCI", "UNI"),
+    "UNI": ("MAESTRO", "UNI"),
+    "PLAY": ("MAESTRO", "ADM", "UNI"),
+    "SIM": ("MAESTRO", "ADM", "UNI"),
+    "LITE": ("MAESTRO", "SCI"),
+    "PLUS": ("MAESTRO", "SCI"),
+}
+# Continuity and inventory must exist but their normal growth is not a
+# normative change. The role-specific authorities below are exact.
+CURRENT_LOCAL = {'UNI': {'sistema-maestro/AGENTS.md': '2ff7906e6d48fecf1789fb89b88b64345cdd3421',
+         'sistema-maestro/CONSTITUCION.md': '5f5f6352b97dc269071190424a623dcb92c7342c',
+         'sistema-maestro/GATES.md': 'f246e41afddc9461d0887150cdb4db2a74262519',
+         'sistema-maestro/PROMPT_MAESTRO.md': '7c34ecd8560d81cfee2c96a1fc761cbae9544e0c',
+         'sistema-maestro/RUNBOOK.md': '48bdcc58e4989200eb5647fdd5cc3f378d671ef6',
+         'sistema-maestro/stem/DIRECTIVA.md': '2febdafec6d3988d66997a341399711656bad6e0',
+         'sistema-maestro/stem/PROMPT_MAESTRO_STEM.md': 'e98271654a5845601983885632c8dfa055d4b687',
+         'sistema-maestro/stem/pace.py': 'b1f1ab0c195d565b355eccb407c5b22665915333'},
+ 'PLAY': {'docs/CORTE_STEM_2026-12-14.md': 'f72e53766100331405b98655fdb7d76766a53cc5',
+          'docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md': 'b1ce20c5134d7f01d5e20b32b72a9429ba763abc',
+          'qa/certification/rdg/README.md': 'eeb809d56c12cde97cfcfd77f0ff5c303fb8551b'},
+ 'SIM': {'docs/CORTE_STEM_2026-12-14.md': 'fd505ef57905ec9d0632301605aa00abb159c8d2',
+         'qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json': 'b26b3e523c7f1bae63496100a7c8799870192a21',
+         'scripts/qa-module.mjs': '0f0a1c255b0230b823329784e1bf024e2a84211f',
+         'tests/stem-v21-authority-precedence.test.js': '1b161497a808bc50029930cfdcba69e48b3be7af'},
+ 'LITE': {'qa/certification/CORTE_STEM_2026-12-14.md': 'e3614aecb39bfa459531f5255f033dbd246dedad',
+          'qa/certification/EXECUTION_PROTOCOL.md': 'e30c9422a32662baa8e46edf94cb62f3d749f734',
+          'qa/certification/PROMPT_SCI_v2.2.md': '68bdbf3bc52edbd765676639d010a3cd940ee9a5',
+          'qa/certification/SYSTEM_V2.md': 'b568d37cef51aafac6e2f0b020682aa6e33f3add',
+          'scripts/certification/pace.py': 'b1f1ab0c195d565b355eccb407c5b22665915333'},
+ 'PLUS': {'qa/certification/CORTE_STEM_2026-12-14.md': '76ae6cd913e70eb8cf346b1edaae56da1fad1904',
+          'qa/certification/EXECUTION_PROTOCOL.md': 'fdc1116d874b857d415ca054c0e1b351a999fe1c',
+          'qa/certification/PROMPT_SCI_v2.2.md': '68bdbf3bc52edbd765676639d010a3cd940ee9a5',
+          'qa/certification/SYSTEM_V2.md': 'b568d37cef51aafac6e2f0b020682aa6e33f3add',
+          'scripts/certification/pace.py': 'b1f1ab0c195d565b355eccb407c5b22665915333'},
+ 'AP': {'sistema-maestro/AGENTS.md': 'ce916973609b601a32ee74671199caebb555d398',
+        'sistema-maestro/CONSTITUCION.md': '5f5f6352b97dc269071190424a623dcb92c7342c',
+        'sistema-maestro/GATES.md': 'f246e41afddc9461d0887150cdb4db2a74262519',
+        'sistema-maestro/PROMPT_MAESTRO.md': '72f06a0f2a77b36db7b08c63dea3db39c039241a',
+        'sistema-maestro/RUNBOOK.md': 'c576ec23824d22d7450e94200ee3c6041045ae64'}}
+CURRENT_ENTRIES = {**PROFILE_ENTRIES, "AP": "4a43b055249f3fae50b4b9e0f8ee13331bcd3d62"}
+CURRENT_CUT = ROOT + "CORTE_2026-12-14.md"
+CURRENT_CUT_BLOB = "05ccf4559df3f99240e584215e2ca60b4168bcd5"
+HISTORICAL_ADM = "e6a8b504050cfc3818e4a6a7b150a5ebf0d73f8d"
+HISTORICAL_ADM_MERGE = "38e3027a01dc5bee0a39a2337b8f3831b31808bc"
+HISTORICAL_ADM_BLOB = "b3e26b5097383f59d4fda0735cbf7e96e627b4d3"
+CURRENT_DELTAS = {
+    "AP": "Coordinator only. The integrated 40+35 inventory preserves both series and separate authorities.",
+    "PLAY": "ADM §9.2 adds contextual typesetting. Preserve H by component/version/ID, independent B, RDG and Pages.",
+    "SIM": "ADM §9.2 adds typesetting. Preserve the inherited executor, eight scoring models, no hints and Pages.",
+    "UNI": "The pinned UNI §9.2 is identical. U09/U10 still require contextual evidence. No design or LIVE approval.",
+    "LITE": "M1–M6 unchanged. Lite syntax cannot certify results or Plus. Preserve fresh S25.",
+    "PLUS": "M1–M6 unchanged. Preserve S19 terminal inventory, fresh S25 and independent scientific decisions.",
+}
+
+
+def integrated_revision(get, repo, revision, head_sha):
+    if revision != head_sha:
+        comparison = get(repo, "compare/" + revision + "..." + head_sha)
+        need(comparison["merge_base_commit"]["sha"] == revision, "unintegrated revision " + revision)
+
+
+def current_authorities(member, tree, coordinator, canonical, policy, branches):
+    """Validate only the dependencies of this role, including its own local authority."""
+    science = member in ("LITE", "PLUS")
+    need(branches.get("AP") == "main", "wrong coordinator branch")
+    if science:
+        need(branches.get("LITE") == branches.get("PLUS") == "qa/syntax-audit-in625-a1",
+             "unreviewed bilateral SCI pointer")
+    else:
+        need(branches.get(member) == ("curriculum/mm110" if member == "UNI" else "main"),
+             "wrong consumer branch")
+    entry = SCI_PROMPT if science else PROMPT
+    need(policy["entry"] == entry and policy["entry_blob"] == tree.get(entry) ==
+         CURRENT_ENTRIES[member], "unreviewed consumer entry")
+    for path in LOCAL_AUTHORITY[member]:
+        need(SHA.fullmatch(tree.get(path, "")), "missing local authority or continuity " + path)
+    for path, expected in CURRENT_LOCAL[member].items():
+        need(tree.get(path) == expected, "changed native authority " + path)
+    deps = {path: CURRENT_DEPENDENCIES[path] for path in CONTRACT_PATHS[member]}
+    for path, expected in deps.items():
+        need(canonical.get(path) == expected, "unverified dependency " + path)
+    deps[CURRENT_CUT] = CURRENT_CUT_BLOB
+    for name in CURRENT_PROFILES[member]:
+        deps[ROOT + "v2.2/PROMPT_" + name + ".md"] = PROFILE_BLOBS[name]
+    for path, expected in deps.items():
+        need(coordinator.get(path) == expected, "changed coordinator dependency " + path)
+    return deps
+
+
+def review_current_contract(get, member, heads, branches, trees, canonical, policy, prior, integrations):
+    """Verify the successor against the live trees without modifying the old receipt."""
+    ap = REPOS["AP"]
+    repo = ap if member == "UNI" else REPOS[member]
+    head_sha, main = heads[member], heads["AP"]
+    tree = trees[member]
+    need(prior["license"]["status"] == "UNDECLARED_RESTRICTED" and
+         prior["license"]["redistribution_authorized"] is False, "license scope changed")
+    deps = current_authorities(member, tree, trees["AP"], canonical, policy, branches)
+    integrated_revision(get, ap, CURRENT_COORDINATOR, main)
+    entry, actual = read_text(get, repo, head_sha, policy["entry"])
+    need(actual == CURRENT_ENTRIES[member], "entry/tree mismatch")
+    prefix = "https://github.com/" + ap + "/blob/"
+    witnesses = {}
+
+    def witness(path, rev, expected, merged=None):
+        need(prefix + rev + "/" + path in entry, "missing historical reference " + path)
+        need(read_text(get, ap, rev, path)[1] == expected, "historical pin drift " + path)
+        if merged:
+            number, merge = merged
+            if number not in integrations:
+                integrations[number] = get(ap, "pulls/" + str(number))
+            pr = integrations[number]
+            need(pr["number"] == number and pr["merged"] is True and pr["base"]["ref"] == "main"
+                 and pr["head"]["sha"] == rev and pr["merge_commit_sha"] == merge,
+                 "wrong squash integration")
+            need(read_text(get, ap, merge, path)[1] == expected, "integration witness mismatch")
+        integrated_revision(get, ap, merged[1] if merged else rev, main)
+        witnesses[path] = {"revision": rev, "blob": expected,
+                           "integrated_witness": merged[1] if merged else rev}
+
+    need(SHA.fullmatch(head_sha) and SHA.fullmatch(main), "invalid checkout")
+    # The coordinator reads the integrated profiles directly. Consumers
+    # retain the original squash head as a witness to the 40-cell series.
+    if member != "AP":
+        witness(SCI22_MASTER, ADM_V22_PIN, SCI22_FILES[SCI22_MASTER], (295, ADM_V22_INTEGRATED))
+    if member in ("PLAY", "SIM", "UNI"):
+        witness(CURRENT_CUT, ADM_V22_PIN, CURRENT_CUT_BLOB, (295, ADM_V22_INTEGRATED))
+    for path, expected in EXTRA_LINKS[member].items():
+        refs = set(re.findall(re.escape(prefix) + r"([0-9a-f]{40})/" + re.escape(path), entry))
+        need(len(refs) == 1, "ambiguous historical reference")
+        witnesses[path] = verify_supplementary_pin(get, member, path, refs.pop(), expected, main)
+    if member in ("PLAY", "SIM"):
+        witness(ROOT + "v2.2/PROMPT_ADM.md", HISTORICAL_ADM, HISTORICAL_ADM_BLOB,
+                (334, HISTORICAL_ADM_MERGE))
+        for path in (MASTER, PAIR, PACE):
+            row = policy["links"][path]
+            need(row["revision"] == ADM_PAGES_REF and row["revision_ancestor_of_main"] is True
+                 and row["blob"] == (ADM_PAGES_MASTER if path == MASTER else deps[path])
+                 and row["same_content_as_main"] is (path != MASTER)
+                 and row["status"] == ("SCOPED_COMPATIBLE_PREDECESSOR" if path == MASTER
+                                       else "COMPATIBLE_CONTENT"), "ADM Pages witness mismatch")
+        if member == "SIM":
+            witness(ROOT + "v2.2/PROMPT_UNI.md", ADM_V22_PIN,
+                    "eaa16102b43677aef28f2b669f5bc5973fd8d94a", (295, ADM_V22_INTEGRATED))
+            legacy = adm_sim_legacy(get, head_sha, entry, version="9.2")
+            need("https://github.com/" + REPOS["PLAY"] + "/blob/" + PLAY_RUBRIC_REF + "/" + PROMPT in legacy
+                 and read_text(get, REPOS["PLAY"], PLAY_RUBRIC_REF, PROMPT)[1] == PLAY_RUBRIC_BLOB,
+                 "frozen Play rubric mismatch")
+            witnesses["PLAY_RUBRIC"] = {"revision": PLAY_RUBRIC_REF, "blob": PLAY_RUBRIC_BLOB}
+            witnesses["SIM_EXECUTOR"] = {"revision": ADM_SIM_LEGACY_REF, "blob": ADM_SIM_LEGACY_BLOB}
+        else:
+            need(policy["content_compatible"] is True, "missing Play macro amendment")
+    elif member == "UNI":
+        witness(ROOT + "v2.2/PROMPT_UNI.md", "3f0c0183a28bd8d76448b53004fa262cc0bd661f",
+                PROFILE_BLOBS["UNI"])
+        # MM110 delegates to pinned files on the coordinator, not local copies.
+        message_path = "sistema-maestro/PROMPT_MAESTRO.md"
+        message, digest = read_text(get, repo, head_sha, message_path)
+        need(digest == tree[message_path], "UNI message identity mismatch")
+        for path, item in witnesses.items():
+            need(message.count(prefix + item["revision"] + "/" + path) ==
+                 (1 if path == CURRENT_CUT else 2), "UNI message pin mismatch")
+        need(prefix + UNI_V6_SAC + "/" + PACE in message, "UNI SAC pin mismatch")
+        witnesses[PACE] = verify_supplementary_pin(get, member, PACE, UNI_V6_SAC, deps[PACE], main)
+        need(tree.get(PACE) == deps[PACE] and tree.get(DIRECTIVE) == deps[DIRECTIVE],
+             "UNI diagnostic or directive drift")
+    elif member in ("LITE", "PLUS"):
+        profile = prior["effective_profile"]
+        need(profile["status"] == "EXACT_REVIEWED_MANDATE_CONTENT" and
+             profile["local_revision"] == head_sha and profile["canonical_revision"] == main and
+             profile["entry_blob"] == actual and profile["master_delta_review_required"] is True,
+             "SCI M1-M6 or integrated check unavailable")
+        row = policy["links"][PACE]
+        need(row["revision_ancestor_of_main"] is True and row["blob"] == deps[PACE] and
+             row["same_content_as_main"] is True and policy["local_macro_v12"] is True,
+             "SCI pace mismatch")
+    else:
+        need(head_sha == main and policy["content_compatible"] is True, "wrong coordinator checkout")
+        need(set(policy["links"]) == {MASTER, PACE}, "coordinator pin inventory mismatch")
+        for path, item in policy["links"].items():
+            need(item["revision"] == main and item["blob"] == deps[path] and
+                 item["same_content_as_main"] is True and item["revision_ancestor_of_main"] is True
+                 and item["status"] == "COMPATIBLE_CONTENT", "coordinator link mismatch")
+    return {"status": "INTEROPERABILITY_VERIFIED", "role": prior["role"], "license": prior["license"],
+            "authority": "STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS",
+            "review_profile": "STEM_22_" + member + "_SCOPED", "reviewed_entry_blob": actual,
+            "canonical_revision": main, "local_revision": head_sha, "historical_review": prior,
+            "reviewed_dependency_blobs": deps, "supplementary_links": witnesses,
+            "local_authority_blobs": {p: tree[p] for p in sorted(set(LOCAL_AUTHORITY[member]) | set(CURRENT_LOCAL[member]))},
+            "delta": CURRENT_DELTAS[member], "closure_authorized": False,
+            "product_pass": False, "reuse_authorized": False, "dispatch_authorized": False,
+            "publication_authorized": False, "changed_dependencies": [], "unverified_dependencies": []}
+
+
+def reconcile_contracts(get, heads, branches, trees, canonical, policies, contracts):
+    # No promotion by fallback after a failed check against an unrelated profile.
+    integrations = {}
+    for member, prior in list(contracts.items()):
+        if (prior.get("status") != "REVIEW_REQUIRED" or
+                prior.get("reason") != "canonical contract changed; review compatibility" or
+                policies[member].get("entry_blob") != CURRENT_ENTRIES.get(member)):
+            continue
+        try:
+            current = review_current_contract(get, member, heads, branches, trees, canonical,
+                                              policies[member], prior, integrations)
+            if "effective_profile" in prior:
+                current["effective_profile"] = dict(prior["effective_profile"], master_delta_review_required=False)
+            contracts[member] = current
+        except Exception as exc:
+            prior["successor_review_reason"] = provider_error_reason(exc)
 
 
 def unique_fields(pairs):
@@ -2748,6 +2970,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                     contracts[member]["effective_profile"]=sci22_identity(
                         get,member,h,heads["AP"],trees[member],trees["AP"])
             except Exception as exc:errors[member+"_POLICY"]=provider_error_reason(exc)
+        reconcile_contracts(get, heads, branches, trees, canonical, policies, contracts)
     # Recheck the coordinator last: every consumer review depends on its
     # observed canonical revision, not just on the consumer head.
     for member in sorted(heads,key=lambda m:m=="AP"):
@@ -2757,6 +2980,11 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
         except Exception as exc:
             errors[member+"_HEAD"]=provider_error_reason(exc)
             heads.pop(member);trees.pop(member,None);policies.pop(member,None);runs.pop(member,None);contracts.pop(member,None)
+    if not {"LITE", "PLUS"}.issubset(heads):
+        for side in ("LITE", "PLUS"):
+            if "historical_review" in contracts.get(side, {}):
+                contracts[side] = contracts[side]["historical_review"]
+                contracts[side]["successor_review_reason"] = "SCI bilateral snapshot incomplete"
     if "AP" not in heads:
         # Do not retain cross-repository compatibility claims from a rejected
         # coordinator snapshot. Independent native observations remain usable.
@@ -2807,6 +3035,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
         scoring["contract_status"]=("REVIEWED_PAIR_BLOB_MATCHES" if
             contracts.get("SIM",{}).get("status")=="INTEROPERABILITY_VERIFIED" and
+            contracts["SIM"].get("closure_authorized", True) is True and
             trees.get("AP",{}).get(PAIR)==scoring["pair_contract_blob"] else "REVIEW_REQUIRED")
         scoring["publication_status"]="NOT_VERIFIED_BY_THIS_OBSERVER"
     publication_data={};capture_blob=None
@@ -2838,8 +3067,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                 review=contracts.get(member,{})
                 cell["evidence"]=review
                 # AP includes the separately governed curricular consumer.
-                compatible=review.get("status")=="INTEROPERABILITY_VERIFIED"
-                if member=="AP":compatible=compatible and contracts.get("UNI",{}).get("status")=="INTEROPERABILITY_VERIFIED"
+                compatible=(review.get("status")=="INTEROPERABILITY_VERIFIED" and
+                            review.get("closure_authorized", True) is True)
+                if member=="AP":compatible=compatible and contracts.get("UNI",{}).get("status")=="INTEROPERABILITY_VERIFIED" and contracts["UNI"].get("closure_authorized",True) is True
                 if compatible and not cell["missing_paths"]:
                     cell["state"]="IMPLEMENTADO"
                     cell["closure_authorized"]=True

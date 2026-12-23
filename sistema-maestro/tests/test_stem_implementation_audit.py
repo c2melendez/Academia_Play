@@ -2252,3 +2252,97 @@ class ReconciliationTests(unittest.TestCase):
             audit.native_observations("LITE", "qa/branch", doc)
         with self.assertRaises(ValueError):
             audit.unique_fields([("SL-01", 1), ("SL-01", 2)])
+
+
+class CurrentContractTests(unittest.TestCase):
+    def setUp(self):
+        import implementation_audit as m
+        self.m = m
+        self.branches = dict(AP="main", UNI="curriculum/mm110", PLAY="main", SIM="main",
+                             LITE="qa/syntax-audit-in625-a1", PLUS="qa/syntax-audit-in625-a1")
+        self.coord = dict(m.CURRENT_DEPENDENCIES)
+        self.coord[m.CURRENT_CUT] = m.CURRENT_CUT_BLOB
+        for name, digest in m.PROFILE_BLOBS.items():
+            self.coord[m.ROOT + "v2.2/PROMPT_" + name + ".md"] = digest
+
+    def inputs(self, member):
+        m = self.m
+        entry = SCI_PROMPT if member in ("LITE", "PLUS") else PROMPT
+        tree = dict.fromkeys(m.LOCAL_AUTHORITY[member], A)
+        tree.update(m.CURRENT_LOCAL[member])
+        tree[entry] = m.CURRENT_ENTRIES[member]
+        return tree, {"entry": entry, "entry_blob": tree[entry]}
+
+    def check(self, member, tree=None, coord=None):
+        original, policy = self.inputs(member)
+        return self.m.current_authorities(member, original if tree is None else tree,
+                                          self.coord if coord is None else coord,
+                                          self.m.CURRENT_DEPENDENCIES, policy, self.branches)
+
+    def test_native_authority_and_continuity_are_mandatory_per_role(self):
+        for member in self.branches:
+            with self.subTest(member=member):
+                tree, policy = self.inputs(member)
+                self.assertIn(MASTER, self.check(member))
+                for path in self.m.CURRENT_LOCAL[member]:
+                    with self.assertRaises(ValueError):
+                        self.check(member, {**tree, path: B})
+                for path in self.m.LOCAL_AUTHORITY[member]:
+                    with self.assertRaises(ValueError):
+                        self.check(member, {p: v for p, v in tree.items() if p != path})
+                with self.assertRaises(ValueError):
+                    self.check(member, {**tree, policy["entry"]: A})
+
+    def test_profile_impact_is_local_and_diagnostics_are_shared(self):
+        for path, affected in (
+            (MASTER, self.branches), (PACE, self.branches), (PAIR, ("AP", "PLAY", "SIM")),
+            (self.m.ROOT+"v2.2/PROMPT_SCI.md", ("AP", "LITE", "PLUS")),
+            (self.m.ROOT+"v2.2/PROMPT_ADM.md", ("AP", "PLAY", "SIM")),
+            (self.m.ROOT+"v2.2/PROMPT_UNI.md", ("AP", "PLAY", "SIM", "UNI")),
+        ):
+            for member in self.branches:
+                with self.subTest(member=member, path=path):
+                    changed = dict(self.coord, **{path: A})
+                    if member in affected:
+                        with self.assertRaises(ValueError):
+                            self.check(member, coord=changed)
+                    else:
+                        self.assertEqual(self.check(member), self.check(member, coord=changed))
+
+    def test_no_branch_or_product_substitution(self):
+        self.branches["LITE"] = "main"
+        self.branches["UNI"] = "main"
+        for member in ("LITE", "PLUS", "UNI"):
+            with self.assertRaises(ValueError):
+                self.check(member)
+        with self.assertRaises(ValueError):
+            self.check("PLAY", self.inputs("SIM")[0])
+        self.check("AP")
+
+    def test_coordinator_review_preserves_prior_and_cannot_close_a_cell(self):
+        m = self.m
+        tree, policy = self.inputs("AP")
+        tree.update(self.coord)
+        policy["content_compatible"] = True
+        policy["links"] = {p: dict(revision=B, blob=tree[p], same_content_as_main=True,
+                                  revision_ancestor_of_main=True, status="COMPATIBLE_CONTENT")
+                           for p in (MASTER, PACE)}
+        prior = {"status": "REVIEW_REQUIRED", "role": m.ROLES["AP"],
+                 "license": m.license_scope(tree, {}),
+                 "reason": "canonical contract changed; review compatibility"}
+        def reconcile(ancestor):
+            out = {"AP": dict(prior)}
+            m.reconcile_contracts(lambda *_: {"merge_base_commit": {"sha": ancestor}},
+                                  {"AP": B}, self.branches, {"AP": tree}, m.CURRENT_DEPENDENCIES,
+                                  {"AP": policy}, out)
+            return out["AP"]
+        with patch.object(m, "read_text", return_value=("", tree[PROMPT])):
+            result = reconcile(m.CURRENT_COORDINATOR)
+            self.assertEqual("INTEROPERABILITY_VERIFIED", result["status"])
+            self.assertEqual(prior, result["historical_review"])
+            for key in ("closure_authorized", "product_pass", "reuse_authorized",
+                        "dispatch_authorized", "publication_authorized"):
+                self.assertIs(False, result[key])
+            self.assertEqual("REVIEW_REQUIRED", reconcile(A)["status"])
+            prior["license"]["redistribution_authorized"] = True
+            self.assertEqual("REVIEW_REQUIRED", reconcile(m.CURRENT_COORDINATOR)["status"])
