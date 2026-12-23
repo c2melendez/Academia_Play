@@ -2019,11 +2019,11 @@ def summarize_matrix(cells):
 
 # The product ledgers and the reviewed historical contracts retain their own
 # authority. These identities bind only the current normative reading.
-PROFILE_BLOBS = {'MAESTRO': '9d51faebfd4384e48a45d92dbbb5e9ada18c7552', 'ADM': '326dd3a81ca75e4583da892274210424fad11f1b', 'SCI': 'ceddf8a6a42d07d662676f8e988322bcb4e9fa25', 'UNI': 'b011ba803906ba32d301e6c7b9d823b4778b96f7'}
+PROFILE_BLOBS = {'MAESTRO': '9d51faebfd4384e48a45d92dbbb5e9ada18c7552', 'ADM': '0c5e88d8ea82c622fe46cb1eccb0002845c1c2dc', 'SCI': 'ceddf8a6a42d07d662676f8e988322bcb4e9fa25', 'UNI': 'b011ba803906ba32d301e6c7b9d823b4778b96f7'}
 PROFILE_ENTRIES = {
     "UNI": "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7",
-    "PLAY": "04ee3bcac57885409cd6de20b4d3925d154e772f",
-    "SIM": "9b3e4b4a10e45b814b4b1df4c8ae42a9908cfedc",
+    "PLAY": "f4c1299eeb98b81412be45413b5394442db64cbb",
+    "SIM": "08d586dc2e4b5a7fb3d708a03ed5c5377db07151",
     "LITE": "9eabf628349309bd1b2ed2b433c151ec7dda1d73",
     "PLUS": "cc643e44ee99a8c115de9cbf0d4ab1166f55254c",
 }
@@ -2058,13 +2058,13 @@ CURRENT_LOCAL = {'UNI': {'sistema-maestro/AGENTS.md': '2ff7906e6d48fecf1789fb89b
          'sistema-maestro/stem/DIRECTIVA.md': '2febdafec6d3988d66997a341399711656bad6e0',
          'sistema-maestro/stem/PROMPT_MAESTRO_STEM.md': 'e98271654a5845601983885632c8dfa055d4b687',
          'sistema-maestro/stem/pace.py': 'b1f1ab0c195d565b355eccb407c5b22665915333'},
- 'PLAY': {'docs/CORTE_STEM_2026-12-14.md': 'b7c4daed959ae39132e52280eaa14c88ae497d2a',
-          'docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md': 'f14062504fb08ab158d1330bc71213122b28fa18',
+ 'PLAY': {'docs/CORTE_STEM_2026-12-14.md': '6891a3c48405c272a9bde5d4167741d775bc79a1',
+          'docs/Sistema_modulos_Academia_PHUMA_Play_v7_6.md': '7fcb89144e0056f555703fb3c19fb7638eda6efe',
           'qa/certification/rdg/README.md': 'eeb809d56c12cde97cfcfd77f0ff5c303fb8551b'},
- 'SIM': {'docs/CORTE_STEM_2026-12-14.md': 'ce64205d6429df409e70bc94976ae47a509eacaf',
+ 'SIM': {'docs/CORTE_STEM_2026-12-14.md': '73ed4ffb66134a54d3b0666252752f368f33e320',
          'qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json': 'b26b3e523c7f1bae63496100a7c8799870192a21',
          'scripts/qa-module.mjs': '0f0a1c255b0230b823329784e1bf024e2a84211f',
-         'tests/stem-v21-authority-precedence.test.js': '6c351450d5eaea2daf7f5527f81db52f8494eea0'},
+         'tests/stem-v21-authority-precedence.test.js': '528416f8a461f5cfec0c4de9cc8d173a3662967f'},
  'LITE': {'qa/certification/CORTE_STEM_2026-12-14.md': 'e3614aecb39bfa459531f5255f033dbd246dedad',
           'qa/certification/EXECUTION_PROTOCOL.md': 'e30c9422a32662baa8e46edf94cb62f3d749f734',
           'qa/certification/PROMPT_SCI_v2.2.md': '68bdbf3bc52edbd765676639d010a3cd940ee9a5',
@@ -2081,7 +2081,7 @@ CURRENT_LOCAL = {'UNI': {'sistema-maestro/AGENTS.md': '2ff7906e6d48fecf1789fb89b
         'sistema-maestro/PROMPT_MAESTRO.md': '72f06a0f2a77b36db7b08c63dea3db39c039241a',
         'sistema-maestro/RUNBOOK.md': 'c576ec23824d22d7450e94200ee3c6041045ae64'}}
 CURRENT_ENTRIES = {**PROFILE_ENTRIES, "AP": "4a43b055249f3fae50b4b9e0f8ee13331bcd3d62"}
-ADM_PUBLICATION_PIN = "77c1f541ad09b2dcf390ad5d0d007c21038d85ad"
+ADM_PUBLICATION_PIN = "d1cd4bd1500211ed2c333061e5628bd54d902dfb"
 ADM_COMMON_PIN = "671d1b7951f4e0ee26be3653940dba575722913c"
 CURRENT_CUT = ROOT + "CORTE_2026-12-14.md"
 CURRENT_CUT_BLOB = "05ccf4559df3f99240e584215e2ca60b4168bcd5"
@@ -2178,7 +2178,22 @@ def review_current_contract(get, member, heads, branches, trees, canonical, poli
         need(len(refs) == 1, "ambiguous historical reference")
         witnesses[path] = verify_supplementary_pin(get, member, path, refs.pop(), expected, main)
     if member in ("PLAY", "SIM"):
-        witness(ADM92_PATH, ADM_PUBLICATION_PIN, PROFILE_BLOBS["ADM"])
+        # The coordinator integrates #346 with squash. The linked mandate is
+        # the first commit of the PR, before synchronization of reader hashes.
+        pr = get(ap, "pulls/346")
+        need(pr["number"] == 346 and pr["merged"] is True and pr["base"]["ref"] == "main",
+             "ADM open certification not integrated")
+        integrated_revision(get, ap, ADM_PUBLICATION_PIN, pr["head"]["sha"])
+        merge = pr["merge_commit_sha"]
+        for revision in (pr["head"]["sha"], merge):
+            need(read_text(get, ap, revision, ADM92_PATH)[1] == PROFILE_BLOBS["ADM"],
+                 "ADM open certification content drift")
+        need(prefix + ADM_PUBLICATION_PIN + "/" + ADM92_PATH in entry and
+             read_text(get, ap, ADM_PUBLICATION_PIN, ADM92_PATH)[1] == PROFILE_BLOBS["ADM"],
+             "ADM open certification pin drift")
+        integrated_revision(get, ap, merge, main)
+        witnesses[ADM92_PATH] = {"revision": ADM_PUBLICATION_PIN, "blob": PROFILE_BLOBS["ADM"],
+                                 "integrated_witness": merge}
         for path in (MASTER, PAIR, PACE):
             row = policy["links"][path]
             need(row["revision"] == ADM_PAGES_REF and row["revision_ancestor_of_main"] is True

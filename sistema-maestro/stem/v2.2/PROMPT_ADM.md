@@ -5,6 +5,15 @@
 Aplicación Play + PAA PHUMA, subordinada a STEM v2.2 en ejecución; condiciones A–H/B VERIFIED, C00–C11, G-ACTION, C09/RDG, seguridad, publicación y autoridad docente/empírica nativas intactas. Las reglas históricas de banco compartido, tres frentes y dos mensajes/corridas por intento quedan sustituidas por las reglas efectivas siguientes. No confundir cambio de estrategia con nueva rúbrica. No incorporar Inglés.
 
 ## Norma y fuentes
+
+### Certificación pedagógica abierta · 23 de diciembre de 2026
+
+En todos los subtemas de ADM, incluidos los cerrados, prevalece esta regla sobre las instrucciones de recuperación y las colas anteriores. Ningún ZIP, archivo privado, nombre de archivo, firma interna, trámite de entrega o reconstrucción de un expediente histórico es requisito para certificar. Los archivos privados son opcionales. Nunca solicitar su entrega si la evidencia es reproducible. No publicar datos personales, notas internas ni credenciales.
+
+Usar primero los reactivos públicos y las decisiones nativas de la versión actual. Recalcular automáticamente identidad, correspondencia con el objetivo, respuesta desde el estímulo, distractores y explicación, cobertura por nivel, práctica y transferencia. Reutilizar la evidencia vigente por componente y versión. Si falta evidencia, ejecutar la comprobación directa y registrar el resultado por ID. Una huella aislada no demuestra aprendizaje. Corregir únicamente la discrepancia concreta y continuar con los demás IDs sin reabrir cierres válidos.
+
+Distinguir el dictamen pedagógico, la conciliación curricular C09, la publicación y la observación docente, física o empírica. Los trámites de publicación no impiden emitir el dictamen pedagógico. Acreditar cada estado solo con evidencia propia. Conservar A–H, B verificado, accesibilidad, exclusividad de bancos, cobertura bilateral y el examen global deshabilitado. No duplicar plazas ni inferir observaciones humanas de pruebas automáticas.
+
 ## Publicación ADM — decisión del propietario 2026-12-14
 Los dos productos se publican exclusivamente en GitHub Pages: Play https://c2melendez.github.io/desafio-gramatical/ y PAA https://c2melendez.github.io/academia-paa-phuma/. Nunca usar Render como destino ADM. Preservar validaciones nativas y workflow pages-docente.yml; exigir CI nativa SUCCESS, build/deploy Pages SUCCESS y revision-docente.txt igual al checkout exacto antes de acreditar publicación, por repositorio. Integrar aptos por alcance y publicar conforme a gates locales, sin trasladar las restricciones de despliegue Render de UNI/SCI a ADM. Un corte documental o un SHA nuevo no exige repetir publicación idéntica ni acredita publicación de un nuevo producto. Referencias Render anteriores son historia.
 
