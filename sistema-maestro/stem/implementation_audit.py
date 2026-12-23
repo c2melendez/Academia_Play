@@ -21,6 +21,12 @@ from adm_evidence import get_bytes, capture_envelope, checked_projection, checke
 from pace import sac_from_pace, when
 from s19_recovery import FOCUSED_FAMILIES, FOCUSED_NEW, FOCUSED_OLD, FOCUSED_EXPORT_SUCCESSOR, FOCUSED_RECEIPT_PINS, FOCUSED_PENDING_SUCCESSOR, digest_ids
 
+def digest(value):
+    """Match the PAA native ordered-JSON SHA-256 preimage."""
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
 REPOS={"LITE":"c2melendez/precision-lab-lite","PLUS":"c2melendez/precision-lab-plus",
        "AP":"c2melendez/Academia_Play","PLAY":"c2melendez/desafio-gramatical","SIM":"c2melendez/academia-paa-phuma"}
 ROOT="sistema-maestro/stem/"
@@ -3002,12 +3008,13 @@ def validate_stem05_paa_artifact(data, checkout, expected_count=None):
                  and evidence.get("source_receipt_sha256") is None,
                  "PAA STEM-05 missing-source state is not explicit and fail-closed")
             inputs = {
-                "content_sha256": evidence["content_sha256"],
-                "source_sha256": evidence["source_sha256"],
-                "dependencies": evidence["dependencies"],
+                key: evidence[key] for key in (
+                    "content_sha256", "source_status", "source_files", "source_sha256",
+                    "source_receipt_sha256", "source_identity_sha256", "source_errors", "dependencies",
+                )
             }
             need(evidence["hash"] == digest(inputs),
-                 "PAA STEM-05 criterion digest does not bind content, source and dependencies")
+                 "PAA STEM-05 criterion digest does not bind the complete native evidence preimage")
             source_missing += 1
     summary = data.get("criterion_evidence_summary", {})
     need(summary.get("inventory") == len(rows)
