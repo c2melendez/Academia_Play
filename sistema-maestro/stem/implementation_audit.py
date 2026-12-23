@@ -2317,6 +2317,9 @@ def reconcile_profiles(get, heads, branches, trees, cells):
     for cell in cells:
         cell.pop("native_observation", None)
     profiles = {}
+    # A reviewed blob on a different branch does not identify this consumer.
+    canonical = {"AP": "main", "UNI": "curriculum/mm110", "PLAY": "main", "SIM": "main",
+                 "LITE": "qa/syntax-audit-in625-a1", "PLUS": "qa/syntax-audit-in625-a1"}
     for name, expected in PROFILE_BLOBS.items():
         path = ROOT + "v2.2/PROMPT_" + name + ".md"
         actual = trees.get("AP", {}).get(path)
@@ -2329,12 +2332,15 @@ def reconcile_profiles(get, heads, branches, trees, cells):
         path = SCI_PROMPT if science else PROMPT
         tree = trees.get(member, {})
         sha = heads.get(member)
-        aligned = bool(sha and tree.get(path) == entry and profiles[profile]["matched"]
-                       and profiles["MAESTRO"]["matched"])
+        branch_ok = branches.get("AP") == canonical["AP"] and branches.get(member) == canonical[member]
         if science:
-            aligned = aligned and bool(branches.get("LITE") and branches.get("LITE") == branches.get("PLUS"))
+            branch_ok = branch_ok and branches.get("LITE") == branches.get("PLUS")
+        aligned = bool(branch_ok and sha and tree.get(path) == entry and profiles[profile]["matched"]
+                       and profiles["MAESTRO"]["matched"])
         info = members[member] = {
             "profile": profile, "checkout": sha, "entry_blob": tree.get(path),
+            "branch": branches.get(member), "expected_branch": canonical[member],
+            "branch_verified": branch_ok,
             "expected_entry": entry,
             "entry_path": path,
             "consumer_basis": {
@@ -2346,7 +2352,7 @@ def reconcile_profiles(get, heads, branches, trees, cells):
                              if tree.get(path) == entry else None),
             "equivalence_authorized": False,
             "identity": "MATCHED" if aligned else "REVIEW_REQUIRED",
-            "scope": {"ADM": "ADM_9_2_H", "SCI": "M1_M6_SAC",
+            "scope": {"ADM": "ADM_9_2_H_OPEN_C09", "SCI": "M1_M6_SAC",
                       "UNI": "UNI_9_2_U09_U10"}[profile],
         }
         if member == "UNI":
@@ -2357,6 +2363,7 @@ def reconcile_profiles(get, heads, branches, trees, cells):
             if science:
                 need(branches.get("LITE") and branches.get("LITE") == branches.get("PLUS"),
                      "SCI pointer mismatch")
+            need(branch_ok, "wrong consumer or coordinator branch")
             need(sha and tree.get(path), "native source unavailable")
             raw, blob = read_text(get, REPOS[member], sha, path)
             need(blob == tree[path], "native tree mismatch")
