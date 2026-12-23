@@ -29,6 +29,15 @@ FILES={PLAY:{"phuma-rdg-incremental-work-queue":["qa-rdg-work-queue.json"],"phum
 SHA=re.compile(r"[0-9a-f]{40}")
 HEX=re.compile(r"[0-9a-f]{64}")
 MAX_BYTES=24*1024*1024
+PLAY_QUEUE_ARTIFACT="phuma-rdg-incremental-work-queue"
+PLAY_QUEUE_MAX_UNCOMPRESSED=180*1024*1024
+
+def artifact_uncompressed_limit(repo,artifact_name):
+    # Only this authenticated Play queue is 149 MB uncompressed; all other
+    # artifacts retain the default 24 MB decompression ceiling.
+    if repo==PLAY and artifact_name==PLAY_QUEUE_ARTIFACT:
+        return PLAY_QUEUE_MAX_UNCOMPRESSED
+    return MAX_BYTES
 PROPORTIONS_RECEIPT_PATH="qa/certification/evidence/ADM-R183-proportions-AGH-observed.json"
 PROPORTIONS_RECEIPT_BLOB="9825a203b5a63031e8af2465a412bef1caf32c6e"
 ADM_CONTRACT_PATH="qa/certification/contracts/ADM-SIM-EXAM-001_v1.0.json"
@@ -2215,8 +2224,10 @@ def observe_member(repo,get=get_json,fetch=get_bytes):
         need(len(eligible)==1,"missing/ambiguous artifact for exact producer attempt")
         a=eligible[0]
         artifact_id=a["id"]; need(type(artifact_id) is int and artifact_id>0,"invalid artifact ID")
+        max_uncompressed=artifact_uncompressed_limit(repo,artifact_name)
         merged.update(read_archive(fetch(repo,f"actions/artifacts/{artifact_id}/zip"),a["digest"],wanted,
-                                   optional_errors=optional_errors if repo==SIM else None,strict_adm_json=True))
+                                   optional_errors=optional_errors if repo==SIM else None,
+                                   strict_adm_json=True,max_uncompressed=max_uncompressed))
         artifacts.append({"id":artifact_id,"name":artifact_name,"digest":a["digest"]})
     native_source_error="; ".join(optional_errors.values()) or None
     if repo==SIM and native_source_error is None and "adm-r184-live-projection.json" in merged:
