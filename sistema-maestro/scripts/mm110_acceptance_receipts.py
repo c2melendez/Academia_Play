@@ -233,6 +233,69 @@ def project(manifest, receipts, checkout):
             "suite_observations": {suite: ("COMPLETE" if suite_checks.get(suite) else "OPEN")
                                    for suite in SUITES}, "modules": rows}
 
+
+# One independently reviewed mapping per unit, mode, field and structure.
+# Contract tests exercise the independent oracle, browser tests the actual UI.
+AMS_CHECKS = {
+    "U09": {"contracts": ("oracle", "negative", "regression"),
+            "browser": ("render", "accessible", "narrow", "wide")},
+    "U10": {"contracts": ("roundtrip", "non_equivalence", "regression"),
+            "browser": ("edit", "negative", "keyboard", "accessible", "recover")},
+}
+
+
+def project_amsmath(scope, receipts, checkout):
+    """Project named observations only. Verify provider and curricular scope upstream."""
+    if not isinstance(scope, list) or not scope:
+        raise ValueError("empty AMSMath scope")
+    suites = {}
+    for receipt in receipts:
+        complete = validate_receipt(receipt, checkout)
+        suite = receipt["suite"]
+        if suite in suites:
+            raise ValueError("duplicate suite")
+        suites[suite] = receipt["tests"] if complete else {}
+
+    rows = []
+    seen = set()
+    for row in scope:
+        key = tuple(row.get(k) for k in ("unit", "mode", "field", "structure"))
+        if not all(isinstance(v, str) and v.strip() == v and v for v in key):
+            raise ValueError("invalid AMSMath scope identity")
+        if key in seen or key[1] not in ("Ruta", "Práctica", "Exploración libre", "Laboratorios", "Docente", "Examen", "Simulacro"):
+            raise ValueError("duplicate scope or invalid mode")
+        seen.add(key)
+        result = dict(zip(("unit", "mode", "field", "structure"), key))
+        for criterion, checks in AMS_CHECKS.items():
+            refs = row.get(criterion, {})
+            if not isinstance(refs, dict):
+                raise ValueError("expected test references")
+            if set(refs) == {"reason", "evidence"} and all(
+                    isinstance(v, str) and v.strip() for v in refs.values()):
+                result[criterion] = {"observation": "REVIEW_NA", **refs}
+                continue
+            required = {name: suite for suite, names in checks.items() for name in names}
+            if criterion == "U10" and key[1] in ("Examen", "Simulacro"):
+                required["no_aids"] = "browser"
+            if refs.keys() - required.keys():
+                raise ValueError("unknown AMSMath check or incomplete N/A")
+            missing = []
+            used = set()
+            for name, suite in required.items():
+                ident = refs.get(name)
+                if (not isinstance(ident, str) or ident in used
+                        or suites.get(suite, {}).get(ident) != "OK"):
+                    missing.append(name)
+                else:
+                    used.add(ident)
+            result[criterion] = {
+                "observation": "OPEN" if missing else "REVIEW",
+                "missing_or_unverified": missing, "tests": refs,
+            }
+        rows.append(result)
+    return {"authority": "DIAGNOSTIC_ONLY_NO_PASS", "checkout": checkout, "rows": rows}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -245,10 +308,15 @@ def main():
     projection.add_argument("--receipt", type=Path, action="append", required=True)
     projection.add_argument("--lab", type=Path, help="Pinned lab applicability inventory for advisory scenario projection")
     projection.add_argument("--contract-log", type=Path, help="Provider-authenticated contract job log for the same checkout and receipt")
+    projection.add_argument("--amsmath", type=Path, help="Reviewed UNI §9.2 scope and U09/U10 test IDs")
     args = parser.parse_args()
     if args.command == "project":
         receipts=[json.loads(p.read_text(encoding="utf8")) for p in args.receipt]
         report = project(json.loads(args.manifest.read_text(encoding="utf8")),receipts,args.checkout)
+        report["amsmath"] = {"observation": "OPEN", "reason": "scope not supplied"}
+        if args.amsmath:
+            scope = json.loads(args.amsmath.read_text(encoding="utf8"))
+            report["amsmath"] = project_amsmath(scope, receipts, args.checkout)
         if args.contract_log:
             report["integrated_route"]=project_integrated_route(receipts,args.checkout,args.contract_log.read_text(encoding="utf8"))
         if args.lab:
