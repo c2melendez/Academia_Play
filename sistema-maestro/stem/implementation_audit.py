@@ -1662,44 +1662,23 @@ EXTENDED_SCOPE={
  ("Rendimiento y SAC",("sistema-maestro/stem/pace.py","sistema-maestro/stem/policy_sentinel.py","sistema-maestro/scripts/branch_continuity.py","sistema-maestro/tests/test_stem_pace.py","sistema-maestro/tests/test_stem_sac.py","sistema-maestro/tests/test_stem_branch_continuity.py"),"Medir productividad por unidad aceptada y aplicar SAC sin duplicar cierres"),
 ],
 "PLAY":[
- ("Reutilización entre etapas",("scripts/qa_m0.py",".github/workflows/ci.yml","qa/certification/rdg/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
- ("Regresión por impacto",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
- ("Lotes y decisión individual",("qa/certification/rdg/incremental-index.mjs","scripts/phuma-pair-operations-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
- ("Paralelismo seguro",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs"),"Aislar cohorts y salidas sin ocultar fallos"),
- ("Controles por alcance y linaje",("scripts/phuma-pair-operations-index.mjs","qa/certification/rdg/continuity-v80.json"),"Conservar controles por alcance y linaje de rama"),
- ("Integridad sustantiva",("qa/certification/rdg/validate.mjs","qa/certification/rdg/continuity-v80.json"),"Verificar perfil, fuente y dependencias sustantivas"),
- ("Rendimiento y SAC",("qa/certification/rdg/incremental-index.mjs",),"Medir cobertura macro y aplicar SAC"),
+ ("Reutilización entre etapas",("scripts/qa_m0.py",".github/workflows/ci.yml","qa/certification/rdg/incremental-index.mjs","scripts/wait-exact-ci.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
+ ("Regresión por impacto",("scripts/qa_m0.py","qa/certification/rdg/criterion-impact.mjs","qa/certification/rdg/incremental-index.mjs","qa/certification/rdg/test-incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
+ ("Lotes y decisión individual",("qa/certification/rdg/continuity-cas.mjs","qa/certification/rdg/incremental-index.mjs","qa/certification/rdg/production-batches.mjs","qa/certification/rdg/test-incremental-index.mjs","scripts/phuma-pair-operations-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
+ ("Paralelismo seguro",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs","scripts/test-shared-social-cells.mjs","scripts/test_qa_m0.py"),"Aislar cohorts y salidas sin ocultar fallos"),
+ ("Controles por alcance y linaje",("scripts/phuma-pair-operations-index.mjs","qa/certification/rdg/continuity-v242.json","qa/certification/rdg/continuity-cas.mjs","qa/certification/rdg/incremental-index.mjs","qa/certification/rdg/production-batches.mjs"),"Conservar controles por alcance, planificador 7.11 y linaje de rama"),
+ ("Integridad sustantiva",("qa/certification/rdg/validate.mjs","qa/certification/rdg/continuity-v242.json","src/routes/index.tsx","src/lib/rdg/review-support.ts","qa/certification/rdg/contracts/MAT-ARIT-01-R5.json","qa/certification/rdg/contracts/NATURALES-01-Celula-R4.json"),"Verificar perfil, fuente, componente y dependencias sustantivas"),
+ ("Rendimiento y SAC",("qa/certification/rdg/incremental-index.mjs","qa/certification/rdg/production-batches.mjs","qa/certification/rdg/continuity-v242.json"),"Medir ventanas comparables y aplicar SAC; UNKNOWN no es cero"),
 ],
 "SIM":[
- ("Reutilización entre etapas",("scripts/qa-module.mjs",".github/workflows/deploy.yml","qa/certification/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
- ("Regresión por impacto",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
- ("Lotes y decisión individual",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
- ("Paralelismo seguro",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Aislar cohorts y salidas sin ocultar fallos"),
- ("Controles por alcance y linaje",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Conservar controles por alcance y linaje de rama"),
- ("Integridad sustantiva",("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Verificar perfil, fuente y dependencias sustantivas"),
- ("Rendimiento y SAC",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Medir cobertura macro y aplicar SAC"),
+ ("Reutilización entre etapas",("scripts/qa-module.mjs",".github/workflows/deploy.yml","qa/certification/incremental-index.mjs","scripts/wait-exact-ci.mjs","tests/wait-exact-ci.test.js"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
+ ("Regresión por impacto",("qa/certification/criterion-impact.mjs","qa/certification/native-admission-segment-current.mjs","qa/certification/incremental-index.mjs","scripts/phuma-pair-baseline.mjs","tests/adm-operational-dispatch.test.js","tests/stem-adm-mechanisms.test.js"),"Seleccionar regresión por impacto con fuente y dependencia por criterio"),
+ ("Lotes y decisión individual",("qa/certification/continuity-cas.mjs","qa/certification/current-continuity-cursor.mjs","qa/certification/incremental-index.mjs","qa/certification/macro-coverage.mjs","qa/certification/production-batches.mjs","scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js","tests/stem-adm-mechanisms.test.js"),"Agrupar preparación y conservar decisión individual por ID"),
+ ("Paralelismo seguro",("scripts/run-adm-browser-cohorts.mjs","tests/adm-browser-cohort-receipts.test.js","tests/adm-cell-reconciled-dossiers.test.js","tests/adm-genetics-study.test.js","tests/check-syntax.test.js"),"Aislar cohorts y salidas sin ocultar fallos"),
+ ("Controles por alcance y linaje",("qa/certification/cell-family-reconciliation.mjs","qa/certification/cell-focus-dossiers.mjs","qa/certification/cell-publication-e1.mjs","qa/certification/cell-study-current-evidence.mjs","scripts/adm-cell-ce03-study-g.mjs","tests/stem-adm-mechanisms.test.js"),"Conservar controles por alcance y continuidad de rama con evidencia de publicación"),
+ ("Integridad sustantiva",("qa/certification/cell-current-parity.mjs","qa/certification/cell-study-local-g-review.mjs","qa/certification/cell-publication-e1.mjs","qa/certification/cell-study-current-evidence.mjs","scripts/adm-cell-current-route.mjs","scripts/adm-cell-ce03-study-g.mjs","tests/adm-arithmetic-rank-pc-pf.test.js","tests/adm-cell-c09-adjudication.test.js","tests/stem-adm-mechanisms.test.js"),"Verificar perfil, componente, ruta y dependencias; REVIEW no se promueve"),
+ ("Rendimiento y SAC",("qa/certification/current-continuity-cursor.mjs","qa/certification/continuity-cas.mjs","qa/certification/incremental-index.mjs","qa/certification/production-batches.mjs","qa/certification/macro-coverage.mjs","scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js","tests/stem-adm-mechanisms.test.js"),"Medir ventanas activas comparables y aplicar SAC sin convertir UNKNOWN en cero"),
 ],
-}
-# Technical STEM-05 review of the exact native UNI receipt observation produced
-# by CI run 50072283247 (head 7c22787b6dc9e05b652c52478eec91c1b2aeedef),
-# artifact 17126611142
-# (sha256:4633ba2fe21441a2fc8243662e00c924ae8e374a5711d952444d4bc6e67969c6).
-# The receipt observes the pinned prior verified checkpoint; it grants no PASS.
-UNI_RECEIPT_REVIEW={
-    "checkout":"a42069b0a64fe2e196cd56dda81408a28a6bf1f5",
-    "manifest_blob":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
-    "lab_inventory_blob":"d733b08b68e18eb719da4d2546d8d106d5a7db4d",
-    "provenance":{
-        "contracts":{"run_id":50006080423,"attempt":1,"job_id":154143794089,
-                     "artifact_id":17093279031,
-                     "digest":"sha256:878ba9f564ebb6eb530e1a45f0c20d825b706ed20c8ec47d2f6a263e00700e4c",
-                     "tests_run":1269},
-        "browser":{"run_id":50006080335,"attempt":1,"job_id":154143793877,
-                   "artifact_id":17094471507,
-                   "digest":"sha256:c94dd37d2efa85dae965ec1a93921f06154c6c04cd6c1860807da13d9e06148d",
-                   "tests_run":324},
-    },
-    "modules":10,"families":67,"scenarios":162,
 }
 
 def reviewed_uni_receipt_closure(receipt):
