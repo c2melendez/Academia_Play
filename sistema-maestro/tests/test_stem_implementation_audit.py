@@ -2181,6 +2181,32 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
         self.assertIsNone(prioritize_transversal(rows,campaign|{"head":"b"*40})["dominant_campaign"])
 
 
+class ExtendedPrioritySelectionTests(unittest.TestCase):
+    def test_priority_selector_consumes_all_75_cells_without_dispatch(self):
+        import implementation_audit as audit
+        rows=[derive_cell(m,n,(),{m:{}},None,None,{},A)
+              for m in REPOS for n in range(1,16)]
+        result=audit.prioritize_transversal(rows)
+        selected=(result["primary"]+result["independent"]+
+                  result["preserve_active"]+result["recover_unobserved"])
+        expected={(audit.REPOS[m],f"STEM-{n:02d}")
+                  for m in audit.REPOS for n in range(1,16)}
+        self.assertEqual(len(selected),75)
+        self.assertEqual({(r["repository"],r["stem"]) for r in selected},expected)
+        self.assertEqual({r["stem"] for r in selected if int(r["stem"][-2:])>8},
+                         {f"STEM-{n:02d}" for n in range(9,16)})
+        self.assertFalse(result["dispatch_authorized"])
+        self.assertFalse(result["independent_work_blocked"])
+
+    def test_40_cell_legacy_selector_remains_compatible(self):
+        rows=[derive_cell(m,n,(),{m:{}},None,None,{},A)
+              for m in REPOS for n in range(1,9)]
+        result=__import__("implementation_audit").prioritize_transversal(rows)
+        selected=(result["primary"]+result["independent"]+
+                  result["preserve_active"]+result["recover_unobserved"])
+        self.assertEqual(len(selected),40)
+
+
 class ReconciliationTests(unittest.TestCase):
     def test_complete_inventory_without_cross_branch_credit(self):
         import implementation_audit as audit
