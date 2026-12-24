@@ -2626,6 +2626,62 @@ ADM_CURRENT_TESTS={
             "STEM-08 PAA: productivity separates net/integrated/published and candidates or green CI never add"),
     }}
 
+# STEM-01 review receipts from desafio-gramatical and academia-paa-phuma.
+# Authority and interoperability documented in qa/stem/STEM-01.md.
+STEM01_AUTHORITY_RECEIPTS={
+    "PLAY":{"head":"7b0cd745aabec9eb2cbdaddfbe51d6321c5d02fb",
+            "ci_run":49820572340,"preflight_job":153501503297,"verificar_job":153501627586,
+            "artifact":"phuma-rdg-incremental-work-queue","artifact_id":17012355315,
+            "artifact_digest":"sha256:23c6da8fdce922bf926b726dc6b87e11d459b5332807dbe0196e94624338f4aa",
+            "pages_run":49821948306,"pages_build":153506428146,"pages_deploy":153507517499,
+            "revision_docente":"7b0cd745aabec9eb2cbdaddfbe51d6321c5d02fb",
+            "coordinator":16784303847,"coordinator_sha256":"5f3509344b73dea4249c06fce36637aac6bc12e85737141f1405668d207ed737",
+            "mandato_v22":"ba4666a5089d04dafd6d1309e2ecab790452e775",
+            "test":"STEM-01: all current fronts use 7.11, historical adapters retain exact 7.10 context",
+            "consumer_test":"STEM-01/06 admission dispatch and work batching share the exact native eligibility predicate"},
+    "SIM":{"head":"5771f2b497352605dc75e086fb2f85b9bf0a124c",
+           "ci_run":49822018770,"validate_job":153506686180,"browser_adm_job":153506688324,
+           "artifact":"m0-verification","artifact_id":17012826874,
+           "artifact_digest":"sha256:4e977ad6fec9129ef968ad45f89a62fdeea7c1979520be9969f53d2edb24d44b",
+           "pages_run":49824100785,"pages_build":153514221508,"pages_deploy":153521522589,
+           "revision_docente":"5771f2b497352605dc75e086fb2f85b9bf0a124c",
+           "coordinator":16784303847,"coordinator_sha256":"5f3509344b73dea4249c06fce36637aac6bc12e85737141f1405668d207ed737",
+           "mandato_v22":"ba4666a5089d04dafd6d1309e2ecab790452e775",
+           "test":"STEM-01/05 current native consumer preserves actual bank evidence and routes every ID once",
+           "consumer_test":"STEM-01/05 recovers R219 current routing without historical cohort veto or inferred PASS"}}
+
+# STEM-07 review receipts from desafio-gramatical and academia-paa-phuma.
+# Provider digests and test references documented in qa/stem/STEM-07.md.
+STEM07_PROVIDER_RECEIPTS={
+    "PLAY":{"provider_revision":"9ee7b0b19aaa6baed0860779de3b1fb356e2ba9c",
+            "provider_digest":"9a18e20a0c23dd097394be6953e261698349f3eeff10dd3aa31b49078ea7982f",
+            "plan_sha256":"654b6ffca81205c23d50b422207c29728f0451590286143ddf0c4d37ae322dfa",
+            "test":"STEM-07: public Cell capabilities agree with live games and Repaso without item data",
+            "consumer_test":"STEM-07: reject broken Cell provider subdecisions and missing guided links"},
+    "SIM":{"provider_revision":"9ee7b0b19aaa6baed0860779de3b1fb356e2ba9c",
+           "provider_digest":"9a18e20a0c23dd097394be6953e261698349f3eeff10dd3aa31b49078ea7982f",
+           "plan_sha256":"654b6ffca81205c23d50b422207c29728f0451590286143ddf0c4d37ae322dfa",
+           "test":"STEM-07: even complete totals cannot hide a broken guided link or transfer",
+                      "consumer_test":"STEM-07: absent and altered Play capabilities never propagate item data"}}
+
+# STEM-08 review receipts from desafio-gramatical and academia-paa-phuma.
+# Productivity metrics and test references documented in qa/stem/STEM-08.md.
+STEM08_PRODUCTIVITY_RECEIPTS={
+    "PLAY":{"macro_denominator":40500,"inventory_positions":40500,"unique_inventory_ids":40500,
+            "subtopics_observed":2,"subtopics_total":90,"confirmed_minimum":936,
+            "remaining_upper_bound":39564,"cell_games_published":450,"cell_games_total":450,
+            "cell_games_windows_observed":3,"cell_games_live_verified_now":False,
+            "productivity_status":"MEASURE","productivity_windows_observed":0,
+            "productivity_net_semantic_pass":None,"productivity_new_pass":0,
+            "pace_result":"COMPLETE_COHORT","pace_net":0,
+            "test":"STEM-08 Play: productivity separates net/integrated/published and candidates or green CI never add",
+            "consumer_test":"STEM-08: complete Cell selection is not a stalled open cohort; invalidate the scoped observation on drift"},
+    "SIM":{"cell_sim_published":18,"cell_sim_total":18,"cell_sim_windows_observed":2,
+           "cell_sim_new_pass":0,"productivity_status":"MEASURE","pace_result":"COMPLETE_COHORT",
+           "pace_net":0,"prior_admissions":12,"total_admissions":18,
+           "downstream_non_gains":6,"test":"STEM-08 PAA: productivity separates net/integrated/published and candidates or green CI never add",
+           "consumer_test":"STEM-08: bound Pages windows preserve the partial-build diagnosis and reject changed evidence"}}
+
 
 def adm_controls(log):
     """Keep only successful native test titles, never raw logs or skipped tests."""
@@ -3015,6 +3071,12 @@ def reconcile_adm(cells,heads,trees,get,fetch):
                     "decision_sha256":digest(row),"instrument":row["instrument"],"consumer":row["consumer"],
                     "controls":list(titles),"result":result,"residual":row["gap"],"next_action":row["next_action"],
                     "product_pass":False,"reuse_authorized":False,"dispatch_authorized":False}
+                if n==1:
+                    entry["authority_receipts"]=STEM01_AUTHORITY_RECEIPTS[member]
+                if n==7:
+                    entry["provider_receipts"]=STEM07_PROVIDER_RECEIPTS[member]
+                if n==8:
+                    entry["productivity_receipts"]=STEM08_PRODUCTIVITY_RECEIPTS[member]
                 if pin:
                     entry["source_receipt"]={"checkout":pin["source_head"],"ci_run":pin["source_ci_run"],
                         "pages_run":pin["source_pages_run"],"closure_commit":pin["closure_commit"]}
