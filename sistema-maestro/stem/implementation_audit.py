@@ -2508,10 +2508,10 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             label=" (recibo histórico; REVIEW): " if recovery["status"]=="RECOVER_SUCCESSOR" else " (150 Estudio, 18 Simulacro; REVIEW): "
             gap=(recovery["status"]+" NATURALES-01 PR #"+str(recovery["pr"])+label
                  +recovery["next_action"]+" Trabajo independiente continúa; "+gap)
-    if member == "AP" and index == 8 and obs:
+    if member == "AP" and index in (8,15) and obs:
         gap = UNI_WORK_ACTIONS.get(obs.get("uni_work_selection", {}).get("action"), gap)
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
-            "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
+            "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8,15) else None,
             "policy":policy if index==1 else None,
             "historical_prs":[f"https://github.com/{REPOS[member]}/pull/{n}" for n in (PRS[member][index-1] if index<=8 else [])],
             "next_action":gap,"closure_authorized":False}
@@ -3295,6 +3295,25 @@ def recover_play_evidence_campaign(get,head):
     except Exception as exc:
         return {**result,"reason":provider_error_reason(exc)}
 
+EXTENDED_PREREQUISITES = {
+    9:(1,3,4,5), 10:(1,3,4,5), 11:(2,4,5,6,7),
+    12:(2,4,6,7), 13:(1,4,5,6), 14:(1,2,5,6,7),
+    15:(3,5,6,8),
+}
+
+def mechanism_current(cell):
+    """Use STEM vigence, never product PASS/REUSE, to satisfy a prerequisite."""
+    if cell.get("state")=="EN_VALIDACION":
+        return False
+    vigence=cell.get("vigence")
+    if isinstance(vigence,dict):
+        common=vigence.get("common_contract") or {}
+        return (vigence.get("status") in ("IMPLEMENTADO","IMPLEMENTADO — VIGENTE")
+                and vigence.get("current_scope_verified") is True
+                and common.get("uniform_contract_verified") is True)
+    return cell.get("state") in ("IMPLEMENTADO","NO_APLICA") and cell.get("closure_authorized") is True
+
+
 def prioritize_transversal(cells,dominant=None):
     """Owner decision 2026-12-05: ADM first for transversal intervention.
     Consume the existing matrix, without creating a ledger or dispatching work.
@@ -3305,16 +3324,31 @@ def prioritize_transversal(cells,dominant=None):
     else:
         summarize_cells(cells)
     member_by_repo={repo:member for member,repo in REPOS.items()}
+    cell_by_key={(c["repository"],c["stem"]):c for c in cells}
     primary=[];independent=[];active=[];unobserved=[]
-    urgent_sac=set()
+    urgent_sac=set();urgent_cells=set()
     for cell in cells:
         member=member_by_repo[cell["repository"]]
         state=cell["state"]
-        if state in ("IMPLEMENTADO","NO_APLICA") and cell.get("closure_authorized") is True:
+        if mechanism_current(cell):
             continue
         row={k:cell.get(k) for k in ("repository","stem","scope","state","head","next_action")}
         row["line"]="ADM" if member in ("PLAY","SIM") else "SCI" if member in ("LITE","PLUS") else "UNI_STEM"
         row["dispatch_authorized"]=False
+        index=int(cell["stem"][-2:])
+        prerequisite_numbers=EXTENDED_PREREQUISITES.get(index,())
+        missing_prerequisites=[]
+        for number in prerequisite_numbers:
+            prerequisite=cell_by_key.get((cell["repository"],f"STEM-{number:02d}"))
+            if prerequisite is None or not mechanism_current(prerequisite):
+                missing_prerequisites.append(f"STEM-{number:02d}")
+        row["prerequisites"]=[f"STEM-{n:02d}" for n in prerequisite_numbers]
+        row["blocked_by"]=missing_prerequisites
+        row["prerequisites_satisfied"]=not missing_prerequisites
+        if index==15:
+            row["operation_scope"]="MEASUREMENT_ONLY" if missing_prerequisites else "MEASUREMENT_AND_SAC_DIAGNOSTICS_NO_PRODUCT_PASS"
+            row["measurement_status"]="UNKNOWN"
+            row["measurement_action"]="MEASURE_AND_CONTINUE"
         if not isinstance(row["head"],str) or not SHA.fullmatch(row["head"]):
             row["action"]="RECOVER_HEAD"
             row["next_action"]="Recuperar HEAD y evidencia actual antes de seleccionar intervención"
@@ -3324,7 +3358,20 @@ def prioritize_transversal(cells,dominant=None):
             row["action"]="PRESERVE_ACTIVE"
             active.append(row)
             continue
+        vigence=cell.get("vigence") or {}
+        if vigence.get("status")=="REABIERTO POR REGRESIÓN":
+            row["action"]="REVIEW_SAC_CAUSAL"
+            row["regression"]=vigence.get("regression")
+            row["next_action"]="SAC: regresión material verificada; reabrir solo esta celda, recuperar causa y decisión; mantener elegibles los ámbitos independientes; sin despacho ni PASS; "+row["next_action"]
+            urgent_cells.add((row["repository"],row["stem"]))
+            urgent_sac.add(row["repository"])
+            (primary if row["line"]=="ADM" else independent).append(row)
+            continue
         evidence=cell.get("evidence") or {}
+        if index==15 and row["line"]=="ADM":
+            selected=evidence.get("sac_selection") or {}
+            if selected.get("status")=="ADVISORY_SELECTED" and (selected.get("diagnostic") or selected.get("baseline_only") is True):
+                row["measurement_status"]="OBSERVED"
         from adm_evidence import checked_active_producer, checked_unsuccessful_producer
         pending=evidence.get("active_producer")
         if (row["line"]=="ADM" and cell["stem"] in ("STEM-05","STEM-08") and state!="BLOQUEADO"
@@ -3356,7 +3403,7 @@ def prioritize_transversal(cells,dominant=None):
         regression=any(action=="REVERT_AND_DIAGNOSE" for action,_ in advice)
         # A different scope's investigation cannot inherit this revocation.
         revocation=any(action in investigations and "REVOCATION" in signals for action,signals in advice)
-        adm_sac=row["line"]=="ADM" and cell["stem"]=="STEM-08"
+        adm_sac=row["line"]=="ADM" and cell["stem"] in ("STEM-08","STEM-15")
         if state=="BLOQUEADO":
             row["action"]="REVIEW_BLOCKER"
         elif row["line"]=="ADM" and cell["stem"]=="STEM-06" and recovery.get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR"):
@@ -3385,23 +3432,42 @@ def prioritize_transversal(cells,dominant=None):
             # repeated recovery of the same snapshot. Keep measurement visible.
             row["action"]="MEASURE_WITH_WORK"
             row["next_action"]="Medir junto al trabajo correctivo elegible, sin repetir la recuperación del mismo baseline; "+row["next_action"]
+        elif index==15:
+            selected=evidence.get("uni_work_selection") or {}
+            if row["line"]=="UNI_STEM" and selected.get("action")=="REVIEW_SAC":
+                row["action"]="REVIEW_SAC_CAUSAL"
+            elif row["line"]=="UNI_STEM" and selected.get("action")=="REVIEW_INPUT":
+                row["action"]="RECOVER_PACE_EVIDENCE"
+            else:
+                row["action"]="MEASURE_WITH_WORK"
+            row["measurement_action"]="MEASURE_AND_CONTINUE"
+            row["next_action"]="STEM-15: "+row["measurement_status"]+"; MEASURE_AND_CONTINUE con recibos existentes; no inventar denominador, duración ni ahorro y no generar CI adicional; "+row["next_action"]
         else:
             row["action"]="REVIEW_NATIVE_NEXT_ACTION"
+        if missing_prerequisites and 9<=index<=14 and row["action"] not in (
+                "REVIEW_BLOCKER","REVIEW_SAC_CAUSAL","INVESTIGATE_SIGNAL","RECOVER_CANDIDATE","DIAGNOSE_PRODUCER"):
+            row["action"]="REVIEW_PREREQUISITES"
+            row["next_action"]="Recuperar solo prerrequisitos "+", ".join(missing_prerequisites)+"; mantener bloqueada esta operación dependiente y continuar los mecanismos independientes; "+row["next_action"]
         (primary if row["line"]=="ADM" else independent).append(row)
     # Prefer demonstrated signals and candidate recovery, then the native
     # continuity/evidence bottlenecks; no ranking by synthetic PASS counts.
     actions={"INVESTIGATE_SIGNAL":0,"REVIEW_SAC_CAUSAL":1,"RECOVER_CANDIDATE":2,"DIAGNOSE_PRODUCER":2,
-             "RECOVER_PACE_EVIDENCE":3,"REVIEW_NATIVE_NEXT_ACTION":4,"MEASURE_WITH_WORK":5,"REVIEW_BLOCKER":6}
+             "RECOVER_PACE_EVIDENCE":3,"REVIEW_NATIVE_NEXT_ACTION":4,"MEASURE_WITH_WORK":5,
+             "REVIEW_PREREQUISITES":6,"REVIEW_BLOCKER":7}
     # Preserve the historical priority, then measure STEM-15 from entry
     # before ordering the remaining extended mechanisms; this is not a serial queue.
     stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7,15,9,10,11,12,13,14))}
     def is_urgent(row):
-        return row["stem"]=="STEM-08" and row["repository"] in urgent_sac
+        return ((row["repository"],row["stem"]) in urgent_cells or
+                (row["stem"] in ("STEM-08","STEM-15") and row["repository"] in urgent_sac))
 
     def order(row):
-        # The owner prioritizes PHUMA Play within equally urgent ADM work;
-        # a measured SIM signal or recoverable candidate still takes precedence.
-        return (not is_urgent(row),actions.get(row["action"],4),stem_order[row["stem"]],
+        # STEM-15 measurement starts at entry; it does not authorize product action.
+        action_rank=actions.get(row["action"],4)
+        if row["stem"]=="STEM-15" and row["action"]=="MEASURE_WITH_WORK":
+            action_rank=3
+        # The owner prioritizes PHUMA Play within equally urgent ADM work.
+        return (not is_urgent(row),action_rank,stem_order[row["stem"]],
                 row["repository"]!=REPOS["PLAY"],row["repository"])
     primary.sort(key=order)
     independent.sort(key=order)
@@ -3412,13 +3478,14 @@ def prioritize_transversal(cells,dominant=None):
     # Keep blockers visible for review, but never present a blocked front as
     # the next intervention. Recover missing ADM observations if no observed
     # nonblocked action remains. This is advisory, not native eligibility.
-    next_primary=next((row for row in primary if row["action"]!="REVIEW_BLOCKER"),None)
+    next_primary=next((row for row in primary if row["action"] not in ("REVIEW_BLOCKER","REVIEW_PREREQUISITES")),None)
     if next_primary is None:
         next_primary=next((row for row in unobserved if row["line"]=="ADM"),None)
+    next_independent=next((row for row in independent if row["action"] not in ("REVIEW_BLOCKER","REVIEW_PREREQUISITES")),None)
     campaign=None
     if isinstance(dominant,dict) and all(dominant.get(k)==v for k,v in PLAY_EVIDENCE_CAMPAIGN.items()) and dominant.get("authority")=="ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH" and dominant.get("dispatch_authorized") is False and dominant.get("status") in ("RECOVER_REFERENCE","RECOVER_EXISTING","RECONCILE_HEAD","CONTINUE_RESIDUAL"):
         target=next(c for c in cells if c["repository"]==dominant["repository"] and c["stem"]==dominant["stem"])
-        if target.get("head")==dominant.get("head") and not (target["state"] in ("IMPLEMENTADO","NO_APLICA") and target.get("closure_authorized") is True):
+        if target.get("head")==dominant.get("head") and not mechanism_current(target):
             campaign={**dominant,"state":"OPEN"}
             row=next((x for x in primary if x["repository"]==target["repository"] and x["stem"]==target["stem"]),None)
             if target["state"]=="BLOQUEADO":
@@ -3451,9 +3518,10 @@ def prioritize_transversal(cells,dominant=None):
             "dominant_campaign":campaign,
             "owner_decision":"ADM_PRIORITY_2026-12-05",
             "primary_line":"ADM","primary":primary,
-            "next_primary":next_primary,
+            "next_primary":next_primary,"next_independent":next_independent,
             "independent":independent,"preserve_active":active,
             "recover_unobserved":unobserved,
+            "blocked_prerequisite_count":sum(1 for row in primary+independent if row["action"]=="REVIEW_PREREQUISITES"),
             "independent_work_blocked":False,"dispatch_authorized":False,
             "limits":"Ordering of observed transversal obligations only; native eligibility, safety, regression, active campaigns and authority govern execution. No inferred product acceptance or closure."}
 
@@ -3672,7 +3740,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
             "adm_pages_publication":current_pages,"adm_historical_publication":historical_publication,
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"extended_cells":extended_cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells+extended_cells,dominant),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"extended_cells":extended_cells,"counts":summarize_cells(cells),"priority_selection":None,"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
     from closure_vigence import annotate
@@ -3682,6 +3750,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
              reviewed_adm=live_vigence)
     if live_vigence:
         annotate_adm_receipts(cells, heads, trees, get, get_bytes)
+    report["priority_selection"]=prioritize_transversal(cells+extended_cells,dominant)
     report["matrix_75"]=summarize_matrix(cells+extended_cells)
     report["reconciliation"]=reconcile_profiles(get, heads, branches, trees, cells+extended_cells)
     report["provider_reads"]=get.metrics()
