@@ -2379,6 +2379,57 @@ class AdmSuccessorHeadTests(unittest.TestCase):
                 self.pin(audit, "PLAY", tree, bad)
 
 
+class AdmPartialMatrixSuccessorTests(unittest.TestCase):
+    """Owner correction of 2026-12-23: STEM-03/05 declared PARCIAL."""
+
+    def partial_fixture(self, member):
+        import implementation_audit as audit
+        matrix, base = adm_current_fixture(member)
+        pin = base | audit.ADM_PARTIAL_SUCCESSOR[member]
+        block = matrix["stem_revalidation_20261223"]
+        for n in pin["partial"]:
+            matrix["cells"][n - 1]["estado_vigencia"] = "PARCIAL"
+            block["cells"][f"STEM-{n:02d}"]["decision"] = "PARCIAL"
+        block["counts"] = {"V": 13, "N": 0, "U": 0, "P": 2,
+                           "base_01_08": "6/8", "extension_09_15": "7/7"}
+        return audit, matrix, base, pin
+
+    def test_only_the_reviewed_partial_shape_is_accepted(self):
+        import copy
+        for member in ("PLAY", "SIM"):
+            with self.subTest(member=member):
+                audit, matrix, base, pin = self.partial_fixture(member)
+                audit.adm_identity(member, matrix, pin["matrix_blob"], pin)
+                with self.assertRaises(ValueError):  # old blob cannot carry the new shape
+                    audit.adm_identity(member, matrix, base["matrix_blob"], base)
+                for mutate in (
+                    lambda m: m["cells"][2].update(estado_vigencia="VIGENTE"),
+                    lambda m: m["cells"][0].update(estado_vigencia="PARCIAL"),
+                    lambda m: m["stem_revalidation_20261223"]["cells"]["STEM-05"].update(
+                        decision="IMPLEMENTADO — VIGENTE"),
+                    lambda m: m["stem_revalidation_20261223"]["counts"].update(V=15, P=0),
+                ):
+                    bad = copy.deepcopy(matrix)
+                    mutate(bad)
+                    with self.assertRaises(ValueError):
+                        audit.adm_identity(member, bad, pin["matrix_blob"], pin)
+
+    def test_successor_selects_partial_cells_and_keeps_receipt_inputs(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            with self.subTest(member=member):
+                audit, base, tree, api = helper.setup_member(member)
+                successor = audit.ADM_PARTIAL_SUCCESSOR[member]
+                corrected = tree | {audit.ADM_MATRIX: successor["matrix_blob"]}
+                pin = helper.pin(audit, member, corrected, api)
+                self.assertEqual((pin["matrix_blob"], pin["partial"], pin["base_head"]),
+                                 (successor["matrix_blob"], (3, 5), base["head"]))
+                self.assertNotIn("partial", helper.pin(audit, member, tree, api))
+                self.assertEqual(audit.adm_input_identity(corrected), audit.adm_input_identity(tree))
+                self.assertNotEqual(audit.adm_input_identity(tree | {audit.ADM_MATRIX: A}),
+                                    audit.adm_input_identity(tree))
+
+
 class CurrentAdmReviewTests(unittest.TestCase):
     def test_exact_pin_and_complete_15_cell_revalidation(self):
         import copy
