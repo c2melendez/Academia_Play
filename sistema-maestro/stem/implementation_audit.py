@@ -3740,7 +3740,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
             "adm_pages_publication":current_pages,"adm_historical_publication":historical_publication,
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"extended_cells":extended_cells,"counts":summarize_cells(cells),"priority_selection":None,"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"extended_cells":extended_cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells+extended_cells,dominant),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
     from closure_vigence import annotate
@@ -3750,7 +3750,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
              reviewed_adm=live_vigence)
     if live_vigence:
         annotate_adm_receipts(cells, heads, trees, get, get_bytes)
+    vigence_review=report["priority_selection"].get("vigence_review",[])
     report["priority_selection"]=prioritize_transversal(cells+extended_cells,dominant)
+    report["priority_selection"]["vigence_review"]=vigence_review
     report["matrix_75"]=summarize_matrix(cells+extended_cells)
     report["reconciliation"]=reconcile_profiles(get, heads, branches, trees, cells+extended_cells)
     report["provider_reads"]=get.metrics()
