@@ -3300,7 +3300,10 @@ def prioritize_transversal(cells,dominant=None):
     Consume the existing matrix, without creating a ledger or dispatching work.
     Native security, regressions and active campaigns retain precedence locally.
     """
-    summarize_cells(cells)
+    if len(cells)==75:
+        summarize_matrix(cells)
+    else:
+        summarize_cells(cells)
     member_by_repo={repo:member for member,repo in REPOS.items()}
     primary=[];independent=[];active=[];unobserved=[]
     urgent_sac=set()
@@ -3389,7 +3392,9 @@ def prioritize_transversal(cells,dominant=None):
     # continuity/evidence bottlenecks; no ranking by synthetic PASS counts.
     actions={"INVESTIGATE_SIGNAL":0,"REVIEW_SAC_CAUSAL":1,"RECOVER_CANDIDATE":2,"DIAGNOSE_PRODUCER":2,
              "RECOVER_PACE_EVIDENCE":3,"REVIEW_NATIVE_NEXT_ACTION":4,"MEASURE_WITH_WORK":5,"REVIEW_BLOCKER":6}
-    stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7))}
+    # Preserve the historical priority, then measure STEM-15 from entry
+    # before ordering the remaining extended mechanisms; this is not a serial queue.
+    stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7,15,9,10,11,12,13,14))}
     def is_urgent(row):
         return row["stem"]=="STEM-08" and row["repository"] in urgent_sac
 
@@ -3667,7 +3672,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
             "adm_pages_publication":current_pages,"adm_historical_publication":historical_publication,
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"extended_cells":extended_cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells,dominant),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"extended_cells":extended_cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells+extended_cells,dominant),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
     from closure_vigence import annotate
