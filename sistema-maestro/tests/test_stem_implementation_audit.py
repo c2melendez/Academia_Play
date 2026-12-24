@@ -2181,6 +2181,136 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
         self.assertIsNone(prioritize_transversal(rows,campaign|{"head":"b"*40})["dominant_campaign"])
 
 
+class ExtendedPrioritySelectionTests(unittest.TestCase):
+    @staticmethod
+    def rows():
+        return [derive_cell(m,n,(),{m:{}},None,None,{},A)
+                for m in REPOS for n in range(1,16)]
+
+    @staticmethod
+    def current():
+        return {"status":"IMPLEMENTADO — VIGENTE","current_scope_verified":True,
+                "common_contract":{"uniform_contract_verified":True},
+                "impact":{"status":"EQUIVALENT","changed":[]}}
+
+    def current_base(self, rows, except_for=None):
+        for row in rows:
+            if int(row["stem"][-2:])<=8:
+                if (row["repository"],row["stem"])==except_for:
+                    row["vigence"]={"status":"PARCIAL","current_scope_verified":False,
+                                    "common_contract":{"uniform_contract_verified":False},
+                                    "impact":{"status":"UNKNOWN"}}
+                else:
+                    row["vigence"]=self.current()
+
+    def test_priority_selector_consumes_all_75_cells_without_dispatch(self):
+        import implementation_audit as audit
+        rows=self.rows()
+        result=audit.prioritize_transversal(rows)
+        selected=(result["primary"]+result["independent"]+
+                  result["preserve_active"]+result["recover_unobserved"])
+        expected={(audit.REPOS[m],f"STEM-{n:02d}")
+                  for m in audit.REPOS for n in range(1,16)}
+        self.assertEqual(len(selected),75)
+        self.assertEqual({(r["repository"],r["stem"]) for r in selected},expected)
+        self.assertEqual({r["stem"] for r in selected if int(r["stem"][-2:])>8},
+                         {f"STEM-{n:02d}" for n in range(9,16)})
+        self.assertFalse(result["dispatch_authorized"])
+        self.assertFalse(result["independent_work_blocked"])
+
+    def test_40_cell_legacy_selector_remains_compatible(self):
+        rows=[derive_cell(m,n,(),{m:{}},None,None,{},A)
+              for m in REPOS for n in range(1,9)]
+        result=__import__("implementation_audit").prioritize_transversal(rows)
+        selected=(result["primary"]+result["independent"]+
+                  result["preserve_active"]+result["recover_unobserved"])
+        self.assertEqual(len(selected),40)
+
+    def test_current_base_activates_extended_work_in_same_window(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows)
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["stem"],"STEM-15")
+        self.assertEqual(result["next_primary"]["measurement_action"],"MEASURE_AND_CONTINUE")
+        self.assertEqual(result["next_primary"]["measurement_status"],"UNKNOWN")
+        self.assertEqual(result["next_independent"]["stem"],"STEM-15")
+        self.assertTrue(all(not r["blocked_by"] for r in result["primary"]+result["independent"]))
+        self.assertFalse(result["dispatch_authorized"])
+
+    def test_partial_base_blocks_only_dependent_extended_operations(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows,("c2melendez/desafio-gramatical","STEM-03"))
+        result=prioritize_transversal(rows)
+        play={r["stem"]:r for r in result["primary"]
+              if r["repository"]=="c2melendez/desafio-gramatical"}
+        self.assertEqual(play["STEM-09"]["blocked_by"],["STEM-03"])
+        self.assertEqual(play["STEM-10"]["blocked_by"],["STEM-03"])
+        self.assertEqual(play["STEM-15"]["blocked_by"],["STEM-03"])
+        self.assertEqual(play["STEM-15"]["operation_scope"],"MEASUREMENT_ONLY")
+        for stem in ("STEM-11","STEM-12","STEM-13","STEM-14"):
+            self.assertEqual(play[stem]["blocked_by"],[])
+            self.assertNotEqual(play[stem]["action"],"REVIEW_PREREQUISITES")
+        self.assertTrue(result["independent"])
+        self.assertFalse(result["independent_work_blocked"])
+
+    def test_active_campaign_waits_and_another_scope_remains_selectable(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows)
+        active=next(r for r in rows if r["repository"]=="c2melendez/desafio-gramatical"
+                    and r["stem"]=="STEM-11")
+        active["state"]="EN_VALIDACION"
+        result=prioritize_transversal(rows)
+        self.assertTrue(any(r["repository"]==active["repository"] and
+                            r["stem"]==active["stem"] and r["action"]=="PRESERVE_ACTIVE"
+                            for r in result["preserve_active"]))
+        self.assertNotEqual((result["next_primary"]["repository"],result["next_primary"]["stem"]),
+                            (active["repository"],active["stem"]))
+        self.assertIsNotNone(result["next_independent"])
+        self.assertFalse(result["independent_work_blocked"])
+
+    def test_unrelated_change_preserves_current_prerequisite_evidence(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows)
+        base=next(r for r in rows if r["repository"]=="c2melendez/desafio-gramatical"
+                  and r["stem"]=="STEM-03")
+        base["head"]=B
+        base["vigence"]["observed_head"]=B
+        base["vigence"]["impact"]={"status":"EQUIVALENT","changed":[]}
+        result=prioritize_transversal(rows)
+        play={r["stem"]:r for r in result["primary"]
+              if r["repository"]=="c2melendez/desafio-gramatical"}
+        for stem in ("STEM-09","STEM-10","STEM-15"):
+            self.assertEqual(play[stem]["blocked_by"],[])
+        self.assertFalse(result["dispatch_authorized"])
+
+    def test_verified_regression_reopens_only_affected_cell_and_triggers_sac(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows)
+        affected=next(r for r in rows if r["repository"]=="c2melendez/desafio-gramatical"
+                      and r["stem"]=="STEM-03")
+        affected["vigence"]={"status":"REABIERTO POR REGRESIÓN","current_scope_verified":False,
+                             "common_contract":{"uniform_contract_verified":False},
+                             "regression":{"obligation":"native dependency changed"}}
+        affected["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED",
+            "diagnostic":{"action":"REVERT_AND_DIAGNOSE","signals":["MATERIAL_REGRESSION"]}}}
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["repository"],affected["repository"])
+        self.assertEqual(result["next_primary"]["stem"],"STEM-03")
+        self.assertEqual(result["next_primary"]["action"],"REVIEW_SAC_CAUSAL")
+        play={r["stem"]:r for r in result["primary"]
+              if r["repository"]=="c2melendez/desafio-gramatical"}
+        for stem in ("STEM-09","STEM-10","STEM-15"):
+            self.assertEqual(play[stem]["blocked_by"],["STEM-03"])
+        self.assertFalse(result["dispatch_authorized"])
+
+
+
+
 class ReconciliationTests(unittest.TestCase):
     def test_complete_inventory_without_cross_branch_credit(self):
         import implementation_audit as audit
