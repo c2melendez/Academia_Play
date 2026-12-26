@@ -12,3 +12,16 @@ Ejecutar `python sistema-maestro/stem/adm_evidence.py` desde revisión coordinad
 
 ## Medición local y macro — v1.2
 Aplicar la enmienda de visión macro del Prompt Maestro STEM. Los cortes locales y sus ventanas no son el total del proyecto; reportar también la cohorte macro contractual completa, la cobertura de los datos y el avance neto global, sin sumar universos heterogéneos ni inferir cero de datos faltantes. PHUMA Play: meta 90 × 450 = 40.500 ejercicios certificados; numerador de PASS_SEMANTIC vigentes por ID elegible, sin duplicados ni excedentes que compensen déficit de otro subtema. Mientras no se comprueben los 90 subtemas, porcentaje exacto global UNKNOWN y mínimo confirmado con alcance y evidencia. El adaptador ADM actual sigue siendo un corte de MAT-ARIT-01; no afirmar que mide los 40.500. SCI: inventario completo y gates de cada producto; UNI: curso integral aprobado y portafolio conocido; SIM: inventario global y capacidad de formas, no 120 ni 18 como meta de banco. Ampliar adaptadores existentes mediante evidencias y regresiones; no crear ledger de aprobaciones. Medir ventanas comparables contra alcance restante global y corregir método cuando avance local no se traduzca en avance macro. Si faltan datos, instrumentar sin bloquear trabajo elegible.
+
+<!-- stem-sync:v1 -->
+## Sincronización documental · UN-08
+
+- [Informe transversal](https://github.com/c2melendez/Academia_Play/actions/runs/51479359723) · 2026-12-24T01:10:18.672433+00:00 · artefacto 17724688023
+- Implementación en ese corte · IMPLEMENTADO · vigencia · REVALIDACIÓN PENDIENTE
+- SHA observado del coordinador · `8c4c3ef0f56b98d03575b644506885c9c3356fc6`
+- [Fuente nativa](https://github.com/c2melendez/Academia_Play/blob/curriculum/mm110/continuity.json) · Curso unah-mm110 · referencia curricular 11b7182965747948ce0335b314ee07e5aa85d4e9
+- Huella de la entrada local · `7451cb18f8e1ef97bc298edde89c2ac983b927489423974c321b25290ae2a84d`
+- Acción del informe · Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación
+
+Lectura documental. Contrastar con la revisión actual. No otorga aceptación, PASS ni REUSE. Registrar los hallazgos fuera de este bloque.
+<!-- /stem-sync:v1 -->
