@@ -1,7 +1,7 @@
 # STEM-01 · Autoridad e interoperabilidad · UNI
 
 **Corte de auditoría: 26 de diciembre de 2026**
-Rama: `curriculum/mm110` · HEAD `81b16d977a17d020be46bc96e221ef298442b582`
+Rama: `curriculum/mm110` · HEAD `bc40d8d19653aa15fe55b3115a9bdff660c4df7b`
 Coordinador: `main` · HEAD `8c4c3ef0f56b98d03575b644506885c9c3356fc6`
 Autoridad: observación técnica únicamente. No concede PASS, REUSE, aceptación curricular ni publicación.
 
@@ -33,7 +33,7 @@ Autoridad: observación técnica únicamente. No concede PASS, REUSE, aceptació
 | Maestro coordinador | `sistema-maestro/PROMPT_MAESTRO.md` | `eae0d080764af03d3795071df7462c8cdb7fa386` | Autoridad coordinadora. |
 | Constitución | `sistema-maestro/CONSTITUCION.md` | `5f5f6352b97dc269071190424a623dcb92c7342c` | Precedencia, permisos, invariantes. |
 | Gates | `sistema-maestro/GATES.md` | `f246e41afddc9461d0887150cdb4db2a74262519` | Certificación. |
-| Runbook | `sistema-maestro/RUNBOOK.md` | `c576ec23824d22d7450e94200ee3c6041045ae64` | Semántica de comandos. |
+| Runbook | `sistema-maestro/RUNBOOK.md` | `48bdcc58e4989200eb5647fdd5cc3f378d671ef6` | Semántica de comandos. |
 
 ### Responsabilidades
 
@@ -52,7 +52,7 @@ Autoridad: observación técnica únicamente. No concede PASS, REUSE, aceptació
 | Estado | `INTEROPERABILITY_VERIFIED` |
 | Perfil | `STEM_22_UNI_SCOPED` |
 | Autoridad | `STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS` |
-| Revisión local | `81b16d977a17d020be46bc96e221ef298442b582` |
+| Revisión local | `bc40d8d19653aa15fe55b3115a9bdff660c4df7b` |
 | Revisión coordinadora | `8c4c3ef0f56b98d03575b644506885c9c3356fc6` |
 | `closure_authorized` | `false` |
 | `product_pass` | `false` |
@@ -102,6 +102,8 @@ La interoperabilidad técnica se verifica mediante hashes de contratos y depende
 - **Impacto**: REUSE selectivo sigue bloqueado hasta completar la causalidad de cambios.
 - **Corrección implementada**: Función `reconstruct_uni_transitive_deps()` integrada en `review_uni_v6()`. Constantes `UNI_V6_TRANSITIVE_DEPS` y `UNI_V6_TRANSITIVE_BLOBS`. 4 pruebas de regresión añadidas. Commit: `47d1c1e`.
 - **Revalidación**: El grafo detecta correctamente que RUNBOOK.md cambió respecto al baseline revisado.
+- **Observación 2026-12-26**: SHA actual de `RUNBOOK.md` es `48bdcc58e4989200eb5647fdd5cc3f378d671ef6`; baseline revisado UNI v6 era `026fd8b16bc70dcc54f1f751dd965583a84a1cc7`. La ficha actualiza el blob observado. Revalidación del alcance RUNBOOK pendiente. No se concede PASS ni REUSE.
+- **Revalidación 2026-12-26 (alcance RUNBOOK.md)**: cambio clasificado como **PERTINENTE** (RUNBOOK es fuente de autoridad declarada en §2 de esta ficha y su blob cambió). Impacto bajo: solo actualización de puntero URL a `PROMPT_UNI.md` (`ba4666a5` → `3f0c0183`) en la enmienda del propietario 2026-12-14 y rewording de la decisión del propietario 2026-12-16. Sin cambio en semántica de comandos, autoridad, gates, enums ni permisos. Revalidación completada: STEM-01 autoridad/interoperabilidad sigue vigente; no se invalida evidencia de consumidores. No se concede PASS ni REUSE.
 
 ### H-03 · `uni_receipts.py` solo en rama curricular
 - **Estado**: `DETECTADA`
