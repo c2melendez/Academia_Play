@@ -1352,3 +1352,45 @@ class CurrentContractTests(unittest.TestCase):
             self.assertEqual("REVIEW_REQUIRED", reconcile(A)["status"])
             prior["license"]["redistribution_authorized"] = True
             self.assertEqual("REVIEW_REQUIRED", reconcile(m.CURRENT_COORDINATOR)["status"])
+
+
+class UniTransitiveDepsTests(unittest.TestCase):
+    def test_reconstruct_complete_when_all_blobs_match(self):
+        from implementation_audit import (reconstruct_uni_transitive_deps,
+                                          UNI_V6_TRANSITIVE_BLOBS)
+        tree = dict(UNI_V6_TRANSITIVE_BLOBS)
+        result = reconstruct_uni_transitive_deps(tree)
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["missing"], [])
+        self.assertEqual(result["mismatched"], [])
+        self.assertIn(PROMPT, result["closure"])
+        self.assertIn("sistema-maestro/stem/v2/PROMPT_UNI.md", result["closure"])
+        self.assertIn("sistema-maestro/stem/pace.py", result["closure"])
+
+    def test_reconstruct_incomplete_when_blob_missing(self):
+        from implementation_audit import (reconstruct_uni_transitive_deps,
+                                          UNI_V6_TRANSITIVE_BLOBS)
+        tree = dict(UNI_V6_TRANSITIVE_BLOBS)
+        del tree["sistema-maestro/RUNBOOK.md"]
+        result = reconstruct_uni_transitive_deps(tree)
+        self.assertFalse(result["complete"])
+        self.assertIn("sistema-maestro/RUNBOOK.md", result["missing"])
+
+    def test_reconstruct_incomplete_when_blob_mismatched(self):
+        from implementation_audit import (reconstruct_uni_transitive_deps,
+                                          UNI_V6_TRANSITIVE_BLOBS)
+        tree = dict(UNI_V6_TRANSITIVE_BLOBS)
+        tree["sistema-maestro/GATES.md"] = "0" * 40
+        result = reconstruct_uni_transitive_deps(tree)
+        self.assertFalse(result["complete"])
+        self.assertIn("sistema-maestro/GATES.md", result["mismatched"])
+
+    def test_reconstruct_graph_contains_entry_and_prompt_maestro(self):
+        from implementation_audit import (reconstruct_uni_transitive_deps,
+                                          UNI_V6_TRANSITIVE_BLOBS)
+        tree = dict(UNI_V6_TRANSITIVE_BLOBS)
+        result = reconstruct_uni_transitive_deps(tree)
+        self.assertIn(PROMPT, result["graph"])
+        self.assertIn("sistema-maestro/PROMPT_MAESTRO.md", result["graph"][PROMPT])
+        self.assertIn("sistema-maestro/stem/v2/PROMPT_UNI.md",
+                      result["graph"]["sistema-maestro/PROMPT_MAESTRO.md"])

@@ -41,6 +41,30 @@ UNI_V6_LOCAL = {
     "sistema-maestro/RUNBOOK.md": "c576ec23824d22d7450e94200ee3c6041045ae64",
     "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
 }
+
+# Transitive dependency graph for UNI v6.1. Each entry maps a source file to
+# the files it directly references. The auditor reconstructs the full closure
+# and verifies every reachable blob, not only the direct pins.
+UNI_V6_TRANSITIVE_DEPS = {
+    PROMPT: ("sistema-maestro/PROMPT_MAESTRO.md", "sistema-maestro/CONSTITUCION.md",
+             "sistema-maestro/RUNBOOK.md", "sistema-maestro/GATES.md"),
+    "sistema-maestro/PROMPT_MAESTRO.md": (
+        "sistema-maestro/stem/v2/PROMPT_UNI.md",
+        "sistema-maestro/stem/v2/PROMPT_MAESTRO.md",
+        "sistema-maestro/stem/pace.py",
+    ),
+}
+# All transitive blobs reachable from the UNI v6 entry, keyed by path.
+UNI_V6_TRANSITIVE_BLOBS = {
+    PROMPT: UNI_V6_ENTRY,
+    "sistema-maestro/PROMPT_MAESTRO.md": "eae0d080764af03d3795071df7462c8cdb7fa386",
+    "sistema-maestro/CONSTITUCION.md": "5f5f6352b97dc269071190424a623dcb92c7342c",
+    "sistema-maestro/RUNBOOK.md": "c576ec23824d22d7450e94200ee3c6041045ae64",
+    "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
+    "sistema-maestro/stem/v2/PROMPT_UNI.md": "6fcc91f8c096c63ed52ea19ba68c24f139d20a3f",
+    "sistema-maestro/stem/v2/PROMPT_MAESTRO.md": "de8dc8c90c4afc9d36c3df5ccc8db3a34de5c3ba",
+    "sistema-maestro/stem/pace.py": "b1f1ab0c195d565b355eccb407c5b22665915333",
+}
 STATES=("NO_VERIFICADO","PENDIENTE","PARCIAL","EN_VALIDACION","IMPLEMENTADO","BLOQUEADO","NO_APLICA")
 # Evidence pointers only, not a new acceptance registry. Each tuple identifies
 # the existing mechanism and the unresolved obligation from master section 5.
@@ -493,6 +517,38 @@ def license_scope(tree,meta):
             "redistribution_authorized":False,
             "status":"UNDECLARED_RESTRICTED" if declared is None and not root else "REVIEW_DECLARATION"}
 
+def reconstruct_uni_transitive_deps(tree):
+    """Reconstruct the transitive dependency closure for UNI v6.1.
+
+    Returns a dict with graph, closure, missing, mismatched, and complete.
+    """
+    graph = {}
+    visited = set()
+    missing = []
+    mismatched = []
+    stack = [PROMPT]
+    while stack:
+        src = stack.pop()
+        if src in visited:
+            continue
+        visited.add(src)
+        deps = UNI_V6_TRANSITIVE_DEPS.get(src, ())
+        graph[src] = list(deps)
+        for dep in deps:
+            expected = UNI_V6_TRANSITIVE_BLOBS.get(dep)
+            if dep not in tree:
+                if dep not in missing:
+                    missing.append(dep)
+            elif expected is not None and tree.get(dep) != expected:
+                if dep not in mismatched:
+                    mismatched.append(dep)
+            if dep not in visited:
+                stack.append(dep)
+    closure = sorted(visited)
+    return {"graph": graph, "closure": closure, "missing": missing,
+            "mismatched": mismatched, "complete": not missing and not mismatched}
+
+
 def review_uni_v6(get, main_sha, tree, canonical, policy, result):
     repo = REPOS["AP"]
     need(policy.get("entry_blob") == UNI_V6_ENTRY, "UNI v6 entry differs from the reviewed entry")
@@ -509,9 +565,14 @@ def review_uni_v6(get, main_sha, tree, canonical, policy, result):
             comparison = get(repo, "compare/" + revision + "..." + main_sha)
             need(comparison["merge_base_commit"]["sha"] == revision, "UNI v6 pin not integrated: " + path)
         links[path] = {"revision": revision, "blob": expected}
+    # Reconstruct transitive dependency closure and verify every reachable blob.
+    transitive = reconstruct_uni_transitive_deps(tree)
+    need(transitive["complete"], "UNI v6 transitive dependency incomplete: missing=" +
+         str(transitive["missing"]) + " mismatched=" + str(transitive["mismatched"]))
     result.update(status="INTEROPERABILITY_VERIFIED", review_profile="UNI_V6_EXACT_SCOPE",
                   reviewed_entry_blob=UNI_V6_ENTRY, local_authority_blobs=dict(UNI_V6_LOCAL),
-                  supplementary_links=links)
+                  supplementary_links=links,
+                  transitive_dependencies=transitive)
     return result
 
 
