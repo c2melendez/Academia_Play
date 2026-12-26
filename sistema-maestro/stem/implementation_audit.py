@@ -704,6 +704,9 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
             need(rb==PLAY_RUBRIC_BLOB,"frozen sibling rubric drift")
             extras["PLAY_RUBRIC"]={"blob":rb,"revision":PLAY_RUBRIC_REF,"scope":"FROZEN_V8_RUBRIC_NOT_BANK_OR_PASS"}
         result["supplementary_links"]=extras
+        if member == "UNI":
+            transitive = reconstruct_uni_transitive_deps(tree)
+            result["transitive_dependencies"] = transitive
         result["status"]="INTEROPERABILITY_VERIFIED"
     except Exception as exc:
         result["reason"]=provider_error_reason(exc)
@@ -1525,11 +1528,13 @@ def review_current_contract(get, member, heads, branches, trees, canonical, poli
             need(item["revision"] == main and item["blob"] == deps[path] and
                  item["same_content_as_main"] is True and item["revision_ancestor_of_main"] is True
                  and item["status"] == "COMPATIBLE_CONTENT", "coordinator link mismatch")
+    transitive = reconstruct_uni_transitive_deps(tree) if member == "UNI" else None
     return {"status": "INTEROPERABILITY_VERIFIED", "role": prior["role"], "license": prior["license"],
             "authority": "STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS",
             "review_profile": "STEM_22_" + member + "_SCOPED", "reviewed_entry_blob": actual,
             "canonical_revision": main, "local_revision": head_sha, "historical_review": prior,
             "reviewed_dependency_blobs": deps, "supplementary_links": witnesses,
+            "transitive_dependencies": transitive,
             "local_authority_blobs": {p: tree[p] for p in sorted(set(LOCAL_AUTHORITY[member]) | set(CURRENT_LOCAL[member]))},
             "delta": CURRENT_DELTAS[member], "closure_authorized": False,
             "product_pass": False, "reuse_authorized": False, "dispatch_authorized": False,
