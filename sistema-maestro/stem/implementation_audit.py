@@ -54,17 +54,26 @@ UNI_V6_TRANSITIVE_DEPS = {
         "sistema-maestro/stem/pace.py",
     ),
 }
-# All transitive blobs reachable from the UNI v6 entry, keyed by path.
-UNI_V6_TRANSITIVE_BLOBS = {
-    PROMPT: UNI_V6_ENTRY,
-    "sistema-maestro/PROMPT_MAESTRO.md": "eae0d080764af03d3795071df7462c8cdb7fa386",
-    "sistema-maestro/CONSTITUCION.md": "5f5f6352b97dc269071190424a623dcb92c7342c",
-    "sistema-maestro/RUNBOOK.md": "c576ec23824d22d7450e94200ee3c6041045ae64",
-    "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
-    "sistema-maestro/stem/v2/PROMPT_UNI.md": "6fcc91f8c096c63ed52ea19ba68c24f139d20a3f",
-    "sistema-maestro/stem/v2/PROMPT_MAESTRO.md": "de8dc8c90c4afc9d36c3df5ccc8db3a34de5c3ba",
-    "sistema-maestro/stem/pace.py": "b1f1ab0c195d565b355eccb407c5b22665915333",
-}
+# Expected blob for every file reachable through UNI_V6_TRANSITIVE_DEPS.
+# Derived from UNI_V6_LOCAL and UNI_V6_DEPS so there is one source of truth;
+# only nodes in the transitive closure are included (e.g. AGENTS.md is not).
+def _uni_transitive_closure_nodes():
+    visited = set()
+    stack = [PROMPT]
+    while stack:
+        src = stack.pop()
+        if src in visited:
+            continue
+        visited.add(src)
+        for dep in UNI_V6_TRANSITIVE_DEPS.get(src, ()):
+            if dep not in visited:
+                stack.append(dep)
+    return visited
+
+_ALL_UNI_EXPECTED_BLOBS = {**UNI_V6_LOCAL,
+                           **{path: blob for path, (_, blob) in UNI_V6_DEPS.items()}}
+UNI_V6_TRANSITIVE_BLOBS = {path: _ALL_UNI_EXPECTED_BLOBS[path]
+                            for path in _uni_transitive_closure_nodes()}
 STATES=("NO_VERIFICADO","PENDIENTE","PARCIAL","EN_VALIDACION","IMPLEMENTADO","BLOQUEADO","NO_APLICA")
 # Evidence pointers only, not a new acceptance registry. Each tuple identifies
 # the existing mechanism and the unresolved obligation from master section 5.
@@ -524,8 +533,8 @@ def reconstruct_uni_transitive_deps(tree):
     """
     graph = {}
     visited = set()
-    missing = []
-    mismatched = []
+    missing = set()
+    mismatched = set()
     stack = [PROMPT]
     while stack:
         src = stack.pop()
@@ -537,16 +546,14 @@ def reconstruct_uni_transitive_deps(tree):
         for dep in deps:
             expected = UNI_V6_TRANSITIVE_BLOBS.get(dep)
             if dep not in tree:
-                if dep not in missing:
-                    missing.append(dep)
+                missing.add(dep)
             elif expected is not None and tree.get(dep) != expected:
-                if dep not in mismatched:
-                    mismatched.append(dep)
+                mismatched.add(dep)
             if dep not in visited:
                 stack.append(dep)
-    closure = sorted(visited)
-    return {"graph": graph, "closure": closure, "missing": missing,
-            "mismatched": mismatched, "complete": not missing and not mismatched}
+    return {"graph": graph, "closure": sorted(visited),
+            "missing": sorted(missing), "mismatched": sorted(mismatched),
+            "complete": not missing and not mismatched}
 
 
 def review_uni_v6(get, main_sha, tree, canonical, policy, result):
