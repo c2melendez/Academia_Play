@@ -97,10 +97,11 @@ La interoperabilidad técnica se verifica mediante hashes de contratos y depende
 - **Corrección**: La revisión actual (STEM 2.2) ya verifica compatibilidad. No se requiere corrección adicional.
 
 ### H-02 · Límites del instrumento auditor
-- **Estado**: `ABIERTA`
-- **Descripción**: `implementation_audit.py` verifica metadatos de run/job/artefacto y huellas E2 declaradas, pero no reconstruye el grafo transitivo, la autoridad del consumidor ni la causalidad de cambios pertinentes/ajenos.
-- **Impacto**: No se puede conceder REUSE selectivo sin grafo completo.
-- **Corrección recomendada**: Extender el auditor para consumir registros nativos y producir observaciones, sin crear ledger paralelo.
+- **Estado**: `CORREGIDA_CANDIDATA`
+- **Descripción**: `implementation_audit.py` ahora reconstruye el grafo transitivo de dependencias UNI v6.1 (7 nodos) mediante `reconstruct_uni_transitive_deps()`. Verifica cada blob alcanzable, no solo los pins directos. La causalidad de cambios pertinentes/ajenos sigue sin reconstruirse (limitación residual).
+- **Impacto**: REUSE selectivo sigue bloqueado hasta completar la causalidad de cambios.
+- **Corrección implementada**: Función `reconstruct_uni_transitive_deps()` integrada en `review_uni_v6()`. Constantes `UNI_V6_TRANSITIVE_DEPS` y `UNI_V6_TRANSITIVE_BLOBS`. 4 pruebas de regresión añadidas. Commit: `47d1c1e`.
+- **Revalidación**: El grafo detecta correctamente que RUNBOOK.md cambió respecto al baseline revisado.
 
 ### H-03 · `uni_receipts.py` solo en rama curricular
 - **Estado**: `DETECTADA`
