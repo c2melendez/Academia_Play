@@ -2774,8 +2774,100 @@ ADM02_CONTROLS = {
 }
 
 
+
+ADM03_CONTROL = "STEM-03: bind workflow obligations to checkout and inventory"
+ADM03_INPUTS = {
+    "PLAY": {
+        ".github/scripts/test_implementation_audit.py": "d761b9a23a6d11e862ffd2975581a32d83f7b38c",
+        ".github/scripts/implementation_audit.py": "0a4fac49b06b6e01a73fe2d3620d00d8504008f8",
+        "qa/certification/rdg/test-incremental-index.mjs": "d3b3b55e03aed0b0db76bd7b492b35cacd1a448d",
+        "qa/certification/rdg/incremental-index.mjs": "161d693b64c87b8092d88670ce76e7a744c1f2c7",
+        "qa/certification/rdg/criterion-impact.mjs": "7382e080cc22bd5b50bb7b5c8ab20b748f8645b0",
+        ".github/workflows/ci.yml": "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
+        ".github/workflows/pages-docente.yml": "191db837afebc5c1479679a5ac1f6ffc1bffcdb3",
+        "scripts/phuma-pair-identity.mjs": "a15692e3f6168e2968173d0d9f58142a17523631",
+        "scripts/phuma-pair-operations-index.mjs": "a91ce9f1ddc7f95a9a79aaeea64919bfd8213cc8",
+        "scripts/audit_stem_m0_overlap.py": "6cad16cabeadb007472a6de84859e832e2a11e7b",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "76d5b98b75dacfd98b293885e73ac86c3deb1abd"
+    },
+    "SIM": {
+        "tests/stem-adm-mechanisms.test.js": "ccf892e4893867afd83afc7c2cc33effa5732240",
+        "scripts/phuma-pair-baseline.mjs": "611c91cb8436fee04b86d6e7fc29fae7fd4e882a",
+        ".github/scripts/test_stem_audit.py": "72c1d33faefb66d2ec74e4e6b79c970818b9dcfa",
+        ".github/scripts/stem_audit.py": "dcef633a7c7765e11a2077dadd058d269791aa8e",
+        "qa/certification/criterion-impact.mjs": "94ffac5ba3054c566cd19cfb208e8617b373da0f",
+        ".github/workflows/deploy.yml": "f1661c3bcb7da8ef8d057b3ad70bec8eded31a79",
+        ".github/workflows/stem-audit.yml": "3441a9aadfd6ab2595cfc674c3e023352f734fba",
+        "qa/certification/preventive-originality.mjs": "7b584c2c871be116553079d04ba2fdc1ee9c7abb",
+        ".github/workflows/stem03-bilateral.yml": "7b9bd26e8150530b0ed2a497d7723a6e754f9970",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "c622f0ddb171a13e37fc00c56d4f65c33fd37024"
+    }
+}
+ADM03_JOBS = {
+    "PLAY": [
+        {
+            "workflow": ".github/workflows/ci.yml",
+            "job": "verificar",
+            "obligation": "CI",
+            "effect": "isolated node_modules",
+            "inputs": "lockfile + CI"
+        },
+        {
+            "workflow": ".github/workflows/pages-docente.yml",
+            "job": "build",
+            "obligation": "Pages",
+            "effect": "isolated node_modules",
+            "inputs": "lockfile + Pages"
+        }
+    ],
+    "SIM": [
+        {
+            "workflow": ".github/workflows/deploy.yml",
+            "job": "validate",
+            "obligation": "M0",
+            "effect": "publication inputs",
+            "inputs": "bank + deployment"
+        },
+        {
+            "workflow": ".github/workflows/stem-audit.yml",
+            "job": "stem05",
+            "obligation": "7.11",
+            "effect": "impact manifest",
+            "inputs": "bank + reviewed baseline"
+        }
+    ]
+}
+
+
+def adm03_revision(member, blob):
+    return blob == ADM03_INPUTS[member][ADM_MATRIX]
+
+
+def adm03_observation(member, q, checkout):
+    play = member == "PLAY"
+    proof = q["stem03"]
+    rows = [r for f in q["fronts"] for r in f["entries"]] if play else q["entries"]
+    pairs = [[r["id"], r["content_sha256" if play else "content_hash"]] for r in rows]
+    need(len(pairs) == len({p[0] for p in pairs}) > 0 and
+         all(isinstance(k, str) and k and HEX.fullmatch(v) for k, v in pairs),
+         "invalid STEM-03 inventory")
+    raw = json.dumps(pairs, ensure_ascii=False, separators=(",", ":")).encode()
+    groups = Counter(v for _, v in pairs)
+    need(proof == dict(checkout=checkout, revision="7.11",
+         authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE", records=len(rows),
+         inventory_sha256=hashlib.sha256(raw).hexdigest(),
+         repeated_content_groups=sum(n > 1 for n in groups.values()),
+         command="bun install --frozen-lockfile" if play else "node scripts/phuma-pair-baseline.mjs",
+         environment="ubuntu-latest / Node 24 / Bun" if play else "ubuntu-latest / Node 22",
+         jobs=ADM03_JOBS[member], result="DECLARATIONS_ONLY", changed=[],
+         decision="KEEP_DISTINCT_OBLIGATIONS", new_pass=0, reuse_authorized=False, saved_seconds=0)
+         and proof["reuse_authorized"] is False and type(proof["new_pass"]) is int
+         and type(proof["saved_seconds"]) is int, "STEM-03 evidence drift")
+    return proof
+
+
 def adm02_revision(member, blob):
-    return blob == ADM02_INPUTS[member][ADM_MATRIX]
+    return blob == ADM02_INPUTS[member][ADM_MATRIX] or adm03_revision(member, blob)
 
 
 def adm01_revision(member, blob):
@@ -2801,6 +2893,13 @@ def adm01_matrix(member, blob):
 
 def adm_instrument_delta(member, number, tree):
     table = ADM_INSTRUMENTS[member]
+    if number in (1, 2, 3) and adm03_revision(member, tree.get(ADM_MATRIX)):
+        inputs = ADM03_INPUTS[member]
+        if number != 3:
+            base = (ADM01_INPUTS[member] | ADM02_SHARED[member] if number == 1
+                    else ADM02_INPUTS[member])
+            inputs = {path: inputs.get(path, old) for path, old in base.items()}
+        return [p for p, expected in inputs.items() if tree.get(p) != expected]
     if number in (1, 2) and adm02_revision(member, tree.get(ADM_MATRIX)):
         inputs = (ADM01_INPUTS[member] | ADM02_SHARED[member] if number == 1
                   else ADM02_INPUTS[member])
@@ -2877,6 +2976,11 @@ def adm_identity(member,matrix,actual,pin=None):
          "matrix identity")
     if not pin:return
     partial={f"STEM-{n:02d}" for n in pin.get("partial",())}
+    # December 23 is immutable history. Its partial set predates the 03 receipt.
+    current_partial = partial
+    if adm03_revision(member, actual):
+        current_partial = {"STEM-05"}
+        partial = {"STEM-03", "STEM-05"}
     counts=({"V":15,"N":0,"U":0,"P":0,"base_01_08":"8/8","extension_09_15":"7/7"} if not partial else
             {"V":13,"N":0,"U":0,"P":2,"base_01_08":"6/8","extension_09_15":"7/7"})
     block=matrix.get("stem_revalidation_20261223")
@@ -2908,7 +3012,7 @@ def adm_identity(member,matrix,actual,pin=None):
          "matrix local E1 incomplete")
     for row in matrix["cells"]:
         need(isinstance(row,dict) and row.get("estado_legacy")=="IMPLEMENTADO"
-             and row.get("estado_vigencia")==("PARCIAL" if row.get("mechanism") in partial else "VIGENTE")
+             and row.get("estado_vigencia")==("PARCIAL" if row.get("mechanism") in current_partial else "VIGENTE")
              and all(isinstance(row.get(k),str) and row[k].strip()
                      for k in ("instrument","consumer","evidence","gap","next_action"))
              and isinstance(row.get("receipts"),dict) and row["receipts"],"incomplete ADM cell row")
@@ -3066,7 +3170,7 @@ def adm_successor_pin(member,heads,trees,get):
         return None
     successor=ADM_PARTIAL_SUCCESSOR.get(member) or {}
     if adm01_matrix(member, tree.get(ADM_MATRIX)):
-        base=base|{"matrix_blob":tree[ADM_MATRIX],"partial":(3,5)}
+        base=base|{"matrix_blob":tree[ADM_MATRIX],"partial":(5,) if adm03_revision(member, tree[ADM_MATRIX]) else (3,5)}
     elif tree.get(ADM_MATRIX)==successor.get("matrix_blob"):
         base=base|successor
     elif tree.get(ADM_MATRIX)!=base["matrix_blob"]:
@@ -3197,6 +3301,15 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
                 need(all(HEX.fullmatch(v) for v in inputs.values()) and inputs["content_sha256"]==row["check_hash"]
                      and digest(inputs)==item["hash"],"criterion preimage")
         return {"indexed":len(rows),"records_sha256":digest(rows)}
+    if n == 3 and check and adm03_revision(member, check.get("matrix_blob")):
+        adm01_consumer(member, q, checkout)
+        obs = adm03_observation(member, q, checkout)
+        if not play:
+            summary = q["stimulus_index_summary"]
+            need(summary["authority"] == "IDENTITY_INDEX_ONLY_NO_PASS" and summary["new_pass"] == 0
+                 and summary["records"] == len(q["criterion_evidence_index"]) == obs["records"],
+                 "STEM-03 identity scope")
+        return obs
     if n==3 and not play:
         s=q["stimulus_index_summary"]
         need(s["authority"]=="IDENTITY_INDEX_ONLY_NO_PASS" and s["new_pass"]==0 and
@@ -3385,6 +3498,8 @@ def reconcile_adm(cells,heads,trees,get,fetch):
         tests=ADM_CURRENT_TESTS[member] if pin else ADM_TESTS[member]
         if pin and adm02_revision(member, pin.get("matrix_blob")):
             tests = tests | {2: (*tests[2], ADM02_CONTROLS[member])}
+        if pin and adm03_revision(member, pin.get("matrix_blob")):
+            tests = tests | {3: (*tests[3], ADM03_CONTROL)}
         # Report successful native controls separately from reviewed source identity.
         # A control may have run even when a new input prevents carrying over closure.
         reviews[member]["control_observations"] = {}
