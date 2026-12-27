@@ -2955,3 +2955,55 @@ class Adm04ConsumerTests(unittest.TestCase):
                         bound | {"receipt": receipt | {"checkout": B}}]:
                 with self.assertRaises(ValueError):
                     audit.adm_check(member, 4, {}, {"_verified_m0": bad}, check)
+
+
+class Adm05ConsumerTests(unittest.TestCase):
+    def test_05_changes_preserve_01_to_04_only_with_reviewed_inputs(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for group in (audit.ADM01_INPUTS, audit.ADM02_INPUTS, audit.ADM03_INPUTS,
+                          audit.ADM04_INPUTS, audit.ADM05_INPUTS):
+                tree.update(group[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertFalse(pin["partial"])
+            for n in range(1, 6):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM05_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 5, tree | {path: B}))
+            self.assertNotIn(audit.ADM05_CONTROL, audit.adm_controls("ok 2 - " + audit.ADM05_CONTROL + " # SKIP"))
+
+    def test_05_rejects_foreign_rows_sources_dependencies_and_authority(self):
+        import implementation_audit as audit
+        from closure_vigence import digest
+        for member in ("PLAY", "SIM"):
+            play = member == "PLAY"
+            criterion = (dict(status="BOUND_7_11", source_hashes=[dict(source_ref="a", source_sha256=A)])
+                         if play else dict(source_status="BOUND_7.11", source_files=[dict(source_ref="a", source_sha256=A)]))
+            row = dict(id="one", content_sha256=A, check_hash=B, content_hash=A)
+            row["criteria" if play else "criterion_evidence"] = dict.fromkeys("ABCDEFGH", criterion)
+            snapshot = {"planner": A}
+            front = dict(entries=[dict(row, live_content_sha256=A)], criterion_evidence_index=[row],
+                         current_dependency_hashes=snapshot, criterion_dependency_snapshot=dict(hashes=snapshot))
+            ref = dict(repository=audit.REPOS[member], reference=dict(artifact=42),
+                       dependency_sha256=digest([[["planner", A]]]))
+            obs = dict(checkout=A, revision="7.11", authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                       new_pass=0, reuse_authorized=False, dispatch_authorized=False, graph_complete=False,
+                       decision="REVIEW_FULL_NATIVE_SCOPE", reference=42, records=1,
+                       states={"BOUND_7_11" if play else "BOUND_7.11": 8}, source_files=1,
+                       dependency_sha256=ref["dependency_sha256"], changed=[], dependency_drift=False,
+                       reason="MATCHED_WITH_RESIDUALS")
+            q = dict(fronts=[front]) if play else front
+            with patch.dict(audit.ADM05_INDEX, {member: digest([[row]])}):
+                def check(**delta):
+                    return audit.adm05_observation(member, dict(q, stem05=obs | delta), A, ref)
+                self.assertEqual(1, check()["records"])
+                for bad in (dict(checkout=B), dict(reuse_authorized=True), dict(new_pass=1),
+                            dict(dependency_drift=True), dict(reference=43), dict(states={})):
+                    with self.assertRaises(ValueError):
+                        check(**bad)
+                for target, key in ((snapshot, "planner"), (front["entries"][0], "id"),
+                                    (criterion["source_hashes" if play else "source_files"][0], "source_sha256")):
+                    with patch.dict(target, {key: B}), self.assertRaises(ValueError):
+                        check()

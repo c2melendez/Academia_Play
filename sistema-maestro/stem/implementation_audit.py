@@ -2875,8 +2875,75 @@ ADM04_INPUTS = {
 }
 
 
+ADM05_CONTROL = "STEM-05: compare sources and dependencies without granting reuse"
+# Only these reviewed successor matrices admit the new 7.11 observations.
+ADM05_INPUTS = {'PLAY': {'.github/scripts/implementation_audit.py': '0724db617ea6246cd8d57751650af1f3e2dc0dda',
+          '.github/scripts/test_implementation_audit.py': '31f37ebd06c433ba6427ad76ce1a00213139663e',
+          '.github/workflows/ci.yml': '1e72cab4f95179f7b9e89c27fb13458e2e293a95',
+          'qa/certification/rdg/cell-ce01-dependency-evidence.mjs': '26da6dd7cac1f99d0bf2f6f01c889856f779b36e',
+          'qa/certification/rdg/criterion-impact.mjs': '6e2f397753f422a3062496b74be2df94fb57a181',
+          'qa/certification/rdg/incremental-index.mjs': '00c38a849007f717f37bc7d2cd378870edbd9f6d',
+          'qa/certification/rdg/production-batches.mjs': '6fbf42256050a192ad4c60e847b9143521feaf02',
+          'qa/certification/rdg/test-criterion-source-binding.mjs': '76579f665eca6a2cd2f518b78a2b1c62ebd58d0c',
+          'qa/certification/rdg/test-incremental-index.mjs': '7736634ee33364284273142840fd9be070676ef4',
+          'qa/certification/stem-adm-matrix-2026-12-16.json': '4dbd440a47a6a8d385453787bef36ce629f1d5d9'},
+ 'SIM': {'.github/scripts/stem_audit.py': 'd88731e5fc32d10e7e008974ba43bd0c06fe39e8',
+         '.github/scripts/test_stem_audit.py': '59b1d5bf944b7dae5e41315497200f7d17f86668',
+         '.github/workflows/deploy.yml': 'f1661c3bcb7da8ef8d057b3ad70bec8eded31a79',
+         'qa/certification/criterion-impact.mjs': '3eb13f12820a4ae8c2a48884ca27f3dc6f5a0866',
+         'qa/certification/incremental-index.mjs': '0b6d06c15cc2df1c020044acb96ade23e994782f',
+         'qa/certification/production-batches.mjs': '586f4bf29052e2a2e516b7c1cd5fa1c27f5a5549',
+         'qa/certification/stem-adm-matrix-2026-12-16.json': 'edd329d44ec729cb9ebeb63522f565a6d28c38fc',
+         'scripts/phuma-pair-baseline.mjs': 'acabd38041d6ddffe0d5222af0ba74b0774eaeeb',
+         'tests/stem-adm-mechanisms.test.js': '247addfe3198666950efcad13334398cf7c700b5'}}
+# Canonical full A-H rows (including per-criterion dependency and source hashes)
+# from the two integrated receipts, in native front and ID order.
+ADM05_INDEX = {'PLAY': '759dba5841d418094f9f9d717c459a885a959680957971856509d206e7e711d7',
+ 'SIM': 'a1bd896ac97378a4e25a3a33bcf6fdc6018089c1904000ac5a65219f06f4c6c9'}
+
+
+def adm05_revision(member, blob):
+    return blob == ADM05_INPUTS[member][ADM_MATRIX]
+
+
+def adm05_observation(member, q, checkout, ref):
+    from closure_vigence import digest
+    play = member == "PLAY"
+    fronts = q["fronts"] if play else [q]
+    indexes = [front["criterion_evidence_index"] for front in fronts]
+    need(digest(indexes) == ADM05_INDEX[member], "unreviewed A-H evidence")
+    states, sources, dependencies, ids = Counter(), set(), [], set()
+    for front, rows in zip(fronts, indexes):
+        snapshot = (front["current_dependency_hashes"] if play else
+                    front["criterion_dependency_snapshot"]["hashes"])
+        dependencies.append(sorted(snapshot.items()))
+        need(rows and len(rows) == len(front["entries"]), "criterion inventory")
+        for row, live in zip(rows, front["entries"]):
+            content = "content_sha256" if play else "content_hash"
+            need(row["id"] == live["id"] and row["id"] not in ids and
+                 row[content] == live[content] and
+                 (live["live_content_sha256"] == row[content] if play else
+                  live["check_hash"] == row["check_hash"]), "criterion identity")
+            ids.add(row["id"])
+            criteria = row["criteria" if play else "criterion_evidence"]
+            need(set(criteria) == set("ABCDEFGH"), "incomplete criteria")
+            for item in criteria.values():
+                states[item["status" if play else "source_status"]] += 1
+                sources.update(f["source_ref"] for f in item["source_hashes" if play else "source_files"])
+    need(ref["repository"] == REPOS[member] and digest(dependencies) == ref["dependency_sha256"],
+         "criterion dependency drift")
+    expected = dict(checkout=checkout, revision="7.11", authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                    new_pass=0, reuse_authorized=False, dispatch_authorized=False, graph_complete=False,
+                    decision="REVIEW_FULL_NATIVE_SCOPE", reference=ref["reference"]["artifact"],
+                    records=len(ids), states=dict(states), source_files=len(sources),
+                    dependency_sha256=ref["dependency_sha256"], changed=[], dependency_drift=False,
+                    reason="MATCHED_WITH_RESIDUALS")
+    need(digest(q.get("stem05")) == digest(expected), "unverified STEM-05 observation")
+    return dict(expected, index_sha256=ADM05_INDEX[member])
+
+
 def adm04_revision(member, blob):
-    return blob == ADM04_INPUTS[member][ADM_MATRIX]
+    return blob == ADM04_INPUTS[member][ADM_MATRIX] or adm05_revision(member, blob)
 
 
 def adm04_native(member, checkout, files, log, raw, observation):
@@ -2994,8 +3061,14 @@ def adm01_matrix(member, blob):
 
 def adm_instrument_delta(member, number, tree):
     table = ADM_INSTRUMENTS[member]
+    current05 = adm05_revision(member, tree.get(ADM_MATRIX))
+    def reviewed_inputs(inputs):
+        updates = ADM05_INPUTS[member] if current05 else {}
+        return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
+    if number == 5 and current05:
+        return reviewed_inputs(ADM05_INPUTS[member])
     if number == 4 and adm04_revision(member, tree.get(ADM_MATRIX)):
-        return [p for p, value in ADM04_INPUTS[member].items() if tree.get(p) != value]
+        return reviewed_inputs(ADM04_INPUTS[member])
     if number in (1, 2, 3) and adm03_revision(member, tree.get(ADM_MATRIX)):
         inputs = ADM03_INPUTS[member]
         if number != 3:
@@ -3005,7 +3078,7 @@ def adm_instrument_delta(member, number, tree):
         if adm04_revision(member, tree.get(ADM_MATRIX)):
             reviewed = ADM04_INPUTS[member]
             inputs = {p: reviewed.get(p, old) for p, old in inputs.items()}
-        return [p for p, expected in inputs.items() if tree.get(p) != expected]
+        return reviewed_inputs(inputs)
     if number in (1, 2) and adm02_revision(member, tree.get(ADM_MATRIX)):
         inputs = (ADM01_INPUTS[member] | ADM02_SHARED[member] if number == 1
                   else ADM02_INPUTS[member])
@@ -3085,7 +3158,7 @@ def adm_identity(member,matrix,actual,pin=None):
     # December 23 is immutable history. Its partial set predates the 03 receipt.
     current_partial = partial
     if adm03_revision(member, actual):
-        current_partial = {"STEM-05"}
+        current_partial = set() if adm05_revision(member, actual) else {"STEM-05"}
         partial = {"STEM-03", "STEM-05"}
     counts=({"V":15,"N":0,"U":0,"P":0,"base_01_08":"8/8","extension_09_15":"7/7"} if not partial else
             {"V":13,"N":0,"U":0,"P":2,"base_01_08":"6/8","extension_09_15":"7/7"})
@@ -3276,7 +3349,9 @@ def adm_successor_pin(member,heads,trees,get):
         return None
     successor=ADM_PARTIAL_SUCCESSOR.get(member) or {}
     if adm01_matrix(member, tree.get(ADM_MATRIX)):
-        base=base|{"matrix_blob":tree[ADM_MATRIX],"partial":(5,) if adm03_revision(member, tree[ADM_MATRIX]) else (3,5)}
+        blob = tree[ADM_MATRIX]
+        partial = () if adm05_revision(member, blob) else (5,) if adm03_revision(member, blob) else (3, 5)
+        base = base | {"matrix_blob": blob, "partial": partial}
     elif tree.get(ADM_MATRIX)==successor.get("matrix_blob"):
         base=base|successor
     elif tree.get(ADM_MATRIX)!=base["matrix_blob"]:
@@ -3405,6 +3480,11 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
     from closure_vigence import digest
     play=member=="PLAY"
     checkout=check["head"] if check else ADM_REVIEW[member][0]
+    if n == 5 and check and adm05_revision(member, check.get("matrix_blob")):
+        adm01_consumer(member, q, checkout)
+        if play:
+            adm_check(member, 2, matrix, q, check)
+        return adm05_observation(member, q, checkout, matrix["stem_revalidation_20261227_05"])
     if n in (2,5) and play:
         graph=q["criterion_dependency_evidence"]
         rows=graph["individual_b_recheck"]["records"]
@@ -3634,6 +3714,8 @@ def reconcile_adm(cells,heads,trees,get,fetch):
             tests = tests | {3: (*tests[3], ADM03_CONTROL)}
         if pin and adm04_revision(member, pin.get("matrix_blob")):
             tests = tests | {4: (*tests[4], ADM04_CONTROL)}
+        if pin and adm05_revision(member, pin.get("matrix_blob")):
+            tests = tests | {5: (*tests[5], ADM05_CONTROL)}
         # Report successful native controls separately from reviewed source identity.
         # A control may have run even when a new input prevents carrying over closure.
         reviews[member]["control_observations"] = {}
