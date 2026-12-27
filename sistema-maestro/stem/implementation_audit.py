@@ -2665,10 +2665,10 @@ ADM_PARTIAL_SUCCESSOR={
 
 # Reviewed ADM matrices and post-merge archives. Evidence, never a closure override.
 ADM_DEC26 = {
-    "PLAY": {"checkout": "cc1d4fba0bfdd12e16196702d97e0069e533c334",
+    "PLAY": {"checkout": "02e4a350fe360ee62db48bd468c30c699dabc18b",
              "matrix_blob": "b0f8fd3db5925f5ed98c58d46c1011fa935e34c2",
              "archives": {
-                 "queue": (52052035843, 160945286569, 17952902589, "phuma-rdg-incremental-work-queue", "7c212a377b1a307cf312c6122be58f2e0fbe0a2d47f02135e1c1259fec9ab17d")}},
+                 "queue": (52056479073, 160959542395, 17955286028, "phuma-rdg-incremental-work-queue", "7ec9e57569e7f01fc52064d805fb24de332621446a7f9ade7e48c48882848e6e")}},
     "SIM": {"checkout": "3cf5fd09dac2c673f0544f500c70cb14afaf97ec",
             "matrix_blob": "c267881f4b7364206d66abe1a95a428142c33f7d",
             "archives": {
@@ -3210,8 +3210,15 @@ def reconcile_adm(cells,heads,trees,get,fetch):
             continue
         reviews[member]={"status":"CAPTURED","receipt":proof,"pending":[]}
         tests=ADM_CURRENT_TESTS[member] if pin else ADM_TESTS[member]
-        for n,titles in tests.items():
+        # Report successful native controls separately from reviewed source identity.
+        # A control may have run even when a new input prevents carrying over closure.
+        reviews[member]["control_observations"] = {}
+        for n,titles in sorted(tests.items()):
             row=matrix["cells"][n-1]
+            reviews[member]["control_observations"][row["mechanism"]] = {
+                "observed": sorted(set(titles) & passed),
+                "missing": sorted(set(titles) - passed),
+                "authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE"}
             c=by[repo,row["mechanism"]]
             if pin and n in pin.get("partial",()):
                 reviews[member].setdefault("partial",[]).append(c["stem"])

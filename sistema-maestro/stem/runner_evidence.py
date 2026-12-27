@@ -358,6 +358,23 @@ def verify_producer_tree(get,repo,sha,profile):
     need(len(rows)==sum(r["type"]=="blob" for r in obj["tree"]) and
          all(rows.get(p)==b for p,b in profile.items()),"producer profile changed")
 
+def verify_archive_checkout(log, repo, checkout):
+    """Bind checkout commands to their checkout action, preserving single-checkout logs."""
+    lines = [re.sub(r"^\ufeff?\d{4}-\d\d-\d\dT\S+Z\s+", "", l) for l in log.splitlines()]
+    owners, hits = [], []
+    for i, line in enumerate(lines):
+        if line.startswith("Syncing repository: "):
+            owners.append(line.split(": ", 1)[1])
+        if "git log -1 --format=%H" in line:
+            need(i+1 < len(lines) and re.fullmatch("[0-9a-f]{40}", lines[i+1]),
+                 "archive producer checkout mismatch")
+            hits.append((len(owners), lines[i+1]))
+    single = owners in ([], [repo]) and hits == [(len(owners), checkout)]
+    pair = (repo == SIM and owners == [SIM, PLAY] and len(hits) == 2
+            and hits[0] == (1, checkout) and hits[1][0] == 2)
+    need(single or pair, "archive producer checkout mismatch")
+
+
 def checked_archive(get,fetch,repo,run_id,checkout,workflow,job_name,steps,artifact_name,members):
     run=get(repo,f"actions/runs/{run_id}")
     need(run["id"]==run_id and run["workflow_id"]==workflow and run["head_sha"]==checkout
@@ -374,9 +391,7 @@ def checked_archive(get,fetch,repo,run_id,checkout,workflow,job_name,steps,artif
          and job["conclusion"]=="success","archive job provenance mismatch")
     check_m0_steps(job,steps)
     log=fetch(repo,f"actions/jobs/{job['id']}/logs").decode()
-    lines=log.splitlines()
-    need([lines[i+1].split()[-1] for i,l in enumerate(lines[:-1]) if "git log -1 --format=%H" in l]==[checkout],
-         "archive producer checkout mismatch")
+    verify_archive_checkout(log, repo, checkout)
     page=get(repo,f"actions/runs/{run_id}/artifacts?name={artifact_name}&per_page=100")
     need(page["total_count"]==len(page["artifacts"])==1,"missing or ambiguous producer archive")
     a=page["artifacts"][0];origin=a["workflow_run"]
@@ -384,7 +399,9 @@ def checked_archive(get,fetch,repo,run_id,checkout,workflow,job_name,steps,artif
          and origin["head_sha"]==checkout and origin["repository_id"]==run["repository"]["id"]
          and f"Artifact ID {a['id']}" in log and "SHA256 digest of uploaded artifact zip is "+a["digest"].removeprefix("sha256:") in log,
          "archive upload provenance mismatch")
-    files=read_archive(fetch(repo,f"actions/artifacts/{a['id']}/zip"),a["digest"],members,strict_adm_json=True)
+    queue = repo == PLAY and artifact_name == "phuma-rdg-incremental-work-queue"
+    files=read_archive(fetch(repo,f"actions/artifacts/{a['id']}/zip"),a["digest"],members,
+                       strict_adm_json=True,play_queue=queue)
     return files,log,{"run_id":run_id,"job_id":job["id"],"checkout":checkout,"artifact_id":a["id"],"digest":a["digest"]}
 
 def compare_archived_play(audit,bridge,current,bridge_provenance):
