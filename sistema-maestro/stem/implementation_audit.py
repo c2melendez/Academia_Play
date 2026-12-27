@@ -2902,8 +2902,114 @@ ADM05_INDEX = {'PLAY': '759dba5841d418094f9f9d717c459a885a959680957971856509d206
  'SIM': 'a1bd896ac97378a4e25a3a33bcf6fdc6018089c1904000ac5a65219f06f4c6c9'}
 
 
+# STEM-06: the same reviewed continuity producers and native CAS controls.
+# Only the specific matrices below bind the receipt projections to 7.11.
+ADM06_INPUTS = {'PLAY': {'.github/scripts/implementation_audit.py': '05fe6236f68149befb9be4a8edd5e7d10295abbf',
+          '.github/scripts/test_implementation_audit.py': '7604c84fe7821bc313c64c11a68e9b31644f0eda',
+          '.github/workflows/ci.yml': '1e72cab4f95179f7b9e89c27fb13458e2e293a95',
+          'qa/certification/batch-state.json': '45b55cc310e1f21f3121f22c5fb89a2dbfb3d5dd',
+          'qa/certification/rdg/continuity-cas.mjs': '3c5c659b43eefed4ef6085336c68e422c1900583',
+          'qa/certification/rdg/continuity-v242.json': '3e571d86470957b40647e37a168f014a60ee10db',
+          'qa/certification/rdg/criterion-impact.mjs': '6e2f397753f422a3062496b74be2df94fb57a181',
+          'qa/certification/rdg/incremental-index.mjs': '00c38a849007f717f37bc7d2cd378870edbd9f6d',
+          'qa/certification/rdg/production-batches.mjs': '6fbf42256050a192ad4c60e847b9143521feaf02',
+          'qa/certification/rdg/test-incremental-index.mjs': '7736634ee33364284273142840fd9be070676ef4',
+          'qa/certification/stem-adm-matrix-2026-12-16.json': '3ee141d71ef1575c3ef4700e7fc642591529acff'},
+ 'SIM': {'.github/scripts/stem_audit.py': 'b487929a4a80ab398fb794f679466a4c6a26a1f5',
+         '.github/scripts/test_stem_audit.py': 'b34cc6ddb4f80aac2d4844608a91008f21cacb50',
+         '.github/workflows/deploy.yml': 'f1661c3bcb7da8ef8d057b3ad70bec8eded31a79',
+         '.github/workflows/stem-audit.yml': '3441a9aadfd6ab2595cfc674c3e023352f734fba',
+         'qa/certification/continuity-cas.mjs': 'dc2368b9702d9e386dd4bb5dd3d8875d76990644',
+         'qa/certification/criterion-impact.mjs': '3eb13f12820a4ae8c2a48884ca27f3dc6f5a0866',
+         'qa/certification/current-continuity-cursor.mjs': 'c9f4cb22e3e090450765f3dbbd3be7a833e882f2',
+         'qa/certification/incremental-index.mjs': '0b6d06c15cc2df1c020044acb96ade23e994782f',
+         'qa/certification/production-batches.mjs': '586f4bf29052e2a2e516b7c1cd5fa1c27f5a5549',
+         'qa/certification/stem-adm-matrix-2026-12-16.json': 'd2c7e0d3b77a281afcd4b8013f41427e7664a23b',
+         'scripts/phuma-pair-baseline.mjs': 'acabd38041d6ddffe0d5222af0ba74b0774eaeeb',
+         'tests/adm-current-continuity-cursor.test.js': 'bd1b5204a79ba9eb86577c3ccbfdec6fdfda6cf4',
+         'tests/stem-adm-mechanisms.test.js': '247addfe3198666950efcad13334398cf7c700b5'}}
+ADM06_CONTROLS = {
+    "PLAY": ("STEM-06 CAS: independent processes cannot both claim the same writer scope on a shared branch",
+             "STEM-06: read a shared RDG attempt without treating the diagnostic as ownership",
+             "STEM-06: recover ownership and version from the same attempt history"),
+    "SIM": ("STEM-06: cursor rejects omitted fronts, later same-writer batches and forged lane partitions",
+            "STEM-06 DC: native continuity snapshot rejects changed HEAD, dependencies or ledger before receipt",
+            "STEM-06: a large native report binds the writer to one current batch and one branch tip"),
+}
+
+
+def adm06_revision(member, blob):
+    return blob == ADM06_INPUTS[member][ADM_MATRIX]
+
+
+def adm06_attempt(play, matrix, q, allow_isolated_errors):
+    from closure_vigence import digest
+    if play:
+        c=q["continuity"]
+        if allow_isolated_errors:
+            need(c["queue_checked"] is True and c["registered"]==len(c["results"])+len(c["errors"])>0
+                 and all(isinstance(x,dict) for x in list(c["results"])+list(c["errors"]))
+                 and all(isinstance(e.get("block_id"),str) and e["block_id"].strip()
+                         and isinstance(e.get("reason"),str) and e["reason"].strip()
+                         for e in c["errors"]),"queue")
+            out={"registered":c["registered"],"results":len(c["results"]),
+                 "checkout":c["checkout"]}
+            if c["errors"]:out["isolated_errors"]=c["errors"]
+            return out
+        need(c["queue_checked"] is True and not c["errors"] and len(c["results"])==c["registered"]>0,"queue")
+        return {"registered":c["registered"],"checkout":c["checkout"]}
+    old=matrix["continuity_attempt"]
+    a=q["continuity_attempt"]
+    need(a["history"][:-1]==old["history"] and a["history"][-1]==dict(event="OBSERVED",
+         checkout=q["checkout"],branch="main",attempt=old["attempt"],restarted=False) and
+         all(a[k]==old[k] for k in ("repository","scope","attempt","moments","writers","version")),"attempt drift")
+    return {"attempt":a["attempt"],"history_sha256":digest(a["history"])}
+
+
+def adm06_projection(member, q):
+    """Keep writer lanes and complete native work, not just the initial cursor."""
+    from closure_vigence import digest
+    play = member == "PLAY"
+    fronts = q["fronts"] if play else [q]
+    key = "content_sha256" if play else "content_hash"
+    parts = {"inventory": [[[r["id"], r[key]] for r in f["entries"]] for f in fronts],
+             "work": [f["production_batches"]["batches"] for f in fronts]}
+    if play:
+        parts.update(dispatch=q["dispatch"], registered=q["continuity"]["results"],
+                     unknown=q["continuity"]["unregistered_scopes"])
+    else:
+        # SAC is measured separately and does not assign writers.
+        parts.update(cursor={k: v for k, v in q["next"].items() if k != "sac"},
+                     lanes=q["production_batches"]["adm_operational"])
+    return {k: digest(v) for k, v in parts.items()}
+
+
+def adm06_review(member, q, checkout, ref):
+    play = member == "PLAY"
+    need(ref["repository"] == REPOS[member] and ref["revision"] == "7.11"
+         and ref["source_blobs"] == {p: h for p, h in ADM06_INPUTS[member].items() if p != ADM_MATRIX}
+         and ref["decision"] == "RECOVER_EXISTING" and ref["new_pass"] == 0
+         and ref["reuse_authorized"] is ref["dispatch_authorized"] is False, "continuity reference")
+    projection = adm06_projection(member, q)
+    need(projection == ref["projection"], "continuity inventory, batches or writer drift")
+    if play:
+        c = q["continuity"]
+        need(c["authority"] == "OBSERVATION_ONLY_NO_PASS_NO_REUSE" and c["new_pass"] == 0
+             and c["checkout"] == checkout and c["queue_checked"] is True and not c["errors"]
+             and c["registered"] == len(c["results"]) == len(q["dispatch"]["lanes"])
+             and c["unregistered"] == len(c["unregistered_scopes"])
+             and c["catalog"] == c["registered"] + c["unregistered"], "continuity scope")
+    else:
+        a = q["continuity_attempt"]
+        need(a["authority"] == "CONTINUITY_ATTEMPT_ONLY_NO_PASS" and a["branch"] == "main"
+             and a["checkout"] == checkout and a["repository"] == REPOS[member]
+             and a["scope"] == "ADM-PAA-BANK", "continuity owner")
+    return dict(projection=projection, reference=ref["reference"], new_pass=0,
+                reuse_authorized=False, dispatch_authorized=False)
+
+
 def adm05_revision(member, blob):
-    return blob == ADM05_INPUTS[member][ADM_MATRIX]
+    return blob == ADM05_INPUTS[member][ADM_MATRIX] or adm06_revision(member, blob)
 
 
 def adm05_observation(member, q, checkout, ref):
@@ -3061,9 +3167,14 @@ def adm01_matrix(member, blob):
 
 def adm_instrument_delta(member, number, tree):
     table = ADM_INSTRUMENTS[member]
+    current06 = adm06_revision(member, tree.get(ADM_MATRIX))
     current05 = adm05_revision(member, tree.get(ADM_MATRIX))
+    if current06 and number == 6:
+        return [p for p, expected in ADM06_INPUTS[member].items() if tree.get(p) != expected]
     def reviewed_inputs(inputs):
         updates = ADM05_INPUTS[member] if current05 else {}
+        if current06:
+            updates = updates | ADM06_INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
     if number == 5 and current05:
         return reviewed_inputs(ADM05_INPUTS[member])
@@ -3520,26 +3631,14 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
              s["records"]==len(q["criterion_evidence_index"])>0,"identity scope")
         return s
     if n==6:
-        if play:
-            c=q["continuity"]
-            if allow_isolated_errors:
-                need(c["queue_checked"] is True and c["registered"]==len(c["results"])+len(c["errors"])>0
-                     and all(isinstance(x,dict) for x in list(c["results"])+list(c["errors"]))
-                     and all(isinstance(e.get("block_id"),str) and e["block_id"].strip()
-                             and isinstance(e.get("reason"),str) and e["reason"].strip()
-                             for e in c["errors"]),"queue")
-                out={"registered":c["registered"],"results":len(c["results"]),
-                     "checkout":c["checkout"]}
-                if c["errors"]:out["isolated_errors"]=c["errors"]
-                return out
-            need(c["queue_checked"] is True and not c["errors"] and len(c["results"])==c["registered"]>0,"queue")
-            return {"registered":c["registered"],"checkout":c["checkout"]}
-        old=matrix["continuity_attempt"]
-        a=q["continuity_attempt"]
-        need(a["history"][:-1]==old["history"] and a["history"][-1]==dict(event="OBSERVED",
-             checkout=q["checkout"],branch="main",attempt=old["attempt"],restarted=False) and
-             all(a[k]==old[k] for k in ("repository","scope","attempt","moments","writers","version")),"attempt drift")
-        return {"attempt":a["attempt"],"history_sha256":digest(a["history"])}
+        if check and adm06_revision(member, check.get("matrix_blob")):
+            counts = adm01_consumer(member, q, checkout)
+            result = adm06_review(member, q, checkout, matrix["stem_revalidation_20261227_06"])
+            # Retain the original mandatory checks, including exact history,
+            # attempt, moments, owners and version. No partial queue on this path.
+            legacy = adm06_attempt(play, matrix, q, False)
+            return legacy | result | {"fronts": counts}
+        return adm06_attempt(play, matrix, q, allow_isolated_errors)
     if n==7:
         obs=matrix["cells"][6]["receipts"]["review_v3"]["observation"]
         need((play or q["play_cell_provider"]==obs) and obs["status"]=="OBSERVED" and
@@ -3716,6 +3815,8 @@ def reconcile_adm(cells,heads,trees,get,fetch):
             tests = tests | {4: (*tests[4], ADM04_CONTROL)}
         if pin and adm05_revision(member, pin.get("matrix_blob")):
             tests = tests | {5: (*tests[5], ADM05_CONTROL)}
+        if pin and adm06_revision(member, pin.get("matrix_blob")):
+            tests = tests | {6: (*tests[6], *ADM06_CONTROLS[member])}
         # Report successful native controls separately from reviewed source identity.
         # A control may have run even when a new input prevents carrying over closure.
         reviews[member]["control_observations"] = {}

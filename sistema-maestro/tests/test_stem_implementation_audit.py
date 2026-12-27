@@ -3007,3 +3007,58 @@ class Adm05ConsumerTests(unittest.TestCase):
                                     (criterion["source_hashes" if play else "source_files"][0], "source_sha256")):
                     with patch.dict(target, {key: B}), self.assertRaises(ValueError):
                         check()
+
+
+class Adm06ConsumerTests(unittest.TestCase):
+    def test_six_reviewed_scopes_and_earlier_pins(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for group in (audit.ADM01_INPUTS, audit.ADM02_INPUTS, audit.ADM03_INPUTS,
+                          audit.ADM04_INPUTS, audit.ADM05_INPUTS, audit.ADM06_INPUTS):
+                tree.update(group[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertFalse(pin["partial"])
+            for n in range(1, 7):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM06_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 6, tree | {path: B}))
+            for title in audit.ADM06_CONTROLS[member]:
+                self.assertNotIn(title, audit.adm_controls("ok 4 - " + title + " # SKIP"))
+
+    def test_continuity_rejects_substitutions_and_restarted_attempts(self):
+        import implementation_audit as audit
+        for member in ("PLAY", "SIM"):
+            play = member == "PLAY"
+            repo = audit.REPOS[member]
+            item = dict(id="id", content_sha256=A)
+            plan = dict(batches=[dict(items=[item])], adm_operational=dict(first_wave=[0]))
+            front = dict(entries=[dict(id="id", content_sha256=A, content_hash=A)], production_batches=plan)
+            old = dict(attempt=1, moments=["M1"], writers={"id": "owner"}, version=2, history=[],
+                       repository=repo, scope="ADM-PAA-BANK", authority="CONTINUITY_ATTEMPT_ONLY_NO_PASS")
+            event = dict(event="OBSERVED", checkout=A, branch="main", attempt=1, restarted=False)
+            attempt = dict(old, checkout=A, branch="main", history=[event])
+            queue = dict(registered=1, results=[dict(scope="one")], unregistered=0, unregistered_scopes=[],
+                         catalog=1, errors=[], queue_checked=True, checkout=A, new_pass=0,
+                         authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE")
+            q = (dict(fronts=[front], continuity=queue, dispatch=dict(lanes=["one"])) if play else
+                 dict(front, checkout=A, continuity_attempt=attempt, next=dict(ids=["id"])))
+            ref = dict(repository=repo, revision="7.11", decision="RECOVER_EXISTING", new_pass=0,
+                       reference=dict(artifact=100), reuse_authorized=False, dispatch_authorized=False,
+                       source_blobs={p: v for p, v in audit.ADM06_INPUTS[member].items() if p != audit.ADM_MATRIX},
+                       projection=audit.adm06_projection(member, q))
+            def verify():
+                audit.adm06_review(member, q, A, ref)
+                audit.adm06_attempt(play, dict(continuity_attempt=old), q, False)
+            verify()
+            changes = [(item, "id", "other"), (item, "content_sha256", B),
+                       (queue if play else attempt, "checkout", B)]
+            if play:
+                changes.extend([(queue, "errors", ["missing"]), (q["dispatch"], "lanes", ["other"])])
+            else:
+                changes.extend([(event, "restarted", True), (attempt, "writers", {}),
+                                (attempt, "moments", []), (q["next"], "ids", ["other"])])
+            for obj, key, value in changes:
+                with self.subTest(member=member, key=key), patch.dict(obj, {key: value}), self.assertRaises(ValueError):
+                    verify()
