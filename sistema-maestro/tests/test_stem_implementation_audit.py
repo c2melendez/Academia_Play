@@ -2853,3 +2853,46 @@ class Adm02ConsumerScopeTests(unittest.TestCase):
         self.assertIn(MASTER, helper.check("SIM", tree))
         with self.assertRaises(ValueError):
             helper.check("SIM", tree | {"scripts/qa-module.mjs": B})
+
+
+class Adm03ConsumerTests(unittest.TestCase):
+    def test_03_changes_preserve_previous_pins(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            tree.update(audit.ADM01_INPUTS[member])
+            tree.update(audit.ADM02_INPUTS[member])
+            tree.update(audit.ADM03_INPUTS[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertEqual((5,), pin["partial"])
+            for n in (1, 2, 3):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM03_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 3, tree | {path: B}))
+            self.assertNotIn(audit.ADM03_CONTROL, audit.adm_controls("ok 1 - " + audit.ADM03_CONTROL + " # SKIP"))
+
+    def test_03_requires_exact_inventory_and_obligations(self):
+        import implementation_audit as audit
+        import json
+        for member in ("PLAY", "SIM"):
+            play = member == "PLAY"
+            key = "content_sha256" if play else "content_hash"
+            rows = [{"id": "a", key: "b"*64}]
+            raw = json.dumps([["a", "b"*64]], separators=(",", ":")).encode()
+            proof = dict(checkout=A, revision="7.11", authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                         records=1, inventory_sha256=hashlib.sha256(raw).hexdigest(),
+                         repeated_content_groups=0, jobs=audit.ADM03_JOBS[member],
+                         environment="ubuntu-latest / Node 24 / Bun" if play else "ubuntu-latest / Node 22",
+                         command="bun install --frozen-lockfile" if play else "node scripts/phuma-pair-baseline.mjs",
+                         decision="KEEP_DISTINCT_OBLIGATIONS", result="DECLARATIONS_ONLY",
+                         changed=[], new_pass=0, reuse_authorized=False, saved_seconds=0)
+            q = dict(fronts=[dict(entries=rows)]) if play else dict(entries=rows)
+            self.assertEqual(proof, audit.adm03_observation(member, dict(q, stem03=proof), A))
+            for delta in (dict(checkout=B), dict(changed=["x"]), dict(reuse_authorized=True),
+                          dict(jobs=proof["jobs"][:1]), dict(saved_seconds=1), dict(command="other")):
+                with self.assertRaises(ValueError):
+                    audit.adm03_observation(member, dict(q, stem03=proof | delta), A)
+            rows[0]["id"] = "other"
+            with self.assertRaises(ValueError):
+                audit.adm03_observation(member, dict(q, stem03=proof), A)
