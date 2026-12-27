@@ -2938,8 +2938,93 @@ ADM06_CONTROLS = {
 }
 
 
+# Reviewed v3 metadata only. The exact provider and plan blobs belong to
+# Play. PAA must consume the same bytes in its own authenticated archive.
+ADM07_INPUTS = {'PLAY': {'.github/scripts/implementation_audit.py': '604dca126863fc1447cebc996efb1fd709de567a',
+          '.github/scripts/test_implementation_audit.py': 'b1a4575349a9871b58600cef8c6778fe0f007c06',
+          '.github/workflows/ci.yml': '1e72cab4f95179f7b9e89c27fb13458e2e293a95',
+          'qa/certification/rdg/criterion-impact.mjs': '6e2f397753f422a3062496b74be2df94fb57a181',
+          'qa/certification/rdg/evidence/NATURALES-01-CE01-current-revalidation.json': '36f0230a15929da1dd7e7e3219ed303edf43a1bf',
+          'qa/certification/rdg/incremental-index.mjs': '00c38a849007f717f37bc7d2cd378870edbd9f6d',
+          'qa/certification/rdg/plans/NATURALES-01-Celula.json': '37840c8f9b1a3ce9317c487acdbdab7684d1cf80',
+          'qa/certification/rdg/test-incremental-index.mjs': '7736634ee33364284273142840fd9be070676ef4',
+          'qa/certification/rdg/test-validate.mjs': '2e17a7f0b037dee6a65565d4e9de6d8ab30b70a0',
+          'qa/certification/stem-adm-matrix-2026-12-16.json': '9cf5dcf818542967f9af21e54c85b4b85916171b',
+          'qa/stem/cell-provider.json': '959d13be047c94f6d9319ce49f75aea86b942f35',
+          'src/lib/science-cell-ce01-classification.ts': '4a6d605d0fb8003267b1e1c47c84668da063872d',
+          'src/lib/science-cell-ce01-provider.ts': '38c9af2da62f8bb883494a5900445483899eed66',
+          'src/lib/science-cell-r147-oracle.ts': '2a68330e9bab8115ab9bd2ff040bfb2e2c238e66',
+          'src/lib/science-cell-r229-provider.ts': 'b31702c3e445ab13558c6c4586ffacd084be93a8'},
+ 'SIM': {'.github/scripts/stem_audit.py': '8c2c3fc706d01854b737b4a4301930966c8e3c5c',
+         '.github/scripts/test_stem_audit.py': '5ca1c2ffa8fe18edbd56d54f91741351386bb974',
+         '.github/workflows/deploy.yml': 'f1661c3bcb7da8ef8d057b3ad70bec8eded31a79',
+         'qa/certification/cell-current-parity.mjs': 'da4ca1901fd6fc6a0888af5528a334b96e31c7f1',
+         'qa/certification/cell-study-cohort-recovery.mjs': 'd29fbebb6a69c103fcf965ca3b56cddfc91dce65',
+         'qa/certification/criterion-impact.mjs': '3eb13f12820a4ae8c2a48884ca27f3dc6f5a0866',
+         'qa/certification/stem-adm-matrix-2026-12-16.json': '670a88a4cb059965558e2d5b04e09d2ffb0e2fdf',
+         'scripts/phuma-pair-baseline.mjs': 'acabd38041d6ddffe0d5222af0ba74b0774eaeeb',
+         'tests/adm-cell-uni-procedure-links.test.js': '99b307dc3d66bea9e12e49f74b8e101ae2b169df',
+         'tests/stem-adm-mechanisms.test.js': '247addfe3198666950efcad13334398cf7c700b5'}}
+ADM07_OBSERVATION = {'authority': 'CAPABILITY_OBSERVATION_ONLY',
+ 'byObjective': [{'matched': 30, 'objective': 'CE-01'},
+                 {'matched': 30, 'objective': 'CE-02'},
+                 {'matched': 60, 'objective': 'CE-03'},
+                 {'matched': 30, 'objective': 'CE-04'}],
+ 'c09_authorized': False,
+ 'checkout': '9ee7b0b19aaa6baed0860779de3b1fb356e2ba9c',
+ 'checks': {'classification_feedback': 150,
+            'classification_statements': 450,
+            'construction_choices': 1200,
+            'quiz_options': 600},
+ 'digest': '9a18e20a0c23dd097394be6953e261698349f3eeff10dd3aa31b49078ea7982f',
+ 'families': 105,
+ 'feedback': 450,
+ 'matched': 150,
+ 'modes': 3,
+ 'new_pass': 0,
+ 'objectives': 4,
+ 'plan_sha256': '654b6ffca81205c23d50b422207c29728f0451590286143ddf0c4d37ae322dfa',
+ 'publication_authorized': False,
+ 'repository': 'c2melendez/desafio-gramatical',
+ 'scope': 'CELL_STUDY_GUIDED_LINKS_ONLY',
+ 'status': 'OBSERVED'}
+
+
+def adm07_revision(member, blob):
+    return blob == ADM07_INPUTS[member][ADM_MATRIX]
+
+
+def adm07_result(member, q, checkout, ref, observation):
+    from closure_vigence import digest
+    expected = ADM07_OBSERVATION
+    need(ref["repository"] == REPOS[member] and ref["scope"] == expected["scope"]
+         and ref["source_blobs"] == {p: h for p, h in ADM07_INPUTS[member].items() if p != ADM_MATRIX}
+         and ref["provider_revision"] == expected["checkout"]
+         and ref["provider_sha256"] == expected["digest"] and ref["plan_sha256"] == expected["plan_sha256"]
+         and ref["authority"] == expected["authority"] and ref["new_pass"] == 0
+         and ref["reuse_authorized"] is ref["dispatch_authorized"] is False
+         and ref["planner"]["revision"] == "7.11"
+         and ref["planner"]["decision"] == "EXCLUDED_FROM_ACADEMIC_REUSE"
+         and ref["planner"]["fallback"] == "REVIEW_FULL_NATIVE_SCOPE", "capability reference drift")
+    planner = q["stem05"]
+    need(planner["checkout"] == checkout and planner["revision"] == "7.11"
+         and planner["decision"] == ref["planner"]["fallback"]
+         and planner["reuse_authorized"] is planner["dispatch_authorized"] is False
+         and planner["new_pass"] == 0, "capability planner drift")
+    # Exact shape and types also reject added payloads or redistributed links
+    # with an unchanged total. Keep the result identical on both sides.
+    need(digest(observation) == digest(expected), "unreviewed provider metadata")
+    if member == "SIM":
+        need(q["checkout"] == checkout and digest(q.get("play_cell_provider")) == digest(expected),
+             "missing or different provider consumption")
+    else:
+        need(q["continuity"]["checkout"] == checkout, "foreign provider queue")
+    return dict(expected, provider_blob=ADM07_INPUTS["PLAY"]["qa/stem/cell-provider.json"],
+                contract_revision=3, reuse_authorized=False)
+
+
 def adm06_revision(member, blob):
-    return blob == ADM06_INPUTS[member][ADM_MATRIX]
+    return blob == ADM06_INPUTS[member][ADM_MATRIX] or adm07_revision(member, blob)
 
 
 def adm06_attempt(play, matrix, q, allow_isolated_errors):
@@ -3167,15 +3252,20 @@ def adm01_matrix(member, blob):
 
 def adm_instrument_delta(member, number, tree):
     table = ADM_INSTRUMENTS[member]
+    current07 = adm07_revision(member, tree.get(ADM_MATRIX))
     current06 = adm06_revision(member, tree.get(ADM_MATRIX))
     current05 = adm05_revision(member, tree.get(ADM_MATRIX))
-    if current06 and number == 6:
-        return [p for p, expected in ADM06_INPUTS[member].items() if tree.get(p) != expected]
+    if current07 and number == 7:
+        return [p for p, expected in ADM07_INPUTS[member].items() if tree.get(p) != expected]
     def reviewed_inputs(inputs):
         updates = ADM05_INPUTS[member] if current05 else {}
         if current06:
             updates = updates | ADM06_INPUTS[member]
+        if current07:
+            updates = updates | ADM07_INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
+    if number == 6 and current06:
+        return reviewed_inputs(ADM06_INPUTS[member])
     if number == 5 and current05:
         return reviewed_inputs(ADM05_INPUTS[member])
     if number == 4 and adm04_revision(member, tree.get(ADM_MATRIX)):
@@ -3641,6 +3731,8 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
         return adm06_attempt(play, matrix, q, allow_isolated_errors)
     if n==7:
         obs=matrix["cells"][6]["receipts"]["review_v3"]["observation"]
+        if check and adm07_revision(member, check.get("matrix_blob")):
+            return adm07_result(member, q, checkout, matrix["stem_revalidation_20261227_07"], obs)
         need((play or q["play_cell_provider"]==obs) and obs["status"]=="OBSERVED" and
              obs["scope"]=="CELL_STUDY_GUIDED_LINKS_ONLY" and obs["matched"]==sum(x["matched"] for x in obs["byObjective"])==150
              and obs["checks"]["classification_feedback"]==150 and obs["new_pass"]==0 and
