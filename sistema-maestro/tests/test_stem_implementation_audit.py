@@ -2896,3 +2896,62 @@ class Adm03ConsumerTests(unittest.TestCase):
             rows[0]["id"] = "other"
             with self.assertRaises(ValueError):
                 audit.adm03_observation(member, dict(q, stem03=proof), A)
+
+
+class Adm04ConsumerTests(unittest.TestCase):
+    def test_four_isolated_instrument_sets(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for group in (audit.ADM01_INPUTS, audit.ADM02_INPUTS, audit.ADM03_INPUTS, audit.ADM04_INPUTS):
+                tree.update(group[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertEqual((5,), pin["partial"])
+            for n in range(1, 5):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM04_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 4, tree | {path: B}))
+            runner = "scripts/qa_m0.py" if member == "PLAY" else "scripts/qa-module.mjs"
+            self.assertFalse(audit.adm_instrument_delta(member, 3, tree | {runner: B}))
+            self.assertNotIn(audit.ADM04_CONTROL, audit.adm_controls("ok 1 - " + audit.ADM04_CONTROL + " # SKIP"))
+
+    def test_bound_zip_and_authority(self):
+        import implementation_audit as audit
+        import io, json, zipfile
+        for member in ("PLAY", "SIM"):
+            play = member == "PLAY"
+            name = "m0-evidence.json" if play else "qa-m0.json"
+            result = (dict(obligations=31, actual_executions=29, report_version=3) if play
+                      else dict(obligations=7, syntax_invocations=1))
+            report = {"stages" if play else "results": []}
+            data = json.dumps(report).encode()
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w") as z:
+                z.writestr(name, data)
+            files = {name: report, "m0-verification.json": {}}
+            obs = dict(revision="7.11", checkout=A, authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                       new_pass=0, dispatch_authorized=False, reuse_authorized=False,
+                       decision="OBSERVED_NATIVE_M0", contract=hashlib.sha256(b"[]").hexdigest(),
+                       report_sha256=hashlib.sha256(data).hexdigest(), **result)
+            obs.pop("report_version", None)
+            target = "runner_evidence.inspect_primary" if play else "runner_evidence.inspect_sim_primary"
+            with patch(target, return_value=result):
+                self.assertEqual(obs, audit.adm04_native(member, A, files, "", out.getvalue(), obs))
+                for delta in (dict(checkout=B), dict(obligations=0), dict(report_sha256="a"*64),
+                              dict(reuse_authorized=0), dict(contract="b"*64), dict(new_pass=1)):
+                    with self.assertRaises(ValueError):
+                        audit.adm04_native(member, A, files, "", out.getvalue(), obs | delta)
+
+    def test_native_proof_cannot_cross_jobs_or_members(self):
+        import implementation_audit as audit
+        for member in ("PLAY", "SIM"):
+            check = dict(matrix_blob=audit.ADM04_INPUTS[member][audit.ADM_MATRIX],
+                         head=A, ci_run=12, job_id=23)
+            receipt = dict(checkout=A, run_id=12, job_id=23)
+            bound = dict(decision="OBSERVED_NATIVE_M0", receipt=receipt)
+            self.assertEqual(bound, audit.adm_check(member, 4, {}, {"_verified_m0": bound}, check))
+            for bad in [dict(review="unavailable"), bound | {"receipt": receipt | {"job_id": 24}},
+                        bound | {"receipt": receipt | {"checkout": B}}]:
+                with self.assertRaises(ValueError):
+                    audit.adm_check(member, 4, {}, {"_verified_m0": bad}, check)

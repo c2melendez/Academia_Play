@@ -2839,8 +2839,109 @@ ADM03_JOBS = {
 }
 
 
+
+ADM04_CONTROL = "STEM-04: bind native M0 and reject stale, partial or substituted obligations"
+ADM04_INPUTS = {
+    "PLAY": {
+        ".github/scripts/implementation_audit.py": "fc4e9adfd6ecd07fd590a5dcb27758a6601d1ceb",
+        ".github/scripts/test_implementation_audit.py": "c702743b4ba343e5c409a47a00e60478bff93145",
+        ".github/workflows/ci.yml": "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
+        "qa/certification/rdg/continuity-v242.json": "3e571d86470957b40647e37a168f014a60ee10db",
+        "qa/certification/rdg/criterion-impact.mjs": "373801bf5ea791131fe7c4b583e4ef88c5d07799",
+        "qa/certification/rdg/incremental-index.mjs": "5f141c825255ad2dc0775cf940ce9832bffb8bdd",
+        "qa/certification/rdg/plan.schema.json": "136dd7005e0644ec4c66ac36af7115af022fd2ab",
+        "qa/certification/rdg/test-incremental-index.mjs": "c6a628f8cadeb5ed8668f85d41da826cafbb2459",
+        "scripts/m0-checked-inputs.mjs": "568b945faf58b94da020e409e9b745405cf23b60",
+        "scripts/qa_m0.py": "03532a5bfa15789aab7f4f58c00ec8a091a42c65",
+        "scripts/test_qa_m0.py": "dc8c842e35794d3cfd1ed2b85aa6921b9411fcbf",
+        "scripts/test_verify_m0_report.py": "30d86498b616c027d552bd3860edb79d9455ab5b",
+        "scripts/verify_m0_report.py": "0a622e36234657aa3b82161676d832f0f84da13f",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "9f004f4b846f1b925bd12bdbd79366317923f382"
+    },
+    "SIM": {
+        ".github/scripts/stem_audit.py": "a4cfbc2420d8d247f3ca0ba19cbb3d81d05b043a",
+        ".github/scripts/test_stem_audit.py": "87d8ebf8361787daa059b47da3308d1690b329a6",
+        ".github/workflows/deploy.yml": "f1661c3bcb7da8ef8d057b3ad70bec8eded31a79",
+        "package.json": "63f5bb3d8791a3095baea212f66e2f25afb67018",
+        "qa/certification/criterion-impact.mjs": "c5b0999af657dcb14af68108b278d9099a0ee7e1",
+        "scripts/check-syntax.mjs": "f2ccb5aef69c8923b2d4f545b0e7dd26e9dbf512",
+        "scripts/phuma-pair-baseline.mjs": "f59f0589a2977d214f737dc302ed9d33061e40f3",
+        "scripts/qa-module.mjs": "e2a2fc4e0274c7c4f8e40a37516f67e9deee1563",
+        "tests/check-syntax.test.js": "05cbb2477d647eb8fb45cc6fdf9d8b1b40a37e43",
+        "tests/qa-module.test.js": "8380d387e68836a37b53cb705794395e21ba95a5",
+        "tests/stem-adm-mechanisms.test.js": "c293197941a5d5fa483113fcd5f897d1b237b77b",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "922d7f9628eb5dcc219b575d99d6f56d100266d4"
+    }
+}
+
+
+def adm04_revision(member, blob):
+    return blob == ADM04_INPUTS[member][ADM_MATRIX]
+
+
+def adm04_native(member, checkout, files, log, raw, observation):
+    """Cross-check the queue against the independently authenticated M0 output."""
+    import io
+    import zipfile
+    from runner_evidence import inspect_primary, inspect_sim_primary
+    play = member == "PLAY"
+    name = "m0-evidence.json" if play else "qa-m0.json"
+    report = files[name]
+    if play:
+        result = inspect_primary(report, files["m0-verification.json"], checkout, True)
+        need(result["actual_executions"] == 29 and result["report_version"] == 3,
+             "different M0 sharing contract")
+        shape = [[x["name"], x.get("shared_execution_from"), x["command"]] for x in report["stages"]]
+        count = {"actual_executions": result["actual_executions"]}
+    else:
+        result = inspect_sim_primary(report, log, checkout, True)
+        shape = [[x["stage"], x.get("sharedSyntaxFrom"), x.get("buildCommands")] for x in report["results"]]
+        count = {"syntax_invocations": result["syntax_invocations"]}
+    # checked_archive already validated ZIP digest, provenance and unique members.
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        matches = [f for f in archive.namelist() if f.split("/")[-1] == name]
+        need(len(matches) == 1, "ambiguous M0 receipt")
+        report_sha = hashlib.sha256(archive.read(matches[0])).hexdigest()
+    contract = hashlib.sha256(json.dumps(shape, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    expected = dict(revision="7.11", checkout=checkout, authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                    new_pass=0, dispatch_authorized=False, reuse_authorized=False,
+                    decision="OBSERVED_NATIVE_M0", contract=contract, report_sha256=report_sha,
+                    obligations=result["obligations"], **count)
+    need(json.dumps(observation, sort_keys=True) == json.dumps(expected, sort_keys=True),
+         "STEM-04 M0 binding mismatch")
+    return expected
+
+
+def adm04_capture(member, get, fetch, pin, log, proof, observation, original):
+    """Reuse SIM's verified ZIP and Play's job log. Only Play needs a second artifact."""
+    from runner_evidence import checked_archive, CURRENT_STEPS, WORKFLOWS
+    repo = REPOS[member]
+    if member == "SIM":
+        from runner_evidence import inspect_sim_controls
+        inspect_sim_controls(log)
+        raw = original["zip"]
+        files = read_archive(raw, proof["digest"], ["qa-m0.json"], strict_adm_json=True)
+        native = proof
+    else:
+        need("test_verify_m0_report.py" in log, "missing native negative verifier")
+        def same_job(repository, path):
+            if repository == repo and path == f"actions/jobs/{proof['job_id']}/logs":
+                return log.encode()
+            data = fetch(repository, path)
+            if path.endswith("/zip"):
+                original["zip"] = data
+            return data
+        files, _, native = checked_archive(get, same_job, repo, pin["ci_run"], pin["head"],
+                                          WORKFLOWS[repo], pin["job"], CURRENT_STEPS,
+                                          "m0-auditoria", ["m0-evidence.json", "m0-verification.json"])
+        need(native["job_id"] == proof["job_id"], "different M0 job")
+        raw = original["zip"]
+    result = adm04_native(member, pin["head"], files, log, raw, observation)
+    return dict(result, receipt=native)
+
+
 def adm03_revision(member, blob):
-    return blob == ADM03_INPUTS[member][ADM_MATRIX]
+    return blob == ADM03_INPUTS[member][ADM_MATRIX] or adm04_revision(member, blob)
 
 
 def adm03_observation(member, q, checkout):
@@ -2893,12 +2994,17 @@ def adm01_matrix(member, blob):
 
 def adm_instrument_delta(member, number, tree):
     table = ADM_INSTRUMENTS[member]
+    if number == 4 and adm04_revision(member, tree.get(ADM_MATRIX)):
+        return [p for p, value in ADM04_INPUTS[member].items() if tree.get(p) != value]
     if number in (1, 2, 3) and adm03_revision(member, tree.get(ADM_MATRIX)):
         inputs = ADM03_INPUTS[member]
         if number != 3:
             base = (ADM01_INPUTS[member] | ADM02_SHARED[member] if number == 1
                     else ADM02_INPUTS[member])
             inputs = {path: inputs.get(path, old) for path, old in base.items()}
+        if adm04_revision(member, tree.get(ADM_MATRIX)):
+            reviewed = ADM04_INPUTS[member]
+            inputs = {p: reviewed.get(p, old) for p, old in inputs.items()}
         return [p for p, expected in inputs.items() if tree.get(p) != expected]
     if number in (1, 2) and adm02_revision(member, tree.get(ADM_MATRIX)):
         inputs = (ADM01_INPUTS[member] | ADM02_SHARED[member] if number == 1
@@ -3208,13 +3314,31 @@ def adm_capture(member,heads,trees,get,fetch,pin=None):
         matrix=json.loads(text)
         adm_identity(member,matrix,actual,pin)
         adm_matrix_only(get(repo,f"compare/{pin['source_head']}...{pin.get('base_head',sha)}"),pin)
-        data,log,proof=checked_archive(get,fetch,repo,pin["ci_run"],sha,WORKFLOWS[repo],
+        current04 = adm04_revision(member, pin.get("matrix_blob"))
+        original = {}
+        def retain_sim(repo_name, path):
+            body = fetch(repo_name, path)
+            if path.endswith("/zip"):
+                original["zip"] = body
+            return body
+        reader = retain_sim if current04 and not play else fetch
+        data,log,proof=checked_archive(get,reader,repo,pin["ci_run"],sha,WORKFLOWS[repo],
                                        pin["job"],pin["steps"],pin["artifact"],[pin["member_file"]])
         need(adm_proof_matches(pin,proof),"unreviewed ADM artifact")
         q=data[pin["member_file"]]
         need((q["continuity"] if play else q)["checkout"]==sha and head(get,repo,"main")==sha,
              "changed ADM checkout")
         adm_pages_proof(repo,get(repo,f"actions/runs/{pin['pages_run']}"),pin)
+        if current04:
+            # Keep a failed 04 check isolated from the other native cells.
+            q = q.copy()
+            q.pop("_verified_m0", None)
+            try:
+                q["_verified_m0"] = adm04_capture(member, get, fetch, pin, log, proof,
+                                                  q.get("stem04"), original)
+            except Exception as exc:
+                q["_verified_m0"] = {"review": str(exc)[:90] if isinstance(exc, ValueError)
+                                     else type(exc).__name__}
         passed=adm_controls(log)
         if play and "M0 PASS; informe: m0-evidence.json" in log:
             passed.add("M0 PASS; informe: m0-evidence.json")
@@ -3350,6 +3474,14 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
              "historical productivity scope")
         return {k:p[k] for k in ("scope","windows_observed","net_semantic_pass","integrated","published",
                                  "eligible_to_published","active_hours","wall_hours","live_verified_now")}
+    if n == 4 and check and adm04_revision(member, check.get("matrix_blob")):
+        native = q.get("_verified_m0", {})
+        need(native.get("decision") == "OBSERVED_NATIVE_M0"
+             and native["receipt"]["checkout"] == checkout
+             and native["receipt"]["run_id"] == check["ci_run"]
+             and native["receipt"]["job_id"] == check["job_id"],
+             "M0 review: " + native.get("review", "missing proof"))
+        return native
     if n in (1,4) or n>=9:
         row=matrix["cells"][n-1]
         result={"instrument":row["instrument"],"consumer":row["consumer"],"new_pass":0}
@@ -3500,6 +3632,8 @@ def reconcile_adm(cells,heads,trees,get,fetch):
             tests = tests | {2: (*tests[2], ADM02_CONTROLS[member])}
         if pin and adm03_revision(member, pin.get("matrix_blob")):
             tests = tests | {3: (*tests[3], ADM03_CONTROL)}
+        if pin and adm04_revision(member, pin.get("matrix_blob")):
+            tests = tests | {4: (*tests[4], ADM04_CONTROL)}
         # Report successful native controls separately from reviewed source identity.
         # A control may have run even when a new input prevents carrying over closure.
         reviews[member]["control_observations"] = {}
