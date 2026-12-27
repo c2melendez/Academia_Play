@@ -3062,3 +3062,53 @@ class Adm06ConsumerTests(unittest.TestCase):
             for obj, key, value in changes:
                 with self.subTest(member=member, key=key), patch.dict(obj, {key: value}), self.assertRaises(ValueError):
                     verify()
+
+
+class Adm07ConsumerTests(unittest.TestCase):
+    def test_reviewed_provider_and_consumer_preserve_previous_controls(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for group in (audit.ADM01_INPUTS, audit.ADM02_INPUTS, audit.ADM03_INPUTS, audit.ADM04_INPUTS,
+                          audit.ADM05_INPUTS, audit.ADM06_INPUTS, audit.ADM07_INPUTS):
+                tree.update(group[member])
+            pin = helper.pin(audit, member, tree, api)
+            for n in range(1, 8):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM07_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 7, tree | {path: B}))
+
+    def test_only_identical_aggregate_metadata_crosses_the_pair(self):
+        import implementation_audit as audit
+        obs = audit.ADM07_OBSERVATION
+        planner = dict(checkout=A, revision="7.11", decision="REVIEW_FULL_NATIVE_SCOPE",
+                       reuse_authorized=False, dispatch_authorized=False, new_pass=0)
+        results = []
+        for member in ("PLAY", "SIM"):
+            ref = dict(repository=audit.REPOS[member], scope=obs["scope"], authority=obs["authority"],
+                       source_blobs={p: h for p, h in audit.ADM07_INPUTS[member].items() if p != audit.ADM_MATRIX},
+                       provider_revision=obs["checkout"], provider_sha256=obs["digest"], plan_sha256=obs["plan_sha256"],
+                       new_pass=0, reuse_authorized=False, dispatch_authorized=False,
+                       planner=dict(revision="7.11", decision="EXCLUDED_FROM_ACADEMIC_REUSE",
+                                    fallback="REVIEW_FULL_NATIVE_SCOPE"))
+            q = dict(stem05=planner, checkout=A, continuity=dict(checkout=A))
+            if member == "SIM":
+                q["play_cell_provider"] = obs
+            def check():
+                return audit.adm07_result(member, q, A, ref, obs)
+            results.append(check())
+            for target, values in [(ref, dict(provider_sha256=B)), (ref, dict(repository="foreign")),
+                                   (planner, dict(reuse_authorized=True)), (planner, dict(checkout=B))]:
+                with patch.dict(target, values), self.assertRaises(ValueError):
+                    check()
+            if member == "SIM":
+                changed = [dict(row) for row in obs["byObjective"]]
+                changed[0]["matched"] -= 1
+                changed[1]["matched"] += 1
+                for bad in (None, dict(obs, byObjective=changed), dict(obs, items=[]),
+                            dict(obs, publication_authorized=True), dict(obs, digest=B), dict(obs, new_pass=False)):
+                    with patch.dict(q, play_cell_provider=bad), self.assertRaises(ValueError):
+                        check()
+        self.assertEqual(results[0], results[1])
+        self.assertFalse(results[0]["reuse_authorized"])
