@@ -2122,7 +2122,7 @@ def current_authorities(member, tree, coordinator, canonical, policy, branches):
     for path, expected in CURRENT_LOCAL[member].items():
         # The reviewed SIM runner retains M0 and adds a separate --cell-scope mode.
         if (member == "SIM" and path == "scripts/qa-module.mjs"
-                and tree.get(ADM_MATRIX) == ADM01_INPUTS[member][ADM_MATRIX]
+                and adm01_revision(member, tree.get(ADM_MATRIX))
                 and not adm_instrument_delta(member, 1, tree)):
             continue
         need(tree.get(path) == expected, "changed native authority " + path)
@@ -2724,12 +2724,87 @@ ADM01_INPUTS = {
 }
 
 
+# Each matrix revision is immutable. The shared audit scripts and the Play
+# test module changed, but the STEM-01 consumer and its checks are preserved.
+ADM02_SHARED = {
+    "PLAY": {
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "34210768d0aa1ba9de40190f50c3492a82dd87bc",
+        ".github/scripts/implementation_audit.py": "43366f9a851b59fdfb092c625f96196cb2b5a40a",
+        ".github/scripts/test_implementation_audit.py": "10698c22622c468906c7fa81921b7b649befb3a9",
+        "qa/certification/rdg/test-incremental-index.mjs": "be12f36d4991f99425af23f60f021f355ab3b5dc"
+    },
+    "SIM": {
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "dc33397695cbd5303d9ad1862fdfb3885e1db2de",
+        ".github/scripts/stem_audit.py": "e219efe0b0f78e55297a857b600315dd37bc4ccc",
+        ".github/scripts/test_stem_audit.py": "c9eeabd5205ea66017d0e349da1fd4e71d99f415"
+    }
+}
+ADM02_INPUTS = {
+    "PLAY": {
+        "qa/certification/rdg/visible-operation-oracle.mjs": "32e3a56a4f4fce2d96fbd9e0884e3547925c8a64",
+        "qa/certification/rdg/operations-b-executor.mjs": "cce73426d05ceba2439c50f954668900eeb2b5ac",
+        "qa/certification/rdg/criterion-impact.mjs": "4c0c6c60fa0f8baa006b63ae72ed41801e0d5075",
+        "qa/certification/rdg/plan.schema.json": "136dd7005e0644ec4c66ac36af7115af022fd2ab",
+        "src/lib/science-cell-r147-oracle.ts": "2a68330e9bab8115ab9bd2ff040bfb2e2c238e66",
+        "src/lib/math-operations-r41-visible-oracle.ts": "ce93024701f028ef9f92486e3ecc042456224c59",
+        "qa/certification/rdg/test-incremental-index.mjs": "be12f36d4991f99425af23f60f021f355ab3b5dc",
+        ".github/workflows/ci.yml": "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "34210768d0aa1ba9de40190f50c3492a82dd87bc",
+        ".github/scripts/implementation_audit.py": "43366f9a851b59fdfb092c625f96196cb2b5a40a",
+        ".github/scripts/test_implementation_audit.py": "10698c22622c468906c7fa81921b7b649befb3a9"
+    },
+    "SIM": {
+        "qa/certification/percentages-r207-oracle.mjs": "6343a45d0e98dcf14d1693885d8d611d6f0c32f0",
+        "qa/certification/fractions-r208-oracle.mjs": "b5a8f65c4e3ebaa705534ca0b629beaaee411918",
+        "qa/certification/operations-exam-oracle.mjs": "30ed5930d39164fadfa670fdeab724139f875b44",
+        "qa/certification/genetics-study-oracle.mjs": "686b07db51134e3dfd481bcfd539760fa48a0cc0",
+        "qa/certification/criterion-impact.mjs": "6b590e74c9172de3bab5125edcbf065b406baf6f",
+        "tests/stem-scoring-oracle.test.js": "f620368d2b759d76f6ae4b4676ececcc56fff92a",
+        "src/scoring/models.js": "9811f140ffb12217aa187d461b75f8118e412409",
+        "qa/certification/production-batches.mjs": "586f4bf29052e2a2e516b7c1cd5fa1c27f5a5549",
+        ".github/workflows/deploy.yml": "f1661c3bcb7da8ef8d057b3ad70bec8eded31a79",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "dc33397695cbd5303d9ad1862fdfb3885e1db2de",
+        ".github/scripts/stem_audit.py": "e219efe0b0f78e55297a857b600315dd37bc4ccc",
+        ".github/scripts/test_stem_audit.py": "c9eeabd5205ea66017d0e349da1fd4e71d99f415"
+    }
+}
+ADM02_CONTROLS = {
+    "PLAY": "STEM-02 visible B: novel stimuli, option permutations and stale keys",
+    "SIM": "STEM-02 scoring: four visible families and eight models under paired permutations"
+}
+
+
+def adm02_revision(member, blob):
+    return blob == ADM02_INPUTS[member][ADM_MATRIX]
+
+
+def adm01_revision(member, blob):
+    return blob == ADM01_INPUTS[member][ADM_MATRIX] or adm02_revision(member, blob)
+
+
+def adm02_play_inventory(q, rows):
+    """Match the verified B records to the actual Operations front, one to one."""
+    fronts = [f for f in q["fronts"] if f["block_id"] == "MAT-ARIT-01"]
+    need(len(fronts) == 1 and fronts[0]["scope"] == {
+        "area": "matematicas", "topic": "Aritmética", "subtopic": "Operaciones"},
+        "wrong Operations scope")
+    entries = fronts[0]["entries"]
+    expected = {x["id"]: x["content_sha256"] for x in entries}
+    observed = {x["id"]: x["content_sha256"] for x in rows}
+    need(len(entries) == len(expected) == len(observed) == len(rows) == 450
+         and expected == observed, "STEM-02 B inventory drift")
+
+
 def adm01_matrix(member, blob):
-    return blob in (ADM_DEC26[member]["matrix_blob"], ADM01_INPUTS[member][ADM_MATRIX])
+    return blob == ADM_DEC26[member]["matrix_blob"] or adm01_revision(member, blob)
 
 
 def adm_instrument_delta(member, number, tree):
     table = ADM_INSTRUMENTS[member]
+    if number in (1, 2) and adm02_revision(member, tree.get(ADM_MATRIX)):
+        inputs = (ADM01_INPUTS[member] | ADM02_SHARED[member] if number == 1
+                  else ADM02_INPUTS[member])
+        return [p for p, expected in inputs.items() if tree.get(p) != expected]
     if number == 1 and tree.get(ADM_MATRIX) == ADM01_INPUTS[member][ADM_MATRIX]:
         return [p for p, expected in ADM01_INPUTS[member].items() if tree.get(p) != expected]
     return [p for p in table["cells"][number] if tree.get(p) not in table["blobs"][p]]
@@ -3109,6 +3184,8 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
              and len(rows)==len({x["id"] for x in rows})==450 and all(x["status"]=="VERIFIED"
              and HEX.fullmatch(x["content_sha256"]) and HEX.fullmatch(x["observation_sha256"]) for x in rows),
              "incomplete independent Operations observations")
+        if n == 2 and check and adm02_revision(member, check.get("matrix_blob")):
+            adm02_play_inventory(q, rows)
         return {"criterion":"B","observations":len(rows),"records_sha256":digest(rows)}
     if n==5:
         rows=q["criterion_evidence_index"]
@@ -3165,7 +3242,7 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
         result={"instrument":row["instrument"],"consumer":row["consumer"],"new_pass":0}
         if check:
             result["ci_run"]=check["ci_run"]
-            if n == 1 and check.get("matrix_blob") == ADM01_INPUTS[member][ADM_MATRIX]:
+            if n == 1 and adm01_revision(member, check.get("matrix_blob")):
                 result["queue_observation"] = adm01_consumer(member, q, checkout)
             if n==9:
                 result.update(pages_run=check["pages_run"],pages_workflow=check["pages_workflow"],
@@ -3306,6 +3383,8 @@ def reconcile_adm(cells,heads,trees,get,fetch):
             continue
         reviews[member]={"status":"CAPTURED","receipt":proof,"pending":[]}
         tests=ADM_CURRENT_TESTS[member] if pin else ADM_TESTS[member]
+        if pin and adm02_revision(member, pin.get("matrix_blob")):
+            tests = tests | {2: (*tests[2], ADM02_CONTROLS[member])}
         # Report successful native controls separately from reviewed source identity.
         # A control may have run even when a new input prevents carrying over closure.
         reviews[member]["control_observations"] = {}
