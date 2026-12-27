@@ -2737,3 +2737,67 @@ class AdmDecemberReceiptTests(unittest.TestCase):
                 trees[member][audit.ADM_MATRIX] = A
                 with self.assertRaises(ValueError):
                     observe(sha)
+
+
+class Adm01ConsumerScopeTests(unittest.TestCase):
+    def test_exact_successor_is_only_for_01(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            tree.update(audit.ADM01_INPUTS[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertNotIn(1, pin["changed"])
+            self.assertIn(2, pin["changed"])
+            self.assertEqual((3, 5), pin["partial"])
+            self.assertFalse(audit.adm_instrument_delta(member, 1, tree | {"unrelated.md": B}))
+            for path in audit.ADM01_INPUTS[member]:
+                if path == audit.ADM_MATRIX:
+                    self.assertIsNone(helper.pin(audit, member, tree | {path: B}, api))
+                else:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 1, tree | {path: B}))
+                    self.assertEqual([path], audit.adm_instrument_delta(
+                        member, 1, {p: v for p, v in tree.items() if p != path}))
+
+    def test_runner_authority_is_conditional_on_full_sim_scope(self):
+        helper = CurrentContractTests()
+        helper.setUp()
+        tree, _ = helper.inputs("SIM")
+        tree.update(helper.m.ADM01_INPUTS["SIM"])
+        self.assertIn(MASTER, helper.check("SIM", tree))
+        for path in ("scripts/qa-module.mjs", "tests/qa-module.test.js", helper.m.ADM_MATRIX,
+                     ".github/workflows/deploy.yml", "scripts/phuma-pair-baseline.mjs"):
+            with self.assertRaises(ValueError):
+                helper.check("SIM", tree | {path: B})
+
+    def test_queue_provenance_and_completeness(self):
+        import implementation_audit as audit
+        import copy
+        plan = dict(authority="WORK_BATCHES_ONLY_NO_PASS_NO_REUSE", new_pass=0, batch_limit=450,
+                    unique_ids=1, batches=[dict(items=[dict(id="x")])])
+        front = dict(production_batches=plan, entries=[dict(id="x")], counts=dict(selected=1))
+        sim = dict(front, checkout=A, semanticPromotionAuthorized=False,
+                   next=dict(authority="CURRENT_NATIVE_CURSOR_ONLY_NO_PASS_NO_REUSE",
+                             remaining_native_ids=1, ids=["x"]))
+        self.assertEqual(1, audit.adm01_consumer("SIM", sim, A)[0]["inventory"])
+        for change in (dict(checkout=B), dict(semanticPromotionAuthorized=True),
+                       dict(next=dict(sim["next"], ids=["y"])),
+                       dict(production_batches=dict(plan, batches=plan["batches"] * 2))):
+            with self.assertRaises(ValueError):
+                audit.adm01_consumer("SIM", sim | change, A)
+        play = dict(continuity=dict(checkout=A), fronts=[])
+        for n in range(7):
+            play["fronts"].append(dict(copy.deepcopy(front), scope=dict(topic=str(n)),
+                adjudication=dict(repository=audit.REPOS["PLAY"], criteria_revision="7.11",
+                    authority="DOSSIER_ASSEMBLY_ONLY_NO_PASS_NO_REUSE", new_pass=0,
+                    publication_authorized=False),
+                work_queue=dict(entries=[dict(id="x")], new_pass=0, publication_authorized=False)))
+        self.assertEqual(7, len(audit.adm01_consumer("PLAY", play, A)))
+        for key, value in (("repository", audit.REPOS["SIM"]), ("criteria_revision", "7.10"),
+                           ("publication_authorized", True)):
+            altered = copy.deepcopy(play)
+            altered["fronts"][0]["adjudication"][key] = value
+            with self.assertRaises(ValueError):
+                audit.adm01_consumer("PLAY", altered, A)
+        play["fronts"].pop()
+        with self.assertRaises(ValueError):
+            audit.adm01_consumer("PLAY", play, A)
