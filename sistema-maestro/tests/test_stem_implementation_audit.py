@@ -2801,3 +2801,55 @@ class Adm01ConsumerScopeTests(unittest.TestCase):
         play["fronts"].pop()
         with self.assertRaises(ValueError):
             audit.adm01_consumer("PLAY", play, A)
+
+
+class Adm02ConsumerScopeTests(unittest.TestCase):
+    def test_successor_preserves_01_and_isolates_oracle_changes(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            tree.update(audit.ADM01_INPUTS[member])
+            tree.update(audit.ADM02_INPUTS[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertNotIn(1, pin["changed"])
+            self.assertNotIn(2, pin["changed"])
+            self.assertIn(3, pin["changed"])
+            self.assertEqual((3, 5), pin["partial"])
+            self.assertFalse(audit.adm_instrument_delta(member, 2, tree | {"README.md": B}))
+            for path in audit.ADM02_INPUTS[member]:
+                if path == audit.ADM_MATRIX:
+                    self.assertIsNone(helper.pin(audit, member, tree | {path: B}, api))
+                    continue
+                self.assertEqual([path], audit.adm_instrument_delta(member, 2, tree | {path: B}))
+                self.assertEqual([path], audit.adm_instrument_delta(
+                    member, 2, {k: v for k, v in tree.items() if k != path}))
+            oracle = ("src/scoring/models.js" if member == "SIM" else
+                      "qa/certification/rdg/visible-operation-oracle.mjs")
+            self.assertFalse(audit.adm_instrument_delta(member, 1, tree | {oracle: B}))
+            title = audit.ADM02_CONTROLS[member]
+            self.assertIn(title, audit.adm_controls("ok 1 - " + title))
+            self.assertNotIn(title, audit.adm_controls("ok 1 - " + title + " # SKIP"))
+
+    def test_02_inventory_cannot_be_substituted(self):
+        import implementation_audit as audit
+        rows = [dict(id=str(i), content_sha256="a"*64) for i in range(450)]
+        front = dict(block_id="MAT-ARIT-01", entries=rows,
+                     scope=dict(area="matematicas", topic="Aritmética", subtopic="Operaciones"))
+        q = dict(fronts=[front])
+        audit.adm02_play_inventory(q, rows[::-1])
+        for bad in (rows[:-1], rows[1:] + rows[1:2], rows[1:] + [dict(rows[0], id="other")],
+                    rows[1:] + [dict(rows[0], content_sha256="b"*64)]):
+            with self.assertRaises(ValueError):
+                audit.adm02_play_inventory(q, bad)
+        with self.assertRaises(ValueError):
+            audit.adm02_play_inventory(dict(fronts=[front, front]), rows)
+
+    def test_new_sim_tree_retains_01_authority(self):
+        helper = CurrentContractTests()
+        helper.setUp()
+        tree, _ = helper.inputs("SIM")
+        tree.update(helper.m.ADM01_INPUTS["SIM"])
+        tree.update(helper.m.ADM02_INPUTS["SIM"])
+        self.assertIn(MASTER, helper.check("SIM", tree))
+        with self.assertRaises(ValueError):
+            helper.check("SIM", tree | {"scripts/qa-module.mjs": B})
