@@ -12,6 +12,7 @@ from collections import Counter
 from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlencode
+import adm_stem08
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play,observe_sim
 from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history, observe_lite_current
@@ -2991,7 +2992,7 @@ ADM07_OBSERVATION = {'authority': 'CAPABILITY_OBSERVATION_ONLY',
 
 
 def adm07_revision(member, blob):
-    return blob == ADM07_INPUTS[member][ADM_MATRIX]
+    return blob == ADM07_INPUTS[member][ADM_MATRIX] or adm_stem08.revision(member, blob)
 
 
 def adm07_result(member, q, checkout, ref, observation):
@@ -3255,15 +3256,20 @@ def adm_instrument_delta(member, number, tree):
     current07 = adm07_revision(member, tree.get(ADM_MATRIX))
     current06 = adm06_revision(member, tree.get(ADM_MATRIX))
     current05 = adm05_revision(member, tree.get(ADM_MATRIX))
-    if current07 and number == 7:
-        return [p for p, expected in ADM07_INPUTS[member].items() if tree.get(p) != expected]
+    current08 = adm_stem08.revision(member, tree.get(ADM_MATRIX))
+    if current08 and number == 8:
+        return [p for p, expected in adm_stem08.INPUTS[member].items() if tree.get(p) != expected]
     def reviewed_inputs(inputs):
         updates = ADM05_INPUTS[member] if current05 else {}
         if current06:
             updates = updates | ADM06_INPUTS[member]
         if current07:
             updates = updates | ADM07_INPUTS[member]
+        if current08:
+            updates = updates | adm_stem08.INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
+    if number == 7 and current07:
+        return reviewed_inputs(ADM07_INPUTS[member])
     if number == 6 and current06:
         return reviewed_inputs(ADM06_INPUTS[member])
     if number == 5 and current05:
@@ -3739,6 +3745,8 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
              obs["c09_authorized"] is False and obs["publication_authorized"] is False,"guided link drift")
         return obs
     if n==8:
+        if check and adm_stem08.revision(member, check.get("matrix_blob")):
+            return adm_stem08.review(member, q, checkout, matrix["stem_revalidation_20261227_08"])
         p=q["productivity"]["cell_games" if play else "cell_sim"]
         need(p["windows_observed"]>=2 and p["integrated"]==p["published"]==p["denominator"]==(450 if play else 18)
              and p["eligible_to_published"]==1 and p["live_verified_now"] is False and p["new_pass"]==0,
