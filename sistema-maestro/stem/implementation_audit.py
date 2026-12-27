@@ -2662,6 +2662,57 @@ ADM_PARTIAL_SUCCESSOR={
 }
 
 
+
+# Reviewed ADM matrices and post-merge archives. Evidence, never a closure override.
+ADM_DEC26 = {
+    "PLAY": {"checkout": "cc1d4fba0bfdd12e16196702d97e0069e533c334",
+             "matrix_blob": "b0f8fd3db5925f5ed98c58d46c1011fa935e34c2",
+             "archives": {
+                 "queue": (52052035843, 160945286569, 17952902589, "phuma-rdg-incremental-work-queue", "7c212a377b1a307cf312c6122be58f2e0fbe0a2d47f02135e1c1259fec9ab17d")}},
+    "SIM": {"checkout": "3cf5fd09dac2c673f0544f500c70cb14afaf97ec",
+            "matrix_blob": "c267881f4b7364206d66abe1a95a428142c33f7d",
+            "archives": {
+                "m0": (52052020756, 160945067250, 17953025855, "m0-verification", "b28978be0a948e0dc13476819401bb09c94ccaf3ee5ea3e20afaf00c55b6f61e"),
+                "impact": (52052020776, 160945067466, 17952278183, "stem05-criterion-impact", "75e1f5cf9c5c438d7713c428a6f1edcfe3a82b4c74ad1690d724188f0d02e806"),
+                "identity": (52052020772, 160945067235, 17953011340, "stem03-bilateral-identity", "690fdf583a699777529e2fca47a494160280a105edcb1af83f5d6d4afe8ac394")}},
+}
+
+
+def adm_matrix_observation(member, heads, trees, get, fetch):
+    """Keep local decisions distinct from the live controls required by adm_capture."""
+    repo, cut = REPOS[member], ADM_DEC26[member]
+    sha, tree = heads[member], trees[member]
+    need(tree[ADM_MATRIX] == cut["matrix_blob"], "different ADM matrix")
+    raw, blob = read_text(get, repo, sha, ADM_MATRIX)
+    matrix = json.loads(raw)
+    adm_identity(member, matrix, blob, ADM_CURRENT_REVIEW[member] |
+                 {"matrix_blob": cut["matrix_blob"], "partial": (3, 5)})
+    table = ADM_INSTRUMENTS[member]
+    rows = {}
+    for n, row in enumerate(matrix["cells"], 1):
+        delta = [path for path in table["cells"][n] if tree.get(path) not in table["blobs"][path]]
+        rows[row["mechanism"]] = {"local_vigence": row["estado_vigencia"],
+                                  "unreviewed_inputs": delta}
+    receipts = {}
+    for role, pin in cut["archives"].items():
+        try:
+            run = get(repo, f"actions/runs/{pin[0]}")
+            need(run["id"] == pin[0] and run["head_sha"] == cut["checkout"]
+                 and run["head_branch"] == "main" and run["event"] == "push"
+                 and run["repository"]["full_name"] == repo and run["run_attempt"] == 1
+                 and run["status"] == "completed" and run["conclusion"] == "success",
+                 "different ADM producer")
+            receipts[role] = adm_reviewed_archive(get, fetch, repo, cut["checkout"], pin)
+        except Exception as exc:
+            receipts[role] = {"review": type(exc).__name__}
+    if "identity" in receipts and "review" not in receipts["identity"]:
+        receipts["identity"].update(play_checkout="d7752290712349c88c48d266cc5e3bc9d251f003",
+                                    scope="MAT-ARIT-01", exact_expressions=1, structural_expressions=77)
+    return {"matrix_blob": blob, "head": sha, "rows": rows, "receipts": receipts,
+            "archive_scope": "EXACT_CHECKOUT" if sha == cut["checkout"] else "HISTORICAL_ONLY",
+            "authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE", "closure_authorized": False}
+
+
 def adm_controls(log):
     """Keep only successful native test titles, never raw logs or skipped tests."""
     passed=set()
@@ -2883,7 +2934,9 @@ def adm_successor_pin(member,heads,trees,get):
     if not base or not sha or sha==base["head"]:
         return None
     successor=ADM_PARTIAL_SUCCESSOR.get(member) or {}
-    if tree.get(ADM_MATRIX)==successor.get("matrix_blob"):
+    if tree.get(ADM_MATRIX)==ADM_DEC26[member]["matrix_blob"]:
+        base=base|{"matrix_blob":tree[ADM_MATRIX],"partial":(3,5)}
+    elif tree.get(ADM_MATRIX)==successor.get("matrix_blob"):
         base=base|successor
     elif tree.get(ADM_MATRIX)!=base["matrix_blob"]:
         return None
@@ -3188,6 +3241,12 @@ def reconcile_adm(cells,heads,trees,get,fetch):
             except (KeyError,TypeError,ValueError,AttributeError,IndexError) as exc:
                 reviews[member]["pending"].append([c["stem"],str(exc)[:100]])
         if reviews[member]["pending"]:reviews[member]["status"]="REVIEW"
+    for member, cut in ADM_DEC26.items():
+        if (trees.get(member) or {}).get(ADM_MATRIX) == cut["matrix_blob"]:
+            try:
+                reviews[member]["native_matrix"] = adm_matrix_observation(member, heads, trees, get, fetch)
+            except Exception as exc:
+                reviews[member]["native_matrix"] = {"review": type(exc).__name__}
     pair=[by[REPOS[m],"STEM-07"] for m in ADM_REVIEW]
     if not all("adm_review" in c for c in pair) or pair[0]["adm_review"]["result"]!=pair[1]["adm_review"]["result"]:
         for c in pair:c.pop("adm_review",None)
