@@ -2691,3 +2691,49 @@ class AdmReceiptReviewTests(unittest.TestCase):
         self.assertEqual(adm_input_identity(t), adm_input_identity(t | {"qa/stem/STEM-05.md": A}))
         for path in ("qa/certification/criterion-impact.mjs", "qa/stem/arithmetic-pilot.json", PROMPT):
             self.assertNotEqual(adm_input_identity(t), adm_input_identity(t | {path: B}))
+
+
+class AdmDecemberReceiptTests(unittest.TestCase):
+    def test_successor_preserves_all_instrument_checks(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, base, tree, api = helper.setup_member(member)
+            tree[audit.ADM_MATRIX] = audit.ADM_DEC26[member]["matrix_blob"]
+            path = audit.ADM_INSTRUMENTS[member]["cells"][1][0]
+            tree[path] = A
+            pin = helper.pin(audit, member, tree, api)
+            self.assertEqual((3, 5), pin["partial"])
+            self.assertIn(path, pin["changed"][1])
+            self.assertIsNone(helper.pin(audit, member, tree | {audit.ADM_MATRIX: A}, api))
+
+    def test_local_decisions_are_not_transferred_to_successors(self):
+        import json
+        for member in ("PLAY", "SIM"):
+            audit, matrix, _, _ = AdmPartialMatrixSuccessorTests().partial_fixture(member)
+            cut = audit.ADM_DEC26[member]
+            sha = cut["checkout"]
+            raw = blob(json.dumps(matrix))
+            trees = {member: {audit.ADM_MATRIX: raw["sha"]}}
+            def get(repo, path):
+                if path.startswith("contents/"):
+                    return raw
+                return dict(id=int(path.split("/")[-1]), head_sha=sha, head_branch="main",
+                            event="push", repository={"full_name": repo}, run_attempt=1,
+                            status="completed", conclusion="success")
+            with patch.dict(cut, matrix_blob=raw["sha"]), patch.object(
+                    audit, "adm_reviewed_archive", side_effect=lambda *args: {}) as check:
+                def observe(head):
+                    return audit.adm_matrix_observation(member, {member: head}, trees, get, None)
+                result = observe(sha)
+                self.assertEqual("EXACT_CHECKOUT", result["archive_scope"])
+                self.assertEqual(15, len(result["rows"]))
+                self.assertEqual(["STEM-03", "STEM-05"], [
+                    k for k, v in result["rows"].items() if v["local_vigence"] == "PARCIAL"])
+                self.assertFalse(result["closure_authorized"])
+                self.assertEqual(len(cut["archives"]), check.call_count)
+                self.assertEqual("HISTORICAL_ONLY", observe(B)["archive_scope"])
+                check.side_effect = ValueError("digest")
+                self.assertTrue(all("review" in x for x in observe(sha)["receipts"].values()))
+                trees[member][audit.ADM_MATRIX] = A
+                with self.assertRaises(ValueError):
+                    observe(sha)
