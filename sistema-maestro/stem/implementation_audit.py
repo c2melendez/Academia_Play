@@ -2120,6 +2120,11 @@ def current_authorities(member, tree, coordinator, canonical, policy, branches):
     for path in LOCAL_AUTHORITY[member]:
         need(SHA.fullmatch(tree.get(path, "")), "missing local authority or continuity " + path)
     for path, expected in CURRENT_LOCAL[member].items():
+        # The reviewed SIM runner retains M0 and adds a separate --cell-scope mode.
+        if (member == "SIM" and path == "scripts/qa-module.mjs"
+                and tree.get(ADM_MATRIX) == ADM01_INPUTS[member][ADM_MATRIX]
+                and not adm_instrument_delta(member, 1, tree)):
+            continue
         need(tree.get(path) == expected, "changed native authority " + path)
     deps = {path: CURRENT_DEPENDENCIES[path] for path in CONTRACT_PATHS[member]}
     for path, expected in deps.items():
@@ -2678,19 +2683,70 @@ ADM_DEC26 = {
 }
 
 
+
+# STEM-01 only. These exact sets bind the ADM consumer, its tests and its
+# checkpoint. They do not extend the reviewed blob lists for other mechanisms.
+ADM01_INPUTS = {
+    "PLAY": {
+        "PROMPT_EJECUTOR_REPOSITORIO.md": "f4c1299eeb98b81412be45413b5394442db64cbb",
+        ".github/workflows/stem-audit.yml": "2f4d918082a0ab74daf7537f124ddf26e3c1acdc",
+        "qa/certification/batch-state.json": "45b55cc310e1f21f3121f22c5fb89a2dbfb3d5dd",
+        "qa/certification/rdg/continuity-v242.json": "3e571d86470957b40647e37a168f014a60ee10db",
+        "qa/certification/rdg/incremental-index.mjs": "3206da09ba03fa1cbdc867c67be2cb346e03774d",
+        "qa/certification/rdg/route-scope-compatibility.mjs": "b8e3a5b517bb6b02b3fbb4c450f847bcadd1a825",
+        "qa/certification/rdg/criterion-impact.mjs": "4c0c6c60fa0f8baa006b63ae72ed41801e0d5075",
+        "qa/certification/rdg/adjudication.mjs": "b3f71ec18b2299094229e87221bb2a2013380262",
+        ".github/workflows/ci.yml": "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
+        "qa/certification/rdg/production-batches.mjs": "6fbf42256050a192ad4c60e847b9143521feaf02",
+        "qa/certification/rdg/test-incremental-index.mjs": "067ffc8e28b68c03e5522eefbf4bd8b46782904d",
+        "src/test/rdg-cell-ce01-classification.test.ts": "6e7e3a6b6de60dd5be189eeca9e605dd59389e26",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "44c41ee72599ba9319042e2bed3882e810fce51a",
+        ".github/scripts/implementation_audit.py": "c5527e228e9ce5b1dca13de1659e0f67340ed0b2",
+        ".github/scripts/test_implementation_audit.py": "327b2e0a2ecd931d1b822357e1506faeec910373"
+    },
+    "SIM": {
+        "PROMPT_EJECUTOR_REPOSITORIO.md": "08d586dc2e4b5a7fb3d708a03ed5c5377db07151",
+        ".github/workflows/stem-audit.yml": "3441a9aadfd6ab2595cfc674c3e023352f734fba",
+        "scripts/phuma-pair-baseline.mjs": "9a2b9bbb8bf03bc9b5cae29a47b8db5b5b4e3265",
+        "qa/certification/current-continuity-cursor.mjs": "c9f4cb22e3e090450765f3dbbd3be7a833e882f2",
+        "qa/certification/criterion-impact.mjs": "6b590e74c9172de3bab5125edcbf065b406baf6f",
+        "qa/certification/incremental-index.mjs": "0b6d06c15cc2df1c020044acb96ade23e994782f",
+        ".github/workflows/deploy.yml": "f1661c3bcb7da8ef8d057b3ad70bec8eded31a79",
+        "qa/certification/adjudication-current.mjs": "f5cbde7b86558ced85cd3c1a6762df785848bc80",
+        "tests/adm-adjudication.test.js": "089a6967cbcb7d109f2b2ded057959a04aba022e",
+        "tests/adm-operational-dispatch.test.js": "de55c2c81fd8416e1998672b4f5bc6d05a0c6e6b",
+        "scripts/qa-module.mjs": "e2a2fc4e0274c7c4f8e40a37516f67e9deee1563",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "85fab73b15f943199e7df1f5ac5a394a01b3dc4d",
+        ".github/scripts/stem_audit.py": "e499589c90ed3a408e7bb1b60ea6aa7375c47e3e",
+        ".github/scripts/test_stem_audit.py": "82b955732fc698f692ed96f010bdba4434826a88",
+        "tests/qa-module.test.js": "8380d387e68836a37b53cb705794395e21ba95a5"
+    }
+}
+
+
+def adm01_matrix(member, blob):
+    return blob in (ADM_DEC26[member]["matrix_blob"], ADM01_INPUTS[member][ADM_MATRIX])
+
+
+def adm_instrument_delta(member, number, tree):
+    table = ADM_INSTRUMENTS[member]
+    if number == 1 and tree.get(ADM_MATRIX) == ADM01_INPUTS[member][ADM_MATRIX]:
+        return [p for p, expected in ADM01_INPUTS[member].items() if tree.get(p) != expected]
+    return [p for p in table["cells"][number] if tree.get(p) not in table["blobs"][p]]
+
+
 def adm_matrix_observation(member, heads, trees, get, fetch):
     """Keep local decisions distinct from the live controls required by adm_capture."""
     repo, cut = REPOS[member], ADM_DEC26[member]
     sha, tree = heads[member], trees[member]
-    need(tree[ADM_MATRIX] == cut["matrix_blob"], "different ADM matrix")
+    need(adm01_matrix(member, tree[ADM_MATRIX]), "different ADM matrix")
     raw, blob = read_text(get, repo, sha, ADM_MATRIX)
     matrix = json.loads(raw)
     adm_identity(member, matrix, blob, ADM_CURRENT_REVIEW[member] |
-                 {"matrix_blob": cut["matrix_blob"], "partial": (3, 5)})
-    table = ADM_INSTRUMENTS[member]
+                 {"matrix_blob": tree[ADM_MATRIX], "partial": (3, 5)})
     rows = {}
     for n, row in enumerate(matrix["cells"], 1):
-        delta = [path for path in table["cells"][n] if tree.get(path) not in table["blobs"][path]]
+        delta = adm_instrument_delta(member, n, tree)
         rows[row["mechanism"]] = {"local_vigence": row["estado_vigencia"],
                                   "unreviewed_inputs": delta}
     receipts = {}
@@ -2934,7 +2990,7 @@ def adm_successor_pin(member,heads,trees,get):
     if not base or not sha or sha==base["head"]:
         return None
     successor=ADM_PARTIAL_SUCCESSOR.get(member) or {}
-    if tree.get(ADM_MATRIX)==ADM_DEC26[member]["matrix_blob"]:
+    if adm01_matrix(member, tree.get(ADM_MATRIX)):
         base=base|{"matrix_blob":tree[ADM_MATRIX],"partial":(3,5)}
     elif tree.get(ADM_MATRIX)==successor.get("matrix_blob"):
         base=base|successor
@@ -2956,7 +3012,7 @@ def adm_successor_pin(member,heads,trees,get):
     archives=get(repo,f"actions/runs/{run}/artifacts?name={base['artifact']}&per_page=100")["artifacts"]
     need(len(archives)==1,"successor producer archive unavailable")
     table=ADM_INSTRUMENTS[member]
-    changed={n:[p for p in paths if tree.get(p) not in table["blobs"][p]] for n,paths in table["cells"].items()}
+    changed={n:adm_instrument_delta(member,n,tree) for n in table["cells"]}
     return base|{"head":sha,"base_head":base["head"],"ci_run":run,"job_id":jobs[0]["id"],
                  "artifact_id":archives[0]["id"],"digest":archives[0]["digest"],
                  "pages_run":latest(base["pages_workflow"],"workflow_run"),
@@ -3002,6 +3058,44 @@ def adm_capture(member,heads,trees,get,fetch,pin=None):
     need((q["continuity"] if play else q)["checkout"]==sha and head(get,repo,"main")==sha,
          "changed ADM checkout")
     return matrix,q,proof,adm_controls(log)
+
+
+def adm01_consumer(member, q, checkout):
+    """Validate the native 7.11 queue, not just the presence of its CI step."""
+    from closure_vigence import digest
+    play = member == "PLAY"
+    need((q["continuity"] if play else q)["checkout"] == checkout, "foreign ADM checkout")
+    fronts = q["fronts"] if play else [q]
+    need(fronts and (not play or len(fronts) == len({digest(f["scope"]) for f in fronts}) == 7),
+         "incomplete Play fronts")
+    counts = []
+    for front in fronts:
+        plan = front["production_batches"]
+        ids = [row["id"] for row in front["entries"]]
+        need(len(ids) == len(set(ids)) == front["counts"]["selected"] > 0
+             and all(isinstance(x, str) and x for x in ids), "invalid ADM inventory")
+        need(plan["authority"] == "WORK_BATCHES_ONLY_NO_PASS_NO_REUSE"
+             and plan["batch_limit"] == 450 and plan["new_pass"] == 0
+             and all(0 < len(b["items"]) <= 450 for b in plan["batches"]), "ADM batch authority")
+        work = [item["id"] for b in plan["batches"] for item in b["items"]]
+        need(len(work) == len(set(work)) == plan["unique_ids"] and set(work) <= set(ids),
+             "duplicate or foreign work")
+        if play:
+            adj, queue = front["adjudication"], front["work_queue"]
+            need(adj["repository"] == REPOS[member] and adj["criteria_revision"] == "7.11"
+                 and adj["authority"] == "DOSSIER_ASSEMBLY_ONLY_NO_PASS_NO_REUSE"
+                 and adj["new_pass"] == queue["new_pass"] == 0
+                 and adj["publication_authorized"] is False and queue["publication_authorized"] is False
+                 and [row["id"] for row in queue["entries"]] == ids, "Play routing drift")
+        else:
+            cursor = q["next"]
+            need(cursor["authority"] == "CURRENT_NATIVE_CURSOR_ONLY_NO_PASS_NO_REUSE"
+                 and q["semanticPromotionAuthorized"] is False
+                 and len(work) == cursor["remaining_native_ids"] == len(ids)
+                 and 0 < len(cursor["ids"]) == len(set(cursor["ids"])) <= 80
+                 and set(cursor["ids"]) <= set(work), "SIM cursor drift")
+        counts.append({"inventory": len(ids), "work": len(work), "ids_sha256": digest(ids)})
+    return counts
 
 
 def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
@@ -3071,6 +3165,8 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
         result={"instrument":row["instrument"],"consumer":row["consumer"],"new_pass":0}
         if check:
             result["ci_run"]=check["ci_run"]
+            if n == 1 and check.get("matrix_blob") == ADM01_INPUTS[member][ADM_MATRIX]:
+                result["queue_observation"] = adm01_consumer(member, q, checkout)
             if n==9:
                 result.update(pages_run=check["pages_run"],pages_workflow=check["pages_workflow"],
                               pages_checkout=check["head"])
@@ -3249,7 +3345,7 @@ def reconcile_adm(cells,heads,trees,get,fetch):
                 reviews[member]["pending"].append([c["stem"],str(exc)[:100]])
         if reviews[member]["pending"]:reviews[member]["status"]="REVIEW"
     for member, cut in ADM_DEC26.items():
-        if (trees.get(member) or {}).get(ADM_MATRIX) == cut["matrix_blob"]:
+        if adm01_matrix(member, (trees.get(member) or {}).get(ADM_MATRIX)):
             try:
                 reviews[member]["native_matrix"] = adm_matrix_observation(member, heads, trees, get, fetch)
             except Exception as exc:
